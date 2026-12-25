@@ -1,0 +1,289 @@
+From a1003362d0e24cc50b2c5f1d53c5bbc65c7050b1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 23:54:45 +0000
+Subject: [PATCH] The new student view: Home says when late answers wait for
+ the teacher
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiUxqAocezD8fXqejJ
+---
+ .../notes/student-view-screens.md             |  9 ++++
+ .../student/next/StudentNextHome.jsx.json     |  3 ++
+ .../next/StudentNextHomeWaiting.jsx.json      |  3 ++
+ .../student/next/studentNextHomeLater.js.json |  4 +-
+ .../student/next/StudentNextHome.jsx          |  3 ++
+ .../student/next/StudentNextHomeWaiting.jsx   | 42 +++++++++++++++
+ .../student/next/studentNextHomeLater.js      |  2 +
+ tests/browser/newStudentViewScreens.mjs       | 30 ++++++++++-
+ tests/platform/studentHomeFirstLoad.test.mjs  |  1 +
+ tests/platform/studentNextHome.test.mjs       | 51 +++++++++++++++++++
+ 10 files changed, 146 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/student/next/StudentNextHomeWaiting.jsx.json
+ create mode 100644 src/components/student/next/StudentNextHomeWaiting.jsx
+
+diff --git a/docs/plans/switch-ledger/notes/student-view-screens.md b/docs/plans/switch-ledger/notes/student-view-screens.md
+index 07153d447e889c59d2f62ab9a14b4ad98a931a72..883604257e26e8272c09e21978d7e474d80488e4 100644
+--- a/docs/plans/switch-ledger/notes/student-view-screens.md
++++ b/docs/plans/switch-ledger/notes/student-view-screens.md
+@@ -81,3 +81,12 @@ only), so with the switch off no shared file is built differently:
+ What saves a student's answer stays in the first load (the owner's call,
+ `tests/platform/firstLoadStudentScreens.test.mjs`). No new read: Home still
+ asks once for its own Late Pass uses, and shares the one TEAMS answer.
++
++## Late answers that wait, on the new Home (after "never mounted again"): every hunk is (b)
++
++`StudentNextHomeWaiting.jsx` is new and reached only through Home's later parts
++(`studentNextHomeLater.js`), so neither it nor its listener is in the first
++load. Today's Home says on a closed card that late answers wait for the
++teacher; the new Home lists only work still to do, so it says it in a card of
++its own, in the same words. **With the switch on** it listens to the student's
++own waiting receipts, as today's Home does, and only when they have closed work.
+diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
+index a64b630c59493f8e5b4857d104c6a7a3ba2946c2..ea03169f6d826f06e93080c8a9ba22342d8d3df5 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
+@@ -1,8 +1,10 @@
+ [
+ {"key":"122c9ad47f679651","at":"+11","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"133f73661891bd16","at":"+284,2","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"16e1949e08cae7dc","at":"+250","box":"b","what":"late answers that wait for the teacher, on the new Home; reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"18d86f386e008e0e","at":"+142","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"1da0104f0dff8dd8","at":"+116,0","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"221a3a8ae846ddff","at":"+167","box":"b","what":"late answers that wait for the teacher, on the new Home; reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"222b2f149f68032a","at":"+58,2","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"292097088f4acead","at":"+46","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"542c3ed744def011","at":"+1,294 (added)","box":"b","what":"Changed by SV-4-2b-estimate, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+@@ -12,6 +14,7 @@
+ {"key":"884d578dba066489","at":"+187,2","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"ae25b9a27b2963bd","at":"+7","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"ae38ad570fa914bc","at":"+145","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"c0b25d63610577dd","at":"+47","box":"b","what":"late answers that wait for the teacher, on the new Home; reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"dea1ddd131a332f7","at":"+1,0","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"e3c21bdcbb56c853","at":"+8,0","box":"b","what":"Changed by SV-4-4-first-load, inside what is boxed as: a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextHomeWaiting.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextHomeWaiting.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1d1775a47694c35a572a0be78b9b64f26285d01b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextHomeWaiting.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"598bb173b99d7baa","at":"+1,42 (added)","box":"b","what":"late answers that wait for the teacher, on the new Home; reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNextHomeLater.js.json b/docs/plans/switch-ledger/src/components/student/next/studentNextHomeLater.js.json
+index 3e9aa1e2e7b58c703fc9de6d54dd7b79b2e56e03..9575a414a7a2c6291320120eb2c3f8c0af5f3a20 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentNextHomeLater.js.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentNextHomeLater.js.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"69a2c6f08165abbb","at":"+1,13 (added)","box":"b","what":"a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++{"key":"38639942d730d6c8","at":"+13","box":"b","what":"late answers that wait for the teacher, on the new Home; reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"69a2c6f08165abbb","at":"+1,13 (added)","box":"b","what":"a new view file, reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"9cd39c0a1390ff9c","at":"+8","box":"b","what":"late answers that wait for the teacher, on the new Home; reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
+ ]
+diff --git a/src/components/student/next/StudentNextHome.jsx b/src/components/student/next/StudentNextHome.jsx
+index 802479231003bc874a75d469bd2ab34f44bcc9fd..f771da73d07e7dc20f883323013e37e5b58dcd04 100644
+--- a/src/components/student/next/StudentNextHome.jsx
++++ b/src/components/student/next/StudentNextHome.jsx
+@@ -44,6 +44,7 @@ export default function StudentNextHome({
+   const [hidden, toggleHidden] = useGradesHidden(next?.student?.id);
+   const nowValue = dashboard?.nowValue;
+   const { later, teams, windows } = useStudentNextHomeLater({ next, nowValue, studentId: next?.student?.id || student?.id || null });
++  const waiting = later && <later.StudentNextHomeWaiting next={next} phone={phone} onOpenResult={onOpenResult} />;
+   const [updatesOpen, setUpdatesOpen] = useState(false);
+   const updatesRef = useRef(null);
+   useEffect(() => { if (updatesOpen) updatesRef.current?.querySelector('#mm-what-changed-heading')?.focus(); }, [updatesOpen]);
+@@ -163,6 +164,7 @@ export default function StudentNextHome({
+             ) : empty}
+           </div>
+         </section>
++        {waiting}
+         <div className="svn-card svn-card--flush">
+           <ul className="svn-list">
+             {(ways.count > 0 || ways.rows.length > 0) && (
+@@ -245,6 +247,7 @@ export default function StudentNextHome({
+               </table>
+             ) : empty}
+           </section>
++          {waiting}
+         </div>
+         <div className="svn-column">
+           {glance}
+diff --git a/src/components/student/next/StudentNextHomeWaiting.jsx b/src/components/student/next/StudentNextHomeWaiting.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..25f2e6ccd579df4be9fefa0fbe5b43028a2fb9fc
+--- /dev/null
++++ b/src/components/student/next/StudentNextHomeWaiting.jsx
+@@ -0,0 +1,42 @@
++import { WAITING_FOR_TEACHER, lateAnswerWords } from '../../../platform/student/lateAnswerWords.js';
++import useMyLateAnswers from '../../../platform/student/useMyLateAnswers.js';
++
++const NONE = Object.freeze([]);
++
++/*
++ * THE STUDENT'S LATE ANSWERS THAT WAIT FOR THEIR TEACHER, ON THE NEW HOME.
++ *
++ * The new Home lists work still to do, and this work is closed, so it has a
++ * card of its own: one row an assignment, in the words today's Home, Grades
++ * and the assignment's own page use, and each row opens that page. With
++ * nothing waiting it draws nothing. One of Home's later parts
++ * (studentNextHomeLater.js), so neither it nor its listener is in the first
++ * load. Like today's Home, it listens only for a student with closed work.
++ * `next` is Home's own; its `watchLateAnswers` is for tests.
++ */
++export default function StudentNextHomeWaiting({ next = null, phone = false, onOpenResult = null }) {
++  const entries = next?.gradeCenter?.entries || NONE;
++  const waiting = useMyLateAnswers(entries.some((entry) => entry.frozen) ? next.student?.id || null : null, next?.watchLateAnswers);
++  const rows = entries.flatMap((entry) => {
++    const words = lateAnswerWords(entry, waiting[entry.assignmentId]);
++    return words ? [{ id: entry.assignmentId, title: entry.title, sentence: words.sentence }] : [];
++  });
++  if (!rows.length) return null;
++  const heading = <h2 className="svn-h2" id="svn-waiting">{WAITING_FOR_TEACHER}</h2>;
++  const list = (
++    <ul className="svn-list">
++      {rows.map((row) => (
++        <li key={row.id}>
++          <button type="button" className="svn-prow" data-late-answers={row.id} onClick={() => onOpenResult?.(row.id)}>
++            <span className="svn-prow__main"><span className="svn-title">{row.title}</span><span className="svn-muted">{row.sentence}</span></span>
++            <span className="svn-chev" aria-hidden="true">›</span>
++          </button>
++        </li>
++      ))}
++    </ul>
++  );
++  // As Home's own lists: a phone's heading stands over its card, a laptop's in it.
++  return phone
++    ? <section aria-labelledby="svn-waiting" data-next-waiting=""><div className="svn-headrow">{heading}</div><div className="svn-card svn-card--flush">{list}</div></section>
++    : <section className="svn-card svn-card--flush" aria-labelledby="svn-waiting" data-next-waiting=""><div className="svn-headrow svn-headrow--card">{heading}</div>{list}</section>;
++}
+diff --git a/src/components/student/next/studentNextHomeLater.js b/src/components/student/next/studentNextHomeLater.js
+index 56364ee2ae4231b2c841f8d6551590259afc8d94..04dff14ebae7e50b9c2b0a9c6fe182d1200c90ab 100644
+--- a/src/components/student/next/studentNextHomeLater.js
++++ b/src/components/student/next/studentNextHomeLater.js
+@@ -5,9 +5,11 @@
+  *
+  *   TEAMS's own number, which waits for the server anyway
+  *   the words of an open Late Pass, which wait for the student's uses
++ *   the late answers that wait for the teacher, which wait for their receipts
+  *   the class celebrations and the build's stamp, at the foot of the page
+  */
+ export { default as BuildStamp } from '../BuildStamp.jsx';
+ export { default as ClassPointsCelebrations } from '../ClassPointsCelebrations.jsx';
++export { default as StudentNextHomeWaiting } from './StudentNextHomeWaiting.jsx';
+ export { openLatePassWindows } from '../../../platform/rewards/latePassCandidates.js';
+ export { myTeamsGradesState, requestMyTeamsGrades, subscribeMyTeamsGrades } from '../../../platform/student/useMyTeamsGrades.js';
+diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
+index 4b3892ad95c54140dd76cc6fe5089e9e984fdbd2..25e04108c2a5aa1c50bcb5156319c6ffd66eeadd 100644
+--- a/tests/browser/newStudentViewScreens.mjs
++++ b/tests/browser/newStudentViewScreens.mjs
+@@ -332,7 +332,35 @@ const firstDraw = async () => {
+ };
+ 
+ // Three at a time: each page runs the whole app.
+-const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ...['assignments', 'home'].flatMap((screen) => [[`row, ${screen}`, () => rowPress(false, screen)], [`row, ${screen}, as Safari`, () => rowPress(true, screen)]]), ['home', homeJourney], ['home after paint', homeAfterPaint], ['estimate', estimate], ['first draw', firstDraw], ['hide', hideEverywhere], ['one home', oneHome], ['late pass', latePass]];
++// Answers that came in after the work closed wait for the teacher, and Home says so as soon as one arrives, by the
++// student's own receipts alone; once the teacher decides, the card is gone.
++const homeLateAnswers = async () => {
++  for (const [name, size, least] of [['laptop', { width: 1366, height: 768 }, 32], ['laptop, dark', { width: 1366, height: 768, dark: true }, 32], ['phone', { width: 390, height: 844 }, 44], ['small phone, 200% text', { width: 360, height: 740, scale: 2 }, 44]]) {
++    const { page, context, errors } = await open(size);
++    const card = page.locator('[data-next-waiting]');
++    check(`Home, ${name}: nothing waits, no card`, await card.count() === 0);
++    await page.evaluate(() => [['one', '910002', 'a-lastweek'], ['two', '910002', 'a-lastweek'], ['three', '910002', 'a-mp1'], ['other', '910005', 'a-p1-ready']]
++      .forEach(([id, studentId, assignmentId]) => window.__mmHarnessStore.set(`studentSubmissionReceipts/${id}`, { disposition: 'held-for-teacher', classId: 'c-alg2-p3', studentId, assignmentId })));
++    await card.waitFor({ timeout: 20000 });
++    const said = (await card.innerText()).replace(/\s+/g, ' ');
++    check(`Home, ${name}: a row for each assignment with an answer that waits`, await card.locator('li').count() === 2 && said.includes('Linear Functions — Review 2 of your answers arrived after this assignment closed. Your teacher will decide if they count.') && said.includes('Unit 1 — Test Review 1 of your answers arrived after this assignment closed. Your teacher will decide if it counts.'), said);
++    const { small, sideways } = await measure(page, { least });
++    check(`Home, ${name}: the card fits, and its rows are tall enough`, sideways <= 0 && !small.length, `${sideways}px sideways; ${small.join('; ')}`);
++    const { counts } = await auditAccessibility(page, { name: 'home, late answers', viewport: name });
++    check(`Home, ${name}: axe finds nothing with the card there`, !Object.keys(counts).length, Object.keys(counts).join(', '));
++    if (SHOTS) { await card.scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(SHOTS, `home-waiting-${name.replace(/[^a-z0-9]+/g, '-')}.png`) }); }
++    await page.evaluate(() => ['one', 'two'].forEach((id) => window.__mmHarnessStore.set(`studentSubmissionReceipts/${id}`, { disposition: 'counted', classId: 'c-alg2-p3', studentId: '910002', assignmentId: 'a-lastweek' })));
++    await page.waitForFunction(() => document.querySelectorAll('[data-next-waiting] li').length === 1, null, { timeout: 20000 }).catch(() => {});
++    check(`Home, ${name}: decided, that row is gone`, await card.locator('li').count() === 1);
++    await card.getByRole('button').press('Enter');
++    await page.waitForSelector('[data-student-next="assignment"]', { timeout: 20000 });
++    check(`Home, ${name}: Enter on the row opens that assignment's page`, /Unit 1 — Test Review/.test(await page.locator('[data-student-next="assignment"]').innerText()));
++    check(`Home, ${name}: no page error`, !errors.length, errors.join('; '));
++    await context.close();
++  }
++};
++
++const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ...['assignments', 'home'].flatMap((screen) => [[`row, ${screen}`, () => rowPress(false, screen)], [`row, ${screen}, as Safari`, () => rowPress(true, screen)]]), ['home', homeJourney], ['home after paint', homeAfterPaint], ['home, late answers', homeLateAnswers], ['estimate', estimate], ['first draw', firstDraw], ['hide', hideEverywhere], ['one home', oneHome], ['late pass', latePass]];
+ const worker = async () => {
+   for (let job = jobs.shift(); job; job = jobs.shift()) {
+     const [name, run] = job;
+diff --git a/tests/platform/studentHomeFirstLoad.test.mjs b/tests/platform/studentHomeFirstLoad.test.mjs
+index 8a35ca6eb7290e1c87a078bd58ab403e5f328820..f31e553de07083d419942e8fd42f3c8f6a0dfc4c 100644
+--- a/tests/platform/studentHomeFirstLoad.test.mjs
++++ b/tests/platform/studentHomeFirstLoad.test.mjs
+@@ -26,6 +26,7 @@ test('switch on: what Home does not show at first is not downloaded before it',
+     'src/app/student/assignmentWorkspaceView.jsx', 'src/components/student/SectionRecoveryPanel.jsx', 'src/components/student/RecoveryOpportunities.jsx',
+     'src/platform/path/assignmentPathLaunch.js', 'src/platform/contract/alignments.js', 'src/platform/assessment/examDomainRegistry.js',
+     'src/platform/rewards/latePassCandidates.js', 'functions/shared/latePass.mjs', 'src/platform/student/useMyTeamsGrades.js', 'src/platform/student/myTeamsGrades.js',
++    'src/components/student/next/StudentNextHomeWaiting.jsx', 'src/platform/student/useMyLateAnswers.js', 'src/platform/student/myLateAnswersStore.js',
+     'src/components/student/ClassPointsCelebrations.jsx', 'src/components/student/BuildStamp.jsx',
+     'src/platform/student/nextView/studentNextPage.js', 'src/components/student/next/StudentNextListParts.jsx',
+     'src/components/student/StudentDashboardView.jsx',
+diff --git a/tests/platform/studentNextHome.test.mjs b/tests/platform/studentNextHome.test.mjs
+index 2af75692391a4ae085533498becb6ccb61bec456..99e27fbc7de5665f05e5df62e9aa3d87a0288776 100644
+--- a/tests/platform/studentNextHome.test.mjs
++++ b/tests/platform/studentNextHome.test.mjs
+@@ -380,3 +380,54 @@ test('the updates open where they are pressed, and stay while they are read', as
+     assert.match(container.textContent, /What changed/);
+   });
+ });
++
++test('late answers that wait for the teacher have a card on Home, a row an assignment, and each row opens its page', async () => {
++  const frozen = week.gradeCenter.entries.filter((entry) => entry.frozen && !entry.excused);
++  assert.ok(frozen.length > 0, 'fixture check: the week has closed work');
++  const { assignmentId, title } = frozen[0];
++  const listened = [];
++  const watchOf = (counts) => (studentId, onCounts) => { listened.push(studentId); onCounts(counts); return () => listened.push('stopped'); };
++  const student = { id: STUDENT_ID, classId: CLASS_ID };
++  for (const phone of [false, true]) {
++    listened.length = 0;
++    await drawn({ next: { student, watchLateAnswers: watchOf({ [assignmentId]: 3, 'not-this-student-s': 2 }) } }, async ({ container, calls, press }) => {
++      const [card] = find(container, 'data-next-waiting');
++      assert.equal(card.textContent, `Waiting for your teacher${title}3 of your answers arrived after this assignment closed. Your teacher will decide if they count.›`);
++      await press(find(card, 'data-late-answers', assignmentId)[0]);
++      assert.deepEqual(calls, [['open', assignmentId]]);
++      assert.deepEqual(listened, [STUDENT_ID]);
++    }, { phone });
++    assert.deepEqual(listened, [STUDENT_ID, 'stopped'], 'it stops listening when Home closes');
++    await drawn({ next: { student, watchLateAnswers: watchOf({}) } }, async ({ container }) => {
++      assert.equal(find(container, 'data-next-waiting').length, 0, 'nothing waits: no card');
++      assert.doesNotMatch(container.textContent, /Waiting for your teacher/);
++    }, { phone });
++  }
++  // Like today's Home: no listener without closed work, nor before anyone has signed in.
++  const open = { ...week.gradeCenter, entries: week.gradeCenter.entries.filter((entry) => !entry.frozen) };
++  for (const next of [{ student, gradeCenter: open }, { student: null }]) {
++    listened.length = 0;
++    await drawn({ next: { ...next, watchLateAnswers: watchOf({ [assignmentId]: 3 }) } }, async ({ container }) => assert.equal(find(container, 'data-next-waiting').length, 0));
++    assert.deepEqual(listened, []);
++  }
++});
++
++test('excused work never says it, a recorded grade does, and the next student never sees the last one\'s waiting answers', async () => {
++  const Waiting = (await server.ssrLoadModule('/src/components/student/next/StudentNextHomeWaiting.jsx')).default;
++  const [entry] = week.gradeCenter.entries.filter((one) => one.frozen && !one.excused);
++  const container = document.createElement('div');
++  const reactRoot = createRoot(container);
++  const watchLateAnswers = (studentId, onCounts) => { if (studentId === 'first') onCounts({ [entry.assignmentId]: 2 }); return () => {}; };
++  const draw = (id, changes = {}) => React.act(async () => { reactRoot.render(React.createElement(Waiting, { next: { student: { id }, gradeCenter: { entries: [{ ...entry, ...changes }] }, watchLateAnswers } })); });
++  try {
++    await draw('first');
++    assert.match(container.textContent, /^Waiting for your teacher.*2 of your answers/);
++    await draw('first', { excused: true });
++    assert.equal(container.textContent, '');
++    await draw('first', { displayGrade: 80 });
++    assert.match(container.textContent, /2 of your answers/, 'a recorded grade can still change');
++    assert.doesNotMatch(container.textContent, /80/, 'Home shows no closed grade here, so Hide grade has nothing to miss');
++    await draw('second');
++    assert.equal(container.textContent, '');
++  } finally { await React.act(async () => { reactRoot.unmount(); }); }
++});
+-- 
+2.43.0
+
