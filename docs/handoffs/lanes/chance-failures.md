@@ -4,16 +4,28 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 
 ## Deliveries
 
-**THE BASE NOW: the head of #1013, `3ddc815015ae15e78e2d525cc786ba8148faa0cb`** (tree `5093e2820604`).
+**THE BASE NOW (from 20:00): `claude/pr-second-set-25-december`, `92c7fee40ce24baabbc5dcf44386c213a37c425c`** (tree `4332f4695177`).
 
-| Patch | sha256 | Tree after, alone | Audit two |
+| Patch | sha256 | On that base | Audit two |
 |---|---|---|---|
-| D1 `grader-fuzz-screen-applies-the-answer-form.patch` | `6f25abf7efde…` | `c8506e18736f` | TAKE |
-| D2 `private-controls-says-what-a-page-that-never-opened-showed.patch` | `566ca184d98d…` | `d9a63ff63bdc` | TAKE |
-| D3 `teams-unlink-journey-waits-for-focus-to-settle.patch` | `ab985cbd55e3…` | `e540428f893d` | TAKE |
-| D4 `practice-check-press-that-missed-is-made-again-2.patch` | `bc55ca198373…` | `f849ea97352e` | Took the first cut with one change; this is that change, not read yet |
+| D1 nightly grader fuzz | `6f25abf7efde…` | **Already in it, line for line** (`77a7d2d3c`) | TAKE |
+| D2 private-controls stop report | `566ca184d98d…` | **Already in it, line for line** (`b2af4baed`) | TAKE |
+| D3 `teams-unlink-journey-waits-for-focus-to-settle.patch` | `ab985cbd55e3…` | Applies unchanged, tree `fd18a45a7bf7` | TAKE |
+| D4 `practice-check-press-that-missed-is-made-again-2.patch` | `bc55ca198373…` | Applies unchanged, tree `a839935f57ce` | TAKE |
+| D6 `work-view-turn-finding-names-what-changed.patch` | `d20ac2f2205d…` | Applies unchanged, tree `b81b5a247d99` | Not read yet |
 
-All four together: tree `dd27fb70639c9ca872da8d3896a2e309c9c2009e`. On the four with D4's FIRST cut (tree `6597c9ea22bc`): 3,591 near tests pass, 0 fail; lint and ledger 0; `pass3-student-screens-2` and `district-id` green. **Still running there:** `private-controls`, `polish-screens`. **Still to run:** `pass3-student-screens-2` with D4's second cut.
+D3, D4 and D6 together: tree `cb9a0891d1aed8b7ac32c6f20fe3a116deb162b4`; lint and ledger 0. **Queued on it:** `pass3-student-screens-2`, `district-id`, `polish-screens`, `certify/android-landscape`, and the near tests.
+
+On the base before (`3ddc815015ae`) with D1 to D4: 3,591 near tests pass, 0 fail (D4's first cut); `district-id`, `private-controls` and `polish-screens` green (D4's first cut); `pass3-student-screens-2` green with the first cut, running with the second.
+
+### D6, 25 December 2026, 20:05: a Work View whose work changed when the screen turned says what changed (tests only)
+
+- **Patch:** `slice-patches/work-view-turn-finding-names-what-changed.patch`, sha256 `d20ac2f2205d80f6f0988f55dc9103a5722f9db4a3bb85e1c0482aef1ffa6257`. Base: `3ddc815015ae`, tree after `bba3a29ecf87`; it applies unchanged on `92c7fee40ce2`, tree `b81b5a247d99`.
+- **Files:** `tests/browser/support/whatDiffers.mjs` (new), `tests/browser/workViewCertification.mjs` (the words of one finding), `tests/platform/whatDiffers.test.mjs` (new).
+- **THIS DOES NOT FIND THE CAUSE** of the red on main on 23 December (`certify (android-landscape)`, `dataModelingLab`, "the state changed when the screen was turned"; 1 of 115 runs). Not reproduced here: 0 of 24 as it is, 0 of 25 with the CPU slowed up to 20 times, 0 of 15 with the page told of the turn up to 800 ms late. I thought the check looked too soon and cut a longer wait for it. Nothing showed that to be so, and the wait was dropped.
+- **What it does:** the finding also says which look differed (turned, or turned back) and which values went and came. What fails is exactly what failed before.
+- **Proof in a real browser:** the whole android-landscape certification, exit 0; a selection lost on purpose, exit 1, naming the value that went.
+- **What ran:** four tests, one planted break red; 24 near tests; lint and ledger 0. **Owner:** Q288.
 
 ### D4, second cut, 25 December 2026, 19:05: the one practice "Check" press of a run that missed the button is made again (tests only)
 
@@ -80,9 +92,9 @@ All four together: tree `dd27fb70639c9ca872da8d3896a2e309c9c2009e`. On the four 
 | Grader Fuzz Nightly | 4 of the last 10 scheduled runs (16 to 24 December) | the five findings of 22 to 24 December: red 5 of 5 when replayed | The tool's copy of the student screen left out the rule for a box that asks for a form (a fraction, a complex number in standard form). Real screens hold such an entry back and mark it as the server does. Not a grading fault. It is red on nights whose seed draws such an entry | Delivered (D1), waits for audit two |
 | `teamsRemovalJourneys.mjs`, phone, step T1 | 0 of 115 (red twice on pull requests, 24 December) | red 4 of 4 when the moment is forced | The app gives focus back twice after a question closes; the second time took the test's Delete key | D3 |
 | `privateControlsJourneys.mjs`, `P2 retired 820` ("the teacher walk that timed out after 828 checks" is this same run) | 1 of 115 (24 December) | 0 of 240 openings; the whole job green 2 of 2 | Not found. The page never showed "Log Out" in 120 s on its first opening, and the test kept nothing that says what it showed | D2 makes the next one readable; the cause stays open |
-| `newStudentViewSecureTest.mjs`, "the saved words are today's" | 0 of 115 | being measured; the question screen lane has it red 3 of 6 runs on an older main | The notice "Your test is still open" is up for 10 s, and the check reads each view whenever it gets there | Claimed, 18:58; repair on trial |
+| `newStudentViewSecureTest.mjs`, "the saved words are today's" | 0 of 115 | 0 of 12 runs beside another job; the question screen lane has it red in 3 of 6 runs on an older main | The notice "Your test is still open" is up for 10 s, and the check reads each view whenever it gets there | Claimed, 18:58; repair on trial |
 | The same, "as many integrity events as today" | 0 of 115 | 0 of 48 pairs, but my loop left out the later steps; whole job green 4 of 4 | Not known which event is extra: the check kept only a number | Claimed; the check will name it |
-| `workViewCertification.mjs`, android-landscape, `dataModelingLab` | 1 of 115 (23 December) | 0 of 24 | Not shown. The check looks once, 180 ms after turning the screen back, so I tried slow machines: main 0 of 25 red, the CPU slowed up to 20 times | A sharper trial is queued |
+| `workViewCertification.mjs`, android-landscape, `dataModelingLab` | 1 of 115 (23 December) | 0 of 64, in three kinds of trial | Not found | D6 names what changed next time; the cause stays open |
 | `afterLastMiss.mjs`, `phone factorings: wrong answers are marked ✗` | 0 of 115 (seen once by the rig's lane) | 1 of 100 presses with the CPU slowed | The page moved during the press, so the button never heard it | D4 |
 | `graphFeatureRushGame.mjs`, "Finish & Show Final Standings did not finish the game" | 1 of 115 (18 December) | 0 of 20 presses, the CPU slowed up to 20 times | Not found. That run's report shows the server never got the command, so the press did nothing. It may be a missed press, as in D4: not shown | Open |
 | `secureExamNavigation.mjs`, "the record keeps the points beside the answers" | 0 of 115 | | The answer box took the cursor while the test typed | Mended on main by #961 |

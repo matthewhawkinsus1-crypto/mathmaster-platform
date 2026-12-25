@@ -1,0 +1,74 @@
+diff --git a/tests/browser/support/whatDiffers.mjs b/tests/browser/support/whatDiffers.mjs
+new file mode 100644
+index 000000000..c8e07665d
+--- /dev/null
++++ b/tests/browser/support/whatDiffers.mjs
+@@ -0,0 +1,14 @@
++/**
++ * Which lists of two snapshots of a page differ, and by what, in one line: for
++ * a finding a person reads (workViewCertification.mjs, the screen turned and
++ * turned back). It judges nothing.
++ */
++export const whatDiffers = (before = {}, after = {}) => [...new Set([...Object.keys(before), ...Object.keys(after)])]
++  .filter((key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]))
++  .map((key) => {
++    const [was, is] = [[].concat(before[key] ?? []), [].concat(after[key] ?? [])];
++    const gone = was.filter((value) => !is.includes(value));
++    const added = is.filter((value) => !was.includes(value));
++    const parts = [gone.length && `gone ${JSON.stringify(gone)}`, added.length && `new ${JSON.stringify(added)}`].filter(Boolean);
++    return `${key} ${parts.join(', ') || 'in another order or number'}`;
++  }).join('; ') || 'as it was';
+diff --git a/tests/browser/workViewCertification.mjs b/tests/browser/workViewCertification.mjs
+index 902f03852..f4eeffb6e 100644
+--- a/tests/browser/workViewCertification.mjs
++++ b/tests/browser/workViewCertification.mjs
+@@ -4,6 +4,7 @@
+ import { mkdirSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { whatDiffers } from './support/whatDiffers.mjs';
+ import { WORK_VIEW_CERTIFICATION, WORK_VIEW_CERTIFICATION_DEVICES } from '../../src/tools/workViewCertificationManifest.js';
+ 
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+@@ -631,7 +632,9 @@ for (const device of certificationDevices) {
+                   await page.setViewportSize({ width: device.viewportHeight, height: device.viewportWidth });
+                   await page.waitForTimeout(180);
+                   if (drawnChanged || JSON.stringify(beforeResize) !== JSON.stringify(turnedBack)) {
+-                    problems.push(`resize/orientation changed mathematical state after ${edit.description}`);
++                    // Which look differed, and by what: one of 115 runs of main went red
++                    // here (dataModelingLab, 23 December 2026) and kept neither.
++                    problems.push(`resize/orientation changed mathematical state after ${edit.description}: ${drawnChanged ? `turned, ${whatDiffers(beforeResize, afterResize)}; ` : ''}turned back, ${whatDiffers(beforeResize, turnedBack)}`);
+                   }
+                 }
+                 const resizedShell = toolRoot.locator('.mathmaster-work-view-host[data-open="true"]').first();
+diff --git a/tests/platform/whatDiffers.test.mjs b/tests/platform/whatDiffers.test.mjs
+new file mode 100644
+index 000000000..26e1c4817
+--- /dev/null
++++ b/tests/platform/whatDiffers.test.mjs
+@@ -0,0 +1,25 @@
++// A Work View whose work changed when the screen was turned says what changed
++// (tests/browser/support/whatDiffers.mjs, workViewCertification.mjs).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { whatDiffers } from '../browser/support/whatDiffers.mjs';
++
++test('what went and what came are named, list by list', () => {
++  assert.equal(whatDiffers({ fields: ['Direction=positive', 'Strength='], pressed: [] }, { fields: ['Direction=', 'Strength='], pressed: ['Step 1'] }),
++    'fields gone ["Direction=positive"], new ["Direction="]; pressed new ["Step 1"]');
++  assert.equal(whatDiffers({ marks: ['P1'] }, {}), 'marks gone ["P1"]');
++});
++
++test('the same values in another order or number are a difference too', () => {
++  assert.equal(whatDiffers({ marks: ['P1', 'P1'] }, { marks: ['P1'] }), 'marks in another order or number');
++});
++
++test('nothing differs: it says so', () => {
++  assert.equal(whatDiffers({ fields: ['a'] }, { fields: ['a'] }), 'as it was');
++});
++
++test('the certification fails on exactly what it failed on, and its finding says which look differed', () => {
++  const driver = readFileSync(new URL('../browser/workViewCertification.mjs', import.meta.url), 'utf8');
++  assert.match(driver, /if \(drawnChanged \|\| JSON\.stringify\(beforeResize\) !== JSON\.stringify\(turnedBack\)\) \{\n(?:\s*\/\/[^\n]*\n)*\s*problems\.push\(`resize\/orientation changed mathematical state after \$\{edit\.description\}: \$\{drawnChanged \? `turned, \$\{whatDiffers\(beforeResize, afterResize\)\}; ` : ''\}turned back, \$\{whatDiffers\(beforeResize, turnedBack\)\}`\);/);
++});
