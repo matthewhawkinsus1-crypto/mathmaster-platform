@@ -4,8 +4,9 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On `28507a816231`:** chance failures, D5, second cut `573448a2eeda…`, tree `76f32bb37e2d`, tests only | **TAKE.** It mends both reds. It still goes red on an extra event and on a missing one, and its wait ends after 5 seconds. Replaces `093d2450c456` |
 | **On `28507a816231` and the lane's three patches (`d6dc3208d876`):** school heights, WARM-UP-BANNER-CLEARS-FOCUS `ab85d17bb927…`, tree `ae58cbf9604a`; then LEFT-BOX-STAYS-PUT `35c58b42586a…`, tree `3638fd1b72f7` | **TAKE**, both, once the lane's jobs are green. The first is in the new view only, which is off, and goes in with NEW-VIEWS-SCHOOL-HEIGHTS. The second also once the owner says yes: it changes today's view too. **All in one pull request needs a records file first:** each is 0 against the one before it, but the five together from the base are ledger 1 |
-| **On `28507a816231`:** chance failures, D5 `093d2450c456…`, tree `6d7552e4c02c`, and D7 `58072d77b664…`, tree `106044c4e502`, tests only | **TAKE**, both. D5 mends "the saved words are today's" and says it does not mend "as many integrity events". D7 finds no cause and says so |
+| **On `28507a816231`:** chance failures, D7 `58072d77b664…`, tree `106044c4e502`, tests only | **TAKE.** It finds no cause and says so. (D5's first cut, read with it, is void) |
 | **On `28507a816231`:** survey lane, COMPARE-ROBOTS-UNIT `8100db9699ef…`, tree `a0f44fa506ca` | **TAKE**, once the owner says yes (N57: one label a student reads, and "3 feet" marked right). **It and the regression patch do not go on together as cut:** both write the Path release's name. Whichever is second needs a new cut |
 | **On `28507a816231`:** question screen, SET-OF-FIFTEEN `83136ce69e2b…`, tree `2c1041b7286d`, and ONE-SUBMIT-IN-WORK-VIEW `7f7c1913cb9e…`, tree `b12f4cda2cb9` | **CONFIRMED: TAKE**, once its browser jobs are green and the owner has answered on the four. Both my changes are in. Replaces `35d47925a1e7` and `23c42c90662f` |
 | **On `28507a816231`:** question screen, SET-OF-ELEVEN `7a7205889ec4…`, the same file, tree `c3348112db7b` | **CONFIRMED: TAKE**, once its browser jobs are green there |
@@ -248,6 +249,26 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - **In plain words, for the owner (N57):** on one grade 8 question, may the box say "Feet more each second (feet)", so that a student who types "3 feet" is marked right?
 
 **Not run:** the lanes' jobs.
+
+### D5, second cut: TAKE
+
+**Covers:** `claude/lane-chance-failures` at `3cfb3e69d`, sha256 `573448a2eedac23783d16feb41c56579d297374c1a0d6c788b14e236a00fc1c3`: tree `07a3c9ac229c` on `92c7fee40ce2` and `8e22493b7995` on `692792e8d1e6`, the lane's; `76f32bb37e2d` on `28507a816231`. Ledger 0. Tests only. Against the first cut: one wait before the events are counted, and a test of it.
+
+**What the wait does.** Where the browser ends full screen after its question about leaving, the event comes a moment later. Each view is now counted once full screen has ended, and 0.3 seconds more; one that stays in full screen is counted after 5 seconds, as it is.
+
+**The lead's three questions, tried in a browser** at 1366, both kinds of Test, both views, in my sealed network, nothing reached a real host:
+
+| What I planted after the ways out | Counted: today, new | Result |
+| --- | --- | --- |
+| nothing; full screen stays | 0, 0, after 5.3 seconds | green: **the wait has an end** |
+| one real extra event in the new view | 0, 1 | **red**, 4 findings, naming "the window lost focus" |
+| full screen ends in today's view only, so the new view misses one | 1, 0 | **red**, 4 findings, naming "full screen ended" |
+| full screen ends in both, 2.5 seconds apart | 1, 1 | green, as it should be |
+
+- So a true difference between the two views, that one ends full screen and the other does not, is still found. If the two came more than 5 seconds apart it would be red, not passed over.
+- My three faults in the driver, a shorter wait, the 0.3 seconds taken out and a comparison that always passes, are red in its unit test. Near tests 18, 0 fail.
+- **Not run:** a browser that ends full screen by itself (this one does not; I made it end), the phone size, the whole CI job.
+- **The lane's own remark is worth the owner's knowing, and is not a fault of this patch:** where a browser does end full screen, a student who types an address and then chooses to stay gets one integrity event. Nobody has tried a real Chromebook.
 
 ## Two more from the school heights lane: TAKE, both
 
