@@ -1,0 +1,383 @@
+From 38ff8816e9cfef358de6fd31a214a606b4e85e00 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 19:14:10 +0000
+Subject: [PATCH 1/2] On a phone, one who has not started is one line in the
+ live room (polish walk row 641)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ .../workflows/student-teacher-journeys.yml    |   5 +
+ .../notes/not-started-is-one-line.md          |  11 ++
+ src/components/teacher/LiveClassMonitor.jsx   |  23 +++-
+ src/platform/teacher/onlyNotStarted.js        |   8 ++
+ .../conversationNamesTheStudentJourneys.mjs   |   2 +
+ .../teacherWorkflow/leftTheLessonJourneys.mjs |   2 +
+ .../teacherWorkflow/morningAfterJourneys.mjs  |   4 +
+ .../notStartedIsOneLineJourneys.mjs           | 105 ++++++++++++++++++
+ tests/platform/livePresence.test.mjs          |  15 +++
+ 9 files changed, 172 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/not-started-is-one-line.md
+ create mode 100644 src/platform/teacher/onlyNotStarted.js
+ create mode 100644 tests/browser/teacherWorkflow/notStartedIsOneLineJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index bb76e97c6..694dfd8fc 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -939,6 +939,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs
++      - name: On a phone, one who has not started is one line
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/notStartedIsOneLineJourneys.mjs
+       - name: An administration answer is on the screen
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/switch-ledger/notes/not-started-is-one-line.md b/docs/plans/switch-ledger/notes/not-started-is-one-line.md
+new file mode 100644
+index 000000000..e5365bda5
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/not-started-is-one-line.md
+@@ -0,0 +1,11 @@
++# On a phone, one who has not started is one line (polish walk row 641)
++
++The owner said yes (Q504). In the live room on a phone, a student whose only
++flag is "Not started" is one line with the name and "Not started", and a press
++opens the card as it was, with every button. With 22 of 26 not started, the new
++view's Live room goes from 16.6 phone screens to 7.6.
++
++A raised hand, any work, an integrity signal, "worked and left", the large room
++tiles and every wider screen keep the whole card. No new words, no setting
++changed, nothing read or written differently. Both teacher views draw the same
++room.
+diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
+index e9fda2434..786ede02e 100644
+--- a/src/components/teacher/LiveClassMonitor.jsx
++++ b/src/components/teacher/LiveClassMonitor.jsx
+@@ -19,6 +19,7 @@ import DOLCountdown from '../student/DOLCountdown.jsx';
+ import { dolExtraTimeForClass } from '../../platform/teacher/dolExtraTimeRoster.js';
+ import { STUDENT_NAME_UNAVAILABLE, formatStudentLabel } from '../../platform/studentName';
+ import { smallButtonStyle } from './liveMonitorStyles.js';
++import usePhoneWidth from '../../platform/layout/usePhoneWidth.js';
+ import {
+   assignmentIsForStudent,
+   getDOLState,
+@@ -42,6 +43,7 @@ import {
+ import { studentsInClass } from '../../../functions/shared/classModel.mjs';
+ import { suggestMovesForClass } from '../../platform/teacher/liveCoaching.js';
+ import { seeNextQueue } from '../../platform/teacher/liveSeeNext.js';
++import { onlyNotStarted } from '../../platform/teacher/onlyNotStarted.js';
+ import { liveInspectorTarget } from '../../platform/teacher/liveInspectorTarget.js';
+ import {
+   SPOTLIGHT_FRAME_COLLECTION,
+@@ -367,6 +369,21 @@ function StudentTile({
+   );
+ }
+ 
++// On a phone, a class of 26 where 22 have not started was 17 screens of one card. Each is one line there, and a press opens the card.
++function NotStartedLine({ row, folded, children }) {
++  if (!folded) return children;
++  const style = SEVERITY_STYLE[row.severity] || SEVERITY_STYLE[LIVE_SEVERITY.OK];
++  return (
++    <details className="tw-disclosure" data-not-started-line={row.id} style={{ minWidth: 0, border: 0, background: 'none' }}>
++      <summary style={{ flexWrap: 'nowrap', padding: '9px 14px', border: `2px solid ${style.border}`, borderRadius: 12, background: style.background }}>
++        <span style={{ flex: 1, minWidth: 0, fontWeight: 700, overflowWrap: 'anywhere' }}>{row.name}{row.nameMissing && row.idLabel ? ` · ${row.idLabel}` : ''}</span>
++        <span style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 700, whiteSpace: 'nowrap', color: row.severity === LIVE_SEVERITY.OK ? 'var(--mm-text-muted)' : style.chip }}>{row.headline}</span>
++      </summary>
++      <div style={{ marginTop: 6 }}>{children}</div>
++    </details>
++  );
++}
++
+ function withClassworkStates(roster, selectedAssignment, progressPositions) {
+   if (!selectedAssignment) return roster;
+   return roster.map((student) => {
+@@ -615,6 +632,7 @@ export default function LiveClassMonitor({
+   // is shown there. The ordinary Room view is the teacher's own screen, so a
+   // nameless student keeps the labelled 'ID x' line that tells them apart.
+   const projecting = mode === 'room' && roomMode;
++  const phone = usePhoneWidth();
+   useEffect(() => {
+     onProjectingChange?.(projecting);
+   }, [projecting, onProjectingChange]);
+@@ -1415,8 +1433,7 @@ export default function LiveClassMonitor({
+       ) : (
+         <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fill, minmax(${roomMode ? 330 : 230}px, 1fr))`, gap: roomMode ? 16 : 12 }}>
+           {visibleRows.map((row) => (
+-            <StudentTile
+-              key={row.id}
++            <NotStartedLine key={row.id} row={row} folded={phone && !projecting && onlyNotStarted(row, integrityByStudentId[row.id])}><StudentTile
+               row={row}
+               onOpenStudent={onOpenStudent}
+               profile={learningProfilesByStudentId[row.id] || null}
+@@ -1433,7 +1450,7 @@ export default function LiveClassMonitor({
+               teacherEmail={teacherEmail}
+               showAttemptSignals={!projecting}
+               onInspect={inspectFor(row)}
+-            />
++            /></NotStartedLine>
+           ))}
+         </div>
+       )}
+diff --git a/src/platform/teacher/onlyNotStarted.js b/src/platform/teacher/onlyNotStarted.js
+new file mode 100644
+index 000000000..8799ea4d6
+--- /dev/null
++++ b/src/platform/teacher/onlyNotStarted.js
+@@ -0,0 +1,8 @@
++import { LIVE_ACTIVITY, LIVE_FLAGS } from '../../livePresence.js';
++
++/**
++ * Nothing to say about a student but "not started": no work, no hand up, no
++ * signal, and a lesson open to them. On a phone the live room draws them as one line.
++ */
++export const onlyNotStarted = (row, integritySignal = null) => row.activityState === LIVE_ACTIVITY.NOT_STARTED
++  && !row.leftLesson && !row.nothingOpen && !integritySignal && row.flags.every((flag) => flag === LIVE_FLAGS.NOT_STARTED);
+diff --git a/tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs b/tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs
+index 31901716f..e6ed8ce54 100644
+--- a/tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs
++++ b/tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs
+@@ -39,6 +39,8 @@ for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]
+     if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
+     await item.click();
+   };
++  // On a phone, one who has not started is one line; a press opens the card.
++  if (label === 'phone') await page.locator('[data-not-started-line="910008"] > summary').click();
+   await page.locator('[data-live-tile="910008"]').first().getByRole('button').first().click();
+   const line = page.locator('[data-student-profile-drawer="910008"] [data-worth-a-conversation]').getByText(/^Nothing from/);
+   await line.waitFor({ timeout: 60000 });
+diff --git a/tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs b/tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs
+index 9ca953618..d3883c205 100644
+--- a/tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs
++++ b/tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs
+@@ -61,6 +61,8 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
+   const said = (await tile(left).innerText()).replace(/\s+/g, ' ');
+   check(/No assignment open/.test(said) && /Lesson 3: Elimination · 2 answered/.test(said), `${label}: ${nameOf(left)} worked and left: the tile says so`, said);
+   check(!/Not started|Has not started|Check the device/.test(said), `${label}: it does not say "Not started"`, said);
++  // On a phone, one who has not started is one line; a press opens the card.
++  if (label === 'phone') await page.locator(`[data-not-started-line="${never.id}"] > summary`).click();
+   const other = (await tile(never).innerText()).replace(/\s+/g, ' ');
+   check(/Not started/.test(other) && /Has not started/.test(other), `${label}: ${nameOf(never)}, who did not work, still reads "Not started"`, other);
+   await tile(left).scrollIntoViewIfNeeded();
+diff --git a/tests/browser/teacherWorkflow/morningAfterJourneys.mjs b/tests/browser/teacherWorkflow/morningAfterJourneys.mjs
+index 578c82257..aceed34a2 100644
+--- a/tests/browser/teacherWorkflow/morningAfterJourneys.mjs
++++ b/tests/browser/teacherWorkflow/morningAfterJourneys.mjs
+@@ -105,6 +105,10 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
+     await page.evaluate(openALesson);
+     await page.waitForTimeout(1500);
+     if (view === 'usual') {
++      // On a phone each of them is one line; a press opens the card.
++      const lines = room.locator('[data-not-started-line] > summary');
++      check(await lines.count() === (label.startsWith('phone') ? 8 : 0), `${label}: one line each on a phone, the whole card on a laptop`, String(await lines.count()));
++      for (const line of await lines.all()) await line.click();
+       const said = flat(await room.innerText());
+       check(/8 need a look/.test(said) && (said.match(/Has not started/g) || []).length === 8, `${label}: a lesson opens, and a student who has not started is somebody to see`, said.slice(0, 300));
+       check(!/Disconnected/.test(said), `${label}: yesterday's record is still not today's`, said.slice(0, 300));
+diff --git a/tests/browser/teacherWorkflow/notStartedIsOneLineJourneys.mjs b/tests/browser/teacherWorkflow/notStartedIsOneLineJourneys.mjs
+new file mode 100644
+index 000000000..b7407cd1f
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/notStartedIsOneLineJourneys.mjs
+@@ -0,0 +1,105 @@
++// ON A PHONE, ONE WHO HAS NOT STARTED IS ONE LINE (polish walk row 641).
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/notStartedIsOneLineJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// With 22 of 26 not started, the live room was 17 phone screens of one card, and
++// the students at work came after all of them. On a phone each is now one line,
++// and a press opens the same card. A raised hand, a student at work, the
++// projector's large tiles and a laptop keep the whole card. Both teacher views
++// draw the same room.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const flat = (text) => text.replace(/\s+/g, ' ').trim();
++const STORE = 'mm-teacher-workflow-harness-db-v1';
++
++for (const view of ['usual', 'new']) for (const [size, width, height] of [['phone', 390, 844], ['laptop', 1366, 768]]) {
++  const label = `${size}, ${view} view`;
++  const context = await newSchoolContext(browser, { viewport: { width, height } });
++  if (view === 'new') await context.addInitScript(() => localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'));
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${label}: page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1&presenceBeat=manual&p3StartMin=20`, { waitUntil: 'domcontentloaded', timeout: 180_000 });
++  if (view === 'new') await page.getByRole('button', { name: 'Live room', exact: true }).first().click({ timeout: 90_000 });
++  const tiles = page.locator('[data-live-tile]');
++  await tiles.first().waitFor({ state: 'attached', timeout: 90_000 });
++  await page.waitForFunction(() => Boolean(window.__mmHarnessStore));
++  await page.waitForTimeout(1500);
++
++  const db = await page.evaluate((key) => Object.fromEntries(JSON.parse(localStorage.getItem(key))), STORE);
++  const inClass = Object.keys(db).filter((where) => /^grades\/[^/]+$/.test(where) && db[where].classId === 'c-alg2-p3').map((where) => where.split('/')[1]);
++  const never = inClass.filter((id) => !db[`presence/${id}`]);
++  const working = inClass.filter((id) => db[`presence/${id}`]);
++  const line = (id) => page.locator(`[data-not-started-line="${id}"]`);
++  const lines = page.locator('[data-not-started-line]');
++  const tile = (id) => page.locator(`[data-live-tile="${id}"]`);
++  check(never.length >= 2 && working.length >= 1, `${label}: the made-up class has both kinds`, `${never.length} and ${working.length}`);
++  check(await tiles.count() === inClass.length, `${label}: every student is in the room`, `${await tiles.count()} of ${inClass.length}`);
++
++  if (size === 'laptop') {
++    check(await lines.count() === 0 && await tile(never[0]).isVisible(), `${label}: every student has the whole card`);
++    await context.close();
++    continue;
++  }
++
++  const [first, second] = never;
++  check(await lines.count() === never.length, `${label}: each student who has not started is one line`, `${await lines.count()} of ${never.length}`);
++  const box = await line(first).boundingBox();
++  check(box.height >= 44 && box.height <= 60, `${label}: a line is one line, and tall enough to press`, `${Math.round(box.height)}px`);
++  const said = flat(await line(first).locator('> summary').innerText());
++  check(/^\S.* Not started$/.test(said), `${label}: it says the name and "Not started"`, said);
++  check(!(await tile(first).isVisible()), `${label}: the card is folded away`);
++  check(await tile(working[0]).isVisible() && await line(working[0]).count() === 0, `${label}: a student at work keeps the whole card`);
++  const side = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
++  check(side <= 0, `${label}: nothing runs off the side`, `${side}px`);
++  await line(first).scrollIntoViewIfNeeded();
++  await shot(page, `lines-${view}`);
++
++  await line(first).locator('> summary').click();
++  const buttons = await tile(first).locator('button').allTextContents();
++  check(await tile(first).isVisible() && ['+ Points', 'Use this move', 'Watch Practice', 'Small-group candidate', 'Parent follow-up'].every((words) => buttons.includes(words)), `${label}: a press opens the card, with every button`, buttons.join(', '));
++  check(!(await tile(second).isVisible()), `${label}: and only that one`);
++  await line(second).locator('> summary').focus();
++  await page.keyboard.press('Enter');
++  check(await tile(second).isVisible(), `${label}: Enter opens one too`);
++  await shot(page, `opened-${view}`);
++
++  // Another student's record changes: what the teacher opened stays open.
++  const record = await page.evaluate((id) => window.__mmHarnessStore.get(`presence/${id}`), working[0]);
++  await page.evaluate(([id, live]) => window.__mmHarnessStore.set(`presence/${id}`, { ...live, answeredCount: 3 }), [working[0], record]);
++  await page.waitForTimeout(1200);
++  check(await tile(first).isVisible(), `${label}: the card stays open when the class moves`);
++
++  // They start, with a hand up: the whole card, at once, with nothing to press.
++  await page.evaluate(([id, live]) => window.__mmHarnessStore.set(`presence/${id}`, { ...live, studentId: id, helpRequestedAt: live.updatedAt }), [second, record]);
++  await page.waitForTimeout(1200);
++  check(await line(second).count() === 0 && /Hand raised/.test(flat(await tile(second).innerText())), `${label}: a raised hand is a whole card`, flat(await tile(second).innerText()));
++
++  await page.getByRole('button', { name: 'Large room tiles' }).click();
++  check(await lines.count() === 0 && await tile(first).isVisible(), `${label}: the large room tiles are as they were`);
++  await context.close();
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nOn a phone, one who has not started is one line, and a press opens the card.');
+diff --git a/tests/platform/livePresence.test.mjs b/tests/platform/livePresence.test.mjs
+index 93e96bb9c..13bf752e2 100644
+--- a/tests/platform/livePresence.test.mjs
++++ b/tests/platform/livePresence.test.mjs
+@@ -4,6 +4,7 @@ import {
+   buildLiveStatus, classifyLiveStudent, countQuestionStates, summarizeLiveClass,
+   LIVE_FLAGS, LIVE_SEVERITY, IDLE_AFTER_MS, OFFLINE_AFTER_MS,
+ } from '../../src/livePresence.js';
++import { onlyNotStarted } from '../../src/platform/teacher/onlyNotStarted.js';
+ 
+ const NOW = 1_700_000_000_000;
+ const student = (id, liveStatus) => ({ id, name: id, classPeriod: 'Period 1', liveStatus });
+@@ -234,3 +235,17 @@ test('encodeQuestionStates mirrors the attempt-policy statuses', async () => {
+   assert.equal(encodeQuestionStates(null, [0, 1]), '..');
+   assert.equal(encodeQuestionStates({}, []), '');
+ });
++
++// On a phone the live room draws such a student as one line (polish walk row 641); anybody else keeps the whole card.
++test('only "not started" is said of a student with no work, no hand up, no signal, and a lesson to open', () => {
++  const row = (liveStatus, extra = {}) => classifyLiveStudent({ ...student('s1', liveStatus), ...extra }, { nowValue: NOW });
++  const never = row(null);
++  assert.equal(onlyNotStarted(never), true);
++  assert.equal(onlyNotStarted({ ...never, flags: [], severity: LIVE_SEVERITY.OK }), true, 'in the first minutes, when it is no alarm, too');
++  assert.equal(onlyNotStarted(row(live())), false, 'one at work');
++  assert.equal(onlyNotStarted(row(live({ helpRequestedAt: NOW }))), false, 'a hand up');
++  assert.equal(onlyNotStarted({ ...never, flags: [...never.flags, LIVE_FLAGS.HELP_REQUESTED] }), false, 'anything else to say of them');
++  assert.equal(onlyNotStarted(never, { eventKey: 'review' }), false, 'an integrity signal to look at');
++  assert.equal(onlyNotStarted(row(null, { leftRow: { leftLesson: { answered: 2 } } })), false, 'worked and left');
++  assert.equal(onlyNotStarted({ ...never, nothingOpen: true, flags: [] }), false, 'nothing for them to open');
++});
+-- 
+2.43.0
+
+
+From a00aee547f08989a2d7ee763018271a843d377ed Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 19:14:11 +0000
+Subject: [PATCH 2/2] Switch ledger: row 641
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ .../src/components/teacher/LiveClassMonitor.jsx.json      | 8 +++++++-
+ .../src/platform/teacher/onlyNotStarted.js.json           | 3 +++
+ 2 files changed, 10 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/onlyNotStarted.js.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+index 20c0275df..30b0f4eca 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"06d059b1dd5d3a4d","at":"+46","box":"a","what":"On a phone, a student whose only flag is Not started is one line in the live room, and a press opens the card; owner Q504 (notes/not-started-is-one-line.md)"},
+ {"key":"072b30bb5d803316","at":"+89","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
+ {"key":"0d60e0265ac5e730","at":"+793,3","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+ {"key":"111fc4b2da24b982","at":"+1185","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+@@ -6,6 +7,7 @@
+ {"key":"366f7f20a767daa4","at":"+966","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"5032d54482619e44","at":"+211,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"53331d24f5cb7ac6","at":"+292","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"5754425b357b53c9","at":"+1436","box":"a","what":"On a phone, a student whose only flag is Not started is one line in the live room, and a press opens the card; owner Q504 (notes/not-started-is-one-line.md)"},
+ {"key":"58e3de29c58efca5","at":"+201","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
+ {"key":"5b59f6775efc3bff","at":"+1347","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
+ {"key":"5e4bd06e669a6a85","at":"+263","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
+@@ -16,11 +18,15 @@
+ {"key":"8f21e9c6b1796d39","at":"+51","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
+ {"key":"92d910496e3c266d","at":"+297","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+ {"key":"9db34a0767689684","at":"+25","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
++{"key":"9e8479212e707954","at":"+372,15","box":"a","what":"On a phone, a student whose only flag is Not started is one line in the live room, and a press opens the card; owner Q504 (notes/not-started-is-one-line.md)"},
+ {"key":"b1b2867ba4012653","at":"+969","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"b69ee5a39e4e5b8d","at":"+1184,2","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+ {"key":"b8ebf6ed746e50a8","at":"+32","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"bace551b06650263","at":"+660","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
+ {"key":"d4e99076ac726b34","at":"+791,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"db020f08cc4bad4a","at":"+237","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+-{"key":"f65331e95341afd3","at":"+1257","box":"c","what":"Hands the attendance panel the same button style"}
++{"key":"e7a31b776e99e773","at":"+22","box":"a","what":"On a phone, a student whose only flag is Not started is one line in the live room, and a press opens the card; owner Q504 (notes/not-started-is-one-line.md)"},
++{"key":"e7efc9063bcdd9b0","at":"+1453","box":"a","what":"On a phone, a student whose only flag is Not started is one line in the live room, and a press opens the card; owner Q504 (notes/not-started-is-one-line.md)"},
++{"key":"f65331e95341afd3","at":"+1257","box":"c","what":"Hands the attendance panel the same button style"},
++{"key":"fa14c11cc048f0d2","at":"+635","box":"a","what":"On a phone, a student whose only flag is Not started is one line in the live room, and a press opens the card; owner Q504 (notes/not-started-is-one-line.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/onlyNotStarted.js.json b/docs/plans/switch-ledger/src/platform/teacher/onlyNotStarted.js.json
+new file mode 100644
+index 000000000..d613ac71b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/onlyNotStarted.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"bbd2cd5d563ccb4f","at":"+1,8 (added)","box":"a","what":"On a phone, a student whose only flag is Not started is one line in the live room, and a press opens the card; owner Q504 (notes/not-started-is-one-line.md)"}
++]
+-- 
+2.43.0
+

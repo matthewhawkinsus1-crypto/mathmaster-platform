@@ -1,0 +1,4711 @@
+From 7735b4a6877cb669bb80404c1918f5beb013fd90 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 19:14:33 +0000
+Subject: [PATCH 1/2] Data displays as given material, switched off, and the 21
+ questions that read one
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ ...2-11-what-changes-with-every-switch-off.md |    2 +
+ .../switch-ledger/notes/grades-6-8-tools.md   |    4 +
+ drafts/data-displays/grade6.json              | 1772 ++++++++++++++++
+ drafts/data-displays/grade7.json              | 1778 +++++++++++++++++
+ functions/lib/mathPath.js                     |   49 +-
+ functions/shared/dataDisplay.mjs              |  162 ++
+ functions/shared/dataDisplaySwitch.mjs        |   13 +
+ functions/shared/pathQuestionQuality.mjs      |    2 +
+ src/components/student/DataDisplay.jsx        |  242 +++
+ .../student/PathQuestionStimulus.jsx          |   19 +
+ .../platform/forcedColorsStylesheet.test.mjs  |    1 +
+ tests/platform/pathDataDisplays.test.mjs      |  371 ++++
+ vite.config.js                                |    3 +
+ 13 files changed, 4414 insertions(+), 4 deletions(-)
+ create mode 100644 drafts/data-displays/grade6.json
+ create mode 100644 drafts/data-displays/grade7.json
+ create mode 100644 functions/shared/dataDisplay.mjs
+ create mode 100644 functions/shared/dataDisplaySwitch.mjs
+ create mode 100644 src/components/student/DataDisplay.jsx
+ create mode 100644 tests/platform/pathDataDisplays.test.mjs
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 9751a46da..06f9d607e 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -171,6 +171,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
+ | `PLANE_SPACE` | `functions/shared/learningDesignSwitches.mjs` (Plane Space, "Build it" and "Turn the planes", `docs/plans/2026-12-22-tools-reimagined.md` concept 1, the owner's yes of 22 December 2026; the build defines `globalThis.__PLANE_SPACE__` from it, `vite.config.js`) | off | register the `planeSpace` tool for Algebra II (the student builds three planes, or turns a system's planes by row moves; the server works out how the planes meet, or replays the moves, in exact whole-number arithmetic; no stored answer) | `planeSpaceSwitch.test.mjs` (the build's value is the constant; registered nowhere; a Plane Space item cannot be validated, and ingestion holds one as `plane-space-off`; nothing an off build must drop runs at import); off, the built app is byte for byte the build without the tool (783 files, `diff -r` of two fixed-stamp builds, `docs/plans/switch-ledger/notes/build-plane-space.md`) |
+ | `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` | `functions/shared/toolMath/planeSpace/planeSpaceMath.mjs` (the owner's Q226: Plane Space stays out of exit tickets and every other graded check with one try until its words for a screen reader have been judged fit for that; read by Pre-Flight, `src/platform/preflight/planeSpacePreflight.js`, and only when `PLANE_SPACE` is on) | off | let Pre-Flight pass a Plane Space item in a section with one try (an exit ticket, a quiz, a test, a warm-up or exit ticket that Section Recovery can bring back); the tool's declared `supportsAssessmentMode` is held equal to it | `planeSpaceTeacherSide.test.mjs` (off, Pre-Flight refuses the item in every one-try role, in every variant and under an unknown role word; the declared capability equals the constant; Pre-Flight does not import the capability file). With `PLANE_SPACE` off nothing reads it: `planeSpaceTeacherSideOff.test.mjs`, and the built app is main's file for file |
++| `PATH_DATA_DISPLAYS` | `functions/shared/dataDisplaySwitch.mjs` (the build defines `globalThis.__PATH_DATA_DISPLAYS__` from it, `vite.config.js`) | off | a My Math Path question may carry a drawn dot plot, box plot, histogram, bar graph or stem-and-leaf plot, once the server has checked its numbers; off, the server refuses such a question and no bank holds one | `pathDataDisplays.test.mjs` |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+ | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
+ | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+@@ -200,6 +201,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `firestore.rules` | `outsideIds/{key}`: no browser reads or writes (round 28) | (c) | A new collection, closed: `tests/rules/outsideIdsRules.test.mjs` |
+ | `firestore.rules` | `schools/{schoolId}`: no browser reads or writes (round 30) | (c) | A new collection, closed: `tests/rules/schoolsRules.test.mjs` |
+ | `vite.config.js` | one `define` entry, `globalThis.__NEW_STUDENT_VIEW__` from `NEW_STUDENT_VIEW`, and its import (the student view build, slice 1a) | (b) | Off, the build is byte for byte `main`'s (`diff -r` of two exact builds); `newStudentViewFold.test.mjs` |
++| `vite.config.js` | one `define` entry, `globalThis.__PATH_DATA_DISPLAYS__` from `PATH_DATA_DISPLAYS`, and its import | (b) | Off, the build is byte for byte the one without it (two exact builds); `pathDataDisplays.test.mjs` |
+ | `firestore.indexes.json`, `storage.rules`, `firebase.json` | none | | |
+ | `package.json` | scripts only (the district emulator suites, the outside-ids, two-district jobs, schools and teacher-tokens emulator suites, `budget:exact`, `ledger:switches`); no dependency added or changed | (c) | `integrationSuiteCoverage.test.mjs` |
+ | `functions/package-lock.json`, `functions-path-admin/package-lock.json` | the server dependency patches, lock files only | (a) 34 | `docs/security/dependency-advisories-2026-12-10.md` |
+diff --git a/docs/plans/switch-ledger/notes/grades-6-8-tools.md b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
+index cb5027da5..227d768cb 100644
+--- a/docs/plans/switch-ledger/notes/grades-6-8-tools.md
++++ b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
+@@ -3,3 +3,7 @@
+ - **Under `functions/seeds/pathQuestionBank/`: box (a).** Q29, the owner's yes of 20 December 2026 to the first batch of grade 6 to 8 questions. 8 questions are rewritten and 17 are new. No change to marking and no switch. Deploying it shows a student nothing: questions are read from the stored bank, which changes only when a course Path release is published. `tests/platform/gradesSixToEightFirstBatch.test.mjs` works out every answer again and gives it to the real server grader.
+ - **`src/tools/graphing2/Graphing2.jsx` and `functions/shared/pathGraphingGrading.mjs`: box (a).** The seven graph questions tell a story and ask for the line, so finding the slope is the question. They carry `storyHints`: the server passes it on, and the tool's hints and directions then speak of the story and never state the slope or the equation. No other question has the field, so every other question keeps the words it had.
+ - **`src/platform/path/pathReleaseManifest.generated.js`: box (c).** The Path release identity and build time, written by `npm run release:path:build` because the bank changed. Only the administrator's release panel reads it. `tests/platform/pathReleaseV2Artifact.test.mjs` holds it to the seeds.
++
++# GRADES-6-8-DATA-DISPLAYS: the boxes
++
++- **All of it: box (b), behind `PATH_DATA_DISPLAYS`, which is false.** `functions/lib/mathPath.js` refuses a question that carries a display while it is off, and serves every other question as before. In the browser the switch is written in at build time (`vite.config.js`), so the drawing file is not built at all. `tests/platform/pathDataDisplays.test.mjs` checks both sides. The 21 questions wait in `drafts/data-displays/`.
+diff --git a/drafts/data-displays/grade6.json b/drafts/data-displays/grade6.json
+new file mode 100644
+index 000000000..d2b9e04dd
+--- /dev/null
++++ b/drafts/data-displays/grade6.json
+@@ -0,0 +1,1772 @@
++{
++  "documents": [
++    {
++      "id": "mm_gen_6_6_12D_percent-bar-largest",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.12D"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.12D:gen-percent-bar-largest",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.12D",
++      "taskType": "interpretation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Students at one school voted for a shirt design. Which design got the most votes? What percent voted for it?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "barGraph",
++          "axisLabel": "Design",
++          "valueLabel": "Percent of students",
++          "max": 60,
++          "step": 10,
++          "percent": true,
++          "bars": [
++            {
++              "label": "1",
++              "value": "{{v1}}"
++            },
++            {
++              "label": "2",
++              "value": "{{v2}}"
++            },
++            {
++              "label": "3",
++              "value": "{{v3}}"
++            },
++            {
++              "label": "4",
++              "value": "{{v4}}"
++            }
++          ]
++        }
++      },
++      "choices": [
++        {
++          "id": "tallest",
++          "label": "Design {{w}}"
++        },
++        {
++          "id": "other1",
++          "label": "Design {{o1}}"
++        },
++        {
++          "id": "other2",
++          "label": "Design {{o2}}"
++        },
++        {
++          "id": "other3",
++          "label": "Design {{o3}}"
++        }
++      ],
++      "responseFields": [
++        {
++          "id": "design",
++          "label": "Design with the most votes",
++          "inputProfile": "choice",
++          "expected": "tallest"
++        },
++        {
++          "id": "percent",
++          "label": "Percent who voted for it",
++          "inputProfile": "number",
++          "expected": "{{t}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "The tallest bar shows the design with the most votes.",
++        "reasoning": [
++          "Find the tallest bar.",
++          "Go across from its top to the scale. It reads ${{t}}\\%$."
++        ],
++        "answerSummary": "Design {{w}} got ${{t}}\\%$ of the votes."
++      },
++      "attemptFeedback": [
++        "Compare the tops of the bars, not the words under them."
++      ],
++      "supportHints": [
++        "Which bar is tallest? Go across from its top to the scale."
++      ],
++      "generator": {
++        "parameters": {
++          "w": {
++            "type": "int",
++            "min": 1,
++            "max": 4
++          },
++          "tt": {
++            "type": "choice",
++            "values": [
++              40,
++              45,
++              50
++            ]
++          },
++          "xx": {
++            "type": "int",
++            "min": 2,
++            "max": 7
++          },
++          "yy": {
++            "type": "int",
++            "min": 2,
++            "max": 7
++          }
++        },
++        "derived": {
++          "t": "tt",
++          "x": "5*xx",
++          "y": "5*yy",
++          "z": "100-t-x-y",
++          "v1": "(w==1)*t+(w!=1)*x",
++          "v2": "(w==2)*t+(w!=2)*y",
++          "v3": "(w==3)*t+(w!=3)*z",
++          "v4": "(w==4)*t+(w==1)*x+(w==2)*y+(w==3)*z",
++          "o1": "(w+1-1)%4+1",
++          "o2": "(w+2-1)%4+1",
++          "o3": "(w+3-1)%4+1"
++        },
++        "constraints": [
++          "z >= 10",
++          "z < t",
++          "x < t",
++          "y < t"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_6_6_12D_mode",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.12D"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.12D:gen-mode",
++      "familyVersion": 3,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 1,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.12D",
++      "taskType": "interpretation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Each student voted for one poster. Which poster is the mode? How many students voted in all?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "barGraph",
++          "axisLabel": "Poster",
++          "valueLabel": "Number of students",
++          "max": 12,
++          "step": 1,
++          "bars": [
++            {
++              "label": "1",
++              "value": "{{v1}}"
++            },
++            {
++              "label": "2",
++              "value": "{{v2}}"
++            },
++            {
++              "label": "3",
++              "value": "{{v3}}"
++            },
++            {
++              "label": "4",
++              "value": "{{v4}}"
++            }
++          ]
++        }
++      },
++      "choices": [
++        {
++          "id": "tallest",
++          "label": "Poster {{w}}"
++        },
++        {
++          "id": "other1",
++          "label": "Poster {{o1}}"
++        },
++        {
++          "id": "other2",
++          "label": "Poster {{o2}}"
++        },
++        {
++          "id": "other3",
++          "label": "Poster {{o3}}"
++        }
++      ],
++      "responseFields": [
++        {
++          "id": "mode",
++          "label": "The mode",
++          "inputProfile": "choice",
++          "expected": "tallest"
++        },
++        {
++          "id": "total",
++          "label": "Students who voted",
++          "inputProfile": "number",
++          "expected": "{{total}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "The mode is the group with the most votes.",
++        "reasoning": [
++          "The tallest bar is the mode.",
++          "Add all four bars: ${{v1}}+{{v2}}+{{v3}}+{{v4}}={{total}}$."
++        ],
++        "answerSummary": "The mode is Poster {{w}}. ${{total}}$ students voted."
++      },
++      "attemptFeedback": [
++        "The mode is a poster. The total counts every bar."
++      ],
++      "supportHints": [
++        "The mode has the most votes. For the total, add all the bars."
++      ],
++      "generator": {
++        "parameters": {
++          "w": {
++            "type": "int",
++            "min": 1,
++            "max": 4
++          },
++          "t": {
++            "type": "int",
++            "min": 9,
++            "max": 12
++          },
++          "x": {
++            "type": "int",
++            "min": 2,
++            "max": 8
++          },
++          "y": {
++            "type": "int",
++            "min": 2,
++            "max": 8
++          },
++          "z": {
++            "type": "int",
++            "min": 2,
++            "max": 8
++          }
++        },
++        "derived": {
++          "v1": "(w==1)*t+(w!=1)*x",
++          "v2": "(w==2)*t+(w!=2)*y",
++          "v3": "(w==3)*t+(w!=3)*z",
++          "v4": "(w==4)*t+(w==1)*x+(w==2)*y+(w==3)*z",
++          "total": "v1+v2+v3+v4",
++          "o1": "(w+1-1)%4+1",
++          "o2": "(w+2-1)%4+1",
++          "o3": "(w+3-1)%4+1"
++        },
++        "constraints": [
++          "x != y",
++          "y != z",
++          "x != z"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_6_6_12D_relative-frequency",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.12D"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.12D:gen-relative-frequency",
++      "familyVersion": 3,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.12D",
++      "taskType": "procedural",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Each student named one favorite pet. What percent of the students named a dog?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "barGraph",
++          "axisLabel": "Favorite pet",
++          "valueLabel": "Number of students",
++          "max": 12,
++          "step": 1,
++          "bars": [
++            {
++              "label": "Dog",
++              "value": "{{v1}}"
++            },
++            {
++              "label": "Cat",
++              "value": "{{v2}}"
++            },
++            {
++              "label": "Fish",
++              "value": "{{v3}}"
++            },
++            {
++              "label": "Bird",
++              "value": "{{v4}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Percent who named a dog",
++          "inputProfile": "number",
++          "expected": "{{pct}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Compare the dog bar with all the students.",
++        "reasoning": [
++          "There are ${{v1}}+{{v2}}+{{v3}}+{{v4}}={{total}}$ students in all.",
++          "${{v1}}$ of ${{total}}$ is the same as ${{pct}}$ of $100$."
++        ],
++        "answerSummary": "${{pct}}\\%$"
++      },
++      "attemptFeedback": [
++        "The bar gives a number of students, not a percent."
++      ],
++      "supportHints": [
++        "How many students are there in all? Write the dog bar as a part of 100."
++      ],
++      "generator": {
++        "parameters": {
++          "total": {
++            "type": "choice",
++            "values": [
++              20,
++              25
++            ]
++          },
++          "v1": {
++            "type": "int",
++            "min": 3,
++            "max": 12
++          },
++          "v2": {
++            "type": "int",
++            "min": 2,
++            "max": 9
++          },
++          "v3": {
++            "type": "int",
++            "min": 1,
++            "max": 8
++          }
++        },
++        "derived": {
++          "v4": "total-v1-v2-v3",
++          "pct": "v1*100/total"
++        },
++        "constraints": [
++          "v4 >= 1",
++          "v4 <= 9"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_6_6_12D_category-count-from-percent",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.12D"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.12D:gen-category-count-from-percent",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.12D",
++      "taskType": "procedural",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "The graph shows how ${{n}}$ students get to school. How many of them ride the bus?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "barGraph",
++          "axisLabel": "Way to school",
++          "valueLabel": "Percent of students",
++          "max": 60,
++          "step": 10,
++          "percent": true,
++          "bars": [
++            {
++              "label": "Car",
++              "value": "{{v1}}"
++            },
++            {
++              "label": "Bus",
++              "value": "{{v2}}"
++            },
++            {
++              "label": "Walk",
++              "value": "{{v3}}"
++            },
++            {
++              "label": "Bike",
++              "value": "{{v4}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Students who ride the bus",
++          "inputProfile": "number",
++          "expected": "{{ans}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Read the bus percent. Then find that percent of all the students.",
++        "reasoning": [
++          "The bus bar reads ${{v2}}\\%$.",
++          "${{v2}}\\%$ of ${{n}}$ is ${{ans}}$."
++        ],
++        "answerSummary": "${{ans}}$ students"
++      },
++      "attemptFeedback": [
++        "The bar shows a percent. The question asks for a number of students."
++      ],
++      "supportHints": [
++        "Read the bus percent first. What is $10\\%$ of ${{n}}$?"
++      ],
++      "generator": {
++        "parameters": {
++          "n": {
++            "type": "choice",
++            "values": [
++              40,
++              50,
++              60,
++              80,
++              120,
++              200
++            ]
++          },
++          "b": {
++            "type": "int",
++            "min": 2,
++            "max": 5
++          },
++          "c": {
++            "type": "int",
++            "min": 1,
++            "max": 4
++          },
++          "k": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          }
++        },
++        "derived": {
++          "v2": "10*b",
++          "v1": "10*c",
++          "v3": "10*k",
++          "v4": "100-v1-v2-v3",
++          "ans": "n*b/10"
++        },
++        "constraints": [
++          "v4 >= 10",
++          "v4 <= 60",
++          "v4 != v2"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_6_6_13A_dotplot-mode",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.13A"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.13A:gen-dotplot-mode",
++      "familyVersion": 3,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 1,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.13A",
++      "taskType": "interpretation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Each dot is one student. Which number of books was read by the most students?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "dotPlot",
++          "axisLabel": "Books read",
++          "min": 1,
++          "max": 7,
++          "step": 1,
++          "groups": [
++            {
++              "counts": [
++                {
++                  "value": 1,
++                  "count": "{{c1}}"
++                },
++                {
++                  "value": 2,
++                  "count": "{{c2}}"
++                },
++                {
++                  "value": 3,
++                  "count": "{{c3}}"
++                },
++                {
++                  "value": 4,
++                  "count": "{{c4}}"
++                },
++                {
++                  "value": 5,
++                  "count": "{{c5}}"
++                },
++                {
++                  "value": 6,
++                  "count": "{{c6}}"
++                },
++                {
++                  "value": 7,
++                  "count": "{{c7}}"
++                }
++              ]
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Number of books",
++          "inputProfile": "number",
++          "expected": "{{m}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "The tallest stack of dots shows the number read most.",
++        "reasoning": [
++          "The tallest stack is above ${{m}}$.",
++          "So ${{m}}$ books is the mode."
++        ],
++        "answerSummary": "${{m}}$ books"
++      },
++      "attemptFeedback": [
++        "Give the number under the stack, not the number of dots."
++      ],
++      "supportHints": [
++        "Find the tallest stack. What number is under it?"
++      ],
++      "generator": {
++        "parameters": {
++          "m": {
++            "type": "int",
++            "min": 1,
++            "max": 7
++          },
++          "t": {
++            "type": "int",
++            "min": 8,
++            "max": 9
++          },
++          "d1": {
++            "type": "int",
++            "min": 0,
++            "max": 5
++          },
++          "d2": {
++            "type": "int",
++            "min": 0,
++            "max": 5
++          },
++          "d3": {
++            "type": "int",
++            "min": 0,
++            "max": 5
++          },
++          "d4": {
++            "type": "int",
++            "min": 0,
++            "max": 5
++          },
++          "d5": {
++            "type": "int",
++            "min": 0,
++            "max": 5
++          },
++          "d6": {
++            "type": "int",
++            "min": 0,
++            "max": 5
++          },
++          "d7": {
++            "type": "int",
++            "min": 0,
++            "max": 5
++          }
++        },
++        "derived": {
++          "c1": "(m==1)*t+(m!=1)*d1",
++          "c2": "(m==2)*t+(m!=2)*d2",
++          "c3": "(m==3)*t+(m!=3)*d3",
++          "c4": "(m==4)*t+(m!=4)*d4",
++          "c5": "(m==5)*t+(m!=5)*d5",
++          "c6": "(m==6)*t+(m!=6)*d6",
++          "c7": "(m==7)*t+(m!=7)*d7"
++        }
++      }
++    },
++    {
++      "id": "mm_gen_6_6_13A_dotplot-at-least",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.13A"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.13A:gen-dotplot-at-least",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.13A",
++      "taskType": "interpretation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Each dot is one student. How many students read ${{k}}$ or more books?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "dotPlot",
++          "axisLabel": "Books read",
++          "min": 1,
++          "max": 7,
++          "step": 1,
++          "groups": [
++            {
++              "counts": [
++                {
++                  "value": 1,
++                  "count": "{{c1}}"
++                },
++                {
++                  "value": 2,
++                  "count": "{{c2}}"
++                },
++                {
++                  "value": 3,
++                  "count": "{{c3}}"
++                },
++                {
++                  "value": 4,
++                  "count": "{{c4}}"
++                },
++                {
++                  "value": 5,
++                  "count": "{{c5}}"
++                },
++                {
++                  "value": 6,
++                  "count": "{{c6}}"
++                },
++                {
++                  "value": 7,
++                  "count": "{{c7}}"
++                }
++              ]
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Number of students",
++          "inputProfile": "number",
++          "expected": "{{ans}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Count the dots above ${{k}}$ and above every greater number.",
++        "reasoning": [
++          "Start at the stack above ${{k}}$. Count each dot from there to the right.",
++          "There are ${{ans}}$ dots."
++        ],
++        "answerSummary": "${{ans}}$ students"
++      },
++      "attemptFeedback": [
++        "Count dots, and count the stack above ${{k}}$ too."
++      ],
++      "supportHints": [
++        "Each dot is one student. Does \"or more\" count the stack above ${{k}}$?"
++      ],
++      "generator": {
++        "parameters": {
++          "k": {
++            "type": "int",
++            "min": 3,
++            "max": 6
++          },
++          "c1": {
++            "type": "int",
++            "min": 1,
++            "max": 5
++          },
++          "c2": {
++            "type": "int",
++            "min": 1,
++            "max": 5
++          },
++          "c3": {
++            "type": "int",
++            "min": 1,
++            "max": 5
++          },
++          "c4": {
++            "type": "int",
++            "min": 1,
++            "max": 5
++          },
++          "c5": {
++            "type": "int",
++            "min": 1,
++            "max": 5
++          },
++          "c6": {
++            "type": "int",
++            "min": 1,
++            "max": 5
++          },
++          "c7": {
++            "type": "int",
++            "min": 1,
++            "max": 5
++          }
++        },
++        "derived": {
++          "ans": "(1>=k)*c1+(2>=k)*c2+(3>=k)*c3+(4>=k)*c4+(5>=k)*c5+(6>=k)*c6+(7>=k)*c7"
++        },
++        "constraints": [
++          "ans != c3",
++          "ans != c4",
++          "ans != c5",
++          "ans != c6"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_6_6_13A_histogram-total",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.13A"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.13A:gen-histogram-total",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 1,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.13A",
++      "taskType": "interpretation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "The graph shows how long some students read last night. How many students are in the data?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "histogram",
++          "axisLabel": "Minutes",
++          "valueLabel": "Number of students",
++          "max": 10,
++          "step": 1,
++          "bins": [
++            {
++              "from": 0,
++              "to": 9,
++              "count": "{{b1}}"
++            },
++            {
++              "from": 10,
++              "to": 19,
++              "count": "{{b2}}"
++            },
++            {
++              "from": 20,
++              "to": 29,
++              "count": "{{b3}}"
++            },
++            {
++              "from": 30,
++              "to": 39,
++              "count": "{{b4}}"
++            },
++            {
++              "from": 40,
++              "to": 49,
++              "count": "{{b5}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Number of students",
++          "inputProfile": "number",
++          "expected": "{{ans}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Each bar counts the students in one group of times.",
++        "reasoning": [
++          "Read each bar. Then add.",
++          "${{b1}}+{{b2}}+{{b3}}+{{b4}}+{{b5}}={{ans}}$."
++        ],
++        "answerSummary": "${{ans}}$ students"
++      },
++      "attemptFeedback": [
++        "Use the height of every bar, not the number of bars."
++      ],
++      "supportHints": [
++        "What does the height of one bar count? Add the heights."
++      ],
++      "generator": {
++        "parameters": {
++          "b1": {
++            "type": "int",
++            "min": 1,
++            "max": 9
++          },
++          "b2": {
++            "type": "int",
++            "min": 1,
++            "max": 9
++          },
++          "b3": {
++            "type": "int",
++            "min": 1,
++            "max": 9
++          },
++          "b4": {
++            "type": "int",
++            "min": 1,
++            "max": 9
++          },
++          "b5": {
++            "type": "int",
++            "min": 1,
++            "max": 9
++          }
++        },
++        "derived": {
++          "ans": "b1+b2+b3+b4+b5"
++        },
++        "constraints": [
++          "ans != 5"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_6_6_13A_histogram-at-least",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.13A"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.13A:gen-histogram-at-least",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.13A",
++      "taskType": "interpretation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "The graph shows how long some students read last night. How many read for ${{cut}}$ minutes or more?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "histogram",
++          "axisLabel": "Minutes",
++          "valueLabel": "Number of students",
++          "max": 10,
++          "step": 1,
++          "bins": [
++            {
++              "from": 0,
++              "to": 9,
++              "count": "{{b1}}"
++            },
++            {
++              "from": 10,
++              "to": 19,
++              "count": "{{b2}}"
++            },
++            {
++              "from": 20,
++              "to": 29,
++              "count": "{{b3}}"
++            },
++            {
++              "from": 30,
++              "to": 39,
++              "count": "{{b4}}"
++            },
++            {
++              "from": 40,
++              "to": 49,
++              "count": "{{b5}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Number of students",
++          "inputProfile": "number",
++          "expected": "{{ans}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Add the bars that start at ${{cut}}$ or later.",
++        "reasoning": [
++          "Find the bar that starts at ${{cut}}$ minutes.",
++          "Add that bar and every bar to its right. The sum is ${{ans}}$."
++        ],
++        "answerSummary": "${{ans}}$ students"
++      },
++      "attemptFeedback": [
++        "Add the heights of the bars you need. Leave out shorter times."
++      ],
++      "supportHints": [
++        "Which bar starts at ${{cut}}$ minutes? Which bars show longer times?"
++      ],
++      "generator": {
++        "parameters": {
++          "k": {
++            "type": "int",
++            "min": 2,
++            "max": 4
++          },
++          "b1": {
++            "type": "int",
++            "min": 1,
++            "max": 9
++          },
++          "b2": {
++            "type": "int",
++            "min": 1,
++            "max": 9
++          },
++          "b3": {
++            "type": "int",
++            "min": 1,
++            "max": 9
++          },
++          "b4": {
++            "type": "int",
++            "min": 1,
++            "max": 9
++          },
++          "b5": {
++            "type": "int",
++            "min": 1,
++            "max": 9
++          }
++        },
++        "derived": {
++          "cut": "10*(k-1)",
++          "ans": "(1>=k)*b1+(2>=k)*b2+(3>=k)*b3+(4>=k)*b4+(5>=k)*b5"
++        }
++      }
++    },
++    {
++      "id": "mm_gen_6_6_13A_boxplot-iqr",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.13A"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.13A:gen-boxplot-iqr",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.13A",
++      "taskType": "procedural",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "The box plot shows the heights of some plants. What is the interquartile range (IQR)?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "boxPlot",
++          "axisLabel": "Height in centimeters",
++          "min": 0,
++          "max": 60,
++          "step": 5,
++          "groups": [
++            {
++              "low": "{{low}}",
++              "q1": "{{q1}}",
++              "median": "{{median}}",
++              "q3": "{{q3}}",
++              "high": "{{high}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "IQR, in centimeters",
++          "inputProfile": "number",
++          "expected": "{{ans}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "The IQR is the length of the box.",
++        "reasoning": [
++          "The box starts at ${{q1}}$ and ends at ${{q3}}$.",
++          "${{q3}}-{{q1}}={{ans}}$."
++        ],
++        "answerSummary": "${{ans}}$ centimeters"
++      },
++      "attemptFeedback": [
++        "Use the two ends of the box, not the ends of the lines."
++      ],
++      "supportHints": [
++        "The IQR is how long the box is. Where does it start and end?"
++      ],
++      "generator": {
++        "parameters": {
++          "l": {
++            "type": "int",
++            "min": 0,
++            "max": 4
++          },
++          "s1": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "s2": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "s3": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "s4": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          }
++        },
++        "derived": {
++          "low": "5*l",
++          "q1": "low+5*s1",
++          "median": "q1+5*s2",
++          "q3": "median+5*s3",
++          "high": "q3+5*s4",
++          "ans": "q3-q1"
++        },
++        "constraints": [
++          "high <= 60"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_6_6_13A_boxplot-part",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.13A"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.13A:gen-boxplot-part",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.13A",
++      "taskType": "interpretation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "The box plot shows the high temperature on many days. About what percent of the days were warmer than ${{v}}$ degrees?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "boxPlot",
++          "axisLabel": "Temperature in degrees",
++          "min": 40,
++          "max": 100,
++          "step": 5,
++          "groups": [
++            {
++              "low": "{{low}}",
++              "q1": "{{q1}}",
++              "median": "{{median}}",
++              "q3": "{{q3}}",
++              "high": "{{high}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Percent of the days",
++          "inputProfile": "number",
++          "expected": "{{ans}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Each of the four parts of a box plot holds about $25\\%$ of the data.",
++        "reasoning": [
++          "${{v}}$ is one of the lines of the box.",
++          "About ${{ans}}\\%$ of the data is to the right of it."
++        ],
++        "answerSummary": "About ${{ans}}\\%$"
++      },
++      "attemptFeedback": [
++        "A longer part does not hold more days. Count the parts."
++      ],
++      "supportHints": [
++        "A box plot has four parts. About what percent is in each one?"
++      ],
++      "generator": {
++        "parameters": {
++          "w": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "l": {
++            "type": "int",
++            "min": 0,
++            "max": 4
++          },
++          "s1": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "s2": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "s3": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "s4": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          }
++        },
++        "derived": {
++          "low": "40+5*l",
++          "q1": "low+5*s1",
++          "median": "q1+5*s2",
++          "q3": "median+5*s3",
++          "high": "q3+5*s4",
++          "v": "(w==1)*q1+(w==2)*median+(w==3)*q3",
++          "ans": "100-25*w"
++        },
++        "constraints": [
++          "high <= 100"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_6_6_13A_boxplot-center-compare",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.13A"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.13A:gen-boxplot-center-compare",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.13A",
++      "taskType": "interpretation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Two classes took the same quiz. Which class has the greater median? How much greater is it?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "boxPlot",
++          "axisLabel": "Quiz score",
++          "min": 0,
++          "max": 60,
++          "step": 5,
++          "groups": [
++            {
++              "label": "Class 1",
++              "low": "{{alow}}",
++              "q1": "{{aq1}}",
++              "median": "{{amedian}}",
++              "q3": "{{aq3}}",
++              "high": "{{ahigh}}"
++            },
++            {
++              "label": "Class 2",
++              "low": "{{blow}}",
++              "q1": "{{bq1}}",
++              "median": "{{bmedian}}",
++              "q3": "{{bq3}}",
++              "high": "{{bhigh}}"
++            }
++          ]
++        }
++      },
++      "choices": [
++        {
++          "id": "greater",
++          "label": "Class {{w}}"
++        },
++        {
++          "id": "other",
++          "label": "Class {{o}}"
++        }
++      ],
++      "responseFields": [
++        {
++          "id": "group",
++          "label": "Class with the greater median",
++          "inputProfile": "choice",
++          "expected": "greater"
++        },
++        {
++          "id": "gap",
++          "label": "How much greater",
++          "inputProfile": "number",
++          "expected": "{{gap}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "The line inside the box marks the median.",
++        "reasoning": [
++          "Class 1 has a median of ${{amedian}}$. Class 2 has a median of ${{bmedian}}$.",
++          "They are ${{gap}}$ apart."
++        ],
++        "answerSummary": "The medians are ${{gap}}$ points apart."
++      },
++      "attemptFeedback": [
++        "Read the line inside each box, not the end of the box."
++      ],
++      "supportHints": [
++        "Which line in a box plot marks the median?"
++      ],
++      "generator": {
++        "parameters": {
++          "al": {
++            "type": "int",
++            "min": 0,
++            "max": 5
++          },
++          "bl": {
++            "type": "int",
++            "min": 0,
++            "max": 5
++          },
++          "as1": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "as2": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "as3": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "as4": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "bs1": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "bs2": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "bs3": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "bs4": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          }
++        },
++        "derived": {
++          "alow": "5*al",
++          "blow": "5*bl",
++          "aq1": "alow+5*as1",
++          "amedian": "aq1+5*as2",
++          "aq3": "amedian+5*as3",
++          "ahigh": "aq3+5*as4",
++          "bq1": "blow+5*bs1",
++          "bmedian": "bq1+5*bs2",
++          "bq3": "bmedian+5*bs3",
++          "bhigh": "bq3+5*bs4",
++          "gap": "abs(amedian-bmedian)",
++          "w": "1+(bmedian>amedian)",
++          "o": "3-w"
++        },
++        "constraints": [
++          "ahigh <= 60",
++          "bhigh <= 60",
++          "gap > 0",
++          "gap != abs(ahigh-bhigh)"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_6_6_13A_stemleaf-count",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.13A"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.13A:gen-stemleaf-count",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.13A",
++      "taskType": "interpretation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Each leaf is one game. In how many games did the team score ${{cut}}$ or more points?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "stemAndLeaf",
++          "axisLabel": "Points scored",
++          "rows": [
++            {
++              "stem": 2,
++              "leaves": [
++                "{{p1}}",
++                "{{p2}}",
++                "{{p3}}"
++              ]
++            },
++            {
++              "stem": 3,
++              "leaves": [
++                "{{q1}}",
++                "{{q2}}",
++                "{{q3}}",
++                "{{q4}}"
++              ]
++            },
++            {
++              "stem": 4,
++              "leaves": [
++                "{{r1}}",
++                "{{r2}}",
++                "{{r3}}",
++                "{{r4}}",
++                "{{r5}}"
++              ]
++            },
++            {
++              "stem": 5,
++              "leaves": [
++                "{{s1}}",
++                "{{s2}}"
++              ]
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Number of games",
++          "inputProfile": "number",
++          "expected": "{{ans}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Count every leaf that makes a score of ${{cut}}$ or more.",
++        "reasoning": [
++          "Put each stem and leaf together to read a score.",
++          "There are ${{ans}}$ scores of ${{cut}}$ or more."
++        ],
++        "answerSummary": "${{ans}}$ games"
++      },
++      "attemptFeedback": [
++        "Count leaves, not stems. Check the row where the scores pass ${{cut}}$."
++      ],
++      "supportHints": [
++        "The stem gives the tens. Which row has scores close to ${{cut}}$?"
++      ],
++      "generator": {
++        "parameters": {
++          "c": {
++            "type": "int",
++            "min": 1,
++            "max": 2
++          },
++          "p1": {
++            "type": "int",
++            "min": 0,
++            "max": 3
++          },
++          "pa": {
++            "type": "int",
++            "min": 0,
++            "max": 3
++          },
++          "pb": {
++            "type": "int",
++            "min": 0,
++            "max": 3
++          },
++          "q1": {
++            "type": "int",
++            "min": 0,
++            "max": 2
++          },
++          "qa": {
++            "type": "int",
++            "min": 1,
++            "max": 2
++          },
++          "qb": {
++            "type": "int",
++            "min": 1,
++            "max": 2
++          },
++          "qc": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "r1": {
++            "type": "int",
++            "min": 0,
++            "max": 1
++          },
++          "ra": {
++            "type": "int",
++            "min": 1,
++            "max": 2
++          },
++          "rb": {
++            "type": "int",
++            "min": 1,
++            "max": 2
++          },
++          "rc": {
++            "type": "int",
++            "min": 1,
++            "max": 2
++          },
++          "rd": {
++            "type": "int",
++            "min": 1,
++            "max": 2
++          },
++          "s1": {
++            "type": "int",
++            "min": 0,
++            "max": 4
++          },
++          "sa": {
++            "type": "int",
++            "min": 1,
++            "max": 5
++          }
++        },
++        "derived": {
++          "p2": "p1+pa",
++          "p3": "p2+pb",
++          "q2": "q1+qa",
++          "q3": "q2+qb",
++          "q4": "q3+qc",
++          "r2": "r1+ra",
++          "r3": "r2+rb",
++          "r4": "r3+rc",
++          "r5": "r4+rd",
++          "s2": "s1+sa",
++          "cut": "(c==1)*(30+q3)+(c==2)*(40+r3)",
++          "ans": "(c==1)*9+(c==2)*5"
++        }
++      }
++    },
++    {
++      "id": "mm_gen_6_6_13A_stemleaf-range",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.13A"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.13A:gen-stemleaf-range",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.13A",
++      "taskType": "procedural",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Each leaf is one game. What is the range of the points scored?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "stemAndLeaf",
++          "axisLabel": "Points scored",
++          "rows": [
++            {
++              "stem": 2,
++              "leaves": [
++                "{{p1}}",
++                "{{p2}}",
++                "{{p3}}"
++              ]
++            },
++            {
++              "stem": 3,
++              "leaves": [
++                "{{q1}}",
++                "{{q2}}",
++                "{{q3}}",
++                "{{q4}}"
++              ]
++            },
++            {
++              "stem": 4,
++              "leaves": [
++                "{{r1}}",
++                "{{r2}}",
++                "{{r3}}",
++                "{{r4}}",
++                "{{r5}}"
++              ]
++            },
++            {
++              "stem": 5,
++              "leaves": [
++                "{{s1}}",
++                "{{s2}}"
++              ]
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Range",
++          "inputProfile": "number",
++          "expected": "{{ans}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "The range is the greatest value minus the least value.",
++        "reasoning": [
++          "The greatest score is $5{{s2}}$. The least is $2{{p1}}$.",
++          "$5{{s2}}-2{{p1}}={{ans}}$."
++        ],
++        "answerSummary": "${{ans}}$ points"
++      },
++      "attemptFeedback": [
++        "Read whole scores. A leaf alone gives only the ones."
++      ],
++      "supportHints": [
++        "Where are the least and greatest scores? Read each stem with its leaf."
++      ],
++      "generator": {
++        "parameters": {
++          "p1": {
++            "type": "int",
++            "min": 0,
++            "max": 3
++          },
++          "pa": {
++            "type": "int",
++            "min": 0,
++            "max": 3
++          },
++          "pb": {
++            "type": "int",
++            "min": 0,
++            "max": 3
++          },
++          "q1": {
++            "type": "int",
++            "min": 0,
++            "max": 2
++          },
++          "qa": {
++            "type": "int",
++            "min": 1,
++            "max": 2
++          },
++          "qb": {
++            "type": "int",
++            "min": 1,
++            "max": 2
++          },
++          "qc": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "r1": {
++            "type": "int",
++            "min": 0,
++            "max": 1
++          },
++          "ra": {
++            "type": "int",
++            "min": 1,
++            "max": 2
++          },
++          "rb": {
++            "type": "int",
++            "min": 1,
++            "max": 2
++          },
++          "rc": {
++            "type": "int",
++            "min": 1,
++            "max": 2
++          },
++          "rd": {
++            "type": "int",
++            "min": 1,
++            "max": 2
++          },
++          "s1": {
++            "type": "int",
++            "min": 0,
++            "max": 4
++          },
++          "sa": {
++            "type": "int",
++            "min": 1,
++            "max": 5
++          }
++        },
++        "derived": {
++          "p2": "p1+pa",
++          "p3": "p2+pb",
++          "q2": "q1+qa",
++          "q3": "q2+qb",
++          "q4": "q3+qc",
++          "r2": "r1+ra",
++          "r3": "r2+rb",
++          "r4": "r3+rc",
++          "r5": "r4+rd",
++          "s2": "s1+sa",
++          "ans": "30+s2-p1"
++        }
++      }
++    }
++  ]
++}
+diff --git a/drafts/data-displays/grade7.json b/drafts/data-displays/grade7.json
+new file mode 100644
+index 000000000..068c06a7c
+--- /dev/null
++++ b/drafts/data-displays/grade7.json
+@@ -0,0 +1,1778 @@
++{
++  "documents": [
++    {
++      "id": "mm_gen_7_7_6G_bar-total",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.6G"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.6G:gen-bar-total",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.6G",
++      "taskType": "interpretation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "The graph shows the books sold in one week. What fraction of all the books were comics?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "barGraph",
++          "axisLabel": "Kind of book",
++          "valueLabel": "Books sold",
++          "max": 12,
++          "step": 1,
++          "bars": [
++            {
++              "label": "Comics",
++              "value": "{{v1}}"
++            },
++            {
++              "label": "Sports",
++              "value": "{{v2}}"
++            },
++            {
++              "label": "Science",
++              "value": "{{v3}}"
++            },
++            {
++              "label": "Art",
++              "value": "{{v4}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Fraction that were comics",
++          "inputProfile": "number",
++          "expected": "{{v1}}/{{total}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Compare the comics bar with all four bars.",
++        "reasoning": [
++          "There were ${{v1}}+{{v2}}+{{v3}}+{{v4}}={{total}}$ books in all.",
++          "${{v1}}$ of the ${{total}}$ books were comics."
++        ],
++        "answerSummary": "$\\frac{{{v1}}}{{{total}}}$"
++      },
++      "attemptFeedback": [
++        "Compare comics with all the books, not with one other kind."
++      ],
++      "supportHints": [
++        "How many books were sold in all? Comics are one part of that."
++      ],
++      "generator": {
++        "parameters": {
++          "v1": {
++            "type": "int",
++            "min": 2,
++            "max": 12
++          },
++          "v2": {
++            "type": "int",
++            "min": 2,
++            "max": 12
++          },
++          "v3": {
++            "type": "int",
++            "min": 2,
++            "max": 12
++          },
++          "v4": {
++            "type": "int",
++            "min": 2,
++            "max": 12
++          }
++        },
++        "derived": {
++          "total": "v1+v2+v3+v4"
++        },
++        "constraints": [
++          "v1 != v2"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_7_7_6G_dotplot-frequency",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.6G"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.6G:gen-dotplot-frequency",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.6G",
++      "taskType": "procedural",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Each dot is one game. In what percent of the games did the team score ${{k}}$ goals?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "dotPlot",
++          "axisLabel": "Goals scored",
++          "min": 0,
++          "max": 5,
++          "step": 1,
++          "groups": [
++            {
++              "counts": [
++                {
++                  "value": 0,
++                  "count": "{{c0}}"
++                },
++                {
++                  "value": 1,
++                  "count": "{{c1}}"
++                },
++                {
++                  "value": 2,
++                  "count": "{{c2}}"
++                },
++                {
++                  "value": 3,
++                  "count": "{{c3}}"
++                },
++                {
++                  "value": 4,
++                  "count": "{{c4}}"
++                },
++                {
++                  "value": 5,
++                  "count": "{{c5}}"
++                }
++              ]
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Percent of the games",
++          "inputProfile": "number",
++          "expected": "{{ans}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Compare one stack of dots with all the dots.",
++        "reasoning": [
++          "There are ${{total}}$ dots, so there were ${{total}}$ games.",
++          "${{h}}$ of ${{total}}$ is the same as ${{ans}}$ of $100$."
++        ],
++        "answerSummary": "${{ans}}\\%$"
++      },
++      "attemptFeedback": [
++        "The dots give a number of games. Change it to a percent."
++      ],
++      "supportHints": [
++        "Count all the dots first. Then count the stack above ${{k}}$."
++      ],
++      "generator": {
++        "parameters": {
++          "total": {
++            "type": "choice",
++            "values": [
++              10,
++              20
++            ]
++          },
++          "k": {
++            "type": "int",
++            "min": 1,
++            "max": 4
++          },
++          "c0": {
++            "type": "int",
++            "min": 1,
++            "max": 7
++          },
++          "c1": {
++            "type": "int",
++            "min": 1,
++            "max": 7
++          },
++          "c2": {
++            "type": "int",
++            "min": 1,
++            "max": 7
++          },
++          "c3": {
++            "type": "int",
++            "min": 1,
++            "max": 7
++          },
++          "c4": {
++            "type": "int",
++            "min": 1,
++            "max": 7
++          }
++        },
++        "derived": {
++          "c5": "total-c0-c1-c2-c3-c4",
++          "h": "(k==1)*c1+(k==2)*c2+(k==3)*c3+(k==4)*c4",
++          "ans": "h*100/total"
++        },
++        "constraints": [
++          "c5 >= 0",
++          "c5 <= 6",
++          "h != k"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_7_7_6G_part-to-part",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.6G"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.6G:gen-part-to-part",
++      "familyVersion": 3,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.6G",
++      "taskType": "interpretation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "The graph shows the shirts sold at a school store. What is the ratio of blue shirts to red shirts? Write it as a fraction.",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "barGraph",
++          "axisLabel": "Color",
++          "valueLabel": "Shirts sold",
++          "max": 24,
++          "step": 2,
++          "bars": [
++            {
++              "label": "Red",
++              "value": "{{v1}}"
++            },
++            {
++              "label": "Blue",
++              "value": "{{v2}}"
++            },
++            {
++              "label": "Green",
++              "value": "{{v3}}"
++            },
++            {
++              "label": "Black",
++              "value": "{{v4}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Blue to red",
++          "inputProfile": "number",
++          "expected": "{{v2}}/{{v1}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "A ratio of blue to red puts the blue number first.",
++        "reasoning": [
++          "The blue bar reads ${{v2}}$. The red bar reads ${{v1}}$.",
++          "Blue to red is ${{v2}}$ to ${{v1}}$."
++        ],
++        "answerSummary": "$\\frac{{{v2}}}{{{v1}}}$"
++      },
++      "attemptFeedback": [
++        "Keep the order of the words: blue first, then red."
++      ],
++      "supportHints": [
++        "Which color comes first in the question? Read that bar first."
++      ],
++      "generator": {
++        "parameters": {
++          "v1": {
++            "type": "int",
++            "min": 3,
++            "max": 24
++          },
++          "v2": {
++            "type": "int",
++            "min": 3,
++            "max": 24
++          },
++          "v3": {
++            "type": "int",
++            "min": 3,
++            "max": 24
++          },
++          "v4": {
++            "type": "int",
++            "min": 3,
++            "max": 24
++          }
++        },
++        "derived": {},
++        "constraints": [
++          "v1 != v2"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_7_7_6G_fraction-of-total",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.6G"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.6G:gen-fraction-of-total",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.6G",
++      "taskType": "procedural",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Each student voted for one club. What percent of the votes were for art or music?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "barGraph",
++          "axisLabel": "Club",
++          "valueLabel": "Number of votes",
++          "max": 12,
++          "step": 1,
++          "bars": [
++            {
++              "label": "Art",
++              "value": "{{v1}}"
++            },
++            {
++              "label": "Music",
++              "value": "{{v2}}"
++            },
++            {
++              "label": "Chess",
++              "value": "{{v3}}"
++            },
++            {
++              "label": "Drama",
++              "value": "{{v4}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Percent for art or music",
++          "inputProfile": "number",
++          "expected": "{{ans}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Put the two clubs together. Then compare them with all the votes.",
++        "reasoning": [
++          "Art and music have ${{v1}}+{{v2}}={{two}}$ votes.",
++          "There are ${{total}}$ votes in all. That makes ${{ans}}\\%$."
++        ],
++        "answerSummary": "${{ans}}\\%$"
++      },
++      "attemptFeedback": [
++        "Add the two bars first. Then compare with all the votes."
++      ],
++      "supportHints": [
++        "How many votes do art and music have together? How many votes are there in all?"
++      ],
++      "generator": {
++        "parameters": {
++          "total": {
++            "type": "choice",
++            "values": [
++              20,
++              25
++            ]
++          },
++          "v1": {
++            "type": "int",
++            "min": 2,
++            "max": 9
++          },
++          "v2": {
++            "type": "int",
++            "min": 2,
++            "max": 9
++          },
++          "v3": {
++            "type": "int",
++            "min": 2,
++            "max": 9
++          }
++        },
++        "derived": {
++          "two": "v1+v2",
++          "v4": "total-two-v3",
++          "ans": "two*100/total"
++        },
++        "constraints": [
++          "v4 >= 1",
++          "v4 <= 12",
++          "v1 != v2"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_7_7_6G_circle-part",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.6G"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.6G:gen-circle-part",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.6G",
++      "taskType": "application",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "${{n}}$ students each chose one sport. How many students chose tennis?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "circleGraph",
++          "axisLabel": "Favorite sport",
++          "valueLabel": "Percent of students",
++          "percent": true,
++          "sectors": [
++            {
++              "label": "Tennis",
++              "value": "{{v1}}"
++            },
++            {
++              "label": "Soccer",
++              "value": "{{v2}}"
++            },
++            {
++              "label": "Baseball",
++              "value": "{{v3}}"
++            },
++            {
++              "label": "Running",
++              "value": "{{v4}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Students who chose tennis",
++          "inputProfile": "number",
++          "expected": "{{part}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "The circle is all the students. Tennis is one part.",
++        "reasoning": [
++          "Tennis is ${{v1}}\\%$ of the circle.",
++          "${{v1}}\\%$ of ${{n}}$ is ${{part}}$."
++        ],
++        "answerSummary": "${{part}}$"
++      },
++      "attemptFeedback": [
++        "The graph gives a percent. The question asks for a number of students."
++      ],
++      "supportHints": [
++        "What percent chose tennis? Find that percent of all the students."
++      ],
++      "generator": {
++        "parameters": {
++          "v1": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v2": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v3": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "n": {
++            "type": "int",
++            "min": 20,
++            "max": 200,
++            "step": 20,
++            "exclude": [
++              100
++            ]
++          }
++        },
++        "derived": {
++          "v4": "100-v1-v2-v3",
++          "part": "v1*n/100"
++        },
++        "constraints": [
++          "v4 >= 10",
++          "v4 <= 50",
++          "v1 != v2"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_7_7_6G_circle-whole",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.6G"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.6G:gen-circle-whole",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 4,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.6G",
++      "taskType": "reverseReasoning",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "${{part}}$ students chose pizza. How many students chose a lunch in all?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "circleGraph",
++          "axisLabel": "Lunch choice",
++          "valueLabel": "Percent of students",
++          "percent": true,
++          "sectors": [
++            {
++              "label": "Pizza",
++              "value": "{{v1}}"
++            },
++            {
++              "label": "Salad",
++              "value": "{{v2}}"
++            },
++            {
++              "label": "Soup",
++              "value": "{{v3}}"
++            },
++            {
++              "label": "Tacos",
++              "value": "{{v4}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Students in all",
++          "inputProfile": "number",
++          "expected": "{{n}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "You know one part and its percent. Find the whole.",
++        "reasoning": [
++          "Pizza is ${{v1}}\\%$, and that is ${{part}}$ students.",
++          "${{v1}}\\%$ of ${{n}}$ is ${{part}}$, so the whole is ${{n}}$."
++        ],
++        "answerSummary": "${{n}}$"
++      },
++      "attemptFeedback": [
++        "Check: does the pizza percent of your answer give ${{part}}$?"
++      ],
++      "supportHints": [
++        "Is ${{part}}$ the whole group or only one part of it?"
++      ],
++      "generator": {
++        "parameters": {
++          "v1": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v2": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v3": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "n": {
++            "type": "int",
++            "min": 20,
++            "max": 200,
++            "step": 20,
++            "exclude": [
++              100
++            ]
++          }
++        },
++        "derived": {
++          "v4": "100-v1-v2-v3",
++          "part": "v1*n/100"
++        },
++        "constraints": [
++          "v4 >= 10",
++          "v4 <= 50",
++          "v1 != v2",
++          "n != v1"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_7_7_6G_circle-part-to-part",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.6G"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.6G:gen-circle-part-to-part",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.6G",
++      "taskType": "comparison",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "What is the ratio of students who walk to students who take the bus? Write it as a fraction.",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "circleGraph",
++          "axisLabel": "How students get to school",
++          "valueLabel": "Percent of students",
++          "percent": true,
++          "sectors": [
++            {
++              "label": "Walk",
++              "value": "{{v1}}"
++            },
++            {
++              "label": "Bus",
++              "value": "{{v2}}"
++            },
++            {
++              "label": "Car",
++              "value": "{{v3}}"
++            },
++            {
++              "label": "Bike",
++              "value": "{{v4}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Walk to bus",
++          "inputProfile": "number",
++          "expected": "{{v1}}/{{v2}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "The two percents have the same whole, so compare them.",
++        "reasoning": [
++          "Walk is ${{v1}}\\%$. Bus is ${{v2}}\\%$.",
++          "Walk to bus is ${{v1}}$ to ${{v2}}$."
++        ],
++        "answerSummary": "$\\frac{{{v1}}}{{{v2}}}$"
++      },
++      "attemptFeedback": [
++        "Keep the order of the words: walk first, then bus."
++      ],
++      "supportHints": [
++        "Which two parts does the question name? Which comes first?"
++      ],
++      "generator": {
++        "parameters": {
++          "v1": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v2": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v3": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          }
++        },
++        "derived": {
++          "v4": "100-v1-v2-v3"
++        },
++        "constraints": [
++          "v4 >= 10",
++          "v4 <= 50",
++          "v1 != v2"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_7_7_6G_circle-two-parts",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.6G"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.6G:gen-circle-two-parts",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.6G",
++      "taskType": "application",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "${{n}}$ campers each chose one activity. How many campers chose swimming or art?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "circleGraph",
++          "axisLabel": "Camp activity",
++          "valueLabel": "Percent of campers",
++          "percent": true,
++          "sectors": [
++            {
++              "label": "Swimming",
++              "value": "{{v1}}"
++            },
++            {
++              "label": "Art",
++              "value": "{{v2}}"
++            },
++            {
++              "label": "Hiking",
++              "value": "{{v3}}"
++            },
++            {
++              "label": "Music",
++              "value": "{{v4}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Campers who chose swimming or art",
++          "inputProfile": "number",
++          "expected": "{{ans}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Put the two parts together first.",
++        "reasoning": [
++          "Swimming and art are ${{v1}}+{{v2}}={{two}}$ percent.",
++          "${{two}}\\%$ of ${{n}}$ is ${{ans}}$."
++        ],
++        "answerSummary": "${{ans}}$"
++      },
++      "attemptFeedback": [
++        "Did you use both parts? Did you change the percent to a number of campers?"
++      ],
++      "supportHints": [
++        "What percent is swimming and art together?"
++      ],
++      "generator": {
++        "parameters": {
++          "v1": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v2": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v3": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "n": {
++            "type": "int",
++            "min": 20,
++            "max": 200,
++            "step": 20,
++            "exclude": [
++              100
++            ]
++          }
++        },
++        "derived": {
++          "v4": "100-v1-v2-v3",
++          "two": "v1+v2",
++          "ans": "two*n/100"
++        },
++        "constraints": [
++          "v4 >= 10",
++          "v4 <= 50",
++          "v1 != v2",
++          "ans != v1",
++          "ans != v2",
++          "ans != 100"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_7_7_6G_circle-percent-from-counts",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.6G"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.6G:gen-circle-percent-from-counts",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.6G",
++      "taskType": "representationTranslation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "The graph shows the songs on a playlist. What percent of the songs are pop?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "circleGraph",
++          "axisLabel": "Kind of song",
++          "valueLabel": "Number of songs",
++          "sectors": [
++            {
++              "label": "Pop",
++              "value": "{{v1}}"
++            },
++            {
++              "label": "Rock",
++              "value": "{{v2}}"
++            },
++            {
++              "label": "Country",
++              "value": "{{v3}}"
++            },
++            {
++              "label": "Jazz",
++              "value": "{{v4}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Percent that are pop",
++          "inputProfile": "number",
++          "expected": "{{ans}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Compare the pop songs with all the songs.",
++        "reasoning": [
++          "There are ${{v1}}+{{v2}}+{{v3}}+{{v4}}={{total}}$ songs in all.",
++          "${{v1}}$ of ${{total}}$ is the same as ${{ans}}$ of $100$."
++        ],
++        "answerSummary": "${{ans}}\\%$"
++      },
++      "attemptFeedback": [
++        "The graph gives a number of songs. Change it to a percent."
++      ],
++      "supportHints": [
++        "How many songs are there in all? Pop is one part of that."
++      ],
++      "generator": {
++        "parameters": {
++          "total": {
++            "type": "choice",
++            "values": [
++              20,
++              25,
++              50
++            ]
++          },
++          "v1": {
++            "type": "int",
++            "min": 2,
++            "max": 20
++          },
++          "v2": {
++            "type": "int",
++            "min": 2,
++            "max": 20
++          },
++          "v3": {
++            "type": "int",
++            "min": 2,
++            "max": 20
++          }
++        },
++        "derived": {
++          "v4": "total-v1-v2-v3",
++          "ans": "v1*100/total"
++        },
++        "constraints": [
++          "v4 >= 1",
++          "10*v1 >= total",
++          "10*v2 >= total",
++          "10*v3 >= total",
++          "10*v4 >= total",
++          "v1 != v2"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_7_7_12A_compare-medians",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.12A"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.12A:gen-compare-medians",
++      "familyVersion": 3,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.12A",
++      "taskType": "interpretation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Two teams ran the same race. Which team has the greater median time? How much greater is it?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "boxPlot",
++          "axisLabel": "Time in minutes",
++          "min": 10,
++          "max": 34,
++          "step": 2,
++          "groups": [
++            {
++              "label": "Team 1",
++              "low": "{{alow}}",
++              "q1": "{{aq1}}",
++              "median": "{{amedian}}",
++              "q3": "{{aq3}}",
++              "high": "{{ahigh}}"
++            },
++            {
++              "label": "Team 2",
++              "low": "{{blow}}",
++              "q1": "{{bq1}}",
++              "median": "{{bmedian}}",
++              "q3": "{{bq3}}",
++              "high": "{{bhigh}}"
++            }
++          ]
++        }
++      },
++      "choices": [
++        {
++          "id": "greater",
++          "label": "Team {{w}}"
++        },
++        {
++          "id": "other",
++          "label": "Team {{o}}"
++        }
++      ],
++      "responseFields": [
++        {
++          "id": "group",
++          "label": "Team with the greater median",
++          "inputProfile": "choice",
++          "expected": "greater"
++        },
++        {
++          "id": "gap",
++          "label": "How many minutes greater",
++          "inputProfile": "number",
++          "expected": "{{gap}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "The line inside each box marks the median.",
++        "reasoning": [
++          "Team 1 has a median of ${{amedian}}$. Team 2 has a median of ${{bmedian}}$.",
++          "They are ${{gap}}$ minutes apart."
++        ],
++        "answerSummary": "The medians are ${{gap}}$ minutes apart."
++      },
++      "attemptFeedback": [
++        "Compare the lines inside the boxes, not the ends of the boxes."
++      ],
++      "supportHints": [
++        "Find the line inside each box. What number is below it?"
++      ],
++      "generator": {
++        "parameters": {
++          "al": {
++            "type": "int",
++            "min": 0,
++            "max": 4
++          },
++          "bl": {
++            "type": "int",
++            "min": 0,
++            "max": 4
++          },
++          "as1": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "as2": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "as3": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "as4": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "bs1": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "bs2": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "bs3": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "bs4": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          }
++        },
++        "derived": {
++          "alow": "10+2*al",
++          "blow": "10+2*bl",
++          "aq1": "alow+2*as1",
++          "amedian": "aq1+2*as2",
++          "aq3": "amedian+2*as3",
++          "ahigh": "aq3+2*as4",
++          "bq1": "blow+2*bs1",
++          "bmedian": "bq1+2*bs2",
++          "bq3": "bmedian+2*bs3",
++          "bhigh": "bq3+2*bs4",
++          "gap": "abs(amedian-bmedian)",
++          "w": "1+(bmedian>amedian)",
++          "o": "3-w"
++        },
++        "constraints": [
++          "ahigh <= 34",
++          "bhigh <= 34",
++          "gap > 0"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_7_7_12A_compare-iqr",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.12A"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.12A:gen-compare-iqr",
++      "familyVersion": 3,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.12A",
++      "taskType": "interpretation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Which group has the greater interquartile range (IQR)? What is its IQR?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "boxPlot",
++          "axisLabel": "Hours of sleep in a week",
++          "min": 30,
++          "max": 66,
++          "step": 3,
++          "groups": [
++            {
++              "label": "Group 1",
++              "low": "{{alow}}",
++              "q1": "{{aq1}}",
++              "median": "{{amedian}}",
++              "q3": "{{aq3}}",
++              "high": "{{ahigh}}"
++            },
++            {
++              "label": "Group 2",
++              "low": "{{blow}}",
++              "q1": "{{bq1}}",
++              "median": "{{bmedian}}",
++              "q3": "{{bq3}}",
++              "high": "{{bhigh}}"
++            }
++          ]
++        }
++      },
++      "choices": [
++        {
++          "id": "greater",
++          "label": "Group {{w}}"
++        },
++        {
++          "id": "other",
++          "label": "Group {{o}}"
++        }
++      ],
++      "responseFields": [
++        {
++          "id": "group",
++          "label": "Group with the greater IQR",
++          "inputProfile": "choice",
++          "expected": "greater"
++        },
++        {
++          "id": "iqr",
++          "label": "Its IQR, in hours",
++          "inputProfile": "number",
++          "expected": "{{ans}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "The group with the longer box has the greater IQR.",
++        "reasoning": [
++          "Group 1: ${{aq3}}-{{aq1}}={{ai}}$. Group 2: ${{bq3}}-{{bq1}}={{bi}}$.",
++          "The greater IQR is ${{ans}}$ hours."
++        ],
++        "answerSummary": "The greater IQR is ${{ans}}$ hours."
++      },
++      "attemptFeedback": [
++        "The IQR uses the box only. Leave out the lines at each side."
++      ],
++      "supportHints": [
++        "The IQR is the length of the box. Which box is longer?"
++      ],
++      "generator": {
++        "parameters": {
++          "al": {
++            "type": "int",
++            "min": 0,
++            "max": 4
++          },
++          "bl": {
++            "type": "int",
++            "min": 0,
++            "max": 4
++          },
++          "as1": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "as2": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "as3": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "as4": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "bs1": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "bs2": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "bs3": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "bs4": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          }
++        },
++        "derived": {
++          "alow": "30+3*al",
++          "blow": "30+3*bl",
++          "aq1": "alow+3*as1",
++          "amedian": "aq1+3*as2",
++          "aq3": "amedian+3*as3",
++          "ahigh": "aq3+3*as4",
++          "bq1": "blow+3*bs1",
++          "bmedian": "bq1+3*bs2",
++          "bq3": "bmedian+3*bs3",
++          "bhigh": "bq3+3*bs4",
++          "ai": "aq3-aq1",
++          "bi": "bq3-bq1",
++          "ans": "max(ai,bi)",
++          "w": "1+(bi>ai)",
++          "o": "3-w"
++        },
++        "constraints": [
++          "ahigh <= 66",
++          "bhigh <= 66",
++          "ai != bi"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_7_7_12A_median-difference",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.12A"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.12A:gen-median-difference",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.12A",
++      "taskType": "procedural",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Each dot is one player. There are $9$ players on each team. What is the median for each team?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "dotPlot",
++          "axisLabel": "Goals scored",
++          "min": 1,
++          "max": 7,
++          "step": 1,
++          "groups": [
++            {
++              "label": "Team A",
++              "counts": [
++                {
++                  "value": 1,
++                  "count": "{{a1}}"
++                },
++                {
++                  "value": 2,
++                  "count": "{{a2}}"
++                },
++                {
++                  "value": 3,
++                  "count": "{{a3}}"
++                },
++                {
++                  "value": 4,
++                  "count": "{{a4}}"
++                },
++                {
++                  "value": 5,
++                  "count": "{{a5}}"
++                },
++                {
++                  "value": 6,
++                  "count": "{{a6}}"
++                },
++                {
++                  "value": 7,
++                  "count": "{{a7}}"
++                }
++              ]
++            },
++            {
++              "label": "Team B",
++              "counts": [
++                {
++                  "value": 1,
++                  "count": "{{b1}}"
++                },
++                {
++                  "value": 2,
++                  "count": "{{b2}}"
++                },
++                {
++                  "value": 3,
++                  "count": "{{b3}}"
++                },
++                {
++                  "value": 4,
++                  "count": "{{b4}}"
++                },
++                {
++                  "value": 5,
++                  "count": "{{b5}}"
++                },
++                {
++                  "value": 6,
++                  "count": "{{b6}}"
++                },
++                {
++                  "value": 7,
++                  "count": "{{b7}}"
++                }
++              ]
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "a",
++          "label": "Median for Team A",
++          "inputProfile": "number",
++          "expected": "{{am}}"
++        },
++        {
++          "id": "b",
++          "label": "Median for Team B",
++          "inputProfile": "number",
++          "expected": "{{bm}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "With $9$ dots in order, the median is the fifth dot.",
++        "reasoning": [
++          "Count dots from the left. The fifth dot has four dots on each side.",
++          "For Team A it is above ${{am}}$. For Team B it is above ${{bm}}$."
++        ],
++        "answerSummary": "Team A: ${{am}}$. Team B: ${{bm}}$."
++      },
++      "attemptFeedback": [
++        "The median is the middle dot, not the tallest stack."
++      ],
++      "supportHints": [
++        "Count dots from the left. Which dot is in the middle of $9$?"
++      ],
++      "generator": {
++        "parameters": {
++          "a1": {
++            "type": "int",
++            "min": 0,
++            "max": 2
++          },
++          "a2": {
++            "type": "int",
++            "min": 0,
++            "max": 2
++          },
++          "a3": {
++            "type": "int",
++            "min": 0,
++            "max": 2
++          },
++          "a4": {
++            "type": "int",
++            "min": 0,
++            "max": 2
++          },
++          "a5": {
++            "type": "int",
++            "min": 0,
++            "max": 2
++          },
++          "a6": {
++            "type": "int",
++            "min": 0,
++            "max": 2
++          },
++          "b1": {
++            "type": "int",
++            "min": 0,
++            "max": 2
++          },
++          "b2": {
++            "type": "int",
++            "min": 0,
++            "max": 2
++          },
++          "b3": {
++            "type": "int",
++            "min": 0,
++            "max": 2
++          },
++          "b4": {
++            "type": "int",
++            "min": 0,
++            "max": 2
++          },
++          "b5": {
++            "type": "int",
++            "min": 0,
++            "max": 2
++          },
++          "b6": {
++            "type": "int",
++            "min": 0,
++            "max": 2
++          }
++        },
++        "derived": {
++          "a7": "9-a1-a2-a3-a4-a5-a6",
++          "b7": "9-b1-b2-b3-b4-b5-b6",
++          "am": "1+(a1<5)+(a1+a2<5)+(a1+a2+a3<5)+(a1+a2+a3+a4<5)+(a1+a2+a3+a4+a5<5)+(a1+a2+a3+a4+a5+a6<5)",
++          "bm": "1+(b1<5)+(b1+b2<5)+(b1+b2+b3<5)+(b1+b2+b3+b4<5)+(b1+b2+b3+b4+b5<5)+(b1+b2+b3+b4+b5+b6<5)"
++        },
++        "constraints": [
++          "a7 >= 0",
++          "a7 <= 4",
++          "b7 >= 0",
++          "b7 <= 4",
++          "am != bm"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_7_7_12A_shape-center-spread",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.12A"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.12A:gen-shape-center-spread",
++      "familyVersion": 3,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 3,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.12A",
++      "taskType": "interpretation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "Each dot is one student. Which statement about the two classes is true?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "dotPlot",
++          "axisLabel": "Hours of homework",
++          "min": 0,
++          "max": 10,
++          "step": 1,
++          "groups": [
++            {
++              "label": "Class 1",
++              "counts": [
++                {
++                  "value": 0,
++                  "count": "{{a0}}"
++                },
++                {
++                  "value": 1,
++                  "count": "{{a1}}"
++                },
++                {
++                  "value": 2,
++                  "count": "{{a2}}"
++                },
++                {
++                  "value": 3,
++                  "count": "{{a3}}"
++                },
++                {
++                  "value": 4,
++                  "count": "{{a4}}"
++                },
++                {
++                  "value": 5,
++                  "count": "{{a5}}"
++                },
++                {
++                  "value": 6,
++                  "count": "{{a6}}"
++                },
++                {
++                  "value": 7,
++                  "count": "{{a7}}"
++                },
++                {
++                  "value": 8,
++                  "count": "{{a8}}"
++                },
++                {
++                  "value": 9,
++                  "count": "{{a9}}"
++                },
++                {
++                  "value": 10,
++                  "count": "{{a10}}"
++                }
++              ]
++            },
++            {
++              "label": "Class 2",
++              "counts": [
++                {
++                  "value": 0,
++                  "count": "{{b0}}"
++                },
++                {
++                  "value": 1,
++                  "count": "{{b1}}"
++                },
++                {
++                  "value": 2,
++                  "count": "{{b2}}"
++                },
++                {
++                  "value": 3,
++                  "count": "{{b3}}"
++                },
++                {
++                  "value": 4,
++                  "count": "{{b4}}"
++                },
++                {
++                  "value": 5,
++                  "count": "{{b5}}"
++                },
++                {
++                  "value": 6,
++                  "count": "{{b6}}"
++                },
++                {
++                  "value": 7,
++                  "count": "{{b7}}"
++                },
++                {
++                  "value": 8,
++                  "count": "{{b8}}"
++                },
++                {
++                  "value": 9,
++                  "count": "{{b9}}"
++                },
++                {
++                  "value": 10,
++                  "count": "{{b10}}"
++                }
++              ]
++            }
++          ]
++        }
++      },
++      "choices": [
++        {
++          "id": "both",
++          "label": "Class {{m}} has the greater median. Class {{r}} has the greater range."
++        },
++        {
++          "id": "medianOnly",
++          "label": "Class {{m}} has the greater median. Class {{ro}} has the greater range."
++        },
++        {
++          "id": "rangeOnly",
++          "label": "Class {{mo}} has the greater median. Class {{r}} has the greater range."
++        },
++        {
++          "id": "neither",
++          "label": "Class {{mo}} has the greater median. Class {{ro}} has the greater range."
++        }
++      ],
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "True statement",
++          "inputProfile": "choice",
++          "expected": "both"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Compare the middle of each plot. Then compare the ranges.",
++        "reasoning": [
++          "Class 1: median ${{ca}}$, range ${{ra}}$. Class 2: median ${{cb}}$, range ${{rb}}$.",
++          "Only one statement fits both facts."
++        ],
++        "answerSummary": "Class 1: median ${{ca}}$, range ${{ra}}$. Class 2: median ${{cb}}$, range ${{rb}}$."
++      },
++      "attemptFeedback": [
++        "Check both parts of the statement: the median and the range."
++      ],
++      "supportHints": [
++        "Find the middle of each plot first. How far apart are its end dots?"
++      ],
++      "generator": {
++        "parameters": {
++          "c": {
++            "type": "int",
++            "min": 3,
++            "max": 7
++          },
++          "h": {
++            "type": "int",
++            "min": 1,
++            "max": 2
++          },
++          "g": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "m": {
++            "type": "int",
++            "min": 1,
++            "max": 2
++          },
++          "r": {
++            "type": "int",
++            "min": 1,
++            "max": 2
++          }
++        },
++        "derived": {
++          "mo": "3-m",
++          "ro": "3-r",
++          "ca": "c+(m==1)*g",
++          "cb": "c+(m==2)*g",
++          "ha": "h+(r==1)",
++          "hb": "h+(r==2)",
++          "ra": "2*ha",
++          "rb": "2*hb",
++          "a0": "(abs(0-ca)<=ha)*(1+2*(0==ca)+(abs(0-ca)==1))",
++          "a1": "(abs(1-ca)<=ha)*(1+2*(1==ca)+(abs(1-ca)==1))",
++          "a2": "(abs(2-ca)<=ha)*(1+2*(2==ca)+(abs(2-ca)==1))",
++          "a3": "(abs(3-ca)<=ha)*(1+2*(3==ca)+(abs(3-ca)==1))",
++          "a4": "(abs(4-ca)<=ha)*(1+2*(4==ca)+(abs(4-ca)==1))",
++          "a5": "(abs(5-ca)<=ha)*(1+2*(5==ca)+(abs(5-ca)==1))",
++          "a6": "(abs(6-ca)<=ha)*(1+2*(6==ca)+(abs(6-ca)==1))",
++          "a7": "(abs(7-ca)<=ha)*(1+2*(7==ca)+(abs(7-ca)==1))",
++          "a8": "(abs(8-ca)<=ha)*(1+2*(8==ca)+(abs(8-ca)==1))",
++          "a9": "(abs(9-ca)<=ha)*(1+2*(9==ca)+(abs(9-ca)==1))",
++          "a10": "(abs(10-ca)<=ha)*(1+2*(10==ca)+(abs(10-ca)==1))",
++          "b0": "(abs(0-cb)<=hb)*(1+2*(0==cb)+(abs(0-cb)==1))",
++          "b1": "(abs(1-cb)<=hb)*(1+2*(1==cb)+(abs(1-cb)==1))",
++          "b2": "(abs(2-cb)<=hb)*(1+2*(2==cb)+(abs(2-cb)==1))",
++          "b3": "(abs(3-cb)<=hb)*(1+2*(3==cb)+(abs(3-cb)==1))",
++          "b4": "(abs(4-cb)<=hb)*(1+2*(4==cb)+(abs(4-cb)==1))",
++          "b5": "(abs(5-cb)<=hb)*(1+2*(5==cb)+(abs(5-cb)==1))",
++          "b6": "(abs(6-cb)<=hb)*(1+2*(6==cb)+(abs(6-cb)==1))",
++          "b7": "(abs(7-cb)<=hb)*(1+2*(7==cb)+(abs(7-cb)==1))",
++          "b8": "(abs(8-cb)<=hb)*(1+2*(8==cb)+(abs(8-cb)==1))",
++          "b9": "(abs(9-cb)<=hb)*(1+2*(9==cb)+(abs(9-cb)==1))",
++          "b10": "(abs(10-cb)<=hb)*(1+2*(10==cb)+(abs(10-cb)==1))"
++        },
++        "constraints": [
++          "c+g+h+1 <= 10",
++          "c-h-1 >= 0"
++        ]
++      }
++    }
++  ]
++}
+diff --git a/functions/lib/mathPath.js b/functions/lib/mathPath.js
+index 8883e7475..61c6d1d40 100644
+--- a/functions/lib/mathPath.js
++++ b/functions/lib/mathPath.js
+@@ -67,10 +67,10 @@ async function instantiateQuestion(question, seedKey, {
+  * unbound, or that generates an ungradeable question one draw in twenty, has
+  * to fail at import rather than at nine in the morning in a classroom.
+  */
+-async function buildTemplateIssuePlan(question, { samples = 8 } = {}) {
++async function buildTemplateIssuePlan(question, { samples = 8, dataDisplays } = {}) {
+   const generation = await pathGeneration();
+   if (!generation.hasPathGenerator(question) && !generation.hasPathVariants(question)) {
+-    const plan = await buildIssuePlan(question);
++    const plan = await buildIssuePlan(question, { dataDisplays });
+     return { issuable: plan.issuable, reason: plan.reason, samples: 0 };
+   }
+   const drawn = generation.samplePathInstances(question, samples);
+@@ -78,7 +78,7 @@ async function buildTemplateIssuePlan(question, { samples = 8 } = {}) {
+   if (failed) return { issuable: false, reason: failed.reason || 'generator_failed', samples: drawn.length };
+   for (const entry of drawn) {
+     // eslint-disable-next-line no-await-in-loop
+-    const plan = await buildIssuePlan(entry.question);
++    const plan = await buildIssuePlan(entry.question, { dataDisplays });
+     if (!plan.issuable) return { issuable: false, reason: `generated_${plan.reason}`, samples: drawn.length };
+   }
+   return { issuable: true, reason: null, samples: drawn.length };
+@@ -447,6 +447,25 @@ function privateFollowThrough(field) {
+ // the ordered pairs they are classifying, the worked steps in an error-analysis
+ // item. Allowlisted field by field and coerced to primitives, so an authoring
+ // key nobody anticipated cannot ride along.
++const DISPLAY_NUMBERS = ['min', 'max', 'step', 'value', 'count', 'low', 'q1', 'median', 'q3', 'high', 'from', 'to', 'stem'];
++const DISPLAY_WORDS = ['kind', 'axisLabel', 'valueLabel', 'label'];
++const DISPLAY_LISTS = ['groups', 'counts', 'bins', 'bars', 'rows'];
++function sanitizeDisplay(source, depth = 0) {
++  const clean = {};
++  DISPLAY_WORDS.forEach((key) => { if (typeof source[key] === 'string') clean[key] = source[key].slice(0, 80); });
++  // A template's numbers arrive as the text they were written into.
++  const number = (value) => (value === '' || typeof value === 'boolean' || value === null ? NaN : Number(value));
++  DISPLAY_NUMBERS.forEach((key) => { if (Number.isFinite(number(source[key]))) clean[key] = number(source[key]); });
++  if (source.percent === true) clean.percent = true;
++  if (Array.isArray(source.leaves)) clean.leaves = source.leaves.slice(0, 40).map(number);
++  if (depth < 2) {
++    DISPLAY_LISTS.forEach((key) => {
++      if (Array.isArray(source[key])) clean[key] = source[key].slice(0, 40).filter((entry) => entry && typeof entry === 'object').map((entry) => sanitizeDisplay(entry, depth + 1));
++    });
++  }
++  return clean;
++}
++
+ function sanitizeStimulus(stimulus, depth = 0) {
+   if (!stimulus || typeof stimulus !== 'object') return null;
+   const clean = {
+@@ -510,6 +529,9 @@ function sanitizeStimulus(stimulus, depth = 0) {
+         .filter((shade) => shade.side),
+     };
+   }
++  // A data display (functions/shared/dataDisplay.mjs), checked when the
++  // question was issued: the kind, its words and its numbers, nothing else.
++  if (stimulus.display && typeof stimulus.display === 'object') clean.display = sanitizeDisplay(stimulus.display);
+   if (stimulus.table && typeof stimulus.table === 'object') {
+     clean.table = {
+       headers: (Array.isArray(stimulus.table.headers) ? stimulus.table.headers : []).slice(0, 8).map((value) => String(value)),
+@@ -779,7 +801,26 @@ function storedToolPayload(question) {
+  * A question that names no tool is the original field-graded kind, and is still
+  * issued on the original grader.
+  */
+-async function buildIssuePlan(question) {
++// Why a question's data display keeps it from being issued, or null. Loaded
++// only for a question that holds one. `on` is the switch
++// (functions/shared/dataDisplaySwitch.mjs); a test passes it on.
++async function dataDisplayRefusal(question, on) {
++  const stimulus = question?.stimulus;
++  if (!stimulus || typeof stimulus !== 'object' || !(stimulus.display || Array.isArray(stimulus.panels))) return null;
++  const { dataDisplayFault, displayStandsAlone, stimuliWithDisplay } = await import('../shared/dataDisplay.mjs');
++  const held = stimuliWithDisplay(stimulus);
++  if (!held.length) return null;
++  const { PATH_DATA_DISPLAYS } = await import('../shared/dataDisplaySwitch.mjs');
++  if (!(on ?? PATH_DATA_DISPLAYS)) return 'data_displays_off';
++  if (!held.every(displayStandsAlone)) return 'data_display_mixed_with_other_material';
++  // Checked as the student will receive it.
++  const fault = held.map((entry) => dataDisplayFault(sanitizeStimulus(entry).display)).find(Boolean);
++  return fault ? `data_display_${fault}` : null;
++}
++
++async function buildIssuePlan(question, { dataDisplays } = {}) {
++  const refused = await dataDisplayRefusal(question, dataDisplays);
++  if (refused) return { issuable: false, reason: refused, toolPayload: null, privateGrading: null };
+   const contracts = await pathToolContracts();
+   const toolId = contracts.resolvePathToolId(question);
+   if (toolId) {
+diff --git a/functions/shared/dataDisplay.mjs b/functions/shared/dataDisplay.mjs
+new file mode 100644
+index 000000000..5f4c50aa1
+--- /dev/null
++++ b/functions/shared/dataDisplay.mjs
+@@ -0,0 +1,162 @@
++/*
++ * A DATA DISPLAY A QUESTION GIVES THE STUDENT TO READ (`stimulus.display`).
++ *
++ * Pure, and shared: the server asks `dataDisplayFault` before it issues a
++ * question, the browser draws from the same numbers, and the words and the
++ * table a screen reader gets are made here from those numbers too. So the
++ * picture, its words and the check cannot disagree. It never works out an
++ * answer (a median, a total): it says what is drawn, nothing more.
++ *
++ *   dotPlot      { axisLabel, min, max, step, groups: [{ label, counts: [{ value, count }] }] }
++ *   boxPlot      { axisLabel, min, max, step, groups: [{ label, low, q1, median, q3, high }] }
++ *   histogram    { axisLabel, valueLabel, max, step, bins: [{ from, to, count }] }
++ *   barGraph     { axisLabel, valueLabel, max, step, percent, bars: [{ label, value }] }
++ *   stemAndLeaf  { axisLabel, rows: [{ stem, leaves: [n] }] }
++ */
++export const DATA_DISPLAY_KINDS = Object.freeze(['dotPlot', 'boxPlot', 'histogram', 'barGraph', 'stemAndLeaf']);
++
++export const DATA_DISPLAY_NAMES = Object.freeze({
++  dotPlot: 'Dot plot', boxPlot: 'Box plot', histogram: 'Histogram', barGraph: 'Bar graph', stemAndLeaf: 'Stem-and-leaf plot',
++});
++
++// What still reads on a 390-pixel phone, and is countable by eye.
++const MOST = Object.freeze({ ticks: 13, dots: 12, groups: 2, bars: 6, rows: 8, leaves: 12, steps: 13 });
++
++const list = (value) => (Array.isArray(value) ? value : []);
++const words = (value) => typeof value === 'string' && value.trim() !== '' && !value.includes('{{');
++const finite = (value) => typeof value === 'number' && Number.isFinite(value);
++const whole = (value) => Number.isInteger(value) && value >= 0;
++const onStep = (value, start, step) => Math.abs((value - start) / step - Math.round((value - start) / step)) < 1e-9;
++
++/** The numbers printed along an axis, first to last. */
++export const axisTicks = ({ min = 0, max, step }) => (
++  Array.from({ length: Math.round((max - min) / step) + 1 }, (_, index) => Number((min + index * step).toFixed(6)))
++);
++
++const axisFault = (min, max, step, most) => {
++  if (![min, max, step].every(finite) || step <= 0 || max <= min) return 'axis';
++  if (!onStep(max, min, step)) return 'axis_does_not_end_on_a_step';
++  return (max - min) / step + 1 > most ? 'axis_too_crowded' : null;
++};
++
++const groupFault = (groups) => {
++  if (groups.length < 1 || groups.length > MOST.groups) return 'groups';
++  if (groups.length > 1 && (!groups.every((group) => words(group?.label)) || new Set(groups.map((group) => group.label)).size < groups.length)) return 'group_labels';
++  return null;
++};
++
++const FAULTS = {
++  dotPlot: (display) => {
++    const groups = list(display.groups);
++    const fault = axisFault(display.min, display.max, display.step, MOST.ticks) || groupFault(groups);
++    if (fault) return fault;
++    for (const group of groups) {
++      const counts = list(group.counts);
++      if (!counts.length || !counts.every((entry) => finite(entry?.value) && whole(entry?.count))) return 'counts';
++      if (counts.some((entry) => entry.value < display.min || entry.value > display.max || !onStep(entry.value, display.min, display.step))) return 'value_off_the_axis';
++      if (new Set(counts.map((entry) => entry.value)).size < counts.length) return 'value_twice';
++      if (counts.some((entry) => entry.count > MOST.dots) || !counts.some((entry) => entry.count > 0)) return 'dots';
++    }
++    return null;
++  },
++  boxPlot: (display) => {
++    const groups = list(display.groups);
++    const fault = axisFault(display.min, display.max, display.step, MOST.ticks) || groupFault(groups);
++    if (fault) return fault;
++    for (const { low, q1, median, q3, high } of groups) {
++      const five = [low, q1, median, q3, high];
++      if (!five.every(finite)) return 'five_numbers';
++      if (five.some((value, index) => index > 0 && value < five[index - 1]) || low === high) return 'five_numbers_out_of_order';
++      if (low < display.min || high > display.max) return 'value_off_the_axis';
++      // Each of the five is read from the axis, so each is on a mark or halfway between two.
++      if (five.some((value) => !onStep(value, display.min, display.step / 2))) return 'value_cannot_be_read';
++    }
++    return null;
++  },
++  histogram: (display) => {
++    const bins = list(display.bins);
++    const fault = axisFault(0, display.max, display.step, MOST.steps);
++    if (fault) return fault;
++    if (bins.length < 2 || bins.length > MOST.bars || !bins.every((bin) => finite(bin?.from) && finite(bin?.to) && bin.to >= bin.from && whole(bin?.count))) return 'bins';
++    if (bins.some((bin, index) => index > 0 && (bin.from <= bins[index - 1].to || bin.to - bin.from !== bins[0].to - bins[0].from))) return 'bins_uneven_or_overlapping';
++    if (bins.some((bin, index) => index > 0 && bin.from - bins[index - 1].from !== bins[1].from - bins[0].from)) return 'bins_with_a_gap';
++    if (bins.some((bin) => bin.count > display.max)) return 'value_off_the_axis';
++    return bins.some((bin) => !onStep(bin.count, 0, display.step / 2)) ? 'value_cannot_be_read' : null;
++  },
++  barGraph: (display) => {
++    const bars = list(display.bars);
++    const fault = axisFault(0, display.max, display.step, MOST.steps);
++    if (fault) return fault;
++    if (bars.length < 2 || bars.length > MOST.bars || !bars.every((bar) => words(bar?.label) && finite(bar?.value) && bar.value >= 0)) return 'bars';
++    if (new Set(bars.map((bar) => bar.label)).size < bars.length || Math.max(...bars.map((bar) => bar.label.length)) * bars.length > 40) return 'bar_labels';
++    if (bars.some((bar) => bar.value > display.max)) return 'value_off_the_axis';
++    if (bars.some((bar) => !onStep(bar.value, 0, display.step / 2))) return 'value_cannot_be_read';
++    return display.percent === true && Math.abs(bars.reduce((sum, bar) => sum + bar.value, 0) - 100) > 1e-9 ? 'percents_not_100' : null;
++  },
++  stemAndLeaf: (display) => {
++    const rows = list(display.rows);
++    if (rows.length < 2 || rows.length > MOST.rows || !rows.every((row) => whole(row?.stem) && Array.isArray(row?.leaves))) return 'rows';
++    if (rows.some((row, index) => index > 0 && row.stem !== rows[index - 1].stem + 1)) return 'stem_missing';
++    if (rows.some((row) => row.leaves.length > MOST.leaves || row.leaves.some((leaf, index) => !whole(leaf) || leaf > 9 || (index > 0 && leaf < row.leaves[index - 1])))) return 'leaves';
++    return rows.some((row) => row.leaves.length) ? null : 'leaves';
++  },
++};
++
++/** Why this display cannot be given to a student, in one word; null when it can. */
++export const dataDisplayFault = (display) => {
++  if (!display || typeof display !== 'object') return 'missing';
++  if (!DATA_DISPLAY_KINDS.includes(display.kind)) return 'kind';
++  if (!words(display.axisLabel)) return 'axis_label';
++  if (['histogram', 'barGraph'].includes(display.kind) && !words(display.valueLabel)) return 'value_label';
++  return FAULTS[display.kind](display);
++};
++
++/** A display has its box to itself; other material goes in a panel beside it. */
++export const displayStandsAlone = (stimulus) => !stimulus?.display
++  || !['graph', 'table', 'orderedPairs', 'steps', 'expressions', 'items', 'panels'].some((key) => stimulus[key]);
++
++/** Every stimulus that holds a display, its panels' too. */
++export const stimuliWithDisplay = (stimulus, depth = 0) => {
++  if (!stimulus || typeof stimulus !== 'object' || depth > 2) return [];
++  return [
++    ...(stimulus.display ? [stimulus] : []),
++    ...list(stimulus.panels).flatMap((panel) => stimuliWithDisplay(panel, depth + 1)),
++  ];
++};
++
++const binName = ({ from, to }) => (from === to ? `${from}` : `${from} to ${to}`);
++const leafKey = (rows) => { const row = rows.find((entry) => entry.leaves.length); return { stem: row.stem, leaf: row.leaves[0], value: row.stem * 10 + row.leaves[0] }; };
++/** The key a stem-and-leaf plot prints under itself. */
++export const stemAndLeafKey = ({ rows }) => { const { stem, leaf, value } = leafKey(rows); return `${stem} | ${leaf} means ${value}`; };
++
++/** What the picture is, in one or two sentences, for someone who cannot see it. */
++export const dataDisplayWords = (display) => {
++  const name = DATA_DISPLAY_NAMES[display.kind];
++  const groups = list(display.groups).map((group) => group.label).filter(Boolean);
++  const of = groups.length > 1 ? ` for ${groups.join(' and ')}` : '';
++  if (display.kind === 'histogram' || display.kind === 'barGraph') return `${name}. Across: ${display.axisLabel}. Up: ${display.valueLabel}, from 0 to ${display.max}.`;
++  if (display.kind === 'stemAndLeaf') return `${name} of ${display.axisLabel}. Key: ${stemAndLeafKey(display)}.`;
++  return `${name}${of}. ${display.axisLabel}, from ${display.min} to ${display.max}.`;
++};
++
++/** The same numbers as a table: { headers, rows }. The first cell of a row names the row. */
++export const dataDisplayTable = (display) => {
++  const groups = list(display.groups);
++  const label = (group) => group.label || display.axisLabel;
++  switch (display.kind) {
++    case 'dotPlot': {
++      const at = (group, value) => group.counts.find((entry) => entry.value === value)?.count || 0;
++      return {
++        headers: [display.axisLabel, ...(groups.length > 1 ? groups.map((group) => `${group.label}, dots`) : ['Dots'])],
++        rows: axisTicks(display).map((value) => [value, ...groups.map((group) => at(group, value))]),
++      };
++    }
++    case 'boxPlot': return {
++      headers: ['Group', 'Left whisker ends at', 'Box starts at', 'Line in the box', 'Box ends at', 'Right whisker ends at'],
++      rows: groups.map((group) => [label(group), group.low, group.q1, group.median, group.q3, group.high]),
++    };
++    case 'histogram': return { headers: [display.axisLabel, display.valueLabel], rows: display.bins.map((bin) => [binName(bin), bin.count]) };
++    case 'barGraph': return { headers: [display.axisLabel, display.valueLabel], rows: display.bars.map((bar) => [bar.label, display.percent ? `${bar.value}%` : bar.value]) };
++    default: return { headers: ['Stem', 'Leaves'], rows: display.rows.map((row) => [row.stem, row.leaves.join(' ') || 'none']) };
++  }
++};
+diff --git a/functions/shared/dataDisplaySwitch.mjs b/functions/shared/dataDisplaySwitch.mjs
+new file mode 100644
+index 000000000..bfa1a4586
+--- /dev/null
++++ b/functions/shared/dataDisplaySwitch.mjs
+@@ -0,0 +1,13 @@
++/*
++ * THE SWITCH FOR DRAWN DATA DISPLAYS (dot plot, box plot, histogram, bar graph
++ * and stem-and-leaf plot as the material a My Math Path question is read from).
++ *
++ * OFF as shipped. Off, the server issues no question that carries one
++ * (buildIssuePlan, functions/lib/mathPath.js: `data_displays_off`) and the
++ * browser's build holds no code for them: vite.config.js turns this into the
++ * constant globalThis.__PATH_DATA_DISPLAYS__, which PathQuestionStimulus.jsx
++ * asks. The questions that use one wait in drafts/data-displays/, in no bank.
++ * Turning it on is the owner's decision; the steps are in
++ * docs/handoffs/lanes/grades-6-8-tools.md.
++ */
++export const PATH_DATA_DISPLAYS = false;
+diff --git a/functions/shared/pathQuestionQuality.mjs b/functions/shared/pathQuestionQuality.mjs
+index 25b1388ec..5acf19162 100644
+--- a/functions/shared/pathQuestionQuality.mjs
++++ b/functions/shared/pathQuestionQuality.mjs
+@@ -24,6 +24,7 @@
+ // finished.
+ 
+ import { hintRevealsAnswer } from './pathSolutionSupport.mjs';
++import { PATH_DATA_DISPLAYS } from './dataDisplaySwitch.mjs';
+ 
+ const list = (value) => (Array.isArray(value) ? value : []);
+ const text = (value) => String(value ?? '').trim();
+@@ -149,6 +150,7 @@ export const hasStimulus = (question = {}) => {
+   if (!stimulus || typeof stimulus !== 'object') return false;
+   return Boolean(
+     stimulus.graph
++    || (PATH_DATA_DISPLAYS && stimulus.display)
+     || stimulus.table?.rows?.length
+     || list(stimulus.orderedPairs).length
+     || list(stimulus.steps).length
+diff --git a/src/components/student/DataDisplay.jsx b/src/components/student/DataDisplay.jsx
+new file mode 100644
+index 000000000..2c4bef8d9
+--- /dev/null
++++ b/src/components/student/DataDisplay.jsx
+@@ -0,0 +1,242 @@
++import React, { useLayoutEffect, useRef, useState } from 'react';
++import { axisTicks, dataDisplayTable, dataDisplayWords, stemAndLeafKey } from '../../../functions/shared/dataDisplay.mjs';
++
++/*
++ * THE DATA A QUESTION IS READ FROM, DRAWN: a dot plot, box plot, histogram,
++ * bar graph or stem-and-leaf plot, from `stimulus.display`
++ * (functions/shared/dataDisplay.mjs, which has already refused a display that
++ * cannot be read).
++ *
++ * Drawn at the size it has on the screen, never scaled down, so a number on an
++ * axis is as large on a phone as on a Chromebook, and grows with the student's
++ * text size. One color, and every mark is a shape with an outline, so nothing
++ * is told by color. No value is printed beside a mark: reading it from the
++ * axis is the task. A screen reader gets the same numbers as a table. Under a
++ * contrast theme each part is drawn in the theme's colors (data-mm-drawing).
++ */
++const HIDDEN = { position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 };
++const WIDEST = 620;
++
++/** The width there is to draw in, and one text pixel at the student's text size. */
++const useRoom = () => {
++  const ref = useRef(null);
++  const [room, setRoom] = useState({ width: 560, unit: 1 });
++  useLayoutEffect(() => {
++    const box = ref.current;
++    if (!box) return undefined;
++    const measure = () => {
++      const width = Math.min(WIDEST, box.clientWidth);
++      const unit = Math.min(1.8, Math.max(1, (box.firstElementChild?.offsetWidth || 100) / 100));
++      if (width > 0) setRoom((now) => (now.width === width && now.unit === unit ? now : { width, unit }));
++    };
++    measure();
++    if (typeof ResizeObserver === 'undefined') return undefined;
++    const observer = new ResizeObserver(measure);
++    observer.observe(box);
++    return () => observer.disconnect();
++  }, []);
++  return [ref, room];
++};
++
++const INK = { color: 'var(--mm-text-strong)' };
++const MARK = { color: 'var(--mm-primary-text)' };
++const FAINT = { color: 'var(--mm-border-strong)' };
++
++const Label = ({ x, y, size, anchor = 'middle', bold = false, children }) => (
++  <text x={x} y={y} fontSize={size} textAnchor={anchor} fontWeight={bold ? 700 : 500} fill="currentColor">{children}</text>
++);
++
++/** The number line under a dot plot or box plot. Every step has a mark; a label is left out only where two would touch. */
++const NumberAxis = ({ display, at, y, unit, left, right }) => {
++  const ticks = axisTicks(display);
++  const size = 13 * unit;
++  const longest = Math.max(...ticks.map((tick) => String(tick).length)) * size * 0.6 + 6;
++  const every = Math.max(1, Math.ceil(longest / (at(ticks[1]) - at(ticks[0]))));
++  return (
++    <g style={INK}>
++      <line x1={left - 8} x2={right + 8} y1={y} y2={y} stroke="currentColor" strokeWidth="1.5" data-mm-plane-part="axis" />
++      {ticks.map((tick, index) => (
++        <g key={tick}>
++          <line x1={at(tick)} x2={at(tick)} y1={y - 5} y2={y + 5} stroke="currentColor" strokeWidth="1.5" data-mm-plane-part="axis" />
++          {index % every === 0 && <Label x={at(tick)} y={y + 6 + size} size={size}>{tick}</Label>}
++        </g>
++      ))}
++      <Label x={(left + right) / 2} y={y + 12 + size * 2.2} size={size} bold>{display.axisLabel}</Label>
++    </g>
++  );
++};
++
++const lineUp = (display, { width, unit }) => {
++  const left = 20 * unit;
++  const right = width - 20 * unit;
++  const at = (value) => left + ((value - display.min) / (display.max - display.min)) * (right - left);
++  return { left, right, at };
++};
++
++function DotPlot({ display, room }) {
++  const { unit } = room;
++  const { left, right, at } = lineUp(display, room);
++  const size = 13 * unit;
++  const across = at(display.min + display.step) - at(display.min);
++  const dot = Math.min(16 * unit, across * 0.78);
++  const tall = Math.max(...display.groups.flatMap((group) => group.counts.map((entry) => entry.count)));
++  const named = display.groups.length > 1;
++  const row = (named ? size * 1.9 : 6) + tall * (dot + 2) + 14;
++  const axis = 12 + size * 2.6;
++  let y = 0;
++  return {
++    height: display.groups.length * (row + axis) + 4,
++    marks: display.groups.map((group, index) => {
++      const top = y;
++      const base = top + row;
++      y = base + axis;
++      return (
++        <g key={group.label || index}>
++          {named && <g style={INK}><Label x={4} y={top + size * 1.2} size={size} anchor="start" bold>{group.label}</Label></g>}
++          <g style={MARK}>
++            {group.counts.flatMap((entry) => Array.from({ length: entry.count }, (_, dotIndex) => (
++              <circle key={`${entry.value}-${dotIndex}`} data-mm-dot={entry.value} cx={at(entry.value)} cy={base - 9 - dot / 2 - dotIndex * (dot + 2)} r={dot / 2} fill="currentColor" data-mm-plane-part="point" />
++            )))}
++          </g>
++          <NumberAxis display={display} at={at} y={base} unit={unit} left={left} right={right} />
++        </g>
++      );
++    }),
++  };
++}
++
++function BoxPlot({ display, room }) {
++  const { unit } = room;
++  const { left, right, at } = lineUp(display, room);
++  const size = 13 * unit;
++  const named = display.groups.length > 1;
++  const box = 34 * unit;
++  const row = (named ? size * 1.9 : 8) + box + 12;
++  const base = display.groups.length * row + 8;
++  return {
++    height: base + 16 + size * 2.6,
++    marks: (
++      <>
++        {/* Down to the number line, so a line of the box can be followed to its number. */}
++        <g style={FAINT}>
++          {axisTicks(display).map((tick) => <line key={tick} x1={at(tick)} x2={at(tick)} y1={named ? size * 1.7 : 2} y2={base} stroke="currentColor" strokeWidth="1" strokeDasharray="2 4" opacity=".7" data-mm-plane-part="grid" />)}
++        </g>
++        {display.groups.map((group, index) => {
++          const top = index * row + (named ? size * 1.9 : 8);
++          const middle = top + box / 2;
++          return (
++            <g key={group.label || index}>
++              {named && <g style={INK}><Label x={4} y={top - size * 0.55} size={size} anchor="start" bold>{group.label}</Label></g>}
++              <g style={MARK} stroke="currentColor" strokeWidth="2" data-mm-box={group.label || 'box'}>
++                <line x1={at(group.low)} x2={at(group.q1)} y1={middle} y2={middle} data-mm-plane-part="line" />
++                <line x1={at(group.q3)} x2={at(group.high)} y1={middle} y2={middle} data-mm-plane-part="line" />
++                <line x1={at(group.low)} x2={at(group.low)} y1={middle - box / 4} y2={middle + box / 4} data-mm-plane-part="line" />
++                <line x1={at(group.high)} x2={at(group.high)} y1={middle - box / 4} y2={middle + box / 4} data-mm-plane-part="line" />
++                <rect x={at(group.q1)} y={top} width={at(group.q3) - at(group.q1)} height={box} fill="currentColor" fillOpacity=".18" data-mm-plane-part="chip" />
++                <line x1={at(group.median)} x2={at(group.median)} y1={top} y2={top + box} strokeWidth="4" data-mm-plane-part="line" />
++              </g>
++            </g>
++          );
++        })}
++        <NumberAxis display={display} at={at} y={base} unit={unit} left={left} right={right} />
++      </>
++    ),
++  };
++}
++
++/** A histogram's bars touch; a bar graph's stand apart. */
++function Bars({ display, room }) {
++  const { width, unit } = room;
++  const touching = display.kind === 'histogram';
++  const bars = touching
++    ? display.bins.map((bin) => ({ name: bin.from === bin.to ? `${bin.from}` : `${bin.from}–${bin.to}`, value: bin.count }))
++    : display.bars.map((bar) => ({ name: bar.label, value: bar.value }));
++  const size = 13 * unit;
++  const ticks = axisTicks({ min: 0, max: display.max, step: display.step });
++  const mark = (tick) => (display.percent ? `${tick}%` : `${tick}`);
++  const left = Math.max(...ticks.map((tick) => mark(tick).length)) * size * 0.75 + 12;
++  const right = width - 6;
++  const top = size * 2.2;
++  const base = top + 200 * unit;
++  const up = (value) => base - (value / display.max) * (base - top);
++  const wide = (right - left) / bars.length;
++  // Names too long for one line stand on two levels, every other one lower.
++  const levels = Math.max(...bars.map((entry) => entry.name.length)) * size * 0.62 + 4 > wide ? 2 : 1;
++  const bar = touching ? wide : Math.min(wide * 0.62, 72 * unit);
++  return {
++    height: base + 16 + size * (1.4 + 1.2 * levels),
++    marks: (
++      <>
++        <g style={INK}><Label x={2} y={size} size={size} anchor="start" bold>{display.valueLabel}</Label></g>
++        {ticks.map((tick) => (
++          <g key={tick}>
++            {tick > 0 && <g style={FAINT}><line x1={left} x2={right} y1={up(tick)} y2={up(tick)} stroke="currentColor" strokeWidth="1" opacity=".55" data-mm-plane-part="grid" /></g>}
++            <g style={INK}><Label x={left - 7} y={up(tick) + size * 0.35} size={size} anchor="end">{mark(tick)}</Label></g>
++          </g>
++        ))}
++        {bars.map((entry, index) => (
++          <g key={entry.name}>
++            <g style={MARK}>
++              {entry.value > 0 && <rect data-mm-bar={entry.name} x={left + wide * index + (wide - bar) / 2} y={up(entry.value)} width={bar} height={base - up(entry.value)} fill="currentColor" fillOpacity=".32" stroke="currentColor" strokeWidth="2" data-mm-plane-part="chip" />}
++            </g>
++            <g style={INK}><Label x={left + wide * (index + 0.5)} y={base + 5 + size * (1 + 1.2 * (index % levels))} size={size}>{entry.name}</Label></g>
++          </g>
++        ))}
++        <g style={INK}>
++          <path d={`M ${left} ${top} V ${base} H ${right}`} fill="none" stroke="currentColor" strokeWidth="1.5" data-mm-plane-part="axis" />
++          <Label x={(left + right) / 2} y={base + 11 + size * (1 + 1.2 * levels)} size={size} bold>{display.axisLabel}</Label>
++        </g>
++      </>
++    ),
++  };
++}
++
++const PLOTS = { dotPlot: DotPlot, boxPlot: BoxPlot, histogram: Bars, barGraph: Bars };
++
++function StemAndLeaf({ display }) {
++  const cell = { padding: '3px 12px', fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text-strong)', fontVariantNumeric: 'tabular-nums' };
++  return (
++    <div style={{ display: 'grid', justifyItems: 'center', gap: 8 }}>
++      <table style={{ borderCollapse: 'collapse' }}>
++        <caption style={{ ...cell, fontWeight: 700, fontSize: 'calc(13 * var(--mm-px))' }}>{display.axisLabel}</caption>
++        <thead><tr>
++          <th scope="col" style={{ ...cell, textAlign: 'right', borderBottom: '2px solid var(--mm-text-strong)', borderRight: '2px solid var(--mm-text-strong)' }}>Stem</th>
++          <th scope="col" style={{ ...cell, textAlign: 'left', borderBottom: '2px solid var(--mm-text-strong)' }}>Leaves</th>
++        </tr></thead>
++        <tbody>{display.rows.map((row) => (
++          <tr key={row.stem}>
++            <th scope="row" style={{ ...cell, fontWeight: 700, textAlign: 'right', borderRight: '2px solid var(--mm-text-strong)' }}>{row.stem}</th>
++            <td style={{ ...cell, textAlign: 'left', wordSpacing: '.45em' }}>{row.leaves.join(' ')}</td>
++          </tr>
++        ))}</tbody>
++      </table>
++      <p style={{ margin: 0, fontSize: 'calc(14 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Key: {stemAndLeafKey(display)}</p>
++    </div>
++  );
++}
++
++export default function DataDisplay({ display }) {
++  const [ref, room] = useRoom();
++  if (display.kind === 'stemAndLeaf') return <StemAndLeaf display={display} />;
++  const { height, marks } = PLOTS[display.kind]({ display, room });
++  const table = dataDisplayTable(display);
++  return (
++    <figure aria-label={dataDisplayWords(display)} style={{ margin: 0 }}>
++      <div ref={ref} style={{ display: 'grid', justifyItems: 'center', minWidth: 0 }}>
++        <span aria-hidden="true" style={{ width: 'calc(100 * var(--mm-px))', height: 0 }} />
++        <svg width={room.width} height={height} viewBox={`0 0 ${room.width} ${height}`} aria-hidden="true" focusable="false" style={{ display: 'block', maxWidth: '100%', fontFamily: 'inherit' }} data-mm-drawing="">
++          {marks}
++        </svg>
++      </div>
++      <div style={{ position: 'relative' }}>
++        <table style={HIDDEN}>
++          <caption>{dataDisplayWords(display)}</caption>
++          <thead><tr>{table.headers.map((header) => <th key={header} scope="col">{header}</th>)}</tr></thead>
++          <tbody>{table.rows.map((row) => (
++            <tr key={row[0]}>{row.map((cell, index) => (index === 0 ? <th key="name" scope="row">{cell}</th> : <td key={table.headers[index]}>{cell}</td>))}</tr>
++          ))}</tbody>
++        </table>
++      </div>
++    </figure>
++  );
++}
+diff --git a/src/components/student/PathQuestionStimulus.jsx b/src/components/student/PathQuestionStimulus.jsx
+index 81e519ec2..92ada5291 100644
+--- a/src/components/student/PathQuestionStimulus.jsx
++++ b/src/components/student/PathQuestionStimulus.jsx
+@@ -4,6 +4,11 @@ import CoordinatePlane from '../../tools/shared/CoordinatePlane.jsx';
+ import { stimulusShadingRegions } from '../../platform/graph/stimulusShading.js';
+ import { boundaryDash } from '../../platform/graph/verticalLineStyle.js';
+ 
++// A drawn data display, only while its switch is on
++// (functions/shared/dataDisplaySwitch.mjs): vite.config.js writes the constant
++// in, so switched off the built files hold nothing of it.
++const DataDisplay = globalThis.__PATH_DATA_DISPLAYS__ ? React.lazy(() => import('./DataDisplay.jsx')) : null;
++
+ // The material a Path question gives the student to work FROM.
+ //
+ // A table to read, a set of ordered pairs to classify, another student's work
+@@ -255,6 +260,20 @@ const titleTag = (level) => `h${Math.min(6, Math.max(2, Number(level) || 2))}`;
+ 
+ export const PathQuestionStimulus = ({ stimulus, describeFeatures = null, headingLevel = 2 }) => {
+   if (!stimulus) return null;
++  // A display stands alone in its box, with a title above it or a note below
++  // (functions/shared/dataDisplay.mjs refuses one mixed with other material).
++  if (globalThis.__PATH_DATA_DISPLAYS__ && stimulus.display) {
++    const Heading = titleTag(headingLevel);
++    return (
++      <section style={shell} aria-label={stimulus.title || 'Question information'}>
++        {stimulus.title && <Heading style={titleStyle}><MathText>{stimulus.title}</MathText></Heading>}
++        <React.Suspense fallback={<p role="status">Drawing the data…</p>}>
++          <DataDisplay display={stimulus.display} />
++        </React.Suspense>
++        {stimulus.note && <p style={{ margin: '10px 0 0', fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.55 }}><MathText>{stimulus.note}</MathText></p>}
++      </section>
++    );
++  }
+   const hasContent = Boolean(
+     stimulus.graph
+     || stimulus.note
+diff --git a/tests/platform/forcedColorsStylesheet.test.mjs b/tests/platform/forcedColorsStylesheet.test.mjs
+index 2f74770a0..60ea6c802 100644
+--- a/tests/platform/forcedColorsStylesheet.test.mjs
++++ b/tests/platform/forcedColorsStylesheet.test.mjs
+@@ -484,6 +484,7 @@ const DRAWINGS = [
+   ['src/tools/relationMapping/RelationMapping.jsx', 'svg', 'aria-label="Mapping diagram"', ''],
+   ['src/components/question/QuestionFigure.jsx', 'svg', 'data-question-figure={layout.type}', ''],
+   ['src/platform/figures/figureSvg.js', 'svg', 'data-question-figure=', ''],
++  ['src/components/student/DataDisplay.jsx', 'svg', 'viewBox={`0 0 ${room.width} ${height}`}', ''],
+   ['src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx', 'svg', 'ref={modelRef}', ''],
+   ['src/components/student/MyMathPathWheel.jsx', 'svg', 'mastery wheel', ''],
+   ['src/components/student/CCMRReadinessWheel.jsx', 'svg', 'readiness by domain', ''],
+diff --git a/tests/platform/pathDataDisplays.test.mjs b/tests/platform/pathDataDisplays.test.mjs
+new file mode 100644
+index 000000000..cbc9a3b1c
+--- /dev/null
++++ b/tests/platform/pathDataDisplays.test.mjs
+@@ -0,0 +1,371 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import { samplePathInstances } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { auditPathQuestionQuality } from '../../functions/shared/pathQuestionQuality.mjs';
++import { RECAP_INSTANCE_DRAWS, RECAP_MIN_DISTINCT_INSTANCES } from '../../functions/shared/pathRecapWithheld.mjs';
++import { DATA_DISPLAY_KINDS, dataDisplayFault, dataDisplayTable, dataDisplayWords } from '../../functions/shared/dataDisplay.mjs';
++import { PATH_DATA_DISPLAYS } from '../../functions/shared/dataDisplaySwitch.mjs';
++import { isMathSegment, splitMathSegments } from '../../src/components/common/mathSegments.js';
++
++/*
++ * DRAWN DATA DISPLAYS, AND THE 21 QUESTIONS THAT READ ONE (6.12D, 6.13A, 7.6G,
++ * 7.12A). Off as shipped: no bank holds one of these questions, and the server
++ * refuses to issue one.
++ *
++ * With the switch on, each answer is worked out again here from the display
++ * the STUDENT is sent (never from the template's formulas) and handed to the
++ * real My Math Path server grader, with at least three wrong ones.
++ */
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const root = new URL('../../', import.meta.url);
++const read = (file) => JSON.parse(readFileSync(new URL(file, root), 'utf8')).documents;
++const QUESTIONS = ['6', '7'].flatMap((grade) => read(`drafts/data-displays/grade${grade}.json`));
++const ON = { dataDisplays: true };
++const DRAWS = 24;
++
++// --- reading a display as a student does --------------------------------------
++const sum = (values) => values.reduce((total, value) => total + value, 0);
++const numbers = (text) => (text.match(/(?<![\w^])-?\d+/g) || []).map(Number);
++const bar = (display, label) => { const found = display.bars.filter((entry) => entry.label === label); assert.equal(found.length, 1, label); return found[0].value; };
++const tallest = (display) => { const top = Math.max(...display.bars.map((entry) => entry.value)); const found = display.bars.filter((entry) => entry.value === top); assert.equal(found.length, 1, 'one tallest bar'); return found[0]; };
++const dotsOf = (group) => group.counts.flatMap(({ value, count }) => Array(count).fill(value)).sort((a, b) => a - b);
++const middle = (values) => (values.length % 2 ? values[(values.length - 1) / 2] : (values[values.length / 2 - 1] + values[values.length / 2]) / 2);
++const scores = (display) => display.rows.flatMap((row) => row.leaves.map((leaf) => row.stem * 10 + leaf));
++const choiceSaying = (question, label) => { const found = question.choices.filter((entry) => entry.label === label); assert.equal(found.length, 1, label); return found[0].id; };
++const oneNumber = (value, ...traps) => ({ right: [{ answer: value }], wrong: [value + 1, value - 1, -value, '', ...traps].map((answer) => ({ answer })) });
++const fraction = (top, bottom, ...traps) => ({ right: [{ answer: `${top}/${bottom}` }], wrong: [`${bottom}/${top}`, `${top + 1}/${bottom}`, `${top}/${bottom + 1}`, `${top}`, ...traps].map((answer) => ({ answer })) });
++/** One option and one number: the pair is right; either half wrong is wrong. */
++const pickAndNumber = (question, [pickId, label], [numberId, value], ...traps) => {
++  const right = choiceSaying(question, label);
++  return {
++    right: [{ [pickId]: right, [numberId]: value }],
++    wrong: [
++      ...question.choices.filter((entry) => entry.id !== right).map((entry) => ({ [pickId]: entry.id, [numberId]: value })),
++      ...[value + 1, -value, '', ...traps].map((other) => ({ [pickId]: right, [numberId]: other })),
++    ],
++  };
++};
++const wider = (display, measure) => { const [a, b] = display.groups; assert.notEqual(measure(a), measure(b)); return measure(a) > measure(b) ? a : b; };
++
++const CASES = {
++  '6_12D_percent-bar-largest': (q, d) => { const top = tallest(d); return pickAndNumber(q, ['design', `Design ${top.label}`], ['percent', top.value], 100 - top.value); },
++  '6_12D_mode': (q, d) => { const top = tallest(d); return pickAndNumber(q, ['mode', `Poster ${top.label}`], ['total', sum(d.bars.map((entry) => entry.value))], top.value, 4); },
++  '6_12D_relative-frequency': (q, d) => { const total = sum(d.bars.map((entry) => entry.value)); return oneNumber((bar(d, 'Dog') * 100) / total, bar(d, 'Dog'), 100 - (bar(d, 'Dog') * 100) / total); },
++  '6_12D_category-count-from-percent': (q, d) => { const [n] = numbers(q.prompt); return oneNumber((n * bar(d, 'Bus')) / 100, bar(d, 'Bus'), (n * bar(d, 'Car')) / 100); },
++  '6_13A_dotplot-mode': (q, d) => { const { counts } = d.groups[0]; const most = Math.max(...counts.map((entry) => entry.count)); const top = counts.filter((entry) => entry.count === most); assert.equal(top.length, 1); return oneNumber(top[0].value, most, sum(counts.map((entry) => entry.count))); },
++  '6_13A_dotplot-at-least': (q, d) => { const [k] = numbers(q.prompt); const all = dotsOf(d.groups[0]); return oneNumber(all.filter((value) => value >= k).length, all.filter((value) => value > k).length, all.filter((value) => value === k).length, all.length); },
++  '6_13A_histogram-total': (q, d) => oneNumber(sum(d.bins.map((entry) => entry.count)), d.bins.length),
++  '6_13A_histogram-at-least': (q, d) => { const [cut] = numbers(q.prompt); assert.ok(d.bins.some((entry) => entry.from === cut), 'the cut is where a bar starts'); const from = (least) => sum(d.bins.filter((entry) => entry.from >= least).map((entry) => entry.count)); return oneNumber(from(cut), from(cut + 1), from(0), from(0) - from(cut)); },
++  '6_13A_boxplot-iqr': (q, d) => { const [box] = d.groups; return oneNumber(box.q3 - box.q1, box.high - box.low, box.median, box.q3); },
++  '6_13A_boxplot-part': (q, d) => { const [v] = numbers(q.prompt); const [box] = d.groups; const at = ['q1', 'median', 'q3'].filter((key) => box[key] === v); assert.equal(at.length, 1); const right = { q1: 75, median: 50, q3: 25 }[at[0]]; return oneNumber(right, ...[25, 50, 75].filter((value) => value !== right), v); },
++  '6_13A_boxplot-center-compare': (q, d) => { const [a, b] = d.groups; return pickAndNumber(q, ['group', wider(d, (box) => box.median).label], ['gap', Math.abs(a.median - b.median)], Math.abs(a.high - b.high)); },
++  '6_13A_stemleaf-count': (q, d) => { const [cut] = numbers(q.prompt); return oneNumber(scores(d).filter((score) => score >= cut).length, scores(d).filter((score) => score < cut).length, scores(d).length); },
++  '6_13A_stemleaf-range': (q, d) => { const all = scores(d); return oneNumber(Math.max(...all) - Math.min(...all), Math.max(...all), all.length); },
++  '7_6G_bar-total': (q, d) => fraction(bar(d, 'Comics'), sum(d.bars.map((entry) => entry.value)), `${bar(d, 'Comics')}/${sum(d.bars.map((entry) => entry.value)) - bar(d, 'Comics')}`),
++  '7_6G_dotplot-frequency': (q, d) => { const [k] = numbers(q.prompt); const all = dotsOf(d.groups[0]); const share = (all.filter((value) => value === k).length * 100) / all.length; return oneNumber(share, share / 100, all.filter((value) => value === k).length, k); },
++  '7_6G_part-to-part': (q, d) => fraction(bar(d, 'Blue'), bar(d, 'Red'), `${bar(d, 'Blue')}/${bar(d, 'Red') + bar(d, 'Blue')}`),
++  '7_6G_fraction-of-total': (q, d) => { const total = sum(d.bars.map((entry) => entry.value)); const two = bar(d, 'Art') + bar(d, 'Music'); return oneNumber((two * 100) / total, two, (bar(d, 'Art') * 100) / total); },
++  '7_12A_compare-medians': (q, d) => { const [a, b] = d.groups; return pickAndNumber(q, ['group', wider(d, (box) => box.median).label], ['gap', Math.abs(a.median - b.median)], Math.max(a.median, b.median)); },
++  '7_12A_compare-iqr': (q, d) => { const iqr = (box) => box.q3 - box.q1; const group = wider(d, iqr); return pickAndNumber(q, ['group', group.label], ['iqr', iqr(group)], group.high - group.low); },
++  '7_12A_median-difference': (q, d) => { const [a, b] = d.groups.map(dotsOf); assert.deepEqual([a.length, b.length], [9, 9], 'nine players, as the prompt says'); const right = { a: middle(a), b: middle(b) }; return { right: [right], wrong: [{ a: right.b, b: right.a }, { ...right, a: right.a + 1 }, { ...right, b: right.b - 1 }, { ...right, b: '' }] }; },
++  '7_12A_shape-center-spread': (q, d) => {
++    const facts = d.groups.map((group) => { const all = dotsOf(group); return { median: middle(all), range: all.at(-1) - all[0] }; });
++    const compare = (key) => Math.sign(facts[0][key] - facts[1][key]);
++    // Read each statement itself: two sentences, one about each measure.
++    const says = (label, noun) => { const sentence = label.split('. ').find((part) => part.includes(noun)); return sentence.includes('equal') ? 0 : sentence.includes('Class 1') ? 1 : -1; };
++    const isTrue = (entry) => says(entry.label, 'median') === compare('median') && says(entry.label, 'range') === compare('range');
++    assert.equal(q.choices.filter(isTrue).length, 1, 'one true statement');
++    return { right: q.choices.filter(isTrue).map(({ id }) => ({ answer: id })), wrong: q.choices.filter((entry) => !isTrue(entry)).map(({ id }) => ({ answer: id })) };
++  },
++};
++const short = (question) => question.id.replace('mm_gen_', '').replace(/^\d_/, '');
++const serve = async (question) => {
++  const plan = await mathPath.buildIssuePlan(question, ON);
++  assert.equal(plan.issuable, true, `${question.id}: ${plan.reason}`);
++  return { served: mathPath.buildSanitizedQuestion(question, { questionInstanceId: 'qi-displays', attemptsAllowed: 3, toolPayload: plan.toolPayload }), grading: plan.privateGrading };
++};
++
++test('off as shipped: no bank holds a display, and the server issues none', async () => {
++  assert.equal(PATH_DATA_DISPLAYS, false);
++  for (const folder of ['seed/pathQuestionBank/', 'functions/seeds/pathQuestionBank/']) {
++    const files = readdirSync(new URL(folder, root)).filter((name) => /^grade\d.*seed\.json$/.test(name));
++    assert.ok(files.length >= 3);
++    for (const file of files) assert.deepEqual(read(folder + file).filter((entry) => entry.stimulus?.display).map((entry) => entry.id), [], file);
++  }
++  for (const question of QUESTIONS) {
++    assert.deepEqual(await mathPath.buildTemplateIssuePlan(question).then(({ issuable, reason }) => ({ issuable, reason })), { issuable: false, reason: 'generated_data_displays_off' }, question.id);
++  }
++  // In a panel too.
++  const [{ question }] = samplePathInstances(QUESTIONS[0], 1);
++  const inPanel = { ...question, stimulus: { kind: 'panels', panels: [question.stimulus] } };
++  assert.equal((await mathPath.buildIssuePlan(inPanel)).reason, 'data_displays_off');
++  assert.equal((await mathPath.buildIssuePlan(inPanel, ON)).issuable, true);
++});
++
++test('21 questions: 17 take the place of one that described its graph in words, 4 are new', () => {
++  assert.deepEqual(QUESTIONS.map(short), Object.keys(CASES));
++  const bank = new Map(['6', '7'].flatMap((grade) => read(`seed/pathQuestionBank/grade${grade}_pathQuestionBank_seed.json`)).map((entry) => [entry.id, entry]));
++  for (const question of QUESTIONS) {
++    const now = bank.get(question.id);
++    assert.equal(question.familyVersion, now ? now.familyVersion + 1 : 1, question.id);
++    if (now) assert.equal(question.familyId, now.familyId);
++  }
++  assert.equal(QUESTIONS.filter((question) => bank.has(question.id)).length, 17);
++  assert.deepEqual([...new Set(QUESTIONS.map((question) => question.stimulus.display.kind))].sort(), [...DATA_DISPLAY_KINDS].sort());
++});
++
++for (const question of QUESTIONS) {
++  test(`${short(question)}: read from the display, the right answers are right and the wrong ones wrong, on ${DRAWS} draws`, async () => {
++    for (const { question: drawn, reason } of samplePathInstances(question, DRAWS)) {
++      assert.ok(drawn, reason);
++      const { served, grading } = await serve(drawn);
++      assert.doesNotMatch(JSON.stringify(served), /"(?:expected|accepted)"|\{\{/);
++      const { right, wrong } = CASES[short(question)](served, served.stimulus.display);
++      const same = (left, other) => Object.keys(left).every((key) => String(left[key]) === String(other[key]));
++      const other = wrong.filter((answer, index) => !right.some((entry) => same(entry, answer)) && !wrong.slice(0, index).some((entry) => same(entry, answer)));
++      assert.ok(other.length >= 3, `${other.length} wrong answers`);
++      const grade = async (answer) => (await mathPath.gradePathToolResponse(grading, { responses: Object.fromEntries(Object.entries(answer).map(([id, value]) => [id, String(value)])) })).isCorrect;
++      for (const answer of right) assert.equal(await grade(answer), true, `${JSON.stringify(served.stimulus.display)} ${JSON.stringify(answer)}`);
++      for (const answer of other) assert.equal(await grade(answer), false, `${JSON.stringify(served.stimulus.display)} ${JSON.stringify(answer)}`);
++    }
++  });
++}
++
++test('the words and the table a screen reader gets hold every number drawn, and never an answer worked out', async () => {
++  for (const question of QUESTIONS) {
++    const [{ question: drawn }] = samplePathInstances(question, 1);
++    const { display } = (await serve(drawn)).served.stimulus;
++    const said = dataDisplayWords(display);
++    assert.match(said, /plot|Histogram|Bar graph/);
++    assert.ok(said.includes(display.axisLabel));
++    assert.doesNotMatch(said, /undefined|median|mode|most/i);
++    const { headers, rows } = dataDisplayTable(display);
++    assert.ok(rows.every((row) => row.length === headers.length));
++    const told = rows.flat().join(' ');
++    const drawnNumbers = {
++      dotPlot: () => display.groups.flatMap((group) => group.counts.map((entry) => entry.count)),
++      boxPlot: () => display.groups.flatMap(({ low, q1, median, q3, high }) => [low, q1, median, q3, high]),
++      histogram: () => display.bins.map((entry) => entry.count),
++      barGraph: () => display.bars.map((entry) => entry.value),
++      stemAndLeaf: () => display.rows.flatMap((row) => row.leaves),
++    }[display.kind]();
++    drawnNumbers.forEach((value) => assert.match(told, new RegExp(`(?<!\\d)${value}(?!\\d)`)));
++    if (display.kind === 'dotPlot') display.groups.forEach((group, index) => group.counts.forEach(({ value, count }) => assert.equal(rows.find((row) => row[0] === value)[index + 1], count)));
++  }
++});
++
++test('a display that could not be read is never issued', async () => {
++  const drawn = (name) => samplePathInstances(QUESTIONS.find((entry) => short(entry) === name), 1)[0].question;
++  const broken = async (name, change) => {
++    const question = structuredClone(drawn(name));
++    question.stimulus.display = change(question.stimulus.display) ?? question.stimulus.display;
++    const plan = await mathPath.buildIssuePlan(question, ON);
++    assert.equal(plan.issuable, false, `${name} ${change}`);
++    return plan.reason.replace('data_display_', '');
++  };
++  assert.equal(await broken('6_13A_dotplot-mode', () => 'a picture'), 'missing');
++  assert.equal(await broken('6_13A_dotplot-mode', (d) => { d.kind = 'pictograph'; }), 'kind');
++  assert.equal(await broken('6_13A_dotplot-mode', (d) => { d.axisLabel = ' '; }), 'axis_label');
++  assert.equal(await broken('6_13A_dotplot-mode', (d) => { d.max = 40; }), 'axis_too_crowded');
++  assert.equal(await broken('6_13A_dotplot-mode', (d) => { d.step = 0; }), 'axis');
++  assert.equal(await broken('6_13A_dotplot-mode', (d) => { d.groups[0].counts[0].count = 13; }), 'dots');
++  assert.equal(await broken('6_13A_dotplot-mode', (d) => { d.groups[0].counts[0].count = 1.5; }), 'counts');
++  assert.equal(await broken('6_13A_dotplot-mode', (d) => { d.groups[0].counts[0].value = 9; }), 'value_off_the_axis');
++  assert.equal(await broken('6_13A_dotplot-mode', (d) => { d.groups[0].counts[0].value = 2; }), 'value_twice');
++  assert.equal(await broken('7_12A_compare-iqr', (d) => { d.groups[1].label = d.groups[0].label; }), 'group_labels');
++  assert.equal(await broken('6_13A_boxplot-iqr', (d) => { d.groups[0].median = d.groups[0].high + 5; }), 'five_numbers_out_of_order');
++  assert.equal(await broken('6_13A_boxplot-iqr', (d) => { d.groups[0].q1 += 1; }), 'value_cannot_be_read');
++  assert.equal(await broken('6_13A_boxplot-iqr', (d) => { delete d.groups[0].q1; }), 'five_numbers');
++  assert.equal(await broken('6_13A_histogram-total', (d) => { d.bins[1].to += 10; }), 'bins_uneven_or_overlapping');
++  assert.equal(await broken('6_13A_histogram-total', (d) => { d.bins.splice(1, 1); }), 'bins_with_a_gap');
++  assert.equal(await broken('6_13A_histogram-total', (d) => { d.bins[0].count = 11; }), 'value_off_the_axis');
++  // Between two lines of the scale, but not halfway: refused as it is on a bar graph.
++  assert.equal(await broken('6_13A_histogram-total', (d) => { d.step = 5; d.max = 10; d.bins[0].count = 7; }), 'value_cannot_be_read');
++  assert.equal(await broken('6_12D_percent-bar-largest', (d) => { d.bars[0].value = 5; }), 'percents_not_100');
++  assert.equal(await broken('6_12D_mode', (d) => { d.bars[0].label = 'A sport with a very long name'; }), 'bar_labels');
++  assert.equal(await broken('6_13A_stemleaf-count', (d) => { d.rows.splice(1, 1); }), 'stem_missing');
++  assert.equal(await broken('6_13A_stemleaf-count', (d) => { d.rows[1].leaves.reverse(); }), 'leaves');
++  assert.equal(await broken('6_13A_stemleaf-count', (d) => { d.rows[1].leaves = []; d.rows[2].leaves.push('x'); }), 'leaves');
++  const mixed = structuredClone(drawn('6_13A_boxplot-iqr'));
++  mixed.stimulus.table = { headers: ['Plant', 'Height'], rows: [{ cells: ['1', '20'] }] };
++  assert.equal((await mathPath.buildIssuePlan(mixed, ON)).reason, 'data_display_mixed_with_other_material');
++  // A stem with no leaves is drawn, empty: that is how the plot shows a gap.
++  const gap = structuredClone(drawn('6_13A_stemleaf-count').stimulus.display);
++  assert.equal(dataDisplayFault({ ...gap, rows: [{ stem: 1, leaves: [2] }, { stem: 2, leaves: [] }, { stem: 3, leaves: [0] }] }), null);
++});
++
++test('nothing but the display reaches the browser with it', async () => {
++  const question = structuredClone(samplePathInstances(QUESTIONS[0], 1)[0].question);
++  Object.assign(question.stimulus.display, { answer: 'Soup', authorNote: 'the mode is soup' });
++  question.stimulus.display.bars[0].isMode = true;
++  const { served } = await serve(question);
++  assert.deepEqual(Object.keys(served.stimulus.display).sort(), ['axisLabel', 'bars', 'kind', 'max', 'percent', 'step', 'valueLabel']);
++  assert.deepEqual(Object.keys(served.stimulus.display.bars[0]).sort(), ['label', 'value']);
++});
++
++test('they pass the quality audit, and a recap can show their answers', () => {
++  for (const question of QUESTIONS) {
++    // A sentence about two whole plots cannot be typed into a box.
++    assert.deepEqual(auditPathQuestionQuality(question).issues.map((issue) => issue.code), short(question) === '7_12A_shape-center-spread' ? ['course-choice-preference'] : [], question.id);
++    const shown = new Set(samplePathInstances(question, RECAP_INSTANCE_DRAWS).map(({ question: drawn }) => JSON.stringify([drawn.prompt, drawn.stimulus])));
++    assert.ok(shown.size >= RECAP_MIN_DISTINCT_INSTANCES, question.id);
++  }
++});
++
++const said = (text) => splitMathSegments(text).map((part) => (isMathSegment(part) ? ' M ' : part)).join('');
++const count = (text) => said(text).split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
++const sentences = (text) => said(text).split(/(?<=[.!?])\s+/).filter(Boolean);
++test('short sentences, words a 12-year-old reads, and whole numbers to work by hand', () => {
++  for (const question of QUESTIONS) {
++    for (const { question: drawn } of samplePathInstances(question, 30)) {
++      const texts = [drawn.prompt, ...drawn.supportHints, ...drawn.attemptFeedback, drawn.solutionReview.headline, ...drawn.solutionReview.reasoning, drawn.solutionReview.answerSummary];
++      for (const text of texts) {
++        for (const sentence of sentences(text)) assert.ok(count(sentence) <= 15, `${question.id}: ${sentence}`);
++        assert.doesNotMatch(text, /[—–]|\{\{|undefined|NaN|\b(represent|determine|evaluate|display|distribution|respectively|corresponding)/i, question.id);
++      }
++      for (const text of [...drawn.supportHints, ...drawn.attemptFeedback]) assert.ok(count(text) <= 20 && sentences(text).length <= 2, `${question.id}: ${count(text)} words: ${text}`);
++      const shown = numbers([drawn.prompt, ...drawn.solutionReview.reasoning].join(' '));
++      assert.ok(shown.every((value) => Math.abs(value) <= 200), question.id);
++      assert.doesNotMatch(drawn.solutionReview.reasoning.join(' '), /\d\.\d/, question.id);
++    }
++  }
++});
++
++test('the build folds the switch, so off it holds nothing of a display', () => {
++  const source = (file) => readFileSync(new URL(file, root), 'utf8');
++  assert.match(source('vite.config.js'), /'globalThis\.__PATH_DATA_DISPLAYS__': JSON\.stringify\(PATH_DATA_DISPLAYS\)/);
++  const stimulus = source('src/components/student/PathQuestionStimulus.jsx');
++  // One lazy import, in the consequent of the constant; one use, in an if of its own.
++  // `{on && <DataDisplay/>}` in the markup would leave a `false` behind in every build.
++  assert.equal(stimulus.match(/__PATH_DATA_DISPLAYS__/g).length, 2);
++  assert.match(stimulus, /const DataDisplay = globalThis\.__PATH_DATA_DISPLAYS__ \? React\.lazy\(\(\) => import\('\.\/DataDisplay\.jsx'\)\) : null;/);
++  assert.match(stimulus, /if \(globalThis\.__PATH_DATA_DISPLAYS__ && stimulus\.display\) \{/);
++  assert.doesNotMatch(stimulus, /dataDisplaySwitch\.mjs'/);
++});
++
++/*
++ * WHAT THE PICTURE SAYS, read off the drawing as a student reads it: the
++ * numbers printed along the axis give the scale, and each mark is read against
++ * them. None of the component's own arithmetic is used.
++ */
++const attributes = (tag) => Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, name, value]) => [name, value]));
++const tags = (html, name) => [...html.matchAll(new RegExp(`<${name} [^>]*>`, 'g'))].map(([tag]) => attributes(tag));
++const labels = (html, anchor) => [...html.matchAll(/(<text [^>]*>)([^<]*)<\/text>/g)].map(([, tag, text]) => ({ ...attributes(tag), text })).filter((entry) => entry['text-anchor'] === anchor);
++/** A ruler from printed numbers: position to value. Every printed number must lie on it. */
++const ruler = (marks) => {
++  assert.ok(marks.length >= 2, 'at least two numbers are printed');
++  const [first, last] = [marks[0], marks.at(-1)];
++  const read = (place) => first.value + ((place - first.place) * (last.value - first.value)) / (last.place - first.place);
++  marks.forEach(({ value, place }) => assert.ok(Math.abs(read(place) - value) < 1e-6, `the printed ${value} is in its place`));
++  return read;
++};
++const near = (seen, value, what) => assert.ok(Math.abs(seen - value) < 1e-6, `${what}: drawn at ${seen}, not ${value}`);
++const across = (html) => ruler(labels(html, 'middle').filter(({ text }) => /^-?\d+(\.\d+)?$/.test(text)).map(({ x, text }) => ({ place: Number(x), value: Number(text) })));
++const holdPictureToNumbers = {
++  dotPlot: (html, display) => {
++    // One plot at a time: each ends with its own number line.
++    const parts = html.split(`>${display.axisLabel}</text>`).slice(0, display.groups.length);
++    parts.forEach((part, index) => {
++      const read = across(part);
++      const dots = tags(part, 'circle');
++      const seen = dots.map((dot) => Number(read(Number(dot.cx)).toFixed(6))).sort((a, b) => a - b);
++      assert.deepEqual(seen, dotsOf(display.groups[index]));
++      assert.equal(new Set(dots.map((dot) => `${dot.cx} ${dot.cy}`)).size, dots.length, 'no dot hides another');
++      if (display.groups.length > 1) assert.ok(part.includes(`>${display.groups[index].label}</text>`));
++    });
++  },
++  boxPlot: (html, display) => {
++    const read = across(html);
++    const boxes = [...html.matchAll(/<g [^>]*data-mm-box="([^"]*)"[^>]*>(.*?)<\/g>/g)];
++    assert.equal(boxes.length, display.groups.length);
++    boxes.forEach(([, name, marks], index) => {
++      const { label, low, q1, median, q3, high } = display.groups[index];
++      if (display.groups.length > 1) {
++        assert.equal(name, label);
++        const printed = labels(html, 'start');
++        assert.equal(printed[index].text, label, 'the name printed above a box is its own');
++      }
++      const lines = tags(marks, 'line').map(({ x1, x2 }) => [read(Number(x1)), read(Number(x2))]);
++      const expected = [[low, q1], [q3, high], [low, low], [high, high], [median, median]];
++      assert.equal(lines.length, expected.length);
++      lines.forEach((line, at) => line.forEach((end, side) => near(end, expected[at][side], `${label || 'box'}, line ${at + 1}`)));
++      const [box, ...more] = tags(marks, 'rect');
++      assert.equal(more.length, 0);
++      near(read(Number(box.x)), q1, 'the box starts');
++      near(read(Number(box.x) + Number(box.width)), q3, 'the box ends');
++    });
++  },
++  bars: (html, display) => {
++    const lines = tags(html, 'line').map(({ y1, y2 }) => { assert.equal(y1, y2, 'a line of the scale is level'); return Number(y1); });
++    const printed = labels(html, 'end').map(({ y, text }) => ({ y: Number(y), value: Number(text.replace('%', '')) }));
++    const [, base] = html.match(/<path d="M [\d.]+ [\d.]+ V ([\d.]+) H/);
++    assert.equal(printed[0].value, 0, 'the scale starts at 0');
++    assert.equal(printed.length, lines.length + 1);
++    const read = ruler([{ place: Number(base), value: 0 }, ...lines.map((place, index) => ({ place, value: printed[index + 1].value }))]);
++    // Each number is printed level with its own line.
++    [Number(base), ...lines].forEach((place, index) => assert.ok(Math.abs(printed[index].y - place) < 8, `${printed[index].value} beside its line`));
++    const drawn = (display.bins || display.bars).map((entry) => ({ value: entry.count ?? entry.value, name: entry.label ?? (entry.from === entry.to ? `${entry.from}` : `${entry.from}–${entry.to}`) }));
++    const rects = tags(html, 'rect');
++    assert.deepEqual(rects.map((rect) => rect['data-mm-bar']), drawn.filter(({ value }) => value > 0).map(({ name }) => name));
++    for (const rect of rects) {
++      const { value, name } = drawn.find((entry) => entry.name === rect['data-mm-bar']);
++      near(read(Number(rect.y)), value, `the top of ${name}`);
++      near(read(Number(rect.y) + Number(rect.height)), 0, `the foot of ${name}`);
++      const under = labels(html, 'middle').find(({ text }) => text === name);
++      near(Number(rect.x) + Number(rect.width) / 2, Number(under.x), `${name} is printed under its own bar`);
++    }
++  },
++  stemAndLeaf: (html, display) => {
++    const rows = [...html.matchAll(/<th scope="row"[^>]*>(\d+)<\/th><td[^>]*>([^<]*)<\/td>/g)].map(([, stem, leaves]) => ({ stem: Number(stem), leaves: leaves.split(' ').filter(Boolean).map(Number) }));
++    assert.deepEqual(rows, display.rows.map(({ stem, leaves }) => ({ stem, leaves })));
++    const [, stem, leaf, value] = html.match(/Key: (\d+) \| (\d) means (\d+)</).map(Number);
++    assert.equal(value, stem * 10 + leaf, 'the key');
++    assert.ok(display.rows.some((row) => row.stem === stem && row.leaves.includes(leaf)), 'the key is one of the values');
++  },
++};
++holdPictureToNumbers.histogram = holdPictureToNumbers.bars;
++holdPictureToNumbers.barGraph = holdPictureToNumbers.bars;
++
++test('the picture: every mark, read against its own axis, is the number sent; a table beside it, and nothing at all while the switch is off', async (t) => {
++  const { createServer } = await import('vite');
++  const { createElement } = await import('react');
++  const { renderToStaticMarkup } = await import('react-dom/server');
++  const vite = await createServer({ configFile: false, root: new URL('.', root).pathname, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' } });
++  t.after(() => vite.close());
++  const { default: DataDisplay } = await vite.ssrLoadModule('/src/components/student/DataDisplay.jsx');
++  const { PathQuestionStimulus } = await vite.ssrLoadModule('/src/components/student/PathQuestionStimulus.jsx');
++  const contrast = readFileSync(new URL('src/theme/forcedColors.css', root), 'utf8');
++  for (const question of QUESTIONS) {
++    for (const { question: other } of samplePathInstances(question, 8)) {
++      const { display: another } = (await serve(other)).served.stimulus;
++      holdPictureToNumbers[another.kind](renderToStaticMarkup(createElement(DataDisplay, { display: another })), another);
++    }
++    const [{ question: drawn }] = samplePathInstances(question, 1);
++    const { stimulus } = (await serve(drawn)).served;
++    const { display } = stimulus;
++    const html = renderToStaticMarkup(createElement(DataDisplay, { display }));
++    assert.doesNotMatch(html, /NaN|undefined|Infinity/);
++    assert.match(html, /<table/);
++    holdPictureToNumbers[display.kind](html, display);
++    // Under a contrast theme: every mark names its part, and the stylesheet draws that part in the theme's colors.
++    if (display.kind !== 'stemAndLeaf') {
++      assert.match(html, /<svg [^>]*data-mm-drawing=""/);
++      for (const mark of html.match(/<(?:line|rect|circle|path)\b[^>]*>/g)) {
++        const part = /data-mm-plane-part="([a-z-]+)"/.exec(mark)?.[1];
++        assert.ok(part && contrast.includes(`[data-mm-plane-part="${part}"] {`), mark);
++      }
++    }
++    assert.equal(renderToStaticMarkup(createElement(PathQuestionStimulus, { stimulus })), '', 'off: nothing');
++    const beside = renderToStaticMarkup(createElement(PathQuestionStimulus, { stimulus: { ...stimulus, note: 'Read this.' } }));
++    assert.match(beside, /Read this\./);
++    assert.doesNotMatch(beside, /Drawing the data|<figure|<svg/, 'off: only what is beside it');
++  }
++});
++
++test('a choice comes first and its key is one fixed option, as the bank requires', () => {
++  for (const question of QUESTIONS.filter((entry) => entry.choices)) {
++    assert.ok(question.choices.some(({ id }) => id === question.responseFields[0].expected), question.id);
++  }
++});
+diff --git a/vite.config.js b/vite.config.js
+index 288bcf571..ac7014684 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -10,6 +10,7 @@ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
++import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
+ import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+ import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
+ 
+@@ -62,6 +63,8 @@ export default defineConfig(() => {
+       'globalThis.__TEACHER_GUIDES__': JSON.stringify(TEACHER_GUIDES),
+       // Administration's "Your school" page (src/platform/admin/yourSchoolSwitch.js), OFF as shipped.
+       'globalThis.__YOUR_SCHOOL__': JSON.stringify(YOUR_SCHOOL),
++      // A plot drawn as question material (functions/shared/dataDisplaySwitch.mjs).
++      'globalThis.__PATH_DATA_DISPLAYS__': JSON.stringify(PATH_DATA_DISPLAYS),
+       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
+       // as shipped: the tool and every technique branch fold out of the build.
+       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
+-- 
+2.43.0
+
+
+From a23889bdb59fac7394a8f9d5aac91ea63acf9aa6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 19:14:39 +0000
+Subject: [PATCH 2/2] Switch ledger: data displays
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ docs/plans/switch-ledger/functions/lib/mathPath.js.json     | 6 ++++++
+ .../switch-ledger/functions/shared/dataDisplay.mjs.json     | 3 +++
+ .../functions/shared/dataDisplaySwitch.mjs.json             | 3 +++
+ .../functions/shared/pathQuestionQuality.mjs.json           | 4 ++++
+ .../src/components/student/DataDisplay.jsx.json             | 3 +++
+ .../src/components/student/PathQuestionStimulus.jsx.json    | 4 ++++
+ 6 files changed, 23 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/dataDisplaySwitch.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
+ create mode 100644 docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/student/PathQuestionStimulus.jsx.json
+
+diff --git a/docs/plans/switch-ledger/functions/lib/mathPath.js.json b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+index c69eba426..1f2f9dd29 100644
+--- a/docs/plans/switch-ledger/functions/lib/mathPath.js.json
++++ b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+@@ -1,11 +1,17 @@
+ [
+ {"key":"18f190c8840b50c5","at":"+397","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
++{"key":"1d05fc13cc26e663","at":"+532,3","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"27ed27d979b6cd46","at":"+58","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+ {"key":"32e5cfb75212971d","at":"+52","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+ {"key":"3b9d2de497eeaf4d","at":"+126","box":"a","what":"My Math Path reads the box unit through the module with the longer readings (Q154)."},
+ {"key":"453c44b5b8c5baa9","at":"+54","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
++{"key":"4c1775dc6b8db5a1","at":"+450,19","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"689cf30246a400fb","at":"+357,10","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
++{"key":"7a1c71fe6ac822f9","at":"+804,20","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"7e425123683bbec1","at":"+50","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
++{"key":"a77359b51084b421","at":"+70","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
++{"key":"ad78cdc4a83b58b9","at":"+73","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
++{"key":"c4086afddd4441fa","at":"+81","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"d7803611999005b2","at":"+41,3","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+ {"key":"efddcd017fa6d42f","at":"+26,7","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json b/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json
+new file mode 100644
+index 000000000..47c066b37
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"68a760736e341bfe","at":"+1,162 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/dataDisplaySwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/dataDisplaySwitch.mjs.json
+new file mode 100644
+index 000000000..498c48275
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/dataDisplaySwitch.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d27712ae69155e05","at":"+1,13 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
+new file mode 100644
+index 000000000..3dd186d9f
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"c0d1269472f79202","at":"+27","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
++{"key":"fee6ea8bb08e4bad","at":"+153","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json b/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
+new file mode 100644
+index 000000000..19de441e7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b8889aa579a464ad","at":"+1,242 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/PathQuestionStimulus.jsx.json b/docs/plans/switch-ledger/src/components/student/PathQuestionStimulus.jsx.json
+new file mode 100644
+index 000000000..e4fff48bb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/PathQuestionStimulus.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"224636cfd99a870d","at":"+263,14","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
++{"key":"256daff38488edda","at":"+7,5","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
++]
+-- 
+2.43.0
+

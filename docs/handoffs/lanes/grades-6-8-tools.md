@@ -6,6 +6,8 @@ The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; de
 
 ## Where each piece stands
 
+**Now one series with row 641:** `slice-patches/grades-6-8-series/README.md`, on the approved set (#1013) and the blank-submit series. That page holds the patches to land. The paragraph below is the cut before it.
+
 **Recut on 25 December** on `main` `6542e0864`: patches 1, 2, 3, 5, 6, 7 and 8, in that order. **READY ON MAIN `6542e0864`: audits eight and ten both take all seven.** End tree `6d63752b1b67`. First load, against `main`: 0 bytes for sign-in, student Home and teacher Home. Patch 1 needs only the owner's yes (Q29). The rest stay off or inactive. Patch 8 also needs a person's check of its facts before any question is switched on.
 
 | | Piece | State | Patch and note |

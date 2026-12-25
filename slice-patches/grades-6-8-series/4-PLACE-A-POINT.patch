@@ -1,0 +1,1758 @@
+From bddedca01d991553063c125642809165dbbe9ce6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 19:14:44 +0000
+Subject: [PATCH 1/3] Number Line and Intervals: a place-a-point mode, switched
+ off, and 6 questions
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ ...2-11-what-changes-with-every-switch-off.md |   2 +
+ .../switch-ledger/notes/grades-6-8-tools.md   |   4 +
+ drafts/place-a-point/grade6.json              | 428 ++++++++++++++++++
+ drafts/place-a-point/grade8.json              |  81 ++++
+ functions/shared/pathQuestionQuality.mjs      |   3 +
+ functions/shared/pathToolContracts.mjs        |  21 +-
+ functions/shared/placePointSwitch.mjs         |  15 +
+ functions/shared/questionValue.mjs            |   2 +
+ .../declarations/intervalNumberLine.mjs       |  23 +-
+ .../tools/intervalNumberLine.mjs              |  14 +-
+ .../intervalNumberLine/placePoint.mjs         |  92 ++++
+ scripts/lib/pathBankAnswerSweep.mjs           |   4 +
+ .../assessment/secureToolWorkSummary.js       |   2 +
+ .../intervalNumberLine/NumberLineByMode.jsx   |   9 +
+ .../intervalNumberLine/PlacePointLine.jsx     | 190 ++++++++
+ src/tools/toolRegistry.js                     |   2 +
+ src/tools/toolStatePersistence.js             |   9 +-
+ tests/platform/fixtures/toolDraftScenes.mjs   |   2 +
+ .../gradesSixToEightFirstBatch.test.mjs       |   6 +
+ tests/platform/helpers/placePointSwitchOn.mjs |  14 +
+ tests/platform/helpers/toolDraftRender.mjs    |   1 +
+ tests/platform/placePointOnTheLine.test.mjs   | 241 ++++++++++
+ tests/platform/placePointSwitchedOff.test.mjs |  43 ++
+ vite.config.js                                |   3 +
+ 24 files changed, 1200 insertions(+), 11 deletions(-)
+ create mode 100644 drafts/place-a-point/grade6.json
+ create mode 100644 drafts/place-a-point/grade8.json
+ create mode 100644 functions/shared/placePointSwitch.mjs
+ create mode 100644 functions/shared/toolMath/intervalNumberLine/placePoint.mjs
+ create mode 100644 src/tools/intervalNumberLine/NumberLineByMode.jsx
+ create mode 100644 src/tools/intervalNumberLine/PlacePointLine.jsx
+ create mode 100644 tests/platform/helpers/placePointSwitchOn.mjs
+ create mode 100644 tests/platform/placePointOnTheLine.test.mjs
+ create mode 100644 tests/platform/placePointSwitchedOff.test.mjs
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 06f9d607e..93fa8044f 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -172,6 +172,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `PLANE_SPACE` | `functions/shared/learningDesignSwitches.mjs` (Plane Space, "Build it" and "Turn the planes", `docs/plans/2026-12-22-tools-reimagined.md` concept 1, the owner's yes of 22 December 2026; the build defines `globalThis.__PLANE_SPACE__` from it, `vite.config.js`) | off | register the `planeSpace` tool for Algebra II (the student builds three planes, or turns a system's planes by row moves; the server works out how the planes meet, or replays the moves, in exact whole-number arithmetic; no stored answer) | `planeSpaceSwitch.test.mjs` (the build's value is the constant; registered nowhere; a Plane Space item cannot be validated, and ingestion holds one as `plane-space-off`; nothing an off build must drop runs at import); off, the built app is byte for byte the build without the tool (783 files, `diff -r` of two fixed-stamp builds, `docs/plans/switch-ledger/notes/build-plane-space.md`) |
+ | `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` | `functions/shared/toolMath/planeSpace/planeSpaceMath.mjs` (the owner's Q226: Plane Space stays out of exit tickets and every other graded check with one try until its words for a screen reader have been judged fit for that; read by Pre-Flight, `src/platform/preflight/planeSpacePreflight.js`, and only when `PLANE_SPACE` is on) | off | let Pre-Flight pass a Plane Space item in a section with one try (an exit ticket, a quiz, a test, a warm-up or exit ticket that Section Recovery can bring back); the tool's declared `supportsAssessmentMode` is held equal to it | `planeSpaceTeacherSide.test.mjs` (off, Pre-Flight refuses the item in every one-try role, in every variant and under an unknown role word; the declared capability equals the constant; Pre-Flight does not import the capability file). With `PLANE_SPACE` off nothing reads it: `planeSpaceTeacherSideOff.test.mjs`, and the built app is main's file for file |
+ | `PATH_DATA_DISPLAYS` | `functions/shared/dataDisplaySwitch.mjs` (the build defines `globalThis.__PATH_DATA_DISPLAYS__` from it, `vite.config.js`) | off | a My Math Path question may carry a drawn dot plot, box plot, histogram, bar graph or stem-and-leaf plot, once the server has checked its numbers; off, the server refuses such a question and no bank holds one | `pathDataDisplays.test.mjs` |
++| `PLACE_A_POINT` | `functions/shared/placePointSwitch.mjs` (the build defines `globalThis.__PLACE_A_POINT__` from it, `vite.config.js`) | off | Number Line and Intervals takes a mode in which the student places named points on the line, and the server grades each one; off, the mode is refused and no bank question uses it | `placePointSwitchedOff.test.mjs`, `placePointOnTheLine.test.mjs` |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+ | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
+ | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+@@ -202,6 +203,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `firestore.rules` | `schools/{schoolId}`: no browser reads or writes (round 30) | (c) | A new collection, closed: `tests/rules/schoolsRules.test.mjs` |
+ | `vite.config.js` | one `define` entry, `globalThis.__NEW_STUDENT_VIEW__` from `NEW_STUDENT_VIEW`, and its import (the student view build, slice 1a) | (b) | Off, the build is byte for byte `main`'s (`diff -r` of two exact builds); `newStudentViewFold.test.mjs` |
+ | `vite.config.js` | one `define` entry, `globalThis.__PATH_DATA_DISPLAYS__` from `PATH_DATA_DISPLAYS`, and its import | (b) | Off, the build is byte for byte the one without it (two exact builds); `pathDataDisplays.test.mjs` |
++| `vite.config.js` | one `define` entry, `globalThis.__PLACE_A_POINT__` from `PLACE_A_POINT`, and its import | (b) | Off, the build is byte for byte the one without it (two exact builds); `placePointSwitchedOff.test.mjs` |
+ | `firestore.indexes.json`, `storage.rules`, `firebase.json` | none | | |
+ | `package.json` | scripts only (the district emulator suites, the outside-ids, two-district jobs, schools and teacher-tokens emulator suites, `budget:exact`, `ledger:switches`); no dependency added or changed | (c) | `integrationSuiteCoverage.test.mjs` |
+ | `functions/package-lock.json`, `functions-path-admin/package-lock.json` | the server dependency patches, lock files only | (a) 34 | `docs/security/dependency-advisories-2026-12-10.md` |
+diff --git a/docs/plans/switch-ledger/notes/grades-6-8-tools.md b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
+index 227d768cb..ca60e3079 100644
+--- a/docs/plans/switch-ledger/notes/grades-6-8-tools.md
++++ b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
+@@ -7,3 +7,7 @@
+ # GRADES-6-8-DATA-DISPLAYS: the boxes
+ 
+ - **All of it: box (b), behind `PATH_DATA_DISPLAYS`, which is false.** `functions/lib/mathPath.js` refuses a question that carries a display while it is off, and serves every other question as before. In the browser the switch is written in at build time (`vite.config.js`), so the drawing file is not built at all. `tests/platform/pathDataDisplays.test.mjs` checks both sides. The 21 questions wait in `drafts/data-displays/`.
++
++# GRADES-6-8-PLACE-A-POINT: the boxes
++
++- **All of it: box (b), behind `PLACE_A_POINT`, which is false.** The mode is not declared, has no contract and no grader while it is off, so a question that asks for it is refused; the interval modes are graded as before. In the browser the switch is written in at build time (`vite.config.js`), so the new screen is not built at all. `tests/platform/placePointSwitchedOff.test.mjs` and `placePointOnTheLine.test.mjs` check both sides. The six questions wait in `drafts/place-a-point/`.
+diff --git a/drafts/place-a-point/grade6.json b/drafts/place-a-point/grade6.json
+new file mode 100644
+index 000000000..adb7316b1
+--- /dev/null
++++ b/drafts/place-a-point/grade6.json
+@@ -0,0 +1,428 @@
++{
++  "documents": [
++    {
++      "id": "mm_gen_6_6_2B_place-opposite",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.2B"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.2B:gen-place-opposite",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 1,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.2B",
++      "taskType": "representationTranslation",
++      "representation": "numberLine",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "type": "intervalNumberLine",
++      "mode": "placePoint",
++      "prompt": "Place point A at the opposite of ${{n}}$.",
++      "min": -10,
++      "max": 10,
++      "labelStep": 5,
++      "snapStep": 1,
++      "points": [
++        {
++          "label": "A",
++          "value": "{{opp}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "A number and its opposite are the same distance from $0$.",
++        "reasoning": [
++          "${{n}}$ is ${{size}}$ from $0$.",
++          "Go ${{size}}$ from $0$ the other way, to ${{opp}}$."
++        ],
++        "answerSummary": "Point A is at ${{opp}}$."
++      },
++      "attemptFeedback": [
++        "The opposite is on the other side of $0$, just as far away."
++      ],
++      "supportHints": [
++        "How far is ${{n}}$ from $0$? Go that far the other way."
++      ],
++      "generator": {
++        "parameters": {
++          "n": {
++            "type": "int",
++            "min": -9,
++            "max": 9,
++            "exclude": [
++              0,
++              5,
++              -5
++            ]
++          }
++        },
++        "derived": {
++          "opp": "-n",
++          "size": "abs(n)"
++        }
++      }
++    },
++    {
++      "id": "mm_gen_6_6_2C_location-between",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.2C"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.2C:gen-location-between",
++      "familyVersion": 3,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 1,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.2C",
++      "taskType": "representationTranslation",
++      "representation": "numberLine",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "type": "intervalNumberLine",
++      "mode": "placePoint",
++      "prompt": "Place point A at ${{x}}$.",
++      "min": "{{lo}}",
++      "max": "{{hi}}",
++      "labelStep": 1,
++      "snapStep": 0.1,
++      "points": [
++        {
++          "label": "A",
++          "value": "{{x}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Each small space is one tenth.",
++        "reasoning": [
++          "${{x}}$ is between ${{left}}$ and ${{right}}$.",
++          "Count tenths from ${{near}}$ toward ${{far}}$. Stop after ${{t}}$."
++        ],
++        "answerSummary": "Point A is ${{t}}$ tenths from ${{near}}$, on the side of ${{far}}$."
++      },
++      "attemptFeedback": [
++        "Find the two whole numbers it is between. Then count tenths."
++      ],
++      "supportHints": [
++        "Which two whole numbers is it between? Each small space is $0.1$."
++      ],
++      "generator": {
++        "parameters": {
++          "w": {
++            "type": "int",
++            "min": 1,
++            "max": 8
++          },
++          "t": {
++            "type": "int",
++            "min": 1,
++            "max": 9,
++            "exclude": [
++              5
++            ]
++          },
++          "s": {
++            "type": "choice",
++            "values": [
++              -1,
++              -1,
++              1
++            ]
++          }
++        },
++        "derived": {
++          "x": "s*(10*w+t)/10",
++          "near": "s*w",
++          "far": "s*(w+1)",
++          "left": "min(near,far)",
++          "right": "max(near,far)",
++          "lo": "left-1",
++          "hi": "right+1"
++        }
++      }
++    },
++    {
++      "id": "mm_gen_6_6_2C_ordered-three",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.2C"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.2C:gen-ordered-three",
++      "familyVersion": 4,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.2C",
++      "taskType": "representationTranslation",
++      "representation": "numberLine",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "type": "intervalNumberLine",
++      "mode": "placePoint",
++      "prompt": "Place point A at ${{a}}$, point B at ${{b}}$, and point C at ${{c}}$.",
++      "min": -10,
++      "max": 10,
++      "labelStep": 5,
++      "snapStep": 1,
++      "points": [
++        {
++          "label": "A",
++          "value": "{{a}}"
++        },
++        {
++          "label": "B",
++          "value": "{{b}}"
++        },
++        {
++          "label": "C",
++          "value": "{{c}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Numbers get greater as you go right.",
++        "reasoning": [
++          "Count from the nearest printed number.",
++          "Check: ${{lo}}<{{mid}}<{{hi}}$, from left to right."
++        ],
++        "answerSummary": "From left to right: ${{lo}}$, ${{mid}}$, ${{hi}}$."
++      },
++      "attemptFeedback": [
++        "Start at a printed number. Go left for less and right for more."
++      ],
++      "supportHints": [
++        "Is each number to the left or to the right of $0$? Start there."
++      ],
++      "generator": {
++        "parameters": {
++          "a": {
++            "type": "int",
++            "min": -9,
++            "max": 9,
++            "exclude": [
++              0,
++              5,
++              -5
++            ]
++          },
++          "b": {
++            "type": "int",
++            "min": -9,
++            "max": 9,
++            "exclude": [
++              0,
++              5,
++              -5
++            ]
++          },
++          "c": {
++            "type": "int",
++            "min": -9,
++            "max": 9,
++            "exclude": [
++              0,
++              5,
++              -5
++            ]
++          }
++        },
++        "derived": {
++          "lo": "min(a,min(b,c))",
++          "hi": "max(a,max(b,c))",
++          "mid": "a+b+c-lo-hi"
++        },
++        "constraints": [
++          "a != b",
++          "b != c",
++          "a != c",
++          "lo < 0",
++          "hi > 0"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_6_6_2C_place-fractions",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.2C"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.2C:gen-place-fractions",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.2C",
++      "taskType": "representationTranslation",
++      "representation": "numberLine",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "type": "intervalNumberLine",
++      "mode": "placePoint",
++      "prompt": "Place point A at $-\\frac{{{a}}}{{{d}}}$ and point B at $\\frac{{{b}}}{{{d}}}$.",
++      "min": -3,
++      "max": 3,
++      "labelStep": 1,
++      "snapStep": "{{unit}}",
++      "points": [
++        {
++          "label": "A",
++          "value": "{{av}}"
++        },
++        {
++          "label": "B",
++          "value": "{{bv}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "The bottom number tells how many equal parts are in one whole.",
++        "reasoning": [
++          "Each whole is cut into ${{d}}$ equal parts.",
++          "Count ${{a}}$ parts left of $0$ for A. Count ${{b}}$ parts right of $0$ for B."
++        ],
++        "answerSummary": "A is ${{a}}$ parts left of $0$. B is ${{b}}$ parts right of $0$."
++      },
++      "attemptFeedback": [
++        "Count equal parts from $0$. A negative number is to the left."
++      ],
++      "supportHints": [
++        "How many equal parts are in one whole? Count parts from $0$."
++      ],
++      "generator": {
++        "parameters": {
++          "d": {
++            "type": "choice",
++            "values": [
++              3,
++              4,
++              5
++            ]
++          },
++          "a": {
++            "type": "int",
++            "min": 1,
++            "max": 14
++          },
++          "b": {
++            "type": "int",
++            "min": 1,
++            "max": 14
++          }
++        },
++        "derived": {
++          "unit": "1/d",
++          "av": "-a/d",
++          "bv": "b/d"
++        },
++        "constraints": [
++          "a < 3*d",
++          "b < 3*d",
++          "a != b",
++          "gcd(a,d) == 1",
++          "gcd(b,d) == 1"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_6_6_2C_place-two-forms",
++      "active": true,
++      "alignmentKeys": [
++        "texas:6.2C"
++      ],
++      "courseId": "grade6",
++      "familyId": "mathmaster:6.2C:gen-place-two-forms",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "6.2C",
++      "taskType": "representationTranslation",
++      "representation": "numberLine",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "type": "intervalNumberLine",
++      "mode": "placePoint",
++      "prompt": "Place point A at $-{{w}}\\frac{{{n}}}{4}$ and point B at ${{dec}}$.",
++      "min": -4,
++      "max": 4,
++      "labelStep": 1,
++      "snapStep": 0.25,
++      "points": [
++        {
++          "label": "A",
++          "value": "{{av}}"
++        },
++        {
++          "label": "B",
++          "value": "{{dec}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "A fraction and a decimal can go on the same line.",
++        "reasoning": [
++          "Each small space is $\\frac{1}{4}$, or $0.25$.",
++          "A is ${{n}}$ spaces to the left of $-{{w}}$.",
++          "B is ${{m}}$ spaces to the right of ${{v}}$."
++        ],
++        "answerSummary": "A is just left of $-{{w}}$. B is just right of ${{v}}$."
++      },
++      "attemptFeedback": [
++        "For A, go left past $-{{w}}$. For B, change the decimal to fourths."
++      ],
++      "supportHints": [
++        "Each small space is one fourth. How many fourths are in the decimal part?"
++      ],
++      "generator": {
++        "parameters": {
++          "w": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "n": {
++            "type": "choice",
++            "values": [
++              1,
++              3
++            ]
++          },
++          "v": {
++            "type": "int",
++            "min": 0,
++            "max": 3
++          },
++          "m": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          }
++        },
++        "derived": {
++          "av": "-w-n/4",
++          "dec": "v+m/4"
++        }
++      }
++    }
++  ]
++}
+diff --git a/drafts/place-a-point/grade8.json b/drafts/place-a-point/grade8.json
+new file mode 100644
+index 000000000..6bbe71c14
+--- /dev/null
++++ b/drafts/place-a-point/grade8.json
+@@ -0,0 +1,81 @@
++{
++  "documents": [
++    {
++      "id": "mm_gen_8_8_2B_place-root",
++      "active": true,
++      "alignmentKeys": [
++        "texas:8.2B"
++      ],
++      "courseId": "grade8",
++      "familyId": "mathmaster:8.2B:gen-place-root",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "8.2B",
++      "taskType": "representationTranslation",
++      "representation": "numberLine",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "type": "intervalNumberLine",
++      "mode": "placePoint",
++      "prompt": "Place point A as close as you can to $\\sqrt{ {{n}} }$.",
++      "min": "{{lo}}",
++      "max": "{{hi}}",
++      "labelStep": 1,
++      "snapStep": 0.1,
++      "pointTolerance": 0.1,
++      "points": [
++        {
++          "label": "A",
++          "value": "{{root}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Use the perfect squares on each side of ${{n}}$.",
++        "reasoning": [
++          "${{k}}^2={{ks}}$ and ${{k1}}^2={{k1s}}$, so $\\sqrt{ {{n}} }$ is between ${{k}}$ and ${{k1}}$.",
++          "Try tenths. $\\sqrt{ {{n}} }$ is about ${{near}}$."
++        ],
++        "answerSummary": "Point A is near ${{near}}$."
++      },
++      "attemptFeedback": [
++        "Square the tenth you chose. Is it more or less than ${{n}}$?"
++      ],
++      "supportHints": [
++        "Which perfect squares are just below and just above ${{n}}$?"
++      ],
++      "generator": {
++        "parameters": {
++          "k": {
++            "type": "int",
++            "min": 2,
++            "max": 9
++          },
++          "d": {
++            "type": "int",
++            "min": 1,
++            "max": 18
++          }
++        },
++        "derived": {
++          "n": "k*k+d",
++          "k1": "k+1",
++          "ks": "k*k",
++          "k1s": "(k+1)*(k+1)",
++          "root": "sqrt(n)",
++          "near": "round(sqrt(n)*10)/10",
++          "lo": "k-1",
++          "hi": "k+2"
++        },
++        "constraints": [
++          "d < 2*k+1"
++        ]
++      }
++    }
++  ]
++}
+diff --git a/functions/shared/pathQuestionQuality.mjs b/functions/shared/pathQuestionQuality.mjs
+index 5acf19162..578b93332 100644
+--- a/functions/shared/pathQuestionQuality.mjs
++++ b/functions/shared/pathQuestionQuality.mjs
+@@ -25,6 +25,7 @@
+ 
+ import { hintRevealsAnswer } from './pathSolutionSupport.mjs';
+ import { PATH_DATA_DISPLAYS } from './dataDisplaySwitch.mjs';
++import { PLACE_A_POINT } from './placePointSwitch.mjs';
+ 
+ const list = (value) => (Array.isArray(value) ? value : []);
+ const text = (value) => String(value ?? '').trim();
+@@ -91,6 +92,8 @@ const ANSWER_BEARING_KEYS = [
+ ];
+ 
+ const hasExpectedAnswer = (question = {}) => {
++  // Points placed on a number line: where each belongs is the key.
++  if ((globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) && text(question.mode) === 'placePoint' && list(question.points).length > 0) return true;
+   const tool = text(question.pathToolId || question.toolId || question.type);
+   const serverDerivableToolAnswer = (
+     tool === 'systemsWorkspace'
+diff --git a/functions/shared/pathToolContracts.mjs b/functions/shared/pathToolContracts.mjs
+index f76a90808..5b078020d 100644
+--- a/functions/shared/pathToolContracts.mjs
++++ b/functions/shared/pathToolContracts.mjs
+@@ -87,6 +87,8 @@ import { sameSet as sameRelationSet } from './toolMath/relationMapping/relationS
+ // Which tool a question names is answered by the names alone (pathToolIds.mjs),
+ // so a screen that only needs the answer does not load these graders.
+ import { PATH_TOOL_ALIASES, resolvePathToolId } from './pathToolIds.mjs';
++import { PLACE_A_POINT } from './placePointSwitch.mjs';
++import { gradePlacedPoints, placePointFault, placePointKey, publicPlacePoint } from './toolMath/intervalNumberLine/placePoint.mjs';
+ 
+ export { resolvePathToolId };
+ 
+@@ -889,10 +891,14 @@ const CONTRACTS = {
+     // ("Solve 4x − 1 > 15 and graph the solution") it is the solved form —
+     // `x > 4`, the graph and the interval both. The tool never renders it; a
+     // relation the student must read is in the prompt.
+-    sanitizePublicQuestion: (question) => pick(question, [
++    sanitizePublicQuestion: (question) => ((globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) && question.mode === 'placePoint' ? {
++      ...pick(question, ['prompt', 'context']), ...publicPlacePoint(question),
++    } : pick(question, [
+       'prompt', 'min', 'max', 'step', 'ask', 'variable', 'context',
+-    ]),
+-    buildPrivateGradingDefinition: (question) => ({
++    ])),
++    buildPrivateGradingDefinition: (question) => ((globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) && question.mode === 'placePoint' ? {
++      mode: 'placePoint', fault: placePointFault(question), ...placePointKey(question),
++    } : {
+       intervals: normalizePathIntervals(question.expectedIntervals ?? question.intervals),
+       notation: question.expectedNotation ?? question.answer ?? null,
+       inequality: question.expectedInequality ?? null,
+@@ -900,11 +906,17 @@ const CONTRACTS = {
+       tolerance: Number(question.numericTolerance ?? 1e-6),
+     }),
+     validateStudentResponse: (raw) => (
+-      raw && (Array.isArray(raw.intervals) || typeof raw.notation === 'string')
++      (globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) && Array.isArray(raw?.points)
++        ? valid()
++        : raw && (Array.isArray(raw.intervals) || typeof raw.notation === 'string')
+         ? valid()
+         : invalid('A number-line response needs the intervals the student graphed and the notation the question asked for.')
+     ),
+     gradeStudentResponse: (definition, raw) => {
++      if ((globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) && definition.mode === 'placePoint') {
++        const points = gradePlacedPoints(definition, raw).map(({ label, isCorrect }) => ({ id: `point-${label}`, isCorrect }));
++        return graded(points.length > 0 && points.every((part) => part.isCorrect), points);
++      }
+       const parts = [];
+       if (definition.ask.includes('graph')) {
+         // An empty key cannot mark anything correct: with nothing to compare
+@@ -1426,6 +1438,7 @@ export const hasGradableDefinition = (toolId, definition) => {
+     case 'relationMapping':
+       return definition.arrows.length > 0;
+     case 'intervalNumberLine':
++      if ((globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) && definition.mode === 'placePoint') return definition.fault === null;
+       return definition.intervals.length > 0 || definition.notation != null;
+     case 'stepAlgebra':
+       // Symbolic prompts need marking this server cannot do fairly.
+diff --git a/functions/shared/placePointSwitch.mjs b/functions/shared/placePointSwitch.mjs
+new file mode 100644
+index 000000000..e749dca99
+--- /dev/null
++++ b/functions/shared/placePointSwitch.mjs
+@@ -0,0 +1,15 @@
++/*
++ * THE SWITCH FOR "PLACE A POINT": Number Line and Intervals with
++ * `mode: 'placePoint'`, where the student puts named points on the line.
++ *
++ * OFF as shipped. Off, a question in that mode has nothing to grade it
++ * (declarations/intervalNumberLine.mjs, pathToolContracts.mjs), so neither an
++ * assignment nor My Math Path issues one, and the browser's build holds no
++ * code for it: vite.config.js turns this into the constant
++ * globalThis.__PLACE_A_POINT__. The shared modules ask that constant first and
++ * this file where there is no build (the server, the tests). The
++ * questions that use it wait in drafts/place-a-point/, in no bank. Turning it
++ * on is the owner's decision; the steps are in
++ * docs/handoffs/lanes/grades-6-8-tools.md.
++ */
++export const PLACE_A_POINT = false;
+diff --git a/functions/shared/questionValue.mjs b/functions/shared/questionValue.mjs
+index 17724c731..3ac505998 100644
+--- a/functions/shared/questionValue.mjs
++++ b/functions/shared/questionValue.mjs
+@@ -55,6 +55,7 @@
+  * Pure and light: no Firestore, no clock, no mathjs.
+  */
+ 
++import { PLACE_A_POINT } from './placePointSwitch.mjs';
+ import { GRADING_MANIFEST, resolveGradingSurfaceId, COMPOSED_WORKFLOW_SURFACE } from './serverGrading/gradingManifest.mjs';
+ import { GRADING_AUTHORITY } from './serverGrading/gradingAuthority.mjs';
+ import { resolveToolMode } from './serverGrading/toolGraderDefinition.mjs';
+@@ -673,6 +674,7 @@ const SURFACE_WORK = Object.freeze({
+   graphing2: () => construct('Graph the line'),
+   stepAlgebra2: (question, mode) => (mode === 'linearIntercepts' ? respond('Intercept', 2) : construct('Rewrite step by step')),
+   intervalNumberLine: (question) => {
++    if ((globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) && question?.mode === 'placePoint') return construct('Point placed', Math.max(1, list(question?.points).length));
+     const ask = list(question?.ask).length ? question.ask : ['graph', 'interval'];
+     return [
+       ...(ask.includes('graph') ? construct('Number line graph') : []),
+diff --git a/functions/shared/serverGrading/declarations/intervalNumberLine.mjs b/functions/shared/serverGrading/declarations/intervalNumberLine.mjs
+index 33b20d1ed..4b6c98e2d 100644
+--- a/functions/shared/serverGrading/declarations/intervalNumberLine.mjs
++++ b/functions/shared/serverGrading/declarations/intervalNumberLine.mjs
+@@ -12,9 +12,16 @@
+  * import grading mathematics here — that belongs in ../tools/intervalNumberLine.mjs.
+  */
+ import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
++import { PLACE_A_POINT } from '../../placePointSwitch.mjs';
++import { placePointFault } from '../../toolMath/intervalNumberLine/placePoint.mjs';
+ 
+ const isPlainObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+ 
++const pointsSupport = (question) => {
++  const fault = placePointFault(question);
++  return fault ? { supported: false, reason: `place-point-${fault}` } : { supported: true };
++};
++
+ export default declareTool({
+   // Work shape v1 — exactly the tool's own state, as it has always submitted it:
+   //   { intervals: [{ min, max, minClosed, maxClosed }],   the graph it built;
+@@ -28,16 +35,22 @@ export default declareTool({
+   // IntervalNumberLine.jsx never reads `question.mode`: every question renders
+   // the same number line, with the asked stages beside it.
+   defaultMode: 'numberLine',
+-  resolveMode: () => 'numberLine',
+-  modes: {
++  // Placing points (`mode: 'placePoint'`) is behind its switch. Its work is
++  // { points: [{ label, value }] }: where each named point was put.
++  resolveMode: (globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT)
++    ? (question) => (question?.mode === 'placePoint' ? 'placePoint' : 'numberLine')
++    : () => 'numberLine',
++  modes: (globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) ? { numberLine: SHARED, placePoint: SHARED } : {
+     numberLine: SHARED,
+   },
+   // A question with no `intervals` has no answer key. The tool used to mark an
+   // empty graph "correct" against an empty key; nothing is marked against a
+   // missing key now, on the device or on the server.
+   supports: (question) => (
+-    Array.isArray(question?.intervals) && question.intervals.length > 0 && question.intervals.every(isPlainObject)
+-      ? { supported: true }
+-      : { supported: false, reason: 'no-answer-key' }
++    (globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) && question?.mode === 'placePoint'
++      ? pointsSupport(question)
++      : Array.isArray(question?.intervals) && question.intervals.length > 0 && question.intervals.every(isPlainObject)
++        ? { supported: true }
++        : { supported: false, reason: 'no-answer-key' }
+   ),
+ });
+diff --git a/functions/shared/serverGrading/tools/intervalNumberLine.mjs b/functions/shared/serverGrading/tools/intervalNumberLine.mjs
+index 08d65b997..1e16bd757 100644
+--- a/functions/shared/serverGrading/tools/intervalNumberLine.mjs
++++ b/functions/shared/serverGrading/tools/intervalNumberLine.mjs
+@@ -24,6 +24,8 @@
+  */
+ import declaration from '../declarations/intervalNumberLine.mjs';
+ import { bindToolGrader } from '../toolGraderBinding.mjs';
++import { PLACE_A_POINT } from '../../placePointSwitch.mjs';
++import { gradePlacedPoints, placePointKey } from '../../toolMath/intervalNumberLine/placePoint.mjs';
+ import { gradedResult, ungradedResult } from '../gradingResult.mjs';
+ import {
+   inequalityTextMatches,
+@@ -86,6 +88,16 @@ const numberLine = (question, work) => {
+   return gradedResult({ parts });
+ };
+ 
+-export default bindToolGrader(declaration, 'intervalNumberLine', {
++/*
++ * Placing points: one part for each point asked for, right within the stated
++ * tolerance of its value and exact without one (placePoint.mjs).
++ */
++const placePoint = (question, work) => gradedResult({
++  parts: gradePlacedPoints(placePointKey(question), work).map(({ label, at, isCorrect }) => ({
++    id: `point-${label}`, label: `Point ${label}`, isComplete: at !== null, isCorrect, response: at === null ? '' : String(at),
++  })),
++});
++
++export default bindToolGrader(declaration, 'intervalNumberLine', (globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) ? { numberLine, placePoint } : {
+   numberLine,
+ });
+diff --git a/functions/shared/toolMath/intervalNumberLine/placePoint.mjs b/functions/shared/toolMath/intervalNumberLine/placePoint.mjs
+new file mode 100644
+index 000000000..ffffa98ac
+--- /dev/null
++++ b/functions/shared/toolMath/intervalNumberLine/placePoint.mjs
+@@ -0,0 +1,92 @@
++/*
++ * PLACE A POINT ON THE NUMBER LINE: the question, the answer, and the one rule
++ * that marks it, for the browser, the classroom grader and My Math Path.
++ *
++ *   question  { min, max, labelStep, snapStep, pointTolerance,
++ *               points: [{ label: 'A', value: -2.5 }] }       value: the key
++ *   answer    { points: [{ label: 'A', value: -2.5 }] }       what was placed
++ *
++ * THE RULE. A point is right when it is placed within `pointTolerance` of its
++ * value, the edge included. With no tolerance it is exact: the very place. A
++ * tolerance is for a value the line has no mark for (a square root), and the
++ * tool tells the student what it is. Every point must be right.
++ */
++const EXACT = 1e-9;
++const MOST_POINTS = 4;
++// On a phone each place is still about 8 pixels wide, and the buttons move by one.
++const MOST_PLACES = 40;
++
++const list = (value) => (Array.isArray(value) ? value : []);
++// A number, or one written as text. Number(' ') and Number([]) are 0, so a blank key would be marked against 0.
++const number = (value) => (typeof value === 'number' || (typeof value === 'string' && value.trim() !== '') ? Number(value) : NaN);
++const whole = (value) => Math.abs(value - Math.round(value)) < 1e-6;
++
++/** The line and the points to place, without where they belong: what a student may have. */
++export const publicPlacePoint = (question = {}) => ({
++  mode: 'placePoint',
++  min: number(question.min),
++  max: number(question.max),
++  labelStep: number(question.labelStep ?? 1),
++  snapStep: number(question.snapStep ?? question.step ?? 1),
++  pointTolerance: Math.max(0, number(question.pointTolerance ?? 0)),
++  points: list(question.points).map((point) => ({ label: String(point?.label ?? '').trim() })),
++});
++
++/** The key: what a grader holds. */
++export const placePointKey = (question = {}) => ({
++  points: list(question.points).map((point) => ({ label: String(point?.label ?? '').trim(), value: number(point?.value) })),
++  tolerance: publicPlacePoint(question).pointTolerance,
++});
++
++/** Why this question cannot be asked, in a word; null when it can. */
++export const placePointFault = (question = {}) => {
++  const { min, max, labelStep, snapStep, pointTolerance } = publicPlacePoint(question);
++  const { points } = placePointKey(question);
++  if (![min, max, labelStep, snapStep, pointTolerance].every(Number.isFinite) || snapStep <= 0 || labelStep <= 0 || max <= min) return 'line';
++  if (![min / labelStep, max / labelStep, labelStep / snapStep].every(whole)) return 'line_marks';
++  if ((max - min) / snapStep > MOST_PLACES + EXACT) return 'line_too_crowded';
++  if (points.length < 1 || points.length > MOST_POINTS) return 'points';
++  if (points.some((point) => !/^[A-Z]$/.test(point.label)) || new Set(points.map((point) => point.label)).size < points.length) return 'point_labels';
++  if (points.some((point) => !Number.isFinite(point.value))) return 'no_key';
++  if (points.some((point) => point.value < min || point.value > max)) return 'point_off_the_line';
++  // The marker starts at the left end, so a point that belongs there would be given.
++  if (points.some((point) => Math.abs(point.value - min) <= pointTolerance + EXACT)) return 'point_at_the_start';
++  // A place the student can reach has to be right.
++  if (points.some((point) => Math.abs(point.value - Math.round(point.value / snapStep) * snapStep) > pointTolerance + 1e-6)) return 'point_between_places';
++  // A tolerance that takes the next labelled number would mark a misreading right.
++  return pointTolerance >= labelStep / 2 ? 'tolerance_too_wide' : null;
++};
++
++/** One line per point asked for: was it placed, and is it right? */
++export const gradePlacedPoints = (key, work) => {
++  const placed = list(work?.points);
++  return list(key?.points).map(({ label, value }) => {
++    const found = placed.filter((point) => point && typeof point === 'object' && point.label === label);
++    const at = found.length === 1 && typeof found[0].value === 'number' ? found[0].value : NaN;
++    return {
++      label,
++      at: Number.isFinite(at) ? at : null,
++      isCorrect: Number.isFinite(value) && Math.abs(at - value) <= Math.max(0, Number(key.tolerance) || 0) + EXACT,
++    };
++  });
++};
++
++const say = (value) => String(Number(Number(value).toFixed(6))).replace('-', '−');
++
++/**
++ * Where a place is, in the words of someone looking at the line: beside which
++ * printed number, and how many marks past it. Never its value where no number
++ * is printed, because reading that is the question.
++ */
++export const placeInWords = (value, { min, labelStep, snapStep }) => {
++  const below = min + Math.floor((value - min) / labelStep + 1e-6) * labelStep;
++  const marks = Math.round((value - below) / snapStep);
++  return marks === 0 ? `at ${say(below)}` : `${marks} ${marks === 1 ? 'mark' : 'marks'} to the right of ${say(below)}`;
++};
++
++/** The line itself, in words. */
++export const lineInWords = ({ min, max, labelStep, snapStep }) => {
++  const spaces = Math.round(labelStep / snapStep);
++  const between = spaces === 1 ? '' : ` There are ${spaces} equal spaces from one number to the next.`;
++  return `Number line from ${say(min)} to ${say(max)}. The numbers go up by ${say(labelStep)}.${between}`;
++};
+diff --git a/scripts/lib/pathBankAnswerSweep.mjs b/scripts/lib/pathBankAnswerSweep.mjs
+index c5453c3b1..3519070e1 100644
+--- a/scripts/lib/pathBankAnswerSweep.mjs
++++ b/scripts/lib/pathBankAnswerSweep.mjs
+@@ -723,6 +723,10 @@ export const toolWorkFor = (toolId, question) => {
+   const keyChecks = [];
+   const add = (tag, raw) => works.push({ tag, raw });
+ 
++  if (toolId === 'intervalNumberLine' && question.mode === 'placePoint') {
++    add('key', { points: question.points.map(({ label, value }) => ({ label, value: Number(value) })) });
++    return { works, keyChecks };
++  }
+   if (toolId === 'intervalNumberLine') {
+     const intervals = Array.isArray(question.expectedIntervals) ? question.expectedIntervals : [];
+     const ask = Array.isArray(question.ask) && question.ask.length ? question.ask : ['graph'];
+diff --git a/src/platform/assessment/secureToolWorkSummary.js b/src/platform/assessment/secureToolWorkSummary.js
+index c7804002a..40857eee5 100644
+--- a/src/platform/assessment/secureToolWorkSummary.js
++++ b/src/platform/assessment/secureToolWorkSummary.js
+@@ -85,6 +85,8 @@ export const describeToolWork = (pathToolId, raw) => {
+       Object.entries(isObject(raw.answers) ? raw.answers : {}).forEach(([id, value]) => add(`answer-${id}`, 'Answer', value));
+       break;
+     case 'intervalNumberLine':
++      // Points placed by name, with its switch on (functions/shared/placePointSwitch.mjs).
++      if (globalThis.__PLACE_A_POINT__) add('points', 'Points placed', (Array.isArray(raw.points) ? raw.points : []).map((entry) => `${entry?.label} at ${num(entry?.value)}`));
+       add('graph', 'Graph', (Array.isArray(raw.intervals) ? raw.intervals : []).map(interval));
+       add('notation', 'Notation', raw.notation);
+       add('inequality', 'Inequality', raw.inequality);
+diff --git a/src/tools/intervalNumberLine/NumberLineByMode.jsx b/src/tools/intervalNumberLine/NumberLineByMode.jsx
+new file mode 100644
+index 000000000..f955ceca5
+--- /dev/null
++++ b/src/tools/intervalNumberLine/NumberLineByMode.jsx
+@@ -0,0 +1,9 @@
++import React from 'react';
++import IntervalNumberLine from './IntervalNumberLine.jsx';
++import PlacePointLine from './PlacePointLine.jsx';
++
++// The number line a question asks for. Loaded in place of IntervalNumberLine
++// only while functions/shared/placePointSwitch.mjs is on (toolRegistry.js).
++export default function NumberLineByMode(props) {
++  return props.questionData?.mode === 'placePoint' ? <PlacePointLine {...props} /> : <IntervalNumberLine {...props} />;
++}
+diff --git a/src/tools/intervalNumberLine/PlacePointLine.jsx b/src/tools/intervalNumberLine/PlacePointLine.jsx
+new file mode 100644
+index 000000000..e3d2fa49a
+--- /dev/null
++++ b/src/tools/intervalNumberLine/PlacePointLine.jsx
+@@ -0,0 +1,190 @@
++import React, { useCallback, useId, useMemo, useState } from 'react';
++import intervalNumberLineGrader from '../../../functions/shared/serverGrading/tools/intervalNumberLine.mjs';
++import { lineInWords, placeInWords, publicPlacePoint } from '../../../functions/shared/toolMath/intervalNumberLine/placePoint.mjs';
++import useViewportWidth from '../../platform/mobile/useViewportWidth.js';
++import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workView/useMathUndoHistory.js';
++import { clientPointToViewBox } from '../../utils/responsiveCoordinates.js';
++import ToolShell, { HintPanel, Panel, ResultPill, TaskCard, ToolSplit } from '../shared/ToolShell';
++import { useSubmitLabel } from '../shared/ToolRuntimeContext';
++import { gradeToolCheck } from '../shared/sharedToolGrading.js';
++import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
++import usePersistentToolState from '../shared/usePersistentToolState.js';
++import useReportToolWork from '../shared/useReportToolWork.js';
++import useToolSubmission from '../shared/useToolSubmission';
++import { NUMBER_LINE_GEOMETRY, keyboardEndpointValue, lineKeyIntent, lineValueAtViewBoxX, viewBoxXForValue } from './endpointEditing.js';
++import { ticksFor } from './intervalTicks.js';
++import { tickLabelLayout } from './intervalViewport.js';
++
++/*
++ * PLACE A POINT (Number Line and Intervals, `mode: 'placePoint'`), behind
++ * functions/shared/placePointSwitch.mjs.
++ *
++ * One marker, always on the line. The arrow keys move it mark by mark and
++ * Enter puts the chosen point there; the buttons under the line do the same;
++ * so does a click. Nothing says the value of a place that has no printed
++ * number, on the screen or to a screen reader: reading it is the question.
++ */
++const { WIDTH, HEIGHT } = NUMBER_LINE_GEOMETRY;
++const MIDDLE = HEIGHT / 2 + 6;
++const normalizePlaced = draftNormalizer(s.list(s.record({ label: s.required(s.text()), value: s.required(s.number()) })));
++
++const button = (on) => ({
++  minHeight: 44, padding: '9px 14px', borderRadius: 9, fontWeight: 800, cursor: 'pointer', fontSize: 'calc(14 * var(--mm-px))',
++  background: on ? '#1a73e8' : 'var(--mm-surface)', color: on ? '#fff' : 'var(--mm-primary-text)', border: `1px solid ${on ? '#1a73e8' : 'var(--mm-primary-border)'}`,
++});
++const srOnly = { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 };
++const minus = (value) => String(Number(value.toFixed(6))).replace('-', '−');
++
++const HINTS = [
++  'Read the printed numbers on each side. Then count the equal spaces between them.',
++  'On a number line, numbers get greater as you go right.',
++];
++
++export default function PlacePointLine({ questionData = {}, onAction }) {
++  const line = useMemo(() => publicPlacePoint(questionData), [questionData]);
++  const { min, max, labelStep, snapStep, pointTolerance } = line;
++  const labels = line.points.map((point) => point.label);
++  const [placed, setPlaced] = usePersistentToolState('placed', [], { normalize: normalizePlaced });
++  const [chosen, setChosen] = useState(null);
++  const [marker, setMarker] = useState(min);
++  const [spoken, setSpoken] = useState('');
++  const { feedback, submit, clearFeedback } = useToolSubmission(onAction);
++  const submitLabel = useSubmitLabel('Check');
++  const viewportWidth = useViewportWidth();
++  const descriptionId = useId();
++  const restore = useCallback((state) => setPlaced(state.placed), []);
++  useMathUndoHistory({ label: 'Undo the last point', state: { placed }, onRestore: restore, resetKey: questionUndoResetKey(questionData) });
++
++  const placeOf = (label) => placed.find((point) => point.label === label)?.value;
++  // The next point to place, until the student picks one; with all placed, the last one.
++  const active = labels.includes(chosen) ? chosen : labels.find((label) => placeOf(label) === undefined) ?? placed.at(-1)?.label ?? labels[0];
++  const work = useMemo(() => ({ points: placed }), [placed]);
++  useReportToolWork(work, { enabled: true });
++
++  const place = (value) => {
++    clearFeedback();
++    setMarker(value);
++    setPlaced((current) => [...current.filter((point) => point.label !== active), { label: active, value }]);
++    setChosen(null);
++    const next = labels.find((label) => label !== active && placeOf(label) === undefined);
++    setSpoken(`Point ${active} placed ${placeInWords(value, line)}.${next ? ` Next: point ${next}.` : ''}`);
++  };
++  const moveTo = (value) => {
++    setMarker(value);
++    setSpoken(`Marker ${placeInWords(value, line)}.`);
++  };
++  const step = (key) => { const value = keyboardEndpointValue(marker, key, line); if (value != null) moveTo(value); };
++  const onKeyDown = (event) => {
++    const intent = lineKeyIntent(event, marker, line);
++    if (!intent) return;
++    event.preventDefault();
++    if (intent.type === 'place') place(intent.value);
++    else moveTo(intent.value);
++  };
++  const onClick = (event) => {
++    const point = clientPointToViewBox({ clientX: event.clientX, clientY: event.clientY, rect: event.currentTarget.getBoundingClientRect(), viewBoxWidth: WIDTH, viewBoxHeight: HEIGHT });
++    const value = point && lineValueAtViewBoxX(point.x, line);
++    if (value != null) place(value);
++  };
++  const reset = () => { clearFeedback(); setPlaced([]); setChosen(null); setMarker(min); setSpoken('All points taken off the line.'); };
++  const check = () => {
++    const result = gradeToolCheck(intervalNumberLineGrader, questionData, work);
++    submit({ isCorrect: result.isCorrect, score: result.score }, work, { mode: 'placePoint', parts: result.parts });
++  };
++
++  const x = (value) => viewBoxXForValue(value, line);
++  const numbered = ticksFor(min, max, labelStep);
++  const marks = ticksFor(min, max, snapStep).filter((value) => !numbered.some((tick) => Math.abs(tick - value) < 1e-9));
++  // In units of the drawing: on a phone it is drawn at half size, so its writing is larger.
++  const text = tickLabelLayout(viewportWidth, numbered.length);
++  const phone = text.fontSize > 12;
++  const missing = labels.filter((label) => placeOf(label) === undefined);
++  // Points at the same place share one dot: "A, B".
++  const places = [...new Set(placed.map((point) => point.value))].map((value) => ({ value, names: placed.filter((point) => point.value === value).map((point) => point.label) }));
++  const reading = `${lineInWords(line)} ${placed.length ? placed.map((point) => `Point ${point.label} is ${placeInWords(point.value, line)}.`).join(' ') : 'No point is placed yet.'} The marker is ${placeInWords(marker, line)}.`;
++
++  return (
++    <ToolShell title="Points on a Number Line" subtitle="Put each point where its number belongs." badge="Number line">
++      <TaskCard
++        question={questionData}
++        task={questionData.prompt || 'Place each point on the number line.'}
++        stepsAreControls
++        steps={[
++          'Move the marker with the left and right arrow keys, or with the buttons.',
++          `Press Enter to put point ${labels.length > 1 ? 'A, then each other point,' : labels[0]} at the marker. You can also click the line.`,
++        ]}
++      />
++      <ToolSplit>
++        <Panel title="Place the points">
++          {labels.length > 1 && (
++            <div role="group" aria-label="Point to place" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
++              {labels.map((label) => (
++                <button key={label} type="button" aria-pressed={label === active} onClick={() => setChosen(label)} style={button(label === active)}>
++                  Point {label}{placeOf(label) === undefined ? '' : ' ✓'}
++                  {placeOf(label) === undefined ? null : <span style={srOnly}> (placed)</span>}
++                </button>
++              ))}
++            </div>
++          )}
++          <svg
++            viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
++            role="application"
++            tabIndex={0}
++            aria-label={`Number line from ${minus(min)} to ${minus(max)}`}
++            aria-describedby={descriptionId}
++            onKeyDown={onKeyDown}
++            onClick={onClick}
++            style={{ width: '100%', height: 'auto', border: '1px solid var(--mm-tint-border)', borderRadius: 12, background: 'var(--mm-surface)', cursor: 'crosshair', touchAction: 'manipulation', outline: 'none' }}
++            data-mm-drawing=""
++          >
++            <line x1={x(min) - 20} x2={x(max) + 20} y1={MIDDLE} y2={MIDDLE} style={{ stroke: 'var(--mm-text-muted)' }} strokeWidth="2" data-mm-plane-part="axis" />
++            {[[x(min) - 26, 9], [x(max) + 26, -9]].map(([tip, back]) => (
++              <polygon key={back} points={`${tip},${MIDDLE} ${tip + back},${MIDDLE - 5} ${tip + back},${MIDDLE + 5}`} style={{ fill: 'var(--mm-text-muted)' }} data-mm-plane-part="closed" />
++            ))}
++            {marks.map((value) => <line key={value} data-place-mark="" x1={x(value)} x2={x(value)} y1={MIDDLE - 6} y2={MIDDLE + 6} style={{ stroke: 'var(--mm-text-muted)' }} strokeWidth="1.2" data-mm-plane-part="grid" />)}
++            {numbered.map((value, index) => (
++              <g key={value}>
++                <line x1={x(value)} x2={x(value)} y1={MIDDLE - 11} y2={MIDDLE + 11} style={{ stroke: 'var(--mm-text-strong)' }} strokeWidth="2" data-mm-plane-part="axis" />
++                {index % text.labelEvery === 0 && <text pointerEvents="none" x={x(value)} y={MIDDLE + (phone ? 42 : 32)} textAnchor="middle" fontSize={phone ? 26 : 14} style={{ fill: 'var(--mm-graph-label)' }}>{minus(value)}</text>}
++              </g>
++            ))}
++            <g data-place-marker={marker} pointerEvents="none">
++              <line x1={x(marker)} x2={x(marker)} y1={MIDDLE - 44} y2={MIDDLE + 14} style={{ stroke: 'var(--mm-focus, #1a73e8)' }} strokeWidth="2" strokeDasharray="4 3" />
++              <polygon points={`${x(marker) - 7},${MIDDLE - 54} ${x(marker) + 7},${MIDDLE - 54} ${x(marker)},${MIDDLE - 44}`} style={{ fill: 'var(--mm-focus, #1a73e8)' }} />
++            </g>
++            {places.map(({ value, names }) => (
++              <g key={value} data-placed-point={names.join(',')} pointerEvents="none">
++                <circle cx={x(value)} cy={MIDDLE} r={phone ? 10 : 7} style={{ fill: 'var(--mm-primary-text)' }} data-mm-plane-part="closed" />
++                <text x={x(value)} y={MIDDLE - 16} textAnchor="middle" fontSize={phone ? 28 : 16} fontWeight="800" stroke="var(--mm-surface)" strokeWidth="4" paintOrder="stroke" style={{ fill: 'var(--mm-primary-text)' }}>{names.join(', ')}</text>
++              </g>
++            ))}
++          </svg>
++          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
++            <button type="button" aria-label="Move the marker left" onClick={() => step('ArrowLeft')} style={button(false)}>←</button>
++            <button type="button" aria-label="Move the marker right" onClick={() => step('ArrowRight')} style={button(false)}>→</button>
++            <button type="button" onClick={() => place(marker)} style={button(true)}>Place point {active} here</button>
++            <button type="button" onClick={reset} disabled={!placed.length} style={{ ...button(false), opacity: placed.length ? 1 : 0.5 }}>Start over</button>
++          </div>
++          <p style={{ margin: '10px 0 0', fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>
++            Use the arrow keys and Enter, the buttons, or click the line.
++            {pointTolerance > 0 ? ` A point within ${minus(pointTolerance)} of the exact place is right.` : ''}
++          </p>
++          <p id={descriptionId} aria-hidden="true" style={srOnly}>{reading} Use the left and right arrow keys to move the marker, Shift for bigger steps. Press Enter to place point {active}.</p>
++          <p role="status" aria-live="polite" data-place-announcement="" style={srOnly}>{spoken}</p>
++        </Panel>
++        <Panel title="Your answer">
++          <p style={{ margin: '0 0 12px', fontSize: 'calc(14 * var(--mm-px))', color: 'var(--mm-text)' }}>
++            {missing.length ? `Still to place: ${missing.map((label) => `point ${label}`).join(', ')}.` : 'Every point is on the line.'}
++          </p>
++          <button data-mm-enter-action="submit" type="button" onClick={check} style={{ ...button(true), width: '100%' }}>{submitLabel}</button>
++          {feedback ? (
++            <div style={{ marginTop: 14 }}>
++              <ResultPill ok={feedback.isCorrect} message={feedback.isCorrect ? 'Every point is in the right place.' : missing.length ? 'Place every point first.' : 'Count the equal spaces again. Check each point.'}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill>
++            </div>
++          ) : null}
++          <HintPanel hints={HINTS} onHintUsed={() => onAction?.('HINT_USED')} />
++        </Panel>
++      </ToolSplit>
++    </ToolShell>
++  );
++}
+diff --git a/src/tools/toolRegistry.js b/src/tools/toolRegistry.js
+index c3a6b626e..a6ae266e3 100644
+--- a/src/tools/toolRegistry.js
++++ b/src/tools/toolRegistry.js
+@@ -46,6 +46,8 @@ const TOOL_LOADERS = {
+   // Plane Space: only with its switch on (the same module).
+   ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpaceLoaders() : null),
+ };
++// "Place a point" too, with its switch on (functions/shared/placePointSwitch.mjs).
++if (globalThis.__PLACE_A_POINT__) TOOL_LOADERS.intervalNumberLine = () => import('./intervalNumberLine/NumberLineByMode.jsx');
+ 
+ const TOOL_COMPONENTS = Object.fromEntries(
+   Object.entries(TOOL_LOADERS).map(([toolId, loader]) => [toolId, lazy(loader)]),
+diff --git a/src/tools/toolStatePersistence.js b/src/tools/toolStatePersistence.js
+index 639b63840..7913cc598 100644
+--- a/src/tools/toolStatePersistence.js
++++ b/src/tools/toolStatePersistence.js
+@@ -125,12 +125,19 @@ export const TOOL_STATE_PERSISTENCE = Object.freeze({
+   // Nothing here is answerable: it renders an attempt that has already been
+   // graded. A draft would have nothing to hold.
+   solutionReview2: entry(['solutionReview2/SolutionReview2.jsx'], {}, 'read-only'),
+-  intervalNumberLine: entry(['intervalNumberLine/IntervalNumberLine.jsx'], {
++  // The build writes the switch in, so while it is off (functions/shared/placePointSwitch.mjs)
++  // these two files' lines are not built. Under Node the contract test reads them always.
++  intervalNumberLine: entry(['intervalNumberLine/IntervalNumberLine.jsx', ...(globalThis.__PLACE_A_POINT__ === false ? [] : ['intervalNumberLine/NumberLineByMode.jsx', 'intervalNumberLine/PlacePointLine.jsx'])], {
+     viewport: 'The camera. Presentation — panning must never look like an edit.',
+     endpointError: 'Why a typed endpoint was rejected. Error text.',
+     dragging: 'Which endpoint the finger is currently on. Gone at pointer-up.',
+     lineCursor: 'The keyboard placement marker on the focused line, the keyboard twin of the pointer position. Gone on blur; placing records the endpoint.',
+     endpointAnnouncement: 'The polite screen-reader read-out of the last keyboard edit. Speech, not work.',
++    ...(globalThis.__PLACE_A_POINT__ === false ? {} : {
++      chosen: 'Which named point the next placement is for. Selection; the placed points are draft-backed.',
++      marker: 'Where the placement marker stands before Enter puts the point there. A cursor, not a point.',
++      spoken: 'The polite read-out of the last move or placement. Speech, not work.',
++    }),
+   }),
+   relationMapping: entry(['relationMapping/RelationMapping.jsx'], {
+     hoverPoint: 'The cursor preview on the plane.',
+diff --git a/tests/platform/fixtures/toolDraftScenes.mjs b/tests/platform/fixtures/toolDraftScenes.mjs
+index bdde6eb5e..0e5b16d90 100644
+--- a/tests/platform/fixtures/toolDraftScenes.mjs
++++ b/tests/platform/fixtures/toolDraftScenes.mjs
+@@ -90,6 +90,8 @@ export const TOOL_DRAFT_SWITCHED_SCENES = Object.freeze([
+   { id: 'planeSpace-build', switchOn: 'PLANE_SPACE', type: 'planeSpace', mode: 'build', goal: 'onePoint', startPlanes: { A: [0, 0, 1, -3], B: [0, 0, 1, 0], C: [0, 0, 1, 3] } },
+   // Plane Space, Turn the planes: its list of moves.
+   { id: 'planeSpace-turn', switchOn: 'PLANE_SPACE', type: 'planeSpace', mode: 'turn', system: { A: [2, 3, -1, 9], B: [3, -2, 2, -3], C: [1, 4, 3, 6] } },
++  // Number Line and Intervals' place-a-point mode (PLACE_A_POINT, functions/shared/placePointSwitch.mjs): the points put on the line.
++  { id: 'intervalNumberLine-placePoint', switchOn: 'PLACE_A_POINT', type: 'intervalNumberLine', mode: 'placePoint', prompt: 'Place point A at $-3\\frac{3}{4}$ and point B at $1.75$.', min: -4, max: 4, labelStep: 1, snapStep: 0.25, pointTolerance: 0, points: [{ label: 'A' }, { label: 'B' }] },
+ ].map((question) => Object.freeze(question)));
+ 
+ /*
+diff --git a/tests/platform/gradesSixToEightFirstBatch.test.mjs b/tests/platform/gradesSixToEightFirstBatch.test.mjs
+index fe2e7da96..ae5ebf0e6 100644
+--- a/tests/platform/gradesSixToEightFirstBatch.test.mjs
++++ b/tests/platform/gradesSixToEightFirstBatch.test.mjs
+@@ -267,6 +267,12 @@ test('a graph drawn from a story: no hint and no direction states the line', asy
+     assert.match(words({ mode: 'slopeIntercept', line: { m: 2, b: 3 } }), /Graph y = 2x \+ 3\./);
+     assert.match(snapNote({ mode: 'slopeIntercept' }, 1), /whole numbers/);
+     assert.match(snapNote({ mode: 'slopeIntercept' }, 0.5), /nearest 0\.5/);
++    // Where the method is withheld (a DOL, a test) it says only that points snap, and the tool passes that on. The note is
++    // folded away until it is opened, so the call is read from the source.
++    for (const step of [1, 0.5]) assert.equal(snapNote({ mode: 'slopeIntercept' }, step, { methodWithheld: true }), 'Points snap to the grid as you place them.');
++    const tool = readFileSync(new URL('src/tools/graphing2/Graphing2.jsx', root), 'utf8').split('export default function Graphing2')[1];
++    assert.match(tool, /const methodWithheld = useMethodWithheld\(\);/);
++    assert.match(tool, /\bsnapNote\(questionData, snapStep, \{ methodWithheld \}\)/);
+     assert.match(hintsForMode('slopeIntercept', { m: 2, b: 3 }, {}).join(' '), /run of 1 and a rise of 2/);
+   } finally { await server.close(); }
+ });
+diff --git a/tests/platform/helpers/placePointSwitchOn.mjs b/tests/platform/helpers/placePointSwitchOn.mjs
+new file mode 100644
+index 000000000..4e8702742
+--- /dev/null
++++ b/tests/platform/helpers/placePointSwitchOn.mjs
+@@ -0,0 +1,14 @@
++// Loads functions/shared/placePointSwitch.mjs with the switch ON for every
++// import after this one, so a test runs the shipped code as it will be.
++import { registerHooks } from 'node:module';
++
++registerHooks({
++  load(url, context, nextLoad) {
++    const loaded = nextLoad(url, context);
++    if (!url.endsWith('/functions/shared/placePointSwitch.mjs')) return loaded;
++    const source = String(loaded.source);
++    const on = source.replace('export const PLACE_A_POINT = false;', 'export const PLACE_A_POINT = true;');
++    if (on === source) throw new Error('placePointSwitch.mjs no longer ships off: update this helper.');
++    return { ...loaded, source: on };
++  },
++});
+diff --git a/tests/platform/helpers/toolDraftRender.mjs b/tests/platform/helpers/toolDraftRender.mjs
+index 5fc626076..17025735a 100644
+--- a/tests/platform/helpers/toolDraftRender.mjs
++++ b/tests/platform/helpers/toolDraftRender.mjs
+@@ -40,6 +40,7 @@ const PROBES = Symbol.for('mathmaster.toolDraftRender');
+ const SWITCH_DEFINES = Object.freeze({
+   CALCULATOR_TECHNIQUES: 'globalThis.__CALCULATOR_TECHNIQUES__',
+   PLANE_SPACE: 'globalThis.__PLANE_SPACE__',
++  PLACE_A_POINT: 'globalThis.__PLACE_A_POINT__',
+ });
+ const HOOK_FILE = '/src/tools/shared/usePersistentToolState.js';
+ const WORK_FILE = '/src/tools/shared/useReportToolWork.js';
+diff --git a/tests/platform/placePointOnTheLine.test.mjs b/tests/platform/placePointOnTheLine.test.mjs
+new file mode 100644
+index 000000000..b47467156
+--- /dev/null
++++ b/tests/platform/placePointOnTheLine.test.mjs
+@@ -0,0 +1,241 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import './helpers/placePointSwitchOn.mjs';
++
++/*
++ * PLACE A POINT, WITH ITS SWITCH ON: the six questions that use it, the rule,
++ * the public copy, and the two graders (My Math Path's and the classroom's),
++ * which must agree. Off as shipped: placePointSwitchedOff.test.mjs.
++ */
++const { samplePathInstances } = await import('../../functions/shared/pathQuestionGeneration.mjs');
++const { auditPathQuestionQuality } = await import('../../functions/shared/pathQuestionQuality.mjs');
++const { default: grader } = await import('../../functions/shared/serverGrading/tools/intervalNumberLine.mjs');
++const { gradePlacedPoints, lineInWords, placeInWords, placePointFault, publicPlacePoint } = await import('../../functions/shared/toolMath/intervalNumberLine/placePoint.mjs');
++const { RECAP_INSTANCE_DRAWS, RECAP_MIN_DISTINCT_INSTANCES } = await import('../../functions/shared/pathRecapWithheld.mjs');
++const { isMathSegment, splitMathSegments } = await import('../../src/components/common/mathSegments.js');
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const root = new URL('../../', import.meta.url);
++const documents = (file) => JSON.parse(readFileSync(new URL(file, root), 'utf8')).documents;
++const DRAFTS = ['6', '8'].flatMap((grade) => documents(`drafts/place-a-point/grade${grade}.json`));
++const short = (question) => question.id.replace(/^mm_gen_\d_/, '');
++const DRAWS = 40;
++
++/** Where each point belongs, worked out from the words the student reads. */
++const NUM = '-?\\d+(?:\\.\\d+)?';
++const found = (text, pattern) => { const match = new RegExp(pattern).exec(text); assert.ok(match, `${pattern} in ${text}`); return match.slice(1).map(Number); };
++const BELONGS = {
++  '6_2B_place-opposite': (text) => { const [n] = found(text, `opposite of \\$(${NUM})\\$`); return { A: -n }; },
++  '6_2C_location-between': (text) => { const [x] = found(text, `A at \\$(${NUM})\\$`); return { A: x }; },
++  '6_2C_ordered-three': (text) => { const [A, B, C] = found(text, `A at \\$(${NUM})\\$, point B at \\$(${NUM})\\$, and point C at \\$(${NUM})\\$`); return { A, B, C }; },
++  '6_2C_place-fractions': (text) => { const [a, d, b, e] = found(text, 'A at \\$-\\\\frac\\{(\\d+)\\}\\{(\\d+)\\}\\$ and point B at \\$\\\\frac\\{(\\d+)\\}\\{(\\d+)\\}\\$'); return { A: -a / d, B: b / e }; },
++  '6_2C_place-two-forms': (text) => { const [w, n, d, B] = found(text, `A at \\$-(\\d+)\\\\frac\\{(\\d+)\\}\\{(\\d+)\\}\\$ and point B at \\$(${NUM})\\$`); return { A: -(w + n / d), B }; },
++  '8_2B_place-root': (text) => { const [n] = found(text, '\\\\sqrt\\{ (\\d+) \\}'); return { A: Math.sqrt(n) }; },
++};
++const issue = async (question) => {
++  const plan = await mathPath.buildIssuePlan(question);
++  assert.equal(plan.issuable, true, `${question.id}: ${plan.reason}`);
++  return { grading: plan.privateGrading, tool: plan.toolPayload.tool, served: mathPath.buildSanitizedQuestion(question, { questionInstanceId: 'qi-points', attemptsAllowed: 3, toolPayload: plan.toolPayload }) };
++};
++const asWork = (places) => ({ points: Object.entries(places).map(([label, value]) => ({ label, value })) });
++const inPath = async (grading, work) => (await mathPath.gradePathToolResponse(grading, { raw: work })).isCorrect;
++const inClass = (question, work) => { const result = grader.grade(question, work); assert.equal(result.graded, true, result.reason); return result.isCorrect; };
++
++test('six questions, two of them in place of one that asked in words', () => {
++  assert.deepEqual(DRAFTS.map(short), Object.keys(BELONGS));
++  const bank = new Map(['6', '8'].flatMap((grade) => documents(`seed/pathQuestionBank/grade${grade}_pathQuestionBank_seed.json`)).map((entry) => [entry.id, entry]));
++  for (const draft of DRAFTS) assert.equal(draft.familyVersion, (bank.get(draft.id)?.familyVersion || 0) + 1, draft.id);
++  assert.equal(DRAFTS.filter((draft) => bank.has(draft.id)).length, 2);
++});
++
++for (const draft of DRAFTS) {
++  test(`${short(draft)}: every place on the line is marked by the rule, in My Math Path and in class, on ${DRAWS} draws`, async () => {
++    for (const { question, reason } of samplePathInstances(draft, DRAWS)) {
++      assert.ok(question, reason);
++      const { grading, tool, served } = await issue(question);
++      const belongs = BELONGS[short(draft)](question.prompt);
++      assert.deepEqual(tool.points, Object.keys(belongs).map((label) => ({ label })), 'the browser is sent names only');
++      assert.doesNotMatch(JSON.stringify(served), /"value"|"tolerance"|"expected/);
++      const places = Array.from({ length: Math.round((tool.max - tool.min) / tool.snapStep) + 1 }, (_, index) => Number((Math.round(tool.min / tool.snapStep + index) * tool.snapStep).toFixed(10)));
++      const right = Object.fromEntries(Object.entries(belongs).map(([label, value]) => [label, places.reduce((best, at) => (Math.abs(at - value) < Math.abs(best - value) ? at : best))]));
++      const both = async (work, verdict) => {
++        assert.equal(await inPath(grading, work), verdict, `${question.prompt} ${JSON.stringify(work)}`);
++        assert.equal(inClass(question, work), verdict, `${question.prompt} ${JSON.stringify(work)}`);
++      };
++      await both(asWork(right), true);
++      await both({ points: asWork(right).points.reverse() }, true);
++      // Every place a point can be put: right exactly where the stated rule says.
++      const [first] = Object.keys(belongs);
++      let near = 0;
++      for (const at of places) {
++        const verdict = Math.abs(at - belongs[first]) <= tool.pointTolerance + 1e-9;
++        near += verdict ? 1 : 0;
++        assert.equal(await inPath(grading, asWork({ ...right, [first]: at })), verdict, `${question.prompt} ${first} at ${at}`);
++      }
++      assert.ok(tool.pointTolerance === 0 ? near === 1 : near >= 1 && near <= 3, `${near} right places`);
++      assert.ok(places.length - near >= 3);
++      // The usual mistakes: the other side of zero, a point left out, two exchanged.
++      if (-belongs[first] >= tool.min && belongs[first] !== 0) await both(asWork({ ...right, [first]: -right[first] }), false);
++      await both(asWork(Object.fromEntries(Object.entries(right).slice(1))), false);
++      if (Object.keys(right).length > 1) await both(asWork({ ...right, A: right.B, B: right.A }), false);
++    }
++  });
++}
++
++test('the rule: exact without a tolerance; with one, its edge is right and just past it is wrong', () => {
++  const at = (tolerance, value) => gradePlacedPoints({ points: [{ label: 'A', value: 2 }], tolerance }, { points: [{ label: 'A', value }] })[0].isCorrect;
++  assert.deepEqual([2, 2.0001, 1.9999].map((value) => at(0, value)), [true, false, false]);
++  assert.deepEqual([2.1, 1.9, 2.1001, 1.8999].map((value) => at(0.1, value)), [true, true, false, false]);
++  const key = { points: [{ label: 'A', value: 2 }], tolerance: 0 };
++  for (const work of [null, {}, { points: [] }, { points: 'A' }, { points: [null] }, { points: [{ label: 'B', value: 2 }] }, { points: [{ label: 'A', value: '2' }] }, { points: [{ label: 'A', value: null }] },
++    { points: [{ label: 'A', value: 2 }, { label: 'A', value: 3 }] }]) assert.equal(gradePlacedPoints(key, work)[0].isCorrect, false, JSON.stringify(work));
++});
++
++test('a question that cannot be answered, or would give its answer away, is never issued', async () => {
++  const good = { type: 'intervalNumberLine', mode: 'placePoint', prompt: 'Place point A at 2.', min: -4, max: 4, labelStep: 1, snapStep: 0.5, points: [{ label: 'A', value: 2 }] };
++  assert.equal(placePointFault(good), null);
++  const faults = {
++    line: { max: -4 }, line_marks: { snapStep: 0.3 }, line_too_crowded: { snapStep: 0.1 }, points: { points: [] }, no_key: { points: [{ label: 'A' }] },
++    point_labels: { points: [{ label: 'A', value: 1 }, { label: 'A', value: 2 }] }, point_off_the_line: { points: [{ label: 'A', value: 5 }] },
++    point_at_the_start: { points: [{ label: 'A', value: -4 }] }, point_between_places: { points: [{ label: 'A', value: 1.3 }] }, tolerance_too_wide: { pointTolerance: 0.5 },
++  };
++  for (const [fault, change] of Object.entries(faults)) {
++    const question = { ...good, ...change };
++    assert.equal(placePointFault(question), fault);
++    assert.equal((await mathPath.buildIssuePlan(question)).issuable, false, fault);
++    assert.deepEqual([grader.support(question).supported, grader.support(question).reason], [false, `place-point-${fault}`]);
++  }
++});
++
++test('a key that is blank, or is not a number, is refused and never read as 0', async () => {
++  const asked = (value) => ({ type: 'intervalNumberLine', mode: 'placePoint', prompt: 'Place point A.', min: -4, max: 4, labelStep: 1, snapStep: 0.5, points: [{ label: 'A', value }] });
++  for (const value of ['', ' ', '\t', [], [2], {}, null, undefined, false, true, 'two', NaN, Infinity]) {
++    assert.equal(placePointFault(asked(value)), 'no_key', JSON.stringify(value));
++    assert.equal((await mathPath.buildIssuePlan(asked(value))).issuable, false);
++    assert.equal(grader.support(asked(value)).supported, false);
++  }
++  for (const value of [0, '0', '1.5', ' -2 ']) assert.equal(placePointFault(asked(value)), null, JSON.stringify(value));
++  // The same for the line itself.
++  for (const blank of [' ', []]) for (const field of ['min', 'max', 'labelStep', 'snapStep', 'pointTolerance']) assert.equal(placePointFault({ ...asked(2), [field]: blank }), 'line', field);
++});
++
++test('work is complete only when every point is placed: a deadline submits finished work', () => {
++  const question = { type: 'intervalNumberLine', mode: 'placePoint', min: -4, max: 4, labelStep: 1, snapStep: 0.5, points: [{ label: 'A', value: 2 }, { label: 'B', value: -1 }] };
++  const complete = (work) => { const result = grader.grade(question, work); return [result.isComplete, ...result.parts.map((part) => part.isComplete)]; };
++  assert.deepEqual(complete({ points: [] }), [false, false, false]);
++  assert.deepEqual(complete(asWork({ A: 2 })), [false, true, false]);
++  assert.deepEqual(complete(asWork({ B: 3 })), [false, false, true]);
++  assert.deepEqual(complete(asWork({ A: 0, B: 3 })), [true, true, true], 'finished, and wrong');
++});
++
++test('a question on intervals is issued and graded as before', async () => {
++  const question = { type: 'intervalNumberLine', prompt: 'Graph $x>2$.', min: -10, max: 10, step: 1, ask: ['graph'], intervals: [{ min: 2, max: null, minClosed: false }] };
++  const { grading, tool } = await issue(question);
++  assert.deepEqual(Object.keys(tool).sort(), ['ask', 'max', 'min', 'prompt', 'step']);
++  const work = (closed) => ({ intervals: [{ min: 2, max: null, minClosed: closed, maxClosed: false }] });
++  assert.equal(await inPath(grading, work(false)), true);
++  assert.equal(await inPath(grading, work(true)), false);
++  assert.equal(inClass(question, work(false)), true);
++});
++
++test('a screen reader hears where a place is on the drawing, never the value it stands for', () => {
++  const line = publicPlacePoint({ min: -3, max: 3, labelStep: 1, snapStep: 0.25, points: [] });
++  assert.equal(lineInWords(line), 'Number line from −3 to 3. The numbers go up by 1. There are 4 equal spaces from one number to the next.');
++  assert.equal(placeInWords(-2.25, line), '3 marks to the right of −3');
++  assert.equal(placeInWords(-2, line), 'at −2');
++  assert.equal(placeInWords(0.25, line), '1 mark to the right of 0');
++  assert.equal(placeInWords(1 / 3, { min: -3, max: 3, labelStep: 1, snapStep: 1 / 3 }), '1 mark to the right of 0');
++  assert.equal(placeInWords(-1, { min: -3, max: 3, labelStep: 1, snapStep: 1 / 3 }), 'at −1');
++});
++
++const said = (text) => splitMathSegments(text).map((part) => (isMathSegment(part) ? ' M ' : part)).join('');
++const count = (text) => said(text).split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
++const sentences = (text) => said(text).split(/(?<=[.!?])\s+/).filter(Boolean);
++test('the quality audit, the recap, and the writing standard', () => {
++  for (const draft of DRAFTS) {
++    assert.deepEqual(auditPathQuestionQuality(draft).issues.map((entry) => entry.code), [], draft.id);
++    const draws = samplePathInstances(draft, RECAP_INSTANCE_DRAWS);
++    assert.ok(new Set(draws.map(({ question }) => question.prompt)).size >= RECAP_MIN_DISTINCT_INSTANCES, draft.id);
++    for (const { question } of draws) {
++      const { headline, reasoning, answerSummary } = question.solutionReview;
++      for (const text of [question.prompt, headline, ...reasoning, answerSummary, ...question.supportHints, ...question.attemptFeedback]) {
++        for (const sentence of sentences(text)) assert.ok(count(sentence) <= 15, `${draft.id}: ${sentence}`);
++        assert.doesNotMatch(text, /[—–]|\{\{|undefined|NaN|--|\d\.\d{3}/, draft.id);
++      }
++      for (const text of [...question.supportHints, ...question.attemptFeedback]) assert.ok(count(text) <= 20 && sentences(text).length <= 2, `${draft.id}: ${text}`);
++    }
++  }
++});
++
++test('the tool, by keyboard alone: arrows move the marker, Enter places, the check is right', async (t) => {
++  const { RERENDERING_SHIM, findElement, startRerenderingLoader } = await import('./helpers/rerenderingComponent.mjs');
++  // What the build writes in with the switch on.
++  globalThis.__PLACE_A_POINT__ = true;
++  const loader = await startRerenderingLoader();
++  t.after(async () => { delete globalThis.__PLACE_A_POINT__; await loader.close(); });
++  const { default: PlacePointLine } = await loader.ssrLoadModule('/src/tools/intervalNumberLine/PlacePointLine.jsx');
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const questionData = { type: 'intervalNumberLine', mode: 'placePoint', prompt: 'Place point A at 1.5 and point B at -2.', min: -3, max: 3, labelStep: 1, snapStep: 0.5, points: [{ label: 'A', value: 1.5 }, { label: 'B', value: -2 }] };
++  const sent = [];
++  const view = mount(PlacePointLine, { questionData, onAction: (...args) => sent.push(args) });
++  const line = () => findElement(view.output, (node) => node.type === 'svg');
++  const heard = () => findElement(view.output, (node) => node.props && 'data-place-announcement' in node.props).props.children;
++  const press = (key, times = 1, more = {}) => { for (let index = 0; index < times; index += 1) line().props.onKeyDown({ key, preventDefault() {}, ...more }); };
++  const checkButton = () => findElement(view.output, (node) => node.props?.['data-mm-enter-action'] === 'submit');
++  assert.equal(line().props.tabIndex, 0, 'Tab reaches the line');
++  press('ArrowRight', 9);
++  assert.equal(heard(), 'Marker 1 mark to the right of 1.');
++  press('Enter');
++  assert.equal(heard(), 'Point A placed 1 mark to the right of 1. Next: point B.');
++  assert.doesNotMatch(heard(), /1\.5/, 'the value is not read out');
++  press('Home');
++  press('ArrowRight');
++  press(' ');
++  checkButton().props.onClick();
++  const last = () => JSON.stringify(sent.at(-1));
++  assert.match(last(), /"label":"A","value":1\.5/);
++  assert.match(last(), /"isCorrect":false/, 'B is one mark short');
++  press('ArrowRight');
++  press('Enter');
++  checkButton().props.onClick();
++  assert.match(last(), /"label":"B","value":-2/);
++  assert.match(last(), /"isCorrect":true/);
++  // A browser shortcut is left alone, and the marker stops at the ends.
++  press('End');
++  press('ArrowRight', 3);
++  press('ArrowLeft', 2, { ctrlKey: true });
++  assert.equal(heard(), 'Marker at 3.');
++});
++
++test('after a reload the points are back on the line, where the student put them', async (t) => {
++  const { openToolDraftRenderer } = await import('./helpers/toolDraftRender.mjs');
++  const renderer = await openToolDraftRenderer({ cacheName: 'place-point-reload' });
++  t.after(() => renderer.close());
++  const scene = renderer.scenes.find(({ id }) => id === 'switched:intervalNumberLine-placePoint');
++  // What the tool saved in Chromium after both points were put down by keyboard.
++  const [A, B] = [{ label: 'A', value: -3.75 }, { label: 'B', value: 1.75 }];
++  const drawn = async (record) => {
++    const { html, errors } = await renderer.open(scene, { record });
++    assert.deepEqual(errors, []);
++    assert.doesNotMatch(html, /NaN|undefined|null/);
++    // Each dot's place, read against the first and last printed numbers.
++    const printed = [...html.matchAll(/<text pointer-events="none" x="([\d.]+)"[^>]*>([−\d]+)<\/text>/g)].map(([, x, text]) => [Number(x), Number(text.replace('−', '-'))]);
++    const [[x0, v0], [x1, v1]] = [printed[0], printed.at(-1)];
++    const places = [...html.matchAll(/data-placed-point="([^"]+)"[^>]*><circle cx="([\d.]+)"/g)].map(([, label, x]) => [label, Math.round((v0 + ((Number(x) - x0) * (v1 - v0)) / (x1 - x0)) * 100) / 100]);
++    return { places: Object.fromEntries(places), done: html.includes('Every point is on the line.') };
++  };
++  assert.deepEqual(await drawn(null), { places: {}, done: false });
++  assert.deepEqual(await drawn({ placed: [A] }), { places: { A: -3.75 }, done: false });
++  assert.deepEqual(await drawn({ placed: [A, B] }), { places: { A: -3.75, B: 1.75 }, done: true });
++  // A damaged point is left out, and the other comes back.
++  for (const damaged of [null, 'A', {}, { label: 'A' }, { value: -3.75 }, { label: 'A', value: 'left' }, { label: 'A', value: null }]) {
++    assert.deepEqual(await drawn({ placed: [damaged, B] }), { places: { B: 1.75 }, done: false }, JSON.stringify(damaged));
++  }
++});
++
++test('the bank-wide key check (kGrading_pathSchoolBankSweep) builds this mode\'s work from the question', async () => {
++  const { toolWorkFor } = await import('../../scripts/lib/pathBankAnswerSweep.mjs');
++  const { works } = toolWorkFor('intervalNumberLine', { mode: 'placePoint', points: [{ label: 'A', value: '1.5' }] });
++  assert.deepEqual(works, [{ tag: 'key', raw: { points: [{ label: 'A', value: 1.5 }] } }]);
++});
+diff --git a/tests/platform/placePointSwitchedOff.test.mjs b/tests/platform/placePointSwitchedOff.test.mjs
+new file mode 100644
+index 000000000..79b7010ea
+--- /dev/null
++++ b/tests/platform/placePointSwitchedOff.test.mjs
+@@ -0,0 +1,43 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import { samplePathInstances } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { PLACE_A_POINT } from '../../functions/shared/placePointSwitch.mjs';
++import grader from '../../functions/shared/serverGrading/tools/intervalNumberLine.mjs';
++
++/*
++ * PLACE A POINT, OFF AS SHIPPED: nothing issues or grades a question in that
++ * mode, no bank holds one, and the build folds its screen away. With the
++ * switch on: placePointOnTheLine.test.mjs.
++ */
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const root = new URL('../../', import.meta.url);
++const read = (file) => readFileSync(new URL(file, root), 'utf8');
++const documents = (file) => JSON.parse(read(file)).documents;
++const DRAFTS = ['6', '8'].flatMap((grade) => documents(`drafts/place-a-point/grade${grade}.json`));
++
++test('off: no question in this mode is issued, graded or in a bank', async () => {
++  assert.equal(PLACE_A_POINT, false);
++  assert.deepEqual(Object.keys(grader.declaration.modes), ['numberLine']);
++  assert.deepEqual(grader.problems, []);
++  for (const draft of DRAFTS) {
++    const [{ question }] = samplePathInstances(draft, 1);
++    assert.equal((await mathPath.buildIssuePlan(question)).issuable, false, draft.id);
++    assert.equal(grader.support(question).supported, false);
++    assert.equal(grader.grade(question, { points: question.points }).graded, false);
++  }
++  for (const grade of ['6', '7', '8']) {
++    for (const folder of ['seed', 'functions/seeds']) {
++      assert.deepEqual(documents(`${folder}/pathQuestionBank/grade${grade}_pathQuestionBank_seed.json`).filter((entry) => entry.mode === 'placePoint'), []);
++    }
++  }
++});
++
++test('off: the registry folds to the number line there is today', () => {
++  assert.match(read('vite.config.js'), /'globalThis\.__PLACE_A_POINT__': JSON\.stringify\(PLACE_A_POINT\)/);
++const registry = read('src/tools/toolRegistry.js');
++  assert.match(registry, /^  intervalNumberLine: \(\) => import\('\.\/intervalNumberLine\/IntervalNumberLine\.jsx'\),$/m);
++  assert.match(registry, /^if \(globalThis\.__PLACE_A_POINT__\) TOOL_LOADERS\.intervalNumberLine = \(\) => import\('\.\/intervalNumberLine\/NumberLineByMode\.jsx'\);$/m);
++  assert.doesNotMatch(read('src/tools/intervalNumberLine/IntervalNumberLine.jsx'), /placePoint|PlacePoint/i);
++});
+diff --git a/vite.config.js b/vite.config.js
+index ac7014684..5d8e18d55 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -11,6 +11,7 @@ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platfor
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+ import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
++import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
+ import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+ import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
+ 
+@@ -65,6 +66,8 @@ export default defineConfig(() => {
+       'globalThis.__YOUR_SCHOOL__': JSON.stringify(YOUR_SCHOOL),
+       // A plot drawn as question material (functions/shared/dataDisplaySwitch.mjs).
+       'globalThis.__PATH_DATA_DISPLAYS__': JSON.stringify(PATH_DATA_DISPLAYS),
++      // Points placed on a number line (functions/shared/placePointSwitch.mjs).
++      'globalThis.__PLACE_A_POINT__': JSON.stringify(PLACE_A_POINT),
+       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
+       // as shipped: the tool and every technique branch fold out of the build.
+       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
+-- 
+2.43.0
+
+
+From a6dbe5f06685fabf8f7de006bf8b8834e7a0e310 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 19:14:44 +0000
+Subject: [PATCH 2/3] Place a point: Submit says when nothing is entered (join
+ with the blank-submit series)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ src/tools/intervalNumberLine/PlacePointLine.jsx | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/src/tools/intervalNumberLine/PlacePointLine.jsx b/src/tools/intervalNumberLine/PlacePointLine.jsx
+index e3d2fa49a..dfe074159 100644
+--- a/src/tools/intervalNumberLine/PlacePointLine.jsx
++++ b/src/tools/intervalNumberLine/PlacePointLine.jsx
+@@ -5,7 +5,7 @@ import useViewportWidth from '../../platform/mobile/useViewportWidth.js';
+ import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workView/useMathUndoHistory.js';
+ import { clientPointToViewBox } from '../../utils/responsiveCoordinates.js';
+ import ToolShell, { HintPanel, Panel, ResultPill, TaskCard, ToolSplit } from '../shared/ToolShell';
+-import { useSubmitLabel } from '../shared/ToolRuntimeContext';
++import { SubmitText } from '../shared/ToolRuntimeContext';
+ import { gradeToolCheck } from '../shared/sharedToolGrading.js';
+ import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
+ import usePersistentToolState from '../shared/usePersistentToolState.js';
+@@ -49,7 +49,6 @@ export default function PlacePointLine({ questionData = {}, onAction }) {
+   const [marker, setMarker] = useState(min);
+   const [spoken, setSpoken] = useState('');
+   const { feedback, submit, clearFeedback } = useToolSubmission(onAction);
+-  const submitLabel = useSubmitLabel('Check');
+   const viewportWidth = useViewportWidth();
+   const descriptionId = useId();
+   const restore = useCallback((state) => setPlaced(state.placed), []);
+@@ -176,7 +175,7 @@ export default function PlacePointLine({ questionData = {}, onAction }) {
+           <p style={{ margin: '0 0 12px', fontSize: 'calc(14 * var(--mm-px))', color: 'var(--mm-text)' }}>
+             {missing.length ? `Still to place: ${missing.map((label) => `point ${label}`).join(', ')}.` : 'Every point is on the line.'}
+           </p>
+-          <button data-mm-enter-action="submit" type="button" onClick={check} style={{ ...button(true), width: '100%' }}>{submitLabel}</button>
++          <button data-mm-enter-action="submit" type="button" onClick={check} style={{ ...button(true), width: '100%' }}><SubmitText>Check</SubmitText></button>
+           {feedback ? (
+             <div style={{ marginTop: 14 }}>
+               <ResultPill ok={feedback.isCorrect} message={feedback.isCorrect ? 'Every point is in the right place.' : missing.length ? 'Place every point first.' : 'Count the equal spaces again. Check each point.'}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill>
+-- 
+2.43.0
+
+
+From 70dfd0c8e90b7132d8d0d3ad690367fadbc62603 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 19:14:50 +0000
+Subject: [PATCH 3/3] Switch ledger: place a point
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ .../functions/shared/pathQuestionQuality.mjs.json         | 3 ++-
+ .../functions/shared/pathToolContracts.mjs.json           | 8 ++++++++
+ .../functions/shared/placePointSwitch.mjs.json            | 3 +++
+ .../switch-ledger/functions/shared/questionValue.mjs.json | 2 ++
+ .../declarations/intervalNumberLine.mjs.json              | 6 ++++++
+ .../serverGrading/tools/intervalNumberLine.mjs.json       | 4 +++-
+ .../toolMath/intervalNumberLine/placePoint.mjs.json       | 3 +++
+ .../src/platform/assessment/secureToolWorkSummary.js.json | 3 +++
+ .../tools/intervalNumberLine/NumberLineByMode.jsx.json    | 3 +++
+ .../src/tools/intervalNumberLine/PlacePointLine.jsx.json  | 3 +++
+ docs/plans/switch-ledger/src/tools/toolRegistry.js.json   | 1 +
+ .../switch-ledger/src/tools/toolStatePersistence.js.json  | 2 ++
+ 12 files changed, 39 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/placePointSwitch.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/declarations/intervalNumberLine.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/toolMath/intervalNumberLine/placePoint.mjs.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/assessment/secureToolWorkSummary.js.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/intervalNumberLine/NumberLineByMode.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/intervalNumberLine/PlacePointLine.jsx.json
+
+diff --git a/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
+index 3dd186d9f..6441da57d 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
+@@ -1,4 +1,5 @@
+ [
+-{"key":"c0d1269472f79202","at":"+27","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
++{"key":"77fd181830f2ffb8","at":"+95,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"8ed5562e84ee9fde","at":"+27,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"fee6ea8bb08e4bad","at":"+153","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json b/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
+new file mode 100644
+index 000000000..327f2c9d7
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
+@@ -0,0 +1,8 @@
++[
++{"key":"447084e9b83bc17c","at":"+894,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"51c2be3e534d0da3","at":"+1441","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"a543cb9f7a6db087","at":"+898,4","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"acf73376ccaf5bd9","at":"+90,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"add03db5b1803f55","at":"+916,4","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"e40f794a36f54618","at":"+909,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/placePointSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/placePointSwitch.mjs.json
+new file mode 100644
+index 000000000..5c321a53c
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/placePointSwitch.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"570ca69eee26960f","at":"+1,15 (added)","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/questionValue.mjs.json b/docs/plans/switch-ledger/functions/shared/questionValue.mjs.json
+index a9262f3eb..c8b793d6e 100644
+--- a/docs/plans/switch-ledger/functions/shared/questionValue.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/questionValue.mjs.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"2de5615f23d5ce46","at":"+132","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
+ {"key":"3213767d2e1ddd54","at":"+727,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: (question, mode) => construct(mode === 'tur Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"73082d61c150b5c5","at":"+677","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"bbeaf1ec885c964e","at":"+58","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"f1bd249c28174f01","at":"+136","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
+ {"key":"fb4b9aaa4a8784bb","at":"+72","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { PLANE_SPACE } from './learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/intervalNumberLine.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/intervalNumberLine.mjs.json
+new file mode 100644
+index 000000000..6d4e73717
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/intervalNumberLine.mjs.json
+@@ -0,0 +1,6 @@
++[
++{"key":"21bc57751d4c657b","at":"+50,5","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"3d770b6e275be554","at":"+20,5","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"7959f2c7d5260248","at":"+15,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"d2a5a3872344a4cd","at":"+38,6","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/intervalNumberLine.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/intervalNumberLine.mjs.json
+index 31a16ed8b..511530947 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/intervalNumberLine.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/intervalNumberLine.mjs.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"48064596d2427a3b","at":"+26","box":"c","what":"BLANK-SUBMIT: the code that binds a tool's graders moves to its own file, which loads with a question and not with Home"}
++{"key":"3df15610dabbfb0d","at":"+91,11","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"48064596d2427a3b","at":"+26","box":"c","what":"BLANK-SUBMIT: the code that binds a tool's graders moves to its own file, which loads with a question and not with Home"},
++{"key":"ea78f8254d3c4797","at":"+27,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/intervalNumberLine/placePoint.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/intervalNumberLine/placePoint.mjs.json
+new file mode 100644
+index 000000000..154749a7d
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/intervalNumberLine/placePoint.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"64016a50e3a93b6e","at":"+1,92 (added)","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/secureToolWorkSummary.js.json b/docs/plans/switch-ledger/src/platform/assessment/secureToolWorkSummary.js.json
+new file mode 100644
+index 000000000..fd0ff4f47
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assessment/secureToolWorkSummary.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7fc765a36a1b0c58","at":"+88,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/intervalNumberLine/NumberLineByMode.jsx.json b/docs/plans/switch-ledger/src/tools/intervalNumberLine/NumberLineByMode.jsx.json
+new file mode 100644
+index 000000000..0c914a499
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/intervalNumberLine/NumberLineByMode.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"daee8166794b999d","at":"+1,9 (added)","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/intervalNumberLine/PlacePointLine.jsx.json b/docs/plans/switch-ledger/src/tools/intervalNumberLine/PlacePointLine.jsx.json
+new file mode 100644
+index 000000000..939701c2a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/intervalNumberLine/PlacePointLine.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"78ae416d2d1e785c","at":"+1,189 (added)","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/toolRegistry.js.json b/docs/plans/switch-ledger/src/tools/toolRegistry.js.json
+index 47fa4137b..1563f995c 100644
+--- a/docs/plans/switch-ledger/src/tools/toolRegistry.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolRegistry.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"063b089e56d2a33b","at":"+10","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { planeSpaceLoaders } from './planeSpace/planeSpaceToolLoader.js'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"63b9dc0eedcafa0a","at":"+8","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"ac9939030e733fae","at":"+49,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"f7cae9f3a2fa4796","at":"+46,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpaceLoaders() : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+index 3cae3ab12..91a134ef3 100644
+--- a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"55a0c4522b67c2b3","at":"+136,5","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"8b9fdf4b798a259c","at":"+128,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"9608bace02947c82","at":"+28,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"9fd2a2d272ceab1a","at":"+206,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpacePersistence(entry) : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+-- 
+2.43.0
+
