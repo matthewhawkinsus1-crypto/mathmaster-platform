@@ -1,5 +1,7 @@
 [
+{"key":"022da6803e102b0f","at":"+404,2","box":"a","what":"visible wording, the owner's yes to O79, 25 December, 16:00 UTC, group 4, in the lanes lead's chat. In a Recovery turned in as a whole, the review of a question's parts says to save the answer, as its button does. No marking line changes (tests/platform/recoveryReviewHeading.test.mjs)"},
 {"key":"2939d1e1d20b1bf9","at":"+125,2","box":"a","what":"Only the chosen option is outlined after a mark, for the owner's yes (notes/graded-choice-outline.md)"},
 {"key":"430592cca56d8346","at":"+348,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."},
+{"key":"62118755382ed070","at":"+214","box":"a","what":"visible wording, the owner's yes to O79, 25 December, 16:00 UTC, group 4, in the lanes lead's chat. In a Recovery turned in as a whole, the review of a question's parts says to save the answer, as its button does. No marking line changes (tests/platform/recoveryReviewHeading.test.mjs)"},
 {"key":"fbda95e57ce2d3cd","at":"+147","box":"a","what":"Only the chosen option is outlined after a mark, for the owner's yes (notes/graded-choice-outline.md)"}
 ]

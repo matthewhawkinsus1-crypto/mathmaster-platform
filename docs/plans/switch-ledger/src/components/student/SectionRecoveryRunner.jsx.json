@@ -1,10 +1,16 @@
 [
 {"key":"157881a47d9aba7c","at":"+219,3","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
+{"key":"2fd3b5a49a96ac30","at":"+763","box":"a","what":"visible wording. The owner's yes Q347 (row 420) covers one sentence, \"A Recovery counts up to 90%.\" The same sentence with another number, 85% for a Warm-Up: the owner's yes to O2, 25 December, 16:00 UTC, group 4, in the lanes lead's chat. No score changes (tests/platform/recoveryLimitSaid.test.mjs)"},
+{"key":"3d3c4cf389dcf92f","at":"+592,17","box":"a","what":"Q196: the page knows when time ends; the owner's yes to the words: O78, 25 December, 16:00 UTC, group 4, in the lanes lead's chat"},
 {"key":"4a145e58ce48d6c7","at":"+900","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
 {"key":"5278056f8de5d82b","at":"+267,2","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
 {"key":"663b96c66e97aba0","at":"+219,3","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
 {"key":"766816d0dbfae0d5","at":"+593","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+{"key":"8b409e8d6de2f007","at":"+54,5","box":"c","what":"imports the words and the five minutes"},
+{"key":"9b2df41a0c0ebc43","at":"+640,2","box":"a","what":"Q196: the page knows when time ends, and when the server has had its minutes"},
+{"key":"c8eb42acfbfa8168","at":"+812,17","box":"a","what":"Q196: time up replaces the questions, only for a Recovery the server turns in (tests/platform/sectionRecoveryTurnIn.test.mjs); the owner's yes to the words: O78, 25 December, 16:00 UTC, group 4, in the lanes lead's chat"},
 {"key":"d72ec0fa64b66d64","at":"+283","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
+{"key":"db54eedd8c00bd5d","at":"+905,16","box":"a","what":"Q196: the screen shows the closing time, on the row of the question count so the Submit button stays in sight on a laptop (tests/platform/sectionRecoveryTurnIn.test.mjs); the owner's yes to the words: O78, 25 December, 16:00 UTC, group 4, in the lanes lead's chat"},
 {"key":"e66d6645f698006b","at":"+668","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
 {"key":"f3803c3f2607f6d4","at":"+920","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"}
 ]

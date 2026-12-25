@@ -39,6 +39,7 @@ import {
   recoveryHintForClassification,
   sanitizeReportedClassification,
 } from './sectionRecoveryEvidence.mjs';
+import { enrollRecoveryTurnIn } from './sectionRecoveryTurnIn.mjs';
 import { classifyRecoveryReproductionFailure } from './sectionRecoveryReproduction.mjs';
 import { reproduceFamilyQuestionFromPin } from './questionFamilyInstance.mjs';
 import { getPlatformQuestionFamily } from './questionFamilyRegistry.mjs';
@@ -234,6 +235,96 @@ const reportedUnavailableItems = (payload, planItemIds) => {
 };
 
 /**
+ * Grade these answers and settle the Recovery: what the student's Submit does,
+ * and what the server does with the saved answers when time ends
+ * (sectionRecoveryTurnIn.mjs), so there is one way a Recovery is graded. The
+ * caller has already decided that the Recovery may be settled now.
+ *
+ * `turnedIn` ({ closedAt }) marks the second case; it then returns null, and
+ * changes nothing, when no finished answer was saved. `usedUpItemIds`: the
+ * questions whose tries were used up. They score 0 as a blank does, and the
+ * record says which they were.
+ */
+export const submitRecoveryAnswers = ({ context, responses = {}, unavailableItems = null, usedUpItemIds = [], turnedIn = null, at = Date.now() } = {}) => {
+  const { section, policy } = context;
+  const active = activeRecoveryPlanItems(context.record);
+  const reported = reportedUnavailableItems({ unavailableItems }, new Set(active.map((item) => item.itemId)));
+  const prior = context.record.results || {};
+  const misconceptionEvidence = [];
+  const results = active.map((item) => {
+    // Graded before a teacher replaced another question: kept as it was —
+    // never asked again, never re-marked (and never classified again).
+    if (isGradedItemStatus(prior[item.itemId]?.status)) return { itemId: item.itemId, carried: true };
+    const response = responses[item.itemId] || null;
+    return gradeRecoveryItem({
+      context,
+      item,
+      response,
+      reported: reported[item.itemId] || null,
+      onGraded: ({ reproduced, grading }) => {
+        const entry = itemMisconceptionEvidence({
+          context,
+          kind: MISCONCEPTION_EVIDENCE_KINDS.SECTION_RECOVERY,
+          itemId: item.itemId,
+          storageIndex: item.storageIndex,
+          pin: item.pin,
+          reproduced,
+          response,
+          grading,
+        });
+        if (entry) misconceptionEvidence.push(entry);
+      },
+    });
+  });
+  // Turned in by the close, with no finished answer to a question still open:
+  // nothing is written, as the exit ticket makes no attempt from nothing.
+  if (turnedIn && !results.some((entry) => !entry.carried && responses[entry.itemId] && entry.status !== RECOVERY_ITEM_STATUS.UNANSWERED)) return null;
+  const applied = applyRecoveryCompletion({
+    record: context.record,
+    section,
+    results,
+    policy,
+    originalScore: context.sectionOriginal?.score ?? null,
+    originalAttempted: Number(context.sectionOriginal?.attempted) > 0,
+    turnedIn,
+    at,
+  });
+  const usedUp = turnedIn
+    ? results.filter((entry) => entry.status === RECOVERY_ITEM_STATUS.UNANSWERED && usedUpItemIds.includes(entry.itemId))
+    : [];
+  const excludedCount = applied.record.evidence?.excludedItemIds?.length || 0;
+  return {
+    record: usedUp.length ? {
+      ...applied.record,
+      results: { ...applied.record.results, ...Object.fromEntries(usedUp.map(({ itemId }) => [itemId, { ...applied.record.results[itemId], triesUsedUp: true }])) },
+    } : applied.record,
+    changed: true,
+    // A hold changes no grade: nothing was scored, the original stands.
+    gradeChanged: !applied.held,
+    response: applied.held
+      ? {
+        held: true,
+        holdReason: applied.record.hold.reason,
+        rawScore: null,
+        recordedScore: null,
+        cap: applied.record.cap ?? null,
+        type: applied.record.type,
+        reason: 'Your Recovery is being held for review.',
+      }
+      : {
+        held: false,
+        excludedCount,
+        rawScore: applied.record.rawScore,
+        recordedScore: applied.gradeState.recordedScore,
+        cap: applied.gradeState.cap,
+        type: applied.record.type,
+        reason: applied.gradeState.reason,
+      },
+    misconceptionEvidence,
+  };
+};
+
+/**
  * Apply one student action. Returns { record, changed, gradeChanged, response }.
  * Throws RecoveryTransitionError (with a code) for anything not allowed.
  */
@@ -374,7 +465,8 @@ export const runSectionRecoveryAction = ({ context, action, payload = {}, at = D
       originalScore: context.sectionOriginal?.score ?? null,
       at,
     });
-    return { record: applied.record, changed: true, gradeChanged: false, response: { plan: applied.record.plan, type: applied.record.type } };
+    // From here on its saved answers are turned in if time ends first.
+    return { record: enrollRecoveryTurnIn(applied.record), changed: true, gradeChanged: false, response: { plan: applied.record.plan, type: applied.record.type } };
   }
 
   if (action === RECOVERY_ACTION.SUBMIT) {
@@ -386,72 +478,12 @@ export const runSectionRecoveryAction = ({ context, action, payload = {}, at = D
     if (eligibility.state !== RECOVERY_STATE.IN_PROGRESS || !context.record?.plan) {
       refuse('recovery-not-in-progress', 'There is no Recovery in progress to submit.');
     }
-    const responses = payload.responses && typeof payload.responses === 'object' ? payload.responses : {};
-    const active = activeRecoveryPlanItems(context.record);
-    const reported = reportedUnavailableItems(payload, new Set(active.map((item) => item.itemId)));
-    const prior = context.record.results || {};
-    const misconceptionEvidence = [];
-    const results = active.map((item) => {
-      // Graded before a teacher replaced another question: kept as it was —
-      // never asked again, never re-marked (and never classified again).
-      if (isGradedItemStatus(prior[item.itemId]?.status)) return { itemId: item.itemId, carried: true };
-      const response = responses[item.itemId] || null;
-      return gradeRecoveryItem({
-        context,
-        item,
-        response,
-        reported: reported[item.itemId] || null,
-        onGraded: ({ reproduced, grading }) => {
-          const entry = itemMisconceptionEvidence({
-            context,
-            kind: MISCONCEPTION_EVIDENCE_KINDS.SECTION_RECOVERY,
-            itemId: item.itemId,
-            storageIndex: item.storageIndex,
-            pin: item.pin,
-            reproduced,
-            response,
-            grading,
-          });
-          if (entry) misconceptionEvidence.push(entry);
-        },
-      });
-    });
-    const applied = applyRecoveryCompletion({
-      record: context.record,
-      section,
-      results,
-      policy,
-      originalScore: context.sectionOriginal?.score ?? null,
-      originalAttempted: Number(context.sectionOriginal?.attempted) > 0,
+    return submitRecoveryAnswers({
+      context,
+      responses: payload.responses && typeof payload.responses === 'object' ? payload.responses : {},
+      unavailableItems: payload.unavailableItems,
       at,
     });
-    const excludedCount = applied.record.evidence?.excludedItemIds?.length || 0;
-    return {
-      record: applied.record,
-      changed: true,
-      // A hold changes no grade: nothing was scored, the original stands.
-      gradeChanged: !applied.held,
-      response: applied.held
-        ? {
-          held: true,
-          holdReason: applied.record.hold.reason,
-          rawScore: null,
-          recordedScore: null,
-          cap: applied.record.cap ?? null,
-          type: applied.record.type,
-          reason: 'Your Recovery is being held for review.',
-        }
-        : {
-          held: false,
-          excludedCount,
-          rawScore: applied.record.rawScore,
-          recordedScore: applied.gradeState.recordedScore,
-          cap: applied.gradeState.cap,
-          type: applied.record.type,
-          reason: applied.gradeState.reason,
-        },
-      misconceptionEvidence,
-    };
   }
 
   refuse('recovery-action-unknown', `Unknown Recovery action: ${action}`);
