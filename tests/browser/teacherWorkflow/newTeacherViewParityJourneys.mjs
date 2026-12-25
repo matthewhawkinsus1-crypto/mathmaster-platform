@@ -546,6 +546,53 @@ const JOURNEYS = [
     await page.locator(answers).getByText(/1 answer counted/).waitFor({ timeout: WAIT });
     await page.waitForTimeout(400);
     if (await asked() !== before + 2) throw new Error(`a double click on Count them asked the server ${await asked() - before} times; once to count and once to list`);
+    // Working down the list with a still mouse: one more click after each decision, too slow to be a double click,
+    // decides for nobody else, and the lines already said stay.
+    const five = ['late-a', 'late-b', 'late-c', 'late-d', 'late-e'];
+    await page.evaluate((ids) => {
+      const store = window.__mmHarnessStore;
+      const students = store.paths('grades/').filter((entry) => store.get(entry).classId === 'c-alg2-p3').map((entry) => entry.split('/')[1]);
+      const closedAt = Date.now() - 2 * 60 * 60_000;
+      ids.forEach((id, at) => store.set(`studentSubmissionReceipts/${id}`, { disposition: 'held-for-teacher', classId: 'c-alg2-p3', studentId: students[at], assignmentId: 'a-today', questionIndex: 1, closedAt, capturedAt: closedAt - 60_000, issuedAt: closedAt + 60 * 60_000 + at }));
+    }, five);
+    const decided = () => page.evaluate((ids) => ids.filter((id) => window.__mmHarnessStore.get(`studentSubmissionReceipts/${id}`).disposition !== 'held-for-teacher').join(), five);
+    await place(page, 'home');
+    await place(page, 'grading');
+    await tab(page, 'To review');
+    const count = page.locator(answers).getByRole('button', { name: 'Count them' });
+    await count.nth(4).waitFor({ timeout: WAIT });
+    for (let at = 0; at < 3; at += 1) {
+      await count.first().scrollIntoViewIfNeeded();
+      const box = await count.first().boundingBox();
+      const spot = [box.x + box.width / 2, box.y + box.height / 2];
+      await page.mouse.click(...spot);
+      await page.locator(`${answers} [role="status"]`, { hasText: '1 answer counted' }).last().waitFor({ timeout: WAIT });
+      await page.waitForTimeout(900);
+      await page.mouse.click(...spot);
+      await page.waitForTimeout(500);
+      const now = await decided();
+      if (now !== five.slice(0, at + 1).join()) throw new Error(`after ${at + 1} decisions and a slow second click each, these are decided: ${now}`);
+      const lines = await page.locator(`${answers} [role="status"]`, { hasText: '1 answer counted' }).count();
+      if (lines !== at + 1) throw new Error(`after ${at + 1} decisions ${lines} are said`);
+    }
+    // "Do not count", and one more slow click at the same spot: its own question is not answered. Then "Yes", the same.
+    const twice = async (button, x) => {
+      await button.scrollIntoViewIfNeeded();
+      const box = await button.boundingBox();
+      const spot = [box.x + x(box.width), box.y + box.height / 2];
+      await page.mouse.click(...spot);
+      await page.waitForTimeout(1000);
+      await page.mouse.click(...spot);
+      await page.waitForTimeout(700);
+    };
+    for (const x of [() => 5, (width) => width / 2, (width) => width - 5]) {
+      await twice(page.locator(answers).getByRole('button', { name: 'Do not count', exact: true }).first(), x);
+      if (await decided() !== five.slice(0, 3).join()) throw new Error(`two slow clicks on Do not count: these are decided: ${await decided()}`);
+      await page.locator(answers).getByRole('button', { name: 'Cancel' }).click();
+    }
+    await page.locator(answers).getByRole('button', { name: 'Do not count', exact: true }).first().click();
+    await twice(page.locator(answers).getByRole('button', { name: 'Yes, do not count' }), (width) => width / 2);
+    if (await decided() !== five.slice(0, 4).join()) throw new Error(`Yes and a slow second click: these are decided: ${await decided()}`);
   }, BASE.replace(/\?.*/, '?reset=1&weeklyPath=ok&p3Over=1')],
   ['lateAdmin', 'an administrator who teaches no class is shown the late answers of students in no class, in both views', async (page, done) => {
     const answers = 'section[aria-labelledby="late-answers-title"]';
