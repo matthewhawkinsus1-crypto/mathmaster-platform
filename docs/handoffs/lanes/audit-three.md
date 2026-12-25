@@ -118,7 +118,7 @@ The browser cases of the lane pass, 35 of 35 with the older ones. I put the watc
    doc.addEventListener('keydown', onDown, true);
 ```
 
-With it both are right, the lane's 20 platform tests and its three KEEP cases pass, and the late answers journey passes. A row reused with the very same words on its button is still not told apart; naming the student on the button, as patch 2 does, is what does that. **The new cut also needs** a test for each of the two, and **one browser case in the student's view**: patch 1 changes that view, its skip link too, and no case opens it. I did not drive it there.
+With it both are right, the lane's 20 platform tests and its three KEEP cases pass, and the late answers journey passes. A row reused with the very same words on its button is still not told apart; naming the student on the button, as patch 2 does, is what does that. **The new cut also needs** a test for each of the two, and **one browser case in the student's view**: patch 1 changes that view, its skip link too, and no case opens it. I did not drive it there. (Wrong: a case was there, in `newStudentViewBarText.mjs`; see the entry above.)
 
 ### Read as new code
 
