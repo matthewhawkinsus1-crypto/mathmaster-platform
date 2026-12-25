@@ -101,6 +101,10 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-25 23:29 UTC: READY: `BLANK-SUBMIT-INEQUALITY-REWRITE` `95e9757c70fc`. Audit two: TAKE, its condition met.** The merge is the owner's yes by number.
+  - Browser, rig `308fa23a5`, on `a76f6c2ec6d0` with the patch (tree `64515304585bcdc74482e477871f1f0368c63551`; main now has the same base tree): 2 jobs asked, 2 ran, 2 passed. `pass3-student-screens-2` 21 commands, `blankSubmit.mjs` among them; `polish-screens` 60 steps. Every one exit 0, no outside address reached.
+  - On #1015's head `1d0c8fcc1c88`, with the regression patch beside it (tree `0320958278fce77dfcd471e9190b3933f9c61767`): 4,159 tests in 324 files, 0 fail, 0 skipped.
+  - Audit two also takes the records file `2c5251dd8e2c`: last, and only when both bank patches are in one pull request.
 - **2026-12-25 22:55 UTC: audit two's words, and a records-only file for the two bank patches in one pull request.**
   - `BLANK-SUBMIT-INEQUALITY-REWRITE` `95e9757c70fc`: **TAKE once CI's browser job is green**; driven by the audit on 17 of the lessons' own questions. `COMPARE-ROBOTS-UNIT.after-regression` `2efc2991dd0f`: **TAKE on N57**.
   - `slice-patches/PATH-BANK-REGRESSION-ROBOTS-LEDGER-JOIN.on-1d0c8fcc1c88.patch`, `2c5251dd8e2c7ff6aa34776024fb0b18093fdf643eaa8c4b1fb9bdb1469f4073`: goes last, after the regression and then the robots patch, **only if both are in one pull request**. One ledger file. Tree with all three on `1d0c8fcc1c88`: `178f53dc841a2914a44304fbae2d5d64634670f2`; the ledger over the whole set in one step is 0; 20 near tests, 0 fail.
