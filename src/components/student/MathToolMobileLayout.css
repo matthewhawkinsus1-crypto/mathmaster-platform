@@ -1121,6 +1121,14 @@
    and Enlarge gives a student who wants it large the whole screen.
    tests/browser/phoneToolPanelReach.mjs taps the panel's controls by touch. */
 
+/* A FRACTION KEEPS CLEAR OF THE TOOLS UNDER IT. The task's box ends where its
+   mathematics does, so the Language tools were drawn hard against the bottom of
+   a fraction ("Write 6/8": the 8 looked covered). A task with no mathematics
+   has room under its letters already, and gives up none of the work's height. */
+.question-prompt-panel:has(.mathmaster-question-prompt math-span) .mathmaster-question-support-tray {
+  margin-top: 6px;
+}
+
 /* Language tools every student has, folded to one button on a phone
    (MobileViewportContainer.jsx). The fold's own name stands for the tray's. */
 .mathmaster-question-support-fold-toggle {
