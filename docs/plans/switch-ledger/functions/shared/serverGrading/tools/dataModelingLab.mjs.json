@@ -1,0 +1,5 @@
+[
+{"key":"017f3eb20a1492c8","at":"+40,2","box":"c","what":"BLANK-SUBMIT: the code that binds a tool's graders moves to its own file, which loads with a question and not with Home"},
+{"key":"0cc0516e00086c25","at":"+319","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the grader says when the lab is untouched"},
+{"key":"f3a92650fd8332ea","at":"+309","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the grader says when the lab is untouched"}
+]

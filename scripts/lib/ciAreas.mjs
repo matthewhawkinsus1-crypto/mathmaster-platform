@@ -319,6 +319,8 @@ export const CI_AREAS = {
     'tests/browser/teacherWorkflow/innerScreensFixture.js',
     // Its Assignments list and assignment page (slice 3), on the same harness.
     'tests/browser/newStudentViewScreens.mjs',
+    // Submit on an untouched tool, both student views and the teacher's preview, on the same harness.
+    'tests/browser/blankSubmit.mjs',
     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
     'functions/shared/**',
     'tests/browser/mathEntryContract*',

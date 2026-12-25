@@ -28,7 +28,7 @@
  * satisfied every category at once.
  */
 import declaration from '../declarations/openSortBoard.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult } from '../gradingResult.mjs';
 import {
   openSortProgress,

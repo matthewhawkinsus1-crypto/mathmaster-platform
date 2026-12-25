@@ -23,7 +23,7 @@
  * leaves this function.
  */
 import declaration from '../declarations/intervalNumberLine.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult, ungradedResult } from '../gradingResult.mjs';
 import {
   inequalityTextMatches,

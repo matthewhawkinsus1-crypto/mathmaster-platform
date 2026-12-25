@@ -109,7 +109,9 @@ Cloud Functions and the tests import as the same bytes.
 | `questionResponseGrading.mjs` | The light question-kind support used by Pre-Flight. | light |
 | `toolResponseContract.mjs` | The raw-work contract (§4). | light |
 | `gradingResult.mjs` | The normalized result, and `attemptInputsFromGrading`, the one mapping from a result into the attempt policy. | light |
-| `toolGraderDefinition.mjs` | `declareTool`, `bindToolGrader`; binding checks that a grader supplies exactly the modes its declaration promises. | light |
+| `toolGraderDefinition.mjs` | `declareTool`: a tool's modes and who grades each. | light |
+| `toolGraderBinding.mjs` | `bindToolGrader`; binding checks that a grader supplies exactly the modes its declaration promises. | loads with a question |
+| `blankRules.mjs` | What each tool's work holds before the student enters anything; an empty response spends no try. | loads with a question |
 | `tools/<toolId>.mjs` | One shared grader per registry tool (and per structured question type). Imports the tool's mathematics from `functions/shared/toolMath/`. | heavy |
 | `questionGraders/` | Graders for question-kind surfaces (Step Algebra final answers, literal workspace, fraction, numberLine, ...). | heavy |
 | `toolGraders.mjs` | The map of every structured grader. | heavy |

@@ -23,7 +23,7 @@
  * nothing (the lab tells the student to leave it blank exactly then).
  */
 import declaration from '../declarations/functionOperationsLab.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult, ungradedResult } from '../gradingResult.mjs';
 import {
   deriveFunctionOperations,

@@ -63,7 +63,7 @@ test('mathPathFunctions: the twenty-seven callables, wrapped, behave exactly as 
     ['setStudentPathIntervention', { 'a TEKS for the student': { studentId: 'u-ada', teksCode: 'A.2A' }, 'no student': {} }, at(BASE)],
     ['startMyMathPathSession', { practice: { sessionKind: 'practice', targetAlignmentKey: 'texas:A.2A', assessmentFramework: 'algebra1' }, 'an unknown kind': { sessionKind: 'explode' } }, at(BASE)],
     ['issueNextQuestion', { 'the session': { sessionId }, 'no session': {} }, at(started.seed)],
-    ['submitPathResponse', { 'the question': { sessionId, questionInstanceId, submissionId: 'submission-1', response: { answer: '1<=y and y<=2' } }, 'no session': {} }, at(issued.seed)],
+    ['submitPathResponse', { 'the question': { sessionId, questionInstanceId, submissionId: 'submission-1', responsePayload: { responses: { answer: '1<=y and y<=2' } } }, 'no session': {} }, at(issued.seed)],
     ['getMyPathSessionRecap', { 'the session': { sessionId }, 'no session': {} }, at(issued.seed)],
     ['submitModelingLab', { 'a lab it refuses': { assignmentId: 'a1', labId: 'lab-1', submissionId: 'submission-2', submission: {} }, 'nothing named': {} }, at(BASE)],
     ['hydrateAssignmentCcmr', { 'no assignment object': { assignmentId: 'a1' }, 'nothing named': {} }, at(BASE)],

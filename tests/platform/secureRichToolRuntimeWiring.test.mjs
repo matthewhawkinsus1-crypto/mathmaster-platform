@@ -326,7 +326,7 @@ test('only the student\'s own work is autosaved, and only a host that keeps live
   assert.match(toolItem, /publishToolWork: true,/);
   // The engine sends registry tool work to a server-graded host only on that
   // opt-in: Live Challenge's buzzer submitted half-built graphs.
-  const handleToolWork = region(engine, 'const handleToolWork = useCallback((work) => {', '}, [registryToolId, registryToolLabel, serverGrading]);', 'handleToolWork');
+  const handleToolWork = region(engine, 'const handleToolWork = useCallback((work) => {', '}, [registryToolId, registryToolLabel, serverGrading, toolWorkHoldsNothing, blankToolQuestionKey]);', 'handleToolWork');
   assert.match(handleToolWork, /if \(serverGrading\.publishToolWork !== true \|\| !onResponseStateChangeRef\.current\) return;/);
   const live = read('src/components/liveChallenge/LiveChallengeStudent.jsx');
   assert.doesNotMatch(executableSource(live), /publishToolWork/);

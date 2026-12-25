@@ -3,6 +3,6 @@
  * Bound with no mode graders so the registry still accounts for it.
  */
 import declaration from '../declarations/solutionReview2.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 
 export default bindToolGrader(declaration, 'solutionReview2', {});

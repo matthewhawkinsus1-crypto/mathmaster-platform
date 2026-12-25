@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef } from 'react';
+import './blankSubmit.css';
 
 const DEFAULT_RUNTIME = {
   showImmediateFeedback: true,
@@ -86,11 +87,19 @@ const DEFAULT_RUNTIME = {
   // hides it on every graphing item of the assignment. Null leaves each item
   // to its own setting and the tool's rule.
   lineReadout: null,
+  // NOTHING ENTERED YET, SO NOTHING TO SUBMIT (functions/shared/serverGrading/
+  // blankWork.mjs). `blankSubmit` is true while the tool's live work holds no
+  // answer: its final button then says so and does nothing. `workIsBlank`
+  // judges the work of one press (useToolSubmission). Both are null/false
+  // where the host names the action itself (a secure Test lets a student save
+  // and move on) and outside a question.
+  blankSubmit: false,
+  workIsBlank: null,
 };
 
 const ToolRuntimeContext = createContext(DEFAULT_RUNTIME);
 
-export const ToolRuntimeProvider = ({ showImmediateFeedback = true, revealAnswers = false, questionTerminal = false, hintsAllowed = true, onHintUsed = null, publishHints = null, attemptOutcome = null, attemptOutcomeSlots = null, reportWork = null, submitLabel = null, submitCost = null, triesUnlimited = false, verdictsWithheld = false, teacherView = false, hintCost = null, lineReadout = null, children }) => (
+export const ToolRuntimeProvider = ({ showImmediateFeedback = true, revealAnswers = false, questionTerminal = false, hintsAllowed = true, onHintUsed = null, publishHints = null, attemptOutcome = null, attemptOutcomeSlots = null, reportWork = null, submitLabel = null, submitCost = null, triesUnlimited = false, verdictsWithheld = false, teacherView = false, hintCost = null, lineReadout = null, blankSubmit = false, workIsBlank = null, children }) => (
   <ToolRuntimeContext.Provider value={{
     showImmediateFeedback: Boolean(showImmediateFeedback),
     revealAnswers: Boolean(revealAnswers),
@@ -110,6 +119,8 @@ export const ToolRuntimeProvider = ({ showImmediateFeedback = true, revealAnswer
     teacherView: teacherView === true,
     hintCost: typeof hintCost === 'string' && hintCost.trim() ? hintCost.trim() : null,
     lineReadout: lineReadout === 'hidden' ? 'hidden' : null,
+    blankSubmit: blankSubmit === true,
+    workIsBlank: typeof workIsBlank === 'function' ? workIsBlank : null,
   }}>
     {children}
   </ToolRuntimeContext.Provider>
@@ -128,13 +139,17 @@ export const useTeacherView = () => useContext(ToolRuntimeContext).teacherView =
 // Convenience for every hint affordance. Defaults to allowed outside a provider.
 export const useHintsAllowed = () => useContext(ToolRuntimeContext).hintsAllowed !== false;
 
+/** What a tool's final button says while nothing has been entered. */
+export const BLANK_SUBMIT_LABEL = 'Submit — enter an answer first';
+
 // The label of a tool's final action: the host's (a secure "Record answer")
 // where one is set; "Submit — <cost>" where the action spends one of the
 // question's tries (D9); the tool's own everywhere else (a composed stage's
 // free check, the tools lab).
 export const useSubmitLabel = (ownLabel) => {
-  const { submitLabel, submitCost } = useContext(ToolRuntimeContext);
+  const { submitLabel, submitCost, blankSubmit } = useContext(ToolRuntimeContext);
   if (submitLabel) return submitLabel;
+  if (blankSubmit) return BLANK_SUBMIT_LABEL;
   return submitCost ? `Submit — ${submitCost}` : ownLabel;
 };
 
@@ -151,20 +166,76 @@ export const useSubmitActionName = (ownName) => {
 // The same words on a JSX button: <SubmitText>Check my sort</SubmitText>
 // reads "Submit — uses 1 of 3 tries" where that press spends a try, and the
 // tool's own words everywhere else.
-export const SubmitText = ({ children }) => useSubmitLabel(children);
+//
+// While nothing is entered it also closes the button it sits in, for every
+// tool at once: `aria-disabled` rather than `disabled`, so a student on a
+// keyboard still reaches it and hears why, and the press goes nowhere — not
+// even to a tool's own "Submit anyway?" question.
+//
+// A pressed button's name is not read again, so a press is answered in a
+// status region that is there before it (beside the button's own dialog when
+// it is in one: a modal hides the page behind it from a screen reader).
+export const BLANK_SUBMIT_STATUS = 'Nothing is entered yet. Enter an answer first.';
+const openBlankStatus = (button) => {
+  const region = document.createElement('div');
+  region.className = 'mm-sr-only';
+  region.setAttribute('role', 'status');
+  region.setAttribute('data-mm-blank-status', '');
+  (button.closest('[role="dialog"]') || document.body).append(region);
+  return region;
+};
+// `useBlankSubmitRef` is the closing alone, for a button that writes its own
+// `useSubmitLabel` text: put it on the button.
+export const useBlankSubmitRef = () => {
+  const { blankSubmit } = useContext(ToolRuntimeContext);
+  const ref = useRef(null);
+  useEffect(() => {
+    const button = blankSubmit ? ref.current?.closest('button') : null;
+    if (!button) return undefined;
+    button.setAttribute('aria-disabled', 'true');
+    button.setAttribute('data-mm-blank-submit', '');
+    const region = openBlankStatus(button);
+    let speaking = null;
+    const stopPress = (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      // Emptied first, so a second press is said again.
+      region.textContent = '';
+      clearTimeout(speaking);
+      speaking = setTimeout(() => { region.textContent = BLANK_SUBMIT_STATUS; }, 60);
+    };
+    button.addEventListener('click', stopPress);
+    return () => {
+      clearTimeout(speaking);
+      region.remove();
+      button.removeAttribute('aria-disabled');
+      button.removeAttribute('data-mm-blank-submit');
+      button.removeEventListener('click', stopPress);
+    };
+  }, [blankSubmit]);
+  return ref;
+};
+export const SubmitText = ({ children }) => {
+  const label = useSubmitLabel(children);
+  const { blankSubmit } = useContext(ToolRuntimeContext);
+  const textRef = useBlankSubmitRef();
+  return blankSubmit ? <span ref={textRef}>{label}</span> : label;
+};
 
 /*
  * A tool's Work View rail carries its final action as `primaryActions`, under
  * the tool's own words ("Check graph"). Where the host names that action or it
  * spends a try, the rail says what the button says. An action that does not
- * record an attempt opts out with `spendsTry: false`.
+ * record an attempt opts out with `spendsTry: false`. With nothing entered the
+ * rail's action is closed and says so, as the button is.
  */
-export const relabelToolPrimaryActions = (capabilities, { submitLabel = null, submitCost = null } = {}) => {
-  if (!capabilities || typeof capabilities !== 'object' || (!submitLabel && !submitCost)) return capabilities;
+export const relabelToolPrimaryActions = (capabilities, { submitLabel = null, submitCost = null, blankSubmit = false } = {}) => {
+  if (!capabilities || typeof capabilities !== 'object' || (!submitLabel && !submitCost && !blankSubmit)) return capabilities;
   const actions = capabilities.primaryActions;
   if (!actions) return capabilities;
-  const label = submitLabel || `Submit — ${submitCost}`;
-  const relabel = (action) => (action && typeof action === 'object' && action.spendsTry !== false ? { ...action, label } : action);
+  const label = submitLabel || (blankSubmit ? BLANK_SUBMIT_LABEL : `Submit — ${submitCost}`);
+  const closed = blankSubmit ? { disabled: true } : {};
+  const relabel = (action) => (action && typeof action === 'object' && action.spendsTry !== false ? { ...action, label, ...closed } : action);
   return { ...capabilities, primaryActions: Array.isArray(actions) ? actions.map(relabel) : relabel(actions) };
 };
 
@@ -188,7 +259,7 @@ export const useHostSubmitLabel = () => useContext(ToolRuntimeContext).submitLab
  */
 export const NoTryCostScope = ({ children }) => {
   const runtime = useContext(ToolRuntimeContext);
-  const value = useMemo(() => (runtime.submitCost ? { ...runtime, submitCost: null } : runtime), [runtime]);
+  const value = useMemo(() => (runtime.submitCost || runtime.workIsBlank ? { ...runtime, submitCost: null, blankSubmit: false, workIsBlank: null } : runtime), [runtime]);
   return <ToolRuntimeContext.Provider value={value}>{children}</ToolRuntimeContext.Provider>;
 };
 

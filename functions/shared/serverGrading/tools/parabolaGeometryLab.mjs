@@ -19,7 +19,7 @@
  * no option: neither complete nor correct, and in particular never "no".
  */
 import declaration from '../declarations/parabolaGeometryLab.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult, ungradedResult } from '../gradingResult.mjs';
 import { decimalTolerance, matchesNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
 import { yesNoAnswerMatches } from '../../toolMath/shared/judgmentChoices.mjs';

@@ -122,6 +122,10 @@ const ingestOneSubmission = ({ studentId, envelope, now }) => {
     return { actionId: envelope.actionId, disposition: SUBMISSION_DISPOSITION.NEEDS_REVIEW, reason: built.reason };
   }
   // A finished question: nothing is written but the receipt.
+  if (built.blank) {
+    harnessStore.set(receiptPath, { studentId, actionId: envelope.actionId, disposition: SUBMISSION_DISPOSITION.PERMANENTLY_INVALID, reason: built.reason, issuedAt: Timestamp.now() });
+    return { actionId: envelope.actionId, disposition: SUBMISSION_DISPOSITION.PERMANENTLY_INVALID, reason: built.reason };
+  }
   if (built.final) {
     harnessStore.set(receiptPath, { studentId, actionId: envelope.actionId, disposition: SUBMISSION_DISPOSITION.SUPERSEDED, reason: built.reason, issuedAt: Timestamp.now() });
     return { actionId: envelope.actionId, disposition: SUBMISSION_DISPOSITION.SUPERSEDED, reason: built.reason };

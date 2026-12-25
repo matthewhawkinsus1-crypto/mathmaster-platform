@@ -1,4 +1,5 @@
 [
+{"key":"0514b775bf7be2f6","at":"+20","box":"c","what":"BLANK-SUBMIT: the code that binds a tool's graders moves to its own file, which loads with a question and not with Home"},
 {"key":"0bc8591ad2be66c2","at":"+48","box":"d","what":"EXACT-FORM-IS-RIGHT: a fraction or a root equal to the key is marked right in the complex plane lab and the exponential and logarithm bridge; it was marked wrong. Always on, for new work only: no stored mark changes. A decimal keeps its tolerance. Tests: tests/tools/exactFormIsRight.test.mjs."},
 {"key":"233faca3108d907b","at":"+151","box":"d","what":"a decimal is right within 0.01 or a twentieth of the value, whichever is less: 0 was right for 5^-3; exponentialLogBridgeSmallValues.test.mjs"},
 {"key":"449b439739b2e358","at":"+43,3","box":"d","what":"a decimal is right within 0.01 or a twentieth of the value, whichever is less: 0 was right for 5^-3; exponentialLogBridgeSmallValues.test.mjs"},

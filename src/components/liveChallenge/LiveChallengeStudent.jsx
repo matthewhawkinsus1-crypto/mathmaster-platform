@@ -478,6 +478,15 @@ export function ChallengeRound({
     return () => window.clearTimeout(timer);
   }, [workingPoints, progressRawResponse, result, answeredOnServer, expired, room?.roomId, room?.roundVersion, room?.roundToken, roundIndex, reportProgress]);
 
+  // The server found nothing in the answer and recorded nothing: this student
+  // has not answered yet.
+  const reopenUnanswered = (error, { quietly = false } = {}) => {
+    setPending(null);
+    pendingRef.current = null;
+    window.localStorage.removeItem(pendingKey);
+    setSubmitError(quietly ? '' : studentErrorSentence(error, 'Nothing was entered. Enter an answer first.'));
+  };
+
   const submit = async (responsePayload, { atRoundEnd = false } = {}) => {
     if (resultRef.current || pendingRef.current || submissionLockRef.current || answeredOnServerRef.current || (!atRoundEnd && expired) || !roundStarted) return null;
     submissionLockRef.current = true;
@@ -523,6 +532,7 @@ export function ChallengeRound({
       if (outcome === REFUSAL_OUTCOME.ALREADY_RECORDED) settleAsAlreadyRecorded();
       else if (outcome === REFUSAL_OUTCOME.RETRY_AT_GO) holdForGo();
       else if (outcome === REFUSAL_OUTCOME.PAUSED) holdForResume();
+      else if (outcome === REFUSAL_OUTCOME.NOTHING_ENTERED) reopenUnanswered(error, { quietly: atRoundEnd });
       else {
         console.error('Live Challenge answer was not submitted:', error);
         setSubmitError(studentErrorSentence(error, 'Your answer could not be submitted.'));
@@ -566,6 +576,7 @@ export function ChallengeRound({
       if (outcome === REFUSAL_OUTCOME.ALREADY_RECORDED) settleAsAlreadyRecorded();
       else if (outcome === REFUSAL_OUTCOME.RETRY_AT_GO) holdForGo();
       else if (outcome === REFUSAL_OUTCOME.PAUSED) holdForResume();
+      else if (outcome === REFUSAL_OUTCOME.NOTHING_ENTERED) reopenUnanswered(error, { quietly: pending.autoFinalizedAtRoundEnd === true });
       else if (outcome === REFUSAL_OUTCOME.CLOSED) {
         setPending(null);
         pendingRef.current = null;

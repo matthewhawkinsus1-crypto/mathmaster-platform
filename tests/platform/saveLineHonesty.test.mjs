@@ -339,3 +339,43 @@ test('App: Home, the pack-up line and Log Out read unstored work first', () => {
   // The pack-up line is Home's status (packUpLine.js), not a second reading.
   assert.match(shellViews, /const workLine = packUpWorkLine\(studentSaveStatusNow\(\)\);/);
 });
+
+/* ---------------------------------------- the server refused an empty answer */
+
+test('an empty answer the server refused says so, and never that the assignment is gone', async () => {
+  const { BLANK_RESPONSE_MESSAGE } = await import('../../functions/shared/serverGrading/blankWork.mjs');
+  const drain = async (reasons) => {
+    const storage = createMemoryOutboxStorage();
+    for (const [index, reason] of reasons.entries()) {
+      // eslint-disable-next-line no-await-in-loop
+      await enqueueDurableAction(createDurableAction({ kind: 'ordinarySubmission', studentId: 's', assignmentId: 'a', questionIndex: index, actionId: `act-${index}-${reason}`, payload: {} }), { storage });
+    }
+    // What the callable answers (functions/gradingFunctions.js, `built.blank`).
+    return drainDurableActions({ storage, studentId: 's', reconcile: async (action) => ({ disposition: SUBMISSION_DISPOSITION.PERMANENTLY_INVALID, reason: reasons[action.questionIndex] }) });
+  };
+  const statusAfter = async (reasons, status = 'syncing') => {
+    const result = await drain(reasons);
+    assert.equal(result.remaining, 0, 'the delivery is dropped');
+    return persistenceStatusAfterDrain({ status, remaining: result.remaining, tally: result.tally, successStatus: 'submitted' });
+  };
+
+  const blank = await statusAfter(['blank-response']);
+  const sent = nextSaveSubject(initialSaveSubject(), { type: 'answer-sent' });
+  const subject = nextSaveSubject(sent, { type: 'status', status: blank });
+  assert.equal(describeRuntimeSaveLine({ persistenceStatus: blank, subject }), BLANK_RESPONSE_MESSAGE);
+  assert.equal(subject.pendingAnswer, false, 'it can never be called recorded later');
+  // On Home nothing is owed and nothing was lost; on another assignment it is over.
+  assert.doesNotMatch(describeSaveStatus({ persistenceStatus: blank }).text, /closed|could not be saved/);
+  assert.equal(persistenceStatusOnAssignmentChange(blank), 'idle');
+  assert.equal(after(blank), blank, 'the next empty drain leaves the line');
+
+  // Any other refusal still says what it said, alone or beside a blank one,
+  // and a blank one never covers a change the device could not store.
+  assert.equal(await statusAfter(['assignment-missing']), 'rejected');
+  assert.equal(await statusAfter(['blank-response', 'assignment-missing']), 'rejected');
+  assert.equal(await statusAfter(['blank-response'], 'volatile'), 'volatile');
+  // One answer waits for the teacher and another was empty: the line says the one that waits.
+  const both = { ...NOTHING, permanentlyInvalid: 1, blankResponse: 1, heldForTeacher: 1 };
+  assert.equal(persistenceStatusAfterDrain({ status: 'syncing', remaining: 0, tally: both, successStatus: 'submitted' }), 'held');
+  assert.match(app, /\['offline', 'needs-review', 'held', 'blank'\]\.includes\(studentPersistenceStatus\) \? studentSaveLine/, 'and it is said aloud');
+});

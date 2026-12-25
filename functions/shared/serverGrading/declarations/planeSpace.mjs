@@ -22,9 +22,8 @@ import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
 export const resolvePlaneSpaceMode = (question) => (question?.mode === 'turn' ? 'turn' : 'build');
 
 /*
- * WHAT A BLANK PLANE SPACE ANSWER IS (the blank-submit rule, blankWork.mjs,
- * which reads `blank` from a declaration once that lane's patch is on main;
- * until then the key is carried and not read).
+ * WHAT A BLANK PLANE SPACE ANSWER IS (in the shape ../blankWork.mjs reads;
+ * ../blankRules.mjs holds it beside every other tool's).
  *
  *   build   the three planes exactly as the question opened them. The screen
  *           puts those twelve numbers there, so still holding all of them is
@@ -61,7 +60,6 @@ export const planeSpaceDeclaration = () => {
     built = declareTool({
       // Work shape v1: build { planes: [[a, b, c, d] x 3] }; turn { moves: [{ type, target, source, k }] }.
       contractVersion: 1,
-      blank: planeSpaceBlankRule(),
       defaultMode: 'build',
       resolveMode: resolvePlaneSpaceMode,
       modes: {

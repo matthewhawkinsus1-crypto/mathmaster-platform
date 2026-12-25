@@ -18,7 +18,7 @@
  *   completeSystem  one part per requested system type
  */
 import declaration from '../declarations/matrixLab.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult } from '../gradingResult.mjs';
 import { SOLUTION_TYPES, classifySystem, formatRational, parseCell, sub, toNumber } from '../../toolMath/matrixLab/matrixMath.mjs';
 import {

@@ -24,6 +24,7 @@
 //                       work, never "That variable does not match" (CI02); a
 //                       process note, so a DOL shows it too, with no verdict
 // Exits non-zero on any failure.
+import { enterOneRegressionRow } from './support/regressionOneRow.mjs';
 import path from 'node:path';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -100,7 +101,7 @@ const bodyText = (page) => page.evaluate(() => document.body.innerText);
 const CASES = [
   {
     name: 'regression',
-    act: async (page) => { await toolSubmit(page); },
+    act: async (page) => { await enterOneRegressionRow(page); await toolSubmit(page); },
     expect: [REGRESSION_FEEDBACK.tableIncomplete],
     never: [/correlation value has not been produced|Regression setup is incomplete/],
   },

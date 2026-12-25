@@ -38,7 +38,7 @@
  * have the key the screen asks for instead of none.
  */
 import declaration from '../declarations/relationshipModel.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult } from '../gradingResult.mjs';
 import { matchesAcceptedText, matchesConceptGroups } from '../../toolMath/scenario/scenarioResponseUtils.mjs';
 import { buildContextInterpretationParts } from '../../toolMath/scenario/contextInterpretationUtils.mjs';

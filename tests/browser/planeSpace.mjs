@@ -96,9 +96,10 @@ const fitsWidth = async (page) => {
   await fitsWidth(page);
   await shot(page, 'build-start');
 
-  // Untouched planes are not an answer: Submit says so and records nothing.
+  // Untouched planes are not an answer: Submit is closed, says so and records nothing.
   await keyPress(page, '[data-plane-space-submit]');
-  assert.match(await page.locator('[data-plane-space-note]').innerText(), /Nothing has been moved yet/);
+  assert.equal(await page.locator('[data-plane-space-submit]').getAttribute('aria-disabled'), 'true');
+  assert.equal((await page.locator('[data-plane-space-submit]').innerText()).trim(), 'Submit — enter an answer first');
   assert.deepEqual(await graded(page), []);
 
   // Choose B, tilt it (x number up), choose C, tilt it (y number up, twice, then one back).

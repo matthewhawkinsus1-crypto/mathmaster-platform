@@ -273,7 +273,7 @@ const buildSignChartReview = (question, mode) => {
   });
   const selectStep = selected.length
     ? `Select exactly the intervals where the expression is ${signWord(wantSign)}: ${selected.join(' ∪ ')}.`
-    : `No interval has a ${signWord(wantSign)} expression, so the answer is no interval: leave every interval unselected.`;
+    : `No interval has a ${signWord(wantSign)} expression, so the answer is no interval: select “No interval works.”`;
   const endpointStep = inclusive
     ? [
       definedZeros.length
@@ -290,7 +290,7 @@ const buildSignChartReview = (question, mode) => {
     items: [
       { label: 'Inequality', value: inequality },
       { label: 'Critical points', value: criticalPoints.map((point) => `x = ${shownRoot(point.value)}${point.isExcluded ? ' (denominator 0)' : ''}`).join(', ') },
-      { label: 'Intervals to select', value: selected.length ? selected.join(' ∪ ') : 'None — select no interval' },
+      { label: 'Intervals to select', value: selected.length ? selected.join(' ∪ ') : 'No interval works' },
       { label: 'Solution set', value: solution.text },
     ],
     steps: [
@@ -423,7 +423,7 @@ const buildRadicalReview = (question) => {
       ...checks.map((check) => check.step),
       genuine.length
         ? `Select exactly the genuine ${plural(genuine, 'solution', 'solutions')}: ${genuineText}.`
-        : 'No candidate makes the original equation true, so the answer is no candidate: leave every candidate unselected.',
+        : 'No candidate makes the original equation true, so the answer is none of them: select “None of these is a solution.”',
     ],
     why: [
       `Check: squaring both sides of ${equation} gives ${squared}.`,

@@ -13,6 +13,7 @@
  *   rejected      not accepted — the assignment is no longer available
  *   held          MathMaster has it, and it waits for the teacher: it arrived
  *                 after the assignment closed
+ *   blank         not recorded — nothing was entered, and no try was used
  *   volatile      the device queue could not be written; the work is only on
  *                 screen, so the tab must stay open
  *
@@ -165,11 +166,15 @@ export const persistenceStatusAfterDrain = ({
 } = {}) => {
   const current = String(status || 'idle');
   const owed = count(remaining) > 0;
-  const refused = count(tally?.permanentlyInvalid) > 0;
+  const blanks = count(tally?.blankResponse);
+  const refused = count(tally?.permanentlyInvalid) > blanks;
   if (current === 'volatile' && (owed || !refused)) return 'volatile';
   if (owed) return count(tally?.needsReview) ? 'needs-review' : (online ? 'syncing' : 'offline');
   if (refused) return 'rejected';
   if (count(tally?.heldForTeacher) > 0) return 'held';
+  // Every refusal was an empty answer: the assignment is still open, and no
+  // work was lost.
+  if (blanks > 0) return 'blank';
   if (drainDelivered(tally) > 0 || WAITING_ON_THE_QUEUE.has(current)) return successStatus;
   return current;
 };
@@ -202,7 +207,7 @@ export const persistenceStatusAfterDrain = ({
  * refusing work ('rejected') is not kept: that work was retired, and nothing
  * the student does now stores it.
  */
-const ABOUT_ONE_SAVE = new Set(['durable', 'submitted', 'volatile', 'rejected', 'held']);
+const ABOUT_ONE_SAVE = new Set(['durable', 'submitted', 'volatile', 'rejected', 'held', 'blank']);
 
 export const persistenceStatusOnAssignmentChange = (status) => {
   const current = String(status || 'idle');
@@ -276,11 +281,15 @@ export const nextSaveSubject = (state = initialSaveSubject(), event = {}) => {
   if (status === 'durable' || status === 'submitted') {
     return { pendingAnswer: false, lastRecorded: current.pendingAnswer ? SAVE_SUBJECT.ANSWER : SAVE_SUBJECT.DRAFT, status };
   }
-  if (status === 'volatile' || status === 'rejected' || status === 'held') return { ...current, pendingAnswer: false, status };
+  if (status === 'volatile' || status === 'rejected' || status === 'held' || status === 'blank') return { ...current, pendingAnswer: false, status };
   return { ...current, status };
 };
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+// The server's own sentence (blankWork.mjs BLANK_RESPONSE_MESSAGE), written out
+// so a student's first load does not carry that module for it.
+export const BLANK_ANSWER_LINE = 'Nothing was entered, so no try was used. Enter an answer first.';
 
 export const describeRuntimeSaveLine = ({
   persistenceStatus = 'idle',
@@ -312,6 +321,8 @@ export const describeRuntimeSaveLine = ({
     case 'durable':
     case 'submitted':
       return subject?.lastRecorded === SAVE_SUBJECT.ANSWER ? 'Answer recorded by MathMaster.' : 'Draft saved.';
+    case 'blank':
+      return BLANK_ANSWER_LINE;
     default:
       return null;
   }

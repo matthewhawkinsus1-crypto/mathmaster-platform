@@ -45,7 +45,8 @@ import { getPlatformQuestionFamily } from './questionFamilyRegistry.mjs';
 import { gradedResponseMisconceptionEvidence, MISCONCEPTION_EVIDENCE_KINDS } from './misconceptionEvidenceSites.mjs';
 import { ALLOCATION_BASIS, allocationIndexFor, normalizeDeliveryPin } from './questionGenerationIdentity.mjs';
 import { deliveredQuestionForGrading, runtimeRepairedQuestion } from './serverGrading/deliveredQuestion.mjs';
-import { gradeFamilyInstanceResponse, serverResponseGradingSupport } from './serverGrading/serverResponseGrading.mjs';
+import { BLANK_RESPONSE_MESSAGE } from './serverGrading/blankWork.mjs';
+import { gradeFamilyInstanceResponse, serverResponseGradingSupport, serverResponseIsBlank } from './serverGrading/serverResponseGrading.mjs';
 import {
   RECOVERY_ACTION,
   attemptWasIndependent,
@@ -277,6 +278,10 @@ export const runSectionRecoveryAction = ({ context, action, payload = {}, at = D
       ? { graded: true, isCorrect: false }
       : gradeFamilyInstanceResponse({ question: reproduced.question, response: payload.response });
     if (!grading.graded) refuse('practice-response-ungradable', grading.reason || 'The answer could not be read.');
+    // An empty response does not use the item up. A forfeit does, on purpose.
+    if (payload.forfeit !== true && serverResponseIsBlank({ question: reproduced.question, response: payload.response, grading })) {
+      refuse('practice-response-blank', BLANK_RESPONSE_MESSAGE);
+    }
     // A forfeit is no answer: nothing to read a strategy from.
     const practiceEvidence = payload.forfeit === true ? null : itemMisconceptionEvidence({
       context,

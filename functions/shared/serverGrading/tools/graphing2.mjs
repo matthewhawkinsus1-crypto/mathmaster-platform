@@ -32,7 +32,7 @@
  * explains the verdict without changing any credit.
  */
 import declaration from '../declarations/graphing2.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult, ungradedResult } from '../gradingResult.mjs';
 import { formatLine, graphingTargetLine } from '../../toolMath/graphing2/graphingMath.mjs';
 import {

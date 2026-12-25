@@ -30,7 +30,7 @@
  * (FactorZero needs no such rule: its P(r) box starts blank.)
  */
 import declaration from '../declarations/polynomialWorkshop.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult, ungradedResult } from '../gradingResult.mjs';
 import { decimalTolerance, evaluatePolynomial, matchesNumericAnswer, nearlyEqual, parseNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
 import { choicesAreOwn } from '../../toolMath/shared/judgmentChoices.mjs';

@@ -1,6 +1,7 @@
 [
 {"key":"89d2b33d7085fa14","at":"+28","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; inverseCompositionLabSmallValues.test.mjs"},
 {"key":"9acb9e51e99259a4","at":"+9,2","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; inverseCompositionLabSmallValues.test.mjs"},
+{"key":"b7673f25a1138079","at":"+25","box":"c","what":"BLANK-SUBMIT: the code that binds a tool's graders moves to its own file, which loads with a question and not with Home"},
 {"key":"bf5cc0268ebdc58b","at":"+87,2","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; inverseCompositionLabSmallValues.test.mjs"},
 {"key":"d99ed0d71a85c57c","at":"+90","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; inverseCompositionLabSmallValues.test.mjs"}
 ]

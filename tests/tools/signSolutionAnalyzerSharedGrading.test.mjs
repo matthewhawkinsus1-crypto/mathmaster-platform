@@ -113,8 +113,8 @@ test('every view grades its Check through the shared grader, reports the same wo
   assert.match(code, /import \{ gradeToolCheck \} from '\.\.\/shared\/sharedToolGrading\.js';/);
   assert.match(code, /import useReportToolWork from '\.\.\/shared\/useReportToolWork\.js';/);
   const views = {
-    SignChart: [/const work = \{ selected \};/, /submit\(\{ isCorrect: result\.isCorrect, score: result\.score \}, work, \{ mode: chartMode, relation, parts: result\.parts \}\);/],
-    RadicalCheck: [/const work = \{ selected \};/, /submit\(\{ isCorrect: result\.isCorrect, score: result\.score \}, work, \{ mode: 'radicalCheck', parts: result\.parts \}\);/],
+    SignChart: [/const work = nothingQualifiesWork\(\{ selected, noneSelected \}\);/, /submit\(\{ isCorrect: result\.isCorrect, score: result\.score \}, work, \{ mode: chartMode, relation, parts: result\.parts \}\);/],
+    RadicalCheck: [/const work = nothingQualifiesWork\(\{ selected, noneSelected \}\);/, /submit\(\{ isCorrect: result\.isCorrect, score: result\.score \}, work, \{ mode: 'radicalCheck', parts: result\.parts \}\);/],
     RadicalSolve: [
       /const work = \{ isolated, raised, candidates, rows, finalAnswer, noRealSolution \};/,
       /submit\(\{ isCorrect: result\.isCorrect, score: result\.score \}, work, \{ mode: 'radicalSolve', parts: result\.parts \}\);/,

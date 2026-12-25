@@ -1095,6 +1095,8 @@ const emptyTally = () => ({
   superseded: 0,
   permanentlyInvalid: 0,
   heldForTeacher: 0,
+  // Those of them refused because nothing was entered (blankWork.mjs).
+  blankResponse: 0,
   needsReview: 0,
   retryable: 0,
   failed: 0,
@@ -1158,6 +1160,7 @@ export const drainDurableActions = ({
           if (normalized.disposition === SUBMISSION_DISPOSITION.HELD_FOR_TEACHER) tally.heldForTeacher += 1;
           if (normalized.disposition === SUBMISSION_DISPOSITION.PERMANENTLY_INVALID) {
             tally.permanentlyInvalid += 1;
+            if (normalized.reason === 'blank-response') tally.blankResponse += 1;
             rejected += 1;
           }
           span.finish({ status: normalized.disposition });

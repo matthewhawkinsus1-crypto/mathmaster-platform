@@ -18,7 +18,7 @@
  * <select> has left its "Choose…" placeholder.
  */
 import declaration from '../declarations/exponentialLogBridge.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult, ungradedResult } from '../gradingResult.mjs';
 import { exactEntryEquals } from '../../toolMath/shared/exactEntry.mjs';
 import { decimalTolerance, nearlyEqual } from '../../toolMath/shared/toolMath.mjs';

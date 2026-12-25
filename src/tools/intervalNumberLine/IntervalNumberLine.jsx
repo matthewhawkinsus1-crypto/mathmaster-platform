@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useHostSubmitLabel, useMethodWithheld, useSubmitLabel } from '../shared/ToolRuntimeContext';
+import { useHostSubmitLabel, useMethodWithheld, useSubmitLabel, SubmitText } from '../shared/ToolRuntimeContext';
 import usePersistentToolState, { TOOL_DRAFT_COALESCE_MS, flushToolDrafts } from '../shared/usePersistentToolState.js';
 import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
 import EnlargeableFigure from '../../components/common/EnlargeableFigure.jsx';
@@ -1039,7 +1039,7 @@ export default function IntervalNumberLine({ questionData = {}, onAction }) {
           )}
 
           <button data-mm-enter-action="submit" type="button" onClick={check} style={{ ...primaryButton, width: '100%' }}>
-            {submitActionLabel}
+            <SubmitText>Check</SubmitText>
           </button>
 
           {feedback ? (

@@ -52,7 +52,7 @@
  *     plots those); anything else is an unplaced point.
  */
 import declaration from '../declarations/transformationsLab.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult } from '../gradingResult.mjs';
 import { decimalTolerance, matchesNumericAnswer, parseNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
 import {

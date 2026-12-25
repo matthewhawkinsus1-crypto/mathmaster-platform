@@ -131,6 +131,8 @@ const statedIntervals = (model) => {
 // The toggles a student following the review presses, last one first.
 const chartWorkFromReview = (model, question, mode) => {
   const { labels } = chartOf(question, mode);
+  // "No interval works" is the chart's own button: nothing selected.
+  if (itemValue(model, 'Intervals to select') === 'No interval works') return { selected: [], noneSelected: true };
   const selected = statedIntervals(model).map((label) => {
     const index = labels.indexOf(label);
     assert.ok(index >= 0, `the review's interval ${label} is a toggle on the chart (${labels.join(' | ')})`);
@@ -313,9 +315,8 @@ test('an empty selection is the stated answer when nothing qualifies, and the gr
     const model = buildSignSolutionAnalyzerReview(question);
     // The review never names a button (a closed question has none; D9).
     assert.doesNotMatch(model.steps.join(' '), /press (Check|Submit)/);
-    assert.match(model.steps[model.steps.length - (question.mode === 'radicalCheck' ? 1 : 2)], /the answer is no (interval|candidate): leave every (interval|candidate) unselected\./);
-    const result = grade(question, { selected: [] });
-    assert.equal(result.isCorrect, true);
+    assert.match(model.steps[model.steps.length - (question.mode === 'radicalCheck' ? 1 : 2)], question.mode === 'radicalCheck' ? /select “None of these is a solution\.”/ : /select “No interval works\.”/);
+    for (const work of [{ selected: [] }, { selected: [], noneSelected: true }]) assert.equal(grade(question, work).isCorrect, true);
   }
 });
 

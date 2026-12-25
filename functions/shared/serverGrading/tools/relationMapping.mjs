@@ -25,7 +25,7 @@
  * cannot drift apart.
  */
 import declaration from '../declarations/relationMapping.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult, ungradedResult } from '../gradingResult.mjs';
 import { matchesFieldAnswer } from '../../answerUtils.mjs';
 import { FUNCTION_STATUS_CHOICES, correctFunctionChoice } from '../../relationFunctionChoice.mjs';

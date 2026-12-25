@@ -20,7 +20,7 @@
  * graded exactly as before.
  */
 import declaration from '../declarations/functionInvestigation2.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult } from '../gradingResult.mjs';
 import { decimalTolerance, nearlyEqual } from '../../toolMath/shared/toolMath.mjs';
 import {

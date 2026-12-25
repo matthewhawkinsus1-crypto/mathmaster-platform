@@ -3053,6 +3053,8 @@ exports.submitTestCycleCorrectionResponse = onCall(withCallerDistrict("submitTes
   // this exact question is still open before it records anything, so a double
   // click or a second tab cannot credit the same answer twice.
   const grading = await secureItems.gradeIssuedItem(openForGrading, request.data?.responsePayload || {});
+  const blankMessage = await secureItems.issuedItemBlankMessage(openForGrading, request.data?.responsePayload || {}, grading);
+  if (blankMessage) throw new HttpsError("invalid-argument", blankMessage, { reason: "blank-response" });
   // An unfinished construction is told so, and does not spend one of the
   // three tries — exactly as a secure item refuses it.
   if (grading.rejected) {

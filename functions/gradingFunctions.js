@@ -594,6 +594,13 @@ const receiptsForQuestion = async ({ db, transaction, studentId, envelope }) => 
     .where("questionIndex", "==", envelope.questionIndex))
 ).docs.map((entry) => entry.data() || {});
 
+/** An empty answer never waits for the teacher: there is nothing to decide, so it is refused as empty. */
+const refuseEmptyLate = ({ decision, dispositions, ingestion, ...answer }) => {
+  if (decision.disposition !== dispositions.SUBMISSION_DISPOSITION.HELD_FOR_TEACHER) return decision;
+  const built = ingestion.buildIngestedAttempt(answer);
+  return built.blank === true ? { disposition: dispositions.SUBMISSION_DISPOSITION.PERMANENTLY_INVALID, reason: built.reason } : decision;
+};
+
 /**
  * Ingest ONE envelope inside a transaction and return its receipt.
  *
@@ -773,13 +780,16 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
     // server held the same answer before it (lateArrivals.mjs).
     const late = historySource === "submission" && !teacherReview
       && lateArrivals.arrivedAfterClose({ capturedAt: envelope.capturedAt, finalCloseAtMs, now });
-    const decision = lateArrivals.decideLateArrival({
+    const lateDecision = lateArrivals.decideLateArrival({
       decision: openedDecision,
       late,
       saved: late && await lateArrivals.answerSavedBeforeClose({
         envelope, finalCloseAtMs, checkpointSnapshot,
         readDraft: () => savedWorkOnAssignment({ db, transaction, studentId, assignmentId: envelope.assignmentId }),
       }),
+    });
+    const decision = refuseEmptyLate({
+      decision: lateDecision, dispositions, ingestion, envelope, assignment, question, canonicalRecord, gradeDocument: gradeData, privateOverride, ingestedAt: now,
     });
 
     if (decision.disposition !== dispositions.SUBMISSION_DISPOSITION.ACCEPTED) {
@@ -965,6 +975,28 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
       return {
         actionId: envelope.actionId,
         disposition: dispositions.SUBMISSION_DISPOSITION.SUPERSEDED,
+        reason: built.reason,
+        receiptId: receiptRef.id,
+      };
+    }
+
+    if (built.blank) {
+      // Nothing was entered (buildIngestedAttempt): the record, the grade and
+      // the tries stay exactly as they are. The receipt lets the device drop
+      // the delivery, so the question opens again.
+      transaction.set(receiptRef, stamp(receiptRef, {
+        studentId,
+        actionId: envelope.actionId,
+        assignmentId,
+        questionIndex: envelope.questionIndex,
+        disposition: dispositions.SUBMISSION_DISPOSITION.PERMANENTLY_INVALID,
+        reason: built.reason,
+        capturedAt: envelope.capturedAt ? new Date(envelope.capturedAt) : null,
+        issuedAt: FieldValue.serverTimestamp(),
+      }, { stored: receiptSnapshot }));
+      return {
+        actionId: envelope.actionId,
+        disposition: dispositions.SUBMISSION_DISPOSITION.PERMANENTLY_INVALID,
         reason: built.reason,
         receiptId: receiptRef.id,
       };

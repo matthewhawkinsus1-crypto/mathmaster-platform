@@ -29,7 +29,7 @@ const CLOSED = 'late-arrivals-closed';
 const JUST_CLOSED = 'late-arrivals-just-closed';
 const STUDENTS = ['offline', 'saved', 'drafted', 'tries', 'declined', 'again', 'elsewhere', 'moretime', 'extended', 'quick', 'moved', 'opens',
   'newteacher', 'sameteacher', 'noclass', 'back', 'later', 'latercounted', 'pass', 'newpass', 'lostclass', 'noteacher', 'plainlist',
-  'twotries', 'racecount', 'racedecline', 'dol', 'individual', 'norow', 'crowded', 'twice', 'later31'];
+  'twotries', 'racecount', 'racedecline', 'dol', 'individual', 'norow', 'crowded', 'twice', 'later31', 'empty'];
 const idOf = (name) => `late-arrivals-${name}`;
 const people = {};
 const RIGHT = { kind: 'scalar', type: 'literal', value: '2x+1', fields: [] };
@@ -77,6 +77,18 @@ before(async () => {
   }
 });
 after(shutdown);
+
+test('an empty answer that arrives after the close is refused as empty, and nothing waits for the teacher', async () => {
+  const empty = { ...RIGHT, value: ' ' };
+  assert.deepEqual(await send('empty', answer('empty', { response: empty })), [['permanently-invalid', 'blank-response']]);
+  assert.deepEqual(await waiting('empty'), []);
+  // Behind an answer that itself waits, too: the device drops it and does not send it again and again.
+  assert.deepEqual(await send('empty', answer('empty', { tag: '-real' }), answer('empty', { tag: '-next', previousTotalAttempts: 1, response: empty })), [...HELD, ['permanently-invalid', 'blank-response']]);
+  const rows = await waiting('empty');
+  assert.equal(rows.length, 1);
+  await decide('empty', rows, true);
+  assert.deepEqual([(await recordOf('empty')).status, (await recordOf('empty')).totalAttempts], ['correct', 1]);
+});
 
 test('an answer that arrives after the close is kept whole and changes no grade until the teacher counts it', async () => {
   const was = await projectSnapshot();
