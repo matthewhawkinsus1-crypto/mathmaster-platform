@@ -6,8 +6,8 @@ Read only. Asked by the lanes lead, 25 December 2026, 23:31 UTC. The page read: 
 
 | | Rows |
 | --- | --- |
-| Gone already, on the base or in the third set | 7 |
-| Already built, the whole row or all that the page gives to nobody | 25 |
+| Gone already, on the base or in the third set | 8 |
+| Already built, the whole row or all that the page gives to nobody | 24 |
 | Built in part: only the last column is still free | 23 |
 | On files that are not in the base: nobody can build these now | 15 |
 | Old screen only: left, by the page's own rule | 8 |
@@ -22,12 +22,15 @@ Read only. Asked by the lanes lead, 25 December 2026, 23:31 UTC. The page read: 
 - **"Built" means the patch's note says it cures this fault.** I ran none of these patches and pressed none of these rows on a screen, but for N87. Most wait for the owner's yes.
 - **"Free" means nothing was found. It is not proof.** A cure under quite different words, or not pushed yet, would be missed. Post the claim line first, as always.
 - **sha256** is the first 12 characters. Where a patch was cut more than once I give one cut; its lane's page names the newest.
+- **On #1015's head `07714767a9ef`,** these do not go on by themselves, because of code, a test or a CI file, and need the patch before them or a new cut: rows 93, 218, 250, 679, 696, 708 (its first half), N4, N41, 172 and 490. The others do, some of them with their ledger records to be made again.
+- **Corrected 25 December, 23:43 UTC:** the first version called row 108 and part of row 189 built by patches that had been withdrawn. No other patch named here is under a ruling of that kind that I could find.
 
-## Gone already, on the base or in the third set (7)
+## Gone already, on the base or in the third set (8)
 
 | Row | What the page says | Where it went |
 | --- | --- | --- |
 | 76 | Small tags "6.2A" and "3". | Third set (#1015): `13-ROWS-76-381` `ff1332788772`, `lane-live-challenge-game-design` |
+| 108 | The teacher sees "Not started"; the student's own page says in progress. | `LEFT-THE-LESSON` `21897d53da5c`, `lane-polish-fixes` (row 406, #995): "No assignment open · 2 answered". Left: a student who opened the lesson and finished no question still reads "Not started" |
 | 191 | "This supports what you are learning right now", written to the student on the teacher's | Coordinator reports lane, 25 December: nothing left to build. "0 revisions · immutable" is row 743 |
 | 381 | "You tied for 1st of 4". | Third set (#1015): `13-ROWS-76-381` `ff1332788772`, `lane-live-challenge-game-design` |
 | 595 | "Showing the class for this class". | Read in the code: `src/app/screenScopes.js` took the line out |
@@ -35,12 +38,11 @@ Read only. Asked by the lanes lead, 25 December 2026, 23:31 UTC. The page read: 
 | 651 | "week of 2026-12-14" and "Nico Ashdown", under a table with "Dec 9, 2026" and "Ashdown,  | The names: third set (#1015), `WEEKLY-PATH-NAMES-LAST-FIRST` `c53d63677975`, `lane-student-view-screens`. The date: `STUDENT-RECORDS-IN-WORDS` `c79f56c70964`, `lane-walk-coordinator-admin` (not merged) |
 | N87 | The "Question complete" label sits half under the lesson strip. | Not seen by the worksheet lane, nor by this one in 8 runs, both student views; on a laptop the whole label can be behind the pinned task card |
 
-## Already built, the whole row or all that the page gives to nobody (25)
+## Already built, the whole row or all that the page gives to nobody (24)
 
 | Row | What the page says | Patch, sha256, branch |
 | --- | --- | --- |
-| 93 | "class average 100%" beside "8 need a look" and eight students who have not started. | `live-room-counts-answers` `2c532d826727`, `lane-review-teacher-first-hour`. HELD for the owner. The count of who "needs a look" may still differ from the average |
-| 108 | The teacher sees "Not started"; the student's own page says in progress. | `live-room-not-in-a-lesson` `570a50e6ed01`, `lane-review-teacher-first-hour`. HELD for the owner. A second cure of the same words: `cut-3-WORDING-B-no-lesson-open` `13c096d7cce2`, `lane-recovery-turn-in-build` |
+| 93 | "class average 100%" beside "8 need a look" and eight students who have not started. | `live-room-counts-answers` `2c532d826727`, `lane-review-teacher-first-hour`. HELD for the owner, and it must be cut again: it does not apply on #1015. The same patch answers row 458 |
 | 218 | The skills follow one district's Algebra I calendar. | `PACING-CALENDAR-BY-DISTRICT` `d19016e5314f`, `lane-last-three-switches` |
 | 696 | Headings with no row and no word under them. | `GRADEBOOK-SAYS-WHAT-IT-FOUND` `58ed9ad0b2b5`, `lane-build-grab-the-graph` |
 | 708 | "No students match that search." Nobody searched. "Establishing Baseline" beside every s | `NO-STUDENTS-YET` `0fd9fd9698aa`, `lane-polish-fixes`; `NOT-READ-IS-NOT-NONE-HOME-AND-STUDENTS` `a614ab5c6c13`, `lane-build-gate-rider` |
@@ -77,7 +79,7 @@ Read only. Asked by the lanes lead, 25 December 2026, 23:31 UTC. The page read: 
 | 172 | "Student ID" at sign-in, "MathMaster ID" in Accounts, "canonical student ID" in one mess | `PARENT-CONTACTS-WORDS` `3ae5370f92a2`, `lane-polish-fixes-teacher-data` | "Student ID" beside "MathMaster ID" |
 | 181 | The "Skip to main content" button from the second walk's no. 58 is on these too, over th | On the base: the "Skip to main content" link is no longer printed (`src/index.css`) | "Continue" printed as pale words; the empty last page |
 | 187 | "Unit 3 Test Cycle", "SECURE EXAM QUESTION" and "Back to my assessment": three names for | `20-ROW-212-PRACTICE-SPELLING` `1cefc7bcc2e6`, `lane-polish-student-screens` | three names for one test; the retest sentence |
-| 189 | "No classroom assignment exists yet." "Its job is to QA a particular authored assignment | `QUESTION-BENCH-READS-SECTIONS` `156fedfe668d`, `lane-demo-evidence-screens`; `QUESTION-BENCH-SUBMIT-COUNTS` `af92b432e522`, `lane-demo-evidence-screens`. The bench part is on `main` through #999 | the developer's sentence |
+| 189 | "No classroom assignment exists yet." "Its job is to QA a particular authored assignment | `QUESTION-BENCH-LESSONS`, `lane-student-view-screens`, on `main` through #999 | the developer's two sentences, `PathSimulator.jsx` lines 898 and 899 |
 | 208 | About 18% of rounds repeat an equation, sometimes in a row. Choosing "Challenge" gives o | LIVE-CHALLENGE-LEVEL-NOT-ASKED (as the page says) | repeated equations |
 | 344 | Red text from our own test tool on the Tests page. Failure notices below 70 in TEAMS for | DEMO-TRUE-SCREENS (as the page says) | the features that do not work in the demo |
 | 380 | No search, no "add a student", no file. It sends you to a tab by the wrong name. "Add a  | ACCOUNTS-TAB-NAMED, on `main`; the search is claimed (as the page says) | "Add a student", and a file |

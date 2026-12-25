@@ -101,7 +101,13 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
-- **2026-12-25 23:40 UTC: the polish walk's open rows, sorted.** Read only, asked by the lanes lead. [The table](answer-checker-survey-walk-rows.md): 271 rows say NOBODY. 7 are gone, 25 are built, 23 are built in part, 15 stand on files not in the base, 8 are on old screens, 28 are not simply free, and 165 are free as far as the search shows. No row marked embarrassing is truly free.
+- **2026-12-25 23:43 UTC: rows built twice. A correction first: my table called two withdrawn cures of row 108 "built".** Asked by the lanes lead; read only.
+  - **Row 108: neither lands.** `live-room-not-in-a-lesson` and `cut-3-WORDING-B` were both withdrawn on 24 December. `LEFT-THE-LESSON` (`21897d53da5c`, polish fixes, row 406, audit nine: TAKE) is on `main` through #995. Both dead patches fail to apply on `07714767a9ef`, and they clash: each rewrites the same two lines of `liveCoaching.js`.
+  - **Row 189: the same.** `QUESTION-BENCH-READS-SECTIONS` and `-SUBMIT-COUNTS` (demo evidence) were withdrawn for `QUESTION-BENCH-LESSONS` (student view screens), on `main` through #999.
+  - **Row N95:** `1-TAB-IN-SIGHT` (new teacher view walk) stands; the Recovery lane's cut is withdrawn.
+  - **No live pair is left** among the patches the table names, by a search for two lanes taking out the same lines.
+  - **One patch owed a new cut:** `live-room-counts-answers` `2c532d826727` (rows 93 and 458) was to be cut again on `LEFT-THE-LESSON`, which is on `main` now.
+- **2026-12-25 23:40 UTC: the polish walk's open rows, sorted.** Read only, asked by the lanes lead. [The table](answer-checker-survey-walk-rows.md): 271 rows say NOBODY. As corrected at 23:43 UTC, 8 are gone, 24 are built, 23 are built in part, 15 stand on files not in the base, 8 are on old screens, 28 are not simply free, and 165 are free as far as the search shows. No row marked embarrassing is truly free.
 - **2026-12-25 23:29 UTC: READY: `BLANK-SUBMIT-INEQUALITY-REWRITE` `95e9757c70fc`. Audit two: TAKE, its condition met.** The merge is the owner's yes by number.
   - Browser, rig `308fa23a5`, on `a76f6c2ec6d0` with the patch (tree `64515304585bcdc74482e477871f1f0368c63551`; main now has the same base tree): 2 jobs asked, 2 ran, 2 passed. `pass3-student-screens-2` 21 commands, `blankSubmit.mjs` among them; `polish-screens` 60 steps. Every one exit 0, no outside address reached.
   - On #1015's head `1d0c8fcc1c88`, with the regression patch beside it (tree `0320958278fce77dfcd471e9190b3933f9c61767`): 4,159 tests in 324 files, 0 fail, 0 skipped.
