@@ -1,0 +1,143 @@
+diff --git a/tests/browser/newStudentViewSecureTest.mjs b/tests/browser/newStudentViewSecureTest.mjs
+index 0c5fc3a2b..aa293f7e5 100644
+--- a/tests/browser/newStudentViewSecureTest.mjs
++++ b/tests/browser/newStudentViewSecureTest.mjs
+@@ -22,6 +22,7 @@
+  * CI runs it in student-runtime-browser-gates / pass3-student-screens-2.
+  */
+ import { isDeepStrictEqual } from 'node:util';
++import { noteLeavingEvents, leavingEventsOf } from './support/leavingEvents.mjs';
+ import { arg, startNewStudentView } from './support/newStudentViewHarness.mjs';
+ import { INNER_SCREENS_TEST_CYCLE_TITLE } from './teacherWorkflow/innerScreensFixture.js';
+ 
+@@ -80,6 +81,7 @@ const play = async ({ view, width, kind }) => {
+   const today = view === 'today';
+   const { context, page, errors } = await openStudent({ studentId: STUDENT, today, params: { innerScreens: '1', recovery: 'p0' }, ...SIZES[width] });
+   const seen = {};
++  await noteLeavingEvents(page);
+   // One id for both views: the sandbox picks its questions by it.
+   const id = 'sv-secure-test';
+   await exam(page, 'createSecureExamSession', { examSessionId: id, examType: kind === 'course' ? 'courseTest' : 'act', title: 'A secure Test' });
+@@ -123,6 +125,11 @@ const play = async ({ view, width, kind }) => {
+   await page.waitForTimeout(500);
+ 
+   const look = async (state) => {
++    // A passing notice ("Your test is still open", up for 10 s after Back) is on
++    // the page for as long as it lasts, so what is read depended on how soon
++    // after it each view got here. Both views are read once it has gone; that
++    // it came is checked by itself (`held`). One that never goes is read.
++    await waitFor(page, async () => await page.locator('.mm-toast-viewport .mm-toast').count() === 0, 15000);
+     // The keypad and the boards arrive after the question: two looks alike, a second apart.
+     let before = null;
+     await waitFor(page, async () => { const now = JSON.stringify(await pressable(page)); const settled = now === before; before = now; if (!settled) await page.waitForTimeout(1000); return settled; }, 20000);
+@@ -135,6 +142,7 @@ const play = async ({ view, width, kind }) => {
+       tab: await byTab(page),
+       saved: await savedWords(page),
+       events: await events(),
++      kinds: await leavingEventsOf(page),
+     };
+   };
+   const path = await page.evaluate(() => window.location.pathname);
+@@ -167,6 +175,7 @@ const play = async ({ view, width, kind }) => {
+   page.off('dialog', stay);
+   seen.typed = { asked, still: await still() };
+   seen.eventsAfterTries = await events();
++  seen.kindsAfterTries = await leavingEventsOf(page);
+ 
+   await exam(page, 'proctorExamAction', { examSessionId: id, action: 'lock' });
+   seen.teacherPaused = await waitFor(page, async () => /paused/i.test(await page.evaluate(() => document.querySelector('[role="alertdialog"], [role="dialog"]')?.innerText || '')));
+@@ -192,7 +201,7 @@ const play = async ({ view, width, kind }) => {
+ };
+ 
+ const without = (list, other) => (Array.isArray(list) ? list.filter((entry) => !other.includes(entry)) : list);
+-const same = (words, a, b) => check(isDeepStrictEqual(a, b), words, { todayOnly: without(a, b), newOnly: without(b, a) });
++const same = (words, a, b, more = {}) => check(isDeepStrictEqual(a, b), words, { todayOnly: without(a, b), newOnly: without(b, a), ...more });
+ // Both kinds of Test at once: most of the time is the screen's own 30-second look for a teacher's pause.
+ const compare = async (width, kind) => {
+   if (ONLY && !ONLY.includes(width) && !ONLY.includes(kind)) return;
+@@ -215,10 +224,10 @@ const compare = async (width, kind) => {
+       same(`${at}, ${state}: what can be pressed is today's`, now[state].pressable, next[state].pressable);
+       same(`${at}, ${state}: what Tab reaches is today's`, now[state].tab, next[state].tab);
+       same(`${at}, ${state}: the saved words are today's`, now[state].saved, next[state].saved);
+-      same(`${at}, ${state}: as many integrity events as today`, now[state].events, next[state].events);
++      same(`${at}, ${state}: as many integrity events as today`, now[state].events, next[state].events, { today: now[state].kinds, new: next[state].kinds });
+     }
+     check(next['in progress'].events === 0, `${at}: starting it is no integrity event`, next['in progress'].events);
+-    same(`${at}: trying every way out is as many integrity events as today`, now.eventsAfterTries, next.eventsAfterTries);
++    same(`${at}: trying every way out is as many integrity events as today`, now.eventsAfterTries, next.eventsAfterTries, { today: now.kindsAfterTries, new: next.kindsAfterTries });
+     check(next.after, `${at}: the frame is back when it is turned in`);
+   } catch (error) { check(false, `${at}: ran to its end`, String(error.message).split('\n').slice(0, 3).join(' ')); }
+ };
+diff --git a/tests/browser/support/leavingEvents.mjs b/tests/browser/support/leavingEvents.mjs
+new file mode 100644
+index 000000000..a521107ff
+--- /dev/null
++++ b/tests/browser/support/leavingEvents.mjs
+@@ -0,0 +1,18 @@
++/**
++ * What the browser told a page about leaving it, in order, with the time since
++ * the page began to be watched: for a check that counts integrity events
++ * (newStudentViewSecureTest.mjs) and must say WHICH one was extra. It only
++ * listens; it is no part of what the check compares.
++ */
++export const noteLeavingEvents = (page) => page.evaluate(() => {
++  const began = performance.now();
++  window.__leavingEvents = [];
++  const note = (what) => window.__leavingEvents.push(`${what} at ${Math.round(performance.now() - began)} ms`);
++  window.addEventListener('blur', () => note('the window lost focus'));
++  window.addEventListener('focus', () => note('the window has focus'));
++  window.addEventListener('beforeunload', () => note('the browser asks about leaving'));
++  document.addEventListener('visibilitychange', () => note(document.hidden ? 'the tab is hidden' : 'the tab is shown'));
++  document.addEventListener('fullscreenchange', () => note(document.fullscreenElement ? 'full screen began' : 'full screen ended'));
++  for (const type of ['copy', 'cut', 'paste', 'contextmenu']) document.addEventListener(type, () => note(type));
++});
++export const leavingEventsOf = (page) => page.evaluate(() => window.__leavingEvents || []);
+diff --git a/tests/platform/leavingEvents.test.mjs b/tests/platform/leavingEvents.test.mjs
+new file mode 100644
+index 000000000..bff872062
+--- /dev/null
++++ b/tests/platform/leavingEvents.test.mjs
+@@ -0,0 +1,43 @@
++// The secure Test comparison of the two student views reads the page when no
++// passing notice is on it, and names the leaving events it counts
++// (tests/browser/newStudentViewSecureTest.mjs, support/leavingEvents.mjs).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { leavingEventsOf, noteLeavingEvents } from '../browser/support/leavingEvents.mjs';
++
++const driver = readFileSync(new URL('../browser/newStudentViewSecureTest.mjs', import.meta.url), 'utf8');
++
++test('each thing the browser says about leaving is noted by name, in order', async () => {
++  const kept = { window: globalThis.window, document: globalThis.document };
++  globalThis.window = new EventTarget();
++  globalThis.document = Object.assign(new EventTarget(), { hidden: false, fullscreenElement: {} });
++  try {
++    const page = { evaluate: async (fn) => fn() };
++    assert.deepEqual(await leavingEventsOf(page), [], 'nothing noted before it is asked for');
++    await noteLeavingEvents(page);
++    document.dispatchEvent(new Event('fullscreenchange'));
++    window.dispatchEvent(new Event('beforeunload'));
++    window.dispatchEvent(new Event('blur'));
++    document.fullscreenElement = null; document.dispatchEvent(new Event('fullscreenchange'));
++    document.hidden = true; document.dispatchEvent(new Event('visibilitychange'));
++    const noted = await leavingEventsOf(page);
++    assert.deepEqual(noted.map((line) => line.replace(/ at \d+ ms$/, '')), ['full screen began', 'the browser asks about leaving', 'the window lost focus', 'full screen ended', 'the tab is hidden']);
++    assert.ok(noted.every((line) => / at \d+ ms$/.test(line)));
++  } finally { Object.assign(globalThis, kept); }
++});
++
++test('both views are read once the passing notice has gone, and the notice itself is still checked', () => {
++  // The first thing a look does, for up to 15 s: longer than the 10 s the notice is up.
++  assert.match(driver, /const look = async \(state\) => \{\n(?:\s*\/\/[^\n]*\n)+\s*await waitFor\(page, async \(\) => await page\.locator\('\.mm-toast-viewport \.mm-toast'\)\.count\(\) === 0, 15000\);\n/);
++  assert.match(driver, /seen\.held = \/Your test is still open\/\.test\(/);
++  assert.match(driver, /seen\.back\.every\(Boolean\) && seen\.held/);
++});
++
++test('what is compared is compared whole: the saved words as they are read, and the counts of events', () => {
++  assert.match(driver, /const savedWords = \(page\) => page\.evaluate\(\(\) => \[\.\.\.new Set\(\(document\.body\.innerText\.match\(/, 'every line of the page that says saved or offline');
++  assert.match(driver, /same\(`\$\{at\}, \$\{state\}: the saved words are today's`, now\[state\]\.saved, next\[state\]\.saved\);/);
++  assert.match(driver, /as many integrity events as today`, now\[state\]\.events, next\[state\]\.events, \{ today: now\[state\]\.kinds, new: next\[state\]\.kinds \}\);/);
++  assert.match(driver, /as many integrity events as today`, now\.eventsAfterTries, next\.eventsAfterTries, \{ today: now\.kindsAfterTries, new: next\.kindsAfterTries \}\);/);
++  assert.match(driver, /const same = \(words, a, b, more = \{\}\) => check\(isDeepStrictEqual\(a, b\), words, /, 'the names of the events are told, never compared');
++});
