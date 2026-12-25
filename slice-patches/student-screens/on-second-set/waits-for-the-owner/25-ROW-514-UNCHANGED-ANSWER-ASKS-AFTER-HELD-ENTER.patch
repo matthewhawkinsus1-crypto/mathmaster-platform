@@ -1,7 +1,9 @@
-From f1a1ff87575906996452c6919568378b96a119c2 Mon Sep 17 00:00:00 2001
+From bda8242d429bc0491848aadab3d6dd7bef0a11b8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 21:52:07 +0000
+Date: Fri, 25 Dec 2026 21:58:08 +0000
 Subject: [PATCH] Submit with nothing changed asks before it uses a try
+
+Cut again on 6385e6dcfc72; its ledger records joined with main's.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
 ---
@@ -43,11 +45,11 @@ index 000000000..8071f7550
 +
 +Held by `tests/platform/unchangedAnswerAsks.test.mjs` and `tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index fddd38758..19e0cca7d 100644
+index cc163ed19..533da8be5 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -5,10 +5,13 @@
- {"key":"0977152ac8a1f848","at":"+2632,2","box":"a","what":"NEEDS THE OWNER'S YES: the focus line is named only where there is another part to rule out (notes/student-screens-focus-on.md)"},
+@@ -6,11 +6,14 @@
+ {"key":"1131d61737d5e6f4","at":"+3978","box":"d","what":"One hold of Enter on Submit uses one try, on every question; notes/held-enter-one-submit.md"},
  {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
  {"key":"123fdffa64bc3977","at":"+3809","box":"a","what":"NEEDS THE OWNER'S YES: the finished-section card says what is next and leaves the one Continue button to the bar (notes/student-screens-one-continue.md)"},
 +{"key":"17eeaf97befbda6d","at":"+42","box":"a","what":"NEEDS THE OWNER'S YES: on a question with one answer box, Submit with nothing changed asks before it uses a try (notes/student-screens-unchanged-answer-asks.md)"},
@@ -56,19 +58,20 @@ index fddd38758..19e0cca7d 100644
  {"key":"1df9e3ed4f1f5ddd","at":"+4238,3","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
  {"key":"1e2ab30ab30a9b5a","at":"+3616,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"2010b29b434996ec","at":"+1794","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"2e2247b0658377f5","at":"+696,3","box":"d","what":"One hold of Enter on Submit uses one try, on every question; notes/held-enter-one-submit.md"},
 +{"key":"2e9f09b3b0b1fbe3","at":"+3725,3","box":"a","what":"NEEDS THE OWNER'S YES: on a question with one answer box, Submit with nothing changed asks before it uses a try (notes/student-screens-unchanged-answer-asks.md)"},
  {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
  {"key":"34fc90a2a44ad789","at":"+3285","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"3a579cbb8f77c759","at":"+3762,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
-@@ -20,6 +23,7 @@
+@@ -24,6 +27,7 @@
  {"key":"56bd8245b0b18832","at":"+3401,21","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
  {"key":"71bce8114d84dac4","at":"+1020,2","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
 +{"key":"721f6d52517bff74","at":"+1208,2","box":"a","what":"NEEDS THE OWNER'S YES: on a question with one answer box, Submit with nothing changed asks before it uses a try (notes/student-screens-unchanged-answer-asks.md)"},
+ {"key":"756f70f6b24f9d30","at":"+1872","box":"d","what":"One hold of Enter on Submit uses one try, on every question; notes/held-enter-one-submit.md"},
  {"key":"77b521da8f488a05","at":"+1834","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
  {"key":"7d7608bc180ae222","at":"+2797,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
- {"key":"806aed80925c7bc3","at":"+131,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
-@@ -35,6 +39,8 @@
+@@ -40,6 +44,8 @@
  {"key":"b22eb6ee5b5b6b38","at":"+3105,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
  {"key":"b522509b7b0367c4","at":"+4072","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
  {"key":"bb039a7c7dc03513","at":"+111,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
@@ -87,7 +90,7 @@ index 000000000..b63fa99fd
 +{"key":"ccbe1afa4e632ef6","at":"+146,10","box":"a","what":"NEEDS THE OWNER'S YES: on a question with one answer box, Submit with nothing changed asks before it uses a try (notes/student-screens-unchanged-answer-asks.md)"}
 +]
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index e56a6994b..ae293750f 100644
+index bf6fb445a..032901135 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
 @@ -39,7 +39,7 @@ import PracticeLikeThis from './platform/supports/workedExample/PracticeLikeThis
@@ -99,7 +102,7 @@ index e56a6994b..ae293750f 100644
  import { LANGUAGE_TOOLS, START_OVER, START_QUESTION_OVER, STARTING_OVER } from './platform/student/studentWords.js';
  import './components/student/SubmitCost.css';
  import { closedQuestionEnterAction } from './platform/interaction/closedQuestionEnter.js';
-@@ -1205,6 +1205,8 @@ function QuestionEngineBody({
+@@ -1208,6 +1208,8 @@ function QuestionEngineBody({
    }, []);
  
    const isMultipart = MULTIPART_TYPES.has(processedQuestion?.type) || (answerState.parts || []).length > 1;
@@ -108,7 +111,7 @@ index e56a6994b..ae293750f 100644
    // The inclusion "Let's back up" step: authored, else one quick question
    // about THIS problem's first move from its question family (backUpStep.js).
    // Only a step written for this problem covers the work (HELP-19): the
-@@ -1718,7 +1720,7 @@ function QuestionEngineBody({
+@@ -1723,7 +1725,7 @@ function QuestionEngineBody({
      }
      // Resubmitting what the device could not queue is not "the same answer
      // again": no try was used on it.
@@ -117,7 +120,7 @@ index e56a6994b..ae293750f 100644
        setUnchangedConfirmOpen(true);
        return;
      }
-@@ -3720,8 +3722,9 @@ function QuestionEngineBody({
+@@ -3725,8 +3727,9 @@ function QuestionEngineBody({
    const previousMissHintOffered = Boolean(previousMiss && hintOfferedAfterMiss({ attemptNumber: Number(previousMiss.attempt) || record.attemptCount, hintsAvailable: hintState.canRevealNext, open: !locked }));
    const attemptResults = (
      <div ref={attemptResultsRef} className="mathmaster-attempt-results" data-attempt-results="">
@@ -129,7 +132,7 @@ index e56a6994b..ae293750f 100644
        )}
  
        {/* A question the server cannot grade is not quietly marked wrong: the
-@@ -4418,11 +4421,13 @@ function QuestionEngineBody({
+@@ -4424,11 +4427,13 @@ function QuestionEngineBody({
        {unchangedConfirmOpen && (
          <div role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setUnchangedConfirmOpen(false)} data-unchanged-confirm="" style={{ position: 'fixed', inset: 0, zIndex: UNCHANGED_CONFIRM_Z_INDEX, background: 'rgba(32,33,36,0.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
            <Dialog aria-labelledby={unchangedConfirmTitleId} onClose={() => setUnchangedConfirmOpen(false)} initialFocusRef={unchangedGoBackRef} style={{ width: 'min(520px, 94vw)', padding: '24px', borderRadius: '14px', background: 'var(--mm-surface)', boxShadow: '0 24px 70px rgba(0,0,0,0.35)', textAlign: 'left' }}>

@@ -886,11 +886,12 @@ Ledger from the base in one step: 0 after 20, 0 after 24; order test 14 of 14 at
 
 ### 25, new, rows 514 and 481: Submit with nothing changed asks before it uses a try. OWNER-GATED
 
-`on-second-set/waits-for-the-owner/25-ROW-514-UNCHANGED-ANSWER-ASKS.patch`, sha256 `7145e25c4f3f9fea7b1bbf1248eb51a55c9ee0ed6fb7b02b12e5e0974c3c12e8`. Cut on #1014's head `28507a816231` with approved 01 to 20 and 20b on it (tree `224a7a40b1cf`); tree after it `0b8745268534`. It stands on 11 and 16, not on 21 to 24.
+`on-second-set/waits-for-the-owner/25-ROW-514-UNCHANGED-ANSWER-ASKS-AFTER-HELD-ENTER.patch`, sha256 `06061aa2afd00194e790678201b56f8075c9b34a5d719ac1d896b03dea9674ff`. **It goes on after the accessibility lane's HELD-ENTER-ONE-SUBMIT** (its `fc8fde116306`, `claude/lane-review-accessibility` at `858425cd6eea`), as the lanes lead ruled at 21:30 UTC. Base: #1014's head `a76f6c2ec6d0`, approved 01 to 20 and 20b (tree `1e3f948e26a1`), that patch (tree `ef9dc685c7cf`), then this one (tree `6cb25757c04f`). Ledger 0 over the whole in one step.
 
+- **The two in `src/QuestionEngine.jsx`:** no line is shared. That patch puts one line inside the settle branch of `handleSubmit`; this one changes the condition after it, the same-answer line, and the window's words. That patch and my approved 11 and 16 meet in one ledger record only, so on top of them it needs its record joined (done here for the trial: `9805d2f4eadd`, code lines the same).
 - **Today,** on a question with one answer box: a second press of Submit with nothing changed uses another try, and nothing asks. "This is the same answer as your last try" stands there from the moment a miss is marked.
 - **Proposed:** the small window that questions with several answers already have: "Your answer has not changed. This is the same answer as your last try. Submitting it again uses another try. Submit anyway?", with "Go Back" and "Submit the same answer". The line shows only once an answer was changed and the old one typed back.
-- **Not covered:** a tool with its own Submit button. The accessibility lane holds that path (a held Enter there).
+- **Not covered:** a tool with its own Submit button. Two separate presses there still use two tries; the accessibility lane's patch stops only a held Enter.
 - `submitAndFinishJourneys.mjs` exit 0, laptop and phone; with the old product lines it is red at the new checks. `unchangedConfirmWorkView.mjs` exit 0. Ledger 0. **Test edited:** the last line of `submitNotQueued.test.mjs`, which held that only a question with several answers asks.
 - Running: every student-screen browser gate, because a driver that submits one wrong answer twice would now meet the question.
 - Pictures: `on-second-set/pictures/row-514-today-second-press-used-a-try.jpg` (a laptop, after the second press) and `row-514-proposed-it-asks.jpg` (a phone).
