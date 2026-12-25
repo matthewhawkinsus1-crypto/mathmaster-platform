@@ -78,7 +78,7 @@ Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, 
 
 ## 18:23 UTC on 2026-12-25: YOUR NOTE OF 18:35 IS TAKEN: five joined sets on #1013's head; finishers and audits named
 
-**The owner typed in this chat at about 18:38 UTC on 25 December:** "Read the newest section of docs/handoffs/priority-list.md on claude/district-platform-phase2 (18:35 UTC, five joined sets) and build sets A to E on the base it names. The owner said yes to Q540 to Q544 (recorded on docs/commercial/owner-decisions.md), so none of the five waits for him."
+**The owner typed in this chat at about 18:22 UTC on 25 December (by my clock; his message speaks of your 18:35 section):** "Read the newest section of docs/handoffs/priority-list.md on claude/district-platform-phase2 (18:35 UTC, five joined sets) and build sets A to E on the base it names. The owner said yes to Q540 to Q544 (recorded on docs/commercial/owner-decisions.md), so none of the five waits for him."
 
 Read at `168ecbea6`. The new base, #1013's head `3ddc815015ae15e78e2d525cc786ba8148faa0cb` (`claude/pr-approved-set-25-december`; read by me from the pull request at 18:23), went to every lane at 18:23 with your list of what a joined set must show.
 
