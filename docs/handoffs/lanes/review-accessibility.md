@@ -2252,7 +2252,7 @@ The browser jobs for the first two ran once, on the tree with both (`b545db4d40b
 
 # Part 44: a held Enter on Submit used every try (25 December, 21:56 UTC)
 
-**SECOND CUT, 25 December, 22:58 UTC. The first (`fc8fde116306`, and `c03a0d89f754` on the third set) is VOID: audit three found that it does not hold on a busy machine.** A real key reaches the page as two events, the key and then its character, and the button is pressed on the second. The first cut's mark was gone by then when the machine was busy: 8 of 8 real holds on a relation mapping used 2 or 3 tries, and 5 of 8 in an exit ticket's box used the only one. The browser test could not see it, as Playwright sends the two as one.
+**SECOND CUT, 25 December, 22:55 UTC. The first (`fc8fde116306`, and `c03a0d89f754` on the third set) is VOID: audit three found that it does not hold on a busy machine.** A real key reaches the page as two events, the key and then its character, and the button is pressed on the second. The first cut's mark was gone by then when the machine was busy: 8 of 8 real holds on a relation mapping used 2 or 3 tries, and 5 of 8 in an exit ticket's box used the only one. The browser test could not see it, as Playwright sends the two as one.
 
 | For | File | sha256 | Tree |
 |---|---|---|---|
