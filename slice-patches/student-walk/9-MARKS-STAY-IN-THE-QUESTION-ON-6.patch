@@ -1,0 +1,116 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-marks-stay-in-the-question.md b/docs/plans/switch-ledger/notes/walk-marks-stay-in-the-question.md
+new file mode 100644
+index 000000000..14d336787
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-marks-stay-in-the-question.md
+@@ -0,0 +1,7 @@
++# The full stop after a formula stays on its line in the question's own text too
++
++Box **a**: a visible change with no switch, on top of `walk-marks-stay-with-the-formula.md`. The owner said yes on 25 December 2026, 16:23 UTC, to "a full stop or colon stays with the formula before it, on every screen" (group 14, S14).
++
++Where: the question a student reads, in lessons and in a secure Test, drawn by `QuestionPrompt`. The rule is the one `MathText` has, from one place. No word changes, and an author's line breaks stay breaks. Printed worksheets are drawn by other code and are as they were.
++
++**Held by:** `tests/platform/mathTextKeepsItsMarks.test.mjs`; it fails without the change.
+diff --git a/docs/plans/switch-ledger/src/QuestionPrompt.jsx.json b/docs/plans/switch-ledger/src/QuestionPrompt.jsx.json
+new file mode 100644
+index 000000000..52bde1c8c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/QuestionPrompt.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"031b04e052596fac","at":"+5","box":"a","what":"owner's yes, 25 December 2026, group 14, S14: a full stop, comma or colon stays on the line of the formula before it (notes/walk-marks-stay-in-the-question.md)"},
++{"key":"430858464874b4e9","at":"+100,3","box":"a","what":"owner's yes, 25 December 2026, group 14, S14: a full stop, comma or colon stays on the line of the formula before it (notes/walk-marks-stay-in-the-question.md)"},
++{"key":"5ba3a4c89758a1b8","at":"+91","box":"a","what":"owner's yes, 25 December 2026, group 14, S14: a full stop, comma or colon stays on the line of the formula before it (notes/walk-marks-stay-in-the-question.md)"},
++{"key":"f0506bc03f293f43","at":"+69","box":"a","what":"owner's yes, 25 December 2026, group 14, S14: a full stop, comma or colon stays on the line of the formula before it (notes/walk-marks-stay-in-the-question.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/common/MathText.jsx.json b/docs/plans/switch-ledger/src/components/common/MathText.jsx.json
+index 114daa454..89925b932 100644
+--- a/docs/plans/switch-ledger/src/components/common/MathText.jsx.json
++++ b/docs/plans/switch-ledger/src/components/common/MathText.jsx.json
+@@ -1,6 +1,6 @@
+ [
+ {"key":"5143b187a42f4b9c","at":"+40","box":"a","what":"NEEDS THE OWNER'S YES: a full stop, comma or colon after a formula is no longer left alone at the start of the next line (notes/walk-marks-stay-with-the-formula.md)"},
+ {"key":"8a848b70230cc856","at":"+50,2","box":"a","what":"NEEDS THE OWNER'S YES: a full stop, comma or colon after a formula is no longer left alone at the start of the next line (notes/walk-marks-stay-with-the-formula.md)"},
+-{"key":"e51ed6f0876fb48e","at":"+23,6","box":"a","what":"NEEDS THE OWNER'S YES: a full stop, comma or colon after a formula is no longer left alone at the start of the next line (notes/walk-marks-stay-with-the-formula.md)"},
++{"key":"e61a0709aa708ac6","at":"+23,6","box":"a","what":"owner's yes, 25 December 2026, group 14, S14: a full stop, comma or colon stays on the line of the formula before it (notes/walk-marks-stay-in-the-question.md)"},
+ {"key":"f775b68c4fcf923e","at":"+60","box":"a","what":"NEEDS THE OWNER'S YES: a full stop, comma or colon after a formula is no longer left alone at the start of the next line (notes/walk-marks-stay-with-the-formula.md)"}
+ ]
+diff --git a/src/QuestionPrompt.jsx b/src/QuestionPrompt.jsx
+index 5b7627d76..4a87a94c4 100644
+--- a/src/QuestionPrompt.jsx
++++ b/src/QuestionPrompt.jsx
+@@ -2,6 +2,7 @@ import MathDisplay from './MathDisplay';
+ import {
+   isMathSegment, normalizePlainMathTypography, splitMathSegments, splitProseFractionRuns, unwrapMathSegment,
+ } from './components/common/mathSegments.js';
++import { closingMarks } from './components/common/MathText.jsx';
+ import { studentSafePromptText } from './platform/content/studentFacingTextSafety.js';
+ import { proseLines, withoutOuterLineBreaks } from './components/common/promptLines.js';
+ 
+@@ -65,7 +66,7 @@ export default function QuestionPrompt({
+           // A raw mathematical fraction can appear in plain prose the author
+           // never wrapped in $…$ ("Simplify 2/3."). Stack it the same as
+           // delimited math instead of leaving a slash on the screen.
+-          const fractionRuns = splitProseFractionRuns(segment);
++          const fractionRuns = splitProseFractionRuns(segment.slice(closingMarks(segments[index - 1], segment).length));
+           return (
+             <span key={`${index}-${segment}`}>
+               {fractionRuns.map((run, runIndex) => (run.isFraction
+@@ -87,7 +88,7 @@ export default function QuestionPrompt({
+           );
+         }
+ 
+-        return (
++        const formula = (
+           <MathDisplay
+             key={`${index}-${segment}`}
+             value={math.value}
+@@ -96,6 +97,9 @@ export default function QuestionPrompt({
+             style={{ margin: '0 0.16em' }}
+           />
+         );
++        // The full stop, comma or colon after a formula stays on its line, as in MathText.
++        const marks = closingMarks(segment, segments[index + 1]);
++        return marks ? <span key={`${index}-${segment}`} style={{ whiteSpace: 'nowrap' }}>{formula}{marks}</span> : formula;
+       })}
+       {footer}
+     </div>
+diff --git a/src/components/common/MathText.jsx b/src/components/common/MathText.jsx
+index 11a8fc540..bcc6e8146 100644
+--- a/src/components/common/MathText.jsx
++++ b/src/components/common/MathText.jsx
+@@ -22,7 +22,7 @@ import {
+ 
+ // Prose may break a line after a formula, so a full stop, comma or colon that closes it could start the next line alone.
+ // The marks stay with their formula.
+-const closingMarks = (formula, after) => (
++export const closingMarks = (formula, after) => (
+   isMathSegment(formula) && unwrapMathSegment(formula).inline && after && !isMathSegment(after) ? /^[.,;:!?)\]]*/.exec(after)[0] : ''
+ );
+ 
+diff --git a/tests/platform/mathTextKeepsItsMarks.test.mjs b/tests/platform/mathTextKeepsItsMarks.test.mjs
+index 26c78f3ee..ab806fc6d 100644
+--- a/tests/platform/mathTextKeepsItsMarks.test.mjs
++++ b/tests/platform/mathTextKeepsItsMarks.test.mjs
+@@ -16,6 +16,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
+ test('marks that close a formula are kept on its line, once, and nothing else is', async () => {
+   const loader = await createServer({ configFile: false, root: path.resolve(here, '../..'), server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' }, resolve: { alias: [{ find: /^.*mathliveRuntime\.js$/, replacement: path.join(here, 'helpers/emptyModule.mjs') }] } });
+   try {
++    const { default: QuestionPrompt } = await loader.ssrLoadModule('/src/QuestionPrompt.jsx');
+     const { MathText } = await loader.ssrLoadModule('/src/components/common/MathText.jsx');
+     const draw = (text) => renderToStaticMarkup(React.createElement(MathText, null, text));
+     // What is kept together: each unbreakable piece's text after its formula. And what is left loose, in order.
+@@ -25,6 +26,13 @@ test('marks that close a formula are kept on its line, once, and nothing else is
+     assert.deepEqual(kept('Solve $x$ for me. Then $y$ and $z$'), [], 'a word after a formula may go to the next line');
+     assert.match(draw('Graph $y$: the line'), />:<\/span> the line<\/span>$/, 'the mark is written once');
+     assert.deepEqual(kept('It costs $5. Then stop.'), []);
++    // The question's own text is drawn by QuestionPrompt, which keeps the same rule, and its line breaks.
++    const question = (text) => renderToStaticMarkup(React.createElement(QuestionPrompt, { variant: 'plain' }, text));
++    const inQuestion = (text) => [...question(text).matchAll(/<span style="white-space:nowrap"><math-span.*?<\/math-span><span class="mm-math-spoken".*?<\/span>([^<]*)<\/span>/g)].map((match) => match[1]);
++    assert.deepEqual(inQuestion('Solve $2x = 8$. Enter $x$.'), ['.', '.']);
++    assert.deepEqual(inQuestion('Is $x$ or $y$ larger?'), []);
++    assert.match(question('Solve $2x = 8$. Enter it.'), />\.<\/span><span><span> Enter it\.<\/span>/, 'the mark is written once');
++    assert.match(question('Use $f$.\nThen graph.'), />\.<\/span><span><span><br\/>Then graph\./, 'a line break after the mark is still a break');
+   } finally {
+     await loader.close();
+   }
