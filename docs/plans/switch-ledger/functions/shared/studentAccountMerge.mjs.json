@@ -1,4 +1,6 @@
 [
+{"key":"1a41a9b738cbc95f","at":"+768,7","box":"d","what":"Undoing an account merge puts the retired account's own joining time back. Nothing on any screen changes. Q444; live only with a functions release the owner approves"},
 {"key":"53662301c651c66a","at":"+216,19","box":"b","what":"the goals' entry in what a merge leaves with the retired account, shown only when studentGoals is on for the caller's district (collectionsThatStayFor; off, COLLECTIONS_THAT_STAY itself)"},
+{"key":"5ba800101e5913c3","at":"+809","box":"d","what":"Undoing an account merge puts the retired account's own joining time back. Nothing on any screen changes. Q444; live only with a functions release the owner approves"},
 {"key":"ed5e666ee85cee9d","at":"+791,5","box":"c","what":"a comment only (S1c; the S1b audit's note): the undo steps do not undo the goals' handling at a merge; UNDO_STEPS itself, stored in every merge record, is unchanged"}
 ]
