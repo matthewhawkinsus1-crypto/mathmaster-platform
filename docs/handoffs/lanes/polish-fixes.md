@@ -307,10 +307,10 @@ On main `c87620a6588f`, in this order, from `slice-patches/after-1013/` on this 
 
 Set A, files 5 to 11, the held screen line and the live tile maths are on main (#995, #997).
 
-1. **MATH-SIGNS-IN-WORDS, built, audited, ready.** Owner-gated.
-2. **Row 586, MASTERY-LEAVES-OUT-UNANSWERED, built, audited, ready.** The words are Q463's. It no longer waits for row 37: the two go together.
-3. **Row 241, REFUSED-SETTINGS-IN-WORDS, built, audited, ready.** Owner-gated. The files are in `src/app/teacher/controls/`; no open pull request has them, and the top twenty lane's held patch for contacts does not touch them.
-4. **BELL-SCHEDULE-SAYS-NOT-SAVED, built, audited, ready.** A refused "Save A/B Schedule" said nothing, so the new times looked saved. Owner-gated, its title included.
+1. **MATH-SIGNS-IN-WORDS, on main (#1013, Q530).**
+2. **Row 586, MASTERY-LEAVES-OUT-UNANSWERED, on main (#1013, Q530).** The words are Q463's. It no longer waits for row 37: the two go together.
+3. **Row 241, REFUSED-SETTINGS-IN-WORDS, on main (#1013, Q530).** The files are in `src/app/teacher/controls/`; no open pull request has them, and the top twenty lane's held patch for contacts does not touch them.
+4. **BELL-SCHEDULE-SAYS-NOT-SAVED, on main (#1013, Q530).** A refused "Save A/B Schedule" said nothing, so the new times looked saved.
 5. **A save that waits for the internet says so (Q531, words approved), built, audit nine TAKE for the code: `after-1013/NOT-SENT-YET.patch`.** On main. One line each in `src/App.jsx` for three controls: #1005 has that file, but not those lines.
 6. **My Math Path, when the check of what is published fails (Q532, sentence approved), built, audit nine TAKE: `after-1013/PRACTICE-NOT-CHECKED.patch`.** After file 5.
 ## For the owner
