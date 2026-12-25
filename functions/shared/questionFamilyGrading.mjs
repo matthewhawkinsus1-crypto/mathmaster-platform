@@ -36,6 +36,7 @@ import {
 // The graders themselves are in serverGrading/serverResponseGrading.mjs,
 // which this module must not import — the student app imports this file.
 import { serverResponseGradingSupport } from './serverGrading/gradingSupport.mjs';
+import './answerUtils.mjs'; // the reader of a pair's key, which gradingSupport.mjs asks (pairKeyReader.mjs)
 import { getPlatformQuestionFamily } from './questionFamilyRegistry.mjs';
 import { deliveredQuestionForGrading, runtimeRepairedQuestion } from './serverGrading/deliveredQuestion.mjs';
 import { gradeStepAlgebraFinalAnswer } from './serverGrading/stepAlgebraFinalAnswer.mjs';

@@ -418,7 +418,8 @@ test('the answer-key split leaves a checkpoint public, of included, and the key-
 const GRADE_PATHS = [
   'src/app/student/gradingControls.js', 'src/app/student/studentOutbox.js', 'src/attemptPolicy.js',
   'src/grading', 'src/platform/grading', 'src/platform/grades',
-  'functions/shared/attemptPolicy.mjs', 'functions/shared/ordinaryResponseGrading.mjs', 'functions/shared/answerEquivalence.mjs',
+  'functions/shared/attemptPolicy.mjs', 'functions/shared/ordinaryResponseGrading.mjs', 'functions/shared/ordinaryResponse.mjs',
+  'functions/shared/pairKeyReader.mjs', 'functions/shared/answerEquivalence.mjs',
   'functions/shared/legacyFieldGrading.mjs', 'functions/shared/followThrough.mjs', 'functions/shared/attemptEvidenceEvent.mjs',
   'functions/shared/gradeEntryStorage.mjs', 'functions/shared/gradeDocumentAuthority.mjs', 'functions/shared/submissionIngestion.mjs',
   'functions/shared/serverGrading', 'functions/gradingFunctions.js', 'functions/classroomFunctions.js', 'functions/testCycleFunctions.js',
@@ -442,18 +443,20 @@ test('no grade, attempt or mastery path reads a checkpoint or its step: one norm
     for (const file of files) {
       read += 1;
       const source = executableSource(readFileSync(path.join(ROOT, file), 'utf8'));
-      if (file === 'functions/shared/ordinaryResponseGrading.mjs' || file === 'functions/lib/mathPath.js') continue;
+      if (file === 'functions/shared/ordinaryResponse.mjs' || file === 'functions/lib/mathPath.js') continue;
       assert.doesNotMatch(source, /showTheStep|ShowTheStep|stepFieldsFromAnswers|checkCheckpoint|\.checkpoint\b|::step/, `${file} is a grade path and reads a checkpoint or its step`);
     }
   }
   assert.ok(read > 60, `only ${read} grade-path files were read`);
-  // The one grade-path file that names the step: it carries the line in the
-  // response it builds, and its graders do not see it.
-  const ordinary = executableSource(readFileSync(path.join(ROOT, 'functions/shared/ordinaryResponseGrading.mjs'), 'utf8'));
+  // The one shared file that names the step carries the line in the response it
+  // builds, and holds no grader. The graders' own file names it nowhere.
+  const ordinary = executableSource(readFileSync(path.join(ROOT, 'functions/shared/ordinaryResponse.mjs'), 'utf8'));
+  assert.doesNotMatch(ordinary, /export const grade|isCorrect/, 'the file that carries the step marks nothing');
+  const graders = executableSource(readFileSync(path.join(ROOT, 'functions/shared/ordinaryResponseGrading.mjs'), 'utf8'));
   assert.equal(ordinary.split('stepFieldsFromAnswers').length - 1, 2, 'imported once, used once');
   assert.match(region(ordinary, 'export const normalizeOrdinaryResponse', '\n};', 'the response builder'), /stepFieldsFromAnswers\(question, answerState\?\.responseKey\)/);
   for (const grader of ['export const gradeMultiAnswerResponse', 'export const gradeOrdinaryResponse']) {
-    assert.doesNotMatch(region(ordinary, grader, '\n};', grader), STEP_WORDS, `${grader} does not read a step`);
+    assert.doesNotMatch(region(graders, grader, '\n};', grader), STEP_WORDS, `${grader} does not read a step`);
   }
   // The secure and Path item builder names the checkpoint once, to issue it
   // with the field's public copy (SP-4b), and no grader there reads it.

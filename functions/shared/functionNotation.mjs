@@ -11,8 +11,8 @@
 import { sameValue } from './answerEquivalence.mjs';
 import { sameEquivalentExpression } from './equivalentExpression.mjs';
 
-// Read whole: the g in log(x) is no function's name.
-const NAME = '(?<![a-zA-Z])(?:(?:arc)?(?:sin|cos|tan|csc|sec|cot)|log|ln|exp|sqrt|cbrt|root|abs|pi)(?![a-zA-Z])';
+// Read whole: the g in log(x) is no function's name, and in xlog(x) it is not either.
+const NAME = '(?<![a-zA-Z])(?:(?:arc)?(?:sin|cos|tan|csc|sec|cot)|log|ln|exp|sqrt|cbrt|root|abs|pi)(?![a-zA-Z])|[Ll][Oo][Gg](?=\\s*\\()';
 const SPARE_LETTERS = [...'kmnpqrswzbcdjvyalu'];
 
 const plain = (value) => String(value ?? '')

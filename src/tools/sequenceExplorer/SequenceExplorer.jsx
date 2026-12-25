@@ -6,7 +6,7 @@ import './SequenceExplorer.css';
 import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workView/useMathUndoHistory.js';
 import ToolShell, { Panel, ToolGrid, ResultPill, TaskCard, HintPanel } from '../shared/ToolShell';
 import CoordinatePlane from '../shared/CoordinatePlane';
-import { round } from '../shared/toolMath';
+import { screenNumberText } from '../shared/toolMath';
 import useToolSubmission from '../shared/useToolSubmission';
 import useReportToolWork from '../shared/useReportToolWork.js';
 import { gradeToolCheck } from '../shared/sharedToolGrading.js';
@@ -47,7 +47,7 @@ import { PublishFigureReading } from '../../platform/language/figureReadings.js'
  */
 const inputStyle = { width: '100%', padding: 9, border: '1px solid var(--mm-tint-border)', borderRadius: 8, boxSizing: 'border-box' };
 const actionStyle = { marginTop: 14, padding: '10px 16px', border: 0, borderRadius: 8, background: '#1a73e8', color: '#fff', fontWeight: 800, cursor: 'pointer' };
-const numberText = (value) => `${round(value, 4)}`;
+const numberText = screenNumberText;
 
 const graphBounds = (values = []) => {
   const finite = values.filter(Number.isFinite);

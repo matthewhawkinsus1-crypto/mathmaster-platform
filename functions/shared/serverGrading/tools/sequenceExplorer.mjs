@@ -6,7 +6,8 @@
  * Extracted check-for-check from SequenceExplorer.jsx: the same defaults for
  * an unauthored sequence, target, missing index, sum length and comparison
  * pair; the same tolerances (0.001 for a common change or a₁, 0.01 for a term,
- * a sum or a difference, max(0.02, snap / 3) for a plotted point); the same
+ * a sum or a difference, or a twentieth of the value where that is less;
+ * max(0.02, snap / 3) for a plotted point); the same
  * score (the share of the mode's checks that pass, every check weighted 1);
  * and the same reading of a typed rule (mathjs, sampled at five inputs) — on
  * the hardened instance (../../algebra/safeMath.mjs), and only as a scalar
@@ -20,7 +21,7 @@ import { parse } from '../../algebra/safeMath.mjs';
 import declaration from '../declarations/sequenceExplorer.mjs';
 import { bindToolGrader } from '../toolGraderDefinition.mjs';
 import { gradedResult } from '../gradingResult.mjs';
-import { matchesNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
+import { decimalTolerance, matchesNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
 import {
   compareSequencesAt,
   compareSpecsFromQuestion,
@@ -58,7 +59,12 @@ export const withoutThousandsSeparators = (value) => {
   const match = text.match(THOUSANDS);
   return match ? `${match[1]}${match[2].replace(/,/g, '')}${match[3] || ''}` : text;
 };
-const matchesNumber = (answer, expected, tolerance) => matchesNumericAnswer(withoutThousandsSeparators(answer), expected, tolerance);
+// The allowance is a ceiling: for a small value it is a twentieth of the value,
+// so 0 is not the 8th term of 1, 1/2, 1/4, ... (1/128).
+const matchesNumber = (answer, expected, tolerance, zeroBelow) => matchesNumericAnswer(withoutThousandsSeparators(answer), expected, decimalTolerance(expected, tolerance, zeroBelow));
+// A geometric term is a product: it is zero only if it is exactly zero. An
+// arithmetic one can be what a subtraction leaves.
+const matchesTerm = (answer, expected, spec) => matchesNumber(answer, expected, 0.01, spec.kind === 'geometric' ? 0 : undefined);
 const pointList = (value) => (Array.isArray(value) ? value : []);
 
 /* ---------- typed explicit and recursive rules ---------- */
@@ -170,7 +176,7 @@ const part = (id, label, answer, isCorrect) => ({
 // Labels never name the family ("difference" vs "ratio"): that is an answer.
 const kindPart = (work, spec) => part('kind', 'Sequence family', work.kindAnswer, work.kindAnswer === spec.kind);
 const changePart = (work, spec) => part('change', 'Common difference or ratio', work.changeAnswer, matchesNumber(work.changeAnswer, sequenceChange(spec), 0.001));
-const termPart = (id, n, answer, expected) => part(id, `a${n}`, answer, matchesNumber(answer, expected, 0.01));
+const termPart = (id, n, answer, spec) => part(id, `a${n}`, answer, matchesTerm(answer, sequenceTerm(spec, n), spec));
 const explicitPart = (work, spec) => part('explicit-rule', 'Explicit rule', work.explicitRule, matchesExplicitRule(entry(work.explicitRule), spec));
 const recursiveFirstPart = (work, spec) => part('recursive-first', 'a₁', work.recursiveFirst, matchesNumber(work.recursiveFirst, spec.first, 0.001));
 const recursiveRulePart = (work, spec) => part('recursive-rule', 'Recursive rule', work.recursiveRule, matchesRecursiveRule(entry(work.recursiveRule), spec));
@@ -199,7 +205,7 @@ const analyze = (question, work) => {
   return byChecks([
     kindPart(work, spec),
     changePart(work, spec),
-    termPart('term', targetN, work.termAnswer, sequenceTerm(spec, targetN)),
+    termPart('term', targetN, work.termAnswer, spec),
   ]);
 };
 
@@ -230,7 +236,7 @@ const fullBridge = (question, work) => {
       id: 'table',
       label: 'Table of (n, aₙ)',
       isComplete: cells.every(filled),
-      isCorrect: rows.every((row, index) => matchesNumber(cells[index], row.value, 0.01)),
+      isCorrect: rows.every((row, index) => matchesTerm(cells[index], row.value, spec)),
       response: cells.map(entry),
     });
   }
@@ -238,7 +244,7 @@ const fullBridge = (question, work) => {
   if (actions.includes('analyzeSequence')) parts.push(kindPart(work, spec), changePart(work, spec));
   if (actions.includes('writeExplicit')) parts.push(explicitPart(work, spec));
   if (actions.includes('writeRecursive')) parts.push(recursiveFirstPart(work, spec), recursiveRulePart(work, spec));
-  if (actions.includes('findSequenceTerm') && targetN > 0) parts.push(termPart('term', targetN, work.termAnswer, sequenceTerm(spec, targetN)));
+  if (actions.includes('findSequenceTerm') && targetN > 0) parts.push(termPart('term', targetN, work.termAnswer, spec));
 
   if (!parts.length) {
     // The screen marks a model that requires nothing as one failed check
@@ -257,7 +263,7 @@ const missingTerm = (question, work) => {
   const count = missingTermCount(question);
   if (!Number.isInteger(count) || count < 1) throw new Error('Sequence count must be a positive integer.');
   return byChecks([
-    termPart('term', missingIndex, work.termAnswer, sequenceTerm(spec, missingIndex)),
+    termPart('term', missingIndex, work.termAnswer, spec),
     kindPart(work, spec),
   ]);
 };
@@ -266,7 +272,7 @@ const partialSum = (question, work) => {
   const spec = sequenceSpecFromQuestion(question);
   const sumN = Number(question.sumN ?? 6);
   return byChecks([
-    termPart('last-term', sumN, work.lastTerm, sequenceTerm(spec, sumN)),
+    termPart('last-term', sumN, work.lastTerm, spec),
     part('sum', `S${sumN}`, work.sumAnswer, matchesNumber(work.sumAnswer, sequencePartialSum(spec, sumN), 0.01)),
   ]);
 };
