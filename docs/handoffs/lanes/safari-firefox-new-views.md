@@ -4,7 +4,7 @@ Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed 
 
 ## 2026-12-25, 16:23 UTC: the audit's word; two patches cut again
 
-**The student-polish audit read all six** (its page, `c12f303bb`): TAKE for SAFARI-KEEPS-THE-DOWNLOAD, TEACHER-RAIL-SCROLLS and SAFARI-DRAG-SELECTS-NO-WORDS; TAKE once the owner says yes for ATTENDANCE-NO-DAY-TO-COME; TAKE WITH CHANGE for the two below. The new cuts are in the table of the next section; the audit has not read them yet.
+**The student-polish audit read all six** (its page, `c12f303bb`): TAKE for SAFARI-KEEPS-THE-DOWNLOAD, TEACHER-RAIL-SCROLLS and SAFARI-DRAG-SELECTS-NO-WORDS; TAKE once the owner says yes for ATTENDANCE-NO-DAY-TO-COME (he has: O87); TAKE WITH CHANGE for the two below. The new cuts are in the table of the next section; the audit has not read them yet.
 
 **The first cuts turned two of `main`'s tests red.** My run of 414 test files, on the old tree of six `334f64194c07`: 4,160 tests, 4,158 pass, 2 fail. Both are cured:
 
@@ -25,7 +25,7 @@ Base of all: `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`. Each applies alo
 | `SAFARI-KEEPS-THE-DOWNLOAD.patch` | `ad94485e365547afa43a5a0318e3224e7e4224160b8ce243c00513768568fe5c` | `78008c69473a` | Exports and printed sheets: the file's address is kept 40 seconds, not let go at once or after one | seven screens, one line each; new `src/platform/files/releaseDownload.js` |
 | `IPHONE-BOX-ZOOM.patch` | `afda5b0a293a7080138a40ba0750eb2b316ab35de155f1a3547d495f72e62564` | `3d58fb11c069` | New teacher view on an iPhone, or an iPad window as narrow as one: boxes are 16px there, so a tap does not zoom the page. **Owner's yes in the lanes lead's chat, 25 December, 16:09 UTC, O86** | `teacherNext.css` |
 | `TEACHER-RAIL-SCROLLS.patch` | `af6c6926e4df498de6ee1083fe4987c12906f8da970c61cce7502ca9c3286c24` | `7c243dda7e4a` | New teacher view: the side menu scrolls where its eight places do not fit, so Plan and Setup are reached on a phone held sideways | `teacherNext.css` |
-| `ATTENDANCE-NO-DAY-TO-COME.patch` | `9179a1b2cc54a0d982312992e2c19f561a8175e8a1ac31a21d0d8d2357618aab` | `cff28e5c2183` | New teacher view, Attendance: a day after today shows no students to mark. **OWNER-GATED, question 2** | `next/ClassAttendance.jsx` |
+| `ATTENDANCE-NO-DAY-TO-COME.patch` | `9179a1b2cc54a0d982312992e2c19f561a8175e8a1ac31a21d0d8d2357618aab` | `cff28e5c2183` | New teacher view, Attendance: a day after today shows no students to mark. **Owner's yes in the lanes lead's chat, 25 December, 16:12 UTC, O87** | `next/ClassAttendance.jsx` |
 | `SAFARI-DRAG-SELECTS-NO-WORDS.patch` | `6d671893d12b3149ec6313fb8e2985fa7fced6e6df8bc155e3421b6dc966d974` | `1d2aa8ca604f` | A drag on a graph or calculator selects no words in Safari | five components, one word each |
 
 **The two that touch `teacherNext.css`** share one switch-ledger record. If the zoom patch lands first, use `TEACHER-RAIL-SCROLLS-AFTER-IPHONE-BOX-ZOOM.patch` (`25b86604344029542c56c0dbc3ef1f91003b5f1fdcbef8bdd036aed838f2a106`) in place of the rail patch: the same change, both records kept.
@@ -51,7 +51,7 @@ Every place and tab: 32 teacher screens at each size; all 12 of the student's at
 ## Questions for the owner
 
 1. **Answered: yes (O86, 25 December, 16:09 UTC, in the lanes lead's chat; recorded on its page).** On an iPhone, may the boxes and menus in the new teacher view have slightly larger text (16px instead of 13 or 14), so the page stops zooming in when one is tapped? No other device changes. My recommendation: yes.
-2. **Open.** In Attendance, if a teacher picks a day after today, may the page show "This day has not come yet." and no students to mark? Today it saves the mark under that day. My recommendation: yes.
+2. **Answered: yes (O87, 25 December, 16:12 UTC, in the lanes lead's chat; recorded on its page).** In Attendance, if a teacher picks a day after today, may the page show "This day has not come yet." and no students to mark? Today it saves the mark under that day. My recommendation: yes.
 
 ## Polish notes
 
