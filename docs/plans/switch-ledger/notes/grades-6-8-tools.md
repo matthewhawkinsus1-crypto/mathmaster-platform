@@ -11,3 +11,7 @@
 # GRADES-6-8-PLACE-A-POINT: the boxes
 
 - **All of it: box (b), behind `PLACE_A_POINT`, which is false.** The mode is not declared, has no contract and no grader while it is off, so a question that asks for it is refused; the interval modes are graded as before. In the browser the switch is written in at build time (`vite.config.js`), so the new screen is not built at all. `tests/platform/placePointSwitchedOff.test.mjs` and `placePointOnTheLine.test.mjs` check both sides. The six questions wait in `drafts/place-a-point/`.
+
+# GRADES-6-8-PICTURES: the boxes
+
+- **All of it: box (b), behind `PATH_DATA_DISPLAYS`, which is false.** Five more kinds of picture travel as `stimulus.display`, so the refusal, the clean copy for the browser and the build switch are the ones the data displays have. What the older drawings shared (colors, a label, the number line) moved to `displayParts.jsx`, unchanged for them. `tests/platform/pathPictures.test.mjs` checks both sides. The 24 questions wait in `drafts/pictures/`; the 18 of the patch before it wait in `drafts/drawn-pictures/` and change no code.

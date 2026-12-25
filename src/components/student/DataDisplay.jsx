@@ -1,5 +1,7 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { axisTicks, dataDisplayTable, dataDisplayWords, stemAndLeafKey } from '../../../functions/shared/dataDisplay.mjs';
+import { FAINT, INK, Label, MARK, NumberAxis, Title, axisTitle, extraLines, lineUp, titleLines, wrap } from './displayParts.jsx';
+import { PICTURES } from './MathPicture.jsx';
 
 /*
  * THE DATA A QUESTION IS READ FROM, DRAWN: a dot plot, box plot, histogram,
@@ -40,41 +42,6 @@ const useRoom = () => {
   return [ref, room];
 };
 
-const INK = { color: 'var(--mm-text-strong)' };
-const MARK = { color: 'var(--mm-primary-text)' };
-const FAINT = { color: 'var(--mm-border-strong)' };
-
-const Label = ({ x, y, size, anchor = 'middle', bold = false, children }) => (
-  <text x={x} y={y} fontSize={size} textAnchor={anchor} fontWeight={bold ? 700 : 500} fill="currentColor">{children}</text>
-);
-
-/** The number line under a dot plot or box plot. Every step has a mark; a label is left out only where two would touch. */
-const NumberAxis = ({ display, at, y, unit, left, right }) => {
-  const ticks = axisTicks(display);
-  const size = 13 * unit;
-  const longest = Math.max(...ticks.map((tick) => String(tick).length)) * size * 0.6 + 6;
-  const every = Math.max(1, Math.ceil(longest / (at(ticks[1]) - at(ticks[0]))));
-  return (
-    <g style={INK}>
-      <line x1={left - 8} x2={right + 8} y1={y} y2={y} stroke="currentColor" strokeWidth="1.5" data-mm-plane-part="axis" />
-      {ticks.map((tick, index) => (
-        <g key={tick}>
-          <line x1={at(tick)} x2={at(tick)} y1={y - 5} y2={y + 5} stroke="currentColor" strokeWidth="1.5" data-mm-plane-part="axis" />
-          {index % every === 0 && <Label x={at(tick)} y={y + 6 + size} size={size}>{tick}</Label>}
-        </g>
-      ))}
-      <Label x={(left + right) / 2} y={y + 12 + size * 2.2} size={size} bold>{display.axisLabel}</Label>
-    </g>
-  );
-};
-
-const lineUp = (display, { width, unit }) => {
-  const left = 20 * unit;
-  const right = width - 20 * unit;
-  const at = (value) => left + ((value - display.min) / (display.max - display.min)) * (right - left);
-  return { left, right, at };
-};
-
 function DotPlot({ display, room }) {
   const { unit } = room;
   const { left, right, at } = lineUp(display, room);
@@ -84,7 +51,7 @@ function DotPlot({ display, room }) {
   const tall = Math.max(...display.groups.flatMap((group) => group.counts.map((entry) => entry.count)));
   const named = display.groups.length > 1;
   const row = (named ? size * 1.9 : 6) + tall * (dot + 2) + 14;
-  const axis = 12 + size * 2.6;
+  const axis = 12 + size * 2.6 + extraLines(axisTitle(display, room), size);
   let y = 0;
   return {
     height: display.groups.length * (row + axis) + 4,
@@ -116,7 +83,7 @@ function BoxPlot({ display, room }) {
   const row = (named ? size * 1.9 : 8) + box + 12;
   const base = display.groups.length * row + 8;
   return {
-    height: base + 16 + size * 2.6,
+    height: base + 16 + size * 2.6 + extraLines(axisTitle(display, room), size),
     marks: (
       <>
         {/* Down to the number line, so a line of the box can be followed to its number. */}
@@ -157,19 +124,27 @@ function Bars({ display, room }) {
   const ticks = axisTicks({ min: 0, max: display.max, step: display.step });
   const mark = (tick) => (display.percent ? `${tick}%` : `${tick}`);
   const left = Math.max(...ticks.map((tick) => mark(tick).length)) * size * 0.75 + 12;
-  const right = width - 6;
-  const top = size * 2.2;
+  const long = (name) => name.length * size * 0.62;
+  // The last name is under the middle of its bar, and may be wider than the bar: the bars stop short of the edge for it.
+  const half = 1 / (2 * bars.length);
+  const right = Math.min(width - 6, (width - 1 - long(bars.at(-1).name) / 2 - left * half) / (1 - half));
+  const over = titleLines(display.valueLabel, width - 4, size);
+  const top = size * 2.2 + extraLines(over, size);
   const base = top + 200 * unit;
   const up = (value) => base - (value / display.max) * (base - top);
   const wide = (right - left) / bars.length;
-  // Names too long for one line stand on two levels, every other one lower.
-  const levels = Math.max(...bars.map((entry) => entry.name.length)) * size * 0.62 + 4 > wide ? 2 : 1;
+  // Names too long for one line stand on two levels or more, each next one lower.
+  const levels = Math.ceil((Math.max(...bars.map((entry) => long(entry.name))) + 4) / wide);
+  // Clear of the 0 beside the axis, whatever the text size.
+  const names = base + Math.max(5, size * 0.4);
+  const middle = (left + right) / 2;
+  const under = titleLines(display.axisLabel, 2 * Math.min(middle, width - middle) - 4, size);
   const bar = touching ? wide : Math.min(wide * 0.62, 72 * unit);
   return {
-    height: base + 16 + size * (1.4 + 1.2 * levels),
+    height: names + 11 + size * (1.4 + 1.2 * levels) + extraLines(under, size),
     marks: (
       <>
-        <g style={INK}><Label x={2} y={size} size={size} anchor="start" bold>{display.valueLabel}</Label></g>
+        <g style={INK}><Title lines={over} x={2} y={size} size={size} anchor="start" /></g>
         {ticks.map((tick) => (
           <g key={tick}>
             {tick > 0 && <g style={FAINT}><line x1={left} x2={right} y1={up(tick)} y2={up(tick)} stroke="currentColor" strokeWidth="1" opacity=".55" data-mm-plane-part="grid" /></g>}
@@ -181,23 +156,17 @@ function Bars({ display, room }) {
             <g style={MARK}>
               {entry.value > 0 && <rect data-mm-bar={entry.name} x={left + wide * index + (wide - bar) / 2} y={up(entry.value)} width={bar} height={base - up(entry.value)} fill="currentColor" fillOpacity=".32" stroke="currentColor" strokeWidth="2" data-mm-plane-part="chip" />}
             </g>
-            <g style={INK}><Label x={left + wide * (index + 0.5)} y={base + 5 + size * (1 + 1.2 * (index % levels))} size={size}>{entry.name}</Label></g>
+            <g style={INK}><Label x={left + wide * (index + 0.5)} y={names + size * (1 + 1.2 * (index % levels))} size={size}>{entry.name}</Label></g>
           </g>
         ))}
         <g style={INK}>
           <path d={`M ${left} ${top} V ${base} H ${right}`} fill="none" stroke="currentColor" strokeWidth="1.5" data-mm-plane-part="axis" />
-          <Label x={(left + right) / 2} y={base + 11 + size * (1 + 1.2 * levels)} size={size} bold>{display.axisLabel}</Label>
+          <Title lines={under} x={middle} y={names + 6 + size * (1 + 1.2 * levels)} size={size} />
         </g>
       </>
     ),
   };
 }
-
-/** Words on as many lines as they need to stay inside the width. */
-const wrap = (words, most) => words.split(' ').reduce((lines, word) => {
-  const longer = lines.length ? `${lines.at(-1)} ${word}` : word;
-  return lines.length && longer.length > most ? [...lines, word] : [...lines.slice(0, -1), longer];
-}, []);
 
 /**
  * Clockwise from the top, in the order written. Each part's name and number
@@ -270,7 +239,7 @@ export function CircleGraph({ display, room }) {
   };
 }
 
-const PLOTS = { dotPlot: DotPlot, boxPlot: BoxPlot, histogram: Bars, barGraph: Bars, circleGraph: CircleGraph };
+export const PLOTS = { ...PICTURES, dotPlot: DotPlot, boxPlot: BoxPlot, histogram: Bars, barGraph: Bars, circleGraph: CircleGraph };
 
 function StemAndLeaf({ display }) {
   const cell = { padding: '3px 12px', fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text-strong)', fontVariantNumeric: 'tabular-nums' };

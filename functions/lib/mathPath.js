@@ -447,23 +447,46 @@ function privateFollowThrough(field) {
 // the ordered pairs they are classifying, the worked steps in an error-analysis
 // item. Allowlisted field by field and coerced to primitives, so an authoring
 // key nobody anticipated cannot ride along.
-const DISPLAY_NUMBERS = ['min', 'max', 'step', 'value', 'count', 'low', 'q1', 'median', 'q3', 'high', 'from', 'to', 'stem'];
-const DISPLAY_WORDS = ['kind', 'axisLabel', 'valueLabel', 'label'];
-const DISPLAY_LISTS = ['groups', 'counts', 'bins', 'bars', 'sectors', 'rows'];
-function sanitizeDisplay(source, depth = 0) {
-  const clean = {};
-  DISPLAY_WORDS.forEach((key) => { if (typeof source[key] === 'string') clean[key] = source[key].slice(0, 80); });
+// What each kind sends, and nothing else: a name another kind uses does not pass.
+// A list holds entries, with the names an entry may have.
+const DISPLAY_AXIS = { axisLabel: 'words', min: 'number', max: 'number', step: 'number' };
+const DISPLAY_BARS = { axisLabel: 'words', valueLabel: 'words', max: 'number', step: 'number' };
+const DISPLAY_PART = { label: 'words', value: 'number' };
+const DISPLAY_SET = { label: 'words', region: 'words' };
+const DISPLAY_SHAPES = {
+  dotPlot: { ...DISPLAY_AXIS, groups: [{ label: 'words', counts: [{ value: 'number', count: 'number' }] }] },
+  boxPlot: { ...DISPLAY_AXIS, groups: [{ label: 'words', low: 'number', q1: 'number', median: 'number', q3: 'number', high: 'number' }] },
+  histogram: { ...DISPLAY_BARS, bins: [{ from: 'number', to: 'number', count: 'number' }] },
+  barGraph: { ...DISPLAY_BARS, percent: 'yes', bars: [DISPLAY_PART] },
+  circleGraph: { axisLabel: 'words', valueLabel: 'words', percent: 'yes', sectors: [DISPLAY_PART] },
+  stemAndLeaf: { axisLabel: 'words', rows: [{ stem: 'number', leaves: 'numbers' }] },
+  setDiagram: { axisLabel: 'words', rings: [DISPLAY_SET], beside: [DISPLAY_SET] },
+  numberLine: { min: 'number', max: 'number', step: 'number', endsOnly: 'yes', points: [DISPLAY_PART] },
+  shadedGrid: { across: 'number', down: 'number', shaded: 'number' },
+  chips: { positive: 'number', negative: 'number' },
+  squaresOnTriangle: { squares: [{ place: 'words', area: 'number', label: 'words' }], sides: [{ place: 'words', label: 'words' }] },
+};
+
+function sanitizeDisplayPart(source, shape) {
   // A template's numbers arrive as the text they were written into.
   const number = (value) => (value === '' || typeof value === 'boolean' || value === null ? NaN : Number(value));
-  DISPLAY_NUMBERS.forEach((key) => { if (Number.isFinite(number(source[key]))) clean[key] = number(source[key]); });
-  if (source.percent === true) clean.percent = true;
-  if (Array.isArray(source.leaves)) clean.leaves = source.leaves.slice(0, 40).map(number);
-  if (depth < 2) {
-    DISPLAY_LISTS.forEach((key) => {
-      if (Array.isArray(source[key])) clean[key] = source[key].slice(0, 40).filter((entry) => entry && typeof entry === 'object').map((entry) => sanitizeDisplay(entry, depth + 1));
-    });
-  }
+  const clean = {};
+  Object.entries(shape).forEach(([key, sort]) => {
+    const value = source[key];
+    if (sort === 'words') { if (typeof value === 'string') clean[key] = value.slice(0, 80); }
+    else if (sort === 'number') { if (Number.isFinite(number(value))) clean[key] = number(value); }
+    else if (sort === 'yes') { if (value === true) clean[key] = true; }
+    else if (!Array.isArray(value)) return;
+    else if (sort === 'numbers') clean[key] = value.slice(0, 40).map(number);
+    else clean[key] = value.slice(0, 40).filter((entry) => entry && typeof entry === 'object').map((entry) => sanitizeDisplayPart(entry, sort[0]));
+  });
   return clean;
+}
+
+/** An unknown kind keeps its name alone, and is refused for it (dataDisplay.mjs). */
+function sanitizeDisplay(source) {
+  const kind = String(source.kind || '').slice(0, 80);
+  return { kind, ...sanitizeDisplayPart(source, Object.prototype.hasOwnProperty.call(DISPLAY_SHAPES, kind) ? DISPLAY_SHAPES[kind] : {}) };
 }
 
 function sanitizeStimulus(stimulus, depth = 0) {

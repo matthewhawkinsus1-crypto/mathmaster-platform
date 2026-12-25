@@ -99,3 +99,22 @@ export const holdWords = (question, { choicesOver = 0 } = {}) => {
   }
   return sums;
 };
+
+/** The explanation a student reads ends in the answer that is keyed, on every draw and variant. */
+export const holdExplained = (question) => {
+  const plain = (text) => String(text).replace(/(\d),(?=\d{3})/g, '$1').toLowerCase();
+  const says = (text, phrase) => new RegExp(`(?<![\\w])${phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w])`).test(text);
+  // "Yes, a line that goes up": what comes before the comma, when that alone tells the options apart.
+  const names = (choices) => { const leads = choices.map((entry) => plain(entry.label).split(/[,.]/)[0]); return new Set(leads).size === leads.length ? leads : choices.map((entry) => plain(entry.label)); };
+  for (const { question: drawn } of samplePathInstances(question, 60)) {
+    const summary = plain(drawn.solutionReview.answerSummary);
+    for (const field of drawn.responseFields) {
+      const about = `${question.id}: "${drawn.solutionReview.answerSummary}" for ${field.expected}`;
+      if (field.inputProfile !== 'choice') { assert.ok(numbers(summary).includes(Number(field.expected)) || summary.includes(String(field.expected)), about); continue; }
+      const leads = names(drawn.choices);
+      const right = leads[drawn.choices.findIndex((entry) => entry.id === field.expected)];
+      assert.ok(says(summary, right) || summary.includes(right), about);
+      leads.filter((lead) => lead !== right && !right.includes(lead)).forEach((lead) => assert.ok(!says(summary, lead), `${about}, not ${lead}`));
+    }
+  }
+};

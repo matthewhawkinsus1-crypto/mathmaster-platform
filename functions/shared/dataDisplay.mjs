@@ -13,7 +13,12 @@
  *   barGraph     { axisLabel, valueLabel, max, step, percent, bars: [{ label, value }] }
  *   circleGraph  { axisLabel, valueLabel, percent, sectors: [{ label, value }] }
  *   stemAndLeaf  { axisLabel, rows: [{ stem, leaves: [n] }] }
+ *
+ * The other pictures (a set diagram, a number line, a grid) are in
+ * mathPicture.mjs, and are checked and told through the same three functions.
  */
+import { PICTURE_KINDS, pictureFault, pictureTable, pictureWords } from './mathPicture.mjs';
+
 export const DATA_DISPLAY_KINDS = Object.freeze(['dotPlot', 'boxPlot', 'histogram', 'barGraph', 'circleGraph', 'stemAndLeaf']);
 
 export const DATA_DISPLAY_NAMES = Object.freeze({
@@ -115,6 +120,7 @@ const FAULTS = {
 /** Why this display cannot be given to a student, in one word; null when it can. */
 export const dataDisplayFault = (display) => {
   if (!display || typeof display !== 'object') return 'missing';
+  if (PICTURE_KINDS.includes(display.kind)) return pictureFault(display);
   if (!DATA_DISPLAY_KINDS.includes(display.kind)) return 'kind';
   if (!words(display.axisLabel)) return 'axis_label';
   if (['histogram', 'barGraph', 'circleGraph'].includes(display.kind) && !words(display.valueLabel)) return 'value_label';
@@ -141,6 +147,7 @@ export const stemAndLeafKey = ({ rows }) => { const { stem, leaf, value } = leaf
 
 /** What the picture is, in one or two sentences, for someone who cannot see it. */
 export const dataDisplayWords = (display) => {
+  if (PICTURE_KINDS.includes(display.kind)) return pictureWords(display);
   const name = DATA_DISPLAY_NAMES[display.kind];
   const groups = list(display.groups).map((group) => group.label).filter(Boolean);
   const of = groups.length > 1 ? ` for ${groups.join(' and ')}` : '';
@@ -152,6 +159,7 @@ export const dataDisplayWords = (display) => {
 
 /** The same numbers as a table: { headers, rows }. The first cell of a row names the row. */
 export const dataDisplayTable = (display) => {
+  if (PICTURE_KINDS.includes(display.kind)) return pictureTable(display);
   const groups = list(display.groups);
   const label = (group) => group.label || display.axisLabel;
   switch (display.kind) {
