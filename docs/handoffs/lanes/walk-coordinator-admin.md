@@ -2,6 +2,17 @@
 
 Branch `claude/lane-walk-coordinator-admin`. A walk of `main` as an instructional coordinator and as a school administrator from another district, at 1366 x 768 and 390 x 844. Audit: audit one.
 
+## 25 December 2026, 21:28 UTC: audit one's word on all eight; the eighth mended and joined
+
+By the lanes lead's message of 21:29 UTC, audit one: TAKE on `STUDENT-RECORDS-IN-WORDS` as recut, nothing owed on the ledger records of the other three, and the seven together (tree `8c90a630e0bd`). So REPORT-EMPTY-WORDS, STUDENT-RECORDS, ADMINISTRATION-READS-LEFT, CASE-REVIEW and MASTERY wait for the owner's C1 to C9 alone.
+
+`ADMINISTRATION-SAYS-WHAT-HAPPENED.patch` is cut again: sha256 `11afe234df54d855807d5f094c4fa82381ec310906a5c1ec2edb08cb672845f4`. The hash in the entry below is void.
+
+- **What changed:** a student with a period and no class is handled.
+- **It lands after `TEACHER-ACCOUNTS-FIRST` and then `ADMINISTRATION-READS-LEFT`,** on `92c7fee40ce2`. Tree after the three `fb86c61acadd`. If the owner says no to C4, it is cut again without the second.
+- **Ran:** own 3 tests pass, and each new guard, broken once, turns one red. 436 platform tests that name a file of the three pass. Ledger over the three exit 0; `switchLedger.test.mjs` 14 of 14; lint exit 0; first load 0 bytes.
+- **Running:** eight browser jobs. The run on the older cut was stopped by me and does not count. **Owed:** audit one's reading of this cut, and the owner's C10.
+
 ## 25 December 2026, 21:19 UTC: an eighth patch, Administration's small confirmations
 
 `slice-patches/ADMINISTRATION-SAYS-WHAT-HAPPENED.patch`, sha256 `cdc1a208fc8fff65cb27a04a84ed291a53aa9fb4968301587228317b97c13723`. Base `92c7fee40ce24baabbc5dcf44386c213a37c425c` **with `TEACHER-ACCOUNTS-FIRST` on it: it lands after that one.** Tree after both `007bc986da69`. Rows 453 and part of 427. OWNER-GATED, not read by the audit, not READY.
