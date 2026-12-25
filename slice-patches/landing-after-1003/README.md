@@ -21,3 +21,5 @@ First load, as written / as downloaded: sign-in 0 / 0, student Home -950 / -123,
 Row 48 (settling in) is built on Live Challenge rows 638 and 639, which are not on main. It follows them.
 
 polish-screens on `01a6dd6993f2` (the three): 54 of 54. Audit eleven: TAKE on all three; TAKE on the page names once the owner has seen the pictures (its hundred-and-fifth round).
+
+The page names on top, polish-screens on `e30057c641a3`: 54 of 54, and the related tests pass. #1006 is on main (`ec2d0ec57`) at the head the #1003 join was made on, so that join stands; all four files here still apply.
