@@ -2,7 +2,8 @@
  * The page pathMarkedChoiceJourneys.mjs drives: the real My Math Path player on
  * a made-up question, with the server's answer given here. `?parts=2` adds a
  * number box, so the server's word is one for each box. `?send=fails` drops the
- * second send, as a lost connection does.
+ * second send, as a lost connection does. `?keep=1` keeps what is chosen on
+ * the device, as a student's own session does.
  */
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -37,6 +38,7 @@ function Session() {
   const closed = Boolean(grading?.questionFinalized);
   return (
     <PathSessionPlayer
+      keepAnswers={params.get('keep') === '1'}
       session={{ sessionId: 'marked-choice', status: 'active', sessionKind: 'practice', requiredQuestions: 5, summary: { completedQuestions: 1 }, target: { alignmentKey: 'texas:A.5A' } }}
       questionInstance={{ ...question, attemptsUsed: sends }}
       lastGradingResult={grading}

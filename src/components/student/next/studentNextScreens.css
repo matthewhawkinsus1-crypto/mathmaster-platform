@@ -83,12 +83,12 @@
 .svn-table .svn-actions { text-align: right; white-space: nowrap; }
 .svn-actions .svn-button + .svn-button { margin-left: 6px; }
 .svn-why { white-space: normal; }
-/* The row's Open button covers the row, so a press anywhere on it opens the page; its other button sits above that. */
-.svn-row { position: relative; }
-.svn-row:hover > * { background: var(--mm-surface-hover); }
+/* A press anywhere on the row opens the page: the row's own click does it (StudentNextAssignments.jsx), and the button
+   is there for the keyboard. Never a button stretched over the row: that needs "position: relative" on a <tr>, which
+   Safari ignored for years, so the last row's button lay over the whole page and every press opened that assignment. */
+.svn-row { cursor: pointer; }
+.svn-row:hover > *, .svn-row:hover .svn-button--open { background: var(--mm-surface-hover); }
 .svn-button--open { min-width: 34px; }
-.svn-button--open::after { content: ''; position: absolute; inset: 0; }
-.svn-button--above { position: relative; z-index: 1; }
 
 /* ------------------------------------------------------------ Phone rows */
 .svn-list { margin: 0; padding: 0; list-style: none; }

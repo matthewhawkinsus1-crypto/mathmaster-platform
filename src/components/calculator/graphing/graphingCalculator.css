@@ -33,6 +33,13 @@
   grid-template-rows: minmax(150px, 42fr) minmax(0, 58fr) auto;
   grid-template-areas: 'graph' 'list' 'keys';
 }
+/* With the keys up on a small phone, the graph's 150px and the keys left the list nothing: a student typed blind. The list
+   keeps its bar and one line, and the graph gives the room (its share is the same wherever there is enough). It never
+   gives all of it; the keys put away, it is as tall as before. If even that is too much, the area scrolls. */
+.gc-work[data-stacked='true']:not([data-list='hidden']):has(> .gc-keys) {
+  grid-template-rows: minmax(8px, max(150px, calc(42% - 124px))) minmax(calc(100px + 0.75rem), 1fr) auto;
+  overflow-y: auto;
+}
 .gc-work[data-stacked='true'][data-list='hidden'] { grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: 'graph' 'keys'; }
 
 /* ------------------------------------------------------------------ list */

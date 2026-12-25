@@ -59,13 +59,15 @@ export default function ClassAttendance({
   const [chosenDay, setChosenDay] = useState(null);
   const dateKey = chosenDay || todayKey;
   const isToday = dateKey === todayKey;
+  // The day box's `max` only greys out later days: one can be typed, and an iPhone's own picker gives one. Such a day takes no marks.
+  const notYet = dateKey > todayKey;
   const [day, setDay] = useState({ status: 'loading', events: [] });
   const [asked, setAsked] = useState(0);
   const [reasons, setReasons] = useState({});
   const [busy, setBusy] = useState('');
   const [failed, setFailed] = useState('');
 
-  const meets = useMemo(() => rules.meets(dateKey), [rules, dateKey]);
+  const meets = useMemo(() => !notYet && rules.meets(dateKey), [rules, dateKey, notYet]);
   // One class, one day, its own query: never the teacher-wide recent feed, which a busy week outgrows.
   useEffect(() => {
     setDay({ status: 'loading', events: [] });
@@ -188,7 +190,7 @@ export default function ClassAttendance({
               {!isToday && <button type="button" className="tw-btn tw-btn--sm" onClick={() => setChosenDay(null)}>Today</button>}
             </div>
           </div>
-          {!meets && <p className="tn-empty">This class does not meet on {dayWords(dateKey)}.</p>}
+          {!meets && <p className="tn-empty">{notYet ? 'This day has not come yet.' : `This class does not meet on ${dayWords(dateKey)}.`}</p>}
           {meets && day.status === 'loading' && <p role="status" className="tn-empty">Reading the marks…</p>}
           {meets && day.status === 'failed' && <p role="alert" className="tn-empty">The marks could not be read. <button type="button" className="tw-link" onClick={() => setAsked((value) => value + 1)}>Try again</button></p>}
           {meets && day.status === 'ready' && roster.length === 0 && <p className="tn-empty">No student is on this class&apos;s roster.</p>}

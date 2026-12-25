@@ -25,7 +25,7 @@ test('no width query, only the frame\'s layouts, and every layer is under the bo
   for (const layout of named) assert.ok(Object.values(STUDENT_LAYOUT).includes(layout), layout);
   for (const rule of rules) for (const atRule of rule.atRules) assert.doesNotMatch(atRule, /width/);
   const layers = rules.filter((rule) => rule.declarations['z-index']);
-  assert.ok(layers.length >= 2);
+  assert.deepEqual(layers.map((rule) => rule.selectors.join(', ')), ['.svn-dock']);
   for (const rule of layers) assert.ok(Number(rule.declarations['z-index'].value) < FRAME_BAR_LAYER, rule.selectors.join(', '));
 });
 

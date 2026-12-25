@@ -1,6 +1,22 @@
 [
+{"key":"06fd3739ec18f46a","at":"+681,2","box":"d","what":"A drawing effect asks for a board with room (boardToDraw) before it draws. (graphing-calculator-no-room)"},
+{"key":"06fd3739ec18f46a#2","at":"+758,2","box":"d","what":"A drawing effect asks for a board with room (boardToDraw) before it draws. (graphing-calculator-no-room)"},
+{"key":"06fd3739ec18f46a#3","at":"+781,2","box":"d","what":"A drawing effect asks for a board with room (boardToDraw) before it draws. (graphing-calculator-no-room)"},
+{"key":"06fd3739ec18f46a#4","at":"+855,2","box":"d","what":"A drawing effect asks for a board with room (boardToDraw) before it draws. (graphing-calculator-no-room)"},
+{"key":"25790ebeed4a3c0f","at":"+1610","box":"d","what":"What the page shows goes by the board itself, as before: no room is not Loading the graph. (graphing-calculator-no-room)"},
+{"key":"47d79db6f4409df5","at":"+200,4","box":"d","what":"Whether the graph has a width and a height. (graphing-calculator-no-room)"},
+{"key":"5d4ac9d5c7d645c9","at":"+370,2","box":"d","what":"The graph is not ready to be drawn on while it has no size, and ready again when it has one, so the lines are drawn then. (graphing-calculator-no-room)"},
 {"key":"64c9d7fda9a11184","at":"+426,3","box":"a","what":"NEEDS THE OWNER'S YES, with the Escape change below. On a question the graphing calculator opens in the same drawing as the press on its button, not a moment later, so an Escape pressed next finds it open. The secure exam passes no open state, so this does nothing there. No switch."},
 {"key":"776947f77dcc49c4","at":"+1239","box":"c","what":"The panel's own Escape handler, moved unchanged into closeOnEscape above so the button can share it."},
+{"key":"877aac1271ec0b2b","at":"+1608","box":"d","what":"What the page shows goes by the board itself, as before: no room is not Loading the graph. (graphing-calculator-no-room)"},
+{"key":"8fed9f18bc41869a","at":"+814,0","box":"d","what":"Moved below the check for room: the last size with room is kept, and with it the scale. (graphing-calculator-no-room)"},
+{"key":"95a0b0b5b0b9e1bf","at":"+807","box":"d","what":"The view is not set on a board without room, which threw. (graphing-calculator-no-room)"},
+{"key":"a9e3c5d6229d7aa9","at":"+816,3","box":"d","what":"Moved from above the check for room, and the board takes up each new size here. (graphing-calculator-no-room)"},
 {"key":"afa212cfee090b39","at":"+1101,22","box":"a","what":"NEEDS THE OWNER'S YES. On a question, while the graphing calculator is open, Escape pressed on the button that opened it closes it; before, that Escape did nothing until focus had moved into it (WCAG 2.1.1). The secure exam's toolbar button is as it was. No switch."},
+{"key":"b60b527c3d3ac8ea","at":"+667,12","box":"d","what":"boardToDraw: no board while the graph has no size; one of another size than its box is given that size and the view first. (graphing-calculator-no-room)"},
+{"key":"c7400abb410e911f","at":"+1674","box":"d","what":"What the page shows goes by the board itself, as before: no room is not Loading the graph. (graphing-calculator-no-room)"},
+{"key":"dbacfbcfe804ab43","at":"+1601","box":"d","what":"What the page shows goes by the board itself, as before: no room is not Loading the graph. (graphing-calculator-no-room)"},
+{"key":"e7f50f5202b9be36","at":"+594,2","box":"d","what":"The panel alone sizes the board: the library's own watch dropped the second of two quick changes, and the graph was drawn for another size. (graphing-calculator-no-room)"},
+{"key":"f2307dc689f35e3c","at":"+356","box":"d","what":"The name of the state the board itself is in; graphState is worked out from it and the size. (graphing-calculator-no-room)"},
 {"key":"ff649347b8a89f32","at":"+649,4","box":"d","what":"A closed graphing calculator is not ready, so a reopened one draws its lines (graph-calculator-redraws-on-reopen)"}
 ]

@@ -291,3 +291,26 @@ test('a signature met by a reported case and a failing case is a failure, and sh
   const onlyReports = summarizeFindings([finding('report', { work: { points: 'a much longer reported case than the other one' }, change: 'shape' }), finding('report', reported)]);
   assert.deepEqual([onlyReports.failures.length, onlyReports.reports.map((entry) => entry.repro)], [0, [reported]]);
 });
+
+test('found and fixed: a box that asks for a form is modelled with the rule its screen applies', async () => {
+  // The nights of 22, 23 and 24 December 2026 failed on these five, each a
+  // right value not written in the form its box asks for. The screen and the
+  // server both refuse it; the harness's screen had left the form rule out, so
+  // it reported a disagreement no student could meet. It met one only on a
+  // night whose seed drew such an entry.
+  const box = (answerForm, expected) => ({ id: 'answer', label: 'Answer', inputProfile: 'expression', answerForm, expected });
+  const entries = [
+    [box('fraction', '13/3'), 'x=13/3'],
+    [box('fraction', '63/100'), '0.63'],
+    [box('fraction', '30/100'), '0.3'],
+    [box('complexStandardForm', '0+(11)*i'), '\\text{0+(11)*i}'],
+    [box('complexStandardForm', '-4+(12)*i'), '\\frac{-4+(12)*i}{1}'],
+  ];
+  const failuresOf = async (field, text, inputClass) => (await replayCase({ target: 'typedFields', source: 'fixed', field, input: { text, inputClass, detail: null } }))
+    .filter((finding) => finding.severity === 'fail').map((finding) => finding.signature);
+  for (const [field, text] of entries) {
+    assert.deepEqual(await failuresOf(field, text, 'keyMutation'), [], `${text} for ${field.expected}`);
+    // The box's own key is still right on the screen and on the server.
+    assert.deepEqual(await failuresOf(field, field.expected, 'key'), [], `the key ${field.expected}`);
+  }
+});

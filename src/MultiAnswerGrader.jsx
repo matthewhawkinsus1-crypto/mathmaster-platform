@@ -211,7 +211,7 @@ const ANSWERS_DRAFT = draftNormalizer(draftShape.map(draftShape.nullable(draftSh
 // drawn. Read aloud reads only those (SP-1c).
 // `stepsOptional`: the student's See every part at once support. A part's
 // step (SHOW THE STEP, above) never holds its answer box shut for them.
-function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedback, draftKey, verdictsWithheld = false, partByPart = false, onShownPartsChange = null, stepsOptional = false, StepComponent = null }) {
+function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedback, draftKey, verdictsWithheld = false, partByPart = false, onShownPartsChange = null, stepsOptional = false, StepComponent = null, savesFirst = false }) {
   const { prompt, answerFields = NO_FIELDS } = question;
   // Read as the box its key says it is: an older import stamped some number
   // boxes as set boxes (RT02), and the grader reads them the same way.
@@ -401,7 +401,8 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
   const lineGrades = Array.isArray(feedback?.partGrades) ? feedback.partGrades : null;
   // A part emptied since it was passed (Undo, a restored draft) opens again.
   const openPartId = (safeFields.some((field) => field.id === walk.open) ? walk.open : null) ?? firstOpenPart();
-  const reviewHeading = verdictsWithheld ? 'Review all parts, then submit' : 'Review all parts';
+  // `savesFirst`: a Recovery's question is saved here and turned in later, so "submit" would name the wrong button.
+  const reviewHeading = !verdictsWithheld ? 'Review all parts' : savesFirst ? 'Review all parts, then save your answer' : 'Review all parts, then submit';
   const partName = (id) => `Part ${safeFields.findIndex((field) => field.id === id) + 1} of ${safeFields.length}`;
   const partState = (field) => {
     if (afterGrading) return afterMiss.includes(field.id) || !partDone.get(field.id) ? 'open' : 'answered';

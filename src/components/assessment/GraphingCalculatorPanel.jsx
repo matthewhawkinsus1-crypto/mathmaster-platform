@@ -197,6 +197,10 @@ const LAUNCHER = {
 // only, never stored.
 const floatingMemory = { position: null, size: null };
 
+// Whether the graph has any size at all. On a small phone held sideways, a Test's toolbar and the keypad leave it none,
+// and JSXGraph throws when it draws a curve on a board without height, which took the whole page with it.
+const hasRoom = (box) => Boolean(box && box.clientWidth > 0 && box.clientHeight > 0);
+
 // Narrower than this the graph sits above the list (a phone, the secure test's drawer).
 const SIDE_BY_SIDE_FROM = 520;
 
@@ -349,7 +353,7 @@ export default function GraphingCalculatorPanel({
   }, [keepLinesKey, calculator]);
   const [angleMode, setAngleMode] = useState(ANGLE_MODES.RADIANS);
   const [view, setView] = useState(() => [...DEFAULT_VIEWPORT]);
-  const [graphState, setGraphState] = useState('idle');
+  const [boardState, setGraphState] = useState('idle');
   const [retry, setRetry] = useState(0);
   const [addMenuOpen, setAddMenuOpen] = useState(false);
   // A plotted point the student tapped: its coordinates show beside it.
@@ -363,6 +367,8 @@ export default function GraphingCalculatorPanel({
   const [selectedLine, setSelectedLine] = useState(null);
   const [selectedPoint, setSelectedPoint] = useState(null);
   const [boardSize, setBoardSize] = useState({ width: 0, height: 0 });
+  // Ready to be drawn on: not while the graph has no size, and again when it has one, so the lines are drawn then.
+  const graphState = boardState === 'ready' && !(boardSize.width > 0 && boardSize.height > 0) ? 'no-room' : boardState;
   const [windowDraft, setWindowDraft] = useState(null);
   const [windowError, setWindowError] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -585,7 +591,8 @@ export default function GraphingCalculatorPanel({
         pan: { enabled: true, needShift: false, needTwoFingers: false },
         zoom: { enabled: true, wheel: true, needShift: false, pinch: true, min: 0.0005, max: 5000 },
         keyboard: { enabled: false },
-        resize: { enabled: true, throttle: 100 },
+        // The panel tells the board its size (boardToDraw): JSXGraph's own watch drops the second of two quick changes.
+        resize: { enabled: false },
       });
       ['x', 'y'].forEach((key) => {
         markPlanePart(board.defaultAxes?.[key], 'axis');
@@ -657,10 +664,22 @@ export default function GraphingCalculatorPanel({
     };
   }, [open, available, retry]);
 
+  const boardToDraw = () => {
+    const board = boardRef.current;
+    const box = boardBoxRef.current;
+    if (!board || graphState !== 'ready' || !hasRoom(box)) return null;
+    // The board follows the box: another size, or none until now, is taken up before anything is drawn on it.
+    if (board.canvasWidth !== box.clientWidth || board.canvasHeight !== box.clientHeight) {
+      board.resizeContainer(box.clientWidth, box.clientHeight, true, true);
+      board.setBoundingBox(viewRef.current, false);
+    }
+    return board;
+  };
+
   // Draw every graphable line. JSXGraph is handed functions, never text.
   useEffect(() => {
-    const board = boardRef.current;
-    if (!board || graphState !== 'ready') return;
+    const board = boardToDraw();
+    if (!board) return;
     board.suspendUpdate();
     drawnRef.current.forEach((element) => {
       try { board.removeObject(element); } catch { /* already removed */ }
@@ -736,8 +755,8 @@ export default function GraphingCalculatorPanel({
   // The shaded side of each inequality, for the part of the plane on screen:
   // drawn again as the view moves, under the lines.
   useEffect(() => {
-    const board = boardRef.current;
-    if (!board || graphState !== 'ready') return;
+    const board = boardToDraw();
+    if (!board) return;
     board.suspendUpdate();
     regionsRef.current.forEach((element) => {
       try { board.removeObject(element); } catch { /* already removed */ }
@@ -759,8 +778,8 @@ export default function GraphingCalculatorPanel({
   // The selected line is drawn bolder, as on the test-day calculator.
   const selectedIndex = lines.findIndex((line) => line.id === selectedLine);
   useEffect(() => {
-    const board = boardRef.current;
-    if (!board || graphState !== 'ready') return;
+    const board = boardToDraw();
+    if (!board) return;
     board.suspendUpdate();
     drawnRef.current.forEach((graph) => {
       if (graph.mmLineIndex === undefined) return; // a plotted point
@@ -785,7 +804,7 @@ export default function GraphingCalculatorPanel({
 
   const applyView = useCallback((next) => {
     setView(next);
-    boardRef.current?.setBoundingBox(next, false);
+    if (hasRoom(boardBoxRef.current)) boardRef.current?.setBoundingBox(next, false);
   }, []);
 
   // The view for the graph's shape: the default one (x from −10 to 10, square
@@ -793,8 +812,10 @@ export default function GraphingCalculatorPanel({
   // scale when the graph changes size (the list hidden, the keys opened).
   useEffect(() => {
     const before = sizeRef.current;
-    sizeRef.current = boardSize;
     if (!(boardSize.width > 0) || !(boardSize.height > 0)) return;
+    // The last size with room: a graph that had none for a while comes back to the same scale.
+    sizeRef.current = boardSize;
+    boardToDraw();
     if (atHomeRef.current) applyView(homeViewport(boardSize));
     else if (before.width > 0 && before.height > 0) applyView(resizeViewport(viewRef.current, before, boardSize));
   // Only when the size changes: moving the view is not a reason to reset it.
@@ -831,8 +852,8 @@ export default function GraphingCalculatorPanel({
   const tracedY = tracedEntry && traceX !== null ? evaluateAt(tracedEntry, traceX) : null;
   const tracedColor = selectedIndex >= 0 ? tone(lines[selectedIndex]) : null;
   useEffect(() => {
-    const board = boardRef.current;
-    if (!board || graphState !== 'ready') return;
+    const board = boardToDraw();
+    if (!board) return;
     board.suspendUpdate();
     tracedRef.current.forEach((element) => {
       try { board.removeObject(element); } catch { /* already removed */ }
@@ -1577,16 +1598,16 @@ export default function GraphingCalculatorPanel({
                   ref={boardBoxRef}
                   role="img"
                   aria-label={graphDescription}
-                  data-graphing-board={graphState}
+                  data-graphing-board={boardState}
                   className="gc-board"
                   // Inline, so JSXGraph (which makes a box with no position of its own "relative") leaves it filling the frame.
                   style={{ position: 'absolute', inset: 0 }}
                   data-mm-plane=""
                 />
                 <span id={`${baseId}-board-keys`} hidden>Left and right arrow keys move a point along the selected line. Up and down arrow keys move the graph. Plus and minus zoom. Home is the default view.</span>
-                {graphState !== 'ready' && (
+                {boardState !== 'ready' && (
                   <div role="status" className="gc-board-note">
-                    {graphState === 'failed' ? (
+                    {boardState === 'failed' ? (
                       <div>
                         <p style={{ margin: '0 0 8px' }}>The graph could not load. Your lines and their tables still work.</p>
                         <button type="button" onClick={() => setRetry((count) => count + 1)} style={BUTTON}>Try again</button>
@@ -1650,7 +1671,7 @@ export default function GraphingCalculatorPanel({
                   </div>
                 )}
               </div>
-              {keyPoints && graphState === 'ready' && anyDrawn && (
+              {keyPoints && boardState === 'ready' && anyDrawn && (
                 <p className="gc-hint" data-graphing-point-hint="">
                   {pointHint(shown, selectedDraws ? selectedIndex : -1, points, { solutions })}
                 </p>

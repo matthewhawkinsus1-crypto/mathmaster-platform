@@ -139,7 +139,7 @@ export default function StudentNextAssignments({
             </thead>
             <tbody>
               {visibleEntries.map((row, index) => (
-                <tr key={row.assignmentId} className="svn-row" data-next-row={row.assignmentId}>
+                <tr key={row.assignmentId} className="svn-row" data-next-row={row.assignmentId} onClick={(event) => { if (!event.target.closest('button')) open(row); }}>
                   <th scope="row" className="svn-title">{row.title}</th>
                   <td className="svn-muted">{row.dueText}</td>
                   <td><NextChip chip={row.chip} /></td>
@@ -147,7 +147,7 @@ export default function StudentNextAssignments({
                   <td className="svn-num">{row.grade ? <NextGrade grade={row.grade} hidden={hidden} /> : <span className="svn-muted" aria-hidden="true">—</span>}</td>
                   <td className="svn-actions">
                     {row.action && (
-                      <button type="button" className={`svn-button svn-button--above${index === 0 && activeTab === NEXT_TAB.TO_DO && !across ? ' svn-button--primary' : ''}`} aria-label={`${row.action.label}: ${row.title}`} onClick={() => press(row)}>
+                      <button type="button" className={`svn-button${index === 0 && activeTab === NEXT_TAB.TO_DO && !across ? ' svn-button--primary' : ''}`} aria-label={`${row.action.label}: ${row.title}`} onClick={() => press(row)}>
                         {row.action.label}
                       </button>
                     )}

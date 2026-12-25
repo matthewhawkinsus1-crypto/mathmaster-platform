@@ -54,6 +54,12 @@ import {
 
 export const SECTION_RECOVERY_FIELD = 'sectionRecoveryByAssignment';
 export const RECOVERY_RECORD_SCHEMA_VERSION = 1;
+/**
+ * The server turns saved answers in within a minute or so of the close
+ * (sectionRecoveryTurnIn.mjs). For this long the student and the teacher read
+ * that it is being done; after it, that the original score stands.
+ */
+export const RECOVERY_TURN_IN_SETTLES_MS = 5 * 60 * 1000;
 
 export const RECOVERY_RECORD_STATUS = Object.freeze({
   PRACTICING: 'practicing',
@@ -470,6 +476,9 @@ export const applyRecoveryCompletion = ({
   policy = null,
   originalScore = null,
   originalAttempted = true,
+  // { closedAt } when the server turned the saved answers in as time ended
+  // (sectionRecoveryTurnIn.mjs); null when the student pressed Submit.
+  turnedIn = null,
   at = Date.now(),
 } = {}) => {
   const record = normalizeRecoveryRecord(rawRecord, section);
@@ -483,6 +492,11 @@ export const applyRecoveryCompletion = ({
   const settledHold = record.hold
     ? { holdHistory: [...list(record.holdHistory), archivedRecoveryHold(record)].slice(-HOLD_HISTORY_LIMIT) }
     : {};
+  // A later Submit (a replacement question, after an extension) is the student's own.
+  const how = turnedIn
+    ? { turnedInAtClose: { closedAt: iso(turnedIn.closedAt) } }
+    : record.turnedInAtClose ? { turnedInAtClose: null } : {};
+  const byTime = turnedIn ? 'Time ended, so the saved answers were turned in. ' : '';
   const byItem = new Map(list(results).map((entry) => [clean(entry?.itemId), entry]));
   // A replaced question's result stays exactly as it was: history.
   const stored = { ...record.results };
@@ -508,12 +522,13 @@ export const applyRecoveryCompletion = ({
 
   if (!evidence.sufficient) {
     const itemIds = [...evidence.unavailableItemIds, ...evidence.reviewItemIds];
-    const detail = `Held for review: ${HOLD_DETAIL[evidence.reason] || 'MathMaster could not grade this Recovery'} (`
+    const detail = `${byTime}Held for review: ${HOLD_DETAIL[evidence.reason] || 'MathMaster could not grade this Recovery'} (`
       + `${plural(evidence.gradedCount, 'question')} of ${evidence.plannedCount} graded). `
       + 'Nothing was scored as wrong; no Recovery score is recorded until a teacher resolves it.';
     return {
       record: {
         ...record,
+        ...how,
         status: RECOVERY_RECORD_STATUS.HELD,
         results: stored,
         rawScore: null,
@@ -549,12 +564,13 @@ export const applyRecoveryCompletion = ({
     policy,
   });
   const excluded = evidence.excludedItemIds.length;
-  const detail = excluded
+  const detail = byTime + (excluded
     ? `${state.reason} ${plural(excluded, 'question')} MathMaster could not grade ${excluded === 1 ? 'was' : 'were'} left out of the score.`
-    : state.reason;
+    : state.reason);
   return {
     record: {
       ...record,
+      ...how,
       status: RECOVERY_RECORD_STATUS.COMPLETED,
       results: stored,
       rawScore,

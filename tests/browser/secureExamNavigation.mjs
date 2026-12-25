@@ -860,6 +860,54 @@ const toolGoneJourney = async (context, device) => {
     check(after.panels.includes('referenceSheet'), satLabel('Escape on the pause screen leaves the reference sheet open behind it'), JSON.stringify(after));
     check(!sat.errors.length, satLabel('no console errors'), sat.errors.slice(0, 3).join(' | '));
     await sat.page.close();
+
+    // A small phone held sideways: the toolbar and the keypad leave the graph no height. Drawing a line there threw,
+    // and the error page took the question, the timer and Submit. The Test stays, and the line is drawn once the
+    // phone is turned. (Every size, and the lesson: graphingCalculatorNoRoom.mjs.)
+    const flat = await openPage(context, 'toolGone', device);
+    const flatLabel = (name) => `${device.id} toolGone sideways ${name}`;
+    const graph = () => flat.page.evaluate(() => ({
+      timer: Boolean(document.querySelector('[data-secure-exam-header]')),
+      height: Math.round(document.querySelector('.gc-graph')?.getBoundingClientRect().height ?? -1),
+      lines: document.querySelectorAll('.gc-graph [data-mm-plane-part="line"]').length,
+      typed: document.querySelector('.gc-row input')?.value ?? null,
+      ...(() => {
+        // The drawing's size against its box, and how steep y=x is on the screen (1 is right).
+        const [box, path] = [document.querySelector('.gc-board'), document.querySelector('.gc-graph [data-mm-plane-part="line"]')];
+        if (!path?.getTotalLength) return {};
+        const drawn = box.querySelector('svg').getBoundingClientRect();
+        const [first, last] = [path.getPointAtLength(0), path.getPointAtLength(path.getTotalLength())];
+        return { off: Math.max(Math.abs(drawn.width - box.clientWidth), Math.abs(drawn.height - box.clientHeight)), steep: Math.round((100 * (first.y - last.y)) / (last.x - first.x)) / 100 };
+      })(),
+    }));
+    await flat.page.setViewportSize({ width: 667, height: 375 });
+    await start(flat.page);
+    await flat.page.locator('[data-secure-exam-header] [data-graphing-calculator-launcher]').click();
+    await flat.page.locator('[data-graphing-board="ready"]').waitFor({ state: 'attached', timeout: 15000 });
+    await flat.page.waitForTimeout(400);
+    await flat.page.keyboard.type('y=x');
+    await flat.page.waitForTimeout(1200);
+    let seen = await graph();
+    check(seen.timer && seen.typed === 'y=x', flatLabel('a line typed with no room for the graph: the Test stays'), JSON.stringify(seen));
+    await flat.page.setViewportSize({ width: device.width, height: device.height });
+    await flat.page.waitForTimeout(1200);
+    seen = await graph();
+    check(seen.timer && seen.height > 0 && seen.lines === 1 && seen.typed === 'y=x', flatLabel('turned upright, the line is drawn'), JSON.stringify(seen));
+    check(seen.off < 1 && Math.abs(seen.steep - 1) < 0.05, flatLabel('turned upright, the graph is drawn for its own size, y=x as steep as it is'), JSON.stringify(seen));
+    // Upright on a small phone the keys and the graph left the list no room: the line being typed was out of sight.
+    for (const [width, height] of [[360, 740], [375, 667], [360, 640]]) {
+      await flat.page.setViewportSize({ width, height });
+      await flat.page.waitForTimeout(700);
+      const line = await flat.page.evaluate(() => {
+        const row = document.querySelector('.gc-row');
+        const { left, top, bottom, width: wide } = row.getBoundingClientRect();
+        const spots = Array.from({ length: 9 }, (_, at) => top + 2 + (at * (bottom - top - 4)) / 8);
+        return { seen: spots.filter((y) => row.contains(document.elementFromPoint(left + wide / 2, y))).length, of: spots.length, keys: Boolean(document.querySelector('.gc-keys')), graph: document.querySelector('.gc-graph').clientHeight };
+      });
+      check(line.keys && line.seen === line.of && line.graph > 0, `${device.id} toolGone ${width} x ${height} the line being typed is in sight above the keys, and some of the graph`, JSON.stringify(line));
+    }
+    check(!flat.errors.length, flatLabel('no console errors'), flat.errors.slice(0, 3).join(' | '));
+    await flat.page.close();
   }
 };
 

@@ -168,6 +168,32 @@ test('a correction on a past day is stored under that day, with the mark that da
   assert.deepEqual([recorded[0].studentId, recorded[0].classId, recorded[0].evidence.mark, recorded[0].evidence.priorMark], ['s1', 'c3', 'present', 'absent']);
 });
 
+test('a day to come takes no marks, however the day box was given it', async (t) => {
+  const loader = await startAppModuleLoader({ components: true });
+  t.after(() => loader.close());
+  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
+  const ClassAttendance = (await loader.ssrLoadModule('/src/components/teacher/next/ClassAttendance.jsx')).default;
+  const rulesFor = (await loader.ssrLoadModule('/src/components/teacher/AttendanceHistoryPanel.jsx')).classAttendanceRules;
+  const listeners = [];
+  const view = mount(ClassAttendance, {
+    rulesFor, db: {}, classes: CLASSES, allStudents: STUDENTS, classSchedule: SCHEDULE, teacherEmail: TEACHER, nowValue: NOW,
+    onRecordCorrection: async () => {}, subscribe: (options) => { listeners.push(options); return () => {}; },
+    nv: { activeClass: { classId: 'c3' }, setProfileDrawerStudentId: () => {} },
+  });
+  const choose = (value) => { findElement(view.output, (node) => node.type === 'input' && node.props.type === 'date').props.onChange({ target: { value } }); listeners.at(-1).onChange([]); };
+  const marks = () => /Adler/.test(text(view.output));
+  // The box's `max` does not stop a typed day, or an iPhone's picker. 2026-12-10 is a Thursday the class meets.
+  choose('2026-12-10');
+  assert.equal(marks(), false, 'no student to mark tomorrow');
+  assert.match(text(view.output), /This day has not come yet\./);
+  choose('2026-12-08');
+  assert.equal(marks(), true, 'a past day is as it was');
+  choose('2026-12-05');
+  assert.match(text(view.output), /This class does not meet on /);
+  choose('');
+  assert.equal(marks(), true, 'cleared: today');
+});
+
 test('"Shorten it" ends the extension on the day the corrected mark earns: the review is recorded, then the shorter cutoff is sent', async (t) => {
   const loader = await startAppModuleLoader({ components: true });
   const sent = [];

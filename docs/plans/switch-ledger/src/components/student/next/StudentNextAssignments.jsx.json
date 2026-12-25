@@ -3,5 +3,7 @@
 {"key":"4d1a343a4ff9500f","at":"+34","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
 {"key":"6226f531cf87b9d2","at":"+32","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
 {"key":"b59c47167048e0b2","at":"+7","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
-{"key":"d09cc84bae674700","at":"+56,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
+{"key":"b9fc811010f3451c","at":"+148","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"},
+{"key":"d09cc84bae674700","at":"+56,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+{"key":"eef9bcde09c6696d","at":"+140","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"}
 ]

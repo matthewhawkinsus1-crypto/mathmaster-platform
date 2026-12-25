@@ -6,6 +6,7 @@
 // A press is the handler React put on the element, called as the browser would.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { installMinimalDom } from './helpers/minimalDom.mjs';
@@ -349,4 +350,27 @@ test('the new screen is drawn only while the frame is on the page; without it th
   await today.prefetch();
   delete html.dataset.studentView;
   assert.deepEqual(fetched, ['today', 'today', 'new']);
+});
+
+test('a press anywhere on a laptop row opens that row\'s page, and no button is stretched over a table row (Safari)', async () => {
+  const List = await load('StudentNextAssignments');
+  await mounted(async ({ container, draw, press }) => {
+    const calls = [];
+    await draw(React.createElement(List, { dashboard: { ...week.dashboard, nowValue: NOW }, gradeCenter: week.gradeCenter, studentId: 'row', next: nextFor(), onOpenResult: (id) => calls.push(id), onContinue: () => calls.push('continue') }));
+    const row = (id) => find(container, has('data-next-row', id))[0];
+    assert.equal(row('due-today').localName, 'tr');
+    const on = (nearestButton) => ({ target: { closest: (selector) => { assert.equal(selector, 'button'); return nearestButton; } } });
+    await press(row('due-today'), on(null));
+    await press(row('actionable'), on(null));
+    assert.deepEqual(calls, ['due-today', 'actionable'], 'each row opens its own page');
+    // A button in the row has its own press, which comes up through the row as well: the row leaves it alone.
+    await press(row('due-today'), on({}));
+    assert.deepEqual(calls, ['due-today', 'actionable']);
+  });
+  // Safari has long drawn no box for "position: relative" on a <tr> (WebKit bug 240961), so what is placed inside a row
+  // is placed on the page: the last row's button lay over every tab, field and row. Nothing in this table may rely on it.
+  const css = fs.readFileSync(path.join(root, 'src/components/student/next/studentNextScreens.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector.trim(), body }));
+  const placed = rules.filter(({ selector, body }) => /svn-(row|table|button|actions|title)/.test(selector) && /position:\s*(relative|absolute)/.test(body));
+  assert.deepEqual(placed.map(({ selector }) => selector), []);
 });
