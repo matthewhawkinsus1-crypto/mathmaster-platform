@@ -1,5 +1,7 @@
 # LETTER-ALONE-FINISHES (fix B)
 
+> **OWNER-GATED. On main `bbd2fce5a9fd` (25 December) both files apply as they are,** same sha256, ledger exit 0 on each and over both in one step: trees `3da6e44c72ec`, `fc48cf5e9e0d`. The owner's question: "An equation counts as solved only when the letter stands alone. So w + 0 = 5, w/1 = 5, −(−w) = 5 and 1·w = 5 are not finished yet. Yes or no." Runs and the written option for 1·w: the status page, `docs/handoffs/lanes/solver-anywhere-design.md`.
+
 > **On the firm base `0ebb7031917e` (tree `62ee00308b54`, 24 December) both files apply as they are,** same sha256, ledger exit 0: trees `2810bf5eb888`, `3956f3cce425`; own tests and the order test 80 of 80. No long run there.
 
 > **On main `8397800f19fe` (#988, 24 December) both files apply as they are,** same sha256, ledger exit 0: trees `8ce66cb1f13c`, `56400cbdfecd`; on the thirteen there `4d3cf1593b42`, `17073ab3cfff`. Runs: `../restack-8397800f/README.md`.

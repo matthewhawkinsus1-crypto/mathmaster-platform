@@ -1,0 +1,179 @@
+diff --git a/functions/shared/algebra/algebraAstEngine.mjs b/functions/shared/algebra/algebraAstEngine.mjs
+index 0a06b309dd76bce9a4359b431a67d9a9889cf6b9..f447bc83f7af8cac1187afc8375bbfc42730b06e 100644
+--- a/functions/shared/algebra/algebraAstEngine.mjs
++++ b/functions/shared/algebra/algebraAstEngine.mjs
+@@ -846,14 +846,24 @@ const expressionIsVariable = (expression, variable) => {
+ };
+ const containsVariable = (expression, variable) => symbolsIn(expression).includes(variable);
+ /*
+- * THE LETTER ALONE, AS WRITTEN: w, or w in brackets. A side that only
+- * SIMPLIFIES to the letter (3w − 2w, (−3x + 5x)/2) is not the letter alone, so
+- * the equation is not finished there: the board said "isolated" over it and it
+- * was marked right. The other side is as it was: w = −9 − 16 is finished.
++ * THE LETTER ALONE, AS WRITTEN: w, w in brackets, or 1 times w, which the
++ * board itself writes when a one-over fraction is cleared: (1/2)w times 2 is
++ * (1)*(w). A side that only SIMPLIFIES to the letter (3w − 2w, w/1, w + 0) is
++ * not the letter alone, so the equation is not finished there: the board said
++ * "isolated" over it and it was marked right. The other side is as it was:
++ * w = −9 − 16 is finished.
+  */
++const isLetterOrOneTimesIt = (rawNode, variable) => {
++  const node = unwrapExpressionParens(rawNode);
++  if (node?.type === 'SymbolNode') return node.name === variable;
++  if (node?.type !== 'OperatorNode' || node.fn !== 'multiply' || node.args.length !== 2) return false;
++  const isOne = (part) => { const inner = unwrapExpressionParens(part); return inner?.type === 'ConstantNode' && Number(inner.value) === 1; };
++  const [first, second] = node.args;
++  return (isOne(first) && isLetterOrOneTimesIt(second, variable)) || (isOne(second) && isLetterOrOneTimesIt(first, variable));
++};
+ const isVariableAlone = (expression, variable) => {
+   try {
+-    return unwrapExpressionParens(parse(String(expression))).toString() === variable;
++    return isLetterOrOneTimesIt(parse(String(expression)), variable);
+   } catch {
+     return false;
+   }
+diff --git a/functions/shared/solverRaceEquivalence.mjs b/functions/shared/solverRaceEquivalence.mjs
+index ec23c19226e14dde50a8bc748562e563d55bc8b1..5e47adfab1ded15a1db08394a5cf83aa712c377b 100644
+--- a/functions/shared/solverRaceEquivalence.mjs
++++ b/functions/shared/solverRaceEquivalence.mjs
+@@ -389,7 +389,25 @@ const foldNumericArithmetic = (relation) => String(relation ?? '').split(/(\s+(?
+  */
+ const readSentRelation = (value) => latexToExpression(value);
+ 
+-export const gradeSolverRaceRelation = ({ family, expected, variable = 'x', actual: submitted }) => {
++/*
++ * 1 TIMES THE LETTER IS THE LETTER. The board writes that 1 itself: 2x = 8 times 1/2 is (1)(x) = (1/2)(8), and it calls
++ * the equation finished there (isSolvedEquation) and sends it. Only the side that is the letter and ones is read so;
++ * w/1, w + 0 and 2x are not, a relation with no such side is returned as it came, and the other side is judged as before.
++ */
++const isOneTimesLetter = (side, variable) => {
++  const text = String(side).replace(/\\left|\\right/g, '').replace(/\\cdot|\\times/g, '*');
++  const factors = (text.match(/[A-Za-z]\w*|\d+(?:\.\d+)?|\S/g) || []).filter((token) => !['(', ')', '*'].includes(token));
++  return factors.length > 1 && factors.filter((token) => token === variable).length === 1
++    && factors.every((token) => token === variable || Number(token) === 1);
++};
++const readOneTimesLetter = (relation, variable) => {
++  const sides = splitEquationSides(relation);
++  if (!sides || ![sides.left, sides.right].some((side) => isOneTimesLetter(side, variable))) return relation;
++  return [sides.left, sides.right].map((side) => (isOneTimesLetter(side, variable) ? variable : side)).join(' = ');
++};
++
++export const gradeSolverRaceRelation = ({ family, expected, variable = 'x', actual: sent }) => {
++  const submitted = ['linearEquation', 'literalEquation'].includes(family) ? readOneTimesLetter(sent, variable) : sent;
+   const actual = family === 'literalEquation' ? submitted : foldNumericArithmetic(readSentRelation(submitted));
+   if (family === 'linearEquation') {
+     return sameNumericSet(equationSolutions(actual, variable), equationSolutions(expected, variable));
+diff --git a/tests/platform/letterAloneFinishes.test.mjs b/tests/platform/letterAloneFinishes.test.mjs
+index f7ddf549843b913fc60fcb153b093c7bb06d1e5b..b479857231c5f9cb8f04916d3628dd1cef4ea2f3 100644
+--- a/tests/platform/letterAloneFinishes.test.mjs
++++ b/tests/platform/letterAloneFinishes.test.mjs
+@@ -1,11 +1,12 @@
+ // THE LETTER ALONE FINISHES AN EQUATION; A SIDE THAT ONLY SIMPLIFIES TO IT DOES NOT. **This changes marks.**
+ //
+ // Before, 3w − 2w = −9 − 16 was finished work and marked right, because the left side simplifies to w. Now it is not
+-// finished until w stands alone as written (brackets aside): 1w, w/1, w + 0 and −(−w) do not finish it either.
+-// w = −9 − 16 is finished, as before. Held here:
++// finished until w stands alone as written (brackets aside): w/1, w + 0 and −(−w) do not finish it either.
++// 1 times w does, as before: the board writes that 1 itself. So is w = −9 − 16 finished, as before. Held here:
+ //   - exactly which boards stop counting, over every built-in lesson question;
+ //   - in a Solver Race the board and the race's own marker agree, which they did not;
+ //   - formulas too: the letter must stand alone there as well, and no built-in lesson solves one;
++//   - 1 times the letter is finished on the board and right in a race, and no other form with a 1 in it is;
+ //   - none is a trap: the side can be simplified to the letter there, and the equation is then marked right;
+ //   - the board says what is left;
+ //   - forward only: a stored attempt is never re-marked, and no regrade lowers it.
+@@ -26,6 +27,7 @@ import { buildToolResponse } from '../../functions/shared/serverGrading/toolResp
+ import { buildIngestedAttempt, buildSubmissionEnvelope } from '../../functions/shared/submissionIngestion.mjs';
+ import { correctedGradeFromReplay, effectiveQuestionScore, replayStoredResponse } from '../../functions/shared/responseInspector.mjs';
+ import { resolveFamilyPreviewInstance } from '../../functions/shared/questionFamilyInstance.mjs';
++import { gradeSolverRaceRelation } from '../../functions/shared/solverRaceEquivalence.mjs';
+ import { SOLVER_RACE_CATALOG, generateSolverRaceQuestion } from '../../functions/shared/solverRace.mjs';
+ import { SKIP, planUpwardRegrade } from '../../scripts/lib/upwardRegrade.mjs';
+ import { shouldAutoSubmitWhenSolved } from '../../src/platform/interaction/autoSubmitWhenSolved.js';
+@@ -145,10 +147,10 @@ const finishedBoards = (question, finished) => {
+   }).filter((equation) => finished(equation));
+ };
+ 
+-/** Read off the board itself, apart from the words' own code: is a side the bare letter? */
++/** Read off the board itself, apart from the engine's own code: is a side the bare letter, or 1 times it? */
+ const letterStandsAlone = (equation) => {
+   const letter = equation.objective?.variable || equation.variable || 'x';
+-  return [equation.left, equation.right].some((side) => side.replaceAll('(', '').replaceAll(')', '').trim() === letter);
++  return [equation.left, equation.right].some((side) => [letter, `1 * ${letter}`].includes(side.replaceAll('(', '').replaceAll(')', '').trim()));
+ };
+ const markOf = (question, left, right) => {
+   const { part } = gradeEquationObjective(question, { equation: { left, right } });
+@@ -221,10 +223,36 @@ test('Solver Race: the board never calls solved, or sends by itself, what the ra
+   assert.ok(right >= 200, `${right} right boards sent`);
+ });
+ 
++test('Solver Race: 1 times the letter is finished on the board and right in the race; a wrong value, w/1 and 11x are not', () => {
++  const keep = (left, right, variable, operation, operand) => {
++    const move = makePendingMove({ equation: { left, right, variable, objective: { kind: 'isolate', variable } }, operation, operand });
++    return resolveEquationAfterKeepingMove(move, move.requiredCancellationSides);
++  };
++  const race = (family, expected, variable, sent) => gradeSolverRaceRelation({ family, expected, variable, actual: sent }) === true;
++  // The board writes the 1: 2x = 8 times 1/2 is (1)(x) = (1/2)(8).
++  for (const [family, left, right, operand, variable, expected, wrong] of [
++    ['linearEquation', '2*x', '8', '1/2', 'x', 'x = 4', 'x = 5'],
++    ['linearEquation', '8', '2*x', '1/2', 'x', 'x = 4', 'x = -4'],
++    ['linearEquation', '(1/5)*x', '2', '5', 'x', 'x = 10', 'x = 2'],
++    ['literalEquation', 'v', '5*u', '1/5', 'u', 'u = v/5', 'u = 5*v'],
++    ['literalEquation', 'v', 'p*u', '1/p', 'u', 'u = v/p', 'u = p*v'],
++  ]) {
++    const board = keep(left, right, variable, 'multiply', operand);
++    const name = `${left} = ${right} times ${operand}: ${board.left} = ${board.right}`;
++    assert.match(`${board.left}=${board.right}`, new RegExp(`\\(1\\) \\* \\(${variable}\\)`), name);
++    assert.equal(isSolvedEquation(board), true, name);
++    assert.equal(race(family, expected, variable, equationLatexOrText(board)), true, `${name}: right in the race`);
++    assert.equal(race(family, wrong, variable, equationLatexOrText(board)), false, `${name}: a wrong value is still wrong`);
++  }
++  for (const sent of ['1x = 4', '1*x = 4', 'x*1 = 4', '4 = 1\\cdot x', '\\left(1\\right)\\left( x\\right) = 4']) assert.equal(race('linearEquation', 'x = 4', 'x', sent), true, sent);
++  for (const sent of ['11x = 4', 'x1 = 4', '1/x = 4', 'x/1 = 4', 'x+0 = 4', '1-x = 4', '-1x = 4', '1*1 = 4', '(1)(x)(x) = 4', '2x = 8', '1x = 5']) assert.equal(race('linearEquation', 'x = 4', 'x', sent), false, sent);
++  assert.equal(race('linearInequality', 'x < 4', 'x', '1x < 4'), false, 'an inequality is judged as before');
++});
++
+ test('the rule, one by one', () => {
+   const at = (left, right, objective = {}) => ({ left, right, variable: 'w', objective: { kind: 'isolate', variable: 'w', ...objective } });
+-  for (const [left, right] of [['w', '-9-16'], ['(w)', '-25'], ['-25', 'w'], ['w', '(y - b)/m'], [' w ', '6/4']]) assert.equal(isSolvedEquation(at(left, right)), true, `${left} = ${right}`);
+-  for (const left of ['3w-2w', '(-3 w + 5 w)/(2)', 'w+0', '1*w', 'w/1', '-(-w)', '2w', '-w']) assert.equal(isSolvedEquation(at(left, '-25')), false, `${left} = -25`);
++  for (const [left, right] of [['w', '-9-16'], ['(w)', '-25'], ['-25', 'w'], ['w', '(y - b)/m'], [' w ', '6/4'], ['(1)*(w)', '10'], ['1*w', '-9-16'], ['w*1', '-25'], ['-25', '1w'], ['(1)*((1)*(w))', '3']]) assert.equal(isSolvedEquation(at(left, right)), true, `${left} = ${right}`);
++  for (const left of ['3w-2w', '(-3 w + 5 w)/(2)', 'w+0', 'w/1', '-(-w)', '(-1)*(-w)', '(2/2)*w', '1*w+0', '(1*w)/1', '1/w', '2w', '-w']) assert.equal(isSolvedEquation(at(left, '-25')), false, `${left} = -25`);
+   assert.equal(isSolvedEquation(at('5+w', 'w')), false, 'the letter alone on one side, and still on the other');
+   assert.equal(isSolvedEquation(at('3w-2w', '-25', { requireSimplifiedFinalForm: true })), false, 'final form asked: it was taken too');
+   assert.equal(isSolvedEquation(at('w', '-9-16', { requireSimplifiedFinalForm: true })), false, 'as before');
+@@ -234,13 +262,13 @@ test('the rule, one by one', () => {
+   assert.equal(says('(10*w - 5 w)/(5)', '-3'), 'w is not alone yet: the left side is (10w − 5w)/5. Use Simplify to finish that side.', 'written as the board writes it (a race writes 10*w)');
+   // As the board draws a placed move (it is stored with brackets round each term); brackets that mean something stay.
+   for (const [stored, shown] of [
+-    ['-(2 w) + (3 w)', '−2w + 3w'], ['(3 w) - (2 w)', '3w − 2w'], ['(w + 3) - (3)', 'w + 3 − 3'], ['(1)*(w)', '1w'], ['(w)/(1)', 'w/1'], ['(3 w)/(3)', '3w/3'],
++    ['-(2 w) + (3 w)', '−2w + 3w'], ['(3 w) - (2 w)', '3w − 2w'], ['(w + 3) - (3)', 'w + 3 − 3'], ['(w)/(1)', 'w/1'], ['(3 w)/(3)', '3w/3'],
+     ['-(-w)', '−(−w)'], ['(-1)*(-w)', '−1 · (−w)'], ['(b*w)/(b)', '(b · w)/b'], ['-((1/2)*w) + (3/2)*w', '−(1/2 · w) + 3/2 · w'],
+     ['(-4)*(-(1/4)w)', '−4 · (−(1/4) · w)'], ['(0) - (-(3*w/3))', '0 − (−(3w/3))'], ['(236000 w)/(236000)', '236000w/236000'], ['(0) + ((1/2)w + (1/2)w)', '0 + 1/2 · w + 1/2 · w'],
+   ]) assert.equal(says(stored, '-25'), `w is not alone yet: the left side is ${shown}. Use Simplify to finish that side.`, stored);
+   assert.match(says('3 w - 2 w', '6/4', { requireSimplifiedFinalForm: true }), /^w is not alone yet/, 'the letter first, then the number');
+   assert.match(says('w', '-50/8', { requireSimplifiedFinalForm: true }), /^w is isolated, but −50\/8 is not in simplified final form yet/, 'as before');
+-  for (const [left, right] of [['2w', '-50'], ['3w-2w', '2w'], ['w', '-25'], ['w', '-9-16']]) assert.equal(says(left, right), '', `${left} = ${right}: nothing to say`);
++  for (const [left, right] of [['2w', '-50'], ['3w-2w', '2w'], ['w', '-25'], ['w', '-9-16'], ['(1)*(w)', '10']]) assert.equal(says(left, right), '', `${left} = ${right}: nothing to say`);
+   for (const kind of ['slopeIntercept', 'factoredLinear']) assert.equal(says('2 w - w', '2 x + 3', { kind }), 'w is not alone yet: the left side is 2w − w. Use Simplify to finish that side.', `${kind}: told too`);
+   assert.equal(finalFormIssue({ left: '2 x + 3 y', right: '6', variable: 'x', objective: { kind: 'linearStandardForm', variables: ['x', 'y'] } }), null);
+   assert.equal(finalFormIssue({ left: '2 x - x', right: '5', variable: 'x', objective: { kind: 'linearStandardForm', variables: ['x'] } }), null, 'another target has its own finish');
+@@ -286,7 +314,7 @@ test('formulas: the letter must stand alone there too, each with a way on; no bu
+     ['P = 2*l + 2*w', 'w', [['subtract', '2*l'], ['divide', '2']]],
+     ['F = (9/5)*C + 32', 'C', [['subtract', '32'], ['multiply', '5'], ['divide', '9']]],
+   ]) assert.equal(stillCounts(formula(equation, letter), solve(formula(equation, letter), moves), equation), true, equation);
+-  // Clearing a one-over fraction leaves 1 · h, written by the board itself: finished before, one Simplify away now.
++  // Clearing a one-over fraction leaves 1 · h, written by the board itself: finished, as before.
+   for (const [equation, letter, moves] of [
+     ['A = (1/2)*b*h', 'h', [['multiply', '2'], ['divide', 'b']]],
+     ['V = (1/3)*pi*r^2*h', 'h', [['multiply', '3'], ['divide', 'pi*r^2']]],
+@@ -294,7 +322,8 @@ test('formulas: the letter must stand alone there too, each with a way on; no bu
+   ]) {
+     const board = solve(formula(equation, letter), moves);
+     assert.equal(finishedBefore(board), true, equation);
+-    assert.equal(stillCounts(formula(equation, letter), board, equation), false, equation);
++    assert.match(`${board.left}${board.right}`, /\(1\) \* \(/, `${equation}: the board writes the 1`);
++    assert.equal(stillCounts(formula(equation, letter), board, equation), true, equation);
+   }
+   // As older pages could leave it: d/r = (r t)/r.
+   assert.equal(stillCounts(formula('d = r*t', 't'), { ...parseEquationInput(formula('d = r*t', 't')), left: '(d) / (r)', right: '(r*t) / (r)' }, 'd = rt'), false);
