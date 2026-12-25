@@ -2,6 +2,22 @@
 
 Branch `claude/lane-walk-coordinator-admin`. A walk of `main` as an instructional coordinator and as a school administrator from another district, at 1366 x 768 and 390 x 844. Audit: audit one.
 
+## 25 December 2026, 21:19 UTC: an eighth patch, Administration's small confirmations
+
+`slice-patches/ADMINISTRATION-SAYS-WHAT-HAPPENED.patch`, sha256 `cdc1a208fc8fff65cb27a04a84ed291a53aa9fb4968301587228317b97c13723`. Base `92c7fee40ce24baabbc5dcf44386c213a37c425c` **with `TEACHER-ACCOUNTS-FIRST` on it: it lands after that one.** Tree after both `007bc986da69`. Rows 453 and part of 427. OWNER-GATED, not read by the audit, not READY.
+
+| | A person sees today | They would see |
+| --- | --- | --- |
+| "Save class", nothing changed | The student "was moved" | The button is pale until another class is chosen |
+| Delete, a class with no students | One press deletes it for good | It asks first ([picture](walk-coordinator-admin/10-administration-asks-and-waits.jpg)) |
+| The administrators' log | "student passcode reset" | "Student PIN reset" |
+
+- **Ran:** its own 3 tests pass; on the tree before it the file fails to load, so 0 pass. 253 platform tests that name a changed file pass. Ledger from the base over both exit 0; `switchLedger.test.mjs` 14 of 14; lint exit 0. First load by content: 0 bytes on all three pages.
+- **Seen at both sizes** in the demo school: the question, the class gone after a yes, "Save class" pale and then live. **Not seen:** the PIN line, which the demo's log does not hold; and a real save, which the demo cannot do.
+- **Browser jobs:** eight started. No existing check was edited. `main`'s own check presses Delete only on a class with students, which goes to the server as before.
+
+8. **Administration: may "Save class" wait until a class is chosen, may deleting an empty class ask first, and may the log say "PIN"?** I recommend yes.
+
 ## 25 December 2026, 21:13 UTC: all 12 browser jobs pass on the seven as they are now
 
 On tree `5fe0d76f1882` (the seven as pushed, on `3ddc815015ae`): 12 jobs asked, 12 ran, 12 passed, `polish-screens` among them; 106 commands, none failed. The seven also apply unchanged on `28507a816231`, where the second joined set stands now; no browser job has run there.

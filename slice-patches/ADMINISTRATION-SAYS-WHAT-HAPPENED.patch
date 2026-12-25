@@ -1,0 +1,181 @@
+diff --git a/docs/plans/switch-ledger/notes/administration-says-what-happened.md b/docs/plans/switch-ledger/notes/administration-says-what-happened.md
+new file mode 100644
+index 000000000..6f392b51f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/administration-says-what-happened.md
+@@ -0,0 +1,9 @@
++# Administration says what happened (lane: walk-coordinator-admin)
++
++Box **a**, a visible change with no switch. Row 453, and part of row 427, of the polish walk. For the owner's yes.
++
++- **Save class.** Pressed with nothing changed, it said the student "was moved". It can now be pressed only once another class is chosen.
++- **Delete, on a class with no students.** One press deleted it for good. It asks first now. A class with students is refused, as before.
++- **The log.** "student passcode reset" is "Student PIN reset", as the button says; "sis student id set" is "District ID set". The stored log does not change.
++
++Held by `tests/platform/administrationSaysWhatHappened.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+index 55bea19c9..84da50694 100644
+--- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -3,12 +3,15 @@
+ {"key":"164e5be934793a54","at":"+354,4","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+ {"key":"192a340aa3f90145","at":"+20","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."},
+ {"key":"2779dfa281c83089","at":"+322","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"307cfc4b35049c40","at":"+580,2","box":"a","what":"Administration: Save class waits for a change, an empty class asks before it is deleted, the log says PIN; for the owner's yes (notes/administration-says-what-happened.md)"},
+ {"key":"3bb8820e583ebe4d","at":"+296","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
+ {"key":"42573bf5e308dd05","at":"+317","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"46775b090642cd8c","at":"+596,2","box":"a","what":"Teacher accounts says what a listed teacher sees, in the owner's words (Q421, Q425)"},
+ {"key":"477bb28a2889dd44","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"4968c931c38a31ac","at":"+689","box":"a","what":"Administration: Save class waits for a change, an empty class asks before it is deleted, the log says PIN; for the owner's yes (notes/administration-says-what-happened.md)"},
+ {"key":"4f7e5de7384c1383","at":"+21","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"51fcb76dfba61666","at":"+349","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
++{"key":"5db7ff58bf6030e0","at":"+93,6","box":"a","what":"Administration: Save class waits for a change, an empty class asks before it is deleted, the log says PIN; for the owner's yes (notes/administration-says-what-happened.md)"},
+ {"key":"6f828e4a7a90df9c","at":"+419,2","box":"a","what":"An empty roster is not called a failed search, for the owner's yes (notes/no-search-no-match.md)"},
+ {"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"86810f083a417b6b","at":"+287","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+index fb238fc3b..69320d7c4 100644
+--- a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
++++ b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+@@ -1,9 +1,11 @@
+ [
+ {"key":"187e27b80a0eba5a","at":"+501","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"},
++{"key":"26bfe3507f687c56","at":"+450,4","box":"a","what":"Administration: Save class waits for a change, an empty class asks before it is deleted, the log says PIN; for the owner's yes (notes/administration-says-what-happened.md)"},
+ {"key":"2cbb4b44d9f63ec7","at":"+127,11","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"3181542585aec80f","at":"+3,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"39414881003b9382","at":"+8","box":"a","what":"The administration checks name the right next step (polish walk row 472); waits for the owner's yes; notes/administration-checks-name-the-next-step.md"},
+ {"key":"39d02beab859cbc5","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"4879322ba0d8a075","at":"+3","box":"a","what":"Administration: Save class waits for a change, an empty class asks before it is deleted, the log says PIN; for the owner's yes (notes/administration-says-what-happened.md)"},
+ {"key":"49942c0d11732813","at":"+383","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"},
+ {"key":"9e68a938c90bb53a","at":"+72,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"a506d94738eb1bae","at":"+248","box":"a","what":"The administration checks name the right next step (polish walk row 472); waits for the owner's yes; notes/administration-checks-name-the-next-step.md"},
+diff --git a/docs/plans/switch-ledger/src/platform/admin/classTwin.js.json b/docs/plans/switch-ledger/src/platform/admin/classTwin.js.json
+index bd10429d3..a076c5952 100644
+--- a/docs/plans/switch-ledger/src/platform/admin/classTwin.js.json
++++ b/docs/plans/switch-ledger/src/platform/admin/classTwin.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"0438e624d3408169","at":"+1,19 (added)","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"}
++{"key":"0438e624d3408169","at":"+1,19 (added)","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
++{"key":"e1e3d5d1904eebb1","at":"+20,7","box":"a","what":"Administration: Save class waits for a change, an empty class asks before it is deleted, the log says PIN; for the owner's yes (notes/administration-says-what-happened.md)"}
+ ]
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index 47c26271e..1d59cbca0 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -90,6 +90,12 @@ const pill = (background, color) => ({
+ // nameMissing; an older server row without that flag is resolved here.
+ const isNameMissing = (student) => student?.nameMissing === true || !hasStudentName(student);
+ 
++/** An audit log action as the buttons say it: the log stores 'student_passcode_reset', the button says "Reset PIN". */
++const auditActionWords = (action) => {
++  const words = String(action || '').replaceAll('_', ' ').replace(/\bpasscode\b/g, 'PIN').replace(/\bsis student id\b/g, 'district ID');
++  return words.charAt(0).toUpperCase() + words.slice(1);
++};
++
+ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStudentIdentityChanged = null }) {
+   const [access, setAccess] = useState({ students: [], classes: [], teachers: [], bootstrapTeachers: [], authority: {} });
+   const [codes, setCodes] = useState([]);
+@@ -576,7 +582,8 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+ 
+                 {adminMode && isRootAdmin && <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'end', flex: '1 1 390px' }}>
+                   <label style={{ fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text-muted)', flex: '1 1 250px' }}>CLASS<select value={assignmentDraft.classId} onChange={(event) => setAssignmentDrafts((current) => ({ ...current, [student.studentId]: { classId: event.target.value } }))} style={{ ...inputStyle, display: 'block', width: '100%', marginTop: 3, minHeight: 36, fontSize: 'calc(12 * var(--mm-px))' }}><option value="">No class</option>{activeClasses.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name} · {entry.period}{entry.teacherOfRecord ? ` · ${entry.teacherOfRecord}` : ''}</option>)}</select></label>
+-                  <button type="button" disabled={assigning} onClick={() => runAction(`assign:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId: assignmentDraft.classId }), () => { const target = activeClasses.find((entry) => entry.classId === assignmentDraft.classId); return `${studentLabel} was ${target ? `moved to ${target.name}` : 'removed from their class'}.`; })} style={{ ...quietButton, minHeight: 36, color: 'var(--mm-primary-text)', opacity: assigning ? 0.6 : 1 }}>{assigning ? 'Saving…' : 'Save class'}</button>
++                  {/* With nothing chosen there is nothing to save, and "was moved" would not be true. */}
++                  <button type="button" disabled={assigning || assignmentDraft.classId === (student.classId || '')} onClick={() => runAction(`assign:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId: assignmentDraft.classId }), () => { const target = activeClasses.find((entry) => entry.classId === assignmentDraft.classId); return `${studentLabel} was ${target ? `moved to ${target.name}` : 'removed from their class'}.`; })} style={{ ...quietButton, minHeight: 36, color: 'var(--mm-primary-text)', ...(assigning || assignmentDraft.classId === (student.classId || '') ? { opacity: 0.6, cursor: 'default' } : {}) }}>{assigning ? 'Saving…' : 'Save class'}</button>
+                 </div>}
+ 
+                 <div style={{ display: 'flex', alignItems: 'center', gap: '9px', flexWrap: 'wrap' }}>
+@@ -684,7 +691,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+       {adminMode && isRootAdmin && <section style={card}>
+         <h3 style={{ margin: '0 0 6px' }}>Administrative audit log</h3>
+         <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>Recent privileged account-management actions. Student erasure receipts do not retain deleted instructional data.</p>
+-        {auditEvents.length === 0 ? <p style={{ color: 'var(--mm-text-muted)' }}>No administrative actions recorded yet.</p> : <div role="region" aria-label="Administrative audit log entries" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(12 * var(--mm-px))' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 9 }}>When</th><th style={{ textAlign: 'left' }}>Actor</th><th style={{ textAlign: 'left' }}>Action</th><th style={{ textAlign: 'left' }}>Target / receipt</th></tr></thead><tbody>{auditEvents.map((event) => <tr key={event.id} style={{ borderBottom: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 9 }}>{event.createdAt ? new Date(event.createdAt).toLocaleString() : '—'}</td><td>{event.actorEmail || '—'}</td><td>{String(event.action || '').replaceAll('_', ' ')}</td><td>{event.target || '—'}</td></tr>)}</tbody></table></div>}
++        {auditEvents.length === 0 ? <p style={{ color: 'var(--mm-text-muted)' }}>No administrative actions recorded yet.</p> : <div role="region" aria-label="Administrative audit log entries" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(12 * var(--mm-px))' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 9 }}>When</th><th style={{ textAlign: 'left' }}>Actor</th><th style={{ textAlign: 'left' }}>Action</th><th style={{ textAlign: 'left' }}>Target / receipt</th></tr></thead><tbody>{auditEvents.map((event) => <tr key={event.id} style={{ borderBottom: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 9 }}>{event.createdAt ? new Date(event.createdAt).toLocaleString() : '—'}</td><td>{event.actorEmail || '—'}</td><td>{auditActionWords(event.action)}</td><td>{event.target || '—'}</td></tr>)}</tbody></table></div>}
+       </section>}
+ 
+       {combineTarget && adminMode && isRootAdmin && (
+diff --git a/src/components/admin/ClassesAdmin.jsx b/src/components/admin/ClassesAdmin.jsx
+index e5f4369de..58f1d757c 100644
+--- a/src/components/admin/ClassesAdmin.jsx
++++ b/src/components/admin/ClassesAdmin.jsx
+@@ -1,6 +1,6 @@
+ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+ import { describeAuthError, teacherAdmin } from '../../auth/authService';
+-import { classTwin, classTwinQuestion } from '../../platform/admin/classTwin.js';
++import { classTwin, classTwinQuestion, deleteClassQuestion } from '../../platform/admin/classTwin.js';
+ import { useToast } from '../../ui/Toast.jsx';
+ import { compareStudentsByName, formatStudentLabel, formatStudentName, studentIdentityIndexFor } from '../../platform/studentName';
+ import {
+@@ -446,7 +446,10 @@ export default function ClassesAdmin() {
+                     {archived
+                       ? <button type="button" style={quiet} disabled={busy === `status:${entry.classId}`} onClick={() => run(`status:${entry.classId}`, () => teacherAdmin.setClassStatus(entry.classId, 'restore'), `${entry.name} restored.`)}>Restore</button>
+                       : <button type="button" style={quiet} disabled={busy === `status:${entry.classId}`} onClick={() => run(`status:${entry.classId}`, () => teacherAdmin.setClassStatus(entry.classId, 'archive'), `${entry.name} archived. Its roster and history are kept.`)}>Archive</button>}
+-                    <button type="button" style={danger} disabled={busy === `status:${entry.classId}`} onClick={() => run(`status:${entry.classId}`, () => teacherAdmin.setClassStatus(entry.classId, 'delete'), `${entry.name} deleted.`)}>Delete</button>
++                    <button type="button" style={danger} disabled={busy === `status:${entry.classId}`} onClick={async () => {
++                      if (!count && !(await confirm(deleteClassQuestion(entry.name)))) return;
++                      run(`status:${entry.classId}`, () => teacherAdmin.setClassStatus(entry.classId, 'delete'), `${entry.name} deleted.`);
++                    }}>Delete</button>
+                   </div>
+                 </div>
+ 
+diff --git a/src/platform/admin/classTwin.js b/src/platform/admin/classTwin.js
+index c5ff1c560..e0a7be2c1 100644
+--- a/src/platform/admin/classTwin.js
++++ b/src/platform/admin/classTwin.js
+@@ -17,3 +17,10 @@ export const classTwinQuestion = (twin) => ({
+   message: `“${twin.name}” is already here in ${twin.period || 'no period'}, ${twin.teacherOfRecord ? `taught by ${twin.teacherOfRecord}` : 'with no teacher yet'}. Save a second class with the same name and period?`,
+   confirmLabel: 'Save a second class',
+ });
++
++/** What is asked before an empty class is deleted. A class with students is refused by the server, so it is not asked about. */
++export const deleteClassQuestion = (name) => ({
++  title: `Delete ${name}?`,
++  message: 'It has no students. A deleted class cannot be brought back. To keep it for later, use Archive.',
++  confirmLabel: 'Delete class',
++});
+diff --git a/tests/platform/administrationSaysWhatHappened.test.mjs b/tests/platform/administrationSaysWhatHappened.test.mjs
+new file mode 100644
+index 000000000..c32f1e85f
+--- /dev/null
++++ b/tests/platform/administrationSaysWhatHappened.test.mjs
+@@ -0,0 +1,39 @@
++// ADMINISTRATION SAYS WHAT HAPPENED (docs/plans/switch-ledger/notes/administration-says-what-happened.md).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { deleteClassQuestion } from '../../src/platform/admin/classTwin.js';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const source = (path) => executableSource(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'));
++
++test('"Save class" waits for a choice: with the student\'s own class still chosen it cannot be pressed', () => {
++  const page = source('src/SignInAccess.jsx');
++  const at = page.indexOf('teacherAdmin.setStudentClass(');
++  const button = page.slice(page.lastIndexOf('<button', at), at);
++  const disabled = /disabled=\{(.+?)\} onClick/.exec(button)[1];
++  const off = new Function('assigning', 'assignmentDraft', 'student', `return ${disabled};`);
++  assert.equal(off(false, { classId: 'c1' }, { classId: 'c1' }), true);
++  assert.equal(off(false, { classId: '' }, {}), true, 'no class, and none chosen');
++  assert.equal(off(false, { classId: 'c2' }, { classId: 'c1' }), false);
++  assert.equal(off(false, { classId: '' }, { classId: 'c1' }), false, 'taking a student out of a class is a change');
++});
++
++test('an empty class is deleted only after a yes; a class with students goes to the server, which refuses it', () => {
++  const page = source('src/components/admin/ClassesAdmin.jsx');
++  const at = page.indexOf("teacherAdmin.setClassStatus(entry.classId, 'delete')");
++  assert.match(page.slice(page.lastIndexOf('<button', at), at), /if \(!count && !\(await confirm\(deleteClassQuestion\(entry\.name\)\)\)\) return;/);
++  assert.equal(deleteClassQuestion('Geometry — Period 2').title, 'Delete Geometry — Period 2?');
++  assert.match(deleteClassQuestion('x').message, /cannot be brought back/);
++});
++
++test('the log uses the buttons\' words: PIN and district ID', () => {
++  const page = source('src/SignInAccess.jsx');
++  const from = page.indexOf('const auditActionWords');
++  const auditActionWords = new Function(`${page.slice(from, page.indexOf('export default function SignInAccess('))} return auditActionWords;`)();
++  assert.equal(auditActionWords('student_passcode_reset'), 'Student PIN reset');
++  assert.equal(auditActionWords('sis_student_id_set'), 'District ID set');
++  assert.equal(auditActionWords('class_archived'), 'Class archived');
++  assert.equal(auditActionWords(undefined), '');
++  assert.match(page, /<td>\{auditActionWords\(event\.action\)\}<\/td>/);
++});
