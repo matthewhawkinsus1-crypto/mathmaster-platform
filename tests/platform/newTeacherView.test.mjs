@@ -22,8 +22,11 @@ import {
   NEW_VIEW_TABS, PHONE_BAR_PLACES, TEACHER_PLACES, findScreens, isTestClass, landingTabFor, orderClassesForChooser, placeForTab, rememberTab,
 } from '../../src/platform/teacher/nextView/teacherPlaces.js';
 import {
-  NEEDS_YOU_KIND, NOT_STARTED_GRACE_MS, ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, roomRowsFor,
+  NEEDS_YOU_KIND, ROOM_FILTER, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, gradingWaiting, roomRowsFor,
 } from '../../src/platform/teacher/nextView/homeModel.js';
+import { LIVE_SEVERITY, summarizeLiveClass } from '../../src/livePresence.js';
+import { NOT_STARTED_GRACE_MS, calmWhenNothingOpen, liveRoomCounts } from '../../src/platform/teacher/liveAttendance.js';
+import { getPeriodWindow } from '../../src/assignmentLifecycle.js';
 import { WAITING, waitingQuestionsReport } from '../../src/platform/supports/waitingQuestions.js';
 import {
   markSupportEventsRead, noteSupportEventsReadFailed, noteSupportEventsReadStarted, subscribeSupportEventsFailure, supportEventsComplete, supportEventsReadFailed, supportEventsStatus,
@@ -204,6 +207,58 @@ test('the room counts who needs the teacher; at the bell "not started" is a coun
   assert.deepEqual(roomRowsFor(midClass, ROOM_FILTER.NOT_STARTED).map((row) => row.status), ['Not started']);
   assert.equal(buildHomeRoom({ classEntry: null }), null);
   assert.deepEqual(roomRowsFor(null, ROOM_FILTER.ALL), []);
+});
+
+// Polish walk, row 638: the same class at the same minute read "4 working, 22 need a look" in the classic
+// Live Class and "3 working, 23 need you" here, because a stuck student was counted by two rules.
+test('the classic Live Class and the new Home give one count of who is working and who needs the teacher', () => {
+  const start = at(10);
+  const schedule = scheduleFor(start, { 'Period 1': [at(8), at(9)], 'Period 3': [start, start + HOUR] });
+  const classEntry = { classId: 'c3', classPeriod: 'Period 3', startMs: start, endMs: start + HOUR };
+  const room = (now) => [
+    student('working', 'c3', liveRow(now)),
+    student('stuck', 'c3', liveRow(now, { currentAttempts: 4 })),
+    student('asked', 'c3', liveRow(now, { helpRequestedAt: now - 60_000 })),
+    student('away', 'c3', liveRow(now, { pageVisible: false })),
+    student('closed', 'c3', liveRow(now, { updatedAt: now - 10 * 60_000 })),
+    { ...student('left', 'c3'), leftRow: { flags: [], severity: LIVE_SEVERITY.OK, leftLesson: { answered: 4 } } },
+    student('notStarted', 'c3'),
+  ];
+  const classicAt = (now, { classPeriod = 'Period 3', nothingOpen = false } = {}) => liveRoomCounts(
+    calmWhenNothingOpen(summarizeLiveClass(room(now), { nowValue: now }), nothingOpen).rows, classPeriod && getPeriodWindow(schedule, classPeriod, now), now,
+  );
+  const both = (now, nothingOpen = false) => {
+    const classic = classicAt(now, { nothingOpen });
+    const next = buildHomeRoom({ students: room(now), classes: CLASSES, classEntry, nowValue: now, dateKey: '2026-12-09', nothingOpen }).counts;
+    assert.deepEqual(classic, { working: next.working, needsYou: next.needsYou }, `minute ${(now - start) / 60_000}, nothing open: ${nothingOpen}`);
+    return classic;
+  };
+  assert.deepEqual(both(start + 20 * 60_000), { working: 1, needsYou: 5 }, 'needs a look: stuck, asked, away, closed, and not started twenty minutes in');
+  assert.equal(both(start).needsYou, 4, 'at the bell nobody is late to start');
+  assert.equal(both(start + NOT_STARTED_GRACE_MS - 1).needsYou, 4);
+  assert.equal(both(start + NOT_STARTED_GRACE_MS).needsYou, 5, 'five minutes in, not started needs the teacher');
+  // Nothing for the class to open, or a Test open: a calmed row is neither working nor in need.
+  assert.deepEqual(both(start + 20 * 60_000, true), { working: 1, needsYou: 4 });
+  assert.deepEqual(both(start + 20 * 60_000, 'test'), { working: 1, needsYou: 4 });
+  // No bell: all periods together, a class with no time of its own, or before the bell.
+  assert.equal(classicAt(start + 60_000, { classPeriod: null }).needsYou, 5, 'all periods together: not started is counted');
+  assert.equal(classicAt(start + 60_000, { classPeriod: 'Study hall' }).needsYou, 5);
+  assert.equal(classicAt(start - 60_000).needsYou, 5, 'before the bell, as before');
+  assert.equal(classicAt(at(8) + 60_000, { classPeriod: null }).needsYou, 5, 'and in Period 1\'s first minutes, all periods together take no bell from it');
+});
+
+test('the classic Live Class shows those counts, with the bell of the class shown and no other', () => {
+  const monitor = executableSource(read('src/components/teacher/LiveClassMonitor.jsx'));
+  assert.match(monitor, /working: workingCount, needsYou: needLookCount \} = liveRoomCounts\(rows, timerContext && classSchedule && getPeriodWindow\(classSchedule, timerContext\.classPeriod, nowValue\), nowValue\)/);
+  assert.match(monitor, /return classPeriod !== 'all' \? \{ classId: null, classPeriod \} : null;/, 'all periods together: no class, so no bell');
+  assert.match(monitor, /\{workingCount\} of /);
+  assert.equal(monitor.match(/\bneedLookCount\b/g).length, 5, 'named once, and read by the line and by the Attention tab');
+  assert.doesNotMatch(monitor, /counts\.needsAttention|counts\.online/, 'no second count');
+});
+
+// The rule is the new Home's, and stays out of the file every student's page loads.
+test('the room rule is not in livePresence.js', () => {
+  assert.doesNotMatch(executableSource(read('src/livePresence.js')), /liveRowGroup|liveRoomCounts/);
 });
 
 test('Needs you lists what a person must act on, each with where one click goes', () => {

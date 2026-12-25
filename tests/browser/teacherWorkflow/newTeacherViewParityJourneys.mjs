@@ -432,6 +432,22 @@ const JOURNEYS = [
     if (!phone && screens > 2) throw new Error(`Home is ${screens.toFixed(2)} screens`);
     await done('strip');
   }, IN_CLASS],
+  ['counts', 'the same class at the same minute has one count of who is working and who needs the teacher, in both views', async (page, done) => {
+    const box = (label) => page.locator('.tn-now button', { hasText: label }).first();
+    const read = async (label) => Number(/\d+/.exec(await box(label).innerText())[0]);
+    // The live statuses arrive after the lesson: until then every student is listed as not started.
+    await page.waitForFunction(() => [...document.querySelectorAll('.tn-now button')].some((button) => /^[1-9]\d*\s*working$/.test(button.textContent.trim())), null, { timeout: WAIT });
+    const next = { working: await read('working'), needsYou: await read('need you') };
+    await done('counts-new');
+    await page.locator('summary[aria-label="Account menu"]').click();
+    await page.getByRole('button', { name: 'Classic view', exact: true }).click();
+    const line = page.getByText(/\d+ of \d+ present students working/).first();
+    await line.waitFor({ timeout: WAIT });
+    const said = await line.innerText();
+    const classic = { working: Number(/^\d+/.exec(said)[0]), needsYou: Number(/(\d+) need a look/.exec(said)?.[1] || 0) };
+    await done('counts-classic');
+    if (JSON.stringify(classic) !== JSON.stringify(next)) throw new Error(`the classic view says ${JSON.stringify(classic)}, the new view ${JSON.stringify(next)}`);
+  }, AT_SCALE.replace('p3Over=1', 'conduct=1&p3StartMin=20')],
   ['taps', 'on a phone every button, chooser and fold is 32 px high or more, and nothing is under 24', async (page) => {
     if (page.viewportSize().width >= 500) return;
     // [place, tabs]: the screens whose own buttons were 21 to 31 px high.

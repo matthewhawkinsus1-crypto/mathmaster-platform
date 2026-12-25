@@ -36,6 +36,7 @@ import {
   attendanceByStudentForDay,
   attendanceIsAbsent,
   buildLiveAttendanceEvent,
+  liveRoomCounts,
   localAttendanceDateKey,
   normalizeLiveAttendance,
   testOpenLine,
@@ -1004,6 +1005,9 @@ export default function LiveClassMonitor({
     return classPeriod !== 'all' ? { classId: null, classPeriod } : null;
   }, [activeClassId, classes, classPeriod]);
 
+  // Counted by the new Home's rule, with the bell of the class shown: all periods together have none.
+  const { working: workingCount, needsYou: needLookCount } = liveRoomCounts(rows, timerContext && classSchedule && getPeriodWindow(classSchedule, timerContext.classPeriod, nowValue), nowValue);
+
   const activeSectionTimers = useMemo(() => {
     if (!timerContext || !classSchedule) return [];
     const sourceAssignments = Array.isArray(timerAssignments) ? timerAssignments : assignments;
@@ -1192,10 +1196,10 @@ export default function LiveClassMonitor({
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginBottom: 12 }}>
         <h2 style={{ margin: 0, fontSize: 'calc(20 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Live Class</h2>
         <span style={{ fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>
-          {counts.online} of {counts.total} present students working
+          {workingCount} of {counts.total} present students working
           {absentCount > 0 && <span> · {absentCount} absent</span>}
           {counts.helpRequests > 0 && <strong data-live-help-count="" style={{ color: 'var(--mm-danger)' }}> · {counts.helpRequests} asked for help</strong>}
-          {counts.needsAttention > 0 && <strong style={{ color: 'var(--mm-danger)' }}> · {counts.needsAttention} need a look</strong>}
+          {needLookCount > 0 && <strong style={{ color: 'var(--mm-danger)' }}> · {needLookCount} need a look</strong>}
           {classStats.meanAccuracy !== null && ` · class average ${classStats.meanAccuracy}%`}
         </span>
       </div>
@@ -1207,7 +1211,7 @@ export default function LiveClassMonitor({
         {[
           ['room', 'Room'],
           ['walkthrough', `Walkthrough${!nothingOpen && walkthrough.counts.needsCheck ? ` · ${walkthrough.counts.needsCheck}` : ''}`],
-          ['attention', `Attention${counts.needsAttention ? ` · ${counts.needsAttention}` : ''}`],
+          ['attention', `Attention${needLookCount ? ` · ${needLookCount}` : ''}`],
         ].map(([id, label]) => (
           <button key={id} ref={(node) => { tabRefs.current[id] = node; }} id={liveClassTabId(id)} type="button" role="tab" aria-selected={mode === id} aria-controls={LIVE_CLASS_PANEL_ID} tabIndex={mode === id ? 0 : -1} onClick={() => switchMode(id)} style={{ ...controlStyle, cursor: 'pointer', fontWeight: 900, background: mode === id ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: mode === id ? '#1a73e8' : 'var(--mm-border)', color: mode === id ? 'var(--mm-primary-text)' : 'var(--mm-text)' }}>{label}</button>
         ))}

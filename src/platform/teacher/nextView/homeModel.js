@@ -21,15 +21,13 @@
 import { LIVE_FLAGS, LIVE_SEVERITY, summarizeLiveClass } from '../../../livePresence.js';
 import { getPeriodWindow } from '../../../assignmentLifecycle.js';
 import { studentsInClass, unplaceableStudents } from '../../../../functions/shared/classModel.mjs';
-import { attendanceByStudentForDay, attendanceIsAbsent, calmWhenNothingOpen } from '../liveAttendance.js';
+import { NOT_STARTED_GRACE_MS, attendanceByStudentForDay, attendanceIsAbsent, calmWhenNothingOpen, liveRowGroup } from '../liveAttendance.js';
 // The two halves of openIntegrityReviewList.js: that file is the classic Home's, which this Home does not fetch.
 import { openIntegrityReviews } from '../../../../functions/shared/integrityReviewHolds.mjs';
 import { integrityReviewRows } from '../studentSupportSignals.js';
 import { WAITING, openFollowUps, waitingWord } from './waitingModel.js';
 import { districtSwitchOn, isTestClass } from './teacherPlaces.js';
 import { DISTRICT_WORDS } from './districtWords.js';
-
-export const NOT_STARTED_GRACE_MS = 5 * 60 * 1000;
 
 const list = (value) => (Array.isArray(value) ? value : []);
 const ms = (value) => (value instanceof Date ? value.getTime() : Number(value));
@@ -86,6 +84,7 @@ export const classInSession = (day, activeClassId = null) => (
   day.inSession.find((entry) => entry.classId && entry.classId === activeClassId) || day.inSession[0] || null
 );
 
+/** The first four are liveRowGroup's words (../liveAttendance.js); absent is this room's own. */
 export const ROOM_FILTER = Object.freeze({ NEEDS_YOU: 'needsYou', WORKING: 'working', NOT_STARTED: 'notStarted', ABSENT: 'absent', ALL: 'all' });
 
 /**
@@ -110,9 +109,8 @@ export const buildHomeRoom = ({
     const notStarted = row.flags.includes(LIVE_FLAGS.NOT_STARTED);
     const asked = row.flags.includes(LIVE_FLAGS.HELP_REQUESTED);
     const stuck = row.flags.includes(LIVE_FLAGS.STUCK);
-    const needsYou = asked || stuck || (row.severity === LIVE_SEVERITY.ALERT && !(notStarted && inGrace));
-    // Worked in this class and left the lesson, or nothing for the class to open: neither working nor not started, so only "all" lists them.
-    const group = needsYou ? ROOM_FILTER.NEEDS_YOU : notStarted ? ROOM_FILTER.NOT_STARTED : row.leftLesson || row.nothingOpen ? ROOM_FILTER.ALL : ROOM_FILTER.WORKING;
+    const group = liveRowGroup(row, inGrace);
+    const needsYou = group === ROOM_FILTER.NEEDS_YOU;
     return {
       id: row.id,
       name: row.name,
