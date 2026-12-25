@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { Suspense, lazy, useRef, useState } from 'react';
 import { saysLeftOut } from './platform/contract/leftOutOfTheLesson.js';
 import {
   CONTRACT_SCHEMA_NAME,
@@ -17,6 +17,8 @@ import {
   AI_BUILD_OFFERED,
   buildAssignmentWithAI,
 } from './services/assignmentAiService.js';
+
+const CreatorStartingValues = globalThis.__TEACHING_SETTINGS__ ? lazy(() => import('./components/teacher/startingValues/CreatorStartingValues.jsx')) : null;
 
 const card = {
   border: '1px solid var(--mm-tint-border)',
@@ -313,7 +315,7 @@ export default function AssignmentIntake({
     }
   };
 
-  return (
+  const creator = (
     <section style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16, marginBottom: 34 }}>
       <nav
         aria-label="Assignment creator steps"
@@ -714,4 +716,10 @@ export default function AssignmentIntake({
       )}
     </section>
   );
+  if (globalThis.__TEACHING_SETTINGS__) {
+    // Read here, not in the list above: a name in that list stays in the built file even with the switch off.
+    const { classes, activeClassId, assignments } = arguments[0];
+    return <><Suspense fallback={null}><CreatorStartingValues classes={classes} activeClassId={activeClassId} assignments={assignments} setPlan={setCreatorPlan} /></Suspense>{creator}</>;
+  }
+  return creator;
 }

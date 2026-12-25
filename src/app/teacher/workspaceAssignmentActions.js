@@ -423,7 +423,7 @@ export function createAssignmentActions(scope) {
         warmup: {
           enabled: warmupEnabled,
           minutesBeforeStart: warmupMinutesBeforeStart,
-          closeMinutesAfterStart: 10,
+          closeMinutesAfterStart: globalThis.__TEACHING_SETTINGS__ ? Math.max(1, Math.round(Number(teacherReview.warmupCloseMinutesAfterStart)) || 10) : 10,
           instructionDate: warmupInstructionDate,
           instructionDatesByClassPeriod: warmupInstructionDatesByClassPeriod,
           closedByClassId: {},
@@ -869,6 +869,7 @@ export function createAssignmentActions(scope) {
         ...(existing.warmup || {}),
         enabled: hasWarmup && draft.warmupEnabled !== false,
         minutesBeforeStart: Math.max(0, Number(draft.warmupMinutesBeforeStart) || 7),
+        ...(globalThis.__TEACHING_SETTINGS__ && draft.warmupCloseMinutesAfterStart != null ? { closeMinutesAfterStart: Math.max(1, Math.round(Number(draft.warmupCloseMinutesAfterStart)) || 10) } : {}),
         instructionDate: draft.warmupInstructionDate || existing.warmup?.instructionDate || null,
         instructionDatesByClassPeriod: draft.warmupInstructionDatesByClassPeriod || existing.warmup?.instructionDatesByClassPeriod || {},
       },

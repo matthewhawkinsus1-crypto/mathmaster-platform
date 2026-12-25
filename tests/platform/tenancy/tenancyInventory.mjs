@@ -200,6 +200,12 @@ export const TENANCY_COLLECTIONS = Object.freeze({
   teacherDirectory: 'district',
   teacherIntegrations: 'district',
   teacherPreferences: 'district',
+  // How a teacher's new lessons start, for one class and for all of their classes, each with its record of changes
+  // (the callable teachingSettings, behind TEACHING_SETTINGS, off).
+  classTeachingSettings: 'district',
+  'classTeachingSettings/changes': 'district',
+  teacherTeachingSettings: 'district',
+  'teacherTeachingSettings/changes': 'district',
   teamsNoticeJobs: 'district',
   teamsNoticeSettings: 'district',
   teamsSyncClasses: 'district',
@@ -374,7 +380,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     submitLiveChallengeResponse submitModelingLab submitPathResponse submitSecureExamResponse
     submitTestCycleCorrectionResponse suggestMyGoals swapChallengeDryRunRound sweepStudentResponseCheckpoints
     syncGradeToClassroom syncSectionGradeToClassroom syncStudentGrowthRewards teacherTestCycleAction
-    teamsNoticeOutbox teamsSyncStep undoLatePassUse undoPracticePassRedemption unlinkStudentAccount
+    teachingSettings teamsNoticeOutbox teamsSyncStep undoLatePassUse undoPracticePassRedemption unlinkStudentAccount
     updateAssignmentClassroomPublications updateLiveChallengePacing updateMyMathPathMasteryFromEvidence
     updateTestCycleAudience updateTestCycleAvailability updateTestCyclePolicy useLatePass
     voidDisciplineIncident withdrawQuestionFromPathBank

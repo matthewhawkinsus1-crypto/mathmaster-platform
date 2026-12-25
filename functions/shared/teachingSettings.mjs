@@ -1,0 +1,166 @@
+/*
+ * TEACHER SETTINGS: THE LIST, AND HOW THE LEVELS COMBINE
+ * (docs/plans/teacher-settings-design.md, parts 1 to 3; step 1 of part 7).
+ *
+ * Each entry says its name, one plain sentence, the values allowed, whether it
+ * touches a grade, and today's value. The screens and the server read this one
+ * list, so what a teacher reads is what the server checks. `inventory` is the
+ * row of the design's table A.
+ *
+ * STEP 1 IS STARTING VALUES ONLY: what a NEW lesson begins with. No rule that
+ * marks an answer is here, and nothing here is read for a lesson that exists.
+ *
+ * WHAT NEVER GOES IN THE LIST (part 2): privacy, who may read a record and for
+ * how long, what an outside AI is sent, a secure Test's protections, a
+ * student's accommodations, the no-calculator rule for grades 6 and 7, "a
+ * second chance never lowers a grade", what the mastery words mean, and a
+ * teacher's goals. tests/platform/teachingSettings.test.mjs holds the whole
+ * list, id by id.
+ *
+ * NOTHING CHOSEN IS TODAY: with no choice stored, resolveTeachingSettings
+ * answers TODAY itself, the same object every time.
+ *
+ * Pure: no Firebase, no clock.
+ */
+
+const SECTIONS = Object.freeze([
+  // role, name, on today, questions today, version today
+  ['warmup', 'Warm-Up', true, 3, 'shared'],
+  ['classwork', 'Classwork', true, 6, 'shared'],
+  ['practice', 'Practice', true, 8, 'personalized'],
+  ['dol', 'Exit ticket (DOL)', true, 2, 'shared'],
+  ['quiz', 'Quiz', false, 8, 'shared'],
+  ['test', 'Test', false, 15, 'shared'],
+]);
+export const TEACHING_SETTING_SECTIONS = Object.freeze(SECTIONS.map(([role, label]) => Object.freeze({ role, label })));
+
+const choice = (value, label) => Object.freeze({ value, label });
+const ON_OFF = Object.freeze([choice(true, 'In a new lesson'), choice(false, 'Not in a new lesson')]);
+const VERSIONS = Object.freeze([
+  choice('shared', 'Same problem for everyone'),
+  choice('personalized', 'Same task, different numbers'),
+  choice('adaptive', 'Adaptive within the standard'),
+]);
+const DOORS = Object.freeze([choice('open', 'Open with the lesson'), choice('closed', 'Locked until you open it')]);
+const TIPS = Object.freeze([
+  choice('automatic', 'Automatic: written tips, or MathMaster’s own'),
+  choice('authoredOnly', 'Only tips written in the lesson'),
+  choice('off', 'Off'),
+]);
+
+const number = (id, inventory, group, name, sentence, today, { min, max, unit, touchesGrade, zero = null }) => Object.freeze({
+  id, inventory, group, name, sentence, kind: 'number', min, max, unit, zero, touchesGrade, today,
+});
+const pick = (id, inventory, group, name, sentence, today, options, touchesGrade) => Object.freeze({
+  id, inventory, group, name, sentence, kind: 'choice', options, touchesGrade, today,
+});
+
+export const TEACHING_SETTING_GROUPS = Object.freeze([
+  Object.freeze({ id: 'dates', title: 'Dates' }),
+  Object.freeze({ id: 'sections', title: 'Sections and questions' }),
+  Object.freeze({ id: 'opening', title: 'Classwork and Practice' }),
+  Object.freeze({ id: 'minutes', title: 'Warm-Up and exit ticket minutes' }),
+]);
+
+export const TEACHING_SETTINGS_LIST = Object.freeze([
+  number('dueDays', 'S1', 'dates', 'Days until it is due', 'A new lesson is due this many days after the day you make it, at 11:59 pm.', 1, {
+    min: 0, max: 60, unit: 'days', touchesGrade: false, zero: 'the same day',
+  }),
+  number('lateDays', 'S2', 'dates', 'Late work is taken for', 'Late work is taken until this many days after the day you make the lesson, at 11:59 pm.', 7, {
+    min: 0, max: 180, unit: 'days', touchesGrade: true, zero: 'no late work',
+  }),
+  ...SECTIONS.flatMap(([role, label, on, count, version]) => [
+    pick(`${role}On`, 'S17', 'sections', label, `Whether a new lesson starts with ${role === 'dol' ? 'an exit ticket' : `a ${label} section`}.`, on, ON_OFF, true),
+    number(`${role}Questions`, 'S18', 'sections', `${label}: questions`, `How many questions ${label} starts with.`, count, { min: 1, max: 30, unit: 'questions', touchesGrade: true }),
+    pick(`${role}Version`, 'S22', 'sections', `${label}: student version`, `Whether students get the same ${label} questions or a version each.`, version, VERSIONS, false),
+  ]),
+  ...[['classwork', 'Classwork'], ['practice', 'Practice']].map(([role, label]) => (
+    pick(`${role}Door`, 'S23', 'opening', `${label} starts`, `Whether ${label} is open when the lesson opens, or waits for you to open it in class.`, 'open', DOORS, false))),
+  ...[['classwork', 'Classwork', 'automatic'], ['practice', 'Practice', 'off']].map(([role, label, today]) => (
+    pick(`${role}Tips`, 'S24', 'opening', `Tips in ${label}`, `Whether students see tips beside ${label} questions.`, today, TIPS, false))),
+  // From 1: Assignment Review saves a 0 here as 7 when a lesson is edited later.
+  number('warmupOpensBefore', 'S25', 'minutes', 'Warm-Up opens before class', 'The Warm-Up opens this many minutes before class starts.', 7, { min: 1, max: 30, unit: 'minutes', touchesGrade: false }),
+  number('warmupClosesAfter', 'S26', 'minutes', 'Warm-Up closes after class starts', 'The Warm-Up closes this many minutes after class starts.', 10, { min: 1, max: 60, unit: 'minutes', touchesGrade: true }),
+  number('exitTicketMinutes', 'S27', 'minutes', 'Time for the exit ticket', 'Students have this many minutes to work on the exit ticket.', 10, { min: 1, max: 20, unit: 'minutes', touchesGrade: true }),
+  number('exitTicketClosesBefore', 'S28', 'minutes', 'Exit ticket closes before the bell', 'The exit ticket closes this many minutes before the bell.', 5, { min: 0, max: 15, unit: 'minutes', touchesGrade: true, zero: 'at the bell' }),
+]);
+
+const BY_ID = new Map(TEACHING_SETTINGS_LIST.map((entry) => [entry.id, entry]));
+export const teachingSetting = (id) => BY_ID.get(id) || null;
+
+/** Today's value of every setting: what a lesson starts with when nothing is chosen. */
+export const TODAY = Object.freeze(Object.fromEntries(TEACHING_SETTINGS_LIST.map((entry) => [entry.id, entry.today])));
+
+/** Is this a value the list allows? Never coerced: "7" is not 7. */
+export const teachingSettingAllows = (id, value) => {
+  const entry = teachingSetting(id);
+  if (!entry) return false;
+  if (entry.kind === 'choice') return entry.options.some((option) => option.value === value);
+  return Number.isInteger(value) && value >= entry.min && value <= entry.max;
+};
+
+/** A value as a teacher reads it. */
+export const teachingSettingWords = (id, value) => {
+  const entry = teachingSetting(id);
+  if (!entry) return '';
+  if (entry.kind === 'choice') return entry.options.find((option) => option.value === value)?.label || '';
+  if (value === 0 && entry.zero) return entry.zero;
+  return `${value} ${value === 1 ? entry.unit.replace(/s$/, '') : entry.unit}`;
+};
+
+/** What the list allows, in a teacher's words: for a value that was refused. */
+export const teachingSettingAllowedWords = (id) => {
+  const entry = teachingSetting(id);
+  if (!entry) return '';
+  return entry.kind === 'number' ? `a whole number from ${entry.min} to ${entry.max}` : entry.options.map((option) => option.label).join(', or ');
+};
+
+/*
+ * THE LEVELS, the most local first (part 3): the first with something to say
+ * wins. The lesson itself comes before all of these: what the teacher sets on
+ * it is on it. A school and a district go after 'teacher' when they are built
+ * (step 10), and today's value stays last.
+ */
+export const TEACHING_SETTING_LEVELS = Object.freeze(['class', 'teacher']);
+
+const chosen = (values, id) => (values && Object.hasOwn(values, id) && teachingSettingAllows(id, values[id]) ? values[id] : undefined);
+
+/** Which level a value comes from: 'class', 'teacher', or 'today'. */
+export const teachingSettingLevel = (id, choices = {}) => TEACHING_SETTING_LEVELS.find((level) => chosen(choices[level], id) !== undefined) || 'today';
+
+/** The levels combined as they stand, before the dates are made to agree. */
+const combine = (choices) => {
+  let result = TODAY;
+  for (const { id } of TEACHING_SETTINGS_LIST) {
+    const level = teachingSettingLevel(id, choices);
+    if (level === 'today') continue;
+    if (result === TODAY) result = { ...TODAY };
+    result[id] = choices[level][id];
+  }
+  return result;
+};
+
+/** Why these values cannot stand together, in a teacher's words; null when they can. */
+const together = (values) => {
+  if (values.lateDays !== 0 && values.lateDays <= values.dueDays) {
+    return `Late work has to end after the due date. The lesson is due after ${teachingSettingWords('dueDays', values.dueDays)}, so choose more than ${values.dueDays}, or 0 for no late work.`;
+  }
+  if (!SECTIONS.some(([role]) => values[`${role}On`])) return 'Keep at least one section in a new lesson.';
+  return null;
+};
+export const teachingSettingsProblem = (choices = {}) => together(combine(choices));
+
+/**
+ * What a new lesson starts with. `choices` is { class, teacher }: each the
+ * `values` of that level's record, or nothing. With nothing chosen, TODAY
+ * itself. A stored value the list no longer allows is passed over.
+ *
+ * Two levels, each right by itself, can disagree on the dates (due in ten days
+ * for the class, late work for seven in all classes): the due date is kept and
+ * late work ends the day after it, the earliest a lesson accepts.
+ */
+export const resolveTeachingSettings = (choices = {}) => {
+  const values = combine(choices);
+  if (values !== TODAY && values.lateDays !== 0 && values.lateDays <= values.dueDays) values.lateDays = values.dueDays + 1;
+  return values;
+};

@@ -125,6 +125,7 @@ export function renderAssignmentsTab(scope) {
                     toastSuccess={toastSuccess}
                     toastError={toastError}
                     toastInfo={toastInfo}
+                    {...(globalThis.__TEACHING_SETTINGS__ ? { classes: scope.classes, activeClassId: activeClass?.classId || null, assignments } : {})}
                   />
                 </div>
               </details>

@@ -87,6 +87,8 @@ const SERVER_ONLY = [
   'disciplineStatus', // the last check of the district's violation form, and the SchoolStatus switch
   'familyMessages', // a family message queued for the extension to send through SchoolStatus
   'familyOutreachSettings', // the name a teacher signs family messages with, and their tutoring times
+  'classTeachingSettings', // how a class's new lessons start
+  'teacherTeachingSettings', // the same, for all of a teacher's classes
   'aiLessonImports', // a teacher's lesson import: the file's record, status and (later) the draft
   'aiUsageBudgets', // a district's monthly AI budget
   'aiUsageMonths', // what a district has reserved and spent on AI this month
