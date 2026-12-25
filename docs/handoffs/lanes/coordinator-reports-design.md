@@ -2,11 +2,28 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 25 December 2026, 18:40 UTC: the new base, `3ddc815015ae`; EV-1 is cut again
+
+**The lanes lead, from the integrator and the owner** (shortened):
+
+> NEW BASE FOR EVERY CUT FROM NOW ON: the head of pull request #1013, commit 3ddc815015ae (tree 5093e2820604), NOT main's tip, until I write that it has merged; then main's tip again. [...] #1013 holds #974, #978, #1003, #1005, #1008 to #1012 and five more approved pieces, so everything that waited "for #1003" or "for #1005" is cut on it now.
+> THE TWENTY READY ROWS LAND AS FIVE JOINED SETS [...]: B, screens and words (Q541): rows 19 (in place of 3), 20, 18 (c included), 7 (with its workflow line for tests/browser/learningProfileFitsPhone.mjs), 8. FINISHER: the ASSIGNMENTS lane. Audit one.
+> EVERY OTHER LANE with a row in a set: answer the finisher's questions fast, and mend your own part if it clashes. Lanes with work not yet READY: recut on the new base, as before, and tell me.
+
+**Mine is row 7,** row 508 with `DOK`: both files apply to the new base with the same bytes. Hashes and trees of everything I hold are in `slice-patches/README.md`.
+
+**EV-1, EV-1-VITE and EV-1C are cut for real,** on row 508 and `DOK`. New since the draft of 15:40:
+
+- A student's empty Progress tab now has words of its own on the base. With the switch on, that tab reads the counted lessons, and the base's words and test stay as they are.
+- The two notes around My Math Path on a student's page ("advanced", "developing") read what the Path was always planned from, not the counted lessons. A new test holds it, red without the change.
+- **Ran:** 512 platform tests that read these screens, 0 fail; ledger exit 0 and its order test for each.
+- **Queued on the end tree `0a59d3775d21`:** the off build against its base, first load with the switch on, both own browser checks, lint, the full platform suite once, and 10 of CI's browser jobs with the switch on, `polish-screens` among them.
+
 ## 25 December 2026: the second-school walk, first round; `SECOND-SCHOOL-TRUE-WORDS`, OWNER-GATED
 
 Walked in the new teacher view on `main` `ec2d0ec5700a`, signed in as the administrator of the made-up middle school, behind the rig (`308fa23a5`), at 1366 by 768: Students, a student's panel and page (all seven tabs), Mastery with Student Matrix, Demand & Complexity, CCMR Readiness, Item Analysis and TEKS Registry, Readiness, and Demo Experience. On a phone, 390 by 844, the pages opened and were kept as pictures; **I have not studied those pictures, and TEKS Pathway did not open in my script.** The faults are the first rows of the Polish notes below.
 
-**The patch,** `slice-patches/SECOND-SCHOOL-TRUE-WORDS.patch`, on `main` `6542e086487e`: sha256 `27c63387b5addc70807c522fd69ee3008105d0fb4d862a8165fdebf73e978d78`, tree `612c157222b9866a949e51431f54ad02e042e72b`. No switch.
+**The patch,** `slice-patches/SECOND-SCHOOL-TRUE-WORDS.patch`, on `main` `6542e086487e`: sha256 `27c63387b5addc70807c522fd69ee3008105d0fb4d862a8165fdebf73e978d78`, tree `612c157222b9866a949e51431f54ad02e042e72b`. No switch. **Recut on the new base:** sha256 `dd827b9b89df`, tree `bfce9df38671`; one ledger record joined, no code line changed; 2,466 tests near it pass.
 
 - **What it cures:** notes 1 to 5 below. What each line read and reads is in the patch's ledger note, box (a).
 - **What it does not change:** which skills are offered, their order, their level, any record. A test holds the order.

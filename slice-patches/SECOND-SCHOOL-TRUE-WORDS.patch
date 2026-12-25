@@ -23,14 +23,14 @@ index 000000000..bb491bc1e
 +
 +Held by `tests/platform/secondSchoolTrueWords.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-index c5877f081..2c42c33b9 100644
+index 0cedb2ca3..fa4cffac6 100644
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-@@ -18,6 +18,7 @@
- {"key":"995cc06426bd4cf1","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+@@ -22,6 +22,7 @@
  {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
  {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
-+{"key":"c2d64bed90afd64f","at":"+477","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
+ {"key":"c019688245dd8127","at":"+446","box":"a","what":"The Mastery box says With My Path and tests in place of Record (row 609); the owner's yes is Q502; notes/mastery-record-words.md"},
++{"key":"c2d64bed90afd64f","at":"+481","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
  {"key":"c50c88b95e91020e","at":"+508","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"c68f9a30ff8a65ac","at":"+137","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"c7cfdabd511960d3","at":"+184,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
@@ -100,10 +100,10 @@ index 000000000..7989692be
 +{"key":"27cb58471e9dbe4c","at":"+141,9","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"}
 +]
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index 536d38f58..2eec76abd 100644
+index af7b1ca61..3c61698be 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
-@@ -474,7 +474,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -478,7 +478,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
              {selectedStudent ? (
                <>
                  <h3 style={{ margin: 0 }}>{formatStudentName(selectedStudent)}</h3>

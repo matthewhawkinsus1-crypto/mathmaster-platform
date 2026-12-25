@@ -2,19 +2,22 @@
 
 **HELD. Nothing here is on `main` or in a pull request.** Each needs the owner's yes by number.
 
-## As it stands, 25 December 2026: cut on `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9` (tree `6af0a9685736`)
+## As it stands, 25 December 2026, on the new base: pull request #1013's head, `3ddc815015ae` (tree `5093e2820604`)
 
-Apply with `git apply --index`, in the order given. **Each row that applies: switch ledger from `main` over the whole set in one step exit 0, and `switchLedger.test.mjs` passes.**
+Apply with `git apply --index`, in the order given. Every row: switch ledger from the base in one step exit 0, and `switchLedger.test.mjs` passes. The base has #1003 in it.
 
 | Patch | sha256 | Tree after it | State |
 | --- | --- | --- | --- |
-| `LEARNING-PROFILE-FITS-A-PHONE` (row 508) | `361d9b948e39b307378ddf03ab71a982eb447f630114d0a89b2c809b2b0acfce` | `c037108f20e10aa3edec5b6276ee9a7bc5f752e6` | Owner's yes to O35 (build), 25 December 16:00 UTC, group 2. Audit one CONFIRMED this cut. Recut, **the ledger record only**; the audit passed the same code as `22f8627507e3` |
-| `DOK-NUMBER-ON-ONE-LINE`, on row 508 | `33c8543595dd74d19ad82a85bf1bbae6cd99173a3adab1ed787a687e057647d9` | `42d3eac38db1b98860e7065fcb543ec11ef915a2` | The same yes and the same verdict. Recut, **the ledger record only**; passed as `e4471fcd2c04` |
-| `CR-1` | `9ed141a306b76f12ab9ecbdab2611b5b5056de9262944ca4108d3435003ca8f8` | `fc071650befb5a6b7c2e8186b339c6b25ae02998` | Switch off. Recut: the same four changes in `DemoExperience.jsx`, on lines `main` has reworded; its ledger file joined with `main`'s |
-| `CR-1-VITE`, on `CR-1` | `537bb239039e464ac9f08bf50d0ae5bede83a4d6e21cedf7206a6cc6a64f2f4f` | `1a02cd0cec37179f8e870c08b5bda61784f11bbf` | Recut: the same lines, moved |
-| All four: `CR-1`, `CR-1-VITE`, row 508, `DOK-NUMBER` | | `0be64874c115e946ee51bcb97691714a64102767` | 41 platform tests pass |
-| `SECOND-SCHOOL-TRUE-WORDS`, alone on `main` `6542e086487e` | `27c63387b5addc70807c522fd69ee3008105d0fb4d862a8165fdebf73e978d78` | `612c157222b9866a949e51431f54ad02e042e72b` | OWNER-GATED, with audit one. No switch. Details on the status page |
-| `EV-1`, `EV-1-VITE`, `EV-1C` | below | | **Do not use.** They need a new cut, made after #1003 lands: it changes `StudentsRoster.jsx` too |
+| `LEARNING-PROFILE-FITS-A-PHONE` (row 508) | `361d9b948e39b307378ddf03ab71a982eb447f630114d0a89b2c809b2b0acfce` | `f249682839227090383888958fd7210a07002824` | **READY**, set B, row 7. Same bytes as the audit confirmed |
+| `DOK-NUMBER-ON-ONE-LINE`, on row 508 | `33c8543595dd74d19ad82a85bf1bbae6cd99173a3adab1ed787a687e057647d9` | `a6b6edd28073af0fdf0682a99c4ac7ef7d1ebe45` | **READY**, the same |
+| `EV-1`, on those two | `ae343c1e59882d72891346cf5c1776d38459c55b2e68a414770b50d807b585d4` | `b04b82270f39ebb43e88af8cb795034026220c21` | New cut, with audit three. Switch off. Words: the owner's yes to O23 |
+| `EV-1-VITE`, on `EV-1` | `5d5eb1b8d04c0858d5d56ac57f65ca03bc0ec118a4a068820f7bbf960178bbb0` | `0e76b3464c3cc08867e83fd052e23d643fc7884e` | The same |
+| `EV-1C`, on both | `ef0ad3d73684e2f3e7eb59fac7c71f093712380a0de59ffd756f5b9d43d9b5c1` | `0a59d3775d21f4dca0e6d5096f14e057e3cdee9d` | The same. OWNER-GATED: CCMR Readiness's course column |
+| `CR-1`, alone | `9ed141a306b76f12ab9ecbdab2611b5b5056de9262944ca4108d3435003ca8f8` | `115fd5f2487ff59d106f89ea97576a2d8daa475d` | With audit three. Switch off |
+| `CR-1-VITE`, on `CR-1` | `537bb239039e464ac9f08bf50d0ae5bede83a4d6e21cedf7206a6cc6a64f2f4f` | `2889f00ae003df8d7edf70b84a5b1fe39a87d0f5` | The same |
+| `SECOND-SCHOOL-TRUE-WORDS`, alone | `dd827b9b89df384c4ae1db4270da5e578481bb0620d51295a5b913c62e923336` | `bfce9df386713006359f271f620ca09b2be73bae` | OWNER-GATED, with audit one. No switch. Recut from `27c63387b5ad`, one ledger record joined, no code line changed |
+
+`EV-1-VITE` must land with `EV-1`, and `CR-1-VITE` with `CR-1`. `EV-1` goes on top of row 508, because row 508 now does for everyone the layout `EV-1` used to do behind its switch.
 
 **The owner's question, O35:** "On a phone, may a student's Learning Profile fit the screen, with DOK and its number on one line?" **Yes, 25 December, 16:00 UTC.**
 

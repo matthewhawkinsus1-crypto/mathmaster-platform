@@ -1,18 +1,18 @@
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 68b37079f..8d451da49 100644
+index a2b523a7f..1d5f301a0 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -165,6 +165,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
- | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
- | `MOVING_EXPLANATIONS` | `functions/shared/learningDesignSwitches.mjs` (moving explanations, design `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the build defines `globalThis.__MOVING_EXPLANATIONS__` from it, `vite.config.js`) | off | act an example's step out in the example player: the terms of an equation move, and what a step adds to a graph arrives one part at a time, on Next, with a Play button; drawn from the replay's own data, no video, no sound, still under reduced motion | `movingExplanationsOff.test.mjs` ("the switch is off as shipped", "off, a replay carries nothing to move", "off, the player draws the still lines") |
+@@ -170,6 +170,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
+ | `PLANE_SPACE` | `functions/shared/learningDesignSwitches.mjs` (Plane Space, "Build it" and "Turn the planes", `docs/plans/2026-12-22-tools-reimagined.md` concept 1, the owner's yes of 22 December 2026; the build defines `globalThis.__PLANE_SPACE__` from it, `vite.config.js`) | off | register the `planeSpace` tool for Algebra II (the student builds three planes, or turns a system's planes by row moves; the server works out how the planes meet, or replays the moves, in exact whole-number arithmetic; no stored answer) | `planeSpaceSwitch.test.mjs` (the build's value is the constant; registered nowhere; a Plane Space item cannot be validated, and ingestion holds one as `plane-space-off`; nothing an off build must drop runs at import); off, the built app is byte for byte the build without the tool (783 files, `diff -r` of two fixed-stamp builds, `docs/plans/switch-ledger/notes/build-plane-space.md`) |
+ | `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` | `functions/shared/toolMath/planeSpace/planeSpaceMath.mjs` (the owner's Q226: Plane Space stays out of exit tickets and every other graded check with one try until its words for a screen reader have been judged fit for that; read by Pre-Flight, `src/platform/preflight/planeSpacePreflight.js`, and only when `PLANE_SPACE` is on) | off | let Pre-Flight pass a Plane Space item in a section with one try (an exit ticket, a quiz, a test, a warm-up or exit ticket that Section Recovery can bring back); the tool's declared `supportsAssessmentMode` is held equal to it | `planeSpaceTeacherSide.test.mjs` (off, Pre-Flight refuses the item in every one-try role, in every variant and under an unknown role word; the declared capability equals the constant; Pre-Flight does not import the capability file). With `PLANE_SPACE` off nothing reads it: `planeSpaceTeacherSideOff.test.mjs`, and the built app is main's file for file |
 +| `LESSON_WORK_ON_TEACHER_SCREENS` | `src/platform/mastery/lessonWorkSwitch.js` (the build defines `globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__` from it, `vite.config.js`; design `docs/plans/2026-12-22-evidence-read-from-sections-design.md` on `claude/lane-coordinator-reports-design`, the owner's EV1 to EV4) | off | Students and Demand & Complexity count finished lessons, as TEKS & Mastery already does; the SAT, ACT and TSIA2 cards on Analytics stay blank; no "Masters" beside a level. My Math Path, the skill wheel, grades and stored records do not change; browser only, no server function | `lessonWorkScreens.test.mjs`, `lessonWorkLeavesPathAlone.test.mjs`; off, the build is byte for byte `main`'s |
  | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
  | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
  | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
 diff --git a/docs/plans/switch-ledger/notes/lesson-work-on-teacher-screens.md b/docs/plans/switch-ledger/notes/lesson-work-on-teacher-screens.md
 new file mode 100644
-index 000000000..feb2f9fad
+index 000000000..431d7a429
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/lesson-work-on-teacher-screens.md
 @@ -0,0 +1,28 @@
@@ -30,10 +30,10 @@ index 000000000..feb2f9fad
 +| Demand & Complexity | "Never asked of this class" | The answers Item Analysis counts |
 +| Analytics: SAT, ACT and TSIA2 cards | A figure, once there is enough work | A dash, for every class, and "Lesson work does not count toward this." |
 +| The level beside a name, everywhere it is drawn | "On Level" and "Masters" | "On Level" only |
-+| Why a student has no level yet: the learning profile, and the level badge's hover text | "19 of 12 usable pieces of evidence" | "19 answers counted, on 2 standards. A level needs answers on 3." **The words are the owner's to approve** |
-+| A student's learning profile on a phone, once lessons are counted | The Depth of Knowledge table pushes every card off the side of the screen, as it does today for a student whose work already counts | The cards fit, and that table scrolls in its own box |
++| Why a student has no level yet: the learning profile, and the level badge's hover text | "Still establishing a baseline. 19 of 12 usable pieces of evidence..." | "Not enough work yet to show a level. 19 answers counted, on 2 standards. A level needs answers on 3. Practice is still suggested until then." **The words are the owner's to approve** |
++| Students, the "Math Path" column, for a student My Math Path has no level for | "—", because Mastery beside it says there is no level | The Path's own words, "Establishing baseline", when Mastery now shows a level |
 +
-+**What does not change:** My Math Path, the skill wheel, the week's plan, the difficulty of a question, every grade, every stored record. `src/masteryEngine.js` is not touched. On a student's page the plan is still built from the levels it was always built from, and the Path tab from the same lessons. **The words about My Math Path stay too** (the "Math Path" column, "Adaptive path" and "Current adaptive posture"): it does not count lessons, and the words say what it is doing.
++**What does not change:** My Math Path, the skill wheel, the week's plan, the difficulty of a question, every grade, every stored record. `src/masteryEngine.js` is not touched. On a student's page the plan is still built from the levels it was always built from, and the Path tab from the same lessons. **The words about My Math Path never follow the counted level** (the "Math Path" column, "Adaptive path" and "Current adaptive posture"): it does not count lessons, and the words say what it is doing.
 +
 +**Analytics, Weekly Path, the Gradebook and the student panel** are handed the counted levels by a later patch (EV-2), because their callers are the teacher workspace and the gradebook.
 +
@@ -43,65 +43,94 @@ index 000000000..feb2f9fad
 +
 +**A second question for the owner:** a student can read "Below Level" above a week planned at the middle difficulty, because My Math Path does not count lessons. What should the page say there?
 +
-+Held by `lessonEvidenceProfiles.test.mjs`, `lessonWorkScreens.test.mjs` and `lessonWorkLeavesPathAlone.test.mjs`. In a browser, `tests/browser/lessonWorkProfile.mjs` holds the learning profile at 390 and 360 wide, at 200% text and on a Chromebook, with the switch on in a server of its own. No CI job runs it yet: that is a line in `.github/`.
++Held by `lessonEvidenceProfiles.test.mjs`, `lessonWorkScreens.test.mjs` and `lessonWorkLeavesPathAlone.test.mjs`. In a browser, `tests/browser/lessonWorkProfile.mjs` holds the learning profile in both teacher views, at 390 and 360 wide, at 200% text and on a Chromebook, with the switch on in a server of its own. Its cards and its table fit a phone by row 508 (`learning-profile-fits-a-phone.md`), which this goes on top of. No CI job runs it yet: that is a line in `.github/`.
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-new file mode 100644
-index 000000000..60772c102
---- /dev/null
+index 0cedb2ca3..b8341443b 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-@@ -0,0 +1,5 @@
-+[
-+{"key":"70c7e5228f49f476","at":"+1","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
-+{"key":"b136a8afd38004c2","at":"+495,2","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
-+{"key":"ea43828b8d6159db","at":"+29,4","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"}
-+]
+@@ -5,6 +5,7 @@
+ {"key":"24587d3bb1ed317e","at":"+369,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"34d9f9197338c9c5","at":"+427,4","box":"a","what":"Too few questions reads as too few questions, for the owner's yes (notes/matrix-too-few.md)"},
+ {"key":"3649d1b910c0e618","at":"+405,3","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
++{"key":"44b92694aea58890","at":"+1","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"4b93550456f4aeff","at":"+519,4","box":"a","what":"Item Analysis shows a dash where nobody has answered, for the owner's yes (notes/teks-item-analysis-no-false-zero.md)"},
+ {"key":"4cc603818c52a5cc","at":"+227,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+@@ -21,6 +22,7 @@
+ {"key":"995cc06426bd4cf1","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
++{"key":"b136a8afd38004c2","at":"+529,2","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"c019688245dd8127","at":"+446","box":"a","what":"The Mastery box says With My Path and tests in place of Record (row 609); the owner's yes is Q502; notes/mastery-record-words.md"},
+ {"key":"c50c88b95e91020e","at":"+508","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"c68f9a30ff8a65ac","at":"+137","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+@@ -28,6 +30,7 @@
+ {"key":"d1f75982194fa5c1","at":"+168,2","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"e3f62f8b93dee77c","at":"+150","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"e5757e1696c45b1a","at":"+175,11","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"ea43828b8d6159db","at":"+31,4","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"f187fa17a182b3a3","at":"+367","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"f57f6e0e9d08e98f","at":"+316","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
 diff --git a/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json b/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
-new file mode 100644
-index 000000000..b75b75e77
---- /dev/null
+index dbdb24bc4..98d40ba70 100644
+--- a/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"2a79a28824e0ccfb","at":"+13","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+@@ -1,4 +1,6 @@
+ [
++{"key":"4ce78bf83440daa0","at":"+14","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"69904a8c0547ecbf","at":"+8,2","box":"a","what":"Two changes on one line, each approved by itself; the reasons are in the two notes"},
+-{"key":"6dcade4487c7024c","at":"+5","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"}
++{"key":"6dcade4487c7024c","at":"+5","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"},
 +{"key":"bab11c28b10eed88","at":"+5,5","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"}
-+]
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/common/StudentPerformanceBadge.jsx.json b/docs/plans/switch-ledger/src/components/common/StudentPerformanceBadge.jsx.json
-new file mode 100644
-index 000000000..192b931c4
---- /dev/null
+index 5f5e3f355..b84f627aa 100644
+--- a/docs/plans/switch-ledger/src/components/common/StudentPerformanceBadge.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/common/StudentPerformanceBadge.jsx.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"995eb8ede2e7d890","at":"+90,4","box":"b","what":"for the owner, off: why a student has no level yet, in place of \"19 of 12\" (notes/lesson-work-on-teacher-screens.md)"},
-+{"key":"ee9e6c322b03e972","at":"+74,2","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"}
-+]
+@@ -1,3 +1,5 @@
+ [
+-{"key":"62c4e57754f86b32","at":"+54,3","box":"a","what":"PROPOSED, Q349: a student whose learning profile was not read gets no badge, instead of 'Establishing Baseline'. A profile with too little work still says it"}
++{"key":"62c4e57754f86b32","at":"+54,3","box":"a","what":"PROPOSED, Q349: a student whose learning profile was not read gets no badge, instead of 'Establishing Baseline'. A profile with too little work still says it"},
++{"key":"995eb8ede2e7d890","at":"+86,4","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"ee9e6c322b03e972","at":"+70,2","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
-new file mode 100644
-index 000000000..ebd2e7ca9
---- /dev/null
+index ba9afb634..8d2afd1ad 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
-@@ -0,0 +1,5 @@
-+[
-+{"key":"706deb3bd5fcbd5d","at":"+129,3","box":"b","what":"for the owner, off: the learning profile fits a phone once lessons are counted (notes/lesson-work-on-teacher-screens.md)"},
-+{"key":"7bb4150c189a3c75","at":"+147,17","box":"b","what":"for the owner, off: why a student has no level yet, in place of \"19 of 12\" (notes/lesson-work-on-teacher-screens.md)"},
-+{"key":"84b111a55d60efbe","at":"+195,4","box":"b","what":"for the owner, off: the learning profile fits a phone once lessons are counted (notes/lesson-work-on-teacher-screens.md)"}
-+]
+@@ -1,5 +1,6 @@
+ [
+ {"key":"015cf093b4fe87e0","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
++{"key":"279c3a5cdb3f1ee0","at":"+175,14","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"2f4627afb0f2e3a7","at":"+52,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
+ {"key":"3299234584edfc47","at":"+47","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
+ {"key":"3f610fdc575cd388","at":"+201,0","box":"a","what":"The Foundation gaps tile is taken off, since nothing works the number out; the owner's ask, Q460 (notes/foundation-gaps-not-shown.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
-new file mode 100644
-index 000000000..c29345acc
---- /dev/null
+index 0867c3998..63455d983 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
-@@ -0,0 +1,10 @@
-+[
-+{"key":"47c72ff72c1f8b76","at":"+302","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
-+{"key":"49529a1ea3b3b2d2","at":"+1","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
-+{"key":"4c7d2e2639fc4be0","at":"+228,5","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
-+{"key":"55ec5f2207480289","at":"+297","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
-+{"key":"5fbe478df6941dc0","at":"+24,4","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
-+{"key":"6fe99754ac3dd462","at":"+362","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
-+{"key":"cbf838a979cb9630","at":"+316","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
-+{"key":"d2c196246e003818","at":"+249,2","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"}
-+]
+@@ -1,12 +1,20 @@
+ [
+ {"key":"01c3a9dc695f9977","at":"+21","box":"a","what":"PROPOSED, Q349: Students, a student, Assignments marks a lesson whose Practice was excused by a Practice Pass, as the student drawer does. One question to the server for the class, when that tab opens"},
++{"key":"0648c3368a068fbd","at":"+280,2","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"319bb384e371629e","at":"+370","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"376ba2203517d81c","at":"+279","box":"a","what":"Class membership is managed in Administration is a line of text, for the owner's yes (notes/class-membership-is-text.md)"},
++{"key":"47c72ff72c1f8b76","at":"+333","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"485d2d81256f9b03","at":"+233","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
++{"key":"4c7d2e2639fc4be0","at":"+258,5","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
++{"key":"55ec5f2207480289","at":"+328","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"5f44d1a5e9545e1e","at":"+300","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"5fbe478df6941dc0","at":"+25,4","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"649dbebcbb079986","at":"+106,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"6983da5a5ac05e09","at":"+136,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
++{"key":"6a551efab69f618b","at":"+1","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"801a0c7f3d66891b","at":"+1","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"850b1fc6e919a1ed","at":"+336","box":"a","what":"A student's empty Progress tab says what fills it and opens Assignments, for the owner's yes (notes/progress-tab-empty.md)"},
++{"key":"85900ab580f84af5","at":"+394","box":"b","what":"for the owner, off: teachers' screens count lessons (notes/lesson-work-on-teacher-screens.md)"},
+ {"key":"8cef76c0a37453fe","at":"+110,0","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
+ {"key":"a0654d26262acc75","at":"+328","box":"a","what":"A teacher's view of a student's Math Path greets them first name first, for the owner's yes (notes/path-greets-by-name.md)"},
+ {"key":"a4d47b2f69da2f2b","at":"+190,20","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
 diff --git a/docs/plans/switch-ledger/src/platform/mastery/lessonEvidenceProfiles.js.json b/docs/plans/switch-ledger/src/platform/mastery/lessonEvidenceProfiles.js.json
 new file mode 100644
 index 000000000..7a7c02f0a
@@ -130,16 +159,16 @@ index 000000000..40c5fb6b3
 +{"key":"9ad4e770a03dbef4","at":"+1,21 (added)","box":"b","what":"for the owner, off: why a student has no level yet, in place of \"19 of 12\" (notes/lesson-work-on-teacher-screens.md)"}
 +]
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index 8605e87bb..53e6ea2a2 100644
+index af7b1ca61..52a089486 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
 @@ -1,4 +1,4 @@
--import { useEffect, useMemo, useState } from 'react';
-+import { useEffect, useMemo, useState, use } from 'react';
+-import { useCallback, useEffect, useMemo, useState } from 'react';
++import { useCallback, useEffect, useMemo, useState, use } from 'react';
  import {
    ALGEBRA_I_REPORTING_CATEGORIES,
    TEXAS_MATH_ACTIVE_COURSES,
-@@ -26,6 +26,10 @@ import { teksDashboardAssignments } from './platform/mastery/teksDashboardAssign
+@@ -28,6 +28,10 @@ import { teksCourseForClasses, teksPathwayStart } from './platform/mastery/teksS
  import CognitiveDemandView from './components/teacher/CognitiveDemandView.jsx';
  import CcmrDashboard from './components/teacher/CcmrDashboard.jsx';
  
@@ -150,21 +179,21 @@ index 8605e87bb..53e6ea2a2 100644
  const pct = (value) => `${Math.round(Number(value) || 0)}%`;
  const escapeCsv = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
  const csv = (rows) => rows.map((row) => row.map(escapeCsv).join(',')).join('\n');
-@@ -488,7 +492,8 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -522,7 +526,8 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
        {view === 'demand' && (
          <CognitiveDemandView
            students={students}
 -          profilesByStudentId={learningProfilesByStudentId}
 +          // The work Item Analysis counts, or this says "never asked" of questions the class has answered (EV1).
 +          profilesByStudentId={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? use(lessonWork)?.({ students, assignments }).learning || learningProfilesByStudentId : learningProfilesByStudentId}
-           className={className}
+           className={classes.find((entry) => entry.classId === activeClassId)?.name || 'this class'}
          />
        )}
 diff --git a/src/components/analytics/DistrictAnalyticsView.jsx b/src/components/analytics/DistrictAnalyticsView.jsx
-index 07830d4fa..70749cc50 100644
+index 74a77f8ff..cc108dd55 100644
 --- a/src/components/analytics/DistrictAnalyticsView.jsx
 +++ b/src/components/analytics/DistrictAnalyticsView.jsx
-@@ -2,10 +2,15 @@ import React from 'react';
+@@ -2,11 +2,16 @@ import React from 'react';
  
  const Card = ({ label, value, note }) => <article style={{ border: '1px solid var(--mm-border)', borderRadius: 12, padding: 17, background: 'var(--mm-surface)' }}><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, textTransform: 'uppercase' }}>{label}</div><div style={{ fontSize: 'calc(30 * var(--mm-px))', fontWeight: 900, margin: '5px 0', color: 'var(--mm-primary-text)' }}>{value}</div>{note && <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{note}</div>}</article>;
  
@@ -173,19 +202,20 @@ index 07830d4fa..70749cc50 100644
 +// should fill a card is the owner's to say; until then no class gets a figure.
 +const EXAM_CARD_HELD = 'Lesson work does not count toward this.';
 +
- export const DistrictAnalyticsView = ({ analytics, title = 'College & mastery readiness' }) => {
+ export const DistrictAnalyticsView = ({ analytics, title = 'College & mastery readiness', algebraOne = true }) => {
    if (!analytics) return null;
    const readiness = analytics.collegeReadiness;
--  return <section><h2>{title}</h2><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 170px),1fr))', gap: 12 }}><Card label="Students" value={analytics.totalStudents} /><Card label="SAT Math on track" value={readiness.digitalSAT.readyRate == null ? '—' : `${readiness.digitalSAT.readyRate}%`} note={`n=${readiness.digitalSAT.sampleSize} evidence-qualified`} /><Card label="ACT Math on track" value={readiness.act.readyRate == null ? '—' : `${readiness.act.readyRate}%`} note={`n=${readiness.act.sampleSize} evidence-qualified`} /><Card label="TSIA2 CRC on track" value={readiness.tsia2.readyRate == null ? '—' : `${readiness.tsia2.readyRate}%`} note={`n=${readiness.tsia2.sampleSize}; Diagnostic Level 6 is an alternate official pathway`} /><Card label="Students with supports" value={`${analytics.specialPrograms.supportedPercentage}%`} note={`${analytics.specialPrograms.supportedUniqueCount} unique students`} /></div><p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{readiness.note}</p><div role="region" aria-label="Estimated mastery by Algebra I strand" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse' }}><thead><tr><th style={{ textAlign: 'left', padding: 8 }}>Algebra I strand</th><th style={{ textAlign: 'left', padding: 8 }}>Estimated mastery</th><th style={{ textAlign: 'left', padding: 8 }}>Evidence points</th></tr></thead><tbody>{Object.entries(analytics.strandAverages).map(([id, strand]) => <tr key={id}><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.title}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.estimate == null ? 'Not enough evidence' : `${strand.estimate}%`}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.evidenceCount}</td></tr>)}</tbody></table></div></section>;
-+  return <section><h2>{title}</h2><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 170px),1fr))', gap: 12 }}><Card label="Students" value={analytics.totalStudents} /><Card label="SAT Math on track" value={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? '—' : readiness.digitalSAT.readyRate == null ? '—' : `${readiness.digitalSAT.readyRate}%`} note={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? EXAM_CARD_HELD : `n=${readiness.digitalSAT.sampleSize} evidence-qualified`} /><Card label="ACT Math on track" value={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? '—' : readiness.act.readyRate == null ? '—' : `${readiness.act.readyRate}%`} note={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? EXAM_CARD_HELD : `n=${readiness.act.sampleSize} evidence-qualified`} /><Card label="TSIA2 CRC on track" value={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? '—' : readiness.tsia2.readyRate == null ? '—' : `${readiness.tsia2.readyRate}%`} note={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? EXAM_CARD_HELD : `n=${readiness.tsia2.sampleSize}; Diagnostic Level 6 is an alternate official pathway`} /><Card label="Students with supports" value={`${analytics.specialPrograms.supportedPercentage}%`} note={`${analytics.specialPrograms.supportedUniqueCount} unique students`} /></div><p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{readiness.note}</p><div role="region" aria-label="Estimated mastery by Algebra I strand" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse' }}><thead><tr><th style={{ textAlign: 'left', padding: 8 }}>Algebra I strand</th><th style={{ textAlign: 'left', padding: 8 }}>Estimated mastery</th><th style={{ textAlign: 'left', padding: 8 }}>Evidence points</th></tr></thead><tbody>{Object.entries(analytics.strandAverages).map(([id, strand]) => <tr key={id}><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.title}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.estimate == null ? 'Not enough evidence' : `${strand.estimate}%`}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.evidenceCount}</td></tr>)}</tbody></table></div></section>;
+   // The table is Algebra I's strands only: drawn where someone shown is in Algebra I or has done its work.
+-  return <section style={{ textAlign: 'left' }}><h2>{title}</h2><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 170px),1fr))', gap: 12 }}><Card label="Students" value={analytics.totalStudents} /><Card label="SAT Math on track" value={readiness.digitalSAT.readyRate == null ? '—' : `${readiness.digitalSAT.readyRate}%`} note={`n=${readiness.digitalSAT.sampleSize} evidence-qualified`} /><Card label="ACT Math on track" value={readiness.act.readyRate == null ? '—' : `${readiness.act.readyRate}%`} note={`n=${readiness.act.sampleSize} evidence-qualified`} /><Card label="TSIA2 CRC on track" value={readiness.tsia2.readyRate == null ? '—' : `${readiness.tsia2.readyRate}%`} note={`n=${readiness.tsia2.sampleSize}; Diagnostic Level 6 is an alternate official pathway`} /><Card label="Students with supports" value={`${analytics.specialPrograms.supportedPercentage}%`} note={`${analytics.specialPrograms.supportedUniqueCount} unique ${analytics.specialPrograms.supportedUniqueCount === 1 ? 'student' : 'students'}`} /></div><p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{readiness.note}</p>{algebraOne && <div role="region" aria-label="Estimated mastery by Algebra I strand" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse' }}><thead><tr><th style={{ textAlign: 'left', padding: 8 }}>Algebra I strand</th><th style={{ textAlign: 'left', padding: 8 }}>Estimated mastery</th><th style={{ textAlign: 'left', padding: 8 }}>Evidence points</th></tr></thead><tbody>{Object.entries(analytics.strandAverages).map(([id, strand]) => <tr key={id}><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.title}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.estimate == null ? 'Not enough evidence' : `${strand.estimate}%`}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.evidenceCount}</td></tr>)}</tbody></table></div>}</section>;
++  return <section style={{ textAlign: 'left' }}><h2>{title}</h2><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 170px),1fr))', gap: 12 }}><Card label="Students" value={analytics.totalStudents} /><Card label="SAT Math on track" value={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? '—' : readiness.digitalSAT.readyRate == null ? '—' : `${readiness.digitalSAT.readyRate}%`} note={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? EXAM_CARD_HELD : `n=${readiness.digitalSAT.sampleSize} evidence-qualified`} /><Card label="ACT Math on track" value={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? '—' : readiness.act.readyRate == null ? '—' : `${readiness.act.readyRate}%`} note={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? EXAM_CARD_HELD : `n=${readiness.act.sampleSize} evidence-qualified`} /><Card label="TSIA2 CRC on track" value={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? '—' : readiness.tsia2.readyRate == null ? '—' : `${readiness.tsia2.readyRate}%`} note={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? EXAM_CARD_HELD : `n=${readiness.tsia2.sampleSize}; Diagnostic Level 6 is an alternate official pathway`} /><Card label="Students with supports" value={`${analytics.specialPrograms.supportedPercentage}%`} note={`${analytics.specialPrograms.supportedUniqueCount} unique ${analytics.specialPrograms.supportedUniqueCount === 1 ? 'student' : 'students'}`} /></div><p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{readiness.note}</p>{algebraOne && <div role="region" aria-label="Estimated mastery by Algebra I strand" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse' }}><thead><tr><th style={{ textAlign: 'left', padding: 8 }}>Algebra I strand</th><th style={{ textAlign: 'left', padding: 8 }}>Estimated mastery</th><th style={{ textAlign: 'left', padding: 8 }}>Evidence points</th></tr></thead><tbody>{Object.entries(analytics.strandAverages).map(([id, strand]) => <tr key={id}><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.title}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.estimate == null ? 'Not enough evidence' : `${strand.estimate}%`}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.evidenceCount}</td></tr>)}</tbody></table></div>}</section>;
  };
  
  export default DistrictAnalyticsView;
 diff --git a/src/components/common/StudentPerformanceBadge.jsx b/src/components/common/StudentPerformanceBadge.jsx
-index d03f62d85..44048f442 100644
+index c2a7b910a..1cd446216 100644
 --- a/src/components/common/StudentPerformanceBadge.jsx
 +++ b/src/components/common/StudentPerformanceBadge.jsx
-@@ -71,7 +71,8 @@ export default function StudentPerformanceBadge({
+@@ -67,7 +67,8 @@ export default function StudentPerformanceBadge({
        <span style={chip(BAND_TONE[band] || BAND_TONE[BASELINE], size)}>
          {profile.instructionalBandLabel}
        </span>
@@ -195,7 +225,7 @@ index d03f62d85..44048f442 100644
          <span style={chip(PROJECTION_TONE[projection] || PROJECTION_TONE[BASELINE], size)}>
            {profile.performanceProjectionLabel}
          </span>
-@@ -86,7 +87,10 @@ export default function StudentPerformanceBadge({
+@@ -82,7 +83,10 @@ export default function StudentPerformanceBadge({
  
    if (!established) {
      return (
@@ -208,24 +238,14 @@ index d03f62d85..44048f442 100644
        </span>
      );
 diff --git a/src/components/teacher/StudentLearningProfileView.jsx b/src/components/teacher/StudentLearningProfileView.jsx
-index 0d8bf594f..9d89fbf49 100644
+index 0e34d82ce..9b3c62035 100644
 --- a/src/components/teacher/StudentLearningProfileView.jsx
 +++ b/src/components/teacher/StudentLearningProfileView.jsx
-@@ -126,7 +126,9 @@ export default function StudentLearningProfileView({
-   const suppressed = plan?.suppressed || [];
+@@ -172,15 +172,20 @@ export default function StudentLearningProfileView({
  
-   return (
--    <section style={{ display: 'grid', gap: 14 }}>
-+    // The Depth of Knowledge table keeps the dashboard's least width and scrolls in a box of its own. Without both, once a
-+    // student has counted work, it stretched every card past the edge of a phone.
-+    <section style={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? { display: 'grid', gap: 14, gridTemplateColumns: 'minmax(0, 1fr)' } : { display: 'grid', gap: 14 }}>
-       <header style={{ ...CARD, display: 'flex', justifyContent: 'space-between', gap: 14, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-         <div>
-           <h3 style={{ margin: 0, fontSize: 'calc(19 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{studentName}</h3>
-@@ -142,14 +144,23 @@ export default function StudentLearningProfileView({
        {!established && (
          <div style={{ ...CARD, background: 'var(--mm-surface-sunken)' }}>
-           <div style={LABEL}>Still establishing a baseline</div>
+-          <div style={LABEL}>Still establishing a baseline</div>
 -          <p style={{ ...MUTED, marginTop: 6 }}>
 -            {profile.baseline.events} of {profile.baseline.requirement.events} usable pieces of evidence,
 -            across {profile.baseline.distinctSkills} of {profile.baseline.requirement.distinctSkills} standards
@@ -235,12 +255,9 @@ index 0d8bf594f..9d89fbf49 100644
 -            because it is the one you will remember.
 -          </p>
 +          {/* With lessons counted, "19 of 12" is common: what is there, then what is missing (EV1). */}
++          <div style={LABEL}>{globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? 'Not enough work yet to show a level' : 'Still establishing a baseline'}</div>
 +          {globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? (
-+            <p style={{ ...MUTED, marginTop: 6 }}>
-+              {profile.whatALevelNeeds || 'Not enough is counted yet.'} Until that is met, MathMaster will keep recommending and keep gathering,
-+              but it will not tell you what level this student is on — a label formed from four questions is worse than no
-+              label, because it is the one you will remember.
-+            </p>
++            <p style={{ ...MUTED, marginTop: 6 }}>{profile.whatALevelNeeds || 'Not enough is counted yet.'} Practice is still suggested until then.</p>
 +          ) : (
 +            <p style={{ ...MUTED, marginTop: 6 }}>
 +              {profile.baseline.events} of {profile.baseline.requirement.events} usable pieces of evidence,
@@ -254,29 +271,17 @@ index 0d8bf594f..9d89fbf49 100644
          </div>
        )}
  
-@@ -181,7 +192,10 @@ export default function StudentLearningProfileView({
- 
-       <div style={CARD}>
-         <div style={{ ...LABEL, marginBottom: 10 }}>Depth of knowledge</div>
--        <DokTable dokProfile={profile.dokProfile} />
-+        {/* The box only when there is a table in it: around one line of words it is a 20 px stop for the keyboard. */}
-+        {globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ && ['1', '2', '3'].some((level) => profile.dokProfile?.[level]?.attempts)
-+          ? <div role="region" aria-label="Depth of knowledge" tabIndex={0} style={{ overflowX: 'auto' }}><DokTable dokProfile={profile.dokProfile} /></div>
-+          : <DokTable dokProfile={profile.dokProfile} />}
-       </div>
- 
-       {gaps.length > 0 && (
 diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
-index e24758b24..a3c6ff915 100644
+index e3ace463f..c110e063e 100644
 --- a/src/components/teacher/StudentsRoster.jsx
 +++ b/src/components/teacher/StudentsRoster.jsx
 @@ -1,4 +1,4 @@
--import { useEffect, useMemo, useState } from 'react';
-+import { useEffect, useMemo, useState, use } from 'react';
+-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
++import { useEffect, useMemo, useRef, useState, useSyncExternalStore, use } from 'react';
  import { deriveDomainReadiness, resolveAdaptiveRigorFromProfile } from '../../platform/rigor/courseRigor.js';
  import { courseLabel, courseLevelLabel, resolveStudentCourseContext } from '../../../functions/shared/classModel.mjs';
  import { collectStudentEvidence } from '../../masteryEngine.js';
-@@ -21,6 +21,10 @@ import StudentAssignmentsList from './StudentAssignmentsList.jsx';
+@@ -22,6 +22,10 @@ import { useClassPracticePasses } from '../../platform/rewards/useClassPracticeP
  import { tabKeyTarget } from '../../platform/interaction/tabListKeys.js';
  import './teacherWorkspace.css';
  
@@ -287,7 +292,7 @@ index e24758b24..a3c6ff915 100644
  const tabButton = (active) => ({
    padding: '8px 11px', border: active ? '1px solid #1a73e8' : '1px solid var(--mm-border)', borderRadius: 8,
    background: active ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', color: active ? 'var(--mm-primary-text)' : 'var(--mm-text)', fontWeight: 800, cursor: 'pointer',
-@@ -221,6 +225,11 @@ export default function StudentsRoster({
+@@ -251,6 +255,11 @@ export default function StudentsRoster({
      return byId;
    }, [students, assignments, masteryProfilesByStudentId, courseProfiles, classesById]);
  
@@ -299,16 +304,17 @@ index e24758b24..a3c6ff915 100644
    const masterySummary = (student) => masteryProfilesByStudentId[student.id] || {};
    // ONE VERDICT PER STUDENT.
    //
-@@ -238,6 +247,8 @@ export default function StudentsRoster({
+@@ -268,7 +277,8 @@ export default function StudentsRoster({
+ 
    if (selected) {
      const mastery = masterySummary(selected);
-     const domains = deriveDomainReadiness(mastery);
-+    // `domains` also says what My Math Path is doing for this student, on its own tab, so that stays as planned.
-+    const shownDomains = globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? deriveDomainReadiness(counted?.mastery[selected.id] || mastery) : null;
+-    const domains = deriveDomainReadiness(mastery);
++    // The Progress tab's levels count today's lessons. My Math Path's own tab, below, reads what it was always planned from.
++    const domains = deriveDomainReadiness(globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? counted?.mastery[selected.id] || mastery : mastery);
      const classRecord = classesById[selected.classId] || null;
      // The resolver answers from the class when there is one and falls back to
      // the period-keyed legacy profile only for a student who has not been
-@@ -284,12 +295,12 @@ export default function StudentsRoster({
+@@ -315,12 +325,12 @@ export default function StudentsRoster({
          <StudentDetailTabs active={detailTab} onSelect={setDetailTab} />
  
          <div id={STUDENT_DETAIL_PANEL_ID} role="tabpanel" aria-labelledby={studentDetailTabId(detailTab)}>
@@ -323,21 +329,21 @@ index e24758b24..a3c6ff915 100644
              // The SAME plan the student's own screen is built from. If the two
              // ever disagree, a teacher is being shown a recommendation the
              // student never received, which is worse than showing nothing.
-@@ -303,7 +314,7 @@ export default function StudentsRoster({
-           />
+@@ -357,7 +367,7 @@ export default function StudentsRoster({
+           </div>
          )}
  
--        {detailTab === 'progress' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>Domain readiness</h3><p style={{ color: 'var(--mm-text-muted)' }}>Advanced is evidence-driven by domain and never changes this student&apos;s Standard/Honors enrollment.</p>{domains.length === 0 ? <p>Not enough tagged evidence yet.</p> : domains.map((domain) => <div key={domain.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '9px 0', borderBottom: '1px solid var(--mm-border-soft)' }}><span>{domain.title}</span><strong>{domain.readiness === 'advanced' ? 'Advanced' : domain.readiness === 'developing' ? 'Developing' : 'On Track'}{domain.score ? ` · ${domain.score}%` : ''}</strong></div>)}</section>}
-+        {detailTab === 'progress' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>Domain readiness</h3><p style={{ color: 'var(--mm-text-muted)' }}>Advanced is evidence-driven by domain and never changes this student&apos;s Standard/Honors enrollment.</p>{(globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? shownDomains : domains).length === 0 ? <p>Not enough tagged evidence yet.</p> : (globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? shownDomains : domains).map((domain) => <div key={domain.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '9px 0', borderBottom: '1px solid var(--mm-border-soft)' }}><span>{domain.title}</span><strong>{domain.readiness === 'advanced' ? 'Advanced' : domain.readiness === 'developing' ? 'Developing' : 'On Track'}{domain.score ? ` · ${domain.score}%` : ''}</strong></div>)}</section>}
+-        {detailTab === 'path' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>My Math Path</h3><p style={{ color: 'var(--mm-text-muted)' }}>Current adaptive posture: <strong>{pathLabel(selected)}</strong>. The panel below is the student&apos;s real Path and mastery view in teacher read-only mode.</p>{classProfile.courseLevel === 'honors' && domains.some((domain) => domain.readiness === 'developing') && <div style={{ padding: 12, marginBottom: 12, borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)' }}><strong>Honors target preserved.</strong> Prerequisite repair can run before the student returns to Honors-level work.</div>}{classProfile.courseLevel !== 'honors' && domains.some((domain) => domain.readiness === 'advanced') && <div style={{ padding: 12, marginBottom: 12, borderRadius: 8, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}><strong>Individual enrichment active.</strong> This student can receive CCMR/deeper work without being relabeled as Honors.</div>}<div style={{ marginTop: 14, overflow: 'hidden', border: '1px solid var(--mm-border-soft)', borderRadius: 12 }}><MyMathPathApp key={selected.id} readOnly initialTab="dashboard" studentId={selected.id} studentName={formatStudentName(selected, { lastFirst: false })} studentProfile={{ ...(selected.profile || {}), course: courseId, courseLevel: classProfile.courseLevel || 'standard' }} assignments={selectedAssignments} pathOptions={selectedPathOptions} courseId={courseId} studentRecord={selected} onOpenPathSimulator={onSelectTab ? () => onSelectTab('simulator') : null} /></div></section>}
++        {detailTab === 'path' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>My Math Path</h3><p style={{ color: 'var(--mm-text-muted)' }}>Current adaptive posture: <strong>{pathLabel(selected)}</strong>. The panel below is the student&apos;s real Path and mastery view in teacher read-only mode.</p>{classProfile.courseLevel === 'honors' && (globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? deriveDomainReadiness(mastery) : domains).some((domain) => domain.readiness === 'developing') && <div style={{ padding: 12, marginBottom: 12, borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)' }}><strong>Honors target preserved.</strong> Prerequisite repair can run before the student returns to Honors-level work.</div>}{classProfile.courseLevel !== 'honors' && (globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? deriveDomainReadiness(mastery) : domains).some((domain) => domain.readiness === 'advanced') && <div style={{ padding: 12, marginBottom: 12, borderRadius: 8, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}><strong>Individual enrichment active.</strong> This student can receive CCMR/deeper work without being relabeled as Honors.</div>}<div style={{ marginTop: 14, overflow: 'hidden', border: '1px solid var(--mm-border-soft)', borderRadius: 12 }}><MyMathPathApp key={selected.id} readOnly initialTab="dashboard" studentId={selected.id} studentName={formatStudentName(selected, { lastFirst: false })} studentProfile={{ ...(selected.profile || {}), course: courseId, courseLevel: classProfile.courseLevel || 'standard' }} assignments={selectedAssignments} pathOptions={selectedPathOptions} courseId={courseId} studentRecord={selected} onOpenPathSimulator={onSelectTab ? () => onSelectTab('simulator') : null} /></div></section>}
  
-         {detailTab === 'assignments' && (
-           <div>
-@@ -349,7 +360,7 @@ export default function StudentsRoster({
+         {detailTab === 'supports' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><SupportProfileEditor student={selected} teacherEmail={teacherEmail} onSaved={onSupportProfileSaved} /></section>}
+ 
+@@ -381,7 +391,7 @@ export default function StudentsRoster({
            </select>
          </label>
        </div></div>
--      <div role="region" aria-label="Students" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 11 }}>Student</th><th style={{ textAlign: 'left' }}>Class</th><th>Mastery</th><th>Supports</th><th style={{ textAlign: 'left' }}>Math Path</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{filtered.map((student) => { const rowContext = courseContextFor(student); return <tr key={student.id} style={{ borderTop: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 11 }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={learningProfiles[student.id]} onOpen={onOpenProfileDrawer || ((id) => { setSelectedId(id); setDetailTab('profile'); })} /><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></td><td><div>{classesById[student.classId]?.name || student.classPeriod || 'Unassigned'}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{courseLabel(rowContext.courseId)}{rowContext.courseLevel === 'honors' ? ' · Honors' : ''}</div></td><td style={{ textAlign: 'center' }}><StudentPerformanceBadge profile={learningProfiles[student.id]} size="small" studentName={formatStudentName(student)} onClick={() => { setSelectedId(student.id); setDetailTab('profile'); }} /></td><td style={{ textAlign: 'center' }}>{hasActiveSupports(student.profile) ? <span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>{supportStatusLabel(student.profile)}</span> : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))' }}>{pathLabel(student)}</td><td style={{ textAlign: 'right', paddingRight: 10 }}><button type="button" onClick={() => { setSelectedId(student.id); setDetailTab('overview'); }} style={{ padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Open</button></td></tr>; })}</tbody></table></div>
-+      <div role="region" aria-label="Students" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 11 }}>Student</th><th style={{ textAlign: 'left' }}>Class</th><th>Mastery</th><th>Supports</th><th style={{ textAlign: 'left' }}>Math Path</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{filtered.map((student) => { const rowContext = courseContextFor(student); return <tr key={student.id} style={{ borderTop: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 11 }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? (counted?.learning || learningProfiles)[student.id] : learningProfiles[student.id]} onOpen={onOpenProfileDrawer || ((id) => { setSelectedId(id); setDetailTab('profile'); })} /><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></td><td><div>{classesById[student.classId]?.name || student.classPeriod || 'Unassigned'}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{courseLabel(rowContext.courseId)}{rowContext.courseLevel === 'honors' ? ' · Honors' : ''}</div></td><td style={{ textAlign: 'center' }}><StudentPerformanceBadge profile={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? (counted?.learning || learningProfiles)[student.id] : learningProfiles[student.id]} size="small" studentName={formatStudentName(student)} onClick={() => { setSelectedId(student.id); setDetailTab('profile'); }} /></td><td style={{ textAlign: 'center' }}>{hasActiveSupports(student.profile) ? <span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>{supportStatusLabel(student.profile)}</span> : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))' }}>{pathLabel(student)}</td><td style={{ textAlign: 'right', paddingRight: 10 }}><button type="button" onClick={() => { setSelectedId(student.id); setDetailTab('overview'); }} style={{ padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Open</button></td></tr>; })}</tbody></table></div>
+-      <div role="region" aria-label="Students" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 11 }}>Student</th><th style={{ textAlign: 'left' }}>Class</th><th style={{ padding: '0 8px' }}>Mastery</th><th style={{ padding: '0 8px' }}>Supports</th><th style={{ textAlign: 'left', padding: '0 8px', whiteSpace: 'nowrap' }}>Math Path</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{filtered.map((student) => { const rowContext = courseContextFor(student); return <tr key={student.id} style={{ borderTop: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 11 }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={learningProfiles[student.id]} onOpen={onOpenProfileDrawer || ((id) => { setSelectedId(id); setDetailTab('profile'); })} /><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></td><td><div>{classesById[student.classId]?.name || student.classPeriod || 'Unassigned'}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{courseLabel(rowContext.courseId)}{rowContext.courseLevel === 'honors' ? ' · Honors' : ''}</div></td><td style={{ textAlign: 'center' }}><StudentPerformanceBadge profile={learningProfiles[student.id]} size="small" studentName={formatStudentName(student)} onClick={() => { setSelectedId(student.id); setDetailTab('profile'); }} /></td><td style={{ textAlign: 'center' }}>{hasActiveSupports(student.profile) ? <span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>{supportStatusLabel(student.profile)}</span> : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', padding: '0 8px' }}>{/* No posture yet: Mastery, two columns back, says so already. */ pathPosture(student).established ? pathLabel(student) : '—'}</td><td style={{ textAlign: 'right', paddingRight: 10 }}><button type="button" onClick={() => { setSelectedId(student.id); setDetailTab('overview'); }} style={{ padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Open</button></td></tr>; })}</tbody></table></div>
++      <div role="region" aria-label="Students" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 11 }}>Student</th><th style={{ textAlign: 'left' }}>Class</th><th style={{ padding: '0 8px' }}>Mastery</th><th style={{ padding: '0 8px' }}>Supports</th><th style={{ textAlign: 'left', padding: '0 8px', whiteSpace: 'nowrap' }}>Math Path</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{filtered.map((student) => { const rowContext = courseContextFor(student); return <tr key={student.id} style={{ borderTop: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 11 }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? (counted?.learning || learningProfiles)[student.id] : learningProfiles[student.id]} onOpen={onOpenProfileDrawer || ((id) => { setSelectedId(id); setDetailTab('profile'); })} /><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></td><td><div>{classesById[student.classId]?.name || student.classPeriod || 'Unassigned'}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{courseLabel(rowContext.courseId)}{rowContext.courseLevel === 'honors' ? ' · Honors' : ''}</div></td><td style={{ textAlign: 'center' }}><StudentPerformanceBadge profile={globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ ? (counted?.learning || learningProfiles)[student.id] : learningProfiles[student.id]} size="small" studentName={formatStudentName(student)} onClick={() => { setSelectedId(student.id); setDetailTab('profile'); }} /></td><td style={{ textAlign: 'center' }}>{hasActiveSupports(student.profile) ? <span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>{supportStatusLabel(student.profile)}</span> : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', padding: '0 8px' }}>{/* No posture yet: Mastery, two columns back, says so already. With lessons counted (EV1) Mastery can show a level while My Math Path has none, so then it is said here. */ (globalThis.__LESSON_WORK_ON_TEACHER_SCREENS__ && counted?.learning[student.id]?.baseline.established) || pathPosture(student).established ? pathLabel(student) : '—'}</td><td style={{ textAlign: 'right', paddingRight: 10 }}><button type="button" onClick={() => { setSelectedId(student.id); setDetailTab('overview'); }} style={{ padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Open</button></td></tr>; })}</tbody></table></div>
        {!filtered.length && <p style={{ color: 'var(--mm-text-muted)' }}>No students match that search.</p>}
      </div>
    );
@@ -468,28 +474,27 @@ index 000000000..d96f3a76d
 +};
 diff --git a/tests/browser/lessonWorkProfile.mjs b/tests/browser/lessonWorkProfile.mjs
 new file mode 100644
-index 000000000..c0844f0b8
+index 000000000..2ada548f1
 --- /dev/null
 +++ b/tests/browser/lessonWorkProfile.mjs
-@@ -0,0 +1,114 @@
+@@ -0,0 +1,132 @@
 +// A STUDENT'S LEARNING PROFILE WITH LESSONS COUNTED: IT FITS THE SCREEN, AND SAYS WHAT A LEVEL NEEDS.
 +//
 +//   TEACHER_HARNESS_PORT=5186 npx vite --config tests/browser/lessonWorkProfile.vite.config.mjs &
 +//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5186 node tests/browser/lessonWorkProfile.mjs
 +//
 +// The switch is on in that server and nowhere else. The teacher opens Students, a student with 19 answers on 2
-+// standards, Learning Profile, at each size below:
++// standards, Learning Profile, in the classic and the new teacher view, at each size below:
 +//
 +//   no card, and no line of words in one, passes the right edge of the page's own column or of the screen;
-+//   the Depth of Knowledge table (640 px at least, App.css) scrolls inside its card, by keyboard too, to its last column;
++//   the Depth of Knowledge table, where it is wider than its card, scrolls inside it, by keyboard too, to its last column;
 +//   the reason there is no level is said without a count like "19 of 12".
 +//
-+// Red before the third cut of EV-1: the table made every card 640 px wide on a 390 px phone.
 +// Exits non-zero on any failure. Pictures: tests/browser/artifacts/lessonWorkProfile.
 +import { mkdirSync } from 'node:fs';
 +import path from 'node:path';
 +import { fileURLToPath } from 'node:url';
-+import { openStudentDetailView, openTeacherApp } from './accessibilityTeacherScreens.mjs';
++import { openTeacherApp } from './accessibilityTeacherScreens.mjs';
 +
 +const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
 +const ARTIFACTS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'artifacts/lessonWorkProfile');
@@ -515,7 +520,7 @@ index 000000000..c0844f0b8
 +
 +// RUNS IN THE PAGE. The panel is the section the view draws; its column is the tab panel around it.
 +const measure = () => {
-+  const panel = [...document.querySelectorAll('[role="tabpanel"] section')].find((section) => section.textContent.includes('Still establishing a baseline'));
++  const panel = [...document.querySelectorAll('[role="tabpanel"] section')].find((section) => section.textContent.includes('Not enough work yet to show a level'));
 +  if (!panel) return null;
 +  const column = panel.parentElement.getBoundingClientRect();
 +  const edge = Math.min(column.right, document.documentElement.clientWidth) + 1;
@@ -542,7 +547,26 @@ index 000000000..c0844f0b8
 +  };
 +};
 +
-+for (const { name, textScale = 1, ...options } of SIZES) {
++// Students, the student with 19 answers, Open, Learning Profile: the same in both teacher views once Students is open.
++const openLearningProfile = async (page, inNewView) => {
++  if (inNewView) {
++    // Remembered per teacher on the device (teacherViewPreference.js).
++    await page.evaluate(() => { localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'); window.history.replaceState(null, '', window.location.pathname); });
++    await page.reload();
++  }
++  const students = page.locator(inNewView ? 'nav[aria-label="Teacher places"] button[data-place="students"]' : 'nav[aria-label="Teacher dashboard navigation"] button[title="Students"]').first();
++  // On a phone the new view keeps this place in a menu, so it is there and not drawn.
++  await students.waitFor({ state: 'attached', timeout: 180_000 });
++  await students.evaluate((button) => button.click());
++  const row = page.locator('table tbody tr').filter({ hasText: /ID 910001(?!\d)/ }).first();
++  await row.waitFor({ timeout: 60_000 });
++  await row.getByRole('button', { name: 'Open', exact: true }).evaluate((button) => button.click());
++  await page.getByRole('tab', { name: 'Learning Profile', exact: true }).evaluate((tab) => tab.click());
++  await page.getByRole('tabpanel').getByText('Depth of knowledge', { exact: true }).first().waitFor({ timeout: 30_000 });
++};
++
++for (const view of ['classic view', 'new view']) for (const { name: size, textScale = 1, ...options } of SIZES) {
++  const name = `${view}, ${size}`;
 +  const context = await browser.newContext(options);
 +  const page = await context.newPage();
 +  const cdp = await context.newCDPSession(page);
@@ -550,7 +574,7 @@ index 000000000..c0844f0b8
 +  const textSize = () => cdp.send('Page.setFontSizes', { fontSizes: { standard: 16 * textScale, fixed: Math.round(13 * textScale) } });
 +  await textSize();
 +  await openTeacherApp(page, { app: ORIGIN });
-+  await openStudentDetailView('Learning Profile')(page);
++  await openLearningProfile(page, view === 'new view');
 +  await textSize();
 +  await page.waitForTimeout(500);
 +  const seen = await page.evaluate(measure);
@@ -560,7 +584,7 @@ index 000000000..c0844f0b8
 +  check(seen.rootFont >= 16 * textScale, `${name}: the text size is ${textScale * 100}%`, `${seen.rootFont} px`);
 +  check(seen.past.length === 0, `${name}: no card and no words pass the edge at ${seen.edge}`, seen.past.slice(0, 3).join('; '));
 +  check(!seen.pageScrolls, `${name}: the page does not scroll sideways`);
-+  check(/Still establishing a baseline19 answers counted, on 2 standards\. A level needs answers on 3\./.test(seen.words) && !/\d+ of \d+/.test(seen.words), `${name}: what is counted, then what a level needs`);
++  check(/Not enough work yet to show a level19 answers counted, on 2 standards\. A level needs answers on 3\. Practice is still suggested until then\./.test(seen.words) && !/\d+ of \d+/.test(seen.words), `${name}: what is counted, then what a level needs`);
 +  if (seen.table.wide > seen.table.box) {
 +    check(seen.table.scrolls, `${name}: the Depth of Knowledge table scrolls in its own box`, `${seen.table.wide} px in ${seen.table.box}`);
 +    const box = page.getByRole('region', { name: 'Depth of knowledge' });
@@ -579,7 +603,7 @@ index 000000000..c0844f0b8
 +      await box.evaluate((element) => { element.scrollLeft = 0; });
 +    } else check(false, `${name}: the box can be reached by keyboard`);
 +  }
-+  await page.locator('p').filter({ hasText: 'Until that is met' }).first().evaluate((line) => line.scrollIntoView({ block: 'center' }));
++  await page.locator('p').filter({ hasText: 'Practice is still suggested' }).first().evaluate((line) => line.scrollIntoView({ block: 'center' }));
 +  await page.screenshot({ path: path.join(ARTIFACTS, `${name.replace(/[^\w]+/g, '-')}.png`) });
 +  await context.close();
 +}
@@ -742,10 +766,10 @@ index 000000000..2369a5fc4
 +});
 diff --git a/tests/platform/lessonWorkLeavesPathAlone.test.mjs b/tests/platform/lessonWorkLeavesPathAlone.test.mjs
 new file mode 100644
-index 000000000..eb8639be8
+index 000000000..f8184933d
 --- /dev/null
 +++ b/tests/platform/lessonWorkLeavesPathAlone.test.mjs
-@@ -0,0 +1,140 @@
+@@ -0,0 +1,152 @@
 +// MY MATH PATH AND THE SKILL WHEEL DO NOT CHANGE (the owner's EV3, 23 December 2026).
 +//
 +// A teacher's levels may count today's lessons; what a student gets may not be built from that count. The server's record
@@ -851,7 +875,9 @@ index 000000000..eb8639be8
 +
 +// The words a teacher reads about My Math Path say what it is doing, and it does not count lessons. Counted, the student who
 +// missed everything read "Scaffold / repair" over a Path still establishing a baseline.
-+test('the words about My Math Path are the same with the switch on, on the list, Overview and the Path tab', async (t) => {
++// Off, the list says "—" for a Path with no posture, because the Mastery column beside it says so. On, Mastery shows this
++// student a level, so the list says it in the Path's own words.
++test('the words about My Math Path never follow the counted level, on the list, Overview and the Path tab', async (t) => {
 +  t.after(() => { delete globalThis[SWITCH]; });
 +  const props = { students: STUDENTS, classes: [CLASS], assignments: [LESSON], courseProfiles: {}, masteryProfilesByStudentId: {}, onChangeClassPeriod() {}, onOpenAdministration() {}, onGenerateIEPReport() {} };
 +  const text = (node) => (Array.isArray(node) ? node.map(text).join('') : node && typeof node === 'object' ? text(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
@@ -873,9 +899,19 @@ index 000000000..eb8639be8
 +    const posture = findElement(screen.output, (element) => element.type === 'p' && text(element).startsWith('Current adaptive posture: '));
 +    return [list, text(overview.props.children[1]), text(posture).split('. ')[0]];
 +  };
++  // What stands on the Path tab around the Path itself, for the student who got everything right.
++  const pathTabOf = async (on) => {
++    if (on) globalThis[SWITCH] = true; else delete globalThis[SWITCH];
++    const screen = mount(Roster, props);
++    const row = findElement(screen.output, (element) => element.type === 'tr' && text(element).includes('9001'));
++    findElement(row, (element) => element.type === 'button' && text(element) === 'Open').props.onClick();
++    findElement(screen.output, (element) => typeof element.type === 'function' && element.type.name === 'StudentDetailTabs').props.onSelect('path');
++    return text(findElement(screen.output, (element) => element.type === 'section' && text(element).startsWith('My Math Path')));
++  };
 +  const off = await wordsOn(false);
-+  assert.deepEqual(off, ['Establishing baseline', 'Establishing baseline', 'Current adaptive posture: Establishing baseline']);
-+  assert.deepEqual(await wordsOn(true), off);
++  assert.deepEqual(off, ['—', 'Establishing baseline', 'Current adaptive posture: Establishing baseline']);
++  assert.deepEqual(await wordsOn(true), ['Establishing baseline', ...off.slice(1)]);
++  assert.equal(await pathTabOf(true), await pathTabOf(false), 'no note there rests on the counted lessons');
 +});
 +
 +test('the plan on that page is built from the levels it was always built from', () => {
@@ -888,10 +924,10 @@ index 000000000..eb8639be8
 +});
 diff --git a/tests/platform/lessonWorkScreens.test.mjs b/tests/platform/lessonWorkScreens.test.mjs
 new file mode 100644
-index 000000000..b58a87c0c
+index 000000000..e89e60710
 --- /dev/null
 +++ b/tests/platform/lessonWorkScreens.test.mjs
-@@ -0,0 +1,165 @@
+@@ -0,0 +1,149 @@
 +// THE TEACHER SCREENS WITH THE SWITCH ON: LESSONS COUNTED, EXAM CARDS BLANK, OUR OWN LEVEL WORDS
 +// (the owner's EV1, EV2 and EV4, 23 December 2026). As shipped the switch is off and each screen is as it was.
 +//
@@ -982,7 +1018,7 @@ index 000000000..b58a87c0c
 +  for (const [counts, sentence] of NO_LEVEL_YET) {
 +    const profile = { instructionalBandLabel: 'Establishing Baseline', baseline: baselineOf(...counts), whatALevelNeeds: whatALevelNeeds(baselineOf(...counts)) };
 +    const [page, hover] = await withSwitch(true, ({ Badge, Profile }) => [words(renderToStaticMarkup(React.createElement(Profile, { profile }))), renderToStaticMarkup(React.createElement(Badge, { profile })).match(/title="([^"]+)"/)[1]]);
-+    assert.ok(page.includes(`Still establishing a baseline ${sentence} Until that is met,`), `${counts}: ${page.slice(0, 400)}`);
++    assert.ok(page.includes(`Not enough work yet to show a level ${sentence} Practice is still suggested until then.`), `${counts}: ${page.slice(0, 400)}`);
 +    assert.equal(hover, `${sentence} MathMaster does not classify a student before it has enough to be right.`);
 +    assert.doesNotMatch(page + hover, /\d+ of \d+/, `${counts}: no count is set against what is needed`);
 +  }
@@ -992,7 +1028,7 @@ index 000000000..b58a87c0c
 +  assert.equal(learning['9003'].whatALevelNeeds, NO_LEVEL_YET[0][1]);
 +  // A profile from anywhere else brings no sentence: no count is shown rather than one like "19 of 12".
 +  const plain = await withSwitch(true, ({ Badge, Profile }) => [Badge, Profile].map((Part) => renderToStaticMarkup(React.createElement(Part, { profile: { baseline: baselineOf(19, 2, 4) } }))).join(''));
-+  assert.match(words(plain), /Still establishing a baseline Not enough is counted yet\. Until that is met,/);
++  assert.match(words(plain), /Not enough work yet to show a level Not enough is counted yet\. Practice is still suggested until then\./);
 +  assert.doesNotMatch(plain, /\d+ of \d+/);
 +  assert.match(plain, /title="MathMaster does not classify a student before it has enough to be right\."/);
 +});
@@ -1002,22 +1038,6 @@ index 000000000..b58a87c0c
 +  const [page, hover] = await withSwitch(false, ({ Badge, Profile }) => [renderToStaticMarkup(React.createElement(Profile, { profile })), renderToStaticMarkup(React.createElement(Badge, { profile }))]);
 +  assert.match(words(page), /Still establishing a baseline 19 of 12 usable pieces of evidence, across 2 of 3 standards and 4 of 2 kinds of work\. Until that is met, MathMaster will keep recommending/);
 +  assert.match(hover, /title="19 of 12 pieces of evidence so far\. MathMaster does not classify a student before it has enough to be right\."/);
-+});
-+
-+// Measured in a browser: a 640 px table made this panel 640 px wide on a 390 px phone, and its words ran off the side.
-+test('the learning profile fits a phone once lessons are counted: one column that can shrink, and a table that scrolls in its own box', async () => {
-+  const { learning } = lessonEvidenceProfiles({ students: STUDENTS, assignments });
-+  const page = (on) => withSwitch(on, ({ Profile }) => renderToStaticMarkup(React.createElement(Profile, { profile: learning['9001'] })));
-+  const on = await page(true);
-+  assert.match(on, /^<section style="display:grid;gap:14px;grid-template-columns:minmax\(0, 1fr\)">/);
-+  assert.match(on, /<div role="region" aria-label="Depth of knowledge" tabindex="0" style="overflow-x:auto"><table /);
-+  // No counted work, no table: no box either, or the keyboard stops at one line of words.
-+  const none = await withSwitch(true, ({ Profile }) => renderToStaticMarkup(React.createElement(Profile, { profile: learning['9003'] })));
-+  assert.match(none, /No cognitive-demand evidence yet\./);
-+  assert.doesNotMatch(none, /role="region"/);
-+  const off = await page(false);
-+  assert.match(off, /^<section style="display:grid;gap:14px">/, 'off: as it was');
-+  assert.doesNotMatch(off, /role="region"/);
 +});
 +
 +test('Demand & Complexity: the answers Item Analysis counts, never "never asked" of a question the class answered', async () => {
