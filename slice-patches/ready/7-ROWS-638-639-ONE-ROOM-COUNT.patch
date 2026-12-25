@@ -1,6 +1,6 @@
-From 9b77d5cc21fc3604af9d4cc617a70ff59babcd0c Mon Sep 17 00:00:00 2001
+From 10dec89cb4674757bec1e7748018e2d4bed21da9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:24:55 +0000
+Date: Fri, 25 Dec 2026 19:56:32 +0000
 Subject: [PATCH 1/2] One count of the room in both teacher views
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -55,33 +55,35 @@ index 000000000..907df3d81
 +Tests: `tests/platform/newTeacherView.test.mjs` (both views, minute by minute, calmed and not), the `counts`
 +journey of `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`, and a line in `morningAfterJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
-index 20c0275df..bd78ace77 100644
+index 30b0f4eca..c25083a4c 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
-@@ -4,12 +4,16 @@
+@@ -5,13 +5,17 @@
  {"key":"111fc4b2da24b982","at":"+1185","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
  {"key":"1bd3e536816b5423","at":"+265,2","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
  {"key":"366f7f20a767daa4","at":"+966","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
-+{"key":"3ff6fe0dd602554f","at":"+990,3","box":"a","what":"NEEDS THE OWNER'S YES: Live Class counts the room by the new Home's rule, the first five minutes included (notes/live-challenge-one-room-count.md)"},
++{"key":"3ff6fe0dd602554f","at":"+1008,3","box":"a","what":"NEEDS THE OWNER'S YES: Live Class counts the room by the new Home's rule, the first five minutes included (notes/live-challenge-one-room-count.md)"},
  {"key":"5032d54482619e44","at":"+211,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
  {"key":"53331d24f5cb7ac6","at":"+292","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
+ {"key":"5754425b357b53c9","at":"+1436","box":"a","what":"On a phone, a student whose only flag is Not started is one line in the live room, and a press opens the card; owner Q504 (notes/not-started-is-one-line.md)"},
  {"key":"58e3de29c58efca5","at":"+201","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
  {"key":"5b59f6775efc3bff","at":"+1347","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
-+{"key":"5b92d5d04bfe8308","at":"+1181","box":"a","what":"NEEDS THE OWNER'S YES: Live Class counts the room by the new Home's rule, the first five minutes included (notes/live-challenge-one-room-count.md)"},
++{"key":"5b92d5d04bfe8308","at":"+1199","box":"a","what":"NEEDS THE OWNER'S YES: Live Class counts the room by the new Home's rule, the first five minutes included (notes/live-challenge-one-room-count.md)"},
  {"key":"5e4bd06e669a6a85","at":"+263","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
  {"key":"6418ddd70d4e928a","at":"+40","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
-+{"key":"6da05897262c0fa0","at":"+1196","box":"a","what":"NEEDS THE OWNER'S YES: Live Class counts the room by the new Home's rule, the first five minutes included (notes/live-challenge-one-room-count.md)"},
-+{"key":"6f895f26e63f5f65","at":"+38","box":"a","what":"NEEDS THE OWNER'S YES: Live Class counts the room by the new Home's rule, the first five minutes included (notes/live-challenge-one-room-count.md)"},
++{"key":"6da05897262c0fa0","at":"+1214","box":"a","what":"NEEDS THE OWNER'S YES: Live Class counts the room by the new Home's rule, the first five minutes included (notes/live-challenge-one-room-count.md)"},
++{"key":"6f895f26e63f5f65","at":"+39","box":"a","what":"NEEDS THE OWNER'S YES: Live Class counts the room by the new Home's rule, the first five minutes included (notes/live-challenge-one-room-count.md)"},
  {"key":"75b0627157bed6d3","at":"+15","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
  {"key":"7c6761fc8f60b4bc","at":"+249,2","box":"a","what":"Home shows a level only when it knows one, for the owner's yes (notes/home-level-only-when-known.md)"},
  {"key":"86afa6b6198bfbd5","at":"+252","box":"a","what":"Home shows a level only when it knows one, for the owner's yes (notes/home-level-only-when-known.md)"},
-@@ -22,5 +26,6 @@
+@@ -25,6 +29,7 @@
  {"key":"bace551b06650263","at":"+660","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
  {"key":"d4e99076ac726b34","at":"+791,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
  {"key":"db020f08cc4bad4a","at":"+237","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
-+{"key":"dcb18ee50d65c10a","at":"+1184","box":"a","what":"NEEDS THE OWNER'S YES: Live Class counts the room by the new Home's rule, the first five minutes included (notes/live-challenge-one-room-count.md)"},
- {"key":"f65331e95341afd3","at":"+1257","box":"c","what":"Hands the attendance panel the same button style"}
- ]
++{"key":"dcb18ee50d65c10a","at":"+1202","box":"a","what":"NEEDS THE OWNER'S YES: Live Class counts the room by the new Home's rule, the first five minutes included (notes/live-challenge-one-room-count.md)"},
+ {"key":"e7a31b776e99e773","at":"+22","box":"a","what":"On a phone, a student whose only flag is Not started is one line in the live room, and a press opens the card; owner Q504 (notes/not-started-is-one-line.md)"},
+ {"key":"e7efc9063bcdd9b0","at":"+1453","box":"a","what":"On a phone, a student whose only flag is Not started is one line in the live room, and a press opens the card; owner Q504 (notes/not-started-is-one-line.md)"},
+ {"key":"f65331e95341afd3","at":"+1257","box":"c","what":"Hands the attendance panel the same button style"},
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/liveAttendance.js.json b/docs/plans/switch-ledger/src/platform/teacher/liveAttendance.js.json
 index b8e87d1e6..f088d3c79 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/liveAttendance.js.json
@@ -120,10 +122,10 @@ index 1c13e7335..b80725371 100644
  {"key":"e3137514a9f7e4c0","at":"+188","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"f0da89bec218cc70","at":"+29,0","box":"c","what":"The same rows from the same rule"},
 diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
-index e9fda2434..0ae9f224e 100644
+index 786ede02e..cc5ee70ac 100644
 --- a/src/components/teacher/LiveClassMonitor.jsx
 +++ b/src/components/teacher/LiveClassMonitor.jsx
-@@ -35,6 +35,7 @@ import {
+@@ -36,6 +36,7 @@ import {
    attendanceByStudentForDay,
    attendanceIsAbsent,
    buildLiveAttendanceEvent,
@@ -131,7 +133,7 @@ index e9fda2434..0ae9f224e 100644
    localAttendanceDateKey,
    normalizeLiveAttendance,
    testOpenLine,
-@@ -986,6 +987,9 @@ export default function LiveClassMonitor({
+@@ -1004,6 +1005,9 @@ export default function LiveClassMonitor({
      return classPeriod !== 'all' ? { classId: null, classPeriod } : null;
    }, [activeClassId, classes, classPeriod]);
  
@@ -141,7 +143,7 @@ index e9fda2434..0ae9f224e 100644
    const activeSectionTimers = useMemo(() => {
      if (!timerContext || !classSchedule) return [];
      const sourceAssignments = Array.isArray(timerAssignments) ? timerAssignments : assignments;
-@@ -1174,10 +1178,10 @@ export default function LiveClassMonitor({
+@@ -1192,10 +1196,10 @@ export default function LiveClassMonitor({
        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginBottom: 12 }}>
          <h2 style={{ margin: 0, fontSize: 'calc(20 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Live Class</h2>
          <span style={{ fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>
@@ -154,7 +156,7 @@ index e9fda2434..0ae9f224e 100644
            {classStats.meanAccuracy !== null && ` · class average ${classStats.meanAccuracy}%`}
          </span>
        </div>
-@@ -1189,7 +1193,7 @@ export default function LiveClassMonitor({
+@@ -1207,7 +1211,7 @@ export default function LiveClassMonitor({
          {[
            ['room', 'Room'],
            ['walkthrough', `Walkthrough${!nothingOpen && walkthrough.counts.needsCheck ? ` · ${walkthrough.counts.needsCheck}` : ''}`],
@@ -241,7 +243,7 @@ index 6539134aa..f332363ea 100644
        id: row.id,
        name: row.name,
 diff --git a/tests/browser/teacherWorkflow/morningAfterJourneys.mjs b/tests/browser/teacherWorkflow/morningAfterJourneys.mjs
-index 578c82257..d57eb63a7 100644
+index aceed34a2..b8b8c159e 100644
 --- a/tests/browser/teacherWorkflow/morningAfterJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/morningAfterJourneys.mjs
 @@ -78,6 +78,7 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
@@ -356,9 +358,9 @@ index eaa9edfa9..94682569f 100644
    const events = [
      { id: 'e1', kind: SUPPORT_EVENT_KIND.INTEGRITY_REVIEW, stage: SUPPORT_EVENT_STAGE.TEACHER_CONFIRMED, studentId: '1', assignmentId: 'a1', assignmentTitle: 'Lesson 3', createdAt: '2026-12-08T10:00:00Z' },
 
-From 27273159f794ecc4c28dd9622e9a62090df7f9d6 Mon Sep 17 00:00:00 2001
+From 9594ee8533230ce548a9768cd71a6b9eb0f9855b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:25:10 +0000
+Date: Fri, 25 Dec 2026 19:56:51 +0000
 Subject: [PATCH 2/2] Live Class says who is on another lesson
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -386,30 +388,30 @@ index 907df3d81..bd85b6853 100644
  Tests: `tests/platform/newTeacherView.test.mjs` (both views, minute by minute, calmed and not), the `counts`
  journey of `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`, and a line in `morningAfterJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
-index bd78ace77..3851f3ba2 100644
+index c25083a4c..ac9a912d1 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
-@@ -9,7 +9,6 @@
- {"key":"53331d24f5cb7ac6","at":"+292","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
+@@ -11,7 +11,6 @@
+ {"key":"5754425b357b53c9","at":"+1436","box":"a","what":"On a phone, a student whose only flag is Not started is one line in the live room, and a press opens the card; owner Q504 (notes/not-started-is-one-line.md)"},
  {"key":"58e3de29c58efca5","at":"+201","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
  {"key":"5b59f6775efc3bff","at":"+1347","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
--{"key":"5b92d5d04bfe8308","at":"+1181","box":"a","what":"NEEDS THE OWNER'S YES: Live Class counts the room by the new Home's rule, the first five minutes included (notes/live-challenge-one-room-count.md)"},
+-{"key":"5b92d5d04bfe8308","at":"+1199","box":"a","what":"NEEDS THE OWNER'S YES: Live Class counts the room by the new Home's rule, the first five minutes included (notes/live-challenge-one-room-count.md)"},
  {"key":"5e4bd06e669a6a85","at":"+263","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
  {"key":"6418ddd70d4e928a","at":"+40","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
- {"key":"6da05897262c0fa0","at":"+1196","box":"a","what":"NEEDS THE OWNER'S YES: Live Class counts the room by the new Home's rule, the first five minutes included (notes/live-challenge-one-room-count.md)"},
-@@ -20,6 +19,7 @@
- {"key":"8f21e9c6b1796d39","at":"+51","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
+ {"key":"6da05897262c0fa0","at":"+1214","box":"a","what":"NEEDS THE OWNER'S YES: Live Class counts the room by the new Home's rule, the first five minutes included (notes/live-challenge-one-room-count.md)"},
+@@ -23,6 +22,7 @@
  {"key":"92d910496e3c266d","at":"+297","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
  {"key":"9db34a0767689684","at":"+25","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
-+{"key":"b0f70107fdc3220a","at":"+1181,3","box":"a","what":"The owner's yes: Q507 (the words). Live Class counts out of everyone present and says who is on another lesson (notes/live-challenge-one-room-count.md)"},
+ {"key":"9e8479212e707954","at":"+372,15","box":"a","what":"On a phone, a student whose only flag is Not started is one line in the live room, and a press opens the card; owner Q504 (notes/not-started-is-one-line.md)"},
++{"key":"b0f70107fdc3220a","at":"+1199,3","box":"a","what":"The owner's yes: Q507 (the words). Live Class counts out of everyone present and says who is on another lesson (notes/live-challenge-one-room-count.md)"},
  {"key":"b1b2867ba4012653","at":"+969","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
  {"key":"b69ee5a39e4e5b8d","at":"+1184,2","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
  {"key":"b8ebf6ed746e50a8","at":"+32","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
 diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
-index 0ae9f224e..97987c0c3 100644
+index cc5ee70ac..5a7b92254 100644
 --- a/src/components/teacher/LiveClassMonitor.jsx
 +++ b/src/components/teacher/LiveClassMonitor.jsx
-@@ -1178,7 +1178,9 @@ export default function LiveClassMonitor({
+@@ -1196,7 +1196,9 @@ export default function LiveClassMonitor({
        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginBottom: 12 }}>
          <h2 style={{ margin: 0, fontSize: 'calc(20 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Live Class</h2>
          <span style={{ fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>

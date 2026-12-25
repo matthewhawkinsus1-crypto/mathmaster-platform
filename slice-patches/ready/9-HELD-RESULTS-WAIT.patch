@@ -1,6 +1,6 @@
-From 9b59e35a12b553c13e1554d7e844fe92de94aa06 Mon Sep 17 00:00:00 2001
+From b0db2586c58c553fa19c2f3f094ff60caa73531f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:27:35 +0000
+Date: Fri, 25 Dec 2026 19:58:03 +0000
 Subject: [PATCH] Held Quiz and Test results wait for the release, then count
  (switched off)
 
@@ -647,10 +647,10 @@ index 53905ba8a..a9c8a8b1f 100644
 +| 267 | 2912 | `/{document=**}` | get, list, create, update, delete | NOBODY | nobody | not in inventory |
  <!-- generated:rules-permissions:end -->
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 4d4290c63..bf96b6a79 100644
+index 98587d65e..b178f9052 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -175,6 +175,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+@@ -178,6 +178,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `LIVE_CHALLENGE_PACE` | `functions/shared/liveChallengeSwitches.mjs` (a pace in place of seconds, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_PACE__` from it, `vite.config.js`; it does nothing unless `LIVE_CHALLENGE_CAREFUL_CLOCK` is on too) | off | let a teacher pick Quick, Regular, More time or No clock for a Standard Challenge or Solver Race in place of "Time per round" and "Race clock", store that pace on each new room and dry run and time its rounds by it (1.5, 2 or 3 times the careful seconds), start the "Round closing threshold" at Off, and name the pace in place of seconds in the lobby, on Play again and on a Solver Race's last-time card. A room keeps the pace it was made with | `liveChallengePace.test.mjs` ("off as shipped; it needs the careful clock; the build reads both", "off, a class's last game reads as main has it"); `liveChallengeSwitchedOffScreens.test.mjs` ("__LIVE_CHALLENGE_PACE__: off, no screen says or does anything of it; on, each does") |
  | `RECORD_RIGHT_BY_DOK` | `functions/shared/learningDesignSwitches.mjs` (page `docs/handoffs/lanes/mastered-needs-right.md`; the build defines `globalThis.__RECORD_RIGHT_BY_DOK__` from it, `vite.config.js`) | off | store, on each skill's mastery record, how many questions were answered right at each DOK level; no level, number or screen changes | `masteredNeedsHarderRight.test.mjs` (off: 30,003 scored answers and every screen read from them are byte for byte `main`'s; on alone: every screen is the same) |
  | `MASTERED_NEEDS_HARDER_RIGHT` | `functions/shared/learningDesignSwitches.mjs` (page `docs/handoffs/lanes/mastered-needs-right.md`; the build defines `globalThis.__MASTERED_NEEDS_HARDER_RIGHT__` from it, `vite.config.js`) | off | make Mastered need a DOK-3 question answered right, not only answered, and say so on the student's checklist; nothing unless `RECORD_RIGHT_BY_DOK` is on too; a skill Mastered by the evidence keeps it until it slips; the assignment average then shows Secure at most, so a skill Mastered by the average alone shows Secure at once | `assignmentAverageSecureAtMost.test.mjs` (off: every reader of the two records is byte for byte `main`'s over 600 students), `masteredNeedsHarderRight.test.mjs` (the same off proof; alone it does nothing), `tests/integration/masteredNeedsHarderRight.test.mjs` (as shipped, through the real trigger) |
@@ -671,15 +671,16 @@ index e550756eb..e3fedc21b 100644
  {"key":"6c896a5597863bc9","at":"+2958,4","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"6e2d7e56d796f066","at":"+108,8","box":"a","what":"the further records whose list of readers follows the student's teacher (tests/integration/accessMoves.test.mjs)"},
 diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-index 819230e71..a01329aff 100644
+index 10ac54322..69facdfd5 100644
 --- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-@@ -7,24 +7,32 @@
- {"key":"1c2ceb254175d3f4","at":"+3727","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+@@ -14,21 +14,28 @@
+ {"key":"1f8157e611e3d171","at":"+419,183","box":"a","what":"Q196: time ended, so the saved answers are turned in through the same grading as Submit, (Q196 ends here) and the record says which unanswered questions had their tries used up: this lane's own addition (cut 1C), named in no decision; no score or screen changes (tests/platform/sectionRecoveryTurnIn.test.mjs, tests/platform/sectionRecoveryTriesUsedUp.test.mjs, tests/integration/sectionRecoveryTurnIn.test.mjs)"},
  {"key":"24b98ed19db5da67","at":"+3735,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"25c18eea047d4b7d","at":"+625,0","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
-+{"key":"2b8fd29cacc09816","at":"+564,30","box":"c","what":"countReleasedResults runs whatever the switch says; while it is off nothing waits, so it finds nothing (held-results.md)"},
-+{"key":"34a7a63d5ea47a96","at":"+2005","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the case review reads waiting records too"},
++{"key":"2b8fd29cacc09816","at":"+791,30","box":"c","what":"countReleasedResults runs whatever the switch says; while it is off nothing waits, so it finds nothing (held-results.md)"},
+ {"key":"2eb1e949a620486d","at":"+602,12","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the minute job turns in the Recoveries whose time has ended, before the checkpoints and unable to stop them; the class schedule is read once for both (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
++{"key":"34a7a63d5ea47a96","at":"+2290","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the case review reads waiting records too"},
  {"key":"37e25381fb5009af","at":"+800","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
  {"key":"37e25381fb5009af#2","at":"+950","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
  {"key":"386874f10475ac57","at":"+1061","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
@@ -695,36 +696,42 @@ index 819230e71..a01329aff 100644
  {"key":"4e352ea88230e74f","at":"+3629,7","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"50a7bcf8484744dc","at":"+3686,14","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"53ff33fd0cfbe71b","at":"+752,22","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
+ {"key":"54d311903bd8a5dc","at":"+1513","box":"c","what":"reads the turn-in row in the same transaction, only when it will be written, so the stamp refuses one stored under another district (tests/platform/districtStampStoredUnmerged.test.mjs)"},
  {"key":"56651d05c29be048","at":"+2230","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
  {"key":"601bbe640306549e","at":"+3870,12","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
-+{"key":"664706b5d6f9ece9","at":"+1029,4","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
++{"key":"664706b5d6f9ece9","at":"+1288,4","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"670365ac5f6401ea","at":"+593,7","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
  {"key":"67a790657c6368b8","at":"+3614,112","box":"a","what":"The teacher decides a late answer; tries they did not count are counted by number, and an answer to a new version not on the record gets its own words"},
- {"key":"6e8ce62a9b026dfc","at":"+581,12","box":"a","what":"The teacher decides a late answer; a try they did not count uses up none, so the next one is not held back"},
+ {"key":"69783cc783275c0c","at":"+1797,3","box":"a","what":"Q205: the replacement question puts the row back to waiting (tests/integration/sectionRecoveryTurnIn.test.mjs, the held test)"},
+@@ -36,6 +43,7 @@
  {"key":"79f5a877d79d0efd","at":"+923,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"7b8e06d5f1c7ba3d","at":"+791","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
  {"key":"7fcca615e7621d1d","at":"+2243","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
-+{"key":"802627a7e01599dd","at":"+1038","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
++{"key":"802627a7e01599dd","at":"+1297","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
  {"key":"81623983d5cee8ca","at":"+3681,11","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"8559b64ec0c2f9a8","at":"+742,2","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: the assignment trigger calls it, and an error there stops nothing else (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
  {"key":"8954b4ddda58a5b5","at":"+615","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
- {"key":"8b20a90982b03d64","at":"+4341,7","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
-@@ -34,17 +42,20 @@
+@@ -48,6 +56,7 @@
  {"key":"97ae55a3421c92d4","at":"+621,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
  {"key":"98f8056c5f53b9fe","at":"+4377","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
  {"key":"9c3ee7035ee9f282","at":"+634,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
-+{"key":"a0380e6916c5ed8b","at":"+1978,12","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the case review reads waiting records too; off, one place as before"},
++{"key":"a0380e6916c5ed8b","at":"+2263,12","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the case review reads waiting records too; off, one place as before"},
  {"key":"a05e6c3b496348d3","at":"+3633","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"a4ba52d54f5724a4","at":"+3665,5","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"a60d1afc28a4e951","at":"+3895","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
- {"key":"a6429c0866be3225","at":"+3644,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+@@ -55,6 +64,7 @@
  {"key":"a891ee83dc33c098","at":"+1091","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
  {"key":"aa5a4250ec78d83d","at":"+606,4","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
-+{"key":"b05026c32f94023d","at":"+2012","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): each record once when both places hold it; off, there is one place"},
+ {"key":"abbd4c47675d0f75","at":"+1681","box":"c","what":"reads the row in the same transaction, only for a replacement question, so the stamp can refuse another district's"},
++{"key":"b05026c32f94023d","at":"+2297","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): each record once when both places hold it; off, there is one place"},
  {"key":"b970c754bef01538","at":"+599,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+ {"key":"ba0fe53d1b139382","at":"+1440,10","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: writes the row, stamped with the district like every other record (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
  {"key":"bbdc00e4693da9b2","at":"+3892,2","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
- {"key":"bc2d252cd10ae29e","at":"+829,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+@@ -62,6 +72,7 @@
+ {"key":"bc4de47d4c740a53","at":"+781,3","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
  {"key":"c2878b61d2c24ff1","at":"+3627,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"c69d69271e877901","at":"+2304,2","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
-+{"key":"c8311366db7a514d","at":"+1076,3","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the submission writer asks where the record goes; off, evidenceEvents as before"},
++{"key":"c8311366db7a514d","at":"+1335,3","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the submission writer asks where the record goes; off, evidenceEvents as before"},
  {"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
  {"key":"c9c49cbe2f713d76","at":"+610,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
  {"key":"cd37f99eb9d2714b","at":"+3667","box":"c","what":"No behaviour change: the administrator check no longer takes an address; it asks the one fingerprint file itself"},
@@ -817,7 +824,7 @@ index 000000000..709c6ef12
 +- `tests/platform/heldResults.test.mjs`; `tests/rules/heldResultsRules.test.mjs`.
 +- The combined-accounts, change-of-teacher, student-deletion and purge fixtures now hold a waiting record.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index cd5e42611..89a98905e 100644
+index 981b3fbe3..be060191c 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
 @@ -1,4 +1,5 @@
@@ -825,8 +832,8 @@ index cd5e42611..89a98905e 100644
 +{"key":"011195c64a265181","at":"+960,2","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
  {"key":"02068fe1da291af7","at":"+4691","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
  {"key":"079aeeb0f4783f6a","at":"+510,6","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
- {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
-@@ -8,6 +9,7 @@
+ {"key":"1237da6f8a4f1d0b","at":"+4646,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+@@ -9,6 +10,7 @@
  {"key":"3796afaa05f5a88f","at":"+4747","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
  {"key":"3a2e1f6491a06a31","at":"+3405","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
  {"key":"3ade5f269504c4f9","at":"+296","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
@@ -834,7 +841,7 @@ index cd5e42611..89a98905e 100644
  {"key":"4aa1d1a8c62d3a64","at":"+3386","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
  {"key":"4fb0db3b3588ebcf","at":"+2141","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
-@@ -21,9 +23,13 @@
+@@ -22,9 +24,13 @@
  {"key":"a9620510474bde7f","at":"+3725,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
  {"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
  {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
@@ -1059,7 +1066,7 @@ index e3e6fe19c..83116fa26 100644
    // The history of a student's assignment controls (studentAssignmentOverrides.mjs).
    { path: (studentId) => `grades/${studentId}/assignmentOverrideEvents`, label: "assignmentOverrideEvents" },
 diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
-index fe8917de8..1dbd0ba74 100644
+index eaa6bdbd1..37ddc818a 100644
 --- a/functions/gradingFunctions.js
 +++ b/functions/gradingFunctions.js
 @@ -17,6 +17,7 @@ const { runtimeIncludedQuestionIndices, runtimeIncludedQuestionIndicesForSection
@@ -1103,7 +1110,7 @@ index fe8917de8..1dbd0ba74 100644
      }
      retire(decision.status, decision.reason, {
        cutoff: decision.cutoff ? new Date(decision.cutoff) : null,
-@@ -559,6 +564,37 @@ exports.expediteCheckpointsOnSectionClose = onDocumentWritten(
+@@ -787,6 +792,37 @@ exports.expediteCheckpointsOnSectionClose = onDocumentWritten(
    }),
  );
  
@@ -1141,7 +1148,7 @@ index fe8917de8..1dbd0ba74 100644
  // Every attempt's answer (capture C1, functions/lib/studentAnswerHistoryStore.js):
  // written after the answer's own transaction commits, never inside it, and
  // nothing at all while district stamping or the capture's switch is off.
-@@ -995,12 +1031,16 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -1255,12 +1291,16 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
        });
      }
  
@@ -1159,7 +1166,7 @@ index fe8917de8..1dbd0ba74 100644
        }),
        new FieldPath("supportUsageByAssignment", assignmentId),
        built.supportUsage,
-@@ -1039,10 +1079,9 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -1299,10 +1339,9 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
      if (built.evidenceEvent?.eventKey) {
        // Deterministic for this exact attempt, so a retry after a partial
        // failure repeats the same write rather than appending a second record.
@@ -1173,7 +1180,7 @@ index fe8917de8..1dbd0ba74 100644
      }
  
      // THE EXPLICIT SUBMISSION IS NEWER AUTHORITY THAN ITS OWN CHECKPOINT.
-@@ -1944,13 +1983,18 @@ exports.loadStudentCaseEvidence = onCall(withCallerDistrict("loadStudentCaseEvid
+@@ -2230,13 +2269,18 @@ exports.loadStudentCaseEvidence = onCall(withCallerDistrict("loadStudentCaseEvid
    const draftRefs = assignmentIds.map((assignmentId) => db
      .collection(WORKSPACE_DRAFT_COLLECTION)
      .doc(workspaceDraftDocumentId({ studentId, assignmentId })));
@@ -1199,7 +1206,7 @@ index fe8917de8..1dbd0ba74 100644
      Promise.all(chunks.map((ids) => db.collection(SUBMISSION_RECEIPT_COLLECTION)
        .where("studentId", "==", studentId)
        .where("assignmentId", "in", ids)
-@@ -1966,13 +2010,14 @@ exports.loadStudentCaseEvidence = onCall(withCallerDistrict("loadStudentCaseEvid
+@@ -2252,13 +2296,14 @@ exports.loadStudentCaseEvidence = onCall(withCallerDistrict("loadStudentCaseEvid
        .get())),
    ]);
  
@@ -1550,7 +1557,7 @@ index 4e5639f6f..9ea87dd3e 100644
      'classPointAccounts', 'classPointTransactions', 'classRewardRequests', 'rewardGrants', 'latePassUses'].map((name) => ({ name, student: 'in a field' })),
    ...['studentMasteryProfiles', 'studentMasteryHistory', 'studentRetentionSchedules', 'studentCcmrPlans'].map((name) => ({ name, student: 'in its id' })),
 diff --git a/src/App.jsx b/src/App.jsx
-index 629882f51..0a6a1ac1e 100644
+index 0343ce2dd..795b0ce80 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -150,6 +150,7 @@ import {
@@ -3214,10 +3221,10 @@ index dab9ddd03..c01404261 100644
    'grades/responseInspectionEvidence': generic(SERVER_ONLY),
    'grades/misconceptionEvidence': generic(SERVER_ONLY),
 diff --git a/vite.config.js b/vite.config.js
-index b779ec0dc..cf17a84fa 100644
+index b2958ae9a..02e63cab3 100644
 --- a/vite.config.js
 +++ b/vite.config.js
-@@ -7,6 +7,7 @@ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitc
+@@ -8,6 +8,7 @@ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitc
  import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
  import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
  import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
@@ -3225,7 +3232,7 @@ index b779ec0dc..cf17a84fa 100644
  import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
  import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
  import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
-@@ -80,6 +81,8 @@ export default defineConfig(() => {
+@@ -87,6 +88,8 @@ export default defineConfig(() => {
        // Mastered needs a harder question right (the same module), both OFF as shipped.
        'globalThis.__RECORD_RIGHT_BY_DOK__': JSON.stringify(RECORD_RIGHT_BY_DOK),
        'globalThis.__MASTERED_NEEDS_HARDER_RIGHT__': JSON.stringify(MASTERED_NEEDS_HARDER_RIGHT),

@@ -1,6 +1,6 @@
-From 1251a803a388b42befc1b4e569f8e1276e542de6 Mon Sep 17 00:00:00 2001
+From 72d3489a5bd751fc797ae24da31967b91ac15a78 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:25:29 +0000
+Date: Fri, 25 Dec 2026 19:57:09 +0000
 Subject: [PATCH 1/3] What counts as a harder question for Mastered (switched
  off)
 
@@ -157,10 +157,10 @@ index 000000000..13dfa9144
 +- The comment above `masteredReachable` in `studentGoals.mjs` says "the rule needs a DOK-3 success". It is untrue today and true once the switch is on.
 +- A changed question answered WRONG at DOK 3 also ticks today's DOK-3 line, though it carries no weight.
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 73c2797a7..b930bd898 100644
+index 3c98587f2..2f085f18e 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -173,6 +173,8 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+@@ -176,6 +176,8 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `LIVE_CHALLENGE_CAREFUL_CLOCK` | `functions/shared/liveChallengeSwitches.mjs` (the clock repair, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__` from it, `vite.config.js`) | off | run each Standard Challenge and Solver Race round for twice the seconds a careful student needs for its question (worked out by the platform; at least 20, and at least 90 for a DOK 3 question), draw DOK 3 questions in a timed game at any setting, give a dry run each round's own seconds, offer 45, 60 and 90 as "Time per round", and say on the screens and in the authoring words that the time is fitted to the question | `liveChallengeCarefulClock.test.mjs` ("off: every playable question in the banks opens with main's clock, at every setting", "off: main's questions are drawn and main's are left out") |
  | `LIVE_CHALLENGE_FAIR_GUESSING` | `functions/shared/liveChallengeSwitches.mjs` (the guessing repair, LC-4 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__` from it, `vite.config.js`) | off | make each new rush or Graph the Line room with two tries an item (one for an answer button), the second worth half, the answer shown after the last, a wait of the item's careful time (at most 10 seconds) after a wrong press, and nothing ever taken off a score; make no answer button right more than one time in four in a systems game; build "name it" instead of choosing it in a Sprint or a Rush; and say so in the setups. A room keeps the rule it was made with | `liveChallengeFairGuessing.test.mjs` ("off, as shipped: no room is stamped, whatever a request claims, and a room stamped while it was on is still marked by its rule", "a room made before the switch keeps its old rules while the switch is on: eight taps, full points after a miss, the same 1/20") |
  | `LIVE_CHALLENGE_PACE` | `functions/shared/liveChallengeSwitches.mjs` (a pace in place of seconds, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_PACE__` from it, `vite.config.js`; it does nothing unless `LIVE_CHALLENGE_CAREFUL_CLOCK` is on too) | off | let a teacher pick Quick, Regular, More time or No clock for a Standard Challenge or Solver Race in place of "Time per round" and "Race clock", store that pace on each new room and dry run and time its rounds by it (1.5, 2 or 3 times the careful seconds), start the "Round closing threshold" at Off, and name the pace in place of seconds in the lobby, on Play again and on a Solver Race's last-time card. A room keeps the pace it was made with | `liveChallengePace.test.mjs` ("off as shipped; it needs the careful clock; the build reads both", "off, a class's last game reads as main has it"); `liveChallengeSwitchedOffScreens.test.mjs` ("__LIVE_CHALLENGE_PACE__: off, no screen says or does anything of it; on, each does") |
@@ -1004,10 +1004,10 @@ index 000000000..16382d089
 +  assert.deepEqual([kept.mastery.status, kept.accumulator.harderRight], ['Mastered', 'kept']);
 +});
 diff --git a/vite.config.js b/vite.config.js
-index 3abbb98c2..b779ec0dc 100644
+index 3ae2edda0..b2958ae9a 100644
 --- a/vite.config.js
 +++ b/vite.config.js
-@@ -13,6 +13,7 @@ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js
+@@ -16,6 +16,7 @@ import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
  import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLENGE_PACE_SHOWN } from './functions/shared/liveChallengeSwitches.mjs'
  import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
  import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
@@ -1015,7 +1015,7 @@ index 3abbb98c2..b779ec0dc 100644
  
  /*
   * A BUILD MUST BE ABLE TO NAME ITSELF.
-@@ -76,6 +77,9 @@ export default defineConfig(() => {
+@@ -83,6 +84,9 @@ export default defineConfig(() => {
        'globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__': JSON.stringify(LIVE_CHALLENGE_CAREFUL_CLOCK),
        'globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__': JSON.stringify(LIVE_CHALLENGE_FAIR_GUESSING),
        'globalThis.__LIVE_CHALLENGE_PACE__': JSON.stringify(LIVE_CHALLENGE_PACE_SHOWN),
@@ -1026,9 +1026,9 @@ index 3abbb98c2..b779ec0dc 100644
      build: {
        // dist/.vite/manifest.json: what each chunk loads, for the student
 
-From 1453dc75433d4ec08780e3704d47e36c28417f0f Mon Sep 17 00:00:00 2001
+From 3f63ca24efc4a34fef668800e886103c7e043945 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:25:46 +0000
+Date: Fri, 25 Dec 2026 19:57:26 +0000
 Subject: [PATCH 2/3] A count of the skills the harder-question rule would
  change
 
@@ -1598,10 +1598,10 @@ index 000000000..97ad4eaa8
 +  }
 +});
 diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
-index 2a6441ed4..c48af896b 100644
+index 49f521bfe..897334e4f 100644
 --- a/tests/platform/operatorToolDefaults.test.mjs
 +++ b/tests/platform/operatorToolDefaults.test.mjs
-@@ -65,6 +65,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+@@ -66,6 +66,7 @@ export const OPERATOR_TOOLS = Object.freeze({
    'scripts/report-legacy-step-queue.mjs': 'refuses',
    'scripts/report-literal-questions-without-a-key.mjs': 'refuses',
    'scripts/report-live-path-bank-drift.mjs': 'refuses',
@@ -1610,9 +1610,9 @@ index 2a6441ed4..c48af896b 100644
    'scripts/report-path-choice-id-regrade.mjs': 'refuses',
    'scripts/report-practice-pass-teams-changes.mjs': 'refuses',
 
-From 0020f26be6c38073d5a56c887f523abcafe176c7 Mon Sep 17 00:00:00 2001
+From 4652c3305b113423b5e7c29ba45db56994854bcc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:26:05 +0000
+Date: Fri, 25 Dec 2026 19:57:45 +0000
 Subject: [PATCH 3/3] An assignment average reads Secure at most (switched off)
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -1758,10 +1758,10 @@ index 13dfa9144..e7903685f 100644
  - The comment above `masteredReachable` in `studentGoals.mjs` says "the rule needs a DOK-3 success". It is untrue today and true once the switch is on.
  - A changed question answered WRONG at DOK 3 also ticks today's DOK-3 line, though it carries no weight.
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index b930bd898..4d4290c63 100644
+index 2f085f18e..98587d65e 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -174,7 +174,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+@@ -177,7 +177,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `LIVE_CHALLENGE_FAIR_GUESSING` | `functions/shared/liveChallengeSwitches.mjs` (the guessing repair, LC-4 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__` from it, `vite.config.js`) | off | make each new rush or Graph the Line room with two tries an item (one for an answer button), the second worth half, the answer shown after the last, a wait of the item's careful time (at most 10 seconds) after a wrong press, and nothing ever taken off a score; make no answer button right more than one time in four in a systems game; build "name it" instead of choosing it in a Sprint or a Rush; and say so in the setups. A room keeps the rule it was made with | `liveChallengeFairGuessing.test.mjs` ("off, as shipped: no room is stamped, whatever a request claims, and a room stamped while it was on is still marked by its rule", "a room made before the switch keeps its old rules while the switch is on: eight taps, full points after a miss, the same 1/20") |
  | `LIVE_CHALLENGE_PACE` | `functions/shared/liveChallengeSwitches.mjs` (a pace in place of seconds, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_PACE__` from it, `vite.config.js`; it does nothing unless `LIVE_CHALLENGE_CAREFUL_CLOCK` is on too) | off | let a teacher pick Quick, Regular, More time or No clock for a Standard Challenge or Solver Race in place of "Time per round" and "Race clock", store that pace on each new room and dry run and time its rounds by it (1.5, 2 or 3 times the careful seconds), start the "Round closing threshold" at Off, and name the pace in place of seconds in the lobby, on Play again and on a Solver Race's last-time card. A room keeps the pace it was made with | `liveChallengePace.test.mjs` ("off as shipped; it needs the careful clock; the build reads both", "off, a class's last game reads as main has it"); `liveChallengeSwitchedOffScreens.test.mjs` ("__LIVE_CHALLENGE_PACE__: off, no screen says or does anything of it; on, each does") |
  | `RECORD_RIGHT_BY_DOK` | `functions/shared/learningDesignSwitches.mjs` (page `docs/handoffs/lanes/mastered-needs-right.md`; the build defines `globalThis.__RECORD_RIGHT_BY_DOK__` from it, `vite.config.js`) | off | store, on each skill's mastery record, how many questions were answered right at each DOK level; no level, number or screen changes | `masteredNeedsHarderRight.test.mjs` (off: 30,003 scored answers and every screen read from them are byte for byte `main`'s; on alone: every screen is the same) |

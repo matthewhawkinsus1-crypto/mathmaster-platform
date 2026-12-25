@@ -1,6 +1,6 @@
-From e606b88b467132c5267fd140b6f37e1a58d199cd Mon Sep 17 00:00:00 2001
+From 6c584586cf324a911f4c3498b399e03d00773551 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:23:58 +0000
+Date: Fri, 25 Dec 2026 19:55:34 +0000
 Subject: [PATCH] Live Challenge: every winner's name shows in the final
  standings
 
@@ -22,7 +22,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  create mode 100644 tests/platform/liveChallengeStandingsNames.test.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 7fa6d9e2e..4d02b3097 100644
+index 09bbe98f3..81ed74749 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -514,6 +514,11 @@ jobs:

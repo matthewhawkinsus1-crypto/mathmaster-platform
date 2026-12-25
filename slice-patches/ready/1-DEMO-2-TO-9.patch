@@ -1,6 +1,6 @@
-From f261347e1516427d2f09707b9dd7624464fcf48b Mon Sep 17 00:00:00 2001
+From f3345cb7453f5961774610f427b11a83f4a4aebb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:22:49 +0000
+Date: Fri, 25 Dec 2026 19:54:31 +0000
 Subject: [PATCH] Live Challenge: demo fixes 2 to 9
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -64,7 +64,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  create mode 100644 tests/platform/liveChallengeStudentSceneTop.test.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index bb76e97c6..7fa6d9e2e 100644
+index 694dfd8fc..09bbe98f3 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -504,6 +504,16 @@ jobs:
@@ -123,28 +123,28 @@ index 000000000..e1675b2a7
 +{"key":"fa1cdd733b55551d","at":"+290,3","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-index 9a5036645..d5f0de20f 100644
+index 83464e52c..0fa8a6195 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 @@ -9,6 +9,7 @@
  {"key":"2bb810863319c56d","at":"+776","box":"a","what":"NEEDS THE OWNER'S YES. F10: the time-up card uses the shared words, takes focus only if it was lost, and is spoken by the status line"},
  {"key":"3a0e153212ac8f23","at":"+791,6","box":"a","what":"NEEDS THE OWNER'S YES. F12: the ring on Read aloud is white on the banner (WCAG 1.4.11)"},
  {"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
-+{"key":"4f9484fc4b440d33","at":"+725,2","box":"d","what":"Student countdown: the card is as tall as its words"},
- {"key":"63fc1eecbc0c6fee","at":"+287,2","box":"d","what":"A Pace Race with no deadline is no longer drawn as its last ten seconds (red, pulsing); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceBanner.test.mjs."},
- {"key":"66fd0fc3fdcc34f4","at":"+291","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
- {"key":"6ab6cd6bb4069e67","at":"+612","box":"a","what":"NEEDS THE OWNER'S YES. F10: the always-mounted status line (WCAG 4.1.3)"},
-@@ -17,11 +18,16 @@
++{"key":"4f9484fc4b440d33","at":"+736,2","box":"d","what":"Student countdown: the card is as tall as its words"},
+ {"key":"56cbe35ec962357f","at":"+466,9","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a refused blank reopens the round"},
+ {"key":"6019c052cf5e0ffb","at":"+564","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a refused blank reopens the round"},
+ {"key":"6262668956278e0c","at":"+520","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a refused blank reopens the round"},
+@@ -20,11 +21,16 @@
  {"key":"8ca78a531d0d743b","at":"+1275","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"a42aa1fd4aa62ec1","at":"+974","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"d170d85815871065","at":"+16","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
-+{"key":"d4360da3d620a47f","at":"+720","box":"d","what":"Student countdown: the card is as tall as its words"},
-+{"key":"d4ad61c706a1961b","at":"+1483","box":"d","what":"Student game page: a new scene opens at its top"},
++{"key":"d4360da3d620a47f","at":"+731","box":"d","what":"Student countdown: the card is as tall as its words"},
++{"key":"d4ad61c706a1961b","at":"+1494","box":"d","what":"Student game page: a new scene opens at its top"},
  {"key":"d8c03d71dc271bef","at":"+1003","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
-+{"key":"dd6156f6e5de84ae","at":"+728","box":"d","what":"Student countdown: the card is as tall as its words"},
++{"key":"dd6156f6e5de84ae","at":"+739","box":"d","what":"Student countdown: the card is as tall as its words"},
  {"key":"e49e5e694cb2ee1c","at":"+244,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"e4f1f37cc095642d","at":"+1023","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
-+{"key":"e68e69f915adf441","at":"+1179,3","box":"d","what":"Student game page: a new scene opens at its top"},
++{"key":"e68e69f915adf441","at":"+1190,3","box":"d","what":"Student game page: a new scene opens at its top"},
  {"key":"ec698e60e67fc5ad","at":"+1355,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"f704b2887d358e1c","at":"+983","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"fc8a1f610e6e1411","at":"+1540","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
@@ -336,7 +336,7 @@ index 4e157cca1..abf098e08 100644
          {fields.map((field, fieldIndex) => {
            const locked = disabled || busy;
 diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
-index 0e719452f..3771d1c71 100644
+index ee5cb5857..c075b227d 100644
 --- a/src/components/liveChallenge/LiveChallengeStudent.jsx
 +++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
 @@ -28,6 +28,7 @@ import { REFUSAL_OUTCOME, classifyAnswerRefusal, resendAtGoDelayMs } from '../..
@@ -347,7 +347,7 @@ index 0e719452f..3771d1c71 100644
  import { createJoinRetry, isFinalJoinRefusal } from '../../platform/liveChallenge/challengeJoinRetry.js';
  import { createFinalStandingsRepair } from '../../platform/liveChallenge/challengeFinalRepair.js';
  import { readFinalStandingsFromServer } from '../../platform/liveChallenge/challengeFinalStandingsRead.js';
-@@ -716,14 +717,15 @@ export function ChallengeRound({
+@@ -727,14 +728,15 @@ export function ChallengeRound({
          )}
        </section>
  
@@ -366,7 +366,7 @@ index 0e719452f..3771d1c71 100644
            <ChallengeCountdown
              look="student"
              clock={{ countdownStep: roundStarted ? null : Math.min(3, Math.max(1, Math.ceil(startsInMs / 1000))), showGo: roundStarted }}
-@@ -1174,6 +1176,9 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+@@ -1185,6 +1187,9 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
    // each boundary (a countdown step, the start, the deadline) — not on a timer.
    const stageClock = useChallengeClock(room, clock.offsetMs);
    const stage = stageClock.stage;
@@ -376,7 +376,7 @@ index 0e719452f..3771d1c71 100644
    // SOUND: the shared 3 · 2 · 1 and GO, off the round's own start, and this
    // student's own right or wrong (classic below; the rounds that grade on the
    // device report theirs). Nothing a classmate does makes a sound.
-@@ -1475,7 +1480,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+@@ -1486,7 +1491,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
    const finalLoading = !finalStandings || !summaryFresh || (selfRow?.joined === true && !ownFinal);
  
    return (

@@ -1,6 +1,6 @@
-From 88778596bd661d49ae6e8ace6fadf7c5d4658440 Mon Sep 17 00:00:00 2001
+From 4eb7f7108e4ec6fd64e02a059edff814a39bb1e6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 19:09:10 +0000
+Date: Fri, 25 Dec 2026 19:59:27 +0000
 Subject: [PATCH] Live Challenge: time never breaks a tie in the Rush games and
  Graph the Line
 
@@ -12,10 +12,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  .../functions/shared/lineGraphConfig.mjs.json |  3 +++
  .../shared/liveChallengeModes.mjs.json        |  6 +++++-
  .../live-challenge-time-never-breaks-a-tie.md |  9 ++++++++
- .../GraphFeatureRushSetup.jsx.json            |  3 ++-
- .../InequalityRushSetup.jsx.json              |  1 +
- .../liveChallenge/LineGraphSetup.jsx.json     |  1 +
- .../liveChallenge/SystemsRushSetup.jsx.json   |  1 +
+ .../GraphFeatureRushSetup.jsx.json            |  2 +-
+ .../InequalityRushSetup.jsx.json              |  2 +-
+ .../liveChallenge/LineGraphSetup.jsx.json     |  4 ++--
+ .../liveChallenge/SystemsRushSetup.jsx.json   |  2 +-
  functions/shared/lineGraphConfig.mjs          |  2 +-
  functions/shared/liveChallengeModes.mjs       |  8 +++----
  .../liveChallenge/GraphFeatureRushSetup.jsx   |  4 ++--
@@ -24,7 +24,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  .../liveChallenge/SystemsRushSetup.jsx        |  4 ++--
  .../platform/graphFeatureRushEngine.test.mjs  |  9 ++++----
  tests/platform/lineGraphEngine.test.mjs       | 21 +++++++++++++++++--
- 18 files changed, 65 insertions(+), 28 deletions(-)
+ 18 files changed, 65 insertions(+), 32 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/lineGraphConfig.mjs.json
  create mode 100644 docs/plans/switch-ledger/notes/live-challenge-time-never-breaks-a-tie.md
 
@@ -129,46 +129,48 @@ index 000000000..72172fd17
 +
 +**What does not:** a round is ranked once, as it closes, so a finished game keeps its places and points. Points, accuracy, the clock and extra time are untouched. Standard Challenge and Solver Race are untouched: with championship points, time still decides between equal scores there.
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushSetup.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushSetup.jsx.json
-index 0242ae9f3..52dc7228f 100644
+index 0242ae9f3..bb72f5f74 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushSetup.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushSetup.jsx.json
-@@ -1,4 +1,5 @@
+@@ -1,4 +1,4 @@
  [
- {"key":"4126eecb06235b80","at":"+142,3","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
--{"key":"4763d7190e75db85","at":"+157","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."}
-+{"key":"4763d7190e75db85","at":"+157","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
-+{"key":"5a6837be0e5a05b2","at":"+143,2","box":"a","what":"Live Challenge row 348: equal work and equal accuracy share a place in the Rush games and Graph the Line; note live-challenge-time-never-breaks-a-tie.md"}
+-{"key":"4126eecb06235b80","at":"+142,3","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
++{"key":"2b5965891c997710","at":"+142,3","box":"a","what":"Live Challenge row 348: equal work and equal accuracy share a place in the Rush games and Graph the Line; the sentence's other half is LIVE_CHALLENGE_FAIR_GUESSING's, off as shipped; note live-challenge-time-never-breaks-a-tie.md"},
+ {"key":"4763d7190e75db85","at":"+157","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/InequalityRushSetup.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/InequalityRushSetup.jsx.json
-index a51cb1dad..204613040 100644
+index a51cb1dad..7bb4638ba 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/InequalityRushSetup.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/InequalityRushSetup.jsx.json
-@@ -1,4 +1,5 @@
+@@ -1,4 +1,4 @@
  [
- {"key":"af5ee2229139929b","at":"+114,3","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
-+{"key":"e5af082b5584c1cc","at":"+115,2","box":"a","what":"Live Challenge row 348: equal work and equal accuracy share a place in the Rush games and Graph the Line; note live-challenge-time-never-breaks-a-tie.md"},
+-{"key":"af5ee2229139929b","at":"+114,3","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
++{"key":"ba0fa727e7f1dd4f","at":"+114,3","box":"a","what":"Live Challenge row 348: equal work and equal accuracy share a place in the Rush games and Graph the Line; the sentence's other half is LIVE_CHALLENGE_FAIR_GUESSING's, off as shipped; note live-challenge-time-never-breaks-a-tie.md"},
  {"key":"eac37c6a65a78160","at":"+129","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphSetup.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphSetup.jsx.json
-index 9567b5bff..79625b72b 100644
+index 9567b5bff..cc347923e 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphSetup.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphSetup.jsx.json
-@@ -1,5 +1,6 @@
+@@ -1,7 +1,7 @@
  [
  {"key":"3cd55cdec0bfc9ab","at":"+161,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
-+{"key":"4bdbed78eecd9953","at":"+223,2","box":"a","what":"Live Challenge row 348: equal work and equal accuracy share a place in the Rush games and Graph the Line; note live-challenge-time-never-breaks-a-tie.md"},
++{"key":"47787378fb286f7c","at":"+222,3","box":"a","what":"Live Challenge row 348: equal work and equal accuracy share a place in the Rush games and Graph the Line; the sentence's other half is LIVE_CHALLENGE_FAIR_GUESSING's, off as shipped; note live-challenge-time-never-breaks-a-tie.md"},
  {"key":"79d129b614542fa1","at":"+121,3","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
  {"key":"8839cc147cb4dc42","at":"+164","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
- {"key":"cac70bee655db510","at":"+236","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
+-{"key":"cac70bee655db510","at":"+236","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
+-{"key":"d4af54bf28c5103c","at":"+222,3","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."}
++{"key":"cac70bee655db510","at":"+236","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."}
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/SystemsRushSetup.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/SystemsRushSetup.jsx.json
-index 4a2aefed7..3ef000912 100644
+index 4a2aefed7..34b6e1e34 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/SystemsRushSetup.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/SystemsRushSetup.jsx.json
-@@ -1,4 +1,5 @@
+@@ -1,4 +1,4 @@
  [
  {"key":"7a8a65e001ce7060","at":"+181","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
-+{"key":"9093b62b221235fe","at":"+167,2","box":"a","what":"Live Challenge row 348: equal work and equal accuracy share a place in the Rush games and Graph the Line; note live-challenge-time-never-breaks-a-tie.md"},
- {"key":"e5bdb844673a9996","at":"+166,3","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."}
+-{"key":"e5bdb844673a9996","at":"+166,3","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."}
++{"key":"ff1eb9a67a71d842","at":"+166,3","box":"a","what":"Live Challenge row 348: equal work and equal accuracy share a place in the Rush games and Graph the Line; the sentence's other half is LIVE_CHALLENGE_FAIR_GUESSING's, off as shipped; note live-challenge-time-never-breaks-a-tie.md"}
  ]
 diff --git a/functions/shared/lineGraphConfig.mjs b/functions/shared/lineGraphConfig.mjs
 index be89379b8..4fb281884 100644

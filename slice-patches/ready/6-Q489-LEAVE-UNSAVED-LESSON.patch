@@ -1,6 +1,6 @@
-From 40280c3aabd53f1b0bba0a9fb93932f053ed4993 Mon Sep 17 00:00:00 2001
+From 913c3bab0d2f0e50f9095a0dd28f8aa355d74a39 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:24:39 +0000
+Date: Fri, 25 Dec 2026 19:56:13 +0000
 Subject: [PATCH] Leaving a lesson that is not saved asks first
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -26,10 +26,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  create mode 100644 tests/browser/teacherWorkflow/leaveUnsavedLessonJourneys.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 4d02b3097..72f3745fc 100644
+index 81ed74749..086da709d 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
-@@ -1687,6 +1687,11 @@ jobs:
+@@ -1692,6 +1692,11 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
          run: node tests/browser/teacherWorkflow/setupGuardJourneys.mjs
@@ -64,14 +64,14 @@ index 000000000..3e526bd0d
 +
 +Tests: `accessibleDialog.test.mjs`, `newAssignmentRulesPreflight.test.mjs`, and the walk `leaveUnsavedLessonJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index 52a79d491..66c15a9a6 100644
+index c407f01cc..fab873744 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 @@ -17,6 +17,7 @@
  {"key":"3308c301df591cd9","at":"+377","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"341a0cb4443885b8","at":"+1660","box":"a","what":"Both views, every teacher: the Math Tools Lab line names no other product. The owner's yes"},
  {"key":"359d1cfb0230dbd5","at":"+1531","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
-+{"key":"366680614c42f5bc","at":"+1126","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
++{"key":"366680614c42f5bc","at":"+1134","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
  {"key":"39ade014fa5382c6","at":"+1006","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
  {"key":"3a2fe65de03a72eb","at":"+1170","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"3a691883d6f46644","at":"+541,2","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
@@ -142,10 +142,10 @@ index 000000000..15b0f8308
 +{"key":"a934e9342f430200","at":"+12,2","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"}
 +]
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 0ec4d8530..ff51f6d0b 100644
+index 4484deced..e13d623c4 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
-@@ -1123,6 +1123,7 @@ export default function TeacherWorkspace({
+@@ -1131,6 +1131,7 @@ export default function TeacherWorkspace({
              reviewMode={assignmentPreflight.mode || 'create'}
              // Imported or authored now, not a stored Library assignment reused (SP-5).
              authoredNow={assignmentPreflight.authoredNow === true}

@@ -1,6 +1,6 @@
-From c17b296ef70ff4e5fb7a7c483c79665e74cd4c85 Mon Sep 17 00:00:00 2001
+From 1bae798d2a5904e5413fabcc486d30a74c22e12d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:28:28 +0000
+Date: Fri, 25 Dec 2026 19:58:22 +0000
 Subject: [PATCH] The Classroom manager's status line does not say who wrote
  the notes
 
