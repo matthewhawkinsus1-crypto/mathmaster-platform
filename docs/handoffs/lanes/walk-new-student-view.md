@@ -27,13 +27,13 @@ The owner's yes is to group 14, 16:23 UTC. **Where a patch does less than its li
 
 The other five, and 10, 11 and 12, apply here byte for byte.
 
-**Ran on this tree:** ledger exit 0 in one step; the patches' own tests and `switchLedger.test.mjs`, 58 of 58; `oxlint` 0; the platform tests that read a changed file, 355 files, 3,813 of 3,813. **`pass3-live-challenge-shell`: PASS (23:34 UTC),** every scenario. It ran on `1d0c8fcc1c88` with the seven and the Safari and Firefox lane's one-line cure of line 891, tree `698cd62d0e2c`, because that base is red there by itself. The integrator's own cure on the new head is the same line, letter for letter: the two trees differ only in `teacherScreensA11ySweep.mjs`. **Running or owed, so nothing is ready:** `live-challenge-option-b`, `polish-screens` on the new head, and the audit's word.
+**Ran on this tree:** ledger exit 0 in one step; the patches' own tests and `switchLedger.test.mjs`, 58 of 58; `oxlint` 0; the platform tests that read a changed file, 355 files, 3,813 of 3,813. **`pass3-live-challenge-shell`: PASS (23:34 UTC),** every scenario. It ran on `1d0c8fcc1c88` with the seven and the Safari and Firefox lane's one-line cure of line 891, tree `698cd62d0e2c`, because that base is red there by itself. The integrator's own cure on the new head is the same line, letter for letter: the two trees differ only in `teacherScreensA11ySweep.mjs`. **Running or owed, so nothing is ready:** `polish-screens` on the new head, and the audit's word. `live-challenge-option-b`: PASS on `f0050c0fb498`.
 
 **Ran on the SECOND set, `92c7fee40ce2` (`fbe36d0a7827`), and its head, #1014, now main (`c67ecaddde54`):** ledger exit 0 in one step, 8 files, 23 hunks; the patches' own tests, `switchLedger.test.mjs` and `promptLineBreaks.test.mjs`, 64 of 64; the platform tests that read a changed file, 347 files, 3,745 of 3,747, and the two red are the base's own, named below; first load by content: sign-in 0, student Home and teacher Home 12 bytes fewer. **`pass3-live-challenge-shell`: PASS (20:27 UTC), run with nothing beside it, every scenario, `phone-round` among them.** It was red once on the base before this one while this lane's builds overloaded the machine; that run and this one are the only two of these patches on #1013's code or later. **Also passed on this tree:** `polish-screens`, `live-challenge-option-b`, `pass3-test-cycle-rich-tools`, `student-runtime` and `student-runtime-2`. `student-runtime-3` and `student-runtime-4` too. **One red here,** `pass3-student-screens`, one check of `matrixLabFeedback.mjs`: "the rail's Submit is off until the work is filled". It is the base's own (the lanes lead, 22:10 UTC) and is mended on the head. **On the head, `c67ecaddde54`:** the patches' own tests, `switchLedger.test.mjs` and the two files that were red on this base, 72 of 72. Then on that head: `pass3-student-screens`, `pass3-student-screens-2`, `submit-and-finish`, `student-teaching`, `student-grade-journeys`, `pass3-secure-screens`, `response-formats`, `every-question-renders` and `pass3-student-journeys` PASS. **Together: all 17 jobs that open the changed screens passed,** 8 on `fbe36d0a7827` and 9 on `c67ecaddde54`, read at 23:24 UTC.
 
 **Two platform tests were red on `92c7fee40ce2` alone, and pass on its head,** with no patch of this lane: `answerKeyAnswersEveryQuestion.test.mjs` (asks for 3,458 questions, there are 3,328) and `choiceBoxKeysAreOptions.test.mjs` (pins 85 and 99 choice boxes, there are 88 and 104). Told to the lanes lead.
 
-## Four more. Each waits for the owner's yes
+## Five more. Each waits for the owner's yes
 
 | Patch | Full sha256 | Tree, alone | Owner's question |
 | --- | --- | --- | --- |
@@ -41,6 +41,9 @@ The other five, and 10, 11 and 12, apply here byte for byte.
 | `11-ENDPOINT-EXAMPLE-FITS` | `1359e0b5453a46521d9cbb2f374d8fe08cdbeb568878a93b8d32d2fdfcc7ca4c` | `70afa037aef3` | N45, asked |
 | `12-KEYPAD-LABELS-WHOLE` | `35532248eafe614384f6b7f5295b1d8902f8bd1fb2aaefea92abb3be3eb872ce` | `c44cbf9ae72a` | N46, asked |
 | `13-ALONE-IN-A-ROUND-ON-5` | `ce36b42b0e65e305f79a6c317f81096afb881eedda896051dd50ef1e7fd906be` | `2493c4edc382`, on 5 | N66, asked |
+| `14-TEST-CALCULATOR-OFF-THE-CARD` | `b6df64592b0aea912ecf8e517ef2e71c8f51fd7cb9e3c65c25bdad476a089cab` | `f89f8959fd52` | question 9 below |
+
+**Patch 14** is the polish walk's row 735: in a Test the Calculator button touched the question's card, and now stands 14 pixels clear. Cut on `07714767a9ef`, ledger exit 0, its own test red without it. Not yet opened in a browser, first load not yet measured, not audited. With all the others: tree `7fe07be4bec3`.
 
 **Patch 13** goes on patch 5 (the same function). The third set's new words read "You placed 1st of the 1 who answered" to a player who alone answered. With it: "You were the only one to answer." Pull request #986 does not touch the sentence, nor does any lane's patch. Ledger exit 0; Live Challenge screen tests and `switchLedger.test.mjs`, 152 of 152. **Opened in the sealed rig, proved first,** all eleven patches on this base, at 1366x768 and 390x844, in a Grand Prix game: alone, "You were the only one to answer."; with two players, "You tied for 1st of the 2 who answered", unchanged. [Picture](walk-new-student-view/16-alone-in-a-round.jpg). In that game a wrong answer is given a place too, so this was seen after a wrong answer; a right answer in the usual scoring is held by the card's own test, not seen in the browser. Not audited. All eleven: tree `41985af3ac7f`.
 
@@ -99,6 +102,7 @@ Nearby platform tests on the base before this one: patch 10, 2,986 of 2,986; pat
 6. **On a phone, the number line's endpoint box shows its example cut to "Exact endpoint, e.g. -13".** May it read "Endpoint, e.g. -13/8", which fits? Recommended: yes. (Patch 11)
 7. **On an answer box's keypad, "f⁻¹(x)" is cut for every student, and "logₐ" and "move out →" for a student with larger text.** May the long labels have slightly smaller letters, so that every key shows its whole label? No key moves, and the keypad stays as tall. Recommended: yes. (Patch 12)
 8. **In a Live Challenge, a player who alone answered a round reads "You placed 1st of the 1 who answered".** May it say "You were the only one to answer."? Points and standings stay. Recommended: yes. (Patch 13)
+9. **In a Test, the Calculator button touches the bottom edge of the question's card.** May there be a small space between them? Recommended: yes. (Patch 14)
 
 ## How it was walked
 
@@ -139,7 +143,7 @@ Nearby platform tests on the base before this one: patch 10, 2,986 of 2,986; pat
 | The gold card after it | "You completed all 1 Exit ticket (DOL) question." **Held:** the student screens lane's ROW-23, approved | yes | student | `QuestionEngine.jsx:3876` | same |
 | The same panel, under it | "Grade so far: 0%" before anything is answered, and "This question counts 1.5 times a standard-weight question" over a page of notes | no | student | `assignmentWorkspaceView.jsx:768` | same |
 | A question that graphs an interval, phone | The box's example is cut: "Exact endpoint, e.g. -13", where it says "-13/8". [Picture](walk-new-student-view/14-endpoint-example.jpg). **Fixed, patch 11** | yes | student | `IntervalNumberLine.jsx:670` | Unit 4 Test, question 2 |
-| A Test, any typed or multiple-choice question | The Calculator button touches the bottom edge of the question's card | no | student | `CalculatorPanel.jsx:522` | Unit 4 Test |
-| A Test, the last question | "Review answers →" and "Review and submit" stand together | no | student | | Unit 4 Test |
+| A Test, any typed or multiple-choice question | The Calculator button touches the bottom edge of the question's card. Row 735. **Fixed, patch 14** | no | student | `RichQuestionRuntime.jsx:529` | Unit 4 Test |
+| A Test, the last question | "Review answers →" and "Review and submit" stand together. Row 184. **Waits:** the lines are those of `RETRY-A-FAILED-TEST-SAVE`, set F | no | student | | Unit 4 Test |
 | Any answer box with the full keypad (a Live Challenge round, Algebra II) | "f⁻¹(x)" is cut for every student; "logₐ" and "move out →" too with larger text on. [Picture](walk-new-student-view/15-keypad-labels.jpg). **Fixed, patch 12** | yes | student | `MathInput.jsx:1088` | Kai Price |
 | Question tools, More | It opens to one button, "Start question over", laid over the other tools | no | student | | Classwork 3 |

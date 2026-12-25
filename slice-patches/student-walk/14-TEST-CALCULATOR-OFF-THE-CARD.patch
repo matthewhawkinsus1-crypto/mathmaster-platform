@@ -1,0 +1,75 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-test-calculator-off-the-card.md b/docs/plans/switch-ledger/notes/walk-test-calculator-off-the-card.md
+new file mode 100644
+index 000000000..7d389e544
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-test-calculator-off-the-card.md
+@@ -0,0 +1,9 @@
++# In a Test, the Calculator button stands clear of the question's card (lane: walk of the new student view, patch 14)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** Polish walk row 735.
++
++**Where:** the foot of a typed or multiple-choice question in a Test, in a Test's corrections and in the teacher's preview of a Test, on every screen size. The button touched the bottom edge of the white card. There are now 14 pixels between them, whether the calculator may be used or is crossed out.
++
++**What does not change:** the button's words, size and what it does. A question that brings its own tool has its calculator in the tool bar, and is untouched.
++
++Held by `tests/platform/testCalculatorOffTheCard.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
+index f2da8c1ba..ec215f843 100644
+--- a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
++++ b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"0c571993ad32dbb9","at":"+719","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
++{"key":"2613a893bf23f99c","at":"+529","box":"a","what":"NEEDS THE OWNER'S YES: 14 pixels between a Test question's card and the Calculator button (notes/walk-test-calculator-off-the-card.md)"},
+ {"key":"45632666f71bd515","at":"+302,3","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"},
+ {"key":"530f018c1218dc69","at":"+496","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"}
+ ]
+diff --git a/src/components/question/RichQuestionRuntime.jsx b/src/components/question/RichQuestionRuntime.jsx
+index 0f56df111..788ed2a48 100644
+--- a/src/components/question/RichQuestionRuntime.jsx
++++ b/src/components/question/RichQuestionRuntime.jsx
+@@ -526,7 +526,7 @@ const FieldItem = ({ question, policy, calculatorPolicy, studentSupportProfile,
+       </section>
+       {/* One calculator (H-19): where the exam toolbar has the graphing
+           calculator, the item draws no second, scientific one. */}
+-      {!calculatorInToolbar && <CalculatorPanel policy={calculatorPolicy} onCalculatorOpened={() => setCalculatorUsed(true)} />}
++      {!calculatorInToolbar && <CalculatorPanel policy={calculatorPolicy} onCalculatorOpened={() => setCalculatorUsed(true)} launcherStyle={{ marginTop: 14 }} />}
+     </Landmark>
+   );
+ };
+diff --git a/tests/platform/testCalculatorOffTheCard.test.mjs b/tests/platform/testCalculatorOffTheCard.test.mjs
+new file mode 100644
+index 000000000..da4b32827
+--- /dev/null
++++ b/tests/platform/testCalculatorOffTheCard.test.mjs
+@@ -0,0 +1,30 @@
++// In a Test the Calculator button touched the question's card (polish walk row 735; walk of the new student view, patch 14).
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import { test } from 'node:test';
++import { fileURLToPath } from 'node:url';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++
++test('the calculator under a Test question stands clear of its card, usable or not', async () => {
++  const player = readFileSync(path.join(root, 'src/components/question/RichQuestionRuntime.jsx'), 'utf8');
++  const style = player.match(/<\/section>\s*\{\/\*[^]*?\*\/\}\s*\{!calculatorInToolbar && <CalculatorPanel policy=\{calculatorPolicy\}[^\n]*launcherStyle=\{(\{[^{}]+\})\} \/>\}/);
++  assert.ok(style, 'the calculator right after the card is given its space');
++  const launcherStyle = new Function(`return (${style[1]});`)();
++  const loader = await createServer({ configFile: false, root, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' } });
++  try {
++    const { default: CalculatorPanel } = await loader.ssrLoadModule('/src/components/CalculatorPanel.jsx');
++    for (const policy of [{ available: true, mode: 'scientific' }, { available: false, reason: 'Not on this question.' }]) {
++      const html = renderToStaticMarkup(React.createElement(CalculatorPanel, { policy, launcherStyle }));
++      const button = html.match(/<button[^>]*mathmaster-calculator-toggle[^>]*>/)?.[0] || '';
++      assert.match(button, /margin-top:14px/, policy.available ? 'usable' : 'crossed out');
++      assert.match(button, /min-height:44px/);
++    }
++  } finally {
++    await loader.close();
++  }
++});
