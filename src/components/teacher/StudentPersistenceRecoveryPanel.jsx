@@ -7,7 +7,6 @@ import {
 } from '../../services/persistenceRecoveryService.js';
 import Dialog from '../../ui/Dialog.jsx';
 import { STUDENT_NAME_UNAVAILABLE, resolveRosterStudentName, studentIdLabel } from '../../platform/studentName.js';
-import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 
 /*
  * "THE CLASS WAS WORKING AND THE GRADEBOOK IS EMPTY."
@@ -123,7 +122,7 @@ export default function StudentPersistenceRecoveryPanel({ assignmentId, classId,
     try {
       return await work();
     } catch (caught) {
-      setError(teacherErrorSentence(caught, 'That request could not be completed.'));
+      setError(caught?.message || 'That request could not be completed.');
       return null;
     } finally {
       setBusy(null);

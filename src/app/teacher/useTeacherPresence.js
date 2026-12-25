@@ -6,7 +6,6 @@
 import { useEffect, useMemo } from 'react';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '../../firebase';
-import { readFailed, readSettled } from '../../platform/teacher/failedReads.js';
 import { PRESENCE_FLUSH_MS, applyKeyedChanges, createKeyedUpdateBuffer } from '../../platform/performance/coalescedKeyedUpdates.js';
 
 export function useTeacherPresence(user, teacherPreviewRuntimeActive, teacherTab, allStudents, setPresenceById) {
@@ -49,49 +48,23 @@ export function useTeacherPresence(user, teacherPreviewRuntimeActive, teacherTab
     // second for 150 students). See coalescedKeyedUpdates.js.
     const presenceBuffer = createKeyedUpdateBuffer({
       flushMs: PRESENCE_FLUSH_MS,
-      onFlush: (changes) => {
-        setPresenceById((current) => applyKeyedChanges(current, changes));
-        if (!unheard.size) readSettled('presence:waiting');
-      },
+      onFlush: (changes) => setPresenceById((current) => applyKeyedChanges(current, changes)),
     });
-    // Until each has answered once, "not started" is not known of anyone.
-    const unheard = new Set(rosterIds);
-    readFailed('presence:waiting', () => {});
-    // Refused for every student: nobody's status is known, and the screens say so (platform/teacher/failedReads.js).
-    const refused = new Set();
-    const hear = (studentId) => [
+    const unsubs = rosterIds.map((studentId) => onSnapshot(
+      doc(db, 'presence', studentId),
       (snapshot) => {
-        if (refused.delete(studentId)) readSettled('presence');
-        unheard.delete(studentId);
         presenceBuffer.set(studentId, snapshot.exists() ? snapshot.data() : null);
       },
       (error) => {
         // One stale/reassigned roster row should not take the rest of the live
         // room down. The scoped roster refresh will remove it on the next load.
         console.error(`Live class update failed for ${studentId}:`, error);
-        refused.add(studentId);
-        unheard.delete(studentId);
-        if (!unheard.size) readSettled('presence:waiting');
-        if (refused.size === rosterIds.length) readFailed('presence', askAgain);
       },
-    ];
-    const unsubs = rosterIds.map((studentId) => onSnapshot(doc(db, 'presence', studentId), ...hear(studentId)));
-    let again = [];
-    const askAgain = () => {
-      readSettled('presence');
-      refused.clear();
-      rosterIds.forEach((studentId) => unheard.add(studentId));
-      readFailed('presence:waiting', () => {});
-      // The refused listeners have ended by themselves.
-      again = rosterIds.map((studentId) => onSnapshot(doc(db, 'presence', studentId), ...hear(studentId)));
-    };
+    ));
 
     return () => {
       presenceBuffer.cancel();
       unsubs.forEach((unsubscribe) => unsubscribe());
-      again.forEach((unsubscribe) => unsubscribe());
-      readSettled('presence');
-      readSettled('presence:waiting');
     };
   }, [user?.role, teacherPresenceScreen, presenceRosterKey, teacherPreviewRuntimeActive]);
 }

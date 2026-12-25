@@ -21,7 +21,6 @@ import SupportQuickActions from './SupportQuickActions.jsx';
 import ServiceLogDialog from './ServiceLogDialog.jsx';
 import SupportProfileEditor, { SupportClassificationTag } from './SupportProfileEditor.jsx';
 import RetroactiveAccommodationReview from './RetroactiveAccommodationReview.jsx';
-import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 import './teacherWorkspace.css';
 import './supportEvidence.css';
 
@@ -94,7 +93,7 @@ export default function StudentSupportEvidencePanel({
         setLoadState({ loading: false, error: '' });
       })
       .catch((error) => {
-        if (!cancelled) setLoadState({ loading: false, error: teacherErrorSentence(error, 'Could not load support evidence.') });
+        if (!cancelled) setLoadState({ loading: false, error: error?.message || 'Could not load support evidence.' });
       });
     return () => { cancelled = true; };
   }, [studentId, reloadKey]);

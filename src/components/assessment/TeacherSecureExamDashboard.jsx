@@ -7,7 +7,6 @@ import { getExamPolicy } from '../../platform/policies/examPolicyResolver.js';
 import { describePracticeTestTime } from '../../platform/assessment/secureExamResultsModel.js';
 import { studentsInClass } from '../../../functions/shared/classModel.mjs';
 import { compareStudentsByName, formatStudentLabel } from '../../platform/studentName.js';
-import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 
 const fieldLabel = { fontWeight: 800, fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text)' };
 const fieldControl = { display: 'block', width: '100%', minHeight: 44, marginTop: 5, boxSizing: 'border-box', padding: '0 9px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-input-bg)', color: 'var(--mm-input-text)' };
@@ -78,7 +77,7 @@ export const TeacherSecureExamDashboard = ({ students = [], classes = [], teache
       const student = students.find((entry) => String(entry.id) === String(studentId));
       setMessage(`Secure session created for ${formatStudentLabel(student || studentId, { lastFirst: false })}: ${result.session.examSessionId}`);
       setMonitorKey((value) => value + 1);
-    } catch (error) { setMessage(teacherErrorSentence(error, 'Could not create the secure exam session.')); }
+    } catch (error) { setMessage(error.message || 'Could not create the secure exam session.'); }
     finally { setCreating(false); }
   };
   return (

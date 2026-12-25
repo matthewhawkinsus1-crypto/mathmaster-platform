@@ -44,7 +44,6 @@ import {
 import { chooseTeacherTopicStyle, syncTeacherTopicStyle } from './platform/classroom/teacherTopicStyle.js';
 import { takeClassroomSignInReturn } from './platform/classroom/classroomSignInReturn.js';
 import { db } from './firebase.js';
-import { teacherErrorSentence } from './platform/teacher/teacherErrorWords.js';
 import ClassroomSectionGradeSelector from './components/ClassroomSectionGradeSelector';
 import ClassroomForceRepublishPreview from './components/ClassroomForceRepublishPreview';
 import {
@@ -163,9 +162,6 @@ export default function ClassroomManagerV2({
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
-  // What is known of the two things this screen states as facts: 'loading', 'ready' or 'failed'.
-  const [known, setKnown] = useState({ connection: 'loading', grades: 'loading' });
-  const [unread, setUnread] = useState([]);
 
   const classById = useMemo(
     () => new Map(classes.map((record) => [classIdOf(record), record])),
@@ -245,11 +241,12 @@ export default function ClassroomManagerV2({
       ['Grades sent to Google Classroom', gradeResult],
     ].filter(([, result]) => result.status === 'rejected');
 
-    // One already read stays what it was: a later read that fails takes nothing back.
-    const now = (was, result) => (result.status === 'fulfilled' ? 'ready' : was === 'ready' ? was : 'failed');
-    setKnown((was) => ({ connection: now(was.connection, connectionResult), grades: now(was.grades, gradeResult) }));
-    failures.forEach(([label, result]) => console.warn(`${label} could not be read:`, result.reason));
-    setUnread(failures.length ? [...failures.map(([label]) => label), teacherErrorSentence(failures[0][1].reason)] : []);
+    if (failures.length) {
+      const details = failures
+        .map(([label, result]) => `${label}: ${result.reason?.message || String(result.reason)}`)
+        .join(' | ');
+      setError(details);
+    }
     return { failures: failures.length };
   };
 
@@ -258,7 +255,7 @@ export default function ClassroomManagerV2({
     const signIn = takeClassroomSignInReturn();
     if (signIn.connected) setStatus('Google Classroom reconnected successfully.');
     if (signIn.error) setError(`Google Classroom connection failed: ${signIn.error}`);
-    refreshManagerData().catch((err) => setError(teacherErrorSentence(err)));
+    refreshManagerData().catch((err) => setError(err.message));
   }, []);
 
   useEffect(() => {
@@ -279,7 +276,7 @@ export default function ClassroomManagerV2({
         if (!rosterCourseId && loaded[0]) setRosterCourseId(String(loaded[0].id));
       })
       .catch((err) => {
-        if (!cancelled) setError(teacherErrorSentence(err));
+        if (!cancelled) setError(err?.message || String(err));
       });
     return () => { cancelled = true; };
   }, [connection.connected, connection.needsReconnect]);
@@ -313,7 +310,7 @@ export default function ClassroomManagerV2({
     try {
       await work();
     } catch (err) {
-      setError(teacherErrorSentence(err));
+      setError(err?.message || String(err));
     } finally {
       setBusy(false);
     }
@@ -636,26 +633,20 @@ export default function ClassroomManagerV2({
 
       {status && <div style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}>{status}</div>}
       {error && <div style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)' }}>{error}</div>}
-      {unread.length > 0 && (
-        <div role="alert" style={{ padding: '10px 14px', borderRadius: 8, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)' }}>
-          Could not be read: {unread.slice(0, -1).join(', ')}. {unread.at(-1)}{' '}
-          <button type="button" style={secondary} disabled={busy} onClick={() => run(refreshManagerData)}>Try again</button>
-        </div>
-      )}
 
       <section style={card}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
           <div style={{ textAlign: 'left' }}>
             <h3 style={sectionTitle}>1. Classroom connection</h3>
             <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 4 }}>
-              {known.connection === 'ready' ? <>{connection.connected ? 'Connected' : 'Not connected'}
+              {connection.connected ? 'Connected' : 'Not connected'}
               {connection.connected && connection.googleAccountEmail ? ` as ${connection.googleAccountEmail}` : ''}
-              {connection.needsReconnect ? ' · reconnect required for current permissions' : ''}</> : known.connection === 'loading' ? 'Checking the connection…' : 'The connection could not be checked'}
+              {connection.needsReconnect ? ' · reconnect required for current permissions' : ''}
             </div>
           </div>
-          {known.connection === 'ready' && <span style={connection.connected && !connection.needsReconnect ? okPill : warnPill}>
+          <span style={connection.connected && !connection.needsReconnect ? okPill : warnPill}>
             {connection.connected && !connection.needsReconnect ? 'READY' : 'ACTION NEEDED'}
-          </span>}
+          </span>
         </div>
         {connection.missingScopes?.length > 0 && (
           <p style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-warning-text)' }}>
@@ -1204,7 +1195,7 @@ export default function ClassroomManagerV2({
           </div>
         )}
         {gradeSyncs.length === 0 ? (
-          <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>{known.grades === 'loading' ? 'Checking the grades sent…' : known.grades === 'failed' ? 'The grades sent could not be read.' : 'No grades have been sent yet.'}</div>
+          <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>No grades have been sent yet.</div>
         ) : (
           <div role="region" aria-label="Recent grade syncs to Google Classroom" tabIndex={0} style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(12 * var(--mm-px))' }}>

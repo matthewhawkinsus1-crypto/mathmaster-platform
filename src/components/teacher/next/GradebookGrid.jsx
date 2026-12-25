@@ -17,12 +17,11 @@ import { resolveAssignmentGradingPeriod } from '../../../platform/student/gradin
 import { formatStudentName, compareStudentsByName } from '../../../platform/studentName.js';
 import { districtSwitchOn, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
 import ChooseClass from './ChooseClass.jsx';
-import { StudentRecordsNote } from '../StudentRecordsGate.jsx';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
 export default function GradebookGrid({
-  classRecord = null, students = [], assignments = [], gradingPeriodSettings = null, hasRecords = true, recordsMode = hasRecords ? 'full' : 'loading-full',
+  classRecord = null, students = [], assignments = [], gradingPeriodSettings = null, hasRecords = true,
   hasPracticePass = () => false, onOpenWork, onOpenAssignment, onOpenStudent, onOpenTeams = null, nowMs = Date.now(), classes = [], onSelectClass = null,
 }) {
   const periods = (gradingPeriodSettings?.periods || []).filter((period) => period && !period.archived);
@@ -90,8 +89,8 @@ export default function GradebookGrid({
         <p>Each number is the grade the gradebook shows for that student and assignment. A grey number in italics is the score so far on work that is not due yet. Press a number to open the student&apos;s work, a heading to open the assignment, a name to open the student. Nothing here changes a grade. Arrow keys move between cells.</p>
       </details>
       <p className="tw-small">A question left blank counts as 0 in these grades. TEKS &amp; Mastery looks only at the questions a student answered.</p>
-      {!grid.known && <StudentRecordsNote mode={recordsMode} />}
-      {grid.known && size.cols === 0 && <p className="tn-empty">{periodId ? 'No assignments in this marking period for this class.' : 'No assignments for this class.'}</p>}
+      {!grid.known && <p role="status" className="tn-empty">Getting this class&apos;s grades…</p>}
+      {grid.known && size.cols === 0 && <p className="tn-empty">No assignments in this marking period for this class.</p>}
       {grid.known && size.cols > 0 && size.rows === 0 && <p className="tn-empty">No students in this class.</p>}
       {grid.known && size.cols > 0 && size.rows > 0 && (
         <div className="tn-grid__scroll" role="region" aria-label={`${className || 'Class'} grades by student and assignment`} tabIndex={-1}>

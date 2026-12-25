@@ -87,9 +87,6 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
   min-height: 38px; max-width: 250px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--mm-border);
   font: inherit; font-size: calc(14 * var(--mm-px)); font-weight: 800;
 }
-/* No internet connection: a second line of the top bar, so it stays on screen. */
-.tn-top:has(.tn-offline) { flex-wrap: wrap; height: auto; }
-.tn-offline { order: 9; box-sizing: border-box; flex: 1 0 100%; padding: 6px 12px; font-size: calc(14 * var(--mm-px)); border-radius: 8px; font-weight: 700; background: var(--mm-warning-soft); color: var(--mm-warning-text); }
 .tn-top__place { margin: 0; font-size: calc(17 * var(--mm-px)); font-weight: 800; letter-spacing: normal; color: var(--mm-text-strong); white-space: nowrap; }
 .tn-tabs { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .tn-tabs::-webkit-scrollbar { display: none; }

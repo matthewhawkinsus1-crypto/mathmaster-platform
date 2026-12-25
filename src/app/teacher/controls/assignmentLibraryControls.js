@@ -12,7 +12,6 @@ import { GRADING_PERIOD_SETTINGS_DOC, gradingPeriodAssignmentPatch, normalizeGra
 import { defaultAssignmentDateInputs } from '../../../platform/assignments/assignmentDateDefaults.js';
 import { writeSharedSetting } from '../../../platform/district/districtSettings.js';
 import { refusedInWords } from '../refusedInWords.js';
-import { UNREAD_SETTING, refusedAsUnread } from '../unreadSetting.js';
 
 export function createAssignmentLibraryControls(
   confirmAction, toastError, toastSuccess, allClasses, assignments, setEditingAssignmentId, setEditingAssignmentDates,
@@ -20,7 +19,6 @@ export function createAssignmentLibraryControls(
   setGradingPeriodBusy, selectedAssignmentIds, setSelectedAssignmentIds, setBulkBusy, fetchAssignments,
 ) {
   const saveAssignmentFolderPaths = async (paths) => {
-    if (refusedAsUnread('folders', toastError)) throw new Error(UNREAD_SETTING);
     const normalized = normalizeFolderPaths(paths);
     await writeSharedSetting(db, 'assignmentFolders', { paths: normalized });
     setAssignmentFolderPaths(normalized);
@@ -44,30 +42,19 @@ export function createAssignmentLibraryControls(
     await fetchAssignments();
   };
 
-  // The Library does not wait for these, so a folder that was not saved is said here.
-  const saying = (title, work) => async (...args) => {
-    try {
-      await work(...args);
-    } catch (error) {
-      console.error(error);
-      // Said already, with its reason.
-      if (error?.message !== UNREAD_SETTING) toastError(title, refusedInWords(error));
-    }
+  const handleCreateFolder = async (path) => {
+    await saveAssignmentFolderPaths([...assignmentFolderPaths, path]);
   };
 
-  const handleCreateFolder = saying('The folder was not added', async (path) => {
-    await saveAssignmentFolderPaths([...assignmentFolderPaths, path]);
-  });
-
-  const handleRenameFolder = saying('The folder was not renamed', async (oldPath, newPath) => {
+  const handleRenameFolder = async (oldPath, newPath) => {
     await saveAssignmentFolderPaths(assignmentFolderPaths.map((existing) => renameFolderPath(existing, oldPath, newPath)));
     await batchUpdateAssignmentsInFolder(oldPath, (assignment) => renameFolderPath(assignment.folder, oldPath, newPath));
-  });
+  };
 
-  const handleDeleteFolder = saying('The folder was not removed', async (path) => {
+  const handleDeleteFolder = async (path) => {
     await saveAssignmentFolderPaths(assignmentFolderPaths.filter((existing) => existing !== path && !existing.startsWith(`${path}/`)));
     await batchUpdateAssignmentsInFolder(path, () => null);
-  });
+  };
 
   const handleMoveAssignmentToFolder = async (assignmentId, folderPath) => {
     await updateDoc(doc(db, 'assignments', assignmentId), { folder: folderPath ? normalizeFolderPath(folderPath) : null });
@@ -98,7 +85,7 @@ export function createAssignmentLibraryControls(
       await fetchAssignments();
       toastSuccess(archiving ? 'Archived' : 'Unarchived', `“${assignment.title}”`);
     } catch (error) {
-      toastError(`Could not ${archiving ? 'archive' : 'unarchive'} the assignment`, refusedInWords(error));
+      toastError(`Could not ${archiving ? 'archive' : 'unarchive'} the assignment`, error.message);
     }
   };
 
@@ -117,7 +104,7 @@ export function createAssignmentLibraryControls(
       await fetchAssignments();
       toastSuccess(pausing ? 'Paused for students' : 'Visible to students again', `“${assignment.title}”`);
     } catch (error) {
-      toastError(`Could not ${pausing ? 'pause' : 'resume'} the assignment`, refusedInWords(error));
+      toastError(`Could not ${pausing ? 'pause' : 'resume'} the assignment`, error.message);
     }
   };
 
@@ -215,7 +202,6 @@ export function createAssignmentLibraryControls(
    * a filing decision, and conflating them would let one quietly do the other.
    */
   const persistGradingPeriodSettings = async (next, successMessage) => {
-    if (refusedAsUnread('gradingPeriods', toastError)) return gradingPeriodSettings;
     const normalized = normalizeGradingPeriodSettings(next);
     setGradingPeriodBusy(true);
     try {
@@ -229,7 +215,7 @@ export function createAssignmentLibraryControls(
       return normalized;
     } catch (error) {
       console.error(error);
-      toastError('Could not save marking periods', refusedInWords(error));
+      toastError('Could not save marking periods', error.message);
       return gradingPeriodSettings;
     } finally {
       setGradingPeriodBusy(false);

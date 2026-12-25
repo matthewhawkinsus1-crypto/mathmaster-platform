@@ -22,7 +22,6 @@ import {
   localInputValue,
   studentFinalCutoffMs,
 } from '../../platform/teacher/teacherExtraTimeModel.js';
-import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 
 export default function StudentExtraTimeControl({ assignment, student, classId = null, studentName = 'This student', now = Date.now }) {
   const [open, setOpen] = useState(false);
@@ -65,7 +64,7 @@ export default function StudentExtraTimeControl({ assignment, student, classId =
       setFeedback({ tone: 'ok', text: `Done. ${studentName} can work on this assignment for full credit until ${extraTimeWhen(proposedMs)}.` });
       setOpen(false);
     } catch (error) {
-      setFeedback({ tone: 'bad', text: teacherErrorSentence(error, 'The extra time could not be saved. Nothing was changed; try again.') });
+      setFeedback({ tone: 'bad', text: error?.message || 'The extra time could not be saved. Nothing was changed; try again.' });
     } finally {
       inFlight.current = false;
       setBusy(false);

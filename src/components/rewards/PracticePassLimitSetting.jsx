@@ -3,7 +3,6 @@ import { getTeamsSyncState, setTeamsSyncPracticePass } from '../../platform/grad
 import {
   PRACTICE_PASS_LIMIT_CHOICES, practicePassLimitLabel, practicePassLimitSavedText, practicePassSetting,
 } from '../../platform/gradeTransfer/teamsGradebookMirror.js';
-import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 import './rewards.css';
 
 /*
@@ -43,7 +42,7 @@ export default function PracticePassLimitSetting({ classId, className = '' }) {
       setLimit(saved);
       setNotice({ kind: 'ok', text: practicePassLimitSavedText(name, saved) });
     } catch (failure) {
-      setNotice({ kind: 'bad', text: `Not saved: ${teacherErrorSentence(failure)} The limit in ${name} is what it was.` });
+      setNotice({ kind: 'bad', text: `Not saved: ${failure.message} The limit in ${name} is what it was.` });
     } finally {
       setSaving(false);
     }

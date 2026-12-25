@@ -59,8 +59,6 @@ export const subscribeParentContacts = ({ db, teacherEmail, onChange, onError } 
   noteParentContactsReadStarted();
   return onSnapshot(query(collection(db, PARENT_CONTACT_COLLECTION), where('authorizedTeacherEmails', 'array-contains', email), orderBy('occurredAt', 'desc'), limit(PARENT_CONTACTS_LIMIT)),
     (snapshot) => {
-      // No connection, and none of it kept on this device: nothing was read yet.
-      if (snapshot.empty && snapshot.metadata?.fromCache) return;
       arrived = true;
       onChange(markParentContactsRead(resolveContactEvents(snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }))), { complete: snapshot.size < PARENT_CONTACTS_LIMIT }));
     },

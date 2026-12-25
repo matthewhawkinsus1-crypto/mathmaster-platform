@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { assignmentGradeOverrideFor } from '../../platform/grading/canonicalGradeProjection.js';
 import { overrideStudentAssignmentGrade } from '../../services/responseInspectorService.js';
-import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 
 const INTEGRITY_REASONS = [
   { code: 'cellPhoneUse', label: 'Prohibited cellphone use' },
@@ -71,7 +70,7 @@ export default function AssignmentGradeOverrideControls({ student, assignment, o
       setMessage(action === 'issueZero' ? '0% integrity consequence recorded.' : 'Integrity consequence restored.');
       onChanged?.();
     } catch (error) {
-      setMessage(teacherErrorSentence(error, 'The assignment grade could not be changed.'));
+      setMessage(error?.message || 'The assignment grade could not be changed.');
     } finally {
       setBusy(false);
     }

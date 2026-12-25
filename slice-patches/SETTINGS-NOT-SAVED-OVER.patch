@@ -12,83 +12,89 @@ index 000000000..889135196
 +
 +Held by `tests/platform/settingsNotSavedOver.test.mjs` and the journey `settingsUnread` of `newTeacherViewParityJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index f83bf9830..3c8192942 100644
+index cd5e42611..9acfc8c49 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -2,28 +2,41 @@
+@@ -2,22 +2,31 @@
  {"key":"02068fe1da291af7","at":"+4691","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
  {"key":"079aeeb0f4783f6a","at":"+510,6","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
-+{"key":"15bb56fc3428aaf2","at":"+2046","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"15bb56fc3428aaf2","at":"+2048","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"217e9b18a14d6247","at":"+1167","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
  {"key":"244973b6d2af11bf","at":"+373","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
-+{"key":"2ce076e48ebff55d","at":"+2101","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"2ce076e48ebff55d","at":"+2103","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"2f5ddbac59c54696","at":"+4226","box":"a","what":"For Grading, To review only: App hands the workspace the students' extensions and excusals it already follows. Nothing is drawn from it in Classic"},
  {"key":"3796afaa05f5a88f","at":"+4747","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
  {"key":"3a2e1f6491a06a31","at":"+3405","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
  {"key":"3ade5f269504c4f9","at":"+296","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-+{"key":"45a8723c1a055f37","at":"+2088","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"45a8723c1a055f37","at":"+2090","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"4aa1d1a8c62d3a64","at":"+3386","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
  {"key":"4fb0db3b3588ebcf","at":"+2141","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
-+{"key":"59fc871ec49a6bec","at":"+2104","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
-+{"key":"67870e5da9675749","at":"+2120","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"59fc871ec49a6bec","at":"+2106","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"61402dc61b05c98a","at":"+317","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
++{"key":"67870e5da9675749","at":"+2122","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"6d6f6d5248be8450","at":"+367,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a teacher's one empty tracker"},
  {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
-+{"key":"73d2908315e69b17","at":"+2085","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"739c7b36d60ee3b8","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"73d2908315e69b17","at":"+2087","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"755b58c776a41ad8","at":"+4054","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"8788803bf1aad485","at":"+3749","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
-+{"key":"8ed612e349cdf5a2","at":"+1724","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
-+{"key":"a0d733a7d9a66ec1","at":"+2043","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"8ed612e349cdf5a2","at":"+1726","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"a0d733a7d9a66ec1","at":"+2045","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"a18a093f97097426","at":"+4405","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
-+{"key":"a5d29b8882f862f6","at":"+1722","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"a5d29b8882f862f6","at":"+1724","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"a9620510474bde7f","at":"+3725,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
  {"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
  {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+@@ -25,10 +34,14 @@
  {"key":"b170b01f9d27a1d3","at":"+3451","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
  {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-+{"key":"c86172e68bc24c73","at":"+2070","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"c86172e68bc24c73","at":"+2072","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"d59d461950c073e2","at":"+3988","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
  {"key":"de44c224b5fc7806","at":"+3788","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"df3f1cfdde50353c","at":"+377,3","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"e22752fd9b2b9a03","at":"+3072","box":"a","what":"NEEDS THE OWNER'S YES. F23: the same empty tracker on every draw for a teacher, so a waiting screen is not redrawn without end; a student's is as it was"},
  {"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
 -{"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"}
-+{"key":"ed231ac75d52013a","at":"+2066,2","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
-+{"key":"edb527ef4765f2be","at":"+2123","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"ed231ac75d52013a","at":"+2068,2","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"edb527ef4765f2be","at":"+2125","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
 +{"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
-+{"key":"f21df9decd8c4cb4","at":"+344","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"}
++{"key":"f21df9decd8c4cb4","at":"+343","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index d5368c88e..fb00f10a1 100644
+index 52a79d491..51cf6ceee 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-@@ -18,13 +18,17 @@
+@@ -18,14 +18,18 @@
  {"key":"341a0cb4443885b8","at":"+1660","box":"a","what":"Both views, every teacher: the Math Tools Lab line names no other product. The owner's yes"},
  {"key":"359d1cfb0230dbd5","at":"+1531","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
  {"key":"39ade014fa5382c6","at":"+1006","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
-+{"key":"3a2866ca13c40485","at":"+1223","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
-+{"key":"3a2866ca13c40485#2","at":"+1237","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"3a2866ca13c40485","at":"+1222","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"3a2866ca13c40485#2","at":"+1236","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"3a2fe65de03a72eb","at":"+1170","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"3a691883d6f46644","at":"+541,2","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
-+{"key":"454e66f94cd20a5a","at":"+1542","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"40834356a72ac9f7","at":"+1350","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
++{"key":"454e66f94cd20a5a","at":"+1541","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"4729c7a30106a569","at":"+1096,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"4c5dc58995cd16f8","at":"+29","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"4ed5cb4978c3821f","at":"+35","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
  {"key":"508216c92457de3d","at":"+1127","box":"a","what":"NEEDS THE OWNER'S YES. F23: the status line: opening, then open (WCAG 4.1.3)"},
  {"key":"5294f7a9a0865d0e","at":"+985","box":"c","what":"The same view, read from the object already made: no behaviour change"},
-+{"key":"52bab3a1b53ba839","at":"+1227","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"52bab3a1b53ba839","at":"+1226","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"551221c0d99c8853","at":"+530,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"55c7165acadf2aa0","at":"+705","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"638b9e51686ca8e3","at":"+325","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
-@@ -35,6 +39,7 @@
- {"key":"7996c8fd1c381ad6","at":"+880","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+@@ -38,6 +42,7 @@
  {"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
  {"key":"7b2cd94dd415eb82","at":"+33","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
-+{"key":"7de39a19ae2f8a5c","at":"+1205","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"7d8d826f45881edf","at":"+1588","box":"a","what":"THE OWNER'S YES IS Q487. Both teacher views. F23: a class chosen in the gradebook while another screen opens is that screen's class (WCAG 2.4.3)"},
++{"key":"7de39a19ae2f8a5c","at":"+1204","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"7e7cd094349ab93f","at":"+742,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
  {"key":"7eab4a5093b7a01f","at":"+916","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"821bd4ae533a8f39","at":"+582","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
-@@ -42,6 +47,7 @@
+@@ -45,6 +50,7 @@
  {"key":"848a38301eed0a56","at":"+783","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
  {"key":"851da03042c646f8","at":"+1003,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
  {"key":"8774abfeae0f1872","at":"+656","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
@@ -96,21 +102,21 @@ index d5368c88e..fb00f10a1 100644
  {"key":"8a4a5a8c5cba2aad","at":"+704","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"8b8a6db8efe9577e","at":"+1090,2","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
  {"key":"9069a360d57176ff","at":"+1346","box":"a","what":"NEEDS THE OWNER'S YES. Tells Attendance the new view is on (null with it off, which draws the classic screen)"},
-@@ -66,6 +72,7 @@
- {"key":"b4f6e459e6652be4","at":"+1031","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+@@ -71,6 +77,7 @@
  {"key":"b5854f133b51cc50","at":"+1192","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"b93f15b82b369b22","at":"+52","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
-+{"key":"bc7ac57c4ce65d43","at":"+1535,2","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"b9ceec5c1ba29401","at":"+56,0","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
++{"key":"bc7ac57c4ce65d43","at":"+1534,2","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"bcfa67dcb2312714","at":"+1690","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
  {"key":"be85bc3edd9cf4f4","at":"+611,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
  {"key":"c965fc614a7a385a","at":"+1316","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
- {"key":"d053333662628607","at":"+1448","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
-index 977627b9d..cd12b0b4b 100644
+index 68c7be62c..ecfeea548 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
-@@ -1,6 +1,15 @@
+@@ -1,8 +1,16 @@
  [
-+{"key":"0850beec72d927a2","at":"+232","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"0850beec72d927a2","at":"+218","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
  {"key":"191ff0c21561ad0e","at":"+16","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 +{"key":"40833becca356fb5","at":"+67","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
 +{"key":"4300a19bed508b75","at":"+218","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
@@ -119,35 +125,39 @@ index 977627b9d..cd12b0b4b 100644
 +{"key":"6bd3948424d15718","at":"+65","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
 +{"key":"6bd3948424d15718#2","at":"+70","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
 +{"key":"75c9f2828d7fa79e","at":"+47,9","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"853d16b856dc507e","at":"+88","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
 +{"key":"9b517bef10ad98c5","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
 +{"key":"ba73fae8d0324529","at":"+58,5","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"c73c7caac06abed4","at":"+14","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
- {"key":"f2a500ef9fd0e20e","at":"+286","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
- ]
+ {"key":"c8c772f9d0d39894","at":"+107","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
+ {"key":"e05f5a0979d12647","at":"+173","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json
-new file mode 100644
-index 000000000..99a8eab1e
---- /dev/null
+index 823275219..c6b5b236d 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json
-@@ -0,0 +1,6 @@
-+[
-+{"key":"0123f1d957a0567f","at":"+94","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
-+{"key":"51f8c1e638d49b4d","at":"+60,15","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
-+{"key":"76eeefbc55cbdcf1","at":"+13,2","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
-+{"key":"ce3c8a99962f83fb","at":"+85","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"}
-+]
+@@ -1,6 +1,9 @@
+ [
+ {"key":"0123f1d957a0567f","at":"+86","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
+ {"key":"21e751412202cffd","at":"+59,14","box":"a","what":"The bell schedule says when it did not save (notes/bell-schedule-says-not-saved.md)"},
++{"key":"65d41d710fdcb3d7","at":"+14","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"ce3c8a99962f83fb","at":"+85","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"cebfa09a01d1d87b","at":"+13","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
++{"key":"df1410bb50968f6e","at":"+60","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"e0bb4fcf563e996e","at":"+39","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/pathPacingControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/pathPacingControls.js.json
-new file mode 100644
-index 000000000..182e5656f
---- /dev/null
+index 3489c934e..1791aed20 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/controls/pathPacingControls.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/controls/pathPacingControls.js.json
-@@ -0,0 +1,6 @@
-+[
-+{"key":"01fd9219d2eb9c68","at":"+18","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
-+{"key":"01fd9219d2eb9c68#2","at":"+50","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
-+{"key":"23abdb3e04da2743","at":"+9","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
-+{"key":"acb235bf0dfe7889","at":"+32","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"}
-+]
+@@ -1,4 +1,8 @@
+ [
++{"key":"01fd9219d2eb9c68","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"01fd9219d2eb9c68#2","at":"+51","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"216b3e4da7803bce","at":"+133","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
++{"key":"23abdb3e04da2743","at":"+10","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"acb235bf0dfe7889","at":"+33","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"c4d2cec77f62b3c1","at":"+9","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/unreadSetting.js.json b/docs/plans/switch-ledger/src/app/teacher/unreadSetting.js.json
 new file mode 100644
 index 000000000..6a3558269
@@ -167,7 +177,7 @@ index 000000000..b14152427
 +{"key":"f9986380397a90e8","at":"+1,21 (added)","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
-index 60024a843..f54b0cf89 100644
+index 1264f9f96..b77a27f1c 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
 @@ -10,6 +10,7 @@
@@ -182,25 +192,25 @@ index 60024a843..f54b0cf89 100644
  {"key":"70bbe7a257c3edbe","at":"+96,15","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"718e158c66699602","at":"+28","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
  {"key":"7761ff4518dcb214","at":"+50,9","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
-+{"key":"7c25c0c8c0ce3ed9","at":"+76","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"7c25c0c8c0ce3ed9","at":"+77","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"7ec3eb4529c2b028","at":"+359","box":"a","what":"The list at the foot of Home has a name of its own; owner Q474 (notes/home-foot-list-has-its-own-name.md)"},
  {"key":"8577a14a437b459b","at":"+33","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
  {"key":"93e47bfc18de2138","at":"+380,2","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
-+{"key":"9beefa00f93e1f0d","at":"+234,6","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"9beefa00f93e1f0d","at":"+236,6","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"9d6c3907444000aa","at":"+96,3","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
  {"key":"a3a95d8c1aa7a21e","at":"+111,2","box":"a","what":"The new view only: Home says it does not know the held Recoveries"},
  {"key":"b8337566c35b5fe4","at":"+18,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
-@@ -33,10 +36,13 @@
+@@ -34,10 +37,13 @@
  {"key":"ba8b72e43604e712","at":"+88,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
  {"key":"c21db514d55f1cac","at":"+362","box":"a","what":"PROPOSED, Q349, seen in the new view: 'See who' on Home says what was not checked of this week's learning path"},
  {"key":"c26d87e45afd9e72","at":"+218,20","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
-+{"key":"d61ab8b3f7b5ca33","at":"+257","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"d61ab8b3f7b5ca33","at":"+259","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"dac5edb6e548178f","at":"+63","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
  {"key":"dacf0e3aa7f8e9b2","at":"+341","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
  {"key":"dcd89d20a5cff050","at":"+93,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button. Whether a student is on no roster is told by every class of the school, so a period shared with a colleague counts; every other row still reads only the teacher's own classes"},
  {"key":"df5f3c5587690247","at":"+20,0","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
-+{"key":"e4ef4ad55cb2427a","at":"+199","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
-+{"key":"e6439d9135a89959","at":"+158","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"e4ef4ad55cb2427a","at":"+200","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"e6439d9135a89959","at":"+159","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"ea87e0cb1434e17b","at":"+334","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
  {"key":"eaee85d90e674693","at":"+103,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"eb4fb4697fee6bb9","at":"+161,4","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
@@ -214,10 +224,10 @@ index 000000000..f07ed6dfd
 +{"key":"006d186cd2f60ed8","at":"+1,26 (added)","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"}
 +]
 diff --git a/src/App.jsx b/src/App.jsx
-index 4e48a25f4..e8b98aa65 100644
+index 629882f51..4b7b9cc63 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
-@@ -341,6 +341,7 @@ import { useStudentClassPoints } from './app/student/useStudentClassPoints.js';
+@@ -340,6 +340,7 @@ import { useStudentClassPoints } from './app/student/useStudentClassPoints.js';
  import { useTeacherAnalytics } from './app/teacher/useTeacherAnalytics.js';
  import { useLiveTeachingTimer } from './app/teacher/useLiveTeachingTimer.js';
  import { useTeacherPresence } from './app/teacher/useTeacherPresence.js';
@@ -225,7 +235,7 @@ index 4e48a25f4..e8b98aa65 100644
  import { useTeacherActionCenterData } from './app/teacher/useTeacherActionCenterData.js';
  import { useLiveTeachingPreviewSync } from './app/teacher/useLiveTeachingPreviewSync.js';
  import { useTeacherRosterData } from './app/teacher/useTeacherRosterData.js';
-@@ -1718,7 +1719,9 @@ function App() {
+@@ -1720,7 +1721,9 @@ function App() {
        setPacingByClass(pacing);
        setSkillOverrides(overrides);
        setWeeklyGoalsByClass(weeklyGoals);
@@ -235,7 +245,7 @@ index 4e48a25f4..e8b98aa65 100644
        console.error('Could not load curriculum pacing:', error);
      }
    };
-@@ -2037,8 +2040,10 @@ function App() {
+@@ -2039,8 +2042,10 @@ function App() {
        const snapshot = await readSharedSetting(db, 'classSchedule');
        const value = normalizeSchedule(snapshot.exists() ? snapshot.data() : DEFAULT_CLASS_SCHEDULE);
        setClassSchedule(value);
@@ -246,7 +256,7 @@ index 4e48a25f4..e8b98aa65 100644
        console.error('Could not load class schedule:', error);
        const fallback = normalizeSchedule(DEFAULT_CLASS_SCHEDULE);
        setClassSchedule(fallback);
-@@ -2058,8 +2063,11 @@ function App() {
+@@ -2060,8 +2065,11 @@ function App() {
        db,
        'classSchedule',
        (snapshot) => {
@@ -258,7 +268,7 @@ index 4e48a25f4..e8b98aa65 100644
          setNow(Date.now());
        },
        (error) => {
-@@ -2074,8 +2082,10 @@ function App() {
+@@ -2076,8 +2084,10 @@ function App() {
        const snapshot = await readSharedSetting(db, 'courseProfiles');
        const value = normalizeCourseProfiles(snapshot.exists() ? snapshot.data()?.profiles : {}, CLASS_PERIODS);
        setCourseProfiles(value);
@@ -269,7 +279,7 @@ index 4e48a25f4..e8b98aa65 100644
        console.error('Could not load class course settings:', error);
        const fallback = defaultCourseProfiles(CLASS_PERIODS);
        setCourseProfiles(fallback);
-@@ -2088,8 +2098,10 @@ function App() {
+@@ -2090,8 +2100,10 @@ function App() {
        const snapshot = await readSharedSetting(db, GRADING_PERIOD_SETTINGS_DOC);
        const value = normalizeGradingPeriodSettings(snapshot.exists() ? snapshot.data() : {});
        setGradingPeriodSettings(value);
@@ -280,7 +290,7 @@ index 4e48a25f4..e8b98aa65 100644
        // A failed read must not empty the Grade Center. Normalizing {} yields the
        // default current-period bucket, which is exactly what a school that has
        // never opened the marking-period screen already sees.
-@@ -2105,8 +2117,10 @@ function App() {
+@@ -2107,8 +2119,10 @@ function App() {
        const snapshot = await readSharedSetting(db, 'assignmentFolders');
        const value = normalizeFolderPaths(snapshot.exists() ? snapshot.data()?.paths : []);
        setAssignmentFolderPaths(value);
@@ -292,7 +302,7 @@ index 4e48a25f4..e8b98aa65 100644
        setAssignmentFolderPaths([]);
        return [];
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index a662b1a9d..eec3c9470 100644
+index 0ec4d8530..815b1c725 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -47,6 +47,7 @@ import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
@@ -303,7 +313,7 @@ index a662b1a9d..eec3c9470 100644
  import { compareStudentsByName, formatStudentName } from '../../platform/studentName';
  import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
  import { practicePassesAllowed } from '../../platform/rewards/practicePassPolicy.js';
-@@ -1201,7 +1202,7 @@ export default function TeacherWorkspace({
+@@ -1200,7 +1201,7 @@ export default function TeacherWorkspace({
            )}
  
            {teacherTab === 'weeklyPath' && !noClassOfTheirs && (
@@ -312,7 +322,7 @@ index a662b1a9d..eec3c9470 100644
                classes={classes}
                selectedClassId={activeClass.classId || classes[0]?.classId || null}
                goalsByClass={weeklyGoalsByClass}
-@@ -1219,11 +1220,11 @@ export default function TeacherWorkspace({
+@@ -1218,11 +1219,11 @@ export default function TeacherWorkspace({
                onOpenStudent={setProfileDrawerStudentId}
                saving={weeklyGoalBusy}
                now={now}
@@ -326,7 +336,7 @@ index a662b1a9d..eec3c9470 100644
                classes={classes}
                assignments={assignments}
                courseProfiles={courseProfiles}
-@@ -1233,7 +1234,7 @@ export default function TeacherWorkspace({
+@@ -1232,7 +1233,7 @@ export default function TeacherWorkspace({
                onSaveOverrides={handleSaveOverrides}
                busy={pacingBusy}
                activeClassId={activeClass.classId}
@@ -335,7 +345,7 @@ index a662b1a9d..eec3c9470 100644
            )}
  
            {teacherTab === 'simulator' && (
-@@ -1531,14 +1532,14 @@ export default function TeacherWorkspace({
+@@ -1530,14 +1531,14 @@ export default function TeacherWorkspace({
            {teacherTab === 'classes' && !nv?.view && (
              <div>
                <h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>
@@ -354,7 +364,7 @@ index a662b1a9d..eec3c9470 100644
            )}
  
 diff --git a/src/app/teacher/controls/assignmentLibraryControls.js b/src/app/teacher/controls/assignmentLibraryControls.js
-index 1ee51478d..c7a200646 100644
+index 3b28ab04f..c217086c4 100644
 --- a/src/app/teacher/controls/assignmentLibraryControls.js
 +++ b/src/app/teacher/controls/assignmentLibraryControls.js
 @@ -12,6 +12,7 @@ import { GRADING_PERIOD_SETTINGS_DOC, gradingPeriodAssignmentPatch, normalizeGra
@@ -418,60 +428,27 @@ index 1ee51478d..c7a200646 100644
      const normalized = normalizeGradingPeriodSettings(next);
      setGradingPeriodBusy(true);
      try {
-@@ -215,7 +229,7 @@ export function createAssignmentLibraryControls(
-       return normalized;
-     } catch (error) {
-       console.error(error);
--      toastError('Could not save marking periods', error.message);
-+      toastError('Could not save marking periods', refusedInWords(error));
-       return gradingPeriodSettings;
-     } finally {
-       setGradingPeriodBusy(false);
 diff --git a/src/app/teacher/controls/classSettingsControls.js b/src/app/teacher/controls/classSettingsControls.js
-index d3207692f..3fdfacdc6 100644
+index d0336b830..43b24e79d 100644
 --- a/src/app/teacher/controls/classSettingsControls.js
 +++ b/src/app/teacher/controls/classSettingsControls.js
-@@ -10,6 +10,8 @@ import { CLASS_PERIODS, normalizeSchedule, withDayTypeSetAt } from '../../../ass
- import { normalizeStudentProfile } from '../../../studentSupport';
+@@ -11,6 +11,7 @@ import { normalizeStudentProfile } from '../../../studentSupport';
  import { normalizeCourseProfiles } from '../../../platform/rigor/courseProfiles.js';
  import { sharedSettingRef, writeSharedSetting } from '../../../platform/district/districtSettings.js';
-+import { refusedInWords } from '../refusedInWords.js';
+ import { refusedInWords } from '../refusedInWords.js';
 +import { refusedAsUnread } from '../unreadSetting.js';
  
  export function createClassSettingsControls(
    toastError, toastSuccess, setTeacherTab, classesRef, setActiveClass, setHomeNavigationPeriod, setAllStudents,
-@@ -55,15 +57,21 @@ export function createClassSettingsControls(
+@@ -56,6 +57,7 @@ export function createClassSettingsControls(
    };
  
    const handleSaveClassSchedule = async () => {
--    const scheduleRef = sharedSettingRef(db, 'classSchedule');
--    // TC01 (the owner, 2026-10-23): each date whose A/B day this save changes
--    // is stamped with the server's clock, so a Test day whose A/B day is set
--    // only after its class met is never read as missed.
--    const saved = await getDoc(scheduleRef);
--    const normalized = withDayTypeSetAt(saved.exists() ? saved.data() : null, normalizeSchedule(classSchedule), serverTimestamp());
--    await setDoc(scheduleRef, normalized);
--    setClassSchedule(normalized);
--    toastSuccess('A/B schedule saved', 'DOL windows now use the selected A/B day and any date-specific bell schedule.');
 +    if (refusedAsUnread('classSchedule', toastError)) return;
-+    try {
-+      const scheduleRef = sharedSettingRef(db, 'classSchedule');
-+      // TC01 (the owner, 2026-10-23): each date whose A/B day this save changes
-+      // is stamped with the server's clock, so a Test day whose A/B day is set
-+      // only after its class met is never read as missed.
-+      const saved = await getDoc(scheduleRef);
-+      const normalized = withDayTypeSetAt(saved.exists() ? saved.data() : null, normalizeSchedule(classSchedule), serverTimestamp());
-+      await setDoc(scheduleRef, normalized);
-+      setClassSchedule(normalized);
-+      toastSuccess('A/B schedule saved', 'DOL windows now use the selected A/B day and any date-specific bell schedule.');
-+    } catch (error) {
-+      console.error(error);
-+      toastError('The bell schedule was not saved', refusedInWords(error));
-+    }
-   };
- 
-   const handleUpdateCourseProfile = (period, patch) => {
-@@ -74,6 +82,7 @@ export function createClassSettingsControls(
+     try {
+       const scheduleRef = sharedSettingRef(db, 'classSchedule');
+       // TC01 (the owner, 2026-10-23): each date whose A/B day this save changes
+@@ -80,6 +82,7 @@ export function createClassSettingsControls(
    };
  
    const handleSaveCourseProfiles = async () => {
@@ -479,28 +456,19 @@ index d3207692f..3fdfacdc6 100644
      setCourseProfilesSaving(true);
      try {
        const normalized = normalizeCourseProfiles(courseProfiles, CLASS_PERIODS);
-@@ -82,7 +91,7 @@ export function createClassSettingsControls(
-       toastSuccess('Course settings saved', 'Honors preflight now follows these class designations.');
-     } catch (error) {
-       console.error(error);
--      toastError('Could not save course settings', error.message);
-+      toastError('Could not save course settings', refusedInWords(error));
-     } finally {
-       setCourseProfilesSaving(false);
-     }
 diff --git a/src/app/teacher/controls/pathPacingControls.js b/src/app/teacher/controls/pathPacingControls.js
-index 41e662828..c4c78dc96 100644
+index bc9e3e48c..4313a601d 100644
 --- a/src/app/teacher/controls/pathPacingControls.js
 +++ b/src/app/teacher/controls/pathPacingControls.js
-@@ -6,6 +6,7 @@
- import { db } from '../../../firebase';
+@@ -7,6 +7,7 @@ import { db } from '../../../firebase';
  import { rosterStudentLabel, rosterStudentNameForStorage } from '../../../platform/teacher/teacherRosterSummary.js';
  import { saveClassPacing, saveSkillOverrides, saveWeeklyGoalSettings, setStudentPathIntervention } from '../../../platform/path/pathStore.js';
+ import { refusedInWords } from '../refusedInWords.js';
 +import { refusedAsUnread } from '../unreadSetting.js';
  import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../../platform/teacher/supportEventKinds.js';
  
  export function createPathPacingControls(
-@@ -14,6 +15,7 @@ export function createPathPacingControls(
+@@ -15,6 +16,7 @@ export function createPathPacingControls(
    teacherStudentIdentityIndex,
  ) {
    const handleSavePacing = async (next) => {
@@ -508,7 +476,7 @@ index 41e662828..c4c78dc96 100644
      setPacingByClass(next);
      setPacingBusy(true);
      try {
-@@ -27,7 +29,7 @@ export function createPathPacingControls(
+@@ -28,7 +30,7 @@ export function createPathPacingControls(
    };
  
    const handleSaveWeeklyGoal = async (classId, config) => {
@@ -517,7 +485,7 @@ index 41e662828..c4c78dc96 100644
      // Optimistic locally, then persisted. A teacher adjusting a control must
      // see it move immediately; a failed write says so rather than silently
      // reverting under them.
-@@ -45,6 +47,7 @@ export function createPathPacingControls(
+@@ -46,6 +48,7 @@ export function createPathPacingControls(
    };
  
    const handleSaveOverrides = async (next) => {
@@ -575,7 +543,7 @@ index 000000000..05d1ca6de
 +  );
 +}
 diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
-index cde39b489..f57b2fa4e 100644
+index 5eb744c59..efd4a9e3d 100644
 --- a/src/components/teacher/next/NewTeacherHome.jsx
 +++ b/src/components/teacher/next/NewTeacherHome.jsx
 @@ -39,6 +39,7 @@ import { db } from '../../../firebase.js';
@@ -586,7 +554,7 @@ index cde39b489..f57b2fa4e 100644
  import { listLateAnswers } from '../../../services/persistenceRecoveryService.js';
  import { lateAnswerStudentIds, lateWorkWaiting } from '../../../platform/teacher/lateAnswers.js';
  import useRetestFollowUps from './useRetestFollowUps.js';
-@@ -72,6 +73,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+@@ -73,6 +74,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
      warmupControlBusyKey, sectionAccessBusyKey, dolUnlockBusyKey, dolAttemptGrantBusyKey, dolControlBusyKey,
    } = homeProps;
    const now = nowValue instanceof Date ? nowValue : new Date(nowValue);
@@ -594,7 +562,7 @@ index cde39b489..f57b2fa4e 100644
    const [room, setRoom] = useState(Boolean(liveFocus?.nonce));
    const [filter, setFilter] = useState(ROOM_FILTER.NEEDS_YOU);
    const [showAllNeeds, setShowAllNeeds] = useState(false);
-@@ -153,7 +155,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+@@ -154,7 +156,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
    // A district with no gradebook sync is asked nothing about one (the server would refuse).
    const teamsRead = useTeamsSyncStates(districtSwitchOn('gradebookSync') ? syncClassIds : NO_CLASS_IDS);
    const teams = teamsHomeSummary({ ...teamsRead, now: now.getTime(), gradebookName: DISTRICT_WORDS.gradebookName });
@@ -603,7 +571,7 @@ index cde39b489..f57b2fa4e 100644
    const grading = gradingWaiting(said);
    const emptyLine = needsYouEmptyLine({ needsYou, grading, academicCoverage: needsAttentionAcademicCoverage, followUpsComplete: waiting.complete });
    const nameOf = (studentId) => {
-@@ -194,7 +196,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+@@ -195,7 +197,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
  
    const hasClass = classes.some((entry) => entry?.classId && entry.status !== 'archived');
    // Not while a class is running: the class is what Home is for then.
@@ -612,7 +580,7 @@ index cde39b489..f57b2fa4e 100644
    const elsewhere = (current && activeClassId && current.classId !== activeClassId && classes.find((entry) => entry.classId === activeClassId)) || null;
    const classContext = current ? { classId: current.classId, classPeriod: current.classPeriod } : null;
    const lessons = current
-@@ -229,6 +231,12 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+@@ -231,6 +233,12 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
          </section>
        )}
  
@@ -625,7 +593,7 @@ index cde39b489..f57b2fa4e 100644
        {day.classes.length > 0 ? (
          <nav aria-label="Today's classes" className="tn-day">
            {day.classes.map((entry) => (
-@@ -246,7 +254,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+@@ -248,7 +256,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
              </button>
            ))}
          </nav>
@@ -667,7 +635,7 @@ index 000000000..752de14c9
 +export const failedRead = (name) => failures.get(name) || null;
 +export const subscribeFailedReads = (listener) => { listeners.add(listener); return () => listeners.delete(listener); };
 diff --git a/tests/browser/teacherWorkflow/fakeFirestore.js b/tests/browser/teacherWorkflow/fakeFirestore.js
-index 126bc2f86..103612aec 100644
+index cd3192760..338977114 100644
 --- a/tests/browser/teacherWorkflow/fakeFirestore.js
 +++ b/tests/browser/teacherWorkflow/fakeFirestore.js
 @@ -22,6 +22,7 @@
@@ -726,12 +694,13 @@ index 126bc2f86..103612aec 100644
    return () => listeners.delete(listener);
  };
  
-@@ -604,27 +618,30 @@ const updatePayload = (args) => (args[0] instanceof FieldPath || typeof args[0]
-   ]))
-   : args[0] || {});
- 
--export const setDoc = async (ref, data, options) => { recordClientWrite('set', ref.path, data); writeSet(ref, data, options); notify(); };
-+export const setDoc = async (ref, data, options) => { await writeAllowed(ref.path); recordClientWrite('set', ref.path, data); writeSet(ref, data, options); notify(); };
+@@ -613,28 +627,32 @@ const refusedWrite = (path) => {
+ };
+ export const setDoc = async (ref, data, options) => {
+   refusedWrite(ref.path);
++  await writeAllowed(ref.path);
+   recordClientWrite('set', ref.path, data); writeSet(ref, data, options); notify();
+ };
  // harnessStore.refuseNextUpdate: the next updateDoc is refused, as the rules refuse one.
  let refuseUpdate = false;
  export const updateDoc = async (ref, ...args) => {
@@ -739,9 +708,9 @@ index 126bc2f86..103612aec 100644
    if (refuseUpdate) { refuseUpdate = false; throw Object.assign(new Error('Missing or insufficient permissions.'), { name: 'FirebaseError', code: 'permission-denied' }); }
    recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); notify();
  };
--export const addDoc = async (collectionRef, data) => { const ref = doc(collectionRef); recordClientWrite('add', ref.path, data); writeSet(ref, data); notify(); return ref; };
+-export const addDoc = async (collectionRef, data) => { const ref = doc(collectionRef); refusedWrite(ref.path); recordClientWrite('add', ref.path, data); writeSet(ref, data); notify(); return ref; };
 -export const deleteDoc = async (ref) => { recordClientWrite('delete', ref.path); remove(ref.path); notify(); };
-+export const addDoc = async (collectionRef, data) => { const ref = doc(collectionRef); await writeAllowed(ref.path); recordClientWrite('add', ref.path, data); writeSet(ref, data); notify(); return ref; };
++export const addDoc = async (collectionRef, data) => { const ref = doc(collectionRef); refusedWrite(ref.path); await writeAllowed(ref.path); recordClientWrite('add', ref.path, data); writeSet(ref, data); notify(); return ref; };
 +export const deleteDoc = async (ref) => { await writeAllowed(ref.path); recordClientWrite('delete', ref.path); remove(ref.path); notify(); };
  
  // harnessStore.failNextBatchCommit: the next batch commit is rejected, as
@@ -763,7 +732,7 @@ index 126bc2f86..103612aec 100644
        ops.forEach((op) => op());
        notify();
      },
-@@ -632,26 +649,32 @@ export const writeBatch = () => {
+@@ -642,26 +660,32 @@ export const writeBatch = () => {
  };
  
  export const runTransaction = async (_db, fn) => {
@@ -800,7 +769,7 @@ index 126bc2f86..103612aec 100644
    set: (path, data) => { put(path, clone(data)); notify(); },
    update: (path, patch) => { writeUpdate(new DocumentReference(path), [patch]); notify(); },
 diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
-index 1755f3143..cae8ede31 100644
+index fff97cf9c..c6c0c9848 100644
 --- a/tests/browser/teacherWorkflow/fakeFunctions.js
 +++ b/tests/browser/teacherWorkflow/fakeFunctions.js
 @@ -15,6 +15,7 @@
@@ -811,7 +780,7 @@ index 1755f3143..cae8ede31 100644
  import {
    DisciplineInputError,
    disciplineDateKey,
-@@ -1753,6 +1754,7 @@ export const httpsCallable = (_functions, name) => async (data) => {
+@@ -1766,6 +1767,7 @@ export const httpsCallable = (_functions, name) => async (data) => {
      recordHarnessCallable(name, null);
      throw rejection('unavailable', 'The server could not be reached.');
    }
@@ -820,10 +789,10 @@ index 1755f3143..cae8ede31 100644
    if (!handler) {
      harness.unimplementedCalls.push(name);
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 74084ef57..2381608bc 100644
+index 81ca3c06e..f6f045f47 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -318,6 +318,39 @@ const JOURNEYS = [
+@@ -387,6 +387,39 @@ const JOURNEYS = [
      await page.getByRole('button', { name: 'Today', exact: true }).waitFor({ timeout: WAIT });
      await page.locator('.tn-att__row[data-mark="absent"]').waitFor({ timeout: WAIT });
    }],
@@ -932,7 +901,7 @@ index 000000000..947b4570b
 +};
 diff --git a/tests/platform/settingsNotSavedOver.test.mjs b/tests/platform/settingsNotSavedOver.test.mjs
 new file mode 100644
-index 000000000..a0d9a72c7
+index 000000000..765a96b21
 --- /dev/null
 +++ b/tests/platform/settingsNotSavedOver.test.mjs
 @@ -0,0 +1,106 @@
@@ -1022,7 +991,7 @@ index 000000000..a0d9a72c7
 +  const w = world();
 +  // Nothing is connected here, so the write itself fails: it got past the guard, and is said.
 +  await (await classSettings(w))[3]();
-+  assert.equal(w.said[0][0], 'The bell schedule was not saved');
++  assert.equal(w.said[0][0], 'Could not save the A/B schedule');
 +});
 +
 +test('every setting read at sign-in says when it could not be read', () => {

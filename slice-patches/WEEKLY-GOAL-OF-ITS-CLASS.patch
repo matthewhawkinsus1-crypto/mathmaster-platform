@@ -61,10 +61,10 @@ index c5dcd03ff..11855789b 100644
    };
  
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 2381608bc..098fd0a8a 100644
+index f6f045f47..9cb2c44ca 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -351,6 +351,33 @@ const JOURNEYS = [
+@@ -420,6 +420,33 @@ const JOURNEYS = [
      if (await page.getByRole('button', { name: /^Save/ }).count()) throw new Error('with no connection, a setting that was not read can be saved');
      if (await stored() !== kept) throw new Error('a setting changed with no connection');
    }],

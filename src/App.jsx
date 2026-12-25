@@ -341,7 +341,6 @@ import { useStudentClassPoints } from './app/student/useStudentClassPoints.js';
 import { useTeacherAnalytics } from './app/teacher/useTeacherAnalytics.js';
 import { useLiveTeachingTimer } from './app/teacher/useLiveTeachingTimer.js';
 import { useTeacherPresence } from './app/teacher/useTeacherPresence.js';
-import { readFailed, readSettled } from './platform/teacher/failedReads.js';
 import { useTeacherActionCenterData } from './app/teacher/useTeacherActionCenterData.js';
 import { useLiveTeachingPreviewSync } from './app/teacher/useLiveTeachingPreviewSync.js';
 import { useTeacherRosterData } from './app/teacher/useTeacherRosterData.js';
@@ -1719,9 +1718,7 @@ function App() {
       setPacingByClass(pacing);
       setSkillOverrides(overrides);
       setWeeklyGoalsByClass(weeklyGoals);
-      readSettled('setting:path');
     } catch (error) {
-      readFailed('setting:path', fetchPathSettings);
       console.error('Could not load curriculum pacing:', error);
     }
   };
@@ -1840,8 +1837,6 @@ function App() {
     // Asks by district with the role-wide lists' switch on (the same query as
     // the held sign-in listener below and the live list, useAssignmentListeners.js).
     const querySnapshot = await getDocs((globalThis.__QUERIES_ASK_BY_DISTRICT__ ? query(collection(db, 'assignments'), ...db.callerDistrictWhere()) : collection(db, 'assignments')));
-    // None, from a device with no connection and nothing kept, is not "no assignments".
-    if (querySnapshot.empty && querySnapshot.metadata?.fromCache) readFailed('assignments', fetchAssignments); else readSettled('assignments');
     const fetchedAssignments = [];
     querySnapshot.forEach((assignmentDoc) => {
       fetchedAssignments.push({ id: assignmentDoc.id, ...assignmentDoc.data() });
@@ -2042,10 +2037,8 @@ function App() {
       const snapshot = await readSharedSetting(db, 'classSchedule');
       const value = normalizeSchedule(snapshot.exists() ? snapshot.data() : DEFAULT_CLASS_SCHEDULE);
       setClassSchedule(value);
-      readSettled('setting:classSchedule');
       return value;
     } catch (error) {
-      readFailed('setting:classSchedule', fetchClassSchedule);
       console.error('Could not load class schedule:', error);
       const fallback = normalizeSchedule(DEFAULT_CLASS_SCHEDULE);
       setClassSchedule(fallback);
@@ -2065,11 +2058,8 @@ function App() {
       db,
       'classSchedule',
       (snapshot) => {
-        // With no connection, "no document" is this device's empty cache speaking, not the school's answer.
-        if (!snapshot.exists() && snapshot.metadata?.fromCache) return;
         const value = normalizeSchedule(snapshot.exists() ? snapshot.data() : DEFAULT_CLASS_SCHEDULE);
         setClassSchedule(value);
-        readSettled('setting:classSchedule');
         setNow(Date.now());
       },
       (error) => {
@@ -2084,10 +2074,8 @@ function App() {
       const snapshot = await readSharedSetting(db, 'courseProfiles');
       const value = normalizeCourseProfiles(snapshot.exists() ? snapshot.data()?.profiles : {}, CLASS_PERIODS);
       setCourseProfiles(value);
-      readSettled('setting:courseProfiles');
       return value;
     } catch (error) {
-      readFailed('setting:courseProfiles', fetchCourseProfiles);
       console.error('Could not load class course settings:', error);
       const fallback = defaultCourseProfiles(CLASS_PERIODS);
       setCourseProfiles(fallback);
@@ -2100,10 +2088,8 @@ function App() {
       const snapshot = await readSharedSetting(db, GRADING_PERIOD_SETTINGS_DOC);
       const value = normalizeGradingPeriodSettings(snapshot.exists() ? snapshot.data() : {});
       setGradingPeriodSettings(value);
-      readSettled('setting:gradingPeriods');
       return value;
     } catch (error) {
-      readFailed('setting:gradingPeriods', fetchGradingPeriodSettings);
       // A failed read must not empty the Grade Center. Normalizing {} yields the
       // default current-period bucket, which is exactly what a school that has
       // never opened the marking-period screen already sees.
@@ -2119,10 +2105,8 @@ function App() {
       const snapshot = await readSharedSetting(db, 'assignmentFolders');
       const value = normalizeFolderPaths(snapshot.exists() ? snapshot.data()?.paths : []);
       setAssignmentFolderPaths(value);
-      readSettled('setting:folders');
       return value;
     } catch (error) {
-      readFailed('setting:folders', fetchAssignmentFolders);
       console.error('Could not load assignment folders:', error);
       setAssignmentFolderPaths([]);
       return [];

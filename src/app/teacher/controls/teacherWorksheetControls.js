@@ -7,7 +7,6 @@ import { getStoredAssignmentQuestions } from '../../../platform/contract/storedA
 import { compareStudentsByName, formatStudentLabel, formatStudentName } from '../../../platform/studentName';
 import { PRINT_OUTPUT_MODES } from '../../../platform/resources/printOutputModes.js';
 import { buildTeacherAssignmentWorksheetModel, downloadAssignmentWorksheetPdf } from '../../../platform/resources/pdfLoaders.js';
-import { refusedInFull } from '../refusedInWords.js';
 
 export function createTeacherWorksheetControls(
   toastError, toastInfo, toastSuccess, user, allStudents, requireTeacherKit, setTeacherWorksheetDialog,
@@ -56,7 +55,7 @@ export function createTeacherWorksheetControls(
       setTeacherWorksheetDialog(null);
     } catch (error) {
       console.error('Could not export teacher assignment PDF:', error);
-      toastError('Could not export PDF', refusedInFull(error));
+      toastError('Could not export PDF', error?.message || 'MathMaster could not build the printable assignment.');
     } finally {
       setTeacherWorksheetBusy(false);
     }

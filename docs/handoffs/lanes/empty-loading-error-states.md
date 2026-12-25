@@ -2,26 +2,26 @@
 
 Branch `claude/lane-empty-loading-error-states`. Audit: audit one. What every screen of the new teacher view and the new student view says when there is nothing, when a read is slow, refused, or has no connection, and when a save fails. Newest entry on top.
 
-## 25 December 2026, 18:22 UTC: the settings guard is READY; the weekly goal right after it and four more on top are in their browser jobs
+## 25 December 2026, 18:31 UTC: all six cut again on #1013's head; their checks are running there, NOT READY on it yet
 
 **Audit one:** the guard: take, and first. Of the others it asked three things, all done here. The weekly goal is its own patch. A refused weekly goal, pacing or override goes back to the last value read or saved, also when two changes were on their way; a unit test and the journey hold it, and the unit test fails with the earlier code. Assignments that were not read (signed in with no connection, nothing kept) are said to be not read. The Edit Questions notice is `main`'s again (`repairCenterLegacyAssignment.test.mjs`). The guard's own bytes have not changed since the audit read them.
 
-Base: `main` `6542e086487e132ddb910dacb32ac95466f08306` (#1007 in; it touches no file of these patches, and all six apply unchanged). Cut on `ec2d0ec57`. They apply in this order.
+Base: the head of pull request #1013, `3ddc815015ae15e78e2d525cc786ba8148faa0cb` (the lanes lead's order; `main` `6542e0864` is inside it). They apply in this order.
 
 | Patch | sha256 | Tree after |
 | --- | --- | --- |
-| `slice-patches/SETTINGS-NOT-SAVED-OVER.patch` (the settings guard: detail with the owner. **Alone, first**) | `1a13690c45ffed7a0a53ca827329aac3533a89f849342a1f8f6de72365346893` | `f13e9cb5ae44bd68cac6172ff53797dc75286420` |
-| `slice-patches/WEEKLY-GOAL-OF-ITS-CLASS.patch` (Weekly Path shows and saves the chosen class's own goal. **Alone, second**) | `eb77134d2569103d0b74926e014e74dcd10178512349317f2d38fc25d3407004` | `36d2c08251bfbf53d7592e0f1fd0f08a5384fdda` |
-| `slice-patches/NOT-READ-IS-NOT-NONE.patch` (teacher's screens) | `8fd382a338ad4780939ba3ec74835bc1a4ee25c4b6e95004940ab2c33bb927bb` | `98acce26dc718232d30f8792372fc90959eb6ffc` |
-| `slice-patches/STUDENT-NOT-READ-IS-NOT-NONE.patch` (student's screens, sign-in) | `fea1b79b3ba15e53f5b8e8de323142c6c12be2b210f013a75f5285b7fbf7d9d5` | `d53ebc4d1bf79a1d622bfa241d4f4b2f33cf8e1c` |
-| `slice-patches/REFUSED-SAVES-SAID-PLAINLY.patch` (refused saves, no connection) | `4b666d3a20b3350e105594467d75f9ef2fc5c6dd411daf56677e708fe5445dd1` | `3acaa59ffe6733b9a094864a0c8f404e226fbe34` |
-| `slice-patches/EMPTY-SCHOOL-SENTENCES.patch` (empty Library and Gradebook, assignments not read) | `a61769cd52ed0b7de6abfb787af8d63f5b5e07fc24df11537b6db9f64d2f2e86` | `d11f62adf508b2cfb069531edb44782dc354bfe8` |
+| `slice-patches/SETTINGS-NOT-SAVED-OVER.patch` (the settings guard: detail with the owner. **Alone, first**) | `1454c2871219f871e0f86a687017a1c8c637eeebd2256125649e221f7eb10ef5` | `1f1a9bd3f0e792ef66348d1fccaa47d7627585c5` |
+| `slice-patches/WEEKLY-GOAL-OF-ITS-CLASS.patch` (Weekly Path shows and saves the chosen class's own goal. **Alone, second**) | `3fc288f28262faddfaeae70c363a0bd5b11c8f9ce9188441f51352773b3650b9` | `e39f0e18b3caeda920242c78bb65f7b4175f6ccf` |
+| `slice-patches/NOT-READ-IS-NOT-NONE.patch` (teacher's screens) | `089f2521006c29159a1afaf56fb90e1e2aee6940a83d65149815bfed2ac33379` | `8d8a14d0a0054a542d910ed00c082f5482affb4b` |
+| `slice-patches/STUDENT-NOT-READ-IS-NOT-NONE.patch` (student's screens, sign-in) | `1ba9f697eafd17bc9497e0686e96a6a33605b56c08288655c7ef386e58094278` | `1b3efe7418748f3f36a54ff9dc6de966affe1354` |
+| `slice-patches/REFUSED-SAVES-SAID-PLAINLY.patch` (refused saves, no connection) | `7b0882b2bb11f5f8ce563a61e81c0a4030664a0641a723d7226a0ad909f6975f` | `7b4c11aa26aa31874273d3409154baa65ceb9c75` |
+| `slice-patches/EMPTY-SCHOOL-SENTENCES.patch` (empty Library and Gradebook, assignments not read) | `956f2331bf64de53b665d4b1ef3b5207e141875a114363d9106b4191bd4161cd` | `92fc4d87ef70a7d29cb1f0736fe2b730ff22808e` |
 
-**What ran:** the six applied in order on `main`'s tip give exactly those trees. Switch ledger over the whole set in one step: exit 0, 46 hunks in 9 files for the guard alone, 51 in 10 with the weekly goal, 344 in 76 for all six, none unexplained; `switchLedger.test.mjs` 14 of 14. Lint 0. Theme colours audit passed. The new browser journeys `savesRefused` and `presenceUnread` passed at 1366 and 390. The new unit tests of the first four patches, 16 of them, are all red on `main`.
+**What ran:** the six applied in order on `main`'s tip give exactly those trees. Switch ledger over the whole set in one step: exit 0, 44 hunks in 9 files for the guard alone, 49 in 10 with the weekly goal, 330 in 74 for all six, none unexplained; `switchLedger.test.mjs` 14 of 14. Lint 0. Theme colours audit passed. The new browser journeys `savesRefused` and `presenceUnread` passed at 1366 and 390. The new unit tests of the first four patches, 16 of them, are all red on `main`.
 
 **First load, `npm run budget:exact`, `main` then the end tree of the first four:** sign-in 134.0, 134.2 KB; student Home 649.8, 650.8 KB; teacher Home 763.6, 766.2 KB. Within the baseline.
 
-**The guard, READY.** On its tree over `ec2d0ec57` (`b5ed3469b`): near platform tests 7,679 of 7,679; CI's `polish-screens` 54 commands and `teacher-new-view` 3, all exit 0, no alarm. Audit one: take, and first. On its tree over `6542e0864`: ledger exit 0, `switchLedger` and three more files 32 of 32, the journey `settingsUnread` at 1366 and 390; the two browser jobs were not run again there. It waits for the owner's answer to E4. **The weekly goal:** near tests 3,105 of 3,105 over `ec2d0ec57`. **Still running or owed:** `polish-screens` and `teacher-new-view` on the weekly goal's tree over `6542e0864` (the guard is in it); the near tests and seven browser jobs on the whole set; the audit's word on the weekly goal and the last four.
+**The guard:** audit one took the cut on `ec2d0ec57`, where near tests were 7,679 of 7,679 and `polish-screens` (54 commands) and `teacher-new-view` (3) all exit 0. This cut carries the same guard, shorter: #1013 already words the refused saves, so its words are kept ("Could not save the A/B schedule") and nothing of them is changed. **On #1013's head so far:** ledger exit 0 at each step, `switchLedger` 14 of 14 on the guard's tree, lint 0 on the end tree, and the seven journeys of these patches at 1366 (the guard's at 390 too). **Running, in this order:** the guard's near tests and two browser jobs; the weekly goal's; the whole set's with seven browser jobs. **Owed:** the audit's word on this cut; the owner's on E1 to E6.
 
 **One check edited (named up front):** `tests/platform/teamsSyncPanel.test.mjs` line 121. Old: `ready={stateLoaded}`. New: `ready={stateLoaded && recordsRead}`. Stricter: nothing is sent to TEAMS before the students' grades are read, as well as the export history. `main`'s own copy of that check is red on the patched app at that one line.
 
@@ -57,7 +57,7 @@ Base: `main` `6542e086487e132ddb910dacb32ac95466f08306` (#1007 in; it touches no
 | Sign-in | "MathMaster is still loading. Check the Wi-Fi. If this stays, reload the page." Reload. "Something went wrong while loading your account. Try again, or return to sign in." |
 | Setup, Weekly Path, Pacing | "The course settings / The bell schedule / The weekly goals / The pacing settings could not be read, so they are not shown and cannot be changed here yet. Try again" |
 | Home | "The bell schedule could not be read, so today's classes are not shown. Try again", "The bell schedule could not be read" |
-| A save refused | "Not saved. The saved settings could not be read, so nothing was changed. They are being read again: check them, then save.", "The bell schedule was not saved", "The folder was not added / renamed / removed" |
+| A save refused | "Not saved. The saved settings could not be read, so nothing was changed. They are being read again: check them, then save.", "The folder was not added / renamed / removed" |
 | A save refused, everywhere on the teacher's side | "Something went wrong on our side. Try again in a moment." (already on `main`), in place of the database's own words. "Pacing is / The weekly goal is what it was. Try again.", "The skill overrides are what they were. Try again." |
 | Contact, a save | "Saving…", "The contact was not saved. What you typed is still here; try again.", "The contact history could not be read, so no file was made. Try again.", "(The contact was recorded.) The earlier follow-up was not marked complete. (why) Press Mark complete on it in the history." |
 | Conduct, a save | "The violation was not undone. It is still on the record; try again.", "The detail was not saved. Try again.", "Nothing was sent to the district form. Try again.", "No message was queued. Try again.", "That was not saved. Try again.", "The SchoolStatus switch was not saved. It is what it was.", "This was not logged in Parent Contacts. Try again.", "The principal report was not marked sent. Try again.", "The settings were not saved. Try again." |

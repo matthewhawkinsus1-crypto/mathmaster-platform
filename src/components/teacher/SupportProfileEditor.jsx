@@ -17,7 +17,6 @@ import {
   presetKeyForExtension, setDraftSupportParam, setDraftSupportRoles, toggleDraftSupport,
 } from '../../platform/supportEvidence/supportProfileDraft.js';
 import { fetchSupportProfileRevisions, saveSupportProfileRevision } from '../../platform/supportEvidence/supportEvidenceStore.js';
-import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 import './teacherWorkspace.css';
 import './supportEvidence.css';
 
@@ -339,7 +338,7 @@ export default function SupportProfileEditor({
     setSavedNote('');
     fetchSupportProfileRevisions({ db, studentId })
       .then((loaded) => { if (!cancelled) { setRevisions(loaded); setLoadState({ loading: false, error: null }); } })
-      .catch((error) => { if (!cancelled) setLoadState({ loading: false, error: teacherErrorSentence(error, 'Could not load the profile history.') }); });
+      .catch((error) => { if (!cancelled) setLoadState({ loading: false, error: error?.message || 'Could not load the profile history.' }); });
     return () => { cancelled = true; };
   }, [studentId]);
 
@@ -373,7 +372,7 @@ export default function SupportProfileEditor({
       setSavedNote(`Saved as a new revision, effective ${inputFromDraft(draft).effectiveStart}.`);
       onSaved?.(studentId, result.projection);
     } catch (error) {
-      setErrors(error?.errors?.length ? error.errors : [teacherErrorSentence(error, 'The profile could not be saved.')]);
+      setErrors(error?.errors?.length ? error.errors : [error?.message || 'The profile could not be saved.']);
     } finally {
       setSaving(false);
     }

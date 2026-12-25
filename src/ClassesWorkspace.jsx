@@ -10,7 +10,6 @@ import { OFFLINE_AFTER_MS } from './livePresence';
 import { compareStudentsByName, formatStudentName } from './platform/studentName';
 import { studentsInClass } from '../functions/shared/classModel.mjs';
 import ClassOverviewPanel from './components/teacher/ClassOverviewPanel.jsx';
-import PresenceNote, { usePresenceFailed } from './components/teacher/PresenceNote.jsx';
 import ClassLessonControls from './components/teacher/ClassLessonControls.jsx';
 import { projectClassLessons } from './platform/teacher/classLessonControls.js';
 import { groupAssignmentList } from './platform/teacher/assignmentListGroups.js';
@@ -29,7 +28,6 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
   learningProfilesByStudentId = {}, masteryProfilesByStudentId = {}, evidenceByStudentId = {},
   needsAttentionCount = 0, onOpenStudent = null,
   onLoadDeliveredRigor = null, rigorLoading = false, academicDataLoaded = true }) {
-  const askPresenceAgain = usePresenceFailed();
   const classOptions = classes.length
     ? classes.filter((entry) => entry?.status !== 'archived').map((entry) => ({ ...entry, key: entry.classId }))
     // No class records: only the periods students are in. An empty one is a class that does not exist.
@@ -174,7 +172,6 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
         </section>
       )}
 
-      {askPresenceAgain && <PresenceNote again={askPresenceAgain} />}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))', gap: '12px', marginBottom: '22px' }}>
         <div style={{ padding: '14px', borderRadius: '10px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)' }}>
           <div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>Students</div>
@@ -182,7 +179,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
         </div>
         <div style={{ padding: '14px', borderRadius: '10px', background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}>
           <div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>Students active now</div>
-          <div style={{ fontSize: 'calc(22 * var(--mm-px))', fontWeight: 900 }}>{askPresenceAgain ? '—' : activeStudentCount}</div>
+          <div style={{ fontSize: 'calc(22 * var(--mm-px))', fontWeight: 900 }}>{activeStudentCount}</div>
         </div>
         <div style={{ padding: '14px', borderRadius: '10px', background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)' }}>
           <div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>Warm-Ups today</div>
@@ -250,7 +247,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
                         <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>
                           {academicDataLoaded
                             ? `${startedCount(assignment)}/${periodStudents.length} started`
-                            : lifecycle.isOpen && !askPresenceAgain ? `${activeOnAssignmentCount(assignment)}/${periodStudents.length} active now` : ''}
+                            : lifecycle.isOpen ? `${activeOnAssignmentCount(assignment)}/${periodStudents.length} active now` : ''}
                         </div>
                       )}
                     </div>
@@ -284,7 +281,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                     <span style={{ fontWeight: 'bold' }}>{formatStudentName(student)}</span><span style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>ID {student.id}</span>
-                    {!askPresenceAgain && <span style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, padding: '3px 7px', borderRadius: '999px', background: active ? 'var(--mm-success-bg)' : 'var(--mm-surface-control)', color: active ? 'var(--mm-success-text)' : 'var(--mm-text-muted)' }}>{active ? 'ACTIVE' : 'NOT ACTIVE'}</span>}
+                    <span style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, padding: '3px 7px', borderRadius: '999px', background: active ? 'var(--mm-success-bg)' : 'var(--mm-surface-control)', color: active ? 'var(--mm-success-text)' : 'var(--mm-text-muted)' }}>{active ? 'ACTIVE' : 'NOT ACTIVE'}</span>
                     {student.profile?.inclusionStatus && <span style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, padding: '3px 7px', borderRadius: '999px', background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)' }}>INCLUSION</span>}
                   </div>
                   {active && <div style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{presence.assignmentTitle || 'Assignment'} · {String(presence.activityRole || 'activity').toUpperCase()} · Q{Number(presence.sectionQuestionIndex ?? presence.questionIndex ?? 0) + 1}</div>}

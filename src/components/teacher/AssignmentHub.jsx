@@ -25,7 +25,6 @@ import {
 import Dialog from '../../ui/Dialog.jsx';
 import RecoveryReadinessPanel from './RecoveryReadinessPanel.jsx';
 import RecoveryUpgradeModal from './RecoveryUpgradeModal.jsx';
-import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 import './teacherWorkspace.css';
 
 /*
@@ -208,7 +207,7 @@ function AssignmentRecoverySection({
       setSnapshot({ assignmentId: assignment.id, classId: classContext.classId, at: Date.now(), roster, notOpened: loaded.notOpened || 0 });
       setOpenKey(null);
     } catch (error) {
-      setRosterError(teacherErrorSentence(error, 'Could not read student Recovery.'));
+      setRosterError(error?.message || 'Could not read student Recovery.');
     } finally {
       setRosterBusy(false);
     }
@@ -420,7 +419,7 @@ export default function AssignmentHub({
         if (document.activeElement === document.body) document.getElementById('assignment-hub-progress')?.focus();
       });
     } catch (error) {
-      setLoadedGrades((current) => ({ ...current, [key]: { ...current[key], loading: false, error: teacherErrorSentence(error, 'Could not load grades.') } }));
+      setLoadedGrades((current) => ({ ...current, [key]: { ...current[key], loading: false, error: error?.message || 'Could not load grades.' } }));
     }
   };
   // A lesson whose final deadline has passed is visited for its grades, work

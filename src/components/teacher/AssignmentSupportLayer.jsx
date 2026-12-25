@@ -13,7 +13,6 @@ import {
 import { compareStudentsByName, formatStudentLabel } from '../../platform/studentName.js';
 import SupportQuickActions from './SupportQuickActions.jsx';
 import { SupportClassificationTag } from './SupportProfileEditor.jsx';
-import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 import './teacherWorkspace.css';
 import './supportEvidence.css';
 
@@ -102,7 +101,7 @@ export default function AssignmentSupportLayer({
       }));
       setLoaded({ rows: Object.fromEntries(entries), at: Date.now(), loading: false, error: '' });
     } catch (error) {
-      setLoaded((current) => ({ ...current, loading: false, error: teacherErrorSentence(error, 'Could not load support evidence.') }));
+      setLoaded((current) => ({ ...current, loading: false, error: error?.message || 'Could not load support evidence.' }));
     }
   };
 

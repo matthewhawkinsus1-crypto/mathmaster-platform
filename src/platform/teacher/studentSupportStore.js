@@ -189,8 +189,7 @@ export const subscribeAttendanceForClassDate = ({
 
   return onSnapshot(
     q,
-    // With no connection the first answer is this device's own copy. An empty one is not "nobody is marked": it is not read yet.
-    (snapshot) => (snapshot.empty && snapshot.metadata?.fromCache ? undefined : onChange(snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() })))),
+    (snapshot) => onChange(snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }))),
     (error) => {
       if (typeof onError === 'function') onError(error);
     },

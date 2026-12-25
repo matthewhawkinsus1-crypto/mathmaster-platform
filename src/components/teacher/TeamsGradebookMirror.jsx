@@ -18,7 +18,6 @@ import './gradeExport.css';
 // its own split a module the student's first load uses into a file of its
 // own (first-load budget, 2026-12-05).
 export { default as TeamsRoutingScreen } from './TeamsRoutingScreen.jsx';
-import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 
 /*
  * THE TEAMS GRADEBOOK MIRROR, inside one class of Grade Export's "Automatic
@@ -428,7 +427,7 @@ function TeamsPracticePassSetting({ classId, className, state, onSaved }) {
       onSaved(result.practicePass || null);
       setNotice({ tone: 'success', text: practicePassSavedText(className, result.practicePass) });
     } catch (failure) {
-      setNotice({ tone: 'danger', text: `Not saved: ${teacherErrorSentence(failure)} Practice Passes work in ${className} as they did before.` });
+      setNotice({ tone: 'danger', text: `Not saved: ${failure.message} Practice Passes work in ${className} as they did before.` });
     } finally {
       setSaving(false);
     }
@@ -483,7 +482,7 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
       }
       setError('');
     } catch (failure) {
-      setError(`The TEAMS gradebook could not load: ${teacherErrorSentence(failure)}`);
+      setError(`The TEAMS gradebook could not load: ${failure.message}`);
     }
   };
   // Opening it reads it once; Refresh reads it again after a Preview or a sync.
@@ -556,7 +555,7 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
         const title = chosen ? titleOf(chosen.assignmentId) : '';
         setNotice({ tone: 'success', text: makeupSavedText({ name: row.name, title, choice: chosen, titleOf }) });
       } catch (failure) {
-        setNotice({ tone: 'danger', text: `Not saved: ${teacherErrorSentence(failure)} The make-up for ${row.name} is as it was.` });
+        setNotice({ tone: 'danger', text: `Not saved: ${failure.message} The make-up for ${row.name} is as it was.` });
       } finally {
         // Unless a newer choice for the same assignment is waiting.
         setPendingMakeups((current) => {
@@ -584,7 +583,7 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
         setNotice({ tone: 'success', text: routeSavedText(name, post) });
         onSaved();
       } catch (failure) {
-        setNotice({ tone: 'danger', text: `Not saved: ${teacherErrorSentence(failure)} ${name} goes to TEAMS as it did before.` });
+        setNotice({ tone: 'danger', text: `Not saved: ${failure.message} ${name} goes to TEAMS as it did before.` });
       } finally {
         setPendingRoutes((current) => {
           if (current[targetKey] !== post) return current;
@@ -610,7 +609,7 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
         : 'Saved. The next sync sends every lesson.' });
       onSaved();
     } catch (failure) {
-      setNotice({ tone: 'danger', text: teacherErrorSentence(failure, 'The choice of lessons was not saved. Try again.') });
+      setNotice({ tone: 'danger', text: failure.message });
     } finally {
       setSaving(false);
     }
@@ -627,7 +626,7 @@ export default function TeamsGradebookMirror({ classId, className = 'this class'
         : 'Cancelled. The next sync sends what you chose to sync.' });
       onSaved();
     } catch (failure) {
-      setNotice({ tone: 'danger', text: teacherErrorSentence(failure, 'The choice of lessons was not saved. Try again.') });
+      setNotice({ tone: 'danger', text: failure.message });
     } finally {
       setSaving(false);
     }

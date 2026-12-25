@@ -6,36 +6,7 @@
 import { db } from '../../../firebase';
 import { rosterStudentLabel, rosterStudentNameForStorage } from '../../../platform/teacher/teacherRosterSummary.js';
 import { saveClassPacing, saveSkillOverrides, saveWeeklyGoalSettings, setStudentPathIntervention } from '../../../platform/path/pathStore.js';
-import { refusedAsUnread } from '../unreadSetting.js';
 import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../../platform/teacher/supportEventKinds.js';
-import { refusedInWords } from '../refusedInWords.js';
-
-/*
- * The new value shows at once, and a REFUSED save puts back the last value READ
- * OR SAVED and says so: the pop-up goes away, and a value left on screen reads
- * as saved. With two changes on their way at once, that is not the value before
- * the last press, which may itself have been refused.
- */
-const onTheirWay = new WeakMap();
-const showUntilRefused = (setValue, next) => {
-  const held = onTheirWay.get(setValue) || { count: 0, known: false, stored: undefined };
-  onTheirWay.set(setValue, held);
-  held.count += 1;
-  setValue((current) => {
-    if (!held.known) { held.stored = current; held.known = true; }
-    return next;
-  });
-  const settled = () => { held.count -= 1; if (!held.count) onTheirWay.delete(setValue); };
-  return {
-    saved: () => { held.stored = next; held.known = true; settled(); },
-    refused: () => {
-      const { known, stored } = held;
-      // Something newer is on screen: its own answer decides.
-      if (known) setValue((current) => (current === next ? stored : current));
-      settled();
-    },
-  };
-};
 
 export function createPathPacingControls(
   toastError, toastSuccess, user, requireTeacherKit, setPacingByClass, setSkillOverrides,
@@ -43,15 +14,12 @@ export function createPathPacingControls(
   teacherStudentIdentityIndex,
 ) {
   const handleSavePacing = async (next) => {
-    if (refusedAsUnread('path', toastError)) return;
-    const change = showUntilRefused(setPacingByClass, next);
+    setPacingByClass(next);
     setPacingBusy(true);
     try {
       await saveClassPacing(next);
-      change.saved();
     } catch (error) {
-      change.refused();
-      toastError('Pacing not saved', 'Pacing is what it was. Try again.');
+      toastError('Pacing not saved', 'The change is showing locally but did not reach the server.');
       console.error(error);
     } finally {
       setPacingBusy(false);
@@ -59,19 +27,17 @@ export function createPathPacingControls(
   };
 
   const handleSaveWeeklyGoal = async (classId, config) => {
-    if (!classId || refusedAsUnread('path', toastError)) return;
+    if (!classId) return;
     // Optimistic locally, then persisted. A teacher adjusting a control must
-    // see it move immediately; a failed write puts the old
-    // value back and says so, never silently.
+    // see it move immediately; a failed write says so rather than silently
+    // reverting under them.
     const next = { ...weeklyGoalsByClass, [classId]: config };
-    const change = showUntilRefused(setWeeklyGoalsByClass, next);
+    setWeeklyGoalsByClass(next);
     setWeeklyGoalBusy(true);
     try {
       await saveWeeklyGoalSettings(next);
-      change.saved();
     } catch (error) {
-      change.refused();
-      toastError('Weekly goal not saved', 'The weekly goal is what it was. Try again.');
+      toastError('Weekly goal not saved', 'The change is showing locally but did not reach the server.');
       console.error(error);
     } finally {
       setWeeklyGoalBusy(false);
@@ -79,15 +45,12 @@ export function createPathPacingControls(
   };
 
   const handleSaveOverrides = async (next) => {
-    if (refusedAsUnread('path', toastError)) return;
-    const change = showUntilRefused(setSkillOverrides, next);
+    setSkillOverrides(next);
     setPacingBusy(true);
     try {
       await saveSkillOverrides(next);
-      change.saved();
     } catch (error) {
-      change.refused();
-      toastError('Override not saved', 'The skill overrides are what they were. Try again.');
+      toastError('Override not saved', 'The change is showing locally but did not reach the server.');
       console.error(error);
     } finally {
       setPacingBusy(false);
@@ -166,7 +129,7 @@ export function createPathPacingControls(
       console.error(error);
       toastError(
         clear ? 'Could not clear Path recommendation' : 'Could not update Path recommendation',
-        refusedInWords(error),
+        error.message,
       );
       return null;
     } finally {

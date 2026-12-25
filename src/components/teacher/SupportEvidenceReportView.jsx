@@ -13,7 +13,6 @@ import {
 import Dialog from '../../ui/Dialog.jsx';
 import { SupportClassificationTag } from './SupportProfileEditor.jsx';
 import { acceptStudentName, formatStudentName } from '../../platform/studentName.js';
-import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 import './teacherWorkspace.css';
 import './supportEvidence.css';
 
@@ -224,7 +223,7 @@ export default function SupportEvidenceReportView({
       });
       setState({ loading: false, error: '', report });
     } catch (error) {
-      setState({ loading: false, error: teacherErrorSentence(error, 'The report could not be generated.'), report: null });
+      setState({ loading: false, error: error?.message || 'The report could not be generated.', report: null });
     }
   };
 

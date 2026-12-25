@@ -19,7 +19,6 @@ import { FAMILY_MESSAGE_CREATOR_READY, clearDatedHandOff, contactToDo, messageFa
 import { hasScreen } from '../../../platform/teacher/nextView/teacherPlaces.js';
 import useWaitingRead from './useWaitingRead.js';
 import { localDateKeyOf } from '../../../platform/attendance/classMeetings.js';
-import { teacherErrorSentence } from '../../../platform/teacher/teacherErrorWords.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
@@ -52,7 +51,7 @@ export default function FamiliesContact({
       // The resolution is a new record; the dated contact may be older than the live list, so ask again.
       read.reload();
     } catch (error) {
-      setCompleteError(`The follow-up was not marked complete. ${teacherErrorSentence(error, 'Try again.')}`);
+      setCompleteError(`The follow-up was not marked complete: ${error?.message || 'try again'}.`);
     } finally {
       setCompleting('');
     }

@@ -9,14 +9,11 @@ import { studentErrorSentence } from '../../platform/student/studentErrorWords.j
 
 const GENERIC = 'Something went wrong on our side. Try again in a moment.';
 
-export const refusedInWords = (error, fallback = GENERIC) => {
+export const refusedInWords = (error) => {
   const code = String(error?.code || '').replace(/^functions\//, '');
   const message = String(error?.message || '').trim();
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
   // A server failure with no words of its own is ours, not the Wi-Fi's.
   if (!offline && code === 'internal' && (!message || /^internal$/i.test(message))) return GENERIC;
-  return studentErrorSentence(error, fallback);
+  return studentErrorSentence(error, GENERIC);
 };
-
-/** For a check of ours that can say more than one short sentence (which class, which question): its words whole; any other error, refusedInWords. */
-export const refusedInFull = (error, fallback) => (error?.name === 'Error' && !error.code ? error.message : refusedInWords(error, fallback));

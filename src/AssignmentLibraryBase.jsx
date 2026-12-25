@@ -18,7 +18,6 @@ import {
   groupCurrentLibraryReleases,
   normalizeContentLineage,
 } from './platform/assignments/assignmentContentVersion.js';
-import { useAssignmentsUnread } from './components/teacher/AssignmentsUnread.jsx';
 
 const dialogOverlayStyle = {
   position: 'fixed',
@@ -155,7 +154,6 @@ export default function AssignmentLibrary({
   nv = null,
   extraAction = null,
 }) {
-  const assignmentsUnread = useAssignmentsUnread();
   const [selectedFolder, setSelectedFolder] = useState(nv?.libraryNavigation?.folder || '');
   const [smartView, setSmartView] = useState(nv?.libraryNavigation?.smartView || '');
   const keepFilter = nv?.setLibraryNavigation;
@@ -370,7 +368,7 @@ export default function AssignmentLibrary({
         </div>}
 
         <div style={{ flex: '1 1 320px', minWidth: '260px' }}>
-          {filteredAssignments.length === 0 && <p style={{ color: 'var(--mm-text-subtle)' }}>{assignments.length ? 'No assignments match this filter.' : assignmentsUnread ? 'Your assignments could not be read.' : 'No assignments yet. Create one under Assignments and it shows here.'}</p>}
+          {filteredAssignments.length === 0 && <p style={{ color: 'var(--mm-text-subtle)' }}>No assignments match this filter.</p>}
           {filteredAssignments.map((assignment) => {
             const lifecycle = getAssignmentLifecycle(assignment, nowValue);
             const lineage = normalizeContentLineage(assignment);

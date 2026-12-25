@@ -6,7 +6,6 @@ import { getStudentTestCycle } from '../../services/testCycleService.js';
 import { assignedTestCycleRow, sessionBringText, testCycleRowsKey, testCyclesWithoutSession } from '../../platform/student/assignedTestCyclesModel.js';
 import { formatDateTime } from '../../assignmentLifecycle.js';
 import { pausedTestLine, pauseKind, resultsTimingText, sessionWasReplaced, studentSessionStatus, timeAllowance, timeAllowanceText } from '../../platform/assessment/secureExamNavigationModel.js';
-import { studentErrorSentence } from '../../platform/student/studentErrorWords.js';
 import { readOpenSecureExam, withOpenTestFirst, writeOpenSecureExam } from '../../platform/student/openSecureExamMemory.js';
 
 const terminalStatuses = new Set(['submitted', 'force_submitted', 'time_expired']);
@@ -77,8 +76,6 @@ export const StudentSecureExamDashboard = ({ studentProfile, studentId = null, o
   // before the Test Cycles arrive, then looks again when they do, and an older
   // look that answers last would put back its empty list.
   const loadGeneration = useRef(0);
-  // Whether the list was ever read: "Nothing here yet" is said only of one that was.
-  const [listRead, setListRead] = useState(false);
   const load = async () => {
     const generation = ++loadGeneration.current;
     const current = () => generation === loadGeneration.current;
@@ -88,7 +85,6 @@ export const StudentSecureExamDashboard = ({ studentProfile, studentId = null, o
       if (!current()) return;
       const listed = result.sessions || [];
       setSessions(listed);
-      setListRead(true);
       setError('');
       const waiting = testCyclesWithoutSession({ assignments: (testCycles || []).map((entry) => entry.assignment), sessions: listed });
       // One that cannot be described (not assigned after all, deleted) is left
@@ -104,7 +100,7 @@ export const StudentSecureExamDashboard = ({ studentProfile, studentId = null, o
           card: looks[index].value, assignment, dueAt: own.dueAt || null, lateDueAt: own.lateDueAt || null,
         });
       }).filter(Boolean));
-    } catch (loadError) { if (current()) setError(studentErrorSentence(loadError)); console.warn('The tests could not be read:', loadError); }
+    } catch (loadError) { if (current()) setError(loadError.message || 'Could not load your tests.'); }
     finally { if (current()) setLoading(false); }
   };
   // Again when the student's Test Cycles arrive or change (a URL arrival can
@@ -151,13 +147,8 @@ export const StudentSecureExamDashboard = ({ studentProfile, studentId = null, o
           <div style={{ textAlign: 'left', minWidth: 0 }}><h1 style={{ margin: '0 0 4px', fontSize: 'clamp(calc(26 * var(--mm-px)), calc(6vw * var(--mm-text-scale, 1)), calc(34 * var(--mm-px)))', lineHeight: 1.2, color: 'var(--mm-text-strong)' }}>Tests &amp; Exams</h1><p style={{ color: 'var(--mm-text-muted)', margin: 0 }}>Your secure course tests and your college &amp; career practice tests</p></div>
           {/* No "← Home" here (NAV-20): the shared nav above this screen has Home. */}
         </header>
-        {error && (
-          <p role="alert" style={{ color: 'var(--mm-error-text)' }}>
-            {listRead ? 'This list may be out of date.' : 'Your tests could not be read.'} {error}{' '}
-            <button type="button" disabled={loading} onClick={load} style={{ minHeight: 44, padding: '9px 15px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 900, cursor: 'pointer' }}>Try again</button>
-          </p>
-        )}
-        {loading ? <p role="status">Loading…</p> : listRead && (
+        {error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}
+        {loading ? <p>Loading…</p> : (
           <div style={{ display: 'grid', gap: 26 }}>
             {[
               { id: 'courseTests', title: 'My Course Tests', hint: 'Secure Tests and Retests your teacher assigned. These count toward your grade.', rows: sessions.filter(isCourseTest), assigned: assignedTests },

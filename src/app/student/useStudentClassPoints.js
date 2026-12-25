@@ -28,8 +28,6 @@ export function useStudentClassPoints({ user }) {
     grants: null,
     inventoryUnavailable: false,
     unavailable: true,
-    // The wallet could not be read, as against not read yet.
-    failed: false,
   });
   const [studentClassPoints, setStudentClassPoints] = useState(emptyStudentClassPoints());
 
@@ -45,7 +43,7 @@ export function useStudentClassPoints({ user }) {
     const unavailable = (error) => {
       walletFailed = true;
       console.warn('Class Points are temporarily unavailable:', error);
-      setStudentClassPoints((current) => ({ ...current, unavailable: true, failed: true }));
+      setStudentClassPoints((current) => ({ ...current, unavailable: true }));
     };
     const unsubscribeWallet = subscribeToStudentClassPoints({
       db,

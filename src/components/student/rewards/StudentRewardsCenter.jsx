@@ -7,7 +7,6 @@ import RewardHistory from './RewardHistory.jsx';
 import ClassRewardsShelf from './ClassRewardsShelf.jsx';
 import { STUDENT_SELF_NEUTRAL_LABEL, formatStudentName } from '../../../platform/studentName.js';
 import { SR_ONLY_STYLE } from '../../../ui/srOnly.js';
-import { studentPeriodLabel } from '../../../platform/student/studentWords.js';
 import {
   LATE_PASS,
   PRACTICE_PASS,
@@ -41,17 +40,10 @@ const UseLatePassDialog = lazy(() => import('./UseLatePassDialog.jsx'));
  * the live listener, so a pass used in another tab disappears here too.
  */
 
-// `waiting`: why the number of passes is not known ('loading', 'failed', 'noClass'); null when it is.
-const PASSES_WAITING = Object.freeze({
-  loading: 'Reading your passes…',
-  failed: 'Your passes could not be read right now. Nothing is lost.',
-  noClass: 'Passes belong to a class. You are not in a class yet.',
-});
-
-function PracticePassCard({ wallet, newGrantIds, onOpen, unavailable, nowMs, waiting = null, pointsKnown = true }) {
+function PracticePassCard({ wallet, newGrantIds, onOpen, unavailable, nowMs }) {
   const passes = wallet.practicePasses;
   const points = wallet.classPoints;
-  const canUse = !unavailable && !waiting && (passes.count > 0 || points.canBuyPass);
+  const canUse = !unavailable && (passes.count > 0 || points.canBuyPass);
   const isNew = passes.grants.some((grant) => newGrantIds.has(grant.grantId));
   return (
     <section aria-labelledby="practice-pass-heading" className={`rw-card rw-card--pass${isNew ? ' rw-celebrate' : ''}`}>
@@ -64,12 +56,11 @@ function PracticePassCard({ wallet, newGrantIds, onOpen, unavailable, nowMs, wai
           <div className="rw-count">
             {/* "3available" run together as text; the words are a hidden
                 span's, since a label on a bare div is not read (AX18). */}
-            <span aria-hidden="true">{waiting ? '—' : passes.count}<small>available</small></span>
-            <span style={SR_ONLY_STYLE}>{waiting ? 'Number not known' : `${passes.count} available`}</span>
+            <span aria-hidden="true">{passes.count}<small>available</small></span>
+            <span style={SR_ONLY_STYLE}>{`${passes.count} available`}</span>
           </div>
         </div>
       </div>
-      {waiting && <p className="rw-muted" role="status" style={{ marginTop: 8 }}>{PASSES_WAITING[waiting]}</p>}
       <p className="rw-text">{PRACTICE_PASS.studentDescription}</p>
       {passes.count > 0 && passes.nextExpiry && (
         <p className={passes.expiringSoonCount ? 'rw-chip rw-chip--warn' : 'rw-muted'} style={{ marginTop: 8 }}>
@@ -78,11 +69,11 @@ function PracticePassCard({ wallet, newGrantIds, onOpen, unavailable, nowMs, wai
             : `Next one expires ${describeExpiry(passes.nextExpiry, nowMs)}`}
         </p>
       )}
-      {!waiting && passes.count === 0 && (
+      {passes.count === 0 && (
         <p className="rw-muted" style={{ marginTop: 8 }}>
           {points.canBuyPass
             ? 'You have no passes, but you can trade 100 Class Points for one.'
-            : `Earn one in a Live Challenge or from your teacher — or save up 100 Class Points${pointsKnown ? ` (${points.pointsNeeded} more to go)` : ''}.`}
+            : `Earn one in a Live Challenge or from your teacher — or save up 100 Class Points (${points.pointsNeeded} more to go).`}
         </p>
       )}
       <div className="rw-actions">
@@ -269,10 +260,6 @@ export default function StudentRewardsCenter({
   });
   const shelfData = classRewards === undefined ? ownClassRewards : (classRewards || {});
   const pointsKnown = Boolean(classPoints) && !classPoints.unavailable;
-  // `grants` is null until the first answer: "0 available" is said only once there is one (useStudentClassPoints.js).
-  const noClass = student?.role === 'student' && !student.classId;
-  const passesWaiting = noClass ? 'noClass' : inventoryUnavailable ? 'failed' : classPoints?.grants === null ? 'loading' : null;
-  const pointsWaiting = noClass ? 'noClass' : classPoints?.failed === false ? 'loading' : null;
 
   return (
     <div
@@ -283,7 +270,7 @@ export default function StudentRewardsCenter({
         <header className="rw-header">
           <div style={{ textAlign: 'left' }}>
             <h1>My Rewards</h1>
-            <p>{formatStudentName(student, { lastFirst: false, neutralLabel: STUDENT_SELF_NEUTRAL_LABEL })}{studentPeriodLabel(student.classPeriod) ? ` · ${studentPeriodLabel(student.classPeriod)}` : ''}</p>
+            <p>{formatStudentName(student, { lastFirst: false, neutralLabel: STUDENT_SELF_NEUTRAL_LABEL })}{student.classPeriod ? ` · ${student.classPeriod}` : ''}</p>
           </div>
           <StudentGlobalNav current={STUDENT_DESTINATION.REWARDS} onNavigate={onNavigate} onLogout={onLogout} dense />
         </header>
@@ -301,14 +288,11 @@ export default function StudentRewardsCenter({
             onOpen={() => setDialogOpen(true)}
             unavailable={inventoryUnavailable}
             nowMs={nowMs}
-            waiting={passesWaiting}
-            pointsKnown={pointsKnown}
           />
           <ClassPointsWallet
             account={classPoints?.account}
             transactions={classPoints?.transactions || []}
             unavailable={Boolean(classPoints?.unavailable)}
-            waiting={pointsWaiting}
           />
         </div>
 

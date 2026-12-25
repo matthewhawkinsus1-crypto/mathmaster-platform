@@ -15,7 +15,7 @@ export const STUDENT_IDENTITY_BAR_HEIGHT = '--mm-student-identity-bar-height';
 
 const periodLabel = (value) => {
   const period = String(value || '').trim();
-  if (!period || /^unassigned$/i.test(period)) return '';
+  if (!period) return '';
   return /^period\b/i.test(period) ? period : `Period ${period}`;
 };
 

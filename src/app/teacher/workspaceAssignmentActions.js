@@ -49,7 +49,6 @@ import { currentGradingPeriodStamp } from '../../platform/student/gradingPeriods
 import { shouldAutoPublishClassroomPackage } from '../../platform/classroom/automaticClassroomPublishing.js';
 import { practicePassesAllowed, rewardPolicyAfterEdit, rewardPolicyForNewAssignment } from '../../platform/rewards/practicePassPolicy.js';
 import { latePassChoiceOf, rewardPolicyAfterSwitches } from '../../platform/rewards/latePassAssignmentPolicy.js';
-import { refusedInFull } from './refusedInWords.js';
 
 
 // Whether the district has a learning management system MathMaster publishes to (its lmsSync switch).
@@ -724,10 +723,10 @@ export function createAssignmentActions(scope) {
         // second time, and say exactly what did not finish.
         console.error('Created the assignment, but a step after saving it failed:', error);
         setAssignmentPreflight(null);
-        toastWarning('Created, but MathMaster could not finish refreshing', `The assignment was saved. ${refusedInFull(error)} Refresh the page to see it.`);
+        toastWarning('Created, but MathMaster could not finish refreshing', `The assignment was saved. ${error.message} Refresh the page to see it.`);
         classroomNotices.forEach((tell) => tell());
       } else {
-        toastError('Could not create assignment', `${refusedInFull(error)}\nNothing was created. Your review is still open with every choice kept, so you can fix this and create again.`);
+        toastError('Could not create assignment', `${error.message}\nNothing was created. Your review is still open with every choice kept, so you can fix this and create again.`);
       }
     }
   };
@@ -1337,7 +1336,7 @@ export function createAssignmentActions(scope) {
         'The copy passed MathMaster’s assignment checks and was saved as an unassigned library item with no student records.',
       );
     } catch (error) {
-      toastError('Could not duplicate assignment', refusedInFull(error));
+      toastError('Could not duplicate assignment', error.message);
     }
   };
 
@@ -1434,7 +1433,7 @@ export function createAssignmentActions(scope) {
       );
     } catch (error) {
       console.error(error);
-      toastError('Could not repair assignment', refusedInFull(error));
+      toastError('Could not repair assignment', error.message);
     }
   };
 
@@ -1496,7 +1495,7 @@ export function createAssignmentActions(scope) {
           'The library template is staying unchanged. Preflight will create the correct destination version(s) for the classes you selected.',
         ));
       } catch (error) {
-        toastError('Could not open assignment Preflight', refusedInFull(error));
+        toastError('Could not open assignment Preflight', error.message);
       }
       return;
     }
@@ -1533,7 +1532,7 @@ export function createAssignmentActions(scope) {
           'The current class assignment and its dates stay unchanged. MathMaster reused the assignment for only the new class(es), so their due date and Standard/Honors depth can be managed independently.',
         ));
       } catch (error) {
-        toastError('Could not prepare the added class', refusedInFull(error));
+        toastError('Could not prepare the added class', error.message);
       }
       return;
     }

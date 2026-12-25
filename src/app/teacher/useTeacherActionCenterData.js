@@ -11,7 +11,6 @@ import { TEACHER_PARENT_CONTACT_STREAM_TABS, TEACHER_SESSION_SUMMARY_TABS, TEACH
 import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
 import { localDateKeyOf } from '../../platform/attendance/classMeetings.js';
 import { SCHOOL_NON_INSTRUCTIONAL_KEYS } from '../shell/schoolCalendarKeys.js';
-import { readFailed, readSettled } from '../../platform/teacher/failedReads.js';
 import { loadTeacherGradeTransferState } from '../../platform/gradeTransfer/gradeTransferStore.js';
 
 // Whose grade exports, for which classes: what the rows kept from the last
@@ -220,16 +219,12 @@ export function useTeacherActionCenterData(
     // once it has loaded.
     if (teacherPreviewRuntimeActive || !teacherKit) return undefined;
     let cancelled = false;
-    const ask = () => Promise.all(assignments.filter(isTestCycleAssignment).map(async (assignment) => {
+    Promise.all(assignments.filter(isTestCycleAssignment).map(async (assignment) => {
       const response = await teacherKit.listTeacherTestCycleRecords({ assignmentId: assignment.id });
       return teacherKit.projectTestCycleTeacherActions({ records: response.rows || [], assignment });
-    })).then((groups) => { if (!cancelled) { readSettled('retests'); setRetestRecoveryActions(groups.flat()); } })
-      .catch((error) => {
-        console.error('Action Center Test Cycle projection failed:', error);
-        if (!cancelled) readFailed('retests', () => { readSettled('retests'); ask(); });
-      });
-    ask();
-    return () => { cancelled = true; readSettled('retests'); };
+    })).then((groups) => { if (!cancelled) setRetestRecoveryActions(groups.flat()); })
+      .catch((error) => console.error('Action Center Test Cycle projection failed:', error));
+    return () => { cancelled = true; };
   }, [user?.role, assignments, teacherWorkspaceMode, teacherPreviewRuntimeActive, teacherTab, teacherKit]);
 
   useEffect(() => {

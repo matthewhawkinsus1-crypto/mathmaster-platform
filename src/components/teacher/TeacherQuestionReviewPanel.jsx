@@ -35,7 +35,6 @@ import {
   prepareScreenshotDataUrl,
   screenshotFileFromPaste,
 } from '../../platform/preflight/teacherReviewScreenshotCapture.js';
-import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 
 const panelStyle = {
   boxSizing: 'border-box',
@@ -192,7 +191,7 @@ export default function TeacherQuestionReviewPanel({
         setMessage('');
       })
       .catch((error) => {
-        if (!cancelled) setMessage(teacherErrorSentence(error, 'Could not load teacher review notes.'));
+        if (!cancelled) setMessage(error.message || 'Could not load teacher review notes.');
       });
     return () => { cancelled = true; };
   }, [assignmentId]);
@@ -309,7 +308,7 @@ export default function TeacherQuestionReviewPanel({
       setContext(saved);
       setMessage(successMessage);
     } catch (error) {
-      setMessage(teacherErrorSentence(error, 'Could not save teacher review notes.'));
+      setMessage(error.message || 'Could not save teacher review notes.');
     } finally {
       setBusy(false);
     }
@@ -354,7 +353,7 @@ export default function TeacherQuestionReviewPanel({
         ? 'Teacher flag saved with a screenshot. Both are visible in Repair Center and stay open until you verify the fix.'
         : 'Teacher flag saved. It will remain open until you verify the fix.');
     } catch (error) {
-      setMessage(teacherErrorSentence(error, 'Could not save the teacher flag.'));
+      setMessage(error.message || 'Could not save the teacher flag.');
     } finally {
       setBusy(false);
     }
@@ -580,7 +579,7 @@ export default function TeacherQuestionReviewPanel({
         ? 'Corrected question saved. Existing student work was preserved. The saved replacement is rendered below so you can verify it before resolving the teacher flag.'
         : 'Corrected question saved. Existing student work was preserved.');
     } catch (error) {
-      setMessage(teacherErrorSentence(error, 'MathMaster could not save this correction. Nothing was changed.'));
+      setMessage(error.message || 'MathMaster could not save this correction. Nothing was changed.');
     } finally {
       setBusy(false);
     }

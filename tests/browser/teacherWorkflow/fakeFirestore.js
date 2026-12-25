@@ -22,7 +22,6 @@
  * on any write), which the endurance journey uses on purpose.
  */
 import { buildTeacherWorkflowFixture } from './fixture.js';
-import { faults, readAllowed, readFromEmptyCache, readHasFault, writeAllowed, writeHasFault } from './readFaults.js';
 
 const STORAGE_KEY = 'mm-teacher-workflow-harness-db-v1';
 
@@ -460,7 +459,6 @@ const isStudentControlsQuery = (target) => target?.type === 'query' && target.co
 
 export const getDoc = async (ref) => {
   traceCall('getDoc', ref.path);
-  await readAllowed(ref.path, { server: true });
   await draftNetwork(ref.path);
   // `?weeklySettingsMs=N`: the class's weekly Path settings answer late (weeklyCountAsSetJourneys.mjs).
   if (ref.path === 'settings/weeklyPathGoals') await new Promise((done) => { setTimeout(done, Number(harnessParams.get('weeklySettingsMs')) || 0); });
@@ -469,10 +467,8 @@ export const getDoc = async (ref) => {
   else billDocuments(ref.path, [ref.path]);
   return docSnapshot(ref.path);
 };
-export const getDocs = async (target, { server = false } = {}) => {
+export const getDocs = async (target) => {
   traceCall('getDocs', targetPath(target));
-  await readAllowed(targetPath(target), { server });
-  if (readFromEmptyCache(targetPath(target))) return { ...querySnapshot([]), metadata: { fromCache: true, hasPendingWrites: false } };
   const paths = queryPaths(target);
   const result = querySnapshot(paths);
   bump(stats.queries, targetPath(target));
@@ -483,7 +479,7 @@ export const getDocs = async (target, { server = false } = {}) => {
 };
 
 // The harness has no cache: every read is the server's (the new teacher view's waiting reads ask for that).
-export const getDocsFromServer = (target) => getDocs(target, { server: true });
+export const getDocsFromServer = (target) => getDocs(target);
 
 export const onSnapshot = (target, ...rest) => {
   const handlers = rest.filter((entry) => typeof entry === 'function');
@@ -552,17 +548,7 @@ export const onSnapshot = (target, ...rest) => {
   bump(stats.subscriptions, targetPath(target));
   if (!listener.sharesWith) bump(stats.targetsOpened, targetPath(target));
   traceCall('onSnapshot', targetPath(target));
-  // Read faults (readFaults.js): a listener that is refused hears nothing after its error, as in Firestore.
-  const path = targetPath(target);
-  if (readFromEmptyCache(path)) {
-    const metadata = { fromCache: true, hasPendingWrites: false };
-    listener.emit = () => {};
-    setTimeout(() => { if (listeners.has(listener)) onNext?.(target.type === 'document' ? { ...docSnapshot('none/none'), id: target.id, ref: target, metadata } : { ...querySnapshot([]), metadata }); }, 0);
-  } else if (readHasFault(path)) {
-    const { emit } = listener;
-    listener.emit = () => {};
-    readAllowed(path).then(() => { listener.emit = emit; listener.emit(); }, (error) => { if (listeners.delete(listener)) onError?.(error); });
-  } else setTimeout(() => listener.emit(), 0);
+  setTimeout(() => listener.emit(), 0);
   return () => listeners.delete(listener);
 };
 
@@ -618,30 +604,27 @@ const updatePayload = (args) => (args[0] instanceof FieldPath || typeof args[0] 
   ]))
   : args[0] || {});
 
-export const setDoc = async (ref, data, options) => { await writeAllowed(ref.path); recordClientWrite('set', ref.path, data); writeSet(ref, data, options); notify(); };
+export const setDoc = async (ref, data, options) => { recordClientWrite('set', ref.path, data); writeSet(ref, data, options); notify(); };
 // harnessStore.refuseNextUpdate: the next updateDoc is refused, as the rules refuse one.
 let refuseUpdate = false;
 export const updateDoc = async (ref, ...args) => {
-  await writeAllowed(ref.path);
   if (refuseUpdate) { refuseUpdate = false; throw Object.assign(new Error('Missing or insufficient permissions.'), { name: 'FirebaseError', code: 'permission-denied' }); }
   recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); notify();
 };
-export const addDoc = async (collectionRef, data) => { const ref = doc(collectionRef); await writeAllowed(ref.path); recordClientWrite('add', ref.path, data); writeSet(ref, data); notify(); return ref; };
-export const deleteDoc = async (ref) => { await writeAllowed(ref.path); recordClientWrite('delete', ref.path); remove(ref.path); notify(); };
+export const addDoc = async (collectionRef, data) => { const ref = doc(collectionRef); recordClientWrite('add', ref.path, data); writeSet(ref, data); notify(); return ref; };
+export const deleteDoc = async (ref) => { recordClientWrite('delete', ref.path); remove(ref.path); notify(); };
 
 // harnessStore.failNextBatchCommit: the next batch commit is rejected, as
 // Firestore rejects a whole batch — none of its writes land.
 const failingBatchCommits = [];
 export const writeBatch = () => {
   const ops = [];
-  const paths = [];
   return {
-    set: (ref, data, options) => { paths.push(ref.path); ops.push(() => { recordClientWrite('set', ref.path, data); writeSet(ref, data, options); }); },
-    update: (ref, ...args) => { paths.push(ref.path); ops.push(() => { recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); }); },
-    delete: (ref) => { paths.push(ref.path); ops.push(() => { recordClientWrite('delete', ref.path); remove(ref.path); }); },
+    set: (ref, data, options) => { ops.push(() => { recordClientWrite('set', ref.path, data); writeSet(ref, data, options); }); },
+    update: (ref, ...args) => { ops.push(() => { recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); }); },
+    delete: (ref) => { ops.push(() => { recordClientWrite('delete', ref.path); remove(ref.path); }); },
     commit: async () => {
       if (failingBatchCommits.length) throw failingBatchCommits.shift();
-      for (const path of paths) await writeAllowed(path);
       ops.forEach((op) => op());
       notify();
     },
@@ -649,32 +632,26 @@ export const writeBatch = () => {
 };
 
 export const runTransaction = async (_db, fn) => {
-  // A write a fault is asked of waits for the end, where it is refused or held (readFaults.js).
-  const faulted = [];
-  const write = (ref, op) => { if (writeHasFault(ref.path)) faulted.push([ref.path, op]); else op(); return tx; };
   const tx = {
     get: async (ref) => {
       traceCall('transaction.get', ref.path);
       await draftNetwork(ref.path);
-      await readAllowed(ref.path, { server: true });
       bump(stats.reads, ref.path);
       bump(stats.transactionReads, ref.path);
       billDocuments(ref.path, [ref.path]);
       return docSnapshot(ref.path);
     },
-    set: (ref, data, options) => write(ref, () => { recordClientWrite('set', ref.path, data); writeSet(ref, data, options); }),
-    update: (ref, ...args) => write(ref, () => { recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); }),
-    delete: (ref) => write(ref, () => { recordClientWrite('delete', ref.path); remove(ref.path); }),
+    set: (ref, data, options) => { recordClientWrite('set', ref.path, data); writeSet(ref, data, options); return tx; },
+    update: (ref, ...args) => { recordClientWrite('update', ref.path, updatePayload(args)); writeUpdate(ref, args); return tx; },
+    delete: (ref) => { recordClientWrite('delete', ref.path); remove(ref.path); return tx; },
   };
   const result = await fn(tx);
-  for (const [path, op] of faulted) { await writeAllowed(path); op(); }
   notify();
   return result;
 };
 
 /* Driver/debug surface for scripted scenarios. */
 export const harnessStore = {
-  faults,
   get: (path) => clone(store.get(path)),
   set: (path, data) => { put(path, clone(data)); notify(); },
   update: (path, patch) => { writeUpdate(new DocumentReference(path), [patch]); notify(); },

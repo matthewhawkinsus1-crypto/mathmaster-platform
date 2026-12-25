@@ -15,7 +15,6 @@
 import { extensionReasonsByAssignment } from '../../../functions/shared/extensionReasons.mjs';
 import { arrayRemove, deleteField, harnessStore, recordHarnessCallable, Timestamp } from './fakeFirestore.js';
 import { TEACHER_EMAIL } from './fixture.js';
-import { callAllowed } from './readFaults.js';
 import {
   DisciplineInputError,
   disciplineDateKey,
@@ -1754,7 +1753,6 @@ export const httpsCallable = (_functions, name) => async (data) => {
     recordHarnessCallable(name, null);
     throw rejection('unavailable', 'The server could not be reached.');
   }
-  await callAllowed(name);
   const handler = handlers[name];
   if (!handler) {
     harness.unimplementedCalls.push(name);

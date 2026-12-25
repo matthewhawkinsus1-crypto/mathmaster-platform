@@ -1,5 +1,5 @@
 import { districtScreenOn } from '../../platform/district/districtProfile.js';
-import { Suspense, lazy, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { studentNameForStorage } from '../../../functions/shared/studentIdentity.mjs';
 import { overrideEntryFor, resolveStudentOverride } from '../../../functions/shared/studentAssignmentOverrides.mjs';
 import {
@@ -11,8 +11,6 @@ import {
 import { resolveReturnCheckIns } from '../../platform/attendance/returnCheckIn.js';
 import { loadClassPracticePassKeys } from '../../platform/rewards/rewardsClient.js';
 import { localDateKeyOf } from '../../platform/attendance/classMeetings.js';
-import { parentContactsReadFailed, parentContactsStatus, subscribeParentContactsFailure } from '../../platform/teacher/parentContactsStatus.js';
-import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 
 // Failure notices through TEAMS: its own chunk, loaded when the teacher opens it.
 const TeamsFailureNotices = lazy(() => import('./TeamsFailureNotices.jsx'));
@@ -38,11 +36,6 @@ export default function ParentContactCenter({ students = [], classes = [], assig
   const [briefText, setBriefText] = useState('');
   // The contact waiting on the teacher's answer to "does this complete the follow-up?" (null: not asking).
   const [asking, setAsking] = useState(null);
-  // Pressed again while it was being saved, one call home became two.
-  const [saving, setSaving] = useState(false);
-  // "None recorded" is said only of a history that was read.
-  const readFailed = useSyncExternalStore(subscribeParentContactsFailure, parentContactsReadFailed, parentContactsReadFailed);
-  const historyRead = parentContactsStatus(contacts, { readFailed });
   const groups = useMemo(() => groupContactsByStudent({ contacts, students }), [contacts, students]);
   // Picker: named students by last name, then students with no name on file,
   // each shown as "Name unavailable · ID x" so two of them are told apart.
@@ -86,17 +79,10 @@ export default function ParentContactCenter({ students = [], classes = [], assig
     ? contacts.find((entry) => entry.id === sourceAction.completesContactId && !entry.followUpCompleted) || null : null;
   const record = async (payload, completes = null) => {
     setAsking(null);
-    setSaving(true);
-    try {
-      await onRecordContact(payload);
-      setDraft((current) => ({ ...current, notes: '', outcome: '', followUpDate: '' }));
-    } catch (reason) {
-      setError(teacherErrorSentence(reason, 'The contact was not saved. What you typed is still here; try again.'));
-      return;
-    } finally { setSaving(false); }
+    try { await onRecordContact(payload); setDraft((current) => ({ ...current, notes: '', outcome: '', followUpDate: '' })); } catch (reason) { setError(reason.message); return; }
     if (completes) {
       try { await onCompleteFollowUp(completes); } catch (reason) {
-        setError(`The contact was recorded. The earlier follow-up was not marked complete. ${teacherErrorSentence(reason, 'Try again.')} Press Mark complete on it in the history.`);
+        setError(`The contact was recorded. The earlier follow-up could not be marked complete (${reason.message}): press Mark complete on it in the history.`);
       }
     }
     // One save, whatever the answer: the hand-off is over.
@@ -143,7 +129,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
   const exportAll = async () => {
     setError('');
     let completeHistory;
-    try { completeHistory = await onExportContacts(); } catch (reason) { setError(teacherErrorSentence(reason, 'The contact history could not be read, so no file was made. Try again.')); return; }
+    try { completeHistory = await onExportContacts(); } catch (reason) { setError(reason.message); return; }
     const blob = new Blob([contactsCsv({ contacts: completeHistory, students, classes })], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob); const anchor = document.createElement('a');
     anchor.href = url; anchor.download = `parent-contact-history-${new Date().toISOString().slice(0, 10)}.csv`; anchor.click(); URL.revokeObjectURL(url);
@@ -191,10 +177,10 @@ export default function ParentContactCenter({ students = [], classes = [], assig
             <button type="button" style={button} onClick={() => setAsking(null)}>Back</button>
           </div>
         </div>}
-        <div style={{ display: 'flex', gap: 8, marginTop: 12 }}><button disabled={saving || Boolean(asking)} style={{ ...button, background: '#1a73e8', color: '#fff' }}>{saving ? 'Saving…' : 'Save contact'}</button><button type="button" style={button} onClick={buildBrief}>Generate progress brief</button></div>
+        <div style={{ display: 'flex', gap: 8, marginTop: 12 }}><button disabled={Boolean(asking)} style={{ ...button, background: '#1a73e8', color: '#fff' }}>Save contact</button><button type="button" style={button} onClick={buildBrief}>Generate progress brief</button></div>
         <p style={{ color: 'var(--mm-text-muted)', marginBottom: 0 }}>To text or email a family now, with the student's plan, use <button type="button" className="tw-link" onClick={() => setView('message')}>Message a family</button>. It records the contact for you.</p>
       </form>
-      <div><h3 style={{ marginTop: 0 }}>History by student</h3>{!groups.length && (historyRead === 'failed' ? <p role="alert">The contact history could not be read. Reload this page to try again.</p> : <p>{historyRead === 'loading' ? 'Reading the contact history…' : 'No contacts recorded yet.'}</p>)}{groups.map((group) => <details key={group.studentId} open={group.studentId === studentId} style={{ borderBottom: '1px solid var(--mm-border-soft)', padding: 10 }}><summary><strong>{group.nameMissing ? formatStudentLabel(group.studentId) : group.studentName}</strong> · {group.contacts.length} contact{group.contacts.length === 1 ? '' : 's'}</summary>{group.contacts.map((entry) => <article key={entry.id || `${entry.occurredAt}:${entry.method}`} style={{ margin: '10px 0', paddingLeft: 12, borderLeft: '3px solid var(--mm-tint-border)' }}><strong>{new Date(entry.occurredAt).toLocaleString()} · {label(entry.method)} · {label(entry.category)}</strong><div>{entry.outcome}</div>{entry.notes && <div>{entry.notes}</div>}{entry.followUpDate && <div>Follow up: {entry.followUpDate} {entry.followUpCompleted ? '· Completed' : <button type="button" style={button} onClick={() => onCompleteFollowUp(entry)}>Mark complete</button>}</div>}</article>)}</details>)}</div>
+      <div><h3 style={{ marginTop: 0 }}>History by student</h3>{!groups.length && <p>No contacts recorded yet.</p>}{groups.map((group) => <details key={group.studentId} open={group.studentId === studentId} style={{ borderBottom: '1px solid var(--mm-border-soft)', padding: 10 }}><summary><strong>{group.nameMissing ? formatStudentLabel(group.studentId) : group.studentName}</strong> · {group.contacts.length} contact{group.contacts.length === 1 ? '' : 's'}</summary>{group.contacts.map((entry) => <article key={entry.id || `${entry.occurredAt}:${entry.method}`} style={{ margin: '10px 0', paddingLeft: 12, borderLeft: '3px solid var(--mm-tint-border)' }}><strong>{new Date(entry.occurredAt).toLocaleString()} · {label(entry.method)} · {label(entry.category)}</strong><div>{entry.outcome}</div>{entry.notes && <div>{entry.notes}</div>}{entry.followUpDate && <div>Follow up: {entry.followUpDate} {entry.followUpCompleted ? '· Completed' : <button type="button" style={button} onClick={() => onCompleteFollowUp(entry)}>Mark complete</button>}</div>}</article>)}</details>)}</div>
     </div>
     {briefText && <div style={{ marginTop: 20 }}><h3>Student Progress Brief</h3><p style={{ color: 'var(--mm-text-muted)' }}>Clear factual context for the teacher to review or copy into a drafting tool.</p><textarea readOnly value={briefText} aria-label="Student progress brief" style={{ width: '100%', minHeight: 260, padding: 12, boxSizing: 'border-box' }} /><button type="button" style={button} onClick={() => navigator.clipboard.writeText(briefText)}>Copy brief</button></div>}
   </section>;

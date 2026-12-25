@@ -25,7 +25,6 @@ import { selectionSummary } from '../../platform/gradeTransfer/teamsGradebookMir
 import TeamsMatchList from './TeamsMatchList.jsx';
 import TeamsRemovalList from './TeamsRemovalList.jsx';
 import { useToast } from '../../ui/Toast.jsx';
-import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 
 // The gradebook mirror is its own chunk: it is only for a teacher who opens it.
 const TeamsGradebookMirror = lazy(() => import('./TeamsGradebookMirror.jsx'));
@@ -158,7 +157,7 @@ function TeamsSyncClassCard({
       setServer(next);
       setDraft((current) => (current === null ? formatTeamsSections(next.sections) : current));
     } catch (error) {
-      if (alive.current) setNotice({ tone: 'danger', text: `The TEAMS sync status could not load: ${teacherErrorSentence(error)}` });
+      if (alive.current) setNotice({ tone: 'danger', text: `The TEAMS sync status could not load: ${error.message}` });
     }
   }, [classId, Boolean(focus)]);
   const load = useCallback(() => inTurn(read), [inTurn, read]);
@@ -215,7 +214,7 @@ function TeamsSyncClassCard({
       // The rest of the class's state (what was read from the old sections) follows.
       load();
     } catch (error) {
-      if (alive.current) setNotice({ tone: 'danger', text: teacherErrorSentence(error, 'The TEAMS link was not saved. Try again.') });
+      if (alive.current) setNotice({ tone: 'danger', text: error.message });
     } finally {
       if (alive.current) setWorking(null);
     }
@@ -230,7 +229,7 @@ function TeamsSyncClassCard({
       setNotice(publishResultMessage(result, entry.name || entry.period || 'this class'));
       load();
     } catch (error) {
-      if (alive.current) setNotice({ tone: 'danger', text: teacherErrorSentence(error, 'The grades were not made ready for TEAMS. Try again.') });
+      if (alive.current) setNotice({ tone: 'danger', text: error.message });
     } finally {
       if (alive.current) setWorking(null);
     }
@@ -300,7 +299,7 @@ function TeamsSyncClassCard({
       return true;
     } catch (error) {
       // Nothing was saved, and every choice is still in the list.
-      if (alive.current) setNotice({ tone: 'danger', text: `Not saved: ${teacherErrorSentence(error)} Your choices are still here; press Save matches to try again.` });
+      if (alive.current) setNotice({ tone: 'danger', text: `Not saved: ${error.message} Your choices are still here; press Save matches to try again.` });
       return false;
     } finally {
       if (alive.current) setWorking(null);

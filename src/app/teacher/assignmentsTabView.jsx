@@ -28,7 +28,6 @@ import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
 import NewViewPart from './newViewPart.jsx';
 import AssignmentCardMenu from '../../AssignmentCardMenu';
 import { groupAssignmentList } from '../../platform/teacher/assignmentListGroups.js';
-import { failedRead } from '../../platform/teacher/failedReads.js';
 import { EmptyState, SearchField } from '../../ui/primitives';
 import { districtScreenOn } from '../../platform/district/districtProfile.js';
 
@@ -195,10 +194,10 @@ export function renderAssignmentsTab(scope) {
               {shownAssignments.length === 0 && (
                 <EmptyState
                   icon={assignmentSearch ? '🔍' : '📄'}
-                  title={assignmentSearch ? `No assignments match “${assignmentSearch}”` : failedRead('assignments') ? 'Your assignments could not be read' : 'No assignments here yet'}
+                  title={assignmentSearch ? `No assignments match “${assignmentSearch}”` : 'No assignments here yet'}
                   message={assignmentSearch
                     ? 'Try a shorter search, or clear the search to see everything in this view.'
-                    : failedRead('assignments') ? 'They show here once they are read.' : 'Publish one with the form above, or pick a different folder or Smart View in the Library.'}
+                    : 'Publish one with the form above, or pick a different folder or Smart View in the Library.'}
                   action={assignmentSearch
                     ? <button type="button" className="mm-btn mm-btn--secondary" onClick={() => setAssignmentSearch('')}>Clear search</button>
                     : null}

@@ -39,8 +39,6 @@ import { db } from '../../../firebase.js';
 import { watchWaitingQuestions } from '../../../platform/teacher/nextView/waitingReads.js';
 import useWaitingRead, { useServerRead } from './useWaitingRead.js';
 import useWaitedTooLong from './useWaitedTooLong.js';
-import PresenceNote, { usePresenceFailed, usePresenceWaiting } from '../PresenceNote.jsx';
-import { useUnreadSetting } from '../SettingUnread.jsx';
 import { listLateAnswers } from '../../../services/persistenceRecoveryService.js';
 import { lateAnswerStudentIds, lateWorkWaiting } from '../../../platform/teacher/lateAnswers.js';
 import useRetestFollowUps from './useRetestFollowUps.js';
@@ -74,11 +72,6 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
     warmupControlBusyKey, sectionAccessBusyKey, dolUnlockBusyKey, dolAttemptGrantBusyKey, dolControlBusyKey,
   } = homeProps;
   const now = nowValue instanceof Date ? nowValue : new Date(nowValue);
-  const askPresenceAgain = usePresenceFailed();
-  const presenceWaiting = usePresenceWaiting();
-  const presenceSlow = useWaitedTooLong(presenceWaiting ? 'loading' : 'ready');
-  const presenceLine = presenceWaiting && !askPresenceAgain ? <p role="status" className="tn-empty">{presenceSlow ? 'Still loading who is working…' : 'Checking who is working…'}</p> : null;
-  const readBellsAgain = useUnreadSetting('classSchedule');
   const [room, setRoom] = useState(Boolean(liveFocus?.nonce));
   const [filter, setFilter] = useState(ROOM_FILTER.NEEDS_YOU);
   const [showAllNeeds, setShowAllNeeds] = useState(false);
@@ -136,9 +129,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
   // (a first answer from the device's cache is not one). The panel below holds the questions themselves: it
   // is drawn from the first one that waits, or when they could not be read, and stays for the visit.
   const [reported, setQuestions] = useState(null);
-  // The live list ended when it was refused: Try again opens it afresh.
-  const [questionsAsked, setQuestionsAsked] = useState(0);
-  useEffect(() => { setQuestions(null); return watchWaitingQuestions({ db, teacherEmail, onReport: setQuestions }); }, [teacherEmail, questionsAsked]);
+  useEffect(() => { setQuestions(null); return watchWaitingQuestions({ db, teacherEmail, onReport: setQuestions }); }, [teacherEmail]);
   const asking = reported?.count > 0 || reported?.status === 'failed';
   const [panel, setPanel] = useState(false);
   useEffect(() => { if (asking) setPanel(true); }, [asking]);
@@ -162,7 +153,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
   // A district with no gradebook sync is asked nothing about one (the server would refuse).
   const teamsRead = useTeamsSyncStates(districtSwitchOn('gradebookSync') ? syncClassIds : NO_CLASS_IDS);
   const teams = teamsHomeSummary({ ...teamsRead, now: now.getTime(), gradebookName: DISTRICT_WORDS.gradebookName });
-  const jobs = buildHomeJobs({ day, ...said, teams }).map((job) => (job.id === 'class' && readBellsAgain ? { ...job, line: 'The bell schedule could not be read' } : job));
+  const jobs = buildHomeJobs({ day, ...said, teams });
   const grading = gradingWaiting(said);
   const emptyLine = needsYouEmptyLine({ needsYou, grading, academicCoverage: needsAttentionAcademicCoverage, followUpsComplete: waiting.complete });
   const nameOf = (studentId) => {
@@ -196,8 +187,6 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
           </button>
           <span className="tw-small tw-muted">Live room</span>
         </div>
-        {askPresenceAgain && <PresenceNote again={askPresenceAgain} />}
-        {presenceLine}
         <TeacherHome {...homeProps} />
       </div>
     );
@@ -205,7 +194,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
 
   const hasClass = classes.some((entry) => entry?.classId && entry.status !== 'archived');
   // Not while a class is running: the class is what Home is for then.
-  const unbelled = current || readBellsAgain ? NO_CLASS_IDS : classesWithoutBells({ classes, classSchedule });
+  const unbelled = current ? NO_CLASS_IDS : classesWithoutBells({ classes, classSchedule });
   const elsewhere = (current && activeClassId && current.classId !== activeClassId && classes.find((entry) => entry.classId === activeClassId)) || null;
   const classContext = current ? { classId: current.classId, classPeriod: current.classPeriod } : null;
   const lessons = current
@@ -240,12 +229,6 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
         </section>
       )}
 
-      {/* Not read, the schedule is empty: that no class meets, or that one has no bell times, is then not known. */}
-      {readBellsAgain && hasClass && (
-        <p role="alert" className="tw-notice" data-tone="danger">
-          The bell schedule could not be read, so today&apos;s classes are not shown. <button type="button" className="tw-btn tw-btn--sm" onClick={() => readBellsAgain()}>Try again</button>
-        </p>
-      )}
       {day.classes.length > 0 ? (
         <nav aria-label="Today's classes" className="tn-day">
           {day.classes.map((entry) => (
@@ -263,7 +246,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
             </button>
           ))}
         </nav>
-      ) : hasClass && !readBellsAgain && unbelled.length < classes.length && (
+      ) : hasClass && unbelled.length < classes.length && (
         <p className="tw-muted tw-small" style={{ margin: '0 0 12px' }}>No classes meet today.</p>
       )}
 
@@ -327,7 +310,6 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
           </div>
 
           <div className="tn-now__room">
-          {askPresenceAgain ? <PresenceNote again={askPresenceAgain} /> : presenceLine || <>
           <div className="tn-counts" role="group" aria-label="Show students">
             {filters.map(([id, label, count, tone]) => (
               <button key={id} type="button" className="tn-count" data-tone={tone} aria-pressed={filter === id} onClick={() => setFilter(id)}>
@@ -367,7 +349,6 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
               })}
             </ul>
           )}
-          </>}
           </div>
           </div>
         </section>
@@ -393,7 +374,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
         {/* "Nothing" is said only when every source of this list was read whole; else what was checked (homeModel.js needsYouEmptyLine). */}
         {emptyLine && <p className="tn-empty">{emptyLine}</p>}
         {grading.status === 'loading' && <p role="status" className="tn-empty">{waiting.slow || waiting.questionsSlow || retests.slow || lateSlow ? 'Still loading…' : 'Checking what is waiting…'}</p>}
-        {grading.status === 'failed' && <p role="alert" className="tn-empty">{[grading.reviewStatus === 'failed' ? 'Reviews and follow-ups' : '', grading.questionStatus === 'failed' ? 'Questions from students' : '', grading.retestStatus === 'failed' ? 'Retest follow-ups' : '', grading.lateStatus === 'failed' ? 'Late answers' : ''].filter(Boolean).join(' and ')} could not be read. <button type="button" className="tw-link" onClick={() => { waiting.reload(); setLateAsked((value) => value + 1); if (retests.status === 'failed') retests.reload(); if (reported?.status === 'failed') setQuestionsAsked((value) => value + 1); }}>Try again</button></p>}
+        {grading.status === 'failed' && <p role="alert" className="tn-empty">{[grading.reviewStatus === 'failed' ? 'Reviews and follow-ups' : '', grading.questionStatus === 'failed' ? 'Questions from students' : '', grading.retestStatus === 'failed' ? 'Retest follow-ups' : '', grading.lateStatus === 'failed' ? 'Late answers' : ''].filter(Boolean).join(' and ')} could not be read. <button type="button" className="tw-link" onClick={() => { waiting.reload(); setLateAsked((value) => value + 1); }}>Try again</button></p>}
         <ul className="tn-needs__list">
           {shownNeeds.map((row) => (
             <li key={row.key} className="tn-needs__row">
@@ -428,7 +409,6 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
         )}
         {/* Questions students left outside class ("Ask my teacher"): folded, and only a count while a class is in session. */}
         {panel && <StudentQuestionsPanel
-          key={questionsAsked}
           withheld={Boolean(current)}
           teacherEmail={teacherEmail}
           students={allStudents}
