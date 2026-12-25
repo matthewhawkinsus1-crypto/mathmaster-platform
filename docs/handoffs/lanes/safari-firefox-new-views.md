@@ -2,6 +2,22 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-25, 23:28 UTC: the Live Challenge job passes with the one line; SAFARI-KEEPS-THE-DOWNLOAD is READY on the third set
+
+`pass3-live-challenge-shell` with LIVE-CHALLENGE-WALK-READS-THE-NEW-WORDS `2ffbbc01e466`: asked 1, ran 1, passed 1, all eleven scenarios, 601 s, no alarm, on my four patches and this line together (tree `633ecb67490f`).
+
+Two faults planted on the base with this line, "classic" only, each turned it red as it should:
+
+| Planted | What the walk said |
+|---|---|
+| The old sentence back ("of 6") (`563bf393fcad`) | after a refresh the results no longer say "null" |
+| After a refresh the results say "You placed null" (`cdebee1ad73f`) | after a refresh the results no longer say "You tied for 2nd of the 6 who answered" |
+
+- **SAFARI-KEEPS-THE-DOWNLOAD `42eb71fdec0b` and SAFARI-DRAG-SELECTS-NO-WORDS `1e4860baa07a`: READY on `1d0c8fcc1c88`**, the audit says TAKE for both. Without the one line above, that job is red on this base with or without them.
+- `student` and `polish-screens` on all four together (`4cbec8781c62`) are running; not finished.
+- BREAK-IT-DOWN-IN-SIGHT still waits for the audit's form: its first idea made a tap on the answer box type a digit as well, so it was not cut.
+- Nobody has seen any of these in a real Safari or Firefox.
+
 ## 2026-12-25, 23:09 UTC: a red browser job on the third set, and it is the base's own
 
 `pass3-live-challenge-shell` FAILED here on all four patches together (tree `4cbec8781c62`): one finding, "classic: after a refresh the results no longer say "null"". Its other ten scenarios passed. **GitHub's own run on the base alone, `1d0c8fcc1c88`, fails with the same line**, so none of my patches causes it.
