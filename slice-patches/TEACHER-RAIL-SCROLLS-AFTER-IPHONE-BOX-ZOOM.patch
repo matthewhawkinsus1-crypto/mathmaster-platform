@@ -1,0 +1,125 @@
+diff --git a/docs/plans/switch-ledger/notes/teacher-rail-scrolls.md b/docs/plans/switch-ledger/notes/teacher-rail-scrolls.md
+new file mode 100644
+index 000000000..568640836
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-rail-scrolls.md
+@@ -0,0 +1,3 @@
++# The rail reaches every place on a phone held sideways (new teacher view)
++
++The rail is as tall as the window and stays put. At 844x390 its last places, Plan and Setup, were cut off and nothing scrolled to them. It now scrolls by itself. Box (d): where the eight places fit, nothing changes.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+index fde09e478..29ffdf186 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+@@ -1,11 +1,14 @@
+ [
++{"key":"09a2bd68aa18d0cd","at":"+50,3","box":"d","what":"a fix: the rail scrolls where its eight places are taller than the window (a phone held sideways, large text), and is as tall as what Safari shows. Where they fit, nothing changes"},
+ {"key":"145e686805c262ad","at":"+266","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+ {"key":"1c256aa4ce3b8e2b","at":"+268","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+ {"key":"1fa6ecd8310daad5","at":"+109,7","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
+ {"key":"269254bee724a936","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
++{"key":"6e1f960bae8b15cd","at":"+57","box":"d","what":"a fix: the rail scrolls where its eight places are taller than the window (a phone held sideways, large text), and is as tall as what Safari shows. Where they fit, nothing changes"},
+ {"key":"70aa0f523ee26043","at":"+302,159","box":"a","what":"The new view only, and only where the system asks for less motion: Opening shows at once"},
+ {"key":"805c2d1a37aee137","at":"+15,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
+ {"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
++{"key":"d040e447c0bc5d9b","at":"+216","box":"d","what":"a fix: the rail scrolls where its eight places are taller than the window (a phone held sideways, large text), and is as tall as what Safari shows. Where they fit, nothing changes"},
+ {"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"},
+ {"key":"fa7749287bf55c3e","at":"+472,12","box":"d","what":"a fix, on an iPhone only (the one browser that knows -webkit-touch-callout): the new teacher view's boxes are 16px there, so a tap does not zoom the page. No other device's boxes change"}
+ ]
+diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
+index 8645b6f63..233ff3ee1 100644
+--- a/src/components/teacher/next/teacherNext.css
++++ b/src/components/teacher/next/teacherNext.css
+@@ -47,11 +47,14 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
+   /* 76px at the default text size, and wider as the text grows (--mm-px), so a label such as "Families" is not cut
+      off at 200% (owner review 2026-12-10, item 8). */
+   flex: 0 0 calc(76 * var(--mm-px)); width: calc(76 * var(--mm-px)); height: 100vh; box-sizing: border-box;
++  /* Held sideways, a phone is shorter than the eight places, and so is a small window at large text: the rail scrolls, or
++     its last places (Plan, Setup) could not be reached. dvh: what Safari shows, not what is under its own bars. */
++  height: 100dvh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+   display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 8px 6px;
+   background: var(--mm-surface); border-right: 1px solid var(--mm-border-soft);
+ }
+ .tn-rail__mark {
+-  width: 34px; height: 34px; margin: 2px auto 8px; border-radius: 10px; display: grid; place-items: center;
++  flex: 0 0 auto; width: 34px; height: 34px; margin: 2px auto 8px; border-radius: 10px; display: grid; place-items: center;
+   background: var(--mm-primary); color: var(--mm-on-primary); font-weight: 900; font-size: calc(16 * var(--mm-px));
+ }
+ .tn-rail__item {
+@@ -210,7 +213,7 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
+   html[data-teacher-view='new'] .mm-dashboard-shell { display: block !important; }
+   html[data-teacher-view='new'] .mm-dashboard-content { padding: 12px 12px 88px !important; }
+   .tn-rail {
+-    position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: auto; height: auto; flex: none;
++    position: fixed; top: auto; bottom: 0; left: 0; right: 0; width: auto; height: auto; flex: none; overflow: visible;
+     flex-direction: row; justify-content: space-around; gap: 0; padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+     border-right: 0; border-top: 1px solid var(--mm-border-soft);
+   }
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewWidths.mjs b/tests/browser/teacherWorkflow/newTeacherViewWidths.mjs
+index 8a1ad267b..1dafb0198 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewWidths.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewWidths.mjs
+@@ -7,7 +7,7 @@
+  * page and every screen began half a screen down. At each width around both
+  * limits, every place must start at the top, beside the rail (on a
+  * phone the rail is the bar at the foot), its tabs in sight, and nothing scroll
+- * sideways.
++ * sideways. On a phone held sideways, every place of the rail can be reached.
+  *
+  *   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
+  *   node tests/browser/teacherWorkflow/newTeacherViewWidths.mjs
+@@ -55,6 +55,25 @@ const walk = async (width) => {
+   await context.close();
+ };
+ await Promise.all([0, 1].map(async () => { while (queue.length) await walk(queue.shift()); }));
++
++// A phone held sideways is shorter than the rail: every place is still reached by scrolling the rail, as a finger does.
++const sideways = async (width, height) => {
++  const context = await newSchoolContext(browser, { viewport: { width, height }, hasTouch: true });
++  await context.addInitScript(() => { try { window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'); } catch { /* not remembered */ } });
++  const page = await context.newPage();
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&p3Over=1`, { waitUntil: 'load' });
++  await page.locator('.tn-rail').waitFor({ timeout: 60_000 });
++  for (const place of PLACES) {
++    await page.mouse.move(20, height / 2);
++    await page.mouse.wheel(0, -2000);
++    const inSight = () => page.evaluate((name) => { const box = document.querySelector(`.tn-rail__item[data-place="${name}"]`).getBoundingClientRect(); return box.top >= -1 && box.bottom <= window.innerHeight + 1; }, place);
++    for (let turn = 0; turn < 12 && !await inSight(); turn += 1) { await page.mouse.wheel(0, 60); await page.waitForTimeout(80); }
++    if (!await inSight()) findings.push(`${width}x${height}, sideways: ${place} cannot be brought into sight`);
++  }
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `sideways-${width}x${height}.png`) });
++  await context.close();
++};
++for (const [width, height] of [[844, 390], [932, 430]]) await sideways(width, height);
+ await browser.close();
+ findings.forEach((line) => console.log(`FAIL ${line}`));
+ console.log(`${WIDTHS.length} widths, ${PLACES.length} places each: ${findings.length} findings.`);
+diff --git a/tests/platform/teacherRailScrolls.test.mjs b/tests/platform/teacherRailScrolls.test.mjs
+new file mode 100644
+index 000000000..02331ccc7
+--- /dev/null
++++ b/tests/platform/teacherRailScrolls.test.mjs
+@@ -0,0 +1,23 @@
++// THE NEW TEACHER VIEW'S RAIL NEVER HIDES ITS LAST PLACES.
++//
++// It is as tall as the window and stays put, so where the eight places are taller (a phone held sideways, large text)
++// it has to scroll by itself: the page's own scrolling never shows what is cut off. On a phone held upright it is the
++// bar at the foot, whose "More" sheet opens above it: there nothing may be clipped.
++// In a browser: tests/browser/teacherWorkflow/newTeacherViewWidths.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++
++const css = fs.readFileSync(new URL('../../src/components/teacher/next/teacherNext.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
++const [beside, foot] = [...css.matchAll(/(?:^|\n)\s*\.tn-rail \{([^}]*)\}/g)].map(([, body]) => body);
++
++test('the rail beside the page scrolls when its places do not fit, and is never taller than what Safari shows', () => {
++  assert.match(beside, /position: sticky/);
++  assert.match(beside, /overflow-y: auto/);
++  assert.match(beside, /height: 100vh;[\s\S]*height: 100dvh;/, 'the second wins where it is known');
++});
++
++test('the bar at the foot does not clip the sheet that "More" opens above it', () => {
++  assert.match(foot, /position: fixed/);
++  assert.match(foot, /overflow: visible/);
++});

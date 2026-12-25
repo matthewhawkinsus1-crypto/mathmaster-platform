@@ -2,23 +2,36 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
-## 2026-12-25, 15:58 UTC: three Safari fixes cut; waiting for the audit and CI's browser jobs
+## 2026-12-25, 16:07 UTC: six fixes cut; waiting for the audit and CI's browser jobs
 
 **No Safari or Firefox result is on this page.** This container has Chromium only; Firefox was on the earlier lane's machine, and no lane may download a browser without the owner's yes in its own session. What stands here is a reading of the code for habits Safari is documented to have, and Chromium made to copy them. The lanes lead has been told.
 
-Base of all three: `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`. Each applies alone; all three together give tree `4f4b6734432f`.
+Base of all: `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`. Each applies alone. All six together: tree `334f64194c07`.
 
-| Patch under `slice-patches/` | sha256 | Tree after, alone | What it does |
-|---|---|---|---|
-| `SAFARI-ROW-PRESS.patch` | `13e19b874827366308da641565ccba544ae9dbd14c0d33fcd75e66f3826baf76` | `42bd99180551` | New student view, Assignments: a press on a row opens that row. No button is stretched over a table row any more |
-| `IPHONE-BOX-ZOOM.patch` | `5929f7f9b6bfd82a90e2005a9a394d7a804b4205dbe294e68030e872e5673a7f` | `8ff413b7a396` | New teacher view on an iPhone: boxes are 16px there, so a tap does not zoom the page. OWNER-GATED, question 1 |
-| `SAFARI-KEEPS-THE-DOWNLOAD.patch` | `ad94485e365547afa43a5a0318e3224e7e4224160b8ce243c00513768568fe5c` | `78008c69473a` | Exports and printed sheets: the file's address is kept 40 seconds, not let go at once or after one |
+| Patch under `slice-patches/` | sha256 | Tree after, alone | What it does | App files |
+|---|---|---|---|---|
+| `SAFARI-ROW-PRESS.patch` | `13e19b874827366308da641565ccba544ae9dbd14c0d33fcd75e66f3826baf76` | `42bd99180551` | New student view, Assignments: a press on a row opens that row. No button is stretched over a table row any more | `StudentNextAssignments.jsx`, `studentNextScreens.css` |
+| `SAFARI-KEEPS-THE-DOWNLOAD.patch` | `ad94485e365547afa43a5a0318e3224e7e4224160b8ce243c00513768568fe5c` | `78008c69473a` | Exports and printed sheets: the file's address is kept 40 seconds, not let go at once or after one | seven screens, one line each; new `src/platform/files/releaseDownload.js` |
+| `IPHONE-BOX-ZOOM.patch` | `5929f7f9b6bfd82a90e2005a9a394d7a804b4205dbe294e68030e872e5673a7f` | `8ff413b7a396` | New teacher view on an iPhone: boxes are 16px there, so a tap does not zoom the page. **OWNER-GATED, question 1** | `teacherNext.css` |
+| `TEACHER-RAIL-SCROLLS.patch` | `af6c6926e4df498de6ee1083fe4987c12906f8da970c61cce7502ca9c3286c24` | `7c243dda7e4a` | New teacher view: the side menu scrolls where its eight places do not fit, so Plan and Setup are reached on a phone held sideways | `teacherNext.css` |
+| `ATTENDANCE-NO-DAY-TO-COME.patch` | `9179a1b2cc54a0d982312992e2c19f561a8175e8a1ac31a21d0d8d2357618aab` | `cff28e5c2183` | New teacher view, Attendance: a day after today shows no students to mark. **OWNER-GATED, question 2** | `next/ClassAttendance.jsx` |
+| `SAFARI-DRAG-SELECTS-NO-WORDS.patch` | `6d671893d12b3149ec6313fb8e2985fa7fced6e6df8bc155e3421b6dc966d974` | `1d2aa8ca604f` | A drag on a graph or calculator selects no words in Safari | five components, one word each |
 
-**Ran, on all three together:** the three tests that cover them, 18 of 18; eight breaks on purpose, each red, `main`'s own row files among them; lint, exit 0; the switch ledger from `main` over the whole set, exit 0; `switchLedger.test.mjs` 14 of 14 on each patch alone. With Safari's row habit copied in Chromium, every tab, field and button answers for itself, at 1366 and 1024 wide.
+**The two that touch `teacherNext.css`** share one switch-ledger record. If the zoom patch lands first, use `TEACHER-RAIL-SCROLLS-AFTER-IPHONE-BOX-ZOOM.patch` (`fc1a032c6d1565ddf62195d5db28042a7572a3b44247643b976284fd2e484ad0`) in place of the rail patch: the same change, both records kept.
 
-**Under way or owed:** the platform tests that read a changed file (1,819 had passed and none failed when my own time limit stopped the run: not a finished run); CI's `polish-screens` and the jobs that open the changed screens; first load by content; the audit's word; every button of both views.
+**Ran:**
 
-**Not in the download patch:** `SupportEvidenceReportView.jsx` (#1005) and `PastedRosterDialog.jsx` (#885) let the address go early too. They are held by open pull requests, and the test names them so they are not forgotten.
+- **Own tests:** each patch's test is red without its change. Eight breaks on purpose in the first three patches and three in the rail patch, every one red.
+- **Safari's row habit copied in Chromium, with the patch:** every tab, field and button answers for itself, at 1366 and 1024 wide.
+- **`newTeacherViewWidths.mjs`,** with its new step for a phone held sideways: `main` 4 findings, the rail patch 0. CI does not run this file.
+- **Switch ledger** from `main` over all six in one step: exit 0; `switchLedger.test.mjs` 14 of 14. Lint: exit 0.
+- **First load by content, names held still, on the first four patches:** sign-in 0, student Home +21 bytes, teacher Home +45; the budget check passes. Not measured again with the last two.
+
+**Under way:** 414 platform test files that read a changed file or the whole source; CI's `polish-screens`, `teacher-new-view`, `pass3-student-screens-2` and `browser-accessibility-new-teacher-view`, all on the tree of six.
+
+**Not run:** the rest of CI's browser jobs for these files, the emulator suites, and pressing every button of both views (begun; my script was too slow beside the other work, and its results are not used). **Owed:** the audit's word on all six.
+
+**Left out on purpose, because open pull requests hold the files:** `SupportEvidenceReportView.jsx` (#1005) and `PastedRosterDialog.jsx` (#885) let a download's address go early; `StepByStepAlgebraCore.jsx` (#1005) and `MyMathPathWheel.jsx` (#1003) lack Safari's word for "select nothing". The tests name all four, so they are not forgotten.
 
 ### Walked so far, Chromium, 1366x768 and 390x844
 
@@ -27,6 +40,7 @@ Every place and tab: 32 teacher screens at each size; of the student's, all 12 a
 ## Questions for the owner
 
 1. On an iPhone, may the boxes and menus in the new teacher view have slightly larger text (16px instead of 13 or 14), so the page stops zooming in when one is tapped? No other device changes. My recommendation: yes.
+2. In Attendance, if a teacher picks a day after today, may the page show "This day has not come yet." and no students to mark? Today it saves the mark under that day. My recommendation: yes.
 
 ## Polish notes
 
@@ -35,3 +49,6 @@ Every place and tab: 32 teacher screens at each size; of the student's, all 12 a
 | New student view, Assignments, on a Mac or iPad in Safari (laptop and tablet layout) | Whatever is pressed on the page, a tab, the search box or another assignment, the LAST assignment in the list opens. Only the side menu, the blue bar and "Continue" work. Safari long ignored "position: relative" on a table row (WebKit bug 240961); which version cures it is not known here. Copied in Chromium at 1366 and 1024, not seen in Safari; the red area in the picture is the last row's button. `safari-firefox-new-views/pictures/safari-last-row-covers-the-page.png` | yes | student, visitor; the view's switch is off today | `studentNextScreens.css:87` to `:91`; `StudentNextAssignments.jsx:140`. Cured by SAFARI-ROW-PRESS | main's made-up school, student Oakley Garza |
 | New teacher view on an iPhone: tap the class menu (every screen) or any search, date or number box | The page jumps in and stays zoomed, so the right side is off the screen until it is pinched back. Safari does this for text under 16px; the class menu is 14 and most boxes 13. The picture is Chromium zoomed by the same amount. `safari-firefox-new-views/pictures/iphone-zoomed-after-a-tap-imitated.png`. The new student view's own boxes are already 16 | yes | teacher, administrator, visitor | `teacherNext.css:87`, `teacherWorkspace.css:158` to `:166`. Cured by IPHONE-BOX-ZOOM | main's made-up school, Class, Conduct |
 | Files and exports: contact history, Classroom check, TEKS and mastery exports, Live Challenge results, grade files, case review, printed worksheet; in Safari, most of all on an iPad | The file may not be saved, with no message, if the page lets its address go before Safari has read it. Read in the code, no picture: nothing shows | yes | teacher, administrator | `ParentContactCenter.jsx:135`, `ClassroomSyncReview.jsx:52`, `TexasStandardsDashboard.jsx:44`, `LiveChallengeTeacher.jsx:204` at once; `GradeTransferCenter.jsx:97`, `StudentCaseReviewView.jsx:84`, `assignmentWorksheetPdf.js:368` after one second. Cured by SAFARI-KEEPS-THE-DOWNLOAD | none needed |
+| New teacher view, a phone held sideways (844x390), every browser | The side menu is cut off after Students. Plan and Setup cannot be reached, and nothing scrolls to them. `safari-firefox-new-views/pictures/phone-sideways-rail-cut-off.png` | yes | teacher, administrator, visitor | `teacherNext.css:45` to `:52`. Cured by TEACHER-RAIL-SCROLLS | main's made-up school |
+| New teacher view, Class, Attendance: type a later day in the day box, or pick one on an iPhone, whose picker is documented to allow it | The class is shown for that day and a mark is saved under it: here a student is Absent on Friday 18 December, on the 16th. Typed, it happens in every browser. `safari-firefox-new-views/pictures/attendance-marked-for-a-day-to-come.png` | no | teacher | `src/components/teacher/next/ClassAttendance.jsx:187`. Cured by ATTENDANCE-NO-DAY-TO-COME. Conduct also opens a later day, but records only for today | main's made-up school, Algebra II, Period 3 |
+| Dragging on a calculator, the readiness wheel or a graph outside a question, in Safari | The words around it may be selected in blue. Read in the code, not seen. Graphs inside a student's question are already guarded | no | student, teacher | `CoordinatePlane.jsx:1005`, `GraphingCalculatorPanel.jsx:1264`, `CalculatorPanel.jsx:605`, `ResponsiveMathCanvas.jsx:19`, `CCMRReadinessWheel.jsx:89`. Cured by SAFARI-DRAG-SELECTS-NO-WORDS | none needed |
