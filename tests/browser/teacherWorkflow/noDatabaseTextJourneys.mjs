@@ -35,10 +35,31 @@ const open = async (page, name) => {
   await item.click();
 };
 
+const SENTENCE = 'Mastery data is unavailable.';
+// Once the sentence is on the page, a refused read takes this long to answer, as a real one takes time: answered
+// at once, the page's two updates can land in one frame, and a sentence that leaves and returns is seen only now
+// and then (1 CI run in 14). The reads before it shows answer at once, so the first load is over before the next.
+const READ_TAKES_MS = 150;
+// In the page, from before it loads: when an alert first holds the sentence, note the reads made by then; after
+// that, note each moment no alert holds it. (Set up after the sentence is seen, this starts too late: the page
+// reads again within a tenth of a second.)
+const watchTheSentence = (sentence) => {
+  window.__sentence = { firstReads: null, left: [] };
+  let began = 0;
+  let there = false;
+  const look = () => {
+    const now = [...document.querySelectorAll('[role="alert"]')].some((box) => (box.textContent || '').includes(sentence));
+    if (now && window.__sentence.firstReads === null) { window.__sentence.firstReads = window.__masteryReads || 0; began = performance.now(); }
+    if (there && !now) window.__sentence.left.push(Math.round(performance.now() - began));
+    there = now;
+  };
+  new MutationObserver(look).observe(document, { childList: true, subtree: true, characterData: true });
+};
+
 const RAW = "evaluation error at L1204:26 for 'get' @ L1204, false for 'get' @ L1311";
 const refuse = async (page) => page.route(/teacherWorkflow\/fakeFirestore\.js/, async (route) => {
   const response = await route.fetch();
-  const body = (await response.text()).replace(/traceCall\(['"]getDoc['"], ref\.path\);/, `$& if (/mastery/i.test(ref.path)) { const refused = new Error(${JSON.stringify(RAW)}); refused.name = 'FirebaseError'; refused.code = 'permission-denied'; throw refused; }`);
+  const body = (await response.text()).replace(/traceCall\(['"]getDoc['"], ref\.path\);/, `$& if (/mastery/i.test(ref.path)) { window.__masteryReads = (window.__masteryReads || 0) + 1; if (window.__sentence && window.__sentence.firstReads !== null) await new Promise((answered) => { setTimeout(answered, ${READ_TAKES_MS}); }); const refused = new Error(${JSON.stringify(RAW)}); refused.name = 'FirebaseError'; refused.code = 'permission-denied'; throw refused; }`);
   await route.fulfill({ response, body });
 });
 for (const who of ['teacher', 'student']) {
@@ -46,6 +67,7 @@ for (const who of ['teacher', 'student']) {
   const page = await context.newPage();
   page.on('pageerror', (error) => failures.push(`${who}: page error ${error.message}`));
   await refuse(page);
+  await page.addInitScript(watchTheSentence, SENTENCE);
   if (who === 'teacher') {
     await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
     await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
@@ -59,6 +81,21 @@ for (const who of ['teacher', 'student']) {
   }
   const alert = page.getByRole('alert').filter({ hasText: /\S/ }).first();
   await alert.waitFor({ timeout: 45000 }).catch(() => {});
+  // THE SENTENCE STAYS. The page reads the record again a moment later; the alert used to leave the page for as long
+  // as that read took and come back (25 ms here, a whole read on a real connection, and a screen reader hears it
+  // twice). Every moment without it after its first showing is on record, until the reads have been quiet for 1.5 s.
+  let reads = -1;
+  for (let quietSince = Date.now(), until = Date.now() + 20000; Date.now() - quietSince < 1500 && Date.now() < until;) {
+    // eslint-disable-next-line no-await-in-loop
+    await page.waitForTimeout(100);
+    // eslint-disable-next-line no-await-in-loop
+    const now = await page.evaluate(() => window.__masteryReads || 0);
+    if (now !== reads) { reads = now; quietSince = Date.now(); }
+  }
+  const seen = await page.evaluate(() => window.__sentence);
+  check(seen.firstReads !== null && seen.left.length === 0, `${who}: the sentence never leaves the page once shown`, seen.firstReads === null ? 'it never showed' : `gone at ${seen.left.join(', ')} ms after it first showed`);
+  // Not an empty promise: on the student's page a re-read does happen after the first showing.
+  if (who === 'student') check(reads > seen.firstReads, `${who}: the record was read again after the sentence showed (${seen.firstReads} then ${reads} reads)`, 'no re-read happened, so the check above watched nothing: find what re-reads the Path now');
   const words = (await page.locator('main').last().innerText());
   check(!/evaluation error|@ L\d/.test(words), `${who}: no database text`, (words.match(/.*evaluation error.*/) || [''])[0]);
   check(/Mastery data is unavailable\./.test(words), `${who}: the screen's own sentence is there`);
