@@ -2,6 +2,22 @@
 
 Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher view, made-up demo school only. Newest entry on top.
 
+## 2026-12-25 16:12 UTC: set 1 in a second form, joined after the two sets that land before it
+
+The lanes lead's order: the first-hour lane's `teacherNext.css` cure, then the assignments lane's `EDITOR-TWO-TOGETHER`, then this set.
+
+| What | Value |
+| --- | --- |
+| Joined patch | `slice-patches/walk-new-teacher-view/set-1/WHOLE-SET-AFTER-FIRST-HOUR-AND-EDITOR-TWO.patch`, sha256 `3b0c37dca97e4a1870bda24aa4a46502fdc4e797e31839824e3ef92149fd1ddd` |
+| Goes on | `main` `bbd2fce5a9fd` + `new-view-keeps-shared-button-look.patch` (sha256 begins `806312391fd9`) + `EDITOR-TWO-TOGETHER.patch` (sha256 begins `bd043224ca1d`): tree `8635445181a80593b6badc3ed6703e7cd0cfc7dc` |
+| Tree after | `e0e67ae14f1e7d7a5a4513ce81fe2f25b3db2b68` |
+| What differs from set 1 alone | one record file, `teacherNext.css.json`: both lanes' rows kept, in key order. No line of code or test. `EDITOR-TWO-TOGETHER` does not touch the Library's file, so nothing had to be joined there |
+
+- **Ran on the joined tree:** switch ledger from `main` over all three sets, exit 0, 17 hunks, all boxed; `switchLedger.test.mjs`, 14 pass; the platform test files that name a changed file, all pass.
+- **Not run on the joined tree:** any browser job, the build.
+- **CI's `teacher-new-view` on set 1 alone:** passed (796 s, 3 commands). `polish-screens` is still running.
+- **Other lanes' patches, code only, tried in both orders with set 1:** `TEACHER-RAIL-SCROLLS` (`af6c6926e4df`), `IPHONE-BOX-ZOOM` (`5929f7f9b6bf`) and `MASTERY-BAND-NEEDS-WORK` (`b73f583be1a5`) all join. A plain `git apply` fails on `teacherNext.css.json` for each: keep both rows. The keyboard lane has no branch pushed that I can find, so its patch was not tried.
+
 ## 2026-12-25 15:55 UTC: set 1 is cut and waits for audit one
 
 | What | Value |
