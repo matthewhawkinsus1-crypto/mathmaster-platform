@@ -1,0 +1,27 @@
+From 8617bd35d6be0333780e752c55440d68e9a1dee8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 19:42:26 +0000
+Subject: [PATCH] A test that a teacher's Practice History shows the teacher's
+ list
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ tests/platform/heldResults.test.mjs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/tests/platform/heldResults.test.mjs b/tests/platform/heldResults.test.mjs
+index a55b34fa5..a3c58af5f 100644
+--- a/tests/platform/heldResults.test.mjs
++++ b/tests/platform/heldResults.test.mjs
+@@ -89,6 +89,11 @@ test('only a teacher\'s page asks for waiting records, and only with the switch
+   const persistence = read('src/platform/history/evidencePersistence.js');
+   assert.match(persistence, /fetchEvidenceEventsForTeacher = async [^\n]+\n {2}if \(!globalThis\.__HELD_RESULTS_WAIT__\) return fetchStudentEvidenceEvents\(/);
+   assert.match(read('src/components/student/MyMathPathApp.jsx'), /globalThis\.__HELD_RESULTS_WAIT__ && readOnly\s+\? fetchEvidenceEventsForTeacher\(/);
++  // My Math Path as a teacher sees it: Practice History shows the teacher's list, and nothing else on the page reads it.
++  const path = read('src/components/student/MyMathPathApp.jsx');
++  assert.match(path, /<StudentPracticeHistory evidenceEvents=\{historyEvents\}/);
++  assert.match(path, /historyEvents=\{globalThis\.__HELD_RESULTS_WAIT__ && teacherHistoryEvents \? teacherHistoryEvents : evidenceEvents\}/);
++  assert.equal(path.match(/=\{historyEvents\}/g).length, 1);
+   for (const page of ['src/components/teacher/StudentsRoster.jsx', 'src/app/teacher/controls/gradebookNavigation.js']) {
+     assert.match(read(page), /fetchEvidenceEventsForTeacher\(/, page);
+     assert.doesNotMatch(read(page), /fetchStudentEvidenceEvents/, page);

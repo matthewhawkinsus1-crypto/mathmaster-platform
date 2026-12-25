@@ -1,22 +1,22 @@
 # Live Challenge lane: patches
 
-## ON THE JOINED SET, #1013: files 1 to 11, waiting for the audits' word on the joins
+## READY ON THE JOINED SET, #1013 `6a770f227557`: files 1 to 11
 
-Cut on #1013's head `3ddc815015ae` (tree `5093e2820604`, on main `6542e086487e`). Files 1 to 11 in `slice-patches/ready/` go on in this order with `git am`; done again from the files, each gives the tree below. Files 7 and 8 must each land whole. File 1 takes the place of #986.
+On #1013's head `6a770f227557` (tree `cb866d289f51`, on main `6542e086487e`). They were cut on `3ddc815015ae`, one line of one of #1013's tests before it; the files are the same, and so is every other line. Files 1 to 11 in `slice-patches/ready/` go on in this order with `git am`; done again from the files, each gives the tree below. Files 7 and 8 must each land whole. File 1 takes the place of #986.
 
 | File | What | Owner's yes | sha256 | Tree after it | Audit |
 | --- | --- | --- | --- | --- | --- |
-| `1-DEMO-2-TO-9` | Eight Live Challenge fixes | Q386, Q420 | `7dc263f78600171d964dcb8208bd5ea3627f49607f126584591f9ec151b3261b` | `f58deac079d89b4427946a5a42cbe5c2aee03383` | eleven: TAKE before; same lines |
-| `2-CLOCKS` | Fair clocks, fair guessing, game length: three switches, all off | Q318 | `ce8f91b4383491bce5787bc211579ca1564b2b9a2b9eb57b68ffd96d3ec4f17f` | `930a1a8f7c287674d71874508ddeebe2b584baa5` | eleven: TAKE before; **one hand join to read** |
-| `3-TABLE-UPKEEP` | A build step nobody using the app sees. Its own merge | Q452 | `e286f002d503ae942127d81a9fbf6366df58d887aa6bde9f69a715079e2eee1c` | `109feaf91fff3a514431bef091d375b96761c05d` | eleven: TAKE before; same lines |
-| `4-ROW-600-WINNERS-NAMES` | Every winner's name shows on a phone | Q466, Q480 | `bd206db7a8acab7ce42841969317206470579e600d9fa98d9a430bc738254616` | `135cea2f6f9973226f8ffe083dde059e17b8e441` | eleven: TAKE before; same lines |
-| `5-Q490-WHO-WROTE-IT` | No screen says who wrote a lesson | Q490 | `6d7ae94a9c501630463fd660c771de3c53c15b94d8534e76a7e0ee2492b00185` | `4852796402604f8530bd6c9ef2b4331d5c623f7c` | eleven: TAKE before; same lines |
-| `6-Q489-LEAVE-UNSAVED-LESSON` | Leaving a lesson that is not saved asks first | Q489, Q546 | `bed82470cf30715fd0a856edabe737cf600ce5cb12c39f1189bc78b37ef04cd0` | `99c5ad0e0b2b83581327415450d367327c5ec0e8` | eleven: TAKE before; same lines |
-| `7-ROWS-638-639-ONE-ROOM-COUNT` | One count of the room, and "1 on another lesson". Two commits, one merge | Q507, Q546 | `2239ba5fce170d658807e8297c2b26b587dca50edba163912d10839cdf0dc86c` | `bd29033703559b41d953ed7152a985e604414bfe` | eleven: TAKE before; same lines |
-| `8-MASTERED` | What counts as a harder question for Mastered: two switches, off. Three commits, one merge | Q165, Q167, Q483 | `8592c907c3c4a38b7abb6e9c4f1a86430845c0aedd3c362ea686351303df1fab` | `6d29868e53c411bbb7c3a7527de10f2b1ec0651f` | nine: TAKE before; same lines |
-| `9-HELD-RESULTS-WAIT` | Held Quiz and Test results and the skill record: one switch, off | Q482; **question 6 below** | `a009bd7576cc422d9007fae28ebfd8bbe9f04b07a2d075115c63109048cb7f8c` | `dbeddba7066b7e7b8df4ce863f83307646fda25d` | nine: TAKE before; **one hand join to read** |
-| `10-STATUS-LINE-WORDS` | One status line in the Google Classroom manager | Q546 | `2dd4cf3eae5762f763cc0141faacfcb7fc6bf1deb5b04103e1b12a2a5d3a25e9` | `f52d6b81d0c9f4e9ece5b06498023271e710bf91` | eleven: TAKE before; same lines |
-| `11-BOTH-ON-TEST` | Files 8 and 9 both switched on. A test only | none needed: a test (Q288) | `16772bc555aa1a87706b09b2e1eb68c8720aed25bb97dbf8a8fe822c6d4b0ef3` | `a0b5b002868f77f82131ae4cdf49ac84978e6185` | nine: TAKE before; same lines |
+| `1-DEMO-2-TO-9` | Eight Live Challenge fixes | Q386, Q420 | `7dc263f78600171d964dcb8208bd5ea3627f49607f126584591f9ec151b3261b` | `5ea3ef9d9c85fb2fa330ccf1139e13e85a176fbf` | eleven: **TAKE** |
+| `2-CLOCKS` | Fair clocks, fair guessing, game length: three switches, all off | Q318 | `ce8f91b4383491bce5787bc211579ca1564b2b9a2b9eb57b68ffd96d3ec4f17f` | `706bae285e07d625bdf014ab0881b5d3ad8a6dfa` | eleven: **TAKE**, the hand join read |
+| `3-TABLE-UPKEEP` | A build step nobody using the app sees. Its own merge | Q452 | `e286f002d503ae942127d81a9fbf6366df58d887aa6bde9f69a715079e2eee1c` | `67e699f426892ce92994f8e8179671b085eaae3d` | eleven: **TAKE** |
+| `4-ROW-600-WINNERS-NAMES` | Every winner's name shows on a phone | Q466, Q480 | `bd206db7a8acab7ce42841969317206470579e600d9fa98d9a430bc738254616` | `416bb920f89c0672110c034befd223dab5010b7d` | eleven: **TAKE** |
+| `5-Q490-WHO-WROTE-IT` | No screen says who wrote a lesson | Q490 | `6d7ae94a9c501630463fd660c771de3c53c15b94d8534e76a7e0ee2492b00185` | `90292215f5d908773c14e03e062e37b1941389b4` | eleven: **TAKE** |
+| `6-Q489-LEAVE-UNSAVED-LESSON` | Leaving a lesson that is not saved asks first | Q489, Q546 | `bed82470cf30715fd0a856edabe737cf600ce5cb12c39f1189bc78b37ef04cd0` | `cc9544f5a43919a0390163d0fa9ed971744bd546` | eleven: **TAKE** |
+| `7-ROWS-638-639-ONE-ROOM-COUNT` | One count of the room, and "1 on another lesson". Two commits, one merge | Q507, Q546 | `2239ba5fce170d658807e8297c2b26b587dca50edba163912d10839cdf0dc86c` | `fa3e502f57541c863a9974d748deee4fe80e5ec0` | eleven: **TAKE** |
+| `8-MASTERED` | What counts as a harder question for Mastered: two switches, off. Three commits, one merge | Q165, Q167, Q483 | `8592c907c3c4a38b7abb6e9c4f1a86430845c0aedd3c362ea686351303df1fab` | `8cbbcf9daff47477f4ed219f88ea00210940885a` | nine: **TAKE** |
+| `9-HELD-RESULTS-WAIT` | Held Quiz and Test results and the skill record: one switch, off | Q482; **question 6 below** | `a009bd7576cc422d9007fae28ebfd8bbe9f04b07a2d075115c63109048cb7f8c` | `060b43236f7c18f4d049b025f783fc89b43016a1` | nine: **TAKE**, the hand join read |
+| `10-STATUS-LINE-WORDS` | One status line in the Google Classroom manager | Q546 | `2dd4cf3eae5762f763cc0141faacfcb7fc6bf1deb5b04103e1b12a2a5d3a25e9` | `d1f0eeace51d84f5bc3399fdc4536bcc38c46899` | eleven: **TAKE** |
+| `11-BOTH-ON-TEST` | Files 8 and 9 both switched on. A test only | none needed: a test (Q288) | `16772bc555aa1a87706b09b2e1eb68c8720aed25bb97dbf8a8fe822c6d4b0ef3` | `3db5d32d26ca2f26b6a8940003f8604e8dad7609` | nine: **TAKE** |
 
 **The joins.** Compared line by line with the files the audits read, every added and taken line is the same but one:
 
@@ -41,11 +41,14 @@ Cut on #1013's head `3ddc815015ae` (tree `5093e2820604`, on main `6542e086487e`)
 
 - Every platform test file that #1013 or these files change (131), and the wider set around them: 9,869 tests, 0 fail. Lint: 0.
 - Switch ledger from #1013's head: 0 after each file. From main it cannot be 0 until #1013 lands, because two screens have lines of both.
-- **Still running:** the CI jobs `polish-screens` (58) and `question-editor` (5), and the emulator and rules tests.
+- In a browser: the CI jobs `polish-screens` (58) and `question-editor` (5), all pass; `teacher-new-view`: 120 journeys and 72 screens, no findings; #1005's 65 accessibility cases, all pass, the joined "Time is up" line among them. Nothing was asked of any other machine.
+- With the Firestore emulator: 309 tests of Live Challenge, Mastered, held results and joining two accounts, 0 fail. The whole rules suite: 258 and 485, 0 fail.
+- Not run: the full platform suite. The browser, emulator and rules runs were on `3ddc815015ae`, before #1013's one test line.
 
 **Before a switch goes on, not before a merge**
 
 - File 9's browser look at a student's own pages, on a laptop (1366) and a phone (390), with made-up work: done. A held Quiz: both pages read exactly as if there were no Quiz. After the release: they read exactly as with the switch off, and Mastery Overview shows the Quiz's skill as Secure. The marks stay stored throughout. Nothing was asked of any other machine.
+- File 9: no test names `historyEvents`, the list Practice History shows a teacher. The check audit nine asks for before the switch goes on is cut: `ready/LATER-HISTORY-LIST-TEST` on file 11, a test only, sha256 `0c561e1223aa0f51a631a4e061e2db251a582f71c0c8cab46ea05ceb0a6e7b5d`, tree `6bb72f755afd80ecb2f75f914a3ec6108ee90a3d`; it fails when the page is given the old list.
 - File 9 and the last three switches lane's question repair: whichever lands second joins four places, `data-map.md`, `studentAccountMerge.mjs.json`, `studentDeletionSeed.json` and `districtRequestCoverage.test.mjs`.
 
 ## Next: two more files, for after files 1 to 11 are on main
@@ -54,7 +57,7 @@ Cut on #1013's head `3ddc815015ae` (tree `5093e2820604`, on main `6542e086487e`)
 
 | File | What | Owner's yes | sha256 | Tree after it, on top of file 11 | Audit |
 | --- | --- | --- | --- | --- | --- |
-| `ready/LATER-ROW-348-TIES` | In the Rush games and Graph the Line, time never breaks a tie | **question 4 below** | `41a38f4b4e1bd27fda83c1410b757e48ae99b6905eaa59e8ca89c1aaf88ed85c` | `93435bfb248d114ec96e0cd8f0977b3b901845cd` | eleven: asked |
+| `ready/LATER-ROW-348-TIES` | In the Rush games and Graph the Line, time never breaks a tie | **question 4 below** | `41a38f4b4e1bd27fda83c1410b757e48ae99b6905eaa59e8ca89c1aaf88ed85c` | `071392d9b7aecb1e9a2f5f788bc634537f9ada20` | eleven: **TAKE** once the owner says yes; the same lines since |
 
 It rewrites sentences that file 2 also rewrites, so its switch record is right only once file 2 is on main. It is not one of the files above.
 
@@ -68,7 +71,7 @@ Not in it: Standard Challenge and Solver Race with championship points, where ti
 
 | File | What | Owner's yes | sha256 | Tree after it, on top of `LATER-ROW-348-TIES` | Audit |
 | --- | --- | --- | --- | --- | --- |
-| `ready/LATER-ROWS-76-381` | The class screen's small tags have names; a place says of how many who answered | **question 5 below** | `33828ebb7be4a6f84462e6552e0c53a593d5b145471f652ebcabbf1a166e4b08` | `e3e5393087d3505c872b5dd8b63e3ee3560d27a2` | eleven: asked |
+| `ready/LATER-ROWS-76-381` | The class screen's small tags have names; a place says of how many who answered | **question 5 below** | `33828ebb7be4a6f84462e6552e0c53a593d5b145471f652ebcabbf1a166e4b08` | `ebe3735b883e3e251ad03349970c45f8c1c0555a` | eleven: asked |
 
 5. **Question for the owner.** Over a question from the bank, the class screen shows two small tags, "6.2A" and "3". May they say the skill's name, such as "Solving linear equations", and "Level 3"? A standard with no short name would say "Standard 6.2A". And when six play and four answer, may a student read "You tied for 1st of the 4 who answered" in place of "You tied for 1st of 4"? Recommended: yes to both.
 
