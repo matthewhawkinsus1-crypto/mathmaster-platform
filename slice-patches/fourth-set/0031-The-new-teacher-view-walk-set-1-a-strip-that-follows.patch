@@ -1,0 +1,418 @@
+From 0ce794b58b4b91687dbd48f119cd246240102589 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:59:32 +0000
+Subject: [PATCH 31/66] The new teacher view walk, set 1: a strip that follows,
+ pages that start at the left, plain words
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/walk-reads-from-the-left.md         |  9 +++
+ .../switch-ledger/notes/walk-tab-in-sight.md  |  7 +++
+ .../notes/walk-words-that-lead-somewhere.md   |  9 +++
+ .../src/AssignmentLibraryBase.jsx.json        |  2 +
+ .../teacher/ClassScheduleSettings.jsx.json    |  1 +
+ .../teacher/GradebookAssignmentBar.jsx.json   |  1 +
+ .../teacher/TeamsSyncClassCard.jsx.json       |  3 +
+ .../teacher/next/TeacherTopBar.jsx.json       |  3 +
+ .../teacher/next/teacherNext.css.json         |  3 +-
+ src/AssignmentLibraryBase.jsx                 |  5 +-
+ .../teacher/ClassScheduleSettings.jsx         |  4 +-
+ .../teacher/GradebookAssignmentBar.jsx        |  2 +-
+ src/components/teacher/TeamsSyncClassCard.jsx | 12 +++-
+ src/components/teacher/next/TeacherTopBar.jsx | 16 ++++-
+ src/components/teacher/next/teacherNext.css   |  5 +-
+ .../newTeacherViewParityJourneys.mjs          | 58 +++++++++++++++++++
+ .../newTeacherViewPlainPlaces.test.mjs        | 47 +++++++++++++++
+ 17 files changed, 175 insertions(+), 12 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/walk-reads-from-the-left.md
+ create mode 100644 docs/plans/switch-ledger/notes/walk-tab-in-sight.md
+ create mode 100644 docs/plans/switch-ledger/notes/walk-words-that-lead-somewhere.md
+ create mode 100644 tests/platform/newTeacherViewPlainPlaces.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/walk-reads-from-the-left.md b/docs/plans/switch-ledger/notes/walk-reads-from-the-left.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d8ec6f84920de9d91764769877a378147279f1f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-reads-from-the-left.md
+@@ -0,0 +1,9 @@
++# Every screen of the new teacher view reads from the left (polish walk row 64)
++
++Box **a**, for the owner's yes: a visible change, in the new teacher view only. No words change.
++
++Live Challenge, Google Classroom, Math Tools, Schedule and the Gradebook before a class is chosen centred their titles and paragraphs; every other screen starts at the left. One rule replaces the two that did this for the Gradebook's table, Tests and Mastery.
++
++The bell times' three headings now say that they are centred. A browser did it for them only while nothing around them said left. They look the same as before, in both views.
++
++Held by the `left` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/walk-tab-in-sight.md b/docs/plans/switch-ledger/notes/walk-tab-in-sight.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..499841727fc59efa25adb4a7b5071a2a02fac1ef
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-tab-in-sight.md
+@@ -0,0 +1,7 @@
++# The tab a teacher is on stays in sight (polish walk rows N15, N95, N97)
++
++Box **a**: the new teacher view only, on a screen too narrow for its tabs. No words change.
++
++On a phone the tabs are a strip that slides. Reached by its place, by Find or by a button on another screen, the chosen tab could be out of sight, so no tab looked chosen. The strip now slides to it. The page itself never moves.
++
++Held by the `tabInSight` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/walk-words-that-lead-somewhere.md b/docs/plans/switch-ledger/notes/walk-words-that-lead-somewhere.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..45e6d35a247d8133fa37e4a309a47626d38d4383
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-words-that-lead-somewhere.md
+@@ -0,0 +1,9 @@
++# Three lines that led a teacher nowhere (polish walk rows N14, N94, 448)
++
++Box **a**, for the owner's yes: words change.
++
++- TEAMS, a class with no TEAMS section: four of the six tabs asked for the section and had no box for it. Each now says "This screen fills in once the class has its TEAMS section." with a button, "Add it on the Sync tab". The Sync tab and the classic card are as they were.
++- The Gradebook's class choice: "The class you pick stays chosen as you move to other pages." It named pages the new view does not have. The classic view, which shares the line, says it too.
++- The Library said "onTime" beside a lesson. It now uses its filters' words: active, late window, scheduled, closed; "not assigned yet" for a lesson no class has. Shared with the classic view.
++
++Held by `tests/platform/newTeacherViewPlainPlaces.test.mjs` and the `unlinked` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
+index ce3f7fc5692e44ec603b42dd1990d3e4422a5819..13e4d4911934a94d9e53c195e3d693a0b0111f2e 100644
+--- a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
+@@ -4,6 +4,8 @@
+ {"key":"311700ae13d836d9","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"59089effa6539e69","at":"+153,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"6efd27634841fec0","at":"+303","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
++{"key":"8405ea9ad6454dd8","at":"+22,3","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
++{"key":"89154a2fd686198c","at":"+437","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
+ {"key":"a330c0af5034ab6e","at":"+283,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"ab08e0da46a6e74e","at":"+290,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"c08e7d44464a5750","at":"+420,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
+index d5737c939f5fe96d09c2bf25abeb2b06213035ba..7cd3dc6f0a74059105651caba7851d52f97c0bb3 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
+@@ -2,5 +2,6 @@
+ {"key":"6f7729eee401e564","at":"+87,8","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"a34ba8d9a0656373","at":"+10","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"ae68364b1e11e859","at":"+250,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
++{"key":"d98f76abe9b17ec9","at":"+37","box":"c","what":"No visible change: the bell times' headings are centred by their own word, as they were by the browser's (notes/walk-reads-from-the-left.md)"},
+ {"key":"de866f5cb241a677","at":"+91,8","box":"a","what":"After Use B Day Today the times shown are for B Day, for the owner's yes (notes/bell-times-follow-the-day.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
+index f86ba12bca1ebf8fb84f8a2e4a81886cd6d94dda..a07b196fa22dc63c923cc751d3f6af8905170be0 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"247f7807fc2ffa31","at":"+1","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
++{"key":"24eeb542563fdecf","at":"+36","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
+ {"key":"3e0a4828bdec53ee","at":"+20,2","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"487fe7c2ae325b09","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES. F17: the import"},
+ {"key":"4880ebf79165813b","at":"+77,4","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
+index bf14cfafd066550a128bb4a1ed6e573d4542c1b0..c3f9c20d8d1b4fb804988260bb962e2b6f704530 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
+@@ -1,4 +1,7 @@
+ [
++{"key":"43b97d354691bb8a","at":"+381","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
++{"key":"6ab0802c88c0f7b1","at":"+433,7","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
++{"key":"8830e3f41a858f72","at":"+316,2","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
+ {"key":"89ad10f8051425d6","at":"+181,21","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"},
+ {"key":"a30d719188116c44","at":"+27","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"},
+ {"key":"da18803be0076bd1","at":"+443","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Routes & make-ups is one short line a lesson"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
+index 139aaa21ba1d6392eadc2757ca4e73fe96767cf8..e29383273a3824c876053fd74fc852b3afa35ad2 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
+@@ -1,7 +1,10 @@
+ [
++{"key":"0954c783780192db","at":"+32","box":"a","what":"New teacher view only: on a phone the row of tabs slides to the chosen one (notes/walk-tab-in-sight.md)"},
+ {"key":"0e22047a9cf21e60","at":"+27","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
+ {"key":"20810ff389747018","at":"+25","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
+ {"key":"2b2085ab17fbfc33","at":"+16","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
++{"key":"4cca9be7e5ba3fdc","at":"+66,13","box":"a","what":"New teacher view only: on a phone the row of tabs slides to the chosen one (notes/walk-tab-in-sight.md)"},
++{"key":"63271ec4a9a766b0","at":"+99","box":"a","what":"New teacher view only: on a phone the row of tabs slides to the chosen one (notes/walk-tab-in-sight.md)"},
+ {"key":"9f0e779ab390d022","at":"+28","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
+ {"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+index 41386b42de83e021d68838a657255aefd72fb664..7fcaad160bc123e1299e8cdbbd33e801bfdab569 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+@@ -13,5 +13,6 @@
+ {"key":"9e5eee662ae191a1","at":"+437","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
+ {"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+ {"key":"d040e447c0bc5d9b","at":"+216","box":"d","what":"a fix: the rail scrolls where its eight places are taller than the window (a phone held sideways, large text), and is as tall as what Safari shows. Where they fit, nothing changes"},
+-{"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"}
++{"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"},
++{"key":"f23100766c8b0a53","at":"+427,2","box":"a","what":"For the owner's yes. New teacher view only: every screen reads from the left (notes/walk-reads-from-the-left.md)"}
+ ]
+diff --git a/src/AssignmentLibraryBase.jsx b/src/AssignmentLibraryBase.jsx
+index 11d5eb6976926fc8553308651e81fc8029d05182..150f85ed64d249fe20a95137ddbb7f820054e6c8 100644
+--- a/src/AssignmentLibraryBase.jsx
++++ b/src/AssignmentLibraryBase.jsx
+@@ -19,6 +19,9 @@ import {
+   normalizeContentLineage,
+ } from './platform/assignments/assignmentContentVersion.js';
+ 
++// Where a lesson stands, in the words of the filters above the list.
++const LIFECYCLE_WORDS = { onTime: 'active', late: 'late window', scheduled: 'scheduled', closed: 'closed' };
++
+ const dialogOverlayStyle = {
+   position: 'fixed',
+   inset: 0,
+@@ -437,7 +440,7 @@ export default function AssignmentLibrary({
+                     </button>}
+                   </div>
+                   <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', marginTop: 3 }}>
+-                    {normalizeFolderPath(assignment.folder) || 'Uncategorized'} &middot; {assignment.archived ? 'archived' : lifecycle.status}{nv && hasVersionHistory && ` · version ${contentVersionOf(assignment)}${lineage.releaseStatus === 'superseded' ? ', replaced by a newer one' : ''}`}
++                    {normalizeFolderPath(assignment.folder) || 'Uncategorized'} &middot; {assignment.archived ? 'archived' : isUnassigned ? 'not assigned yet' : LIFECYCLE_WORDS[lifecycle.status]}{nv && hasVersionHistory && ` · version ${contentVersionOf(assignment)}${lineage.releaseStatus === 'superseded' ? ', replaced by a newer one' : ''}`}
+                   </div>
+                 </div>
+                 {isUnassigned && typeof onAssignAssignment === 'function' && (
+diff --git a/src/components/teacher/ClassScheduleSettings.jsx b/src/components/teacher/ClassScheduleSettings.jsx
+index 64ba5d37c3bc9bb06f80a6b8c4caf59377ab6087..6972baf36aeea084b55cc34fc9ee0ca722f809d2 100644
+--- a/src/components/teacher/ClassScheduleSettings.jsx
++++ b/src/components/teacher/ClassScheduleSettings.jsx
+@@ -34,9 +34,7 @@ const PeriodTable = ({ periods, classPeriods, onChange }) => (
+       <thead>
+         <tr style={{ background: 'var(--mm-surface-sunken)' }}>
+           <th style={{ padding: 11, textAlign: 'left' }}>Period</th>
+-          <th>Meets</th>
+-          <th>Start</th>
+-          <th>End</th>
++          {['Meets', 'Start', 'End'].map((label) => <th key={label} style={{ textAlign: 'center' }}>{label}</th>)}
+         </tr>
+       </thead>
+       <tbody>
+diff --git a/src/components/teacher/GradebookAssignmentBar.jsx b/src/components/teacher/GradebookAssignmentBar.jsx
+index 9cec2604b421a80e91d3d9a8bfe23a67f204c13d..3fdaa2dd056770e2c740b0c9768b5d2c3afdf92c 100644
+--- a/src/components/teacher/GradebookAssignmentBar.jsx
++++ b/src/components/teacher/GradebookAssignmentBar.jsx
+@@ -33,7 +33,7 @@ export function GradebookClassChooser({ classes = [], schedule = null, nowValue
+     <section className="tw-card tw-stack" style={{ gap: 10, marginBottom: 18, textAlign: 'left' }} aria-labelledby="gradebook-choose-class">
+       <div>
+         <h3 id="gradebook-choose-class" className="tw-card__title">Which class?</h3>
+-        <div className="tw-small tw-muted">Grades are one class at a time. The class you pick stays chosen across Home, Classes, Grades and Grade Export.</div>
++        <div className="tw-small tw-muted">Grades are one class at a time. The class you pick stays chosen as you move to other pages.</div>
+       </div>
+       <div className="tw-row" role="group" aria-label="Classes">
+         {ordered.map((entry) => (
+diff --git a/src/components/teacher/TeamsSyncClassCard.jsx b/src/components/teacher/TeamsSyncClassCard.jsx
+index 1b83c8511f50a323b9d52191f1b7a3d850c7cb81..97de7c018a685859be7b9d3529c523efd944be69 100644
+--- a/src/components/teacher/TeamsSyncClassCard.jsx
++++ b/src/components/teacher/TeamsSyncClassCard.jsx
+@@ -313,6 +313,8 @@ function TeamsSyncClassCard({
+   const decisions = useMemo(() => groups.filter((group) => !group.info), [groups]);
+   const notes = useMemo(() => groups.filter((group) => group.info), [groups]);
+   const linked = (state?.sections || []).length > 0;
++  // The new view's other TEAMS tabs have no box for the section: they say where it is, and open it.
++  const sectionIsOnSync = Boolean(state) && !linked && Boolean(focus) && focus !== 'sync';
+   const isWorking = working !== null;
+   const inputId = `teams-sections-${classId}`;
+   // The class's lessons, for the two lists: asked for only while one is open.
+@@ -376,7 +378,7 @@ function TeamsSyncClassCard({
+         </details>
+       ) : (
+         <>
+-          {detailLines}
++          {!sectionIsOnSync && detailLines}
+           {showsSetup && sectionsRow}
+         </>
+       )}
+@@ -428,7 +430,13 @@ function TeamsSyncClassCard({
+           ))}
+         </details>
+       )}
+-      {!linked && focus && focus !== 'sync' && state && <p className="tw-small tw-muted" style={{ margin: 0 }}>This class is not linked to TEAMS yet. Link it on the Sync tab.</p>}
++      {/* Sync is the tab's first screen: it has no view of its own (teacherPlaces.js), so null opens it. */}
++      {sectionIsOnSync && (
++        <div className="tw-row" style={{ gap: 8 }}>
++          <span className="tw-small tw-muted">This screen fills in once the class has its TEAMS section.</span>
++          {onOpenFocus && <button type="button" className="tw-btn tw-btn--sm" data-teams-open-sync onClick={() => onOpenFocus(null)} aria-label={`Add the TEAMS section for ${name}, on the Sync tab`}>Add it on the Sync tab</button>}
++        </div>
++      )}
+       {linked && showsTool('outlook') && (
+         <details data-teams-sync-outlook open={startsOpen('outlook') || undefined} onToggle={toggled('outlook', setOutlookOpen)}>
+           <summary className="tw-small tw-link tw-strong" style={{ display: 'inline' }}>
+diff --git a/src/components/teacher/next/TeacherTopBar.jsx b/src/components/teacher/next/TeacherTopBar.jsx
+index c723b5e1ff70940fa028dc6f78a409355a7637e3..4b46132e8b716dc68b087007f35b6e54f8493a22 100644
+--- a/src/components/teacher/next/TeacherTopBar.jsx
++++ b/src/components/teacher/next/TeacherTopBar.jsx
+@@ -29,6 +29,7 @@ export default function TeacherTopBar({
+   const buildStamp = formatBuildStamp();
+   const ordered = orderClassesForChooser(classes);
+   const menuRef = useRef(null);
++  const tabsRef = useRef(null);
+   const option = (entry) => (
+     <option key={entry.classId} value={entry.classId}>{entry.name || entry.period}</option>
+   );
+@@ -62,6 +63,19 @@ export default function TeacherTopBar({
+     return () => events.forEach((name) => window.removeEventListener(name, close));
+   }, []);
+ 
++  // On a phone the tabs are a strip that slides. The one the teacher is on is brought into sight, however they
++  // came to it (its place, Find, a button on another screen). Only the strip moves, never the page.
++  useEffect(() => {
++    const strip = tabsRef.current;
++    const chosen = strip?.querySelector('[aria-current="page"]');
++    if (!chosen) return;
++    const [seen, at] = [strip.getBoundingClientRect(), chosen.getBoundingClientRect()];
++    // Enough of the next tab to show that there is one.
++    const beside = 32;
++    if (at.left < seen.left) strip.scrollLeft -= seen.left - at.left + beside;
++    else if (at.right > seen.right) strip.scrollLeft += at.right - seen.right + beside;
++  }, [activeTab, activeView]);
++
+   return (
+     <header className="tn-top">
+       <label className="tn-class">
+@@ -82,7 +96,7 @@ export default function TeacherTopBar({
+ 
+       <h1 className="tn-top__place">{place.label}</h1>
+       {place.tabs.length > 1 && (
+-        <nav aria-label={`${place.label} screens`} className="tn-tabs">
++        <nav ref={tabsRef} aria-label={`${place.label} screens`} className="tn-tabs">
+           {place.tabs.map((entry) => (
+             <button
+               key={entry.key}
+diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
+index a84d21390bf4d49dcb8fc5628408341ded3281fc..2e610f457a3b520aa789f783b7705d3853dc325f 100644
+--- a/src/components/teacher/next/teacherNext.css
++++ b/src/components/teacher/next/teacherNext.css
+@@ -427,9 +427,8 @@ html[data-teacher-view='new'] article[data-lesson-group] > .tw-stack { gap: 0 !i
+ .tn-needs__more > section { margin-bottom: 0; }
+ 
+ /* ------------------------------------------------------------ Gradebook, Tests and Mastery, tidied */
+-/* The same tables and tools as the classic view. These three read from the left, as every other screen here does. */
+-html[data-teacher-view='new'] .mm-dashboard-content:has([aria-label='Gradebook scores by student']) { text-align: left; }
+-html[data-teacher-view='new'] .mm-dashboard-content:has([data-screen]) { text-align: left; }
++/* The same tables and tools as the classic view. Every screen here reads from the left. */
++html[data-teacher-view='new'] .mm-dashboard-content { text-align: left; }
+ /* A gradebook row: the name and its band on one line where they fit, the ID under them; the activity's three facts on three lines. */
+ html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] th { padding: 6px 8px !important; line-height: 1.25; font-size: calc(12.5 * var(--mm-px)); text-align: left; }
+ html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] td { padding: 5px 8px !important; }
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 9acd80814e478552103663bf77549c09e84b1c59..ffbcab568c7072a441db1e6ce123f24f1920bd09 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -55,6 +55,64 @@ const JOURNEYS = [
+     await page.getByRole('main').getByText(/Quill Unplaced|Unplaced, Quill/).first().waitFor({ timeout: WAIT });
+     await done('students');
+   }],
++  ['tabInSight', 'on a phone the tab the teacher is on is in sight, however they came to it', async (page, done) => {
++    const strip = page.locator('.tn-tabs');
++    const inSight = async (name) => {
++      await strip.locator('[aria-current="page"]', { hasText: name }).waitFor({ state: 'attached', timeout: WAIT });
++      const [seen, at] = await strip.evaluate((row) => [row, row.querySelector('[aria-current="page"]')].map((entry) => { const box = entry.getBoundingClientRect(); return [box.left, box.right]; }));
++      if (at[0] < seen[0] - 1 || at[1] > seen[1] + 1) throw new Error(`"${name}" is at ${at.map(Math.round)}, and the strip shows ${seen.map(Math.round)}`);
++    };
++    // Its place opens on the tab last used there: back to Readiness, the last of six, with the strip at its start.
++    await place(page, 'grading');
++    await tab(page, 'Readiness');
++    await inSight('Readiness');
++    await place(page, 'home');
++    await page.locator('.tn-home').first().waitFor({ timeout: WAIT });
++    await place(page, 'grading');
++    await inSight('Readiness');
++    // From a strip pushed to its end to a place whose tab is the first.
++    await place(page, 'teams');
++    await inSight('Sync');
++    // Find.
++    await page.keyboard.press('Control+k');
++    await page.keyboard.type('mastery standards');
++    await page.getByRole('dialog').getByRole('button', { name: /Mastery/ }).or(page.getByRole('option', { name: /Mastery/ })).first().click();
++    await inSight('Mastery');
++    await done('tab-in-sight');
++  }],
++  ['left', 'every screen reads from the left: titles and paragraphs start at one edge', async (page, done) => {
++    for (const [at, name, title] of [['class', 'Live Challenge', 'Live Challenge'], ['setup', 'Google Classroom', /Google Classroom/], ['setup', 'Math Tools', /Math Tools/], ['setup', 'Schedule', /Schedule/], ['grading', 'Gradebook', /Gradebook/]]) {
++      await place(page, at);
++      await tab(page, name);
++      const heading = page.locator('.mm-dashboard-content').getByRole('heading', { name: title, level: 2 }).first();
++      await heading.waitFor({ timeout: WAIT });
++      const centred = await page.locator('.mm-dashboard-content').evaluate((root) => [...root.querySelectorAll('h2, h3, h4, p')].filter((node) => node.checkVisibility() && node.innerText.trim() && getComputedStyle(node).textAlign === 'center').map((node) => node.innerText.trim().slice(0, 40)));
++      if (centred.length) throw new Error(`${name} centres ${JSON.stringify(centred)}`);
++      // A column's heading stays over its boxes: a browser centres one by itself only while nothing around it says left.
++      if (name !== 'Schedule') continue;
++      const apart = await page.getByRole('region', { name: 'Class period schedule' }).first().evaluate((box) => {
++        const middle = (cell) => { const range = document.createRange(); range.selectNodeContents(cell); const at = range.getBoundingClientRect(); return (at.left + at.right) / 2; };
++        const cells = box.querySelectorAll('tbody tr:first-child td');
++        return [...box.querySelectorAll('thead th')].slice(1).map((head, index) => Math.round(Math.abs(middle(head) - middle(cells[index + 1]))));
++      });
++      if (apart.some((gap) => gap > 4)) throw new Error(`the bell times' headings stand ${apart} pixels from their boxes`);
++    }
++    await done('left');
++  }],
++  ['unlinked', 'a class with no TEAMS section: each TEAMS tab says so once, and one press opens the tab that has the box', async (page, done) => {
++    await place(page, 'teams');
++    for (const name of ['Differences', 'Routes & make-ups', 'Outlook', 'TEAMS gradebook']) {
++      await tab(page, name);
++      const card = page.locator('[data-teams-sync-class]').filter({ hasText: 'Not linked to TEAMS' }).first();
++      await card.waitFor({ timeout: WAIT });
++      await card.getByRole('button', { name: /^Add the TEAMS section for .+, on the Sync tab$/ }).waitFor({ timeout: WAIT });
++      if (/Enter this class/.test(await card.innerText())) throw new Error(`${name} asks for a section and has no box for it`);
++    }
++    await done('unlinked');
++    await page.locator('[data-teams-open-sync]').first().click();
++    await page.locator('.tn-tabs [aria-current="page"]', { hasText: 'Sync' }).waitFor({ timeout: WAIT });
++    await page.locator('[data-teams-sync-class]').filter({ hasText: 'Not linked to TEAMS' }).first().getByRole('textbox').waitFor({ timeout: WAIT });
++  }],
+   ['build', 'the account menu says which build this browser runs', async (page, done) => {
+     await page.locator('.tn-menu > summary').click();
+     await page.locator('.tn-menu [data-mathmaster-build]').filter({ hasText: /^Build \w+/ }).waitFor({ timeout: WAIT });
+diff --git a/tests/platform/newTeacherViewPlainPlaces.test.mjs b/tests/platform/newTeacherViewPlainPlaces.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..732cab93947e0603c4fd2d7388e8d4339e60e77f
+--- /dev/null
++++ b/tests/platform/newTeacherViewPlainPlaces.test.mjs
+@@ -0,0 +1,47 @@
++/*
++ * WORDS A TEACHER CAN ACT ON, on two screens of the new teacher view (docs/handoffs/lanes/walk-new-teacher-view.md).
++ *
++ * The Library said "onTime" beside a lesson, the program's own word, and said it of a lesson given to no class too.
++ * The Gradebook's class choice named pages ("Classes", "Grade Export") that the new view does not have.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { RERENDERING_SHIM } from './helpers/rerenderingComponent.mjs';
++
++const text = (node) => (node === null || node === undefined || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props?.children) : String(node));
++const open = async (t) => {
++  const loader = await startAppModuleLoader({ components: true });
++  t.after(() => loader.close());
++  return { load: (file) => loader.ssrLoadModule(file), mount: (await loader.ssrLoadModule(RERENDERING_SHIM)).mount };
++};
++
++test('the Library says where each lesson stands in the words of its own filters', async (t) => {
++  const { load, mount } = await open(t);
++  const Base = (await load('/src/AssignmentLibraryBase.jsx')).default;
++  const now = Date.parse('2026-12-16T17:00:00Z');
++  const at = (days) => new Date(now + days * 86_400_000).toISOString();
++  const said = (lesson) => text(mount(Base, {
++    assignments: [{ id: 'a1', title: 'Lesson 4.2', schemaVersion: 5, folder: 'Unit 4', assignedClassIds: ['c3'], sections: {}, ...lesson }],
++    folderPaths: ['Unit 4'], onNavigateToAssignments: () => {}, nowValue: now, classes: [],
++  }).output).match(/Unit 4 (?:·|\u00b7) ([a-z T]+)/i)?.[1].trim();
++  assert.equal(said({ dueAt: at(1), lateDueAt: at(3) }), 'active');
++  assert.equal(said({ dueAt: at(-1), lateDueAt: at(3) }), 'late window');
++  assert.equal(said({ dueAt: at(-3), lateDueAt: at(-1) }), 'closed');
++  assert.equal(said({ releaseAt: at(1), dueAt: at(2), lateDueAt: at(3) }), 'scheduled');
++  assert.equal(said({ assignedClassIds: [] }), 'not assigned yet', 'a lesson no class has is not active');
++});
++
++test('the Gradebook\'s class choice names no page the new view does not have', async (t) => {
++  const { load, mount } = await open(t);
++  const { GradebookClassChooser } = await load('/src/components/teacher/GradebookAssignmentBar.jsx');
++  const { TEACHER_PLACES } = await load('/src/platform/teacher/nextView/teacherPlaces.js');
++  const said = text(mount(GradebookClassChooser, { classes: [{ classId: 'c1', name: 'Algebra I', period: 'Period 1' }], onChoose: () => {} }).output);
++  assert.match(said, /one class at a time/);
++  const places = new Set(TEACHER_PLACES.flatMap((place) => [place.label, ...place.tabs.map((entry) => entry.label)]));
++  for (const old of ['Classes', 'Grades', 'Grade Export']) {
++    assert.equal(places.has(old), false, `${old} is not a place of the new view`);
++    // "Grades are one class at a time" is about grades, not the page of that name.
++    assert.doesNotMatch(said.replace(/^.*?Grades are/s, ''), new RegExp(`\\b${old}\\b`));
++  }
++});
+-- 
+2.43.0
+

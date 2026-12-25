@@ -1,0 +1,26 @@
+From c27ecfafb3b440607de7eb74ccd94646e8736ee9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:26:52 +0000
+Subject: [PATCH 35/66] Ledger: The Action Center's button to Grade Export has
+ the page's name
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../src/components/teacher/TeacherActionCenter.jsx.json          | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
+index 2655e3ef0d1f4b264ee77b71d3fc37501bbf2cf1..cff0bc51d8541bfb7c7560170e395a5994715bba 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/TeacherActionCenter.jsx.json
+@@ -3,6 +3,7 @@
+ {"key":"a3264fba2df209aa","at":"+80,2","box":"a","what":"The Action Center's headings stand over their columns, and an empty one does not speak of filters nobody set, for the owner's yes (notes/action-center-table.md, notes/action-center-empty-words.md; the two patches' lines joined)"},
+ {"key":"a9acd9832239efe0","at":"+83,4","box":"a","what":"The Action Center's headings stand over their columns, and each row names its lesson, for the owner's yes (notes/action-center-table.md, notes/action-center-names-the-lesson.md; the two patches' lines joined)"},
+ {"key":"aa1f330cb637b9c1","at":"+65","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
++{"key":"b8d350b88f4fd9e9","at":"+20","box":"a","what":"The Action Center's button to Grade Export has the page's name, by the owner's yes to Q347 (notes/action-center-grade-export-button.md)"},
+ {"key":"bbfbad8746c1fa37","at":"+73,3","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"},
+ {"key":"cd12ebc714812f77","at":"+25","box":"a","what":"The Action Center's headings stand over their columns, for the owner's yes (notes/action-center-table.md)"}
+ ]
+-- 
+2.43.0
+

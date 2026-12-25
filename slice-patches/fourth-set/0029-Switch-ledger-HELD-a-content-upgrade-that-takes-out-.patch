@@ -1,0 +1,71 @@
+From 7d8f38b60214d840cb8af4d19756c464c1971cca Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:53:49 +0000
+Subject: [PATCH 29/66] Switch ledger: HELD: a content upgrade that takes out
+ the last exit ticket turns its timing off
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ docs/plans/switch-ledger/functions/authoringFunctions.js.json | 3 +++
+ .../functions/lib/assignmentContentVersion.js.json            | 4 +++-
+ .../components/teacher/AssignmentContentUpgradeModal.jsx.json | 4 ++++
+ 3 files changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+index 549e336fc3dafa7bcbb2268c5f74722df6333ab8..0239dfa2799c8d10e9bd015160ae1c2c282f9bcf 100644
+--- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+@@ -4,6 +4,7 @@
+ {"key":"0d75f0df287e5e42","at":"+329","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"2ac151c56e6604d1","at":"+428","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"2ac151c56e6604d1#2","at":"+1645","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"36490e6528598b7b","at":"+866,2","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
+ {"key":"3cfa3f31da9786c5","at":"+577,3","box":"d","what":"The loader of a lesson's saved records can also carry the derived Classwork summary, for the repair that drops it; other callers unchanged (notes/question-repair-on-the-server.md)"},
+ {"key":"44dacb40d4d3d0a2","at":"+560","box":"d","what":"The loader of a lesson's saved records can also select further fields; other callers select what they did (notes/question-repair-on-the-server.md)"},
+ {"key":"558fa1d14a7f1b0b","at":"+300,4","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+@@ -35,9 +36,11 @@
+ {"key":"c1e4df78707a61f7","at":"+1907,8","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"d16da561e6056b40","at":"+324","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"d89e97158e7f1784","at":"+11,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"db7b024cb2445535","at":"+920","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
+ {"key":"de6f2b17257ad43b","at":"+741","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
+ {"key":"e0cafeefbc82b1e7","at":"+563","box":"d","what":"The loader of a lesson's saved records can also select further fields; other callers select what they did (notes/question-repair-on-the-server.md)"},
+ {"key":"ea78318efed2f414","at":"+1926,0","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
++{"key":"ec546263612727c2","at":"+989","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
+ {"key":"ece5f7bb02172433","at":"+1915,10","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"ef3e8db8d5dbd349","at":"+307,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+diff --git a/docs/plans/switch-ledger/functions/lib/assignmentContentVersion.js.json b/docs/plans/switch-ledger/functions/lib/assignmentContentVersion.js.json
+index 3fddc78f10d5c62cd3a558039e49058bee326f89..86b58cd35b2601475f771aba55a0023465b050ca 100644
+--- a/docs/plans/switch-ledger/functions/lib/assignmentContentVersion.js.json
++++ b/docs/plans/switch-ledger/functions/lib/assignmentContentVersion.js.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"0375afb3398b7e48","at":"+41,2","box":"d","what":"A released copy of a lesson does not carry the lesson's record of repairs (notes/question-repair-on-the-server.md)"}
++{"key":"0375afb3398b7e48","at":"+41,2","box":"d","what":"A released copy of a lesson does not carry the lesson's record of repairs (notes/question-repair-on-the-server.md)"},
++{"key":"64ceebc34754c301","at":"+125,22","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
++{"key":"b847c90bf5288ac1","at":"+77","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
+index f4abbfd9e2667b6493087c111f84fbd0db60d2fa..35c95fe5711591076cdd316b238ce19e0b7b053d 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
+@@ -1,11 +1,15 @@
+ [
++{"key":"24281f68ed4dd6a8","at":"+50","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
+ {"key":"398002e4acfa466a","at":"+223","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
++{"key":"6c6617362280b005","at":"+42","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
+ {"key":"856223eeca78575c","at":"+22","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
+ {"key":"8d8550d7e51810f6","at":"+235","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
+ {"key":"8f746341d7e93c4f","at":"+52,2","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
++{"key":"a1c0ceb0ffa69785","at":"+265,6","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
+ {"key":"a27ff42333a1dadd","at":"+238,2","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
+ {"key":"b0efbd41b870f1a5","at":"+1","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
+ {"key":"b13020896150922c","at":"+18,14","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
++{"key":"baba0b9994d775a4","at":"+107","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
+ {"key":"c3cf953c221bf94b","at":"+103","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
+ {"key":"c9f1e2b67f3efb84","at":"+262","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
+ {"key":"d716ad4735364f27","at":"+230","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"}
+-- 
+2.43.0
+

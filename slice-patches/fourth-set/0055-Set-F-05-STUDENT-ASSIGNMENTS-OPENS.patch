@@ -1,0 +1,124 @@
+From e1c549d8df8edf8051d277a6dcd250edda85a290 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 20:21:12 +0000
+Subject: [PATCH 55/66] Set F, 05: STUDENT-ASSIGNMENTS-OPENS
+
+A scheduled lesson on a student's page says when it opens
+
+The lane's own file, sha256 8e86b2601fce8178ed9a5ef834964424e79d9ddb58fba4ed649834bcef1e9482.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/student-assignments-opens.md        | 15 ++++++
+ .../teacher/StudentAssignmentsList.jsx.json   |  3 ++
+ .../teacher/StudentAssignmentsList.jsx        |  2 +-
+ .../studentAssignmentsListOpens.test.mjs      | 52 +++++++++++++++++++
+ 4 files changed, 71 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-assignments-opens.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/StudentAssignmentsList.jsx.json
+ create mode 100644 tests/platform/studentAssignmentsListOpens.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/student-assignments-opens.md b/docs/plans/switch-ledger/notes/student-assignments-opens.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..27e4571a2a289a91f808cb1c99e4bf4f50834841
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-assignments-opens.md
+@@ -0,0 +1,15 @@
++# A scheduled lesson on a student's page says when it opens (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. **It waits for the owner's yes**, by number, to merge.
++
++**Where:** a teacher's list of one student's assignments: Students, a student; and the student drawer that opens from Live view, the Assignment Hub and Grades.
++
++**What was wrong:** a lesson that has not opened read "Opens" followed by the day it is due.
++
++| Today | Proposed |
++| --- | --- |
++| Opens (the due date) | Opens (the opening date) · Due (the due date) |
++
++The words are the Assignment Hub's own. An open, a late and a closed lesson read as before.
++
++Held by `tests/platform/studentAssignmentsListOpens.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentAssignmentsList.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentAssignmentsList.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..655f31d569c079b4a16124ff4b3b316bdcb9eb14
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentAssignmentsList.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"26785b0f0b1b5083","at":"+68","box":"a","what":"A scheduled lesson on a student's page says when it opens, for the owner's yes (notes/student-assignments-opens.md)"}
++]
+diff --git a/src/components/teacher/StudentAssignmentsList.jsx b/src/components/teacher/StudentAssignmentsList.jsx
+index b904180a6a1bb0b743709c9db02551ecaff8908f..2811afc1965ea77196d487ad77e78c1476a434ba 100644
+--- a/src/components/teacher/StudentAssignmentsList.jsx
++++ b/src/components/teacher/StudentAssignmentsList.jsx
+@@ -65,7 +65,7 @@ export default function StudentAssignmentsList({
+                       ? <button type="button" className="tw-link" onClick={() => onOpenAssignment(assignment.id, classId)}>{assignment.title}</button>
+                       : <strong>{assignment.title}</strong>}
+                     <span className="tw-small tw-muted" style={{ display: 'block' }}>
+-                      {lifecycle.isScheduled ? 'Opens' : lifecycle.isClosed ? 'Closed · was due' : 'Due'} {formatDateTime(assignment.dueAt || assignment.dueDate)}
++                      {lifecycle.isScheduled ? `Opens ${formatDateTime(lifecycle.releaseAt)} · Due` : lifecycle.isClosed ? 'Closed · was due' : 'Due'} {formatDateTime(assignment.dueAt || assignment.dueDate)}
+                     </span>
+                     {gradesKnown && <WorkloadReceipt receipt={workloadReceiptForStudent({ student, assignment, hasPracticePass: Boolean(excusedAssignmentIds?.has(assignment.id)), nowValue })} assignment={assignment} family />}
+                   </div>
+diff --git a/tests/platform/studentAssignmentsListOpens.test.mjs b/tests/platform/studentAssignmentsListOpens.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..63141a9c5553a5c095ac31998549a29cab2d3b8b
+--- /dev/null
++++ b/tests/platform/studentAssignmentsListOpens.test.mjs
+@@ -0,0 +1,52 @@
++// ON A TEACHER'S PAGE FOR ONE STUDENT, "OPENS" IS FOLLOWED BY THE DAY THE LESSON OPENS.
++//
++// It was followed by the day it is due: a lesson that opens on Monday and is due on Friday read "Opens Friday".
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let List;
++let formatDateTime;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  List = (await loader.ssrLoadModule('/src/components/teacher/StudentAssignmentsList.jsx')).default;
++  ({ formatDateTime } = await loader.ssrLoadModule('/src/assignmentLifecycle.js'));
++});
++after(async () => { await loader?.close(); });
++
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++const RELEASE = '2026-12-28T14:00:00Z';
++const DUE = '2027-01-01T23:00:00Z';
++const LATE = '2027-01-04T23:00:00Z';
++const line = (now, dates = {}) => {
++  const assignment = { id: 'a1', title: 'Lesson', releaseAt: RELEASE, dueAt: DUE, lateDueAt: LATE, sections: [], ...dates };
++  const { output } = mount(List, { student: { id: 's1', classId: 'c1' }, assignments: [assignment], nowValue: Date.parse(now) });
++  return words(all(output, (element) => element.type === 'span' && element.props.style?.display === 'block')[0]);
++};
++
++test('a lesson that has not opened says when it opens, and when it is due', () => {
++  assert.notEqual(formatDateTime(RELEASE), formatDateTime(DUE));
++  assert.equal(line('2026-12-23T12:00:00Z'), `Opens ${formatDateTime(RELEASE)} · Due ${formatDateTime(DUE)}`);
++});
++
++test('a lesson that opens on a day with no time opens as that day starts, when the lesson itself does', () => {
++  assert.equal(line('2026-12-23T12:00:00Z', { releaseAt: undefined, releaseDate: '2026-12-28' }), `Opens ${formatDateTime(new Date(2026, 11, 28))} · Due ${formatDateTime(DUE)}`);
++});
++
++test('an open, a late and a closed lesson read as before', () => {
++  assert.equal(line('2026-12-29T12:00:00Z'), `Due ${formatDateTime(DUE)}`);
++  assert.equal(line('2027-01-02T12:00:00Z'), `Due ${formatDateTime(DUE)}`);
++  assert.equal(line('2027-01-05T12:00:00Z'), `Closed · was due ${formatDateTime(DUE)}`);
++});
+-- 
+2.43.0
+

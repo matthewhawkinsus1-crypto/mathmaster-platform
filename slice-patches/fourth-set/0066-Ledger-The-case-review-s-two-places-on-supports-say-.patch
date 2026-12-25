@@ -1,0 +1,36 @@
+From f19981f0b6fc1584b24deeb0cbd2580b5db59019 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:31:23 +0000
+Subject: [PATCH 66/66] Ledger: The case review's two places on supports say
+ the same thing
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../components/teacher/caseReview/CaseAttentionTab.jsx.json  | 1 +
+ .../src/platform/caseReview/attentionSummary.js.json         | 5 ++++-
+ 2 files changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseAttentionTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseAttentionTab.jsx.json
+index 0cd3fe9c0f2c70881506aa7144cf923d8c4b3032..1fc12f74ed85c4fef8031504fb42c791efb0c07e 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseAttentionTab.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseAttentionTab.jsx.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"14ea1e281e33068d","at":"+133","box":"a","what":"Support evidence that exists lists only what is on record, for the owner's yes (notes/case-review-support-line.md)"},
+ {"key":"5cd7b117e978d9a0","at":"+134","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/attentionSummary.js.json b/docs/plans/switch-ledger/src/platform/caseReview/attentionSummary.js.json
+index 2ddc65311e79f28c300134b4875b4ff0bc471476..ac31d979fc9229bdff505ce2999181d17742fbb8 100644
+--- a/docs/plans/switch-ledger/src/platform/caseReview/attentionSummary.js.json
++++ b/docs/plans/switch-ledger/src/platform/caseReview/attentionSummary.js.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"e8748dd9d65b4122","at":"+100","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"}
++{"key":"67357af1de86e4fc","at":"+97,2","box":"a","what":"Support evidence that exists lists only what is on record, for the owner's yes (notes/case-review-support-line.md)"},
++{"key":"e374a4ef3dd1b6e2","at":"+107,2","box":"a","what":"Support evidence that exists lists only what is on record, for the owner's yes (notes/case-review-support-line.md)"},
++{"key":"e8748dd9d65b4122","at":"+100","box":"a","what":"NEEDS THE OWNER'S YES. Q184: the owner's words beside an earlier record, where it is read; no stored record is changed"},
++{"key":"fb746cb3ede6bbf7","at":"+100,6","box":"a","what":"Support evidence that exists lists only what is on record, for the owner's yes (notes/case-review-support-line.md)"}
+ ]
+-- 
+2.43.0
+

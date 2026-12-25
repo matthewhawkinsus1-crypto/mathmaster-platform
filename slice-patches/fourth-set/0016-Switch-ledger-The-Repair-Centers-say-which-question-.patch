@@ -1,0 +1,59 @@
+From c3d1ee617105972c4c0ae36cdf512e95dc789d91 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 19:00:14 +0000
+Subject: [PATCH 16/66] Switch ledger: The Repair Centers say which question a
+ reply changes, and what
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../switch-ledger/src/AssignmentQuestionEditor.jsx.json      | 5 +++++
+ .../teacher/IncompleteAssignmentRepairCenter.jsx.json        | 5 +++++
+ .../src/platform/preflight/questionRepairImport.js.json      | 4 ++++
+ 3 files changed, 14 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json
+
+diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json
+index a922241f1e02d0e6384fc8f2923ff395ff84dfff..5d7902a442d009836c79d65d85f66a8e19bb163b 100644
+--- a/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json
+@@ -1,5 +1,10 @@
+ [
+ {"key":"12b63ffaa4b0f5fe","at":"+3","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
++{"key":"2e0fbb2b30dfb9cf","at":"+13,2","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"3e62678731008cdd","at":"+464","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"562ebd0d89e1f130","at":"+466","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"980c651734305937","at":"+417","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
+ {"key":"bb6beb11b188b42a","at":"+59","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
++{"key":"cf5375bb3d733f91","at":"+184,2","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
+ {"key":"df64a0c1b2549179","at":"+436","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
+index edca6752ceab7691fbea148ba5878b300c488169..0d90ac3fad95c1efa17cfb086375cbda4d1a85e1 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
+@@ -1,7 +1,12 @@
+ [
++{"key":"040209453ebe67cd","at":"+678","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"2fb7e09a3fcb75d3","at":"+9,3","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
+ {"key":"47a2ec487994fdae","at":"+368","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"588c46adde411607","at":"+98","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"5d9db780aa10fa5d","at":"+701","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
+ {"key":"68b1585404e4ff25","at":"+242","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
++{"key":"c6d6e7ed9b47087c","at":"+454,3","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"e836acb41f85b184","at":"+66","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
+ {"key":"ea0cde69ac7d75d3","at":"+221","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"ef03d1c78b3170b2","at":"+3","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json b/docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c5d666e4e43b42cdbc655fde4902a1ca5218ea09
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"5ba30dc7963030ae","at":"+187,54","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"da4daddc53841c6e","at":"+291","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"}
++]
+-- 
+2.43.0
+

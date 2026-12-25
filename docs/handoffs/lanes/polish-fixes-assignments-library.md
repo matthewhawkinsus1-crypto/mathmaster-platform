@@ -2,6 +2,17 @@
 
 Newest first.
 
+## 2026-12-25, 22:40 UTC: this lane joins THE FOURTH SET
+
+**The lead, 22:39 UTC, for the integrator, in short:** #1014 is merged. Join the fourth set on the head of #1015, `1d0c8fcc1c88` (tree `8ef06aa10ad9`), in this order: set B, row 21, row 23, row 27, then set D. One folder, numbered files, one commit each. No code line changed by the finisher; a file that does not apply goes back to its lane and its audit. On the end tree: the whole unit suite, every emulator group, the browser jobs with `polish-screens`, first load. Audit one reads the whole. A new browser walk never goes into `polish-screens` again.
+
+- **`app-urls` passes on set B over `a76f6c2ec6d0`** (tree `3f77c1a6dad8`), 1 asked, 1 ran, 1 pass. So the red on the older base is settled: it was the base's. Set B owes nothing more.
+- **`slice-patches/fourth-set/`: 66 commits so far, tree `f1ef2dc08025`,** ledger 0, lint 0, no code clash. Commit 50 is this lane's and is new: the phone check moves to the job `teacher-new-view`.
+- **Set D does not apply:** its first file meets the third set in a table of switches (`2026-12-11-what-changes-with-every-switch-off.md`). Its lane cuts it on this tree.
+- **To be answered:** the lead's row 21 names eleven patches; the teacher data lane's folder has twelve, with `STUDENTS-INTRO-WORDS`. Its owner's yes and audit are asked for.
+- **Running:** the whole unit suite on the 66, to find faults early. It runs again on the end tree.
+- **This lane's own three pieces wait** behind the fourth set.
+
 ## 2026-12-25, 22:18 UTC: SET B is row 41 on the lead's ready list; one browser job was red and runs again on the newest tree
 
 - **The lead, 22:06 UTC, in short:** set B is listed READY ON MAIN as row 41. Open with the owner: the 3 bytes a page (N51) and X6.

@@ -1,0 +1,94 @@
+From 603ea64c56e45e515246782de13b2715b14b6c7f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 20:23:28 +0000
+Subject: [PATCH 62/66] Set F, 12: STUDENTS-INTRO-WORDS
+
+The Students page introduces itself to a teacher
+
+The lane's own file, sha256 cf50b948af1831130cebdf577e82132322e1d71325ff3d1a2d0f4c3832fa3faf.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/students-intro-words.md             | 11 +++++++++
+ .../teacher/StudentsRoster.jsx.json           |  1 +
+ src/components/teacher/StudentsRoster.jsx     |  2 +-
+ tests/platform/studentsIntroWords.test.mjs    | 24 +++++++++++++++++++
+ 4 files changed, 37 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/students-intro-words.md
+ create mode 100644 tests/platform/studentsIntroWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/students-intro-words.md b/docs/plans/switch-ledger/notes/students-intro-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..c67cd29702573697ed39109b9581cdd4c23431a5
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/students-intro-words.md
+@@ -0,0 +1,11 @@
++# The Students page introduces itself to a teacher (lane: polish fixes, teacher data)
++
++Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
++
++**Where:** Students.
++
++| Today | Proposed |
++| --- | --- |
++| Compact roster first. Open a student only when you need details. | Open a student to see their work, supports and progress. |
++
++Nothing but the words on the screen changes. Held by `tests/platform/studentsIntroWords.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+index d2532a20558df067a0a747ed62209d769de5e3ce..4b214f1043edb680bb23d9c2f5722fafdec20337 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+@@ -6,6 +6,7 @@
+ {"key":"5f44d1a5e9545e1e","at":"+300","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"649dbebcbb079986","at":"+106,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"6983da5a5ac05e09","at":"+136,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
++{"key":"747f7021e4986168","at":"+372","box":"a","what":"The Students page introduces itself to a teacher, words for the owner's yes (notes/students-intro-words.md)"},
+ {"key":"801a0c7f3d66891b","at":"+1","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"850b1fc6e919a1ed","at":"+336","box":"a","what":"A student's empty Progress tab says what fills it and opens Assignments, for the owner's yes (notes/progress-tab-empty.md)"},
+ {"key":"8cef76c0a37453fe","at":"+110,0","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
+diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
+index f2c183262c790bc431ce363295d95dc3c40990f2..1248b099ad486db692bb3ab014d632777a1ab2d5 100644
+--- a/src/components/teacher/StudentsRoster.jsx
++++ b/src/components/teacher/StudentsRoster.jsx
+@@ -369,7 +369,7 @@ export default function StudentsRoster({
+ 
+   return (
+     <div style={{ textAlign: 'left' }}>
+-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, alignItems: 'flex-end', flexWrap: 'wrap', marginBottom: 16 }}><div><h2 style={{ margin: 0 }}>Students</h2><p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>Compact roster first. Open a student only when you need details.</p></div><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
++      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 14, alignItems: 'flex-end', flexWrap: 'wrap', marginBottom: 16 }}><div><h2 style={{ margin: 0 }}>Students</h2><p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>Open a student to see their work, supports and progress.</p></div><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+         <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search student or class" aria-label="Search student or class" style={{ width: 'min(360px, 100%)', padding: '10px 12px', border: '1px solid var(--mm-border)', borderRadius: 8 }} />
+         <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', fontWeight: 700 }}>
+           Sort
+diff --git a/tests/platform/studentsIntroWords.test.mjs b/tests/platform/studentsIntroWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..1128d2eb05267c3ec79d3b3d98630d9fec54084a
+--- /dev/null
++++ b/tests/platform/studentsIntroWords.test.mjs
+@@ -0,0 +1,24 @@
++// THE STUDENTS PAGE INTRODUCES ITSELF TO A TEACHER.
++//
++// The words on the screen, as the code writes them (comments left out). The old ones are gone from the same places.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const WORDS = [
++  [
++    "src/components/teacher/StudentsRoster.jsx",
++    "Compact roster first. Open a student only when you need details.",
++    "Open a student to see their work, supports and progress."
++  ]
++];
++const squash = (text) => text.replace(/\s+/g, ' ');
++
++for (const [file, before, now] of WORDS) {
++  test(`${file}: ${squash(now).slice(0, 90)}`, () => {
++    const source = squash(executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')));
++    assert.ok(source.includes(squash(now)), 'the new words are where the screen draws them');
++    assert.ok(!source.includes(squash(before)), 'and the old ones are not');
++  });
++}
+-- 
+2.43.0
+

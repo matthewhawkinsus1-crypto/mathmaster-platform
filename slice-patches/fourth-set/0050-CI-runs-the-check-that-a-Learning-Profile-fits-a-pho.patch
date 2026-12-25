@@ -1,0 +1,56 @@
+From 1692f9356cbc06bb01881240bf7e2a65eb9e9e6b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 22:39:38 +0000
+Subject: [PATCH 50/66] CI runs the check that a Learning Profile fits a phone
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .github/workflows/student-teacher-journeys.yml  | 7 +++++++
+ scripts/lib/ciAreas.mjs                         | 2 ++
+ tests/platform/pass3BrowserDriversInCi.test.mjs | 2 ++
+ 3 files changed, 11 insertions(+)
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index e669f2c26d83629c7be34a6d51505aa8c0e6298f..1780b3298c2f26663ac2ac4577112c6063741db1 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -1785,3 +1785,10 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/plainDistrictWalk.mjs
++      # Polish row 508. In both teacher views; the harness that is already up.
++      - name: A student's Learning Profile fits a phone
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5188"
++        run: node tests/browser/learningProfileFitsPhone.mjs
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index dabf287f057b0d5176d827488e21049b165ef318..00f76ae71d8dd21110e4b2f999da28aeacca77e0 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -475,6 +475,8 @@ export const CI_AREAS = {
+     'tests/browser/familyPinContainment*',
+     // Polish row 665: its own page, served by the teacher harness (job polish-screens).
+     'tests/browser/matrixStudentPanel*',
++    // Polish row 508: a student's Learning Profile on a phone (job teacher-new-view).
++    'tests/browser/learningProfileFitsPhone*',
+     'tests/browser/feedbackTeaches*',
+     'tests/browser/workedExamplePlayer*',
+     // Every question of every lesson renders (its own job): the driver and its
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index dd48957c2aa90b9c03ed22ffcc28aa423e9f5aab..7c53725c15f2050bbbdfceb6dfef15c5bb69aa5b 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -250,6 +250,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/testInClassJourneys']],
+   // The standards page listed every class's lessons for one chosen class, and cut its second standard in half.
+   ['student-teacher-journeys.yml', 'teacher-new-view', 'teacher', ['teacherWorkflow/standardsPageJourneys']],
++  // A student's Learning Profile fits a phone, in both teacher views (polish row 508).
++  ['student-teacher-journeys.yml', 'teacher-new-view', 'teacher', ['learningProfileFitsPhone']],
+   // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['scratchpadKept']],
+   // The calculator's number keys, read where they are on the screen, in every mode.
+-- 
+2.43.0
+

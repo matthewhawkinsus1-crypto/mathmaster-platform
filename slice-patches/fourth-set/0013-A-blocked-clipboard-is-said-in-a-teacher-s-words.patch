@@ -1,0 +1,258 @@
+From 396d3b2ab1e83bcabb9017b92e26a887d5832ebe Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:27:36 +0000
+Subject: [PATCH 13/66] A blocked clipboard is said in a teacher's words
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/clipboard-refused-in-words.md       | 11 +++
+ src/AssignmentQuestionEditor.jsx              |  3 +-
+ src/AssignmentQuestionEditorBase.jsx          | 11 +--
+ .../IncompleteAssignmentRepairCenter.jsx      |  7 +-
+ src/platform/contract/externalAiJson.js       | 11 +++
+ .../platform/clipboardRefusedInWords.test.mjs | 80 +++++++++++++++++++
+ 6 files changed, 114 insertions(+), 9 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/clipboard-refused-in-words.md
+ create mode 100644 tests/platform/clipboardRefusedInWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/clipboard-refused-in-words.md b/docs/plans/switch-ledger/notes/clipboard-refused-in-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..ab72e782f783e2cf16cf36251de0896de7180b69
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/clipboard-refused-in-words.md
+@@ -0,0 +1,11 @@
++# A blocked clipboard is said in a teacher's words (lane: polish fixes, assignments and Library)
++
++Box **a**: no switch. Words a teacher sees in the question editor and in both Repair Centers, only when the browser refuses the clipboard.
++
++**Was:** "Failed to execute 'readText' on 'Clipboard': Read permission denied."
++
++**Now:** "Your browser blocked the clipboard, so nothing was copied or pasted. Allow the clipboard for this site in your browser, then press the button again."
++
++**What does not change:** any other failure is said as before.
++
++Held by `tests/platform/clipboardRefusedInWords.test.mjs`.
+diff --git a/src/AssignmentQuestionEditor.jsx b/src/AssignmentQuestionEditor.jsx
+index 6d0fa77559a423f7e65ec9cc9bb73059e7f14ace..79e1c9712172befd1db0cff494a4372266ec1eaa 100644
+--- a/src/AssignmentQuestionEditor.jsx
++++ b/src/AssignmentQuestionEditor.jsx
+@@ -1,5 +1,6 @@
+ import { useEffect, useMemo, useRef, useState } from 'react';
+ import { createPortal } from 'react-dom';
++import { sayClipboardRefused } from './platform/contract/externalAiJson.js';
+ import AssignmentQuestionEditorBase from './AssignmentQuestionEditorBase.jsx';
+ import { getStoredAssignmentQuestions, storedAssignmentToV5 } from './platform/contract/storedAssignmentV5.js';
+ import { flattenV5Sections } from './platform/contract/assignmentSchemaV5.js';
+@@ -55,7 +56,7 @@ const clipboardWrite = async (text) => {
+   if (!navigator.clipboard?.writeText) {
+     throw new Error('This browser cannot copy the AI Fix Package automatically. Allow clipboard access or use the installed app.');
+   }
+-  await navigator.clipboard.writeText(text);
++  await navigator.clipboard.writeText(text).catch(sayClipboardRefused);
+ };
+ 
+ /**
+diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
+index 25242a4bf7e2db9fe641ae678793b2970d43abad..ca7e81937f3cd0d812fcae8d7d1c7e5bf0bd2b88 100644
+--- a/src/AssignmentQuestionEditorBase.jsx
++++ b/src/AssignmentQuestionEditorBase.jsx
+@@ -36,6 +36,7 @@ import useQuestionPreflightFindings from './components/teacher/useQuestionPrefli
+ import { PreflightFindingsState, QuestionPreflightFindings } from './components/teacher/PreflightFindings.jsx';
+ import { keepRevealedWhileFindingsLand } from './components/teacher/keepRevealedWhileFindingsLand.js';
+ import { analyzeResponseEntryRepair } from './platform/assignment/liveQuestionCorrection.js';
++import { sayClipboardRefused } from './platform/contract/externalAiJson.js';
+ import { parseSafeLiveRepairPack, prepareSafeLiveRepairPack } from './platform/assignment/liveRepairPack.js';
+ import { normalizeQuestionWeight, questionWeightShares } from './platform/grading/questionWeights.js';
+ import { suggestedQuestionWeight } from './platform/grading/questionWeightSuggestion.js';
+@@ -165,7 +166,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+       if (!navigator.clipboard?.writeText) {
+         throw new Error('This browser cannot copy the AI Weight Review automatically. Use a browser with clipboard permission.');
+       }
+-      await navigator.clipboard.writeText(request);
++      await navigator.clipboard.writeText(request).catch(sayClipboardRefused);
+       toastSuccess?.(
+         'AI Weight Review copied',
+         'Paste it into ChatGPT, Claude, Gemini, or another AI. Copy only the JSON it returns, then come back and choose Paste AI Weight Review.',
+@@ -184,7 +185,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+       if (!navigator.clipboard?.readText) {
+         throw new Error('This browser cannot read the clipboard automatically. Allow clipboard access, then try again.');
+       }
+-      const raw = await navigator.clipboard.readText();
++      const raw = await navigator.clipboard.readText().catch(sayClipboardRefused);
+       const pack = parseAssignmentWeightReviewPack(raw);
+       const prepared = prepareAssignmentWeightReviewPack({
+         pack,
+@@ -377,7 +378,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+       if (!navigator.clipboard?.writeText) {
+         throw new Error('This browser cannot copy the repair request automatically. Use a browser with clipboard permission or open MathMaster in the installed app.');
+       }
+-      await navigator.clipboard.writeText(request);
++      await navigator.clipboard.writeText(request).catch(sayClipboardRefused);
+       toastSuccess?.(
+         'AI repair request copied',
+         'Paste it into ChatGPT, Claude, or Gemini. Copy the replacement question it returns, then come back and choose Paste AI Replacement.',
+@@ -477,7 +478,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+       if (!navigator.clipboard?.readText) {
+         throw new Error('This browser cannot read the clipboard automatically. Allow clipboard access, then try again.');
+       }
+-      const text = await navigator.clipboard.readText();
++      const text = await navigator.clipboard.readText().catch(sayClipboardRefused);
+       await acceptRepairReplacement(parseQuestionRepairResponse(text));
+     } catch (repairError) {
+       setError(repairError.message);
+@@ -496,7 +497,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+       if (!navigator.clipboard?.writeText) {
+         throw new Error('This browser cannot copy the repair request automatically. Use a browser with clipboard permission.');
+       }
+-      await navigator.clipboard.writeText(request);
++      await navigator.clipboard.writeText(request).catch(sayClipboardRefused);
+       toastSuccess?.(
+         'Repair request copied',
+         'Paste it into ChatGPT, Claude, Gemini, or another AI. Save only the JSON object it returns as a .json file, then choose Upload the AI’s repair.',
+diff --git a/src/components/teacher/IncompleteAssignmentRepairCenter.jsx b/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
+index 12a2a188c42296ec1ad8099a43c491a780710a80..8a488d62ef7709f9897da0086cc91e0615907516 100644
+--- a/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
++++ b/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
+@@ -1,5 +1,6 @@
+ import React, { useMemo, useState } from 'react';
+ import { buildQuestionBatchRepairRequest, parseQuestionBatchRepairResponse } from '../../platform/contract/questionBatchRepairPacket.js';
++import { sayClipboardRefused } from '../../platform/contract/externalAiJson.js';
+ import { buildAssignmentRepairCenterModel } from '../../platform/preflight/assignmentRepairCenterModel.js';
+ import { buildAssignmentV5PreflightModel } from '../../platform/preflight/assignmentV5PreflightModel.js';
+ import { teacherFlagNeedsReview } from '../../platform/preflight/assignmentAuthoringState.js';
+@@ -217,7 +218,7 @@ export default function IncompleteAssignmentRepairCenter({
+     if (!focusedRow?.question) return;
+     try {
+       if (!navigator.clipboard?.writeText) throw new Error('Clipboard copy is unavailable in this browser.');
+-      await navigator.clipboard.writeText(JSON.stringify(focusedRow.question, null, 2));
++      await navigator.clipboard.writeText(JSON.stringify(focusedRow.question, null, 2)).catch(sayClipboardRefused);
+       setMessage(`Question ${focusedRow.questionNumber} JSON copied. Its questionId must stay exactly "${focusedRow.questionId}" in the repair.`);
+     } catch (error) {
+       setMessage(error.message);
+@@ -238,7 +239,7 @@ export default function IncompleteAssignmentRepairCenter({
+         assignmentId: draftAssignmentId,
+         baseRevision: revision,
+       });
+-      await navigator.clipboard.writeText(request);
++      await navigator.clipboard.writeText(request).catch(sayClipboardRefused);
+       setMessage(`${validSelectedQuestionIds.length} selected question${validSelectedQuestionIds.length === 1 ? '' : 's'} copied as a compact repair request. The rest of the assignment was not included.`);
+     } catch (error) {
+       setMessage(error.message);
+@@ -364,7 +365,7 @@ export default function IncompleteAssignmentRepairCenter({
+         diagnostic: finding,
+         platformIssue,
+       });
+-      await navigator.clipboard.writeText(JSON.stringify(fixture, null, 2));
++      await navigator.clipboard.writeText(JSON.stringify(fixture, null, 2)).catch(sayClipboardRefused);
+       setMessage(`Platform bug handoff copied for ${fixture.issue.componentId || 'the affected tool'}. Do not rewrite the question: the authored content is correct and the defect is in MathMaster.`);
+     } catch (copyError) {
+       setMessage(copyError?.message || 'That platform bug handoff could not be copied.');
+diff --git a/src/platform/contract/externalAiJson.js b/src/platform/contract/externalAiJson.js
+index b44d80513e46554b6b6e70dcc9c7ebe0b18857ab..c46418af42b9a75c5f4c3d58e54f87234a8fc596 100644
+--- a/src/platform/contract/externalAiJson.js
++++ b/src/platform/contract/externalAiJson.js
+@@ -122,4 +122,15 @@ export const parseExternalAiJson = (raw) => {
+   return parsed;
+ };
+ 
++/**
++ * What a teacher reads when the browser refuses the clipboard, in place of the
++ * browser's own words ("Failed to execute 'readText' on 'Clipboard': ...").
++ * For the end of a clipboard call: `.catch(sayClipboardRefused)`. Any other
++ * failure passes through as it is.
++ */
++export const sayClipboardRefused = (error) => {
++  if (error?.name !== 'NotAllowedError') throw error;
++  throw new Error('Your browser blocked the clipboard, so nothing was copied or pasted. Allow the clipboard for this site in your browser, then press the button again.');
++};
++
+ export default parseExternalAiJson;
+diff --git a/tests/platform/clipboardRefusedInWords.test.mjs b/tests/platform/clipboardRefusedInWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..666785a8394de0d094634d3e885fdaf9f49e4346
+--- /dev/null
++++ b/tests/platform/clipboardRefusedInWords.test.mjs
+@@ -0,0 +1,80 @@
++/*
++ * A BLOCKED CLIPBOARD IS SAID IN A TEACHER'S WORDS.
++ *
++ * The question editor and both Repair Centers showed the browser's own error:
++ * "Failed to execute 'readText' on 'Clipboard': Read permission denied."
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++
++import { sayClipboardRefused } from '../../src/platform/contract/externalAiJson.js';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++const SAID = 'Your browser blocked the clipboard, so nothing was copied or pasted. Allow the clipboard for this site in your browser, then press the button again.';
++const refusal = () => Object.assign(new Error("Failed to execute 'readText' on 'Clipboard': Read permission denied."), { name: 'NotAllowedError' });
++
++let loader;
++let mount;
++let Screen;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Screen = (await loader.ssrLoadModule('/src/AssignmentQuestionEditorBase.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(() => loader?.close());
++
++const textOf = (node) => {
++  if (node == null || typeof node === 'boolean') return '';
++  if (Array.isArray(node)) return node.map(textOf).join('');
++  return typeof node === 'object' ? textOf(node.props?.children) : String(node);
++};
++
++const LESSON = { id: 'lesson', schemaVersion: 5, title: 'Quiz', courseId: 'algebra1', sections: [{ id: 'quiz', role: 'quiz', title: 'Quiz', questions: [{ questionId: 'q1', type: 'multiAnswer', prompt: 'Solve 2x = 6.', answerFields: [{ id: 'x', label: 'x', answer: '3', inputProfile: 'number' }], solution: 'Divide.', primaryTEKS: 'A.5A', dok: 1 }] }] };
++
++const readAfter = async (label, { live = false } = {}) => {
++  const before = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
++  const refuse = async () => { throw refusal(); };
++  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { clipboard: { readText: refuse, writeText: refuse } } });
++  globalThis.window = { alert() {}, confirm: () => true };
++  try {
++    const view = mount(Screen, { assignment: LESSON, hasLiveProtection: live, onSave() {}, onClose() {} });
++    const press = async (name) => {
++      const button = findElement(view.output, (node) => node.type === 'button' && textOf(node).trim() === name);
++      assert.ok(button, `there is a button "${name}"`);
++      await button.props.onClick();
++      await new Promise((resolve) => { setTimeout(resolve, 5); });
++    };
++    if (/Replacement|Repair Request/.test(label)) {
++      await press('Repair / Rewrite with AI');
++      findElement(view.output, (node) => node.type === 'textarea').props.onChange({ target: { value: 'Use other numbers.' } });
++    }
++    await press(label);
++    return textOf(view.output);
++  } finally {
++    Object.defineProperty(globalThis, 'navigator', before);
++    delete globalThis.window;
++  }
++};
++
++for (const [label, options] of [['Paste AI Replacement'], ['Copy AI Repair Request'], ['Paste AI Weight Review'], ['Copy AI Weight Review'], ['Copy repair request for AI', { live: true }]]) {
++  test(`${label}: the refusal is said in plain words`, async () => {
++    const said = await readAfter(label, options);
++    assert.ok(said.includes(SAID), said.slice(-300));
++    assert.doesNotMatch(said, /Failed to execute/);
++  });
++}
++
++test('only a refusal is reworded; any other failure is passed on as it is', () => {
++  assert.throws(() => sayClipboardRefused(refusal()), { message: SAID });
++  const other = new Error('The question has no id.');
++  assert.throws(() => sayClipboardRefused(other), (thrown) => thrown === other);
++});
++
++test('every clipboard call on the three repair screens ends in it', () => {
++  for (const [file, calls] of [['AssignmentQuestionEditorBase.jsx', 5], ['AssignmentQuestionEditor.jsx', 1], ['components/teacher/IncompleteAssignmentRepairCenter.jsx', 3]]) {
++    const lines = fs.readFileSync(new URL(`../../src/${file}`, import.meta.url), 'utf8').split('\n').filter((line) => /await navigator\.clipboard\./.test(line));
++    assert.equal(lines.length, calls, file);
++    for (const line of lines) assert.match(line, /\.catch\(sayClipboardRefused\);$/, `${file}: ${line.trim()}`);
++  }
++});
+-- 
+2.43.0
+
