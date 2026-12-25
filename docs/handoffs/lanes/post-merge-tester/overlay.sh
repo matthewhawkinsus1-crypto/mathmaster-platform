@@ -19,7 +19,7 @@ git -C "$co" apply --3way "$co.overlay.patch" || {
   # the same exported name, the preview's line wins (it falls back to main's value outside the demo school).
   for f in $(git -C "$co" diff --name-only --diff-filter=U); do
     # A journey script both changed is not part of the demo school: keep main's.
-    case $f in *Journeys.mjs|*journeys.mjs|*Walk.mjs) git -C "$co" checkout -q HEAD -- "$f"; continue ;; esac
+    case $f in *Journeys.mjs|*journeys.mjs|*Walk.mjs|*Widths.mjs) git -C "$co" checkout -q HEAD -- "$f"; continue ;; esac
     case $f in tests/browser/teacherWorkflow/fakeFunctions.js|tests/browser/teacherWorkflow/fixture.js|tests/browser/teacherWorkflow/fakeFirestore.js|tests/browser/teacherWorkflow/vite.config.mjs) ;; *) echo "overlay clash in $f" >&2; exit 1 ;; esac
     python3 - "$co/$f" <<'PY'
 import re, sys
