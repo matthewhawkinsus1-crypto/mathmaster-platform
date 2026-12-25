@@ -72,7 +72,7 @@ const filterButton = (active) => ({
 // Rows drawn before "Show all".
 const MAX_VISIBLE = 6;
 // Home reads who is in class, not each student's grades. The new view's words (homeModel.js).
-const NOT_CHECKED_ON_HOME = 'Students who are falling behind are not checked on Home: open Students to see them.';
+const NOT_CHECKED_ON_HOME = 'are not checked on Home: open Students to see them.';
 
 export default function NeedsAttentionQueue({
   queue = [],
@@ -116,7 +116,7 @@ export default function NeedsAttentionQueue({
         <p style={{ margin: '6px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13.5 * var(--mm-px))' }}>
           {academicCoverage
             ? <>No prerequisite gaps, reasoning gaps, slipping retention{completionCoverage ? ' or overdue path work' : ''} above the reporting threshold.</>
-            : `No alerts right now. ${NOT_CHECKED_ON_HOME} ${weeklyLine}`}
+            : `No alerts right now. Students who are falling behind ${NOT_CHECKED_ON_HOME} ${weeklyLine}`}
         </p>
       </section>
     );
@@ -154,7 +154,7 @@ export default function NeedsAttentionQueue({
       <header style={{ padding: '15px 18px 12px', borderBottom: '1px solid var(--mm-border-soft)' }}>
         {(!completionCoverage || !academicCoverage) && (
           <p style={{ margin: '0 0 10px', padding: '8px 10px', borderRadius: 8, background: 'var(--mm-surface-control)', color: 'var(--mm-text)', fontSize: 'calc(12.5 * var(--mm-px))' }}>
-            {`${academicCoverage ? '' : NOT_CHECKED_ON_HOME} ${completionCoverage ? '' : weeklyLine}`.trim()}
+            {`${academicCoverage ? '' : `Grades and skills ${NOT_CHECKED_ON_HOME}`} ${completionCoverage ? '' : weeklyLine}`.trim()}
           </p>
         )}
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>

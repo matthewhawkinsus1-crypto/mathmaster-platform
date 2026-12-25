@@ -115,6 +115,16 @@ test('an empty list says what Home does not read, then the line', async () => {
   assert.equal(said, 'Needs your attentionNo alerts right now. Students who are falling behind are not checked on Home: open Students to see them. THE LINE.');
 });
 
+test('above a list that names students who are behind, Home says what it does not check without denying them', async () => {
+  const NeedsAttentionQueue = (await load('/src/components/teacher/NeedsAttentionQueue.jsx')).default;
+  const queue = await queueOnHome();
+  const said = (academicCoverage) => words(mount(NeedsAttentionQueue, { queue, academicCoverage }).output);
+  assert.match(said(false), /behind on this week’s learning path/i);
+  assert.match(said(false), /^Grades and skills are not checked on Home: open Students to see them\./);
+  assert.doesNotMatch(said(false), /falling behind are not checked/);
+  assert.doesNotMatch(said(true), /not checked on Home/, 'where grades were read, nothing is said');
+});
+
 test('a list with rows never adds "no one is behind" above them', async () => {
   const NeedsAttentionQueue = (await load('/src/components/teacher/NeedsAttentionQueue.jsx')).default;
   const queue = await queueOnHome();
