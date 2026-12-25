@@ -2,7 +2,7 @@
 
 Newest first.
 
-## 2026-12-25, 16:27 UTC: yes to the last two as well; the fourteen are one file
+## 2026-12-25, 16:24 UTC: yes to the last two as well; the fourteen are one file
 
 **The owner's yes, in the lanes lead's chat, 16:22 UTC, group 13, T15, as the lead's page records it:** "the editor's weights message says "Grade Export", and exit ticket timing is turned off when an upgrade removes the exit ticket". Nothing of this lane is owner-gated now.
 
