@@ -13,7 +13,7 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 **Finished since the last entry:**
 
 - **`SECOND-SCHOOL-TRUE-WORDS`,** on `6542e086487e`, old rig `308fa23a5`: 11 CI jobs asked, 11 ran, 11 pass, no alarm, `polish-screens` among them.
-- **EV-1's set,** on `3ddc815015ae`, on the rig with the made-up administrator: switched off, no byte of the site differs from its base; own check, both views, 65 of 65; row 508's check under it, 188 of 188; lint 0. **Running there:** the full platform suite, then 10 CI jobs with the switch on.
+- **EV-1's set,** on `3ddc815015ae`, on the rig with the made-up administrator: switched off, no byte of the site differs from its base; own check, both views, 65 of 65; row 508's check under it, 188 of 188; lint 0. **Full platform suite there, 20:25:** 23,792 tests, 23,790 pass, 0 fail, 2 skipped. First load with the switch on, by content with names held still: sign-in 0, Student Home +17 bytes, Teacher Home 17 fewer; off, 0. **Running there:** 10 CI jobs with the switch on.
 
 ## 25 December 2026, 19:12 UTC: EV-1 passed its audit; the test it owed is in
 
