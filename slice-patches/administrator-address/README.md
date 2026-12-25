@@ -78,7 +78,8 @@ One bundle, `ON-MAIN-ec2d0ec57.bundle`, sha256 `0e133ef4813c3f3ac92133507b8c1767
   five ledger records. Files 2 and 3 went on with no conflict, and outside the ledger every added and removed line is the audited one.
 - **Checked:** ledger 0 from `main` for each and in one step over all three; lint 0. The full runs were on this lane's five waiting pieces together on `main` bbd2fce5a, which differs from the same five here only by #1006:
   platform 23,509 tests, 23,507 passed, 0 failed, 2 skipped; `polish-screens` 54 of 54 steps; integration 754, rules 495, boundaries 152, isolation 5, deletion 78, account merge 15, and the two real-browser rules suites, 0 failed.
-- **Waits for:** the audit's word on these trees, and the owner's own yes to merge and to release each.
+- **Audited (seven), 25 December:** made all three trees again, the same; take for each.
+- **Waits for:** the owner's own yes to merge and to release each.
 
 ## #961 and its step check on `main` 2c5031b6bc70 (25 December): ready
 
