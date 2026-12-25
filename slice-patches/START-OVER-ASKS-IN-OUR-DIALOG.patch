@@ -1,4 +1,4 @@
-From 36250bd0e8c5428a0dad62087779b93008d40c18 Mon Sep 17 00:00:00 2001
+From 7faf52d58d8fd0521317297fc2957806d124c665 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:14:34 +0000
 Subject: [PATCH] Start over in step-by-step algebra asks in the app's own
@@ -6,12 +6,12 @@ Subject: [PATCH] Start over in step-by-step algebra asks in the app's own
 
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 ---
- .../notes/start-over-asks-in-our-dialog.md    | 13 ++++
+ .../notes/start-over-asks-in-our-dialog.md    | 13 +++
  .../src/StepByStepAlgebraCore.jsx.json        |  4 +
- src/StepByStepAlgebraCore.jsx                 | 78 +++++++++++--------
- .../stepAlgebraOperandDraftJourneys.mjs       | 73 +++++++++++++++--
- .../stepAlgebraStartOverAsks.test.mjs         | 57 ++++++++++++++
- 5 files changed, 188 insertions(+), 37 deletions(-)
+ src/StepByStepAlgebraCore.jsx                 | 78 ++++++++++--------
+ .../stepAlgebraOperandDraftJourneys.mjs       | 79 +++++++++++++++++--
+ .../stepAlgebraStartOverAsks.test.mjs         | 57 +++++++++++++
+ 5 files changed, 194 insertions(+), 37 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/start-over-asks-in-our-dialog.md
  create mode 100644 tests/platform/stepAlgebraStartOverAsks.test.mjs
 
@@ -158,7 +158,7 @@ index 8608c16b950c11611c767d12d9f4dc28bf524182..e2bad1c87d014e789d9c65a8cd126a32
  
    const attemptMove = async (operation, _originSide = 'left', placementBySideOverride = null) => {
 diff --git a/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs b/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
-index e3965326fa10494eb97d38d133390b315ada1080..1ac0edc6ac4ec0e0baab27e79676bd9b18f486bd 100644
+index e3965326fa10494eb97d38d133390b315ada1080..3e6b7ce787426a2a72499b7628d90491fa294c6c 100644
 --- a/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
 @@ -4,7 +4,7 @@
@@ -219,7 +219,7 @@ index e3965326fa10494eb97d38d133390b315ada1080..1ac0edc6ac4ec0e0baab27e79676bd9b
    check(await addFive(pageA), 'A: Add 5 on both sides, the 5s crossed out, 10 + 5 simplified (3x = 15)');
    const steppedA = await savedWhen(pageA, (saved) => saved?.workSteps?.length === 1);
    check(steppedA?.workSteps?.length === 1, 'A: the step reaches the server copy', JSON.stringify(steppedA?.equation));
-@@ -349,8 +355,63 @@ const runJourney = async (journey) => {
+@@ -349,8 +355,69 @@ const runJourney = async (journey) => {
    }
  };
  
@@ -255,16 +255,22 @@ index e3965326fa10494eb97d38d133390b315ada1080..1ac0edc6ac4ec0e0baab27e79676bd9b
 +  await settle(page, 300);
 +  check(await equationShown(page) === '3x=15', `${label}: Escape keeps the work`);
 +  check(await button.evaluate((node) => node === document.activeElement), `${label}: and the keyboard is back on the button`);
-+  // Left while it asks: Back, then Start over on the dialog that stayed. The saved step is still there.
++  // Left while it asks, by the browser's own Forward (out by the page's arrow and Back first, so there is a Forward), then
++  // Start over on the dialog that stayed. The saved step is still there.
++  await page.locator('button.mathmaster-unified-nav-back:visible').first().click();
++  await button.waitFor({ state: 'detached', timeout: 15_000 }).catch(() => {});
++  await page.goBack();
++  check(await button.waitFor({ timeout: 60_000 }).then(() => shows('3x=15'), () => false), `${label}: out of the question and in again, the step is there`);
 +  await press();
-+  await page.evaluate(() => window.history.pushState(null, '', '/assignments') || window.dispatchEvent(new PopStateEvent('popstate')));
-+  await page.locator('button.algebra-reset-work').first().waitFor({ state: 'detached', timeout: 15_000 }).catch(() => {});
++  await page.goForward();
++  await button.waitFor({ state: 'detached', timeout: 15_000 }).catch(() => {});
 +  check(await page.locator('button.algebra-reset-work').count() === 0, `${label}: the student leaves the question while it asks`);
++  check(await asked.count() === 1, `${label}: the dialog is still there`);
 +  if (await asked.count()) await asked.getByRole('button', { name: 'Start over', exact: true }).click();
 +  await settle(page, 4000);
 +  const left = await savedDraft(page);
 +  check(left?.workSteps?.length === 1, `${label}: and nothing of the work they left is cleared`, JSON.stringify(left?.workSteps?.length));
-+  await page.evaluate((path) => window.history.pushState(null, '', path) || window.dispatchEvent(new PopStateEvent('popstate')), new URL(QUESTION).pathname);
++  await page.goBack();
 +  check(await button.waitFor({ timeout: 60_000 }).then(() => shows('3x=15'), () => false), `${label}: back on the question, the step is there`);
 +  await press();
 +  await asked.getByRole('button', { name: 'Start over', exact: true }).click();
