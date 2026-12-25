@@ -1,7 +1,21 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-25 23:38 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-25 23:43 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
+
+## The together tree, 25 December 2026
+
+By the lanes lead's order: the audited student-side fixes that are not in #1015, on the fourth set (`1b5c06bf98b3`, 82 commits on `1d0c8fcc1c88`). **38 of 43 files join: tree `8eea5d13fa45`, ledger 0 in one step, lint 0.** No patch was changed. Whether the joined app works is not known yet: polish-screens, then the walk (`rig/togetherWalk.mjs`, 1366x768 and 390x844), are running.
+
+| Left out | Where it clashes | With |
+|---|---|---|
+| Row 167: `BELL-SCHEDULE-PHONE` `bf81076676f3` | product code, `ClassScheduleSettings.jsx` | the new teacher view walk's set 1 (fourth set) |
+| Heights: `LIVE-CHALLENGE-LOCK-IN-SIGHT` `c18df4f7d70e` | a test, `liveChallengeChoiceKeyboard.mjs` | student screens 12 |
+| Keyboard: patch 1 `e1c5cc10da1c` | a test, `newStudentViewBarText.mjs` | row 167's sixth, the worksheet lane's larger-text patch |
+| Keyboard: patch 4 `7f79afa95021` | none of its own; it needs patch 1 | |
+| Heights: the CI step `e06c99ea34fd` | a list, `ciAreas.mjs` | Gate Rider (fourth set) |
+
+**Own numbers, first load** against `1d0c8fcc1c88`: every file on the three pages has identical content. Raw gzip totals move by hashed file names only: sign-in +3 bytes, student Home +41, teacher Home +52.
 
 ## On the third joined set, 25 December 2026
 
