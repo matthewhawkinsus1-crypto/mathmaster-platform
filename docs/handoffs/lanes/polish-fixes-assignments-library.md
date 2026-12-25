@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-25, 19:57 UTC: SET B: tests green; #1013 is on main, and the set applies there unchanged
+
+- **#1013 has merged.** Main is `c87620a6588f` (tree `cb866d289f51`): set B's base and one changed line in one server test (`secureTestQuestions.test.mjs`), which no part of set B touches. The 50 files apply there as they are: **end tree on main `87a7099c8599256a065bada7ec316791335c03ef`, ledger 0 in one step.**
+- **Tests on end tree `772cf6f344e3`: 5,977 of 5,977,** in 581 files, none skipped.
+- **First load by content, against the base:** sign-in 0; student Home +4 bytes; teacher Home +4 bytes. Two files changed, both from row 8: `studentGradeCenterModel` (the words for a Test not taken yet) and `rewards.css` (the waiting button). The budget check passes.
+- **Browser jobs so far, the block proved first:** `teacher-case-review`, `question-editor`, `submit-and-finish` and `restored-draft-focus` pass. Still to come: `polish-screens`, `teacher`, `teacher-new-view`, then four more.
+- **Audit three, 19:06 UTC, in full:** "Audit three. AFTER-SET-B-THREE 1c6b14c4c409, tree d4f0eaec4a72 on set B's 772cf6f344e3, which I built from your 50 files: CONFIRMED, same lines, ledger 0."
+
 ## 2026-12-25, 19:00 UTC: audit three takes this lane's next three pieces
 
 **In full, 19:00 UTC:** "Audit three. AFTER-SET-B-THREE 422cdd6ad0e2, tree 31718b84b150 on set B's 25a2b014ac67: TAKE, ledger 0, 112 of 112 tests; the review before assigning in it still needs the owner's yes. O49 beside datesFormFocus: two separate paths, as you read it, since beginAssignLibraryAssignment clears libraryNavigation first. Driven by keyboard in both teacher views at 1366x768: the lesson pressed has the keyboard on its name, and "Assign to class" lands in its dates form. Wide tests, first load and browser jobs remain yours."
