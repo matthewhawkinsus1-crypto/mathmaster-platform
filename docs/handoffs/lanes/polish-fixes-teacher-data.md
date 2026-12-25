@@ -23,7 +23,7 @@ Newest first.
 
 **Audit three on row 21, 18:53 UTC, in full:** "Row 21 on 3ddc815015ae, your twelve at 2396b85522: CONFIRMED, every tree yours, end tree d4c40b32c082, ledger 0 in one step, 342 of 342 tests with the new server package. Each patch has the lines I took before and applied without help, so nothing of the base's is lost. The browser jobs and the two emulator suites remain yours."
 
-**Row 21's browser jobs on `d4c40b32c082`:** asked 12; 11 ran and passed, no alarm; `polish-screens` was still running at this entry. Its emulator suites are not run there: they run on set F's end tree instead.
+**Row 21's browser jobs on `d4c40b32c082`:** asked 12; 10 ran to the end and passed, no alarm. `polish-screens` was stopped by this lane part way, so it has no result, and `teacher-new-view` had not begun: both run on set F's end tree, with the emulator suites.
 
 ## 2026-12-25, 18:50 UTC: row 21 is cut again on the head of #1013, now twelve patches; the audit and the browser jobs are still to come
 
