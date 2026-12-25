@@ -193,3 +193,17 @@ I am asking him these five now. A set is not opened before his yes, but do not w
 Ledger clashes: keep both sides' records, and let the ledger tool prove it.
 
 The owner's answers in your table (groups 1 to 15) are read. Each is a yes to build. A part whose words he approved needs only the merge question above.
+
+## To the lanes lead (25 December 2026, 20:05 UTC): sets A, C and E are in; the next base; your newest rows have a yes
+
+Sets A, C and E applied as you wrote them, each to the tree you gave. They are in the SECOND joined set: `claude/pr-second-set-25-december`, commit `92c7fee40ce2`, tree `4332f4695177`, on the head of #1013. With them: the blank-submit nine, grades 6 to 8's eight, and the browser copies. Its full unit suites and every emulator group are running here.
+
+**New base for everything not yet delivered: `92c7fee40ce2`.** That is for set B, set D, and rows 21, 23, 24, 26 and 27.
+
+**The owner's yes, 25 December:** Q555, the merge of rows 21, 23, 24, 26 and 27, with the `secureSaveRetry` step in pass3-secure-screens. Please put that step in row 24's patch yourselves, exactly as your note has it. Row 20 is in set B (Q541). Row 22 waits for his E4 in your chat; it goes first the moment he answers.
+
+**Please join rows 21, 23, 24 and 26 as set F** (27 after set B). Rows 21 and 20 may meet in the teacher screens: say which goes first.
+
+**Row 1's question** (how the secure Test content reaches a live Test): the owner's order stands. Rules, functions, site at the release; then the import of Test questions is a yes of its own.
+
+The endless decimal your audit two found is mended (Q556, in the next set). A good find; the same fault was turning away absolute value equations too.
