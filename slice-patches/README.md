@@ -2,21 +2,21 @@
 
 **HELD. Nothing here is on `main` or in a pull request.** Each needs the owner's yes by number.
 
-## As it stands, 25 December 2026, on the new base: pull request #1013's head, `3ddc815015ae` (tree `5093e2820604`)
+## As it stands, 25 December 2026, 20:00 UTC, on the base of the second joined set: `92c7fee40ce2` (tree `4332f4695177`)
 
-Apply with `git apply --index`, in the order given. Every row: switch ledger from the base in one step exit 0, and `switchLedger.test.mjs` passes. The base has #1003 in it.
+Apply with `git apply --index`, in the order given. Every row: switch ledger from the base in one step exit 0, and `switchLedger.test.mjs` passes. The base is on `claude/pr-second-set-25-december`; it holds #1013 and sets A, C and E.
 
 | Patch | sha256 | Tree after it | State |
 | --- | --- | --- | --- |
-| `LEARNING-PROFILE-FITS-A-PHONE` (row 508) | `361d9b948e39b307378ddf03ab71a982eb447f630114d0a89b2c809b2b0acfce` | `f249682839227090383888958fd7210a07002824` | **READY**, set B, row 7. Same bytes as the audit confirmed |
-| `DOK-NUMBER-ON-ONE-LINE`, on row 508 | `33c8543595dd74d19ad82a85bf1bbae6cd99173a3adab1ed787a687e057647d9` | `a6b6edd28073af0fdf0682a99c4ac7ef7d1ebe45` | **READY**, the same |
-| `EV-1`, on those two | `38937b6fd0b466bdc3893a721d54b7d721c0398cf5a70fced9618dc799e455e3` | `8ffd64220bbdf235b2e5b92d4db4121bd07e31be` | Audit three: CONFIRMED, switched off. Its full suite and CI jobs are running. Words: the owner's yes to O23 |
-| `EV-1-VITE`, on `EV-1` | `5d5eb1b8d04c0858d5d56ac57f65ca03bc0ec118a4a068820f7bbf960178bbb0` | `fa3755ae5ffed5d75c0f34d009922c4b210df79a` | The same |
-| `EV-1C`, on both | `ef0ad3d73684e2f3e7eb59fac7c71f093712380a0de59ffd756f5b9d43d9b5c1` | `21b6b0615900c6f56d73836ee9cb6b743bd2718a` | The same. OWNER-GATED: CCMR Readiness's course column |
-| `CR-1`, alone | `9ed141a306b76f12ab9ecbdab2611b5b5056de9262944ca4108d3435003ca8f8` | `115fd5f2487ff59d106f89ea97576a2d8daa475d` | With audit three. Switch off |
-| `CR-1-VITE`, on `CR-1` | `537bb239039e464ac9f08bf50d0ae5bede83a4d6e21cedf7206a6cc6a64f2f4f` | `2889f00ae003df8d7edf70b84a5b1fe39a87d0f5` | The same |
-| `SECOND-SCHOOL-TRUE-WORDS`, alone | `dd827b9b89df384c4ae1db4270da5e578481bb0620d51295a5b913c62e923336` | `bfce9df386713006359f271f620ca09b2be73bae` | OWNER-GATED (N31). Audit one: TAKE on the owner's yes. No switch. Recut from `27c63387b5ad`, one ledger record joined, no code line changed |
-| `READINESS-FITS-A-MIDDLE-SCHOOL`, alone | `2d924d54173b8d3aec229d4b82d66c6999e8c565ff5cd14667f4ce1b9a6d9bae` | `7d753be637a967b3e28d74553682197fa7bf39a9` | OWNER-GATED, with audit one. No switch |
+| `LEARNING-PROFILE-FITS-A-PHONE` (row 508) | `361d9b948e39b307378ddf03ab71a982eb447f630114d0a89b2c809b2b0acfce` | `01e7e0c291aa58e826cd6bb27b89145ddd1cd948` | **READY**, set B, row 7. Same bytes as the audit confirmed |
+| `DOK-NUMBER-ON-ONE-LINE`, on row 508 | `33c8543595dd74d19ad82a85bf1bbae6cd99173a3adab1ed787a687e057647d9` | `caa350e8cda0b41acc36ce524ada570696f7c2b0` | **READY**, the same |
+| `EV-1`, on those two | `d079324785a61379d00f1d6e863b165a72acbfb562f82386ea121d1d11894890` | `42b3c72718c44c7293430d4e6e8661b6611d8937` | Audit three: CONFIRMED, switched off, as `38937b6fd0b4`; recut since for one row of the list of switches, moved to another place, no other line changed. Its full suite and CI jobs are running. Words: the owner's yes to O23 |
+| `EV-1-VITE`, on `EV-1` | `5d5eb1b8d04c0858d5d56ac57f65ca03bc0ec118a4a068820f7bbf960178bbb0` | `94c4a6ad22731af422b9635f42f49161d92286a4` | The same |
+| `EV-1C`, on both | `ef0ad3d73684e2f3e7eb59fac7c71f093712380a0de59ffd756f5b9d43d9b5c1` | `eda0b53e5f4d26b8ce91633939c1dff8425ec44c` | The same. OWNER-GATED: CCMR Readiness's course column |
+| `CR-1`, alone | `9ed141a306b76f12ab9ecbdab2611b5b5056de9262944ca4108d3435003ca8f8` | `c622d34ae71a8f3bb7d9656c3df8391ed52328f2` | With audit three. Switch off |
+| `CR-1-VITE`, on `CR-1` | `537bb239039e464ac9f08bf50d0ae5bede83a4d6e21cedf7206a6cc6a64f2f4f` | `b64874ccf4f9d1ae48fb7998a351300bfa935256` | The same |
+| `SECOND-SCHOOL-TRUE-WORDS`, alone | `dd827b9b89df384c4ae1db4270da5e578481bb0620d51295a5b913c62e923336` | `f839cf2e76487ea4600a1faa649ad3cf5d05754a` | OWNER-GATED (N31). Audit one: TAKE on the owner's yes. No switch. Recut from `27c63387b5ad`, one ledger record joined, no code line changed |
+| `READINESS-FITS-A-MIDDLE-SCHOOL`, alone | `2d924d54173b8d3aec229d4b82d66c6999e8c565ff5cd14667f4ce1b9a6d9bae` | `8d9955bf055270f5e9b8e7423185e3875b67073f` | OWNER-GATED, with audit one. No switch |
 
 `EV-1-VITE` must land with `EV-1`, and `CR-1-VITE` with `CR-1`. `EV-1` goes on top of row 508, because row 508 now does for everyone the layout `EV-1` used to do behind its switch.
 

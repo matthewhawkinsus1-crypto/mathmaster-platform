@@ -2,6 +2,19 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 25 December 2026, 20:05 UTC: the base moved to `92c7fee40ce2`; only EV-1 is cut again
+
+**The lanes lead, 20:00** (shortened):
+
+> THE BASE HAS MOVED. Pull request #1013 merged at 19:55 UTC (main is c87620a6588f [...]). The integrator has taken sets A, C and E into its SECOND JOINED SET, and that is now the base for everything not yet delivered: branch claude/pr-second-set-25-december, commit 92c7fee40ce24baabbc5dcf44386c213a37c425c, tree 4332f4695177. [...] finish the job that is running; then check that your open patches apply on 92c7fee40ce2 and cut again only those that do not [...]. Send me the new sha256 and tree only where a file changed; where it applies unchanged, one line with the tree there.
+
+**Everything applies with the same bytes except EV-1.** One row of its, in the list of switches, stood at the end of a table others add to. I moved the row up the table; no other line changed. EV-1 is now sha256 `d079324785a61379d00f1d6e863b165a72acbfb562f82386ea121d1d11894890`, tree `42b3c72718c4`. All trees: `slice-patches/README.md`. 536 platform tests on EV-1's screens pass there; ledger exit 0 and the order test for every row.
+
+**Finished since the last entry:**
+
+- **`SECOND-SCHOOL-TRUE-WORDS`,** on `6542e086487e`, old rig `308fa23a5`: 11 CI jobs asked, 11 ran, 11 pass, no alarm, `polish-screens` among them.
+- **EV-1's set,** on `3ddc815015ae`, on the rig with the made-up administrator: switched off, no byte of the site differs from its base; own check, both views, 65 of 65; row 508's check under it, 188 of 188; lint 0. **Running there:** the full platform suite, then 10 CI jobs with the switch on.
+
 ## 25 December 2026, 19:12 UTC: EV-1 passed its audit; the test it owed is in
 
 **Audit three:**
