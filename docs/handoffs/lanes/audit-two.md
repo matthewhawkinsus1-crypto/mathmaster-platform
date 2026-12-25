@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **SET E, marks (Q544),** read as a whole on #1013's head `3ddc815015ae`: five files, end tree `1375e8140c48` | **TAKE**, once the lane's counts are in: its test files, eleven emulator suites and browser jobs on the end tree. The joining changed records only. Two conditions at the release, below |
 | **On #1013's head `3ddc815015ae`:** contacts and follow-ups `c01f18eaad5c…`; question screen, SET-OF-ELEVEN `eb9784258a54…` and SET-OF-FIFTEEN `dcc2ee5ef3c2…` | **CONFIRMED**, all three, records only. Contacts: **TAKE**, once its jobs are green on this tree. The eleven: **wait** for the red the lane reports in a secure Test check. The fifteen: also for the owner's word on four |
 | **On main, on top of QUESTION-DIALOG-AFTER-LEAVING:** START-OVER-ASKS-IN-OUR-DIALOG, third cut `d3ab1ebb1f1f…`, tree `6fe82666e6c0` | **CONFIRMED: TAKE**, once the owner has said "Keep my work" (his yes so far) or "Cancel" (as built), and the lane's jobs are green. The only cut to use |
 | **On main:** solver lane, QUESTION-DIALOG-AFTER-LEAVING `7cfd30dd199f…`, tree `7e3fa8cbcdd9`: lost work on main | **TAKE**, once the lane's test counts, first load and browser jobs are in. It mends the fault in the row below; no word or look changes |
@@ -172,6 +173,28 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## Set E, marks, read as a whole: TAKE
+
+**Covers:** branch `claude/lane-answer-checker-survey` at `7d1d56e4e`, `slice-patches/set-e/`, on commit `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, tree `5093e2820604`. I applied the five with `git am`, from scratch. Every tree is the lane's.
+
+| | Part | sha256 | Tree after |
+| --- | --- | --- | --- |
+| 1 | LETTER-ALONE-FINISHES | `4a6fc764386b9583901ab925277b98628160adbb28a552161670a9970acaa28a` | `fbfed6d38ab0` |
+| 2 | SOLVED-BOARD-WORDS | `ffb8a82304bd894d4cf3e2db5be72829c5c7526cc188db39e56b2be97b883a94` | `801161c6f225` |
+| 3 | SIMILAR-PROBLEM | `1b0ecba30d399128f87c14933429f09ee7cf97b152ad0f71489d1965426f78ec` | `fb032df4798e` |
+| 4 | LABELS NAME THE LETTER | `16d7afcd8fe56a52eea12b20dda329590ec66fb57e5cfbefd09aeff4ecd40cfb` | `109a04688717` |
+| 5 | LIVE-CHALLENGE-LEVEL | `8b81a6605366db663d5e4c0163f69f9d01060e20a37302de545c5f3650f15018` | `1375e8140c48` |
+
+- **The joining changed records only.** Code, bank and test lines are those of the parts I took, file by file. Only the release's own name, checksums and time are new, and the repository's check says they match the content.
+- **Ledger:** 0 after each part and 0 in one step from the base. No record of the base is lost. In the Algebra I bank one key stood for a line of the base's and is also the labels patch's: there is one such line in the difference now, so one row, and it carries both reasons. Right.
+- **Does row 14's rule meet anything in #1013? I looked where it could.** The algebra engine reads nothing that #1013 changed. But #1013 brings a new check of a lesson's answers (`functions/shared/lessonAnswerCheck.mjs`), which solves an equation itself and hands a finished board to this same marking. If the rule had refused that board, good questions would be turned away. **It does not:** the board it hands over has the letter alone. I ran 8,005 made-up equations and inequalities through it, on the base and on the end tree: every answer, status and reason is the same.
+- **Tests on the end tree:** the set's own, and every platform and tools test that names the engine, the step solver, the step credit, the Live Challenge draw, the question generator or the example guard: 2,177 of 2,177, with the order test. The four test files of the new answer check: 67 of 67.
+- **At the release,** as the lane says and I agree: no round and no dry run of Live Challenge open at the deploy; and at a time when no class is working and nothing is due, because a page opened before it still says "solved" by the old rule and can spend a try.
+
+**Seen on the base, not this set's:** that new answer check turns away 355 of my 2,000 inequalities, saying that "the marking did not take the answer". Those I looked at have an endpoint such as 1/18 or −11/3. It is the same with and without this set. Worth a look by whoever holds it: a teacher would be told that a good question could not be used.
+
+Not run by me: the emulator suites, browser jobs, first load, and my marking sweeps of the parts again (nothing they read has moved).
 
 ## Three sets cut again on #1013's head: CONFIRMED
 
