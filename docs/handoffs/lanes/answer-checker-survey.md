@@ -101,6 +101,7 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-25 23:51 UTC. The polish walk's open rows, corrected at the lead's word:** `answer-checker-survey-walk-rows.md`. N9 is built (`REFUSED-SAVES-SAID-PLAINLY` `649483290c32`, empty-states lane), 735 is built since (`b6df64592b0a`, student walk), 484 is cured on `main` by #901, 199 and 211 are built in part. 160 rows are free, 9 of them claimed since the survey; 118 say "check first" because another lane has an unmerged patch in the same file, each named at the foot of the page. Read only; nothing built.
 - **2026-12-25 23:43 UTC: rows built twice. A correction first: my table called two withdrawn cures of row 108 "built".** Asked by the lanes lead; read only.
   - **Row 108: neither lands.** `live-room-not-in-a-lesson` and `cut-3-WORDING-B` were both withdrawn on 24 December. `LEFT-THE-LESSON` (`21897d53da5c`, polish fixes, row 406, audit nine: TAKE) is on `main` through #995. Both dead patches fail to apply on `07714767a9ef`, and they clash: each rewrites the same two lines of `liveCoaching.js`.
   - **Row 189: the same.** `QUESTION-BENCH-READS-SECTIONS` and `-SUBMIT-COUNTS` (demo evidence) were withdrawn for `QUESTION-BENCH-LESSONS` (student view screens), on `main` through #999.
