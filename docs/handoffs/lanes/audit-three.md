@@ -2,6 +2,35 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 25 December 2026, 19:44 UTC: joined set A, faults, read as a whole: TAKE
+
+**Covers:** `slice-patches/set-a/`, 14 commits, `claude/lane-review-accessibility` at `1a7bf82bef`, on the head of pull request #1013, `6a770f227557` (one server test's import differs from `3ddc815015ae`, nothing else). Applied by me with `git am` in order. **My end tree is the lane's, `9a30a5d3f4f508818ff731d9818bac6eb9ee9873`.** Ledger 0 in one step. The owner's yes: Q540.
+
+**Is each part what its audit read? Yes, all 14.** I compared every added and removed line of each file with the source patch its README names, and each ledger record by file, key, box and reason: nothing lost, added or changed. Three parts are newer cuts than the ones listed at READY ON MAIN with the same lines; Recovery's third differs in one line of one test, a made-up address.
+
+**Where parts meet:**
+
+| Where | What I found |
+|---|---|
+| `secureExamNavigation.mjs`, the two calculator patches | both sets of steps are there; 700 of 700 in a browser |
+| `teacherNext.css`, an iPhone's boxes and the rail | separate rules; 13 widths and 8 places, 0 findings; an iPhone's boxes 16, an iPad's as before |
+| the secure Test pair | the second builds on the first, as cut; 17 of 17 on the emulator |
+| **My Math Path's kept answer beside Recovery's** (the lane's open question) | They do not treat a kept answer alike, and need not. The Path's copy stays on the device, only fills the box again, and is never handed in. Recovery's is saved to the account and is what gets turned in. Their names cannot meet, and neither clears the other's |
+| **Attendance's day to come beside the Discipline Tracker** (the other open question) | I drove both in one sitting, new view, 1366 by 768: tomorrow offers no mark and says so; Enter held on "Tardy" for 14 repeats makes 1 record, and one more press makes 2. With both cures taken out: 24 marks offered for tomorrow, and 15 records |
+| Recovery's new heading beside the secure Test's boxes | the new words are for Recovery only; a secure Test keeps its own |
+
+**Run by me on the end tree:**
+
+- 196 platform test files (every one the set changes, and every one that names a shared or central file of it): 2,368 of 2,368, none skipped.
+- **The emulator suites the lane had not run here,** behind the block: Recovery 34 of 34, the rules files for it 10 of 10, the secure Test's questions 17 of 17, the district jobs 15 of 15. None skipped.
+- Browser: the two rows above, and My Assignments in the new student view, the Path's marked choice, and the calculator on a small phone (129 checks): all pass.
+- The repository's lint 0. No test of main's is removed, skipped or loosened. The few lines that change in old tests follow a line that moved, or ask for more.
+- First load by content: sign-in 6 bytes less, student Home 284 less, teacher Home 280 less, as the lane says.
+
+**At release** (from the parts, checked against the diff): the server functions of Recovery before the website; no rule or index changes. The secure Test's content file changes too, and how it reaches a live Test is for its lane to say.
+
+**Not run by me:** the whole platform suite, the rest of CI's browser jobs, Safari and Firefox. I did not sweep the secure Test's marking again: its audit did, and its lines are unchanged.
+
 ## 25 December 2026, 19:16 UTC: EV-1 with the test I asked for: CONFIRMED, switched off
 
 **Covers:** `EV-1`, `claude/lane-coordinator-reports-design`, sha256 `38937b6fd0b466bdc3893a721d54b7d721c0398cf5a70fced9618dc799e455e3` (replaces `ae343c1e5988`), on `3ddc815015ae` after `361d9b948e39` and `33c8543595dd`. My tree is the lane's, `8ffd64220bbd`; with `EV-1-VITE` and `EV-1C`, the same files as before, `fa3755ae5ffe` and `21b6b0615900`. Ledger 0 each, own tests pass, none skipped.
