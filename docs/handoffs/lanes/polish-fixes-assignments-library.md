@@ -2,6 +2,24 @@
 
 Newest first.
 
+## 2026-12-25, 17:02 UTC: the fourteen on main's new tip; the next piece is cut
+
+**Main moved to `ec2d0ec5700a`** (#1006, My Math Path only). `APPROVED-FOURTEEN-TOGETHER.patch` (`1407cd49327b`) applies there unchanged: end tree `50573e0dfdea0bd54d48ef5f7f8d0652c3bf3767`, ledger 0 in one step.
+
+**Audit three, 16:40 UTC, in full:** "Audit three: APPROVED-FOURTEEN-TOGETHER 1407cd49327b: TAKE, my parts. My tree on bbd2fce5a9fd's successor ec2d0ec5700a is 50573e0dfdea; ledger 0; own tests 93 of 93; first load 0 bytes by content. Audit one still has O69, O70 and O71. Still yours: the browser jobs with polish-screens."
+
+- **Tests:** 3,035 of 3,035 on tree `6c5c7354fde0`, the same patch on the main before; 98 of 98 of its own on the new end tree.
+- **First load by content:** 0 bytes on all three pages, no file changed.
+- **Running on the new end tree:** five browser jobs, `polish-screens` among them. **Missing:** those, and audit one's word on O69, O70 and O71.
+
+**CLAIMED, sent to the lead at 16:45: "Review before assigning", polish walk rows 60, 61, 62, 73 and 117.** `HELD-REVIEW-SAYS-WHAT-THE-LESSON-HAS.patch`, sha256 `dd83d6dd57b9fbe74ff94fa929768360ce186d241be757498b3b4129beee7f4d`, base `ec2d0ec5700a`, tree `47597ab5b941aedd7438b1f2332adb79ca862ef5`, ledger 0. **OWNER-GATED. A draft: not opened in a browser yet, no first load measured, not with an audit.** It also applies on top of the fourteen, ledger 0.
+
+- **The question for the owner:** may the page a teacher passes to give a lesson ask only about parts the lesson has, stop showing a missing plan in green, say "save to your Library" when that is what the button does, and drop the program's own words? Recommended: yes.
+- **Its test draws the real page:** 7 of 7; on main's code 6 of the 7 are red, and the seventh guards what must stay.
+- **Expectations moved in four older tests, each with its reason beside it:** they pinned the program's words, or the one line of code that now asks a small function. That test now also proves, in every mode, that the answer-key check's line still comes first.
+- **Kept on purpose:** the Spanish note still names `translations.es` once. Nothing else tells whoever writes a lesson file where the Spanish goes.
+- **Left of row 73:** the many "Why" buttons. Each has its question's number for a screen reader; to the eye they are the same.
+
 ## 2026-12-25, 16:24 UTC: yes to the last two as well; the fourteen are one file
 
 **The owner's yes, in the lanes lead's chat, 16:22 UTC, group 13, T15, as the lead's page records it:** "the editor's weights message says "Grade Export", and exit ticket timing is turned off when an upgrade removes the exit ticket". Nothing of this lane is owner-gated now.
