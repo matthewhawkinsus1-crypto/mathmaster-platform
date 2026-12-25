@@ -2,6 +2,23 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-25, 23:38 UTC: trees on the third set's newer head, `07714767a9ef` (tree `8ef84cfa0259`)
+
+It adds two test files' changes to `1d0c8fcc1c88`; no file of mine touches either. All apply unchanged. Files as in the 22:44 entry; ledger exit 0 for the first three together.
+
+| File | Tree |
+| --- | --- |
+| O80 `68f3bab9b949` | `f59a4ad5c494` |
+| test-only for O80, after it | `8edb058825af` |
+| phone, third form, after both | `5dafe93ea016` |
+| plain Recovery words `be1d796ce6a6` | `77d519eb6a07` |
+| who is working now | `f06637a95dd2` |
+| gradebook words | `a615805f02a1` |
+| sign-in asks first, after the top-twenty lane's file | `2f7738ac28b7` |
+
+- **Running:** O80 on `cb4d1dfa2337` (started before this head came; finished there). **Queued, on this head:** the phone patch on `5dafe93ea016`: related tests, first load, `teacher`, `polish-screens`.
+- **N98 is not this lane's:** the coordinator reports lane has it. Nothing was built here.
+
 ## 2026-12-25, 23:34 UTC: the phone patch's three browser jobs pass; row N98 measured on the third set
 
 **Phone patch, third form** (`9b9528bceda6`, tree `792c2f0e0348` on `28507a816231`; rig `308fa23a5` with the audited cure; the alarm proved first): `teacher`, `polish-screens` and `pass3-student-journeys`: 3 asked, 3 ran, 3 passed, exit 0; `recoveryDraftCrossDeviceJourneys` is in the first. With the related tests (4,446 of 4,446) and audit one's TAKE, **only the owner's answer to N56 is missing.** No browser job has run on its tree on `1d0c8fcc1c88` (`e7c25dbdf107`).
