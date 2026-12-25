@@ -1,5 +1,10 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 21:38 UTC: the chance-failures lane's test, twice on the bare base
+
+- **`secure-test-views-read-after-the-notice-has-gone.patch` (`093d2450c456`) on `92c7fee40ce2`, the step alone, 2 runs asked, 2 ran: 1 red of 192 each.** "The saved words are today's" did not go red (before, in all 5 runs here). Left: "as many integrity events as today", a course Test at 390, then at 1366, trying every way out: the new view had one event more, "full screen ended", 12 to 17 ms after the browser's last question about leaving. Both lines were sent to that lane and the lead. A guess, not tested: the count is sometimes read before that event arrives.
+- **The lanes lead, 21:29 UTC, in short:** put both of audit two's changes in (done, 21:31), run `oneSubmitInWorkView` and the closed-or-waiting case in a browser, send the new hashes. The first is in the journeys job under way; the second is written and runs right after it.
+
 ## 25 Dec, 21:31 UTC: THE SET OF ELEVEN IS READY; the one-Submit patch has the audit's two test changes
 
 - **READY: `slice-patches/QUESTION-SCREEN-SET-OF-ELEVEN.patch`**, sha256 `7a7205889ec48f6fa05d3674ec21b657f69943b16a43df0a1b8d5feaa6f96b36`. On `28507a816231`: tree `c3348112db7b`. On `92c7fee40ce2`: tree `3170fd420d62`.
