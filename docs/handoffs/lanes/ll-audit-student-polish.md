@@ -4,6 +4,14 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 25 Dec 16:25 UTC: the student walk's patch 8, on main `bbd2fce5a9fd`: TAKE
+
+`8-SIDE-MENU-AT-LARGER-TEXT`, sha256 `d53a713f7e4e`, `claude/lane-walk-new-student-view` at `c3911df70656`. Alone `eeedcbfb1d7c`; the seven together `3bcf5b0f7495`. Switch off: no school sees a change today. It still needs the lane's CI jobs green on the tree of seven.
+
+- **Ran:** ledger from main over the seven 0; order and frame tests 44 of 44. `newStudentViewBarText.mjs`, which is a CI job, behind the sealed rig: 18 of 18 with the patch; with main's product code, red at the three laptop sizes for a student with larger text and nowhere else.
+- **Read:** the menu's width is used in one place only, so the page moves over with it. The phone's bar is not touched. The widened check asks for all it asked before.
+- **Not run by me:** `polish-screens`, any full suite.
+
 ### 25 Dec 16:21 UTC: the new student view walk (six) and the Safari lane (six), on main `bbd2fce5a9fd`
 
 **In force for every row:** no full suite, no emulator suite and no `polish-screens` was run by me. Each verdict also needs its lane's CI jobs green on the end tree.
