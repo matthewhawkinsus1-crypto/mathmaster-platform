@@ -13,7 +13,7 @@ Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed 
 | `SAFARI-KEEPS-THE-DOWNLOAD.patch` | `9ae72bf613118a245c113f87a977b3192c9cef81efe8633b0555804aec53c369` | `5e6d1da15c40` |
 | `SAFARI-DRAG-SELECTS-NO-WORDS.patch` | `1e4860baa07a98705efb8720915fad906e89465131ef1ac7f7393c0c30797c84` | `15658c91d57b` |
 
-Both together: tree `b1e14e818e8e`. Ran there: ledger from the base, exit 0; lint, exit 0; eight test files, 50 of 50. **NOT READY:** the near platform tests run again there. Of the 15 browser jobs, 5 passed on `a76dcb98a92a` (`pass3-live-challenge-shell`, `student-runtime-2`, `-3`, `-4`, `pass3-student-screens-2`), `pass3-secure-screens` finishes there, and the other 9, `polish-screens` among them, run on `b1e14e818e8e`. First load is not measured again on this base.
+Both together: tree `b1e14e818e8e`. Ran there: ledger from the base, exit 0; lint, exit 0; eight test files, 50 of 50. First load by content on this base: 0, 0 and 0. **The 500 near platform test files: 5,035 tests, 5,026 pass, 9 fail. All nine are the base's own:** the same nine, and no other, fail on `92c7fee40ce2` without my patches. They are in six files (`answerKeyAnswersEveryQuestion`, `choiceBoxKeysAreOptions`, `worksheetDrawsEveryPart`, `worksheetPagesAsRead`, `worksheetPrintsCards`, `worksheetPrintsWhole`). **NOT READY.** Of the 15 browser jobs, 5 passed on `a76dcb98a92a` (`pass3-live-challenge-shell`, `student-runtime-2`, `-3`, `-4`, `pass3-student-screens-2`), `pass3-secure-screens` finishes there, and the other 9, `polish-screens` among them, run on `b1e14e818e8e`.
 
 ## 2026-12-25, 18:29 UTC: CUTS FOR THE NEW BASE, #1013's head `3ddc815015ae`
 
