@@ -6,23 +6,24 @@ Cut on `92c7fee40ce2` (tree `4332f4695177`, `claude/pr-second-set-25-december`).
 
 | File | What | Owner's yes | sha256 | Tree after it | Audit |
 | --- | --- | --- | --- | --- | --- |
-| `1-DEMO-2-TO-9` | Eight Live Challenge fixes | Q386, Q420 | `444f871377a6e451d177e655b78a3423cd0f275de041bd0b81e26d8e78afbb25` | `498d5851ff157c41cc6131b0ed1d798f42bd2112` | eleven: TAKE before; asked again |
-| `2-CLOCKS` | Fair clocks, fair guessing, game length: three switches, all off | Q318 | `a4b09980c6a6380681ce6a67d9db17f5c7be99627a77d5f9ac17cbb14862b2c5` | `a192eea2cbbe48a6704fa5ecee523fd0f2bf8cd4` | eleven: TAKE before; asked again |
-| `3-TABLE-UPKEEP` | A build step nobody using the app sees. | Q452, Q552 (inside the joined set) | `998af891bf09d8b4ea4357ef49f0fa92473a7af0005723fbb5d97ce87ef7c15a` | `2a23c96e3a63487e4b6d2f408dcd0568eb2be15a` | eleven: TAKE before; asked again |
-| `4-ROW-600-WINNERS-NAMES` | Every winner's name shows on a phone | Q466, Q480 | `a079afd795d29b2a696ba090203d3ed581ecada0ed67aebb9e6263723c2c45a2` | `9fa23cd7d48add6bbcdfa0c0ab4db862ff92e01a` | eleven: TAKE before; asked again |
-| `5-Q490-WHO-WROTE-IT` | No screen says who wrote a lesson | Q490 | `b5ebaea716a284d8ec5153c7eda5ead9ab18ae262a5dfd7dd6bea399510e377b` | `d8bb6941afa8742ff2715af1fb8fa32dcc866e35` | eleven: TAKE before; asked again |
-| `6-Q489-LEAVE-UNSAVED-LESSON` | Leaving a lesson that is not saved asks first | Q489, Q546, Q552 | `33479f0c04c09ab0e3b44de7243306460be2bdf279b81a6685ec5d5da0c6efe1` | `ec91555223f30bc00211d9e7e6b60889710d4a4a` | eleven: TAKE before; asked again |
-| `7-ROWS-638-639-ONE-ROOM-COUNT` | One count of the room, and "1 on another lesson". Two commits, one merge | Q507, Q546, Q552 | `f1ceb84a925d99bb0dd92ac034cacbc223c4bb0333710fa1e50cde54ae45993e` | `394731941b0e61041406418e6fef79ad03bb1ee2` | eleven: TAKE before; asked again |
-| `8-MASTERED` | What counts as a harder question for Mastered: two switches, off. Three commits, one merge | Q165, Q167, Q483 | `208655baea4236d640f625717538ddcfe9949f2076d97af3bc6fcd9663976297` | `510cd99d37607a62e6c268d4aec97c4e1ac052c9` | nine: TAKE before; asked again |
-| `9-HELD-RESULTS-WAIT` | Held Quiz and Test results and the skill record: one switch, off | Q482, Q552 | `67c334803c7186d0246fbe545c1baecdebbf22b12b54a572d7761ec265e61c99` | `1d1f0efbc35a1e5537c1f9a0e34e59f73cb3faca` | nine: TAKE before; asked again |
-| `10-STATUS-LINE-WORDS` | One status line in the Google Classroom manager | Q546 | `1c4b4ef28e4657353caa6f8f0d1efbbbafaa2029e84f005d6b52df05fb42b13e` | `38938c7927f3c10ef0896fd820cb199fb3e35a65` | eleven: TAKE before; asked again |
-| `11-BOTH-ON-TEST` | Files 8 and 9 both switched on. A test only | none needed: a test (Q288) | `eb9889927008d23066408dbc5bb660cee7e51228f83d56551ae7b5e90da82085` | `9d86afbcf461cae2249f0373bea5408d22614531` | nine: TAKE before; asked again |
-| `12-ROW-348-TIES` | In the Rush games and Graph the Line, time never breaks a tie | Q553 | `d02e7c593435fd312b4159b7bc94487d7c25e0fa54fe165663554cca464c2430` | `96e88af348d452e944660be51331c1d1a07b499e` | eleven: TAKE before; asked again |
-| `13-ROWS-76-381` | The class screen's small tags have names; a place says of how many who answered | Q554 | `470cb1043755c1435c1798f1f63dada4e08ba2af8addc036c56d983d1aeafbbb` | `75f9d729573900c10eefecdce24d0000061c7056` | eleven: asked |
+| `1-DEMO-2-TO-9` | Eight Live Challenge fixes | Q386, Q420 | `04e92e0d4125f08b8520522199b9f370dec2c0a38b3532c85a8383a79be9c666` | `8632ea4d2eb4c0113fbf3f428c272650a041e761` | eleven: TAKE before; asked again |
+| `2-CLOCKS` | Fair clocks, fair guessing, game length: three switches, all off | Q318 | `6dbc4cbf8768a707c2f02a074d7d7d132e39814e3b9ad6e3e6ae2225b10bae7d` | `096097a71cf5924cac737929720b55364d363ecf` | eleven: TAKE before; asked again |
+| `3-TABLE-UPKEEP` | A build step nobody using the app sees. | Q452, Q552 (inside the joined set) | `1e7fa6c125c86c1369b3d03e6350617aaad9dfa72c317897fecf6f8e22f8a5d8` | `5eee4f747a2535d1250660e01438d912f5908b0a` | eleven: TAKE before; asked again |
+| `4-ROW-600-WINNERS-NAMES` | Every winner's name shows on a phone | Q466, Q480 | `fe8f5cdccf44aee4f61e8c9d198f376a9aefd3e4a244caa582d05292b5bcef90` | `f4c09674d44007a6ad48be9404e3638aca35345d` | eleven: TAKE before; asked again |
+| `5-Q490-WHO-WROTE-IT` | No screen says who wrote a lesson | Q490 | `6145a07fee24aae0749ec750f3929f2721c34ad5059f10b274d5dc7db9328972` | `a2d5b131a35ca915d6078b21fd58a3450c637d88` | eleven: TAKE before; asked again |
+| `6-Q489-LEAVE-UNSAVED-LESSON` | Leaving a lesson that is not saved asks first | Q489, Q546, Q552 | `2eff0590d1c3fd5fea36fee1afec229d84a5b5b089a875cc1311e350ae7bdc00` | `dab59d558fff9f81a9f175daa0468af2c7118924` | eleven: TAKE before; asked again |
+| `7-ROWS-638-639-ONE-ROOM-COUNT` | One count of the room, and "1 on another lesson". Two commits, one merge | Q507, Q546, Q552 | `9d1cf8e2594c051be4dc137fbfe940da48e240a0a64a39c348bf7047f23270ba` | `2c99b63574910d6e98de5e8fc5badec43df3523d` | eleven: TAKE before; asked again |
+| `8-MASTERED` | What counts as a harder question for Mastered: two switches, off. Three commits, one merge | Q165, Q167, Q483 | `2c4b86c450ad3140792e9d855f94fb24e7eae1a180987fb7479e19d7c8a7bf19` | `496070ca104e047be607747cf92df9248bd6b15b` | nine: TAKE before; asked again |
+| `9-HELD-RESULTS-WAIT` | Held Quiz and Test results and the skill record: one switch, off | Q482, Q552 | `6c2008299c89fc18bb8dabcc43633a648e67169caac46329760c85848c1c9fa2` | `b6e96f0ed2a456c996518d3fe4f34b634c20718b` | nine: TAKE before; asked again |
+| `10-STATUS-LINE-WORDS` | One status line in the Google Classroom manager | Q546 | `cc5d75c5e81d8a40e4729e61cbdc6eb532fb99d4c3dbb30aac0adf0b46cfb996` | `77888968aea4928b25252ea01c689b5d8bdd4541` | eleven: TAKE before; asked again |
+| `11-BOTH-ON-TEST` | Files 8 and 9 both switched on. A test only | none needed: a test (Q288) | `d037c42e9d1cef8fc0f694250b52e222d78470d00672990e304612f53d8975e2` | `718388ebfdd851c494ba719ac8a374ed9e40f42f` | nine: TAKE before; asked again |
+| `12-ROW-348-TIES` | In the Rush games and Graph the Line, time never breaks a tie | Q553 | `4f9f747f56fc3887dadcd119356335ca1e947e326a270d26c7faebe4e531985e` | `ac3a56e06552439d748a21c63b3b02aba3d31772` | eleven: TAKE before; asked again |
+| `13-ROWS-76-381` | The class screen's small tags have names; a place says of how many who answered | Q554 | `ff1332788772ab1490ab16f1e750f8e78391eaed65c4d3cf99cbf58e2447a109` | `9fe6e071d411954afa67737e4f0a7fcd968a64c8` | eleven: asked |
 
-**The joins.** Every line that a file adds or takes is the same as in the files the audits took, but for one test:
+**The joins.** Every line that a file adds or takes is the same as in the files the audits took, but for one test and one browser check:
 
 - File 2, `liveChallengeCarefulClock.test.mjs`: its helper asks the server's new single draw (`drawLiveChallengeQuestion`) which version of a question a round gets. Before, it asked in a way that function does not have.
+- Files 1 and 13, the browser check `liveChallengeProjectorEquation`: it loaded the whole page anew for each of 299 equations and took six minutes. The CI job `polish-screens` has 30 minutes and takes 19.5 on main, so it was close to being stopped. The check now mounts the projector anew on one page for each size: the same equations, the same demands, under a minute. It fails with the equation left out, with a long equation not fitted, and with a long skill name let out of its panel.
 - Kept both sides in `vite.config.js` and the table of switches (file 2). Git joined the rest by itself.
 - Rounds that vary in level: the careful clock is worked out from the version that was issued, so a harder version gets its longer time. A second-chance round is timed by the version it repeats.
 - The blank refusal: the answer opens again and nothing was recorded, so neither "recorded" nor "Round complete for you" is said. A round with no clock has no end at which a blank could be dropped.
@@ -45,7 +46,7 @@ Cut on `92c7fee40ce2` (tree `4332f4695177`, `claude/pr-second-set-25-december`).
 **Before a switch goes on, not before a merge**
 
 - File 9's browser look at a student's own pages, on a laptop (1366) and a phone (390), with made-up work: done. A held Quiz: both pages read exactly as if there were no Quiz. After the release: they read exactly as with the switch off, and Mastery Overview shows the Quiz's skill as Secure. The marks stay stored throughout. Nothing was asked of any other machine.
-- File 9: no test names `historyEvents`, the list Practice History shows a teacher. The check audit nine asks for before the switch goes on is cut: `ready/LATER-HISTORY-LIST-TEST` on file 13, a test only, sha256 `0c561e1223aa0f51a631a4e061e2db251a582f71c0c8cab46ea05ceb0a6e7b5d`, tree `40d55aaa1e92cf1ad32d42d294e7394d4d48f018`; it fails when the page is given the old list.
+- File 9: no test names `historyEvents`, the list Practice History shows a teacher. The check audit nine asks for before the switch goes on is cut: `ready/LATER-HISTORY-LIST-TEST` on file 13, a test only, sha256 `0c561e1223aa0f51a631a4e061e2db251a582f71c0c8cab46ea05ceb0a6e7b5d`, tree `6b36e164e6e06ae22dd9a864de21fcb921d5bf68`; it fails when the page is given the old list.
 - File 9 and the last three switches lane's question repair: whichever lands second joins four places, `data-map.md`, `studentAccountMerge.mjs.json`, `studentDeletionSeed.json` and `districtRequestCoverage.test.mjs`.
 
 ## Files 12 and 13: the notes behind them

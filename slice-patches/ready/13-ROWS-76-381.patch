@@ -1,6 +1,6 @@
-From 3ad2029d5f3d6197d7210c238e96a16354abca4a Mon Sep 17 00:00:00 2001
+From a92ec00c6b33594c89d2856532f4a85d6ea05c3c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 19:59:45 +0000
+Date: Fri, 25 Dec 2026 20:49:59 +0000
 Subject: [PATCH] Live Challenge: named tags on the class screen, and a place
  among those who answered
 
@@ -140,7 +140,7 @@ index d064fd470..590c0253f 100644
  };
  
 diff --git a/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs b/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs
-index 217ea11b2..e265a9b77 100644
+index 1a3c9f02c..12b30ea00 100644
 --- a/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs
 +++ b/tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs
 @@ -14,6 +14,9 @@
@@ -153,12 +153,12 @@ index 217ea11b2..e265a9b77 100644
  // Exit code 1 on any finding.
  import { mkdirSync } from 'node:fs';
  import path from 'node:path';
-@@ -91,6 +94,14 @@ for (const size of [{ width: 1024, height: 768 }, { width: 1280, height: 800 },
+@@ -96,6 +99,14 @@ for (const size of [{ width: 1024, height: 768 }, { width: 1280, height: 800 },
    await page.locator('[aria-label="Question"] math-span').first().waitFor({ timeout: 10000 });
    const times = (await read(page)).drawn.length;
    if (times !== 1) failures.push(`${size.width}: a prompt that says its equation shows it ${times} times`);
 +  // The longest skill name is a tag beside the round's: all of the question's panel stays on the screen with it.
-+  await page.goto(`${PAGE}?skill=A2.5A`, { waitUntil: 'domcontentloaded' });
++  await show('?skill=A2.5A');
 +  await page.getByText('Transformations of exponential and logarithmic graphs').waitFor({ timeout: 10000 });
 +  const past = await page.evaluate(() => {
 +    const panel = document.querySelector('[role="region"][aria-label="Question"]').closest('section');
@@ -169,25 +169,26 @@ index 217ea11b2..e265a9b77 100644
  }
  await browser.close();
 diff --git a/tests/browser/teacherWorkflow/liveChallengeProjectorEquationMain.jsx b/tests/browser/teacherWorkflow/liveChallengeProjectorEquationMain.jsx
-index 70d6ac4e8..435626033 100644
+index ec22737cc..2b86683cf 100644
 --- a/tests/browser/teacherWorkflow/liveChallengeProjectorEquationMain.jsx
 +++ b/tests/browser/teacherWorkflow/liveChallengeProjectorEquationMain.jsx
-@@ -5,6 +5,7 @@
-  * payload, the two things the room does; nothing about it is set by hand.
-  * ?equation=<text> puts another equation of the same kind in it.
+@@ -7,6 +7,7 @@
+  * window.__show('?q=…') shows another round on the same page, the projector
+  * mounted anew: a page load for each of 300 equations took six minutes.
   * ?plain=1 is a question whose prompt already says its equation.
 + * ?skill=<code> is a question from the bank, tagged with that standard.
   */
  import React from 'react';
- import { createRoot } from 'react-dom/client';
-@@ -29,5 +30,7 @@ const room = {
-   currentQuestion: { prompt: question.prompt, challengeFamily: question.challengeFamily, ...payload },
-   timingMode: 'timed', startsAt, roundStartedAt: startsAt, endsAt: startsAt + 600000, roundEndsAt: startsAt + 600000,
+ import { flushSync } from 'react-dom';
+@@ -34,6 +35,8 @@ window.__show = (search) => {
+     currentQuestion: { prompt: question.prompt, challengeFamily: question.challengeFamily, ...payload },
+     timingMode: 'timed', startsAt, roundStartedAt: startsAt, endsAt: startsAt + 600000, roundEndsAt: startsAt + 600000,
+   };
++  const skill = params.get('skill');
++  if (skill) Object.assign(room, { challengeMode: 'standard', currentQuestion: { prompt: 'Which value of x makes 3x + 4 = 19 true?', teksCode: skill, difficultyBand: 3 } });
+   window.__equation = question.equation;
+   flushSync(() => root.render(<LiveChallengeArenaProjector key={search} room={room} joinedCount={2} answeredCount={0} />));
  };
-+const skill = params.get('skill');
-+if (skill) Object.assign(room, { challengeMode: 'standard', currentQuestion: { prompt: 'Which value of x makes 3x + 4 = 19 true?', teksCode: skill, difficultyBand: 3 } });
- window.__equation = question.equation;
- createRoot(document.getElementById('root')).render(<LiveChallengeArenaProjector room={room} joinedCount={2} answeredCount={0} />);
 diff --git a/tests/platform/liveChallengeProjector.test.mjs b/tests/platform/liveChallengeProjector.test.mjs
 index 9c78b651a..fb225cfb4 100644
 --- a/tests/platform/liveChallengeProjector.test.mjs

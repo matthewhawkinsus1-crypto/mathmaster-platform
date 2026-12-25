@@ -1,4 +1,4 @@
-From 10dec89cb4674757bec1e7748018e2d4bed21da9 Mon Sep 17 00:00:00 2001
+From 6252c7f5dc94f229454e9cca46eb467e6dab061c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 19:56:32 +0000
 Subject: [PATCH 1/2] One count of the room in both teacher views
@@ -358,7 +358,7 @@ index eaa9edfa9..94682569f 100644
    const events = [
      { id: 'e1', kind: SUPPORT_EVENT_KIND.INTEGRITY_REVIEW, stage: SUPPORT_EVENT_STAGE.TEACHER_CONFIRMED, studentId: '1', assignmentId: 'a1', assignmentTitle: 'Lesson 3', createdAt: '2026-12-08T10:00:00Z' },
 
-From 9594ee8533230ce548a9768cd71a6b9eb0f9855b Mon Sep 17 00:00:00 2001
+From 7a02b9e743df41431aca2cb535dd36f6a42fb6ac Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 19:56:51 +0000
 Subject: [PATCH 2/2] Live Class says who is on another lesson
