@@ -84,6 +84,111 @@ Three more things for your list.
 
 Main moved to `498674247c56` at 00:53 UTC (#964, #925, #926). Every lane is trying its patches there now; hashes and trees on my board change with that.
 
+## Sixty-sixth gather, 18:13 UTC on 2026-12-25: the new lanes' rows since the sixty-fifth gather
+
+### lane-polish-row-167-action-center-phone @ `037b79c71` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| New student view, an open question, a tablet held upright (820 by 1180) | "Classwork, Question 3 of 4" at the top is under the Previous button: it reads "Class". Seen on main `bbd2fce5a9fd`, in the picture above. Today's view draws it whole | yes | student, visitor | `assignmentWorkspaceView.jsx`, the class `mathmaster-collapsed-current-location`; that file and `App.css` are in pull request #1005, so nothing is cut until it lands | the plain test school |
+
+
+### lane-walk-new-student-view @ `c704ed3a3` (4 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| New student view, laptop, a student with larger text | "Assignments" in the side menu is cut at the edge of the window and runs past the menu. [Picture](walk-new-student-view/12-side-menu-larger-text.jpg). **Fixed, patch 8** | yes | student | `studentNext.css`, `.sv-place` | Kai Price |
+| Any question, a student with larger text | Sizes do not agree: the hint card and "Start question over" are very large, the task and the answer's label stay small. **Left:** open pull request #1005 changes how larger text is sized | yes | student | | Kai Price, Solving for a Variable |
+| Question tools, More | It opens to one button, "Start question over", laid over the other tools | no | student | | Classwork 3 |
+
+
+### lane-walk-coordinator-admin @ `aa0c37682` (18 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| 1. Grading, Readiness, All classes, "Establishing baseline" | One sentence printed 51 times, once per student, in a narrow column; the page is 6,518 pixels long. [Picture](walk-coordinator-admin/01-readiness-before-after.jpg). **Fixed in `READINESS-BASELINE-SAID-ONCE`** | yes | teacher, administrator, visitor | `src/components/analytics/TeacherAnalyticsDashboard.jsx:95` | demo school, 51 students |
+| 2. Grading, Mastery, Student Matrix (row 587) | "Insufficient", "Band 3" and "0%" for students with no work in the course. [Picture](walk-coordinator-admin/05-mastery-before-after.jpg). **Fixed in `MASTERY-BAND-NEEDS-WORK`** | yes | teacher, administrator, visitor | `src/TexasStandardsDashboard.jsx:451` | demo school |
+| 3. Case review, every table of numbers | Headings stand at the left of a wide column and the numbers at the right. [Picture](walk-coordinator-admin/02-case-dol-before-after.jpg). **Fixed in `CASE-REVIEW-READS-CLEAR`** | no | teacher, administrator, visitor | `src/components/teacher/caseReview/caseReview.css:69` | Morgan Garza |
+| 4. Case review, Work-pattern signals, none recorded (row 658) | "(0) · Not conclusive", then six dense points. [Picture](walk-coordinator-admin/03-case-signals-before-after.jpg). **Fixed, the same patch** | no | teacher, visitor | `src/components/teacher/caseReview/CaseSignalsTab.jsx:31` | Morgan Garza |
+| 5. Case review, Skills beside Summary (row 589) | A trend from two days of one lesson, where Summary says two weeks are needed. [Picture](walk-coordinator-admin/07-case-skills-before-after.jpg). **Fixed, the same patch** | yes | teacher, visitor | `src/platform/caseReview/skillAnalysis.js:80` | Morgan Garza |
+| 6. Case review, Completion beside Summary (row 591) | The same 51 minutes are a "Direct platform record" on one tab and a "Legacy record with limitation" on the other. **Fixed, the same patch** | yes | teacher, visitor | `src/platform/caseReview/completionAnalysis.js:267` | Morgan Garza |
+| 7. Case review, on a phone (row 662) | Fourteen tabs in five rows push the evidence to the lower half. [Picture](walk-coordinator-admin/04-case-phone-before-after.jpg). **Open: my fix was taken out, `main` wraps the tabs on purpose** | yes | teacher, visitor | `src/components/teacher/caseReview/caseReview.css:39` | Morgan Garza |
+| 8. Case review, heading and paper; and DOL vs instruction (rows 656, 657) | "2026-11-26 to 2026-12-16"; a tab called by a name it does not have. **Fixed, the same patch** | no | teacher, visitor | `src/components/teacher/caseReview/StudentCaseReviewView.jsx:437`; `CaseDolTab.jsx:49` | Morgan Garza |
+| 10. Administration, the dark heading | "ROOT ADMINISTRATOR" and the address are centered over a title that starts at the left | no | administrator, visitor | `src/app/teacher/administrationView.jsx:80` | the same. **Cut in `ADMINISTRATION-READS-LEFT`** |
+| 12. Administration, Path content coverage | "the canonical Texas standards registry → the secure pathQuestionBank" | yes | administrator, visitor | `src/components/teacher/PathCoverageAudit.jsx:445` | the same. **Cut in the same patch** |
+| 13. Families, Contact (row 158, held in part by another lane) | "records stay connected by canonical student ID" | no | teacher, administrator, visitor | not looked up | demo school |
+| 14. Plan, Library (near row 25, another lane's) | Each lesson says "onTime", a program word | yes | teacher, administrator, visitor | not looked up | demo school |
+| 15. Case review, Supports, a student with no support | "No support profile is recorded in MathMaster for this period." twice, one under the other. The file is in open pull request #1005, so it waits | no | teacher, visitor | `src/components/teacher/caseReview/CaseSupportTab.jsx` | Morgan Garza |
+| 17. Grading, Readiness, the cards | "n=0 evidence-qualified" (row 154, held in part by another lane) | yes | teacher, administrator, visitor | `src/components/analytics/DistrictAnalyticsView.jsx` | demo school |
+| 18. New teacher view, Grading, Mastery | None of the six view buttons looks chosen, so nothing says which report is open. [Picture](walk-coordinator-admin/09-mastery-chosen-before-after.jpg). **Left to the first-hour lane's `shared-button-look`** | yes | teacher, administrator, visitor | `src/components/teacher/next/teacherNext.css:439` | demo school |
+
+
+### lane-chromebook-heights-new-views @ `fa1c5e932` (7 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| **1.** New student view, any question with tools, 600 to 768 tall: Shift+Tab back up the question ([picture, before and after](chromebook-heights-new-views/shots/01-button-under-the-task-card-600.jpg)) | The button the keyboard is on (here "Check boundary") is hidden under the pinned task card. **Fixed in this cut** | no | student | `src/components/student/next/studentNext.css:23` | Systems lesson, Classwork Q2, student 910002 |
+| **2.** A question, Calculator, 600 and 560 tall, both student views ([picture](chromebook-heights-new-views/shots/02-calculator-560.jpg)) | Its top is under the name bar; at 560 the row with 0 and = is cut in half. At any height it could be dragged under the bar, out of reach of the mouse. **Fixed in this cut** | yes | student | `src/components/CalculatorPanel.jsx:588` | Classwork Q1, student 910002 |
+| **3.** New student view with "Larger text", every screen (row N35 of the walk) | "Assignments" runs off both sides of the rail and loses its first letter. Left to `8-SIDE-MENU-AT-LARGER-TEXT`, the same repair | yes | student | `studentNext.css:147` | student 910005 |
+| **5.** Plan, Assignments, More actions, Print / Answer Key, 600 and 560 tall, both teacher views ([picture](chromebook-heights-new-views/shots/05-print-window-560.jpg)) | Cancel and Export are off the bottom. At 560 nothing can bring them into sight. **Fixed in this cut** | yes | teacher | `src/components/teacher/TeacherAssignmentPdfDialog.jsx:53` | Systems lesson 2 |
+| STAAR view, a question just opened, 768 to 633 tall | The "Language tools" row is half under the task card until the page is scrolled. Not fixed: the STAAR view is not one of the new views | no | student | not looked for | STAAR lesson, Practice Q4 |
+| New student view, all six supports, a question | The tool row wraps to three lines and takes the room. Not ours: gone with pull request #1005 applied (measured) | yes | student | | student 910005 |
+
+
+### lane-keyboard-names-new-views @ `36da2336c` (17 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| K1. New teacher view: "Live room" on Home, a class chosen on Attendance, Class page or Points & passes, "Failure notices" on Contact | By keyboard, the ring vanishes and nothing says where you are. **Patch 1** | no | teacher | the whole view | test school |
+| K2. Class, Attendance: any mark (row N88, F60) | The ring vanishes after every mark. [Before](keyboard-names-new-views/attendance-mark-before.jpg), [after](keyboard-names-new-views/attendance-mark-after.jpg). **Patch 1** | no | teacher | src/components/teacher/next/ClassAttendance.jsx | test school |
+| K3. Grading, To review: "Close review"; Class, Conduct: "Undo" | The ring vanishes with the row. [Before](keyboard-names-new-views/review-closed-before.jpg), [after](keyboard-names-new-views/review-closed-after.jpg). **Patch 1** | no | teacher | ToReview.jsx, DisciplineTracker.jsx | test school, open reviews on |
+| K4. New student view: the first Tab (row N30), and "Continue" (row N81) | Six places come before "Skip to main content"; an assignment whose question takes no typing opens with the keyboard nowhere. [Before](keyboard-names-new-views/student-first-tab-before.jpg), [after](keyboard-names-new-views/student-first-tab-after.jpg). **Patch 1** | no | student | src/app/student/next/StudentFrameChrome.js | test school |
+| K5. TEAMS, Sync (F48) | Four each of "Send now", "Save sections", "TEAMS section(s)", "Details and TEAMS sections", no class named. **Patch 2** | no | teacher | TeamsSyncClassCard.jsx | test school |
+| K6. Plan, Pacing | 49 each of "Open now", "Recommend", "Make priority", "Hide", no skill named. **Patch 2** | no | teacher | PacingControls.jsx | test school |
+| K8. Home's lesson controls (F42); To review | "Close", "Open now", "Details", "+1 attempt" name no lesson; "Open work" and "Close review" name no student. **Patch 2** | no | teacher | ClassLessonControls.jsx, ToReview.jsx | test school |
+| K9. Class page, "View Grades"; an assignment's details, "Work" | The same name for every student. **Patch 2** | no | teacher | src/ClassesWorkspace.jsx, AssignmentHub.jsx | test school |
+| K11. Live room, Attendance | "Present", "Late", "Absent" eight times, tied to no student. **Patch 2** | no | teacher | LiveAttendancePanel.jsx | test school |
+| K12. Find (Ctrl K) | A screen reader hears nothing: not the results, not the one the arrows are on, not "Nothing matches". **Patch 3** | no | teacher | TeacherQuickSearch.jsx | test school |
+| K13. The browser tab, any screen of the new teacher view | "Grade Transfer" for all six TEAMS tabs, "Discipline" for Conduct, "Access" for Accounts. **Patch 4** | yes | teacher, visitor | src/components/common/pageChrome.jsx | test school |
+| K14. Class, Conduct: a violation pressed (F59) | Recorded in silence. **Not mine:** the accessibility lane's DISCIPLINE-PRESS-SAID is audited and not on main | no | teacher | DisciplineTracker.jsx | test school |
+| K15. Students, 28 buttons named only "Open" | No student named. **Left:** #1003 holds the file | no | teacher | StudentsRoster.jsx | test school |
+| K16. A student's page, "Work" beside each assignment | No assignment named. **Left:** main's teacherSignalsJourneys.mjs asks for exactly "Work", and a check is not edited to pass | no | teacher | StudentAssignmentsList.jsx:83 | test school |
+| K17. Student, Grades, three buttons "See results" | The button does not say which assignment, though its card does. **Left:** #1005 holds the file | no | student | StudentGradeCenter.jsx | test school |
+
+
+### lane-empty-loading-error-states @ `a01ff3018` (33 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| 1. Grading, Gradebook, the grades refused or still on their way (`01`) | "0/6 ANSWERED" beside every student, and a dash for every grade. **Fixed** in the first patch | yes | teacher | src/app/teacher/useTeacherRosterData.js, gradebookTabView.jsx | Algebra II, Period 3 |
+| 2. Grading, Mastery and Readiness, the same (`02`) | "0 question records", "Insufficient", "Band 3", "No students in this group right now". **Fixed**, first | yes | teacher | TeacherWorkspace.jsx | the same |
+| 3. Grading, Class grid, the grades refused | "Getting this class's grades…" for ever. With no connection: "No students in this class." **Fixed**, first | yes | teacher | next/GradebookGrid.jsx | the same |
+| 4. TEAMS, Files (CSV) (`03`) | Refused: a lesson "Needs review: No finalized grade could be produced". With no connection: "To export 1 · 0 finalized grades · Final grades are ready to export". "..Nothing is exported" with two full stops. **Fixed**, first | yes | teacher | GradeTransferCenter.jsx | the same |
+| 5. Plan, Weekly Path (`04`) | 0 done, 0% and "On Track" for every student whose work was not read. **Fixed**, first | yes | teacher | WeeklyPathControls.jsx | the same |
+| 6. Grading, To review (`05`) | "Checking Recoveries…" and "Retest and Recovery follow-ups (0) Checking follow-ups…" for ever; a failed Retest read leaves the section out. **Fixed**, first | yes | teacher | next/ToReview.jsx, useTeacherActionCenterData.js | the same |
+| 7. Home, "could not be read. Try again" | The press asked for all but the Retests and the students' questions, so the line stayed. **Fixed**, first | yes | teacher | next/NewTeacherHome.jsx, useRetestFollowUps.js | the same |
+| 8. Home in class, and the Class page, nobody's status read (`06`) | "0 working, 8 not started", "Nobody needs you yet", "NOT ACTIVE" on each student. **Fixed**, first | yes | teacher | useTeacherPresence.js, ClassesWorkspace.jsx | the same |
+| 9. Class, Attendance, no connection (`10`) | "8 not marked", though three were marked. **Fixed**, first | yes | teacher | studentSupportStore.js | the same |
+| 10. Class, Attendance, a mark that was refused | A corner notice only. The screen took it for saved and cleared the reason typed for it. **Fixed**, first | no | teacher | next/ClassAttendance.jsx | Avery Adler |
+| 13. Class, Conduct (`09`) | "0 violations · 0 sent to the form", "0 repeat offenders", under its own error. **Fixed**, first | yes | teacher | DisciplineTracker.jsx | Algebra II, Period 3 |
+| 14. Grading, Tests; Families, Contact | "No secure exam sessions yet." and "No contacts recorded yet." of lists that were not read. **Fixed**, first | yes | teacher | ProctorLiveMonitor.jsx, ParentContactCenter.jsx | the same |
+| 17. Student, Rewards, not read (`13`) | "0 available", "100 more to go", and "Temporarily unavailable" while it is only slow. **Fixed** in the second patch | yes | student | StudentRewardsCenter.jsx | Oakley Garza |
+| 18. Student, Tests, not read (`14`) | "Nothing here yet." twice, under an error line that can be a programmer's. **Fixed**, second | yes | student | StudentSecureExamDashboard.jsx | the same |
+| 19. Student in no class (`15`, `16`) | "No assignments have been given to your class yet", "Period Unassigned", Class Points "Temporarily unavailable… check back soon" for good. **Fixed**, second | yes | student | StudentDashboardView.jsx, StudentIdentityBar.jsx | the same |
+| 20. Sign-in, the account slow or failed (`18`) | "Loading your MathMaster workspace…" for ever. Failed: only "Return to sign in", which signs out a student who then has no connection to sign in with. **Fixed**, second | yes | student, teacher | app/shell/SessionGate.jsx | the same |
+| 21. Students, a teacher with classes and no student (`17`) | "No students match that search." Nobody searched. Not fixed: `StudentsRoster.jsx` is #1003's until it lands | yes | teacher | StudentsRoster.jsx | an emptied school |
+| 22. Students, the grades refused or on their way | "Establishing Baseline" beside every student. Not fixed, for the same reason | yes | teacher | StudentsRoster.jsx | Algebra II, Period 3 |
+| 23. Student, My Path, no connection | "0 of 48 skills mastered" under "Can't reach MathMaster right now". Not touched: #1003 and #1006 hold those files | yes | student | MyMathPathApp.jsx | Oakley Garza |
+| 25. Attendance, support notes, Contact, a save refused (`20`, `22`) | "Missing or insufficient permissions." The same could show on some 30 other teacher screens. **Fixed**, fourth, with a test that lists the eight files that still print an error's own text and why | yes | teacher | attendanceExtensionControls.js, ParentContactCenter.jsx and others | every write refused |
+| 26. Weekly Path, Pacing, a save refused (`21`) | "The change is showing locally but did not reach the server", and the new value stays on screen as if saved. **Fixed**, fourth | yes | teacher | pathPacingControls.js | the same |
+| 27. Contact, Save contact with no answer yet (`23`) | Nothing says it is being saved, and nothing stops a second press, which writes a second contact (read in the code, not pressed). **Fixed**, fourth | yes | teacher | ParentContactCenter.jsx | writes held |
+| 28. Any teacher screen with no internet connection (`23`) | "Saving…" for as long as it lasts, or nothing; no word that the connection is gone. **Fixed**, fourth, new view only | yes | teacher | next/TeacherTopBar.jsx | the browser set offline |
+| 29. Home in class, the statuses only slow (`24`; refused, `25`) | "0 working, 8 not started" of students at work. **Fixed**, fourth | yes | teacher | next/NewTeacherHome.jsx | the class in session, reads held |
+| 30. Student, no connection, work not sent yet | "Offline, your work is saved on this device and will send when you reconnect" (as `main` says it). True; not changed | no | student | saveStatusModel.js | read in the code, not walked |
+| 31. Plan, Library, a school with no assignments (`26`) | "No assignments match this filter." No filter is on. The Gradebook's chooser asks for an assignment when there is none. **Fixed**, fifth | yes | teacher | AssignmentLibraryBase.jsx 371, GradebookAssignmentBar.jsx 121, 152 | the test school with its assignments taken out |
+| 33. Library, Assignments, Gradebook, signed in with no connection and nothing kept (`27`) | "No assignments yet" of assignments nobody read (audit one's finding, in this lane's own new words). **Fixed**, last | yes | teacher | AssignmentLibraryBase.jsx, assignmentsTabView.jsx, GradebookAssignmentBar.jsx | the assignments' read answered by an empty cache |
+| 32. Home, the class list refused at sign-in | "No classes yet… Only an administrator can create one." of a teacher who has four. It does add "If you should have a class, reload this page." Not touched: that screen is the first-hour lane's | yes | teacher | next/NewTeacherHome.jsx | the classes read refused |
+
 ## Sixty-fifth gather, 16:13 UTC on 2026-12-25: the new lanes' first rows since the sixty-fourth gather
 
 ### lane-walk-new-student-view @ `043729e5e` (17 new)
