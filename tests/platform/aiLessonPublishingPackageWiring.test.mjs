@@ -53,18 +53,21 @@ test('Assignment Review bridges canonical V5 publishing fields into the runtime 
   assert.match(app, /outputProfiles: assignmentV5\.outputProfiles/);
 });
 
-test('Preflight previews AI prepared Classroom and PDF plan without owning classes or dates', () => {
+// The owner's Q490 (24 December 2026): MathMaster cannot tell who wrote a lesson, so no screen says.
+test('Preflight previews the Classroom and PDF plan without owning classes or dates', () => {
   const src = read('src/components/teacher/LessonPreflightModal.jsx');
-  assert.match(src, /AI-prepared Classroom and notes package/);
+  assert.match(src, /<strong>Google Classroom post and student notes\.<\/strong> MathMaster saves the topic, post, grade settings and notes plan with this lesson\. You still choose the classes and dates before anything is published\./);
+  assert.doesNotMatch(src, /AI-prepared|AI-written/);
   assert.match(src, /Student notes PDF/);
-  assert.match(src, /teacher still chooses classes and dates/i);
 });
 
 test('Classroom manager automatically generates, uploads and publishes the V5 notes PDF', () => {
   const src = read('src/ClassroomManagerV2.jsx');
   assert.match(src, /generateLessonNotesPdfBlob/);
   assert.match(src, /storeLessonNotesPdf/);
-  assert.match(src, /AI-prepared publishing package/);
+  assert.match(src, /Google Classroom post and notes</);
+  assert.match(src, /' with its resources'/);
+  assert.doesNotMatch(src, /AI-prepared|AI-written/);
   assert.match(src, /classroomTitle:/);
   assert.match(src, /gradePassbackEnabled:/);
 });
