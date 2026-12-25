@@ -2,22 +2,33 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-25, 16:23 UTC: the audit's word; two patches cut again
+
+**The student-polish audit read all six** (its page, `c12f303bb`): TAKE for SAFARI-KEEPS-THE-DOWNLOAD, TEACHER-RAIL-SCROLLS and SAFARI-DRAG-SELECTS-NO-WORDS; TAKE once the owner says yes for ATTENDANCE-NO-DAY-TO-COME; TAKE WITH CHANGE for the two below. The new cuts are in the table of the next section; the audit has not read them yet.
+
+**The first cuts turned two of `main`'s tests red.** My run of 414 test files, on the old tree of six `334f64194c07`: 4,160 tests, 4,158 pass, 2 fail. Both are cured:
+
+- **SAFARI-ROW-PRESS** (first cut `13e19b874827`): one expectation of `main`'s is edited, as the audit asked. `tests/platform/studentNextScreensStyles.test.mjs` line 28, old: `assert.ok(layers.length >= 2);`, new: `assert.deepEqual(layers.map((rule) => rule.selectors.join(', ')), ['.svn-dock']);`. The table no longer has a layer of its own, and the new line names the one left. It is red on `main`'s style sheet. Also new: the Open button turns grey again when its row is pointed at.
+- **IPHONE-BOX-ZOOM** (first cut `5929f7f9b6bf`): `pxFontSizeRatchet.test.mjs` refuses a size written in px. It is now written the repository's way, 16px at the ordinary text size. No expectation of `main`'s is edited. As the audit asked, it now stops at 500px, so an iPad mini held upright is left alone, as the owner was told (O86).
+
+**On the new tree of six, `87f2604cb908`:** the ledger from `main` in one step, exit 0; lint, exit 0; the two tests above, the ledger's own test and the patches' own tests, 55 of 55. **Running again on it from the start:** the 414 files and the four CI browser jobs. On the old tree one of those four, `browser-accessibility-new-teacher-view`, had passed; the other three had no result.
+
 ## 2026-12-25, 16:07 UTC: six fixes cut; waiting for the audit and CI's browser jobs
 
 **No Safari or Firefox result is on this page.** This container has Chromium only; Firefox is on the earlier lane's machine: by the lanes lead's word, that lane walks both views in Firefox and this one fixes what it finds. What stands here is a reading of the code for habits Safari is documented to have, and Chromium made to copy them.
 
-Base of all: `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`. Each applies alone. All six together: tree `334f64194c07`.
+Base of all: `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`. Each applies alone. All six together: tree `87f2604cb908`.
 
 | Patch under `slice-patches/` | sha256 | Tree after, alone | What it does | App files |
 |---|---|---|---|---|
-| `SAFARI-ROW-PRESS.patch` | `13e19b874827366308da641565ccba544ae9dbd14c0d33fcd75e66f3826baf76` | `42bd99180551` | New student view, Assignments: a press on a row opens that row. No button is stretched over a table row any more | `StudentNextAssignments.jsx`, `studentNextScreens.css` |
+| `SAFARI-ROW-PRESS.patch` | `301f8dabe6fd38fb7b77cae722eb93bc95e04e15cc31b389e930d5cf2dd2288a` | `1c324650b83e` | New student view, Assignments: a press on a row opens that row. No button is stretched over a table row any more | `StudentNextAssignments.jsx`, `studentNextScreens.css` |
 | `SAFARI-KEEPS-THE-DOWNLOAD.patch` | `ad94485e365547afa43a5a0318e3224e7e4224160b8ce243c00513768568fe5c` | `78008c69473a` | Exports and printed sheets: the file's address is kept 40 seconds, not let go at once or after one | seven screens, one line each; new `src/platform/files/releaseDownload.js` |
-| `IPHONE-BOX-ZOOM.patch` | `5929f7f9b6bfd82a90e2005a9a394d7a804b4205dbe294e68030e872e5673a7f` | `8ff413b7a396` | New teacher view on an iPhone: boxes are 16px there, so a tap does not zoom the page. **Owner's yes in the lanes lead's chat, 25 December, 16:09 UTC, O86** | `teacherNext.css` |
+| `IPHONE-BOX-ZOOM.patch` | `afda5b0a293a7080138a40ba0750eb2b316ab35de155f1a3547d495f72e62564` | `3d58fb11c069` | New teacher view on an iPhone, or an iPad window as narrow as one: boxes are 16px there, so a tap does not zoom the page. **Owner's yes in the lanes lead's chat, 25 December, 16:09 UTC, O86** | `teacherNext.css` |
 | `TEACHER-RAIL-SCROLLS.patch` | `af6c6926e4df498de6ee1083fe4987c12906f8da970c61cce7502ca9c3286c24` | `7c243dda7e4a` | New teacher view: the side menu scrolls where its eight places do not fit, so Plan and Setup are reached on a phone held sideways | `teacherNext.css` |
 | `ATTENDANCE-NO-DAY-TO-COME.patch` | `9179a1b2cc54a0d982312992e2c19f561a8175e8a1ac31a21d0d8d2357618aab` | `cff28e5c2183` | New teacher view, Attendance: a day after today shows no students to mark. **OWNER-GATED, question 2** | `next/ClassAttendance.jsx` |
 | `SAFARI-DRAG-SELECTS-NO-WORDS.patch` | `6d671893d12b3149ec6313fb8e2985fa7fced6e6df8bc155e3421b6dc966d974` | `1d2aa8ca604f` | A drag on a graph or calculator selects no words in Safari | five components, one word each |
 
-**The two that touch `teacherNext.css`** share one switch-ledger record. If the zoom patch lands first, use `TEACHER-RAIL-SCROLLS-AFTER-IPHONE-BOX-ZOOM.patch` (`fc1a032c6d1565ddf62195d5db28042a7572a3b44247643b976284fd2e484ad0`) in place of the rail patch: the same change, both records kept.
+**The two that touch `teacherNext.css`** share one switch-ledger record. If the zoom patch lands first, use `TEACHER-RAIL-SCROLLS-AFTER-IPHONE-BOX-ZOOM.patch` (`25b86604344029542c56c0dbc3ef1f91003b5f1fdcbef8bdd036aed838f2a106`) in place of the rail patch: the same change, both records kept.
 
 **Ran:**
 

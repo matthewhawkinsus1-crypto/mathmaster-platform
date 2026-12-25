@@ -1,50 +1,51 @@
 diff --git a/docs/plans/switch-ledger/notes/iphone-box-zoom.md b/docs/plans/switch-ledger/notes/iphone-box-zoom.md
 new file mode 100644
-index 000000000..4946aecdb
+index 000000000..a85d7ed13
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/iphone-box-zoom.md
 @@ -0,0 +1,3 @@
 +# An iPhone does not zoom when a box is tapped (new teacher view)
 +
-+Safari on an iPhone zooms in on a box whose text is under 16px and stays zoomed. The class menu, on every screen, is 14px. Box (d): a fix, inside `@supports (-webkit-touch-callout: none)`, so no other device's boxes change.
++Safari on an iPhone zooms in on a box whose text is under 16px and stays zoomed. The class menu, on every screen, is 14px. Box (d), on the owner's yes (O86): inside `@supports (-webkit-touch-callout: none)` and 500px wide or high, so it reaches an iPhone, or an iPad window as narrow as one, and no other device.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
-index 85965b3fd..fde09e478 100644
+index 85965b3fd..ae7f49863 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
-@@ -6,5 +6,6 @@
+@@ -5,6 +5,7 @@
+ {"key":"269254bee724a936","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
  {"key":"70aa0f523ee26043","at":"+302,159","box":"a","what":"The new view only, and only where the system asks for less motion: Opening shows at once"},
  {"key":"805c2d1a37aee137","at":"+15,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
++{"key":"ace1d410c8e287ba","at":"+472,13","box":"d","what":"a fix, on an iPhone, or an iPad window as narrow as one (only Safari there knows -webkit-touch-callout): the new teacher view's boxes are 16px, so a tap does not zoom the page. No other device's boxes change"},
  {"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
--{"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"}
-+{"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"},
-+{"key":"fa7749287bf55c3e","at":"+472,12","box":"d","what":"a fix, on an iPhone only (the one browser that knows -webkit-touch-callout): the new teacher view's boxes are 16px there, so a tap does not zoom the page. No other device's boxes change"}
+ {"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"}
  ]
 diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
-index b3d84cba9..8645b6f63 100644
+index b3d84cba9..16a7996cf 100644
 --- a/src/components/teacher/next/teacherNext.css
 +++ b/src/components/teacher/next/teacherNext.css
-@@ -469,3 +469,15 @@ html[data-teacher-view='new'] [data-screen='mastery'] [aria-label='Student maste
+@@ -469,3 +469,16 @@ html[data-teacher-view='new'] [data-screen='mastery'] [aria-label='Student maste
  
  /* Work not due yet: the score so far, not a grade to act on. */
  .tn-grid__cell[data-tone='open'] .tn-grid__score { color: var(--mm-text-muted); font-weight: 500; font-style: italic; }
 +
 +/* ------------------------------------------------------------ An iPhone: a tap on a box does not zoom the page */
 +/* Safari on an iPhone zooms the page in when a box whose text is under 16px is tapped, and leaves it zoomed. The class
-+   menu, on every screen, is 14px and most others are 13. Only Safari there knows -webkit-touch-callout, so no other
-+   device's boxes change; the second width is that phone held sideways. */
++   menu, on every screen, is 14px and most others are 13. Only Safari on Apple's phones and tablets knows
++   -webkit-touch-callout, and the sizes leave an iPhone, upright or sideways, and an iPad window as narrow as one: no
++   other device's boxes change. */
 +@supports (-webkit-touch-callout: none) {
-+  @media (max-width: 760px), (max-height: 500px) {
++  @media (max-width: 500px), (max-height: 500px) {
 +    html[data-teacher-view='new'] :is(select, textarea, input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'])) {
-+      font-size: max(16px, calc(16 * var(--mm-px))) !important;
++      font-size: calc(16 * var(--mm-px)) !important;
 +    }
 +  }
 +}
 diff --git a/tests/platform/teacherNextPhoneFields.test.mjs b/tests/platform/teacherNextPhoneFields.test.mjs
 new file mode 100644
-index 000000000..63d38d92f
+index 000000000..f2b1fc8ff
 --- /dev/null
 +++ b/tests/platform/teacherNextPhoneFields.test.mjs
-@@ -0,0 +1,23 @@
+@@ -0,0 +1,22 @@
 +// AN IPHONE DOES NOT ZOOM THE NEW TEACHER VIEW WHEN A BOX IS TAPPED.
 +//
 +// Safari on an iPhone zooms in on a box whose text is under 16px, and stays zoomed. No browser here has that habit, so
@@ -61,9 +62,8 @@ index 000000000..63d38d92f
 +  assert.equal(found.length, 1);
 +  const [, supports, media, selector, body] = found[0].map((part) => part.trim());
 +  assert.equal(supports, '(-webkit-touch-callout: none)', 'no other device\'s boxes change');
-+  assert.match(media, /max-width: 760px/);
-+  assert.match(media, /max-height: 500px/, 'a phone held sideways');
-+  assert.match(body, /^font-size: max\(16px,[^;]*!important;$/, 'the boxes\' own sizes are inline or in a class');
++  assert.match(media, /^\(max-width: 500px\), \(max-height: 500px\)$/, 'an iPhone either way up; not an iPad held upright, which is 744 wide or more');
++  assert.match(body, /^font-size: calc\(16 \* var\(--mm-px\)\) !important;$/, 'the boxes\' own sizes are inline or in a class');
 +  assert.ok(selector.startsWith("html[data-teacher-view='new'] "), 'the classic view is not touched');
 +  for (const box of ['select', 'textarea', 'input:not(']) assert.ok(selector.includes(box), box);
 +  for (const kind of ['date', 'time', 'search', 'number', 'text']) assert.ok(!selector.includes(`'${kind}'`), `${kind} is not left out`);

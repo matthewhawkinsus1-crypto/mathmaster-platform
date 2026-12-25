@@ -1,12 +1,14 @@
 diff --git a/docs/plans/switch-ledger/notes/safari-row-press.md b/docs/plans/switch-ledger/notes/safari-row-press.md
 new file mode 100644
-index 000000000..9acb21034
+index 000000000..f69f6a959
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/safari-row-press.md
-@@ -0,0 +1,3 @@
+@@ -0,0 +1,5 @@
 +# A press on a row opens that row (new student view)
 +
 +The row's Open button was stretched over its row by `position: relative` on a `<tr>`. Safari long gave that no box (WebKit bug 240961), so the last row's button lay over the page and every press on a tab, a field or another row opened the last assignment. The row now takes the press itself. Every hunk is box (b): the new student view's switch is off.
++
++One expectation of main's is edited, `tests/platform/studentNextScreensStyles.test.mjs` line 28. Old: `assert.ok(layers.length >= 2);`. New: `assert.deepEqual(layers.map((rule) => rule.selectors.join(', ')), ['.svn-dock']);`. The table no longer has a layer, and the new line names the one that is left.
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json
 index a7bc64074..9b5f65c78 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json
@@ -19,13 +21,13 @@ index a7bc64074..9b5f65c78 100644
 +{"key":"eef9bcde09c6696d","at":"+140","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
-index e03da7150..c1b499f21 100644
+index e03da7150..b79ab2f88 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentNextScreens.css.json
 @@ -1,3 +1,5 @@
  [
 +{"key":"0358ce2820303fa9","at":"+91,0","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"},
-+{"key":"5b434eb2aa9352a6","at":"+86,4","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"},
++{"key":"1198c3d22bd7c6a8","at":"+86,5","box":"b","what":"reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build. The row itself takes the press; no button is stretched over it"},
  {"key":"857e395788f039b9","at":"+1,155 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
  ]
 diff --git a/src/components/student/next/StudentNextAssignments.jsx b/src/components/student/next/StudentNextAssignments.jsx
@@ -51,7 +53,7 @@ index 858103194..a91f6c500 100644
                        </button>
                      )}
 diff --git a/src/components/student/next/studentNextScreens.css b/src/components/student/next/studentNextScreens.css
-index 2d23f0262..c71975af8 100644
+index 2d23f0262..80c788750 100644
 --- a/src/components/student/next/studentNextScreens.css
 +++ b/src/components/student/next/studentNextScreens.css
 @@ -83,12 +83,12 @@
@@ -60,11 +62,12 @@ index 2d23f0262..c71975af8 100644
  .svn-why { white-space: normal; }
 -/* The row's Open button covers the row, so a press anywhere on it opens the page; its other button sits above that. */
 -.svn-row { position: relative; }
+-.svn-row:hover > * { background: var(--mm-surface-hover); }
 +/* A press anywhere on the row opens the page: the row's own click does it (StudentNextAssignments.jsx), and the button
 +   is there for the keyboard. Never a button stretched over the row: that needs "position: relative" on a <tr>, which
 +   Safari ignored for years, so the last row's button lay over the whole page and every press opened that assignment. */
 +.svn-row { cursor: pointer; }
- .svn-row:hover > * { background: var(--mm-surface-hover); }
++.svn-row:hover > *, .svn-row:hover .svn-button--open { background: var(--mm-surface-hover); }
  .svn-button--open { min-width: 34px; }
 -.svn-button--open::after { content: ''; position: absolute; inset: 0; }
 -.svn-button--above { position: relative; z-index: 1; }
@@ -147,3 +150,16 @@ index 419b658ea..d787ca1fd 100644
 +  const placed = rules.filter(({ selector, body }) => /svn-(row|table|button|actions|title)/.test(selector) && /position:\s*(relative|absolute)/.test(body));
 +  assert.deepEqual(placed.map(({ selector }) => selector), []);
 +});
+diff --git a/tests/platform/studentNextScreensStyles.test.mjs b/tests/platform/studentNextScreensStyles.test.mjs
+index d1ac61f10..98d617b41 100644
+--- a/tests/platform/studentNextScreensStyles.test.mjs
++++ b/tests/platform/studentNextScreensStyles.test.mjs
+@@ -25,7 +25,7 @@ test('no width query, only the frame\'s layouts, and every layer is under the bo
+   for (const layout of named) assert.ok(Object.values(STUDENT_LAYOUT).includes(layout), layout);
+   for (const rule of rules) for (const atRule of rule.atRules) assert.doesNotMatch(atRule, /width/);
+   const layers = rules.filter((rule) => rule.declarations['z-index']);
+-  assert.ok(layers.length >= 2);
++  assert.deepEqual(layers.map((rule) => rule.selectors.join(', ')), ['.svn-dock']);
+   for (const rule of layers) assert.ok(Number(rule.declarations['z-index'].value) < FRAME_BAR_LAYER, rule.selectors.join(', '));
+ });
+ 
