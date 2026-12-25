@@ -1,0 +1,201 @@
+diff --git a/docs/plans/switch-ledger/notes/safari-drag-selects-no-words.md b/docs/plans/switch-ledger/notes/safari-drag-selects-no-words.md
+new file mode 100644
+index 000000000..068c1796a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/safari-drag-selects-no-words.md
+@@ -0,0 +1,3 @@
++# A drag selects no words in Safari
++
++Safari knows `user-select` only by its own name. The build adds it to style sheets, never to a style a component sets itself. Box (d). Graphs inside a student's question already had it from MathToolMobileLayout.css.
+diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+index 6de7e2ca1..8f74f0355 100644
+--- a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
++++ b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+@@ -7,5 +7,6 @@
+ {"key":"a3d72d2a2df36b06","at":"+1156,5","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"c8d57e177c81ff1e","at":"+67","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"ceb6ff7a83e2cdae","at":"+1357,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"d2014799b85940c6","at":"+2570","box":"d","what":"a fix: Safari's own name for user-select none beside the common one, so a drag there selects no words. Other browsers ignore it"},
+ {"key":"f2f08526aa8f605c","at":"+1151","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json
+index e7ffc941f..c65d35caf 100644
+--- a/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"eca9dc845c1fcb9e","at":"+605","box":"d","what":"a fix: Safari's own name for user-select none beside the common one, so a drag there selects no words. Other browsers ignore it"},
+ {"key":"fcaf3981486ece34","at":"+321,14","box":"a","what":"NEEDS THE OWNER'S YES. While the keypad calculator is open, Escape pressed on the button that opened it closes the calculator; before, that Escape did nothing until focus had moved into it (WCAG 2.1.1). No switch."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
+index 572960ccd..cde8edf49 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"3e1ba47f7e52f756","at":"+1264","box":"d","what":"a fix: Safari's own name for user-select none beside the common one, so a drag there selects no words. Other browsers ignore it"},
+ {"key":"64c9d7fda9a11184","at":"+426,3","box":"a","what":"NEEDS THE OWNER'S YES, with the Escape change below. On a question the graphing calculator opens in the same drawing as the press on its button, not a moment later, so an Escape pressed next finds it open. The secure exam passes no open state, so this does nothing there. No switch."},
+ {"key":"776947f77dcc49c4","at":"+1239","box":"c","what":"The panel's own Escape handler, moved unchanged into closeOnEscape above so the button can share it."},
+ {"key":"afa212cfee090b39","at":"+1101,22","box":"a","what":"NEEDS THE OWNER'S YES. On a question, while the graphing calculator is open, Escape pressed on the button that opened it closes it; before, that Escape did nothing until focus had moved into it (WCAG 2.1.1). The secure exam's toolbar button is as it was. No switch."},
+diff --git a/docs/plans/switch-ledger/src/components/common/ResponsiveMathCanvas.jsx.json b/docs/plans/switch-ledger/src/components/common/ResponsiveMathCanvas.jsx.json
+new file mode 100644
+index 000000000..510d836e6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/common/ResponsiveMathCanvas.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"153fc7577767e083","at":"+19","box":"d","what":"a fix: Safari's own name for user-select none beside the common one, so a drag there selects no words. Other browsers ignore it"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/CCMRReadinessWheel.jsx.json b/docs/plans/switch-ledger/src/components/student/CCMRReadinessWheel.jsx.json
+new file mode 100644
+index 000000000..e5a971b92
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/CCMRReadinessWheel.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"21dd663339649224","at":"+89","box":"d","what":"a fix: Safari's own name for user-select none beside the common one, so a drag there selects no words. Other browsers ignore it"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathWheel.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathWheel.jsx.json
+index 3b76890ea..6eab300cd 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathWheel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathWheel.jsx.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"4a77342841ab6728","at":"+226","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: \"Topics on the wheel\""},
++{"key":"c0b4ebf9eb52bd98","at":"+153","box":"d","what":"a fix: Safari's own name for user-select none beside the common one, so a drag there selects no words. Other browsers ignore it"},
+ {"key":"daaeb36574ae37f5","at":"+83","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: \"Topics on the wheel\""}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/shared/CoordinatePlane.jsx.json b/docs/plans/switch-ledger/src/tools/shared/CoordinatePlane.jsx.json
+index 9557c0b61..be3a63443 100644
+--- a/docs/plans/switch-ledger/src/tools/shared/CoordinatePlane.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/shared/CoordinatePlane.jsx.json
+@@ -6,6 +6,7 @@
+ {"key":"4dc5fcbbf7b149ad#2","at":"+706","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."},
+ {"key":"5eb82522766c3de9","at":"+605","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."},
+ {"key":"79e54abaa9da36ae","at":"+395,6","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."},
++{"key":"9de08c3e3e90557a","at":"+1005","box":"d","what":"a fix: Safari's own name for user-select none beside the common one, so a drag there selects no words. Other browsers ignore it"},
+ {"key":"c0e82c97c898adf0","at":"+490,2","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."},
+ {"key":"cb7c7356052172a5","at":"+178,5","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."},
+ {"key":"cf6fe7f763fabfee","at":"+402,5","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."},
+diff --git a/src/StepByStepAlgebraCore.jsx b/src/StepByStepAlgebraCore.jsx
+index 9215b311e..a2b224d80 100644
+--- a/src/StepByStepAlgebraCore.jsx
++++ b/src/StepByStepAlgebraCore.jsx
+@@ -2567,7 +2567,7 @@ export default function StepByStepAlgebra({
+           onPointerMove={extendStroke}
+           onPointerUp={() => finishStroke(side, cancellationModel)}
+           onPointerCancel={() => setStroke(null)}
+-          style={{ position: 'relative', width: 'min(96%, 520px)', maxWidth: '100%', minHeight: '132px', margin: '12px auto 4px', padding: '24px 18px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '14px', background: cancellationHintsEnabled ? 'var(--mm-warning-subtle)' : 'var(--mm-surface)', outline: cancellationHintsEnabled ? '2px solid rgba(249,171,0,.32)' : 'none', touchAction: 'none', cursor: cancelAnimating ? 'wait' : 'crosshair', userSelect: 'none', overflowX: 'hidden', overflowY: 'hidden', fontSize: 'inherit' }}
++          style={{ position: 'relative', width: 'min(96%, 520px)', maxWidth: '100%', minHeight: '132px', margin: '12px auto 4px', padding: '24px 18px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '14px', background: cancellationHintsEnabled ? 'var(--mm-warning-subtle)' : 'var(--mm-surface)', outline: cancellationHintsEnabled ? '2px solid rgba(249,171,0,.32)' : 'none', touchAction: 'none', cursor: cancelAnimating ? 'wait' : 'crosshair', userSelect: 'none', WebkitUserSelect: 'none', overflowX: 'hidden', overflowY: 'hidden', fontSize: 'inherit' }}
+           role="group"
+           // Named by the side and what is on it (AX40): every step's area was
+           // the same "Cancellation workspace".
+diff --git a/src/components/CalculatorPanel.jsx b/src/components/CalculatorPanel.jsx
+index 719d5f294..a1ef3b88b 100644
+--- a/src/components/CalculatorPanel.jsx
++++ b/src/components/CalculatorPanel.jsx
+@@ -602,7 +602,7 @@ export const CalculatorPanel = ({
+             onPointerMove={moveDrag}
+             onPointerUp={endDrag}
+             onPointerCancel={endDrag}
+-            style={{ display: 'flex', justifyContent: 'space-between', margin: '-6px -4px 12px', padding: '6px 4px', alignItems: 'center', cursor: 'grab', touchAction: 'none', userSelect: 'none' }}
++            style={{ display: 'flex', justifyContent: 'space-between', margin: '-6px -4px 12px', padding: '6px 4px', alignItems: 'center', cursor: 'grab', touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}
+             title="Drag calculator"
+           >
+             <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 'bold', fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text)' }}>
+diff --git a/src/components/assessment/GraphingCalculatorPanel.jsx b/src/components/assessment/GraphingCalculatorPanel.jsx
+index 51f9cd562..2372fa330 100644
+--- a/src/components/assessment/GraphingCalculatorPanel.jsx
++++ b/src/components/assessment/GraphingCalculatorPanel.jsx
+@@ -1261,7 +1261,7 @@ export default function GraphingCalculatorPanel({
+             onPointerUp={endDrag}
+             onPointerCancel={endDrag}
+             data-graphing-drag-handle={floating && !narrow ? '' : undefined}
+-            style={{ flex: '0 0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '4px 8px', background: 'var(--mm-surface-raised, var(--mm-surface))', borderBottom: '1px solid var(--mm-border)', ...(floating && !narrow ? { cursor: 'grab', touchAction: 'none', userSelect: 'none' } : null) }}
++            style={{ flex: '0 0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '4px 8px', background: 'var(--mm-surface-raised, var(--mm-surface))', borderBottom: '1px solid var(--mm-border)', ...(floating && !narrow ? { cursor: 'grab', touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' } : null) }}
+           >
+             {onSwitchCalculator && (
+               <button type="button" data-graphing-switch="" aria-label="Choose a different calculator" title="Choose a different calculator" onClick={onSwitchCalculator} style={{ ...BUTTON, padding: 0, borderRadius: '50%', display: 'grid', placeItems: 'center' }}>
+diff --git a/src/components/common/ResponsiveMathCanvas.jsx b/src/components/common/ResponsiveMathCanvas.jsx
+index d345dac69..9b4dc3df0 100644
+--- a/src/components/common/ResponsiveMathCanvas.jsx
++++ b/src/components/common/ResponsiveMathCanvas.jsx
+@@ -16,7 +16,7 @@ export const ResponsiveMathCanvas = ({
+       role={svgProps.role || (interactive ? 'application' : 'img')}
+       aria-label={svgProps['aria-label'] || ariaLabel}
+       className={`${svgProps.className || ''} ${interactive ? 'mathmaster-touch-surface' : ''}`.trim()}
+-      style={{ width: '100%', height: '100%', maxWidth: '100%', maxHeight: '100%', overflow: 'visible', userSelect: 'none', touchAction: interactive ? 'none' : 'auto', ...svgProps.style }}
++      style={{ width: '100%', height: '100%', maxWidth: '100%', maxHeight: '100%', overflow: 'visible', userSelect: 'none', WebkitUserSelect: 'none', touchAction: interactive ? 'none' : 'auto', ...svgProps.style }}
+     >
+       {children}
+     </svg>
+diff --git a/src/components/student/CCMRReadinessWheel.jsx b/src/components/student/CCMRReadinessWheel.jsx
+index 43c5c7e63..ed08d417b 100644
+--- a/src/components/student/CCMRReadinessWheel.jsx
++++ b/src/components/student/CCMRReadinessWheel.jsx
+@@ -86,7 +86,7 @@ export const CCMRReadinessWheel = ({
+           width={size}
+           height={size}
+           viewBox={`0 0 ${size} ${size}`}
+-          style={{ width: '100%', height: '100%', display: 'block', userSelect: 'none' }}
++          style={{ width: '100%', height: '100%', display: 'block', userSelect: 'none', WebkitUserSelect: 'none' }}
+           aria-label={`${title} readiness by domain`}
+           // Drawn in the theme's colours under a contrast theme, each state by its
+           // fill (DOMAIN_STATE_FILLS; src/theme/forcedColors.css).
+diff --git a/src/components/student/MyMathPathWheel.jsx b/src/components/student/MyMathPathWheel.jsx
+index 3475aebdf..bc93d4fb6 100644
+--- a/src/components/student/MyMathPathWheel.jsx
++++ b/src/components/student/MyMathPathWheel.jsx
+@@ -150,7 +150,7 @@ export const MyMathPathWheel = ({
+           viewBox={viewBox}
+           role="group"
+           aria-label={`Texas ${courseLabel} mastery wheel: ${entries.length} skills in ${strands.length} topics${showLegend ? ', listed by topic below the wheel' : ''}`}
+-          style={{ width: '100%', height: '100%', display: 'block', userSelect: 'none' }}
++          style={{ width: '100%', height: '100%', display: 'block', userSelect: 'none', WebkitUserSelect: 'none' }}
+           // Drawn in the theme's colours under a contrast theme, each level by its
+           // fill (MASTERY_STATUS_FILLS; src/theme/forcedColors.css).
+           data-mm-drawing=""
+diff --git a/src/tools/shared/CoordinatePlane.jsx b/src/tools/shared/CoordinatePlane.jsx
+index d3bf7c60a..0e6f1609b 100644
+--- a/src/tools/shared/CoordinatePlane.jsx
++++ b/src/tools/shared/CoordinatePlane.jsx
+@@ -1002,7 +1002,7 @@ export default function CoordinatePlane({
+           // Vertical page scroll and browser pinch-zoom are native gestures.
+           // A deliberate tap/short drag can still plot; a scrolling gesture is
+           // allowed to leave the graph instead of changing its mathematics.
+-          touchAction: interactive ? 'pan-y pinch-zoom' : 'auto', userSelect: 'none',
++          touchAction: interactive ? 'pan-y pinch-zoom' : 'auto', userSelect: 'none', WebkitUserSelect: 'none',
+           outlineOffset: 2,
+         }}
+         // Drawn in the theme's colours under a contrast theme (src/theme/forcedColors.css).
+diff --git a/tests/platform/dragSelectsNoWords.test.mjs b/tests/platform/dragSelectsNoWords.test.mjs
+new file mode 100644
+index 000000000..dcdde0efe
+--- /dev/null
++++ b/tests/platform/dragSelectsNoWords.test.mjs
+@@ -0,0 +1,25 @@
++// A DRAG ON A GRAPH SELECTS NO WORDS IN SAFARI.
++//
++// Safari knows only its own name for "user-select: none", at every version so far. The build writes it into the style
++// sheets, but never into a style a component sets itself, so those say both.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const src = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src');
++
++test('a component that turns selecting off turns it off in Safari too', () => {
++  const count = (code, pattern) => [...code.matchAll(pattern)].length;
++  const seen = [];
++  const missing = fs.readdirSync(src, { recursive: true }).map((file) => file.split(path.sep).join('/')).filter((file) => /\.jsx?$/.test(file)).filter((file) => {
++    const code = executableSource(fs.readFileSync(path.join(src, file), 'utf8'));
++    const plain = count(code, /\buserSelect: 'none'/g);
++    if (plain) seen.push(file);
++    return plain !== count(code, /\bWebkitUserSelect: 'none'/g);
++  });
++  assert.ok(seen.includes('tools/shared/CoordinatePlane.jsx'), 'the shared graph is among them');
++  assert.deepEqual(missing, []);
++});

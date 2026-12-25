@@ -1,0 +1,148 @@
+diff --git a/docs/plans/switch-ledger/notes/iphone-box-zoom.md b/docs/plans/switch-ledger/notes/iphone-box-zoom.md
+new file mode 100644
+index 000000000..19b0c6362
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/iphone-box-zoom.md
+@@ -0,0 +1,3 @@
++# An iPhone does not zoom when a box is tapped (new teacher view)
++
++Safari on an iPhone zooms in on a box whose text is under 16px and stays zoomed. The class menu, on every screen, is 14px. Box (d), on the owner's yes (O86), which is for an iPhone: the rail marks the page where the browser names itself iPhone, and the sheet reads the mark. An iPad never does, at any window width. An iPhone asked for the "desktop website" calls itself a Mac, and keeps today's sizes and the zoom.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/TeacherRail.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/TeacherRail.jsx.json
+new file mode 100644
+index 000000000..0de22da63
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/TeacherRail.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1dcd1a8aedbeaf50","at":"+45,8","box":"d","what":"a fix, on an iPhone only, by the device's own name: the new teacher view's boxes are 16px there, so a tap does not zoom the page. No other device's boxes change, an iPad's included"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+index 992c767e7..4ba8bfd2e 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+@@ -6,6 +6,7 @@
+ {"key":"70aa0f523ee26043","at":"+302,159","box":"a","what":"The new view only, and only where the system asks for less motion: Opening shows at once"},
+ {"key":"71ec545ff7bdf173","at":"+446,15","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
+ {"key":"805c2d1a37aee137","at":"+15,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
++{"key":"9b7a6181357459a8","at":"+487,10","box":"d","what":"a fix, on an iPhone only, by the device's own name: the new teacher view's boxes are 16px there, so a tap does not zoom the page. No other device's boxes change, an iPad's included"},
+ {"key":"9e5eee662ae191a1","at":"+437","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
+ {"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+ {"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"}
+diff --git a/src/components/teacher/next/TeacherRail.jsx b/src/components/teacher/next/TeacherRail.jsx
+index 9911c5c97..07ea53fd8 100644
+--- a/src/components/teacher/next/TeacherRail.jsx
++++ b/src/components/teacher/next/TeacherRail.jsx
+@@ -42,6 +42,14 @@ export default function TeacherRail({ activeTab, activeView = null, onSelectTab,
+     return () => { window.removeEventListener('keydown', close); window.removeEventListener('pointerdown', close); };
+   }, []);
+ 
++  // The mark teacherNext.css gives an iPhone's boxes their size by. An iPad never calls itself an iPhone, at any width.
++  useEffect(() => {
++    if (!/\biPhone\b/.test(navigator.userAgent)) return undefined;
++    const { dataset } = document.documentElement;
++    dataset.iphone = '';
++    return () => { delete dataset.iphone; };
++  }, []);
++
+   const button = (place, extraClass = '') => {
+     const count = Number(counts[place.id]) || 0;
+     return (
+diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
+index 9027cc5f9..919133ef1 100644
+--- a/src/components/teacher/next/teacherNext.css
++++ b/src/components/teacher/next/teacherNext.css
+@@ -484,3 +484,13 @@ html[data-teacher-view='new'] .rw-button--secondary { border-color: var(--mm-bor
+ 
+ /* Work not due yet: the score so far, not a grade to act on. */
+ .tn-grid__cell[data-tone='open'] .tn-grid__score { color: var(--mm-text-muted); font-weight: 500; font-style: italic; }
++
++/* ------------------------------------------------------------ An iPhone: a tap on a box does not zoom the page */
++/* Safari on an iPhone zooms the page in when a box whose text is under 16px is tapped, and leaves it zoomed. The class
++   menu, on every screen, is 14px and most others are 13. The rail marks the page on an iPhone only (TeacherRail.jsx):
++   a width would also catch a narrow window on an iPad. */
++html[data-teacher-view='new'][data-iphone] select,
++html[data-teacher-view='new'][data-iphone] textarea,
++html[data-teacher-view='new'][data-iphone] input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']) {
++  font-size: calc(16 * var(--mm-px)) !important;
++}
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewPhoneBoxes.mjs b/tests/browser/teacherWorkflow/newTeacherViewPhoneBoxes.mjs
+new file mode 100644
+index 000000000..c014910c9
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/newTeacherViewPhoneBoxes.mjs
+@@ -0,0 +1,35 @@
++/*
++ * THE NEW TEACHER VIEW'S BOXES ARE 16px ON AN IPHONE, SO A TAP DOES NOT ZOOM THE PAGE, AND AS THEY WERE ON AN IPAD.
++ *
++ * Chromium under each device's name, one window size: the name alone decides. That Safari then does not zoom is not
++ * tested here: no Safari is.
++ *
++ *   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++ *   node tests/browser/teacherWorkflow/newTeacherViewPhoneBoxes.mjs
++ */
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SAFARI = 'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
++const DEVICES = { iPhone: `Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) ${SAFARI}`, iPad: `Mozilla/5.0 (iPad; CPU OS 18_5 like Mac OS X) ${SAFARI}` };
++const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
++const findings = [];
++await Promise.all(Object.entries(DEVICES).map(async ([device, userAgent]) => {
++  const context = await newSchoolContext(browser, { viewport: { width: 390, height: 844 }, hasTouch: true, userAgent });
++  await context.addInitScript(() => { try { window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'); } catch { /* not remembered */ } });
++  const page = await context.newPage();
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&p3Over=1`, { waitUntil: 'load' });
++  await page.locator('.tn-rail__item[data-place="class"]:visible').first().click({ timeout: 60_000 });
++  await page.locator('.tn-tab', { hasText: 'Conduct' }).click();
++  await page.locator('input[type="search"]').first().waitFor({ timeout: 20_000 });
++  const boxes = await page.evaluate(() => [...document.querySelectorAll('select, textarea, input:not([type="checkbox"], [type="radio"])')].filter((box) => box.checkVisibility()).map((box) => [box.className, parseFloat(getComputedStyle(box).fontSize)]));
++  console.log(device, JSON.stringify(boxes));
++  if (boxes.length < 3) findings.push(`${device}: ${boxes.length} boxes, fewer than Conduct has`);
++  for (const [name, size] of boxes) if (device === 'iPhone' ? size < 16 : size >= 16) findings.push(`${device}: ${name} is ${size}px`);
++  await context.close();
++}));
++await browser.close();
++findings.forEach((line) => console.log(`FAIL ${line}`));
++console.log(`${findings.length} findings`);
++process.exit(findings.length ? 1 : 0);
+diff --git a/tests/platform/teacherNextPhoneFields.test.mjs b/tests/platform/teacherNextPhoneFields.test.mjs
+new file mode 100644
+index 000000000..bf75abab2
+--- /dev/null
++++ b/tests/platform/teacherNextPhoneFields.test.mjs
+@@ -0,0 +1,34 @@
++// AN IPHONE DOES NOT ZOOM THE NEW TEACHER VIEW WHEN A BOX IS TAPPED.
++//
++// Safari on an iPhone zooms in on a box whose text is under 16px, and stays zoomed. The owner's yes (O86) is for an
++// iPhone: an iPad, whatever its window's width, keeps the sizes it has. The rail marks the page and the sheet reads the
++// mark. In a browser: tests/browser/teacherWorkflow/newTeacherViewPhoneBoxes.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { parseCss } from './helpers/cssRules.mjs';
++
++const read = (file) => fs.readFileSync(new URL(`../../src/components/teacher/next/${file}`, import.meta.url), 'utf8');
++
++test('on an iPhone every box a teacher types or chooses in is 16px, and nowhere else', () => {
++  const source = read('teacherNext.css');
++  const sheet = source.replace(/\/\*[\s\S]*?\*\//g, '');
++  const rules = [...sheet.matchAll(/([^{}]*\[data-iphone\][^{}]*)\{([^{}]*)\}/g)];
++  assert.equal(rules.length, 1);
++  const [selector, body] = [rules[0][1].trim(), rules[0][2].trim()];
++  for (const one of selector.split(',')) assert.ok(one.trim().startsWith("html[data-teacher-view='new'][data-iphone] "), 'the new view, on an iPhone');
++  assert.equal(body, 'font-size: calc(16 * var(--mm-px)) !important;', 'the boxes\' own sizes are inline or in a class');
++  for (const box of ['select', 'textarea', 'input:not(']) assert.ok(selector.includes(box), box);
++  for (const kind of ['date', 'time', 'search', 'number', 'text']) assert.ok(!selector.includes(`'${kind}'`), `${kind} is not left out`);
++  const rule = parseCss(source).find((entry) => entry.selectors.some((name) => name.includes('[data-iphone]')));
++  assert.deepEqual(rule.atRules, [], 'no width: an iPad window can be as narrow as a phone');
++});
++
++test('the mark is by the device\'s own name, and an iPad has another', () => {
++  const [, pattern] = read('TeacherRail.jsx').match(/if \(!\/(.+?)\/\.test\(navigator\.userAgent\)\) return undefined;\s*const \{ dataset \} = document\.documentElement;\s*dataset\.iphone = '';/);
++  const marked = (agent) => new RegExp(pattern).test(agent);
++  assert.equal(marked('Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'), true);
++  assert.equal(marked('Mozilla/5.0 (iPad; CPU OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'), false, 'an iPad asking for the phone site');
++  assert.equal(marked('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15'), false, 'an iPad as it comes, and a Mac');
++  assert.equal(marked('Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36'), false);
++});

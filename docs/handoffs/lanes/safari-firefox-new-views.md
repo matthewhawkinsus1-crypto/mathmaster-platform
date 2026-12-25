@@ -2,6 +2,25 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-25, 18:29 UTC: CUTS FOR THE NEW BASE, #1013's head `3ddc815015ae`
+
+By the integrator's order. In `slice-patches/on-1013/`. The cuts one folder up are for `main` and stay as they were.
+
+| Patch | sha256 | Tree after, alone | Against the cut for `main` |
+|---|---|---|---|
+| `SAFARI-ROW-PRESS.patch` | `301f8dabe6fd38fb7b77cae722eb93bc95e04e15cc31b389e930d5cf2dd2288a` | `7dc4069188af` | the same file |
+| `IPHONE-BOX-ZOOM.patch` | `ce50b362aa92e2b32106992622e57b951ed47c9957c1bde82e40f3e514ac7bc3` | `bb08d23e923a` | the same code and tests, line for line; its ledger record cut again |
+| `TEACHER-RAIL-SCROLLS.patch` | `934b743737b158b5a229c47141210c2051426147ff53194f629e3faf6f918c69` | `6676e5562018` | the same code and tests, line for line; its ledger record cut again |
+| `ATTENDANCE-NO-DAY-TO-COME.patch` | `9179a1b2cc54a0d982312992e2c19f561a8175e8a1ac31a21d0d8d2357618aab` | `b8276f55afcb` | the same file |
+| `SAFARI-KEEPS-THE-DOWNLOAD.patch` | `39133cec7397664831d4ee56e0af52f89fd1891350ede52c17bda0eb6924796e` | `7a81fb9cf69e` | one screen more: `SupportEvidenceReportView.jsx`, free now that #1005 is in the base |
+| `SAFARI-DRAG-SELECTS-NO-WORDS.patch` | `3839cb28d70d49dbb6bd17d8e351306cfd0261debf387ba0e1cfc4c70520702a` | `75885162629e` | two files more, one word each: `StepByStepAlgebraCore.jsx` and `MyMathPathWheel.jsx`, free now that #1005 and #1003 are in the base |
+
+If the zoom patch lands before the rail patch, use `TEACHER-RAIL-SCROLLS-AFTER-IPHONE-BOX-ZOOM.patch` (`b1bf03565b5f68ca25e553982c563e55ad6ee7213a6f71f675d7e3a22034e749`). All six together: tree `a76dcb98a92a`.
+
+**Ran on that tree:** ledger from the base over the set, exit 0; lint, exit 0; eleven test files nearest the change, 121 of 121; first load by content, 0, 0 and 0. **Running:** the platform test files that read a changed file, and CI's browser jobs, `polish-screens` first among them.
+
+**The first four are row 11 of set A** (finisher: the accessibility lane). **The last two are not READY:** the audit has not read their added files, and their jobs are running. The jobs that were running for them on `main` were stopped with this change of base; of those nine, `pass3-live-challenge-shell`, `student-runtime-4` and `teacher` had passed on `fc25d0f2b513`. `PastedRosterDialog.jsx` is still left to #885.
+
 ## NOBODY HAS SEEN ANY OF THESE PATCHES IN A REAL SAFARI OR FIREFOX (25 December, 18:13 UTC)
 
 The lane that has Firefox has been stopped since 24 December on a question to the owner, by the lanes lead's word. This container has Chromium only. What each patch rests on, and what a real browser would still settle:
