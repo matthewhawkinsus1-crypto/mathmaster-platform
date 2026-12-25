@@ -2,6 +2,17 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 25 December 2026, 17:04 UTC: a held key is one violation, on main's tip: TAKE (O85)
+
+**Covers:** `DISCIPLINE-1-HELD-KEY-ONCE`, `claude/lane-review-accessibility`, `slice-patches/on-main-bbd2fce5/`, sha256 `eed0dcc1eab3`, on main `ec2d0ec5700a`. My tree is the lane's, `53da636e044c` (on `bbd2fce5a9fd`, `92f24f65eacf`). Ledger 0; order test and own tests 18 of 18. Read again on its own, since it no longer stands on another patch.
+
+- **The fault is on main, in both teacher views.** I held Enter on a violation button for under a second: 26 records for one student. With the patch: 1. Two separate presses still make 2. A key held on Undo asks the server once.
+- **Is any violation button outside the handler? No.** The student's row holds the only buttons that record a violation, and Undo, "Send again" and "It was recorded" with them. The handler is on the row.
+- **A neighbour with the same fault by reading, not part of this patch:** "Log as sent", in the family message under the list, writes a contact each time it is pressed, and nothing stops a held Enter there. My scene did not show that button, so I have not seen it happen. It is on main today and worth a row of its own.
+- The note and two record reasons still say "waits for the owner's yes". He gave it on 25 December (O85). Words only, for the lane to bring up to date when it next cuts; no reason to cut again.
+
+**Not run by me:** first load, and CI's jobs, which the lane has running; Safari and Firefox.
+
 ## 25 December 2026, 16:51 UTC: the keyboard's place, cut again on main: TAKE, and a correction of mine
 
 **Covers:** `1-NEW-VIEWS-KEEP-KEYBOARD-PLACE`, `claude/lane-keyboard-names-new-views` at `36da2336c`, sha256 `a9c2b21f47ee68da85a6a57f4990fa00a68f21e45d6918066e6bf42d6f7c01fa`, on main `ec2d0ec5700a`. My tree is the lane's, `875906782664`; with files 2, 3 and 4, unchanged, `f6b9c89b9039`. Ledger 0 for it and over the four in one step; order test and own tests 30 of 30.
