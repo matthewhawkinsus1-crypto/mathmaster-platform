@@ -22,7 +22,7 @@ index 2cbcf990c..0489a3b5f 100644
  /* Where the frame's own bars are not drawn, Log Out is in the strip's More (a phone, a short window, full screen). */
  .sv-q-account { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
-index 475a70f41..5dafaf58d 100644
+index cfb2fbdaa..260ca2523 100644
 --- a/tests/browser/newStudentViewQuestion.mjs
 +++ b/tests/browser/newStudentViewQuestion.mjs
 @@ -781,6 +781,24 @@ const frame = () => [
