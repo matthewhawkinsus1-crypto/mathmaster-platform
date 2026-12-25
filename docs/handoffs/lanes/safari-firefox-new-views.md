@@ -12,7 +12,14 @@ Base `28507a816231`, the second joined set. Rig `308fa23a5` with the audited cur
 - **What it costs:** that student's answer starts lower, by 62 pixels in the plain case and 278 in the worst seen (larger text, a question in stages). "Hide steps" gives the room back. No other student's screen changes.
 - Picture, before and after in pairs, then the plain case of the staged question: `safari-firefox-new-views/pictures/break-it-down-before-after.png`.
 
-**Looked at and sound so far, every support on at once and four mixes:** Home, Assignments, an assignment's page, eight questions, Vocabulary, Read a part, the hint card, the Scratchpad on graph paper, the calculator, a wrong answer, a similar problem worked out. No page error, nothing scrolls sideways.
+**NO-COUNTDOWN-IS-KEPT, OWNER-GATED (question 4), not audited, not ready.** `slice-patches/supports-walk/NO-COUNTDOWN-IS-KEPT.patch`, sha256 `9a0e1b99c2db83d55ebea8d209e34d1771ada0d8d82d8a71762d1a02e102d96d`, tree `8b432c9a27c9`. `studentShellViews.jsx` and `assignmentWorkspaceView.jsx`, one line each, and one test that binds every clock on the student's own screens to the plan. Red on the base in all three of its tests; ledger 0; lint 0.
+
+- **The fault:** the plan's "Countdown clocks hidden", which inclusion turns on as well, is not kept in two places. In the last five minutes of every class the strip counts to the bell by the second: "The bell is in 3:41." And the exit ticket's card says "before the timer reaches zero", of a timer that student is not shown.
+- **With the patch, for that student only:** "The bell is soon." and "before the exit ticket closes." Seen on screen; a student without that plan reads the same as today. Picture: `safari-firefox-new-views/pictures/pack-up-clock-before-after.png` (left: no plan, as every student sees it today; right: the plan, with the patch).
+- **First load: 28 bytes more** on student Home and teacher Home, sign-in 0. It cannot be nothing: the strip is in the file that is loaded first.
+- **Not changed, a question for the owner (5):** a timed test's header shows its clock to that student too.
+
+**Looked at and sound so far, every support on at once and four mixes:** Home, Assignments, an assignment's page, eight questions, Vocabulary, Read a part, the hint card, the Scratchpad on graph paper, the calculator, a wrong answer, a similar problem worked out, Grades, My Math Path's pages, the exit ticket at both sizes, Recovery and its practice on a laptop. No page error, nothing scrolls sideways.
 
 ## 2026-12-25, 21:29 UTC: THE LAST TWO ARE READY
 
@@ -170,6 +177,9 @@ Every place and tab: 32 teacher screens at each size; all 12 of the student's at
 
 3. **Open.** On a phone, a student whose plan has "Break it down" does not see the steps: they are under the edge of the task card. May the card grow to show them, until the student presses "Hide steps"? That student's answer then starts lower on the screen. My recommendation: yes.
 
+4. **Open.** A student whose plan hides countdown clocks still gets one at the end of every class, "The bell is in 3:41." May it say "The bell is soon." for that student, and the exit ticket's card "before the exit ticket closes" instead of "before the timer reaches zero"? Nobody else's screen changes. My recommendation: yes.
+5. **Open.** A timed test shows its clock to a student whose plan hides countdown clocks. Should it be hidden there too, with a warning near the end instead? Nothing is built. My recommendation: ask the people who write the plans first, because without a clock that student cannot pace a timed test.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
@@ -182,3 +192,6 @@ Every place and tab: 32 teacher screens at each size; all 12 of the student's at
 | Dragging on a calculator, the readiness wheel or a graph outside a question, in Safari | The words around it may be selected in blue. Read in the code, not seen. Graphs inside a student's question are already guarded | no | student, teacher | `CoordinatePlane.jsx:1005`, `GraphingCalculatorPanel.jsx:1264`, `CalculatorPanel.jsx:605`, `ResponsiveMathCanvas.jsx:19`, `CCMRReadinessWheel.jsx:89`. Cured by SAFARI-DRAG-SELECTS-NO-WORDS | none needed |
 | Any question on a phone, a student with "Break it down" in the plan | The steps are not there to see: only "Hide steps", or nothing, shows at the edge of the task card. `safari-firefox-new-views/pictures/break-it-down-before-after.png` | yes | student | `MathToolMobileLayout.css:291`, `supportTools/SupportToolsTray.jsx:203`. Cured by BREAK-IT-DOWN-IN-SIGHT, on the owner's yes | Room for the work, Classwork 1 and 4 |
 | A question in stages on a laptop, a student with larger text | The last stage's name is cut at its end, "4. State the rang". The row scrolls; nothing says so | no | student | not looked up | same, Classwork 4 |
+| Any page in the last five minutes of class, a student whose plan hides countdown clocks (or with inclusion on) | A yellow strip counts down to the bell by the second. `safari-firefox-new-views/pictures/pack-up-clock-before-after.png` | yes | student | `studentShellViews.jsx:74`. Cured by NO-COUNTDOWN-IS-KEPT, on the owner's yes | main's made-up school, Oakley Garza |
+| An assignment while the exit ticket is open, the same student | "Answer all 1 question before the timer reaches zero", and no timer | yes | student | `assignmentWorkspaceView.jsx:1009`. Cured by the same patch; "all 1" is the student walk lane's | same |
+| My Math Path: Path, Mastery Overview, CCMR, a student with High contrast | Nothing changes: thin grey edges, where the other screens have strong ones | no | student | the pages carry no such class. Given to the accessibility lane, row 308 | same |
