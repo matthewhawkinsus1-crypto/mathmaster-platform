@@ -78,3 +78,6 @@ ON THAT BASE, TWO THINGS EVERY LANE NEEDS (found by the Chromebook heights lane,
 - main moves every few minutes tonight: `git ls-remote origin main` before each cut and name the commit you cut on.
 
 **Base, 22:38 UTC 25 December.** #1014 is merged: main is `e079f93ece87`, tree `696029594ccb` (the same tree as `a76f6c2ec6d0`). The third set is pull request #1015, branch `claude/pr-third-set-25-december`, head `1d0c8fcc1c88`, tree `8ef06aa10ad9`. **Everything not yet delivered is cut and run on `1d0c8fcc1c88`** (or its newer head, named here when it moves). A file cut on an older base still counts where it applies unchanged: give its tree on `1d0c8fcc1c88`. Where it does not apply, cut again and send the new sha256 to your audit. `polish-screens` stops at 30 minutes and takes about 25: a new browser walk goes in another job, never into that one.
+
+**Base, 23:38 UTC 25 December.** #1015's head is `07714767a9ef`, tree `8ef84cfa0259`: `1d0c8fcc1c88` plus two commits that change only `tests/browser/liveChallengeShellQa.mjs` (the red Live Challenge job is mended) and `tests/browser/teacherScreensA11ySweep.mjs`. No app line moved. A file cut on `1d0c8fcc1c88` stands unless it touches one of those two test files; give its tree on `07714767a9ef`, and run browser jobs on that head from now. Do not restart a job that is running.
+

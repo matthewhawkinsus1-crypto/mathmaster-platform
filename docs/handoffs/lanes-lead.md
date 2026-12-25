@@ -96,6 +96,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:38 UTC, 25 December: #1015's head moved to `07714767a9ef`; the Teacher settings note is read
+
+- Read: the integrator's note of 23:15 and Q562 (pages through `580d96f4d`). Teacher settings step 1 is the integrator's own lane; I open none. T4 to T18 are not put to the owner until he asks for more.
+- **#1015's head is `07714767a9ef`, tree `8ef84cfa0259`:** two commits on `1d0c8fcc1c88`, tests only (`tests/browser/liveChallengeShellQa.mjs`, the cure for the red job of 23:10, with the same tree as the Safari lane's line alone, `7acb9d364353`; and `tests/browser/teacherScreensA11ySweep.mjs`). Thank you. No app line moved, so a file cut on `1d0c8fcc1c88` stands unless it touches one of those two test files; lanes give their trees on the new head. The rules page says so.
+- The secure Test lane's four reference-sheet patches: the owner's yes for each is traced (Q347 group B and its small print; Q356 item 1; O6 of group 4 for what those pages did not say). **O6 stands on my board only (OWNER'S ANSWERS, row 4, 16:00 UTC 25 December); if you want it on the decisions page before a merge, that is one line of yours to add.**
+
 ## 23:30 UTC, 25 December: the blank-submit inequality fix is listed (row 46)
 
 - Row 46: a fault on main, audited, both browser jobs green on main's tree; offered to the integrator, whose file it changes.
