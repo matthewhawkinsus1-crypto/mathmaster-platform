@@ -1,0 +1,92 @@
+From 77a7d2d3c61d2c875baaeac0d33880286ed89f36 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 19:14:58 +0000
+Subject: [PATCH 13/14] Tests only: the nightly grader check applies the answer
+ form (row 12, first of two, Q288)
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNavGEbgDt3tDAa3eo
+---
+ .../lib/graderFuzz/targets/typedFields.mjs    | 14 +++++++++--
+ tests/platform/graderFuzzParity.test.mjs      | 23 +++++++++++++++++++
+ 2 files changed, 35 insertions(+), 2 deletions(-)
+
+diff --git a/scripts/lib/graderFuzz/targets/typedFields.mjs b/scripts/lib/graderFuzz/targets/typedFields.mjs
+index d8d5deccf35fc9d96a318759c34e72da92658c40..b91c94d5b0392fea49cfff2e7f7d8c6b1aa41fd6 100644
+--- a/scripts/lib/graderFuzz/targets/typedFields.mjs
++++ b/scripts/lib/graderFuzz/targets/typedFields.mjs
+@@ -6,7 +6,10 @@
+  *
+  *   value       sameValue                       the shared equivalence layer
+  *   assignment  matchesFieldAnswer              an assignment's field matcher
+- *   device      gradeMultiAnswerResponse        what the student's screen shows
++ *   device      gradeMultiAnswerResponse        what the student's screen shows,
++ *                                               with the form its box asks for
++ *                                               (answerForm) applied as the
++ *                                               screen applies it
+  *   server      gradeServerResponse             what the gradebook records, on
+  *                                               the response as it is sent
+  *                                               (normalizeOrdinaryResponse)
+@@ -37,6 +40,7 @@ import { matchesFieldAnswer } from '../../../../functions/shared/answerUtils.mjs
+ import { gradeMultiAnswerResponse, normalizeOrdinaryResponse } from '../../../../functions/shared/ordinaryResponseGrading.mjs';
+ import { gradeServerResponse } from '../../../../functions/shared/serverGrading/serverResponseGrading.mjs';
+ import { gradeResponseField } from '../../../../src/grading/fieldGrader.js';
++import { loadAnswerForms, withAnswerFormsApplied } from '../../../../src/platform/interaction/useAnswerFormRules.js';
+ import { typedFieldCorpus } from '../corpus.mjs';
+ import { errorLine, finding } from '../findings.mjs';
+ import { INPUT_CLASSES, breakOf, isUnfinished, typedInput } from '../inputs.mjs';
+@@ -49,6 +53,12 @@ const secureItems = require('../../../../functions/lib/secureItems.js');
+ 
+ export const id = 'typedFields';
+ 
++// The screen loads the form rule when a box asks for a form (answerForm: a
++// fraction, a complex number in standard form) and lets nothing be checked
++// before it is in. Without it this model called "0.3" right for a fraction
++// box, which no student's screen does (nightly, 22 to 24 December 2026).
++await loadAnswerForms();
++
+ const THROWN = Symbol('thrown');
+ // The box does not let the entry be submitted (unfinished, or too long): no verdict.
+ const REFUSED = 'refused-on-screen';
+@@ -76,7 +86,7 @@ const gradersOf = ({ field, assignmentField, question, grading }) => ({
+   // The screen: the box's own refusal first (MultiAnswerGrader's entryProblems), then its verdict.
+   device: (typed) => (typedEntryNotice(typed, { keys: [field.expected, ...(Array.isArray(field.accepted) ? field.accepted : [])] })
+     ? REFUSED
+-    : gradeMultiAnswerResponse(question, { answer: typed }).parts[0].isCorrect === true),
++    : withAnswerFormsApplied(question, gradeMultiAnswerResponse(question, { answer: typed })).parts[0].isCorrect === true),
+   server: (typed) => {
+     const result = gradeServerResponse({ question, response: wireResponse(question, typed) });
+     return result.graded ? result.parts?.[0]?.isCorrect === true : `ungraded:${result.reason}`;
+diff --git a/tests/platform/graderFuzzParity.test.mjs b/tests/platform/graderFuzzParity.test.mjs
+index 612aaccb9e5dbabc2c878d808febf87c7a8311bb..c6f6db749b37fcc938698f4f2efe3567a1cbaf6f 100644
+--- a/tests/platform/graderFuzzParity.test.mjs
++++ b/tests/platform/graderFuzzParity.test.mjs
+@@ -291,3 +291,26 @@ test('a signature met by a reported case and a failing case is a failure, and sh
+   const onlyReports = summarizeFindings([finding('report', { work: { points: 'a much longer reported case than the other one' }, change: 'shape' }), finding('report', reported)]);
+   assert.deepEqual([onlyReports.failures.length, onlyReports.reports.map((entry) => entry.repro)], [0, [reported]]);
+ });
++
++test('found and fixed: a box that asks for a form is modelled with the rule its screen applies', async () => {
++  // The nights of 22, 23 and 24 December 2026 failed on these five, each a
++  // right value not written in the form its box asks for. The screen and the
++  // server both refuse it; the harness's screen had left the form rule out, so
++  // it reported a disagreement no student could meet. It met one only on a
++  // night whose seed drew such an entry.
++  const box = (answerForm, expected) => ({ id: 'answer', label: 'Answer', inputProfile: 'expression', answerForm, expected });
++  const entries = [
++    [box('fraction', '13/3'), 'x=13/3'],
++    [box('fraction', '63/100'), '0.63'],
++    [box('fraction', '30/100'), '0.3'],
++    [box('complexStandardForm', '0+(11)*i'), '\\text{0+(11)*i}'],
++    [box('complexStandardForm', '-4+(12)*i'), '\\frac{-4+(12)*i}{1}'],
++  ];
++  const failuresOf = async (field, text, inputClass) => (await replayCase({ target: 'typedFields', source: 'fixed', field, input: { text, inputClass, detail: null } }))
++    .filter((finding) => finding.severity === 'fail').map((finding) => finding.signature);
++  for (const [field, text] of entries) {
++    assert.deepEqual(await failuresOf(field, text, 'keyMutation'), [], `${text} for ${field.expected}`);
++    // The box's own key is still right on the screen and on the server.
++    assert.deepEqual(await failuresOf(field, field.expected, 'key'), [], `the key ${field.expected}`);
++  }
++});
+-- 
+2.43.0
+

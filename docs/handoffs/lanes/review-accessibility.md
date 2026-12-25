@@ -2212,6 +2212,10 @@ Each has ledger 0 from main, the order test and every Discipline platform test. 
 
 **The fix, one for all:** `slice-patches/ONE-HOLD-IS-ONE-PRESS-TEACHER.patch`, sha256 `4a7b37ad0655019e9f19f8844ea65f43a99bd112cb55d6a12dda11a1a777f5e8`, on main `ec2d0ec5700a`, tree `0cb04e700d17`. One guard over the whole teacher workspace: a held Enter is one press, two presses are two. Administration is not covered. A platform test, and a journey `heldEnter` in a driver CI runs. Ledger 0, 1,120 related platform tests, lint. Its browser checks have not run yet; it adds a line to the teacher's first load, to be measured.
 
+# Part 43: SET A, faults (Q540), joined by this lane (25 December)
+
+Delivered as 14 commits in `slice-patches/set-a/`, one file each; what it holds, what was shown and what was not run is in [its README](../../../slice-patches/set-a/README.md). Base: the head of #1013, `6a770f227557`. End tree `9a30a5d3f4f5`. Audit three has not read the whole yet.
+
 # Comparison, all parts
 
 ## Against the conformance report draft

@@ -1,0 +1,505 @@
+From 4af260a4fb01beb6e0e4167b64e6f6be2399f685 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 19:14:18 +0000
+Subject: [PATCH 02/14] Typing in the graphing calculator on a small phone held
+ sideways no longer loses the page (row 2)
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNavGEbgDt3tDAa3eo
+---
+ .../notes/graphing-calculator-no-room.md      |  13 ++
+ .../GraphingCalculatorPanel.jsx.json          |  16 ++
+ .../assessment/GraphingCalculatorPanel.jsx    |  53 ++++--
+ tests/browser/graphingCalculatorNoRoom.mjs    | 166 ++++++++++++++++++
+ tests/browser/secureExamNavigation.mjs        |  36 ++++
+ .../graphingCalculatorNoRoom.test.mjs         |  61 +++++++
+ 6 files changed, 329 insertions(+), 16 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/graphing-calculator-no-room.md
+ create mode 100644 tests/browser/graphingCalculatorNoRoom.mjs
+ create mode 100644 tests/platform/graphingCalculatorNoRoom.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/graphing-calculator-no-room.md b/docs/plans/switch-ledger/notes/graphing-calculator-no-room.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d1aa316b73055ff1d90c91f2d76733aa7ef74e9c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/graphing-calculator-no-room.md
+@@ -0,0 +1,13 @@
++# Typing on a small phone held sideways no longer loses the page (lane: accessibility review)
++
++Box **d (a fix)**. No switch, and no word on the screen changes.
++
++**What was wrong:** in a Test on a small phone held sideways (667 by 375, 640 by 360, 568 by 320), the toolbar and the calculator's keypad leave the graph no height. Drawing a line on a graph without height throws, and the throw took the whole page: the question, the timer and Submit. The same happened when a line was typed upright and the phone was then turned. In a lesson the same fault took the calculator away, and left the page, on a lower screen (667 by 280, 568 by 232). The saved answers and the running Test were not harmed.
++
++**What changes:** nothing is drawn while the graph has no size. When it has one again, the lines are drawn, to the scale they had. The panel now gives the graph its size itself, at every size and on every screen. JSXGraph's own watch dropped the second of two quick changes, so after a turn, or after the calculator's corner was dragged on a Chromebook, the graph could be drawn for another size, with the line out of sight or too steep. Main has that today.
++
++**What a student sees:** the Test, the keypad and the line they typed, where there was the error page. Held sideways there is still no room for the graph itself; that is a separate matter.
++
++**What does not change:** the lines, the keypad, and what the student typed.
++
++Held by `tests/platform/graphingCalculatorNoRoom.test.mjs` and, with real keys, by `tests/browser/secureExamNavigation.mjs` (CI runs it) and `tests/browser/graphingCalculatorNoRoom.mjs` (nine phone sizes, in a Test and in a lesson, and the corner dragged at 1366 by 768; no workflow runs it yet). All three are red without the change.
+diff --git a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
+index 572960ccd96eb972c5c3edaea5cbca56913e8588..fa61ca28cbb2ba64629b9b720a0463d5fb9ee986 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/GraphingCalculatorPanel.jsx.json
+@@ -1,6 +1,22 @@
+ [
++{"key":"06fd3739ec18f46a","at":"+681,2","box":"d","what":"A drawing effect asks for a board with room (boardToDraw) before it draws. (graphing-calculator-no-room)"},
++{"key":"06fd3739ec18f46a#2","at":"+758,2","box":"d","what":"A drawing effect asks for a board with room (boardToDraw) before it draws. (graphing-calculator-no-room)"},
++{"key":"06fd3739ec18f46a#3","at":"+781,2","box":"d","what":"A drawing effect asks for a board with room (boardToDraw) before it draws. (graphing-calculator-no-room)"},
++{"key":"06fd3739ec18f46a#4","at":"+855,2","box":"d","what":"A drawing effect asks for a board with room (boardToDraw) before it draws. (graphing-calculator-no-room)"},
++{"key":"25790ebeed4a3c0f","at":"+1610","box":"d","what":"What the page shows goes by the board itself, as before: no room is not Loading the graph. (graphing-calculator-no-room)"},
++{"key":"47d79db6f4409df5","at":"+200,4","box":"d","what":"Whether the graph has a width and a height. (graphing-calculator-no-room)"},
++{"key":"5d4ac9d5c7d645c9","at":"+370,2","box":"d","what":"The graph is not ready to be drawn on while it has no size, and ready again when it has one, so the lines are drawn then. (graphing-calculator-no-room)"},
+ {"key":"64c9d7fda9a11184","at":"+426,3","box":"a","what":"NEEDS THE OWNER'S YES, with the Escape change below. On a question the graphing calculator opens in the same drawing as the press on its button, not a moment later, so an Escape pressed next finds it open. The secure exam passes no open state, so this does nothing there. No switch."},
+ {"key":"776947f77dcc49c4","at":"+1239","box":"c","what":"The panel's own Escape handler, moved unchanged into closeOnEscape above so the button can share it."},
++{"key":"877aac1271ec0b2b","at":"+1608","box":"d","what":"What the page shows goes by the board itself, as before: no room is not Loading the graph. (graphing-calculator-no-room)"},
++{"key":"8fed9f18bc41869a","at":"+814,0","box":"d","what":"Moved below the check for room: the last size with room is kept, and with it the scale. (graphing-calculator-no-room)"},
++{"key":"95a0b0b5b0b9e1bf","at":"+807","box":"d","what":"The view is not set on a board without room, which threw. (graphing-calculator-no-room)"},
++{"key":"a9e3c5d6229d7aa9","at":"+816,3","box":"d","what":"Moved from above the check for room, and the board takes up each new size here. (graphing-calculator-no-room)"},
+ {"key":"afa212cfee090b39","at":"+1101,22","box":"a","what":"NEEDS THE OWNER'S YES. On a question, while the graphing calculator is open, Escape pressed on the button that opened it closes it; before, that Escape did nothing until focus had moved into it (WCAG 2.1.1). The secure exam's toolbar button is as it was. No switch."},
++{"key":"b60b527c3d3ac8ea","at":"+667,12","box":"d","what":"boardToDraw: no board while the graph has no size; one of another size than its box is given that size and the view first. (graphing-calculator-no-room)"},
++{"key":"c7400abb410e911f","at":"+1674","box":"d","what":"What the page shows goes by the board itself, as before: no room is not Loading the graph. (graphing-calculator-no-room)"},
++{"key":"dbacfbcfe804ab43","at":"+1601","box":"d","what":"What the page shows goes by the board itself, as before: no room is not Loading the graph. (graphing-calculator-no-room)"},
++{"key":"e7f50f5202b9be36","at":"+594,2","box":"d","what":"The panel alone sizes the board: the library's own watch dropped the second of two quick changes, and the graph was drawn for another size. (graphing-calculator-no-room)"},
++{"key":"f2307dc689f35e3c","at":"+356","box":"d","what":"The name of the state the board itself is in; graphState is worked out from it and the size. (graphing-calculator-no-room)"},
+ {"key":"ff649347b8a89f32","at":"+649,4","box":"d","what":"A closed graphing calculator is not ready, so a reopened one draws its lines (graph-calculator-redraws-on-reopen)"}
+ ]
+diff --git a/src/components/assessment/GraphingCalculatorPanel.jsx b/src/components/assessment/GraphingCalculatorPanel.jsx
+index 51f9cd562e1da8fa21f0abe26b2f0d883cf67a40..74c862d5d56abe53e8aca445eb007925edd2d02c 100644
+--- a/src/components/assessment/GraphingCalculatorPanel.jsx
++++ b/src/components/assessment/GraphingCalculatorPanel.jsx
+@@ -197,6 +197,10 @@ const LAUNCHER = {
+ // only, never stored.
+ const floatingMemory = { position: null, size: null };
+ 
++// Whether the graph has any size at all. On a small phone held sideways, a Test's toolbar and the keypad leave it none,
++// and JSXGraph throws when it draws a curve on a board without height, which took the whole page with it.
++const hasRoom = (box) => Boolean(box && box.clientWidth > 0 && box.clientHeight > 0);
++
+ // Narrower than this the graph sits above the list (a phone, the secure test's drawer).
+ const SIDE_BY_SIDE_FROM = 520;
+ 
+@@ -349,7 +353,7 @@ export default function GraphingCalculatorPanel({
+   }, [keepLinesKey, calculator]);
+   const [angleMode, setAngleMode] = useState(ANGLE_MODES.RADIANS);
+   const [view, setView] = useState(() => [...DEFAULT_VIEWPORT]);
+-  const [graphState, setGraphState] = useState('idle');
++  const [boardState, setGraphState] = useState('idle');
+   const [retry, setRetry] = useState(0);
+   const [addMenuOpen, setAddMenuOpen] = useState(false);
+   // A plotted point the student tapped: its coordinates show beside it.
+@@ -363,6 +367,8 @@ export default function GraphingCalculatorPanel({
+   const [selectedLine, setSelectedLine] = useState(null);
+   const [selectedPoint, setSelectedPoint] = useState(null);
+   const [boardSize, setBoardSize] = useState({ width: 0, height: 0 });
++  // Ready to be drawn on: not while the graph has no size, and again when it has one, so the lines are drawn then.
++  const graphState = boardState === 'ready' && !(boardSize.width > 0 && boardSize.height > 0) ? 'no-room' : boardState;
+   const [windowDraft, setWindowDraft] = useState(null);
+   const [windowError, setWindowError] = useState('');
+   const [settingsOpen, setSettingsOpen] = useState(false);
+@@ -585,7 +591,8 @@ export default function GraphingCalculatorPanel({
+         pan: { enabled: true, needShift: false, needTwoFingers: false },
+         zoom: { enabled: true, wheel: true, needShift: false, pinch: true, min: 0.0005, max: 5000 },
+         keyboard: { enabled: false },
+-        resize: { enabled: true, throttle: 100 },
++        // The panel tells the board its size (boardToDraw): JSXGraph's own watch drops the second of two quick changes.
++        resize: { enabled: false },
+       });
+       ['x', 'y'].forEach((key) => {
+         markPlanePart(board.defaultAxes?.[key], 'axis');
+@@ -657,10 +664,22 @@ export default function GraphingCalculatorPanel({
+     };
+   }, [open, available, retry]);
+ 
++  const boardToDraw = () => {
++    const board = boardRef.current;
++    const box = boardBoxRef.current;
++    if (!board || graphState !== 'ready' || !hasRoom(box)) return null;
++    // The board follows the box: another size, or none until now, is taken up before anything is drawn on it.
++    if (board.canvasWidth !== box.clientWidth || board.canvasHeight !== box.clientHeight) {
++      board.resizeContainer(box.clientWidth, box.clientHeight, true, true);
++      board.setBoundingBox(viewRef.current, false);
++    }
++    return board;
++  };
++
+   // Draw every graphable line. JSXGraph is handed functions, never text.
+   useEffect(() => {
+-    const board = boardRef.current;
+-    if (!board || graphState !== 'ready') return;
++    const board = boardToDraw();
++    if (!board) return;
+     board.suspendUpdate();
+     drawnRef.current.forEach((element) => {
+       try { board.removeObject(element); } catch { /* already removed */ }
+@@ -736,8 +755,8 @@ export default function GraphingCalculatorPanel({
+   // The shaded side of each inequality, for the part of the plane on screen:
+   // drawn again as the view moves, under the lines.
+   useEffect(() => {
+-    const board = boardRef.current;
+-    if (!board || graphState !== 'ready') return;
++    const board = boardToDraw();
++    if (!board) return;
+     board.suspendUpdate();
+     regionsRef.current.forEach((element) => {
+       try { board.removeObject(element); } catch { /* already removed */ }
+@@ -759,8 +778,8 @@ export default function GraphingCalculatorPanel({
+   // The selected line is drawn bolder, as on the test-day calculator.
+   const selectedIndex = lines.findIndex((line) => line.id === selectedLine);
+   useEffect(() => {
+-    const board = boardRef.current;
+-    if (!board || graphState !== 'ready') return;
++    const board = boardToDraw();
++    if (!board) return;
+     board.suspendUpdate();
+     drawnRef.current.forEach((graph) => {
+       if (graph.mmLineIndex === undefined) return; // a plotted point
+@@ -785,7 +804,7 @@ export default function GraphingCalculatorPanel({
+ 
+   const applyView = useCallback((next) => {
+     setView(next);
+-    boardRef.current?.setBoundingBox(next, false);
++    if (hasRoom(boardBoxRef.current)) boardRef.current?.setBoundingBox(next, false);
+   }, []);
+ 
+   // The view for the graph's shape: the default one (x from −10 to 10, square
+@@ -793,8 +812,10 @@ export default function GraphingCalculatorPanel({
+   // scale when the graph changes size (the list hidden, the keys opened).
+   useEffect(() => {
+     const before = sizeRef.current;
+-    sizeRef.current = boardSize;
+     if (!(boardSize.width > 0) || !(boardSize.height > 0)) return;
++    // The last size with room: a graph that had none for a while comes back to the same scale.
++    sizeRef.current = boardSize;
++    boardToDraw();
+     if (atHomeRef.current) applyView(homeViewport(boardSize));
+     else if (before.width > 0 && before.height > 0) applyView(resizeViewport(viewRef.current, before, boardSize));
+   // Only when the size changes: moving the view is not a reason to reset it.
+@@ -831,8 +852,8 @@ export default function GraphingCalculatorPanel({
+   const tracedY = tracedEntry && traceX !== null ? evaluateAt(tracedEntry, traceX) : null;
+   const tracedColor = selectedIndex >= 0 ? tone(lines[selectedIndex]) : null;
+   useEffect(() => {
+-    const board = boardRef.current;
+-    if (!board || graphState !== 'ready') return;
++    const board = boardToDraw();
++    if (!board) return;
+     board.suspendUpdate();
+     tracedRef.current.forEach((element) => {
+       try { board.removeObject(element); } catch { /* already removed */ }
+@@ -1577,16 +1598,16 @@ export default function GraphingCalculatorPanel({
+                   ref={boardBoxRef}
+                   role="img"
+                   aria-label={graphDescription}
+-                  data-graphing-board={graphState}
++                  data-graphing-board={boardState}
+                   className="gc-board"
+                   // Inline, so JSXGraph (which makes a box with no position of its own "relative") leaves it filling the frame.
+                   style={{ position: 'absolute', inset: 0 }}
+                   data-mm-plane=""
+                 />
+                 <span id={`${baseId}-board-keys`} hidden>Left and right arrow keys move a point along the selected line. Up and down arrow keys move the graph. Plus and minus zoom. Home is the default view.</span>
+-                {graphState !== 'ready' && (
++                {boardState !== 'ready' && (
+                   <div role="status" className="gc-board-note">
+-                    {graphState === 'failed' ? (
++                    {boardState === 'failed' ? (
+                       <div>
+                         <p style={{ margin: '0 0 8px' }}>The graph could not load. Your lines and their tables still work.</p>
+                         <button type="button" onClick={() => setRetry((count) => count + 1)} style={BUTTON}>Try again</button>
+@@ -1650,7 +1671,7 @@ export default function GraphingCalculatorPanel({
+                   </div>
+                 )}
+               </div>
+-              {keyPoints && graphState === 'ready' && anyDrawn && (
++              {keyPoints && boardState === 'ready' && anyDrawn && (
+                 <p className="gc-hint" data-graphing-point-hint="">
+                   {pointHint(shown, selectedDraws ? selectedIndex : -1, points, { solutions })}
+                 </p>
+diff --git a/tests/browser/graphingCalculatorNoRoom.mjs b/tests/browser/graphingCalculatorNoRoom.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2e8fa98fb082e659be58b4a71bea74fdcdf4e23a
+--- /dev/null
++++ b/tests/browser/graphingCalculatorNoRoom.mjs
+@@ -0,0 +1,166 @@
++// THE GRAPHING CALCULATOR ON A SCREEN WITH NO ROOM FOR ITS GRAPH, in a real browser with a touch phone's size.
++//
++//   npx vite --host 127.0.0.1 --port 5199 --strictPort &
++//   node tests/browser/graphingCalculatorNoRoom.mjs
++//
++//   (AUDIT_ORIGIN and PLAYWRIGHT_MODULE as in assignmentGraphingCalculator.mjs.)
++//
++// In a secure Test on a small phone held sideways, the exam's toolbar and the calculator's keypad leave the graph no
++// height; in a lesson, a phone's own bars can. Drawing a curve there threw, and nothing between the calculator and the page caught it: the question, the
++// timer and Submit were gone, and the student met the app's error page. Here a student types sideways, and types
++// upright and turns the phone, in a Test and in a lesson. The page stays, nothing throws, the line typed is kept, and
++// the graph is there again when the phone is turned back, with the same lines and the same part of the plane, drawn for
++// the size it has (audit three: a line in the page could be drawn for another size, out of sight or 12 times too steep).
++// Last, a Chromebook: the calculator's corner is dragged, and the graph is drawn for its new size.
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGES = `${process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199'}/tests/browser/`;
++const launchOptions = {};
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++const findings = [];
++let passed = 0;
++const expect = (label, condition, detail) => { if (condition) passed += 1; else findings.push(`${label}: ${detail}`); };
++
++const open = async (where, width, height) => {
++  const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
++  const page = await context.newPage();
++  const errors = [];
++  page.on('pageerror', (error) => errors.push(error.message));
++  if (where === 'Test') {
++    await page.goto(`${PAGES}secureExamNavigation.html?scenario=toolGone`, { timeout: 180_000 });
++    await page.waitForFunction(() => window.__secureHarness?.ready === true, null, { timeout: 60_000 });
++    // A window in full screen cannot change size, and this walk turns it.
++    await page.evaluate(() => { Element.prototype.requestFullscreen = () => Promise.resolve(); });
++    await page.getByRole('button', { name: 'Start Test' }).tap();
++    await page.locator('[data-secure-exam-header] [data-graphing-calculator-launcher]').tap();
++  } else {
++    await page.goto(`${PAGES}assignmentGraphingCalculator.html?calc=graphing`, { waitUntil: 'load', timeout: 180_000 });
++    await page.locator('button.mathmaster-work-bar-tool[aria-label="Graphing calculator"]').tap();
++  }
++  await page.locator('[data-graphing-board="ready"]').waitFor({ state: 'attached', timeout: 30_000 });
++  await page.waitForTimeout(400);
++  return { context, page, errors };
++};
++// What is on the screen: the page itself, the graph's height, the lines drawn in it, and what line 1 holds.
++const look = async (page) => {
++  await page.waitForTimeout(1200);
++  return page.evaluate(() => {
++    const graph = document.querySelector('.gc-graph');
++    // JSXGraph keeps the numbers it no longer needs, hidden or out of the frame.
++    const inside = (label, frame) => {
++      const [at, edge] = [label.getBoundingClientRect(), frame.getBoundingClientRect()];
++      return at.right > edge.left && at.left < edge.right && at.bottom > edge.top && at.top < edge.bottom;
++    };
++    // y=x as a student sees it: the drawing's size against its box, how steep the line is (1 is right: the units are
++    // square), and whether any of it is inside the graph.
++    const drawing = (frame) => {
++      const svg = frame?.querySelector('.gc-board svg');
++      const path = frame?.querySelector('[data-mm-plane-part="line"]');
++      if (!svg || !path?.getTotalLength) return { off: null, steep: null, inSight: false };
++      const box = frame.querySelector('.gc-board');
++      const edge = svg.getBoundingClientRect();
++      const length = path.getTotalLength();
++      const points = Array.from({ length: 201 }, (_, at) => path.getPointAtLength((length * at) / 200));
++      const [first, last] = [points[0], points[200]];
++      return {
++        off: Math.max(Math.abs(edge.width - box.clientWidth), Math.abs(edge.height - box.clientHeight)),
++        steep: Math.round((100 * (first.y - last.y)) / (last.x - first.x)) / 100,
++        inSight: points.some(({ x, y }) => x > 0 && y > 0 && x < box.clientWidth && y < box.clientHeight),
++      };
++    };
++    return {
++      page: document.body.innerText.trim().length > 0,
++      height: Math.round(graph?.getBoundingClientRect().height ?? -1),
++      ...drawing(graph),
++      drawn: graph ? graph.querySelectorAll('[data-mm-plane-part="line"], [data-mm-plane-part="shade"]').length : 0,
++      line: document.querySelector('.gc-row input')?.value ?? null,
++      // The numbers on the axes: the part of the plane the student is looking at.
++      axes: [...(graph?.querySelectorAll('.JXGtext') || [])].filter((label) => label.checkVisibility({ visibilityProperty: true }) && inside(label, graph)).map((label) => label.textContent.trim()).filter(Boolean).sort().join(' '),
++    };
++  });
++};
++
++const rightly = (label, now) => expect(label, now.off < 1 && Math.abs(now.steep - 1) < 0.05 && now.inSight, `the graph is drawn for another size, or y=x is not as it should be (${JSON.stringify(now)})`);
++
++for (const where of ['Test', 'lesson']) {
++  for (const [width, height] of [[667, 375], [640, 360], [568, 320], [667, 280], [568, 232]]) {
++    const label = `${where}, typed sideways at ${width} x ${height}`;
++    const { context, page, errors } = await open(where, width, height);
++    await page.keyboard.type('y=x');
++    let now = await look(page);
++    expect(label, now.page, 'the page is gone');
++    expect(label, now.line === 'y=x', `line 1 holds ${JSON.stringify(now.line)}`);
++    if (now.page) {
++      await page.setViewportSize({ width: height, height: Math.max(width, 740) });
++      now = await look(page);
++      expect(`${label}, then upright`, now.page && now.height > 0 && now.drawn > 0, `no graph is drawn (${JSON.stringify(now)})`);
++      rightly(`${label}, then upright`, now);
++      // And over once more: sideways again, and back.
++      for (const size of [{ width, height }, { width: height, height: Math.max(width, 740) }]) {
++        await page.setViewportSize(size);
++        now = await look(page);
++        if (now.height > 0) rightly(`${label}, turned again to ${size.width} x ${size.height}`, now);
++      }
++    }
++    expect(label, errors.length === 0, `it threw: ${errors[0]}`);
++    await context.close();
++  }
++  for (const [width, height] of [[375, 667], [360, 640], [360, 740], [390, 844]]) {
++    const label = `${where}, typed upright at ${width} x ${height}, then turned`;
++    const { context, page, errors } = await open(where, width, height);
++    // A line, a shaded side and an upright line: each is drawn its own way.
++    await page.keyboard.type('y=x');
++    await page.keyboard.press('Enter');
++    await page.keyboard.type('y>2x');
++    await page.keyboard.press('Enter');
++    await page.keyboard.type('x=3');
++    // Not the view it opened with: that one is found again by itself.
++    await page.locator('.gc-graph').getByRole('button', { name: 'Zoom in' }).tap();
++    const upright = await look(page);
++    expect(label, upright.drawn >= 3, `not all is drawn upright (${JSON.stringify(upright)})`);
++    await page.setViewportSize({ width: height, height: width });
++    let now = await look(page);
++    expect(label, now.page, 'the page is gone');
++    if (now.page) {
++      // Turned and turned back, twice: nothing is lost and nothing is drawn double.
++      for (const [w, h] of [[width, height], [height, width], [width, height]]) {
++        await page.setViewportSize({ width: w, height: h });
++        now = await look(page);
++        if (now.height > 0) rightly(`${label}, at ${w} x ${h}`, now);
++      }
++      expect(`${label} back`, now.page && now.drawn === upright.drawn && now.line === 'y=x' && now.axes === upright.axes, `${JSON.stringify(now)}, and it was ${JSON.stringify(upright)}`);
++    }
++    expect(label, errors.length === 0, `it threw: ${errors[0]}`);
++    await context.close();
++  }
++}
++
++// A Chromebook: the calculator beside the question, made larger and smaller by its corner.
++{
++  const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' });
++  const page = await context.newPage();
++  await page.goto(`${PAGES}assignmentGraphingCalculator.html?calc=graphing`, { waitUntil: 'load', timeout: 180_000 });
++  await page.locator('button.mathmaster-work-bar-tool[aria-label="Graphing calculator"]').click();
++  await page.locator('[data-graphing-board="ready"]').waitFor({ state: 'attached', timeout: 30_000 });
++  await page.keyboard.type('y=x');
++  await look(page);
++  for (const [across, down, steps] of [[-60, -80, 4], [-50, -40, 2], [70, 60, 3], [-40, 30, 5], [50, 40, 2], [-30, -50, 3]]) {
++    const before = await page.locator('.gc-graph').boundingBox();
++    const corner = await page.locator('[data-graphing-resize]').boundingBox();
++    const from = [corner.x + corner.width / 2, corner.y + corner.height / 2];
++    await page.mouse.move(...from);
++    await page.mouse.down();
++    await page.mouse.move(from[0] + across, from[1] + down, { steps });
++    await page.mouse.up();
++    const now = await look(page);
++    const after = await page.locator('.gc-graph').boundingBox();
++    expect(`lesson at 1366 x 768, the corner dragged by ${across}, ${down}`, Math.abs(after.width - before.width) + Math.abs(after.height - before.height) > 5, 'the graph did not change its size');
++    rightly(`lesson at 1366 x 768, the corner dragged by ${across}, ${down}`, now);
++  }
++  await context.close();
++}
++await browser.close();
++console.log(`${passed} checks passed, ${findings.length} findings.`);
++findings.forEach((finding) => console.log(`  ✗ ${finding}`));
++process.exit(findings.length ? 1 : 0);
+diff --git a/tests/browser/secureExamNavigation.mjs b/tests/browser/secureExamNavigation.mjs
+index 1f54f3f718822eb9616338c4c43605b6d22bd39c..ac1c7dfb6feb1a5d8f9f18535cc4bd739a020b16 100644
+--- a/tests/browser/secureExamNavigation.mjs
++++ b/tests/browser/secureExamNavigation.mjs
+@@ -860,6 +860,42 @@ const toolGoneJourney = async (context, device) => {
+     check(after.panels.includes('referenceSheet'), satLabel('Escape on the pause screen leaves the reference sheet open behind it'), JSON.stringify(after));
+     check(!sat.errors.length, satLabel('no console errors'), sat.errors.slice(0, 3).join(' | '));
+     await sat.page.close();
++
++    // A small phone held sideways: the toolbar and the keypad leave the graph no height. Drawing a line there threw,
++    // and the error page took the question, the timer and Submit. The Test stays, and the line is drawn once the
++    // phone is turned. (Every size, and the lesson: graphingCalculatorNoRoom.mjs.)
++    const flat = await openPage(context, 'toolGone', device);
++    const flatLabel = (name) => `${device.id} toolGone sideways ${name}`;
++    const graph = () => flat.page.evaluate(() => ({
++      timer: Boolean(document.querySelector('[data-secure-exam-header]')),
++      height: Math.round(document.querySelector('.gc-graph')?.getBoundingClientRect().height ?? -1),
++      lines: document.querySelectorAll('.gc-graph [data-mm-plane-part="line"]').length,
++      typed: document.querySelector('.gc-row input')?.value ?? null,
++      ...(() => {
++        // The drawing's size against its box, and how steep y=x is on the screen (1 is right).
++        const [box, path] = [document.querySelector('.gc-board'), document.querySelector('.gc-graph [data-mm-plane-part="line"]')];
++        if (!path?.getTotalLength) return {};
++        const drawn = box.querySelector('svg').getBoundingClientRect();
++        const [first, last] = [path.getPointAtLength(0), path.getPointAtLength(path.getTotalLength())];
++        return { off: Math.max(Math.abs(drawn.width - box.clientWidth), Math.abs(drawn.height - box.clientHeight)), steep: Math.round((100 * (first.y - last.y)) / (last.x - first.x)) / 100 };
++      })(),
++    }));
++    await flat.page.setViewportSize({ width: 667, height: 375 });
++    await start(flat.page);
++    await flat.page.locator('[data-secure-exam-header] [data-graphing-calculator-launcher]').click();
++    await flat.page.locator('[data-graphing-board="ready"]').waitFor({ state: 'attached', timeout: 15000 });
++    await flat.page.waitForTimeout(400);
++    await flat.page.keyboard.type('y=x');
++    await flat.page.waitForTimeout(1200);
++    let seen = await graph();
++    check(seen.timer && seen.typed === 'y=x', flatLabel('a line typed with no room for the graph: the Test stays'), JSON.stringify(seen));
++    await flat.page.setViewportSize({ width: device.width, height: device.height });
++    await flat.page.waitForTimeout(1200);
++    seen = await graph();
++    check(seen.timer && seen.height > 0 && seen.lines === 1 && seen.typed === 'y=x', flatLabel('turned upright, the line is drawn'), JSON.stringify(seen));
++    check(seen.off < 1 && Math.abs(seen.steep - 1) < 0.05, flatLabel('turned upright, the graph is drawn for its own size, y=x as steep as it is'), JSON.stringify(seen));
++    check(!flat.errors.length, flatLabel('no console errors'), flat.errors.slice(0, 3).join(' | '));
++    await flat.page.close();
+   }
+ };
+ 
+diff --git a/tests/platform/graphingCalculatorNoRoom.test.mjs b/tests/platform/graphingCalculatorNoRoom.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..70ad472c1b8be51c41166b3f58b955d63ccaddd0
+--- /dev/null
++++ b/tests/platform/graphingCalculatorNoRoom.test.mjs
+@@ -0,0 +1,61 @@
++// THE GRAPHING CALCULATOR DRAWS NOTHING WHILE ITS GRAPH HAS NO SIZE.
++//
++// In a Test on a small phone held sideways, the toolbar and the keypad leave the graph no height. JSXGraph throws when
++// it draws a curve on a board without height, and the throw took the whole page: the question, the timer and Submit.
++//
++// The behaviour is shown in a real browser: secureExamNavigation.mjs types sideways and turns the phone (CI runs it),
++// and graphingCalculatorNoRoom.mjs walks nine phone sizes in a Test and in a lesson. Node cannot render the .jsx, so
++// this keeps a new effect from drawing on the board without asking first.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const source = readFileSync(new URL('../../src/components/assessment/GraphingCalculatorPanel.jsx', import.meta.url), 'utf8');
++const code = executableSource(source);
++
++test('a graph has room only with a width and a height', () => {
++  const text = code.match(/const hasRoom = (\(box\) => [^;]+);/)?.[1];
++  assert.ok(text, 'hasRoom is gone');
++  const hasRoom = new Function(`return ${text};`)();
++  assert.equal(hasRoom({ clientWidth: 300, clientHeight: 150 }), true);
++  assert.equal(hasRoom({ clientWidth: 300, clientHeight: 0 }), false);
++  assert.equal(hasRoom({ clientWidth: 0, clientHeight: 150 }), false);
++  assert.equal(hasRoom(null), false);
++});
++
++test('the graph is not ready while it has no size, and ready again when it has one', () => {
++  const text = code.match(/const graphState = ([^;]+);/)?.[1];
++  assert.ok(text, 'graphState is not worked out from the size');
++  const ready = new Function('boardState', 'boardSize', `return ${text};`);
++  assert.equal(ready('ready', { width: 300, height: 150 }), 'ready');
++  assert.notEqual(ready('ready', { width: 300, height: 0 }), 'ready');
++  assert.notEqual(ready('ready', { width: 0, height: 0 }), 'ready');
++  assert.equal(ready('failed', { width: 300, height: 0 }), 'failed');
++  // The page's own words go by the board alone: no room is not "Loading the graph…".
++  assert.match(code, /\{boardState !== 'ready' && \(/);
++});
++
++test('every effect that draws asks for a board with room, and runs again when there is room', () => {
++  const effects = code.split(/\n {2}useEffect\(/).slice(1).map((part) => part.slice(0, part.search(/\n {2}\}, \[[^\]]*\]\);/) + 200));
++  const drawing = effects.filter((effect) => /board\.suspendUpdate\(\)/.test(effect));
++  assert.equal(drawing.length, 4, 'the lines, the shaded sides, the bolder line and the traced point');
++  for (const effect of drawing) {
++    assert.match(effect, /const board = boardToDraw\(\);\s*if \(!board\) return;[\s\S]*board\.suspendUpdate\(\)/);
++    assert.match(effect.match(/\n {2}\}, \[([^\]]*)\]\);/)[1], /\bgraphState\b/);
++  }
++});
++
++test('a board of another size than its box is given that size and the view before it is drawn on', () => {
++  const ask = executableSource(region(source, 'const boardToDraw = () => {', '\n  // Draw every graphable line', 'boardToDraw'));
++  assert.match(ask, /!hasRoom\(box\)\) return null;[\s\S]*if \(board\.canvasWidth !== box\.clientWidth \|\| board\.canvasHeight !== box\.clientHeight\) \{\s*board\.resizeContainer\([\s\S]*board\.setBoundingBox\(viewRef\.current, false\);[\s\S]*return board;/);
++});
++
++test('the panel alone sizes the board, at every size it hears of, and keeps the last size with room', () => {
++  assert.match(code, /\bresize: \{ enabled: false \}/);
++  assert.match(code, /if \(!\(boardSize\.width > 0\) \|\| !\(boardSize\.height > 0\)\) return;\s*sizeRef\.current = boardSize;\s*boardToDraw\(\);/);
++});
++
++test('the view is never set on a board without room', () => {
++  assert.match(code, /if \(hasRoom\(boardBoxRef\.current\)\) boardRef\.current\?\.setBoundingBox\(next, false\);/);
++});
+-- 
+2.43.0
+
