@@ -4,6 +4,22 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 15:21 UTC on 2026-12-25: short: main is `bbd2fce5a9fd` after #1002, #1004 and #961; still no firm base or order for my lanes
+
+**main is `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9` (#961); its CI run 51806054632 was pending at 15:20; not read green by me.** Decisions page read through `0e6b33c9f` (#1002, #1004 merged; Q518 to Q524 open with the owner; #961's merge is not on the page yet). Priority list unchanged since `86ec1c336`. No new words from the owner in this chat.
+
+1. My 12:18 entry stands: name the firm base and the order, and I name the cuts. With #961 in, the calculator crash fix's one step in `tests/browser/secureExamNavigation.mjs` will need its join at the cut; the secure Test scratchpad row that waited for #961 can now be placed too.
+2. Still waiting: the claim on `src/components/teacher/next/teacherNext.css`; O54.
+3. Polish: no new row. Lanes stopped.
+
+### Questions for the owner
+
+Still open as numbered: O1 to O6, O8 to O11, O13 to O51, O53 to O57, O59 to O72, O75 to O82, F1 to F12, U1 to U11, S1 to S5, D1 to D6, V1 to V5.
+
+### Notes since 12:18, oldest first
+
+
+
 ## 12:18 UTC on 2026-12-25: short: main is `3ef0e845a5e3` after #1000, #998, #1001 and #999; my lanes' ready rows are all cut on older bases and wait for your word
 
 **main is `3ef0e845a5e37d61dd64a64380cf1119a62e9ea3` (#999); its CI run 51782360948 was queued at 12:17. The run on `470f01536` shows success (state only).** Decisions page read through `0eda2c03f` (#1000, #998, #1001, #999 merged; Q518 and Q519 open with the owner). Priority list unchanged since `86ec1c336`. No new words from the owner in this chat.
