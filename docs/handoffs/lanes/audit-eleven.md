@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Teacher view lane's four for main `d2dd8fd1da66` (tree `84ecd22acf8f`), `slice-patches/landing-on-d2dd8fd1/`: 1-my-path-words, 2-joining-date-steps-1-and-2a, 3-sign-in-off-server, 4-one-ledger-record | `4140f4b25e8648ee…`, `2cbfc54dbff14091…`, `6a27bb1791a76cbe…`, `0db690be1e13d5bd…` | main `d2dd8fd1da66` | `c06824732914`, `0b4cd2522493`, `e032b49a949d`, `21a2ca9f2010` (all match) | **TAKE, all four, as one pull request.** 2 and 3 are the files I took, by checksum. 1 differs from the cut I took only in one ledger file, which now keeps main's record beside its seven. 4 changes two ledger files, no program line. Ledger from main over all four 0 (three hunks without a record if 4 is left out). Lint 0. Test names removed 0. 2 and 3 are live only with a functions release the owner approves (hundred-and-third round) |
 | JOINED-999: #999's nine joined to main `470f01536d1c` (tree `5c33df1349b0`, Home 01 to 08 and #1000), commit `18901e21044d`; then TEST-IN-CLASS-TILES-ON-JOINED-999 (screens lane) | bundle ref `joined-999`; tiles `5b1d8cd63025…` | parents `0ea69e82bf52` and `470f01536d1c` | `03b4897354a5`, then `84ecd22acf8f` (both match) | **TAKE, both.** I made the same merge: three files conflict, the rest of the join equals the automatic merge. The one program line keeps both sides. No ledger record lost or invented. Program lines equal #999's and my last Test tiles read. Ledger 0, lint 0. Four journeys pass in a browser on the end tree (hundred-and-second round) |
 | pr-998/no-class-to-choose, the fix for #998's red polish-screens check (teacher view lane) | `d2bfc3522c90e3fd…` | #998's head `f2bbfc0f01d0` (tree `ea033bbf3670`, Home 04 as I took it) | `e12a8e9d95f5` (matches) | **TAKE.** A real fault in Home 01, which I missed: it asked a teacher with no class to choose one. The fix says nothing when there is no class to choose, in both views. The journey passes with it (6 of 6) and has 4 findings without it. Ledger from main 0, lint 0. Home 05 to 08 apply unchanged on top, ending `b2094b5a4e67`. Test names removed: 0 (hundred-and-first round) |
 | ROWS-663-664 and TEST-IN-CLASS-TILES for main `2c5031b6bc70`, the row moved (screens lane, at `eb03e4353af4`) | `0acd1e11ab19…`, `7ddcff9fab3b…` | the eighth tree, `752423cdcff9` | `ce44c73464d9`, then `c0005b0172b5` (both match; the end tree is the one I matched before) | **TAKE; all ten now.** The CI-drivers test is 107 pass, 0 fail after nine and 108, 0 after ten. Ledger 0 each and over the first nine. The other eight files are unchanged. Replaces `ab3217921bc5` and `c84db499a7b7` |
@@ -6833,6 +6834,29 @@ commit `18901e21044d`, tree `03b4897354a5`, parents #999's head `0ea69e82bf52` a
 
 **Not checked:** the other polish-screens walks (the lane is running all 54 on the join); bytes on this base;
 a full suite.
+
+## Hundred-and-third round, 25 December: the teacher view lane's four on main `d2dd8fd1da66`
+
+Main is `d2dd8fd1da66`, tree `84ecd22acf8f` (read here): the screens lane's nine and Test tiles are in, and
+the tree is the one I confirmed for them. Lane folder `slice-patches/landing-on-d2dd8fd1/`.
+
+- **Trees:** `c06824732914`, `0b4cd2522493`, `e032b49a949d`, `21a2ca9f2010`, as stated. Ledger 0 for each
+  against its parent and 0 from main over all four. Lint 0.
+- **2 and 3** are byte for byte the files I took (joining date steps 1 and 2a; sign-in-off server).
+- **1, my path words,** against the second cut I took: 34 files, 16 of them program files, and the only
+  difference is in `docs/plans/switch-ledger/src/platform/path/topicBrowser.js.json`. Main now has one
+  record there (Q339, from the screens lane); the recut keeps it and adds its own seven. 1 to 8, none gone.
+- **4, one ledger record,** changes two ledger files and no program line. Patches 2 and 3 add neighbouring
+  lines in `functions/shared/classModel.mjs` and `studentAccountMerge.mjs`, so from main they are joint
+  hunks. `classModel`: two records become one that says both. `studentAccountMerge`: five become two. Each
+  new record names both changes and Q444, Q445 and Q475, stays in box (d), and still says "live only with a
+  functions release the owner approves". Without 4 the ledger from main has three hunks with no record.
+- **Test names removed and not put back: 0.**
+
+**TAKE, all four, as one pull request.**
+
+**Not checked:** the polish-screens job (the lane is running it); any walk or build on this base; the
+functions emulator; a full suite. The lane reports 2,170 related tests passed.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
