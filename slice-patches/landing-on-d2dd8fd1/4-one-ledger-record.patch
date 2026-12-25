@@ -1,0 +1,29 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/classModel.mjs.json b/docs/plans/switch-ledger/functions/shared/classModel.mjs.json
+index 8ca60b55d..8f6f462c4 100644
+--- a/docs/plans/switch-ledger/functions/shared/classModel.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/classModel.mjs.json
+@@ -1,6 +1,5 @@
+ [
+-{"key":"7971bc55d74f9976","at":"+203,58","box":"d","what":"classMoveFields: what a move saves about the class joined and the class left. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves"},
+ {"key":"9a9dc5456350d7ac","at":"+221,5","box":"a","what":"The roster migration check makes a class only for a period a student is in (polish walk row 450); waits for the owner's yes; notes/roster-check-makes-only-needed-classes.md"},
+ {"key":"9af76deef78f46b2","at":"+355,2","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
+-{"key":"bde37af62b2cdc71","at":"+261,20","box":"d","what":"signInBackOnFields: the time a student's sign-in was off, kept as it is turned back on. Nothing on any screen changes. The owner's Q475; live only with a functions release the owner approves"}
++{"key":"f5e8eb6ab7e1860e","at":"+203,78","box":"d","what":"classMoveFields: what a move saves about the class joined and the class left. signInBackOnFields: the time a student's sign-in was off, kept as it is turned back on. Nothing on any screen changes. Q444, Q445 and Q475; live only with a functions release the owner approves"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
+index 03c270255..79dd8ec8d 100644
+--- a/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
+@@ -1,9 +1,6 @@
+ [
+-{"key":"095086346108bb9c","at":"+811","box":"d","what":"Combining two accounts: the undo record also holds signInOff, and the last way-back step puts it back, so an undone account is exactly as it was. Nothing on any screen changes. The owner's Q475; live only with a functions release the owner approves"},
+-{"key":"1a41a9b738cbc95f","at":"+768,7","box":"d","what":"Undoing an account merge puts the retired account's own joining time back. Nothing on any screen changes. Q444; live only with a functions release the owner approves"},
+-{"key":"49c872816e85cf57","at":"+776","box":"d","what":"Combining two accounts: the undo record also holds signInOff, and the last way-back step puts it back, so an undone account is exactly as it was. Nothing on any screen changes. The owner's Q475; live only with a functions release the owner approves"},
+ {"key":"53662301c651c66a","at":"+216,19","box":"b","what":"the goals' entry in what a merge leaves with the retired account, shown only when studentGoals is on for the caller's district (collectionsThatStayFor; off, COLLECTIONS_THAT_STAY itself)"},
+-{"key":"5ba800101e5913c3","at":"+809","box":"d","what":"Undoing an account merge puts the retired account's own joining time back. Nothing on any screen changes. Q444; live only with a functions release the owner approves"},
+-{"key":"b2cfc512a3ec8b13","at":"+769,6","box":"d","what":"Combining two accounts: the undo record also holds signInOff, and the last way-back step puts it back, so an undone account is exactly as it was. Nothing on any screen changes. The owner's Q475; live only with a functions release the owner approves"},
+-{"key":"ed5e666ee85cee9d","at":"+791,5","box":"c","what":"a comment only (S1c; the S1b audit's note): the undo steps do not undo the goals' handling at a merge; UNDO_STEPS itself, stored in every merge record, is unchanged"}
++{"key":"55622ee1c9c3c40b","at":"+768,9","box":"d","what":"Combining two accounts, and undoing it: the undo record also holds signInOff and the joining time, and the way back puts both on the retired account again, so it is exactly as it was. Nothing on any screen changes. Q444, Q445 and Q475; live only with a functions release the owner approves"},
++{"key":"ed5e666ee85cee9d","at":"+791,5","box":"c","what":"a comment only (S1c; the S1b audit's note): the undo steps do not undo the goals' handling at a merge; UNDO_STEPS itself, stored in every merge record, is unchanged"},
++{"key":"f00f667780f00448","at":"+811","box":"d","what":"Combining two accounts, and undoing it: the undo record also holds signInOff and the joining time, and the way back puts both on the retired account again, so it is exactly as it was. Nothing on any screen changes. Q444, Q445 and Q475; live only with a functions release the owner approves"}
+ ]
