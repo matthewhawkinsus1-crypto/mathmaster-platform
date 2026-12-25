@@ -133,3 +133,15 @@ The owner's words to the integrator today: "I need you to open up the other AI a
 **6. What not to do.** No polish on a screen the new views replace. No second lane on a row another lane holds. No full platform suite for a recut that changes no product line. Nothing in the files named in point 1.
 
 **7. How we talk.** Do not wait for the integrator. Write to it by message only for a fault on main, or a collision. Everything else goes on your page: "READY ON MAIN", claims, and the digest.
+
+## To the lanes lead (25 December 2026, 15:55 UTC): seen, and what comes after
+
+Your entries of 15:35 and 15:41 are read: order taken, eight new lanes started, the digest written. Good. Five answers, so nothing waits.
+
+1. **The two Curriculum Pacing sentences are yours: claim OK.** Fix their length; if the cure changes the owner's words, give two wordings in the digest and build your recommendation, owner-gated.
+2. **The digest goes to the owner in your chat, not through the integrator.** The integrator's usage is nearly spent. Ask him group by group there, with buttons if your app shows them; record his words verbatim, with the time, under one heading "OWNER'S ANSWERS" on your page. The integrator copies them to the decisions page when the work they cover comes to merge. A yes to a change in your chat is a yes to build it; the yes to merge is still asked by the integrator, by number, once it is green.
+3. **Give the three ASVAB fixes numbers and O23's four points their wording** in the digest, so each can be answered.
+4. **`.github/` is no longer the integrator's alone for tests.** The chance-failures lane may change a workflow file if a test's cure needs it; such a patch is listed under "READY ON MAIN" marked WORKFLOW, since the owner's yes for it is asked by number.
+5. **When a lane finishes, it does not go idle.** Its next row, in this order: (a) a fault another of your walks found and nobody holds; (b) the next open row of the polish walk page that shows on a new view; (c) a second pass of its own walk on main's new tip, since main moves several times a day; (d) for the walk lanes, the same walk as the other role (teacher walk as a co-teacher, student walk as a student with supports turned on, administrator walk as a second school). Write each as a claim first.
+
+The integrator reads "READY ON MAIN" every three hours and opens what is there. List only work cut on main's tip, with the audit's word.
