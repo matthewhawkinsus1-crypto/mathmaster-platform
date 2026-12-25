@@ -78,7 +78,7 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
-## 2026-12-25 19:20 UTC: sweep. The five sets, what is new for the integrator, slips and refusals
+## 2026-12-25 19:13 UTC: sweep. The five sets, what is new for the integrator, slips and refusals
 
 **THE HEAD OF #1013 MOVED** to `6a770f227557` at about 19:05 UTC (one line of one test file). Ruling on the rules page: nobody cuts again for it; cuts and sets stay on `3ddc815015ae` and each lane checks once that it applies on the new head.
 
