@@ -736,7 +736,7 @@ Files: `slice-patches/student-screens/on-bbd2fce5/`, applied in number order. Th
 | 01 ROW-24-YOUR-ANSWER | `8f0e85e6a60a` | `cd56f9eca670` | Q347, Q356 item 3 |
 | 02 ROW-246-RADICAL-FACTORS | `ba2384362427` | `fc8ef4b641fe` | Q347 |
 | 03 INTERVAL-KEEPS-BOTH-ENDS | `b56985893d5c` | `018b28b2705a` | Q347 (row 435) |
-| 04 ROW-235-PATH-COULD-NOT | `81375b6e1672` | `ee19d3dfd140` | OWNER-GATED, O22: may it end "If it keeps happening, tell your teacher."? |
+| 04 ROW-235-PATH-COULD-NOT | `81375b6e1672` | `ee19d3dfd140` | O22, group 4: yes, 25 December 16:00 UTC, in the lanes lead's chat |
 | 05 ROW-266-TEST-NOT-TAKEN | `74e09b6e5537` | `9a5983a075be` | OWNER-GATED: a Test not taken yet says "Not counted yet — nothing has been recorded for this assignment."? |
 | 06 ROW-210-ROUND-NOT-DRAWN | `8890af027824` | `232050eabcfb` | OWNER-GATED: "This question can’t be answered here. Tell your teacher."? |
 | 07 F57-TAB-WHILE-LOADING | `48d8d8abd227` | `45082c2d549e` | OWNER-GATED: a student who tabs while a question loads stays where they are? |
@@ -744,6 +744,10 @@ Files: `slice-patches/student-screens/on-bbd2fce5/`, applied in number order. Th
 | 09 REWARDS-WAITING-BUTTON | `714d5f27a9a7` | `f7863db3efda` | OWNER-GATED: a button that waits is dark grey on pale grey, so it can be read? |
 
 Ledger from main over the whole stack 0 after each; `switchLedger.test.mjs` 14 of 14 after each; own platform tests all pass (ROW-246 and REWARDS have none).
+
+**The owner's yes of 25 December, 16:00 UTC (group 4 of the digest):** O22 for ROW-235, O59 for ROW-416-PATH-TABS. The approved set is therefore 01 to 04, end tree `ee19d3dfd140`. My other owner-gated patches have no line in the digest; eleven yes-or-no questions went to the lanes lead at 16:12 UTC.
+
+**The audit, page commit `f38e1e6af`:** TAKE on 01 to 03, TAKE on 04 to 09 once the owner says yes; `polish-screens` must pass on each end tree. `polish-screens` on `018b28b2705a`: 1 asked, 1 ran, 1 passed.
 
 **Waiting for the open pull requests that hold the same files.** After #1005: ROW-23, ROW-368, FOCUS, ROW-180, PHONE-TASK-FRACTION, ROW-109. After #1003 and #1006: PATH-MENU, ROW-416-PATH-TABS, HISTORY, WORDS-START, ROW-212. **Left** by the new-views rule: ROW-168, ROW-55, HINT-LINES, GRADES-BOXES-APART.
 
