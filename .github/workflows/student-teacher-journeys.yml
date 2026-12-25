@@ -1114,6 +1114,12 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/plainHomeWordsJourneys.mjs
+      # Polish row 655.
+      - name: A student's empty Progress tab says what will appear
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/progressTabEmptyJourneys.mjs
 
   # Its own runner: the teacher job is near its time limit. A few minutes:
   # every student screen reloaded, on a Chromebook and a phone.

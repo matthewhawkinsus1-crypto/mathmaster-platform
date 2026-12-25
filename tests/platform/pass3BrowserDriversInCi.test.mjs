@@ -206,6 +206,8 @@ const DRIVERS = [
   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/conductFormWordsJourneys']],
   // Home and the class page do not explain the program.
   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/plainHomeWordsJourneys']],
+  // Polish walk: A student's empty Progress tab says what will appear (row 655).
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/progressTabEmptyJourneys']],
   // Polish walk, row 439: with nothing chosen, Grades opens on the first lesson that anyone in the class has begun.
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/gradesOpensOnWorkJourneys']],
   // Polish walk, row 157: opening words at the left, no code in ordinary letters, a period once, and no repeat of the teacher's own email.
