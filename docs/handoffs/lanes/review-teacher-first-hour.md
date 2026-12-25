@@ -857,6 +857,14 @@ The answer box asks the step whether it may take the cursor. Yes as a part opens
 
 `pass3-student-screens-2` PASS, 19 commands. `browser-accessibility-keyboard-and-names`: 24 commands 0, and `calculatorKeyboard.mjs` red once, "1366x768: ArrowUp moves up". Run again alone, eight times on main and eight with the nine: 0 every time. The check waits a fixed 80 thousandths of a second after the key and the unit suite ran beside it, so timing is likely; not proved.
 
+## The sixteen on the second joined set `92c7fee40ce2`, 25 December, 20:08 UTC
+
+Base branch `claude/pr-second-set-25-december`, tree `4332f4695177`; it holds main `c87620a6588f` (#1013) and sets A, C and E. **End tree `e082f8458d87`.** Same order as the table below. Fifteen files apply unchanged. **Row 1 is cut again, ledger records only: `new-view-keeps-shared-button-look-over-92c7fee40` `052182002c60`,** tree alone `e3b78c262cf9`; every line outside `docs/` is the same by program.
+
+Ledger in one step 0, order test 0 after each, lint 0. **1,949 tests pass, 0 fail,** in the 174 platform files that name a changed file. First load by content: sign-in -799, student Home -816, teacher Home -759 bytes.
+
+**Browser jobs.** On `5ad5b4fbde36` (the base before): `teacher`, `teacher-case-review` and `polish-screens` pass; `pass3-student-journeys` is finishing. On this tree, owed: `polish-screens` again, `teacher-new-view`, `app-urls`, `district-id`, `browser-accessibility-ratchet`, `browser-accessibility-new-teacher-view`, `pass3-secure-screens`, `pass3-student-screens-2`.
+
 ## THE SET OF SIXTEEN on pull request #1013's head `3ddc815015ae`, 25 December, 19:00 UTC
 
 Base tree `5093e2820604`. End tree `5ad5b4fbde36`. Every approved patch of this lane but one, in this order.
