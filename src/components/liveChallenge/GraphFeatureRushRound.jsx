@@ -943,7 +943,7 @@ export default function GraphFeatureRushRound({
   // A system item: its graph's words, and — as it moves on after its last
   // allowed miss — its answer marked on it (every target, found).
   const systemItem = isSystemQuestion(question);
-  const revealingSystem = systemItem && transition?.kind === RUSH_FEEDBACK.AUTO_SKIPPED && transition.questionIndex === question?.questionIndex;
+  const revealingSystem = (systemItem || (globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ && question?.guessRule && !setQuestion)) && transition?.kind === RUSH_FEEDBACK.AUTO_SKIPPED && transition.questionIndex === question?.questionIndex;
   const shownFound = revealingSystem ? (question.targets || []).map((target) => String(target.id)) : session?.found;
   let graphLabel = `${question?.prompt}. Tap the graph, or use the arrow keys and Enter.`;
   if (setQuestion) graphLabel = `${question.prompt}. Tap the graph's arrows and points; or use Page Up and Page Down to step through them, and Enter.`;

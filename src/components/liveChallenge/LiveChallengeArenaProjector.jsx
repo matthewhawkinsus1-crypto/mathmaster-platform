@@ -1051,7 +1051,7 @@ export default function LiveChallengeArenaProjector({
     try { if (document.fullscreenElement) await document.exitFullscreen?.(); } catch { /* CSS viewport remains active */ }
   };
   const stage = room ? clock.stage : null;
-  const presentation = presentationProp || scorePresentation({ scoringStrategyId: room?.scoringStrategyId, questionSet: roomRunsQuestionSets(room), itemPoints: isRushGame(questionSetGameOf(room)) });
+  const presentation = presentationProp || scorePresentation({ scoringStrategyId: room?.scoringStrategyId, questionSet: roomRunsQuestionSets(room), itemPoints: globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ ? isRushGame(questionSetGameOf(room)) || Boolean(room?.lineGraph?.config?.guessRule) : isRushGame(questionSetGameOf(room)) });
   const gameLabel = room ? projectorGameLabel(room) : 'Live Challenge';
   const accent = familyAccent(room);
   const title = room?.title || 'MathMaster Live Challenge';

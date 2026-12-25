@@ -7,11 +7,13 @@ import { GameReportTable } from './GameReportTable.jsx';
 import LiveChallengeArenaProjector from './LiveChallengeArenaProjector.jsx';
 import { toDisplayCode } from '../../utils/teksUtils.js';
 import { ChallengeClockText, ChallengeCountdown, ChallengeShellStyles, ConfirmDialog, StandingsBoard, useLowTime } from './ChallengeShellParts.jsx';
-import { HostControlBar, HostRosterPanel, HostRoundResultsPanel, HostSolutionPanel, NotJoinedLine, StagePill } from './ChallengeHostConsole.jsx';
+import { HostControlBar, HostRosterPanel, HostRoundResultsPanel, HostSolutionPanel, NotJoinedLine, StagePill, StillWorkingLine } from './ChallengeHostConsole.jsx';
 import MathText from '../common/MathText.jsx';
 import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
 import RoundQuestionMaterial from './RoundQuestionMaterial.jsx';
 import { fetchPathCoverage } from '../../platform/path/pathCoverageService.js';
+import { challengeLengthLine } from '../../platform/liveChallenge/challengeLength.js';
+import { NO_CLOCK_LABEL, PACE_LABEL, PACE_SETTING_SECONDS, paceLabelOf, paceOfSetting } from '../../../functions/shared/liveChallengePace.mjs';
 import { summarizeCoverage } from '../../../functions/shared/pathCoverage.mjs';
 import { publicLeaderboard } from '../../../functions/shared/liveChallenge.mjs';
 import { buildChallengeExport, challengeExportFileName } from '../../../functions/shared/liveChallengeExport.mjs';
@@ -313,7 +315,7 @@ function ScoringCompetitionCard({ roundSeconds, speedInfluencePercent, strategyI
       <h3 style={{ margin: '0 0 8px' }}>Scoring &amp; Competition</h3>
       <div style={{ fontWeight: 800 }}>Correctness: up to 1,000 · Speed: up to {preview.maxSpeedBonus} ({preview.speedInfluencePercent}%) · Streak: up to 100 · Comeback after a miss: +150</div>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
-        {preview.examples.map((example) => <span key={example.secondsUsed} style={{ padding: '6px 9px', borderRadius: 999, background: 'var(--mm-surface)' }}>Correct at {example.secondsUsed}s → {example.pointsBeforeStreakComeback.toLocaleString()}</span>)}
+        {!globalThis.__LIVE_CHALLENGE_PACE__ && preview.examples.map((example) => <span key={example.secondsUsed} style={{ padding: '6px 9px', borderRadius: 999, background: 'var(--mm-surface)' }}>Correct at {example.secondsUsed}s → {example.pointsBeforeStreakComeback.toLocaleString()}</span>)}
       </div>
       <p style={{ margin: '10px 0 0', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>{preview.academicCreditNote} Interactive tools may earn partial correctness points as students work.</p>
     </section>
@@ -365,7 +367,7 @@ export default function LiveChallengeTeacher({
   const [roundCount, setRoundCount] = useState(10);
   const [roundSeconds, setRoundSeconds] = useState(45);
   const [timingMode, setTimingMode] = useState('timed');
-  const [roundClosingThreshold, setRoundClosingThreshold] = useState(70);
+  const [roundClosingThreshold, setRoundClosingThreshold] = useState(globalThis.__LIVE_CHALLENGE_PACE__ ? null : 70);
   const [secondChanceMode, setSecondChanceMode] = useState('off');
   const [rushSetup, setRushSetup] = useState(() => defaultRushSetup(courseId));
   const [inequalitySetup, setInequalitySetup] = useState(() => defaultInequalitySetup(courseId));
@@ -671,7 +673,7 @@ export default function LiveChallengeTeacher({
     : []), [players, roundOpen, roundsEndOnTheClock, questionSetRoom, currentRound]);
   const answeredCount = finishedKeys.size;
   const controlBusy = LIFECYCLE_CONTROLS.includes(busy);
-  const presentation = useMemo(() => scorePresentation({ scoringStrategyId, questionSet: questionSetRoom, itemPoints: rushRoom }), [scoringStrategyId, questionSetRoom, rushRoom]);
+  const presentation = useMemo(() => scorePresentation({ scoringStrategyId, questionSet: questionSetRoom, itemPoints: globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ ? rushRoom || Boolean(room?.lineGraph?.config?.guessRule) : rushRoom }), [scoringStrategyId, questionSetRoom, rushRoom]);
   // Player key -> student name, from the roster callable (console only).
   const rosterNameByKey = useMemo(() => new Map((Array.isArray(rosterNames) ? rosterNames : [])
     .filter((entry) => entry?.playerKey && entry?.name)
@@ -899,6 +901,7 @@ export default function LiveChallengeTeacher({
           solverRaceDifficulty,
           roundCount,
           roundSeconds,
+          ...(globalThis.__LIVE_CHALLENGE_PACE__ ? { clockPace: paceOfSetting(roundSeconds) } : {}),
           timingMode,
           roundClosingThreshold,
           // Second Chance belongs to Accuracy First (LC16).
@@ -1193,7 +1196,7 @@ export default function LiveChallengeTeacher({
         <div style={{ display: 'grid', gap: 18 }}>
           <div>
             <h2 style={{ margin: 0 }}>Live Challenge dry run</h2>
-            <p style={{ color: 'var(--mm-text-muted)', maxWidth: 820, lineHeight: 1.55 }}>{courseLabel(courseId)} · {standardCode === 'mixed' ? 'Mixed review' : standardCode} · {questionStyle === 'tools' ? 'Interactive tools only' : questionStyle === 'noTools' ? 'Typed and chosen answers only' : 'Any question'} · {roundCount} rounds · {timingMode === 'pace' ? 'Pace Race · unlimited solving time' : `${roundSeconds}s each`}.</p>
+            <p style={{ color: 'var(--mm-text-muted)', maxWidth: 820, lineHeight: 1.55 }}>{courseLabel(courseId)} · {standardCode === 'mixed' ? 'Mixed review' : standardCode} · {questionStyle === 'tools' ? 'Interactive tools only' : questionStyle === 'noTools' ? 'Typed and chosen answers only' : 'Any question'} · {roundCount} rounds · {globalThis.__LIVE_CHALLENGE_PACE__ ? paceLabelOf({ timingMode, clockPace: paceOfSetting(roundSeconds) }) : timingMode === 'pace' ? 'Pace Race · unlimited solving time' : globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ ? 'time fitted to each question' : `${roundSeconds}s each`}.</p>
           </div>
           {/* The dry run checks the questions; its points are Accuracy First's. */}
           {classicStrategyId !== 'accuracyFirst' && <p data-mm-dry-run-scoring-note="1" style={{ margin: 0, color: 'var(--mm-text-muted)', maxWidth: 820, lineHeight: 1.55 }}>Your game will be scored by {classicScoringOptions(challengeMode).find((option) => option.id === classicStrategyId)?.label}. This dry run is for checking the questions, so the points it shows are Accuracy First&apos;s.</p>}
@@ -1339,8 +1342,26 @@ export default function LiveChallengeTeacher({
                 </Suspense>
               )}
               {!ownSettingsGame && <>
-              <label style={{ fontWeight: 800 }}>Rounds<select value={roundCount} onChange={(event) => setRoundCount(Number(event.target.value))} style={field}>{CLASSIC_SETUP_CHOICES.roundCounts.map((count) => <option key={count} value={count}>{count}</option>)}</select></label>
-              <label style={{ fontWeight: 800, opacity: timingMode === 'pace' ? 0.55 : 1 }}>Time per round
+              {/* Two whole labels, so that nothing of the line stays in a build with the switch off. */}
+              {globalThis.__LIVE_CHALLENGE_PACE__ ? <label style={{ fontWeight: 800 }}>Rounds<select value={roundCount} onChange={(event) => setRoundCount(Number(event.target.value))} style={field}>{CLASSIC_SETUP_CHOICES.roundCounts.map((count) => <option key={count} value={count}>{count}</option>)}</select>
+                <span data-mm-game-length="" style={{ display: 'block', marginTop: 6, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{challengeLengthLine({ roundCount, clockPace: timingMode === 'pace' ? null : paceOfSetting(roundSeconds), courseId, standardCode, solverRace: challengeMode === 'solverRace' ? { focus: solverRaceFocus, difficulty: solverRaceDifficulty } : null })}</span>
+              </label> : <label style={{ fontWeight: 800 }}>Rounds<select value={roundCount} onChange={(event) => setRoundCount(Number(event.target.value))} style={field}>{CLASSIC_SETUP_CHOICES.roundCounts.map((count) => <option key={count} value={count}>{count}</option>)}</select></label>}
+              {globalThis.__LIVE_CHALLENGE_PACE__ ? <label style={{ fontWeight: 800 }}>Pace
+                <select
+                  data-mm-clock-pace=""
+                  value={timingMode === 'pace' ? 'none' : paceOfSetting(roundSeconds)}
+                  onChange={(event) => {
+                    const pace = event.target.value;
+                    setTimingMode(pace === 'none' ? 'pace' : 'timed');
+                    if (pace !== 'none') setRoundSeconds(PACE_SETTING_SECONDS[pace]);
+                  }}
+                  style={field}
+                >
+                  {Object.entries(PACE_LABEL).map(([pace, label]) => <option key={pace} value={pace}>{label}</option>)}
+                  <option value="none">{NO_CLOCK_LABEL}</option>
+                </select>
+                <span style={{ display: 'block', marginTop: 6, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{timingMode === 'pace' ? 'A round ends when everyone has answered. To end one sooner, set the round closing threshold.' : 'Each question gets the time it needs.'}</span>
+              </label> : <label style={{ fontWeight: 800, opacity: timingMode === 'pace' ? 0.55 : 1 }}>Time per round
                 <select
                   value={roundSeconds}
                   disabled={timingMode === 'pace'}
@@ -1350,13 +1371,14 @@ export default function LiveChallengeTeacher({
                 >
                   {CLASSIC_SETUP_CHOICES.roundSeconds.map((seconds) => <option key={seconds} value={seconds}>{seconds} seconds</option>)}
                 </select>
-                {timingMode === 'pace' && <span style={{ display: 'block', marginTop: 6, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Disabled in Pace Race. Students have unlimited solving time until the closing threshold starts the separate closing countdown.</span>}
-              </label>
-              <label style={{ fontWeight: 800 }}>Race clock
+                {globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ && timingMode !== 'pace' ? <span data-mm-careful-clock-help="" style={{ display: 'block', marginTop: 6, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>MathMaster gives each question the time it needs. 45 is the usual time. 60 gives a third more, and 90 gives half as much again.</span>
+                  : timingMode === 'pace' && <span style={{ display: 'block', marginTop: 6, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>Disabled in Pace Race. Students have unlimited solving time until the closing threshold starts the separate closing countdown.</span>}
+              </label>}
+              {!globalThis.__LIVE_CHALLENGE_PACE__ && <label style={{ fontWeight: 800 }}>Race clock
                 <select value={timingMode} onChange={(event) => setTimingMode(event.target.value)} style={field}>
                   <option value="timed">Timed Race</option><option value="pace">Pace Race · unlimited solving time</option>
                 </select>
-              </label>
+              </label>}
               <label style={{ fontWeight: 800 }}>Round closing threshold
                 <select value={roundClosingThreshold ?? 'off'} onChange={(event) => changeClosingThreshold(event.target.value)} style={field}>
                   <option value="off">Off</option>{[60, 70, 80, 90, 100].map((value) => <option key={value} value={value}>{value}%</option>)}
@@ -1523,7 +1545,7 @@ export default function LiveChallengeTeacher({
               {/* A classic round's time is fitted to its question (a one-step
                   question gets less, a multi-step one more); a rush round is
                   exactly this long. */}
-              <div><div style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>{room.timingMode === 'pace' ? 'Timing' : 'Per round'}</div><div style={{ fontSize: 'calc(34 * var(--mm-px))', fontWeight: 1000 }}>{room.timingMode === 'pace' ? 'Pace' : `${questionSetRoom ? '' : '~'}${room.roundSeconds}s`}</div>{room.timingMode !== 'pace' && !questionSetRoom && <div style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 700 }}>fitted to each question</div>}</div>
+              <div><div style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>{globalThis.__LIVE_CHALLENGE_PACE__ && !questionSetRoom ? 'Pace' : room.timingMode === 'pace' ? 'Timing' : 'Per round'}</div><div style={{ fontSize: 'calc(34 * var(--mm-px))', fontWeight: 1000 }}>{globalThis.__LIVE_CHALLENGE_PACE__ && !questionSetRoom ? paceLabelOf(room) : room.timingMode === 'pace' ? 'Pace' : globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ && !questionSetRoom ? 'Fitted' : `${questionSetRoom ? '' : '~'}${room.roundSeconds}s`}</div>{room.timingMode !== 'pace' && !questionSetRoom && <div style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 700 }}>{globalThis.__LIVE_CHALLENGE_PACE__ ? 'time fitted to each question' : globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ ? 'to each question' : 'fitted to each question'}</div>}</div>
               <div><div style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>Scoring</div><div style={{ fontSize: 'calc(22 * var(--mm-px))', fontWeight: 1000, marginTop: 6 }}>{presentation.placementPoints ? 'Grand Prix' : presentation.strategyId === 'correctCount' ? 'Correct Count' : 'Points'}</div></div>
             </div>
             <div style={{ color: 'var(--mm-primary-text)', lineHeight: 1.5 }}>
@@ -1531,7 +1553,7 @@ export default function LiveChallengeTeacher({
             </div>
             {rushRoom && <div style={{ color: 'var(--mm-text)', fontWeight: 800 }}>{rushGameWords(room).game} · {rushSettingsLine(room)}</div>}
             {lineRoom && <div style={{ color: 'var(--mm-text)', fontWeight: 800 }}>Graph the Line · {lineSettingsLine(room)}</div>}
-            {!questionSetRoom && <div style={{ color: 'var(--mm-text)', fontWeight: 800 }}>{room.timingMode === 'pace' ? 'Pace Race' : 'Timed Race'} · Closing {room.roundClosingThreshold == null ? 'Off' : `at ${room.roundClosingThreshold}%`} · Second Chance {room.secondChanceMode === 'off' ? 'Off' : 'Automatic'}{room.solverRaceDifficulty === 'ramp' ? ' · Ramp difficulty' : ''}</div>}
+            {!questionSetRoom && <div style={{ color: 'var(--mm-text)', fontWeight: 800 }}>{globalThis.__LIVE_CHALLENGE_PACE__ ? paceLabelOf(room) : room.timingMode === 'pace' ? 'Pace Race' : 'Timed Race'} · Closing {room.roundClosingThreshold == null ? 'Off' : `at ${room.roundClosingThreshold}%`} · Second Chance {room.secondChanceMode === 'off' ? 'Off' : 'Automatic'}{room.solverRaceDifficulty === 'ramp' ? ' · Ramp difficulty' : ''}</div>}
             {rewardLines.length > 0 && <div style={{ color: 'var(--mm-text)' }}><strong>Rewards:</strong> {rewardLines.join(' · ')}</div>}
             <HostControlBar action={primaryAction} busy={busy} controlBusy={controlBusy} onPrimary={runPrimaryAction} />
           </section>
@@ -1544,7 +1566,7 @@ export default function LiveChallengeTeacher({
         <>
           {!questionSetRoom && stage !== CHALLENGE_STAGE.ROUND_RESULTS && (
             <section style={{ ...panel, padding: 12, display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
-              <span style={{ fontWeight: 800 }}>{room.roundCount} scheduled rounds · {room.timingMode === 'pace' ? 'Pace Race' : 'Timed Race'} · Second Chance {room.secondChanceMode === 'off' ? 'Off' : 'Automatic'}</span>
+              <span style={{ fontWeight: 800 }}>{room.roundCount} scheduled rounds · {globalThis.__LIVE_CHALLENGE_PACE__ ? paceLabelOf(room) : room.timingMode === 'pace' ? 'Pace Race' : 'Timed Race'} · Second Chance {room.secondChanceMode === 'off' ? 'Off' : 'Automatic'}</span>
               <label style={{ marginLeft: 'auto', fontWeight: 800 }}>Round closing threshold
                 <select value={room.roundClosingThreshold ?? 'off'} disabled={busy === 'threshold'} onChange={(event) => changeClosingThreshold(event.target.value)} style={{ ...field, width: 'auto', display: 'inline-block', margin: '0 0 0 8px' }}>
                   <option value="off">Off</option>{[60, 70, 80, 90, 100].map((value) => <option key={value} value={value}>{value}%</option>)}
@@ -1567,7 +1589,12 @@ export default function LiveChallengeTeacher({
             </>
           )}
           <section style={{ ...panel, padding: 14 }}>
-            <HostControlBar action={roundAction} busy={busy} controlBusy={controlBusy} onPrimary={runPrimaryAction} secondary={secondaryControls} />
+            {globalThis.__LIVE_CHALLENGE_PACE__ ? (
+              <>
+                <StillWorkingLine room={room} stage={stage} roster={roster} />
+                <HostControlBar action={roundAction} busy={busy} controlBusy={controlBusy} onPrimary={runPrimaryAction} secondary={secondaryControls} />
+              </>
+            ) : <HostControlBar action={roundAction} busy={busy} controlBusy={controlBusy} onPrimary={runPrimaryAction} secondary={secondaryControls} />}
           </section>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 16, alignItems: 'start' }}>
             {stage !== CHALLENGE_STAGE.ROUND_RESULTS && (

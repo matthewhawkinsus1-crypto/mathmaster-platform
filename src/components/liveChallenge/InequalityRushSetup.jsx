@@ -111,7 +111,9 @@ export default function InequalityRushSetup({ setup, onChange, classSize = 0, on
         {setup.scoringStrategyId === 'grandPrix' ? (
           <>
             <div style={{ fontWeight: 800 }}>
-              Each round ranks students by inequalities graphed (a wrong answer costs 1/20 of one), then accuracy, then who finished first.
+              {globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__
+                ? 'Each round ranks students by inequalities graphed (two tries, the second worth half, one try for an answer button, and nothing is ever taken off), then accuracy, then who finished first.'
+                : 'Each round ranks students by inequalities graphed (a wrong answer costs 1/20 of one), then accuracy, then who finished first.'}
               {classSize ? ` With ${Math.max(2, classSize)} players:` : ' With 24 players:'}
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
@@ -124,7 +126,7 @@ export default function InequalityRushSetup({ setup, onChange, classSize = 0, on
             <p style={{ margin: '8px 0 0', fontSize: 'calc(13 * var(--mm-px))' }}>A student who graphs nothing in a round earns nothing for it; ties share a place.</p>
           </>
         ) : (
-          <div style={{ fontWeight: 800 }}>One point per inequality graphed, added up over every round. Ties are broken by accuracy.</div>
+          <div style={{ fontWeight: 800 }}>{globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ ? 'Two points for each tap an answer takes, one on the second try, added up over every round. Nothing is ever taken off. Ties are broken by accuracy.' : 'One point per inequality graphed, added up over every round. Ties are broken by accuracy.'}</div>
         )}
       </section>
 

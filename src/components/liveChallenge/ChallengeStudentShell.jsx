@@ -114,7 +114,7 @@ export function StudentLobbyCard({ room, alias, joining = false, playerCount = 0
       <p style={{ margin: '8px 0 0', color: '#b8c4ef' }}>
         {lobbyGameWords(room)}
         {rounds ? ` · ${rounds} round${rounds === 1 ? '' : 's'}` : ''}
-        {room?.timingMode === 'pace' ? ' · Pace Race' : room?.roundSeconds ? ` · ${rush ? '' : 'about '}${room.roundSeconds}s each` : ''}
+        {room?.timingMode === 'pace' ? globalThis.__LIVE_CHALLENGE_PACE__ ? ' · No clock' : ' · Pace Race' : globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ && !rush && room?.roundSeconds ? ' · each question has its own time' : room?.roundSeconds ? ` · ${rush ? '' : 'about '}${room.roundSeconds}s each` : ''}
       </p>
       {rewards.length > 0 && <p style={{ margin: '10px 0 0', color: '#ffd23f', fontWeight: 900 }}>🏆 {rewards.join(' · ')}</p>}
       <div className="mm-gp-tagline" style={{ marginTop: 20, fontSize: 'clamp(calc(13 * var(--mm-px)), calc(3.4vw * var(--mm-text-scale, 1)), calc(17 * var(--mm-px)))' }}>

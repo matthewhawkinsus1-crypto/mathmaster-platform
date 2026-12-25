@@ -133,6 +133,19 @@ export const normalizeRoundSeconds = (value) => clamp(
   MAX_ROUND_SECONDS,
 );
 
+/**
+ * The length of the round that is open, for scoring its speed: the seconds it
+ * was opened with (activeRoundSeconds, written only by the server). A round
+ * whose clock came from its question may run past MAX_ROUND_SECONDS, which
+ * bounds the teacher's setting, so its own length is never cut to it.
+ */
+export const openedRoundSeconds = (room = {}) => {
+  const opened = Math.round(Number(room?.activeRoundSeconds));
+  return opened > MAX_ROUND_SECONDS && Number.isFinite(opened)
+    ? opened
+    : normalizeRoundSeconds(room?.activeRoundSeconds || room?.roundSeconds);
+};
+
 export const canonicalChallengeStandard = (value) => {
   const raw = String(value || '').trim();
   if (!raw || raw.toLowerCase() === 'mixed') return 'mixed';

@@ -828,7 +828,7 @@ async function studentDeletionMark() {
 let liveChallengeEngineModules = null;
 async function liveChallengeEngine() {
   if (!liveChallengeEngineModules) {
-    const [lifecycle, timer, modes, scoring, responses, results, rewardRules, experience, standings, solutionReveal, accommodations, difficulty, privacy, recognitions, playerSummary, lineReveal, serverSweep, lineEvidence] = await Promise.all([
+    const [lifecycle, timer, modes, scoring, responses, results, rewardRules, experience, standings, solutionReveal, accommodations, difficulty, privacy, recognitions, playerSummary, lineReveal, serverSweep, lineEvidence, switches, roundTiming, guessing, pace] = await Promise.all([
       import("./shared/liveChallengeLifecycle.mjs"),
       import("./shared/liveChallengeTimer.mjs"),
       import("./shared/liveChallengeModes.mjs"),
@@ -851,9 +851,16 @@ async function liveChallengeEngine() {
       // A Graph the Line game's first tries, counted onto each standing at the
       // finish, and its own mastery evidence (behind the owner's switch).
       import("./shared/lineGraphEvidence.mjs"),
+      // A round's clock from its question (LC-2), behind its switch.
+      import("./shared/liveChallengeSwitches.mjs"),
+      import("./shared/liveChallengeRoundTiming.mjs"),
+      // Guessing does not pay (LC-4), behind its switch.
+      import("./shared/liveChallengeFairGuessing.mjs"),
+      // A pace in place of seconds (LC-2, step 3), behind its switch.
+      import("./shared/liveChallengePace.mjs"),
     ]);
     liveChallengeEngineModules = {
-      lifecycle, timer, modes, scoring, responses, results, rewardRules, experience, standings, solutionReveal, accommodations, difficulty, privacy, recognitions, playerSummary, lineReveal, serverSweep, lineEvidence,
+      lifecycle, timer, modes, scoring, responses, results, rewardRules, experience, standings, solutionReveal, accommodations, difficulty, privacy, recognitions, playerSummary, lineReveal, serverSweep, lineEvidence, switches, roundTiming, guessing, pace,
     };
   }
   return liveChallengeEngineModules;

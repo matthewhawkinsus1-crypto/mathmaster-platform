@@ -289,6 +289,12 @@ export const provisionalRoundFor = (room = {}, nowMs = Date.now()) => (
   deriveMatchState(room || {}, nowMs) === MATCH_STATE.ROUND_ACTIVE ? integerOr(room?.currentRound, null) : null
 );
 
+/** A No clock round with no closing countdown running: it stays open until everyone answers or its teacher ends it. */
+export const roundHasNoClock = (room = {}) => room?.timingMode === 'pace' && !timerFromRoom(room || {}).endsAtMs;
+export const NO_CLOCK_HOST_HINT = 'No clock: this round stays open until everyone has answered, or until you press End Round Now.';
+/** What a student who has answered reads while a No clock round goes on. */
+export const NO_CLOCK_WAITING = 'The class is still working, and this round has no clock. The results show when everyone has answered, or when your teacher ends the round.';
+
 /**
  * When the host should close the open round, or null.
  *
@@ -376,6 +382,11 @@ export const hostPrimaryAction = ({
             ? 'Everyone has finished. Results are coming up.'
             : 'The round ends when time runs out or everyone has finished. Results show automatically.',
         });
+      }
+      // No clock, and no closing countdown running: nothing ends the round but
+      // the class or its teacher, so the host is told which.
+      if (globalThis.__LIVE_CHALLENGE_PACE__ && roundHasNoClock(room) && Number(finishedCount) < Number(joinedCount)) {
+        return Object.freeze({ command: null, label: null, disabled: true, hint: NO_CLOCK_HOST_HINT });
       }
       return Object.freeze({
         command: null,

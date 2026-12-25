@@ -52,6 +52,7 @@ import {
   questionSetRoundOutcome,
   questionSpecsFromReceipts,
 } from './liveChallengeResponses.mjs';
+import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_PACE_SHOWN } from './liveChallengeSwitches.mjs';
 import { RANK_DIRECTION, normalizeRankingSpec } from './liveChallengeRanking.mjs';
 import { PLACEMENT_CURVE, SCORING_STRATEGY_ID, getScoringStrategy, isRegisteredScoringStrategy } from './liveChallengeScoring.mjs';
 import { canonicalSolverRaceDifficulty, canonicalSolverRaceFocus } from './solverRace.mjs';
@@ -135,7 +136,8 @@ const MISS_PENALTY_UNITS = SCORE_UNIT / 20;
 /** Completed work minus the miss penalty, never below zero. Exact. */
 export const questionSetWorkScore = (summary = {}) => {
   const units = Number.isInteger(summary.scoreUnits) ? summary.scoreUnits : Math.round((Number(summary.scoreTotal) || 0) * SCORE_UNIT);
-  const misses = Math.max(0, Math.floor(Number(summary.incorrectAttempts) || 0));
+  // Nothing is taken off where the round's attempts say so (LC-4).
+  const misses = globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ !== false && summary.missesFree ? 0 : Math.max(0, Math.floor(Number(summary.incorrectAttempts) || 0));
   return Math.max(0, units - misses * MISS_PENALTY_UNITS) / SCORE_UNIT;
 };
 
@@ -226,10 +228,15 @@ const DEFAULT_ROUND_LIMITS = Object.freeze({
  * the console and for the class memory that fills it in again
  * (liveChallengeClassMemory.mjs), so a remembered game always shows as a
  * choice the console has.
+ *
+ * While a round's clock comes from its question (LIVE_CHALLENGE_CAREFUL_CLOCK),
+ * 45 is the usual clock and nothing shorter changes it (liveChallengeRoundTiming.mjs
+ * clockTimesCarefulFor), so the two choices that would do nothing are not offered.
  */
 export const CLASSIC_SETUP_CHOICES = Object.freeze({
   roundCounts: Object.freeze([5, 8, 10, 12, 15, 20]),
-  roundSeconds: Object.freeze([20, 30, 45, 60, 90]),
+  // With a pace, the settings that stand for Quick, Regular and More time (liveChallengePace.mjs).
+  roundSeconds: (globalThis.__LIVE_CHALLENGE_PACE__ ?? LIVE_CHALLENGE_PACE_SHOWN) ? Object.freeze([30, 45, 90]) : (globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ ?? LIVE_CHALLENGE_CAREFUL_CLOCK) ? Object.freeze([45, 60, 90]) : Object.freeze([20, 30, 45, 60, 90]),
 });
 
 const normalizeRoundLimits = (id, raw) => {

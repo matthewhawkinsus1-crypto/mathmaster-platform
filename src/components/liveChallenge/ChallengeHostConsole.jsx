@@ -1,4 +1,4 @@
-import { HOST_COMMAND } from '../../platform/liveChallenge/challengeShellModel.js';
+import { CHALLENGE_STAGE, HOST_COMMAND, roomRunsQuestionSets, roundHasNoClock } from '../../platform/liveChallenge/challengeShellModel.js';
 import { PRESENCE } from '../../platform/liveChallenge/challengePresenceModel.js';
 import { SOLUTION_STATE, answerSummaryLabel, solutionStateMessage, solutionTitle } from '../../platform/liveChallenge/challengeSolutionModel.js';
 import MathText from '../common/MathText.jsx';
@@ -171,6 +171,24 @@ export function NotJoinedLine({ roster }) {
   return (
     <p style={{ margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>
       <strong style={{ color: 'var(--mm-text-strong)' }}>Not joined yet:</strong> {names.slice(0, 12).join(', ')}{names.length > 12 ? ` and ${names.length - 12} more` : ''}
+    </p>
+  );
+}
+
+/**
+ * A No clock round, beside End Round Now: who the class is waiting for, by
+ * name, so the teacher never guesses whether to end it. A student the server
+ * has not heard from lately says so. On the console only, as the roster is.
+ * Nothing in a round with a clock: the clock ends that one.
+ */
+export function StillWorkingLine({ room, stage, roster }) {
+  if (![CHALLENGE_STAGE.ROUND_ACTIVE, CHALLENGE_STAGE.ROUND_PAUSED].includes(stage) || roomRunsQuestionSets(room) || !roundHasNoClock(room)) return null;
+  const waiting = (roster?.entries || []).filter((entry) => entry.presence.state !== PRESENCE.NOT_JOINED && !entry.finishedRound);
+  if (!waiting.length) return null;
+  const names = waiting.slice(0, 12).map((entry) => (entry.presence.state === PRESENCE.NO_SIGNAL ? `${entry.name} (no signal)` : entry.name));
+  return (
+    <p data-mm-still-working={waiting.length} style={{ margin: '0 0 10px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>
+      <strong style={{ color: 'var(--mm-text-strong)' }}>Still working ({waiting.length}):</strong> {names.join(', ')}{waiting.length > 12 ? ` and ${waiting.length - 12} more` : ''}
     </p>
   );
 }

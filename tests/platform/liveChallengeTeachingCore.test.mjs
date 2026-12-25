@@ -177,8 +177,10 @@ test('no DOK-3 question under a 45-second timer; DOK 4 never in a timed round', 
 
 test('the candidate filter applies the timing rule on the server', () => {
   const loader = regionOf(server, 'async function loadChallengeCandidates(');
-  // Judged against the round the question would actually run, not the baseline.
-  assert.match(loader, /difficulty\.fitsTimedRound\(question, \{\s*roundSeconds: challenge\.complexityAdjustedRoundSeconds\(\{ baselineSeconds: roundSeconds, question \}\),\s*timingMode,\s*\}\)/);
+  // Judged against the round the question would actually run, not the baseline:
+  // its own clock while that switch is on, the adjusted baseline while it is off
+  // (liveChallengeCarefulClock.test.mjs runs both over the whole bank).
+  assert.match(loader, /difficulty\.fitsTimedRound\(question, \{\s*roundSeconds: switches\.carefulClockOn\(\)\s*\? roundTiming\.carefulClockSecondsFor\(\{ question, settingSeconds: roundSeconds, timingMode \}\)\s*: challenge\.complexityAdjustedRoundSeconds\(\{ baselineSeconds: roundSeconds, question \}\),\s*timingMode,\s*\}\)/);
   const create = regionOf(server, 'exports.createLiveChallenge = onCall');
   assert.match(create, /\.plan\(\{\s*db, courseId, standardCode, modeConfig, roundCount: requestedRoundCount, roundSeconds, timingMode,/);
 });
@@ -321,7 +323,10 @@ test('the DOK rule judges the round a question would really run, and the opening
   assert.equal(timedRoundSecondsFor({ question: { dok: 2 }, adjustedSeconds: 50 }), 50);
   assert.equal(timedRoundSecondsFor({ question: shallow, adjustedSeconds: 50, timingMode: 'pace' }), 50);
   const opening = regionOf(server, 'async function prepareLiveChallengeRoundOpening(');
-  assert.match(opening, /const roundSeconds = difficulty\.timedRoundSecondsFor\(\{/);
+  assert.match(opening, /const roundSeconds = switches\.carefulClockOn\(\)\s*\? roundTiming\.carefulClockSecondsFor\(\{[^}]*\}\)\s*: difficulty\.timedRoundSecondsFor\(\{/);
+  // The question's own clock keeps the same floor.
+  const { carefulClockSecondsFor } = await import('../../functions/shared/liveChallengeRoundTiming.mjs');
+  assert.equal(carefulClockSecondsFor({ question: shallow }), DOK3_MIN_ROUND_SECONDS);
 });
 
 test('an extended-time student is scored for speed against their own round', () => {

@@ -1,0 +1,6 @@
+[
+{"key":"1d0a73d5dc675f10","at":"+139,2","box":"c","what":"follows the rule a room was made with, which only LIVE_CHALLENGE_FAIR_GUESSING (off) writes; no room made on main has it, so nothing changes. A stamped round takes nothing off for a miss. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+{"key":"2ba63ff93f4109b4","at":"+55","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+{"key":"6617c604e75e8c37","at":"+238,2","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+{"key":"f20188f709c6988a","at":"+231,4","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: off, the setup offers main's five times; on, 45, 60 and 90. Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
+]
