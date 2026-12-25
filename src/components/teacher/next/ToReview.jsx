@@ -243,6 +243,7 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
             needsAttention={needsAttention}
             supportEvents={studentSupportEvents}
             sessionSummaries={sessions.summaries}
+            sessionsRead={sessions.status === 'ready'}
             classId={classRecord.classId}
             classPeriod={classRecord.period || null}
             nowValue={nowValue}
