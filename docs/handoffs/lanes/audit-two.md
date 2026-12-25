@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On `1d0c8fcc1c88`:** question screen, QUESTION-HEADING-NOT-TOOL-NAME `57be727a2641…`, tree `413d4dd1cc72` (rows 65, 68, 123) | **TAKE WITH CHANGES**, three; then once the owner says yes (N1). The app code is right for students. **Two of main's own browser checks go red with it, and the lane did not name them** |
+| **On `1d0c8fcc1c88`:** question screen, STEP-WORDS-ABOUT-THE-MATH `6588776577e6…`, tree `62c49917e7d3` (rows 69, 101) | **TAKE WITH CHANGES**, one; then once the owner says yes (N43). **Two of main's own platform tests go red with it, not named** |
 | **On the third set `1d0c8fcc1c88`:** question screen, SET-OF-ELEVEN `ffce9dddcbb5…`, tree `5df24bbbb7d5`; SET-OF-FIFTEEN `6b4cad6aa25c…`, tree `aa3f15cc7ce9`; LOADING-THE-TOOL alone `65a0b4bef456…`, tree `95a7a2f97e33` | **CONFIRMED**, records only. The eleven: **TAKE**, once polish-screens is green on this tree. The fifteen: TAKE, once its jobs are green and the owner has answered on the four. LOADING-THE-TOOL is inside both: take it alone only if neither goes in. Replaces `7a7205889ec4` and `83136ce69e2b` |
 | **The base is now `1d0c8fcc1c88`** (the third set, #1015), tree `8ef06aa10ad9` | Of what I took and is not in it, **all applies unchanged but the question screen's eleven and fifteen**, where one ledger file clashes. The lost-work fix is in it, line for line. Row 417 still needs its cut. Trees below |
 | **On `a76f6c2ec6d0`:** survey lane, BLANK-SUBMIT-INEQUALITY-REWRITE `95e9757c70fc…`, tree `64515304585b` (`05f380424b0b` on `28507a816231`) | **TAKE**, once CI's own browser job is green. The rule is the one the owner said yes to (Q522). I found no real work it calls blank |
@@ -292,6 +294,39 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - Every code and test line of LOADING-THE-TOOL is in both sets. It is for a case where neither set goes in.
 - Own tests on this base: the eleven 98, the fifteen 173, LOADING-THE-TOOL 27, 0 fail. Of the app files these sets change, the base moved only `QuestionEngine.jsx`, by 11 lines: the lost-work fix.
 - **Not run:** any browser on these trees. The lane runs polish-screens again on the eleven.
+
+## Two sets of student words, 25 December, 23:10 UTC: TAKE WITH CHANGES, both
+
+**Covers:** `claude/lane-polish-fixes-question-screen`, on `1d0c8fcc1c88`: QUESTION-HEADING-NOT-TOOL-NAME sha256 `57be727a2641d11a8772c1e8492b993d77ae07fb8b4db37386a0826bfb78b933`, tree `413d4dd1cc72`; STEP-WORDS-ABOUT-THE-MATH `6588776577e603f7c73833dbe2d1f5e7f7f3559beeba833ff54dbd3c49898976`, tree `62c49917e7d3`. My trees, the lane's. Ledger 0 on each. First load by content, each: 0, 0, 0.
+
+Both change words that main's own checks read. An edited check must be named up front; the lane named two and there are six. It said it had not run main's own copies.
+
+### QUESTION-HEADING-NOT-TOOL-NAME
+
+**How it knows it is in a question: I could not break it.** The mark is set in one place, around every tool `QuestionEngine` draws. The teacher's preview and preflight, My Math Path and its simulator, Recovery, Live Challenge, the secure Test and the demo all draw their questions through `QuestionEngine`. The steps of a composed question are drawn outside the mark, but the two tools they use are headed with a task, which stays. This part I read in the code; in the browser I ran the lane's case and its other edited one: 15 of 15.
+
+**What must change:**
+1. `tests/browser/radicalWorkshop.mjs:98` waits for the words "Radical Workshop" inside a question, and stops. **Red with the patch, green on the base.** Wait for the heading instead: `page.locator('.mathmaster-tool-shell-header').getByRole('heading', { name: 'Your work', exact: true })`. Tried: all nine journeys pass.
+2. `tests/browser/algebraicSystems3x3.mjs:387` counts the tag "Algebraic Systems (3×3 Substitution / Elimination)", which goes with the name. **Red with the patch** ("did not route to the 3×3 substitution workspace"), **green on the base.** Count `.mathmaster-reduction-workflow h3` with the text "3×3 substitution steps" instead: that heading is drawn only by that workspace, so the check is stricter than before. Tried: both 3×3 journeys pass.
+3. The note says a teacher's Math Tools keep every name and tag. Not so for Answer Formats: its four tags ("Multiselect", "Drop-down", "Drag and drop", "Table") are taken out of the source, so they go there too. Say so in the note and to the owner, or keep them for Math Tools.
+
+Main's own copy of `graphScenarioVisualMatchBoard.test.mjs` is red with the patch at the one line the lane named, and at no other. 1,294 platform tests in the files that name what it touches, with the lane's edits: 0 fail.
+
+### STEP-WORDS-ABOUT-THE-MATH
+
+The five lines say what the student did, and the waiting line no longer stands on a closed question. No step, mark or saved work changes.
+
+**What must change:** two of main's own tests hold the old words and are red with the patch (950 pass, 2 fail):
+- `tests/platform/multiRelationVisualPolishV5.test.mjs:49-50` becomes one line: `assert.match(src, /Every side is divided\. Use Simplify when you are ready\./);`
+- `tests/platform/multiRelationFoundation.test.mjs:371` becomes `assert.match(src, /You did the same thing to every side of \$\{branchCount\} branches\. Use Simplify when you are ready\./);`
+
+Each still holds what it held: that simplifying is left to the student, and that the branches are said. Tried: 38 of 38.
+
+### Landing
+
+Each goes on the base alone, and the two together (`8292dbe75975`). STEP-WORDS does not go on after the set of eleven, nor QUESTION-HEADING after the set of fifteen: ledger files clash. The one that lands later needs a cut.
+
+**Not run:** the lanes' jobs; STEP-WORDS in a browser; every CI browser job. I searched all browser checks for the names and tags that go and found these two.
 
 ## What I took, on the third set, 25 December, 22:50 UTC
 
