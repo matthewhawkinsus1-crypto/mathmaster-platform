@@ -4,6 +4,33 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 25 Dec 15:48 UTC: student screens' nine on main `bbd2fce5a9fd`
+
+Branch `claude/lane-polish-student-screens`, commit `d1f246d872f8`, `slice-patches/student-screens/on-bbd2fce5/`, in number order.
+
+- **01 to 03, end tree `018b28b2705a`: TAKE** (approved, Q347), once `polish-screens` is green on that tree.
+- **04 to 09, end tree `f7863db3efda`: TAKE once the owner says yes,** and once `polish-screens` is green on that tree.
+
+| | sha256 | Tree | Against the cut I passed |
+| --- | --- | --- | --- |
+| 01 ROW-24 | `8f0e85e6a60a` | `cd56f9eca670` | new cut: code, tests, note, ledger keys, boxes and reasons the same |
+| 02 ROW-246 | `ba2384362427` | `fc8ef4b641fe` | same file |
+| 03 INTERVAL | `b56985893d5c` | `018b28b2705a` | same file |
+| 04 ROW-235 | `81375b6e1672` | `ee19d3dfd140` | same file |
+| 05 ROW-266 | `74e09b6e5537` | `9a5983a075be` | same file |
+| 06 ROW-210 | `8890af027824` | `232050eabcfb` | same file |
+| 07 F57 | `48d8d8abd227` | `45082c2d549e` | same file |
+| 08 BLANK-POWER | `b198799a048a` | `4db14d859921` | new cut: the same, as 01 |
+| 09 REWARDS | `714d5f27a9a7` | `f7863db3efda` | new cut: the same, as 01 |
+
+**Ran:** the ledger at each step, and from main over each whole set in one step: 0. Order test and own tests: 23 of 23 at 03, 96 of 96 at 09. With the fix taken out, 01's and 08's own tests go red. Behind the sealed rig `ea9fbd901`, in CI's fonts, on `f7863db3efda`: `submitAndFinishJourneys` exit 0, 63 checks; `findWorkJourneys` exit 0, 68 checks; no call reached outside.
+
+**09 in dark, as asked:** main's new dark colours reach the waiting button. Measured in the page: 7.77:1 dark, 5.44:1 light, not faded.
+
+**Not run by me:** `polish-screens` (the lane is running it), any browser check on `018b28b2705a` itself, the other patches' browser checks on this main, any full suite.
+
+**Small:** the notes and ledger reasons of the approved three may still say they wait for the owner's yes, as 01's do. That is behind the decisions page, not ahead of it, so it stops nothing.
+
 ### 25 Dec 15:35 UTC: do they still go on main `bbd2fce5a9fd`? (apply only)
 
 Whether each patch applies alone, and whether main already holds its lines. No ledger, order test, own test or browser job was run here. The lists of 24 Dec below hold on this main, with two changes:
