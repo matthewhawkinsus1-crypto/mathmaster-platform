@@ -2,6 +2,38 @@
 
 Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher view, made-up demo school only. Newest entry on top.
 
+## 2026-12-25 22:15 UTC: the audit's word is TAKE on sets 3, 4 and 5; one check in set 5 is stricter
+
+- **Worksheet audit, final word: TAKE** for set 3 `88b99b7bf7be`, set 4 `33dcfb36421a` and set 5 `5c295ff00109`, on the owner's yes, and all five sets as ONE pull request. Its runs on `58aff8bf5d98`: 7 browser jobs, 85 of 86 commands. The one red, `testInClassJourneys` in `app-urls`, is the base's own and green on the integrator's `a76f6c2ec6d0`.
+- **Its note on `toolSeen` is taken up:** the check stayed green if the whole page was emptied while a tool loads. It watches the tools' list now. With that fault planted it fails at both sizes; with the patch it passes, light and dark, 1366 and 390. **Only that test file changed**, no app code. The audit has not read this new cut.
+- **Its other note stands:** patch 14's buttons outside Review / Edit Setup are held by no test.
+
+| File in `slice-patches/walk-new-teacher-view/on-second-set/` | sha256 |
+| --- | --- |
+| `SET-5-AFTER-SETS-1-TO-4.patch`, replaces `5c295ff00109` | `79505f177588f7a477ebf826ec17d108ee9ec18aa4385fda004ac9c4ef11ea09` |
+| **`ALL-FIVE-SETS.patch`**, the whole in one file | `43186a04dbb2587fa650a6fb357c42c1fcd58de231cf2b21a50238af72b00434` |
+
+End tree on `92c7fee40ce2`: `5359ad02384c`. On `a76f6c2ec6d0` the whole applies unchanged: tree `2d2cb81b7bc4`. Ledger from `92c7fee40ce2` over the whole: exit 0. CI's jobs were not run again for the changed check, and nothing was run on `a76f6c2ec6d0` but the apply.
+
+**Which question each patch waits for:**
+
+| Patch | Question |
+| --- | --- |
+| 1-TAB-IN-SIGHT | none |
+| 2-READS-FROM-THE-LEFT | W1, answered yes |
+| 3-WORDS-THAT-LEAD-SOMEWHERE | W2, answered yes |
+| 4-CLASSES-IN-PERIOD-ORDER | W3 |
+| 5-SETUP-AND-WEEKLY-PATH-FIT | W4 |
+| 6-QUESTION-LIBRARY-PLAIN-WORDS | W5 |
+| 7-PANEL-LEFT-AND-RENAME | W6 |
+| 8-TABLES-ON-A-PHONE | W7 |
+| 9-QUESTION-EDITOR-LEFT | W8 |
+| 10-LESSON-CARD-WORDS | W9 |
+| 11-STUDENT-ACCOUNT-TAB | W10 |
+| 12-MASTERY-AND-NAMES-ON-A-PHONE | W11 |
+| 13-MATH-TOOL-ON-SCREEN | W12 |
+| 14-OWN-BUTTONS | W13 |
+
 ## 2026-12-25 21:53 UTC: two more CI jobs and the build pass on all five sets
 
 On the end tree `58aff8bf5d98`: `pass3-student-journeys` and `teams-family-emails` pass (2 of 2 jobs). `npm run build` exit 0, first-load within baseline. **Not run:** the other browser jobs.

@@ -392,7 +392,7 @@ index 2e1a8fd9dda6ad459b0389a3400a27d1d278da86..a03a70ce88cde4d8ac416df4b2a269da
  .mm-notices__buttons { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
  .mm-notices__button { padding: 9px 12px; border: 1px solid var(--mm-border); border-radius: 8px; background: var(--mm-surface); color: var(--mm-text); font-weight: 800; cursor: pointer; }
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index c507171968df00f6da45b108eab512972239814d..96b167c90ec9ffa787628293bd30c114ddb1552f 100644
+index f87f2ec69d16f1e0a828879b2612d9ad52c27009..0c7a1920b639f964af8c68e16f1a8fc4f30cb1aa 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 @@ -30,6 +30,7 @@ const VIEWPORTS = (process.env.VIEWPORTS || '1366x768,390x844').split(',').map((
@@ -403,7 +403,7 @@ index c507171968df00f6da45b108eab512972239814d..96b167c90ec9ffa787628293bd30c114
  const IN_CLASS = BASE.replace(/\?.*/, '?reset=1&gradeExport=scale&fullClass=1&p3StartMin=20');
  const TEKS_LESSON = path.resolve(here, '../../../docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json');
  const SWITCH_KEY = 'mathmaster:newTeacherView:harness-teacher-uid';
-@@ -270,6 +271,31 @@ const JOURNEYS = [
+@@ -279,6 +280,31 @@ const JOURNEYS = [
      }
      await done('tool-seen');
    }],

@@ -509,7 +509,7 @@ index aae32d907b60e42784acda502cbfb31b2f9982de..f7d52c3b5ae34ca1f5945b89a003d5c8
 +  return true;
 +};
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index ad1a5cb5c6e2cbf20df7d07f5e3cc5ae8b78b2cd..96b167c90ec9ffa787628293bd30c114ddb1552f 100644
+index ad1a5cb5c6e2cbf20df7d07f5e3cc5ae8b78b2cd..0c7a1920b639f964af8c68e16f1a8fc4f30cb1aa 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 @@ -30,6 +30,7 @@ const VIEWPORTS = (process.env.VIEWPORTS || '1366x768,390x844').split(',').map((
@@ -520,13 +520,21 @@ index ad1a5cb5c6e2cbf20df7d07f5e3cc5ae8b78b2cd..96b167c90ec9ffa787628293bd30c114
  const IN_CLASS = BASE.replace(/\?.*/, '?reset=1&gradeExport=scale&fullClass=1&p3StartMin=20');
  const TEKS_LESSON = path.resolve(here, '../../../docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json');
  const SWITCH_KEY = 'mathmaster:newTeacherView:harness-teacher-uid';
-@@ -257,6 +258,44 @@ const JOURNEYS = [
+@@ -257,6 +258,53 @@ const JOURNEYS = [
        }
      }
    }],
 +  ['toolSeen', 'Math Tools: the tool that was chosen is on the screen, and the page does not jump away', async (page, done) => {
 +    await place(page, 'setup');
 +    await tab(page, 'Math Tools');
++    await page.locator('.mm-tools-lab-list').waitFor({ timeout: WAIT });
++    // The list stays while a tool is fetched: taken away even for a moment, the page is emptied and falls to its top.
++    await page.evaluate(() => {
++      const list = document.querySelector('.mm-tools-lab-list');
++      window.__toolsListLeft = false;
++      new MutationObserver(() => { if (!list.isConnected || !list.checkVisibility()) window.__toolsListLeft = true; })
++        .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
++    });
 +    // One near the top of the list and one at its foot; none of them opens itself over the whole screen at this size.
 +    for (const name of ['Systems Workspace', 'Solution Review']) {
 +      await page.locator('.mm-tools-lab-list').getByRole('button', { name, exact: true }).click();
@@ -534,6 +542,7 @@ index ad1a5cb5c6e2cbf20df7d07f5e3cc5ae8b78b2cd..96b167c90ec9ffa787628293bd30c114
 +      await page.waitForTimeout(400);
 +      const top = (await page.locator('.mm-tools-lab-tool').boundingBox()).y;
 +      if (top < 0 || top > page.viewportSize().height - 200) throw new Error(`${name}: the tool starts at ${Math.round(top)}`);
++      if (await page.evaluate(() => window.__toolsListLeft)) throw new Error(`${name}: the list was taken away while the tool was fetched`);
 +    }
 +    await done('tool-seen');
 +  }],

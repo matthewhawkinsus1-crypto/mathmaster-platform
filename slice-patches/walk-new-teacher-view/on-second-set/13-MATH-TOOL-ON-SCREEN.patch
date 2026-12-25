@@ -116,16 +116,24 @@ index aae32d907b60e42784acda502cbfb31b2f9982de..f7d52c3b5ae34ca1f5945b89a003d5c8
 +  return true;
 +};
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index ad1a5cb5c6e2cbf20df7d07f5e3cc5ae8b78b2cd..c507171968df00f6da45b108eab512972239814d 100644
+index ad1a5cb5c6e2cbf20df7d07f5e3cc5ae8b78b2cd..f87f2ec69d16f1e0a828879b2612d9ad52c27009 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -257,6 +257,19 @@ const JOURNEYS = [
+@@ -257,6 +257,28 @@ const JOURNEYS = [
        }
      }
    }],
 +  ['toolSeen', 'Math Tools: the tool that was chosen is on the screen, and the page does not jump away', async (page, done) => {
 +    await place(page, 'setup');
 +    await tab(page, 'Math Tools');
++    await page.locator('.mm-tools-lab-list').waitFor({ timeout: WAIT });
++    // The list stays while a tool is fetched: taken away even for a moment, the page is emptied and falls to its top.
++    await page.evaluate(() => {
++      const list = document.querySelector('.mm-tools-lab-list');
++      window.__toolsListLeft = false;
++      new MutationObserver(() => { if (!list.isConnected || !list.checkVisibility()) window.__toolsListLeft = true; })
++        .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
++    });
 +    // One near the top of the list and one at its foot; none of them opens itself over the whole screen at this size.
 +    for (const name of ['Systems Workspace', 'Solution Review']) {
 +      await page.locator('.mm-tools-lab-list').getByRole('button', { name, exact: true }).click();
@@ -133,6 +141,7 @@ index ad1a5cb5c6e2cbf20df7d07f5e3cc5ae8b78b2cd..c507171968df00f6da45b108eab51297
 +      await page.waitForTimeout(400);
 +      const top = (await page.locator('.mm-tools-lab-tool').boundingBox()).y;
 +      if (top < 0 || top > page.viewportSize().height - 200) throw new Error(`${name}: the tool starts at ${Math.round(top)}`);
++      if (await page.evaluate(() => window.__toolsListLeft)) throw new Error(`${name}: the list was taken away while the tool was fetched`);
 +    }
 +    await done('tool-seen');
 +  }],
