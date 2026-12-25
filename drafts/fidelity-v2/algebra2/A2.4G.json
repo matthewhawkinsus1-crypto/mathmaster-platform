@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.4G:v2-substitute-both-candidates",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -135,7 +135,7 @@
           "difficultyBand": 4,
           "taskType": "procedural",
           "representation": "symbolic",
-          "prompt": "Squaring $\\sqrt{4x{{C|term}}}=2x-{{twoK}}$ produces candidates $x={{u}}$ and $x={{v}}$. Substitute BOTH into the ORIGINAL scaled equation, compare both sides, and identify the extraneous candidate.",
+          "prompt": "Squaring $\\sqrt{4x{{C|term}}}=2x{{negTwoK|term}}$ produces candidates $x={{u}}$ and $x={{v}}$. Substitute BOTH into the ORIGINAL scaled equation, compare both sides, and identify the extraneous candidate.",
           "responseFields": [
             {
               "id": "u-lhs",
@@ -238,7 +238,8 @@
               "negTwoD": "-2*d",
               "vp": "d+1",
               "twoVp": "2*(d+1)",
-              "neg_k": "-k"
+              "neg_k": "-k",
+              "negTwoK": "-2*k"
             }
           }
         }

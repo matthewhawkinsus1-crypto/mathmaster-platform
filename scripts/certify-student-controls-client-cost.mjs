@@ -43,6 +43,7 @@
 //
 // `--students 30,60` (the default) chooses the class sizes.
 import './lib/operatorLoadGuard.mjs';
+import { ROOT_ADMIN_EMAIL } from '../tests/support/standInAdministrator.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -70,7 +71,6 @@ import { DAY, bytes, costLesson, legacyControls, withControls } from './lib/stud
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
-const { ROOT_ADMIN_EMAIL } = require(path.join(here, '../functions/shared/rolePolicyIdentity.cjs'));
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run this through firebase emulators:exec — never against a real project.');
 const [host, port] = process.env.FIRESTORE_EMULATOR_HOST.split(':');
 const projectId = process.env.GCLOUD_PROJECT;
@@ -84,7 +84,7 @@ const classSizes = argValue('--students', '30,60').split(',').map(Number).filter
 const rules = await readFile(path.join(here, '../firestore.rules'), 'utf8');
 
 const NOW = Date.now();
-const TEACHER = 'client.cost.teacher@desotoisd.org';
+const TEACHER = 'client.cost.teacher@example.com';
 const STRIP_CONFIRMATION = 'STRIP SHARED COPIES';
 const rootRequest = (data) => ({
   auth: { uid: 'client-cost-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } },

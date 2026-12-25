@@ -10,12 +10,17 @@
  * read is recorded: the answer, every document added or changed (with the
  * sha256 of its data), and the database reads and writes the functions made
  * (callableIsolation/touchCounter.mjs). Run-to-run values (Firestore's own
- * ids, UUIDs, times) are replaced (answerFormKeyFixture.mjs normalized).
+ * ids, UUIDs, times) are replaced (answerFormKeyFixture.mjs normalized), and
+ * the administrator's address is recorded as whose it is, not as the address.
  *
  * answerFormKeyServerUnchanged.expected.json is this file's record made on
  * the tree BEFORE the check (5deed0ef9, the pair's head), with
  * ANSWER_FORM_UNCHANGED_WRITE=1; on this tree the record must be the same,
  * byte for byte. Synthetic identities only.
+ *
+ * The record was made again when the administrator's address became a role in
+ * it: on the code that compared an address and on the code that compares a
+ * fingerprint, the same byte for byte.
  *
  * WHEN THE STORED LESSON IS CORRECTED, make the record again, and make it
  * twice: with this folder and the corrected lesson on the code before the
@@ -46,7 +51,7 @@ let teacher;
 let administrator;
 const record = {};
 
-const callers = () => ({ teacher: teacher?.uid, administrator: administrator?.uid });
+const callers = () => ({ teacher: teacher?.uid, administrator: administrator?.uid, administratorAddress: ROOT_ADMIN_EMAIL });
 const removeAccounts = () => Promise.all(EMAILS.map((email) => adminAuth.getUserByEmail(email).then((user) => adminAuth.deleteUser(user.uid), () => null)));
 
 /** What `run` answered, wrote and read. */

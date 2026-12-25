@@ -14,7 +14,6 @@
 
 import { zonedInstant, zonedParts } from '../../../functions/shared/instructionalCalendar.mjs';
 import { BULK_ACTION, BULK_ACTION_LABEL } from '../../../functions/shared/testCycleBulk.mjs';
-import { isRootAdminEmail } from '../../../functions/shared/rolePolicy.mjs';
 import { SCHOOL_TIME_ZONE } from '../../../functions/shared/sectionDeadline.mjs';
 import { validateExcusedQuestions } from '../../../functions/shared/testCycleReducedItems.mjs';
 
@@ -334,14 +333,14 @@ export const validateManualGrade = ({ grade, note }) => {
  * that do not have the Test yet, and the students who are not on its table.
  * The server checks both again; this only keeps the list honest.
  */
-export const audienceCandidates = ({ classes = [], students = [], audienceClassIds = [], rows = [], teacherEmail = '' } = {}) => {
+export const audienceCandidates = ({ classes = [], students = [], audienceClassIds = [], rows = [], teacherEmail = '', canAdminister = false } = {}) => {
   const assigned = new Set(list(audienceClassIds).map(clean));
   const me = clean(teacherEmail).toLowerCase();
   const onTable = new Set(list(rows).map((row) => clean(row?.studentId)));
   // The server lets the root administrator add any class (teacherOwnedClassIds
   // returns "all of them"), so the list must not hide the classes they are
   // not teacher of record for.
-  const mine = (entry) => !me || isRootAdminEmail(me) || clean(entry?.teacherOfRecord).toLowerCase() === me;
+  const mine = (entry) => !me || canAdminister || clean(entry?.teacherOfRecord).toLowerCase() === me;
   const byId = new Map(list(classes).map((entry) => [clean(entry?.classId || entry?.id), entry]));
   const classLabel = (classId) => {
     const entry = byId.get(clean(classId));

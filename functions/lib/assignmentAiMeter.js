@@ -24,17 +24,20 @@ async function assignmentAiReserveMicros(promptCharacters) {
   return inputTokens * LARGE_MODEL_MICROS.inputPerToken + assignmentAi.MAX_OUTPUT_TOKENS * LARGE_MODEL_MICROS.outputPerToken;
 }
 /** Settles a reservation to what the provider says it used (nothing when there is no usage). A settle that fails never replaces the answer or the real error. */
-async function settleAssignmentAiSpend({ db, stamp, spend, usage, model, outcome }) {
+async function settleAssignmentAiSpend({ db, stamp, spend, usage, model, outcome, costMicros = null }) {
   const { costMicrosOf } = await aiPolicy();
   const tokensIn = Number(usage?.inputTokens) || 0;
   const tokensOut = Number(usage?.outputTokens) || 0;
+  // Anthropic's own prices and its cache are counted where it is called (lib/anthropicModel.js); the others by the planning price.
+  const tokensCached = Number(usage?.cachedTokens) || 0;
+  const actualMicros = Number.isSafeInteger(costMicros) ? costMicros : costMicrosOf({ tokensIn, tokensOut });
   // Tried twice. If both fail the reservation stays held against the month (its amount is in the month's reservedMicros; the ledger line is
   // missing, so the district's spend page would show it as held, not spent): the log names it so an operator can clear it. The request's own
   // answer or error is never replaced by this.
   for (let attempt = 1; attempt <= 2; attempt += 1) {
     try {
       // eslint-disable-next-line no-await-in-loop
-      await settleAiSpend({ db, stamp, reservation: spend, actualMicros: costMicrosOf({ tokensIn, tokensOut }), outcome, tier: "large", tokensIn, tokensOut });
+      await settleAiSpend({ db, stamp, reservation: spend, actualMicros, outcome, tier: "large", tokensIn, tokensOut, tokensCached });
       return;
     } catch (error) {
       if (error?.name === "AiSpendError" && error.code === "failed-precondition") return; // already settled: nothing is held

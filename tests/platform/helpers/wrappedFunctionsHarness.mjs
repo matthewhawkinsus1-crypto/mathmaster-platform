@@ -23,6 +23,8 @@ import crypto from 'node:crypto';
 import Module, { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+// No test reaches the outside world, in a run of this file alone as well as in the suite.
+import '../../../scripts/lib/testNetworkGuard.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const functionsRoot = path.join(repoRoot, 'functions');
@@ -156,7 +158,8 @@ const shared = requireWithStandIns(path.join(functionsRoot, 'lib/districtRequest
 
 /** Loads functions/<file> as written, wrapped or not (options: requireWithStandIns). Returns its exports. */
 export function loadFunctionsModule(file, { wrapped, realFieldValue = false, standIns = {} }) {
-  for (const key of Object.keys(Module._cache)) if (ownModule(key)) delete Module._cache[key];
+  // The administrator's identity stays as the test set it (tests/support/standInAdministrator.mjs).
+  for (const key of Object.keys(Module._cache)) if (ownModule(key) && !key.endsWith('rolePolicyIdentity.cjs')) delete Module._cache[key];
   const options = { wrapped, realFieldValue, standIns };
   const loaded = requireWithStandIns(path.join(functionsRoot, file), options);
   loadedWith.set(loaded, options);

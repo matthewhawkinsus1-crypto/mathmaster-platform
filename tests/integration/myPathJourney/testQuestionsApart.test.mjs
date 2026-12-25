@@ -14,6 +14,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { db, emptyProject, fns } from './journeyHarness.mjs';
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const require = createRequire(import.meta.url);
@@ -23,7 +24,6 @@ assert.ok(
   'FIRESTORE_EMULATOR_HOST must be set — run this through firebase emulators:exec, never against a real project.',
 );
 
-const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/lib/auth.js'));
 const { compilePathRecordForStorage } = require(path.join(repo, 'functions/lib/pathFirestoreShape.js'));
 const bank = db.collection('pathQuestionBank');
 

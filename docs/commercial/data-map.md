@@ -6,7 +6,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 
 ## Summary
 
-- **171 collections** in all: **157 belong to a district** and **14 belong to the platform**.
+- **172 collections** in all: **157 belong to a district** and **15 belong to the platform**.
 - **110 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 107; student work or activity in 34; grades, scores or points in 52; messages or free-text notes in 19.
 - **No platform collection holds a student's personal data.** A test fails if that stops being true.
 - A district's collections are what a district export contains and what a district deletion removes. The platform's are in neither. See [data-export-and-deletion.md](data-export-and-deletion.md).
@@ -77,7 +77,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 | `familyMessages` | One message to a student's family queued for the browser extension to send through SchoolStatus, with its sending history. Record id: hash of message key + sequence number. | name, ID, messages | student name and district SIS id; teacher email; linked discipline incident ids; message body | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `familyOutreachSettings` | One teacher's "Message a family" settings: the name they sign with and their tutoring times. Record id: teacher email. | none | teacher email and signature name | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `gradeTransferSnapshots` | An immutable copy of one grade export to the district SIS (TEAMS): per-student grades, withheld students and upload confirmation. Record id: transfer id (client-generated). | name, ID, grades | district SIS student id; student name on withheld rows; teacher uid and email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
-| `grades` | One student's roster row and gradebook: name, district id, class, teacher, grades and activity per assignment, and support profile. Record id: student id (district SIS number for most accounts). | name, ID, work, grades | district SIS id; Google user id/name/email; assigned teacher email; accommodation/support profile projection; account status | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+| `grades` | One student's roster row and gradebook: name, district id, class (with when they joined it, the classes they were in before, and when their sign-in was off), teacher, grades and activity per assignment, and support profile. Record id: student id (district SIS number for most accounts). | name, ID, work, grades | district SIS id; Google user id/name/email; assigned teacher email; accommodation/support profile projection; account status | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `grades/accommodationAdjustments` | An audited correction to a student's workload on one assignment after an accommodation was applied retroactively. Record id: event id. | ID, grades, messages | accommodation/IEP support info, including a short source description the teacher types; acting teacher uid and email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `grades/assignmentOverrideEvents` | One entry in the history of a student's assignment controls (extensions, reopenings): who changed what, before and after. Record id: event id. | ID | granting teacher identity; may hold verbatim migrated per-student data | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `grades/attemptSignals` | A note from the student's device about how one attempt on one question went (kind of signal, attempt number, supports used). Record id: derived from assignment id + question index (+ signal). | ID, work | teacher dismissal fields | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
@@ -182,7 +182,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 
 The `settings` collection is mostly a district's: its documents `assignmentFolders`, `classPacing`, `classSchedule`, `courseProfiles`, `gradingPeriods`, `skillOverrides`, `weeklyPathGoals` are the district's own. Its document `aiKillSwitch`, `serverGrading` is the platform's and is in no district's export or deletion.
 
-## The platform's collections (14)
+## The platform's collections (15)
 
 The same for every district. Never part of a district's export or deletion.
 
@@ -202,6 +202,7 @@ The same for every district. Never part of a district's export or deletion.
 | `platformHealthDaily` | One day's crash and health counters for the whole deployment. | Crash and health counters for the whole deployment. | none | no person; counters may be broken down by question or question family depending on the reporting mode | Kept 30 days, then deleted automatically (prunePlatformHealth). |
 | `platformHealthReporters` | A per-day rate-limit record for one signed-in account that sent crash reports. | Who may report platform health. | none | pseudonymous: a one-way hash of the reporter's uid, which for a student embeds the student id | Kept 2 days, then deleted automatically (prunePlatformHealth). |
 | `platformMigrations` | The resumable state of one one-time data migration or sweep (cursor, counts, done flag). | Markers of one-time data migrations of the whole deployment. | none | administrator ids and emails of who ran, confirmed or retired a migration; a sweep’s cursor is one exam session’s id | The platform's own. Not part of any district's export or deletion. |
+| `secureTestQuestions` | One question written for a secure Test, with its answer key and grading metadata. No client reads it. | The secure Test questions: content, the same for every district, as the shared question bank is. | none | uid of the administrator who imported it | The platform's own. Not part of any district's export or deletion. |
 
 ## What is stored outside the database
 

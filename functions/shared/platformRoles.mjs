@@ -51,7 +51,7 @@ export const roleSwitches = () => switchesForTest || ROLE_SWITCHES;
  * THE PLATFORM'S ADMINISTRATORS, by address. Empty as shipped: the
  * company-owned account is added when the owner has created it (Q1; step 4).
  *
- * Today's administrator address (ROOT_ADMIN_EMAIL) is deliberately NOT here.
+ * Today's administrator (rolePolicyIdentity.cjs) is deliberately NOT here.
  * That account teaches in its district and carries its district's label,
  * and a platform account carries neither. It keeps admin and rootAdmin until
  * step 5. And `isRootAdminEmail` never reads this list: `isAuthorizedTeacher`

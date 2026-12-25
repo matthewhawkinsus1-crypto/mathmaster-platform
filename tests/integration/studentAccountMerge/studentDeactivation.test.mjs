@@ -14,6 +14,7 @@
 // address. The directory still names the old one. She also has an ID-and-PIN account. She is deactivated, then
 // reactivated.
 
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -40,7 +41,6 @@ let fns;
 let db;
 let auth;
 let authLib;
-let ROOT_ADMIN_EMAIL;
 
 const rootRequest = (data) => ({
   auth: { uid: 'uid-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } },
@@ -56,7 +56,6 @@ before(async () => {
   db = fromFunctions('firebase-admin').firestore();
   auth = fromFunctions('firebase-admin/auth').getAuth();
   authLib = require(path.join(repo, 'functions/lib/auth.js'));
-  ({ ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs')));
 });
 
 after(async () => {
@@ -88,7 +87,15 @@ test('a Google account found by its address after the accounts were lost: turned
   assert.notEqual(pin.tokensValidAfterTime, pinBefore.tokensValidAfterTime, 'its sessions ended');
   assert.equal((await db.collection(authLib.DIRECTORY_COLLECTION).doc(EMAIL).get()).data().uid, OLD_UID, 'the directory row is not rewritten');
 
-  const on = await setStatus(true);
+  const offSince = (await db.collection('grades').doc(STUDENT).get()).data().deactivatedAt;
+  await setStatus(false); // a second press while it is off keeps the first day
+  // Two presses at once keep one time away (Q475).
+  const [on] = await Promise.all([setStatus(true), setStatus(true)]);
+  const backOn = (await db.collection('grades').doc(STUDENT).get()).data();
+  assert.equal(backOn.signInOff.length, 1);
+  assert.ok(backOn.signInOff[0].from.isEqual(offSince), 'from the day it was first turned off');
+  assert.ok(backOn.signInOff[0].to.toMillis() >= offSince.toMillis(), 'to the time it was turned on');
+  assert.equal(backOn.deactivatedAt, null);
   assert.equal(on.status, 'active');
   assert.deepEqual(on.accountsNotChanged, []);
   assert.equal((await auth.getUser(NEW_UID)).disabled, false, 'reactivation turns on what deactivation turned off');

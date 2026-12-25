@@ -16,6 +16,7 @@
 //   - a run that is cut off is finished with resume, and reaches nothing it
 //     did not plan at the start.
 
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -24,7 +25,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { DEFAULT_PURGE_AFTER_END_DAYS, districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
 import { canonicalJson, exportDistrictData, sha256 } from '../../scripts/lib/districtExport.mjs';

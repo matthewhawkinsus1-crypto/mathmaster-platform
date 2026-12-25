@@ -170,7 +170,7 @@ const PolicyEditor = ({ policy, busy, onSave, onCancel }) => {
   );
 };
 
-export const TestCycleControls = ({ assignment, classId = null, students = [], classes = [], teacherEmail = '', onPreview = null, defaultOpen = true }) => {
+export const TestCycleControls = ({ assignment, classId = null, students = [], classes = [], teacherEmail = '', canAdminister = false, onPreview = null, defaultOpen = true }) => {
   const assignmentId = assignment?.id || null;
   const [open, setOpen] = useState(defaultOpen);
   // Students ticked for a class-wide action; none ticked means everyone.
@@ -773,6 +773,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
               students={students}
               rows={rows}
               teacherEmail={teacherEmail}
+              canAdminister={canAdminister}
               busy={busy}
               nameOf={nameOf}
               result={audienceResult}

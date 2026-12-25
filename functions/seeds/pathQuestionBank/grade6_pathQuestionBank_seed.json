@@ -2985,7 +2985,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.3D:gen-mixed-integers",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -3026,17 +3026,26 @@
           "a": {
             "type": "int",
             "min": -20,
-            "max": 20
+            "max": 20,
+            "exclude": [
+              0
+            ]
           },
           "b": {
             "type": "int",
             "min": -20,
-            "max": 20
+            "max": 20,
+            "exclude": [
+              0
+            ]
           },
           "c": {
             "type": "int",
             "min": -20,
-            "max": 20
+            "max": 20,
+            "exclude": [
+              0
+            ]
           }
         },
         "derived": {
@@ -9073,7 +9082,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.7C:gen-reverse-factor",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -9095,9 +9104,9 @@
           "expected": "{{a}}(x+{{b}})",
           "accepted": [
             "(x+{{b}}){{a}}",
-            "(x+{{b}})*{{a}}",
-            "{{a}}({{b}}+x)"
-          ]
+            "(x+{{b}})*{{a}}"
+          ],
+          "equivalence": "factoredForm"
         }
       ],
       "solutionReview": {
@@ -9281,7 +9290,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.7D:gen-factor-gcf",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -9303,9 +9312,9 @@
           "expected": "{{a}}({{xcoef|coef}}x+{{b}})",
           "accepted": [
             "({{xcoef|coef}}x+{{b}}){{a}}",
-            "({{xcoef|coef}}x+{{b}})*{{a}}",
-            "{{a}}({{b}}+{{xcoef|coef}}x)"
-          ]
+            "({{xcoef|coef}}x+{{b}})*{{a}}"
+          ],
+          "equivalence": "factoredForm"
         }
       ],
       "solutionReview": {

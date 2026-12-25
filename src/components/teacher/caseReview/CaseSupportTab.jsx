@@ -42,7 +42,7 @@ export default function CaseSupportTab({ model, onOpenSupportReport = null }) {
               <tbody>
                 {summary.supports.map((support) => (
                   <tr key={support.supportId}>
-                    <td>{support.label}</td>
+                    <td>{support.label}{support.providedNote && <div className="cr-note" data-provided-words>{support.providedNote}</div>}</td>
                     <td><SupportClassificationTag supportId={support.supportId} classification={support.classification} /></td>
                     <td>{support.configured ? 'Yes' : 'No'}</td>
                     <td className="cr-num">{support.measurable.includes('available') ? support.assignmentsAvailable : 'n/a'}</td>

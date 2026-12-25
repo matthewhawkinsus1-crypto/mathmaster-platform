@@ -11293,7 +11293,7 @@ mk('A.2D', 'value-after-an-increase', {
 });
 
 mk('A.2D', 'constant-taken-upside-down', {
-  familyVersion: 3,
+  familyVersion: 4,
   courseId: 'algebra1',
   difficultyBand: 3, dok: 3, taskType: 'errorAnalysis', representation: 'verbal',
   prompt: 'For a variation through $({{x1}}, {{y1}})$ a student writes $y = \\frac{{{x1}}}{{{y1}}}x$. What is wrong?',
@@ -11309,7 +11309,7 @@ mk('A.2D', 'constant-taken-upside-down', {
     { label: 'The constant is $y$ divided by $x$, which is ${{k}}$, so the rule is $y = {{k}}x$.', correct: true },
     { label: 'Nothing is wrong, since both given numbers appear in the rule.', error: 'usedGivenValue' },
     { label: 'The rule needs a constant added on the end as well.', error: 'partialTotal' },
-    { label: 'The constant is right, but the two letters should be swapped.', error: 'ratioReversed' },
+    { label: 'The constant is right, but it should be added to $x$, not multiplied.', error: 'ratioReversed' },
   ],
   reasoning: ['Put $x = {{x1}}$ into the wrong rule. It does not give ${{y1}}$, so the rule misses the point.', 'The constant must be ${{y1}} \\div {{x1}} = {{k}}$.'],
   answerSummary: { headline: 'The constant of variation is $y \\div x$, in that order.', text: 'The rule should be $y = {{k}}x$.' },

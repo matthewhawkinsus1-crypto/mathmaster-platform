@@ -12,6 +12,7 @@
  * An in-memory Firestore stand-in that counts reads and writes. Synthetic
  * identities only.
  */
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import test from 'node:test';
@@ -21,7 +22,6 @@ import { documentDb, loadFunctionsModule, runOnce } from './helpers/wrappedFunct
 
 const require = createRequire(import.meta.url);
 const { createPlatformHealthService } = require('../../functions/lib/platformHealth.js');
-const { ROOT_ADMIN_EMAIL } = require('../../functions/shared/rolePolicyIdentity.cjs');
 
 class HttpsError extends Error {
   constructor(code, message) { super(message); this.code = code; }
@@ -271,14 +271,14 @@ test('the callables are wired: reporting needs a sign-in only, managing needs th
   // Reporting: any signed-in account, whatever its role, and nothing else asked of it.
   const report = { v: 1, buckets: [bucket()] };
   assert.equal((await run('reportClientCrashes', { data: report })).outcome.failed.code, 'unauthenticated');
-  for (const auth of [signedIn('s-1', { role: 'student' }), signedIn('t-1', { role: 'teacher', email: 'teacher@desotoisd.org' }), signedIn('x-1')]) {
+  for (const auth of [signedIn('s-1', { role: 'student' }), signedIn('t-1', { role: 'teacher', email: 'teacher@example.com' }), signedIn('x-1')]) {
     // eslint-disable-next-line no-await-in-loop
     const reported = await run('reportClientCrashes', { data: report, auth });
     assert.deepEqual(reported.outcome, { answered: { mode: 'family', accepted: 1 } }, auth.uid);
     assert.ok(paths(reported.after).includes('platformHealthDaily/2026-12-04'), 'the report went to the service');
   }
   // Managing: the root administrator only, refused before anything is read or written.
-  for (const auth of [undefined, signedIn('t-1', { role: 'teacher', email: 'teacher@desotoisd.org' }), signedIn('t-2', { role: 'teacher', email: ROOT_ADMIN_EMAIL })]) {
+  for (const auth of [undefined, signedIn('t-1', { role: 'teacher', email: 'teacher@example.com' }), signedIn('t-2', { role: 'teacher', email: ROOT_ADMIN_EMAIL })]) {
     // eslint-disable-next-line no-await-in-loop
     const refused = await run('managePlatformHealthReporting', { data: { action: 'purge' }, ...(auth ? { auth } : {}) });
     assert.match(refused.outcome.failed.code, /^(unauthenticated|permission-denied)$/);

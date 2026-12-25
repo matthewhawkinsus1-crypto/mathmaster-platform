@@ -1,4 +1,4 @@
-import { nearlyEqual, parseNumericAnswer } from '../shared/toolMath.mjs';
+import { decimalTolerance, nearlyEqual, parseNumericAnswer } from '../shared/toolMath.mjs';
 import { UNANSWERED } from '../shared/judgmentChoices.mjs';
 import { simplifiedPolynomialTerms, readTypedPolynomial, monomialSignature } from '../../simplifiedPolynomialForm.mjs';
 
@@ -290,7 +290,7 @@ export const parseCoefficientList = (text) => {
 
 /** Two coefficient lists name the same polynomial term by term, in order. */
 export const sameCoefficientList = (actual = [], expected = [], tolerance = 0.01) => actual.length === expected.length
-  && actual.every((value, index) => nearlyEqual(value, expected[index], tolerance));
+  && actual.every((value, index) => nearlyEqual(value, expected[index], decimalTolerance(expected[index], tolerance)));
 
 /** The zero the graph-connection view asks about: the authored one, else the first root. */
 export const graphConnectionTargetEntry = (roots = [], targetRoot) => {

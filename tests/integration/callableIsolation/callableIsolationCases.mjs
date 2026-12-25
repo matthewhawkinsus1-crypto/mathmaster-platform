@@ -410,6 +410,7 @@ export const CALLABLES = Object.freeze({
   rebuildPathCoverage: { module: 'mathPathFunctions.js', ...noRecordId('Rebuilds the platform\'s bank coverage (the root administrator); takes course names only.') },
   diagnosePathSkill: { module: 'mathPathFunctions.js', ...noRecordId('Reports the platform bank\'s coverage of a skill (the root administrator); takes a skill key.') },
   withdrawQuestionFromPathBank: { module: 'mathPathFunctions.js', ...noRecordId('Takes a platform bank document\'s id (one bank for every district), not a district\'s record; the root administrator\'s since the owner approved it (2026-12-11; it was open to any teacher).') },
+  removeTestQuestionsFromPathBank: { module: 'mathPathFunctions.js', ...noRecordId('Takes the secure Tests\' questions out of the platform\'s bank (the root administrator); takes a count only.') },
   hydrateAssignmentCcmr: { module: 'mathPathFunctions.js', ...noRecordId('Takes an assignment OBJECT the caller is editing, not an id; ranks bundled practice items for it.') },
   promoteQuestionToPathBank: { module: 'mathPathFunctions.js', ...noRecordId('Retired: refuses every caller (failed-precondition, assignment-path-promotion-retired).') },
 

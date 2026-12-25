@@ -470,6 +470,8 @@ export const CI_AREAS = {
     'tests/browser/lmrProcess*',
     'tests/browser/warmupReopenDraft*',
     'tests/browser/familyPinContainment*',
+    // Polish row 665: its own page, served by the teacher harness (job polish-screens).
+    'tests/browser/matrixStudentPanel*',
     'tests/browser/feedbackTeaches*',
     'tests/browser/workedExamplePlayer*',
     // Every question of every lesson renders (its own job): the driver and its
@@ -511,6 +513,8 @@ export const CI_AREAS = {
     'package.json',
     'package-lock.json',
     'firebase.json',
+    // Polish row 659: its own page, served by the teacher harness (job polish-screens).
+    'tests/browser/caseTimelineClosedDays*',
   ],
   'systems-substitution-browser': [
     'src/tools/systemsWorkspace/**',

@@ -6,12 +6,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 
 import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
 import { CALLERS, CURRENT, dumpStore, modulesOf } from './helpers/wrappedFunctionsProof.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { costMicrosOf, monthDocId } from '../../functions/shared/aiLessonImportPolicy.mjs';
 
+const { assignmentAiReserveMicros } = createRequire(new URL('../../functions/index.js', import.meta.url))('./lib/assignmentAiMeter.js');
 const NOW = Date.parse('2026-12-04T15:00:00.000Z');
 const USAGE = { inputTokens: 5000, outputTokens: 800, totalTokens: 5800 };
 let sent = 0;
@@ -89,6 +91,11 @@ test('turned on, it is held against the district\'s month and settled to what wa
   assert.deepEqual([run.after[MONTH].reservedMicros, run.after[MONTH].settledMicros], [0, costMicrosOf({ tokensIn: 5000, tokensOut: 800 })]);
   assert.equal(run.lines.length, 1);
   assert.deepEqual([run.lines[0].part, run.lines[0].outcome, run.lines[0].district, run.lines[0].teacherUid], ['authoring', 'ok', CURRENT, CALLERS.teacher.uid]);
+  assert.equal(run.lines[0].reservedMicros, await assignmentAiReserveMicros(PROMPT.length), 'the whole of what it can cost is held');
+  // A district nobody has set a budget for is counted, not refused, however much it has used.
+  const unset = await call({ ...ON, [MONTH]: { district: CURRENT, reservedMicros: 0, settledMicros: 1e12 } });
+  assert.equal(unset.failed, undefined, unset.failed?.message);
+  assert.equal(sent, 1);
   const tight = await call({ ...ON, [`aiUsageBudgets/${CURRENT}`]: { monthlyBudgetMicros: 1000 } });
   assert.equal(tight.failed.code, 'resource-exhausted');
   assert.match(tight.failed.message, /budget for the month is used up/);
@@ -131,4 +138,10 @@ test('Pre-Flight offers no Honors build button, and says in plain words what a t
   // The routes the note names are still there, outside any AI gate.
   assert.match(modal, /onClick=\{copyHonorsDepthRepairRequest\}/);
   assert.match(modal, /onClick=\{pasteHonorsDepthResult\}/);
+});
+
+test('the amount held is the right amount, worked out by hand', async () => {
+  // 3,000 letters are 1,000 tokens, plus 3,000 for the fixed instructions, at 3 millionths of a dollar: 12,000.
+  // The longest answer is 30,000 tokens at 15 millionths: 450,000. Together 462,000, which is 46.2 cents.
+  assert.equal(await assignmentAiReserveMicros(3000), 462_000);
 });

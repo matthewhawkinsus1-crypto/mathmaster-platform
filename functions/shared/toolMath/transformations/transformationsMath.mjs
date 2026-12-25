@@ -1,4 +1,4 @@
-import { evaluateFunctionSpec, nearlyEqual, parseNumericAnswer, round } from '../shared/toolMath.mjs';
+import { decimalTolerance, evaluateFunctionSpec, nearlyEqual, parseNumericAnswer, round } from '../shared/toolMath.mjs';
 
 export const TRANSFORMATION_FAMILIES = [
   'linear', 'quadratic', 'absolute', 'cubic', 'cubeRoot',
@@ -162,6 +162,9 @@ const equivalentParameters = (student, target) => {
   return null;
 };
 
+// Within `tolerance` of the key, or a twentieth of it where that is less.
+const near = (value, key, tolerance) => nearlyEqual(value, key, decimalTolerance(key, tolerance));
+
 /** The student's a, b, h, k (b defaults to 1) rewritten in the target's form, or null. */
 const rewrittenForTarget = (student, target) => {
   if (!TRANSFORMATION_FAMILIES.includes(target?.type)) return null;
@@ -179,7 +182,7 @@ const rewrittenForTarget = (student, target) => {
  */
 export const sameTransformedFunction = (student = {}, target = {}, tolerance = 1e-6) => {
   const pair = rewrittenForTarget(student, target);
-  return Boolean(pair) && ['a', 'b', 'h', 'k'].every((key) => nearlyEqual(pair.rewritten[key], pair.own[key], tolerance));
+  return Boolean(pair) && ['a', 'b', 'h', 'k'].every((key) => near(pair.rewritten[key], pair.own[key], tolerance));
 };
 
 /*
@@ -189,7 +192,7 @@ export const sameTransformedFunction = (student = {}, target = {}, tolerance = 1
  * the student was shown, and it does not single out the question's own set.
  */
 export const transformationParameterScore = (student = {}, target = {}, tolerance = 1e-6) => {
-  const ownChecks = ['a', 'b', 'h', 'k'].map((key) => nearlyEqual(Number(student[key] ?? (key === 'b' ? 1 : undefined)), Number(target[key] ?? (key === 'b' ? 1 : undefined)), tolerance));
+  const ownChecks = ['a', 'b', 'h', 'k'].map((key) => near(Number(student[key] ?? (key === 'b' ? 1 : undefined)), Number(target[key] ?? (key === 'b' ? 1 : undefined)), tolerance));
   const checks = ownChecks.every(Boolean) || !sameTransformedFunction(student, target, tolerance) ? ownChecks : ownChecks.map(() => true);
   return { checks, score: checks.filter(Boolean).length / checks.length, isCorrect: checks.every(Boolean) };
 };
@@ -241,15 +244,15 @@ export const descriptionDrawsSameFunction = (description, target = {}, tolerance
   if (!pair) return false;
   const { rewritten, own } = pair;
   return Math.sign(rewritten.a) === Math.sign(own.a) && Math.sign(rewritten.b) === Math.sign(own.b)
-    && nearlyEqual(Math.abs(rewritten.a), Math.abs(own.a), tolerance)
-    && nearlyEqual(1 / Math.abs(rewritten.b), 1 / Math.abs(own.b), tolerance)
-    && nearlyEqual(rewritten.h, own.h, tolerance) && nearlyEqual(rewritten.k, own.k, tolerance);
+    && near(Math.abs(rewritten.a), Math.abs(own.a), tolerance)
+    && near(1 / Math.abs(rewritten.b), 1 / Math.abs(own.b), tolerance)
+    && near(rewritten.h, own.h, tolerance) && near(rewritten.k, own.k, tolerance);
 };
 
 export const mappedPointIsCorrect = (studentPoint, parentPoint, spec, tolerance = 1e-6) => {
   const expected = mapParentPoint(parentPoint, spec);
   if (!expected || !Array.isArray(studentPoint) || studentPoint.length !== 2) return false;
-  return nearlyEqual(studentPoint[0], expected[0], tolerance) && nearlyEqual(studentPoint[1], expected[1], tolerance);
+  return near(studentPoint[0], expected[0], tolerance) && near(studentPoint[1], expected[1], tolerance);
 };
 
 /** Every source point carried through the transformation, in source order (unmappable points dropped). */

@@ -1,3 +1,5 @@
 [
-{"key":"0c4d9a860c40bc23","at":"+1,169 (added)","box":"a","what":"the job that finishes a change of teacher (tests/integration/accessMoves.test.mjs)"}
+{"key":"0c4d9a860c40bc23","at":"+1,169 (added)","box":"a","what":"the job that finishes a change of teacher (tests/integration/accessMoves.test.mjs)"},
+{"key":"44db49f2cba90d9d","at":"+160,2","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves"},
+{"key":"ad7afc1f9763be96","at":"+165,10","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves"}
 ]

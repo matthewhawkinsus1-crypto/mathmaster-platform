@@ -9,7 +9,8 @@
  * and directrix y = −1; equation h=−2, k=1, p=1.5; orientation 'vertical'),
  * the same parabola mathematics (parabolaGeometryMath.mjs), the same number
  * parsing (matchesNumericAnswer: fractions and the U+2212 minus are read), the
- * same tolerances (0.01, and 0.02 for equidistance distances), and the same
+ * same tolerances (0.01, and 0.02 for equidistance distances, or a twentieth
+ * of the value where that is less), and the same
  * score — the share of checks that are right.
  *
  * Completeness: every typed box is non-blank, and every <select> holds one of
@@ -20,7 +21,7 @@
 import declaration from '../declarations/parabolaGeometryLab.mjs';
 import { bindToolGrader } from '../toolGraderDefinition.mjs';
 import { gradedResult, ungradedResult } from '../gradingResult.mjs';
-import { matchesNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
+import { decimalTolerance, matchesNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
 import { yesNoAnswerMatches } from '../../toolMath/shared/judgmentChoices.mjs';
 import {
   geometryFromFocusDirectrix,
@@ -39,7 +40,7 @@ const numberPart = (id, label, value, expected, tolerance) => ({
   id,
   label,
   isComplete: filled(value),
-  isCorrect: matchesNumericAnswer(entry(value), expected, tolerance),
+  isCorrect: matchesNumericAnswer(entry(value), expected, decimalTolerance(expected, tolerance)),
   response: entry(value),
 });
 

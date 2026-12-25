@@ -3676,7 +3676,7 @@ exports.reviewLateAnswers = onCall({ timeoutSeconds: 300 }, withCallerDistrict("
   }
   const email = callerEmail(request);
   // The administrator's part of a teacher's callable, so it is asked here and not by requireRootAdmin.
-  if (noClass && !(email && (await import("./shared/rolePolicy.mjs")).isRootAdmin(request.auth, { rootAdminEmail: authLib.ROOT_ADMIN_EMAIL }))) {
+  if (noClass && !(email && (await import("./shared/rolePolicy.mjs")).isRootAdmin(request.auth))) {
     throw new HttpsError("permission-denied", "Only the administrator decides for students in no class.");
   }
   for (const id of classIds) {

@@ -19,7 +19,7 @@ import { legacyPerformanceTone, toneChip } from './platform/profile/performanceT
 import { itemsForClass } from './platform/mastery/itemsForClass.js';
 import { compareStudentsByName, formatStudentName, studentIdLabel } from './platform/studentName.js';
 import {
-  SERVER_RECORD_EXPORT_HEADERS, SERVER_RECORD_LABEL, SERVER_RECORD_NAME, SERVER_RECORD_NOTE, SERVER_RECORD_SOURCES,
+  SERVER_RECORD_CELL_NAME, SERVER_RECORD_EXPORT_HEADERS, SERVER_RECORD_LABEL, SERVER_RECORD_NAME, SERVER_RECORD_NOTE, SERVER_RECORD_SOURCES,
   serverRecordCellText, serverRecordCodes, serverRecordExportCells, serverRecordFor, serverRecordsByStudentId,
 } from './platform/mastery/serverMasteryRecord.js';
 import { fetchTeacherServerMastery } from './platform/mastery/teacherServerMasteryReads.js';
@@ -356,7 +356,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
     <div data-screen="mastery" style={{ padding: '18px', border: '1px solid var(--mm-border-soft)', borderRadius: '12px', background: 'var(--mm-surface)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '14px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
         <div>
-          <h2 style={{ margin: 0 }}>Texas Math TEKS & Mastery</h2>
+          <h2 style={{ margin: 0 }}><span className="mm-classic-only">Texas Math TEKS & </span>Mastery</h2>
           <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', maxWidth: '720px' }}>
             Course-aware TEKS evidence, DOK, instructional difficulty, vertical prerequisite support, and estimated instructional performance. Estimates are not official STAAR scores.
           </p>
@@ -417,6 +417,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
           <p data-mathmaster-record-note style={{ flex: '1 1 100%', margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>
             {SERVER_RECORD_NOTE}{serverRecordState === 'loading' ? ' Loading…' : ''}{serverRecordState === 'unavailable' ? ' It could not be loaded just now; the assignment evidence is shown alone.' : ''}
           </p>
+          <p style={{ flex: '1 1 100%', margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Questions a student has not answered are left out.</p>
           {matrixSlides && <p style={{ flex: '1 1 100%', margin: 0, fontSize: 'calc(12 * var(--mm-px))' }}>Slide the table sideways to see every standard.</p>}
           <div ref={matrixBox} role="region" aria-label="Student mastery matrix" tabIndex={0} style={{ flex: '1 1 200px', minWidth: 0, overflowX: 'auto', border: '1px solid var(--mm-border-soft)', borderRadius: '10px' }}>
             <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: `${300 + visibleCodes.length * 75}px`, fontSize: 'calc(12 * var(--mm-px))' }}>
@@ -458,7 +459,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
                           {/* The server's record (F4), its own line, never combined with the assignment number above. */}
                           {serverRecordFor(serverRecords, student.id, code) && (
                             <div data-mathmaster-record title={`${SERVER_RECORD_LABEL}: ${serverRecordCellText(serverRecordFor(serverRecords, student.id, code))}, ${serverRecordFor(serverRecords, student.id, code).items} items`} style={{ marginTop: 4, paddingTop: 3, borderTop: '1px dashed var(--mm-border-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 700 }}>
-                              Record {serverRecordCellText(serverRecordFor(serverRecords, student.id, code))}
+                              {SERVER_RECORD_CELL_NAME}: {serverRecordCellText(serverRecordFor(serverRecords, student.id, code))}
                             </div>
                           )}
                         </td>
@@ -470,7 +471,10 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
             </table>
           </div>
 
-          <aside style={{ flex: '0 1 280px', minWidth: 'min(100%, 280px)', boxSizing: 'border-box', padding: '14px', border: '1px solid var(--mm-tint-border)', borderRadius: '10px', background: 'var(--mm-surface)' }}>
+          {/* The card stays on the screen beside whichever name is pressed: in a long class it sat beside the top
+              of the list, screens above the name, and pressing a name seemed to do nothing. Taller than the
+              screen, it scrolls inside itself. Under the matrix on a narrow screen it is where it was. */}
+          <aside data-selected-student-card style={{ position: 'sticky', top: '12px', maxHeight: 'calc(100vh - 24px)', overflowY: 'auto', flex: '0 1 280px', minWidth: 'min(100%, 280px)', boxSizing: 'border-box', padding: '14px', border: '1px solid var(--mm-tint-border)', borderRadius: '10px', background: 'var(--mm-surface)' }}>
             {selectedStudent ? (
               <>
                 <h3 style={{ margin: 0 }}>{formatStudentName(selectedStudent)}</h3>

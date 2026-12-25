@@ -174,6 +174,7 @@ const PREPRODUCTION_PRESERVED_COLLECTIONS = Object.freeze([
   "adminControl",
   "adminAuditLog",
   "pathQuestionBank",
+  "secureTestQuestions",
   "pathCoverage",
   "examQuestionBank",
   "modelingLabDefinitions",

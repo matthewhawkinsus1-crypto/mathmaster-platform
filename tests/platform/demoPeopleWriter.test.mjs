@@ -29,7 +29,7 @@ const rosterRow = ({ studentId, firstName, lastName, klass }, { at, by, byEmail 
   return {
     firstName, lastName, displayName: `${firstName} ${lastName}`.trim(),
     sisStudentId: studentId, sisStudentIdVerifiedAt: at, sisStudentIdVerifiedBy: byEmail,
-    classId: membership.classId, classPeriod: membership.classPeriod, status: 'active',
+    classId: membership.classId, classJoinedAt: at, classPeriod: membership.classPeriod, status: 'active',
     assignedTeacherEmail: membership.assignedTeacherEmail,
     profile: {}, gradesByAssignment: {}, assignmentActivity: {}, dolGradesByAssignment: {}, classworkGradesByAssignment: {}, supportUsageByAssignment: {},
     createdAt: at, createdBy: by,

@@ -33,7 +33,8 @@ export const SHELL_CSS = `
   }
 }
 .mm-shell-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-.mm-shell-pulse { animation: mmShellPulse 1.4s ease-in-out infinite; }
+/* Three beats and still: nothing on the page could stop it (WCAG 2.2.2). */
+.mm-shell-pulse { animation: mmShellPulse 1.4s ease-in-out 3; }
 @keyframes mmShellCountPop { from { transform: scale(.55); opacity: .2; } to { transform: scale(1); opacity: 1; } }
 @keyframes mmShellBump { 0% { background: rgba(253,214,99,.55); } 100% { background: transparent; } }
 @keyframes mmShellFall { to { transform: translateY(105vh) rotate(540deg); opacity: .85; } }

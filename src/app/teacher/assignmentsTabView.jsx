@@ -30,6 +30,7 @@ import AssignmentCardMenu from '../../AssignmentCardMenu';
 import { groupAssignmentList } from '../../platform/teacher/assignmentListGroups.js';
 import { EmptyState, SearchField } from '../../ui/primitives';
 import { districtScreenOn } from '../../platform/district/districtProfile.js';
+import { datesFormFocus } from './datesFormFocus.js';
 
 // Whether the district has a learning management system MathMaster publishes to (its lmsSync switch).
 const DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom');
@@ -128,7 +129,7 @@ export function renderAssignmentsTab(scope) {
               </details>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px', flexWrap: 'wrap', marginTop: '30px', marginBottom: '14px' }}>
-                <h2 style={{ margin: 0 }}>
+                <h2 data-assignments-heading tabIndex={-1} style={{ margin: 0 }}>
                   Assignments
                   <span style={{ marginLeft: '10px', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 600, color: 'var(--mm-ink-muted)' }}>
                     {shownAssignments.length} {assignmentListIsFiltered ? 'shown' : 'total'}
@@ -181,7 +182,7 @@ export function renderAssignmentsTab(scope) {
                       return next;
                     })}
                   />
-                  Select all {visibleAssignmentIds.length}{assignmentListIsFiltered ? ' shown' : ' (including folded groups)'}
+                  <span>Select all {visibleAssignmentIds.length}{assignmentListIsFiltered ? ' shown' : <span className="mm-beside"> (including folded groups)</span>}</span>
                 </label>
               )}
 
@@ -335,7 +336,7 @@ export function renderAssignmentsTab(scope) {
                       </div>
                     )}
                     {editingAssignmentId === assignment.id && (
-                      <div style={{ marginTop: '15px', paddingTop: '15px', borderTop: '1px solid var(--mm-border)', display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'end' }}>
+                      <div ref={datesFormFocus} role="group" aria-label={`Dates and classes: ${assignment.title}`} tabIndex={-1} style={{ marginTop: '15px', paddingTop: '15px', borderTop: '1px solid var(--mm-border)', display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'end' }}>
                         <label style={{ fontWeight: 'bold' }}>Regular due <input type="datetime-local" value={editingAssignmentDates.dueAt} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, dueAt: event.target.value }))} style={{ display: 'block', padding: '8px', marginTop: '5px' }} /></label>
                         <label style={{ fontWeight: 'bold' }}>Final late due <input type="datetime-local" value={editingAssignmentDates.lateDueAt} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, lateDueAt: event.target.value }))} style={{ display: 'block', padding: '8px', marginTop: '5px' }} /></label>
                         {hasDOL && <label style={{ fontWeight: 'bold' }}>DOL instructional date <input type="date" value={editingAssignmentDates.dolInstructionDate || ''} onChange={(event) => setEditingAssignmentDates((current) => ({ ...current, dolInstructionDate: event.target.value }))} style={{ display: 'block', padding: '8px', marginTop: '5px' }} /></label>}

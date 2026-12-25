@@ -1,3 +1,4 @@
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import {
   assertFails, assertSucceeds, initializeTestEnvironment,
@@ -18,7 +19,7 @@ import {
 // Synthetic identities only. Own projectId.
 
 const PROJECT = 'mathmaster-late-pass-rules';
-const ROOT_ADMIN = 'matthew.hawkins@desotoisd.org';
+const ROOT_ADMIN = ROOT_ADMIN_EMAIL;
 const TEACHER_A = 'lp.teacher.a@example.org';
 const TEACHER_B = 'lp.teacher.b@example.org';
 

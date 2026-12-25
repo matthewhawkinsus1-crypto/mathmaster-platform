@@ -39,7 +39,7 @@ export default function AssignmentGroup({
   const headingId = `group-${bucket}`;
 
   return (
-    <section aria-labelledby={headingId} style={{ marginBottom: 20 }}>
+    <section data-clutter={bucket === 'completed' ? 'hide' : undefined} aria-labelledby={headingId} style={{ marginBottom: 20 }}>
       {/* The disclosure pattern: the heading CONTAINS the button, never the
           other way round. A heading inside a <button> is invalid content (a
           button's children are presentational), so the group lost its

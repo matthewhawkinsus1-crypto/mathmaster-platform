@@ -481,7 +481,7 @@
         "texas:A2.8B"
       ],
       "courseId": "algebra2",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -494,7 +494,7 @@
       "dok": 3,
       "taskType": "errorAnalysis",
       "mode": "quadraticFit",
-      "prompt": "A student runs quadratic regression on the five observations but records the x-term coefficient with the opposite sign, writing $y={{a|coef}}x^2{{wrongB|xterm}}{{c|term}}$. Re-run quadratic regression on the full data set and repair the complete fitted function by entering the actual a, b, and c.",
+      "prompt": "A student runs quadratic regression on the five observations and writes $y={{a|coef}}x^2{{wrongB|xterm}}{{c|term}}$. One of the three numbers was copied wrong. Run the regression again on all five points. Then repair the equation: enter the correct a, b, and c.",
       "points": [
         [
           -2,
@@ -589,7 +589,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student runs quadratic regression on five observations and writes $y={{a|coef}}x^2{{wrongB|xterm}}{{c|term}}$. The sign of the x-term coefficient was copied wrong. Re-run the regression and enter the correct a, b, and c.",
+          "prompt": "A student runs quadratic regression on five observations and writes $y={{a|coef}}x^2{{wrongB|xterm}}{{c|term}}$. One of the three numbers was copied wrong. Run the regression again. Then repair the equation: enter the correct a, b, and c.",
           "generator": {
             "parameters": {
               "a": {

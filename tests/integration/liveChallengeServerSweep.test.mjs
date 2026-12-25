@@ -16,6 +16,7 @@
 // rooms into 2000 and runs the sweep "scheduled" in 2001: no other suite's
 // room is ever due in it.
 
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -31,7 +32,6 @@ assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challen
 const functionsIndex = require(path.join(repo, 'functions/index.js'));
 const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
 const mathPath = require(path.join(repo, 'functions/lib/mathPath.js'));
-const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
 const challenge = await import(path.join(repo, 'functions/shared/liveChallenge.mjs'));
 const sweep = await import(path.join(repo, 'functions/shared/liveChallengeServerSweep.mjs'));
 const { buildChallengeRewardPolicy } = await import(path.join(repo, 'src/platform/rewards/challengeRewardPolicy.js'));

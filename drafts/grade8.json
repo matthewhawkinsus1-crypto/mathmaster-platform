@@ -4050,7 +4050,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5A:gen-compare-representations",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -4085,8 +4085,8 @@
       "solutionReview": {
         "headline": "All proportional representations share a zero starting value.",
         "reasoning": [
-          "The first equation gives $y=0$ at $x=0$.",
-          "The second begins at {{b}}, so it is not proportional."
+          "$y={{k}}x$ gives $y=0$ at $x=0$, so it is proportional.",
+          "$y={{k}}x+{{b}}$ gives $y={{b}}$ at $x=0$, so it is not."
         ],
         "answerSummary": "$y={{k}}x$"
       },
@@ -4439,7 +4439,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5B:gen-contrast-proportional",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -4474,8 +4474,8 @@
       "solutionReview": {
         "headline": "A nonzero intercept distinguishes non-proportional linear relationships.",
         "reasoning": [
-          "The first equation has starting value {{b}}.",
-          "The second passes through the origin."
+          "$y={{m}}x+{{b}}$ gives $y={{b}}$ at $x=0$, so it is not proportional.",
+          "$y={{m}}x$ passes through the origin, so it is proportional."
         ],
         "answerSummary": "$y={{m}}x+{{b}}$"
       },
@@ -4508,7 +4508,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5C:gen-difference-pattern",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -4543,8 +4543,8 @@
       "solutionReview": {
         "headline": "Equal input steps with constant output differences indicate linear data.",
         "reasoning": [
-          "The first list changes by {{d}} each step.",
-          "The second list has changing differences."
+          "{{a}}, {{a2}}, {{a3}}, {{a4}} goes up by {{d}} each step.",
+          "{{a}}, {{b2}}, {{b3}}, {{b4}} goes up by a different amount each step."
         ],
         "answerSummary": "{{a}}, {{a2}}, {{a3}}, {{a4}}"
       },
@@ -6038,7 +6038,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5G:gen-ordered-pair-check",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -6073,8 +6073,8 @@
       "solutionReview": {
         "headline": "A repeated input with different outputs violates the function rule.",
         "reasoning": [
-          "The first relation sends input {{x}} to two outputs.",
-          "The second relation may repeat an output, which is allowed."
+          "$\\{({{x}},{{y1}}),({{x}},{{y2}})\\}$ sends the input {{x}} to two outputs, {{y1}} and {{y2}}.",
+          "The other relation repeats an output. A function may do that."
         ],
         "answerSummary": "$\\{({{x}},{{y1}}),({{x}},{{y2}})\\}$"
       },
@@ -6357,7 +6357,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5H:gen-context-proportional",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -6392,8 +6392,8 @@
       "solutionReview": {
         "headline": "Proportional functions begin at zero.",
         "reasoning": [
-          "With zero items, the first cost is zero.",
-          "The second situation still costs {{fee}} at zero items."
+          "With no fee, zero items cost 0 dollars.",
+          "With the fee, zero items still cost {{fee}} dollars."
         ],
         "answerSummary": "Cost is {{r}} dollars per item with no fee."
       },
@@ -6784,7 +6784,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5I:gen-from-table",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -6832,9 +6832,9 @@
         "headline": "Use the zero-input row for the intercept and equal changes for slope.",
         "reasoning": [
           "At $x=0$, $b={{b}}$.",
-          "The constant rate is {{m}}, so the equation is $y={{m}}x{{b|signed}}$."
+          "The constant rate is {{m}}, so the equation is $y={{m|coef}}x{{b|term}}$."
         ],
-        "answerSummary": "y={{m}}x{{b|signed}}"
+        "answerSummary": "y={{m|coef}}x{{b|term}}"
       },
       "attemptFeedback": [
         "Recheck the relationship and your operation before trying again."
@@ -6980,7 +6980,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.5I:gen-reverse-rate",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -6993,7 +6993,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "A line is $y=mx+{{b}}$ and passes through $({{x}},{{y}})$. Find the slope $m$.",
+      "prompt": "A line is $y=mx{{b|term}}$ and passes through $({{x}},{{y}})$. Find the slope $m$.",
       "responseFields": [
         {
           "id": "answer",
@@ -7029,7 +7029,10 @@
           "b": {
             "type": "int",
             "min": -15,
-            "max": 15
+            "max": 15,
+            "exclude": [
+              0
+            ]
           },
           "x": {
             "type": "int",
@@ -10476,7 +10479,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.8C:gen-balance-workspace",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 1,
@@ -10536,7 +10539,11 @@
           "b2": "m1*v+b1-m2*v",
           "dm": "m1-m2",
           "db": "b2-b1"
-        }
+        },
+        "constraints": [
+          "b1!=0",
+          "b2!=0"
+        ]
       }
     },
     {
@@ -10733,7 +10740,7 @@
       ],
       "courseId": "grade8",
       "familyId": "mathmaster:8.8C:gen-reverse-constant",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -10746,7 +10753,7 @@
         "source": "MathMaster generative Path authoring",
         "kit": 3
       },
-      "prompt": "Choose $c$ in ${{m1}}x+{{b1}}={{m2}}x+c$ so the solution is $x={{v}}$.",
+      "prompt": "Choose $c$ in ${{m1|coef}}x{{b1|term}}={{m2|coef}}x+c$ so the solution is $x={{v}}$.",
       "responseFields": [
         {
           "id": "answer",

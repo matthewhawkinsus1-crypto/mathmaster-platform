@@ -9,7 +9,8 @@
 // A teacher closed Classwork in the middle of class, the change did not save,
 // and the pop-up under "Could not close Classwork" was the database's own
 // "Missing or insufficient permissions." Here each control on Home, the
-// feedback release in Grades and a bulk move in Assignments is refused once:
+// feedback release in Grades, a bulk move in Assignments, the course settings and
+// an attendance mark are each refused once:
 // the pop-up has the app's own sentence. Then the control works.
 //
 // Exit code 1 on any finding.
@@ -82,6 +83,37 @@ for (const [label, width, height] of [['laptop', 1366, 768], ['phone', 390, 844]
   check(await page.locator('.mm-toast', { hasText: 'Classwork closed' }).count() === 1, `${label}: the next try closes Classwork`);
 
   if (label === 'laptop') {
+    // A setting and an attendance mark, each refused once; then the mark saves.
+    const refuseWrite = (where) => page.evaluate((path) => window.__mmHarnessStore.refuseNextWrite(path), where);
+    await go(/Class & Bell Schedule/);
+    await refuseWrite('settings/');
+    await page.getByRole('button', { name: 'Save Course Settings', exact: true }).click();
+    const setting = await refused('Could not save course settings', 'the course settings');
+    if (SHOTS) { await setting.scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(SHOTS, 'refused-setting.png') }); }
+    await clear();
+    // The bell times: refused, nothing at all was said.
+    await refuseWrite('settings/');
+    const saveDays = page.getByRole('button', { name: 'Save A/B Schedule', exact: true });
+    await saveDays.click();
+    const bells = await refused('Could not save the A/B schedule', 'the bell schedule');
+    if (SHOTS) { await bells.scrollIntoViewIfNeeded().catch(() => {}); await page.screenshot({ path: path.join(SHOTS, 'refused-bells.png') }); }
+    await clear();
+    await saveDays.click();
+    await page.locator('.mm-toast', { hasText: 'A/B schedule saved' }).waitFor({ timeout: 15000 }).catch(() => {});
+    check(await page.locator('.mm-toast', { hasText: 'A/B schedule saved' }).count() === 1, `${label}: the next try saves the bell schedule`);
+    await clear();
+    await go(/Attendance History/);
+    const late = page.locator('main').getByRole('button', { name: 'Late', exact: true }).first();
+    await refuseWrite('');
+    await late.waitFor({ timeout: 20000 });
+    await refuseWrite('studentSupportEvents/');
+    await late.click();
+    await refused('Could not save the attendance record', 'an attendance mark');
+    await clear();
+    await late.click();
+    await page.locator('.mm-toast', { hasText: 'Attendance correction saved' }).waitFor({ timeout: 15000 }).catch(() => {});
+    check(await page.locator('.mm-toast', { hasText: 'Attendance correction saved' }).count() === 1, `${label}: the next try records it`);
+    await clear();
     await go(/Assignments/);
     await page.locator('[data-assignment-card] input[aria-label^="Select "]').first().check();
     await page.evaluate((raw) => window.__mmHarnessStore.failNextBatchCommit(raw, 'permission-denied'), RAW);

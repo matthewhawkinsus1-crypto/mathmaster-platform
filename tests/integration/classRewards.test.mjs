@@ -14,6 +14,7 @@
 //   * only the class's teacher of record (or the root administrator) saves a
 //     catalog or resolves a request; a student cannot resolve their own
 
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -32,7 +33,7 @@ const { accountId } = await import(path.join(repo, 'functions/shared/classPoints
 
 const TEACHER = 'cr-teacher@example.com';
 const OTHER_TEACHER = 'cr-other-teacher@example.com';
-const ROOT_ADMIN = 'matthew.hawkins@desotoisd.org';
+const ROOT_ADMIN = ROOT_ADMIN_EMAIL;
 const CLASS_ID = 'cr-class';
 const OTHER_CLASS = 'cr-other-class';
 // A Wednesday afternoon in Texas.

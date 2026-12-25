@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6F:v2-negative-outside-and-interval",
-      "familyVersion": 6,
+      "familyVersion": 7,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -77,7 +77,10 @@
           "k": {
             "type": "int",
             "min": -5,
-            "max": 5
+            "max": 5,
+            "exclude": [
+              0
+            ]
           }
         },
         "derived": {

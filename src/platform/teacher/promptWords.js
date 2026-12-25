@@ -27,7 +27,7 @@ const oneLine = (formula) => {
       });
   }
   // A formula one line cannot hold is left out, not shown as code.
-  return /\\(?:[dt]?frac|sqrt)/.test(text) ? '…' : text;
+  return /\\[A-Za-z]/.test(toPlainMath(text)) ? '…' : text;
 };
 
 export const promptWords = (prompt, { limit = 0 } = {}) => {

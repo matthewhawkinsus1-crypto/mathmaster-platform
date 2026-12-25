@@ -1,3 +1,4 @@
 [
-{"key":"59ec21c0883605e3","at":"+139","box":"a","what":"the new scheduled job's collection joins the list the jobs walk (tests/platform/districtJobWalksSwitch.test.mjs)"}
+{"key":"59ec21c0883605e3","at":"+139","box":"a","what":"the new scheduled job's collection joins the list the jobs walk (tests/platform/districtJobWalksSwitch.test.mjs)"},
+{"key":"a88f1e6a61c20ad0","at":"+363","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"}
 ]

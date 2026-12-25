@@ -33,6 +33,8 @@ import { readWorkspaceDeliveryPins, readWorkspaceDraftEntries, selectRestorableD
 import { canonicalResponseSavedAt } from './platform/persistence/canonicalResponseTime.js';
 import { resolveAuthoritativeClose } from '../functions/shared/sectionDeadline.mjs';
 import useEngagementLedger from './platform/supportEvidence/useEngagementLedger.js';
+import { useDeclutter } from './platform/layout/declutter.js';
+import { useLargerText } from './platform/layout/largerText.js';
 import { recordStudentSupportEvidence as saveStudentSupportEvidence } from './platform/supportEvidence/supportEvidenceStore.js';
 import { launchSupportRecords, studentMayRecordSupport, usedRecordKey } from './platform/supportEvidence/studentSupportTelemetry.js';
 // The DOL recovery builders are teacher actions: they load with the teacher
@@ -314,10 +316,7 @@ import {
 } from './platform/rigor/courseProfiles.js';
 import SessionGate from './app/shell/SessionGate.jsx';
 import { useAuth } from './auth/AuthProvider.jsx';
-
-// The administrator identity comes from the same module the callables enforce,
-// so the browser can never believe in a different administrator than the server.
-import { isRootAdminEmail } from '../functions/shared/rolePolicy.mjs';
+import { offersAdministration } from './auth/administrator.js';
 import { useWorkspaceArrivalNotices } from './app/student/useWorkspaceArrivalNotices.js';
 import { useClassroomAnnouncement } from './app/student/useClassroomAnnouncement.js';
 import { useQuestionReveal } from './app/student/useQuestionReveal.js';
@@ -376,6 +375,9 @@ function App() {
   // the auth layer says is signed in.
   const { toastSuccess, toastError, toastInfo, toastWarning, dismissToast, confirm: confirmAction } = useToast();
   const [user, setUser] = useState(null);
+  // Larger text, the accommodation, is one root size for every student screen.
+  useLargerText(user?.role === 'student' && getStudentSupportPresentation(user.profile).largeText);
+  useDeclutter(user?.role === 'student' && getStudentSupportPresentation(user.profile).declutter);
 
   const [sessionHydrating, setSessionHydrating] = useState(false);
   const [sessionHydrationError, setSessionHydrationError] = useState(null);
@@ -2301,6 +2303,7 @@ function App() {
             displayName: session.displayName,
             accessLevel: session.accessLevel,
             isRootAdmin: session.isRootAdmin === true,
+            canAdminister: offersAdministration(session),
           });
           setResumeAction(null);
           return;
@@ -3987,7 +3990,7 @@ function App() {
       setPathLaunchTeks,
     },
     teacher: {
-      canAdminister: user?.isRootAdmin === true || isRootAdminEmail(user?.email),
+      canAdminister: user?.canAdminister === true,
       startTeacherPreview,
       setTeacherWorkspaceMode,
       setAdminTab,

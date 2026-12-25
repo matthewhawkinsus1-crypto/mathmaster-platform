@@ -368,6 +368,7 @@ export const ISOLATION_SEEDS = Object.freeze({
   platformHealthDaily: record({ id: '2026-12-10', data: () => ({ crashes: 0 }) }),
   platformMigrations: record({ data: () => ({ done: true }) }),
   pathQuestionBank: record({ data: () => ({ prompt: '3 + 4', course: 'algebra-1' }), update: () => ({ prompt: '3 + 5' }) }),
+  secureTestQuestions: record({ data: () => ({ prompt: '3 + 4', activityRole: 'test' }), update: () => ({ prompt: '3 + 5' }) }),
   pathCoverage: record({ id: 'algebra-1', data: () => ({ skills: 10 }) }),
   pathReleaseState: record({ id: 'live', data: () => ({ release: 'r1' }) }),
   'pathReleaseState/documentIndex': record({ parent: 'pathReleaseState/live', id: 'shard-0', data: () => ({ ids: ['q1'] }) }),

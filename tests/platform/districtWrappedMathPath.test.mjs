@@ -48,6 +48,7 @@ test('mathPathFunctions: the twenty-seven callables, wrapped, behave exactly as 
     ['promoteQuestionToPathBank', { 'retired': {} }, at(BASE)],
     ['seedPathQuestionBank', { 'a dry run': { dryRun: true, items: [algebra1.documents[0]] }, 'no items': {} }, at(BASE)],
     ['withdrawQuestionFromPathBank', { 'a bank question': { bankId: algebra1.documents[0].id }, 'none named': {} }, at(BASE)],
+    ['removeTestQuestionsFromPathBank', { 'a look': {}, 'a count it did not give': { removeCount: 3 } }, at(BASE)],
     ['diagnosePathSkill', { 'an Algebra I skill': { assessmentFramework: 'algebra1', targetAlignmentKey: 'texas:A.2A' }, 'nothing named': {} }, at(BASE)],
     ['resolveWeeklyPathGoalSnapshot', { 'this week': { weekKey: WEEK, goal: { questions: 10 } }, 'no week': {} }, at(BASE)],
     ['getStudentWeeklyPathGoalSnapshot', { 'this week': { weekKey: WEEK }, 'not a week': { weekKey: '2026-W49' } }, at(BASE)],
@@ -87,6 +88,7 @@ test('mathPathFunctions: the twenty-seven callables, wrapped, behave exactly as 
     // withdrawal of this bank question is refused too (failed-precondition): it would leave its skill short of the
     // families a session needs, and no confirmation is sent. Both sides of the wrapper agree.
     withdrawQuestionFromPathBank: { 'a bank question': 'U P P P P P P F F P P', 'none named': 'U P P P P P P I I P P' },
+    removeTestQuestionsFromPathBank: { 'a look': 'U P P P P P P A A P P', 'a count it did not give': 'U P P P P P P F F P P' },
     diagnosePathSkill: { 'an Algebra I skill': 'U P P P P P P A A P P', 'nothing named': 'U P P P P P P I I P P' },
     resolveWeeklyPathGoalSnapshot: { 'this week': 'U P P P P P P P P I I', 'no week': 'U P P P P P P P P I I' },
     getStudentWeeklyPathGoalSnapshot: { 'this week': 'U P P P P P P P P A A', 'not a week': 'U P P P P P P P P I I' },
@@ -237,6 +239,8 @@ test('mathPathFunctions: which functions reached a write in this proof, and why 
   // withdrawQuestionFromPathBank's one bank question here would leave its skill
   // short, so even the administrator is refused without a confirmation, and
   // its writes are driven in tests/integration/callableBoundaries/pathBankWithdrawal.test.mjs.
-  const CANNOT = ['promoteQuestionToPathBank', 'publishWeeklyPathGrades', 'runWeeklyPathClassroomSyncNow', 'withdrawQuestionFromPathBank'];
+  // removeTestQuestionsFromPathBank has none to remove here; its writes are
+  // driven in tests/integration/myPathJourney/secureTestQuestions.test.mjs.
+  const CANNOT = ['promoteQuestionToPathBank', 'publishWeeklyPathGrades', 'removeTestQuestionsFromPathBank', 'runWeeklyPathClassroomSyncNow', 'withdrawQuestionFromPathBank'];
   assert.deepEqual([...RAN].filter((name) => !WROTE.has(name)).sort(), [...READS, ...CANNOT].sort());
 });

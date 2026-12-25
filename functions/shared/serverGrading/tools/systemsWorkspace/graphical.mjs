@@ -25,7 +25,8 @@
  */
 import { gradedResult, ungradedResult } from '../../gradingResult.mjs';
 import { gradeMultiAnswerResponse, multiAnswerFields } from '../../../ordinaryResponseGrading.mjs';
-import { matchesNumericAnswer, parseNumericAnswer, solveTwoLines } from '../../../toolMath/shared/toolMath.mjs';
+import { parseNumericAnswer, solveTwoLines } from '../../../toolMath/shared/toolMath.mjs';
+import { matchesSolutionValue } from '../../../toolMath/systemsWorkspace/solutionValue.mjs';
 import {
   SYSTEMS_WORKSPACE_DEFAULTS,
   inequalityRelationToken,
@@ -111,7 +112,7 @@ const linear = (question, work) => {
     parts.push(part(
       'solution',
       'Intersection point',
-      matchesNumericAnswer(work.x, solution.x, 0.05) && matchesNumericAnswer(work.y, solution.y, 0.05),
+      matchesSolutionValue(work.x, solution.x) && matchesSolutionValue(work.y, solution.y),
       typed(work.x) && typed(work.y),
       pairText(work.x, work.y),
     ));
@@ -154,9 +155,9 @@ const matrix = (question, work) => {
     parts.push(part(
       'solution',
       'Solution',
-      matchesNumericAnswer(work.x, solution.x, 0.05)
-        && matchesNumericAnswer(work.y, solution.y, 0.05)
-        && (!isMatrix3 || matchesNumericAnswer(work.z, solution.z, 0.05)),
+      matchesSolutionValue(work.x, solution.x)
+        && matchesSolutionValue(work.y, solution.y)
+        && (!isMatrix3 || matchesSolutionValue(work.z, solution.z)),
       coordinatesTyped,
       isMatrix3 ? `(${entry(work.x)}, ${entry(work.y)}, ${entry(work.z)})` : pairText(work.x, work.y),
     ));

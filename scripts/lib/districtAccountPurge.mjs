@@ -70,7 +70,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
+import { isRootAdminEmail } from '../../functions/shared/rolePolicy.mjs';
 import { DISTRICT_RECORDS_COLLECTION, canonicalJson, exportFileFor, firestoreBackendOf, sha256 } from './districtExport.mjs';
 import { readExportFile, verifyDistrictExport } from './districtExportVerify.mjs';
 import { exportReasons, purgeAllowedByRecord } from './districtPurge.mjs';
@@ -113,7 +113,6 @@ const isText = (value) => typeof value === 'string' && value.trim() !== '';
 const lower = (value) => String(value ?? '').trim().toLowerCase();
 /** The key a student signs in with (functions/lib/auth.js studentIdKey). */
 export const studentSignInKey = (studentId) => String(studentId ?? '').trim().toUpperCase();
-const isRootAdminEmail = (email) => lower(email) !== '' && lower(email) === lower(ROOT_ADMIN_EMAIL);
 
 /** The people and assignments the district's export proves are the district's. */
 export const districtIdentitiesFromExport = (exportDir, manifest) => {

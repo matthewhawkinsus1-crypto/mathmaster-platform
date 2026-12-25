@@ -36,7 +36,7 @@ const { MAX_DEVICE_REPORTS_PER_STUDENT, DEVICE_REPORT_STALE_MS } = require(path.
 const { Timestamp } = require(path.join(repo, 'functions/node_modules/firebase-admin')).firestore;
 
 const P = 'devbounds-';
-const TEACHER = 'devbounds.teacher@desotoisd.org';
+const TEACHER = 'devbounds.teacher@example.com';
 const CLASS_ID = `${P}class`;
 const ASSIGNMENT_ID = `${P}assignment`;
 const COURSE_ID = `${P}course`;

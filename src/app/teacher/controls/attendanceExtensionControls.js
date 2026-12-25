@@ -13,6 +13,7 @@ import { SCHOOL_NON_INSTRUCTIONAL_KEYS } from '../../shell/schoolCalendarKeys.js
 import { LIVE_ATTENDANCE_EVENT_KIND } from '../../../platform/teacher/liveAttendanceEventKind.js';
 import { ATTENDANCE_HISTORY_EVENT_KIND } from '../../../../functions/shared/attendanceDay.mjs';
 import { applyStudentAttendanceExtension } from '../../../platform/attendance/extensionClient.js';
+import { refusedInWords } from '../refusedInWords.js';
 
 export function createAttendanceExtensionControls(
   toastError, toastSuccess, user, allClasses, assignments, requireTeacherKit, classSchedule, teacherStudentIdentityIndex,
@@ -135,7 +136,7 @@ export function createAttendanceExtensionControls(
       toastSuccess('Extension kept', 'The existing extension stays in place; the review is resolved.');
     } catch (error) {
       console.error(error);
-      toastError('Could not resolve the review', error.message);
+      toastError('Could not resolve the review', refusedInWords(error));
     } finally {
       setAttendanceReviewBusyKey(null);
     }
@@ -185,7 +186,7 @@ export function createAttendanceExtensionControls(
       toastSuccess('Extension shortened', 'The student’s extension now matches the corrected attendance.');
     } catch (error) {
       console.error(error);
-      toastError('Could not apply the shorter extension', error.message);
+      toastError('Could not apply the shorter extension', refusedInWords(error));
     } finally {
       setAttendanceReviewBusyKey(null);
     }
@@ -268,7 +269,7 @@ export function createAttendanceExtensionControls(
       return record;
     } catch (error) {
       console.error(error);
-      toastError(isAttendanceEvent ? 'Could not save the attendance record' : 'Could not save support note', error.message);
+      toastError(isAttendanceEvent ? 'Could not save the attendance record' : 'Could not save support note', refusedInWords(error));
       return null;
     }
   };

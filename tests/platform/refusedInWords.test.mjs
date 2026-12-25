@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { refusedInWords } from '../../src/app/teacher/refusedInWords.js';
 import { TEACHER_ERROR_GENERIC, teacherErrorSentence } from '../../src/platform/teacher/teacherErrorWords.js';
 
@@ -28,4 +29,14 @@ test('a server failure with no words of its own is not called a Wi-Fi problem', 
   assert.equal(refusedInWords(worded), teacherErrorSentence(worded));
   // Nothing at all to go by.
   assert.equal(refusedInWords(undefined), teacherErrorSentence(undefined));
+});
+
+test('no class, attendance, delete, library or Path control shows the error\'s own text', () => {
+  for (const name of ['assignmentDelete', 'assignmentLibrary', 'attendanceExtension', 'classSettings', 'dolClass', 'pathPacing', 'warmupSection']) {
+    const text = readFileSync(new URL(`../../src/app/teacher/controls/${name}Controls.js`, import.meta.url), 'utf8');
+    // Anywhere in the file: a pop-up's list is put together lines before it shows. What is kept in a record is not shown.
+    const shown = text.replace('error: String(reconciliationError?.message || reconciliationError).slice(0, 300),', '');
+    assert.doesNotMatch(shown, /(?:error|reason|err)\b\??\.message/i, name);
+    assert.match(text, /refusedInWords\(error\)/, name);
+  }
 });

@@ -12,11 +12,11 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 
 import { certAssignment, certFamilies } from '../fixtures/testCycleCertificationFixture.mjs';
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import {
   db, fns, refusal, repo, teacherRequest, OTHER_TEACHER_EMAIL, TEACHER_EMAIL,
 } from './testCycleCertificationHarness.mjs';
 
-const { ROOT_ADMIN_EMAIL } = createRequire(import.meta.url)(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
 const CLASS_A = 'movedtest-class-a';
 const CLASS_B = 'movedtest-class-b';
 const CLASS_NOT_ON_IT = 'movedtest-class-not-on-it'; // the Test's teacher teaches it too; the Test is not for it

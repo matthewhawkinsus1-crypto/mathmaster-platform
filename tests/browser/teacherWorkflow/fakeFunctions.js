@@ -440,7 +440,11 @@ const handlers = {
       replacements: (replacements || []).map((item) => ({ from: item.replaces, to: item.itemId })),
     };
   },
-  resolveSignedInRole: () => ({ role: 'teacher' }),
+  // ?serverAdmin=1: the server names the administrator while the sign-in's labels do not show it yet.
+  resolveSignedInRole: () => ({
+    role: 'teacher',
+    ...(new URLSearchParams(window.location.search).get('serverAdmin') === '1' ? { rootAdmin: true } : {}),
+  }),
   // What an absence earns (the server's own checks on it are tests/platform/attendanceExtension*'s): the later cutoff, for this class's own student.
   applyStudentAttendanceExtension: ({ classId, studentId, assignmentId, proposedLateDueAtMs } = {}) => {
     const cls = requireClassTeacher(classId);
@@ -1609,6 +1613,15 @@ const handlers = {
     harnessStore.update(playerPath, { joined: true });
     harnessStore.update(`liveChallengeInvites/${studentId}`, { status: room.status === 'running' ? 'running' : 'joined' });
     return { roomId, joined: true, playerKey: invite.playerKey, rejoined };
+  },
+  // A locked-in answer's grading: only the one a driver put on the room beforehand (`harnessGrading`). Scoring is the
+  // real callable's, so with none there the call fails as an undeployed function would.
+  submitLiveChallengeResponse: ({ roomId } = {}) => {
+    requireStudent();
+    const grading = harnessStore.get(`liveChallengeRooms/${String(roomId || '').trim()}`)?.harnessGrading;
+    if (grading) return grading;
+    harness.unimplementedCalls.push('submitLiveChallengeResponse');
+    throw unimplementedCallableError('submitLiveChallengeResponse');
   },
   // The signed-in student's weekly Path completions (functions/index.js
   // getMyWeeklyPathCompletions): the shared completion rule

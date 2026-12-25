@@ -496,7 +496,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     confirmed: true,
   },
   grades: {
-    holds: 'One student\'s roster row and gradebook: name, district id, class, teacher, grades and activity per assignment, and support profile.',
+    holds: 'One student\'s roster row and gradebook: name, district id, class (with when they joined it, the classes they were in before, and when their sign-in was off), teacher, grades and activity per assignment, and support profile.',
     keyedBy: 'student id (district SIS number for most accounts)',
     studentData: ['name', 'ids', 'work', 'grades'],
     other: 'district SIS id; Google user id/name/email; assigned teacher email; accommodation/support profile projection; account status',
@@ -1013,6 +1013,14 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     studentData: [],
     other: 'administrator ids and emails of who ran, confirmed or retired a migration; a sweep’s cursor is one exam session’s id',
     readFrom: 'functions/shared/studentAssignmentOverrideStore.mjs, functions/accountsFunctions.js, functions/testCycleFunctions.js',
+    confirmed: true,
+  },
+  secureTestQuestions: {
+    holds: 'One question written for a secure Test, with its answer key and grading metadata. No client reads it.',
+    keyedBy: 'question id',
+    studentData: [],
+    other: 'uid of the administrator who imported it',
+    readFrom: 'functions/functionsCommon.js, functions/mathPathFunctions.js, firestore.rules',
     confirmed: true,
   },
   presence: {

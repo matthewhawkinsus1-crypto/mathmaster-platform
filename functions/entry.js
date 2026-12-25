@@ -186,6 +186,8 @@ const { requireDistrictFeature } = require('./functionsCommon');
 const { assertAiAllowed, reserveAiSpend } = require('./lib/aiSpend');
 const { assignmentAiReserveMicros, settleAssignmentAiSpend } = require('./lib/assignmentAiMeter');
 const { HONORS_AI_BUILDER_OFF_MESSAGE, honorsAiBuilderOn } = require('./lib/honorsAiBuilder');
+const { AI_PROVIDERS, aiProviderFor } = require('./lib/aiProvider');
+const anthropicAuthor = require('./lib/anthropicAssignmentAuthor');
 
 /** The tokens the provider says it used, from an answer or from a failure's details. Its total also counts the thinking it bills for. */
 const honorsAiUsage = (counts) => {
@@ -226,6 +228,7 @@ exports.authorHonorsAssignmentWithGemini = onCall({
   const usageRef = db.collection(ASSIGNMENT_AI_USAGE_COLLECTION).doc(teacherUid);
   let reservation = null;
   let spend = null;
+  let onAnthropic = false;
   const stamp = await districtStampFor(request.auth);
 
   try {
@@ -234,10 +237,12 @@ exports.authorHonorsAssignmentWithGemini = onCall({
     // other assignment AI callables, a district with no budget document is metered and not refused.
     await assertAiAllowed(db);
     if (!await honorsAiBuilderOn(db)) throw new HttpsError('failed-precondition', HONORS_AI_BUILDER_OFF_MESSAGE);
+    onAnthropic = await aiProviderFor(db) === AI_PROVIDERS.ANTHROPIC;
     const { requestDistrict } = await import('./shared/districtTenancy.mjs');
     spend = await reserveAiSpend({
       db, stamp, district: requestDistrict(request.auth), uid: teacherUid, part: 'authoring',
-      maxMicros: await assignmentAiReserveMicros(prompt.length), enforce: 'whenSet',
+      maxMicros: onAnthropic ? anthropicAuthor.assignmentReserveMicros({ prompt, mode: 'assignment' }) : await assignmentAiReserveMicros(prompt.length),
+      enforce: onAnthropic ? 'always' : 'whenSet',
     });
     reservation = await db.runTransaction(async (transaction) => {
       const snapshot = await transaction.get(usageRef);
@@ -264,19 +269,21 @@ exports.authorHonorsAssignmentWithGemini = onCall({
       return { dayKey, dayCount: dayCount + 1 };
     });
 
-    const result = await callGeminiAssignmentAuthor({
+    const answer = onAnthropic ? await anthropicAuthor.callAnthropicAssignmentAuthor({ prompt }) : null;
+    const { costMicros = null, ...result } = answer || await callGeminiAssignmentAuthor({
       apiKey: readGeminiApiKey(),
       prompt,
       model: DEFAULT_GEMINI_ASSIGNMENT_MODEL,
     });
 
     // Settled before anything else can fail: an audit write that then fails must not turn a real spend into nothing.
-    await settleAssignmentAiSpend({ db, stamp, spend, usage: honorsAiUsage(result.usage), model: result.model, outcome: 'ok' });
+    await settleAssignmentAiSpend({ db, stamp, spend, usage: onAnthropic ? result.usage : honorsAiUsage(result.usage), model: result.model, outcome: 'ok', costMicros });
     spend = null;
 
     await db.collection('assignmentAiAudit').add(stamp('assignmentAiAudit', {
       teacherUid,
       provider: 'gemini',
+      ...(onAnthropic ? { provider: 'anthropic' } : {}),
       outcome: 'success',
       surface: 'honorsDepthRepair',
       mode: 'assignment',
@@ -291,8 +298,9 @@ exports.authorHonorsAssignmentWithGemini = onCall({
   } catch (error) {
     // Whatever was held is settled: to the tokens a cut-off or refused answer still used, else to nothing.
     if (spend) {
+      const used = error instanceof AssignmentAiError ? error.details : null;
       await settleAssignmentAiSpend({
-        db, stamp, spend, usage: honorsAiUsage(error instanceof AssignmentAiError ? error.details : null), model: null, outcome: 'failed',
+        db, stamp, spend, usage: onAnthropic ? used : honorsAiUsage(used), model: null, outcome: 'failed', costMicros: used?.costMicros ?? null,
       });
     }
     let translated;
@@ -346,10 +354,11 @@ exports.authorHonorsAssignmentWithGemini = onCall({
         await db.collection('assignmentAiAudit').add(stamp('assignmentAiAudit', {
           teacherUid,
           provider: 'gemini',
+          ...(onAnthropic ? { provider: 'anthropic' } : {}),
           outcome: 'failure',
           surface: 'honorsDepthRepair',
           mode: 'assignment',
-          model: DEFAULT_GEMINI_ASSIGNMENT_MODEL,
+          model: onAnthropic ? anthropicAuthor.ANTHROPIC_MODEL.id : DEFAULT_GEMINI_ASSIGNMENT_MODEL,
           code,
           diagnostics: error instanceof AssignmentAiError ? (error.details || null) : null,
           message: String(translated?.message || '').slice(0, 500),

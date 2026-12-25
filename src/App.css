@@ -350,17 +350,6 @@
   text-align: center;
 }
 
-.mathmaster-support-large-text {
-  font-size: 120%;
-}
-
-.mathmaster-support-large-text input,
-.mathmaster-support-large-text button,
-.mathmaster-support-large-text select,
-.mathmaster-support-large-text textarea {
-  font-size: 1em;
-}
-
 .mathmaster-support-high-contrast {
   color: var(--mm-text-strong);
   background: var(--mm-surface) !important;
@@ -371,7 +360,17 @@
 .mathmaster-support-high-contrast select,
 .mathmaster-support-high-contrast textarea {
   border-width: 2px !important;
-  border-color: #000 !important;
+  /* The strongest edge of the theme that is on: black in the dark theme could not be seen. The names are set too,
+     for the dark theme's own rules (index.css), which are stronger than this one and read them. */
+  border-color: var(--mm-text-strong) !important;
+  --mm-border: var(--mm-text-strong);
+  --mm-control-border: var(--mm-text-strong);
+}
+
+/* The math answer box draws its own edge (MathInput.jsx), and keeps its red or green one in the light theme. */
+.mathmaster-support-high-contrast math-field {
+  --mm-control-border: var(--mm-text-strong);
+  --mm-math-edge: var(--mm-text-strong);
 }
 
 /* ------------------------------------------------- Responsive dashboard pass
@@ -1048,40 +1047,6 @@
   padding: 6px 8px;
 }
 
-.mathmaster-assignment-compact-nav .mathmaster-compact-nav-current {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  text-align: left;
-  line-height: 1.25;
-}
-
-.mathmaster-assignment-compact-nav .mathmaster-compact-nav-current strong {
-  overflow: hidden;
-  color: var(--mm-text-strong);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mathmaster-assignment-compact-nav .mathmaster-compact-nav-current > span {
-  margin-top: 2px;
-  color: var(--mm-text-muted);
-  font-size: calc(11 * var(--mm-px));
-  font-weight: 750;
-}
-
-.mathmaster-assignment-compact-nav .mathmaster-compact-nav-alert {
-  color: var(--mm-accent-text) !important;
-  font-weight: 900 !important;
-}
-
-.mathmaster-assignment-compact-nav .mathmaster-compact-nav-back {
-  min-width: 42px;
-  padding-inline: 10px;
-  font-size: calc(22 * var(--mm-px));
-  line-height: 1;
-}
-
 @media (max-width: 768px) and (orientation: portrait) {
   /* One phone viewport = one question. The old large assignment header and
      activity overview remain available on wider screens, while the compact
@@ -1114,6 +1079,10 @@
     display: none !important;
   }
 
+  .mathmaster-assignment-name-heard {
+    display: block;
+  }
+
   .mathmaster-assignment-screen .mathmaster-narrow-support-tools {
     display: block;
   }
@@ -1141,14 +1110,6 @@
 
   .mathmaster-assignment-screen .mathmaster-assignment-compact-nav button span {
     display: none;
-  }
-
-  .mathmaster-assignment-screen .mathmaster-compact-nav-current strong {
-    font-size: calc(12 * var(--mm-px));
-  }
-
-  .mathmaster-assignment-screen .mathmaster-compact-nav-current > span {
-    font-size: calc(9 * var(--mm-px));
   }
 
   .mathmaster-assignment-screen .mathmaster-question-stage {
@@ -1988,6 +1949,12 @@ body:has(.staar-shell) .mathmaster-warmup-banner.is-in-assignment {
 
   .mathmaster-assignment-screen .mathmaster-assignment-status-panel {
     display: grid;
+  }
+
+  /* "More" whole: on a laptop at 200% the section tabs beside it cut it to "M…" (WCAG 1.4.4). They wrap; it is one
+     short word. */
+  .mathmaster-assignment-screen .mathmaster-assignment-status-chip.is-more {
+    flex: 0 0 auto;
   }
 }
 

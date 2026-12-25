@@ -3,6 +3,7 @@
 {"key":"14250f534bcb2324","at":"+361,13","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
 {"key":"304c9cf92e965c7e","at":"+310,9","box":"d","what":"Speed only: audit entries are rewritten several at a time, each entry's text made once for all the students."},
 {"key":"3a8d5d3facc9357f","at":"+30,3","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
+{"key":"3fadde52f1f40a57","at":"+78","box":"d","what":"The log entry for removing old Test questions from the practice bank names the bank, never a student (notes/secure-test-questions-apart.md)."},
 {"key":"418e5682947fe4ac","at":"+135","box":"d","what":"Speed only: audit entries are rewritten several at a time, each entry's text made once for all the students."},
 {"key":"43c27922d833dc11","at":"+34,3","box":"d","what":"Speed only: audit entries are rewritten several at a time, each entry's text made once for all the students."},
 {"key":"5c276cfd0809b61a","at":"+396,2","box":"d","what":"Speed only: audit entries are rewritten several at a time, each entry's text made once for all the students."},

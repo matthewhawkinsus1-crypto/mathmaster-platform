@@ -47,6 +47,38 @@
   }
 }
 
+/* "Larger text", the accommodation (platform/layout/largerText.js): the root is
+   1.2 times its own size, so every size written with --mm-px grows, once. A
+   root percentage is of the browser's text size: 1.2 x the 112.5% above is
+   135%, and 1.2 x the 100% of a window of 1024px or less is 120%. */
+:root[data-mm-larger-text='true'] {
+  font-size: 135%;
+
+  @media (max-width: 1024px) {
+    font-size: 120%;
+  }
+}
+
+/* A button or box that names no size gets the browser's own 13.33px, which the
+   root does not move. No specificity: any size the app does name still wins. */
+:where(:root[data-mm-larger-text='true'] :is(button, input, select, textarea)) {
+  font-size: calc(13.3333 * var(--mm-px));
+}
+
+/* "Decluttered interface" (platform/layout/declutter.js says what is marked). */
+:root[data-mm-declutter='true'] [data-clutter='hide'] {
+  display: none !important;
+}
+
+:root[data-mm-declutter='true'] [data-clutter='name'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 :root[data-theme='dark'] {
   --code-bg: #1f2028;
   --accent: #c084fc;
@@ -144,7 +176,14 @@ code {
   color: var(--mm-input-text);
   -webkit-text-fill-color: var(--mm-input-text);
   background-color: var(--mm-input-bg);
-  border-color: var(--mm-border);
+  border-color: var(--mm-control-border);
+}
+
+/* The same edge where a box carries a faint one of its own in a style attribute, which outweighs the rule above: a box's
+   edge is what marks it (WCAG 1.4.11). An edge that means something (a wrong answer's red) names another colour and
+   keeps it. */
+#root :is(input, select, textarea):is([style*='var(--mm-border)'], [style*='var(--mm-border-strong)'], [style*='var(--mm-tint-border)'], [style*='var(--mm-primary-border)']) {
+  border-color: var(--mm-control-border) !important;
 }
 
 #root input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color'])::placeholder,
@@ -197,7 +236,7 @@ math-field {
   --text-highlight-background-color: transparent;
   color: var(--mm-input-text);
   background: var(--mm-input-bg);
-  border-color: var(--mm-border);
+  border-color: var(--mm-control-border);
 }
 
 /* A MATH BOX'S PLACEHOLDER ("Type your answer", an example) IS READABLE (AX17).
@@ -274,8 +313,16 @@ html[data-mm-pinch-zoomed="true"] * {
 }
 
 math-field:focus-within {
-  outline: 3px solid color-mix(in srgb, var(--mm-focus) 35%, transparent);
+  outline: 3px solid var(--mm-focus);
   outline-offset: 2px;
+}
+
+/* A math answer box and its keys button stand in a box that cuts off whatever
+   leaves it (MathInput.jsx, so that a long answer never widens the page), and a
+   ring drawn outside them was cut on every side but one. Theirs is drawn
+   inside the edge (WCAG 2.4.7). */
+:is(#root, body) .mathmaster-math-input-row > :is(math-field, button):is(:focus-within, :focus-visible) {
+  outline-offset: -5px !important;
 }
 
 #root :is(input, select, textarea, button, math-field):focus-visible {
@@ -342,7 +389,7 @@ body :is(
   background: var(--mm-input-bg) !important;
   color: var(--mm-input-text) !important;
   -webkit-text-fill-color: var(--mm-input-text) !important;
-  border-color: var(--mm-border) !important;
+  border-color: var(--mm-control-border) !important;
 }
 :root[data-theme='dark'] .mathmaster-question-stage :is(table, thead, tbody, tr, th, td) {
   background: var(--mm-surface) !important;
@@ -537,6 +584,14 @@ body :is(
 .mm-assignment-card__open::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
 .mm-assignment-card__above,
 .mm-assignment-card :is(a, button, summary, select, input):not(.mm-assignment-card__open) { position: relative; z-index: 1; }
+/* The Warm-Up banner stays at the top as the page scrolls only where that leaves the page room: not in a short window
+   (a laptop at 200% zoom), nor on a phone with large browser text, where it took most of the screen (WCAG 1.4.4). An em
+   here is the browser's own text size. */
+@media (max-height: 30em) {
+  .mathmaster-warmup-banner { position: static !important; }
+}
+/* The assignment's name, heard only: where its header is not drawn (App.css, MathToolMobileLayout.css). */
+.mathmaster-assignment-name-heard { display: none; }
 /* Read by screen readers, never drawn (the screen-change announcement, NAV-3). */
 .mm-visually-hidden {
   position: absolute !important;

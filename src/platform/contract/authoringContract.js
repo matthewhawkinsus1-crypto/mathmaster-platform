@@ -15,6 +15,7 @@ import { getSkillCrosswalk } from '../ccmr/assessmentCrosswalk.js';
 import { QUESTION_TYPE_CATALOG, REPRESENTATIONS } from './questionTypeCatalog.js';
 import { TYPES_THAT_RENDER_A_TABLE } from './semanticValidation.js';
 import { AUTHORING_INTENT_V5_ACTIONS } from './authoringIntentV5.js';
+import { ACTION_CARDS, AUTHORING_CARDS } from './authoringCards.js';
 import { allRegisteredQuestionFamilies } from '../../../functions/shared/questionFamilyRegistry.mjs';
 import { LIVE_CHALLENGE_SECTION, liveChallengeSectionLines } from './liveChallengeContract.js';
 import { ANALYSIS_NOTATIONS, NOTATION_ANALYSIS_KINDS, POINT_FEATURES } from '../../analysisRequestCatalog.js';
@@ -541,11 +542,33 @@ const guidanceSections = () => [
 export const AUTHORING_INTENT_SCHEMA_VERSION = 5;
 export const AUTHORING_INTENT_SCHEMA_NAME = 'MathMaster Assignment V5';
 
+/** The section that explains every action, built from authoringCards.js. Only with the cards on. */
+export const ACTION_CARDS_SECTION = 'How to write each action';
+
+const cardsFor = (courseId) => ACTION_CARDS.filter((card) => !courseId || !card.courses || card.courses.includes(courseId));
+
+/** Every action an AI may name for this course: the sheet's own list, the ones only a card names, and none whose card is for another course. */
+const actionsWithCards = (courseId) => {
+  const suited = new Set(cardsFor(courseId).flatMap((card) => card.actions));
+  const carded = new Set(ACTION_CARDS.flatMap((card) => card.actions));
+  return [...new Set([...AUTHORING_INTENT_V5_ACTIONS, ...suited])].filter((action) => suited.has(action) || !carded.has(action));
+};
+
+const actionCardLines = (courseId) => [
+  `## ${ACTION_CARDS_SECTION}`,
+  'Each example is a real question that MathMaster builds and marks correctly. Copy its fields, not its numbers. Add `primaryStandard`, `dok` and `difficultyBand` to every question.',
+  ...cardsFor(courseId).map((card) => [
+    `- ${card.actions.map((action) => `\`${action}\``).join(', ')}: ${card.does} Supply: ${card.supply}`,
+    `  \`${JSON.stringify({ studentActions: [...(card.with || []), card.actions[0]], ...card.example })}\``,
+  ].join('\n')),
+  '',
+];
+
 /**
  * Canonical teacher-facing Assignment V5 contract. Outside AIs author
  * mathematical intent; MathMaster chooses renderer implementation details.
  */
-export const buildAuthoringContract = ({ generatedAt = new Date(), courseId = null, includeLiveChallenge = false } = {}) => [
+export const buildAuthoringContract = ({ generatedAt = new Date(), courseId = null, includeLiveChallenge = false, cards = AUTHORING_CARDS } = {}) => [
   `# ${AUTHORING_INTENT_SCHEMA_NAME}`,
   `Generated from MathMaster on ${generatedAt.toISOString().slice(0, 10)}.`,
   '',
@@ -680,8 +703,9 @@ export const buildAuthoringContract = ({ generatedAt = new Date(), courseId = nu
   '- `"presentation": "staar"` gives one item the STAAR look; a STAAR-mode screen switches every item at once.',
   '',
   '## Common studentActions',
-  AUTHORING_INTENT_V5_ACTIONS.join(', '),
+  (cards ? actionsWithCards(courseId) : AUTHORING_INTENT_V5_ACTIONS).join(', '),
   '',
+  ...(cards ? actionCardLines(courseId) : []),
   '## Supports and adaptive differentiation',
   '- Never embed a studentId, IEP/504/EB profile, accommodation list, modification, or student-specific support setting in Assignment V5 or in a question. supportPolicy must inherit entitlements from the server-side student profile resolver.',
   '- Standard Assignment V5 content keeps supportPolicy.modificationsAllowed false. A curriculum modification changes WHAT is taught and belongs in the separate modified-curriculum evidence/reporting path; accommodations only change access.',

@@ -54,7 +54,7 @@
 import declaration from '../declarations/transformationsLab.mjs';
 import { bindToolGrader } from '../toolGraderDefinition.mjs';
 import { gradedResult } from '../gradingResult.mjs';
-import { matchesNumericAnswer, parseNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
+import { decimalTolerance, matchesNumericAnswer, parseNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
 import {
   descriptionDrawsSameFunction,
   mapParentPoint,
@@ -67,7 +67,8 @@ import {
   transformedSourcePoints,
 } from '../../toolMath/transformations/transformationsMath.mjs';
 
-// The lab's tolerances: typed values, parameters, mapped and plotted points;
+// The lab's tolerances (a twentieth of a typed value where that is less than
+// 0.01): typed values, parameters, mapped and plotted points;
 // and the sampled graph in match mode.
 const TOLERANCE = 0.01;
 const GRAPH_TOLERANCE = 0.02;
@@ -161,7 +162,7 @@ const pointMap = (question, work) => {
   const expected = mapParentPoint(parentPoint, investigationSpec);
   // The lab awards a coordinate only once both are entered.
   const checks = bothEntered && expected
-    ? typed.map((value, index) => matchesNumericAnswer(value, expected[index], TOLERANCE))
+    ? typed.map((value, index) => matchesNumericAnswer(value, expected[index], decimalTolerance(expected[index], TOLERANCE)))
     : [false, false];
   return gradedResult({
     isComplete: bothEntered,
@@ -249,7 +250,7 @@ const numberPart = (id, label, value, expected) => {
     id,
     label,
     isComplete: parseNumericAnswer(typed) != null,
-    isCorrect: matchesNumericAnswer(typed, expected, TOLERANCE),
+    isCorrect: matchesNumericAnswer(typed, expected, decimalTolerance(expected, TOLERANCE)),
     response: typed,
   };
 };

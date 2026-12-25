@@ -33,9 +33,12 @@ const {
   requestDistrictFromAccountOn, settleRequestDistrictFromRecord, settleFirstSignInFromRecord, recordOfAnotherDistrict,
 } = require('../../../functions/lib/districtSignIn.js');
 const { listingDistrictFor } = require('../../../functions/lib/districtReads.js');
+const accessMoves = require('../../../functions/lib/accessMoves.js');
 
 export const DELETE = Object.freeze({ fieldValue: 'delete' });
 export const SERVER_TIME = Object.freeze({ fieldValue: 'serverTimestamp' });
+/** Timestamp.now(): the server's own clock, for a time that must stand inside a list. */
+export const NOW_ON_THE_SERVER = Object.freeze({ seconds: 1793800000, nanoseconds: 0 });
 const arrayOp = (op) => (...values) => Object.freeze({ fieldValue: op, values });
 export const FAKE_FIELD_VALUE = Object.freeze({
   delete: () => DELETE,
@@ -367,7 +370,7 @@ export const topLevelFunction = (name) => withoutEarlyDistrictRefusal(withoutDis
 export const callableSource = (name) => withoutDistrictContractWiring(callableSourceAsWritten(name));
 
 const HELPERS = [
-  'callerEmail', 'requireTeacher', 'requireRootAdmin', 'translateAuthError', 'loadClasses',
+  'callerEmail', 'requireTeacher', 'requireRootAdmin', 'translateAuthError', 'translateClassError', 'loadClasses',
   'isAuthorizedTeacher', 'assignClaims', 'mintSignInToken', 'readStudentRosterPresence', 'readCanonicalStudentId', 'resolveCanonicalStudentId',
   'lookupJoinCode', 'resolveJoinCodeMembership', 'joinCodeMatchesRoster', 'writeAdminAudit',
 ];
@@ -393,6 +396,7 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
     refuseUnissuedDistrict,
     signInClaimsFor,
     FieldValue: FAKE_FIELD_VALUE,
+    Timestamp: { now: () => NOW_ON_THE_SERVER },
     getFirestore: () => db,
     getAuth: () => auth,
     logger: { info() {}, warn() {}, error() {} },
@@ -406,6 +410,14 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
     CLASS_COLLECTION: constant('CLASS_COLLECTION'),
     STUDENT_NOT_ON_ROSTER_MESSAGE: constant('STUDENT_NOT_ON_ROSTER_MESSAGE'),
     serializableDate: (value) => value ?? null,
+    // The row and the job that moves the student's other records are committed for real; the job itself is run
+    // against the emulator (tests/integration/studentMovedTest.test.mjs), and here only recorded.
+    reauthorizeStudentRecords: async () => ({}),
+    accessMoves: {
+      ...accessMoves,
+      runAccessMove: async (_db, studentId) => { (db.accessMovesRun ||= []).push(studentId); return { outcome: 'done', counts: {} }; },
+    },
+    moveStudentRecords: async (_db, studentIds) => { (db.accessMovesRun ||= []).push(...studentIds); return { waiting: 0 }; },
     // A roster change invites the student to their class's Live Challenge if
     // one is on. That is Live Challenge machinery (transactions, rooms), run
     // against the emulator in tests/integration/liveChallengeServerSweep; here

@@ -1,5 +1,6 @@
 [
 {"key":"2213e81e3a536577","at":"+70,2","box":"a","what":"a permanently deleted student's move job is deleted with them (npm run test:student-deletion:emulator)"},
 {"key":"47d439a2140aa35b","at":"+159,5","box":"a","what":"resetPreproductionTestData also clears studentGoals, studentGoalCheckIns and studentGoalWords (the integrator's ruling Q1 (a), S1b): an existing function whose answer changes with the switch off, three more zero-count lines in the root-only reset preview; named to the owner with the pull request as Q75 (the questions page; not yet answered)"},
-{"key":"732114025ffa080f","at":"+20,4","box":"c","what":"permanentlyDeleteStudent also deletes a student's goals, look-backs and words: with none present (as today; nothing writes them while studentGoals is off) three more queries find nothing, and the answer and the writes are unchanged (an empty query adds no key: recursiveDeleteQuery); deletion suite 46 of 46 with them seeded"}
+{"key":"732114025ffa080f","at":"+20,4","box":"c","what":"permanentlyDeleteStudent also deletes a student's goals, look-backs and words: with none present (as today; nothing writes them while studentGoals is off) three more queries find nothing, and the answer and the writes are unchanged (an empty query adds no key: recursiveDeleteQuery); deletion suite 46 of 46 with them seeded"},
+{"key":"8eaf4ef63088490e","at":"+175","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"}
 ]

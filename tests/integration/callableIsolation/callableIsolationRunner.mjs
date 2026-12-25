@@ -21,6 +21,7 @@
  * Before each call the project is emptied and both districts are seeded
  * again, so no call sees another's writes.
  */
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import { outsideMark, outsideSince } from './networkGuard.mjs';
 import { installTouchCounter, startCounting, stopCounting } from './touchCounter.mjs';
 import {
@@ -34,7 +35,6 @@ process.env.LINK_ENCRYPTION_KEY ||= 'ab'.repeat(32);
 const host = await import('../callableBoundaries/callableHost.mjs');
 installTouchCounter(host.repo);
 const { Timestamp } = (await import('node:module')).createRequire(`${host.repo}/functions/package.json`)('firebase-admin/firestore');
-const { ROOT_ADMIN_EMAIL } = (await import('node:module')).createRequire(`${host.repo}/package.json`)('./functions/shared/rolePolicyIdentity.cjs');
 
 // Google Classroom's answers for district A's course, beyond the recording stub's own (callableHost.mjs answerGoogle):
 // every Google call is still recorded and counted as an outside call, and nothing leaves this machine.

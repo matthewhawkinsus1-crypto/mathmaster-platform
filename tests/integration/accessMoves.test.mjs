@@ -13,12 +13,12 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 
 const require = createRequire(import.meta.url);
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challenge-finish.');
 const fns = require('../../functions/index.js');
 const admin = require('../../functions/node_modules/firebase-admin');
-const { ROOT_ADMIN_EMAIL } = require('../../functions/shared/rolePolicyIdentity.cjs');
 const moves = require('../../functions/lib/accessMoves.js');
 const { STUDENT_DIRECT_COLLECTIONS } = require('../../functions/lib/admin.js');
 const { RECORDS_WITH_READERS, countRecordReaders, sizesOf } = await import('../../scripts/lib/recordReaders.mjs');

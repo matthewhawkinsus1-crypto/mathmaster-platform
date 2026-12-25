@@ -8,6 +8,8 @@ const crypto = require("crypto");
 const { getSharedSetting } = require("./lib/sharedSettings");
 const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
 const { assertAiAllowed, reserveAiSpend } = require("./lib/aiSpend");
+const { AI_PROVIDERS, aiProviderFor } = require("./lib/aiProvider");
+const anthropicAuthor = require("./lib/anthropicAssignmentAuthor");
 const { assignmentAiReserveMicros, settleAssignmentAiSpend } = require("./lib/assignmentAiMeter");
 const { getFirestore, FieldPath, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
@@ -292,6 +294,7 @@ async function runAssignmentAiRequest(request, {
 
   let reservation = null;
   let spend = null;
+  let onAnthropic = false;
   const districtStamp = await districtStampFor(request.auth);
   const meterStamp = (place, record, options) => districtStamp(place, record, options);
   try {
@@ -299,13 +302,19 @@ async function runAssignmentAiRequest(request, {
     // request can cost is reserved. A district with no budget document is metered, not refused (enforce "whenSet"), so one
     // that uses AI today is not throttled by a default; a budget the owner sets is kept. Settled below to the provider's usage.
     await assertAiAllowed(db);
+    // Which company answers (lib/aiProvider.js; today's unless an operator turned Anthropic on). On Anthropic the monthly budget
+    // holds every district, one with no budget document included (the owner's AI-14, $25).
+    onAnthropic = await aiProviderFor(db) === AI_PROVIDERS.ANTHROPIC;
+    if (onAnthropic) context.requestedModel = anthropicAuthor.ANTHROPIC_MODEL.id;
     spend = await reserveAiSpend({
       db, stamp: meterStamp, district: await assignmentAiDistrict(request.auth), uid: teacherUid,
       part: surface === "questionRepair" ? "repair" : "authoring",
-      maxMicros: await assignmentAiReserveMicros(prompt.length), enforce: "whenSet",
+      maxMicros: onAnthropic ? anthropicAuthor.assignmentReserveMicros({ prompt, mode }) : await assignmentAiReserveMicros(prompt.length),
+      enforce: onAnthropic ? "always" : "whenSet",
     });
     reservation = await reserveAssignmentAiUsage(db, teacherUid);
-    const result = await assignmentAi.callOpenAiAssignmentAuthor({
+    const answer = onAnthropic ? await anthropicAuthor.callAnthropicAssignmentAuthor({ prompt, mode, effort: reasoningEffort, ccmrEnrichment }) : null;
+    const { costMicros = null, ...result } = answer || await assignmentAi.callOpenAiAssignmentAuthor({
       apiKey: readOpenAiApiKey(),
       prompt,
       model: requestedModel,
@@ -317,12 +326,12 @@ async function runAssignmentAiRequest(request, {
 
     // Settled to what the provider says it used the moment it has answered, before anything else can fail: an audit write that
     // then fails must not turn a real spend into nothing.
-    await settleAssignmentAiSpend({ db, stamp: meterStamp, spend, usage: result.usage, model: result.model, outcome: "ok" });
+    await settleAssignmentAiSpend({ db, stamp: meterStamp, spend, usage: result.usage, model: result.model, outcome: "ok", costMicros });
     spend = null;
 
     await db.collection("assignmentAiAudit").add(districtStamp("assignmentAiAudit", {
       teacherUid,
-      provider: "openai",
+      provider: onAnthropic ? "anthropic" : "openai",
       outcome: "success",
       surface,
       mode,
@@ -338,7 +347,9 @@ async function runAssignmentAiRequest(request, {
     return result;
   } catch (error) {
     // Whatever was reserved is settled: to nothing when the request never reached the provider.
-    if (spend) await settleAssignmentAiSpend({ db, stamp: meterStamp, spend, usage: null, model: null, outcome: "failed" });
+    // On Anthropic a cut-off or refused answer is charged what it used.
+    const used = onAnthropic && error instanceof assignmentAi.AssignmentAiError ? error.details : null;
+    if (spend) await settleAssignmentAiSpend({ db, stamp: meterStamp, spend, usage: used, model: null, outcome: "failed", costMicros: used?.costMicros ?? null });
     // The budget's and the kill switch's own refusals (lib/aiSpend.js) keep their code and their words.
     const translated = error?.name === "AiSpendError" ? new HttpsError(error.code, error.message) : translateAssignmentAiError(error, context);
     const code = String(translated?.code || "").replace(/^functions\//, "");
@@ -348,10 +359,10 @@ async function runAssignmentAiRequest(request, {
     if (reservation) {
       await recordAssignmentAiFailure(db, {
         teacherUid,
-        provider: "openai",
+        provider: onAnthropic ? "anthropic" : "openai",
         surface,
         mode,
-        model: requestedModel,
+        model: context.requestedModel,
         code,
         diagnostics: error instanceof assignmentAi.AssignmentAiError ? (error.details || null) : null,
         message: String(translated?.message || "").slice(0, 500),
@@ -1823,6 +1834,8 @@ exports.assignmentAiSelfTest = onCall({
   timeoutSeconds: 90,
 }, withCallerDistrict("assignmentAiSelfTest", async (request) => {
   await requireRootAdmin(request);
+  const anthropicReport = await anthropicAuthor.selfTestIfOn(getFirestore());
+  if (anthropicReport) return anthropicReport;
   const requestedModel = assignmentAiModel();
 
   let apiKey = "";

@@ -862,6 +862,13 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/matrixTooFewQuestionsJourneys.mjs
+      # Polish row 665. Its own page with forty made-up students, served by the harness that is already up.
+      - name: The pressed student's card stays beside a long Student Matrix
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5188"
+        run: node tests/browser/matrixStudentPanel.mjs
       - name: Home before a teacher's first class
         if: ${{ !cancelled() }}
         env:
@@ -1107,6 +1114,25 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/plainHomeWordsJourneys.mjs
+      # Polish row 655.
+      - name: A student's empty Progress tab says what will appear
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/progressTabEmptyJourneys.mjs
+      # Polish row 659.
+      - name: A closed day on the case review Timeline says what happened
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5188"
+        run: node tests/browser/caseTimelineClosedDays.mjs
+      # Polish row 669.
+      - name: Offline, the teacher's screens say whose connection it is
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/teacherOfflineNoticeJourneys.mjs
 
   # Its own runner: the teacher job is near its time limit. A few minutes:
   # every student screen reloaded, on a Chromebook and a phone.

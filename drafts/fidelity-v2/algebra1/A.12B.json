@@ -211,7 +211,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12B:v2-composition-input-shift",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -253,7 +253,10 @@
           "x": {
             "type": "int",
             "min": -5,
-            "max": 5
+            "max": 5,
+            "exclude": [
+              0
+            ]
           },
           "h": {
             "type": "int",
@@ -283,7 +286,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12B:v2-evaluate-negative-input",
-      "familyVersion": 8,
+      "familyVersion": 9,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -547,8 +550,8 @@
           "solutionReview": {
             "headline": "A negative input and a negative output are different operations.",
             "reasoning": [
-              "$g(-x)={{m}}(-{{x}}){{b|term}}={{gNeg}}$.",
-              "$-g(x)=-[{{m}}({{x}}){{b|term}}]={{negG}}$.",
+              "$g(-x)={{m|coef}}(-{{x}}){{b|term}}={{gNeg}}$.",
+              "$-g(x)=-[{{m|coef}}({{x}}){{b|term}}]={{negG}}$.",
               "Their difference is {{difference}}, not 0, so the two expressions are not equal."
             ],
             "answerSummary": "$g(-x)={{gNeg}}$ and $-g(x)={{negG}}$; the claim is false."

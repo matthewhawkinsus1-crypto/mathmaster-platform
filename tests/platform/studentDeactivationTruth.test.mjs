@@ -9,11 +9,11 @@
 //      "disabled" exactly as studentSignIn refuses it: the same code and the same message, compared with the one
 //      studentSignIn itself gives here. An active row, or a row with no status, is unaffected.
 // And the class screen's sentence (src/components/admin/accountStatusMessage.js).
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { FakeFirestore, authLib, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
-import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 import { accountStatusMessage } from '../../src/components/admin/accountStatusMessage.js';
 
 const STUDENT = '734120';

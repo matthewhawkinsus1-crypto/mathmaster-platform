@@ -6499,7 +6499,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3A:v2-point-slope-read",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -6543,12 +6543,18 @@
           "x1": {
             "type": "int",
             "min": -5,
-            "max": 5
+            "max": 5,
+            "exclude": [
+              0
+            ]
           },
           "y1": {
             "type": "int",
             "min": -7,
-            "max": 7
+            "max": 7,
+            "exclude": [
+              0
+            ]
           }
         }
       }
@@ -12650,7 +12656,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5A:v2-balance-workspace",
-      "familyVersion": 6,
+      "familyVersion": 7,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -12683,7 +12689,7 @@
           },
           "c": {
             "type": "int",
-            "min": 1,
+            "min": 2,
             "max": 6
           },
           "x": {
@@ -12702,7 +12708,9 @@
           "ac": "a-c"
         },
         "constraints": [
-          "a!=c"
+          "a!=c",
+          "b!=0",
+          "d!=0"
         ]
       },
       "type": "stepAlgebra",
@@ -13407,7 +13415,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5B:v2-negative-coefficient-number-line",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "tool",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -13457,7 +13465,10 @@
           "b": {
             "type": "int",
             "min": -8,
-            "max": 8
+            "max": 8,
+            "exclude": [
+              0
+            ]
           },
           "bound": {
             "type": "int",
@@ -13552,7 +13563,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5B:v2-error-negative-division",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -13708,7 +13719,10 @@
               "rhs": "b+isolatedRhs",
               "test": "bound+step",
               "testLeft": "-g*test+b"
-            }
+            },
+            "constraints": [
+              "b!=0"
+            ]
           }
         },
         {
@@ -17348,7 +17362,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.7B:v2-check-factor",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -17377,7 +17391,10 @@
           "r": {
             "type": "int",
             "min": -9,
-            "max": 9
+            "max": 9,
+            "exclude": [
+              0
+            ]
           }
         }
       },
@@ -20674,7 +20691,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9C:v2-context-growth-model",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20691,7 +20708,11 @@
           "inputProfile": "equation",
           "expected": "y={{a}}({{base}})^t",
           "accepted": [
-            "y={{a}}(1+{{rate}})^t"
+            "y={{a}}(1+{{rate}})^t",
+            "y={{a}}(1+{{rateNum}}/{{rateDen}})^t",
+            "y={{a}}(1+0.{{rateTens}}{{rateOnes}})^t",
+            "y={{a}}({{num}}/{{den}})^t",
+            "y={{a}}({{whole}}.{{tens}}{{ones}})^t"
           ]
         }
       ],
@@ -20729,7 +20750,16 @@
         },
         "derived": {
           "pct": "round((base-1)*100)",
-          "rate": "pct/100"
+          "rate": "pct/100",
+          "whole": "floor(round(100*base)/100)",
+          "tens": "floor((round(100*base)-100*whole)/10)",
+          "ones": "round(100*base)-100*whole-10*tens",
+          "rateTens": "floor(pct/10)",
+          "rateOnes": "pct-10*rateTens",
+          "num": "round(100*base)/gcd(round(100*base),100)",
+          "den": "100/gcd(round(100*base),100)",
+          "rateNum": "pct/gcd(pct,100)",
+          "rateDen": "100/gcd(pct,100)"
         }
       }
     },
@@ -20741,7 +20771,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.9C:v2-context-decay-model",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20758,7 +20788,11 @@
           "inputProfile": "equation",
           "expected": "y={{a}}({{base}})^t",
           "accepted": [
-            "y={{a}}(1-{{rate}})^t"
+            "y={{a}}(1-{{rate}})^t",
+            "y={{a}}(1-{{rateNum}}/{{rateDen}})^t",
+            "y={{a}}(1-0.{{rateTens}}{{rateOnes}})^t",
+            "y={{a}}({{num}}/{{den}})^t",
+            "y={{a}}({{whole}}.{{tens}}{{ones}})^t"
           ]
         }
       ],
@@ -20797,7 +20831,16 @@
         },
         "derived": {
           "pct": "round((1-base)*100)",
-          "rate": "pct/100"
+          "rate": "pct/100",
+          "whole": "floor(round(100*base)/100)",
+          "tens": "floor((round(100*base)-100*whole)/10)",
+          "ones": "round(100*base)-100*whole-10*tens",
+          "rateTens": "floor(pct/10)",
+          "rateOnes": "pct-10*rateTens",
+          "num": "round(100*base)/gcd(round(100*base),100)",
+          "den": "100/gcd(round(100*base),100)",
+          "rateNum": "pct/gcd(pct,100)",
+          "rateDen": "100/gcd(pct,100)"
         }
       }
     },
@@ -28407,7 +28450,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12B:v2-composition-input-shift",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -28449,7 +28492,10 @@
           "x": {
             "type": "int",
             "min": -5,
-            "max": 5
+            "max": 5,
+            "exclude": [
+              0
+            ]
           },
           "h": {
             "type": "int",
@@ -28479,7 +28525,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12B:v2-evaluate-negative-input",
-      "familyVersion": 8,
+      "familyVersion": 9,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -28743,8 +28789,8 @@
           "solutionReview": {
             "headline": "A negative input and a negative output are different operations.",
             "reasoning": [
-              "$g(-x)={{m}}(-{{x}}){{b|term}}={{gNeg}}$.",
-              "$-g(x)=-[{{m}}({{x}}){{b|term}}]={{negG}}$.",
+              "$g(-x)={{m|coef}}(-{{x}}){{b|term}}={{gNeg}}$.",
+              "$-g(x)=-[{{m|coef}}({{x}}){{b|term}}]={{negG}}$.",
               "Their difference is {{difference}}, not 0, so the two expressions are not equal."
             ],
             "answerSummary": "$g(-x)={{gNeg}}$ and $-g(x)={{negG}}$; the claim is false."
@@ -29773,7 +29819,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12D:v2-error-analysis-n-minus-one",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -29837,14 +29883,19 @@
           "a": {
             "type": "int",
             "min": -10,
-            "max": 18
+            "max": 18,
+            "exclude": [
+              0
+            ]
           },
           "d": {
             "type": "int",
             "min": -6,
             "max": 6,
             "exclude": [
-              0
+              -1,
+              0,
+              1
             ]
           }
         },

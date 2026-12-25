@@ -4,7 +4,7 @@ Date: 2026-08-08
 
 ## Phase 7A — Root Administration
 
-- Root identity remains server-pinned to `matthew.hawkins@desotoisd.org`.
+- Root identity remains server-pinned to one account.
 - The authenticated root session now preserves `isRootAdmin` through the real app hydration path.
 - Root sees a `Teacher View | Administration` workspace switch. Ordinary teachers do not.
 - Administration exposes teacher-account grant/revoke/restore, sign-in status, student PIN/Google-link support, permanent student erasure, and recent privileged audit events.

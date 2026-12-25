@@ -106,6 +106,8 @@ const DRIVERS = [
   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/publishedComesFirstJourneys']],
   // Polish walk: Too few questions reads as too few questions.
   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/matrixTooFewQuestionsJourneys']],
+  // Polish walk: The pressed student's card stays beside a long Student Matrix (row 665).
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['matrixStudentPanel']],
   // Polish walk: Home before a teacher's first class.
   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/homeBeforeFirstClassJourneys']],
   // Polish walk: The Math Tools list is never under the tool.
@@ -204,6 +206,12 @@ const DRIVERS = [
   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/conductFormWordsJourneys']],
   // Home and the class page do not explain the program.
   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/plainHomeWordsJourneys']],
+  // Polish walk: A student's empty Progress tab says what will appear (row 655).
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/progressTabEmptyJourneys']],
+  // Polish walk: A closed day on the case review Timeline says what happened (row 659).
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['caseTimelineClosedDays']],
+  // Polish walk: Offline, the teacher's screens say whose connection it is (row 669).
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/teacherOfflineNoticeJourneys']],
   // Polish walk, row 439: with nothing chosen, Grades opens on the first lesson that anyone in the class has begun.
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/gradesOpensOnWorkJourneys']],
   // Polish walk, row 157: opening words at the left, no code in ordinary letters, a period once, and no repeat of the teacher's own email.

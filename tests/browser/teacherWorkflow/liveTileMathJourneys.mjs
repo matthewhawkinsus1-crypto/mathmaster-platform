@@ -32,6 +32,7 @@ const check = (ok, label, detail = '') => {
   if (!ok) failures.push(label);
 };
 const SHORT = 'Isaiah says $\\sqrt{20} = 10$. Is he right?';
+const SIGNS = 'The angle is $40^\\circ$. Is $x\\ge0$ true?';
 // The device sends the first 80 characters (src/App.jsx), here half a formula.
 const LONG = 'Two friends each bought the same notebooks and pens; together they paid $\\frac{3}{4}x + 12$ dollars.'.slice(0, 80);
 
@@ -88,6 +89,15 @@ for (const device of [{ name: 'laptop', width: 1366, height: 768 }, { name: 'pho
   if (SHOTS) {
     await tile.evaluate((node) => node.scrollIntoView({ block: 'center' }));
     await page.screenshot({ path: path.join(SHOTS, `live-room-${device.name}.png`) });
+  }
+  // A sign that touches a number, and a degree sign.
+  await page.evaluate(({ id, signs }) => window.__mmHarnessStore.update(`presence/${id}`, { questionLabel: signs }), { id: INSPECTOR_STUDENT_ID, signs: SIGNS });
+  await tile.getByText('The angle').waitFor({ timeout: 30000 });
+  const signs = await tile.innerText();
+  check(/The angle is 40°\. Is x≥0 true\?/.test(signs), `${device.name}: "\\ge0" and "^\\circ" read as signs`, signs);
+  if (SHOTS) {
+    await tile.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+    await page.screenshot({ path: path.join(SHOTS, `signs-${device.name}.png`) });
   }
   await context.close();
 }

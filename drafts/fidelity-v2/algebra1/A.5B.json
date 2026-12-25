@@ -233,7 +233,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5B:v2-negative-coefficient-number-line",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "tool",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -283,7 +283,10 @@
           "b": {
             "type": "int",
             "min": -8,
-            "max": 8
+            "max": 8,
+            "exclude": [
+              0
+            ]
           },
           "bound": {
             "type": "int",
@@ -378,7 +381,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.5B:v2-error-negative-division",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -534,7 +537,10 @@
               "rhs": "b+isolatedRhs",
               "test": "bound+step",
               "testLeft": "-g*test+b"
-            }
+            },
+            "constraints": [
+              "b!=0"
+            ]
           }
         },
         {

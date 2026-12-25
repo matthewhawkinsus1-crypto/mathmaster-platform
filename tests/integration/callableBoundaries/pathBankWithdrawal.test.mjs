@@ -13,13 +13,13 @@
  * withdrawal writes an administrator audit entry. Signed in for real, called
  * over the real protocol. Synthetic identities only.
  */
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const { NOTHING_CHANGED, adminAuth, changesBetween, db, projectSnapshot, refusalOf, shutdown, signedIn } = await import('./callableHost.mjs');
 const requireHere = createRequire(import.meta.url);
-const { ROOT_ADMIN_EMAIL } = requireHere('../../../functions/shared/rolePolicyIdentity.cjs');
 const { compilePathRecordForStorage } = requireHere('../../../functions/lib/pathFirestoreShape.js');
 
 // A question no skill depends on, and the five A.2A families a session needs (stored as seedPathQuestionBank stores them).

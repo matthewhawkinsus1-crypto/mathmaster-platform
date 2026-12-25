@@ -419,7 +419,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6B:v2-context-modeled-cube-root",
-      "familyVersion": 5,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -508,7 +508,10 @@
           "r3": "r*r*r",
           "c": "r3-m*t",
           "target": "d+q*r"
-        }
+        },
+        "constraints": [
+          "c!=0"
+        ]
       }
     },
     {

@@ -22,6 +22,7 @@
  * through, resumes it, and reads back what actually landed.
  */
 
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -49,7 +50,7 @@ const { runCoursePathRelease, readReleaseStatus } = require(path.join(repo, 'fun
 const { buildCoursePathRelease } = await import(path.join(repo, 'scripts/build-course-path-release-v2.mjs'));
 const { releaseIdForContentHash } = await import(path.join(repo, 'functions/shared/pathReleasePlan.mjs'));
 
-const ACTOR = { uid: 'uid-root-admin', email: 'matthew.hawkins@desotoisd.org' };
+const ACTOR = { uid: 'uid-root-admin', email: ROOT_ADMIN_EMAIL };
 const BANK = 'pathQuestionBank';
 
 // In production path-admin resolves firebase-admin from its own deployed

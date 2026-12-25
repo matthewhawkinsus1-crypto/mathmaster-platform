@@ -75,6 +75,7 @@ test('reset collection policy deletes test/runtime state but explicitly preserve
     'adminControl',
     'adminAuditLog',
     'pathQuestionBank',
+    'secureTestQuestions',
     'pathCoverage',
     'examQuestionBank',
     'modelingLabDefinitions',
@@ -163,7 +164,6 @@ test('reset protects teacher/root Auth identities and deletes only student-marke
   assert.ok(start >= 0 && end > start);
   const block = functionsSource.slice(start, end);
 
-  assert.match(block, /authLib\.ROOT_ADMIN_EMAIL/);
   assert.match(block, /authLib\.bootstrapTeacherEmails\(\)/);
   assert.match(block, /db\.collection\(authLib\.TEACHER_COLLECTION\)/);
   assert.match(block, /protectedUids\.has\(uid\)/);

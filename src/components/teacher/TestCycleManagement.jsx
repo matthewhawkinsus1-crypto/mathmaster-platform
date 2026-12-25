@@ -314,15 +314,15 @@ export const TestCycleWindowsPanel = ({ schedule, busy, unopenedCount = 0, onCha
 /*
  * WHO IS ASSIGNED, AND ADDING TO THE SAME TEST.
  */
-export const TestCycleAudiencePanel = ({ listing, classes = [], students = [], rows = [], teacherEmail = '', busy, nameOf, onAdd, result }) => {
+export const TestCycleAudiencePanel = ({ listing, classes = [], students = [], rows = [], teacherEmail = '', canAdminister = false, busy, nameOf, onAdd, result }) => {
   const [addClassIds, setAddClassIds] = useState([]);
   const [addStudentId, setAddStudentId] = useState('');
   const [sitsWith, setSitsWith] = useState('');
   const audience = listing?.audience || null;
   const scheduleClasses = listing?.testSchedule?.classes || [];
   const candidates = useMemo(() => audienceCandidates({
-    classes, students, audienceClassIds: audience?.classIds || [], rows, teacherEmail,
-  }), [classes, students, audience?.classIds, rows, teacherEmail]);
+    classes, students, audienceClassIds: audience?.classIds || [], rows, teacherEmail, canAdminister,
+  }), [classes, students, audience?.classIds, rows, teacherEmail, canAdminister]);
   if (!audience) return null;
   const studentOptions = [...candidates.students].sort((left, right) => compareStudentsByName(left.student, right.student));
   const sizeOf = (classId) => scheduleClasses.find((entry) => entry.classId === classId)?.studentCount

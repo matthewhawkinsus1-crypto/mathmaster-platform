@@ -18,13 +18,13 @@ import assert from 'node:assert/strict';
 import { db, fns, refusal, teacherRequest } from './canonicalPersistenceHarness.mjs';
 
 const P = 'gtroster-';
-const TEACHER = 'gtroster.teacher@desotoisd.org';
+const TEACHER = 'gtroster.teacher@example.com';
 const CLASS_ID = `${P}class`;
 const OTHER_CLASS_ID = `${P}class-other`;
 
 before(async () => {
   await db.collection('classes').doc(CLASS_ID).set({ name: 'Transfer', period: 'Period 3', teacherOfRecord: TEACHER, status: 'active' });
-  await db.collection('classes').doc(OTHER_CLASS_ID).set({ name: 'Other', period: 'Period 4', teacherOfRecord: 'gtroster.other@desotoisd.org', status: 'active' });
+  await db.collection('classes').doc(OTHER_CLASS_ID).set({ name: 'Other', period: 'Period 4', teacherOfRecord: 'gtroster.other@example.com', status: 'active' });
   await db.collection('grades').doc(`${P}ada`).set({ classId: CLASS_ID, sisStudentId: '1500101' });
   await db.collection('grades').doc(`${P}ben`).set({ classId: CLASS_ID, sisStudentId: '1500102' });
   await db.collection('grades').doc(`${P}cy`).set({ classId: OTHER_CLASS_ID, sisStudentId: '1500103' });

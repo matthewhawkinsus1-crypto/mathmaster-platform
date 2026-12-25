@@ -7,6 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { refusedInWords } from '../../src/app/teacher/refusedInWords.js';
 import { register } from 'node:module';
 import {
   describeFeedbackRelease,
@@ -183,8 +184,8 @@ test('App asks before releasing, with the still-working list, from what the teac
     const written = [];
     const asked = [];
     const told = [];
-    const build = new Function('assignmentUsesTeacherReleasePolicy', 'assignmentFeedbackWasReleased', 'doc', 'updateDoc', 'db', `${executableSource(dolControls).replace(/^import [^;]*;$/gm, '').replace(/^export /m, '')}\nreturn createDolClassControls;`)(
-      () => true, () => false, (_db, ...path) => path.join('/'), async (path, patch) => { written.push({ path, patch }); }, {},
+    const build = new Function('assignmentUsesTeacherReleasePolicy', 'assignmentFeedbackWasReleased', 'doc', 'updateDoc', 'db', 'refusedInWords', `${executableSource(dolControls).replace(/^import [^;]*;$/gm, '').replace(/^export /m, '')}\nreturn createDolClassControls;`)(
+      () => true, () => false, (_db, ...path) => path.join('/'), async (path, patch) => { written.push({ path, patch }); }, {}, refusedInWords,
     );
     const given = {
       confirmAction: async (question) => { asked.push(question); return proceeds; },
@@ -196,7 +197,7 @@ test('App asks before releasing, with the still-working list, from what the teac
           return release;
         },
       }),
-      toastError: (title) => told.push(title),
+      toastError: (title, message) => told.push([title, message]),
       user: { email: 'teacher@example.org' }, classes, allStudents: [student('Al', 'p1', '1', { 1: done })],
       allClasses: [...classes, { classId: 'p5-other-teacher', name: 'Algebra I — Period 5' }],
     };
@@ -204,6 +205,7 @@ test('App asks before releasing, with the still-working list, from what the teac
     await build(...parameters.map((name) => given[name] ?? (() => {})))[0](quiz({ assignedClassIds: ['p1', 'p5-other-teacher'] }));
     if (!loads) {
       assert.deepEqual([asked.length, written.length, told.length], [0, 0, 1], 'the check did not load: nothing is released, and the teacher is told');
+      assert.deepEqual(told[0], ['Could not release assessment feedback', refusedInWords(new Error('offline'))], 'in words');
       continue;
     }
     assert.equal(asked.length, 1);

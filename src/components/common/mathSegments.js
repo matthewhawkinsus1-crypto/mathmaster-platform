@@ -516,32 +516,37 @@ const plainPower = (match, exponent) => {
   return /^-?(?:\d+(?:\.\d+)?|[A-Za-z])$/.test(inner) ? `^${inner}` : `^(${inner})`;
 };
 
+// The signs our questions write as LaTeX words. A word ends at the first character that is not a letter: `x\ge0`.
+const PLAIN_SIGNS = {
+  le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠', approx: '≈', pm: '±', cdot: '×', times: '×', div: '÷',
+  infty: '∞', cup: '∪', cap: '∩', subset: '⊂', mid: '|', to: '→', circ: '∘', angle: '∠', square: '□',
+  pi: 'π', theta: 'θ', varphi: 'φ', Delta: 'Δ', ell: 'ℓ', ldots: '…', langle: '⟨', rangle: '⟩',
+};
+
+const plainSigns = (text) => text
+  .replace(/\^\s*(?:\\circ(?![A-Za-z])|\{\s*\\circ\s*\})/g, '°')
+  .replace(/([\w)])?\\(log|ln|sin|cos|tan)(?![A-Za-z])\s*([\w\\])?/g, (match, before, name, after = '') => `${before ? `${before} ` : ''}${name}${/^[^_]/.test(after) ? ' ' : ''}${after}`)
+  .replace(/\\([A-Za-z]+)/g, (match, name) => PLAIN_SIGNS[name] || match);
+
 /**
  * Authored text as plain characters, for places that cannot typeset.
  */
 export const toPlainMath = (value) => splitMathSegments(value)
-  .map((segment) => (isMathSegment(segment) ? unwrapMathSegment(segment).value : segment))
+  // Each piece's signs before the pieces are joined: "$5^\circ$C" is 5°C, not a sign called "circC".
+  .map((segment) => plainSigns(isMathSegment(segment) ? unwrapMathSegment(segment).value : segment))
   .join('')
   // A system written as cases is its equations, one after another.
   .replace(/\\begin\s*\{cases\}([\s\S]*?)\\end\s*\{cases\}/g, (match, rows) => rows.split(/\\\\/).map((row) => row.trim()).filter(Boolean).join('; '))
   .replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '$1/$2')
   .replace(/\\sqrt\s*\{([^{}]*)\}/g, '√($1)')
-  .replace(/\\(?:le|leq)\b/g, '≤')
-  .replace(/\\(?:ge|geq)\b/g, '≥')
-  .replace(/\\(?:ne|neq)\b/g, '≠')
-  .replace(/\\(?:cdot|times)\b/g, '×')
-  .replace(/\\div\b/g, '÷')
-  .replace(/\\infty\b/g, '∞')
-  .replace(/\\cup\b/g, '∪')
-  .replace(/\\cap\b/g, '∩')
-  .replace(/\\pi\b/g, 'π')
   .replace(/\\left|\\right/g, '')
   .replace(/\\(?:text|mathrm|operatorname)\s*\{([^{}]*)\}/g, '$1')
   .replace(/\^\{([^{}]*)\}/g, plainPower)
   .replace(/\^2(?![\d.])/g, '²')
   .replace(/\^3(?![\d.])/g, '³')
-  .replace(/\\(?:,|;|!|quad|qquad)/g, ' ')
-  .replace(/[{}]/g, '')
+  .replace(/\\(?:[,;! ]|quad|qquad)/g, ' ')
+  .replace(/\\([%$])/g, '$1')
+  .replace(/\\?[{}]/g, '')
   .replace(/\s+/g, ' ')
   .trim();
 

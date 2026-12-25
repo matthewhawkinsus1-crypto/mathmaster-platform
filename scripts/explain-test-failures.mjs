@@ -41,6 +41,8 @@ import {
   suiteExitCode,
 } from './lib/testFailureClassifier.mjs';
 
+// In every process the suite starts: no test reaches the outside world.
+const NETWORK_GUARD = new URL('./lib/testNetworkGuard.mjs', import.meta.url).href;
 const PLAYBOOK = 'docs/handoffs/SOURCE_CONTRACT_PLAYBOOK.md';
 
 // Node reads a test flag only before the files: `--test-shard=1/4` after the
@@ -55,6 +57,7 @@ const run = () => new Promise((resolve) => {
   const child = spawn('node', ['--test', ...flags, ...(files.length ? files : ['tests/platform/*.test.mjs'])], {
     shell: true,
     encoding: 'utf8',
+    env: { ...process.env, NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --import ${NETWORK_GUARD}`.trim() },
   });
   let out = '';
   child.stdout.on('data', (d) => { out += d; process.stdout.write(d); });

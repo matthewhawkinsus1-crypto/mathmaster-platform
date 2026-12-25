@@ -784,13 +784,13 @@
             },
             {
               "id": "slope",
-              "label": "The money equation in slope-intercept form",
+              "label": "Set your money expression equal to 20. Write that equation in slope-intercept form",
               "answer": "y = -x + 5",
               "inputProfile": "equation"
             },
             {
               "id": "analyze",
-              "label": "What do you know about the solutions, just by looking at the two equations?",
+              "label": "Now set your tickets expression equal to 5. Look at your two equations. What do you know about the solutions?",
               "type": "choice",
               "options": [
                 "They describe the same line, so there are infinitely many solutions.",

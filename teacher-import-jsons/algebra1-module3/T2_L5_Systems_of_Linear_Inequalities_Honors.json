@@ -2409,17 +2409,15 @@
           "responses": [
             {
               "id": "c1",
-              "label": "System c, first inequality with y alone",
+              "label": "System c, first inequality with y alone, in terms of x",
               "answer": "y > -3x + 12",
-              "inputProfile": "inequality",
-              "placeholder": "y ≥ mx + b"
+              "inputProfile": "inequality"
             },
             {
               "id": "c2",
-              "label": "System c, second inequality with y alone",
+              "label": "System c, second inequality with y alone, in terms of x",
               "answer": "y < -3x + 10",
-              "inputProfile": "inequality",
-              "placeholder": "y ≥ mx + b"
+              "inputProfile": "inequality"
             },
             {
               "id": "a",
@@ -3483,7 +3481,7 @@
           ],
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "Write the system the graph shows. Then decide whether the corner where the lines meet, (1.5, 3.5), is a solution.",
+          "prompt": "Write the system in x and y that the graph shows. Then decide whether the corner where the lines meet, (1.5, 3.5), is a solution.",
           "graph": {
             "xMin": -10,
             "xMax": 10,
@@ -3527,15 +3525,13 @@
               "id": "solid",
               "label": "Inequality for the solid boundary",
               "answer": "y >= x + 2",
-              "inputProfile": "inequality",
-              "placeholder": "y ≥ mx + b"
+              "inputProfile": "inequality"
             },
             {
               "id": "dashed",
               "label": "Inequality for the dashed boundary",
               "answer": "y < -x + 5",
-              "inputProfile": "inequality",
-              "placeholder": "y ≥ mx + b"
+              "inputProfile": "inequality"
             },
             {
               "id": "corner",

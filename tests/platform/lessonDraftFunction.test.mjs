@@ -75,12 +75,13 @@ const draft = async (importId, { db = makeDb(), auth = teacherAuth, script = [mo
   live.db = db; calls.length = 0; fileLog.read.length = 0; fileLog.info.length = 0;
   objects = noObject ? {} : { [PATH_OF(1)]: pdf };
   let next = 0;
-  const restoreModel = standInGeneratorForTest(async ({ request }) => {
+  // `script: null`: the real client, for a test that stands in for the network.
+  const restoreModel = standInGeneratorForTest(script && (async ({ request }) => {
     calls.push(request);
     const answer = script[Math.min(next, script.length - 1)]; next += 1;
     if (answer instanceof Error) throw answer;
     return answer;
-  });
+  }));
   const restoreFiles = standInFilesForTest(stand);
   const restoreSwitch = standInDistrictFeaturesForTest({ aiLessonImport: switchOn });
   try {
@@ -339,4 +340,72 @@ test('the deployed function\'s own time limit is the one the draft\'s budget of 
 test('the draft function serves one request at a time per instance, so two hostile PDF reads cannot share one 1 GiB instance', () => {
   assert.equal(backend.draftAssignmentFromLesson.__endpoint.concurrency, 1);
   assert.equal(backend.draftAssignmentFromLesson.__endpoint.availableMemoryMb, 1024);
+});
+
+test('the real client: with no provider setting today\'s provider is asked; with Anthropic on (docs/plans/switch-ledger/notes/provider-move.md) it is, at its own price, a refused answer included', async () => {
+  const config = functionsRequire('./lib/config.js');
+  const assignmentAi = functionsRequire('./lib/assignmentAi.js');
+  const before = { requestOpenAi: assignmentAi.requestOpenAi, bound: config.ANTHROPIC_KEY_BOUND, openAi: config.readOpenAiApiKey, anthropic: config.readAnthropicApiKey, fetch: globalThis.fetch };
+  const ON = { 'platformSettings/aiProvider': { provider: 'anthropic' } };
+  const usage = { input_tokens: 2000, cache_creation_input_tokens: 0, cache_read_input_tokens: 0, output_tokens: 700 };
+  const cost = 2000 * 4 + 700 * 20;
+  let sent = [];
+  let stop = 'end_turn';
+  let questions = GOOD;
+  let whenSent = async () => {};
+  const events = () => [
+    { type: 'message_start', message: { id: 'msg_1', type: 'message', role: 'assistant', model: 'test-model', content: [], stop_reason: null, stop_sequence: null, usage: { ...usage, output_tokens: 1 } } },
+    { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
+    { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: JSON.stringify({ questions }) } },
+    { type: 'content_block_stop', index: 0 },
+    { type: 'message_delta', delta: { stop_reason: stop, stop_sequence: null }, usage: { output_tokens: usage.output_tokens } },
+    { type: 'message_stop' },
+  ].map((event) => `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`).join('');
+  Object.assign(config, { ANTHROPIC_KEY_BOUND: true, readOpenAiApiKey: () => 'made-up', readAnthropicApiKey: () => 'made-up' });
+  globalThis.fetch = async (url, init) => {
+    sent.push({ host: new URL(String(url)).host, body: JSON.parse(init.body) });
+    await whenSent();
+    return new Response(events(), { status: 200, headers: { 'content-type': 'text/event-stream' } });
+  };
+  // Today's provider is not reached through fetch, so its own request function is stood in for.
+  assignmentAi.requestOpenAi = async ({ requestBody }) => {
+    sent.push({ host: 'api.openai.com', body: requestBody });
+    return { payload: { model: 'test-model', output_text: JSON.stringify({ questions: GOOD }), usage: { input_tokens: 4000, output_tokens: 900 } } };
+  };
+  try {
+    const off = await draft(ID(1), { db: withImport(), script: null });
+    assert.equal(off.error, null, off.error?.message);
+    assert.deepEqual(sent.map(({ host }) => host), ['api.openai.com']);
+    sent = [];
+    const on = await draft(ID(1), { db: withImport({}, ON), script: null });
+    assert.equal(on.error, null, on.error?.message);
+    assert.deepEqual(on.answered.counts, off.answered.counts);
+    assert.deepEqual(sent.map(({ host }) => host), ['api.anthropic.com']);
+    assert.equal(sent[0].body.output_config.format.type, 'json_schema');
+    assert.equal(stored(on.db, MONTH_DOC).settledMicros, cost);
+    // The most three rounds can cost is held, each round at least its whole answer allowance ($20 a million).
+    const { max_tokens: most } = sent[0].body;
+    const [line] = ledger(on.db);
+    assert.ok(line.reservedMicros >= (1 + LESSON_DRAFT_LIMITS.maxRepairRounds) * most * 20, String(line.reservedMicros));
+    // One draft goes to one company: the setting is turned back while the first round is being answered.
+    sent = [];
+    questions = GOOD.map((question, index) => (index ? question : { ...question, answer: '5' }));
+    const turned = withImport({}, ON);
+    whenSent = () => turned.collection('platformSettings').doc('aiProvider').set({ provider: 'current' });
+    const steady = await draft(ID(1), { db: turned, script: null });
+    assert.equal(steady.error, null, steady.error?.message);
+    assert.equal(stored(turned, 'platformSettings/aiProvider').provider, 'current');
+    assert.deepEqual(sent.map(({ host }) => host), Array(1 + LESSON_DRAFT_LIMITS.maxRepairRounds).fill('api.anthropic.com'));
+    whenSent = async () => {};
+    questions = GOOD;
+    stop = 'refusal';
+    const refused = await draft(ID(1), { db: withImport({}, ON), script: null });
+    assert.ok(refused.error);
+    assert.deepEqual([stored(refused.db, MONTH_DOC).reservedMicros, stored(refused.db, MONTH_DOC).settledMicros], [0, cost], 'a refused answer was paid for');
+    assert.deepEqual([ledger(refused.db)[0].outcome, ledger(refused.db)[0].tokensOut], ['failed', 700]);
+  } finally {
+    globalThis.fetch = before.fetch;
+    assignmentAi.requestOpenAi = before.requestOpenAi;
+    Object.assign(config, { ANTHROPIC_KEY_BOUND: before.bound, readOpenAiApiKey: before.openAi, readAnthropicApiKey: before.anthropic });
+  }
 });
