@@ -323,7 +323,7 @@ index c0ec69130..33af3b488 100644
      </main>,
    );
 diff --git a/tests/integration/callableBoundaries/lateArrivals.test.mjs b/tests/integration/callableBoundaries/lateArrivals.test.mjs
-index 4c722ecb2..274231fda 100644
+index 0033a64a4..fec404267 100644
 --- a/tests/integration/callableBoundaries/lateArrivals.test.mjs
 +++ b/tests/integration/callableBoundaries/lateArrivals.test.mjs
 @@ -501,10 +501,15 @@ test('an answer that arrived before the student opened the solutions can still b

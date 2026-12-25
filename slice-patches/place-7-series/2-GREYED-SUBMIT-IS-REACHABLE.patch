@@ -759,10 +759,10 @@ index cd33d6ced..c05cc80ff 100644
   * One answer at a time: each top-level key of a real answer, set alone on the
   * untouched screen's work. The GRADER says whether that key held an answer (a
 diff --git a/tests/platform/helpers/toolDraftRender.mjs b/tests/platform/helpers/toolDraftRender.mjs
-index e5e4b21a7..3b749e010 100644
+index a01d100e6..5fc626076 100644
 --- a/tests/platform/helpers/toolDraftRender.mjs
 +++ b/tests/platform/helpers/toolDraftRender.mjs
-@@ -143,10 +143,11 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {})
+@@ -144,10 +144,11 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {})
     * Open `question` on `record` (written to storage, as a reload reads it) or
     * on `raw` (handed to the cache as it is). `scopes` writes the records of
     * nested draft scopes beside it ({ scope: record }, as a 3×3 keeps its
@@ -776,7 +776,7 @@ index e5e4b21a7..3b749e010 100644
      opened += 1;
      const draftKey = `tool-draft-test-${opened}`;
      const key = `${draftKey}:work:tool`;
-@@ -157,7 +158,7 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {})
+@@ -158,7 +159,7 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {})
      const definition = toolRegistry.getToolDefinition(question.toolId || question.type);
      if (!definition) throw new Error(`toolDraftRender: ${question.id} opens ${question.toolId || question.type}, which is in no registry of its server`);
      const Tool = definition.component;

@@ -73,15 +73,16 @@ index 000000000..518e86ed3
 +{"key":"b3bdc0114e22440e","at":"+363","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/questionValue.mjs.json b/docs/plans/switch-ledger/functions/shared/questionValue.mjs.json
-new file mode 100644
-index 000000000..9261ad04b
---- /dev/null
+index 9bcb36e48..a9262f3eb 100644
+--- a/docs/plans/switch-ledger/functions/shared/questionValue.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/questionValue.mjs.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,4 +1,6 @@
+ [
 +{"key":"2de5615f23d5ce46","at":"+132","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
-+{"key":"f1bd249c28174f01","at":"+136","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."}
-+]
+ {"key":"3213767d2e1ddd54","at":"+727,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: (question, mode) => construct(mode === 'tur Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"f1bd249c28174f01","at":"+136","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
+ {"key":"fb4b9aaa4a8784bb","at":"+72","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { PLANE_SPACE } from './learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
 diff --git a/docs/plans/switch-ledger/functions/shared/simplifiedPolynomialForm.mjs.json b/docs/plans/switch-ledger/functions/shared/simplifiedPolynomialForm.mjs.json
 new file mode 100644
 index 000000000..b753b000e
@@ -214,15 +215,18 @@ index 000000000..aca6a1e9e
 +{"key":"da18790c430add45","at":"+8,3","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/toolSchemas.js.json b/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
-new file mode 100644
-index 000000000..c42a79eec
---- /dev/null
+index 72e6d5f21..d62d2fc94 100644
+--- a/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
 +++ b/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,6 +1,8 @@
+ [
+ {"key":"10b8bb4c888b9d6d","at":"+35,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_IDS.add('planeSpace'); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"19271e6025e14156","at":"+25","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { planeSpaceQuestionProblems } from '../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
 +{"key":"721d42d0a42275a9","at":"+427","box":"a","what":"The example in the message a teacher reads when an imported Polynomial Workshop question cannot be used is replaced with our own. What is refused is unchanged."},
-+{"key":"7700ee50ae60be0a","at":"+436,2","box":"a","what":"The example in the message a teacher reads when an imported Polynomial Workshop question cannot be used is replaced with our own. What is refused is unchanged."}
-+]
++{"key":"7700ee50ae60be0a","at":"+436,2","box":"a","what":"The example in the message a teacher reads when an imported Polynomial Workshop question cannot be used is replaced with our own. What is refused is unchanged."},
+ {"key":"99ff558331030c4a","at":"+23","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"d2b3388247a53465","at":"+193,5","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && toolId === 'planeSpace') { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
 diff --git a/docs/qa/2026-10-22-walkthroughs/algebra2-dividing-polynomials.md b/docs/qa/2026-10-22-walkthroughs/algebra2-dividing-polynomials.md
 index c6036eef8..ccc32f5b3 100644
 --- a/docs/qa/2026-10-22-walkthroughs/algebra2-dividing-polynomials.md
@@ -439,10 +443,10 @@ index 0f85de394..74198eaca 100644
      const sold = /when (\d+) (.+) are sold$/i.exec(clean(value.label));
      if (!match || !sold) return null;
 diff --git a/functions/shared/questionValue.mjs b/functions/shared/questionValue.mjs
-index fd2feaa6d..40582d312 100644
+index c45852683..17724c731 100644
 --- a/functions/shared/questionValue.mjs
 +++ b/functions/shared/questionValue.mjs
-@@ -129,11 +129,11 @@ const work = (kind, label, count = 1) => {
+@@ -130,11 +130,11 @@ const work = (kind, label, count = 1) => {
    const times = Math.max(0, Math.floor(Number(count) || 0));
    return Array.from({ length: times }, () => Object.freeze({ kind, label }));
  };
@@ -792,10 +796,10 @@ index 199094439..1653d2b5b 100644
   * its own. The hints are now built from the item's own factors, as the Add &
   * Subtract hints are:
 diff --git a/src/tools/toolSchemas.js b/src/tools/toolSchemas.js
-index 0fd6c6413..056b67acf 100644
+index ea96d5a7a..7dd68119b 100644
 --- a/src/tools/toolSchemas.js
 +++ b/src/tools/toolSchemas.js
-@@ -424,7 +424,7 @@ export const validateToolQuestion = (question = {}) => {
+@@ -432,7 +432,7 @@ export const validateToolQuestion = (question = {}) => {
      // The area model takes two binomial coefficient lists (x only, 2 × 2), or
      // two factors written as polynomials in any letters (any size).
      const writesFactors = question.leftFactor !== undefined || question.rightFactor !== undefined;
@@ -804,7 +808,7 @@ index 0fd6c6413..056b67acf 100644
      if (question.mode === 'multiplyArea' && !writesFactors && (!Array.isArray(question.leftBinomial) || question.leftBinomial.length !== 2 || !Array.isArray(question.rightBinomial) || question.rightBinomial.length !== 2)) errors.push('multiplyArea mode requires two binomial coefficient arrays of length 2.');
      if (question.mode === 'addSubtract' && !addSubtractKey(question)) errors.push(`addSubtract mode requires operation "add" or "subtract" and firstPolynomial and secondPolynomial written as polynomials in simplest form with no zero term (at most ${POLYNOMIAL_TEXT_LIMITS.terms} terms each, ${POLYNOMIAL_TEXT_LIMITS.columns} kinds of term in all).`);
      if (question.mode === 'division') {
-@@ -433,8 +433,8 @@ export const validateToolQuestion = (question = {}) => {
+@@ -441,8 +441,8 @@ export const validateToolQuestion = (question = {}) => {
      }
      // Long and synthetic division read the dividend and divisor written as
      // polynomials in one letter with whole-number coefficients.

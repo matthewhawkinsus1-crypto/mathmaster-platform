@@ -44,7 +44,7 @@ index 68888fd9a..13bddc57a 100644
  
  const build = (question, work) => gradedResult({
 diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-index 78548b3b6..24a41e4ff 100644
+index 819230e71..8b8d8a715 100644
 --- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 @@ -3,6 +3,7 @@
@@ -63,15 +63,7 @@ index 78548b3b6..24a41e4ff 100644
  {"key":"67a790657c6368b8","at":"+3614,112","box":"a","what":"The teacher decides a late answer; tries they did not count are counted by number, and an answer to a new version not on the record gets its own words"},
  {"key":"6e8ce62a9b026dfc","at":"+581,12","box":"a","what":"The teacher decides a late answer; a try they did not count uses up none, so the next one is not held back"},
  {"key":"79f5a877d79d0efd","at":"+923,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
-@@ -31,6 +33,7 @@
- {"key":"90f6675992bea7d2","at":"+3640,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
- {"key":"915a743d023b2acc","at":"+837,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
- {"key":"956524b22cb70f6e","at":"+688,7","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
-+{"key":"96311499eb554431","at":"+975,22","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
- {"key":"97ae55a3421c92d4","at":"+621,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
- {"key":"98f8056c5f53b9fe","at":"+4377","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
- {"key":"9c3ee7035ee9f282","at":"+634,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
-@@ -43,6 +46,7 @@
+@@ -43,12 +45,14 @@
  {"key":"b970c754bef01538","at":"+599,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
  {"key":"bbdc00e4693da9b2","at":"+3892,2","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
  {"key":"bc2d252cd10ae29e","at":"+829,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
@@ -79,6 +71,13 @@ index 78548b3b6..24a41e4ff 100644
  {"key":"c2878b61d2c24ff1","at":"+3627,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"c69d69271e877901","at":"+2304,2","box":"a","what":"the records of a zero name the student's teacher, whoever gave it (tests/integration/accessMoves.test.mjs)"},
  {"key":"c9c43c62647b9cd6","at":"+850,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"c9c49cbe2f713d76","at":"+610,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"cd37f99eb9d2714b","at":"+3667","box":"c","what":"No behaviour change: the administrator check no longer takes an address; it asks the one fingerprint file itself"},
+ {"key":"d38bd9e729de8fba","at":"+3722","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
++{"key":"d618e0a6aaea5219","at":"+979,22","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+ {"key":"d65979a1d53a068f","at":"+835","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"d95a4e0b3ade0c7f","at":"+833","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"d9d9f4d080552b77","at":"+3887","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
 diff --git a/docs/plans/switch-ledger/functions/lib/blankResponse.js.json b/docs/plans/switch-ledger/functions/lib/blankResponse.js.json
 new file mode 100644
 index 000000000..d7c850eba
@@ -119,13 +118,16 @@ index 62b7badc0..ca154c959 100644
  {"key":"e30a9f234943c4ad","at":"+2953,12","box":"a","what":"a finished game's report comes from the server, without a student who has another teacher now; the class totals stay (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"e3e395fce911e9aa","at":"+1445,3","box":"d","what":"Secure Test questions stay out of practice and live games"}
 diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
-index e61b7eab4..6a493f36f 100644
+index 8c643268c..18cfff19e 100644
 --- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
-@@ -1,5 +1,7 @@
- [
- {"key":"00e071a8377d55ab","at":"+2677","box":"d","what":"Secure Test questions stay out of practice and live games"},
+@@ -3,8 +3,10 @@
+ {"key":"0ac273cf296ac555","at":"+1047,52","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
+ {"key":"0ad932817343172b","at":"+385","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"13446ff12ad3e5b7","at":"+308,5","box":"d","what":"Secure Test questions stay out of practice and live games: the import refuses one that is not marked as a Test question"},
 +{"key":"3265dab6cdf76f8b","at":"+21","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): a response with nothing in it is refused and spends no try"},
+ {"key":"339761f33c79573f","at":"+978,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"391a00d26c9a0821","at":"+1034,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
 +{"key":"445854f8572c5edf","at":"+3122,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): a response with nothing in it is refused and spends no try"},
  {"key":"48af91e110e758ff","at":"+1867,9","box":"a","what":"weekly Path grades use the course mapping of the class's teacher now (tests/integration/studentsTaughtNow.test.mjs)"},
  {"key":"51f1fd9cea633622","at":"+3722","box":"d","what":"The mastery record keeps the student's teacher when an answer's event names none (MASTERY-TEACHER-LIST): the stored list, else the student's class; an event that names a teacher is applied as before. Visible: students who had dropped off the TEKS dashboard come back after their next answer. Tests: masteryTeacherList.test.mjs (emulator), masteryHistory.test.mjs."},
@@ -151,12 +153,12 @@ index 000000000..b703f85e5
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
 new file mode 100644
-index 000000000..9847a023e
+index 000000000..1febf1519
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"d352fd298876af92","at":"+1,137 (added)","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"}
++{"key":"5e8dc9b490b443fa","at":"+1,141 (added)","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/blankWork.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/blankWork.mjs.json
 new file mode 100644
@@ -167,6 +169,16 @@ index 000000000..cddae190f
 +[
 +{"key":"3bb7ed70f7e00632","at":"+1,66 (added)","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"}
 +]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeSpace.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeSpace.mjs.json
+index 213fa7446..0c59100e4 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeSpace.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeSpace.mjs.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"151958482a585c5c","at":"+25,2","box":"c","what":"BLANK-SUBMIT-SPENDS-NO-TRY: Plane Space's grader is bound from toolGraderBinding.mjs, and its own rule for an empty answer is held in blankRules.mjs. A build with the Plane Space switch off drops both"},
++{"key":"3790ab797a11c55f","at":"+62,0","box":"c","what":"BLANK-SUBMIT-SPENDS-NO-TRY: Plane Space's grader is bound from toolGraderBinding.mjs, and its own rule for an empty answer is held in blankRules.mjs. A build with the Plane Space switch off drops both"},
+ {"key":"9499632956beb8f0","at":"+1,74 (added)","box":"b","what":"PLANE-SPACE, patches 1 to 7 landed as one branch: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's grading declaration, built on first use and called only inside the switched registration. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/serverResponseGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/serverResponseGrading.mjs.json
 new file mode 100644
 index 000000000..6eb859949
@@ -401,6 +413,17 @@ index c66c5dc4d..5f49a0168 100644
 +{"key":"99b638f358356261","at":"+43","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; parabolaGeometryLabSmallValues.test.mjs"},
 +{"key":"b72c2e1c66338bbb","at":"+21","box":"c","what":"BLANK-SUBMIT: the code that binds a tool's graders moves to its own file, which loads with a question and not with Home"}
  ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeSpace.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeSpace.mjs.json
+index 7b438da08..bb9ab10e6 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeSpace.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeSpace.mjs.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"197c34f2d24007bf","at":"+1,158 (added)","box":"b","what":"PLANE-SPACE, patches 1 to 7 landed as one branch: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's shared grader, built on first use and called only inside the switched registration; while off it answers ungraded 'plane-space-off'. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"197c34f2d24007bf","at":"+1,158 (added)","box":"b","what":"PLANE-SPACE, patches 1 to 7 landed as one branch: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's shared grader, built on first use and called only inside the switched registration; while off it answers ungraded 'plane-space-off'. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"b4dfc0f8cfcf9b27","at":"+15","box":"c","what":"BLANK-SUBMIT-SPENDS-NO-TRY: Plane Space's grader is bound from toolGraderBinding.mjs, and its own rule for an empty answer is held in blankRules.mjs. A build with the Plane Space switch off drops both"},
++{"key":"d6f72fce9182e760","at":"+4","box":"c","what":"BLANK-SUBMIT-SPENDS-NO-TRY: Plane Space's grader is bound from toolGraderBinding.mjs, and its own rule for an empty answer is held in blankRules.mjs. A build with the Plane Space switch off drops both"}
+ ]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/polynomialWorkshop.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/polynomialWorkshop.mjs.json
 index 29ea3e8b9..49e8130bb 100644
 --- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/polynomialWorkshop.mjs.json
@@ -545,10 +568,10 @@ index cb4ff3ff4..32272191a 100644
  {"key":"ef2fbc4ccf103863","at":"+70,2","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; transformationsLabSmallValues.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
-index ed7d2f3b2..7251ea68c 100644
+index 3a922f034..fa0d6d18b 100644
 --- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
-@@ -3,9 +3,11 @@
+@@ -3,11 +3,13 @@
  {"key":"0d904cd24d0236a3","at":"+264","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
  {"key":"217b5a43fc765d9f","at":"+552,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
  {"key":"2724e3f807cc56b1","at":"+64,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
@@ -556,11 +579,13 @@ index ed7d2f3b2..7251ea68c 100644
  {"key":"2e9878893dca3872","at":"+509,26","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
  {"key":"3706be222ad5148b","at":"+640,12","box":"d","what":"a fix: a replacement delivery the server's record does not authorize leaves that record as it stands"},
  {"key":"3ffc1da4b8f78da7","at":"+117,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"4eefdcec1b823462","at":"+91","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). While the switch is off the server holds a submitted Plane Space item for the teacher ('plane-space-off') instead of taking the browser's verdict; no item of today's is a Plane Space item (isPlaneSpaceItem asks toolId or type 'planeSpace', which the tool schema refuses while off), and the line is folded out of a browser build. This hunk: -import { calculatorTechniquesOn, isCalculatorTechniqueItem } from './learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"63b1f893a691c8d1","at":"+708,4","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). While the switch is off the server holds a submitted Plane Space item for the teacher ('plane-space-off') instead of taking the browser's verdict; no item of today's is a Plane Space item (isPlaneSpaceItem asks toolId or type 'planeSpace', which the tool schema refuses while off), and the line is folded out of a browser build. This hunk: +  if (globalThis.__PLANE_SPACE__ !== false && !planeSpaceOn() && isPlaneSpaceItem(gradingQuestion)) { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
 +{"key":"7b0fbc3ad25ffa6a","at":"+48","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"},
  {"key":"9e64b2cc2eb8d447","at":"+896,3","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
  {"key":"9f6788ac60e6f9c5","at":"+238","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
  {"key":"bf48d9c6988d7364","at":"+846,5","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
-@@ -13,5 +15,6 @@
+@@ -15,5 +17,6 @@
  {"key":"cad58a7f2e24dbb6","at":"+892,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
  {"key":"cd0f97af7692cd99","at":"+589,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
  {"key":"cf61c6851efa6343","at":"+541","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
@@ -582,13 +607,13 @@ index 6db499dd9..72101d9ed 100644
  {"key":"d438e54e4009f304","at":"+5738,3","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
 diff --git a/docs/plans/switch-ledger/notes/blank-submit.md b/docs/plans/switch-ledger/notes/blank-submit.md
 new file mode 100644
-index 000000000..c3d0fad62
+index 000000000..319abdcdb
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/blank-submit.md
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,30 @@
 +# Submit with nothing entered spends no try (lane: blank submit)
 +
-+Every hunk of BLANK-SUBMIT-SPENDS-NO-TRY is box **a**, but for the moved code named at the end: it acts with every switch off, a student sees it, and it needs the owner's own yes before it merges. None has been given yet.
++Every hunk of BLANK-SUBMIT-SPENDS-NO-TRY is box **a**, but for the moved code named at the end: it acts with every switch off, a student sees it. The owner said yes (Q522).
 +
 +What a student sees that is new: an untouched tool's button reads "Submit — enter an answer first" and does nothing; the sign chart has the choice "No interval works", and the radical check "None of these is a solution". What changes underneath: the server records no attempt, grade or evidence for an empty response, from any device. An answer that is right as it stands is never refused. A secure Test is not changed.
 +
@@ -612,40 +637,49 @@ index 000000000..c3d0fad62
 +Box (c). `bindToolGrader` moves from `toolGraderDefinition.mjs` to `toolGraderBinding.mjs`, and each tool's grader imports it from
 +there. The rules for what an empty answer is, `blankRules.mjs`, are a file of their own too. Both load with a question and
 +not with Home; `tests/platform/blankSubmitSpendsNoTry.test.mjs` holds that.
++
++Box (c) too, for Plane Space (switch off). Its lane wrote its rule: the planes as the question opened them, or no moves.
++`blankRules.mjs` holds that rule beside every other tool's; a browser build with the switch off drops it, and the server always
++has it. `tests/tools/planeSpaceBlank.test.mjs` asks the rule and the bound grader.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index f83bf9830..aa1ec56fa 100644
+index cd5e42611..90b3ab01f 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -25,5 +25,6 @@
- {"key":"de44c224b5fc7806","at":"+3788","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+@@ -30,5 +30,6 @@
+ {"key":"df3f1cfdde50353c","at":"+377,3","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"e22752fd9b2b9a03","at":"+3072","box":"a","what":"NEEDS THE OWNER'S YES. F23: the same empty tracker on every draw for a teacher, so a waiting screen is not redrawn without end; a student's is as it was"},
  {"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
 +{"key":"e9e9f97aa0ea6604","at":"+2146","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
  {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"}
  ]
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index 5a669340a..c2cc20f24 100644
+index 03b6244a5..517549385 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -4,18 +4,24 @@
- {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+@@ -6,6 +6,7 @@
  {"key":"19be1ece0cc775e4","at":"+4069","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
  {"key":"1df9e3ed4f1f5ddd","at":"+4238,3","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"1e2ab30ab30a9b5a","at":"+3616,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
 +{"key":"2010b29b434996ec","at":"+1794","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
  {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"34fc90a2a44ad789","at":"+3285","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"3a579cbb8f77c759","at":"+3762,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
- {"key":"3bbbbc5fa66d376c","at":"+3838,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+@@ -13,16 +14,21 @@
  {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
  {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
  {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
 +{"key":"51e723aa2b8389a1","at":"+94,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+ {"key":"56bd8245b0b18832","at":"+3401,21","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
  {"key":"71bce8114d84dac4","at":"+1020,2","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
 +{"key":"77b521da8f488a05","at":"+1834","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
 +{"key":"7d7608bc180ae222","at":"+2797,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"806aed80925c7bc3","at":"+131,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
 +{"key":"83d15f5a9ad28d42","at":"+1789,14","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+ {"key":"90adfb0958e59633","at":"+3625","box":"a","what":"NEEDS THE OWNER'S YES. F29: the words after a miss use the error text colour (WCAG 1.4.3)"},
  {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
  {"key":"948c4dada222b89b","at":"+3334","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"9505a5930edf3c97","at":"+3378","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"9827975ac498851a","at":"+4041,4","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
  {"key":"9f332d67cfc56a69","at":"+2152","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
 +{"key":"ad64ce1607928c5b","at":"+1853","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
@@ -663,19 +697,19 @@ index 000000000..62e238e2d
 +{"key":"8a341505130f2eae","at":"+256,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-index 017d900b7..173eb1c3f 100644
+index 9a5036645..83464e52c 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-@@ -4,6 +4,9 @@
- {"key":"226409f87d5f4e79","at":"+989","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
- {"key":"286b7c9f3dadfca1","at":"+1571","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+@@ -9,6 +9,9 @@
+ {"key":"2bb810863319c56d","at":"+776","box":"a","what":"NEEDS THE OWNER'S YES. F10: the time-up card uses the shared words, takes focus only if it was lost, and is spoken by the status line"},
+ {"key":"3a0e153212ac8f23","at":"+791,6","box":"a","what":"NEEDS THE OWNER'S YES. F12: the ring on Read aloud is white on the banner (WCAG 1.4.11)"},
  {"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 +{"key":"56cbe35ec962357f","at":"+466,9","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a refused blank reopens the round"},
 +{"key":"6019c052cf5e0ffb","at":"+564","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a refused blank reopens the round"},
 +{"key":"6262668956278e0c","at":"+520","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a refused blank reopens the round"},
  {"key":"63fc1eecbc0c6fee","at":"+287,2","box":"d","what":"A Pace Race with no deadline is no longer drawn as its last ten seconds (red, pulsing); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceBanner.test.mjs."},
  {"key":"66fd0fc3fdcc34f4","at":"+291","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
- {"key":"6bacd043dd0291f1","at":"+1265,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"6ab6cd6bb4069e67","at":"+612","box":"a","what":"NEEDS THE OWNER'S YES. F10: the always-mounted status line (WCAG 4.1.3)"},
 diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeAnswerRefusal.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeAnswerRefusal.js.json
 new file mode 100644
 index 000000000..0d6c55c82
@@ -854,7 +888,7 @@ index 41eb9ee20..e3f5cb8fc 100644
 +{"key":"cdf471c3fd17e517","at":"+9","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"}
  ]
 diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
-index 7791e66ef..2caeff7e9 100644
+index fe8917de8..74d50f923 100644
 --- a/functions/gradingFunctions.js
 +++ b/functions/gradingFunctions.js
 @@ -594,6 +594,13 @@ const receiptsForQuestion = async ({ db, transaction, studentId, envelope }) =>
@@ -1017,7 +1051,7 @@ index 9a834654c..45899a8d6 100644
  
    let finalPlayer = null;
 diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
-index 7f0ddee93..aa760a4d0 100644
+index fb825571f..adfd0e0b6 100644
 --- a/functions/mathPathFunctions.js
 +++ b/functions/mathPathFunctions.js
 @@ -20,6 +20,7 @@ const answerFormKeyGate = require("./lib/answerFormKeyGate");
@@ -1028,7 +1062,7 @@ index 7f0ddee93..aa760a4d0 100644
  const { compilePathRecordForStorage } = require("./lib/pathFirestoreShape");
  const labEvaluation = require("./lib/labEvaluation");
  // Rich Tool items on every secure surface: the mode-aware public payload and
-@@ -3135,6 +3136,8 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
+@@ -3204,6 +3205,8 @@ exports.submitPathResponse = onCall(withCallerDistrict("submitPathResponse", (re
      // tool id the browser supplies, and nothing the browser claims about
      // correctness is read.
      const gradingResult = await mathPath.gradePathToolResponse(currentQuestion.privateGrading, request.data?.responsePayload || {});
@@ -1106,10 +1140,10 @@ index a961cd130..4258532fd 100644
        context,
 diff --git a/functions/shared/serverGrading/blankRules.mjs b/functions/shared/serverGrading/blankRules.mjs
 new file mode 100644
-index 000000000..d3969ae96
+index 000000000..16a21650a
 --- /dev/null
 +++ b/functions/shared/serverGrading/blankRules.mjs
-@@ -0,0 +1,137 @@
+@@ -0,0 +1,141 @@
 +/*
 + * WHAT EACH TOOL'S WORK HOLDS BEFORE THE STUDENT ENTERS ANYTHING.
 + *
@@ -1123,6 +1157,7 @@ index 000000000..d3969ae96
 + */
 +import { ANY_ENTRY, workIsBlank } from './blankWork.mjs';
 +import { resolveToolMode } from './toolGraderDefinition.mjs';
++import { planeSpaceBlankRule } from './declarations/planeSpace.mjs';
 +
 +// Solved one equation at a time, a row the question prints as "z = 3" is
 +// already filled in when the workspace opens.
@@ -1235,6 +1270,9 @@ index 000000000..d3969ae96
 +    opening: (question, mode, work) => ({ ...statedValues(question, mode, work), verification: printedRightSides(work.verification) }),
 +  },
 +  transformationsLab: { ignore: [], opening: openingParameters },
++  // The planes as the question opened them, or no moves. A browser build with
++  // the Plane Space switch off drops this line; the server always holds it.
++  ...(globalThis.__PLANE_SPACE__ !== false ? { planeSpace: planeSpaceBlankRule() } : null),
 +});
 +
 +/**
@@ -1319,6 +1357,30 @@ index 000000000..aef270138
 +  if (typeof work !== 'object' || Array.isArray(work)) return false;
 +  return !holdsAnswer(work, new Set(rule.ignore), openingValues(rule, question, mode, work));
 +};
+diff --git a/functions/shared/serverGrading/declarations/planeSpace.mjs b/functions/shared/serverGrading/declarations/planeSpace.mjs
+index 679ea5e8c..1cbda4c9a 100644
+--- a/functions/shared/serverGrading/declarations/planeSpace.mjs
++++ b/functions/shared/serverGrading/declarations/planeSpace.mjs
+@@ -22,9 +22,8 @@ import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
+ export const resolvePlaneSpaceMode = (question) => (question?.mode === 'turn' ? 'turn' : 'build');
+ 
+ /*
+- * WHAT A BLANK PLANE SPACE ANSWER IS (the blank-submit rule, blankWork.mjs,
+- * which reads `blank` from a declaration once that lane's patch is on main;
+- * until then the key is carried and not read).
++ * WHAT A BLANK PLANE SPACE ANSWER IS (in the shape ../blankWork.mjs reads;
++ * ../blankRules.mjs holds it beside every other tool's).
+  *
+  *   build   the three planes exactly as the question opened them. The screen
+  *           puts those twelve numbers there, so still holding all of them is
+@@ -61,7 +60,6 @@ export const planeSpaceDeclaration = () => {
+     built = declareTool({
+       // Work shape v1: build { planes: [[a, b, c, d] x 3] }; turn { moves: [{ type, target, source, k }] }.
+       contractVersion: 1,
+-      blank: planeSpaceBlankRule(),
+       defaultMode: 'build',
+       resolveMode: resolvePlaneSpaceMode,
+       modes: {
 diff --git a/functions/shared/serverGrading/serverResponseGrading.mjs b/functions/shared/serverGrading/serverResponseGrading.mjs
 index 714576285..32013bda3 100644
 --- a/functions/shared/serverGrading/serverResponseGrading.mjs
@@ -1843,6 +1905,28 @@ index f2199fb7d..e5720d357 100644
  import { gradedResult, ungradedResult } from '../gradingResult.mjs';
  import { decimalTolerance, matchesNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
  import { yesNoAnswerMatches } from '../../toolMath/shared/judgmentChoices.mjs';
+diff --git a/functions/shared/serverGrading/tools/planeSpace.mjs b/functions/shared/serverGrading/tools/planeSpace.mjs
+index 45df160fe..f934b4c3a 100644
+--- a/functions/shared/serverGrading/tools/planeSpace.mjs
++++ b/functions/shared/serverGrading/tools/planeSpace.mjs
+@@ -1,7 +1,7 @@
+ /*
+  * Shared grader for the `planeSpace` registry tool: run by the tool when the
+  * student presses its final button, and by the server as the authority. See
+- * ../toolGraderDefinition.mjs.
++ * ../toolGraderBinding.mjs.
+  *
+  * Nothing here reads a stored answer, because there is none. A build is judged
+  * from the twelve whole numbers the student made; a turn from the student's
+@@ -12,7 +12,7 @@
+  * 'plane-space-off'.
+  */
+ import { planeSpaceDeclaration } from '../declarations/planeSpace.mjs';
+-import { bindToolGrader } from '../toolGraderDefinition.mjs';
++import { bindToolGrader } from '../toolGraderBinding.mjs';
+ import { gradedResult, ungradedResult } from '../gradingResult.mjs';
+ import { planeSpaceOn } from '../../learningDesignSwitches.mjs';
+ import {
 diff --git a/functions/shared/serverGrading/tools/polynomialWorkshop.mjs b/functions/shared/serverGrading/tools/polynomialWorkshop.mjs
 index 286b25be3..1e3725d16 100644
 --- a/functions/shared/serverGrading/tools/polynomialWorkshop.mjs
@@ -2076,7 +2160,7 @@ index 593d7e720..058286056 100644
  import { decimalTolerance, matchesNumericAnswer, parseNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
  import {
 diff --git a/functions/shared/submissionIngestion.mjs b/functions/shared/submissionIngestion.mjs
-index 8318424db..e9b033fdb 100644
+index d40ac142d..a716aa9d9 100644
 --- a/functions/shared/submissionIngestion.mjs
 +++ b/functions/shared/submissionIngestion.mjs
 @@ -45,10 +45,12 @@ import {
@@ -2092,7 +2176,7 @@ index 8318424db..e9b033fdb 100644
  import { isToolResponse } from './serverGrading/toolResponseContract.mjs';
  import { attemptInputsFromGrading } from './serverGrading/gradingResult.mjs';
  import { gradeModelingLabEvaluation } from './serverGrading/modelingLabGrading.mjs';
-@@ -725,6 +727,19 @@ export const buildIngestedAttempt = ({
+@@ -729,6 +731,19 @@ export const buildIngestedAttempt = ({
        regrade = { regrade: false, reason: regradeGrading.reason };
      }
    }
@@ -2126,7 +2210,7 @@ index 5c72fca6d..ad1bed496 100644
    // three tries — exactly as a secure item refuses it.
    if (grading.rejected) {
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 7fb8579a1..035e7d0c5 100644
+index 9a44df905..b19a109b2 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
 @@ -319,6 +319,8 @@ export const CI_AREAS = {
@@ -2139,10 +2223,10 @@ index 7fb8579a1..035e7d0c5 100644
      'functions/shared/**',
      'tests/browser/mathEntryContract*',
 diff --git a/src/App.jsx b/src/App.jsx
-index 4e48a25f4..d1131ae01 100644
+index 629882f51..8e50159b0 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
-@@ -2147,7 +2147,7 @@ function App() {
+@@ -2149,7 +2149,7 @@ function App() {
    // What the save line says aloud: only when the student must act.
    const studentSaveLineAnnouncement = studentPersistenceStatus === 'rejected'
      ? 'This change was not accepted because the assignment is no longer available.'
@@ -2152,7 +2236,7 @@ index 4e48a25f4..d1131ae01 100644
    const markAnswerSent = () => setStudentSaveSubject((current) => nextSaveSubject(renderFold.from('saveSubject', current), { type: 'answer-sent' }));
    // The line is about this student's work in this assignment: it starts over
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 13b301f3b..03a578e54 100644
+index c74bb9a0c..240852bf7 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
 @@ -91,6 +91,8 @@ import { ToolRuntimeProvider } from './tools/shared/ToolRuntimeContext';
@@ -2164,7 +2248,7 @@ index 13b301f3b..03a578e54 100644
  import { gradeRegistryToolWork, sharedVerdictWithholdsAttempt } from './platform/grading/registryToolGrading.js';
  import { attemptInputsFromGrading } from '../functions/shared/serverGrading/gradingResult.mjs';
  import { AUTO_SUBMIT_DELAY_MS, shouldAutoSubmitWhenSolved, submitIsBlocked } from './platform/interaction/autoSubmitWhenSolved.js';
-@@ -1786,8 +1788,23 @@ function QuestionEngineBody({
+@@ -1788,8 +1790,23 @@ function QuestionEngineBody({
    const toolWorkSequenceRef = useRef(0);
    const registryToolId = missingToolDefinition?.toolId || null;
    const registryToolLabel = missingToolDefinition?.label || 'Math tool';
@@ -2188,7 +2272,7 @@ index 13b301f3b..03a578e54 100644
      /*
       * A SERVER-GRADED REGISTRY TOOL'S LIVE WORK IS ITS RAW RESPONSE.
       *
-@@ -1827,7 +1844,7 @@ function QuestionEngineBody({
+@@ -1829,7 +1846,7 @@ function QuestionEngineBody({
          toolResponse: result.toolResponse,
        });
      });
@@ -2197,7 +2281,7 @@ index 13b301f3b..03a578e54 100644
  
    const handleMissingToolAction = async (type, payload = {}) => {
      // A hint revealed inside a tool is mathematical help, exactly like a hint
-@@ -1846,6 +1863,7 @@ function QuestionEngineBody({
+@@ -1848,6 +1865,7 @@ function QuestionEngineBody({
        return;
      }
      if (type !== 'ATTEMPT_SUBMITTED' || submitting || locked || pausedByAnotherTab) return;
@@ -2205,7 +2289,7 @@ index 13b301f3b..03a578e54 100644
      if (serverGrading) {
        // The registry tools already hand back the student's work in the shape
        // the contract grades. `payload.isCorrect` and `payload.score` are the
-@@ -2794,6 +2812,8 @@ function QuestionEngineBody({
+@@ -2796,6 +2814,8 @@ function QuestionEngineBody({
            attemptOutcome={toolAttemptOutcome}
            attemptOutcomeSlots={toolOutcomeSlots}
            reportWork={locked ? null : handleToolWork}
@@ -2234,7 +2318,7 @@ index b51b6f823..a3e2c11bb 100644
    // Reviewing a closed question (TOOL-13 review R2): no tool's own actions in
    // the rail — nothing there can be checked or changed, and a tool's live-looking
 diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
-index d5532ccb3..f049466bd 100644
+index 0e719452f..ee5cb5857 100644
 --- a/src/components/liveChallenge/LiveChallengeStudent.jsx
 +++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
 @@ -478,6 +478,15 @@ export function ChallengeRound({
@@ -3328,7 +3412,7 @@ index 000000000..ace103b4e
 +  assert.deepEqual([record.status, record.totalAttempts], ['correct', 2]);
 +});
 diff --git a/tests/integration/callableBoundaries/lateArrivals.test.mjs b/tests/integration/callableBoundaries/lateArrivals.test.mjs
-index a780503b1..4c722ecb2 100644
+index 984d603e1..0033a64a4 100644
 --- a/tests/integration/callableBoundaries/lateArrivals.test.mjs
 +++ b/tests/integration/callableBoundaries/lateArrivals.test.mjs
 @@ -29,7 +29,7 @@ const CLOSED = 'late-arrivals-closed';
@@ -3856,10 +3940,10 @@ index 71076c033..08241cbd4 100644
    const brokenEvidence = { ...LIVE, load: { standIns: { './lib/mathPath': (real) => ({ ...real, opaqueId: () => { throw new Error('evidence store unavailable'); } }) } } };
    const finished = await stateAfter(brokenEvidence, 'finishLiveChallenge', { data: { roomId }, auth: CALLERS.teacher }, game.state());
 diff --git a/tests/platform/districtWrappedMathPath.test.mjs b/tests/platform/districtWrappedMathPath.test.mjs
-index e36918d30..aba939b8d 100644
+index 72bdce00a..73c70109c 100644
 --- a/tests/platform/districtWrappedMathPath.test.mjs
 +++ b/tests/platform/districtWrappedMathPath.test.mjs
-@@ -62,7 +62,7 @@ test('mathPathFunctions: the twenty-seven callables, wrapped, behave exactly as
+@@ -63,7 +63,7 @@ test('mathPathFunctions: the twenty-seven callables, wrapped, behave exactly as
      ['setStudentPathIntervention', { 'a TEKS for the student': { studentId: 'u-ada', teksCode: 'A.2A' }, 'no student': {} }, at(BASE)],
      ['startMyMathPathSession', { practice: { sessionKind: 'practice', targetAlignmentKey: 'texas:A.2A', assessmentFramework: 'algebra1' }, 'an unknown kind': { sessionKind: 'explode' } }, at(BASE)],
      ['issueNextQuestion', { 'the session': { sessionId }, 'no session': {} }, at(started.seed)],
@@ -3931,7 +4015,7 @@ index bc7e3cb80..eabe1ef19 100644
    // 2c, x = 0 off the kept branch: f⁻¹(f(0)) = 4. Old accepted x itself.
    { tag: 'c-mirror-right', question: 'inverseMirror', tool: 'inverseCompositionLab', work: { x: 0, inverseAnswer: '4' }, old: [false, 0, { inverse: [false, true] }],
 diff --git a/tests/platform/helpers/toolDraftRender.mjs b/tests/platform/helpers/toolDraftRender.mjs
-index a31c1be85..e5e4b21a7 100644
+index 638178f9f..a01d100e6 100644
 --- a/tests/platform/helpers/toolDraftRender.mjs
 +++ b/tests/platform/helpers/toolDraftRender.mjs
 @@ -10,6 +10,8 @@
@@ -3943,8 +4027,8 @@ index a31c1be85..e5e4b21a7 100644
   *   rawRecord a record handed to the in-memory cache as it is, for values JSON
   *             cannot carry (NaN, Infinity, undefined): a remount in the same
   *             session reads the cache, not storage.
-@@ -39,11 +41,17 @@ const SWITCH_DEFINES = Object.freeze({
-   CALCULATOR_TECHNIQUES: 'globalThis.__CALCULATOR_TECHNIQUES__',
+@@ -40,11 +42,17 @@ const SWITCH_DEFINES = Object.freeze({
+   PLANE_SPACE: 'globalThis.__PLANE_SPACE__',
  });
  const HOOK_FILE = '/src/tools/shared/usePersistentToolState.js';
 +const WORK_FILE = '/src/tools/shared/useReportToolWork.js';
@@ -3961,7 +4045,7 @@ index a31c1be85..e5e4b21a7 100644
      if (!id.split('?')[0].endsWith(HOOK_FILE)) return null;
      const inject = (marker, line) => {
        if (!code.includes(marker)) throw new Error(`toolDraftRender: "${marker}" is not in ${HOOK_FILE}; update the probes.`);
-@@ -144,6 +152,7 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {})
+@@ -145,6 +153,7 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {})
      const key = `${draftKey}:work:tool`;
      const fields = [];
      const hydrated = [];
@@ -3969,7 +4053,7 @@ index a31c1be85..e5e4b21a7 100644
      const { registry: toolRegistry, ToolRuntimeProvider, ToolDraftScopeProvider } = await runtimeFor(question);
      const definition = toolRegistry.getToolDefinition(question.toolId || question.type);
      if (!definition) throw new Error(`toolDraftRender: ${question.id} opens ${question.toolId || question.type}, which is in no registry of its server`);
-@@ -169,6 +178,7 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {})
+@@ -170,6 +179,7 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {})
      globalThis[PROBES] = {
        field: (name, initial, options, stack) => fields.push({ name, initial, normalize: options?.normalize ?? null, file: declaredIn(stack) }),
        hydrated: (entry) => { if (entry.key === key) hydrated.push(entry); },
@@ -3977,7 +4061,7 @@ index a31c1be85..e5e4b21a7 100644
        rawRecord: raw ? (candidate) => (candidate === key ? raw : null) : undefined,
      };
      // A repaired draft is reported once, as the student's console would.
-@@ -188,7 +198,7 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {})
+@@ -189,7 +199,7 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {})
        if (previous === undefined) delete globalThis.window;
        else globalThis.window = previous;
      }
@@ -4242,6 +4326,88 @@ index bce329d55..af5361902 100644
    assert.equal(verdict.graded, true);
    assert.equal(verdict.isCorrect, true, `${label}: the shared grader accepts ${JSON.stringify(indexes)}`);
  
+diff --git a/tests/tools/planeSpaceBlank.test.mjs b/tests/tools/planeSpaceBlank.test.mjs
+index 1a05915ce..814f477b1 100644
+--- a/tests/tools/planeSpaceBlank.test.mjs
++++ b/tests/tools/planeSpaceBlank.test.mjs
+@@ -1,33 +1,22 @@
+ /*
+  * WHAT A BLANK PLANE SPACE ANSWER IS.
+- * (functions/shared/serverGrading/declarations/planeSpace.mjs `blank`.)
++ * (functions/shared/serverGrading/declarations/planeSpace.mjs `planeSpaceBlankRule`.)
+  *
+  * Build it: the three planes exactly as the question opened them. Turn the
+- * planes: no moves. The declaration carries the rule in the shape the
+- * blank-submit lane's blankWork.mjs reads ({ ignore, opening }); that module
+- * is not on main at this base, so its one function this depends on is
+- * restated below, word for word in behaviour, and the rule is held against it.
++ * planes: no moves. Read by blankWork.mjs, held in blankRules.mjs beside every
++ * other tool's rule, and asked here of the bound grader too, switch on.
+  */
+ import { test } from 'node:test';
+ import assert from 'node:assert/strict';
+ 
++// Set before the modules that ask it at import.
++globalThis.__PLANE_SPACE__ = true;
++
+ const { planeSpaceBlankRule, planeSpaceDeclaration } = await import('../../functions/shared/serverGrading/declarations/planeSpace.mjs');
+ const { buildStartOf } = await import('../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs');
+-
+-// blankWork.mjs `workIsBlank`, as the blank-submit lane wrote it.
+-const holdsAnswer = (value, ignored, opening) => {
+-  if (Array.isArray(value)) return value.some((entry, index) => holdsAnswer(entry, ignored, opening?.[index]));
+-  if (value && typeof value === 'object') return Object.entries(value).some(([key, entry]) => !ignored.has(key) && holdsAnswer(entry, ignored, opening?.[key]));
+-  if (opening !== undefined && opening !== null && String(value ?? '').trim() === String(opening).trim()) return false;
+-  if (typeof value === 'string') return value.trim() !== '';
+-  if (typeof value === 'number') return Number.isFinite(value);
+-  return value === true;
+-};
+-const workIsBlank = ({ rule, question = {}, mode = null, work }) => {
+-  if (work === null || work === undefined) return true;
+-  if (typeof work !== 'object' || Array.isArray(work)) return false;
+-  return !holdsAnswer(work, new Set(rule.ignore), rule.opening?.(question, mode, work) || {});
+-};
++const { workIsBlank } = await import('../../functions/shared/serverGrading/blankWork.mjs');
++const { BLANK_RULES } = await import('../../functions/shared/serverGrading/blankRules.mjs');
++const { gradeToolWork } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
+ 
+ const rule = planeSpaceBlankRule();
+ const FLOORS = [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]];
+@@ -35,9 +24,9 @@ const BUILD = { mode: 'build', goal: 'onePoint', startPlanes: { A: [1, 0, 1, 2],
+ const TURN = { mode: 'turn', system: { A: [1, 1, 1, 6], B: [2, -1, 1, 3], C: [1, 2, -1, 2] } };
+ 
+ test('the declaration carries the rule in the shape the blank-submit rule reads', () => {
++  assert.deepEqual(BLANK_RULES.planeSpace.opening(BUILD, 'build'), rule.opening(BUILD, 'build'));
+   assert.deepEqual(rule.ignore, []);
+   assert.equal(typeof rule.opening, 'function');
+-  // declareTool at this base does not read `blank`; the declaration still builds, with both modes.
+   assert.deepEqual(Object.keys(planeSpaceDeclaration().modes), ['build', 'turn']);
+ });
+ 
+@@ -77,3 +66,23 @@ test('Turn the planes: no moves is blank; one move is an answer, legal or not',
+   assert.equal(blank([{ type: 'scale', target: 0, k: 0 }]), false);
+   assert.equal(workIsBlank({ rule, question: TURN, mode: 'turn', work: null }), true);
+ });
++
++test('the grader calls the same work blank: nothing entered is never finished, and a change is an answer', () => {
++  const graded = (question, work) => gradeToolWork({ toolId: 'planeSpace', question, work });
++  const OPEN = { mode: 'build', goal: 'onePoint' };
++  for (const [question, work] of [[OPEN, { planes: FLOORS }], [TURN, { moves: [] }]]) {
++    const result = graded(question, work);
++    assert.equal(result.graded, true, question.mode);
++    assert.equal(result.blank, true, question.mode);
++    assert.equal(result.isComplete, false, question.mode);
++  }
++  for (const [question, work] of [
++    [OPEN, { planes: [FLOORS[0], FLOORS[1], [0, 0, 1, 4]] }],
++    [TURN, { moves: [{ type: 'add', target: 1, source: 0, k: -2 }] }],
++  ]) {
++    const result = graded(question, work);
++    assert.equal(result.graded, true, question.mode);
++    assert.equal(result.blank, undefined, question.mode);
++    assert.equal(result.isComplete, true, question.mode);
++  }
++});
 diff --git a/tests/tools/signSolutionAnalyzerSharedGrading.test.mjs b/tests/tools/signSolutionAnalyzerSharedGrading.test.mjs
 index c6ecbe166..4638fb8a1 100644
 --- a/tests/tools/signSolutionAnalyzerSharedGrading.test.mjs

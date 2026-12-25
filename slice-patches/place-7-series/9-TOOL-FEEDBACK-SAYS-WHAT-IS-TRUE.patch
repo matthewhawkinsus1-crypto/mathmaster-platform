@@ -1,0 +1,434 @@
+diff --git a/docs/plans/switch-ledger/notes/blank-submit.md b/docs/plans/switch-ledger/notes/blank-submit.md
+index b6a75e31e..39997ae2b 100644
+--- a/docs/plans/switch-ledger/notes/blank-submit.md
++++ b/docs/plans/switch-ledger/notes/blank-submit.md
+@@ -34,3 +34,7 @@ has it. `tests/tools/planeSpaceBlank.test.mjs` asks the rule and the bound grade
+ Every hunk of TEST-BLANK-IS-UNANSWERED is box **b**: behind `TEST_BLANK_ANSWER_SWITCHES.useToolRule` (`functions/lib/testBlankAnswer.js`), off as shipped. Off, `savedWorkIsAnswer` returns true before it reads anything, so the three places that ask it get exactly today's `payloadHasWork`. On, an untouched tool on a Test or Retest is unanswered: the "no answer yet" label, the answered count and the teacher's "left blank" follow, and the item writes no mastery evidence when the Test is released, as any unanswered item does today. **Going forward only:** no stored evidence, label or count is rewritten or removed. No score moves: work worth any credit is an answer whatever the rule says.
+ 
+ Tests: `tests/platform/secureTestBlankAnswer.test.mjs` (every tool a Test can carry, off against on), `tests/integration/secureTestBlankAnswer.test.mjs` (two students through the real callables: score, grade and Corrections the same; label, count and evidence differ).
++
++# Tool feedback says what is true (same lane)
++
++Every hunk of TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE is box **a**: with every switch off a student reads different words after a miss, in five tools. No mark, score or try changes. It needs the owner's own yes; none has been given. Tests: `tests/tools/toolFeedbackSaysWhatIsTrue.test.mjs` (the inverse lab: every combination of right, wrong and empty parts in every view).
+diff --git a/docs/plans/switch-ledger/src/tools/dataModeling/DataModelingLab.jsx.json b/docs/plans/switch-ledger/src/tools/dataModeling/DataModelingLab.jsx.json
+index 73a62d17f..7bdd91db6 100644
+--- a/docs/plans/switch-ledger/src/tools/dataModeling/DataModelingLab.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/dataModeling/DataModelingLab.jsx.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"3543839cc88f2838","at":"+36","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+-{"key":"8cd3914199d09a89","at":"+764","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"}
++{"key":"8cd3914199d09a89","at":"+764","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
++{"key":"b117b8312c5cae38","at":"+781","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/functionInvestigation2/FunctionInvestigation2.jsx.json b/docs/plans/switch-ledger/src/tools/functionInvestigation2/FunctionInvestigation2.jsx.json
+new file mode 100644
+index 000000000..272171045
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/functionInvestigation2/FunctionInvestigation2.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"285cb2c913e629f8","at":"+200","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/inverseComposition/InverseCompositionLab.jsx.json b/docs/plans/switch-ledger/src/tools/inverseComposition/InverseCompositionLab.jsx.json
+index 72922f89a..cbcaaf6e4 100644
+--- a/docs/plans/switch-ledger/src/tools/inverseComposition/InverseCompositionLab.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/inverseComposition/InverseCompositionLab.jsx.json
+@@ -1,8 +1,14 @@
+ [
+ {"key":"04f8f1e432219fbe","at":"+26,7","box":"a","what":"a small value is printed with enough figures that a copy of it is marked right; inverseCompositionLabSmallValues.test.mjs"},
++{"key":"1c7c19d3fb4cab4e","at":"+110,3","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"},
+ {"key":"24b93123aa0b2356","at":"+230","box":"a","what":"a small value is printed with enough figures that a copy of it is marked right; inverseCompositionLabSmallValues.test.mjs"},
+ {"key":"29b03610e4677390","at":"+188,2","box":"a","what":"a small value is printed with enough figures that a copy of it is marked right; inverseCompositionLabSmallValues.test.mjs"},
++{"key":"3ddbdb254623a61e","at":"+115,0","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"},
++{"key":"3f5b7365e4a395e1","at":"+15","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"},
+ {"key":"4354e412ff8ada33","at":"+195","box":"a","what":"a small value is printed with enough figures that a copy of it is marked right; inverseCompositionLabSmallValues.test.mjs"},
+ {"key":"6756eadeea32d11d","at":"+5","box":"a","what":"a small value is printed with enough figures that a copy of it is marked right; inverseCompositionLabSmallValues.test.mjs"},
+-{"key":"8bfc0669eb908489","at":"+200","box":"a","what":"a small value is printed with enough figures that a copy of it is marked right; inverseCompositionLabSmallValues.test.mjs"}
++{"key":"8bfc0669eb908489","at":"+200","box":"a","what":"a small value is printed with enough figures that a copy of it is marked right; inverseCompositionLabSmallValues.test.mjs"},
++{"key":"b10fc598755d59c6","at":"+124,6","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"},
++{"key":"c60bfbc5f4261658","at":"+25","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"},
++{"key":"cc49f3cd46efdec5","at":"+120,3","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/inverseComposition/inverseLabFeedback.js.json b/docs/plans/switch-ledger/src/tools/inverseComposition/inverseLabFeedback.js.json
+new file mode 100644
+index 000000000..4e3dc0ceb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/inverseComposition/inverseLabFeedback.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f73af5afe235fc0c","at":"+1,61 (added)","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/AlgebraicSystemMode.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/AlgebraicSystemMode.jsx.json
+new file mode 100644
+index 000000000..aa87fa77e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/AlgebraicSystemMode.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"34a4707eb4ea097c","at":"+1552,4","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json
+index 7df2122a6..5ce0d148f 100644
+--- a/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/SystemsWorkspace.jsx.json
+@@ -1,5 +1,8 @@
+ [
++{"key":"13dd7c5cd56bc9af","at":"+69","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"},
++{"key":"30bd11a13fe7fae8","at":"+732","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"},
+ {"key":"3f0b5dadbcc5bf27","at":"+752","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
++{"key":"3f68a0dfeb4f2b3b","at":"+370","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"},
+ {"key":"4f3a331512c1412a","at":"+9","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+ {"key":"57823e95af92b0fc","at":"+166","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+ {"key":"57e3e70b1a5888a1","at":"+491","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+diff --git a/src/tools/dataModeling/DataModelingLab.jsx b/src/tools/dataModeling/DataModelingLab.jsx
+index 9c8431770..60ef65a92 100644
+--- a/src/tools/dataModeling/DataModelingLab.jsx
++++ b/src/tools/dataModeling/DataModelingLab.jsx
+@@ -778,7 +778,7 @@ export default function DataModelingLab({ questionData = {}, onAction }) {
+                 const reasons = feedback.metadata?.missReasons || {};
+                 const text = feedback.isCorrect
+                   ? 'Every part of your modelling reasoning holds up.'
+-                  : `Still to fix: ${missed.map((part) => reasons[part] || label[part] || part).join('; ')}. Everything else is right.`;
++                  : `Still to fix: ${missed.map((part) => reasons[part] || label[part] || part).join('; ')}.${parts.length > missed.length ? ' Everything else is right.' : ''}`;
+                 return <ResultPill ok={feedback.isCorrect} message={text}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill>;
+               })()}
+               {feedback.isCorrect || questionTerminal || answersRevealed ? (
+diff --git a/src/tools/functionInvestigation2/FunctionInvestigation2.jsx b/src/tools/functionInvestigation2/FunctionInvestigation2.jsx
+index 2ba2ee280..715fc8ff5 100644
+--- a/src/tools/functionInvestigation2/FunctionInvestigation2.jsx
++++ b/src/tools/functionInvestigation2/FunctionInvestigation2.jsx
+@@ -197,6 +197,7 @@ export default function FunctionInvestigation2({ questionData = {}, onAction })
+     }
+     if (mode === 'features' && Array.isArray(parts)) {
+       if (!partIsCorrect('anchor-x') || !partIsCorrect('anchor-y')) return `Check the coordinates of the ${features.anchor.label}. Count gridlines across for x first, then up or down for y.`;
++      if (parts.some((part) => part?.isCorrect !== true && part?.isComplete === false)) return 'The point is right. An asymptote box is still empty.';
+       return 'The point is right, but an asymptote value is off. An asymptote is a line the graph approaches but never touches.';
+     }
+     if (mode === 'compare') return `Follow the dashed line at x = ${compareX} and compare how high each curve sits there.`;
+diff --git a/src/tools/inverseComposition/InverseCompositionLab.jsx b/src/tools/inverseComposition/InverseCompositionLab.jsx
+index 9a1f859ee..b4e9163ea 100644
+--- a/src/tools/inverseComposition/InverseCompositionLab.jsx
++++ b/src/tools/inverseComposition/InverseCompositionLab.jsx
+@@ -12,6 +12,7 @@ import {
+   inverseLabInitialX,
+   inverseLabInputLocked,
+   inverseLabRequiredParts,
++  inverseLabRoundTrip,
+   inverseValue,
+   restrictionDescription,
+ } from './inverseCompositionMath';
+@@ -21,6 +22,7 @@ import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
+ import { gradeToolCheck } from '../shared/sharedToolGrading.js';
+ import inverseCompositionGrader from '../../../functions/shared/serverGrading/tools/inverseCompositionLab.mjs';
+ import { useRevealAnswers, SubmitText } from '../shared/ToolRuntimeContext';
++import { inverseLabMissMessage } from './inverseLabFeedback.js';
+ import { UNANSWERED } from '../shared/judgmentChoices.js';
+ 
+ // Rounded for the screen, or to four significant figures where a copy of the
+@@ -112,25 +114,26 @@ export default function InverseCompositionLab({ questionData = {}, onAction }) {
+     };
+   }, [baseGraphBounds, showInverse, fx, x, inverseAtFx]);
+ 
++  // f⁻¹(f(x)) is the x the question gave, unless that x is on the side of the
++  // vertex f does not keep (the grader's own round trip).
++  const returnsX = inverseLabRoundTrip(f, Number(x)) === Number(x);
+   const feedbackBlock = feedback ? (() => {
+     // The shared grader marks exactly the parts this view asks for.
+     const parts = Array.isArray(feedback.metadata?.parts) ? feedback.metadata.parts : [];
+-    const missed = parts.filter((part) => !part.isCorrect).map((part) => part.id);
+     const explain = feedback.isCorrect
+       ? mode === 'composition'
+         ? 'Correct — both composition orders are evaluated correctly.'
+         : mode === 'inverse'
+-          ? 'Correct — the inverse undoes f and returns the original input.'
++          ? returnsX
++            ? 'Correct — the inverse undoes f and returns the original input.'
++            : 'Correct — the inverse returns the input on the side of the vertex that f keeps.'
+           : 'Correct — every requested function relationship checks out.'
+-      : missed.includes('fog') && missed.includes('gof')
+-        ? 'Neither composition is right yet. Work the inside function first, then put its output into the outside function.'
+-        : missed.includes('fog')
+-          ? '(g ∘ f) is right but (f ∘ g) is not. In (f ∘ g), g acts first.'
+-          : missed.includes('gof')
+-            ? '(f ∘ g) is right but (g ∘ f) is not. In (g ∘ f), f acts first.'
+-            : missed.includes('restriction')
+-              ? 'The arithmetic is right, but the domain restriction is not. A parabola only becomes one-to-one when you keep a single side of its vertex.'
+-              : 'The inverse value is off. f⁻¹ undoes f, so f⁻¹(f(x)) has to give you back the x you started with.';
++      : inverseLabMissMessage({
++        parts,
++        quadratic: f.type === 'quadratic',
++        inverseAvailable: canInvert && Number.isFinite(fx),
++        returnsX,
++      });
+     return <div style={{marginTop:14}}><ResultPill ok={feedback.isCorrect} message={explain}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill></div>;
+   })() : null;
+ 
+diff --git a/src/tools/inverseComposition/inverseLabFeedback.js b/src/tools/inverseComposition/inverseLabFeedback.js
+new file mode 100644
+index 000000000..e7bcab7a7
+--- /dev/null
++++ b/src/tools/inverseComposition/inverseLabFeedback.js
+@@ -0,0 +1,61 @@
++/*
++ * WHAT THE INVERSE AND COMPOSITION LAB SAYS ABOUT A MISS.
++ *
++ * It said "The arithmetic is right, but the domain restriction is not"
++ * whenever the restriction was wrong, with the number box empty or wrong
++ * beside it. Nothing is called right here unless the shared grader marked that
++ * part right, an empty box is called empty, and every part that missed is
++ * named. One hint follows, for the first part that holds a wrong answer. No
++ * line states a value.
++ */
++const NAMES = Object.freeze({
++  fog: '(f ∘ g)',
++  gof: '(g ∘ f)',
++  inverse: 'the inverse value',
++  restriction: 'the domain restriction',
++});
++
++const joined = (ids) => {
++  const names = ids.map((id) => NAMES[id]);
++  return names.length < 3 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
++};
++const sentence = (ids, one, many) => {
++  const line = `${joined(ids)} ${ids.length === 1 ? one : many}`;
++  return line.charAt(0).toUpperCase() + line.slice(1);
++};
++
++const HINTS = Object.freeze({
++  compositions: 'Work the inside function first, then put its output into the outside function.',
++  fog: 'In (f ∘ g), g acts first.',
++  gof: 'In (g ∘ f), f acts first.',
++  inverse: 'f⁻¹ undoes f, so f⁻¹(f(x)) has to give you back the x you started with.',
++  // An x off the side of the vertex that f keeps: f⁻¹ returns its mirror image.
++  inverseOffBranch: 'f⁻¹ only returns inputs from the side of the vertex that f keeps.',
++  parabola: 'A parabola only becomes one-to-one when you keep a single side of its vertex.',
++  otherFunction: 'Ask whether two different inputs of f ever give the same output.',
++});
++
++/**
++ * @param parts            the shared grader's parts for this view
++ * @param quadratic        f is a quadratic
++ * @param inverseAvailable the screen shows a box for the inverse value
++ * @param returnsX         f⁻¹(f(x)) is the x the question gave
++ */
++export const inverseLabMissMessage = ({ parts = [], quadratic = false, inverseAvailable = true, returnsX = true } = {}) => {
++  const asked = (Array.isArray(parts) ? parts : []).filter((part) => Object.hasOwn(NAMES, part?.id))
++    .filter((part) => part.id !== 'inverse' || inverseAvailable);
++  const ids = (test) => asked.filter(test).map((part) => part.id);
++  const right = ids((part) => part.isCorrect === true);
++  const empty = ids((part) => part.isCorrect !== true && part.isComplete !== true);
++  const wrong = ids((part) => part.isCorrect !== true && part.isComplete === true);
++  const hint = wrong.includes('fog') && wrong.includes('gof') ? HINTS.compositions
++    : wrong[0] === 'inverse' && !returnsX ? HINTS.inverseOffBranch
++      : wrong[0] === 'restriction' ? (quadratic ? HINTS.parabola : HINTS.otherFunction)
++        : HINTS[wrong[0]];
++  return [
++    right.length ? `${sentence(right, 'is right', 'are right')}.` : '',
++    wrong.length ? `${sentence(wrong, 'is not right yet', 'are not right yet')}.` : '',
++    empty.length ? `${sentence(empty, 'is still empty', 'are still empty')}.` : '',
++    hint || '',
++  ].filter(Boolean).join(' ') || 'Not yet. Compare your work with the question.';
++};
+diff --git a/src/tools/systemsWorkspace/AlgebraicSystemMode.jsx b/src/tools/systemsWorkspace/AlgebraicSystemMode.jsx
+index c4d945dc1..22d4c603c 100644
+--- a/src/tools/systemsWorkspace/AlgebraicSystemMode.jsx
++++ b/src/tools/systemsWorkspace/AlgebraicSystemMode.jsx
+@@ -1549,7 +1549,10 @@ export default function AlgebraicSystemMode({ questionData = {}, onAction, draft
+                   ? `Recheck both the ${survivingVariable} term and the right-side arithmetic.`
+                   : slotAttempt?.stage === 'combination-arithmetic' && slotAttempt.coefficientCorrect === false
+                     ? `Recheck the ${survivingVariable} term. Pay close attention to the signs in the two equations.`
+-                    : `The ${survivingVariable} term is correct. Recheck the right-side arithmetic and its sign.`}
++                    : slotAttempt?.stage === 'combination-arithmetic' && slotAttempt.coefficientCorrect === true
++                      ? `The ${survivingVariable} term is correct. Recheck the right-side arithmetic and its sign.`
++                      // Which half held is not kept over a reload or an Undo, so neither is called right.
++                      : `Recheck the ${survivingVariable} term, the right-side arithmetic and their signs.`}
+               </p>
+             ) : null}
+           </>
+diff --git a/src/tools/systemsWorkspace/SystemsWorkspace.jsx b/src/tools/systemsWorkspace/SystemsWorkspace.jsx
+index 57704273e..f16efc4d2 100644
+--- a/src/tools/systemsWorkspace/SystemsWorkspace.jsx
++++ b/src/tools/systemsWorkspace/SystemsWorkspace.jsx
+@@ -66,6 +66,7 @@ const DEFAULT_INEQUALITY_GRAPH = SYSTEMS_WORKSPACE_DEFAULTS.inequalityGraph;
+ // Every Check below is marked by the workspace's shared grader — the function
+ // the server runs as the authority — through gradeToolCheck, and its feedback
+ // reads the parts that grader returned. No verdict is computed in this file.
++const partEmpty = (feedback, id) => (feedback?.metadata?.parts || []).some((item) => item.id === id && item.isComplete === false);
+ const partCorrect = (feedback, id) => (feedback?.metadata?.parts || []).some((item) => item.id === id && item.isCorrect === true);
+ const inputStyle = { width:'100%', boxSizing:'border-box', padding:'11px 12px', border:'1px solid var(--mm-tint-border)', borderRadius:9, background:'var(--mm-surface)', fontSize:'calc(15 * var(--mm-px))', minHeight:44 };
+ const actionStyle = { marginTop:16, padding:'11px 18px', border:0, borderRadius:9, background:'#1a73e8', color:'#fff', fontWeight:800, cursor:'pointer', minHeight:44 };
+@@ -366,6 +367,7 @@ function ClassicInequalityMode({ questionData, onAction }) {
+     }
+     const testCorrect = partCorrect(feedback, 'test-point');
+     const candidateFeasible = partCorrect(feedback, 'candidate-point');
++    if (testCorrect && partEmpty(feedback, 'candidate-point')) return 'Your judgement about the test point is right. Now enter both coordinates of a point in the shaded overlap.';
+     if (testCorrect && !candidateFeasible) return 'Your judgement about the test point is right, but the point you entered is outside the shaded overlap. Substitute it into each inequality and find the one it fails.';
+     if (!testCorrect && candidateFeasible) return 'Your own point works. Re-check the purple test point: substitute its coordinates into each inequality separately.';
+     return 'Neither part is right yet. A point is feasible only when it satisfies every inequality at the same time, not just one of them.';
+@@ -728,6 +730,7 @@ function LinearQuadraticMode({ questionData, onAction }) {
+   const message = () => {
+     if (feedback.isCorrect) return 'Correct — the count and every intersection point check out.';
+     if (!partCorrect(feedback, 'count')) return 'The number of intersections is not right. Look at how many times the line actually crosses the parabola — a line can miss it, touch it once, or cut through it twice.';
++    if (feedback.metadata?.parts?.some((part) => part?.id !== 'count' && part?.isComplete === false)) return 'The count is right. At least one coordinate is still empty.';
+     return 'The count is right but at least one coordinate is off. Substitute each point into both the line and the parabola: a real intersection satisfies both.';
+   };
+ 
+diff --git a/tests/browser/feedbackReasons2.mjs b/tests/browser/feedbackReasons2.mjs
+index 1ff61acca..3fd9e24ed 100644
+--- a/tests/browser/feedbackReasons2.mjs
++++ b/tests/browser/feedbackReasons2.mjs
+@@ -131,7 +131,9 @@ const CASES = [
+       await selects.nth(2).selectOption('causation');
+       await toolSubmit(page);
+     },
+-    expect: ['Still to fix: the causation choice (your direction and strength are right). Everything else is right.'],
++    expect: ['Still to fix: the causation choice (your direction and strength are right).'],
++    // The association is the only part this question asks: nothing else was marked.
++    never: [/Everything else is right/],
+   },
+   {
+     name: 'bridge',
+diff --git a/tests/browser/toolAttemptOutcome.mjs b/tests/browser/toolAttemptOutcome.mjs
+index d7faa21ae..f1fbf0426 100644
+--- a/tests/browser/toolAttemptOutcome.mjs
++++ b/tests/browser/toolAttemptOutcome.mjs
+@@ -189,7 +189,7 @@ for (const device of ['chromebook', 'phone']) {
+       `${device} practice inverse, wrong attempt ${attempt}: "Focus on" names only the asked parts, readably`, state.text);
+     // The tool's own words are said with the outcome (A11Y-1), and after a
+     // miss they come first, ahead of the generic "Not quite" (packet tool check).
+-    check(/^\s*(Neither composition|The arithmetic is right|The inverse value is off|\(g ∘ f\) is right|\(f ∘ g\) is right)[\s\S]*\S\s+Not quite\.[^]*tr(?:y|ies) left/.test(state.liveText),
++    check(/^\s*([^.]*(?:is|are) (?:right|not right yet|still empty)\.)[\s\S]*\S\s+Not quite\.[^]*tr(?:y|ies) left/.test(state.liveText),
+       `${device} practice inverse, wrong attempt ${attempt}: the live region says the tool's coaching with the outcome`, state.liveText.slice(0, 220));
+     // From the second miss the hint the platform has ready is offered here (HELP-7).
+     check(state.hintOffer === (attempt >= 2), `${device} practice inverse, wrong attempt ${attempt}: the hint offer ${attempt >= 2 ? 'is' : 'is not yet'} in the tool`, `offer: ${state.hintOffer}`);
+diff --git a/tests/tools/feedbackReasons2.test.mjs b/tests/tools/feedbackReasons2.test.mjs
+index 2e6faa72d..53dbeb137 100644
+--- a/tests/tools/feedbackReasons2.test.mjs
++++ b/tests/tools/feedbackReasons2.test.mjs
+@@ -215,6 +215,6 @@ test('Data Modeling: "Still to fix" uses those phrases from the feedback the lab
+   const code = source('src/tools/dataModeling/DataModelingLab.jsx');
+   const line = region(code, 'const missed = parts.filter', 'return <ResultPill', 'the still-to-fix line');
+   assert.match(line, /const reasons = feedback\.metadata\?\.missReasons \|\| \{\};/);
+-  assert.match(line, /Still to fix: \$\{missed\.map\(\(part\) => reasons\[part\] \|\| label\[part\] \|\| part\)\.join\('; '\)\}\. Everything else is right\./);
++  assert.match(line, /Still to fix: \$\{missed\.map\(\(part\) => reasons\[part\] \|\| label\[part\] \|\| part\)\.join\('; '\)\}\.\$\{parts\.length > missed\.length \? ' Everything else is right\.' : ''\}/);
+   assert.match(code, /missReasons: dataModelingMissReasons\(questionData, work\)/);
+ });
+diff --git a/tests/tools/inverseCompositionLabSharedGrading.test.mjs b/tests/tools/inverseCompositionLabSharedGrading.test.mjs
+index eac2f39e9..2afa9d51a 100644
+--- a/tests/tools/inverseCompositionLabSharedGrading.test.mjs
++++ b/tests/tools/inverseCompositionLabSharedGrading.test.mjs
+@@ -186,7 +186,7 @@ test('the inline verdict code and answer-key metadata are gone from the screens'
+   // The feedback reads the shared parts (an array), not an object of its own.
+   const feedback = region(labCode, 'const feedbackBlock = feedback ?', '})() : null;', 'feedback');
+   assert.match(feedback, /Array\.isArray\(feedback\.metadata\?\.parts\)/);
+-  assert.match(feedback, /parts\.filter\(\(part\) => !part\.isCorrect\)\.map\(\(part\) => part\.id\)/);
++  assert.match(feedback, /: inverseLabMissMessage\(\{\s*parts,/);
+ });
+ 
+ test('a given input x is the question\'s own on the screen, exactly as the grader reads it', () => {
+diff --git a/tests/tools/toolFeedbackSaysWhatIsTrue.test.mjs b/tests/tools/toolFeedbackSaysWhatIsTrue.test.mjs
+new file mode 100644
+index 000000000..d75c64d82
+--- /dev/null
++++ b/tests/tools/toolFeedbackSaysWhatIsTrue.test.mjs
+@@ -0,0 +1,98 @@
++/*
++ * TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE: a message calls a part right only when the
++ * shared grader marked that part right.
++ *
++ * The Inverse and Composition Lab said "The arithmetic is right, but the domain
++ * restriction is not." with the number box empty. Its words are checked here
++ * for every view and every combination of right, wrong and empty parts, marked
++ * by the real grader; the other tools' fixed lines are pinned where they are
++ * drawn.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { gradeToolCheck } from '../../src/tools/shared/sharedToolGrading.js';
++import inverseCompositionGrader from '../../functions/shared/serverGrading/tools/inverseCompositionLab.mjs';
++import dataModelingGrader from '../../functions/shared/serverGrading/tools/dataModelingLab.mjs';
++import { inverseLabMissMessage } from '../../src/tools/inverseComposition/inverseLabFeedback.js';
++import { composeValue, evaluateSpecWithDomain, expectedInverseRestriction, hasFunctionalInverse, inverseLabFunctions, inverseLabRoundTrip } from '../../functions/shared/toolMath/inverseComposition/inverseCompositionMath.mjs';
++
++const source = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++const NAMES = { fog: '(f ∘ g)', gof: '(g ∘ f)', inverse: 'inverse value', restriction: 'domain restriction' };
++const QUADRATIC = { type: 'quadratic', a: 1, h: 1, k: 0, domain: { min: 1 }, inverseBranch: 'right' };
++const LINEAR = { type: 'linear', m: 2, b: 1 };
++const G = { type: 'linear', m: 3, b: -1 };
++
++const say = (question, work) => {
++  const { f } = inverseLabFunctions(question);
++  const graded = gradeToolCheck(inverseCompositionGrader, question, work);
++  return { graded, text: inverseLabMissMessage({
++    parts: graded.parts,
++    quadratic: f.type === 'quadratic',
++    inverseAvailable: hasFunctionalInverse(f) && Number.isFinite(evaluateSpecWithDomain(f, question.x)),
++    returnsX: inverseLabRoundTrip(f, question.x) === question.x,
++  }) };
++};
++
++test('Inverse and Composition: every combination of right, wrong and empty parts, in every view, says only what was marked', () => {
++  let combinations = 0;
++  for (const f of [QUADRATIC, LINEAR]) for (const mode of ['full', 'composition', 'inverse', 'restriction']) {
++    const question = { type: 'inverseComposition', mode, f, g: G, x: 3 };
++    const key = {
++      fog: String(composeValue(f, G, 3)), gof: String(composeValue(G, f, 3)),
++      inverse: '3', restriction: expectedInverseRestriction(f),
++    };
++    const wrong = { fog: '999', gof: '999', inverse: '999', restriction: key.restriction === 'left' ? 'right' : 'left' };
++    const states = ['right', 'wrong', 'empty'];
++    for (const a of states) for (const b of states) for (const c of states) for (const d of states) {
++      const pick = (id, state) => (state === 'right' ? key[id] : state === 'wrong' ? wrong[id] : '');
++      const { graded, text } = say(question, { x: 3, fogAnswer: pick('fog', a), gofAnswer: pick('gof', b), inverseAnswer: pick('inverse', c), restrictionChoice: pick('restriction', d) });
++      if (graded.isCorrect) continue;
++      combinations += 1;
++      const [rightLine = '', wrongLine = '', emptyLine = ''] = [/[^.]*\b(?:is|are) right\./i, /[^.]*\b(?:is|are) not right yet\./i, /[^.]*\b(?:is|are) still empty\./i].map((shape) => text.match(shape)?.[0]);
++      for (const [id, name] of Object.entries(NAMES)) {
++        const part = graded.parts.find((entry) => entry.id === id);
++        const context = `${f.type} ${mode} ${a}/${b}/${c}/${d}: ${text}`;
++        assert.equal(rightLine.includes(name), part?.isCorrect === true, `${id} called right: ${context}`);
++        assert.equal(wrongLine.includes(name), Boolean(part) && !part.isCorrect && part.isComplete, `${id} called wrong: ${context}`);
++        assert.equal(emptyLine.includes(name), Boolean(part) && !part.isCorrect && !part.isComplete, `${id} called empty: ${context}`);
++      }
++      assert.doesNotMatch(text, /arithmetic/i);
++      assert.doesNotMatch(text, /\d/, 'no value is given away');
++    }
++  }
++  assert.ok(combinations > 250, `only ${combinations} combinations were read`);
++});
++
++test('Inverse and Composition: the reported case, and hints that are true of this f and this x', () => {
++  const quadratic = { type: 'inverseComposition', mode: 'restriction', f: QUADRATIC, g: G, x: 3 };
++  assert.equal(say(quadratic, { inverseAnswer: '', restrictionChoice: 'left' }).text,
++    'The domain restriction is not right yet. The inverse value is still empty. A parabola only becomes one-to-one when you keep a single side of its vertex.');
++  assert.doesNotMatch(say({ ...quadratic, f: LINEAR }, { inverseAnswer: '3', restrictionChoice: 'left' }).text, /parabola/, 'a line is not a parabola');
++  // x = −1 is off the kept side: f⁻¹(f(−1)) is 3, so "the x you started with" would be false.
++  const off = { ...quadratic, mode: 'inverse', f: { ...QUADRATIC, domain: undefined }, x: -1 };
++  assert.equal(say(off, { inverseAnswer: '3' }).graded.isCorrect, true);
++  assert.doesNotMatch(say(off, { inverseAnswer: '-1' }).text, /x you started with/);
++  // No inverse, so no box: nothing is said about a value the student cannot type.
++  const none = { ...quadratic, f: { type: 'quadratic', a: 1, h: 1, k: 0 } };
++  assert.doesNotMatch(say(none, { inverseAnswer: '', restrictionChoice: 'none' }).text, /inverse value/);
++  const lab = source('src/tools/inverseComposition/InverseCompositionLab.jsx');
++  assert.match(lab, /: inverseLabMissMessage\(\{\s*parts,/);
++  assert.doesNotMatch(lab, /arithmetic is right|is right but/);
++});
++
++test('the other tools: "right" is said only of what was asked and marked', () => {
++  // Data Modeling: one asked part, wrong, has no "everything else".
++  const question = { type: 'dataModeling', ask: ['correlation'], points: [{ x: 1, y: 2 }, { x: 2, y: 4 }, { x: 3, y: 5 }, { x: 4, y: 8 }] };
++  const graded = gradeToolCheck(dataModelingGrader, question, { correlationAnswer: '-0.5' });
++  assert.equal(graded.parts.filter((part) => !part.isCorrect).length, graded.parts.length, 'every asked part missed');
++  assert.match(source('src/tools/dataModeling/DataModelingLab.jsx'), /\$\{parts\.length > missed\.length \? ' Everything else is right\.' : ''\}/);
++  // Function investigation and the systems workspace: an empty box is not "off".
++  const investigation = source('src/tools/functionInvestigation2/FunctionInvestigation2.jsx');
++  assert.ok(investigation.indexOf('An asymptote box is still empty.') < investigation.indexOf('but an asymptote value is off'));
++  const systems = source('src/tools/systemsWorkspace/SystemsWorkspace.jsx');
++  assert.match(systems, /if \(testCorrect && partEmpty\(feedback, 'candidate-point'\)\) return/);
++  assert.ok(systems.indexOf('At least one coordinate is still empty.') < systems.indexOf('The count is right but at least one coordinate is off'));
++  // Elimination: a reload forgets which half held, so neither is called right.
++  assert.match(source('src/tools/systemsWorkspace/AlgebraicSystemMode.jsx'), /slotAttempt\.coefficientCorrect === true\s*\? `The \$\{survivingVariable\} term is correct\./);
++});

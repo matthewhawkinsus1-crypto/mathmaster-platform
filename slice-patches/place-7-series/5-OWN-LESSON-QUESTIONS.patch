@@ -360,10 +360,10 @@ index 000000000..5ce69815e
 +{"key":"db0b0c6f0f100d6d","at":"+458","box":"c","what":"Wording only: a comment and maintainer notes (reason, missingCapability) that no screen reads. No behaviour change."}
 +]
 diff --git a/docs/platform/writing-standard/long-explanations.txt b/docs/platform/writing-standard/long-explanations.txt
-index 9c23676b5..19df5c706 100644
+index b5cd441be..0c07304c9 100644
 --- a/docs/platform/writing-standard/long-explanations.txt
 +++ b/docs/platform/writing-standard/long-explanations.txt
-@@ -5575,332 +5575,6 @@ teacher-import-jsons/algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices
+@@ -5576,332 +5576,6 @@ teacher-import-jsons/algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices
  teacher-import-jsons/algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices.json  l3m-wu-1  step:e523b25e4ab0  20  lesson
  teacher-import-jsons/algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices.json  l3m-wu-2  hint:c87962cb9101  20  lesson
  teacher-import-jsons/algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices.json  l3m-wu-3  step:07b85aa27dab  21  lesson
@@ -818,7 +818,7 @@ index 8771cf8db..067facc15 100644
    ]
  }
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 035e7d0c5..ba72a8fff 100644
+index b19a109b2..71c47cfda 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
 @@ -55,8 +55,6 @@ export const DRIVER_LESSONS = [
@@ -838,7 +838,7 @@ index 035e7d0c5..ba72a8fff 100644
      'scripts/audit-correct-answer-acceptance.mjs',
      'tests/platform/correctAnswerAcceptance.test.mjs',
      'tests/platform/pathPassCompletion.test.mjs',
-@@ -484,6 +483,8 @@ export const CI_AREAS = {
+@@ -486,6 +485,8 @@ export const CI_AREAS = {
      // tests/platform/ciPlan.test.mjs reads the drivers and fails when one
      // names a lesson that is missing here.
      ...DRIVER_LESSONS,
@@ -847,7 +847,7 @@ index 035e7d0c5..ba72a8fff 100644
      'tests/browser/referenceCards*',
      'tests/browser/stepAlgebraReplay*',
      'tests/browser/radicalReplay*',
-@@ -744,7 +745,7 @@ export const AREA_PARTS = {
+@@ -748,7 +749,7 @@ export const AREA_PARTS = {
    'student-teacher-journeys': {
      // Every question of every lesson compiles and renders: five minutes, and
      // the one browser job that reads every lesson file.
@@ -1198,7 +1198,7 @@ index 56670280b..ba877ae7a 100644
  const STUDENT_ID = 'render-audit-student';
  const NO_SUPPORTS = {};
 diff --git a/tests/browser/feedbackTeachesMain.jsx b/tests/browser/feedbackTeachesMain.jsx
-index ff3f0c6ad..7cd7988a9 100644
+index e9ec547e7..e82b3352b 100644
 --- a/tests/browser/feedbackTeachesMain.jsx
 +++ b/tests/browser/feedbackTeachesMain.jsx
 @@ -85,7 +85,7 @@ import learningSupportsLesson from '../platform/fixtures/learningSupportsLessonF
@@ -1210,7 +1210,7 @@ index ff3f0c6ad..7cd7988a9 100644
  import remainderTheoremsLesson from '../../teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json';
  import rationalExponentsLesson from '../../teacher-import-jsons/algebra2-polynomials-radicals/4_Rational_Exponents.json';
  import inequalitySystemsLesson from '../../teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities.json';
-@@ -311,18 +311,18 @@ const SYSTEM_QUESTIONS = { planesys: 'm3t2l1-cw-7', planeline: 'm3t2l1-wu-2', pl
+@@ -320,18 +320,18 @@ const SYSTEM_QUESTIONS = { planesys: 'm3t2l1-cw-7', planeline: 'm3t2l1-wu-2', pl
  //   ?q=planethree  Practice, three inequalities                  (m3t2l5-p-6)
  const LINE_FORM_QUESTIONS = { planehz: 'l3-cw-8', planeps: 'l3-pr-6' };
  const INEQUALITY_SYSTEM_QUESTIONS = { planeaxis: 'm3t2l5-cw-8', planethree: 'm3t2l5-p-6' };
@@ -6454,7 +6454,7 @@ index 8b9a63adf..c7fd19c77 100644
   "teacher-import-jsons/algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices.json": [
    {"section":"warmup","questionId":"l3m-wu-1","instance":"template","hints":["authored: Find the $25 row and the Grocery column in each month, add the two counts, then multiply by $25.","authored: $50 gas cards: 550 in November and 348 in December.","authored: Add each card type across both months before you compare."],"dropped":[],"backUp":{"prompt":"Let’s back up. To find a total over both months, you first…","options":["Multiply the two months’ counts","Add the two months’ counts for that card"],"correct":"Add the two months’ counts for that card","source":"authored"},"review":{"headline":"Each number in an array is one count: its row is the card value and its column is the card type. Add a card’s two months, then multiply by its value.","reasoning":["Same information: his 230 gas cards for $20 are the November array’s $20 row, Gas column, and his 110 and 550 sit below it in the $25 and $50 rows. The arrays hold the grocery counts too, for both months: Yes — the same numbers, organized in rows and columns.","$25 grocery cards: 89 in November and 233 in December, so 89 + 233 = 322 cards, and 322 × 25 = 8050 dollars.","$50 gas cards: 550 in November and 348 in December, so 550 + 348 = 898 cards, and 898 × 50 = 44900 dollars.","Fewest cards: add each type’s two months. Gas: $20 cards, 230 + 496 = 726; $25 cards, 110 + 850 = 960; $50 cards, 550 + 348 = 898. Grocery: $20 cards, 112 + 129 = 241; $25 cards, 89 + 233 = 322; $50 cards, 95 + 308 = 403. The fewest, 241, are the $20 grocery cards."],"commonError":null,"connection":null,"answerSummary":"Yes — the same numbers, organized in rows and columns; the $25 grocery cards brought in 8050 dollars and the $50 gas cards 44900 dollars; the $20 grocery cards sold the fewest, 241.","tool":null,"fromFamily":false,"fromBuilder":false,"hasSteps":true,"intro":"Compare each step of your work with the worked solution."}},
 diff --git a/tests/platform/fixtures/toolDraftScenes.mjs b/tests/platform/fixtures/toolDraftScenes.mjs
-index 3f03ef730..3784bfc42 100644
+index 9ad640c19..bdde6eb5e 100644
 --- a/tests/platform/fixtures/toolDraftScenes.mjs
 +++ b/tests/platform/fixtures/toolDraftScenes.mjs
 @@ -17,8 +17,8 @@ import { DRAFT_SCENES } from '../../browser/draftPersistenceScenes.mjs';
