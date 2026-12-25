@@ -10,10 +10,10 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 |---|---|---|---|---|
 | D3 `teams-unlink-journey-waits-for-focus-to-settle.patch` | `ab985cbd55e3…` | `c9f52b1a2533` | TAKE | **READY** |
 | D4 `practice-check-press-that-missed-is-made-again-2.patch` | `bc55ca198373…` | `ae3b83640c17` | TAKE | **READY** |
-| D5 `secure-test-views-read-after-the-notice-has-gone-2.patch` | `573448a2eeda…` | `922782f6cedb` | Not read yet | Also waits for the question screen lane's four runs |
-| D6 `work-view-turn-finding-names-what-changed.patch` | `d20ac2f2205d…` | `bd56c0647f8a` | Not read yet | |
-| D7 `rush-finish-that-ended-no-game-says-what-was-heard.patch` | `58072d77b664…` | `92f43a66c7a9` | Not read yet | |
-| D8 `notices-journey-holds-its-notice-open.patch` | `e2aec1a8308f…` | `fcae098d83e0` | Not read yet | |
+| D5 `secure-test-views-read-after-the-notice-has-gone-2.patch` | `573448a2eeda…` | `922782f6cedb` | TAKE | Also waits for the question screen lane's four runs |
+| D6 `work-view-turn-finding-names-what-changed.patch` | `d20ac2f2205d…` | `bd56c0647f8a` | TAKE | **READY** |
+| D7 `rush-finish-that-ended-no-game-says-what-was-heard.patch` | `58072d77b664…` | `92f43a66c7a9` | TAKE | **READY** |
+| D8 `notices-journey-holds-its-notice-open.patch` | `e2aec1a8308f…` | `fcae098d83e0` | Not read yet | Also waits for one `polish-screens` run |
 
 **D3 to D7 together on it** (tree `c6237f720008a560af64da31006d3972ad878276`): near platform and tools tests 3,610 pass, 0 fail; lint and ledger 0; CI's jobs `pass3-graph-feature-rush`, `pass3-student-screens-2`, `district-id`, `polish-screens` and `certify/android-landscape` all green, 22:45 to 23:50. Before that on `92c7fee40ce2` with D3, D4 and D6: 3,637 near tests pass; `pass3-student-screens-2`, `district-id`, `polish-screens`, `certify/android-landscape` green.
 
