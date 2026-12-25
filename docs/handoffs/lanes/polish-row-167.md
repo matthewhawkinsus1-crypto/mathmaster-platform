@@ -34,6 +34,10 @@ In 1 and 4 only the ledger record of `QuestionEngine.jsx` moved. L is not to lan
 
 **On #1013's newer head, `6a770f227557`** (one line of one test more), all six apply with the same sha256: the five `fc663f359b07b7c6d67edaaa3fce196660f47aaf`, the six `687d71804476ca092d2ac9169696626c27ce9ef0`, ledger 0. By the lead's ruling nothing is run again for it.
 
+**The student polish audit, 19:18 UTC: TAKE for all six,** every tree and hash the same as its own; the browser jobs are owed.
+
+**The price of the sixth patch:** for a student with larger text on a tablet 769 wide, the row is now 86 pixels high in place of 57, because Show progress goes to a second line.
+
 **The lead's rulings, 18:54 UTC:** the sixth patch needs no further yes, because it mends a fault, brings no new word and is in a view whose switch is off. The yes to O21 covers "Almost." as well as "Incorrect.".
 
 ## The cuts for main `bbd2fce5a9fd` (tree `6af0a9685736`, 25 December, the work order of 15:35 UTC)
@@ -850,6 +854,7 @@ Walked on main `e9327740c`, today's teacher view, at 390 by 844 and 360 by 740: 
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| New student view, an open question, 820 by 1180 with the browser's own text at 150% (found by the audit) | "Classwork, Question 3 of 4" still runs under the Previous button, as it does without the sixth patch. The new view is then in its phone layout, which that patch leaves alone, and the phone rules in `App.css` stop at 768 pixels | yes | student | `studentNext.css`, `App.css` | the plain test school |
 | New student view, an open question, a tablet held upright, or a small laptop with larger text | "Classwork, Question 3 of 4" at the top is under the Previous button. **Cured by `NEW-VIEW-SAYS-WHERE-ON-A-QUESTION`** | yes | student, visitor | `studentNext.css` | the plain test school |
 | Class & Bell Schedule, on a phone: the bell times | Start and end times are off the right edge. **Cured by `BELL-SCHEDULE-PHONE`, held** | yes | teacher | `ClassScheduleSettings.jsx:32` | the plain test school |
 | Class & Bell Schedule, on a phone: Course & rigor by class | Each class's course level is off the right edge | yes | teacher | `ClassCourseSettings.jsx:16` (held by the polish top twenty lane) | the plain test school |
