@@ -4,10 +4,15 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On `1d0c8fcc1c88`:** goal lane, in this order: row 437 `60d4868a6cd9…`, row 417 `201bfb1fadaf…`, TEACHER-SEES-NO-COUNT `92e732f06b3f…`, PACING-TWO-SHORT-SENTENCES `fdff737600b1…`. Trees `8bed31d000ed`, `b34056421261`, `0e10b38c38e8`, `d03c17a21d79` | 437 and 417: **my words stand. Row 417 needs no cut: I was wrong to say so,** I had put it on without 437. The third: **CONFIRMED, TAKE** once its jobs are green (owner's yes O44). The fourth: **TAKE**, once the owner says yes to the words and its jobs are green |
+| **On `1d0c8fcc1c88`:** ONE-SUBMIT-AFTER-THE-ELEVEN `f90223a59a04…`, on the eleven, tree `927d3321fad1` | **CONFIRMED: TAKE**, once a browser job has run on that tree. Only a ledger file differs from `7f7c1913cb9e`; use this form after the eleven, that one without it |
+| **On `1d0c8fcc1c88`:** survey lane's records file for the regression and the robots' label, `2c5251dd8e2c…`, tree `178f53dc841a` with both | **TAKE**, last, only if both are in one pull request: ledger 0 in one step |
+| **On `1d0c8fcc1c88`:** NEW-VIEWS-SCHOOL-HEIGHTS `b95dcbfd36c4…`, unchanged, tree `ac6fab2aebf6` | **CONFIRMED: TAKE**, once the owner says yes (N20) and the lane's jobs are green |
+| **On `1d0c8fcc1c88`:** NEW-VIEWS-SCHOOL-HEIGHTS-CI-STEP, moved to another job, `e06c99ea34fd…`, tree `16d557d99be0` on the heights patch | **CONFIRMED: TAKE**, with the integrator's word, once that job has run green with it. Replaces `e9df9fe90e84` and `a41064b233fc` |
 | **On `1d0c8fcc1c88`:** question screen, QUESTION-HEADING-NOT-TOOL-NAME `57be727a2641…`, tree `413d4dd1cc72` (rows 65, 68, 123) | **TAKE WITH CHANGES**, three; then once the owner says yes (N1). The app code is right for students. **Two of main's own browser checks go red with it, and the lane did not name them** |
 | **On `1d0c8fcc1c88`:** question screen, STEP-WORDS-ABOUT-THE-MATH `6588776577e6…`, tree `62c49917e7d3` (rows 69, 101) | **TAKE WITH CHANGES**, one; then once the owner says yes (N43). **Two of main's own platform tests go red with it, not named** |
 | **On the third set `1d0c8fcc1c88`:** question screen, SET-OF-ELEVEN `ffce9dddcbb5…`, tree `5df24bbbb7d5`; SET-OF-FIFTEEN `6b4cad6aa25c…`, tree `aa3f15cc7ce9`; LOADING-THE-TOOL alone `65a0b4bef456…`, tree `95a7a2f97e33` | **CONFIRMED**, records only. The eleven: **TAKE**, once polish-screens is green on this tree. The fifteen: TAKE, once its jobs are green and the owner has answered on the four. LOADING-THE-TOOL is inside both: take it alone only if neither goes in. Replaces `7a7205889ec4` and `83136ce69e2b` |
-| **The base is now `1d0c8fcc1c88`** (the third set, #1015), tree `8ef06aa10ad9` | Of what I took and is not in it, **all applies unchanged but the question screen's eleven and fifteen**, where one ledger file clashes. The lost-work fix is in it, line for line. Row 417 still needs its cut. Trees below |
+| **The base is now `1d0c8fcc1c88`** (the third set, #1015), tree `8ef06aa10ad9` | Of what I took and is not in it, **all applies unchanged but the question screen's eleven and fifteen**, where one ledger file clashes. The lost-work fix is in it, line for line. ~~Row 417 still needs its cut.~~ Wrong: it goes on after 437, unchanged. Trees below |
 | **On `a76f6c2ec6d0`:** survey lane, BLANK-SUBMIT-INEQUALITY-REWRITE `95e9757c70fc…`, tree `64515304585b` (`05f380424b0b` on `28507a816231`) | **TAKE**, once CI's own browser job is green. The rule is the one the owner said yes to (Q522). I found no real work it calls blank |
 | **On the regression patch:** survey lane, COMPARE-ROBOTS-UNIT, the form that follows it, `2efc2991dd0f…`, tree `922ee227687e` with both (`4946ec88ce99` on `28507a816231`) | **TAKE**, once the owner says yes (N57). **The two in one pull request are ledger 1:** a records-only file is owed first. Use this form after the regression; `8100db9699ef` only without it |
 | **On the lane's three patches:** school heights, WARM-UP-BANNER-CLEARS-FOCUS, second cut `ff81bd0b8241…`; LEFT-BOX-STAYS-PUT, second cut `34b7d8504221…`; HEIGHTS-RECORDS-LAST `2e3114020055…`. End tree `6639a19673b9` on `28507a816231`, `773b70548a06` on `a76f6c2ec6d0` | **CONFIRMED: TAKE**, once the lane's jobs are green; LEFT-BOX also once the owner says yes. The records file only if all five go in together: ledger 0 in one step. Replaces `ab85d17bb927` and `35c58b42586a` |
@@ -21,7 +26,6 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | **The base moved to `692792e8d1e6`** (#1014), test files only | Every patch in the seven rows below that I took still applies unchanged there, and so does the regression patch: my words stand, new trees below. CHOICE-BOX-COUNTS is withdrawn: the integrator made the same change |
 | **On the second joined set:** question screen, SET-OF-ELEVEN `7a7205889ec4…`, tree `3170fd420d62` | **CONFIRMED: TAKE**, once its browser jobs are green. Records only. Replaces `eb9784258a54` |
 | **On the second joined set:** survey lane, CHOICE-BOX-COUNTS `1538e344a162…`, tree `aade9c09eedd`, tests only | **TAKE WITH CHANGES**, one: the reason beside each new number. The numbers are right |
-| **On the second joined set:** NEW-VIEWS-SCHOOL-HEIGHTS `b95dcbfd36c4…`, tree `025d53ee8709`, then its CI step `e9df9fe90e84…`, tree `579768049188` | **CONFIRMED: TAKE**, once the owner says yes and the lane's jobs are green; the CI step with the integrator's word. |
 | **On the second joined set:** solver lane, QUESTION-DIALOG-AFTER-LEAVING `4b63d36e7130…`, tree `6871fea43afd`; START-OVER `0affa8e6c125…` on top, tree `7a76f722cdcb` | **CONFIRMED**, records only. The first: **TAKE**. The second: TAKE, once the owner has settled the button's word |
 | **On the second joined set:** chance failures, D6, work-view-turn-finding-names-what-changed `d20ac2f2205d…`, tests only, tree `b81b5a247d99` | **TAKE.** It finds no cause and says so. What fails is what failed before; the finding now says what changed. D3 and D4 apply unchanged: still TAKE; all three together `cb9a0891d1ae` |
 | **On the second joined set `92c7fee40ce2`:** survey lane, PATH-BANK-REGRESSION-TOLERANCE `f08f0574a3c7…`, tree `4315e3f118bc` | **CONFIRMED: TAKE**, once the lane's run is green. The owner's yes to build is O10. Needs no join file. Replaces `535ffcd67190` and `34180721fdf1` |
@@ -295,6 +299,31 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - Own tests on this base: the eleven 98, the fifteen 173, LOADING-THE-TOOL 27, 0 fail. Of the app files these sets change, the base moved only `QuestionEngine.jsx`, by 11 lines: the lost-work fix.
 - **Not run:** any browser on these trees. The lane runs polish-screens again on the eleven.
 
+## Six files on the third set, 25 December, 23:25 UTC
+
+**Base for all:** `1d0c8fcc1c88`. My trees, each lane's. Ledger 0 in one step for each set.
+
+**A mistake of mine, put right.** At 20:55 and 22:50 I wrote that row 417 does not apply and needs a cut. It is cut to go on after row 437, and there it applies unchanged. I had tried it alone.
+
+### The goal lane's four
+
+**Covers:** `claude/lane-goal-setting-build` at `63c37e776`: `60d4868a6cd9` and `201bfb1fadaf`, the files I took; then `92e732f06b3f2017073d6055bf68df03a7697227adb59c4bc59aa48d5a83ebf8` (tree `0e10b38c38e8`, alone `75f060ca3c3d`); then `fdff737600b1a8a1dd3bd53a1e130ba16abad6a2ce4a36ff45ef6a045512579d` (tree `d03c17a21d79`, alone `7a14a319edfd`). The four together: ledger 0; the 1,418 platform tests in the files that name their screens, 0 fail.
+
+- **TEACHER-SEES-NO-COUNT.** No app line differs from `679743dd0540`, which I took and drove. The one check I found missing is there: the week taken off the Path tab while the answer loads is now red. The ledger's reason names O44.
+- **PACING-TWO-SHORT-SENTENCES.** Two sentences on Curriculum Pacing told a teacher that the part they choose changes a student's work. It does not. They now say less and are true. No setting changes.
+  - **The edited check, read as the rule asks.** Main's own copy is red with the patch at that one line of `tests/platform/pacingPlainWords.test.mjs`, and at no other. The new line holds both new sentences, and a second one that the old claim is nowhere on the page. It is stricter. My fault, the old claim put back, is red.
+  - **In plain words, for the owner:** when no district calendar is in use, may Curriculum Pacing say "Students still get work that fits what they know." and "MathMaster has split its skills evenly into parts, as an estimate.", and no longer say that the part the teacher chooses counts or changes the timing?
+
+### The other three
+
+- **ONE-SUBMIT-AFTER-THE-ELEVEN. Covers:** `f90223a59a0477d9afc66adadff02241bacab68f7e770e32d736144915a660b2`, on the eleven `ffce9dddcbb5`: tree `927d3321fad1`. No code, test or note line and no record's box or reason differs from `7f7c1913cb9e`. Own tests with the eleven, 158, 0 fail.
+- **The records file. Covers:** `2c5251dd8e2c7ff6aa34776024fb0b18093fdf643eaa8c4b1fb9bdb1469f4073`, after `f08f0574a3c7` and `2efc2991dd0f`: tree `178f53dc841a`. One ledger file: four records of the two patches become two, which name both. No record of main's is taken out. Near tests 22, 0 fail.
+- **The CI step. Covers:** `e06c99ea34fde785feba3f018cd72869d91e4bc003b97b24ee12777d8b233aba`, on NEW-VIEWS-SCHOOL-HEIGHTS: tree `16d557d99be0`. The step's five lines are those I took, in `pass3-student-screens` in place of `pass3-student-screens-2`. It starts its own server, so it needs nothing of the job. The line in `ciAreas.mjs` is the same but for its comment; that list is for the whole workflow, so the move changes nothing there. With the lane's other four and its records file: `53e9da1b75c0`, ledger 0. The 267 tests of the CI files, 0 fail.
+
+**Also:** the survey lane says CI's own browser job is green on BLANK-SUBMIT-INEQUALITY-REWRITE `95e9757c70fc`, on `64515304585b`. By that my condition is met; I have not seen the run.
+
+**Not run:** the lanes' jobs; first load on these cuts; any browser on them.
+
 ## Two sets of student words, 25 December, 23:10 UTC: TAKE WITH CHANGES, both
 
 **Covers:** `claude/lane-polish-fixes-question-screen`, on `1d0c8fcc1c88`: QUESTION-HEADING-NOT-TOOL-NAME sha256 `57be727a2641d11a8772c1e8492b993d77ae07fb8b4db37386a0826bfb78b933`, tree `413d4dd1cc72`; STEP-WORDS-ABOUT-THE-MATH `6588776577e603f7c73833dbe2d1f5e7f7f3559beeba833ff54dbd3c49898976`, tree `62c49917e7d3`. My trees, the lane's. Ledger 0 on each. First load by content, each: 0, 0, 0.
@@ -345,7 +374,7 @@ Each goes on the base alone, and the two together (`8292dbe75975`). STEP-WORDS d
 
 - **The eleven** (`7a7205889ec4`) **and the fifteen** (`83136ce69e2b`) do not apply: the ledger file of `src/QuestionEngine.jsx` has moved. They need a cut.
 - **QUESTION-DIALOG-AFTER-LEAVING** is in the set, `b93f48a63`: every code and test line is that of the file I took. Its own tests there, 3, 0 fail; Start over's on top, 2, 0 fail.
-- **Row 417** (`201bfb1fadaf`) does not apply, as before: `WeeklyPathControls.jsx.json`.
+- **Row 417** (`201bfb1fadaf`) ~~does not apply~~ applies after 437, tree `b34056421261`. Alone, as I had tried it, it clashes.
 
 ## An untouched inequality rewrite spends no try; the robots' label after the regression
 
