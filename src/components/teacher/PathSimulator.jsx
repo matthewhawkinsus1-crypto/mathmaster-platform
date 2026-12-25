@@ -11,6 +11,7 @@ import { buildMasteryBySkillForStudent } from '../../platform/path/masteryAdapte
 import { getSkillGraph, teksSkillId } from '../../platform/path/skillGraph';
 import { staticMapProvider } from '../../platform/path/curriculumPacing';
 import { explainLock, listPrerequisiteChoices, simulateInstantMastery } from '../../platform/path/graphInspection';
+import { benchAssignments, benchQuestionIndices } from '../../platform/simulation/benchAssignments.js';
 import { REMEDIATION_ACTION, describeBranchImpact, planRemediation } from '../../platform/path/remediationPlan';
 import { getStudentPathOptions } from '../../platform/path/recommendationEngine';
 import WeeklyPathExplainer from './WeeklyPathExplainer.jsx';
@@ -107,13 +108,10 @@ const DECISION_COLOR = {
 };
 
 export default function PathSimulator({ assignments = [], teacherId = 'teacher', onCopyText }) {
-  const runnableAssignments = useMemo(
-    () => assignments.filter((assignment) => Array.isArray(assignment?.questions) && assignment.questions.length),
-    [assignments],
-  );
+  const runnableAssignments = useMemo(() => benchAssignments(assignments), [assignments]);
 
   const [assignmentId, setAssignmentId] = useState(() => runnableAssignments[0]?.id || '');
-  const [questionIndex, setQuestionIndex] = useState(0);
+  const [chosenQuestionIndex, setQuestionIndex] = useState(0);
   const [simulationCourseId, setSimulationCourseId] = useState('algebra1');
   const courseWheelTeks = useMemo(() => getWheelTeksForCourse(simulationCourseId), [simulationCourseId]);
   const [simulationTargetTeks, setSimulationTargetTeks] = useState(() => getWheelTeksForCourse('algebra1')[0] || '');
@@ -170,6 +168,8 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
   }, [courseWheelTeks, simulationTargetTeks]);
 
   const assignment = runnableAssignments.find((item) => item.id === assignmentId) || null;
+  const benchIndices = useMemo(() => benchQuestionIndices(assignment), [assignment]);
+  const questionIndex = benchIndices.includes(chosenQuestionIndex) ? chosenQuestionIndex : benchIndices[0] ?? 0;
   const question = assignment?.questions?.[questionIndex] || null;
   const teksCodes = useMemo(() => getQuestionPrimaryTeksCodes(question), [question]);
 
@@ -200,7 +200,12 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
   const simulationAssignments = useMemo(() => (
     session ? [...(session.extraAssignments || []), ...(assignment ? [assignment] : [])] : []
   ), [session, assignment]);
-  const simulationVisibleAssignments = useMemo(() => (assignment ? [assignment] : []), [assignment]);
+  // Student experience keeps to an older, flat assignment: given a lesson from the
+  // bench it would open on "Nothing assigned yet" in place of My Math Path.
+  const simulationVisibleAssignments = useMemo(() => {
+    const flat = assignments.filter((item) => Array.isArray(item?.questions) && item.questions.length);
+    return flat.length ? [flat.find((item) => item.id === assignmentId) || flat[0]] : [];
+  }, [assignments, assignmentId]);
 
   const evaluated = useMemo(() => (
     session ? evaluateSimulation({ learner: session.learner, assignments: simulationAssignments, question, courseId: simulationCourseId, retentionSchedulesByTEKS: session.retentionSchedulesByTEKS || {} }) : null
@@ -697,7 +702,7 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
                 <p style={{ margin: '0 0 6px', fontWeight: 800, fontSize: 'calc(13 * var(--mm-px))' }}>Force an outcome</p>
                 <p style={{ margin: '0 0 8px', fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.5 }}>
                   {assignment && question
-                    ? `Question Bench: ${assignment.title || 'selected assignment'}, question ${questionIndex + 1}${teksCodes.length ? ` · ${teksCodes.join(', ')}` : ''}.`
+                    ? `Question Bench: ${assignment.title || 'selected assignment'}, question ${benchIndices.indexOf(questionIndex) + 1}${teksCodes.length ? ` · ${teksCodes.join(', ')}` : ''}.`
                     : `Path-only simulation · ${simulationTargetTeks || 'choose a starting skill'}. Whole-skill force controls remain available without an assignment.`}
                 </p>
                 {!teksCodes.length && !simulationTargetTeks && (
@@ -908,8 +913,8 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
           </label>
           <label style={{ fontWeight: 800 }}>Question
             <select value={questionIndex} onChange={(event) => setQuestionIndex(Number(event.target.value))} style={input}>
-              {(assignment?.questions || []).map((item, index) => (
-                <option key={index} value={index}>{index + 1}. {String(item?.prompt || item?.type || '').slice(0, 60)}</option>
+              {benchIndices.map((index, at) => (
+                <option key={index} value={index}>{at + 1}. {String(assignment.questions[index].prompt || assignment.questions[index].type || '').slice(0, 60)}</option>
               ))}
             </select>
           </label>
@@ -962,7 +967,7 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
                       learner: session.learner,
                       assignmentId: assignment.id,
                       questionIndex,
-                      outcomeId: isCorrect ? 'correct' : 'incorrect',
+                      outcomeId: isCorrect ? 'forceCorrect' : 'forceIncorrect',
                       questionDetails: String(questionDetails || '').slice(0, 160),
                     });
                     setSession((current) => ({

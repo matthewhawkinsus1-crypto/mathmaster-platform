@@ -94,6 +94,8 @@ const DRIVERS = [
   ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/caseReviewPrintJourneys']],
   // Create and Assign speaks to a teacher, first try included.
   ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/createAndAssignWordsJourneys']],
+  // The Path Simulator's Question bench opens lessons, and no Test.
+  ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/questionBenchJourneys']],
   // The Google Classroom page counts its steps in order.
   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/classroomStepsJourneys']],
   // Polish walk: A content upgrade says it saved once.

@@ -415,6 +415,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/createAndAssignWordsJourneys.mjs
+      - name: The Question bench opens today's lessons
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/questionBenchJourneys.mjs
       - name: Held Recovery — a question MathMaster could not grade
         if: ${{ !cancelled() }}
         env:
