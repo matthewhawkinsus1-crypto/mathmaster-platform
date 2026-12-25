@@ -1,4 +1,4 @@
-From 6b6c0fcd1737ea3fab660ce707f0cd35ed3ed169 Mon Sep 17 00:00:00 2001
+From 900751aad374d0051f2e306da6762b6d33f6aa16 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:31:37 +0000
 Subject: [PATCH 1/2] =?UTF-8?q?A=20tool=20that=20is=20loading=20says=20"Lo?=
@@ -27,7 +27,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 
 diff --git a/docs/plans/switch-ledger/notes/loading-the-tool.md b/docs/plans/switch-ledger/notes/loading-the-tool.md
 new file mode 100644
-index 000000000..e53d350f6
+index 0000000000..e53d350f6a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/loading-the-tool.md
 @@ -0,0 +1,17 @@
@@ -49,10 +49,10 @@ index 000000000..e53d350f6
 +
 +Held by `toolLoadingWords` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index c74bb9a0c..a80676c6e 100644
+index 508b7bc888..a6210a7371 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
-@@ -2833,7 +2833,7 @@ function QuestionEngineBody({
+@@ -2864,7 +2864,7 @@ function QuestionEngineBody({
                {/* Named, so the phone's room under the Work View button does not
                    open for this line and close again when the tool loads
                    (WorkViewShell.css). */}
@@ -62,7 +62,7 @@ index c74bb9a0c..a80676c6e 100644
                  <Tool questionData={presentationQuestion} onAction={handleMissingToolAction} draftKey={draftKey} />
                  {/* After the tool, so its rungs are published first (hint-ladder timing). */}
 diff --git a/tests/browser/draftEditTime.mjs b/tests/browser/draftEditTime.mjs
-index a42c3e5d9..ec4ea9880 100644
+index a42c3e5d95..ec4ea98807 100644
 --- a/tests/browser/draftEditTime.mjs
 +++ b/tests/browser/draftEditTime.mjs
 @@ -49,7 +49,7 @@ page.on('pageerror', (error) => failures.push(`page error: ${error.message}`));
@@ -75,7 +75,7 @@ index a42c3e5d9..ec4ea9880 100644
  };
  const go = async (index) => {
 diff --git a/tests/browser/draftPersistence.mjs b/tests/browser/draftPersistence.mjs
-index 8c688d475..3ce1f86a9 100644
+index 8c688d475e..3ce1f86a93 100644
 --- a/tests/browser/draftPersistence.mjs
 +++ b/tests/browser/draftPersistence.mjs
 @@ -58,7 +58,7 @@ const note = (sceneId, journey, detail) => findings.push({ sceneId, journey, det
@@ -88,7 +88,7 @@ index 8c688d475..3ce1f86a9 100644
  };
  
 diff --git a/tests/browser/everyQuestionRenders.mjs b/tests/browser/everyQuestionRenders.mjs
-index 771958cc0..77a26529f 100644
+index aa34471678..95b141b8c0 100644
 --- a/tests/browser/everyQuestionRenders.mjs
 +++ b/tests/browser/everyQuestionRenders.mjs
 @@ -151,7 +151,7 @@ const readScreen = () => {
@@ -110,7 +110,7 @@ index 771958cc0..77a26529f 100644
      return failed || (workspace && !busy && !loading);
    }, null, { timeout: 8000 }).catch(() => {});
 diff --git a/tests/browser/familyPinContainment.mjs b/tests/browser/familyPinContainment.mjs
-index e162678e7..511ddec9d 100644
+index e162678e72..511ddec9d7 100644
 --- a/tests/browser/familyPinContainment.mjs
 +++ b/tests/browser/familyPinContainment.mjs
 @@ -45,7 +45,7 @@ const api = (page, expr, ...args) => page.evaluate(([source, values]) => {
@@ -123,7 +123,7 @@ index e162678e7..511ddec9d 100644
  };
  const uncaught = async (page) => (await api(page, (pins) => pins.errors())).filter((entry) => entry.source === 'react.uncaught' || entry.source === 'window.error');
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index ed739854e..a8a2c5623 100644
+index ed739854ed..a8a2c56234 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 @@ -742,6 +742,28 @@ if (wanted('labTeksLine')) {
@@ -156,7 +156,7 @@ index ed739854e..a8a2c5623 100644
  if (wanted('sections')) {
    const { context, page } = await openLesson(CHROMEBOOK, {
 diff --git a/tests/browser/teacherWorkflow/warmupReopenJourneys.mjs b/tests/browser/teacherWorkflow/warmupReopenJourneys.mjs
-index d203d652f..925d73433 100644
+index d203d652fb..925d734336 100644
 --- a/tests/browser/teacherWorkflow/warmupReopenJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/warmupReopenJourneys.mjs
 @@ -195,7 +195,7 @@ const openTodayWarmup = async (page) => {
@@ -187,7 +187,7 @@ index d203d652f..925d73433 100644
  };
  
 diff --git a/tests/browser/warmupReopenDraft.mjs b/tests/browser/warmupReopenDraft.mjs
-index 21ada3090..8be423aa8 100644
+index 21ada30901..8be423aa8a 100644
 --- a/tests/browser/warmupReopenDraft.mjs
 +++ b/tests/browser/warmupReopenDraft.mjs
 @@ -67,7 +67,7 @@ const slowNetwork = async () => {
@@ -200,7 +200,7 @@ index 21ada3090..8be423aa8 100644
  };
  const wu = (expr, ...args) => page.evaluate(([source, values]) => {
 diff --git a/tests/browser/workViewMatrix.mjs b/tests/browser/workViewMatrix.mjs
-index e709d308b..bd579d5a2 100644
+index e709d308b2..bd579d5a22 100644
 --- a/tests/browser/workViewMatrix.mjs
 +++ b/tests/browser/workViewMatrix.mjs
 @@ -809,7 +809,7 @@ const shoot = async (page, name) => {
@@ -231,7 +231,7 @@ index e709d308b..bd579d5a2 100644
        findings.push({ device: device.id, scene: scene.id, problems });
        continue;
 diff --git a/tests/browser/workViewOpenerCover.mjs b/tests/browser/workViewOpenerCover.mjs
-index 8b453aeaa..93265f0a0 100644
+index 8b453aeaaf..93265f0a0c 100644
 --- a/tests/browser/workViewOpenerCover.mjs
 +++ b/tests/browser/workViewOpenerCover.mjs
 @@ -129,7 +129,7 @@ export const hasWorkView = (size) => size.width > PHONE_WIDTH_MAX;
@@ -244,7 +244,7 @@ index 8b453aeaa..93265f0a0 100644
      const question = document.querySelector(`[data-question-id="${qid}"]`);
      if (!question?.querySelector('.mathmaster-work-view-surface') || question.querySelector('.mathmaster-work-view-loading')) return false;
 diff --git a/tests/platform/phoneOpenerLane.test.mjs b/tests/platform/phoneOpenerLane.test.mjs
-index 25b5345cd..8019c882c 100644
+index 25b5345cd0..8019c882c8 100644
 --- a/tests/platform/phoneOpenerLane.test.mjs
 +++ b/tests/platform/phoneOpenerLane.test.mjs
 @@ -71,7 +71,7 @@ test('every row that already makes room for the button is exempt from the defaul
@@ -257,7 +257,7 @@ index 25b5345cd..8019c882c 100644
      '.algebra-relation-toolbar': 'and so does the relation workspace\'s',
    };
 diff --git a/tests/platform/workViewMatrixFindings.test.mjs b/tests/platform/workViewMatrixFindings.test.mjs
-index 525718d75..af1af265b 100644
+index 525718d75e..af1af265bf 100644
 --- a/tests/platform/workViewMatrixFindings.test.mjs
 +++ b/tests/platform/workViewMatrixFindings.test.mjs
 @@ -77,7 +77,7 @@ test('the standard it held them to is the one Stage 3A committed to', () => {
@@ -284,7 +284,7 @@ index 525718d75..af1af265b 100644
 2.43.0
 
 
-From a9e97afba1ae41342fab10fe2b113d373ebbed22 Mon Sep 17 00:00:00 2001
+From 03fcc672b8fbe5a46f797b4bf1fdb9e631edcbff Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:31:37 +0000
 Subject: [PATCH 2/2] =?UTF-8?q?Ledger:=20A=20tool=20that=20is=20loading=20?=
@@ -295,20 +295,19 @@ Content-Transfer-Encoding: 8bit
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- docs/plans/switch-ledger/src/QuestionEngine.jsx.json | 3 ++-
- 1 file changed, 2 insertions(+), 1 deletion(-)
+ docs/plans/switch-ledger/src/QuestionEngine.jsx.json | 1 +
+ 1 file changed, 1 insertion(+)
 
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index 03b6244a5..c30842cff 100644
+index 155e0e4899..607a82ba52 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -37,5 +37,6 @@
- {"key":"e398130646d03652","at":"+3336","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+@@ -48,5 +48,6 @@
  {"key":"e5a0a66d2eeb8d69","at":"+4248","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
  {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
--{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
-+{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
-+{"key":"f1b86232884ce8e8","at":"+2822","box":"a","what":"A tool that is loading says \"Loading the tool…\" (the owner's yes, Q7) (notes/loading-the-tool.md)"}
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
++{"key":"f1b86232884ce8e8","at":"+2822","box":"a","what":"A tool that is loading says \"Loading the tool…\" (the owner's yes, Q7) (notes/loading-the-tool.md)"},
+ {"key":"ff118695e73cb989","at":"+2107","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"}
  ]
 -- 
 2.43.0

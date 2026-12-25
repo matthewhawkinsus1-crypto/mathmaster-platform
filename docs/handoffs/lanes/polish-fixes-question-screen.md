@@ -1,5 +1,20 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 22:44 UTC: the base is the integrator's third set, `1d0c8fcc1c88`; both sets are cut there, one ledger record
+
+- **From the lanes lead, 22:38 UTC, in short:** #1014 is merged (main `e079f93ece87`, the tree of `a76f6c2ec6d0`). The third set is #1015, branch `claude/pr-third-set-25-december`, head `1d0c8fcc1c88`, tree `8ef06aa10ad9`: everything not yet delivered is cut and run there. A file that applies unchanged still counts. `polish-screens` takes about 25 of its 30 minutes: no new walk goes into it.
+- **Cut again, because one ledger record (`QuestionEngine.jsx.json`) clashed; no product, test or note line changed, compared line by line:**
+
+  | File | sha256 | Tree | Void |
+  | --- | --- | --- | --- |
+  | **`QUESTION-SCREEN-SET-OF-ELEVEN`** | `ffce9dddcbb5` | `5df24bbbb7d5` | `7a7205889ec4` |
+  | `QUESTION-SCREEN-SET-OF-FIFTEEN` | `6b4cad6aa25c` | `aa3f15cc7ce9` | `83136ce69e2b` |
+  | `LOADING-THE-TOOL` | `65a0b4bef456` | `95a7a2f97e33` | `317366312332` |
+
+  Ledger 0 in one step, order test 14 of 14, own tests 84, 159 and 13, all pass.
+- **Apply unchanged:** `ONE-SUBMIT-IN-WORK-VIEW` `7f7c1913cb9e` → `9f6f1fb79b8d`; `QUESTION-HEADING-NOT-TOOL-NAME` `57be727a2641` → `413d4dd1cc72`; `STEP-WORDS-ABOUT-THE-MATH` `6588776577e6` → `62c49917e7d3`. The other single files are inside the sets.
+- **The eleven's browser results are on older bases** (told at 21:31 and 22:05). `polish-screens` runs once more on `5df24bbbb7d5` as soon as the job under way ends.
+
 ## 25 Dec, 22:03 UTC: THE SET OF ELEVEN IS READY, with nothing left to run
 
 - **`polish-screens` on the eleven, on `28507a816231` itself, tree `c3348112db7b`:** 1 job asked, 1 ran, 60 steps of 60 exit 0, no outside address reached. That was audit two's last condition; its TAKE stands. Everything else is in the 21:31 entry below.
