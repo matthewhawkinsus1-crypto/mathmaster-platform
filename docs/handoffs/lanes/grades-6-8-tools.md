@@ -22,10 +22,10 @@ The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; de
 
 ## Polish row 641: the live room on a phone (built 25 December, with audit eleven)
 
-- **Claim:** row 641, `src/components/teacher/LiveClassMonitor.jsx`, `src/livePresence.js`. Checked first: the open pull requests, the polish walk page and the priority list. Nobody else holds it.
+- **Claim:** row 641, `src/components/teacher/LiveClassMonitor.jsx`, `src/platform/teacher/onlyNotStarted.js`. Checked first: the open pull requests, the polish walk page and the priority list. Nobody else holds it.
 - **Owner's yes:** Q504. On a phone, a student whose only flag is "Not started" is one line, and a press opens the card.
 - **Measured:** the new view's Live room goes from 16.6 phone screens to 7.6.
-- **Patch:** `slice-patches/ROW-641-NOT-STARTED-ONE-LINE.patch`, on `main` bbd2fce5a9fd. [Delivery note](../../../slice-patches/ROW-641-NOT-STARTED-ONE-LINE-delivery.md), with the small join that row 48 needs.
+- **Patch:** `slice-patches/ROW-641-NOT-STARTED-ONE-LINE.patch`, on `main` ec2d0ec5700a, second cut. [Delivery note](../../../slice-patches/ROW-641-NOT-STARTED-ONE-LINE-delivery.md), with the small join that row 48 needs.
 
 ## Five teacher faults
 

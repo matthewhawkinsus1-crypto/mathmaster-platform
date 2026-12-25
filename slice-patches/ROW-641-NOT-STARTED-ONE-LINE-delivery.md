@@ -2,13 +2,13 @@
 
 | | |
 |---|---|
-| Patch | `ROW-641-NOT-STARTED-ONE-LINE.patch`, sha256 `a66e29e124f17017a9eff6216adabb0685f8bb5d7d82e450756adeea2823a30b` |
-| Base | `main` bbd2fce5a9fd |
-| End tree | `bf2097b9d65497603f2cfdc0acaf78f137276055` (two commits: the change, the switch ledger) |
+| Patch | `ROW-641-NOT-STARTED-ONE-LINE.patch`, sha256 `585b6dc61e6e05f811cb8d12b575e3d4c51b9dcce244941afc553a3c87dcc702` |
+| Base | `main` ec2d0ec5700a |
+| End tree | `02dbd91abc9f977c44cf5bc80f8b8b9f7d5357a9` (two commits: the change, the switch ledger) |
 | Owner's yes | Q504 |
 | Switch | None: a visible change, box a |
 | Server | Nothing. Website only |
-| Audit | Waiting for audit eleven |
+| Audit | Audit eleven: TAKE with one change on the first cut (`a66e29e124f1`). The change is in; this second cut is back with it |
 
 **What a teacher sees.** In the live room on a phone (600 pixels wide or less), a student whose only flag is "Not started" is one line: the name and "Not started". A press opens the card as it was, with every button. [Picture, light and dark](pictures/row-641-390-light-and-dark.webp). There are no new words.
 
@@ -24,11 +24,11 @@
 **Checks on this base**
 
 - Switch ledger from main: 0. Lint: no error. Build: passes.
-- 843 related platform tests pass, 0 fail. The full suite was not run: none has been asked for by name.
-- Every one of the 55 checks in the `polish-screens` job passed here. After that run the rule moved to `livePresence.js`, unchanged; the four checks that press these cards passed again on the final tree.
+- 749 related platform tests pass, 0 fail. The full suite was not run: none has been asked for by name.
+- Every one of the 55 checks in the `polish-screens` job passed here, on this tree.
 - New check `notStartedIsOneLineJourneys.mjs`, in `polish-screens`: both views, phone and laptop, the keyboard, a card that stays open while the class moves, a raised hand, the large room tiles.
-- Nine faults planted: each turns a check red.
-- First load, gzip: sign-in the same, student Home +0.1 KB, teacher Home +0.6 KB, within the budget.
+- Ten faults planted: each turns a check red.
+- **First load, gzip, against this main with file names evened out: sign-in 0, student Home +10 bytes, teacher Home +593 bytes.** Within the budget. The student's 10 are the name of one new file in the list every page carries.
 
 **Three browser checks changed.** `leftTheLesson`, `morningAfter` and `conversationNamesTheStudent` now press the line first at phone size. They ask for the same things of the card as before.
 
@@ -36,3 +36,5 @@
 
 - Rows 638, 639, 46 and 48 apply with it in either order (ledger and docs files left out of the trial).
 - **With row 48, `ROW-641-JOIN-WITH-ROW-48.patch` (`ed5d1815d0109ed3`) goes on top.** It changes two browser checks only: without it, `morningAfter` and the `settling` check fail at phone size. With it, all 120 of the new view's parity checks pass.
+
+**What changed since the first cut.** The rule now has its own file, `src/platform/teacher/onlyNotStarted.js`, which no student downloads (it was in `livePresence.js`). The line is 45 pixels tall by its padding: the 44 pixel minimum in the first cut did nothing, because a rule for every phone screen sets its own. The check now asks for 44.
