@@ -20,27 +20,37 @@ index 0000000000..a68d006483
 +
 +Tests: `tests/platform/testScratchpads.test.mjs` and the hand-run `tests/browser/secureExamScratchpad.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
-index d3d9adc70d..15794c516e 100644
+index 175d580862..ddffb0ec37 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
-@@ -1,5 +1,7 @@
- [
- {"key":"a03b97e85eac966e","at":"+722","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
-+{"key":"b32a0aea6b21d440","at":"+18","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"},
- {"key":"debedc67a8e5ce79","at":"+657,34","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
-+{"key":"ee4357c362506663","at":"+394,2","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"},
- {"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"}
- ]
+@@ -28,6 +28,7 @@
+ {"key":"ac77defbb837f45a","at":"+606,8","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"ae37dffbac18186e","at":"+207,3","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"b01cf0f550f81b83","at":"+1067","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
++{"key":"b32a0aea6b21d440","at":"+20","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"},
+ {"key":"b7579a88d2f3b3e8","at":"+547,32","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"bec13e2cc6627fda","at":"+523","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"c31a3ec157d73d9d","at":"+227,8","box":"a","what":"NEEDS THE OWNER'S YES. F13: the \"Test submitted\" heading takes focus (WCAG 2.4.3)"},
+@@ -37,6 +38,7 @@
+ {"key":"dfeadd31ae57c365","at":"+1111","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
+ {"key":"e1bde6c0f96f496a","at":"+675","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"e8f98ed32985c5b9","at":"+164,10","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"ee4357c362506663","at":"+422,2","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"},
+ {"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
+ {"key":"f6351aa42c9590a3","at":"+522,11","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"f72402bf7858680b","at":"+841","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"}
 diff --git a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
-index 5eecaf55ab..a8c8ac2788 100644
+index f2da8c1bad..d60648ddb7 100644
 --- a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
-@@ -1,3 +1,6 @@
+@@ -1,5 +1,8 @@
  [
--{"key":"0c571993ad32dbb9","at":"+719","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"}
-+{"key":"0b64285c72367b32","at":"+718,2","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"},
-+{"key":"0c571993ad32dbb9","at":"+719","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
-+{"key":"4852187906420f1d","at":"+669,6","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"},
++{"key":"0b64285c72367b32","at":"+720,2","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"},
+ {"key":"0c571993ad32dbb9","at":"+719","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"45632666f71bd515","at":"+302,3","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"},
+-{"key":"530f018c1218dc69","at":"+496","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"}
++{"key":"4852187906420f1d","at":"+671,6","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"},
++{"key":"530f018c1218dc69","at":"+496","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"},
 +{"key":"5e93d001d25fa537","at":"+30","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/assessment/testScratchpads.js.json b/docs/plans/switch-ledger/src/platform/assessment/testScratchpads.js.json
@@ -53,18 +63,18 @@ index 0000000000..057e99e26d
 +{"key":"72af51fc0b74fb87","at":"+1,33 (added)","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"}
 +]
 diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
-index b29c709383..e251fd855d 100644
+index e10ad844de..e605e250c2 100644
 --- a/src/components/assessment/SecureExamContainer.jsx
 +++ b/src/components/assessment/SecureExamContainer.jsx
-@@ -15,6 +15,7 @@ import { resolveSecureExamTools } from '../../platform/assessment/secureExamTool
- import { useRuleCourse } from '../../platform/policies/courseRuleContext.js';
- import { createSerialSaver, newDraftWriterId } from '../../platform/assessment/serialDraftSaves.js';
+@@ -17,6 +17,7 @@ import { createSerialSaver, newDraftWriterId } from '../../platform/assessment/s
+ import { answeredElsewhere, attemptSave, draftStamp, heldDraftKey, isFinalRefusal, saveWaitMs } from '../../platform/assessment/saveAttempt.js';
+ import { useSaveRetry } from './useSaveRetry.js';
  import { useExamToolRoom, useNarrowScreen } from './examToolDrawerHooks.js';
 +import { forgetTestScratchpads } from '../../platform/assessment/testScratchpads.js';
  import { identityStackOffset } from '../../platform/layout/stickyReveal.js';
  import {
    EXAM_TOOLBAR_MOVED_EVENT, EXAM_TOOL_CLOSE_EVENT, EXAM_TOOL_PANEL_SELECTOR, examTabEdgeMove, examTabRound,
-@@ -390,6 +391,8 @@ export const SecureExamContainer = ({
+@@ -418,6 +419,8 @@ export const SecureExamContainer = ({
      return undefined;
    }, [session?.examSessionId, inProgress]);
    useEffect(() => () => clearSecureExamActive(), []);
@@ -74,7 +84,7 @@ index b29c709383..e251fd855d 100644
    // Leaving the page mid-exam is recoverable (answers are saved), but it is
    // rarely meant. The browser's own confirmation is the least intrusive guard.
 diff --git a/src/components/question/RichQuestionRuntime.jsx b/src/components/question/RichQuestionRuntime.jsx
-index c11b7961fc..26969cfb5e 100644
+index 0f56df1112..66e280a795 100644
 --- a/src/components/question/RichQuestionRuntime.jsx
 +++ b/src/components/question/RichQuestionRuntime.jsx
 @@ -27,6 +27,7 @@ import { resolveCalculatorPolicy } from '../../platform/policies/calculatorPolic
@@ -85,7 +95,7 @@ index c11b7961fc..26969cfb5e 100644
  import { readQuestionDraftFamily, restoreQuestionDrafts, subscribeToQuestionDrafts } from '../../questionDraftStorage.js';
  // The Undo history stays on this device (persistedMathUndo.js).
  import { withoutPersistedUndo } from '../../platform/workView/persistedMathUndo.js';
-@@ -665,6 +666,12 @@ const ToolItem = ({ question, policy, calculatorPolicy, supportProfile, rawStude
+@@ -667,6 +668,12 @@ const ToolItem = ({ question, policy, calculatorPolicy, supportProfile, rawStude
    }), [question.questionInstanceId, question.pathToolId]);
  
    const activityPolicy = useMemo(() => engineActivityPolicyForMode(policy.mode), [policy.mode]);
@@ -98,7 +108,7 @@ index c11b7961fc..26969cfb5e 100644
    // Stable per profile: the engine re-reads its tray when this object changes.
    const trayEntitlement = useMemo(
      () => (policy.secure ? secureToolTrayEntitlement(rawStudentSupportProfile) : null),
-@@ -708,6 +715,8 @@ const ToolItem = ({ question, policy, calculatorPolicy, supportProfile, rawStude
+@@ -710,6 +717,8 @@ const ToolItem = ({ question, policy, calculatorPolicy, supportProfile, rawStude
            showTriesCount={!navigationMode}
            serverGrading={serverGrading}
            onResponseStateChange={handleRawWork}
@@ -147,7 +157,7 @@ index 0000000000..a552d9897e
 +/** How many questions have pages kept, for the checks that hold this empty. */
 +export const keptTestScratchpads = () => kept.size;
 diff --git a/tests/browser/secureExamNavigationMain.jsx b/tests/browser/secureExamNavigationMain.jsx
-index 86c1fa5886..e0eade5d69 100644
+index 3467d39f2c..22b83bf224 100644
 --- a/tests/browser/secureExamNavigationMain.jsx
 +++ b/tests/browser/secureExamNavigationMain.jsx
 @@ -23,6 +23,10 @@
@@ -161,7 +171,7 @@ index 86c1fa5886..e0eade5d69 100644
  //   ?supports=everyPart   the student's See every part at once support
  //   ?supports=glossary    the student's own plan grants Read aloud, Vocabulary
  //                         and Spanish on a test (course scenario): the Rich
-@@ -247,6 +251,18 @@ const mount = async () => {
+@@ -251,6 +255,18 @@ const mount = async () => {
      });
      harness.sessionId = session.examSessionId;
      root.render(shell(<CourseTest examSessionId={session.examSessionId} title={title} examType={examType} delivery={{ timed: true, timeLimitMinutes: 30, calculatorMode: 'none', questionCount: 1 }} />));
