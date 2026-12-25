@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 19:59:14 +0000
+Subject: [PATCH 04/17] Gate Rider 4: its browser checks run in CI
+
+Owner's yes to landing it switched off: O88 (Q543). Row 16.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQyoEHkHyTVvSRPPcQ
+---
+ .github/workflows/student-runtime-browser-gates.yml | 5 +++++
+ scripts/lib/ciAreas.mjs                             | 2 ++
+ 2 files changed, 7 insertions(+)
+
+diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
+index 96a5b268d..cb648d96e 100644
+--- a/.github/workflows/student-runtime-browser-gates.yml
++++ b/.github/workflows/student-runtime-browser-gates.yml
+@@ -677,6 +677,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/newStudentViewSecureTest.mjs
++      - name: Gate Rider by mouse and by keyboard alone (the build switch forced on for this test only)
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/gateRider.mjs
+ 
+       - name: Submit on an untouched tool spends no try (both student views and the teacher's preview, keyboard only)
+         if: ${{ !cancelled() }}
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index dabf287f0..b02893fe1 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -321,6 +321,8 @@ export const CI_AREAS = {
+     // Submit on an untouched tool, both student views and the teacher's preview, on the same harness.
+     'tests/browser/blankSubmit.mjs',
+     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
++    // Gate Rider: the driver, its page and its config, the switch forced on.
++    'tests/browser/gateRider*',
+     'functions/shared/**',
+     'tests/browser/mathEntryContract*',
+     // mathEntryContract grades typed radicals on these lessons' own keys,

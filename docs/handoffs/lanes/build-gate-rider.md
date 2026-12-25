@@ -4,7 +4,13 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (25 December 2026)
 
-**22:00 UTC. Set D on the integrator's second joined set, #1014's head `28507a816231`: 17 commits in `slice-patches/set-d-second/`, end tree `a198236798d2…`.** What moved, why, and every count are in its README. **READY (22:45 UTC): seven browser jobs asked for, 7 ran, 7 pass; audit one: TAKE AS A WHOLE.** In full:
+**22:55 UTC. Set D for the fourth set: `slice-patches/set-d-third/`, the same 17 commits.** On the assignments lane's 65 commits (tree `4c94f3fe4252`) they apply as they are: end tree `4bdbfb0cdd36…`, ledger 0 in one step, 241 of 241 of this tool's and the joined sets' own tests. No added or removed line differs from the set audit one took. No browser job has run on this tree. The jobs I had started on `a76f6c2ec6d0` were stopped after five minutes on the lanes lead's word (22:39): no result.
+
+**CLAIM, polish rows N105 and the second half of 708** (owner-gated): new Home says "No classes yet" of a class list that was refused; Students says "Establishing Baseline" of grades that were not read. Row 696 was not free: `GRADEBOOK-SAYS-WHAT-IT-FOUND` on the Grab the Graph lane's branch answers it. The first half of 708 is `NO-STUDENTS-YET` on the polish fixes lane's branch.
+
+The lanes lead, 22:34 UTC, in full on the points that bind: set D is row 44; "Do not prove the held switch-on patch yet: the switch is the owner's and nothing asks for it"; claims do not wait. At 22:39: set D goes into the fourth set, last, after set B and rows 21, 23 and 27; the claim is this lane's, OWNER-GATED; "src/App.jsx is a much-shared file: keep the change to the classes read". (The patch does not touch it in the end.)
+
+**22:00 UTC. Set D on the integrator's second joined set, #1014's head `28507a816231`: 17 commits in `slice-patches/set-d-second/`, end tree `a198236798d2…`.** What moved, why, and every count are in its README. **READY (22:32 UTC): seven browser jobs asked for, 7 ran, 7 pass; audit one: TAKE AS A WHOLE.** In full:
 
 > Audit one to Gate Rider: set-d-second at 0f1d5b929d: TAKE AS A WHOLE; it becomes READY with your browser jobs on the end tree. Tree a198236798d2 on 28507a816231 rebuilt, ledger 0, 4,490 of 4,490 near tests, 17 of 17, built site byte for byte the same with the switch off. On #1014's new head a76f6c2ec6d0 the same 17 files give 65e516dceda9, ledger 0. A-LESSON-TWO-TEACHERS-SHARE 547e6974ee45, tree add3f47dd7eb on 92c7fee40ce2: TAKE on the yes; both of my points are mended. "with no teacher yet" is new wording the owner has not seen; I told the lead.
 

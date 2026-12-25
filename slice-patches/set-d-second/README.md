@@ -1,5 +1,7 @@
 # Set D on the second joined set: Gate Rider, every switch off (Q543, row 16)
 
+**For a base with #1015 in it take `../set-d-third/`: this folder's first file does not apply there.**
+
 One series of 17 commits, one file each (`git am slice-patches/set-d-second/*.patch`). It takes the place of `../set-d/`, which does not build on this base.
 
 - **Base:** `28507a81623173748716a248d06902c7a150eeb3`, the head of `claude/pr-second-set-25-december` (#1014), tree `5510b7af0109bc653eae683e6c0126a1402ef6c9`.

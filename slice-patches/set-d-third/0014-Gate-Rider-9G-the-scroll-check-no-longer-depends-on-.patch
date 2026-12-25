@@ -1,0 +1,84 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:56:41 +0000
+Subject: [PATCH 14/17] Gate Rider 9G: the scroll check no longer depends on a
+ quick machine
+
+Owner's yes to landing it switched off: O88 (Q543). Row 16.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQyoEHkHyTVvSRPPcQ
+---
+ tests/browser/gateRiderApp.mjs | 40 +++++++++++++++++++++++++++++++---
+ 1 file changed, 37 insertions(+), 3 deletions(-)
+
+diff --git a/tests/browser/gateRiderApp.mjs b/tests/browser/gateRiderApp.mjs
+index 0af19b8bd..3fd75c8a1 100644
+--- a/tests/browser/gateRiderApp.mjs
++++ b/tests/browser/gateRiderApp.mjs
+@@ -152,7 +152,9 @@ const HINT = '.mathmaster-tool-attempt-outcome button:has-text("Show a hint")';
+ const focused = (page) => page.evaluate(() => { const at = document.activeElement; return !at || at === document.body ? 'nothing' : `${at.tagName} ${at.getAttribute('aria-label') || at.textContent.trim().slice(0, 40)}`; });
+ const place = (page) => page.evaluate((picture) => Math.round(document.querySelector(picture).getBoundingClientRect().top), PICTURE);
+ const cart = (page) => page.locator('[data-gate-rider-cart]').getAttribute('transform');
+-const rolling = async (page) => { const before = await cart(page); await page.waitForTimeout(60); return before !== await cart(page); };
++const rolling = async (page, frames = 0) => { const before = await cart(page); await Promise.all([page.waitForTimeout(60), drawn(page, frames)]); return before !== await cart(page); };
++/** The page has drawn this many more frames. */
++const drawn = (page, frames) => page.evaluate((count) => new Promise((done) => { const next = (left) => { if (left > 0) requestAnimationFrame(() => next(left - 1)); else done(); }; next(count); }), frames);
+ const allSeen = async (page, selector) => { const element = await page.locator(selector).first().elementHandle(); return page.evaluate((node) => { const at = node.getBoundingClientRect(); return [0.1, 0.5, 0.9].every((down) => { const top = document.elementFromPoint(at.left + at.width / 2, at.top + down * at.height); return top && (top === node || node.contains(top)); }); }, element); };
+ /** The misses before the one under test. */
+ const missesBefore = async (page, count) => { for (let number = 1; number <= count; number += 1) { await miss(page, number); await settled(page); } };
+@@ -223,7 +225,36 @@ sections.push(['RIDING', async () => {
+ }]);
+ 
+ /* ----------------------------------------------------------------------- OWN */
+-/* The three ways a student scrolls: up the page, and over well before the ride is. */
++/*
++ * A ride is 1.2 to 3 seconds long, and on a busy machine it was over before the
++ * scroll had been made and looked at. So here the ride waits for the student:
++ * while it is held, the frame times the page is given, which are the clock the
++ * cart rides by and nothing else in the lesson is, go on one millisecond for
++ * each frame drawn. The cart still rolls, and cannot arrive in under 1200
++ * frames, however slow the machine. At that pace a steep track shows it
++ * somewhere new only every eighth frame or so, so it is looked at over thirty.
++ * Let go, it rides on at its own speed.
++ */
++const holdRides = (page) => page.evaluate(() => {
++  const real = window.requestAnimationFrame.bind(window);
++  let last = null;
++  let given = 0;
++  window.__held = true;
++  window.requestAnimationFrame = (run) => real((now) => {
++    if (last === null) given = now; else if (now !== last) given += window.__held ? Math.min(1, now - last) : now - last;
++    last = now;
++    run(given);
++  });
++});
++const letGo = (page) => page.evaluate(() => { window.__held = false; });
++/** The cart is known to be rolling: it has been somewhere new five times. */
++const underWay = (page) => page.waitForFunction(() => {
++  const now = document.querySelector('[data-gate-rider-cart]')?.getAttribute('transform');
++  const seen = (window.__places ??= new Set());
++  seen.add(now);
++  return seen.size > 5;
++}, null, { polling: 'raf' });
++/* The three ways a student scrolls: up the page. */
+ const scrolls = [
+   ['wheel', async (page) => { await page.mouse.move(683, 400); await page.mouse.wheel(0, -120); await page.waitForTimeout(250); }],
+   ['key', async (page) => { await page.keyboard.press('PageUp'); await page.waitForTimeout(350); }],
+@@ -241,13 +272,16 @@ sections.push(['OWN', async () => {
+     for (const [name, before] of [['a second miss', 1], ['a last miss', 2]]) {
+       const { page, close } = await openLesson(CHROMEBOOK, { media: { hasTouch: true } });
+       await missesBefore(page, before);
++      await holdRides(page);
+       await miss(page, before + 1);
++      await underWay(page);
+       await page.waitForTimeout(450);
+       const start = await place(page);
+       await scroll(page);
+       const at = await place(page);
+       expect(at - start > 40, `${name}, by ${by}: scrolled up the page (${start}, then ${at})`);
+-      expect(await rolling(page), `${name}, by ${by}: scrolled while the cart was rolling`);
++      expect(await rolling(page, 30), `${name}, by ${by}: scrolled while the cart was rolling`);
++      await letGo(page);
+       await settled(page);
+       // A swipe coasts on a little, the way it was going: never down to what comes next.
+       expect(await place(page) >= at, `${name}: the student's own scroll by ${by} stands (${at}, then ${await place(page)})`);
