@@ -126,7 +126,7 @@ const look = (collection, value, field) => {
 };
 for (const name of ['assignments', 'studentAssignmentOverrides', 'studentResponseCheckpoints', 'examSessions', 'classroomPushQueue', 'classroomGradeCheckpointState', 'classroomSectionGradeCheckpointState', 'accessMoves']) {
   const docs = (await db.collection(name).get()).docs;
-  docs.forEach((doc) => look(name, doc.data(), '(top)'));
+  docs.filter((doc) => name !== 'studentResponseCheckpoints' || (doc.data().status === 'active' && !doc.data().heldAt)).forEach((doc) => look(name, doc.data(), '(top)'));
   console.log(`${name}: ${docs.length} read`);
   if (name === 'classroomPushQueue' && docs.length) found['classroomPushQueue waiting'] = docs.length;
 }
