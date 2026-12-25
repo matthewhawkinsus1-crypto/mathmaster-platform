@@ -514,6 +514,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs
+      - name: A teacher's phone shows every name in the final standings
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/finalStandingsNames.mjs
 
   # Failure notices through TEAMS (docs/plans/2026-12-04-teams-failure-notices.md):
   # the TEAMS Sync extension's Email Parents page steps against fake HTML of

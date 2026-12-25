@@ -216,6 +216,8 @@ const DRIVERS = [
   ['student-teacher-journeys.yml', 'question-editor', 'teacher', ['teacherWorkflow/countdownInItsBoxJourneys']],
   // A Solver Race round's equation, on the projector.
   ['student-teacher-journeys.yml', 'question-editor', 'teacher', ['teacherWorkflow/liveChallengeProjectorEquation']],
+  // The winners' names on a teacher's phone.
+  ['student-teacher-journeys.yml', 'question-editor', 'teacher', ['teacherWorkflow/finalStandingsNames']],
   // Polish walk, row 439: with nothing chosen, Grades opens on the first lesson that anyone in the class has begun.
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/gradesOpensOnWorkJourneys']],
   // Polish walk, row 157: opening words at the left, no code in ordinary letters, a period once, and no repeat of the teacher's own email.
