@@ -19,7 +19,7 @@ import { legacyPerformanceTone, toneChip } from './platform/profile/performanceT
 import { itemsForClass } from './platform/mastery/itemsForClass.js';
 import { compareStudentsByName, formatStudentName, studentIdLabel } from './platform/studentName.js';
 import {
-  SERVER_RECORD_EXPORT_HEADERS, SERVER_RECORD_LABEL, SERVER_RECORD_NAME, SERVER_RECORD_NOTE, SERVER_RECORD_SOURCES,
+  SERVER_RECORD_CELL_NAME, SERVER_RECORD_EXPORT_HEADERS, SERVER_RECORD_LABEL, SERVER_RECORD_NAME, SERVER_RECORD_NOTE, SERVER_RECORD_SOURCES,
   serverRecordCellText, serverRecordCodes, serverRecordExportCells, serverRecordFor, serverRecordsByStudentId,
 } from './platform/mastery/serverMasteryRecord.js';
 import { fetchTeacherServerMastery } from './platform/mastery/teacherServerMasteryReads.js';
@@ -458,7 +458,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
                           {/* The server's record (F4), its own line, never combined with the assignment number above. */}
                           {serverRecordFor(serverRecords, student.id, code) && (
                             <div data-mathmaster-record title={`${SERVER_RECORD_LABEL}: ${serverRecordCellText(serverRecordFor(serverRecords, student.id, code))}, ${serverRecordFor(serverRecords, student.id, code).items} items`} style={{ marginTop: 4, paddingTop: 3, borderTop: '1px dashed var(--mm-border-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 700 }}>
-                              Record {serverRecordCellText(serverRecordFor(serverRecords, student.id, code))}
+                              {SERVER_RECORD_CELL_NAME}: {serverRecordCellText(serverRecordFor(serverRecords, student.id, code))}
                             </div>
                           )}
                         </td>
