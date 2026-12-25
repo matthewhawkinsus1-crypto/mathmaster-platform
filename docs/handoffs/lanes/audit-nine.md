@@ -30,17 +30,18 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
-## Three from polish fixes on main `bbd2fce5a9fd`: math signs, unanswered questions, refused settings
+## Four from polish fixes on main `bbd2fce5a9fd`: math signs, unanswered questions, refused settings, bell schedule
 
-Applied in order; the trees match, end tree `f5561e73f324`. Each waits for the owner's own yes.
+Applied in order; the trees match, end tree `eb93dc0414fb`. Each waits for the owner's own yes.
 
 | Patch | Verdict | Owed |
 | --- | --- | --- |
 | MATH-SIGNS-IN-WORDS `9a93e21a2e31` | **TAKE WITH ONE CHANGE** | `\%` still shows as code: 20 of 3,583 bank prompts read "Write 45\% as a decimal." on a Live tile (203 showed code on main). One more replacement makes it 0. Correct the count in the note |
 | MASTERY-LEAVES-OUT-UNANSWERED `d2a62e52a7bf` | **TAKE** | Nothing. The sentence is true of both numbers in the matrix |
 | REFUSED-SETTINGS-IN-WORDS `dc4b0c4b2fa2` | **TAKE WITH ONE CHANGE** | Archiving several assignments at once still shows the raw error text, and the new test does not see it |
+| BELL-SCHEDULE-SAYS-NOT-SAVED `a8f547c1f626` | **TAKE WITH ONE CHANGE** (the note only) | The note, and the one of the patch above, says that with no internet the pop-up says "Can't reach MathMaster". A setting's write then waits and does not fail, so nothing is said. The code is right for a refused save |
 
-**Ran:** the ledger from main over the three in one step, 0; lint, build, first load, four plain checks, 0; 610 related unit tests; the three browser journeys twice each; nine faults of mine, seven caught (a wrong φ and a wrong ⟨ are not). **Not run:** the full suite, the emulator suites, polish-screens (the lane's own run is still to end).
+**Ran:** the ledger from main over the four in one step, 0; lint, build, first load, four plain checks, 0; 610 related unit tests; the three browser journeys twice each; nine faults of mine, seven caught (a wrong φ and a wrong ⟨ are not). For the fourth: 37 related tests, its journey 3 of 3, red with the pop-up taken out. **Not run:** the full suite, the emulator suites, polish-screens (the lane's own run is still to end).
 
 ## Two accessibility patches cut again for main `d2dd8fd1da66`: TAKE both
 
@@ -84,9 +85,9 @@ One commit on #995's head `95a8dae798bf`; tree after it `1a21e25d386c`. Tests an
 
 **A note, not owed:** if the list of published practice cannot be read (a dropped connection), every card says "Practice for this skill is being prepared. Your teacher can see when it is ready." Before set A the press gave an answer just as wrong. The next visit reads the list again.
 
-## A teacher's lesson and another teacher's class: a fourth patch on those three, `c10534cd5c2f`, TAKE WITH TWO SMALL CHANGES
+## A teacher's lesson and another teacher's class: a fourth patch on those three, `207a8b750187`, TAKE
 
-On main `bbd2fce5a9fd` with the three below; tree after it `b7d43a51bfc6`. One style and two ledger records are owed. It waits for the owner's yes to new words. The detail is with the lane by message.
+On main `bbd2fce5a9fd` with the three below; tree after it `cc94c04d324b`. The first cut, `c10534cd5c2f`, owed one style and two ledger records; this one has them, and nothing is owed. It waits for the owner's yes to new words. The detail is with the lane by message.
 
 ## A teacher's lesson and another teacher's class: a third patch on those two, `f39481f65022`, TAKE
 
