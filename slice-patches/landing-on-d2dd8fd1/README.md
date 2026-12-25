@@ -16,3 +16,5 @@ Ledger, whole set in one step from main: 0. A from main: 0. B from A: 0, with fi
 **Not in this set, on purpose:** step 2b, sign-in off's screen part (it needs 2b), and the two rules lines. The screens wait until B is released and the rules are live, and 2b still needs the owner's yes. Both screen files still apply after this set (`8be99f9ccfbf`, `e1363aec2c42`).
 
 First load against main, all four, as written / as downloaded: sign-in 0 / 0, student Home 0 / 0, teacher Home -3 / -11. Lint 0. 2,170 related tests passed, 0 failed. No test removed.
+
+The CI job polish-screens on the end tree `21a2ca9f2010`: 54 journeys, 0 failed. Audit eleven: TAKE for all four, trees confirmed, "as one pull request" (its hundred-and-third round). One or two pull requests both pass the ledger.
