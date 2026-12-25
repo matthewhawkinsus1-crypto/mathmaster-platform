@@ -4,6 +4,16 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 25 Dec 20:02 UTC: two keypad patches, and two new hashes, on `3ddc815015ae`
+
+- **Student screens 14, ROW-261 recut, `8317c03542f3`: TAKE once the owner says yes.** It replaces `fc69cdbfaf5e`, and the line I asked for about a taller keypad falls away: digits in three rows with 0, the point and the comma at their side. All 24 in order: `da33c2e79d29`. I measured it inside a question on four phones, five kinds of keypad, at ordinary and larger text: the same height as the base in all 40, no key on another, and 0 in sight even at 320x568. My own miss: I had measured the first cut outside a question, where the keypad does not scroll, so I did not see that 0 fell below the edge there.
+- **Student walk 12, KEYPAD-LABELS-WHOLE, `3a795f7d8e92`; after row 261 `0a1fcdd020c5`: TAKE WITH CHANGE, once the owner says yes.** The same 40 measures: up to three keys cut at ordinary text on the base and up to four with larger text; with the patch none.
+  - **The change:** it turns the base's `tests/platform/inverseFunctionEquationAnswer.test.mjs` red at line 41, alone and after row 261. Old: `/repeat\(auto-fit, minmax\(48px, 1fr\)\)/`. New: `/repeat\(auto-fit, minmax\(calc\(48 \* var\(--mm-px\)\), 1fr\)\)/`. As strict as before; tried: green with the patch, red on the base's code. The lane names the edit in its note.
+  - **One line for its note and for the owner's question:** for a student with larger text, most keypads get one row taller, two on the narrowest phone for some, and inside a question the keypad shows only a third of the screen before it scrolls. So more keys, "move out →" and the backspace among them, are reached by scrolling. At ordinary text nothing moves.
+- **Student walk 11, `ea26427f58e0`: TAKE once the owner says yes.** Its note only: it says which phones it fits. The ten together: `6b44dbf71bdf`.
+
+**Ran:** ledger 0 over the 24, over the ten, and over 14 with 12. `mathKeypadToolbar.mjs` green with 12, and with 14 and 12 together. Platform tests that name the answer box or its style sheet, on 14 with 12: 976 of 977, the one red being the change above. Rig `308fa23a5` with the cure, "proved" each time. **Not run by me:** `polish-screens`, any full suite, first load, anything on the newer base `92c7fee40ce2`.
+
 ### 25 Dec 19:40 UTC: the student screens lane whole, and two new from the student walk, on `3ddc815015ae`
 
 Every patch here also needs its lane's browser jobs green on its end tree, `polish-screens` among them. #1013's head has moved to `6a770f227557` by one test line; both sets go on there too (`4919f94b5196` and `a902968584ea`; the walk's `fcd1624896af`).
