@@ -44,6 +44,22 @@ test('projector labels solver families and difficulty without guessing from prom
   }), 'Challenge');
 });
 
+test('a question from the bank is tagged with its skill\'s name and a named level, never a code or a bare number', async () => {
+  const { projectorFamilyLabel, projectorDifficultyLabel } = await loadModel();
+  const { studentLabelForTeks } = await import('../../src/platform/path/skillLabels.js');
+  const room = (teksCode, difficultyBand) => ({ challengeMode: 'standard', currentQuestion: { teksCode, difficultyBand } });
+  assert.equal(projectorFamilyLabel(room('A.5A', 3)), studentLabelForTeks('A.5A'));
+  assert.equal(projectorFamilyLabel(room('A.5A', 3)), 'Solving linear equations');
+  // One whose only name is a long sentence cut short, or that nobody has
+  // named, keeps its code with a word in front.
+  assert.match(studentLabelForTeks('6.2A'), /…$/);
+  assert.equal(projectorFamilyLabel(room('6.2A', 3)), 'Standard 6.2A');
+  assert.equal(projectorFamilyLabel(room('Z.99Z', 3)), 'Standard Z.99Z');
+  assert.equal(projectorFamilyLabel({ challengeMode: 'standard', standardCode: 'mixed' }), 'Mixed Review');
+  assert.deepEqual([1, 3, '5'].map((band) => projectorDifficultyLabel(room('6.2A', band))), ['Level 1', 'Level 3', 'Level 5']);
+  assert.equal(projectorDifficultyLabel(room('6.2A', undefined)), '');
+});
+
 test('projector round count honors scheduled/second-chance rounds and never falls behind current round', async () => {
   const { projectorRoundCount, projectorCurrentRound } = await loadModel();
   assert.equal(projectorRoundCount({ roundCount: 10, scheduledRoundCount: 12, currentRound: 7 }), 12);

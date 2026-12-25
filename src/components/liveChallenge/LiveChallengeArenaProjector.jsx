@@ -224,7 +224,9 @@ function ArenaBadge({ children, accent = '#7aa8ff' }) {
       fontSize: 'clamp(calc(12 * var(--mm-px)), calc(1.1vw * var(--mm-text-scale, 1)), calc(16 * var(--mm-px)))',
       fontWeight: 900,
       letterSpacing: '.035em',
-      whiteSpace: 'nowrap',
+      // A long skill name wraps on a phone: on one line it widened the panel past the screen.
+      maxWidth: '100%',
+      boxSizing: 'border-box',
     }}>
       {children}
     </span>

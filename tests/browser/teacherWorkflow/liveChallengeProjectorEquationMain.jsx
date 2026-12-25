@@ -7,6 +7,7 @@
  * window.__show('?q=…') shows another round on the same page, the projector
  * mounted anew: a page load for each of 300 equations took six minutes.
  * ?plain=1 is a question whose prompt already says its equation.
+ * ?skill=<code> is a question from the bank, tagged with that standard.
  */
 import React from 'react';
 import { flushSync } from 'react-dom';
@@ -34,6 +35,8 @@ window.__show = (search) => {
     currentQuestion: { prompt: question.prompt, challengeFamily: question.challengeFamily, ...payload },
     timingMode: 'timed', startsAt, roundStartedAt: startsAt, endsAt: startsAt + 600000, roundEndsAt: startsAt + 600000,
   };
+  const skill = params.get('skill');
+  if (skill) Object.assign(room, { challengeMode: 'standard', currentQuestion: { prompt: 'Which value of x makes 3x + 4 = 19 true?', teksCode: skill, difficultyBand: 3 } });
   window.__equation = question.equation;
   flushSync(() => root.render(<LiveChallengeArenaProjector key={search} room={room} joinedCount={2} answeredCount={0} />));
 };

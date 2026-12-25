@@ -14,6 +14,9 @@
 // also takes a second draw of each structure, and every wall takes one long
 // equation. A prompt that already says its equation does not say it twice.
 //
+// It also shows a bank question under the longest skill name, whose tag must
+// not push the question out of its panel.
+//
 // Exit code 1 on any finding.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
@@ -96,6 +99,14 @@ for (const size of [{ width: 1024, height: 768 }, { width: 1280, height: 800 }, 
   await page.locator('[aria-label="Question"] math-span').first().waitFor({ timeout: 10000 });
   const times = (await read(page)).drawn.length;
   if (times !== 1) failures.push(`${size.width}: a prompt that says its equation shows it ${times} times`);
+  // The longest skill name is a tag beside the round's: all of the question's panel stays on the screen with it.
+  await show('?skill=A2.5A');
+  await page.getByText('Transformations of exponential and logarithmic graphs').waitFor({ timeout: 10000 });
+  const past = await page.evaluate(() => {
+    const panel = document.querySelector('[role="region"][aria-label="Question"]').closest('section');
+    return Math.round(Math.max(...[...panel.querySelectorAll('*')].map((node) => node.getBoundingClientRect().right)) - panel.getBoundingClientRect().right);
+  });
+  if (past > 0) failures.push(`${size.width}: a long skill name pushes the question ${past}px out of its panel`);
   await page.close();
 }
 await browser.close();
