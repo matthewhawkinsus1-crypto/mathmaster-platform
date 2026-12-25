@@ -473,7 +473,7 @@ export const ACTION_CARDS = Object.freeze([
   {
     actions: ['exponentialLogBridge'],
     does: 'Writes one fact in exponential form and in logarithmic form.',
-    supply: '`base` and `exponent`. The exponent can be below 0. Then the answer is a fraction, as 2⁻³ gives 1/8.',
+    supply: '`base` and `exponent`. The exponent can be below 0. Then the answer is a fraction, as 2⁻³ gives 1/8. Keep the value at 1/10 or more.',
     example: { prompt: 'Write 5² = 25 in logarithmic form, and check the exponential form.', base: 5, exponent: 2 },
     courses: ALGEBRA_2,
   },

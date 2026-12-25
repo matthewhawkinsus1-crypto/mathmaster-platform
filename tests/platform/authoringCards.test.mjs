@@ -101,6 +101,15 @@ test('where a card says an answer can be a fraction or a root, that answer is ma
   }
 });
 
+// A decimal within 0.01 of the key is marked right, so for 5⁻³ = 0.008 the marking took "0". At 1/10 it does not.
+test('a power as small as the card allows is still marked: 0 and a decimal place slip are wrong', () => {
+  const card = ACTION_CARDS.find(({ actions }) => actions.includes('exponentialLogBridge'));
+  assert.ok(card.supply.includes('Keep the value at 1/10 or more.'));
+  const { question } = build(card, 'exponentialLogBridge', { prompt: '10⁻¹', base: 10, exponent: -1 });
+  const marked = (expAnswer) => mark(question, { tool: { logAnswer: '-1', expAnswer } }).isCorrect;
+  assert.deepEqual(['1/10', '0.1', '0', '0.01', '1', '-0.1'].map(marked), [true, true, false, false, false, false]);
+});
+
 test('where a card says Pre-Flight stops a lesson with no model named, it does', () => {
   const saying = ACTION_CARDS.filter(({ supply }) => supply.includes('Without it Pre-Flight stops the lesson'));
   assert.deepEqual(saying.map(({ actions: [action] }) => action), ['analyzeData', 'predictFromModel']);
