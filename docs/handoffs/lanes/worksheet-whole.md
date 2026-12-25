@@ -8,7 +8,7 @@ The owner said yes in the lanes lead's chat at 16:02 UTC to group 6: O61, O8, O5
 
 - **4 to 21, 17, 13 and 4D are cut again,** ledger records only, as polish set A brought a ledger file they all write. 4E no longer brings the title's colour: `main` has it. Every patch: ledger 0 on its parent, order test 0. Three new joins; from `main` over 2 to 23 in one step the ledger is 0. First load: 0 bytes by content on all three pages, `ec2d0ec5700a` against the tree after 23.
 - **23, paper speaks of paper (O57).** The seven sentences in the table further down, in 44 built-in questions, are said for paper on the sheet, the teacher copy and the key. The lesson and the screen do not change. Four tests, ten planted faults, all red. No other word of any built-in question changes.
-- **24, OWNER-GATED: five more sentences,** in 12 built-in questions, that were not in the table he read. The audit found the last one. Built on 23, five tests, six more planted faults, all red.
+- **24, OWNER-GATED: nine more sentences,** in 17 built-in questions, that were not in the table he read. The audit found six of them. Built on 23, five tests, ten more planted faults, all red.
 
 | On paper today | How many | In 24 |
 | --- | --- | --- |
@@ -17,6 +17,12 @@ The owner said yes in the lanes lead's chat at 16:02 UTC to group 6: O61, O8, O5
 | After you select one, the lab tells you which width and size that element counts. | 1 | Left out |
 | Use the inverse workspace to undo f(x) = … | 2 | Undo f(x) = … |
 | … explain each answer to yourself before you enter it. | 1 | … before you write it. |
+| Choose the kind of change, then type how far (or the scale factor). | 1 | … then write how far … |
+| Simplify √98 in the Radical Workshop. | 2 | Simplify √98. |
+| Now without the workshop: simplify each difference. | 1 | Simplify each difference. |
+| (The grid snaps to halves.) | 1 | Left out |
+
+Left as they are: "use technology", "the matrix calculator" and "run linear regression", which a student does with a calculator beside the paper. DOL3 Review Honors, question 11, also asks for a line "by moving the slope and the intercept yourself"; new words alone may not mend it.
 
 - **4B, 4C and 22 wait** for the choice-shuffle pair on this `main`.
 - **Owed before READY:** the audit's word; CI's browser jobs on the end tree.
