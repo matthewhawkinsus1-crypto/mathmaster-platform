@@ -440,14 +440,16 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
   const parts = outputMode === PRINT_OUTPUT_MODES.ANSWER_KEY ? [] : question.parts || [];
   const asked = askedAbout(visuals, parts);
   const answerLines = Array.isArray(question.answerLines) ? question.answerLines.filter(Boolean) : [];
-  const roomInColumn = Boolean(asked?.graph && !answerLines.length && asked.parts.length <= FEW_PARTS);
+  // A copy that prints the answer has no room to work it out in.
+  const roomForWork = !answerLines.length && outputMode !== PRINT_OUTPUT_MODES.ANSWER_KEY;
+  const roomInColumn = Boolean(asked?.graph && roomForWork && asked.parts.length <= FEW_PARTS);
   // On a teacher's copy the answer is one more thing that stays with the graph.
   const withAnswer = asked && !roomInColumn ? askedNode(asked, null) : card;
   if (asked) card.appendChild(roomInColumn ? askedNode(asked, linedWorkspace(0)) : withAnswer);
   else visuals.forEach((visual) => {
     const node = renderWorksheetVisual(visual);
     if (!node) return;
-    if (!hasRoomBeside(visual)) { card.appendChild(node); return; }
+    if (!roomForWork || !hasRoomBeside(visual)) { card.appendChild(node); return; }
     // A plane to draw on, with the room for the work beside it: two such questions share a page.
     const beside = el('div', { display: 'flex', gap: '14px', alignItems: 'stretch' });
     // The plane's own empty margin is closed up a little, or the second card misses the page by a line.
@@ -490,11 +492,11 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
   }
 
   // Or a little less, where that keeps the question on its page (squeezeRoom). Where every part has a line or choices of its own, it may go.
-  const room = (height) => linedWorkspace(height, { least: asked || outputMode === PRINT_OUTPUT_MODES.TEACHER ? 0 : Math.round(height * 0.6) });
+  const room = (height) => linedWorkspace(height, { least: asked ? 0 : Math.round(height * 0.6) });
   if (parts.length) {
     // A sort is done on its own lines.
-    if (!roomInColumn && !parts.some((part) => part.cards)) card.appendChild(room(72));
-  } else if (question.outputMode !== PRINT_OUTPUT_MODES.ANSWER_KEY) {
+    if (roomForWork && !roomInColumn && !parts.some((part) => part.cards)) card.appendChild(room(72));
+  } else if (roomForWork) {
     const type = String(question.type || '').toLowerCase();
     const visualKinds = new Set(visuals.map((visual) => visual?.kind).filter(Boolean));
     const hasConstructionWorkspace = ['blankGraph', 'numberLine', 'mapping'].some((kind) => visualKinds.has(kind));

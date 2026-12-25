@@ -232,3 +232,17 @@ test('on all 171 sheets no question comes down to the line over the page\'s foot
   footHeight = 50;
   try { for (const sheet of sheets.filter((_, index) => index % 9 === 0)) await readFeet(sheet); } finally { footHeight = 33; }
 });
+
+test('no empty working box is printed under an answer, and the student keeps theirs', async () => {
+  const questions = everyQuestion.filter((_, index) => index % 7 === 0).map(({ question }) => question);
+  const boxes = { student: 0, teacher: 0 };
+  for (const mode of [PRINT_OUTPUT_MODES.STUDENT, PRINT_OUTPUT_MODES.TEACHER]) {
+    const model = await modelOf(questions, mode);
+    for (const question of model.sections[0].questions) {
+      const found = (await print(one(model, question))).flatMap((page) => all(page)).filter(isEmptyBox).length;
+      if (mode === PRINT_OUTPUT_MODES.TEACHER && question.answerLines?.length) assert.equal(found, 0, `question ${question.number}`);
+      boxes[mode] += found;
+    }
+  }
+  assert.ok(boxes.student > questions.length / 2, `${boxes.student} boxes on the student's sheet`);
+});

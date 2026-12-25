@@ -84,3 +84,5 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
 `assignmentWorksheetPdf.js` reads where a question must end off the foot itself, so the two cannot part. Held by `worksheetPagesAsRead.test.mjs`, on all 171 sheets.
 
 **Patch 12T, a test for patch P** (on top of patch 12). A test only, so no hunk needs a box. The audit showed that a load left off the build's list adds to the first load with nothing red. `tests/platform/printLoadsAreListed.test.mjs` names every load of the sheet's three files.
+
+**Patch 14, no empty box under a printed answer** (on top of patch 12). By itself, for the owner to take or leave: `main` prints the box too. Every hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetPdf.js` leaves the room for the work out of a copy that prints the answer. Held by `tests/platform/worksheetPagesAsRead.test.mjs`.
