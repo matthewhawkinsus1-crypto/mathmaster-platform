@@ -88,7 +88,7 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
-## 2026-12-25 20:46 UTC: for the integrator: #1014 will fail CI's job app-urls (three checks); the nine red tests are seen mended
+## 2026-12-25 20:45 UTC: for the integrator: #1014 will fail CI's job app-urls (three checks); the nine red tests are seen mended
 
 **Seen at 20:44 UTC:** the second joined set is pull request #1014 and its head is now `692792e8d1e6` (tree `d1b7a5b3fa03`): two commits of yours over `92c7fee40ce2`, 11 test files and no other, which mend the nine. So the two cures cut on this side (`1045f838f732`, `1538e344a162`) are not needed and are withdrawn from offer. Your own form of the screen-words check leaves out only "old press" and "new press", so "Now press Enter" is still red; the worksheet lane's form was looser there and its audit had caught it.
 
