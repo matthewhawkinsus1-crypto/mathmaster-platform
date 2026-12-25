@@ -1,0 +1,2507 @@
+From b22e2033fb44d5c8d1ee7e7ea5a8ff2869db6f70 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 11:36:12 +0000
+Subject: [PATCH 01/21] HELD: the window where a grade is changed says what it
+ compares
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/inspector-says-what-it-compares.md  | 11 ++++++
+ .../teacher/StudentResponseInspector.jsx      |  2 +-
+ .../inspectorSaysWhatItCompares.test.mjs      | 39 +++++++++++++++++++
+ 3 files changed, 51 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/inspector-says-what-it-compares.md
+ create mode 100644 tests/platform/inspectorSaysWhatItCompares.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/inspector-says-what-it-compares.md b/docs/plans/switch-ledger/notes/inspector-says-what-it-compares.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..ad471690fcb3682e09bd27a067e2ed402af9e142
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/inspector-says-what-it-compares.md
+@@ -0,0 +1,11 @@
++# The window where a grade is changed says what it compares (lane: polish fixes, assignments and Library)
++
++Box **a**: no switch. **HELD: it waits for the owner's yes.** Row 16 of the coordinator's first hour. Gradebook, a student, Inspect Response / Override Grade.
++
++**Was:** "Saved Workspace is the latest server-backed graded-session workspace. Submitted Snapshot is immutable when available. Legacy values are historical grader-recorded fields and are not claimed as exact snapshots."
++
++**Now:** "Saved Workspace is the work MathMaster last saved for this student on this question. It can be newer or older than what was marked. Submitted Snapshot is the answer as it was turned in, and it does not change. An older answer may have no such copy. If anything was recorded when it was marked, you see that; it may not be exactly what the student wrote."
++
++**What does not change:** the table, its column names, any grade, and every button. No grading code is touched.
++
++Held by `tests/platform/inspectorSaysWhatItCompares.test.mjs`.
+diff --git a/src/components/teacher/StudentResponseInspector.jsx b/src/components/teacher/StudentResponseInspector.jsx
+index a6a0b67db0c01d43f8342b33bbabaeb517251a7e..15d6f2e4a3bd98138b15d7943e3a4c709fd5aa7a 100644
+--- a/src/components/teacher/StudentResponseInspector.jsx
++++ b/src/components/teacher/StudentResponseInspector.jsx
+@@ -44,7 +44,7 @@ export default function StudentResponseInspector({ studentId, assignmentId, ques
+       {error && <p role="alert" style={{ color: 'var(--mm-error-text)', fontWeight: 700 }}>{error}</p>}
+       {busy && !model ? <p role="status">Loading response evidence…</p> : model && <>
+         <section aria-labelledby="inspector-summary"><h3 id="inspector-summary">Response Summary</h3><p><strong>{inspectedStudentName}</strong>{inspectedStudentName === STUDENT_NAME_UNAVAILABLE && inspectedStudentId ? <span style={{ color: 'var(--mm-text-muted)' }}> · {studentIdLabel(inspectedStudentId)}</span> : null} · {model.assignment.title} ({show(model.assignment.id)})</p><p>{model.section.title} · {model.section.role} · Question {show(model.question.id)} · Attempt {show(model.attemptNumber)}</p><p><MathText>{model.question.prompt}</MathText></p><p><strong>Automatic result:</strong> {model.automaticResult?.isCorrect ? 'Correct' : 'Incorrect'} / {model.automaticScore}%{model.override ? <> · <strong>Teacher-assigned result:</strong> {statusLabel(model.effectiveStatus.status)} / {model.assignedScore}% · Override active</> : null}</p></section>
+-        <section aria-labelledby="inspector-fields"><h3 id="inspector-fields">Field Comparison</h3><p style={{ color: 'var(--mm-text-muted)' }}>Saved Workspace is the latest server-backed graded-session workspace. Submitted Snapshot is immutable when available. Legacy values are historical grader-recorded fields and are not claimed as exact snapshots.</p>
++        <section aria-labelledby="inspector-fields"><h3 id="inspector-fields">Field Comparison</h3><p style={{ color: 'var(--mm-text-muted)' }}>Saved Workspace is the work MathMaster last saved for this student on this question. It can be newer or older than what was marked. Submitted Snapshot is the answer as it was turned in, and it does not change. An older answer may have no such copy. If anything was recorded when it was marked, you see that; it may not be exactly what the student wrote.</p>
+           <ResponseInspectorFieldView model={model} />
+           <p><strong>Workspace timing:</strong> {model.states.workspace?.available ? `${model.states.workspace.relationToSubmission} relative to submission · variant ${model.states.workspace.variantIndex} · saved ${when(model.timestamps.workspaceSavedAt)}` : model.states.workspace?.reason || 'Unavailable'}</p>
+         </section>
+diff --git a/tests/platform/inspectorSaysWhatItCompares.test.mjs b/tests/platform/inspectorSaysWhatItCompares.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e793cb4e2282c763eff73748af56f4181684a47d
+--- /dev/null
++++ b/tests/platform/inspectorSaysWhatItCompares.test.mjs
+@@ -0,0 +1,39 @@
++/*
++ * THE WINDOW WHERE A GRADE IS CHANGED SAYS, IN A TEACHER'S WORDS, WHAT ITS
++ * COLUMNS HOLD: "Saved Workspace", "Submitted Snapshot", and what stands in
++ * for a snapshot on an answer from before they were kept.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { legacyRecordedResponse, resolveGradedWorkspace } from '../../functions/shared/responseInspector.mjs';
++
++const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++const section = /<section aria-labelledby="inspector-fields">([\s\S]*?)<ResponseInspectorFieldView/.exec(read('src/components/teacher/StudentResponseInspector.jsx'))[1];
++
++test('the lines over the comparison hold no word only a programmer knows', () => {
++  assert.doesNotMatch(section, /server-backed|graded-session|immutable|legacy|grader-recorded|fields and/i);
++});
++
++test('they name the two columns as the table does, and say what may differ', () => {
++  const table = read('src/components/teacher/ResponseInspectorFieldView.jsx');
++  for (const column of ['Saved Workspace', 'Submitted Snapshot']) {
++    assert.ok(section.includes(`${column} is `), column);
++    assert.ok(table.includes(column), `${column} is a column of the table`);
++  }
++});
++
++test('saved work can be newer or older than what was marked, as they say', () => {
++  assert.match(section, /It can be newer or older than what was marked\./);
++  const key = ['a', 'b', 'c', 'd', 'student', 'f', 'g', 'h', 'i', 'question'].join(':');
++  const relation = (savedAt) => resolveGradedWorkspace({
++    document: { entries: [{ key, questionIndex: 0, variantIndex: 0, savedAt, valueJson: '"5"' }] }, questionIndex: 0, submittedAt: 1000,
++  }).relationToSubmission;
++  assert.deepEqual([relation(2000), relation(500)], ['newer', 'older']);
++});
++
++test('an older answer is promised only what may be there: some have nothing recorded', () => {
++  assert.match(section, /An older answer may have no such copy\. If anything was recorded when it was marked, you see that; it may not be exactly what the student wrote\./);
++  assert.equal(legacyRecordedResponse({ partGrades: [{ id: 'x', isCorrect: false }] }), null, 'nothing recorded, nothing shown');
++  assert.equal(legacyRecordedResponse({ partGrades: [{ id: 'x', response: '5' }] }).fields[0].value, '5');
++});
+-- 
+2.43.0
+
+
+From 981056d6ab1c578b531b54d4eb4610ba173bf35c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 11:36:15 +0000
+Subject: [PATCH 02/21] Switch ledger: HELD: the window where a grade is
+ changed says what it compares
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../src/components/teacher/StudentResponseInspector.jsx.json     | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json
+index 297ccf30a93da7d2898977628eba8021ddfb31d5..31daf9305dc28e34fe166521c49741a97a37ee01 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"0c2e119fc30d7147","at":"+46","box":"a","what":"New words over the response comparison, for the owner's yes (notes/inspector-says-what-it-compares.md)"},
+ {"key":"15e7224c74ef702b","at":"+6","box":"a","what":"A response's history shows a teacher's date and time, for the owner's yes (notes/response-history-times.md)"},
+ {"key":"1a0bcc6dfca3dce1","at":"+46","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
+ {"key":"445e5de967970fb3","at":"+45","box":"a","what":"The inspector names a teacher's result only when there is one, for the owner's yes (notes/inspector-says-who-graded.md)"},
+-- 
+2.43.0
+
+
+From 8cd8a5a984cd71ab82600aa6f2ce630e920a20c4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 14:26:22 +0000
+Subject: [PATCH 03/21] HELD: a student's Learning Profile names the skills it
+ lists
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/planned-skills-are-named.md         | 11 +++++
+ .../teacher/StudentLearningProfileView.jsx    |  7 +++-
+ tests/platform/plannedSkillsAreNamed.test.mjs | 41 +++++++++++++++++++
+ 3 files changed, 57 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/planned-skills-are-named.md
+ create mode 100644 tests/platform/plannedSkillsAreNamed.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/planned-skills-are-named.md b/docs/plans/switch-ledger/notes/planned-skills-are-named.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a523f72a6d336f73e15b266a9c812e0225a48356
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/planned-skills-are-named.md
+@@ -0,0 +1,11 @@
++# A student's Learning Profile names the skills it lists (lane: polish fixes, assignments and Library)
++
++Box **a**: no switch. **HELD: it waits for the owner's yes.** Row 21 of the coordinator's first hour. Students, a student, Learning Profile, "Planned from today's evidence" and "Deliberately held back this week"; the student drawer shows the same part.
++
++**Was:** the code alone, "A2.5A".
++
++**Now:** the code and the name My Math Path gives the same skill. The plan already carried the name.
++
++**What does not change:** which skills are planned, their order, and what a student sees. A skill with no name shows its code, as before.
++
++Held by `tests/platform/plannedSkillsAreNamed.test.mjs`.
+diff --git a/src/components/teacher/StudentLearningProfileView.jsx b/src/components/teacher/StudentLearningProfileView.jsx
+index 3a0eaad1db470e01d8cafa927832cd0353375793..e8d59db3e35bed67f027241d302e64dc714f0152 100644
+--- a/src/components/teacher/StudentLearningProfileView.jsx
++++ b/src/components/teacher/StudentLearningProfileView.jsx
+@@ -105,12 +105,15 @@ const WHY_THIS_LEVEL = Object.freeze({
+   core_expectation_at_stable_band: 'the level the student is steady at now',
+ });
+ 
++/** A skill as My Math Path names it, after its code: "A.5A · Solving linear equations". The plan carries both. */
++const skillName = ({ teksCode, studentLabel }) => [...new Set([teksCode, studentLabel])].filter(Boolean).join(' · ');
++
+ function SessionRow({ session }) {
+   return (
+     <li style={{ padding: '11px 0', borderTop: '1px solid var(--mm-border-soft)', listStyle: 'none' }}>
+       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'baseline' }}>
+         <div style={{ fontWeight: 900, color: 'var(--mm-text-strong)', fontSize: 'calc(14 * var(--mm-px))' }}>
+-          {session.teksCode}
++          {skillName(session)}
+           <span style={{ ...MUTED, fontWeight: 700, marginLeft: 8 }}>{session.purposeLabel}</span>
+         </div>
+         <div style={{ ...MUTED, fontWeight: 700 }}>
+@@ -245,7 +248,7 @@ export default function StudentLearningProfileView({
+           <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 5 }}>
+             {suppressed.slice(0, 8).map((entry) => (
+               <li key={entry.skillId} style={{ ...MUTED, fontSize: 'calc(13 * var(--mm-px))' }}>
+-                <strong style={{ color: 'var(--mm-text-strong)' }}>{entry.teksCode}</strong>
++                <strong style={{ color: 'var(--mm-text-strong)' }}>{skillName(entry)}</strong>
+                 {' — '}
+                 {entry.eligibility.reason === 'cooling_down'
+                   ? `worked recently; back in ${entry.eligibility.daysRemaining} day${entry.eligibility.daysRemaining === 1 ? '' : 's'}`
+diff --git a/tests/platform/plannedSkillsAreNamed.test.mjs b/tests/platform/plannedSkillsAreNamed.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d353353fe84ad979f80ab18566df81ce24c9231d
+--- /dev/null
++++ b/tests/platform/plannedSkillsAreNamed.test.mjs
+@@ -0,0 +1,41 @@
++// THE LEARNING PROFILE NAMES THE SKILLS IT LISTS, NOT ONLY THEIR CODES (Students, a student, Learning Profile; and the
++// student drawer). My Math Path gives the same skills their names; a visitor from another state cannot look codes up.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { createServer } from 'vite';
++import { renderToStaticMarkup } from 'react-dom/server';
++import React from 'react';
++import { flattenEngineRows } from '../../src/platform/path/weeklyPathPlan.js';
++import { describeSkill } from '../../src/platform/path/skillGraph.js';
++
++let server; let View;
++before(async () => {
++  server = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
++  ({ default: View } = await server.ssrLoadModule('/src/components/teacher/StudentLearningProfileView.jsx'));
++});
++after(() => server?.close());
++
++const profile = { skillsWithEvidence: 0, dokProfile: {}, difficultyProfile: {}, baseline: { established: true } };
++// Rows as the planner makes them, so the name is read where the plan keeps it.
++const [row] = flattenEngineRows({ required: [{ skillId: 'teks:A.5A', score: 1 }] });
++const session = { ...row, slot: 1, dok: 2, difficultyBand: 3, context: 'course', purposeLabel: 'Review' };
++const shown = (plan) => renderToStaticMarkup(React.createElement(View, { studentName: 'Sample Student', profile, plan })).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ');
++
++test('a planned skill shows its code and its name', () => {
++  const name = describeSkill('teks:A.5A').studentLabel;
++  assert.ok(name && name !== 'A.5A', 'the skill has a name to show');
++  assert.ok(shown({ sessions: [session] }).includes(`A.5A · ${name}`));
++});
++
++test('so does one held back this week', () => {
++  const text = shown({ sessions: [], suppressed: [{ ...row, eligibility: { reason: 'cooling_down', daysRemaining: 2 } }] });
++  assert.ok(text.includes(`A.5A · ${describeSkill('teks:A.5A').studentLabel}`), text);
++});
++
++test('a skill with no name keeps its code alone, once', () => {
++  for (const studentLabel of [null, undefined, '', 'A.5A']) {
++    const text = shown({ sessions: [{ ...session, studentLabel }] });
++    assert.equal(text.match(/A\.5A/g).length, 1, `${studentLabel}`);
++    assert.doesNotMatch(text, /A\.5A ·/);
++  }
++});
+-- 
+2.43.0
+
+
+From 81c720afaf802a4f79d1f548e49424e7441a3e49 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 14:26:25 +0000
+Subject: [PATCH 04/21] Switch ledger: HELD: a student's Learning Profile names
+ the skills it lists
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../components/teacher/StudentLearningProfileView.jsx.json   | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+index 59f58f37854f561329f3e75df42e4ba35168af24..0c688ec77e81e32b8a8f1176ee18f562904f7f1f 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+@@ -1,8 +1,11 @@
+ [
+ {"key":"015cf093b4fe87e0","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
++{"key":"2dc3ef93e660cc9b","at":"+89","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"},
+ {"key":"3f610fdc575cd388","at":"+201,0","box":"a","what":"The Foundation gaps tile is taken off, since nothing works the number out; the owner's ask, Q460 (notes/foundation-gaps-not-shown.md)"},
+ {"key":"44910f724ff7735e","at":"+81,27","box":"a","what":"Why MathMaster chose a session, said to the teacher (row 321), with no claim of recent work a student has not done, the owner's words, Q442 (notes/review-claims-no-recent-work.md)"},
++{"key":"4ae4e6a3f8c638e2","at":"+81,3","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"},
+ {"key":"4fb52e8fcf8127ed","at":"+206,4","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
+ {"key":"5bb3f04a96451811","at":"+120","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
+-{"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."}
++{"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
++{"key":"f2933d6dd5d6d398","at":"+229","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"}
+ ]
+-- 
+2.43.0
+
+
+From 1c8471acdbaec6ff191fd567529db8010b890b85 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 11:36:28 +0000
+Subject: [PATCH 05/21] HELD: the case review names each kind of question
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/case-review-question-kinds.md       | 13 ++++
+ .../teacher/caseReview/CaseQuestionsTab.jsx   |  5 +-
+ .../teacher/caseReview/questionKind.js        | 71 +++++++++++++++++++
+ .../platform/caseReviewQuestionKinds.test.mjs | 52 ++++++++++++++
+ 4 files changed, 139 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/case-review-question-kinds.md
+ create mode 100644 src/components/teacher/caseReview/questionKind.js
+ create mode 100644 tests/platform/caseReviewQuestionKinds.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/case-review-question-kinds.md b/docs/plans/switch-ledger/notes/case-review-question-kinds.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..74e1c9abfb0b5fca8da0ee7a421dfe29d2cac990
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/case-review-question-kinds.md
+@@ -0,0 +1,13 @@
++# The case review names each kind of question (lane: polish fixes, assignments and Library)
++
++Box **a**: no switch. **HELD: it waits for the owner's yes.** Row 29 of the coordinator's first hour. Students, a student, Open case review, a lesson's questions, and one question's details.
++
++**Was:** the column "Type" said "freeResponse", "multiAnswer".
++
++**Now:** "Typed answer", "Several answers". The names are written out in one small file of the case review: importing the app's own lists added 18 to 31 bytes to the first load.
++
++**What does not change:** the CSV and JSON exports, which keep the stored type; the printed pages, which never named it.
++
++**With GRADES-DETAILS-WORDS** (teacher data lane): no file is shared. That patch has the same names, word for word, in a list for Grades; once it is on `main`, this file can give way to it.
++
++Held by `tests/platform/caseReviewQuestionKinds.test.mjs`.
+diff --git a/src/components/teacher/caseReview/CaseQuestionsTab.jsx b/src/components/teacher/caseReview/CaseQuestionsTab.jsx
+index f34f1cd640aab019fd1d994927a3934e3b26d60f..ae101ef9f92453d14023ebc588115dcc736d741a 100644
+--- a/src/components/teacher/caseReview/CaseQuestionsTab.jsx
++++ b/src/components/teacher/caseReview/CaseQuestionsTab.jsx
+@@ -5,6 +5,7 @@ import { errorPatternForQuestion, isNamedPart } from '../../../platform/caseRevi
+ import { supportLabel } from '../../../../functions/shared/supportCatalog.mjs';
+ import { attemptLimitLabel } from '../../../platform/policies/activityPolicies.js';
+ import { AttemptChips, ConditionTag, EmptyNote, Prov, pct, when } from './CaseReviewParts.jsx';
++import { questionKind } from './questionKind.js';
+ 
+ /*
+  * QUESTION / ATTEMPT EVIDENCE — summary first, then one assignment, then one
+@@ -103,7 +104,7 @@ function AssignmentQuestions({ entry, onDrill }) {
+               <tr key={question.storageIndex} data-clickable="true" data-case-question={question.storageIndex} onClick={() => onDrill({ assignmentId: entry.assignmentId, storageIndex: question.storageIndex })}>
+                 <td><button type="button" className="cr-linkish" onClick={(event) => { event.stopPropagation(); onDrill({ assignmentId: entry.assignmentId, storageIndex: question.storageIndex }); }}>{question.sectionLabel} Q{question.sectionNumber}</button></td>
+                 <td>{question.standards.primary.join(', ') || <span className="cr-note">none in metadata</span>}</td>
+-                <td>{question.questionType}</td>
++                <td>{questionKind(question.questionType)}</td>
+                 <td><AttemptChips attempts={question.attempts} /> <span className="cr-note">of {attemptLimitLabel(question.maxAttempts)}</span></td>
+                 <td><span className="cr-tag" data-kind={OUTCOME_KIND[question.outcome] || ''}>{question.outcomeLabel}</span></td>
+                 <td className="cr-num">{question.finalCredit === null ? '—' : `${question.finalCredit}%`}{question.teacherOverride ? ` → ${question.gradedCredit}% (override)` : ''}</td>
+@@ -134,7 +135,7 @@ function QuestionDetail({ entry, question, studentId, onInspectResponse }) {
+         <div><dt>Section</dt><dd>{question.sectionLabel}</dd></div>
+         <div><dt>Question / family</dt><dd>{question.questionId || '—'}{question.familyId ? ` · family ${question.familyId}` : ''}</dd></div>
+         <div><dt>Standard / skill</dt><dd>{question.standards.primary.join(', ') || 'None in metadata'}{question.standardsSource === 'platform-inferred' ? ' (platform-inferred)' : question.standardsSource === 'attempt-evidence' ? ' (from attempt records)' : ''}</dd></div>
+-        <div><dt>Type</dt><dd>{question.questionType}{question.dok ? ` · DOK ${question.dok}` : ''}</dd></div>
++        <div><dt>Type</dt><dd>{questionKind(question.questionType)}{question.dok ? ` · DOK ${question.dok}` : ''}</dd></div>
+         <div><dt>Attempts allowed</dt><dd>{attemptLimitLabel(question.maxAttempts)}{question.replacements ? ` · ${question.replacements} replacement question${question.replacements === 1 ? '' : 's'}` : ''}</dd></div>
+         <div><dt>Outcome</dt><dd>{question.outcomeLabel}</dd></div>
+         <div><dt>Final credit (student&apos;s attempts)</dt><dd>{question.finalCredit === null ? '—' : `${question.finalCredit}%`}</dd></div>
+diff --git a/src/components/teacher/caseReview/questionKind.js b/src/components/teacher/caseReview/questionKind.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..bee2d67eb0949e2ff707103e7b26b13c8e24c2e5
+--- /dev/null
++++ b/src/components/teacher/caseReview/questionKind.js
+@@ -0,0 +1,71 @@
++/*
++ * A QUESTION'S KIND, AS THE CASE REVIEW SAYS IT. The stored type
++ * ("freeResponse") is a name for programmers. The names are the app's own, most
++ * from questionTypeCatalog.js and toolCatalog.js. They are written out here
++ * because importing those lists into this screen adds to everyone's first load.
++ * A kind nobody named is "Other kind", never its code:
++ * tests/platform/caseReviewQuestionKinds.test.mjs fails until a new one is added.
++ */
++const NAMES = Object.freeze({
++  algebra: 'Equation solving',
++  calculatorTechnique: 'Calculator technique',
++  complexPlaneLab: 'Complex plane lab',
++  constraintFunctionBuilder: 'Build a function',
++  contextInterpretation: 'Interpret a point in context',
++  dataModelingLab: 'Data modeling lab',
++  exponentialLogBridge: 'Exponentials and logarithms',
++  expressionMeaning: 'Meaning of an expression',
++  figureMatch: 'Match figures',
++  fraction: 'Fraction answer',
++  freeResponse: 'Typed answer',
++  functionCharacteristics: 'Graph and describe a function',
++  functionGraph: 'Draw a graph',
++  functionInvestigation: 'Function investigation',
++  functionInvestigation2: 'Function investigation',
++  functionOperationsLab: 'Function operations',
++  graphAnalysis: 'Analyze a graph',
++  graphChoicePreview: 'Choose a graph',
++  graphComparison: 'Compare graphs',
++  graphScenarioMatch: 'Match graphs to scenarios',
++  graphStory: 'Write a graph story',
++  graphing: 'Read a graph',
++  graphing2: 'Graphing',
++  intervalNumberLine: 'Number line and intervals',
++  inverseCompositionLab: 'Inverses and composition',
++  linearTableWorkbench: 'Linear table',
++  literal: 'Literal equation',
++  matrixLab: 'Matrix lab',
++  modelingLab: 'Modeling lab',
++  multiAnswer: 'Several answers',
++  multipleChoice: 'Multiple choice',
++  numberLine: 'Number line choice',
++  numeric: 'Number answer',
++  openSortBoard: 'Sorting',
++  orderedPair: 'Ordered pair',
++  parabolaGeometryLab: 'Parabola geometry lab',
++  polynomialWorkshop: 'Polynomial workshop',
++  radicalWorkshop: 'Radical workshop',
++  regressionCalculator: 'Regression calculator',
++  relationMapping: 'Mapping diagram',
++  relationshipModel: 'Model a relationship',
++  representationBridge: 'Multiple representations',
++  representationMatch: 'Match representations',
++  responseFormats: 'Answer formats',
++  sequenceExplorer: 'Sequence explorer',
++  shortAnswer: 'Short answer',
++  signSolutionAnalyzer: 'Signs and solutions',
++  solutionReview2: 'Solution review',
++  stepAlgebra: 'Step-by-step solving',
++  stepAlgebra2: 'Step-by-step solving',
++  system: 'System of equations',
++  systemsWorkspace: 'Systems workspace',
++  table: 'Table completion',
++  text: 'Typed answer',
++  transformationsLab: 'Transformations lab',
++});
++
++export const questionKind = (type) => {
++  const kind = String(type ?? '').trim();
++  if (!kind || kind === 'question') return 'Question';
++  return Object.hasOwn(NAMES, kind) ? NAMES[kind] : 'Other kind';
++};
+diff --git a/tests/platform/caseReviewQuestionKinds.test.mjs b/tests/platform/caseReviewQuestionKinds.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..70556fe1059ad2b0f031b7d243416eacb9ff476d
+--- /dev/null
++++ b/tests/platform/caseReviewQuestionKinds.test.mjs
+@@ -0,0 +1,52 @@
++/*
++ * THE CASE REVIEW NAMES EACH KIND OF QUESTION. Its table of a lesson's
++ * questions said "freeResponse" on every line, in a file a teacher takes to a
++ * meeting with a family.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { SUPPORTED_QUESTION_TYPES } from '../../src/assignmentBlueprint.js';
++import { QUESTION_TYPE_CATALOG } from '../../src/platform/contract/questionTypeCatalog.js';
++import { TOOL_CATALOG_IDS } from '../../src/tools/toolCatalog.js';
++import { caseQuestionsCsv, caseReviewJson } from '../../src/platform/caseReview/caseReviewExport.js';
++import { questionKind } from '../../src/components/teacher/caseReview/questionKind.js';
++
++// Kinds no list above names: one behind a switch, and older ones a stored question can still carry.
++const ALSO = ['calculatorTechnique', 'freeResponse', 'multipleChoice', 'numeric', 'text', 'shortAnswer'];
++const KINDS = [...new Set([...SUPPORTED_QUESTION_TYPES, ...Object.keys(QUESTION_TYPE_CATALOG), ...TOOL_CATALOG_IDS, ...ALSO])];
++
++test('every kind the app can store has a name, and none is its code', () => {
++  assert.ok(KINDS.length >= 55, `${KINDS.length} kinds were read from the app's lists`);
++  for (const kind of KINDS) {
++    const name = questionKind(kind);
++    assert.notEqual(name, 'Other kind', `${kind} has no name`);
++    assert.notEqual(name, kind);
++    assert.match(name, /^[A-Z]/, `${kind} reads "${name}"`);
++    assert.doesNotMatch(name, /[a-z][A-Z]|\d|Analys/, `${kind} reads "${name}"`);
++  }
++  assert.equal(questionKind('freeResponse'), 'Typed answer');
++});
++
++test('a kind nobody named never shows its code, and none at all is a question', () => {
++  for (const kind of ['someNewTool3', 'constructor', '__proto__']) assert.equal(questionKind(kind), 'Other kind');
++  for (const none of ['', null, undefined, ' ', 'question']) assert.equal(questionKind(none), 'Question');
++});
++
++test('both places that show the kind show its name', () => {
++  const source = readFileSync(new URL('../../src/components/teacher/caseReview/CaseQuestionsTab.jsx', import.meta.url), 'utf8');
++  assert.equal(source.match(/questionKind\(question\.questionType\)/g)?.length, 2);
++  assert.doesNotMatch(source, /[{>]question\.questionType\}/);
++});
++
++test('the names are written out, so that the case review pulls no other list into the first load', () => {
++  assert.doesNotMatch(readFileSync(new URL('../../src/components/teacher/caseReview/questionKind.js', import.meta.url), 'utf8'), /^import|import\(/m);
++});
++
++test('the downloads keep the stored kind, for whoever reads the data', () => {
++  const model = { questions: [{ title: 'Lines', questionType: 'freeResponse', attempts: [] }] };
++  for (const file of [caseQuestionsCsv(model), caseReviewJson(model)]) {
++    assert.match(file, /freeResponse/);
++    assert.doesNotMatch(file, /Typed answer/);
++  }
++});
+-- 
+2.43.0
+
+
+From 80d65d03c8deb6093b6ef2feaeb02c167f9000bb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 11:36:31 +0000
+Subject: [PATCH 06/21] Switch ledger: HELD: the case review names each kind of
+ question
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../components/teacher/caseReview/CaseQuestionsTab.jsx.json  | 5 +++++
+ .../src/components/teacher/caseReview/questionKind.js.json   | 3 +++
+ 2 files changed, 8 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/CaseQuestionsTab.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/questionKind.js.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseQuestionsTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseQuestionsTab.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..61927af314e352071f8b527b4ff872323690427b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseQuestionsTab.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"69b9caeaf1f29559","at":"+8","box":"a","what":"A question's kind in words, for the owner's yes (notes/case-review-question-kinds.md)"},
++{"key":"abc27b9512f572e4","at":"+107","box":"a","what":"A question's kind in words, for the owner's yes (notes/case-review-question-kinds.md)"},
++{"key":"d1df38e275dea9b2","at":"+138","box":"a","what":"A question's kind in words, for the owner's yes (notes/case-review-question-kinds.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/questionKind.js.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/questionKind.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4d1136b486773f15d7e73c9505e1f14759cc2ad1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/questionKind.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2c703e0ca0b286fa","at":"+1,71 (added)","box":"a","what":"A question's kind in words, for the owner's yes (notes/case-review-question-kinds.md)"}
++]
+-- 
+2.43.0
+
+
+From 7dda91a9bff917157f74208622bba97ede499dad Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:00:28 +0000
+Subject: [PATCH 07/21] The Library's filters say which one is on
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/library-filters-said.md             | 11 +++
+ src/AssignmentLibraryBase.jsx                 | 22 +++---
+ tests/platform/libraryFiltersSaid.test.mjs    | 67 +++++++++++++++++++
+ 3 files changed, 92 insertions(+), 8 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/library-filters-said.md
+ create mode 100644 tests/platform/libraryFiltersSaid.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/library-filters-said.md b/docs/plans/switch-ledger/notes/library-filters-said.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..865e8ad7a7c68ef4973e4d53a1c5d6fe0536bd37
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/library-filters-said.md
+@@ -0,0 +1,11 @@
++# The Library's filters say which one is on (lane: polish fixes, assignments and Library)
++
++Box **a**: no switch. Nothing looks different; what a screen reader hears does. Findings F55 and P55 of the accessibility review.
++
++**What was wrong:** the chosen filter (Today, Upcoming, …) was told by colour alone, nothing was said when the list changed, and a folder with none inside had a button "·" that did nothing and had no other name.
++
++**What changes:** each filter says whether it is on. The number of lessons ("7 lessons") is said when a filter, a folder or the search changes the list. The "·" is a mark, not a button, so the Tab key passes it.
++
++**What does not:** the look, the filters themselves, a folder that has folders inside.
++
++Held by `tests/platform/libraryFiltersSaid.test.mjs`.
+diff --git a/src/AssignmentLibraryBase.jsx b/src/AssignmentLibraryBase.jsx
+index 0b6a8bbd99de5e66650adc34e45b4b1328d0f576..11d5eb6976926fc8553308651e81fc8029d05182 100644
+--- a/src/AssignmentLibraryBase.jsx
++++ b/src/AssignmentLibraryBase.jsx
+@@ -76,14 +76,17 @@ function FolderRow({
+           border: isDragOver ? '2px dashed #188038' : '2px solid transparent',
+         }}
+       >
+-        <button
+-          type="button"
+-          onClick={() => children.length && onToggleExpanded(path)}
+-          aria-label={children.length ? `${expanded ? 'Collapse' : 'Expand'} ${getFolderLabel(path)}` : undefined}
+-          style={{ width: 22, minHeight: 24, border: 0, background: 'transparent', color: 'var(--mm-text-muted)', cursor: children.length ? 'pointer' : 'default', padding: 0 }}
+-        >
+-          {children.length ? (expanded ? '⌄' : '›') : '·'}
+-        </button>
++        {/* A folder with none inside has nothing to open: a mark, not a button. */}
++        {children.length ? (
++          <button
++            type="button"
++            onClick={() => onToggleExpanded(path)}
++            aria-label={`${expanded ? 'Collapse' : 'Expand'} ${getFolderLabel(path)}`}
++            style={{ width: 22, minHeight: 24, border: 0, background: 'transparent', color: 'var(--mm-text-muted)', cursor: 'pointer', padding: 0 }}
++          >
++            {expanded ? '⌄' : '›'}
++          </button>
++        ) : <span aria-hidden="true" style={{ width: 22, minHeight: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--mm-text-muted)', fontFamily: 'Arial', fontSize: 'calc(13.3333 * var(--mm-px))', lineHeight: 'normal' }}>·</span>}
+         <button
+           type="button"
+           onClick={() => onSelect(path)}
+@@ -306,6 +309,7 @@ export default function AssignmentLibrary({
+           <button
+             type="button"
+             key={view.id}
++            aria-pressed={smartView === view.id}
+             onClick={() => setSmartView((current) => (current === view.id ? '' : view.id))}
+             style={{
+               padding: '7px 12px',
+@@ -368,6 +372,8 @@ export default function AssignmentLibrary({
+         </div>}
+ 
+         <div style={{ flex: '1 1 320px', minWidth: '260px' }}>
++          {/* The new length, said when a filter, a folder or the search changes the list. */}
++          <span className="mm-sr-only" role="status">{filteredAssignments.length === 1 ? '1 lesson' : `${filteredAssignments.length} lessons`}</span>
+           {filteredAssignments.length === 0 && <p style={{ color: 'var(--mm-text-subtle)' }}>No assignments match this filter.</p>}
+           {filteredAssignments.map((assignment) => {
+             const lifecycle = getAssignmentLifecycle(assignment, nowValue);
+diff --git a/tests/platform/libraryFiltersSaid.test.mjs b/tests/platform/libraryFiltersSaid.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a2f0dfca5dfaecbec835a75a96c27036b7b81efb
+--- /dev/null
++++ b/tests/platform/libraryFiltersSaid.test.mjs
+@@ -0,0 +1,67 @@
++/*
++ * THE LIBRARY SAYS WHICH FILTER IS ON, AND HOW MANY LESSONS IT LEAVES.
++ *
++ * The chosen filter was told by colour alone, nothing was said when the list
++ * changed, and a folder with none inside had a button "·" that did nothing.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++import { SMART_VIEWS } from '../../src/assignmentSmartViews.js';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let Library;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Library = (await loader.ssrLoadModule('/src/AssignmentLibraryBase.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(() => loader?.close());
++
++const textOf = (node) => (Array.isArray(node) ? node.map(textOf).join('') : node == null || typeof node === 'boolean' ? '' : typeof node === 'object' ? textOf(node.props?.children) : String(node));
++const open = () => mount(Library, {
++  assignments: [{ id: 'a1', title: 'One', folder: 'Algebra I', schemaVersion: 5 }, { id: 'a2', title: 'Two', folder: '', schemaVersion: 5, archived: true }, { id: 'a3', title: 'Three', folder: '', schemaVersion: 5 }],
++  folderPaths: ['Algebra I', 'Algebra I/Module 1', 'Algebra II'], onNavigateToAssignments() {}, onAssignAssignment() {}, onMoveAssignment() {}, onCreateFolder() {}, onRenameFolder() {}, onDeleteFolder() {},
++  nowValue: Date.parse('2026-12-23T15:00:00.000Z'),
++});
++const button = (view, label) => findElement(view.output, (node) => node.type === 'button' && textOf(node) === label);
++const pressed = (view) => SMART_VIEWS.map(({ label }) => button(view, label).props['aria-pressed']);
++const said = (view) => { const status = findElement(view.output, (node) => node.props?.role === 'status'); assert.equal(status.props.className, 'mm-sr-only'); return textOf(status); };
++
++test('a filter says whether it is on, to a screen reader too', () => {
++  const view = open();
++  assert.deepEqual(pressed(view), SMART_VIEWS.map(() => false));
++  const last = SMART_VIEWS.at(-1);
++  button(view, last.label).props.onClick();
++  assert.deepEqual(pressed(view), SMART_VIEWS.map(({ id }) => id === last.id));
++  button(view, last.label).props.onClick();
++  assert.deepEqual(pressed(view), SMART_VIEWS.map(() => false));
++});
++
++test('the number of lessons is said again when a filter, a folder or the search changes the list', () => {
++  const view = open();
++  const shown = () => Number(textOf(findElement(view.output, (node) => node.type === 'button' && /^View \d+ in Assignments/.test(textOf(node)))).match(/\d+/)[0]);
++  const words = () => (shown() === 1 ? '1 lesson' : `${shown()} lessons`);
++  const heard = [said(view)];
++  assert.equal(said(view), words());
++  button(view, 'Archived').props.onClick();
++  heard.push(said(view)); assert.equal(said(view), words());
++  button(view, 'Archived').props.onClick();
++  findElement(view.output, (node) => node.type === 'input').props.onChange({ target: { value: 'nothing has this name' } });
++  heard.push(said(view));
++  assert.equal(heard[1], '1 lesson');
++  assert.equal(heard[2], '0 lessons');
++  assert.notEqual(heard[0], heard[1]);
++});
++
++test('only a folder with folders inside has a button to open it; the other has a mark no one can press or hear', () => {
++  const view = open();
++  const Row = findElement(view.output, (node) => typeof node.type === 'function' && node.props.path === 'Algebra II').type;
++  const row = (path) => mount(Row, { ...findElement(view.output, (node) => node.type === Row).props, path }).output;
++  assert.equal(findElement(row('Algebra I'), (node) => node.type === 'button').props['aria-label'], 'Expand Algebra I');
++  assert.equal(button({ output: row('Algebra II') }, '·'), null);
++  const mark = findElement(row('Algebra II'), (node) => node.type === 'span' && textOf(node) === '·');
++  assert.equal(mark.props['aria-hidden'], 'true');
++});
+-- 
+2.43.0
+
+
+From e5286af697d578a1f36071f72b1d1f529b321cc6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:00:29 +0000
+Subject: [PATCH 08/21] Switch ledger: The Library's filters say which one is
+ on
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
+index 6d0d962f7fa12fa5a346511a003f7e6e7697fc8a..ce3f7fc5692e44ec603b42dd1990d3e4422a5819 100644
+--- a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
+@@ -3,10 +3,13 @@
+ {"key":"2d5b02ccd7e6c539","at":"+17","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"311700ae13d836d9","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"59089effa6539e69","at":"+153,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
++{"key":"6efd27634841fec0","at":"+303","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
+ {"key":"a330c0af5034ab6e","at":"+283,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"ab08e0da46a6e74e","at":"+290,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"c08e7d44464a5750","at":"+420,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"cc1d7cd4c599a8d8","at":"+418","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"cd397275125d6c01","at":"+157,4","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
++{"key":"d2aec5cf048a5b8f","at":"+78,11","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
++{"key":"d491e603cbf4c0d0","at":"+366,2","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
+ {"key":"f7322c1a9a5b5099","at":"+280,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"}
+ ]
+-- 
+2.43.0
+
+
+From 813a68221ca769769adddaf7f287cf2dbf31a650 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:27:36 +0000
+Subject: [PATCH 09/21] A blocked clipboard is said in a teacher's words
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/clipboard-refused-in-words.md       | 11 +++
+ src/AssignmentQuestionEditor.jsx              |  3 +-
+ src/AssignmentQuestionEditorBase.jsx          | 11 +--
+ .../IncompleteAssignmentRepairCenter.jsx      |  7 +-
+ src/platform/contract/externalAiJson.js       | 11 +++
+ .../platform/clipboardRefusedInWords.test.mjs | 80 +++++++++++++++++++
+ 6 files changed, 114 insertions(+), 9 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/clipboard-refused-in-words.md
+ create mode 100644 tests/platform/clipboardRefusedInWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/clipboard-refused-in-words.md b/docs/plans/switch-ledger/notes/clipboard-refused-in-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..ab72e782f783e2cf16cf36251de0896de7180b69
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/clipboard-refused-in-words.md
+@@ -0,0 +1,11 @@
++# A blocked clipboard is said in a teacher's words (lane: polish fixes, assignments and Library)
++
++Box **a**: no switch. Words a teacher sees in the question editor and in both Repair Centers, only when the browser refuses the clipboard.
++
++**Was:** "Failed to execute 'readText' on 'Clipboard': Read permission denied."
++
++**Now:** "Your browser blocked the clipboard, so nothing was copied or pasted. Allow the clipboard for this site in your browser, then press the button again."
++
++**What does not change:** any other failure is said as before.
++
++Held by `tests/platform/clipboardRefusedInWords.test.mjs`.
+diff --git a/src/AssignmentQuestionEditor.jsx b/src/AssignmentQuestionEditor.jsx
+index 6d0fa77559a423f7e65ec9cc9bb73059e7f14ace..79e1c9712172befd1db0cff494a4372266ec1eaa 100644
+--- a/src/AssignmentQuestionEditor.jsx
++++ b/src/AssignmentQuestionEditor.jsx
+@@ -1,5 +1,6 @@
+ import { useEffect, useMemo, useRef, useState } from 'react';
+ import { createPortal } from 'react-dom';
++import { sayClipboardRefused } from './platform/contract/externalAiJson.js';
+ import AssignmentQuestionEditorBase from './AssignmentQuestionEditorBase.jsx';
+ import { getStoredAssignmentQuestions, storedAssignmentToV5 } from './platform/contract/storedAssignmentV5.js';
+ import { flattenV5Sections } from './platform/contract/assignmentSchemaV5.js';
+@@ -55,7 +56,7 @@ const clipboardWrite = async (text) => {
+   if (!navigator.clipboard?.writeText) {
+     throw new Error('This browser cannot copy the AI Fix Package automatically. Allow clipboard access or use the installed app.');
+   }
+-  await navigator.clipboard.writeText(text);
++  await navigator.clipboard.writeText(text).catch(sayClipboardRefused);
+ };
+ 
+ /**
+diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
+index 25242a4bf7e2db9fe641ae678793b2970d43abad..ca7e81937f3cd0d812fcae8d7d1c7e5bf0bd2b88 100644
+--- a/src/AssignmentQuestionEditorBase.jsx
++++ b/src/AssignmentQuestionEditorBase.jsx
+@@ -36,6 +36,7 @@ import useQuestionPreflightFindings from './components/teacher/useQuestionPrefli
+ import { PreflightFindingsState, QuestionPreflightFindings } from './components/teacher/PreflightFindings.jsx';
+ import { keepRevealedWhileFindingsLand } from './components/teacher/keepRevealedWhileFindingsLand.js';
+ import { analyzeResponseEntryRepair } from './platform/assignment/liveQuestionCorrection.js';
++import { sayClipboardRefused } from './platform/contract/externalAiJson.js';
+ import { parseSafeLiveRepairPack, prepareSafeLiveRepairPack } from './platform/assignment/liveRepairPack.js';
+ import { normalizeQuestionWeight, questionWeightShares } from './platform/grading/questionWeights.js';
+ import { suggestedQuestionWeight } from './platform/grading/questionWeightSuggestion.js';
+@@ -165,7 +166,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+       if (!navigator.clipboard?.writeText) {
+         throw new Error('This browser cannot copy the AI Weight Review automatically. Use a browser with clipboard permission.');
+       }
+-      await navigator.clipboard.writeText(request);
++      await navigator.clipboard.writeText(request).catch(sayClipboardRefused);
+       toastSuccess?.(
+         'AI Weight Review copied',
+         'Paste it into ChatGPT, Claude, Gemini, or another AI. Copy only the JSON it returns, then come back and choose Paste AI Weight Review.',
+@@ -184,7 +185,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+       if (!navigator.clipboard?.readText) {
+         throw new Error('This browser cannot read the clipboard automatically. Allow clipboard access, then try again.');
+       }
+-      const raw = await navigator.clipboard.readText();
++      const raw = await navigator.clipboard.readText().catch(sayClipboardRefused);
+       const pack = parseAssignmentWeightReviewPack(raw);
+       const prepared = prepareAssignmentWeightReviewPack({
+         pack,
+@@ -377,7 +378,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+       if (!navigator.clipboard?.writeText) {
+         throw new Error('This browser cannot copy the repair request automatically. Use a browser with clipboard permission or open MathMaster in the installed app.');
+       }
+-      await navigator.clipboard.writeText(request);
++      await navigator.clipboard.writeText(request).catch(sayClipboardRefused);
+       toastSuccess?.(
+         'AI repair request copied',
+         'Paste it into ChatGPT, Claude, or Gemini. Copy the replacement question it returns, then come back and choose Paste AI Replacement.',
+@@ -477,7 +478,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+       if (!navigator.clipboard?.readText) {
+         throw new Error('This browser cannot read the clipboard automatically. Allow clipboard access, then try again.');
+       }
+-      const text = await navigator.clipboard.readText();
++      const text = await navigator.clipboard.readText().catch(sayClipboardRefused);
+       await acceptRepairReplacement(parseQuestionRepairResponse(text));
+     } catch (repairError) {
+       setError(repairError.message);
+@@ -496,7 +497,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+       if (!navigator.clipboard?.writeText) {
+         throw new Error('This browser cannot copy the repair request automatically. Use a browser with clipboard permission.');
+       }
+-      await navigator.clipboard.writeText(request);
++      await navigator.clipboard.writeText(request).catch(sayClipboardRefused);
+       toastSuccess?.(
+         'Repair request copied',
+         'Paste it into ChatGPT, Claude, Gemini, or another AI. Save only the JSON object it returns as a .json file, then choose Upload the AI’s repair.',
+diff --git a/src/components/teacher/IncompleteAssignmentRepairCenter.jsx b/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
+index 12a2a188c42296ec1ad8099a43c491a780710a80..8a488d62ef7709f9897da0086cc91e0615907516 100644
+--- a/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
++++ b/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
+@@ -1,5 +1,6 @@
+ import React, { useMemo, useState } from 'react';
+ import { buildQuestionBatchRepairRequest, parseQuestionBatchRepairResponse } from '../../platform/contract/questionBatchRepairPacket.js';
++import { sayClipboardRefused } from '../../platform/contract/externalAiJson.js';
+ import { buildAssignmentRepairCenterModel } from '../../platform/preflight/assignmentRepairCenterModel.js';
+ import { buildAssignmentV5PreflightModel } from '../../platform/preflight/assignmentV5PreflightModel.js';
+ import { teacherFlagNeedsReview } from '../../platform/preflight/assignmentAuthoringState.js';
+@@ -217,7 +218,7 @@ export default function IncompleteAssignmentRepairCenter({
+     if (!focusedRow?.question) return;
+     try {
+       if (!navigator.clipboard?.writeText) throw new Error('Clipboard copy is unavailable in this browser.');
+-      await navigator.clipboard.writeText(JSON.stringify(focusedRow.question, null, 2));
++      await navigator.clipboard.writeText(JSON.stringify(focusedRow.question, null, 2)).catch(sayClipboardRefused);
+       setMessage(`Question ${focusedRow.questionNumber} JSON copied. Its questionId must stay exactly "${focusedRow.questionId}" in the repair.`);
+     } catch (error) {
+       setMessage(error.message);
+@@ -238,7 +239,7 @@ export default function IncompleteAssignmentRepairCenter({
+         assignmentId: draftAssignmentId,
+         baseRevision: revision,
+       });
+-      await navigator.clipboard.writeText(request);
++      await navigator.clipboard.writeText(request).catch(sayClipboardRefused);
+       setMessage(`${validSelectedQuestionIds.length} selected question${validSelectedQuestionIds.length === 1 ? '' : 's'} copied as a compact repair request. The rest of the assignment was not included.`);
+     } catch (error) {
+       setMessage(error.message);
+@@ -364,7 +365,7 @@ export default function IncompleteAssignmentRepairCenter({
+         diagnostic: finding,
+         platformIssue,
+       });
+-      await navigator.clipboard.writeText(JSON.stringify(fixture, null, 2));
++      await navigator.clipboard.writeText(JSON.stringify(fixture, null, 2)).catch(sayClipboardRefused);
+       setMessage(`Platform bug handoff copied for ${fixture.issue.componentId || 'the affected tool'}. Do not rewrite the question: the authored content is correct and the defect is in MathMaster.`);
+     } catch (copyError) {
+       setMessage(copyError?.message || 'That platform bug handoff could not be copied.');
+diff --git a/src/platform/contract/externalAiJson.js b/src/platform/contract/externalAiJson.js
+index b44d80513e46554b6b6e70dcc9c7ebe0b18857ab..c46418af42b9a75c5f4c3d58e54f87234a8fc596 100644
+--- a/src/platform/contract/externalAiJson.js
++++ b/src/platform/contract/externalAiJson.js
+@@ -122,4 +122,15 @@ export const parseExternalAiJson = (raw) => {
+   return parsed;
+ };
+ 
++/**
++ * What a teacher reads when the browser refuses the clipboard, in place of the
++ * browser's own words ("Failed to execute 'readText' on 'Clipboard': ...").
++ * For the end of a clipboard call: `.catch(sayClipboardRefused)`. Any other
++ * failure passes through as it is.
++ */
++export const sayClipboardRefused = (error) => {
++  if (error?.name !== 'NotAllowedError') throw error;
++  throw new Error('Your browser blocked the clipboard, so nothing was copied or pasted. Allow the clipboard for this site in your browser, then press the button again.');
++};
++
+ export default parseExternalAiJson;
+diff --git a/tests/platform/clipboardRefusedInWords.test.mjs b/tests/platform/clipboardRefusedInWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7622f3495f8d0c5bdfbc5dea43c8877c39d35950
+--- /dev/null
++++ b/tests/platform/clipboardRefusedInWords.test.mjs
+@@ -0,0 +1,80 @@
++/*
++ * A BLOCKED CLIPBOARD IS SAID IN A TEACHER'S WORDS.
++ *
++ * The question editor and both Repair Centers showed the browser's own error:
++ * "Failed to execute 'readText' on 'Clipboard': Read permission denied."
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++
++import { sayClipboardRefused } from '../../src/platform/contract/externalAiJson.js';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++const SAID = 'Your browser blocked the clipboard, so nothing was copied or pasted. Allow the clipboard for this site in your browser, then press the button again.';
++const refusal = () => Object.assign(new Error("Failed to execute 'readText' on 'Clipboard': Read permission denied."), { name: 'NotAllowedError' });
++
++let loader;
++let mount;
++let Screen;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Screen = (await loader.ssrLoadModule('/src/AssignmentQuestionEditorBase.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(() => loader?.close());
++
++const textOf = (node) => {
++  if (node == null || typeof node === 'boolean') return '';
++  if (Array.isArray(node)) return node.map(textOf).join('');
++  return typeof node === 'object' ? textOf(node.props?.children) : String(node);
++};
++
++const LESSON = { id: 'lesson', schemaVersion: 5, title: 'Quiz', courseId: 'algebra1', sections: [{ id: 'quiz', role: 'quiz', title: 'Quiz', questions: [{ questionId: 'q1', type: 'multiAnswer', prompt: 'Solve 2x = 6.', answerFields: [{ id: 'x', label: 'x', answer: '3', inputProfile: 'number' }], solution: 'Divide.', primaryTEKS: 'A.5A', dok: 1 }] }] };
++
++const readAfter = async (label, { live = false } = {}) => {
++  const before = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
++  const refuse = async () => { throw refusal(); };
++  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { clipboard: { readText: refuse, writeText: refuse } } });
++  globalThis.window = { alert() {}, confirm: () => true };
++  try {
++    const view = mount(Screen, { assignment: LESSON, hasLiveProtection: live, onSave() {}, onClose() {} });
++    const press = async (name) => {
++      const button = findElement(view.output, (node) => node.type === 'button' && textOf(node).trim() === name);
++      assert.ok(button, `there is a button "${name}"`);
++      await button.props.onClick();
++      await new Promise((resolve) => { setTimeout(resolve, 5); });
++    };
++    if (/Replacement|Repair Request/.test(label)) {
++      await press('Repair / Rewrite with AI');
++      findElement(view.output, (node) => node.type === 'textarea').props.onChange({ target: { value: 'Use other numbers.' } });
++    }
++    await press(label);
++    return textOf(view.output);
++  } finally {
++    Object.defineProperty(globalThis, 'navigator', before);
++    delete globalThis.window;
++  }
++};
++
++for (const [label, options] of [['Paste AI Replacement'], ['Copy AI Repair Request'], ['Paste AI Weight Review'], ['Copy AI Weight Review'], ['Copy Safe Repair Pack Prompt', { live: true }]]) {
++  test(`${label}: the refusal is said in plain words`, async () => {
++    const said = await readAfter(label, options);
++    assert.ok(said.includes(SAID), said.slice(-300));
++    assert.doesNotMatch(said, /Failed to execute/);
++  });
++}
++
++test('only a refusal is reworded; any other failure is passed on as it is', () => {
++  assert.throws(() => sayClipboardRefused(refusal()), { message: SAID });
++  const other = new Error('The question has no id.');
++  assert.throws(() => sayClipboardRefused(other), (thrown) => thrown === other);
++});
++
++test('every clipboard call on the three repair screens ends in it', () => {
++  for (const [file, calls] of [['AssignmentQuestionEditorBase.jsx', 5], ['AssignmentQuestionEditor.jsx', 1], ['components/teacher/IncompleteAssignmentRepairCenter.jsx', 3]]) {
++    const lines = fs.readFileSync(new URL(`../../src/${file}`, import.meta.url), 'utf8').split('\n').filter((line) => /await navigator\.clipboard\./.test(line));
++    assert.equal(lines.length, calls, file);
++    for (const line of lines) assert.match(line, /\.catch\(sayClipboardRefused\);$/, `${file}: ${line.trim()}`);
++  }
++});
+-- 
+2.43.0
+
+
+From 8476e32578e9336adb98b411c080d4e9974ff1c9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:27:37 +0000
+Subject: [PATCH 10/21] Switch ledger: A blocked clipboard is said in a
+ teacher's words
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../switch-ledger/src/AssignmentQuestionEditor.jsx.json     | 2 ++
+ .../switch-ledger/src/AssignmentQuestionEditorBase.jsx.json | 6 ++++++
+ .../teacher/IncompleteAssignmentRepairCenter.jsx.json       | 6 +++++-
+ .../src/platform/contract/externalAiJson.js.json            | 3 +++
+ 4 files changed, 16 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/platform/contract/externalAiJson.js.json
+
+diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json
+index 197b9eef48fe2c447dffb2f280818f439a5ad4f2..a922241f1e02d0e6384fc8f2923ff395ff84dfff 100644
+--- a/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"12b63ffaa4b0f5fe","at":"+3","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
++{"key":"bb6beb11b188b42a","at":"+59","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"df64a0c1b2549179","at":"+436","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+index 3f4dee636d9e8335add790f683413d375761588a..6c738eaa18034cb0b37e783349f6cc9a50c15721 100644
+--- a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+@@ -5,17 +5,23 @@
+ {"key":"2955e6cf3981e233","at":"+81,9","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"},
+ {"key":"337366abfe76be93","at":"+6","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"58f694a6d5520b61","at":"+693","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
++{"key":"5dd78e92b9834e04","at":"+172","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"699b6e77dbd308e2","at":"+711","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"795ecceada8f7454","at":"+488","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"7e5923ac2441f298","at":"+752,4","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"},
+ {"key":"85287918996a2898","at":"+402,2","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"8e747e4a3eb2bfbe","at":"+300","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"},
+ {"key":"9030009541eb4f8a","at":"+480","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
++{"key":"9464c3fb9e35a033","at":"+464","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"9a3d19a2c3070142","at":"+329","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
++{"key":"aa8339efe7b90b3c","at":"+153","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
++{"key":"aa8339efe7b90b3c#2","at":"+365","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
++{"key":"aa8339efe7b90b3c#3","at":"+483","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"b65686c63f179e48","at":"+666","box":"a","what":"The editor's first line says how many questions, once, for the owner's yes (notes/editor-counts-questions.md)"},
+ {"key":"b78077f72b462d43","at":"+709","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"bdebead9b9889926","at":"+31","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+ {"key":"be34d4eeafa02785","at":"+906","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
++{"key":"c1d5e878c5f1397c","at":"+38","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"cbe9d0ac10593ad0","at":"+695","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"f5eb98d29776918b","at":"+101,6","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
+index 81a9214bed5510a64ef459520568213ce738545e..edca6752ceab7691fbea148ba5878b300c488169 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"588c46adde411607","at":"+98","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."}
++{"key":"47a2ec487994fdae","at":"+368","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
++{"key":"588c46adde411607","at":"+98","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"68b1585404e4ff25","at":"+242","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
++{"key":"ea0cde69ac7d75d3","at":"+221","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
++{"key":"ef03d1c78b3170b2","at":"+3","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/externalAiJson.js.json b/docs/plans/switch-ledger/src/platform/contract/externalAiJson.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7be4966bbc338206445468e7db2d0ccc9418b701
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/contract/externalAiJson.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f0a0306bda192bad","at":"+125,11","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"}
++]
+-- 
+2.43.0
+
+
+From 2db09d42274ea83c0d1c08ac66d42b48311e1d23 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 19:00:12 +0000
+Subject: [PATCH 11/21] The Repair Centers say which question a reply changes,
+ and what
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/repair-says-what-changed.md         |  13 ++
+ src/AssignmentQuestionEditor.jsx              |  12 +-
+ .../IncompleteAssignmentRepairCenter.jsx      |  14 +-
+ .../preflight/questionRepairImport.js         |  55 +++++++
+ tests/platform/repairChangeWords.test.mjs     | 139 ++++++++++++++++++
+ 5 files changed, 223 insertions(+), 10 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/repair-says-what-changed.md
+ create mode 100644 tests/platform/repairChangeWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/repair-says-what-changed.md b/docs/plans/switch-ledger/notes/repair-says-what-changed.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..189340c32ffec5bb0d97a9addbf25d81b01b306f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/repair-says-what-changed.md
+@@ -0,0 +1,13 @@
++# The Repair Centers say which question a reply changes, and what (lane: polish fixes, assignments and Library)
++
++Box **a**: no switch. Words a teacher sees after a checked AI reply, in the question editor's Repair Center and in an unfinished upload's.
++
++**Was:** "Question ID q1", then "4 changed fields · activityRole · prompt · sectionId · sectionTitle", the names twice. The question had new words only, and stayed in its section.
++
++**Now:** "Question 1", then "Changes the question's words." The unfinished upload's list says "Question 2 · the answer" over its Before and After, and "(nothing)" where it said "undefined". A teacher's flag names the question by its number too.
++
++**What does not change:** what a reply may change, the checks, Apply. A reply that leaves out where the question sits is no longer listed as a change of place, because the question stays in its section.
++
++**Added after audit three (23 December):** changed mathematics, a table or a list of choices is named as that, and any field with no name of its own is "other parts of the question", never "other settings". A question with a role of its own ("practice" in a Quiz) that goes back to its section's rules is said to change "the part of the lesson it is in"; before, the line said "Changes nothing".
++
++Held by `tests/platform/repairChangeWords.test.mjs`.
+diff --git a/src/AssignmentQuestionEditor.jsx b/src/AssignmentQuestionEditor.jsx
+index 79e1c9712172befd1db0cff494a4372266ec1eaa..5834190917b775cc492e14964e43f09a250d8147 100644
+--- a/src/AssignmentQuestionEditor.jsx
++++ b/src/AssignmentQuestionEditor.jsx
+@@ -11,6 +11,8 @@ import {
+ } from './platform/preflight/assignmentQuestionReviewStore.js';
+ import {
+   commitStagedQuestionRepairImport,
++  repairChangeLine,
++  repairQuestionName,
+   stageBatchQuestionRepairImport,
+ } from './platform/preflight/questionRepairImport.js';
+ import {
+@@ -180,6 +182,8 @@ export default function AssignmentQuestionEditor(props) {
+     getOpenFlaggedQuestionIds({ assignmentV5, teacherReviewContext })
+   ), [assignmentV5, teacherReviewContext]);
+ 
++  const questionName = (questionId) => repairQuestionName(assignmentV5, questionId);
++
+   const copyAiFixPackage = async () => {
+     setBusy(true);
+     setMessage('');
+@@ -411,7 +415,7 @@ export default function AssignmentQuestionEditor(props) {
+                 return (
+                   <div key={flag.id} style={{ padding: 10, border: '1px solid var(--mm-tint-border)', borderRadius: 9, background: 'var(--mm-surface)' }}>
+                     <div style={{ fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-warning-text)' }}>
+-                      {flag.scope === 'question' ? `Question ${flag.targetId}` : `${flag.scope} note`} · {flag.category || 'review'}
++                      {flag.scope === 'question' ? questionName(flag.targetId) : `${flag.scope} note`} · {flag.category || 'review'}
+                     </div>
+                     <div style={{ marginTop: 4, fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.45 }}>{flag.note || 'Teacher review requested'}</div>
+                     {flag.screenshotId && (
+@@ -458,11 +462,9 @@ export default function AssignmentQuestionEditor(props) {
+               <div style={{ marginTop: 8, display: 'grid', gap: 8 }}>
+                 {stagedRepair.questionResults.map((result) => (
+                   <div key={result.questionId} style={{ padding: 8, borderRadius: 8, background: 'var(--mm-surface-sunken)' }}>
+-                    <div style={{ fontWeight: 900 }}>Question ID {result.questionId}</div>
++                    <div style={{ fontWeight: 900 }}>{questionName(result.questionId)}</div>
+                     <div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>
+-                      {result.diff.length} changed field{result.diff.length === 1 ? '' : 's'}
+-                      {result.changeSummary?.length ? ` · ${result.changeSummary.join(' · ')}` : ''}
+-                      {result.diff.length ? ` · ${result.diff.slice(0, 5).map((change) => change.path || '(root)').join(' · ')}${result.diff.length > 5 ? ' · …' : ''}` : ''}
++                      {repairChangeLine(result)}
+                     </div>
+                   </div>
+                 ))}
+diff --git a/src/components/teacher/IncompleteAssignmentRepairCenter.jsx b/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
+index 8a488d62ef7709f9897da0086cc91e0615907516..6a1291e5b81d803ec023bd604a0c271c5a455ecc 100644
+--- a/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
++++ b/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
+@@ -7,6 +7,9 @@ import { teacherFlagNeedsReview } from '../../platform/preflight/assignmentAutho
+ import {
+   commitStagedQuestionRepairImport,
+   parseSingleQuestionRepairJson,
++  repairChangesToShow,
++  repairChangeWords,
++  repairQuestionName,
+   stageBatchQuestionRepairImport,
+   stageSingleQuestionRepairImport,
+ } from '../../platform/preflight/questionRepairImport.js';
+@@ -61,7 +64,7 @@ const revisionOf = (draft) => {
+ };
+ 
+ const brief = (value) => {
+-  if (value === undefined) return 'undefined';
++  if (value === undefined) return '(nothing)';
+   const text = typeof value === 'string' ? value : JSON.stringify(value);
+   return String(text ?? 'null').length > 220 ? `${String(text).slice(0, 217)}…` : String(text ?? 'null');
+ };
+@@ -449,8 +452,9 @@ export default function IncompleteAssignmentRepairCenter({
+   };
+ 
+   const stagedDiff = stagedImport?.kind === 'batchQuestionRepairImport'
+-    ? stagedImport.questionResults.flatMap((result) => list(result.diff).map((change) => ({ ...change, questionId: result.questionId })))
+-    : list(stagedImport?.diff).map((change) => ({ ...change, questionId: stagedImport?.questionId }));
++    ? stagedImport.questionResults.flatMap((result) => repairChangesToShow(result).map((change) => ({ ...change, questionId: result.questionId })))
++    : repairChangesToShow(stagedImport || {}).map((change) => ({ ...change, questionId: stagedImport?.questionId }));
++  const questionName = (questionId) => repairQuestionName(assignmentV5, questionId);
+   const stagedValidation = stagedImport?.validation || null;
+ 
+   return (
+@@ -672,7 +676,7 @@ export default function IncompleteAssignmentRepairCenter({
+             <div style={{ display: 'grid', gap: 7, marginTop: 9 }}>
+               {stagedDiff.slice(0, 80).map((change, index) => (
+                 <div key={`${change.questionId}-${change.path}-${index}`} style={{ padding: 8, border: '1px solid var(--mm-tint-border)', borderRadius: 7, background: 'var(--mm-surface)', fontSize: 'calc(11.5 * var(--mm-px))' }}>
+-                  <strong>{change.questionId} · {change.path || '(question)'}</strong>
++                  <strong>{questionName(change.questionId)} · {repairChangeWords(change.path)}</strong>
+                   <div style={{ marginTop: 4 }}><span style={{ color: 'var(--mm-error-text)', fontWeight: 800 }}>Before:</span> {brief(change.before)}</div>
+                   <div style={{ marginTop: 2 }}><span style={{ color: 'var(--mm-success-text)', fontWeight: 800 }}>After:</span> {brief(change.after)}</div>
+                 </div>
+@@ -695,7 +699,7 @@ export default function IncompleteAssignmentRepairCenter({
+           {stagedImport.kind === 'batchQuestionRepairImport' && (
+             <div style={{ marginTop: 8, fontSize: 'calc(12 * var(--mm-px))' }}>
+               {stagedImport.questionResults.map((result) => (
+-                <div key={result.questionId}>{result.canCommit ? '✓' : '✕'} {result.questionId} · {result.canCommit ? 'safe to apply' : 'blocked'}</div>
++                <div key={result.questionId}>{result.canCommit ? '✓' : '✕'} {questionName(result.questionId)} · {result.canCommit ? 'safe to apply' : 'blocked'}</div>
+               ))}
+             </div>
+           )}
+diff --git a/src/platform/preflight/questionRepairImport.js b/src/platform/preflight/questionRepairImport.js
+index 189c9f6359fcae1903cc518c83805755b21ac1a5..b25c3b0749ad2948c07df10accdbf5eeb6f15778 100644
+--- a/src/platform/preflight/questionRepairImport.js
++++ b/src/platform/preflight/questionRepairImport.js
+@@ -184,6 +184,60 @@ export const summarizeRepairDiff = (diff = []) => {
+   }))];
+ };
+ 
++/**
++ * What a staged repair changes, in a teacher's words: "the question's words",
++ * "the answer", where the difference itself names fields of the stored question
++ * ("answerFields[0].answer").
++ */
++const CHANGE_WORDS = [
++  ["the question's words", /^(prompt|scenario|title|instructions|ask)$/],
++  ['the answer', /^(answer|correct|expected|grading|valid|partialCredit)/],
++  ['the worked solution', /^solution/],
++  ['the help a student gets', /^(hints|supportHints|scaffold|guidedNotes|directionSteps|example|attemptFeedback|misconceptions)$/],
++  ['the standard', /^(standard|alignments|primaryStandard|primaryTEKS|supportingTEKS|teks)$/i],
++  ['the difficulty', /^(dok|difficulty|difficultyBand)$/],
++  ['the grade weight', /^questionWeight/],
++  ['the graph', /^(graph|graphBounds|functionSpec)$/],
++  ['the numbers in it', /^generator$/],
++  ['the mathematics in it', /^(equation|inequalit|expression|radicalEquation|system|sourceConstraints|function$|coefficient|dividend|divisor|radicand|(left|right)(Factor|Binomial)|(first|second)Polynomial|matri(x$|ces)|sequence|sourcePoints|points$)/],
++  ['the table', /^(table|rows$)/],
++  ['the choices', /^(options|choices|items|categories|tiles|candidateGraphs)/],
++  ['the kind of question', /^type$/],
++  ['the part of the lesson it is in', /^(activityRole|sectionId|sectionTitle)$/],
++];
++const PLACE = /^(activityRole|sectionId|sectionTitle)$/;
++const WINDOW = /^graph\.[xy](Min|Max)$/;
++
++export const repairChangeWords = (path) => {
++  if (WINDOW.test(path)) return 'the window the graph is drawn in';
++  const area = topLevelArea(path);
++  return area !== '(root)' ? CHANGE_WORDS.find(([, fields]) => fields.test(area))?.[0] || 'other parts of the question' : 'the whole question';
++};
++
++/**
++ * The changes of a staged question that a teacher has to look at. A reply that
++ * leaves out where the question sits has not moved it: it stays in its section.
++ * But a question with a role of its own there ("practice" in a Quiz) goes back
++ * to its section's rules when the reply leaves the role out, and that is said.
++ */
++export const repairChangesToShow = ({ diff, sectionRole } = {}) => list(diff).filter((change) => (
++  !PLACE.test(change?.path)
++  || change.after !== undefined
++  || (change.path === 'activityRole' && Boolean(sectionRole) && text(change.before).toLowerCase() !== text(sectionRole).toLowerCase())
++));
++
++/** The number a question's card wears, counted through the whole lesson, never its stored id. */
++export const repairQuestionName = (assignmentV5, questionId) => {
++  const index = questionRows(assignmentV5).findIndex((row) => row.questionId === text(questionId));
++  return index < 0 ? 'A question' : `Question ${index + 1}`;
++};
++
++/** One line for a staged question: "Changes the question's words, the answer." */
++export const repairChangeLine = (staged) => {
++  const said = [...new Set(repairChangesToShow(staged).map((change) => repairChangeWords(change.path)))];
++  return said.length ? `Changes ${said.join(', ')}.` : 'Changes nothing: it is the same as the saved question.';
++};
++
+ const pendingTeacherFlagsFor = (teacherReviewContext, row) => (
+   reviewContextForQuestion(teacherReviewContext, {
+     sectionId: row.sectionId,
+@@ -234,6 +288,7 @@ const stageSingle = ({
+     kind: 'singleQuestionRepairImport',
+     questionId: row.questionId,
+     sectionId: row.sectionId,
++    sectionRole: row.section?.role || '',
+     baseRevision: base,
+     previousQuestion: cloneJson(row.question),
+     replacementQuestion: replacementSnapshot,
+diff --git a/tests/platform/repairChangeWords.test.mjs b/tests/platform/repairChangeWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7e0244779028fa506b15c0b0eab285cac403f328
+--- /dev/null
++++ b/tests/platform/repairChangeWords.test.mjs
+@@ -0,0 +1,139 @@
++/*
++ * THE REPAIR CENTERS SAY WHICH QUESTION A REPLY CHANGES, AND WHAT.
++ *
++ * A checked reply was listed as "Question ID q1 · 4 changed fields ·
++ * activityRole · prompt · sectionId · sectionTitle", the names twice, though
++ * the question had only new words and stayed in its section.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++
++import { repairChangeLine, repairChangesToShow, repairChangeWords, repairQuestionName, stageSingleQuestionRepairImport } from '../../src/platform/preflight/questionRepairImport.js';
++import { storedAssignmentToV5 } from '../../src/platform/contract/storedAssignmentV5.js';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Screen;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Screen = (await loader.ssrLoadModule('/src/components/teacher/IncompleteAssignmentRepairCenter.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(() => loader?.close());
++
++const textOf = (node) => {
++  if (node == null || typeof node === 'boolean') return '';
++  if (Array.isArray(node)) return node.map(textOf).join('');
++  return typeof node === 'object' ? textOf(node.props?.children) : String(node);
++};
++
++const solve = (questionId, prompt, answer = '3') => ({ questionId, type: 'multiAnswer', prompt, answerFields: [{ id: 'x', label: 'x', answer, inputProfile: 'number' }], solution: 'Divide both sides.', primaryTEKS: 'A.5A', dok: 1 });
++const ASSIGNMENT = storedAssignmentToV5({ id: 'lesson', schemaVersion: 5, title: 'Quiz', courseId: 'algebra1', sections: [{ id: 'quiz', role: 'quiz', title: 'Quiz', questions: [solve('m3l1-a', 'Solve 2x = 6.'), solve('m3l1-b', 'Solve 3x = 9.')] }] });
++const staged = (reply) => stageSingleQuestionRepairImport({ assignmentV5: ASSIGNMENT, questionId: 'm3l1-b', replacementQuestion: reply, baseRevision: 1, currentRevision: 1 });
++
++test('a reply with other words and another answer is said to change those two, and nothing else', () => {
++  const result = staged(solve('m3l1-b', 'Solve 5x = 20.', '4'));
++  assert.ok(result.diff.some((change) => change.path === 'sectionId'), 'the premise: the reply leaves out where the question sits');
++  assert.equal(repairChangeLine(result), "Changes the answer, the question's words.");
++});
++
++test('a change of place is said when the reply really names one', () => {
++  assert.equal(repairChangeLine({ diff: [{ path: 'activityRole', before: 'quiz', after: 'practice' }], sectionRole: 'quiz' }), 'Changes the part of the lesson it is in.');
++});
++
++test('a reply that is the same as the saved question is said to change nothing', () => {
++  assert.equal(repairChangeLine({ diff: [] }), 'Changes nothing: it is the same as the saved question.');
++  assert.equal(repairChangeLine({ diff: [{ path: 'hints', before: ['Divide.'], after: undefined }] }), 'Changes the help a student gets.', 'a hint the reply left out is lost, and is said');
++  assert.deepEqual(repairChangesToShow({ diff: [{ path: 'sectionTitle', before: 'Quiz', after: undefined }], sectionRole: 'quiz' }), []);
++});
++
++test('no field name is ever shown', () => {
++  assert.equal(repairChangeWords('graph.xMin'), 'the window the graph is drawn in');
++  assert.equal(repairChangeWords('graph.points[0].x'), 'the graph');
++  assert.equal(repairChangeWords('answerFields[0].answer'), 'the answer');
++  assert.equal(repairChangeWords(''), 'the whole question');
++  assert.equal(repairChangeWords('snapStep'), 'other parts of the question', 'never called a mere setting: it can be what the question asks');
++});
++
++test('changed mathematics, a table and choices are named, not called something else', () => {
++  assert.equal(repairChangeWords('equationLatex'), 'the mathematics in it');
++  assert.equal(repairChangeWords('equations[1]'), 'the mathematics in it');
++  assert.equal(repairChangeWords('table.rows[0].y'), 'the table');
++  assert.equal(repairChangeWords('options[2].label'), 'the choices');
++});
++
++test('a practice question in a Quiz that goes back to the Quiz\'s rules is said to change', () => {
++  const lesson = structuredClone(ASSIGNMENT);
++  lesson.sections[0].questions[1].activityRole = 'practice';
++  const saved = lesson.sections[0].questions[1];
++  const { activityRole, ...reply } = saved;
++  assert.equal(activityRole, 'practice', 'the premise: its role is not its section\'s');
++  const stage = (question) => stageSingleQuestionRepairImport({ assignmentV5: lesson, questionId: 'm3l1-b', replacementQuestion: question, baseRevision: 1, currentRevision: 1 });
++  assert.equal(repairChangeLine(stage(reply)), 'Changes the part of the lesson it is in.');
++  assert.equal(repairChangeLine(stage(saved)), 'Changes nothing: it is the same as the saved question.');
++  const { activityRole: quiz, ...first } = lesson.sections[0].questions[0];
++  assert.equal(quiz, 'quiz');
++  assert.equal(repairChangeLine(stageSingleQuestionRepairImport({ assignmentV5: lesson, questionId: 'm3l1-a', replacementQuestion: first, baseRevision: 1, currentRevision: 1 })), 'Changes nothing: it is the same as the saved question.', 'a question with its section\'s role stays, and nothing is said');
++});
++
++test('a question is named by its place in the whole lesson, as its card is', () => {
++  const lesson = { sections: [{ questions: [{ questionId: 'w1' }, { questionId: 'w2' }] }, { questions: [{ questionId: 'p1' }] }] };
++  assert.deepEqual(['w1', 'w2', 'p1', 'gone'].map((id) => repairQuestionName(lesson, id)), ['Question 1', 'Question 2', 'Question 3', 'A question']);
++});
++
++test('an unfinished upload\'s Repair Center names the question by its number and the change in words', async () => {
++  globalThis.document = { addEventListener() {}, removeEventListener() {} };
++  try {
++    const view = mount(Screen, { draft: { id: 'draft', assignmentRevision: 1, authoringDraft: { canonicalJson: JSON.stringify(ASSIGNMENT) }, teacherReviewContext: { flags: [] } }, onSaved() {}, onClose() {} });
++    const find = (type, words) => findElement(view.output, (node) => node.type === type && words.test(textOf(node)));
++    find('button', /^Question 2 ·/).props.onClick();
++    findElement(view.output, (node) => node.type === 'textarea' && /one repaired question/.test(node.props.placeholder || '')).props.onChange({ target: { value: JSON.stringify(solve('m3l1-b', 'Solve 5x = 20.', '4')) } });
++    await find('button', /^Stage single-question repair$/).props.onClick();
++    const result = textOf(find('section', /^Before \/ after changes/));
++    assert.match(result, /Question 2 · the question's words/);
++    assert.match(result, /Question 2 · the answer/);
++    assert.doesNotMatch(result, /m3l1-b|activityRole|sectionId|answerFields|undefined/);
++    assert.doesNotMatch(result, /part of the lesson/, 'the question stays where it is');
++  } finally {
++    delete globalThis.document;
++  }
++});
++
++test('an unfinished upload\'s Repair Center shows a lost role of its own, from one reply and from a batch', async () => {
++  globalThis.document = { addEventListener() {}, removeEventListener() {} };
++  try {
++    const lesson = structuredClone(ASSIGNMENT);
++    lesson.sections[0].questions[1].activityRole = 'practice';
++    const { activityRole, ...reply } = lesson.sections[0].questions[1];
++    assert.equal(activityRole, 'practice', 'the premise');
++    const open = () => mount(Screen, { draft: { id: 'draft', assignmentRevision: 1, authoringDraft: { canonicalJson: JSON.stringify(lesson) }, teacherReviewContext: { flags: [] } }, onSaved() {}, onClose() {} });
++    const press = async (view, words) => findElement(view.output, (node) => node.type === 'button' && words.test(textOf(node))).props.onClick();
++    const paste = (view, words, value) => findElement(view.output, (node) => node.type === 'textarea' && words.test(node.props.placeholder || '')).props.onChange({ target: { value: JSON.stringify(value) } });
++    const shown = (view) => textOf(findElement(view.output, (node) => node.type === 'section' && /^Before \/ after changes/.test(textOf(node))));
++
++    const one = open();
++    await press(one, /^Question 2 ·/);
++    paste(one, /one repaired question/, reply);
++    await press(one, /^Stage single-question repair$/);
++    assert.match(shown(one), /Question 2 · the part of the lesson it is in/);
++
++    const many = open();
++    findElement(many.output, (node) => node.type === 'input' && /^Select question 2 for batch repair$/.test(node.props['aria-label'] || '')).props.onChange();
++    paste(many, /batch response/, { assignmentId: ASSIGNMENT.assignment?.assignmentId || 'draft', baseRevision: 1, replacements: [{ questionId: 'm3l1-b', question: reply }] });
++    await press(many, /^Stage batch repair$/);
++    assert.match(shown(many), /Question 2 · the part of the lesson it is in/);
++  } finally {
++    delete globalThis.document;
++  }
++});
++
++test('the Repair Center in the question editor uses the same words', () => {
++  const source = fs.readFileSync(new URL('../../src/AssignmentQuestionEditor.jsx', import.meta.url), 'utf8');
++  assert.match(source, /const questionName = \(questionId\) => repairQuestionName\(assignmentV5, questionId\);/);
++  assert.match(source, /\{questionName\(result\.questionId\)\}/);
++  assert.match(source, /\{repairChangeLine\(result\)\}/);
++  assert.match(source, /\? questionName\(flag\.targetId\) :/);
++  assert.doesNotMatch(source, /Question ID|changed field|changeSummary|change\.path/);
++});
+-- 
+2.43.0
+
+
+From 3e72c4e1476010cb1a7390b27ee6a209c3751da0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 19:00:14 +0000
+Subject: [PATCH 12/21] Switch ledger: The Repair Centers say which question a
+ reply changes, and what
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../switch-ledger/src/AssignmentQuestionEditor.jsx.json      | 5 +++++
+ .../teacher/IncompleteAssignmentRepairCenter.jsx.json        | 5 +++++
+ .../src/platform/preflight/questionRepairImport.js.json      | 4 ++++
+ 3 files changed, 14 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json
+
+diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json
+index a922241f1e02d0e6384fc8f2923ff395ff84dfff..5d7902a442d009836c79d65d85f66a8e19bb163b 100644
+--- a/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditor.jsx.json
+@@ -1,5 +1,10 @@
+ [
+ {"key":"12b63ffaa4b0f5fe","at":"+3","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
++{"key":"2e0fbb2b30dfb9cf","at":"+13,2","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"3e62678731008cdd","at":"+464","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"562ebd0d89e1f130","at":"+466","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"980c651734305937","at":"+417","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
+ {"key":"bb6beb11b188b42a","at":"+59","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
++{"key":"cf5375bb3d733f91","at":"+184,2","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
+ {"key":"df64a0c1b2549179","at":"+436","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
+index edca6752ceab7691fbea148ba5878b300c488169..0d90ac3fad95c1efa17cfb086375cbda4d1a85e1 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
+@@ -1,7 +1,12 @@
+ [
++{"key":"040209453ebe67cd","at":"+678","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"2fb7e09a3fcb75d3","at":"+9,3","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
+ {"key":"47a2ec487994fdae","at":"+368","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"588c46adde411607","at":"+98","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"5d9db780aa10fa5d","at":"+701","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
+ {"key":"68b1585404e4ff25","at":"+242","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
++{"key":"c6d6e7ed9b47087c","at":"+454,3","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"e836acb41f85b184","at":"+66","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
+ {"key":"ea0cde69ac7d75d3","at":"+221","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"ef03d1c78b3170b2","at":"+3","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json b/docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c5d666e4e43b42cdbc655fde4902a1ca5218ea09
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"5ba30dc7963030ae","at":"+187,54","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"da4daddc53841c6e","at":"+291","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"}
++]
+-- 
+2.43.0
+
+
+From f05ff4f4f5ad0c9e75b4ed9c5ab805167da260dd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:51:21 +0000
+Subject: [PATCH 13/21] An unfinished upload's Repair Center shows no codes
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/repair-center-plain-words.md        | 11 ++++++
+ .../IncompleteAssignmentRepairCenter.jsx      | 13 ++++---
+ .../platform/repairCenterPlainWords.test.mjs  | 39 +++++++++++++++++++
+ 3 files changed, 57 insertions(+), 6 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/repair-center-plain-words.md
+ create mode 100644 tests/platform/repairCenterPlainWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/repair-center-plain-words.md b/docs/plans/switch-ledger/notes/repair-center-plain-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..30a0be85e624971fca05ce6aa59f0df6b73631db
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/repair-center-plain-words.md
+@@ -0,0 +1,11 @@
++# An unfinished upload's Repair Center shows no codes (lane: polish fixes, assignments and Library)
++
++Box **a**: no switch. Words a teacher sees when an uploaded assignment has something to fix.
++
++**Was:** "Stable ID: q2 · status: needsRepair"; "Quality blocker · runtimeContract.94528b95 · runtimeContract"; "MathMaster verifies the immutable questionId, shows the before/after changes, reruns Preflight, and only then enables Apply."; "a parseable V5 draft can still be opened".
++
++**Now:** "Needs repair", "Worth a look" or "Nothing to fix"; "Quality blocker" and the sentence that says what is wrong; "MathMaster checks a pasted AI reply first and shows you what it would change. Nothing is saved until you press Apply staged repair."; "The problems below prevent Library publication, but you can still open this assignment in Student Preview / Review to see exactly what students would see while you repair it."
++
++**What does not change:** the checks, the kinds of finding, and "Copy platform bug handoff", which still carries the code for support.
++
++Held by `tests/platform/repairCenterPlainWords.test.mjs`.
+diff --git a/src/components/teacher/IncompleteAssignmentRepairCenter.jsx b/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
+index 6a1291e5b81d803ec023bd604a0c271c5a455ecc..70765eb1b09b587c31590138f99e26f4f045f18a 100644
+--- a/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
++++ b/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
+@@ -69,6 +69,9 @@ const brief = (value) => {
+   return String(text ?? 'null').length > 220 ? `${String(text).slice(0, 217)}…` : String(text ?? 'null');
+ };
+ 
++// A question's state, in words.
++const STATUS_WORDS = { passed: 'Nothing to fix', needsRepair: 'Needs repair', warning: 'Worth a look' };
++
+ const allQuestionIds = (model) => [...new Set(list(model?.questions).map((row) => clean(row?.questionId)).filter(Boolean))];
+ 
+ export default function IncompleteAssignmentRepairCenter({
+@@ -470,11 +473,11 @@ export default function IncompleteAssignmentRepairCenter({
+       </div>
+ 
+       <p style={{ margin: '10px 0', color: 'var(--mm-text)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
+-        Fix one question or a selected batch without replacing the assignment. Pasted AI output is staged first; MathMaster verifies the immutable questionId, shows the before/after changes, reruns Preflight, and only then enables Apply.
++        Fix one question, or several together, without replacing the assignment. MathMaster checks a pasted AI reply first and shows you what it would change. Nothing is saved until you press Apply staged repair.
+       </p>
+ 
+       <div style={{ marginTop: 10, padding: 10, borderRadius: 9, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.45 }}>
+-        <strong>Student preview available.</strong> The blocking issues below prevent Library publication, but a parseable V5 draft can still be opened in Student Preview / Review so you can inspect exactly what students would see while you repair it.
++        <strong>Student preview available.</strong> The problems below prevent Library publication, but you can still open this assignment in Student Preview / Review to see exactly what students would see while you repair it.
+       </div>
+ 
+       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 12, padding: 10, borderRadius: 9, background: 'var(--mm-surface)', border: '1px solid var(--mm-tint-border)' }}>
+@@ -498,7 +501,7 @@ export default function IncompleteAssignmentRepairCenter({
+                 <input type="checkbox" checked={selected} disabled={!clean(row.questionId)} onChange={() => toggleSelected(row.questionId)} aria-label={`Select question ${row.questionNumber} for batch repair`} />
+                 <button type="button" onClick={() => setFocusedQuestionId(row.questionId)} style={{ flex: 1, textAlign: 'left', border: 0, background: 'transparent', padding: 0, cursor: 'pointer' }}>
+                   <strong>Question {row.questionNumber} · {row.sectionTitle || row.sectionRole || row.sectionId}</strong>
+-                  <div style={{ marginTop: 2, color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>Stable ID: <code>{row.questionId}</code> · status: {row.status}</div>
++                  <div style={{ marginTop: 2, color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{STATUS_WORDS[row.status]}</div>
+                   <div style={{ marginTop: 5, color: 'var(--mm-text)', fontSize: 'calc(12.5 * var(--mm-px))' }}>{clean(row.question?.prompt || row.question?.scenario || row.question?.title).replace(/\s+/g, ' ').slice(0, 220) || 'Question content'}</div>
+                 </button>
+               </div>
+@@ -517,9 +520,7 @@ export default function IncompleteAssignmentRepairCenter({
+                           : 'Warning';
+                     return (
+                       <div key={`${finding.code || 'finding'}-${index}`} style={{ padding: 7, borderRadius: 7, background: overridden ? 'var(--mm-surface-control)' : platform ? 'var(--mm-primary-subtle)' : 'var(--mm-error-subtle)', color: overridden ? 'var(--mm-text-muted)' : platform ? 'var(--mm-primary-text)' : 'var(--mm-error-text)', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.45 }}>
+-                        <strong>{triageLabel} · {finding.code || 'diagnostic'}</strong>
+-                        {finding.source ? ` · ${finding.source}` : ''}
+-                        {finding.fieldPath ? ` · ${finding.fieldPath}` : ''}
++                        <strong>{triageLabel}</strong>
+                         <div>{finding.requirement || finding.message}</div>
+ 
+                         {overridden && <div style={{ marginTop: 4, fontStyle: 'italic' }}>Override saved by the teacher; this is not blocking publication.</div>}
+diff --git a/tests/platform/repairCenterPlainWords.test.mjs b/tests/platform/repairCenterPlainWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7e81c56690abee2d028eabdb0d85a26b4ab6be3f
+--- /dev/null
++++ b/tests/platform/repairCenterPlainWords.test.mjs
+@@ -0,0 +1,39 @@
++/*
++ * AN UNFINISHED UPLOAD'S REPAIR CENTER SHOWS NO CODES.
++ *
++ * A question to repair was headed "Stable ID: q2 · status: needsRepair" and
++ * "Quality blocker · runtimeContract.94528b95 · runtimeContract", under a
++ * paragraph about an "immutable questionId" and a "parseable V5 draft".
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { storedAssignmentToV5 } from '../../src/platform/contract/storedAssignmentV5.js';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Screen;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Screen = (await loader.ssrLoadModule('/src/components/teacher/IncompleteAssignmentRepairCenter.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(() => loader?.close());
++
++const textOf = (node) => {
++  if (node == null || typeof node === 'boolean') return '';
++  if (Array.isArray(node)) return node.map(textOf).join('');
++  return typeof node === 'object' ? textOf(node.props?.children) : String(node);
++};
++
++const solve = (questionId, prompt, extra = {}) => ({ questionId, type: 'multiAnswer', prompt, answerFields: [{ id: 'x', label: 'x', answer: '3', inputProfile: 'number' }], solution: 'Divide both sides.', primaryTEKS: 'A.5A', dok: 1, ...extra });
++const ASSIGNMENT = storedAssignmentToV5({ id: 'lesson', schemaVersion: 5, title: 'Quiz', courseId: 'algebra1', sections: [{ id: 'quiz', role: 'quiz', title: 'Quiz', questions: [solve('m3l1-a', 'Solve 2x = 6.'), solve('m3l1-b', 'Solve 3x = 9.', { type: 'noSuchTool' })] }] });
++
++test('each question says its state in words, and each finding says what is wrong, with no code', () => {
++  const view = mount(Screen, { draft: { id: 'draft', assignmentRevision: 1, authoringDraft: { canonicalJson: JSON.stringify(ASSIGNMENT) }, teacherReviewContext: { flags: [] } }, onSaved() {}, onClose() {} });
++  const card = (number) => textOf(findElement(view.output, (node) => node.type === 'article' && new RegExp(`^Question ${number} ·`).test(textOf(node))));
++  assert.match(card(2), /^Question 2 · Quiz(Needs repair)Solve 3x = 9\./);
++  assert.match(card(2), /(Quality|Technical) blockerQuestion 2 uses unsupported type noSuchTool/, 'the kind of finding, then its own sentence');
++  const page = textOf(view.output);
++  assert.doesNotMatch(page, /Stable ID|status:|needsRepair|runtimeContract|m3l1-|immutable|parseable|V5|Preflight/);
++});
+-- 
+2.43.0
+
+
+From a9126784b12c4a946dedd35c93bca8274996775f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:51:22 +0000
+Subject: [PATCH 14/21] Switch ledger: An unfinished upload's Repair Center
+ shows no codes
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../teacher/IncompleteAssignmentRepairCenter.jsx.json        | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
+index 0d90ac3fad95c1efa17cfb086375cbda4d1a85e1..61c9f79d1125e95ffc8083679a97597ab1043780 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/IncompleteAssignmentRepairCenter.jsx.json
+@@ -1,11 +1,16 @@
+ [
+ {"key":"040209453ebe67cd","at":"+678","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"1536e29e6a3e7d26","at":"+471","box":"a","what":"Plain words in place of codes on the repair page, for the owner's yes (notes/repair-center-plain-words.md)"},
+ {"key":"2fb7e09a3fcb75d3","at":"+9,3","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"39a8b66bc0ccad2c","at":"+499","box":"a","what":"Plain words in place of codes on the repair page, for the owner's yes (notes/repair-center-plain-words.md)"},
+ {"key":"47a2ec487994fdae","at":"+368","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"588c46adde411607","at":"+98","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"5ce6a7ae2431b131","at":"+68,3","box":"a","what":"Plain words in place of codes on the repair page, for the owner's yes (notes/repair-center-plain-words.md)"},
+ {"key":"5d9db780aa10fa5d","at":"+701","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
+ {"key":"68b1585404e4ff25","at":"+242","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
++{"key":"729f53674ce4cf1e","at":"+518","box":"a","what":"Plain words in place of codes on the repair page, for the owner's yes (notes/repair-center-plain-words.md)"},
+ {"key":"c6d6e7ed9b47087c","at":"+454,3","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"cfba9c9fdd4048f0","at":"+475","box":"a","what":"Plain words in place of codes on the repair page, for the owner's yes (notes/repair-center-plain-words.md)"},
+ {"key":"e836acb41f85b184","at":"+66","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
+ {"key":"ea0cde69ac7d75d3","at":"+221","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"ef03d1c78b3170b2","at":"+3","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"}
+-- 
+2.43.0
+
+
+From bc856e006f9308dda3384d76ce8e09e678fde7a6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:08:10 +0000
+Subject: [PATCH 15/21] A pasted AI replacement keeps the question in its
+ section
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../pasted-question-keeps-its-section.md      |  21 +++
+ src/AssignmentQuestionEditorBase.jsx          |  28 +++-
+ .../questionReplacementPlacement.js           |  50 ++++++
+ .../questionReplacementPlacement.test.mjs     | 157 ++++++++++++++++++
+ tests/platform/reducedMotionSites.test.mjs    |   5 +-
+ 5 files changed, 254 insertions(+), 7 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/pasted-question-keeps-its-section.md
+ create mode 100644 src/platform/assignments/questionReplacementPlacement.js
+ create mode 100644 tests/platform/questionReplacementPlacement.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/pasted-question-keeps-its-section.md b/docs/plans/switch-ledger/notes/pasted-question-keeps-its-section.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..72299e08fe6d931f27b0d41820c96c66a62cb1f2
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/pasted-question-keeps-its-section.md
+@@ -0,0 +1,21 @@
++# A pasted AI replacement keeps the question in its section (lane: polish fixes, assignments and Library)
++
++Box **a**, a visible change with no switch, and new words. **Waits for the owner's yes.**
++
++**What was wrong, first in a lesson already given to a class:** students' work is kept by the question's place in the lesson. When a teacher copied a question and, in the same sitting, repaired the copy by pasting an AI's reply that left out the question's role, Save put the copy in front of questions the class already had. Their saved work would then sit beside the wrong question. A question students already have was safe by itself: a live repair may not change its role.
++
++**And in a lesson not yet given:** the same paste was accepted, and Save put the question in a new Practice section and left the Quiz empty. A student is then offered a hint, may get up to three tries, and sees the right answer and the worked solution at once. In a quiz they see nothing until the teacher shares the results.
++
++**What changes:** the replacement always takes its place from the question it replaces. A reply that names another role, or another section of the lesson, is refused: "This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again."
++
++A reply cannot mark a question as an exit ticket either: the timer times every question so marked, so a Classwork question would have been timed beside the real exit ticket. The mark stays as the question had it.
++
++A question that was already marked with another section's role is put right by a reply that names its own section's.
++
++A replacement that is not taken, for this or any other reason, now says why under the Paste button, and is brought into view. It was at the foot of the list of questions, out of sight on a school laptop. In a class copy, a copied question stays last. A safe live repair whose only fault was a left-out role is now taken.
++
++**What does not change:** what the lesson review does with a paste (it kept the section already), which tools a quiz may use, grading, and the Repair Center's import of a reply.
++
++**For the owner to know:** no control lets a teacher move a question between sections. On main this paste was the only way, by accident, and it is closed now.
++
++Held by `tests/platform/questionReplacementPlacement.test.mjs`.
+diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
+index ca7e81937f3cd0d812fcae8d7d1c7e5bf0bd2b88..ac44ab385fa5c750aa1730bf65daa85d6ac805f1 100644
+--- a/src/AssignmentQuestionEditorBase.jsx
++++ b/src/AssignmentQuestionEditorBase.jsx
+@@ -30,6 +30,7 @@ import {
+   withoutSupersessionLink,
+ } from './platform/assignments/questionSupersession.js';
+ import { placeQuestionCopy, savedSectionOf } from './platform/assignments/questionCopyPlacement.js';
++import { keepQuestionPlacement } from './platform/assignments/questionReplacementPlacement.js';
+ import { buildAssignmentV5PreflightModel } from './platform/preflight/assignmentV5PreflightModel.js';
+ import { preflightClassSizeFor } from './platform/preflight/questionPreflightFindings.js';
+ import useQuestionPreflightFindings from './components/teacher/useQuestionPreflightFindings.js';
+@@ -119,6 +120,13 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+   const [metadataEditingIndex, setMetadataEditingIndex] = useState(null);
+   const [repairInstruction, setRepairInstruction] = useState('');
+   const [repairBusy, setRepairBusy] = useState(false);
++  // Why a replacement was not taken, shown under the buttons that asked for it:
++  // at the foot of the list, a teacher repairing Question 1 never saw it.
++  const [repairRefusal, setRepairRefusal] = useState('');
++  const repairRefusalRef = useRef(null);
++  useEffect(() => {
++    if (repairRefusal) repairRefusalRef.current?.scrollIntoView?.({ block: 'nearest', behavior: scrollMotion() });
++  }, [repairRefusal]);
+   const [weightReviewBusy, setWeightReviewBusy] = useState(false);
+   const [weightReviewReasons, setWeightReviewReasons] = useState({});
+   const repairPackInputRef = useRef(null);
+@@ -364,6 +372,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+         : '',
+     );
+     setError('');
++    setRepairRefusal('');
+   };
+ 
+   const copyRepairRequest = async () => {
+@@ -388,18 +397,22 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+     }
+   };
+ 
++  const inItsPlace = (existing, next) => keepQuestionPlacement(
++    existing, next, questions, candidateSource.sections?.find((section) => section.id && section.id === existing.sectionId)?.role,
++  );
++
+   // Both repair routes — MathMaster's own AI and an outside AI via the clipboard
+   // — land here, so the live-student protections below apply identically to
+   // whichever one produced the replacement.
+   const acceptRepairReplacement = async (replacement) => {
+     const existing = questions[repairIndex];
+     // A repair changes content, never the grade value (questionValue.mjs), and
+-    // never which question this one replaces: the link is the existing one.
+-    const nextQuestion = {
++    // never its section or the question it replaces: both stay the existing one's.
++    const nextQuestion = inItsPlace(existing, {
+       ...keepSupersessionLink(existing, carryQuestionValue(existing, replacement)),
+       questionId: existing.questionId || replacement.questionId || newQuestionId(),
+       teacherExcluded: existing.teacherExcluded === true,
+-    };
++    });
+     const historicalQuestion = originalQuestionById.get(existing.questionId);
+     let liveRepair = null;
+     if (hasLiveProtection && historicalQuestion) {
+@@ -449,6 +462,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+     if (repairIndex == null) return;
+     setRepairBusy(true);
+     setError('');
++    setRepairRefusal('');
+     try {
+       const request = buildQuestionRepairRequest({
+         assignment,
+@@ -461,9 +475,9 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+     } catch (repairError) {
+       if (assignmentAiFallbackRecommended(repairError)) {
+         const diagnostics = assignmentAiDiagnostics(repairError);
+-        setError(`${assignmentAiFailureMessage(repairError)}${diagnostics ? ` (${diagnostics})` : ''} Nothing was changed. You can still copy the repair request to an outside AI and paste the result back.`);
++        setRepairRefusal(`${assignmentAiFailureMessage(repairError)}${diagnostics ? ` (${diagnostics})` : ''} Nothing was changed. You can still copy the repair request to an outside AI and paste the result back.`);
+       } else {
+-        setError(repairError.message);
++        setRepairRefusal(repairError.message);
+       }
+     } finally {
+       setRepairBusy(false);
+@@ -474,6 +488,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+     if (repairIndex == null) return;
+     setRepairBusy(true);
+     setError('');
++    setRepairRefusal('');
+     try {
+       if (!navigator.clipboard?.readText) {
+         throw new Error('This browser cannot read the clipboard automatically. Allow clipboard access, then try again.');
+@@ -481,7 +496,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+       const text = await navigator.clipboard.readText().catch(sayClipboardRefused);
+       await acceptRepairReplacement(parseQuestionRepairResponse(text));
+     } catch (repairError) {
+-      setError(repairError.message);
++      setRepairRefusal(repairError.message);
+     } finally {
+       setRepairBusy(false);
+     }
+@@ -906,6 +921,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+                             Cancel
+                           </button>
+                         </div>
++                        {repairRefusal && <div ref={repairRefusalRef} role="alert" style={{ marginTop: 10, padding: 12, borderRadius: 8, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', fontWeight: 800 }}>{repairRefusal}</div>}
+                       </div>
+                     </div>
+                   )}
+diff --git a/src/platform/assignments/questionReplacementPlacement.js b/src/platform/assignments/questionReplacementPlacement.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..d663fdf59b23925dcc83cb82ba7726d1bb265482
+--- /dev/null
++++ b/src/platform/assignments/questionReplacementPlacement.js
+@@ -0,0 +1,50 @@
++/*
++ * A REPAIRED QUESTION STAYS IN ITS SECTION.
++ *
++ * An AI reply can leave out where the question belongs (its role and section).
++ * Taken as it came, a Quiz question was saved in a new Practice section and
++ * the Quiz was left empty: a hint, up to three tries, and the answer shown at
++ * once, where a quiz shows nothing until the teacher shares the results. A
++ * replacement now takes its place from the question it replaces, as the lesson
++ * review's own paste already does
++ * (preflight/preflightQuestionRepair.js replaceQuestionAtFlatIndex).
++ *
++ * A reply that names another section of this lesson, or another role, is
++ * refused: a repair changes what a question asks, never where it counts. A
++ * question already marked with another section's role is put right by a reply
++ * that names its own section's.
++ */
++// `isDOL` too: the timer times a question so marked as an exit ticket in any section
++// (assignmentLifecycle.js resolveDOLQuestionIndices).
++const PLACEMENT_FIELDS = ['activityRole', 'sectionId', 'sectionTitle', 'isDOL'];
++const clean = (value) => String(value ?? '').trim();
++const roleOf = (question) => clean(question?.activityRole).toLowerCase();
++
++const namesItsOwn = (replacement, sectionRole) => Boolean(roleOf(replacement)) && roleOf(replacement) === clean(sectionRole).toLowerCase();
++
++const leavesItsSection = (existing, replacement, questions, sectionRole) => {
++  const role = roleOf(replacement);
++  if (role && roleOf(existing) && role !== roleOf(existing) && !namesItsOwn(replacement, sectionRole)) return true;
++  const sectionId = clean(replacement?.sectionId);
++  return Boolean(sectionId) && sectionId !== clean(existing?.sectionId)
++    && questions.some((question) => clean(question?.sectionId) === sectionId);
++};
++
++/**
++ * The replacement, in the place of the question it replaces. Throws, in a teacher's words, when it names another.
++ * `sectionRole`: the role of the section the question is stored in.
++ */
++export const keepQuestionPlacement = (existing = {}, replacement = {}, questions = [], sectionRole = '') => {
++  if (leavesItsSection(existing, replacement, questions, sectionRole)) {
++    throw new Error(`This replacement would take the question out of its section, ${clean(existing.sectionTitle) || 'where it is now'}. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again.`);
++  }
++  const placed = { ...replacement };
++  for (const field of PLACEMENT_FIELDS) {
++    if (Object.hasOwn(existing, field)) placed[field] = existing[field];
++    else delete placed[field];
++  }
++  if (namesItsOwn(replacement, sectionRole)) placed.activityRole = sectionRole;
++  return placed;
++};
++
++export default keepQuestionPlacement;
+diff --git a/tests/platform/questionReplacementPlacement.test.mjs b/tests/platform/questionReplacementPlacement.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..33dcae6dd366a2d4ae76dd3192840a2ba31926ed
+--- /dev/null
++++ b/tests/platform/questionReplacementPlacement.test.mjs
+@@ -0,0 +1,157 @@
++/*
++ * A PASTED REPLACEMENT KEEPS THE QUESTION IN ITS SECTION.
++ *
++ * An AI reply that left out the question's role was accepted, and Save put the
++ * question in a new Practice section and left the Quiz empty: a hint, up to
++ * three tries, and the answer shown at once, where a quiz shows nothing until
++ * the teacher shares the results. The question editor runs here as written: Repair, Paste AI Replacement, Save.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++import { resolveDOLQuestionIndices } from '../../src/assignmentLifecycle.js';
++import { getEffectiveActivityPolicy } from '../../functions/shared/activityPolicies.mjs';
++import { getStoredAssignmentQuestions, storedAssignmentToV5 } from '../../src/platform/contract/storedAssignmentV5.js';
++import { withAppendedQuestionSections } from '../../src/platform/rigor/honorsExtensionSwap.js';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++const REFUSED = 'This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again.';
++
++let loader;
++let Editor;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Editor = (await loader.ssrLoadModule('/src/AssignmentQuestionEditorBase.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(() => loader?.close());
++
++const solve = (questionId, prompt) => ({ questionId, type: 'multiAnswer', prompt, answerFields: [{ id: 'x', label: 'x', answer: '3', inputProfile: 'number' }], solution: 'Divide both sides.', primaryTEKS: 'A.5A', dok: 1 });
++const LESSON = {
++  id: 'lesson', schemaVersion: 5, title: 'Lines quiz', courseId: 'algebra1',
++  sections: [
++    { id: 'quiz-a', role: 'quiz', title: 'Quiz', questions: [solve('q1', 'Solve 2x = 6.')] },
++    { id: 'quiz-b', role: 'quiz', title: 'Quiz, part 2', questions: [solve('q2', 'Solve 3x = 9.')] },
++    { id: 'dol-a', role: 'dol', title: 'DOL', questions: [solve('q3', 'Solve 4x = 12.')] },
++  ],
++};
++const PASTED = solve('q1', 'Solve 5x = 15.');
++
++const textOf = (node) => {
++  if (node == null || typeof node === 'boolean') return '';
++  if (Array.isArray(node)) return node.map(textOf).join('');
++  return typeof node === 'object' ? textOf(node.props?.children) : String(node);
++};
++const settle = () => new Promise((resolve) => { setTimeout(resolve, 5); });
++const press = async (view, label, nth = 0) => {
++  let seen = -1;
++  const button = findElement(view.output, (node) => node.type === 'button' && textOf(node).trim() === label && (seen += 1) === nth);
++  assert.ok(button, `there is a button "${label}"`);
++  await button.props.onClick();
++  await settle();
++};
++/** Repair question `at` by pasting `reply`, then Save: what the teacher read, and what was saved. */
++const pasteAndSave = async (reply, { at = 0, lesson = LESSON, copyFirst = null } = {}) => {
++  let saved = null;
++  const notices = [];
++  const navigatorBefore = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
++  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { clipboard: { readText: async () => JSON.stringify(reply) } } });
++  globalThis.window = { alert: (text) => notices.push(text), confirm: () => true };
++  try {
++    const view = mount(Editor, { assignment: lesson, hasLiveProtection: copyFirst !== null, onSave: async (payload) => { saved = payload; }, onClose() {} });
++    if (copyFirst !== null) await press(view, 'Duplicate', copyFirst);
++    await press(view, 'Repair / Rewrite with AI', at);
++    await press(view, 'Paste AI Replacement');
++    const refused = findElement(view.output, (node) => node.type === 'div' && node.props.style?.background === 'var(--mm-error-bg)');
++    if (refused) {
++      const panel = findElement(view.output, (node) => node.type === 'div' && node.props.style?.background === 'var(--mm-surface-tint)' && /Repair or rewrite this question/.test(textOf(node)));
++      assert.ok(textOf(panel).includes(textOf(refused)), 'said in the repair panel, where the teacher pressed');
++      assert.equal(refused.props.role, 'alert', 'and to a screen reader');
++    }
++    assert.equal(notices.some((text) => text.startsWith('Question replacement accepted')), !refused, `accepted or refused, never both: ${textOf(refused)}`);
++    await press(view, 'Save Assignment Questions');
++    return { refused: textOf(refused).trim(), sections: storedAssignmentToV5(withAppendedQuestionSections(lesson, saved.appendedSections), { questions: saved.questions }).sections };
++  } finally {
++    Object.defineProperty(globalThis, 'navigator', navigatorBefore);
++    delete globalThis.window;
++  }
++};
++const shapeOf = (sections) => sections.map((section) => [section.id, section.questions.map((question) => `${question.questionId} ${question.activityRole}`)]);
++const KEPT = [['quiz-a', ['q1 quiz']], ['quiz-b', ['q2 quiz']], ['dol-a', ['q3 dol']]];
++
++test('a reply that leaves out the role stays a quiz question, in its own section', async () => {
++  const { refused, sections } = await pasteAndSave(PASTED);
++  assert.equal(refused, '');
++  assert.deepEqual(shapeOf(sections), KEPT);
++  assert.equal(sections[0].questions[0].prompt, PASTED.prompt, 'the repair itself is taken');
++  assert.equal(getEffectiveActivityPolicy(sections[0].questions[0].activityRole, {}).attempts, 1);
++});
++
++test('a reply that says "quiz" and names no section stays in the second quiz section, not the first', async () => {
++  const { sections } = await pasteAndSave({ ...PASTED, questionId: 'q2', activityRole: 'quiz' }, { at: 1 });
++  assert.deepEqual(shapeOf(sections), KEPT);
++  assert.equal(sections[1].questions[0].prompt, PASTED.prompt);
++});
++
++test('a reply that names another role, or another section of the lesson, is refused, and nothing changes', async () => {
++  const [first] = getStoredAssignmentQuestions(LESSON);
++  for (const moved of [{ activityRole: 'practice' }, { sectionId: 'dol-a' }, { sectionId: 'quiz-b' }]) {
++    // eslint-disable-next-line no-await-in-loop
++    const { refused, sections } = await pasteAndSave({ ...PASTED, ...moved });
++    assert.ok(refused.includes(REFUSED), `${JSON.stringify(moved)}: ${refused}`);
++    assert.deepEqual(shapeOf(sections), KEPT);
++    assert.equal(sections[0].questions[0].prompt, first.prompt);
++  }
++});
++
++test('the same role in other letters, or a section id the AI made up, is no move', async () => {
++  const { refused, sections } = await pasteAndSave({ ...PASTED, activityRole: ' Quiz ', sectionId: 'section-from-the-ai', sectionTitle: 'Checkpoint' });
++  assert.equal(refused, '');
++  assert.deepEqual(shapeOf(sections), KEPT);
++  assert.equal(sections[0].title, 'Quiz');
++});
++
++test('in a class copy, a question copied and then repaired stays last, so no student\'s saved work moves to another question', async () => {
++  const lesson = { ...LESSON, sections: [{ id: 'practice-a', role: 'practice', title: 'Practice', questions: [solve('p1', 'Solve 6x = 18.')] }, LESSON.sections[0]] };
++  // Only the copy may be rewritten freely; the stored questions offer a safe live repair.
++  const { refused, sections } = await pasteAndSave(PASTED, { lesson, copyFirst: 1 });
++  assert.equal(refused, '');
++  const stored = sections.flatMap((section) => section.questions);
++  assert.deepEqual(stored.slice(0, 2).map((question) => question.questionId), ['p1', 'q1'], 'work is saved by position');
++  assert.equal(stored.length, 3);
++  assert.equal(stored[2].activityRole, 'quiz');
++  assert.equal(stored[2].prompt, PASTED.prompt);
++});
++
++test('a reply cannot mark a question as an exit ticket, nor take the mark away', async () => {
++  // The timer times every question so marked, whatever its section.
++  const marked = await pasteAndSave({ ...PASTED, isDOL: true });
++  assert.equal(marked.refused, '');
++  assert.equal('isDOL' in marked.sections[0].questions[0], false);
++  assert.deepEqual(resolveDOLQuestionIndices({ ...LESSON, sections: marked.sections }), [2], 'only the real exit ticket is timed');
++  const lesson = { ...LESSON, sections: [{ ...LESSON.sections[0], questions: [{ ...LESSON.sections[0].questions[0], isDOL: true }] }, LESSON.sections[1]] };
++  const { sections } = await pasteAndSave(PASTED, { lesson });
++  assert.equal(sections[0].questions[0].isDOL, true);
++});
++
++test('a question already marked with another section\'s role is put right by a reply that names its own', async () => {
++  // As the Repair Center's import could leave one: in the Quiz, marked "practice".
++  const lesson = { ...LESSON, sections: [{ ...LESSON.sections[0], questions: [{ ...LESSON.sections[0].questions[0], activityRole: 'practice' }] }, LESSON.sections[1], LESSON.sections[2]] };
++  const put = await pasteAndSave({ ...PASTED, activityRole: ' Quiz ' }, { lesson });
++  assert.equal(put.refused, '');
++  assert.deepEqual(shapeOf(put.sections), KEPT);
++  assert.equal(put.sections[0].questions[0].prompt, PASTED.prompt);
++  // One that names no role leaves the mark; one that names a third is still refused, and so is its own role in another section.
++  const silent = await pasteAndSave(PASTED, { lesson });
++  assert.equal(silent.sections[0].questions[0].activityRole, 'practice');
++  assert.ok((await pasteAndSave({ ...PASTED, activityRole: 'warmup' }, { lesson })).refused.includes(REFUSED));
++  assert.ok((await pasteAndSave({ ...PASTED, activityRole: 'quiz', sectionId: 'dol-a' }, { lesson })).refused.includes(REFUSED));
++});
++
++test('in a lesson whose sections have no ids, another section\'s role is still refused', async () => {
++  const lesson = { ...LESSON, sections: LESSON.sections.map(({ id: _id, ...section }) => section) };
++  const { refused, sections } = await pasteAndSave({ ...PASTED, questionId: 'q3', activityRole: 'quiz' }, { lesson, at: 2 });
++  assert.ok(refused.includes(REFUSED.replace('Quiz', 'DOL')), refused);
++  assert.equal(sections.find((section) => section.role === 'dol').questions[0].prompt, 'Solve 4x = 12.');
++});
+diff --git a/tests/platform/reducedMotionSites.test.mjs b/tests/platform/reducedMotionSites.test.mjs
+index 398d4ab0341e0e9e899c8766ec109208ac6e021d..6f8ea37f990e902173188640daab7b12b5672683 100644
+--- a/tests/platform/reducedMotionSites.test.mjs
++++ b/tests/platform/reducedMotionSites.test.mjs
+@@ -71,8 +71,11 @@ const SAYS_NOTHING = {
+ // two, Home's live-session card, Pre-Flight's two) were the last open entries
+ // above; they ask scrollMotion() now. Named so a reverted one fails here, not
+ // only in the scan.
++// The question editor's count went from 1 to 2 when a refused AI replacement
++// began to be brought into view in its own panel (setRepairRefusal); that scroll
++// asks scrollMotion() too.
+ test('the teacher screens\' scrolls follow the reduced-motion preference', () => {
+-  for (const [file, count] of [['App.jsx', 1], ['AssignmentQuestionEditorBase.jsx', 1], ['TeacherHome.jsx', 1], ['components/teacher/LessonPreflightModal.jsx', 2]]) {
++  for (const [file, count] of [['App.jsx', 1], ['AssignmentQuestionEditorBase.jsx', 2], ['TeacherHome.jsx', 1], ['components/teacher/LessonPreflightModal.jsx', 2]]) {
+     const source = read(file);
+     assert.equal(source.match(/behavior: scrollMotion\(\)/g)?.length || 0, count, file);
+     assert.doesNotMatch(source, /behavior: 'smooth'/, file);
+-- 
+2.43.0
+
+
+From aacfff34d4d0a7ee6420c4cb6c198e2a062e94c1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:08:10 +0000
+Subject: [PATCH 16/21] Switch ledger: A pasted AI replacement keeps the
+ question in its section
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../src/AssignmentQuestionEditorBase.jsx.json      | 14 +++++++++++++-
+ .../questionReplacementPlacement.js.json           |  3 +++
+ 2 files changed, 16 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json
+
+diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+index 6c738eaa18034cb0b37e783349f6cc9a50c15721..e268df36c2f59a4271d45774c726c7e1c9b7326c 100644
+--- a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+@@ -1,19 +1,26 @@
+ [
+ {"key":"026870d94b5fe51b","at":"+537","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
++{"key":"0c90e6d8351d5277","at":"+106,7","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"1e98630b6574abb9","at":"+393,2","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+ {"key":"1ec307a87275ead8","at":"+796,2","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+ {"key":"261fa78341ffce56","at":"+484,2","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"2955e6cf3981e233","at":"+81,9","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"},
++{"key":"2dfa630f5caa4eae","at":"+462","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+ {"key":"337366abfe76be93","at":"+6","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"58f694a6d5520b61","at":"+693","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"5dd78e92b9834e04","at":"+172","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
++{"key":"601296fb8cb29f4e","at":"+398","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+ {"key":"699b6e77dbd308e2","at":"+711","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
++{"key":"6a7aec177028eefc","at":"+904","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+ {"key":"795ecceada8f7454","at":"+488","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"7e5923ac2441f298","at":"+752,4","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"},
+ {"key":"85287918996a2898","at":"+402,2","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"87bf3e435cfb1bbc","at":"+460","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+ {"key":"8e747e4a3eb2bfbe","at":"+300","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"},
+ {"key":"9030009541eb4f8a","at":"+480","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"9464c3fb9e35a033","at":"+464","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"9a3d19a2c3070142","at":"+329","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
++{"key":"a6dcfb6116e26956","at":"+383,4","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+ {"key":"aa8339efe7b90b3c","at":"+153","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"aa8339efe7b90b3c#2","at":"+365","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"aa8339efe7b90b3c#3","at":"+483","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+@@ -22,6 +29,11 @@
+ {"key":"bdebead9b9889926","at":"+31","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+ {"key":"be34d4eeafa02785","at":"+906","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"c1d5e878c5f1397c","at":"+38","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
++{"key":"c338c8254500a58c","at":"+481","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+ {"key":"cbe9d0ac10593ad0","at":"+695","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+-{"key":"f5eb98d29776918b","at":"+101,6","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"}
++{"key":"f5eb98d29776918b","at":"+101,6","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
++{"key":"fd0648f71145abac","at":"+358","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"fd0648f71145abac#2","at":"+447","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"fd0648f71145abac#3","at":"+473","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"feeb27c184a1e997","at":"+32","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json b/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a2d15197368338240052afb3b3bd7915473cbc30
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0257e713e7ff86a2","at":"+1,50 (added)","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"}
++]
+-- 
+2.43.0
+
+
+From a4dab399fcc19d7d91c2c0f265f7d613dece7df5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:08:11 +0000
+Subject: [PATCH 17/21] The Repair Center's import refuses a reply that would
+ move a question
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/repair-import-keeps-section.md      | 15 ++++
+ .../questionReplacementPlacement.js           | 12 ++-
+ .../preflight/questionRepairImport.js         | 24 ++++++
+ .../repairImportKeepsSection.test.mjs         | 85 +++++++++++++++++++
+ 4 files changed, 132 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/repair-import-keeps-section.md
+ create mode 100644 tests/platform/repairImportKeepsSection.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/repair-import-keeps-section.md b/docs/plans/switch-ledger/notes/repair-import-keeps-section.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..2f38c8788da827231c3830fd68061d731c44a069
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/repair-import-keeps-section.md
+@@ -0,0 +1,15 @@
++# The Repair Center's import refuses a reply that would move a question (lane: polish fixes, assignments and Library)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** Goes on top of [pasted-question-keeps-its-section.md](pasted-question-keeps-its-section.md), and uses its words.
++
++**What was wrong:** an AI's reply brought into the Repair Center could mark a Quiz question "practice". It was taken: the question stayed in the Quiz and followed Practice's rules, so a student is offered a hint, may get up to three tries, and sees the answer at once.
++
++**What changes:** such a reply, or one that names another section of the lesson, is refused, with the question's number: "Question 2: This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again." One such question refuses the whole reply, as any unsafe one does. The same check serves the three screens that bring in such a reply: the question editor's Repair Center, the teacher's review of a lesson, and the repair of an upload that is not finished.
++
++A reply cannot mark a question as an exit ticket either, which would have had it timed as one; the mark stays as the question had it.
++
++A question that was already marked this way can be put right: a reply, or an earlier version from its history, that names its own section's role is taken.
++
++**What does not:** a reply that keeps the section or leaves it out is staged exactly as before.
++
++Held by `tests/platform/repairImportKeepsSection.test.mjs`.
+diff --git a/src/platform/assignments/questionReplacementPlacement.js b/src/platform/assignments/questionReplacementPlacement.js
+index d663fdf59b23925dcc83cb82ba7726d1bb265482..5edbd8ac0f9509bb575758a8e5e488495dfff9f7 100644
+--- a/src/platform/assignments/questionReplacementPlacement.js
++++ b/src/platform/assignments/questionReplacementPlacement.js
+@@ -31,13 +31,17 @@ const leavesItsSection = (existing, replacement, questions, sectionRole) => {
+ };
+ 
+ /**
+- * The replacement, in the place of the question it replaces. Throws, in a teacher's words, when it names another.
++ * Throws, in a teacher's words, when the replacement names another role, or another section of this lesson.
+  * `sectionRole`: the role of the section the question is stored in.
+  */
++export const refuseQuestionMove = (existing = {}, replacement = {}, questions = [], sectionRole = '') => {
++  if (!leavesItsSection(existing, replacement, questions, sectionRole)) return;
++  throw new Error(`This replacement would take the question out of its section, ${clean(existing.sectionTitle) || 'where it is now'}. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again.`);
++};
++
++/** The replacement, in the place of the question it replaces; refused when it names another. */
+ export const keepQuestionPlacement = (existing = {}, replacement = {}, questions = [], sectionRole = '') => {
+-  if (leavesItsSection(existing, replacement, questions, sectionRole)) {
+-    throw new Error(`This replacement would take the question out of its section, ${clean(existing.sectionTitle) || 'where it is now'}. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again.`);
+-  }
++  refuseQuestionMove(existing, replacement, questions, sectionRole);
+   const placed = { ...replacement };
+   for (const field of PLACEMENT_FIELDS) {
+     if (Object.hasOwn(existing, field)) placed[field] = existing[field];
+diff --git a/src/platform/preflight/questionRepairImport.js b/src/platform/preflight/questionRepairImport.js
+index b25c3b0749ad2948c07df10accdbf5eeb6f15778..9d99b56108bbca16fef37a93bbad00d3cc93f1d9 100644
+--- a/src/platform/preflight/questionRepairImport.js
++++ b/src/platform/preflight/questionRepairImport.js
+@@ -3,6 +3,7 @@ import { preservePlatformOwnedFields } from '../contract/platformOwnedFields.js'
+ import { applyQuestionBatchRepairReplacements } from '../contract/questionBatchRepairPacket.js';
+ import { buildAssignmentV5PreflightModel } from './assignmentV5PreflightModel.js';
+ import { ensurePreflightAnswerForms } from '../grading/gradingContract.js';
++import { refuseQuestionMove } from '../assignments/questionReplacementPlacement.js';
+ import { teacherFlagNeedsReview } from './assignmentAuthoringState.js';
+ import {
+   markTeacherFlagPotentiallyAddressed,
+@@ -81,6 +82,24 @@ const requireReplacementIdentity = (replacementQuestion, questionId) => {
+   }
+ };
+ 
++// A repair changes what a question asks, never where it counts. A reply that
++// marked a Quiz question "practice" was taken: the question stayed in the Quiz
++// and followed Practice's rules. The question is named by its number, because
++// one reply can carry many.
++const placeOf = ({ section, sectionId, question }) => ({
++  activityRole: question?.activityRole || section?.role,
++  sectionId,
++  sectionTitle: section?.title,
++});
++const requireSameSection = (assignmentV5, row, replacementQuestion) => {
++  const rows = questionRows(assignmentV5);
++  try {
++    refuseQuestionMove(placeOf(row), replacementQuestion, rows.map(placeOf), row.section?.role);
++  } catch (error) {
++    throw new Error(`Question ${rows.findIndex((entry) => entry.questionId === row.questionId) + 1}: ${error.message}`);
++  }
++};
++
+ const diagnosticKey = (diagnostic) => [
+   text(diagnostic?.severity),
+   text(diagnostic?.source),
+@@ -269,12 +288,17 @@ const stageSingle = ({
+   const base = requireRevisionMatch({ baseRevision, currentRevision });
+   const row = rowForQuestionId(assignmentV5, questionId);
+   requireReplacementIdentity(replacementQuestion, row.questionId);
++  requireSameSection(assignmentV5, row, replacementQuestion);
+ 
+   // MathMaster-owned fields are never authored by a repair reply, and the
+   // repair prompts explicitly forbid returning them. Restoring them from the
+   // live question before the diff means an omitted `teacherExcluded` reads as
+   // what it is — untouched — instead of as a teacher decision being reversed.
+   const replacementSnapshot = preservePlatformOwnedFields(row.question, cloneJson(replacementQuestion));
++  // Nor does a reply mark a question as an exit ticket: the timer times every
++  // question so marked, in any section.
++  if (Object.hasOwn(row.question, 'isDOL')) replacementSnapshot.isDOL = row.question.isDOL;
++  else delete replacementSnapshot.isDOL;
+   const candidateAssignmentV5 = applyQuestionBatchRepairReplacements(assignmentV5, {
+     replacements: [{ questionId: row.questionId, question: replacementSnapshot }],
+   });
+diff --git a/tests/platform/repairImportKeepsSection.test.mjs b/tests/platform/repairImportKeepsSection.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c428e9771a06a7088913ffea6e2712fec8897a28
+--- /dev/null
++++ b/tests/platform/repairImportKeepsSection.test.mjs
+@@ -0,0 +1,85 @@
++/*
++ * THE REPAIR CENTER'S IMPORT REFUSES A REPLY THAT WOULD MOVE A QUESTION.
++ *
++ * A reply that marked a Quiz question "practice" was taken: the question stayed
++ * in the Quiz and followed Practice's rules (a hint, up to three tries, the
++ * answer shown at once). The question editor's own paste refuses the same reply
++ * in the same words (questionReplacementPlacement.test.mjs).
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { prepareQuestionRevisionRestore } from '../../src/platform/preflight/assignmentRepairHistory.js';
++import { stageBatchQuestionRepairImport, stageSingleQuestionRepairImport } from '../../src/platform/preflight/questionRepairImport.js';
++
++const REFUSED = 'Question 2: This replacement would take the question out of its section, Quiz. Nothing was changed. Ask the AI to keep the question in the same section, then paste its answer again.';
++const solve = (questionId, prompt, extra = {}) => ({ questionId, type: 'multiAnswer', prompt, answerFields: [{ id: 'x', label: 'x', answer: '3', inputProfile: 'number' }], solution: 'Divide both sides.', primaryTEKS: 'A.5A', dok: 1, ...extra });
++const LESSON = {
++  schemaVersion: 5, assignment: { title: 'Lines', courseId: 'algebra1' },
++  sections: [
++    { id: 'practice-a', role: 'practice', title: 'Practice', questions: [solve('p1', 'Solve 2x = 6.')] },
++    { id: 'quiz-a', role: 'quiz', title: 'Quiz', questions: [solve('q1', 'Solve 3x = 9.'), solve('q2', 'Solve 4x = 12.', { activityRole: 'quiz', sectionId: 'quiz-a', sectionTitle: 'Quiz' })] },
++  ],
++};
++const single = (questionId, extra) => stageSingleQuestionRepairImport({ assignmentV5: LESSON, questionId, replacementQuestion: solve(questionId, 'Solve 5x = 15.', extra), baseRevision: 1, currentRevision: 1 });
++const batch = (entries) => stageBatchQuestionRepairImport({
++  assignmentV5: LESSON, baseRevision: 1, currentRevision: 1,
++  parsedResponse: { replacements: entries.map(([questionId, extra]) => ({ questionId, question: solve(questionId, 'Solve 5x = 15.', extra) })) },
++});
++
++test('a reply that names another role, or another section of the lesson, is refused, and the question is named', () => {
++  for (const moved of [{ activityRole: 'practice' }, { sectionId: 'practice-a' }]) {
++    assert.throws(() => single('q1', moved), { message: REFUSED }, JSON.stringify(moved));
++  }
++  assert.throws(() => single('q2', { activityRole: 'practice' }), { message: REFUSED.replace('Question 2', 'Question 3') });
++});
++
++test('one such reply refuses the whole batch, as any unsafe one does', () => {
++  assert.throws(() => batch([['p1', {}], ['q1', { activityRole: 'practice' }]]), { message: REFUSED });
++});
++
++test('a reply that keeps the section, leaves it out, or makes up a section id is staged as before', () => {
++  for (const extra of [{}, { activityRole: 'Quiz' }, { activityRole: 'quiz', sectionId: 'quiz-a' }, { sectionId: 'section-from-the-ai' }]) {
++    const staged = single('q1', extra);
++    assert.equal(staged.canCommit, true, JSON.stringify(extra));
++    assert.deepEqual(staged.replacementQuestion, solve('q1', 'Solve 5x = 15.', extra), 'nothing is added to the reply or taken from it');
++  }
++  assert.equal(batch([['p1', {}], ['q1', {}], ['q2', {}]]).canCommit, true);
++});
++
++test('a reply cannot mark a question as an exit ticket, nor take the mark away', () => {
++  assert.equal('isDOL' in single('q1', { isDOL: true }).replacementQuestion, false);
++  assert.equal(batch([['p1', { isDOL: true }]]).candidateAssignmentV5.sections[0].questions[0].isDOL, undefined);
++  const marked = structuredClone(LESSON);
++  marked.sections[1].questions[0].isDOL = true;
++  const staged = stageSingleQuestionRepairImport({ assignmentV5: marked, questionId: 'q1', replacementQuestion: solve('q1', 'Solve 5x = 15.'), baseRevision: 1, currentRevision: 1 });
++  assert.equal(staged.replacementQuestion.isDOL, true);
++});
++
++// A Quiz question that an earlier reply marked "practice", as main took it.
++const damaged = () => {
++  const lesson = structuredClone(LESSON);
++  lesson.sections[1].questions[0].activityRole = 'practice';
++  return lesson;
++};
++const onDamaged = (extra) => stageSingleQuestionRepairImport({ assignmentV5: damaged(), questionId: 'q1', replacementQuestion: solve('q1', 'Solve 5x = 15.', extra), baseRevision: 1, currentRevision: 1 });
++
++test('a question already marked with another section\'s role is put right by a reply that names its own', () => {
++  const staged = onDamaged({ activityRole: 'Quiz' });
++  assert.equal(staged.canCommit, true);
++  assert.equal(staged.candidateAssignmentV5.sections[1].questions[0].activityRole, 'Quiz');
++  assert.equal(onDamaged({}).canCommit, true, 'one that names no role is still taken');
++  assert.equal(onDamaged({ activityRole: 'practice' }).canCommit, true, 'one that repeats the mark it has moves nothing');
++  assert.throws(() => onDamaged({ activityRole: 'warmup' }), { message: REFUSED });
++  assert.throws(() => onDamaged({ activityRole: 'quiz', sectionId: 'practice-a' }), { message: REFUSED }, 'its own role, but another section');
++});
++
++test('a version from its history, from before the damage, can be restored', () => {
++  const { restoredQuestion, questionId } = prepareQuestionRevisionRestore({
++    assignmentV5: damaged(), questionId: 'q1', currentRevision: 2,
++    historyEntry: { fromRevision: 1, toRevision: 2, questions: [{ questionId: 'q1', beforeQuestion: solve('q1', 'Solve 3x = 9.', { activityRole: 'quiz' }), afterQuestion: damaged().sections[1].questions[0] }] },
++  });
++  const staged = stageSingleQuestionRepairImport({ assignmentV5: damaged(), questionId, replacementQuestion: restoredQuestion, baseRevision: 2, currentRevision: 2 });
++  assert.equal(staged.canCommit, true);
++  assert.equal(staged.candidateAssignmentV5.sections[1].questions[0].activityRole, 'quiz');
++});
+-- 
+2.43.0
+
+
+From c4894e77219797a065d5cd2668bf53855be96e48 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:08:12 +0000
+Subject: [PATCH 18/21] Switch ledger: The Repair Center's import refuses a
+ reply that would move a question
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../assignments/questionReplacementPlacement.js.json        | 5 ++++-
+ .../src/platform/preflight/questionRepairImport.js.json     | 6 +++++-
+ 2 files changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json b/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json
+index a2d15197368338240052afb3b3bd7915473cbc30..5baaa02cd7ce100609be62c5a8f13315360fdb9e 100644
+--- a/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json
++++ b/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"0257e713e7ff86a2","at":"+1,50 (added)","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"}
++{"key":"0257e713e7ff86a2","at":"+1,50 (added)","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"4ec8e4a91b1a3655","at":"+37,6","box":"a","what":"The Repair Center's import refuses a reply that names another role or section, in the question editor's words, for the owner's yes"},
++{"key":"907a7aa34bbe75ba","at":"+34","box":"a","what":"The Repair Center's import refuses a reply that names another role or section, in the question editor's words, for the owner's yes"},
++{"key":"b071228445532d22","at":"+44","box":"a","what":"The Repair Center's import refuses a reply that names another role or section, in the question editor's words, for the owner's yes"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json b/docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json
+index c5d666e4e43b42cdbc655fde4902a1ca5218ea09..a2fcfc1a6421f77a32cd681986a048f55e30a6e7 100644
+--- a/docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json
++++ b/docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json
+@@ -1,4 +1,8 @@
+ [
++{"key":"5156c27183f36026","at":"+237","box":"a","what":"The Repair Center's import refuses a reply that names another role or section, in the question editor's words, for the owner's yes"},
+ {"key":"5ba30dc7963030ae","at":"+187,54","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
+-{"key":"da4daddc53841c6e","at":"+291","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"}
++{"key":"a484ff4e492c3890","at":"+244,4","box":"a","what":"The Repair Center's import refuses a reply that names another role or section, in the question editor's words, for the owner's yes"},
++{"key":"c84121afb2fc75ae","at":"+6","box":"a","what":"The Repair Center's import refuses a reply that names another role or section, in the question editor's words, for the owner's yes"},
++{"key":"da4daddc53841c6e","at":"+291","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"e946bdf7e4b658d5","at":"+85,18","box":"a","what":"The Repair Center's import refuses a reply that names another role or section, in the question editor's words, for the owner's yes"}
+ ]
+-- 
+2.43.0
+
+
+From 4fe4eacefbe86dab9029ed866c18927ae7b37f9d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 11:35:19 +0000
+Subject: [PATCH 19/21] Switch ledger: the records of two stacked patches, for
+ one pull request
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../assignments/questionReplacementPlacement.js.json         | 5 +----
+ 1 file changed, 1 insertion(+), 4 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json b/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json
+index 5baaa02cd7ce100609be62c5a8f13315360fdb9e..e6e9a42db800631d9155cac06381ec152e399281 100644
+--- a/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json
++++ b/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"0257e713e7ff86a2","at":"+1,50 (added)","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+-{"key":"4ec8e4a91b1a3655","at":"+37,6","box":"a","what":"The Repair Center's import refuses a reply that names another role or section, in the question editor's words, for the owner's yes"},
+-{"key":"907a7aa34bbe75ba","at":"+34","box":"a","what":"The Repair Center's import refuses a reply that names another role or section, in the question editor's words, for the owner's yes"},
+-{"key":"b071228445532d22","at":"+44","box":"a","what":"The Repair Center's import refuses a reply that names another role or section, in the question editor's words, for the owner's yes"}
++{"key":"f3c2c8ecdc85f0c0","at":"+1,54 (added)","box":"a","what":"A repaired question stays in its section: a reply that would move it is refused, in the question editor and in the Repair Center, for the owner's yes (notes/pasted-question-keeps-its-section.md, notes/repair-import-keeps-section.md)"}
+ ]
+-- 
+2.43.0
+
+
+From e013f2b770e3527d14da925896bb96f6252787ef Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:03:10 +0000
+Subject: [PATCH 20/21] Putting an exit ticket back says its timing is still
+ off
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/exit-ticket-back-untimed.md         | 11 +++++++
+ .../notes/exit-ticket-timing-ends.md          |  2 ++
+ src/app/teacher/workspaceAssignmentActions.js | 11 +++++++
+ .../exitTicketTimingAfterEdit.test.mjs        | 29 +++++++++++++++++++
+ 4 files changed, 53 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/exit-ticket-back-untimed.md
+
+diff --git a/docs/plans/switch-ledger/notes/exit-ticket-back-untimed.md b/docs/plans/switch-ledger/notes/exit-ticket-back-untimed.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..cc739a249030a7305774bf2927c09f3b5d723547
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/exit-ticket-back-untimed.md
+@@ -0,0 +1,11 @@
++# Putting an exit ticket back says its timing is still off (lane: polish fixes, assignments and Library)
++
++Box **a**, a visible change with no switch, and new words. **Waits for the owner's yes.** Goes on top of the change in [exit-ticket-timing-ends.md](exit-ticket-timing-ends.md).
++
++**What was wrong:** when a teacher takes out a lesson's last exit ticket question, its timing is turned off, and stays off if a question is put back later. The exit ticket is then open to students from the start of class, and nothing said so.
++
++**What changes:** the save that puts one back into a lesson with its timing off says: "Exit ticket timing is still off. This lesson has an exit ticket (DOL) now, but students can open it at any time; to open it only at the end of class, turn its timing on in Review / Edit Setup."
++
++**What does not:** the timing. It is never turned on for the teacher, because the teacher may have turned it off on purpose. Nothing is said on a save that adds no exit ticket, or when the lesson already had one.
++
++Held by `tests/platform/exitTicketTimingAfterEdit.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md b/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md
+index ebe08a895c6252ff95d515f97b39eb3a159b47fd..40c1a84659253f7d3bf911a37eb2a2d479107e41 100644
+--- a/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md
++++ b/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md
+@@ -10,4 +10,6 @@ The same on every save from the editor: also one that changes a grade weight or
+ 
+ **What does not:** a lesson that keeps an exit ticket question; an older lesson with no exit ticket section, which may time one question on purpose; the timer itself, and grading. A lesson already left this way before this change stays so until its setup is saved again.
+ 
++**Known, and left as it is:** in an older lesson with no exit ticket section, a teacher can take out the very question being timed. The timer then picks another question, as it did before this change, and nothing is said.
++
+ Held by `tests/platform/exitTicketTimingAfterEdit.test.mjs`.
+diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
+index f0f9fcc8789da77acc32f9b9a36ef360b9b16616..a15268c2287bcee753230ecf9a244a5823e2adb9 100644
+--- a/src/app/teacher/workspaceAssignmentActions.js
++++ b/src/app/teacher/workspaceAssignmentActions.js
+@@ -1039,6 +1039,11 @@ export function createAssignmentActions(scope) {
+     const exitTicketTimingEnds = questionEditorAssignment.dol?.enabled === true
+       && hasExitTicket(questionEditorAssignment)
+       && !hasExitTicket({ ...questionEditorAssignment, ...persistence });
++    // The other way round: an exit ticket comes back, or is the lesson's first, and the timing is off. Nothing else
++    // on the way back says so, and until it is on students can open the exit ticket whenever the lesson is open.
++    const exitTicketReturnsUntimed = questionEditorAssignment.dol?.enabled === false
++      && !hasExitTicket(questionEditorAssignment)
++      && hasExitTicket({ ...questionEditorAssignment, ...persistence });
+     const assignmentPatch = {
+       ...persistence,
+       'dol.questionIndex': dolIndex >= 0 && !exitTicketTimingEnds ? dolIndex : null,
+@@ -1257,6 +1262,12 @@ export function createAssignmentActions(scope) {
+         'This lesson no longer has an exit ticket (DOL), so its timing is turned off; if you add one back, turn the timing on again in Review / Edit Setup.',
+       );
+     }
++    if (exitTicketReturnsUntimed) {
++      toastInfo(
++        'Exit ticket timing is still off',
++        'This lesson has an exit ticket (DOL) now, but students can open it at any time; to open it only at the end of class, turn its timing on in Review / Edit Setup.',
++      );
++    }
+ 
+     setQuestionEditorAssignment(null);
+     await fetchAssignments();
+diff --git a/tests/platform/exitTicketTimingAfterEdit.test.mjs b/tests/platform/exitTicketTimingAfterEdit.test.mjs
+index a22961415370e62c36868d68d366aa1226b2daec..483ac810101fed57cf9f47184cb34c716aca2c7b 100644
+--- a/tests/platform/exitTicketTimingAfterEdit.test.mjs
++++ b/tests/platform/exitTicketTimingAfterEdit.test.mjs
+@@ -28,6 +28,8 @@ const recorder = path.join(here, 'helpers/recordingWritesFirebase.mjs');
+ const LESSON = readFileSync(path.join(repo, 'teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json'), 'utf8');
+ const NOTICE = ['Exit ticket timing is off', 'This lesson no longer has an exit ticket (DOL), so its timing is turned off; if you add one back, turn the timing on again in Review / Edit Setup.'];
+ 
++const BACK = ['Exit ticket timing is still off', 'This lesson has an exit ticket (DOL) now, but students can open it at any time; to open it only at the end of class, turn its timing on in Review / Edit Setup.'];
++
+ let app;
+ let compiledPatch;
+ before(async () => {
+@@ -165,3 +167,30 @@ test('a changed grade weight with the exit ticket kept: its timing stays, and on
+   assert.equal('dol.enabled' in saved.data, false);
+   assert.deepEqual(saved.notices, []);
+ });
++
++// The lesson as the save above leaves it: its exit ticket questions out, its timing off.
++const emptied = async () => (await save(lesson(), exclude(() => true))).after;
++const putBack = (questions) => { let done = false; return questions.map((question) => { if (done || roleOf(question) !== 'dol') return question; done = true; return { ...question, teacherExcluded: false }; }); };
++
++test('an exit ticket question put back: the timing is still off, and the teacher is told that and where to turn it on', async () => {
++  const saved = await save(await emptied(), putBack);
++  assert.equal('dol.enabled' in saved.data, false, 'the timing is not turned on for them');
++  assert.deepEqual(saved.notices, [BACK]);
++  assert.equal(timerSees(saved.after).enabled, false);
++});
++
++test('put back in the same save as a changed grade weight: told there too', async () => {
++  const saved = await save(await emptied(), (questions) => heavier(putBack(questions)));
++  assert.deepEqual(saved.successes, ['Grade weights saved']);
++  assert.deepEqual(saved.notices, [BACK]);
++});
++
++test('nothing is said again on the next save, nor to a lesson whose exit ticket was never timed, nor when the timing is on', async () => {
++  const back = (await save(await emptied(), putBack)).after;
++  assert.deepEqual((await save(back, (questions) => questions)).notices, []);
++  assert.deepEqual((await save(lesson({ dol: { enabled: false } }), (questions) => questions)).notices, []);
++  assert.deepEqual((await save(await emptied(), (questions) => questions)).notices, [], 'a lesson that still has none');
++  const timed = await emptied();
++  timed.dol.enabled = true;
++  assert.deepEqual((await save(timed, putBack)).notices, []);
++});
+-- 
+2.43.0
+
+
+From f51b427635f37269e48bbd4200043fe94d6dfe88 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:03:12 +0000
+Subject: [PATCH 21/21] Switch ledger: Putting an exit ticket back says its
+ timing is still off
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../src/app/teacher/workspaceAssignmentActions.js.json          | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+index 7031f56c8a785f629fcb083b6e5c632820514749..07c5feccd203168afc1d771e11f7bde6c48babb1 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+@@ -25,12 +25,14 @@
+ {"key":"6e49d08464f13e66","at":"+994,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
+ {"key":"7083b160f2f2b60f","at":"+264,3","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"71ed99f696e207c2","at":"+1296","box":"a","what":"The review's heading says the title once, for the owner's yes (notes/review-title-once.md)"},
++{"key":"7d2db684a2b7552a","at":"+1000,5","box":"a","what":"Saving a lesson that gets an exit ticket back while its timing is off tells the teacher that students can open it at any time, and where to turn the timing on"},
+ {"key":"846739fed4d0270a","at":"+974","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"861a36fb85728df5","at":"+966,5","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"880afb10d2150009","at":"+704","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"8a6f5665d81a1a74","at":"+952,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"9215d7a4cc51627d","at":"+41","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"924a0ef6db01e2e5","at":"+713","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"9cb6994a96e1d9ab","at":"+1223,6","box":"a","what":"Saving a lesson that gets an exit ticket back while its timing is off tells the teacher that students can open it at any time, and where to turn the timing on"},
+ {"key":"a2a970477f03519a","at":"+1429","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"a2a970477f03519a#2","at":"+1466","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"b3a1efc3254dd65f","at":"+726","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+-- 
+2.43.0
+

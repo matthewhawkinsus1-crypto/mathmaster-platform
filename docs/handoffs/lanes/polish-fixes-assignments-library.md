@@ -2,7 +2,23 @@
 
 Newest first.
 
-## 2026-12-25, 15:58 UTC: work again; everything is cut on main
+## 2026-12-25, 16:14 UTC: the owner said yes to ten of these; twelve go in as one file
+
+**The owner's yes, in the lanes lead's chat, as the lead's page records it:** group 2 at 16:00 UTC (O45, O69, O70, O71) and group 3 at 16:00 UTC (O46, O47, O48, O49). It is a yes to build and to the words; the yes to merge is still asked by the integrator, by number.
+
+**`APPROVED-TWELVE-TOGETHER.patch`,** sha256 `55fc493961ecfef5d858f04ab8ce3a3f78865a9d7f770d04cfefb1596d606fa2`, base main `bbd2fce5a9fd`, end tree `e3088c49256bd33eee4422df2b122bf87197bfb7`; ledger 0 over the whole set in one step, order test 14 of 14. No server function. It is EDITOR-TWO-TOGETHER and then, in order: O69, O70, O71, the Library's filters (O46), the blocked clipboard, what a repair changed and the Repair Center's plain words (O45), the pasted question and the Repair Center's import (O47), the exit ticket put back (O48). `APPROVED-SET-ON-EDITOR-TWO.patch` (`c4d30c647b96`) is the same without EDITOR-TWO, if that lands first; same end tree. **Its tests, first load and browser jobs start when EDITOR-TWO's end.**
+
+**What the twelve do that the digest's lines do not say:** the refusal of O47 holds for a reply brought into the Repair Center too; any reason a pasted reply was not taken shows under the Paste button, where it was at the foot of the list; a pasted reply can no longer mark a question as an exit ticket.
+
+**Still OWNER-GATED, two:**
+- `HELD-EDITOR-NAMES-ON-THE-TWELVE.patch`: the question editor's message about new weights says "Grade Transfer"; it would say "Grade Export". The owner's O64 is about the same words in the Action Center only. End tree `71441b6f54b3`, ledger 0.
+- `HELD-EXIT-TICKET-TIMING-ENDS-UPGRADE.patch` (server release); no number in the digest.
+
+**Next to cut:** O49, a lesson pressed in the Library opens in Assignments, when #1005 lands (open at 16:12 UTC).
+
+**The lead, 16:12 UTC, in short:** a gated patch on an answered number goes to ready like approved work; anything a person sees that differs from the digest's line is to be told; new questions as one yes-or-no line with a recommendation. A lane that finishes does not go idle: a fault another walk found and nobody holds, then the next open row of the polish walk page on a new view, then a second pass of its own walk; each as a CLAIM line first.
+
+## 2026-12-25, 15:45 UTC: work again; everything is cut on main
 
 **The lead, 15:40 UTC, for the owner through the integrator, in short:** "LANES STOPPED" is over. The base is main's tip, `bbd2fce5a9fd` (tree `6af0a9685736`); the old firm base is dead. Check what is on main, send one claim, build. Work that needs the owner is built on the lane's own recommendation, marked OWNER-GATED with a one-line question, and does not stop the lane. Ready means: cut on main's tip, the audit's word on that cut, CI's job `polish-screens` on the end tree, the switch ledger over the whole set in one step, own tests. This lane: EDITOR-TWO-TOGETHER first, then what it still holds. Stay off the files of #1003, #1005 and #1006, `NeedsAttentionQueue.jsx` and blank-submit's patches. The pacing sentences belong to the goal-setting lane now.
 
