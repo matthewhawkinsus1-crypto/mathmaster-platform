@@ -1,0 +1,3 @@
+[
+{"key":"5ffda66f26d17bdc","at":"+1,97 (added)","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."}
+]

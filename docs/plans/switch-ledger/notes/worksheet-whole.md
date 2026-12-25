@@ -37,3 +37,13 @@ No server function is touched. Nothing loads these files until someone asks for 
 **Patch 4E, an exponent to find is raised** (on top of patch 4T). Every hunk is box (d). "x^?" on the sheet has its "?" raised. That the title keeps its ink in every theme came to `main` with polish set A; the test here holds that too, for every element the site's stylesheet colours. Held by `tests/platform/worksheetOnWhitePaper.test.mjs`.
 
 **Patch P, the print code in files of its own** (on top of patch 4E). No hunk under `src/` or `functions/`. `scripts/lib/printedOnItsOwn.mjs` (new) and one line of `vite.config.js`, **the integrator's file: waits for the integrator's word, and the owner's yes**. Alone it leaves the built site the same, byte for byte. Held by `tests/platform/printedOnItsOwn.test.mjs`.
+
+**Patch 5, somewhere to draw** (on top of patch P). Every hunk is box (d) and **waits for the owner's yes**.
+
+- `assignmentWorksheetWorkspaces.js` (new): the plane, number line or given graph a question's screen has, read by the screen's own rules. An author's window prints with its numbers. A window the screen fits to the answer prints without any, for the student to number.
+- `assignmentWorksheetPdfModel.js`: the exports load it with the sheet; the answer key leaves the blank ones out. A window written in `graphBounds` is read too.
+- `assignmentWorksheetVisuals.js`: draws curves a tool has sampled, names of points (the screen's own placer), and axes without numbers. An axis with many units counts in the screen's round steps, where it printed "58.333333".
+- `assignmentWorksheetPdf.js`: puts the room for the work beside a blank plane, so two such questions share a page.
+- Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.
+- The build keeps the new code in the sheet's own files (patch P), so the first load does not move by a byte.
+- A match question prints the graph the student starts from. The new graph is drawn, dashed, only where the question's words speak of it.

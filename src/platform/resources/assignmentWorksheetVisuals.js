@@ -6,6 +6,8 @@ import {
 } from '../../graphSpecUtils.js';
 import { readGraphPointCoordinates } from '../../graphPointUtils.js';
 import { normalizeIntervals } from '../../tools/intervalNumberLine/intervalMath.js';
+import { niceStep } from '../graph/graphScaleService.js';
+import { placePointLabels } from '../../tools/shared/planePointLabels.js';
 import { SHADE_OPACITY, shadingPolygon, shadingRegions } from '../graph/halfPlaneShading.js';
 
 // A dashed line on paper (N38): the screen's 10 6, at the printed plot's scale.
@@ -60,7 +62,7 @@ const stepForSpan = (span) => {
 const ticks = (min, max, requested) => {
   let step = finite(requested, stepForSpan(max - min));
   if (!(step > 0)) step = stepForSpan(max - min);
-  if ((max - min) / step > 24) step = (max - min) / 12;
+  if ((max - min) / step > 24) step = niceStep(max - min, 11);
   const values = [];
   const first = Math.ceil(min / step) * step;
   for (let value = first; value <= max + step * 0.001 && values.length < 30; value += step) {
@@ -88,6 +90,11 @@ const normalizeGraph = (source = {}, plotAspect = undefined) => {
   return fitStaticGraphViewport(graph, { plotAspect, axisScale: true });
 };
 
+// A line under a visual's label, in the sheet's own words.
+const appendNote = (wrap, visual) => {
+  if (visual.note) wrap.appendChild(make('div', { fontSize: '12px', textAlign: 'center' }, visual.note));
+};
+
 const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
   const wrap = make('div', {
     marginTop: '11px',
@@ -106,6 +113,7 @@ const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
       letterSpacing: '.04em',
     }, visual.label));
   }
+  appendNote(wrap, visual);
 
   const source = blank ? { ...(visual.bounds || {}) } : (visual.graph || {});
   // The printed plot's own proportions, so equal units stay equal (R-1).
@@ -144,14 +152,14 @@ const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
   addSvg(svg, 'line', { x1: pad, y1: axisX, x2: pad + plotW, y2: axisX, stroke: '#5f6368', 'stroke-width': 2 });
   addSvg(svg, 'line', { x1: axisY, y1: pad, x2: axisY, y2: pad + plotH, stroke: '#5f6368', 'stroke-width': 2 });
 
-  xTicks.forEach((tick) => {
+  (visual.unnumbered ? [] : xTicks).forEach((tick) => {
     if (Math.abs(tick) < 1e-9) return;
     addSvg(svg, 'text', {
       x: xTo(tick), y: Math.min(height - 5, axisX + 16),
       'text-anchor': 'middle', 'font-size': compact ? 8 : 9, fill: '#5f6368',
     }, tick);
   });
-  yTicks.forEach((tick) => {
+  (visual.unnumbered ? [] : yTicks).forEach((tick) => {
     if (Math.abs(tick) < 1e-9) return;
     addSvg(svg, 'text', {
       x: Math.max(8, axisY - 6), y: yTo(tick) + 3,
@@ -206,6 +214,20 @@ const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
       if (path) addSvg(svg, 'path', { d: path.trim(), fill: 'none', stroke: '#1a73e8', 'stroke-width': compact ? 2 : 2.5, 'stroke-dasharray': spec?.dashed === true ? PRINT_DASH : null, 'clip-path': plotClip ? `url(#${plotClip})` : null });
     });
 
+    // A curve already sampled by its own tool's mathematics (assignmentWorksheetWorkspaces.js).
+    (graph.curves || []).forEach((sampled) => {
+      let path = '';
+      let previous = null;
+      sampled.points.forEach(([x, y]) => {
+        const drawn = Number.isFinite(y) && Math.abs(y - (yMin + yMax) / 2) <= (yMax - yMin) * 1.5;
+        if (!drawn) { previous = null; return; }
+        const joined = previous != null && Math.abs(y - previous) <= (yMax - yMin) * 0.7;
+        path += `${joined ? 'L' : 'M'} ${xTo(x).toFixed(2)} ${yTo(y).toFixed(2)} `;
+        previous = y;
+      });
+      if (path) addSvg(svg, 'path', { d: path.trim(), fill: 'none', stroke: '#1a73e8', 'stroke-width': 2.5, 'stroke-dasharray': sampled.dashed ? PRINT_DASH : null, 'clip-path': `url(#${plotClip})` });
+    });
+
     (Array.isArray(graph.verticalLines) ? graph.verticalLines : []).forEach((line) => {
       const x = Number(line?.x);
       if (!Number.isFinite(x) || x < xMin || x > xMax) return;
@@ -226,15 +248,44 @@ const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
     (graph.points || []).forEach((point) => {
       const coordinates = readGraphPointCoordinates(point);
       if (!coordinates) return;
-      addSvg(svg, 'circle', {
-        cx: xTo(coordinates[0]), cy: yTo(coordinates[1]), r: compact ? 3.5 : 4.5,
-        fill: '#d93025', stroke: '#fff', 'stroke-width': 1.5,
-      });
+      if (point.square) {
+        // A given point of a source graph: a square, as on screen, so the student's dots are told from it.
+        addSvg(svg, 'rect', { x: xTo(coordinates[0]) - 4, y: yTo(coordinates[1]) - 4, width: 8, height: 8, fill: '#5f6368', stroke: '#fff', 'stroke-width': 1 });
+      } else {
+        addSvg(svg, 'circle', {
+          cx: xTo(coordinates[0]), cy: yTo(coordinates[1]), r: compact ? 3.5 : 4.5,
+          fill: '#d93025', stroke: '#fff', 'stroke-width': 1.5,
+        });
+      }
     });
+
+    // Each point's name, by the screen's own placer, clear of the axes' numbers and of the lines drawn through the points.
+    const textSize = compact ? 9 : 11;
+    const bounds = { left: pad, right: pad + plotW, top: pad, bottom: pad + plotH };
+    const box = (x, y, across, down) => ({ left: x - across, right: x + across, top: y - down, bottom: y + down });
+    const along = ([[x1, y1], [x2, y2]]) => Array.from({ length: 41 }, (_, step) => box(xTo(x1 + ((x2 - x1) * step) / 40), yTo(y1 + ((y2 - y1) * step) / 40), 1.5, 1.5));
+    const dots = (graph.points || []).map((point) => {
+      const coordinates = readGraphPointCoordinates(point);
+      return coordinates ? { x: xTo(coordinates[0]), y: yTo(coordinates[1]), radius: 5, label: Array.isArray(point) ? '' : point.label } : null;
+    });
+    if (dots.some((dot) => dot?.label)) {
+      placePointLabels({
+        dots, textSize, bounds,
+        avoid: [
+          ...(graph.segments || []).flatMap((segment) => along([segment.from || segment.start, segment.to || segment.end])),
+          ...(graph.curves || []).flatMap((sampled) => sampled.points.filter(([, y]) => Number.isFinite(y) && y >= yMin && y <= yMax).map(([x, y]) => box(xTo(x), yTo(y), 1.5, 1.5))),
+          ...Array.from({ length: 41 }, (_, step) => step / 40).flatMap((at) => [box(pad + at * plotW, axisX, 5, 1), box(axisY, pad + at * plotH, 1, 4)]),
+          // Each number twice: a name through a line is still read, one over a number is not.
+          ...[0, 1].flatMap(() => [...xTicks.map((tick) => box(xTo(tick), axisX + 13, 7, 5)), ...yTicks.map((tick) => box(axisY - 12, yTo(tick), 7, 5))]),
+        ],
+      }).forEach((spot, index) => {
+        if (spot) addSvg(svg, 'text', { x: spot.x, y: spot.y, 'text-anchor': spot.anchor, 'font-size': textSize, 'font-weight': 700, fill: '#3c4043' }, dots[index].label);
+      });
+    }
   }
 
-  addSvg(svg, 'text', { x: width - pad + 9, y: axisX + 4, 'font-size': 10, 'font-weight': 700, fill: '#3c4043' }, 'x');
-  addSvg(svg, 'text', { x: axisY + 7, y: pad - 8, 'font-size': 10, 'font-weight': 700, fill: '#3c4043' }, 'y');
+  addSvg(svg, 'text', { x: width - pad + 9, y: axisX + 4, 'font-size': 10, 'font-weight': 700, fill: '#3c4043' }, visual.axisNames?.x ?? 'x');
+  addSvg(svg, 'text', { x: axisY + 7, y: pad - 8, 'font-size': 10, 'font-weight': 700, fill: '#3c4043' }, visual.axisNames?.y ?? 'y');
   wrap.appendChild(svg);
   return wrap;
 };
@@ -342,7 +393,7 @@ const numberLineVisual = (visual = {}) => {
     if (value > max + 1e-9) break;
     const x = toX(value);
     addSvg(svg, 'line', { x1: x, y1: lineY - 7, x2: x, y2: lineY + 7, stroke: '#5f6368', 'stroke-width': 1.5 });
-    addSvg(svg, 'text', { x, y: lineY + 22, 'text-anchor': 'middle', 'font-size': 9, fill: '#5f6368' }, Number(value.toFixed(4)));
+    if (!visual.unnumbered) addSvg(svg, 'text', { x, y: lineY + 22, 'text-anchor': 'middle', 'font-size': 9, fill: '#5f6368' }, Number(value.toFixed(4)));
   }
 
   if (visual.showAnswer) {
@@ -369,7 +420,8 @@ const numberLineVisual = (visual = {}) => {
     });
   }
 
-  const wrap = make('div', { marginTop: '11px', display: 'flex', justifyContent: 'center' });
+  const wrap = make('div', { marginTop: '11px', display: 'flex', flexDirection: 'column', alignItems: 'center' });
+  appendNote(wrap, visual);
   wrap.appendChild(svg);
   return wrap;
 };

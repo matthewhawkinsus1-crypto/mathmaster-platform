@@ -158,6 +158,8 @@ const noticeCard = (question) => {
   return card;
 };
 
+const hasRoomBeside = (visual) => visual?.kind === 'blankGraph' && visual.givesRoom === true;
+
 const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
   question = { ...question, outputMode };
   const card = cardShell(question);
@@ -205,7 +207,16 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
   const visuals = Array.isArray(question.visuals) ? question.visuals : [];
   visuals.forEach((visual) => {
     const node = renderWorksheetVisual(visual);
-    if (node) card.appendChild(node);
+    if (!node) return;
+    if (!hasRoomBeside(visual)) { card.appendChild(node); return; }
+    // A plane to draw on, with the room for the work beside it: two such questions share a page.
+    const beside = el('div', { display: 'flex', gap: '14px', alignItems: 'stretch' });
+    // The plane's own empty margin is closed up a little, or the second card misses the page by a line.
+    Object.assign(node.style, { flex: '0 0 430px', margin: '4px 0 -18px' });
+    const work = linedWorkspace(0);
+    Object.assign(work.style, { flex: '1 1 auto', height: 'auto', margin: '30px 0 4px' });
+    beside.append(node, work);
+    card.appendChild(beside);
   });
 
   // Each part is a block of its own, so a long question parts between them.
@@ -247,7 +258,7 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
         ? 150
         : visualKinds.has('graph') || visualKinds.has('graphChoices') ? 92 : 108;
       card.appendChild(linedWorkspace(height));
-    } else if (type === 'multianswer' || type === 'relationshipmodel' || type === 'relationmapping') {
+    } else if (type === 'multianswer' || type === 'relationshipmodel' || type === 'relationmapping' || visuals.some((visual) => visual?.givesRoom && !hasRoomBeside(visual))) {
       card.appendChild(linedWorkspace(72));
     }
   }

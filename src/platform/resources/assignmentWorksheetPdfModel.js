@@ -357,7 +357,8 @@ const graphHasDrawing = (graph = {}) => (
 );
 
 const graphBounds = (question = {}) => {
-  const graph = isObject(question.graph) ? question.graph : {};
+  // Graphing2's window is its `graphBounds`; the others write theirs in `graph`.
+  const graph = isObject(question.graph) ? question.graph : isObject(question.graphBounds) ? question.graphBounds : {};
   return {
     xMin: Number.isFinite(Number(graph.xMin)) ? Number(graph.xMin) : -10,
     xMax: Number.isFinite(Number(graph.xMax)) ? Number(graph.xMax) : 10,
@@ -455,6 +456,7 @@ export const printableQuestionFromResolved = (question = {}, {
   includeSolutions = false,
   answerLinesFor = answerLinesFromResolvedQuestion,
   partsOf = () => ({}),
+  workspacesOf = () => [],
 } = {}) => ({
   sourceIndex,
   number,
@@ -466,14 +468,14 @@ export const printableQuestionFromResolved = (question = {}, {
   scenario: scenarioText(question),
   givens: structuredGivenLinesFromResolvedQuestion(question),
   choices: visibleChoices(question),
-  visuals: printableVisualsFromResolvedQuestion(question, { includeAnswers }),
+  visuals: [...printableVisualsFromResolvedQuestion(question, { includeAnswers }), ...workspacesOf(question).filter((visual) => !visual.givesRoom || !includeAnswers || includeSolutions)],
   ...partsOf(question),
   workspace: clean(question.printWorkspace ?? question.workspaceHint ?? ''),
   ...(includeAnswers ? { answerLines: answerLinesFor(question) } : {}),
   ...(includeSolutions ? { solutionLines: solutionLinesFromResolvedQuestion(question) } : {}),
 });
 
-/** The sheet's model. `partsOf` states a question's parts (assignmentWorksheetParts.js). */
+/** The sheet's model. `partsOf` states a question's parts (assignmentWorksheetParts.js), `workspacesOf` where the student draws (assignmentWorksheetWorkspaces.js). */
 export const assignmentWorksheetModel = ({
   assignment = {},
   student = {},
@@ -483,6 +485,7 @@ export const assignmentWorksheetModel = ({
   // imported here, because the student's own worksheet export loads this file.
   answerLinesFor,
   partsOf,
+  workspacesOf,
 } = {}) => {
   const mode = Object.values(PRINT_OUTPUT_MODES).includes(outputMode) ? outputMode : PRINT_OUTPUT_MODES.STUDENT;
   const includeAnswers = mode !== PRINT_OUTPUT_MODES.STUDENT;
@@ -509,6 +512,7 @@ export const assignmentWorksheetModel = ({
       includeSolutions,
       answerLinesFor,
       partsOf,
+      workspacesOf,
     }));
   });
 
@@ -526,10 +530,10 @@ export const assignmentWorksheetModel = ({
   };
 };
 
-/** The same, for the exports (pdfLoaders.js): the code of the parts loads with the sheet, not with the page. */
+/** The same, for the exports (pdfLoaders.js): the code of the parts and workspaces loads with the sheet, not with the page. */
 export const buildAssignmentWorksheetModel = async (options = {}) => {
-  const { printedParts } = await import('./assignmentWorksheetParts.js');
-  return assignmentWorksheetModel({ ...options, partsOf: printedParts });
+  const [{ printedParts }, { printedWorkspaces }] = await Promise.all([import('./assignmentWorksheetParts.js'), import('./assignmentWorksheetWorkspaces.js')]);
+  return assignmentWorksheetModel({ ...options, partsOf: printedParts, workspacesOf: printedWorkspaces });
 };
 
 const filePart = (value, fallback) => {

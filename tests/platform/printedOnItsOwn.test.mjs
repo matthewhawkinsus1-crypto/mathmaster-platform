@@ -42,3 +42,10 @@ test('the build uses it, and the mark is the build\'s alone: no source says it',
   assert.match(read('vite.config.js'), /plugins: \[printedOnItsOwn\(\), /);
   PRINT_LOADS.forEach(([file]) => assert.doesNotMatch(read(file.slice(1)), /\?printed/, file));
 });
+
+test('every module the exports load on demand for the sheet is one the build marks', () => {
+  const [file, loads] = PRINT_LOADS[0];
+  const asked = [...read(file.slice(1)).matchAll(/import\('(\.[^']+)'\)/g)].map(([, path]) => path);
+  assert.ok(asked.length >= 2, asked.join());
+  asked.forEach((path) => assert.match(path, loads));
+});
