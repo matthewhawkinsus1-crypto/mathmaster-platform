@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-25, 18:19 UTC: rows 376 and 569 built, owner-gated; claimed first, both had NOBODY
+
+`slice-patches/TEKS-FILES-NAME-THE-STUDENT.patch`, sha256 `3f53e21072c79fd3173ab0651627520effcebb04cdb1be5a91bf4306ef75e5e5`, on main `6542e0864870` alone, tree `4ebbbd9b81b9`. **OWNER-GATED:** "On Mastery, may the files that Export TEKS CSV and Export Matrix save also carry the student's name and the class's name?" Recommended: yes. It holds only students the teacher already sees there.
+
+- **Row 376:** the first four columns are Student ID, Student, Class, Period. A name that begins like a formula is written as text. **Row 569:** "across 1 standard".
+- **Ran:** ledger 0, own tests 4 of 4, 175 of 175 in the files that read either screen; red with main's code, without the formula guard, and with any class named. First load, `polish-screens` and `teacher-new-view` are running.
+- **It meets the ready set in two ledger records** (`TEACHER-SCREEN-WORDS`), not in code: whichever lands second is cut again for its records.
+- **Row 463 is read and left:** a teacher raises a score and Mastery keeps the old number. Which changes of a grade reach Mastery is grading code, and this lane has not proved the rule, so it writes no sentence about it.
+
 ## 2026-12-25, 18:16 UTC: READY ON MAIN: eleven patches, one set
 
 Main `6542e086487e132ddb910dacb32ac95466f08306`, tree `bacb35f15be3`. All in `slice-patches/`, by `git am`, in this order. **End tree `537be17211b9891534e6d7e666aac17a1645984a`.** Audit three: TAKE on all eleven, on the same bytes.
