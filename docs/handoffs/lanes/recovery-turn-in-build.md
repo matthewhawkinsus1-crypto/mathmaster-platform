@@ -2,6 +2,15 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-25, 22:17 UTC: a Recovery fits a phone, third form
+
+`on-1014-28507a816/OWNER-GATED-recovery-fits-a-phone-THIRD-AFTER-O80-AND-TEST-ONLY.patch`, sha256 `9b9528bceda6b06083b9d59a18bc5666aa3485ef635cc63d4a2b7b114feaf82c`, tree `792c2f0e0348`, same base and order. Ledger 0. **`1016e0c6dc61` is void.**
+
+- **One move of lines, nothing else:** an existing test (`actionBarFocusReveal.test.mjs`) asks that the bar's own hook stand last before the page returns. My new lines stood between. They now stand above it; the test is not edited. Audit one and my own run (4,445 of 4,446) found the same red.
+- **Audit one on the second form,** on real questions in today's view at 390 by 844 and 320 by 568: a graph with six parts and a multi-part one scroll inside the frame with "Save answer" in it. Not tried: a table, and these in the new view.
+- #1014's head is now `a76f6c2ec6d0`. All three files apply there unchanged; trees `524d1842973d`, `10d4c654449d`, `127301c695f1`.
+- **Running:** related tests again on this form; `teacher`, `polish-screens`, `pass3-student-journeys` on the second form, which differs by that move only.
+
 ## 2026-12-25, 21:44 UTC: a Recovery fits a phone, second form
 
 `on-1014-28507a816/OWNER-GATED-recovery-fits-a-phone-SECOND-AFTER-O80-AND-TEST-ONLY.patch`, sha256 `1016e0c6dc613565234e5ec2dcf5165db10491fcdcd7bf180bd8fe017586ddb4`, tree `343163553ad0`, same base and order as below. **The first form, `356378979c50`, is void** (`void/`).
