@@ -4,6 +4,18 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (25 December 2026)
 
+**SET D is cut (19:15 UTC): Gate Rider, every switch off, 16 commits on #1013's head `3ddc815015ae`, in `slice-patches/set-d/`; end tree `dad674de5a94…`.** What was chosen by hand, every count and every sha256 are in its README. It is with audit one, which had confirmed the stack on main (row 16). Seven browser jobs are running on the end tree.
+
+**The co-teacher walk (from 17:35 UTC), in the new teacher view, on main `ec2d0ec5700a`.** The real app on the emulators with the real rules and server functions, sealed (rig `308fa23a5`), signed in with an email address and a password; every tab at 1366 by 768 and 390 by 844, in CI's fonts. The made-up school had three teachers: one with four classes, a second with two classes who shares two lessons with the first, and a third with no class.
+
+- **What a co-teacher is here:** a class has one teacher; there is no co-teacher record. So the second teacher sees their own classes and students only, and meets the first one's work only through lessons.
+- **Two schools:** not possible to walk. No screen reads a school, and a class does not name one.
+- **Held, each tried and nothing stored:** pausing, archiving, deleting or re-dating another teacher's lesson; pausing, archiving or deleting a shared one. The other teacher's student did not come up in Find. Closing a section of a shared lesson named only the teacher's own class.
+- **Not tried:** editing the questions or setup of a shared lesson (the made-up lessons carry no course, so the editor refuses them), a shared Quiz or Test, Google Classroom, TEAMS. Buttons were pressed at 1366 only.
+- **One matter on school-wide settings: detail with the owner.**
+- **Four faults, one patch, being cut on the same base:** the Polish notes, rows CT2 to CT5. A fifth, three blank pages for a teacher of no class, is already cured by the first-hour lane's `new-view-no-class-says-why`; that claim is dropped.
+
+
 **Started again, on the owner's yes O88: "Yes, in switched off (Recommended)" (16:22 UTC, 25 December), to: "may the Gate Rider tool's code go in switched off, so that nothing changes for anyone? Turning it on stays its own question."** The lanes lead, 16:24 UTC: "Gate Rider lane, start: try your patches on main's tip and report." On main `ec2d0ec5700a` 13 of the 15 patches, the join and the held one apply unchanged; 1 and 3 are cut again, with no code line of this lane's changed. Whole stack `b5fd440d6622…`. Hashes, trees and reasons are at the top of `slice-patches/gate-rider/README.md`. Both cuts are with audit one. **Not READY yet: only audit one's word is owed** (17:40 UTC).
 
 What ran on the whole stack, tree `b5fd440d6622…`, main `ec2d0ec5700a`, still main's tip at 17:35 UTC:
@@ -1050,6 +1062,14 @@ Every browser result on this page up to here is from the old rig. The list of 42
 3. Answered (Q257, 23 December): Gate Rider stays out of Exit Tickets, Quizzes and Tests for now; practice and classwork first.
 
 ## Polish notes
+
+**From the co-teacher walk, 25 December** (made-up school; both views; before the cure):
+
+- **CT2, a shared lesson, its menu, Grades:** it opens the lesson's first class, which can be the other teacher's: "0 students" of a lesson four of this teacher's own students had. A demo with two teachers would show it. [Before](build-gate-rider-walk/co-teacher-c13-grades-before.jpg). `src/app/teacher/assignmentsTabView.jsx`.
+- **CT3, another teacher's lesson, Open assignment details:** "Not assigned. This is a Library copy — it is not assigned to a class yet", of a lesson two classes have. `src/components/teacher/AssignmentHub.jsx`.
+- **CT4, a shared lesson, Dates & Classes:** new dates are for the other teacher's class too, and nothing says so. `src/platform/teacher/teacherScreenClasses.js`.
+- **CT5, pause, archive or delete, refused:** "Only the teacher of record for every assigned class may publish this lesson's generated resources." `functions/functionsCommon.js`.
+- **Not cured, seen:** with All classes chosen the Gradebook's list of assignments holds every teacher's lessons.
 
 - **Two timed spots left in `tests/browser/gateRiderApp.mjs`** (24 December). RIDING looks 0.65 seconds into a ride at its own speed; it passed 150 of 150 once under load, but a slower machine could miss it as OWN did. And in OWN, "the page does not follow the card as it grows" missed the planted fault once in each of 2 of 10 loaded runs, because the tool follows the card only for a set time; the other checks caught the fault every time.
 

@@ -1,0 +1,1321 @@
+diff --git a/docs/architecture/SERVER_GRADING_COVERAGE.md b/docs/architecture/SERVER_GRADING_COVERAGE.md
+index e301909e4..25afa4ce6 100644
+--- a/docs/architecture/SERVER_GRADING_COVERAGE.md
++++ b/docs/architecture/SERVER_GRADING_COVERAGE.md
+@@ -822,11 +822,11 @@ On `main` the Step Algebra family final-answer path also existed, but only
+ Section Recovery and Pre-Flight called it (§2).
+ 
+ <!-- grading-coverage:after:start (generated: node scripts/report-server-grading-coverage.mjs --write) -->
+-52 surfaces, 151 surface/mode rows.
++53 surfaces, 152 surface/mode rows.
+ 
+ | After | Surface/mode rows |
+ | --- | ---: |
+-| shared server grader | 141 |
++| shared server grader | 142 |
+ | specialized server subsystem | 1 |
+ | client-graded (documented blocker) | 3 |
+ | non-graded / read-only | 6 |
+@@ -984,6 +984,7 @@ Section Recovery and Pre-Flight called it (§2).
+ | `responseFormats` | tool | `inlineChoice` | shared server grader |  |
+ | `responseFormats` | tool | `tileBoxes` | shared server grader |  |
+ | `responseFormats` | tool | `matchTable` | shared server grader |  |
++| `gateRider` | tool | `ride` | shared server grader |  |
+ <!-- grading-coverage:after:end -->
+ 
+ ## 11. What is still graded on the device, and why
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 13dddfd17..dcb19a351 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -165,7 +165,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+ | `MOVING_EXPLANATIONS` | `functions/shared/learningDesignSwitches.mjs` (moving explanations, design `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the build defines `globalThis.__MOVING_EXPLANATIONS__` from it, `vite.config.js`) | off | act an example's step out in the example player: the terms of an equation move, and what a step adds to a graph arrives one part at a time, on Next, with a Play button; drawn from the replay's own data, no video, no sound, still under reduced motion | `movingExplanationsOff.test.mjs` ("the switch is off as shipped", "off, a replay carries nothing to move", "off, the player draws the still lines") |
+ | `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
+-| `GATE_RIDER` | `functions/shared/gateRiderSwitch.mjs` (Gate Rider, `docs/plans/2026-12-22-tools-reimagined.md` concept 2 on `claude/lane-tools-think-tank`; the build defines `globalThis.__GATE_RIDER__` from it, `vite.config.js`) | off | register the `gateRider` tool for Algebra II (the student sets three roots and a stretch until a cubic track passes every gate, by the Remainder and Factor Theorems; the server works out the track's height at each gate in whole numbers; no stored answer) | `gateRiderSwitch.test.mjs` (the build's value is the constant; registered nowhere; an item cannot be validated, and ingestion holds one as `gate-rider-off`), `gateRiderTeacherSideOff.test.mjs`; the build is byte for byte `main`'s (`docs/plans/switch-ledger/notes/gate-rider.md`) |
++| `GATE_RIDER` | `functions/shared/gateRiderSwitch.mjs` (Gate Rider, `docs/plans/2026-12-22-tools-reimagined.md` concept 2 on `claude/lane-tools-think-tank`; the build defines `globalThis.__GATE_RIDER__` from it, `vite.config.js`) | on | register the `gateRider` tool for Algebra II (the student sets three roots and a stretch until a cubic track passes every gate, by the Remainder and Factor Theorems; the server works out the track's height at each gate in whole numbers; no stored answer) | `gateRiderSwitch.test.mjs` (the build's value is the constant; registered nowhere; an item cannot be validated, and ingestion holds one as `gate-rider-off`), `gateRiderTeacherSideOff.test.mjs`; the build is byte for byte `main`'s (`docs/plans/switch-ledger/notes/gate-rider.md`) |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+ | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
+ | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+diff --git a/docs/plans/switch-ledger/functions/shared/gateRiderSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/gateRiderSwitch.mjs.json
+index 21fa615c0..205820e9d 100644
+--- a/docs/plans/switch-ledger/functions/shared/gateRiderSwitch.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/gateRiderSwitch.mjs.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"3fd78efcd66576b1","at":"+1,29 (added)","box":"b","what":"The switch, false, and the two questions asked of it. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"3fd78efcd66576b1","at":"+1,29 (added)","box":"b","what":"The switch, false, and the two questions asked of it. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"a616c9765fb21617","at":"+5","box":"c","what":"A comment: how the switch ships."},
++{"key":"cda4cb3fc0839d89","at":"+18","box":"a","what":"The switch goes on: teachers and Algebra II students can be given Gate Rider. HELD: only on the owner's own yes, whose decision number is written here when it is given."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/responseInspectorView.mjs.json b/docs/plans/switch-ledger/functions/shared/responseInspectorView.mjs.json
+index 39cd6d77f..d92a84f32 100644
+--- a/docs/plans/switch-ledger/functions/shared/responseInspectorView.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/responseInspectorView.mjs.json
+@@ -1,4 +1,7 @@
+ [
+ {"key":"17882f1f8c7f64d3","at":"+574,4","box":"b","what":"View Student Work reads a Gate Rider response as its polynomial only with the switch on; every other response takes the same path as before. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"6676079dd484bb77","at":"+35,2","box":"b","what":"View Student Work reads a Gate Rider response as its polynomial only with the switch on; every other response takes the same path as before. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"442c969c41403290","at":"+540","box":"b","what":"The saved work comes in under another name, so that a Gate Rider track can be put in words first. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
++{"key":"6676079dd484bb77","at":"+35,2","box":"b","what":"View Student Work reads a Gate Rider response as its polynomial only with the switch on; every other response takes the same path as before. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"dc3703166d19f824","at":"+36","box":"b","what":"The import of what the switched lines use. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
++{"key":"ff0a83d985c97638","at":"+545,2","box":"b","what":"A Gate Rider track saved by the student is shown to the teacher as its polynomial, not as stored numbers; every other tool's saved work is read as before. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderView.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderView.mjs.json
+index 59549ae4c..ce539b6a6 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderView.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderView.mjs.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"235c11d58fffd851","at":"+22,8","box":"b","what":"The saved track in words. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
+ {"key":"d3191c27c41728ba","at":"+1,21 (added)","box":"b","what":"New file: the student's track in words for View Student Work, called only in the switched branch. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/gate-rider.md b/docs/plans/switch-ledger/notes/gate-rider.md
+index ceeff1be1..b406caf0b 100644
+--- a/docs/plans/switch-ledger/notes/gate-rider.md
++++ b/docs/plans/switch-ledger/notes/gate-rider.md
+@@ -31,3 +31,7 @@ On the server, the only line that runs while the switch is off is the hold in `s
+ **9E, the button's words.** Where a press costs no try (the Math Tools Lab, a teacher's preview, a stage of a composed question) the button now says "Check my work", as other tools do; it said "Submit". Where a press costs a try it says "Submit" and the cost, as before. `studentToolWords.test.mjs` holds every registry tool to this and went red with the switch on; `gateRiderButtonWords.test.mjs` holds this tool with the switch off as well.
+ 
+ **9F, "Start over" keeps the focus.** Pressed by key it had nothing left to do, so it was disabled and the focus fell to the page (audit one, 24 December). It is now the shared `FocusSafeButton`: unavailable, dimmed, and still where the focus is, so Tab goes on to Sound. The KEYS part of `gateRiderApp.mjs` holds it at 1366 by 768 and at 390 by 844.
++
++## Switched on (held: only on the owner's yes)
++
++One row is box **a**: the constant, turned on. Every other line of that change stands behind the same switch. The tool gets a Work View of its own; its loader moves into `toolRegistry.js`, inside the switched branch, where three gates read it; the teacher's note names the button that shows the polynomial; the inspector writes a saved track as the polynomial. A drag in the picture belongs to the peg or the track that is held, marked as the mouse's second way to what the steppers do by key: with the switch on, CI's keyboard sweep counts a drag that says nothing of a keyboard. The gates' words stand on a plate of the paper's colour, so the track passes behind them, and a peg is an outline with its number in the same colour, so that it reads on the peg and on the page: CI's contrast review compares it with both. In a short window the picture takes no more than 58% of the tool's width: before, the result's column beside it could shrink to nothing (audit one, 24 December). The files tests read (the draft sweep, the Enter survey, the grading coverage document) are made again with the switch on. The off state is still held, by the same tests as before, with the switch set off in their own process (`tests/platform/helpers/gateRiderOff.mjs`), so that turning it off again is known to work.
+diff --git a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
+index bc78920cc..33ba3037a 100644
+--- a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"5ac7ffe6f7f41cb1","at":"+371","box":"b","what":"The note to the teacher names the button that shows the polynomial. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
++{"key":"9b4a6db8c97cfa07","at":"+290","box":"b","what":"The tool carries the platform's marker for the student's own mathematics (data-math-state), which the Work View certification reads. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
+ {"key":"f91f01492bbc60f3","at":"+1,390 (added)","box":"b","what":"New file of the tool itself, reached only through the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/gateRider/GateRiderPicture.jsx.json b/docs/plans/switch-ledger/src/tools/gateRider/GateRiderPicture.jsx.json
+index e1c8bf073..e27a2757c 100644
+--- a/docs/plans/switch-ledger/src/tools/gateRider/GateRiderPicture.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/gateRider/GateRiderPicture.jsx.json
+@@ -1,3 +1,14 @@
+ [
+-{"key":"b1664849963afa33","at":"+1,180 (added)","box":"b","what":"New file of the tool itself, reached only through the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"0e4e69404bc933e9","at":"+76,8","box":"b","what":"A drag belongs to the peg or the track that is held, and those handles are marked as the mouse's second way to what the steppers do. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
++{"key":"218eb36358417a56","at":"+101,0","box":"b","what":"A drag belongs to the peg or the track that is held, and those handles are marked as the mouse's second way to what the steppers do. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
++{"key":"33466f9a3804df42","at":"+27,18","box":"b","what":"The picture's own parts: a drag belongs to the peg or the track that is held, marked as the mouse's second way to what the steppers do; the gates' words stand on a plate; a peg is an outline with its number in the same colour. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
++{"key":"355a9af6bcb8c85b","at":"+170","box":"b","what":"The picture's own parts: a drag belongs to the peg or the track that is held, marked as the mouse's second way to what the steppers do; the gates' words stand on a plate; a peg is an outline with its number in the same colour. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
++{"key":"61683bdeae987ba7","at":"+183,3","box":"b","what":"The picture's own parts: a drag belongs to the peg or the track that is held, marked as the mouse's second way to what the steppers do; the gates' words stand on a plate; a peg is an outline with its number in the same colour. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
++{"key":"6a22de3c0fd91094","at":"+168","box":"b","what":"The picture's own parts: a drag belongs to the peg or the track that is held, marked as the mouse's second way to what the steppers do; the gates' words stand on a plate; a peg is an outline with its number in the same colour. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
++{"key":"6a803690691794f7","at":"+132,3","box":"b","what":"A drag belongs to the peg or the track that is held, and those handles are marked as the mouse's second way to what the steppers do. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
++{"key":"72a13cd6a5a43d29","at":"+118,0","box":"b","what":"A drag belongs to the peg or the track that is held, and those handles are marked as the mouse's second way to what the steppers do. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
++{"key":"77ffe0eef9209dcc","at":"+88,2","box":"b","what":"A drag belongs to the peg or the track that is held, and those handles are marked as the mouse's second way to what the steppers do. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
++{"key":"b1664849963afa33","at":"+1,180 (added)","box":"b","what":"New file of the tool itself, reached only through the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"c151164f8cffd7d2","at":"+179","box":"b","what":"The picture's own parts: a drag belongs to the peg or the track that is held, marked as the mouse's second way to what the steppers do; the gates' words stand on a plate; a peg is an outline with its number in the same colour. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
++{"key":"c1d7766fcd4c56e8","at":"+1","box":"b","what":"The picture's own parts: a drag belongs to the peg or the track that is held, marked as the mouse's second way to what the steppers do; the gates' words stand on a plate; a peg is an outline with its number in the same colour. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json b/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
+index c2556c884..fbb959815 100644
+--- a/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
++++ b/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
+@@ -1,3 +1,9 @@
+ [
+-{"key":"f4e9d63eca90f859","at":"+1,188 (added)","box":"b","what":"New file of the tool itself, reached only through the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"38538bd021885f09","at":"+179,2","box":"b","what":"In a short window the picture takes no more than 58% of the tool's width, so that the result beside it always has room. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
++{"key":"844b7ba646735cf6","at":"+10,0","box":"b","what":"The look of the same parts: the words' plate and the outlined pegs. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
++{"key":"abced4e28122bdcc","at":"+184","box":"b","what":"In a short window the picture takes no more than 58% of the tool's width, so that the result beside it always has room. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
++{"key":"e0e86fbdd3b6d882","at":"+64,3","box":"b","what":"The look of the same parts: the words' plate and the outlined pegs. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
++{"key":"f4e9d63eca90f859","at":"+1,188 (added)","box":"b","what":"New file of the tool itself, reached only through the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"f869b77ac30308ed","at":"+62","box":"b","what":"The look of the same parts: the words' plate and the outlined pegs. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
++{"key":"ff1b5003c8e73e8b","at":"+29,0","box":"b","what":"The look of the same parts: the words' plate and the outlined pegs. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/gateRider/gateRiderToolLoader.js.json b/docs/plans/switch-ledger/src/tools/gateRider/gateRiderToolLoader.js.json
+index dd59861f8..d4e128651 100644
+--- a/docs/plans/switch-ledger/src/tools/gateRider/gateRiderToolLoader.js.json
++++ b/docs/plans/switch-ledger/src/tools/gateRider/gateRiderToolLoader.js.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"7ed01650b0cfb907","at":"+1,23 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"0189291d03aa5d16","at":"+2,3","box":"b","what":"A comment: the loader now stands in toolRegistry.js, inside the switched branch. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
++{"key":"7ed01650b0cfb907","at":"+1,23 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"93706bee734a1369","at":"+5,0","box":"b","what":"The loader now stands in toolRegistry.js, inside the switched branch. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json b/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
+index 72a4121a6..e5c906dc2 100644
+--- a/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
+@@ -1,4 +1,6 @@
+ [
+ {"key":"4e1b9ba7505743f1","at":"+15","box":"b","what":"A line that registers the tool, or imports what the switched line uses, only with the switch on; the build folds it away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"9285df025fe7e950","at":"+56,0","box":"b","what":"The same entry, inside the list and still behind the switch, where the gate that reads the text of the file can see it. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
++{"key":"a61c528075097a4e","at":"+46,5","box":"b","what":"The same entry, inside the list and still behind the switch, where the gate that reads the text of the file can see it. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
+ {"key":"c977c32db6886202","at":"+52,3","box":"b","what":"A line that registers the tool, or imports what the switched line uses, only with the switch on; the build folds it away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolRegistry.js.json b/docs/plans/switch-ledger/src/tools/toolRegistry.js.json
+index 8aa90bf81..0e01ba789 100644
+--- a/docs/plans/switch-ledger/src/tools/toolRegistry.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolRegistry.js.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"1c0bd467bba2eceb","at":"+45,3","box":"b","what":"The same loader, inside the switched branch, where the gates that read the registry's text can see it. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
+ {"key":"2d4b3733ca15b9e4","at":"+8,2","box":"b","what":"A line that registers the tool, or imports what the switched line uses, only with the switch on; the build folds it away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"60ff687d2610d6c9","at":"+45,2","box":"b","what":"A line that registers the tool, or imports what the switched line uses, only with the switch on; the build folds it away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"60ff687d2610d6c9","at":"+45,2","box":"b","what":"A line that registers the tool, or imports what the switched line uses, only with the switch on; the build folds it away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"b5a62961db3cdb04","at":"+8,0","box":"b","what":"The import the moved loader no longer needs. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/workViewInventory.js.json b/docs/plans/switch-ledger/src/tools/workViewInventory.js.json
+index b6b531d1c..ca81a39da 100644
+--- a/docs/plans/switch-ledger/src/tools/workViewInventory.js.json
++++ b/docs/plans/switch-ledger/src/tools/workViewInventory.js.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"23b3ff32144e141b","at":"+37,2","box":"b","what":"A line that registers the tool, or imports what the switched line uses, only with the switch on; the build folds it away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"3a2abc7bc986b543","at":"+38","box":"b","what":"Gate Rider has a Work View of its own. Behind GATE_RIDER: nobody meets it until the one (a) row of functions/shared/gateRiderSwitch.mjs turns the switch on (notes/gate-rider.md, Switched on)."},
+ {"key":"ddc8ecc7272ad9f4","at":"+9","box":"b","what":"A line that registers the tool, or imports what the switched line uses, only with the switch on; the build folds it away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]
+diff --git a/functions/shared/gateRiderSwitch.mjs b/functions/shared/gateRiderSwitch.mjs
+index a02ae3a0d..247abb254 100644
+--- a/functions/shared/gateRiderSwitch.mjs
++++ b/functions/shared/gateRiderSwitch.mjs
+@@ -2,7 +2,7 @@
+  * GATE_RIDER is the switch for Gate Rider (the `gateRider` registry tool: slide
+  * three root pegs and set a stretch until a cubic track passes every gate, by
+  * the Remainder and Factor Theorems; docs/plans/2026-12-22-tools-reimagined.md,
+- * concept 2, on claude/lane-tools-think-tank). OFF as shipped.
++ * concept 2, on claude/lane-tools-think-tank). ON as shipped.
+  *
+  * The server imports it, the build defines globalThis.__GATE_RIDER__ from it
+  * (vite.config.js), and every registration of the tool asks
+@@ -15,7 +15,7 @@
+  * this constant, and the off state; gateRiderRegistration.test.mjs the on
+  * state. Turning it on in a release is the owner's decision.
+  */
+-export const GATE_RIDER = false;
++export const GATE_RIDER = true;
+ 
+ /** For server code and tests (never folded by a build): is Gate Rider on? */
+ export const gateRiderOn = () => (globalThis.__GATE_RIDER__ ?? GATE_RIDER) === true;
+diff --git a/functions/shared/responseInspectorView.mjs b/functions/shared/responseInspectorView.mjs
+index c8896940c..a42c811cc 100644
+--- a/functions/shared/responseInspectorView.mjs
++++ b/functions/shared/responseInspectorView.mjs
+@@ -33,7 +33,7 @@ import { multiAnswerFields, systemSolutionKey } from './ordinaryResponseGrading.
+ import { resolveGradingSurfaceId } from './serverGrading/gradingManifest.mjs';
+ import { isToolResponse, readToolWork } from './serverGrading/toolResponseContract.mjs';
+ import { GATE_RIDER, GATE_RIDER_TOOL } from './gateRiderSwitch.mjs';
+-import { gateRiderWorkFacts } from './toolMath/gateRider/gateRiderView.mjs';
++import { gateRiderSavedWorkspace, gateRiderWorkFacts } from './toolMath/gateRider/gateRiderView.mjs';
+ import { graderReading } from './responseInspectorReasons.mjs';
+ import { followThroughKeys, followThroughOf, followThroughValue } from './followThrough.mjs';
+ 
+@@ -537,11 +537,13 @@ export const buildResponseView = ({
+   response = null,
+   provenance = 'submitted',
+   result = null,
+-  workspace = null,
++  workspace: savedWorkspace = null,
+   expected = null,
+   trace = null,
+ } = {}) => safely(() => {
+   const surface = isObject(question) ? resolveGradingSurfaceId(question) : null;
++  // Gate Rider (only with its switch on): the saved track in words, not as the stored numbers.
++  const workspace = (globalThis.__GATE_RIDER__ ?? GATE_RIDER) && surface === GATE_RIDER_TOOL ? gateRiderSavedWorkspace(savedWorkspace) : savedWorkspace;
+   const base = {
+     surface: surface || null,
+     provenance,
+diff --git a/functions/shared/toolMath/gateRider/gateRiderView.mjs b/functions/shared/toolMath/gateRider/gateRiderView.mjs
+index 6fb6b89a7..43e25d8f7 100644
+--- a/functions/shared/toolMath/gateRider/gateRiderView.mjs
++++ b/functions/shared/toolMath/gateRider/gateRiderView.mjs
+@@ -19,3 +19,11 @@ export const gateRiderWorkFacts = (question, work) => {
+     ...(gatesOf(question) || []).map((gate) => ({ label: gateText(gate), value: trackAtGateText(track, gate) })),
+   ];
+ };
++
++/** The student's saved work with its track written as the polynomial, so no screen prints the stored numbers as code. */
++export const gateRiderSavedWorkspace = (workspace) => (Array.isArray(workspace?.entries) ? {
++  ...workspace,
++  entries: workspace.entries.map((entry) => (isTrack(entry?.value?.track)
++    ? { ...entry, value: { ...entry.value, track: `p(x) = ${factoredText(entry.value.track)}` } }
++    : entry)),
++} : workspace);
+diff --git a/src/tools/gateRider/GateRider.jsx b/src/tools/gateRider/GateRider.jsx
+index be9c145e7..ce3a8a882 100644
+--- a/src/tools/gateRider/GateRider.jsx
++++ b/src/tools/gateRider/GateRider.jsx
+@@ -287,7 +287,7 @@ export default function GateRider({ questionData = {}, onAction }) {
+     <ToolShell title="Gate Rider" subtitle="A track shaped by a polynomial. Each fact about the polynomial is a gate the track must pass." badge="Build the track" widthProfile="wide">
+       <TaskCard question={questionData} task={TASK} steps={STEPS} stepsAreControls />
+       <div className="gr-room">
+-      <div ref={toolRef} className="mm-gate-rider" data-gate-rider="" data-gate-rider-track-now={JSON.stringify(shown)}>
++      <div ref={toolRef} className="mm-gate-rider" data-gate-rider="" data-math-state={JSON.stringify(track)} data-gate-rider-track-now={JSON.stringify(shown)}>
+         <GateRiderPicture
+           track={shown}
+           gates={gates}
+@@ -368,7 +368,7 @@ export default function GateRider({ questionData = {}, onAction }) {
+           {teacherView ? (
+             <p className="gr-teacher" data-gate-rider-teacher-note="">
+               <strong>For the teacher. </strong>
+-              This item has no answer key: any track that makes every fact true is right. The server works out the student&apos;s own track at each gate and marks one part for each. View Student Work shows the polynomial the student built.
++              This item has no answer key: any track that makes every fact true is right. The server works out the student&apos;s own track at each gate and marks one part for each. Inspect Response / Override Grade shows the polynomial the student built.
+             </p>
+           ) : null}
+         </div>
+diff --git a/src/tools/gateRider/GateRiderPicture.jsx b/src/tools/gateRider/GateRiderPicture.jsx
+index 20dc0d6a0..4c3f08368 100644
+--- a/src/tools/gateRider/GateRiderPicture.jsx
++++ b/src/tools/gateRider/GateRiderPicture.jsx
+@@ -1,4 +1,4 @@
+-import React, { useEffect, useId, useMemo, useRef } from 'react';
++import React, { useEffect, useId, useLayoutEffect, useMemo, useRef } from 'react';
+ import {
+   copyTrack, gateHeight, heightAt, heightText, sameTrack, signed,
+ } from '../../../functions/shared/toolMath/gateRider/gateRiderMath.mjs';
+@@ -24,6 +24,24 @@ import { RIDE_MS, SCENE, cartAt, halvesThrough, pegRootAt, rideOf, sceneScale, t
+  */
+ const PEG_COLORS = ['var(--gr-peg-1)', 'var(--gr-peg-2)', 'var(--gr-peg-3)'];
+ 
++/** Words over the drawing, on a plate of the paper's colour: the track passes behind them, never through them. */
++function Words({ children, ...place }) {
++  const words = useRef(null);
++  const plate = useRef(null);
++  // After every render: the words, and the size of a student's text, may have changed.
++  useLayoutEffect(() => {
++    const at = words.current?.getBBox?.();
++    if (!at || !plate.current) return;
++    Object.entries({ x: at.x - 3, y: at.y - 1, width: at.width + 6, height: at.height + 2 }).forEach(([name, value]) => plate.current.setAttribute(name, value));
++  });
++  return (
++    <>
++      <rect ref={plate} className="gr-plate" data-mm-plane-part="paper" rx="3" />
++      <text ref={words} {...place}>{children}</text>
++    </>
++  );
++}
++
+ export default function GateRiderPicture({ track, gates, marks = null, editable = false, onDrag = null, onDragEnd = null, ride = null, onRideEnd = null, showHeights = true, label }) {
+   const clipId = `gate-rider-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+   const svgRef = useRef(null);
+@@ -73,11 +91,20 @@ export default function GateRiderPicture({ track, gates, marks = null, editable
+     if (!editable || event.button > 0 || drag.current) return;
+     event.preventDefault();
+     drag.current = { ...what, pointerId: event.pointerId, base: copyTrack(track), made: null };
+-    try { svgRef.current.setPointerCapture?.(event.pointerId); } catch { /* the drag still works inside the picture */ }
++    try { event.currentTarget.setPointerCapture?.(event.pointerId); } catch { /* the drag still works while it stays on what is held */ }
++  };
++  const release = (event) => {
++    const held = drag.current;
++    if (!held || held.pointerId !== event.pointerId) return;
++    drag.current = null;
++    onDrag?.(null);
++    if (held.made && event.type !== 'pointercancel') onDragEnd?.(held.made);
+   };
+   const move = (event) => {
+     const held = drag.current;
+     if (!held || held.pointerId !== event.pointerId) return;
++    // Let go where the handle could not hear it (no capture): the drag ends here, not at the next press.
++    if (event.buttons === 0) { release(event); return; }
+     const at = spot(event);
+     if (!at) return;
+     const next = copyTrack(held.base);
+@@ -90,13 +117,6 @@ export default function GateRiderPicture({ track, gates, marks = null, editable
+     held.made = sameTrack(next, held.base) ? null : next;
+     onDrag?.(held.made);
+   };
+-  const release = (event) => {
+-    const held = drag.current;
+-    if (!held || held.pointerId !== event.pointerId) return;
+-    drag.current = null;
+-    onDrag?.(null);
+-    if (held.made && event.type !== 'pointercancel') onDragEnd?.(held.made);
+-  };
+ 
+   const columns = [];
+   for (let x = -SCENE.far; x <= SCENE.far; x += 1) columns.push(x);
+@@ -114,7 +134,6 @@ export default function GateRiderPicture({ track, gates, marks = null, editable
+       aria-label={label}
+       data-gate-rider-picture=""
+       onPointerMove={move}
+-      onPointerUp={release}
+       onPointerCancel={release}
+       data-mm-drawing=""
+     >
+@@ -128,7 +147,9 @@ export default function GateRiderPicture({ track, gates, marks = null, editable
+ 
+       <g clipPath={`url(#${clipId})`}>
+         <path className="gr-track" data-mm-plane-part="line" d={path} fill="none" />
+-        {editable ? <path className="gr-track-grip" d={path} fill="none" onPointerDown={take({ curve: true })} data-gate-rider-track="" /> : null}
++        {/* The track and the pegs are the mouse's second way to what the steppers do for every device, the keyboard
++            first. So they are hidden from assistive technology, as the parts of a labelled picture are. */}
++        {editable ? <path className="gr-track-grip" d={path} fill="none" aria-hidden="true" onPointerDown={take({ curve: true })} onPointerUp={release} data-gate-rider-track="" /> : null}
+       </g>
+ 
+       {gates.map((gate, index) => {
+@@ -144,9 +165,9 @@ export default function GateRiderPicture({ track, gates, marks = null, editable
+             {gate.type === 'remainder'
+               ? <ellipse className="gr-gate" data-mm-plane-part="ring" cx={x} cy={y} rx="9" ry="17" />
+               : <path className="gr-gate" data-mm-plane-part="ring" d={`M${x - 13} ${y}A13 13 0 0 1 ${x + 13} ${y}`} />}
+-            <text className="gr-gate-words" x={gate.type === 'remainder' ? x + (left ? -14 : 14) : x} y={gate.type === 'remainder' ? y - 12 : y - 19} textAnchor={gate.type !== 'remainder' ? 'middle' : left ? 'end' : 'start'}>{words}</text>
++            <Words className="gr-gate-words" x={gate.type === 'remainder' ? x + (left ? -14 : 14) : x} y={gate.type === 'remainder' ? y - 12 : y - 19} textAnchor={gate.type !== 'remainder' ? 'middle' : left ? 'end' : 'start'}>{words}</Words>
+             {showHeights && Math.abs(height) > top ? (
+-              <text className="gr-off" x={x} y={height > 0 ? SCENE.top + 13 : bottom - 5} textAnchor="middle">{height > 0 ? '▲' : '▼'} {heightText(track, gate.at)}</text>
++              <Words className="gr-off" x={x} y={height > 0 ? SCENE.top + 13 : bottom - 5} textAnchor="middle">{`${height > 0 ? '▲' : '▼'} ${heightText(track, gate.at)}`}</Words>
+             ) : null}
+           </g>
+         );
+@@ -155,13 +176,13 @@ export default function GateRiderPicture({ track, gates, marks = null, editable
+       {track.roots.map((root, index) => {
+         const under = track.roots.slice(0, index).filter((other) => other === root).length;
+         const x = sx(root);
+-        const y = ground + 3 + under * 21;
++        const y = ground + 3 + under * 25;
+         return (
+           // The three pegs are always these three, in this order.
+           // eslint-disable-next-line react/no-array-index-key
+-          <g key={index} className={editable ? 'gr-peg is-held-by-mouse' : 'gr-peg'} data-gate-rider-peg={index + 1} onPointerDown={editable ? take({ peg: index }) : undefined}>
+-            <path d={`M${x} ${y}L${x + 11} ${y + 8}V${y + 20}H${x - 11}V${y + 8}Z`} data-mm-plane-part="point" style={{ fill: PEG_COLORS[index] }} />
+-            <text className="gr-peg-number" fontSize="13" data-mm-plane-part="held-text" x={x} y={y + 18} textAnchor="middle">{index + 1}</text>
++          <g key={index} className={editable ? 'gr-peg is-held-by-mouse' : 'gr-peg'} data-gate-rider-peg={index + 1} aria-hidden="true" onPointerDown={editable ? take({ peg: index }) : undefined} onPointerUp={editable ? release : undefined}>
++            <path d={`M${x} ${y}L${x + 11} ${y + 8}V${y + 24}H${x - 11}V${y + 8}Z`} data-mm-plane-part="point" style={{ stroke: PEG_COLORS[index] }} />
++            <text className="gr-peg-number" fontSize="13" data-mm-plane-part="held-text" style={{ fill: PEG_COLORS[index] }} x={x} y={y + 18} textAnchor="middle">{index + 1}</text>
+           </g>
+         );
+       })}
+diff --git a/src/tools/gateRider/gateRider.css b/src/tools/gateRider/gateRider.css
+index 44d76f422..ad59767db 100644
+--- a/src/tools/gateRider/gateRider.css
++++ b/src/tools/gateRider/gateRider.css
+@@ -8,7 +8,6 @@
+   --gr-peg-1: #0072b2;
+   --gr-peg-2: #a85400;
+   --gr-peg-3: #a52a80;
+-  --gr-on-peg: #ffffff;
+   --gr-track: var(--mm-text-strong);
+   --gr-gate: #8a6500;
+   --gr-earth: #f6efe4;
+@@ -28,7 +27,6 @@
+   --gr-peg-1: #56b4e9;
+   --gr-peg-2: #e69f00;
+   --gr-peg-3: #f0a3dc;
+-  --gr-on-peg: #111318;
+   --gr-gate: #fdd663;
+   --gr-earth: #241f18;
+ }
+@@ -61,9 +59,11 @@
+   font-weight: 800;
+   pointer-events: none;
+ }
++.mm-gate-rider .gr-plate { fill: var(--mm-graph-bg); pointer-events: none; }
+ .mm-gate-rider .gr-peg.is-held-by-mouse { cursor: ew-resize; }
+-.mm-gate-rider .gr-peg path { stroke: var(--mm-graph-bg); stroke-width: 1.5; }
+-.mm-gate-rider .gr-peg-number { fill: var(--gr-on-peg); font-weight: 900; pointer-events: none; }
++/* A peg is an outline, and its number is written in the same colour on the paper's own: it reads on the peg and on the page alike. */
++.mm-gate-rider .gr-peg path { fill: var(--mm-graph-bg); stroke-width: 3; stroke-linejoin: round; }
++.mm-gate-rider .gr-peg-number { font-weight: 900; pointer-events: none; }
+ .mm-gate-rider .gr-cart { fill: var(--mm-primary); stroke: var(--mm-graph-bg); stroke-width: 1.5; pointer-events: none; }
+ .mm-gate-rider .gr-cart[data-stopped='true'] { fill: var(--mm-error-text); }
+ 
+@@ -176,11 +176,12 @@
+   .mm-gate-rider .gr-result { grid-row: 2; }
+   .mm-gate-rider .gr-controls { grid-column: 1; grid-row: 3; }
+ }
+-/* A phone on its side: too short for the picture with the result under it, so the result goes beside it. */
++/* A phone on its side: too short for the picture with the result under it, so the result goes beside it.
++   The picture takes no more than 58% of the tool's width, or the result's column could shrink to nothing. */
+ @media (max-height: 500px) {
+   .mm-gate-rider { --gr-height: clamp(150px, calc(100dvh - 226px), 560px); }
+   @container (min-width: 26em) and (max-width: 42em) {
+-    .mm-gate-rider { grid-template-columns: calc(var(--gr-height) * 640 / 384) minmax(0, 1fr); }
++    .mm-gate-rider { grid-template-columns: min(calc(var(--gr-height) * 640 / 384), 58%) minmax(0, 1fr); }
+     .mm-gate-rider .gr-result { grid-column: 2; grid-row: 1; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+     .mm-gate-rider .gr-result > :nth-child(n) { grid-column: 1; grid-row: auto; }
+     .mm-gate-rider .gr-controls { grid-column: 1 / span 2; grid-row: 2; }
+diff --git a/src/tools/gateRider/gateRiderToolLoader.js b/src/tools/gateRider/gateRiderToolLoader.js
+index cc5f20912..171e34753 100644
+--- a/src/tools/gateRider/gateRiderToolLoader.js
++++ b/src/tools/gateRider/gateRiderToolLoader.js
+@@ -1,17 +1,8 @@
+ /*
+- * Gate Rider's loader, kept out of toolRegistry.js.
+- *
+- * toolRegistry.js calls this only when the Gate Rider switch is on
+- * (functions/shared/gateRiderSwitch.mjs). While it is off the build folds the
+- * call away, no file of the build holds the tool, and the registry's own text
+- * names exactly the tools it mounts, which is what the gates that read that
+- * text expect. tests/platform/gateRiderRegistration.test.mjs checks this
+- * loader the way those gates check the others.
++ * Gate Rider's sample for the Math Tools Lab, read only when the switch is on
++ * (functions/shared/gateRiderSwitch.mjs). Its loader is in toolRegistry.js,
++ * inside the switched branch, where the gates that read the registry see it.
+  */
+-export const gateRiderLoaders = () => ({
+-  gateRider: () => import('./GateRider.jsx'),
+-});
+-
+ /** The question the Math Tools Lab opens the tool on (a teacher's bench; never a student's). */
+ export const gateRiderLabSample = () => ({
+   questionId: 'preview-gate-rider',
+diff --git a/src/tools/toolCapabilities.js b/src/tools/toolCapabilities.js
+index d1aded4a6..62e46f10c 100644
+--- a/src/tools/toolCapabilities.js
++++ b/src/tools/toolCapabilities.js
+@@ -43,15 +43,17 @@ export const TOOL_CAPABILITIES = {
+   matrixLab: { supportsAttempts: true, supportsSolutionReview: true, supportsCalculator: true, supportsScaffolds: true, supportsModifiedContent: true, supportsTeacherPreview: true, supportsDemoMode: true, supportsAssessmentMode: true },
+   responseFormats: { supportsAttempts: true, supportsSolutionReview: true, supportsCalculator: false, supportsScaffolds: true, supportsModifiedContent: true, supportsTeacherPreview: true, supportsDemoMode: true, supportsAssessmentMode: true },
+   radicalWorkshop: { supportsAttempts: true, supportsSolutionReview: true, supportsCalculator: false, supportsScaffolds: true, supportsModifiedContent: true, supportsTeacherPreview: true, supportsDemoMode: true, supportsAssessmentMode: true },
++  // Gate Rider: only in a build with its switch on. No solution review (a question may have many right tracks, so there is
++  // no one worked answer to show) and no assessment mode (it says the track's height at each gate as the student works).
++  ...((globalThis.__GATE_RIDER__ ?? GATE_RIDER) ? {
++  gateRider: { supportsAttempts: true, supportsSolutionReview: false, supportsCalculator: false, supportsScaffolds: false, supportsModifiedContent: false, supportsTeacherPreview: true, supportsDemoMode: true, supportsAssessmentMode: false },
++  } : null),
+ };
+ 
+ TOOL_CAPABILITIES.intervalNumberLine = { supportsAttempts: true, supportsSolutionReview: true, supportsCalculator: false, supportsScaffolds: true, supportsModifiedContent: true, supportsTeacherPreview: true, supportsDemoMode: true, supportsAssessmentMode: true };
+ TOOL_CAPABILITIES.relationMapping = { supportsAttempts: true, supportsSolutionReview: true, supportsCalculator: false, supportsScaffolds: true, supportsModifiedContent: true, supportsTeacherPreview: true, supportsDemoMode: true, supportsAssessmentMode: true };
+ TOOL_CAPABILITIES.openSortBoard = { supportsAttempts: true, supportsSolutionReview: true, supportsCalculator: false, supportsScaffolds: true, supportsModifiedContent: true, supportsTeacherPreview: true, supportsDemoMode: true, supportsAssessmentMode: true };
+ TOOL_CAPABILITIES.constraintFunctionBuilder = { supportsAttempts: true, supportsSolutionReview: true, supportsCalculator: false, supportsScaffolds: true, supportsModifiedContent: true, supportsTeacherPreview: true, supportsDemoMode: true, supportsAssessmentMode: true };
+-// Gate Rider: only in a build with its switch on. No solution review (a question may have many right tracks, so there is
+-// no one worked answer to show) and no assessment mode (it says the track's height at each gate as the student works).
+-if ((globalThis.__GATE_RIDER__ ?? GATE_RIDER)) TOOL_CAPABILITIES.gateRider = { supportsAttempts: true, supportsSolutionReview: false, supportsCalculator: false, supportsScaffolds: false, supportsModifiedContent: false, supportsTeacherPreview: true, supportsDemoMode: true, supportsAssessmentMode: false };
+ // Calculator technique items: only in a build with the switch on (functions/shared/learningDesignSwitches.mjs).
+ // No solution review and no assessment mode: Learn and Show are practice and classwork only (decision D7).
+ if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)) TOOL_CAPABILITIES.calculatorTechnique = { supportsAttempts: true, supportsSolutionReview: false, supportsCalculator: true, supportsScaffolds: false, supportsModifiedContent: false, supportsTeacherPreview: true, supportsDemoMode: true, supportsAssessmentMode: false };
+diff --git a/src/tools/toolRegistry.js b/src/tools/toolRegistry.js
+index 32204c6f6..e895f5c8e 100644
+--- a/src/tools/toolRegistry.js
++++ b/src/tools/toolRegistry.js
+@@ -6,7 +6,6 @@ import { getMobileToolProfile } from '../platform/mobile/mobileToolProfiles.js';
+ import RegisteredToolWorkView from './shared/RegisteredToolWorkView.jsx';
+ import { STAGE_3D_WORK_VIEW_IDS } from './workViewInventory.js';
+ import { GATE_RIDER } from '../../functions/shared/gateRiderSwitch.mjs';
+-import { gateRiderLoaders } from './gateRider/gateRiderToolLoader.js';
+ import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs';
+ import { calculatorTechniqueLoaders } from './calculatorTechnique/techniqueToolLoader.js';
+ 
+@@ -43,7 +42,9 @@ const TOOL_LOADERS = {
+   radicalWorkshop: () => import('./radicalWorkshop/RadicalWorkshop.jsx'),
+   responseFormats: () => import('./responseFormats/ResponseFormats.jsx'),
+   // Gate Rider: only with its switch on (functions/shared/gateRiderSwitch.mjs).
+-  ...((globalThis.__GATE_RIDER__ ?? GATE_RIDER) ? gateRiderLoaders() : null),
++  ...((globalThis.__GATE_RIDER__ ?? GATE_RIDER) ? {
++  gateRider: () => import('./gateRider/GateRider.jsx'),
++  } : null),
+   // Calculator technique items: only with the switch on (functions/shared/learningDesignSwitches.mjs).
+   ...((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) ? calculatorTechniqueLoaders() : null),
+ };
+diff --git a/src/tools/workViewInventory.js b/src/tools/workViewInventory.js
+index e98a5db17..2baf8e241 100644
+--- a/src/tools/workViewInventory.js
++++ b/src/tools/workViewInventory.js
+@@ -35,7 +35,7 @@ export const WORK_VIEW_INVENTORY = Object.freeze({
+   radicalWorkshop: { status: 'migrated', stage: '3D', capabilities: ['undo', 'numericControls', 'equationInput', 'instruction', 'task', 'help'] },
+   responseFormats: { status: 'migrated', stage: '3D', capabilities: ['undo', 'pointEditing', 'instruction', 'task', 'help'] },
+   // Gate Rider: only while its switch is on.
+-  ...((globalThis.__GATE_RIDER__ ?? GATE_RIDER) ? { gateRider: { status: 'exempt', stage: 'gateRider', capabilities: [], reason: 'It already fills the window with its picture beside its controls, sized to fit 1366 by 768; a second, enlarged copy has not been certified on the device matrix.' } } : null),
++  ...((globalThis.__GATE_RIDER__ ?? GATE_RIDER) ? { gateRider: { status: 'migrated', stage: '3D', capabilities: ['undo', 'instruction', 'task', 'help'] } } : null),
+   solutionReview2: { status: 'exempt', stage: '3D', capabilities: [], reason: 'Read-only post-submission review; it has no editable mathematical workspace to enlarge or undo.' },
+ });
+ 
+diff --git a/tests/browser/gateRider.mjs b/tests/browser/gateRider.mjs
+index fd4855cfa..9772533a8 100644
+--- a/tests/browser/gateRider.mjs
++++ b/tests/browser/gateRider.mjs
+@@ -17,6 +17,7 @@
+  *   RIDE      the cart stops at the first gate missed; it can be skipped; still under reduced motion
+  *   FIT       the picture and every control are between the app's bars before
+  *             Submit, and the result and picture after it, in three themes
++ *   SHORT     in every short window, of any width, the result has room to be read
+  *   THEMES    contrast of the pegs, gates and track; forced colours
+  *   WORDS     what a screen reader is given: names, values, the live region, the picture
+  *   DRAFT     the track comes back after a reload; a damaged draft does not break it
+@@ -314,6 +315,34 @@ for (const [theme, query] of [['light', ''], ['dark', '&theme=dark'], ['high con
+ }
+ }]);
+ 
++/* --------------------------------------------------------------------- SHORT */
++// A phone on its side, or a laptop's window pulled low. The result stands beside the picture there, and once its
++// column could shrink to nothing: a letter a line (audit one, 24 December). So one marked page is pulled through
++// every size, and the narrowest the result ever gets is looked at.
++sections.push(['SHORT', async () => {
++  const { page, close } = await open('item=two&shell=app');
++  await step(page, 'peg-1', 'up').click();
++  await submitButton(page).click();
++  await settled(page);
++  const tight = [];
++  let beside = 0;
++  for (let width = 360; width <= 1366; width += width < 760 ? 22 : 101) {
++    for (let height = 320; height <= 500; height += 20) {
++      await page.setViewportSize({ width, height });
++      const at = await page.evaluate((selector) => {
++        const box = (name) => document.querySelector(`${selector} ${name}`).getBoundingClientRect();
++        const [picture, result, tool] = [box('.gr-picture'), box('.gr-result'), document.querySelector(selector).getBoundingClientRect()];
++        return { result: Math.round(result.width), beside: result.left >= picture.right - 1, inside: picture.right <= tool.right + 1 && result.right <= tool.right + 1 };
++      }, TOOL);
++      if (at.beside) beside += 1;
++      if (at.result < 150 || !at.inside) tight.push(`${width} by ${height}: ${at.result}px${at.inside ? '' : ', past the edge'}`);
++    }
++  }
++  ok(beside >= 20, `the sizes looked at include the layout with the result beside the picture (${beside})`);
++  equal(tight, [], 'the result is never narrower than 150px, nor past the edge of the tool');
++  await close();
++}]);
++
+ /* -------------------------------------------------------------------- THEMES */
+ sections.push(['THEMES', async () => {
+ const luminance = ([r, g, b]) => { const f = (v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+@@ -325,7 +354,8 @@ const paint = (page) => page.evaluate((selector) => {
+   const of = (name, property) => rgb(getComputedStyle(tool.querySelector(name))[property]);
+   return {
+     paper: rgb(getComputedStyle(tool.querySelector('.gr-picture')).backgroundColor), earth: of('.gr-earth', 'fill'),
+-    pegs: [1, 2, 3].map((peg) => of(`[data-gate-rider-peg="${peg}"] path`, 'fill')), number: of('.gr-peg-number', 'fill'),
++    outlines: [1, 2, 3].map((peg) => of(`[data-gate-rider-peg="${peg}"] path`, 'stroke')), insides: [1, 2, 3].map((peg) => of(`[data-gate-rider-peg="${peg}"] path`, 'fill')),
++    numbers: [1, 2, 3].map((peg) => of(`[data-gate-rider-peg="${peg}"] .gr-peg-number`, 'fill')),
+     gate: of('.gr-gate', 'stroke'), track: of('.gr-track', 'stroke'), words: of('.gr-gate-words', 'fill'),
+     names: [1, 2, 3].map((peg) => of(`[data-gate-rider-stepper="peg-${peg}"] .gr-name`, 'color')), panel: rgb(getComputedStyle(tool.closest('.mathmaster-tool-shell')).backgroundColor),
+   };
+@@ -333,13 +363,15 @@ const paint = (page) => page.evaluate((selector) => {
+ for (const [theme, query, media] of [['light', '', {}], ['dark', '&theme=dark', {}], ['forced colours', '', { forcedColors: 'active' }]]) {
+   const { page, close } = await open(`item=two&shell=app${query}`, { media });
+   const seen = await paint(page);
++  // A peg is an outline on the paper's own colour; a contrast theme fills it in the system's colour instead.
++  const pegs = theme === 'forced colours' ? seen.insides : seen.outlines;
+   for (const back of [seen.paper, seen.earth]) {
+-    seen.pegs.forEach((peg, index) => ok(contrast(peg, back) >= 3, `${theme}: peg ${index + 1} stands out (${contrast(peg, back).toFixed(2)} to 1)`));
++    pegs.forEach((peg, index) => ok(contrast(peg, back) >= 3, `${theme}: peg ${index + 1} stands out (${contrast(peg, back).toFixed(2)} to 1)`));
+     ok(contrast(seen.gate, back) >= 3, `${theme}: a gate stands out (${contrast(seen.gate, back).toFixed(2)} to 1)`);
+     ok(contrast(seen.track, back) >= 4.5, `${theme}: the track stands out`);
+     ok(contrast(seen.words, back) >= 4.5, `${theme}: the gates' words read`);
+   }
+-  seen.pegs.forEach((peg, index) => ok(contrast(peg, seen.number) >= 4.5, `${theme}: the number on peg ${index + 1} reads (${contrast(peg, seen.number).toFixed(2)} to 1)`));
++  seen.insides.forEach((peg, index) => ok(contrast(peg, seen.numbers[index]) >= 4.5, `${theme}: the number on peg ${index + 1} reads (${contrast(peg, seen.numbers[index]).toFixed(2)} to 1)`));
+   seen.names.forEach((name, index) => ok(contrast(name, seen.panel) >= 4.5, `${theme}: the name "Peg ${index + 1}" reads (${contrast(name, seen.panel).toFixed(2)} to 1)`));
+   await bringUp(page);
+   await shot(page, `theme-${theme.replace(' ', '-')}`);
+diff --git a/tests/browser/toolDraftSyncSweep.mjs b/tests/browser/toolDraftSyncSweep.mjs
+index a838a825e..b86a7f6ed 100644
+--- a/tests/browser/toolDraftSyncSweep.mjs
++++ b/tests/browser/toolDraftSyncSweep.mjs
+@@ -107,7 +107,11 @@ const workOnce = async () => {
+ // What the student can see of their choices: the summary table when the tool
+ // has one (which option buttons are pressed depends on the row Expression
+ // Meaning reopens on, not only on the work), else the pressed choice buttons.
++// Gate Rider's choices are where the pegs stand and the stretch, which its
++// steppers read out.
+ const visibleChoices = () => page.evaluate(() => {
++  const steppers = [...document.querySelectorAll('[data-audit-root] [data-gate-rider-stepper] [role="spinbutton"]')].map((stepper) => stepper.getAttribute('aria-valuetext'));
++  if (steppers.length) return steppers.join(' | ');
+   const cells = [...document.querySelectorAll('[data-audit-root] table td')].map((cell) => cell.textContent.trim());
+   if (cells.length) return cells.join(' | ');
+   return String(document.querySelectorAll('[data-audit-root] button[aria-pressed="true"]').length);
+@@ -138,6 +142,22 @@ const TARGETED = {
+       }
+     }
+   },
++  // A peg is moved by a "−" or "+" button, by key or by drag, none of which the
++  // generic pass does, and Submit with nothing moved saves nothing.
++  gateRider: async () => {
++    const steps = page.locator('[data-audit-root] [data-gate-rider-stepper] button:not([disabled])');
++    const move = async (which) => {
++      const before = await visibleChoices();
++      await which.click();
++      await page.waitForFunction((was) => [...document.querySelectorAll('[data-audit-root] [data-gate-rider-stepper] [role="spinbutton"]')].map((stepper) => stepper.getAttribute('aria-valuetext')).join(' | ') !== was, before, { timeout: 5000 });
++    };
++    const opened = await visibleChoices();
++    await move(steps.first());
++    await page.locator('[data-audit-root] [data-gate-rider-submit]').click();
++    // An edit after the ride has begun: the record is the live track, not the try.
++    await move(steps.last());
++    if (await visibleChoices() === opened) throw new Error('the Gate Rider journey ended on the track it opened with');
++  },
+ };
+ 
+ const toolIds = ONLY.length ? ONLY : draftBackedToolIds();
+diff --git a/tests/browser/workViewCertification.mjs b/tests/browser/workViewCertification.mjs
+index 902f03852..a37670963 100644
+--- a/tests/browser/workViewCertification.mjs
++++ b/tests/browser/workViewCertification.mjs
+@@ -227,6 +227,20 @@ const makeStatefulEdit = async (page, shell, toolId, toolRoot) => {
+     }
+   }
+ 
++  if (toolId === 'gateRider') {
++    // The track is set by steppers, which are neither fields nor pressed
++    // choices. The one pressed button is Sound, which is not mathematics: the
++    // generic probe below would press it and call that the student's edit.
++    const step = surface.locator('[data-gate-rider-stepper] button:visible:not([disabled])').first();
++    if (await step.count()) {
++      try {
++        await step.click({ timeout: 2500 });
++        const result = await changed('moved a peg');
++        if (result) return result;
++      } catch { /* continue through the generic strategies */ }
++    }
++  }
++
+   const select = surface.locator('select:visible:not([disabled])').first();
+   if (await select.count()) {
+     const options = await select.locator('option:not([disabled])').evaluateAll((nodes) => nodes.map((node) => node.value));
+diff --git a/tests/integration/gateRiderServerHeldWhileOff.test.mjs b/tests/integration/gateRiderServerHeldWhileOff.test.mjs
+index 845c75462..40dbd5afa 100644
+--- a/tests/integration/gateRiderServerHeldWhileOff.test.mjs
++++ b/tests/integration/gateRiderServerHeldWhileOff.test.mjs
+@@ -2,7 +2,7 @@
+  * GATE RIDER WITH THE SWITCH OFF, THROUGH THE REAL GRADING FUNCTION.
+  * (How to run: see gateRiderServerGrading.test.mjs.)
+  *
+- * As it ships. If a Gate Rider question ever reached a student while the
++ * If a Gate Rider question ever reached a student while the
+  * switch is off, the server does not mark it by any other rule: the submission
+  * is held for the teacher ('gate-rider-off', submissionIngestion.mjs).
+  */
+@@ -15,7 +15,8 @@ process.env.GCLOUD_PROJECT = PROJECT;
+ process.env.GOOGLE_CLOUD_PROJECT = PROJECT;
+ process.env.FIREBASE_CONFIG = JSON.stringify({ projectId: PROJECT });
+ 
+-const { GATE_RIDER } = await import('../../functions/shared/gateRiderSwitch.mjs');
++await import('../platform/helpers/gateRiderOff.mjs');
++const { gateRiderOn } = await import('../../functions/shared/gateRiderSwitch.mjs');
+ const { CLASS_ID, db, ingest, readGradeDoc, seedFixture, seedRosteredStudent, submissionEnvelope, teardownFixture } = await import('./canonicalPersistenceHarness.mjs');
+ const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
+ const { GATE_RIDER_ASSIGNMENT_ID: ASSIGNMENT_ID, gateRiderAssignment } = await import('./support/gateRiderFixture.mjs');
+@@ -33,9 +34,8 @@ after(async () => {
+   await teardownFixture();
+ });
+ 
+-test('with the switch off as shipped, a right track is held for the teacher and never recorded right', async () => {
+-  assert.equal(GATE_RIDER, false);
+-  assert.equal(globalThis.__GATE_RIDER__, undefined);
++test('with the switch off, a right track is held for the teacher and never recorded right', async () => {
++  assert.equal(gateRiderOn(), false);
+   const response = buildToolResponse({ question: QUESTION, toolId: 'gateRider', mode: 'ride', contractVersion: 1, work: { track: { roots: [2, 1, -2], halves: 2 } } });
+   const envelope = {
+     ...submissionEnvelope({ actionId: `${STUDENT}-off`, questionIndex: 0, assignmentId: ASSIGNMENT_ID, response }),
+diff --git a/tests/platform/accessibilityCertificationContract.test.mjs b/tests/platform/accessibilityCertificationContract.test.mjs
+index d2b410346..3606cdbe4 100644
+--- a/tests/platform/accessibilityCertificationContract.test.mjs
++++ b/tests/platform/accessibilityCertificationContract.test.mjs
+@@ -156,7 +156,8 @@ test('every tool of the Math Tools Lab but its first is a certified scene of its
+   assert.match(lab, /const \[toolId, setToolId\] = useState\('transformationsLab'\);/, 'the first tool is the one teacher-math-tools audits');
+   assert.deepEqual(MATH_TOOLS_LAB_TOOLS.map((tool) => tool.toolId).sort(), Object.keys(TOOL_CATALOG).filter((id) => id !== 'transformationsLab').sort(), 'every other tool');
+   // 26 since Answer Formats (STAAR's non-multiple-choice formats) joined the catalog.
+-  assert.equal(MATH_TOOLS_LAB_TOOLS.length, 26);
++  // 27 since Gate Rider's switch went on.
++  assert.equal(MATH_TOOLS_LAB_TOOLS.length, 27);
+   assert.deepEqual(MATH_TOOLS_LAB_SCREEN.scenes.map((scene) => scene.id), MATH_TOOLS_LAB_TOOLS.map((tool) => tool.toolId), 'a scene each, named for its tool');
+   for (const tool of MATH_TOOLS_LAB_TOOLS) assert.equal(tool.label, TOOL_CATALOG[tool.toolId].label, `${tool.toolId} is chosen by the label the list shows`);
+   for (const scene of MATH_TOOLS_LAB_SCREEN.scenes) assert.equal(typeof scene.run, 'function', `${sceneLabel(MATH_TOOLS_LAB_SCREEN, scene)} has a driver`);
+@@ -185,7 +186,8 @@ test('every Work View the Math Tools Lab\'s tools open is a certified scene of i
+   const migrated = Object.keys(TOOL_CATALOG).filter((toolId) => WORK_VIEW_INVENTORY[toolId]?.status === 'migrated');
+   assert.deepEqual(MATH_TOOLS_LAB_WORK_VIEW_TOOLS.map((tool) => tool.toolId), migrated, 'each tool with a Work View, in the Lab\'s order');
+   // 26 since Answer Formats (a migrated Work View) joined the catalog.
+-  assert.equal(MATH_TOOLS_LAB_WORK_VIEW_TOOLS.length, 26);
++  // 27 since Gate Rider's switch went on, with a Work View of its own.
++  assert.equal(MATH_TOOLS_LAB_WORK_VIEW_TOOLS.length, 27);
+   assert.ok(MATH_TOOLS_LAB_WORK_VIEW_TOOLS.some((tool) => tool.toolId === 'transformationsLab'), 'the Lab\'s first tool\'s too');
+   assert.ok(!MATH_TOOLS_LAB_WORK_VIEW_TOOLS.some((tool) => tool.toolId === 'solutionReview2'), 'not Solution Review, which has none');
+   for (const tool of MATH_TOOLS_LAB_WORK_VIEW_TOOLS) assert.equal(tool.label, TOOL_CATALOG[tool.toolId].label, `${tool.toolId} is chosen by the label the list shows`);
+diff --git a/tests/platform/assignmentKeySplitCoverageGate.test.mjs b/tests/platform/assignmentKeySplitCoverageGate.test.mjs
+index 8ebc7e7a6..88e851178 100644
+--- a/tests/platform/assignmentKeySplitCoverageGate.test.mjs
++++ b/tests/platform/assignmentKeySplitCoverageGate.test.mjs
+@@ -118,6 +118,7 @@ const EXAMPLES = Object.freeze([
+   // Its example items live under tests/ (tests/platform/fixtures/radicalWorkshopItems.json), which this gate does not read.
+   { type: 'radicalWorkshop', prompt: 'Simplify the radical.', mode: 'simplify', index: 2, coefficient: 3, radicand: '72x^5y^2' },
+   { type: 'radicalWorkshop', prompt: 'Write it with a rational exponent.', mode: 'toExponent', index: 4, coefficient: 5, base: 'x', power: 3, powerPlacement: 'inside', reduceExponent: true },
++  { type: 'gateRider', toolId: 'gateRider', prompt: 'Build a track that makes both facts true.', gates: [{ type: 'factor', at: 2 }, { type: 'remainder', at: 0, value: 4 }], startTrack: { roots: [-3, 1, 4], halves: 2 } },
+   { type: 'radicalWorkshop', prompt: 'Write it as a radical.', mode: 'toRadical', coefficient: 7, base: 'm', numerator: 3, denominator: 2, radicalForm: 'outside' },
+ ]);
+ 
+@@ -243,6 +244,10 @@ const movedBySplit = (pattern) => !JSON.stringify(splitQuestion(questionWith(pat
+  * ending in `.**` covers the field and everything under it.
+  */
+ const PUBLIC_GRADER_READS = Object.freeze({
++  // Gate Rider. FOR THE INTEGRATOR TO DECIDE (the held patch's note, question 1).
++  'what a Gate Rider question shows the student': [
++    'gates', 'gates[].at', 'gates[].type', 'gates[].value', 'startTrack', 'startTrack.halves', 'startTrack.roots',
++  ],
+   'which grader runs and how it routes (no answer in it)': [
+     'type', 'toolId', 'mode', 'secure', 'teacherExcluded', 'variants', 'differentiation', 'generator', 'questionFamily',
+     'workflow', 'workflowProvenance.**', 'recipe', 'recipe.ask', 'recipe.name', 'gradingSurface', 'workspace', 'workspaceMode',
+diff --git a/tests/platform/fixtures/enterContractSurvey.json b/tests/platform/fixtures/enterContractSurvey.json
+index dcfb927ba..e132b013a 100644
+--- a/tests/platform/fixtures/enterContractSurvey.json
++++ b/tests/platform/fixtures/enterContractSurvey.json
+@@ -1,11 +1,11 @@
+ {
+-  "generatedAt": "2026-10-15T23:33:49.666Z",
++  "generatedAt": "2026-12-24T03:35:59.933Z",
+   "viewport": "1366x900",
+   "tools": [
+     {
+       "toolId": "dataModelingLab",
+       "typedFields": 2,
+-      "otherAnswerControls": 8,
++      "otherAnswerControls": 9,
+       "ownsEnter": 0,
+       "declared": [
+         {
+@@ -28,9 +28,8 @@
+           "submittedAttempt": false,
+           "actions": [],
+           "focus": {
+-            "kind": "button",
+-            "declared": "submit",
+-            "text": "Check data model"
++            "kind": "field",
++            "index": 1
+           }
+         }
+       ]
+@@ -393,7 +392,7 @@
+       "toolId": "intervalNumberLine",
+       "typedFields": 2,
+       "otherAnswerControls": 1,
+-      "ownsEnter": 0,
++      "ownsEnter": 1,
+       "declared": [
+         {
+           "kind": "submit",
+@@ -781,7 +780,7 @@
+     {
+       "toolId": "responseFormats",
+       "typedFields": 0,
+-      "otherAnswerControls": 0,
++      "otherAnswerControls": 6,
+       "ownsEnter": 0,
+       "declared": [
+         {
+@@ -790,6 +789,19 @@
+         }
+       ],
+       "enters": []
++    },
++    {
++      "toolId": "gateRider",
++      "typedFields": 0,
++      "otherAnswerControls": 0,
++      "ownsEnter": 0,
++      "declared": [
++        {
++          "kind": "submit",
++          "text": "Check my work"
++        }
++      ],
++      "enters": []
+     }
+   ]
+ }
+diff --git a/tests/platform/fixtures/toolDraftSyncFindings.json b/tests/platform/fixtures/toolDraftSyncFindings.json
+index 19d179cac..6405da2e7 100644
+--- a/tests/platform/fixtures/toolDraftSyncFindings.json
++++ b/tests/platform/fixtures/toolDraftSyncFindings.json
+@@ -1,20 +1,23 @@
+ {
+-  "generatedAt": "2026-10-15T23:36:34.015Z",
+-  "origin": "http://127.0.0.1:5197",
++  "generatedAt": "2026-12-24T03:37:27.451Z",
++  "origin": "http://127.0.0.1:5199",
+   "tools": [
+     {
+       "toolId": "dataModelingLab",
+       "mounted": true,
+-      "records": 1,
+-      "largestRecordBytes": 274,
++      "records": 2,
++      "largestRecordBytes": 6225,
+       "persistedFields": [
+         "__fresh",
+         "causation",
+         "direction",
++        "entries",
+         "modelChoice",
+         "predictionType",
+         "predictionX",
+         "predictionY",
++        "resetKey",
++        "snapshot",
+         "strength"
+       ]
+     },
+@@ -32,23 +35,29 @@
+     {
+       "toolId": "inverseCompositionLab",
+       "mounted": true,
+-      "records": 1,
+-      "largestRecordBytes": 97,
++      "records": 2,
++      "largestRecordBytes": 288,
+       "persistedFields": [
+         "__fresh",
++        "entries",
+         "inverseAnswer",
+-        "restrictionChoice"
++        "resetKey",
++        "restrictionChoice",
++        "snapshot"
+       ]
+     },
+     {
+       "toolId": "functionOperationsLab",
+       "mounted": true,
+-      "records": 1,
+-      "largestRecordBytes": 158,
++      "records": 2,
++      "largestRecordBytes": 682,
+       "persistedFields": [
+         "__fresh",
++        "entries",
++        "resetKey",
+         "responses",
+-        "restrictionResponse"
++        "restrictionResponse",
++        "snapshot"
+       ]
+     },
+     {
+@@ -65,35 +74,44 @@
+     {
+       "toolId": "parabolaGeometryLab",
+       "mounted": true,
+-      "records": 1,
+-      "largestRecordBytes": 117,
++      "records": 2,
++      "largestRecordBytes": 358,
+       "persistedFields": [
+         "__fresh",
+         "directrix",
++        "entries",
+         "focusX",
+         "focusY",
+-        "latus"
++        "latus",
++        "resetKey",
++        "snapshot"
+       ]
+     },
+     {
+       "toolId": "polynomialWorkshop",
+       "mounted": true,
+-      "records": 1,
+-      "largestRecordBytes": 58,
++      "records": 2,
++      "largestRecordBytes": 153,
+       "persistedFields": [
+         "__fresh",
+         "behavior",
+-        "end"
++        "end",
++        "entries",
++        "resetKey",
++        "snapshot"
+       ]
+     },
+     {
+       "toolId": "signSolutionAnalyzer",
+       "mounted": true,
+-      "records": 1,
+-      "largestRecordBytes": 43,
++      "records": 2,
++      "largestRecordBytes": 117,
+       "persistedFields": [
+         "__fresh",
+-        "selected"
++        "entries",
++        "resetKey",
++        "selected",
++        "snapshot"
+       ],
+       "journey": "targeted",
+       "restoredAfterReload": true
+@@ -113,25 +131,31 @@
+     {
+       "toolId": "complexPlaneLab",
+       "mounted": true,
+-      "records": 1,
+-      "largestRecordBytes": 91,
++      "records": 2,
++      "largestRecordBytes": 239,
+       "persistedFields": [
+         "__fresh",
++        "entries",
+         "imaginary",
+         "real",
+-        "rotation"
++        "resetKey",
++        "rotation",
++        "snapshot"
+       ]
+     },
+     {
+       "toolId": "exponentialLogBridge",
+       "mounted": true,
+-      "records": 1,
+-      "largestRecordBytes": 116,
++      "records": 2,
++      "largestRecordBytes": 286,
+       "persistedFields": [
+         "__fresh",
+         "asymptote",
+         "domainSide",
+-        "inverseAnswer"
++        "entries",
++        "inverseAnswer",
++        "resetKey",
++        "snapshot"
+       ]
+     },
+     {
+@@ -147,12 +171,15 @@
+     {
+       "toolId": "representationMatch",
+       "mounted": true,
+-      "records": 1,
+-      "largestRecordBytes": 86,
++      "records": 2,
++      "largestRecordBytes": 1638,
+       "persistedFields": [
+         "__fresh",
+         "context",
++        "entries",
+         "equation",
++        "resetKey",
++        "snapshot",
+         "table"
+       ]
+     },
+@@ -171,9 +198,10 @@
+       "toolId": "graphing2",
+       "mounted": true,
+       "records": 1,
+-      "largestRecordBytes": 47,
++      "largestRecordBytes": 80,
+       "persistedFields": [
+         "__fresh",
++        "checkedOnce",
+         "points"
+       ]
+     },
+@@ -193,7 +221,7 @@
+       "toolId": "intervalNumberLine",
+       "mounted": true,
+       "records": 1,
+-      "largestRecordBytes": 208,
++      "largestRecordBytes": 197,
+       "persistedFields": [
+         "__fresh",
+         "built",
+@@ -217,11 +245,14 @@
+     {
+       "toolId": "openSortBoard",
+       "mounted": true,
+-      "records": 1,
+-      "largestRecordBytes": 151,
++      "records": 2,
++      "largestRecordBytes": 453,
+       "persistedFields": [
+         "__fresh",
+-        "groups"
++        "entries",
++        "groups",
++        "resetKey",
++        "snapshot"
+       ]
+     },
+     {
+@@ -287,28 +318,44 @@
+       ]
+     },
+     {
+-      "toolId": "matrixLab",
++      "toolId": "responseFormats",
+       "mounted": true,
+-      "records": 1,
+-      "largestRecordBytes": 164,
++      "records": 2,
++      "largestRecordBytes": 749,
+       "persistedFields": [
+-        "A",
+-        "B",
+         "__fresh",
+-        "classification"
++        "entries",
++        "resetKey",
++        "snapshot",
++        "tableRows"
+       ]
+     },
+     {
+-      "toolId": "responseFormats",
++      "toolId": "gateRider",
+       "mounted": true,
+       "records": 2,
+-      "largestRecordBytes": 749,
++      "largestRecordBytes": 184,
+       "persistedFields": [
+         "__fresh",
+         "entries",
+         "resetKey",
+         "snapshot",
+-        "tableRows"
++        "track"
++      ],
++      "journey": "targeted",
++      "restoredAfterReload": true
++    },
++    {
++      "toolId": "matrixLab",
++      "mounted": true,
++      "records": 1,
++      "largestRecordBytes": 261,
++      "persistedFields": [
++        "A",
++        "B",
++        "__fresh",
++        "classification",
++        "singularReason"
+       ]
+     }
+   ],
+diff --git a/tests/platform/gateRiderRegistration.test.mjs b/tests/platform/gateRiderRegistration.test.mjs
+index 4a571ffac..7dc8857c4 100644
+--- a/tests/platform/gateRiderRegistration.test.mjs
++++ b/tests/platform/gateRiderRegistration.test.mjs
+@@ -3,8 +3,7 @@
+  *
+  * The build constant is set before anything is imported (this file is its own
+  * process). With it on, the tool is in every registry together, and its loader
+- * (src/tools/gateRider/gateRiderToolLoader.js, kept out of toolRegistry.js so
+- * that file's text names exactly what is mounted while off) is held to what the
++ * (in toolRegistry.js, inside the switched branch) is held to what the
+  * registry gates hold every loader to: its draft persistence declared, the
+  * shared grader imported by the component, live work reported.
+  */
+@@ -53,10 +52,9 @@ test('on: the switch reads on, and the tool is in every registry together, for A
+ test('on: the registries that must name every catalog tool, and no other, still agree', () => {
+   assert.deepEqual(Object.keys(WORK_VIEW_INVENTORY).sort(), [...TOOL_CATALOG_IDS].sort());
+   assert.deepEqual(Object.keys(WORK_VIEW_CERTIFICATION).sort(), [...TOOL_CATALOG_IDS].sort());
+-  // Exempt from the enlarged Work View, and it says why to a reader.
+-  assert.equal(WORK_VIEW_INVENTORY.gateRider.status, 'exempt');
+-  assert.ok(WORK_VIEW_INVENTORY.gateRider.reason.length > 20);
+-  assert.equal(WORK_VIEW_CERTIFICATION.gateRider.status, 'exempt');
++  // Its own Work View, certified on every device as each tool's is.
++  assert.deepEqual(WORK_VIEW_INVENTORY.gateRider, { status: 'migrated', stage: '3D', capabilities: ['undo', 'instruction', 'task', 'help'] });
++  assert.equal(WORK_VIEW_CERTIFICATION.gateRider.status, 'certified');
+   const phones = auditMobileToolProfiles();
+   assert.deepEqual([phones.missing, phones.extras, phones.invalid], [[], [], []]);
+   assert.equal(MOBILE_TOOL_PROFILES.gateRider.dragWithTapFallback, true, 'every drag is also a button');
+@@ -75,10 +73,8 @@ test('on: a well-formed item validates; malformed ones are refused with the reas
+ });
+ 
+ test('on: the loader is held to what the registry gates hold every loader to', async () => {
+-  const { gateRiderLoaders, gateRiderLabSample } = await import('../../src/tools/gateRider/gateRiderToolLoader.js');
+-  assert.deepEqual(Object.keys(gateRiderLoaders()), ['gateRider']);
+-  const loaderSource = read('src/tools/gateRider/gateRiderToolLoader.js');
+-  const [, relative] = loaderSource.match(/gateRider: \(\) => import\('\.\/([^']+)'\)/);
++  const { gateRiderLabSample } = await import('../../src/tools/gateRider/gateRiderToolLoader.js');
++  const [, relative] = read('src/tools/toolRegistry.js').match(/\n  gateRider: \(\) => import\('\.\/gateRider\/([^']+)'\),\n/);
+   assert.equal(relative, 'GateRider.jsx');
+   // Persistence (toolDraftPersistenceContract): declared, and the mounted file listed first.
+   const persistence = TOOL_STATE_PERSISTENCE.gateRider;
+@@ -99,9 +95,8 @@ test('on: the loader is held to what the registry gates hold every loader to', a
+   assert.deepEqual(validateToolQuestion({ ...gateRiderLabSample(), alignments: TEKS }).errors, []);
+ });
+ 
+-test('the registry calls the loader only inside the switched branch', () => {
++test('the registry names the loader once, inside the switched branch', () => {
+   const registry = read('src/tools/toolRegistry.js');
+-  const uses = [...registry.matchAll(/gateRiderLoaders/g)].length;
+-  assert.equal(uses, 2, 'imported once, called once');
+-  assert.match(registry, /\(globalThis\.__GATE_RIDER__ \?\? GATE_RIDER\) \? gateRiderLoaders\(\) : null/);
++  assert.equal([...registry.matchAll(/gateRider: \(\) =>/g)].length, 1);
++  assert.match(registry, /\(globalThis\.__GATE_RIDER__ \?\? GATE_RIDER\) \? \{\n  gateRider: \(\) => import/);
+ });
+diff --git a/tests/platform/gateRiderSwitch.test.mjs b/tests/platform/gateRiderSwitch.test.mjs
+index cdfde168e..b7d89623b 100644
+--- a/tests/platform/gateRiderSwitch.test.mjs
++++ b/tests/platform/gateRiderSwitch.test.mjs
+@@ -1,11 +1,11 @@
+ /*
+- * THE GATE RIDER SWITCH, AS SHIPPED (OFF).
++ * THE GATE RIDER SWITCH: ON AS SHIPPED, AND STILL ABLE TO GO OFF.
+  *
+  * One constant, functions/shared/gateRiderSwitch.mjs, read by the server and,
+  * through vite.config.js's define, by the build. This file runs with the
+- * constant as committed. It holds:
++ * tool switched off (helpers/gateRiderOff.mjs). It holds:
+  *   - the build's define equal to the constant, so the two cannot disagree;
+- *   - the constant OFF as shipped;
++ *   - the constant ON as shipped;
+  *   - with it off, the tool registered nowhere, so a Gate Rider item cannot be
+  *     validated for assignment;
+  *   - with it off, the server holds a submitted item for the teacher instead
+@@ -19,6 +19,7 @@ import { test } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ 
++import './helpers/gateRiderOff.mjs';
+ import { GATE_RIDER, gateRiderOn, isGateRiderItem } from '../../functions/shared/gateRiderSwitch.mjs';
+ import { executableSource } from './helpers/sourceContract.mjs';
+ 
+@@ -43,9 +44,8 @@ test('the build reads the same constant: vite.config.js defines __GATE_RIDER__ f
+   assert.equal(built.define['globalThis.__GATE_RIDER__'], JSON.stringify(GATE_RIDER));
+ });
+ 
+-test('the switch is OFF as shipped, and nothing has set the build constant in this process', () => {
+-  assert.equal(GATE_RIDER, false);
+-  assert.equal(globalThis.__GATE_RIDER__, undefined);
++test('the switch is ON as shipped, and this process has it off', () => {
++  assert.equal(GATE_RIDER, true);
+   assert.equal(gateRiderOn(), false);
+ });
+ 
+@@ -80,11 +80,10 @@ test('off: the tool is registered nowhere', async () => {
+   assert.equal(REGISTRY_TOOL_IDS.includes('gateRider'), false);
+   assert.equal('gateRider' in TOOL_GRADERS, false);
+   assert.equal('gateRider' in REGISTRY_TOOL_GRADERS, false);
+-  // The registry's own text names no Gate Rider loader; the loader lives in its
+-  // own module and is called only inside the switched branch.
++  // The registry's text names the loader once, inside the switched branch.
+   const registry = read('src/tools/toolRegistry.js');
+-  assert.doesNotMatch(registry, /import\('\.\/gateRider\//);
+-  assert.match(registry, /\.\.\.\(\(globalThis\.__GATE_RIDER__ \?\? GATE_RIDER\) \? gateRiderLoaders\(\) : null\)/);
++  assert.equal([...registry.matchAll(/import\('\.\/gateRider\/GateRider\.jsx'\)/g)].length, 1);
++  assert.match(registry, /\.\.\.\(\(globalThis\.__GATE_RIDER__ \?\? GATE_RIDER\) \? \{\n  gateRider: \(\) => import\('\.\/gateRider\/GateRider\.jsx'\),\n  \} : null\)/);
+ });
+ 
+ test('every registration asks the switch, in the one form a build can fold', () => {
+diff --git a/tests/platform/gateRiderTeacherSide.test.mjs b/tests/platform/gateRiderTeacherSide.test.mjs
+index b08d86051..ff67a47fa 100644
+--- a/tests/platform/gateRiderTeacherSide.test.mjs
++++ b/tests/platform/gateRiderTeacherSide.test.mjs
+@@ -11,6 +11,7 @@
+  */
+ import { test } from 'node:test';
+ import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
+ 
+ globalThis.__GATE_RIDER__ = true;
+ 
+@@ -76,3 +77,32 @@ test('View Student Work shows the polynomial both ways and what it does at each
+   assert.ok(shown.rows.some((row) => row.result?.status === 'incorrect'));
+   for (const work of [null, {}, { track: 'nonsense' }, { track: { roots: [1, 2], halves: 1 } }]) assert.equal(gateRiderWorkFacts(question, work), null);
+ });
++
++test('the saved track is written as the polynomial wherever the inspector shows it, never as stored numbers', () => {
++  const question = { ...ITEM, questionId: 'q' };
++  const track = { roots: [-2, 1, 4], halves: 1 };
++  const result = gradeToolCheck(gateRiderGrader(), question, { track });
++  const workspace = { available: true, relationToSubmission: 'same-time', entries: [{ scope: 'work:tool', value: { track } }] };
++  const words = 'p(x) = (1/2)(x + 2)(x − 1)(x − 4)';
++  // A try kept whole: under Saved workspace.
++  const whole = buildResponseView({ question, response: result.toolResponse, result, workspace });
++  assert.deepEqual(whole.savedFacts.map((fact) => fact.value), [words]);
++  // A try kept as its graded parts only: in the table, beside the part of the same name.
++  const response = { kind: 'fields', type: 'legacy', value: '', fields: result.parts.map(({ id, response: value }) => ({ id, value })) };
++  const parts = buildResponseView({ question, response, provenance: 'legacy', result, workspace });
++  assert.equal(parts.rows.find((row) => row.id === 'track').saved.text, words);
++  for (const view of [whole, parts]) assert.doesNotMatch(JSON.stringify([view.rows, view.facts, view.savedFacts]), /halves|roots/i);
++  // Saved work that is not a track, or none at all, is read as before.
++  for (const saved of [null, { available: false }, { available: true, entries: [{ scope: 'work:tool', value: { track: 'nonsense' } }] }]) {
++    assert.doesNotThrow(() => buildResponseView({ question, response: result.toolResponse, result, workspace: saved }));
++  }
++});
++
++test('the note to the teacher names the button that shows the polynomial', () => {
++  const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++  const [, named] = read('src/tools/gateRider/GateRider.jsx').match(/marks one part for each\. (.+?) shows the polynomial the student built\./);
++  // That button, on a student's Work, opens the inspector; and the inspector's view holds the polynomial (the tests above).
++  const button = read('src/app/teacher/gradebookTabView.jsx').split('<button').find((markup) => markup.includes(`>${named}</button>`));
++  assert.ok(button, `a button says "${named}"`);
++  assert.match(button, /onClick=\{\(\) => setResponseInspectorTarget\(\{/);
++});
+diff --git a/tests/platform/gateRiderTeacherSideOff.test.mjs b/tests/platform/gateRiderTeacherSideOff.test.mjs
+index 6e7f3cce2..3a4dc2811 100644
+--- a/tests/platform/gateRiderTeacherSideOff.test.mjs
++++ b/tests/platform/gateRiderTeacherSideOff.test.mjs
+@@ -1,14 +1,15 @@
+ /*
+- * GATE RIDER, THE TEACHER'S SIDE — WITH THE SWITCH OFF (as it ships).
++ * GATE RIDER, THE TEACHER'S SIDE — WITH THE SWITCH OFF.
+  *
+- * A lesson may carry a `gateRider` block before the switch is turned on. While
++ * A lesson may carry a `gateRider` block while the switch is off. While
+  * it is off the block is not read: the question is compiled exactly as it
+  * would be without it, Pre-Flight says nothing about Gate Rider, and View
+  * Student Work reads a response the plain way.
+  */
+ import { test } from 'node:test';
+ import assert from 'node:assert/strict';
+-import { GATE_RIDER } from '../../functions/shared/gateRiderSwitch.mjs';
++import './helpers/gateRiderOff.mjs';
++import { gateRiderOn } from '../../functions/shared/gateRiderSwitch.mjs';
+ import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
+ import { buildAssignmentV5PreflightModel } from '../../src/platform/preflight/assignmentV5PreflightModel.js';
+ import { buildPreflightReviewedAssignmentV5 } from '../../src/components/teacher/preflightV5Review.js';
+@@ -18,9 +19,8 @@ import { gateRiderLesson } from './fixtures/gateRiderLesson.mjs';
+ const compile = (options) => parseAssignmentBlueprintText(JSON.stringify(gateRiderLesson(options)));
+ const review = (options) => buildAssignmentV5PreflightModel(buildPreflightReviewedAssignmentV5(compile(options).assignmentV5, {}));
+ 
+-test('the switch ships off', () => {
+-  assert.equal(GATE_RIDER, false);
+-  assert.equal(globalThis.__GATE_RIDER__, undefined);
++test('this process has the switch off', () => {
++  assert.equal(gateRiderOn(), false);
+ });
+ 
+ test('a gateRider block changes nothing about the compiled or the stored question', () => {
+diff --git a/tests/platform/helpers/gateRiderOff.mjs b/tests/platform/helpers/gateRiderOff.mjs
+new file mode 100644
+index 000000000..8b9012017
+--- /dev/null
++++ b/tests/platform/helpers/gateRiderOff.mjs
+@@ -0,0 +1,10 @@
++/*
++ * Gate Rider switched OFF for one test file, whichever way it ships.
++ *
++ * Import this before anything that asks the switch (an import runs in the order
++ * it is written). The value is 0 and not `false` on purpose: `false` is what a
++ * browser build defines, and the server's refusal of a Gate Rider item is not
++ * asked in a browser build (submissionIngestion.mjs). 0 is off everywhere else
++ * and is still asked there, as on a server whose constant is off.
++ */
++globalThis.__GATE_RIDER__ = 0;
+diff --git a/tests/platform/studentFocusNotObscured.test.mjs b/tests/platform/studentFocusNotObscured.test.mjs
+index d6da25c2d..c3323b96d 100644
+--- a/tests/platform/studentFocusNotObscured.test.mjs
++++ b/tests/platform/studentFocusNotObscured.test.mjs
+@@ -265,8 +265,8 @@ test('CI walks the Math Tools Lab with a tool on the page and in every Work View
+   assert.match(lab, /\{ id: 'matrix-lab', run: labTool\('Matrix Lab'\) \}/);
+   assert.match(lab, /\.\.\.MATH_TOOLS_LAB_WORK_VIEW_TOOLS\.map\(\(\{ toolId, label \}\) => \(\{ id: `\$\{toolId\}-work-view`, run: openLabWorkView\(label\) \}\)\),/, 'a scene for each Work View, opened as the certification opens it');
+   assert.match(driver, /import \{ MATH_TOOLS_LAB_WORK_VIEW_TOOLS, TEACHER_SCREENS, openLabWorkView, openTeacherApp \} from '\.\/accessibilityTeacherScreens\.mjs';/);
+-  // 26 since Answer Formats joined the catalog.
+-  assert.equal(MATH_TOOLS_LAB_WORK_VIEW_TOOLS.length, 26, 'every one the Lab\'s tools open, the Matrix Lab\'s among them');
++  // 27 since Gate Rider's switch went on, with a Work View of its own.
++  assert.equal(MATH_TOOLS_LAB_WORK_VIEW_TOOLS.length, 27, 'every one the Lab\'s tools open, the Matrix Lab\'s among them');
+   assert.ok(MATH_TOOLS_LAB_WORK_VIEW_TOOLS.some((tool) => tool.toolId === 'matrixLab'));
+   // Opened as a teacher opens it, and the tool chosen from the Lab's own list; a Work View it opened on its own is closed.
+   assert.match(region(driver, 'const openMathToolsLab = async', '\n};', 'the Lab'), /button\[title="Math Tools Lab"\][\s\S]*getByRole\('heading', \{ name: \/\^Math Tools Lab\$\/ \}\)/);
+diff --git a/tests/platform/toolDraftSyncContract.test.mjs b/tests/platform/toolDraftSyncContract.test.mjs
+index a7c40525a..387038125 100644
+--- a/tests/platform/toolDraftSyncContract.test.mjs
++++ b/tests/platform/toolDraftSyncContract.test.mjs
+@@ -247,5 +247,7 @@ test('the browser sweep found no refused tool record, and covered every draft-ba
+   const unrestored = fixture.tools.filter((tool) => tool.journey === 'targeted' && tool.restoredAfterReload !== true).map((tool) => tool.toolId);
+   assert.deepEqual(unrestored, [], 'a targeted journey\'s work must come back after reload');
+   const targeted = fixture.tools.filter((tool) => tool.journey === 'targeted').map((tool) => tool.toolId).sort();
+-  assert.deepEqual(targeted, ['expressionMeaning', 'signSolutionAnalyzer']);
++  // Gate Rider joined with its switch: a peg is moved by a "−" or "+" button, a
++  // key or a drag, so the generic pass left it with no record at all.
++  assert.deepEqual(targeted, ['expressionMeaning', 'gateRider', 'signSolutionAnalyzer']);
+ });
+diff --git a/tests/platform/toolUndoDamagedRestore.test.mjs b/tests/platform/toolUndoDamagedRestore.test.mjs
+index bd40e3123..a459c34f2 100644
+--- a/tests/platform/toolUndoDamagedRestore.test.mjs
++++ b/tests/platform/toolUndoDamagedRestore.test.mjs
+@@ -49,7 +49,7 @@ const without = (record, field) => Object.fromEntries(Object.entries(record).fil
+ // useFieldUndoHistory tool, and the useMathUndoHistory calls with `persist`.
+ // The last test fails when a tool joins or leaves without this list.
+ const TOOLS_WITH_SAVED_HISTORY = [
+-  'complexPlaneLab', 'dataModelingLab', 'exponentialLogBridge', 'functionOperationsLab', 'inverseCompositionLab', 'openSortBoard',
++  'complexPlaneLab', 'dataModelingLab', 'exponentialLogBridge', 'functionOperationsLab', 'gateRider', 'inverseCompositionLab', 'openSortBoard',
+   'parabolaGeometryLab', 'polynomialWorkshop', 'radicalWorkshop', 'representationBridge', 'representationMatch', 'responseFormats', 'signSolutionAnalyzer', 'systemsWorkspace',
+ ];
+ 

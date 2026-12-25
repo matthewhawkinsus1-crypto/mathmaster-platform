@@ -2,6 +2,8 @@
 
 `HELD-GATE-RIDER-SWITCH-ON.patch`. **In no landing order. Applied only on the owner's own yes, by number.** Nothing here is applied to this branch's tree.
 
+**Third form, 25 December:** sha256 `e90a65b990e9df126e88e52efca200902eb5e5652002d338bb232ebfbabf5f63`, on set D's end tree `dad674de5a94afe949bf79b454494b1139164ced` (base `3ddc815015ae`); tree after it `9c45ca43e66f87e9bce04dbc44a5a7846ea5779c`. It differs from the second only where Plane Space stands beside it: the switch table, the imports of `toolRegistry.js`, and ledger records. Ledger 0; 318 of 318 tests of this tool, of Plane Space and of the lists of tools. Not run on it: the suites and the browser jobs. Not read by an audit yet. **Take this one; the second form below no longer applies.**
+
 **Second form, 24 December, 10:55 UTC**, asked by audit one: sha256 `708980559247ee6fa82171ccd36fa636d74a0edcbefa3f3c2e926bc52032fb87`, cut on main `96734c77e0d321606b80371dcf2bb1457fea74e2` over the whole stack with the join (tree `ea6e9f56687edd5683b06b0d3f3148f753142be2`); tree after it `3126d0f423b98947eb46140eb0a81a59e86c9e99`. The first form (`e3802c7d…`) is kept beside it and is not to be used.
 
 - **What changed:** in a window 500 pixels high or less, the picture beside the result took its full width whatever the tool's box, so the result's column could shrink to nothing. It now takes no more than 58%. One line of CSS, its record and note, and a new part, SHORT, in `tests/browser/gateRider.mjs`: one marked page is pulled through 250 sizes, 360 to 1366 wide and 320 to 500 high, and the result is never under 150 pixels or past the tool's edge. On the old rule it is red, 0 pixels at 470 by 480, 646 by 480 and 668 by 500 among them.
