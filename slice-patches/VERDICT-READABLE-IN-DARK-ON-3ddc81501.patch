@@ -1,0 +1,133 @@
+From 4370f62f62cc441eb2af372bbe9622b8d47831ff Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:54:03 +0000
+Subject: [PATCH] The verdict on a closed question can be read in the dark
+ theme
+
+"Incorrect - review below" was pale pink on a fixed pale pink, 1.4 to 1.
+
+It waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNbVUnWVwL3FwMPm7U
+---
+ .../notes/verdict-readable-in-dark.md         | 11 +++++++
+ .../switch-ledger/src/QuestionEngine.jsx.json |  1 +
+ src/QuestionEngine.jsx                        |  2 +-
+ tests/browser/closedVerdictChip.mjs           | 22 ++++++++++++++
+ tests/platform/closedVerdictColours.test.mjs  | 29 +++++++++++++++++++
+ 5 files changed, 64 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/verdict-readable-in-dark.md
+ create mode 100644 tests/platform/closedVerdictColours.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/verdict-readable-in-dark.md b/docs/plans/switch-ledger/notes/verdict-readable-in-dark.md
+new file mode 100644
+index 000000000..e653a269c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/verdict-readable-in-dark.md
+@@ -0,0 +1,11 @@
++# "Incorrect — review below" can be read in the dark theme (lane: polish row 167)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** when a question closed on a miss, the verdict's ground was a fixed pale colour while its words turn pale in the dark theme. Pink on pink, 1.4 to 1. "Almost — review below" was built the same way.
++
++**What changes:** the ground is the theme's own, so it is dark in the dark theme. In the light theme "Incorrect" keeps its colour, and "Almost" moves by one step of 255.
++
++**What does not:** every word, where the verdict is, and its border.
++
++Held by `tests/platform/closedVerdictColours.test.mjs` and `tests/browser/closedVerdictChip.mjs`, which CI runs.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 03b6244a5..8294afe10 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -37,5 +37,6 @@
+ {"key":"e398130646d03652","at":"+3336","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"e5a0a66d2eeb8d69","at":"+4248","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"ef7301df79ec6cd4","at":"+4074","box":"a","what":"The verdict on a closed question takes its ground from the theme, for the owner's yes (notes/verdict-readable-in-dark.md)"},
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
+ ]
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index c74bb9a0c..4807d1775 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -4101,7 +4101,7 @@ function QuestionEngineBody({
+                 padding: '8px 12px',
+                 borderRadius: '999px',
+                 border: `2px solid ${expiredAlmost ? '#f9ab00' : '#d93025'}`,
+-                background: expiredAlmost ? 'rgba(255,248,225,0.96)' : 'rgba(252,232,230,0.96)',
++                background: expiredAlmost ? 'var(--mm-warning-bg)' : 'var(--mm-error-bg)',
+                 color: expiredAlmost ? 'var(--mm-warning-text)' : 'var(--mm-error-text)',
+                 fontWeight: 900,
+                 boxShadow: '0 3px 10px rgba(0,0,0,0.12)',
+diff --git a/tests/browser/closedVerdictChip.mjs b/tests/browser/closedVerdictChip.mjs
+index 9cb0c3306..2a17d6671 100644
+--- a/tests/browser/closedVerdictChip.mjs
++++ b/tests/browser/closedVerdictChip.mjs
+@@ -168,6 +168,28 @@ for (const device of DEVICES) {
+   }
+ }
+ 
++// The verdict can be read in the light theme and the dark: 4.5 to 1 or better, from the colours drawn. (In the dark
++// theme it was pale pink on a fixed pale pink, 1.4 to 1.)
++for (const colorScheme of ['light', 'dark']) {
++  const { page, context } = await open(DEVICES[1], 'q=multi&role=practice');
++  // This page does not start the app's theme, so it is set here, as the app sets it.
++  await page.evaluate((theme) => { document.documentElement.dataset.theme = theme; }, colorScheme);
++  for (const miss of ['-\\frac{3}{4}', '5', '2']) { await answer(page, miss); await submit(page); }
++  await chip(page).waitFor();
++  const seen = await chip(page).evaluate((element) => {
++    const parts = (colour) => colour.match(/[\d.]+/g).map(Number);
++    const over = (top, under) => { const alpha = top[3] ?? 1; return [0, 1, 2].map((index) => top[index] * alpha + under[index] * (1 - alpha)); };
++    const behind = (node) => { if (!node) return [255, 255, 255]; const colour = parts(getComputedStyle(node).backgroundColor); return (colour[3] ?? 1) === 1 ? colour : over(colour, behind(node.parentElement)); };
++    const light = (rgb) => rgb.slice(0, 3).map((value) => (value / 255 <= 0.03928 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4)).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
++    const [words, ground] = [light(parts(getComputedStyle(element).color)), light(behind(element))];
++    return { page: light(parts(getComputedStyle(document.documentElement).getPropertyValue('--mm-surface').trim().replace(/^#(..)(..)(..)$/, (_, r, g, b) => [r, g, b].map((pair) => parseInt(pair, 16)).join(' ')))), ratio: (Math.max(words, ground) + 0.05) / (Math.min(words, ground) + 0.05) };
++  });
++  check(colorScheme === 'dark' ? seen.page < 0.1 : seen.page > 0.8, `${colorScheme}: the page is drawn in that theme`, `surface luminance ${seen.page.toFixed(2)}`);
++  check(seen.ratio >= 4.5, `${colorScheme}: the verdict can be read`, `${seen.ratio.toFixed(2)} to 1`);
++  await page.screenshot({ path: path.join(ARTIFACTS, `verdict-${colorScheme}.png`) });
++  await context.close();
++}
++
+ await browser.close();
+ console.log(failures.length ? `\n${failures.length} FAILED` : '\nall checks passed');
+ process.exit(failures.length ? 1 : 0);
+diff --git a/tests/platform/closedVerdictColours.test.mjs b/tests/platform/closedVerdictColours.test.mjs
+new file mode 100644
+index 000000000..d0a102423
+--- /dev/null
++++ b/tests/platform/closedVerdictColours.test.mjs
+@@ -0,0 +1,29 @@
++// THE CLOSED QUESTION'S VERDICT CAN BE READ IN BOTH THEMES: 4.5 TO 1 OR BETTER.
++//
++// "Incorrect — review below" had a fixed pale ground under words that turn pale in the dark theme (1.4 to 1).
++// The drawn colours are measured by tests/browser/closedVerdictChip.mjs; here, the pairs the chip is given.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const chip = region(executableSource(read('src/QuestionEngine.jsx')), 'className="mathmaster-closed-verdict"', "' — review below' : ''}", 'the verdict chip');
++// The light theme's tokens come first in the file, the dark theme's after them.
++const [light, dark] = [0, 1].map((index) => (name) => [...read('src/theme/tokens.css').matchAll(new RegExp(`${name}: (#[0-9a-f]{6});`, 'g'))][index]?.[1]);
++const luminance = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
++  .map((value) => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
++  .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
++const contrast = (one, other) => { const [low, high] = [luminance(one), luminance(other)].sort((a, b) => a - b); return (high + 0.05) / (low + 0.05); };
++const pair = (property) => chip.match(new RegExp(`${property}: expiredAlmost \\? 'var\\((--mm-[a-z-]+)\\)' : 'var\\((--mm-[a-z-]+)\\)'`))?.slice(1);
++
++test('"Almost" and "Incorrect" take both their colours from the theme, and each pair can be read in light and dark', () => {
++  const [grounds, words] = [pair('background'), pair('color')];
++  assert.ok(grounds && words, 'the chip\'s ground and words are theme colours, not fixed ones');
++  for (const [theme, token] of [['light', light], ['dark', dark]]) {
++    ['Almost', 'Incorrect'].forEach((verdict, index) => {
++      const ratio = contrast(token(grounds[index]), token(words[index]));
++      assert.ok(ratio >= 4.5, `${verdict} in ${theme}: ${ratio.toFixed(2)} to 1`);
++    });
++  }
++});
+-- 
+2.43.0
+

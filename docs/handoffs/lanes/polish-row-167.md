@@ -2,6 +2,27 @@
 
 **The owner said yes to four rows here on 24 December, 00:37 UTC (Q347):** 167, 446 for the Bell Schedule, 475, and 476 as option A. I read it in `docs/commercial/owner-decisions.md` at `24cc8422e` and on the page answered, `docs/commercial/owner-polish-eight-groups.md` at `dd806fbbd`, with the long list it links to. **It is a yes to merge once checks are clean. It is not a release.** The integrator merges.
 
+## The cuts for the head of pull request #1013, `3ddc815015ae` (tree `5093e2820604`), 25 December, 18:26 UTC
+
+By the lanes lead's order this is the base until #1013 merges. **Six patches, in this order;** ledger 0 at each step and over the six:
+
+| # | Patch in `slice-patches/` | sha256 | Tree after it | The owner's yes |
+| --- | --- | --- | --- | --- |
+| 1 | A, `VERDICT-READABLE-IN-DARK-ON-3ddc81501`, cut again | `04ab6a6cefc5eed80d2dcb4b5a906704fa413875fec347c18ae5e22ee77b9f78` | `b72ea5d0ac9f` | Q347 |
+| 2 | B, `VERDICT-IN-SIGHT-ON-A-PHONE` | `185975bf8859f507db1720bf8a6db9e20f1dc683e265a6485d605c1d0bdf2655` | `fea2c7371b1d` | Q347, Q356 item 6 |
+| 3 | `BELL-SCHEDULE-PHONE-ON-bbd2fce5a` | `bf81076676f3199b35bd2fb7bd7244af9884724587e2db15e6346cefb4974761` | `cd657a661380` | Q347 |
+| 4 | L, `VERDICT-IN-THE-LAST-TRY-LINE-ON-3ddc81501-AFTER-A`, cut again | `fd6bce75179747f401d6a3bb123f75faaf1973cf4125399a08fa74c09e8ba576` | `e2203046a412` | O21 |
+| 5 | Bar, `BAR-CLEAR-OF-THE-LAST-TRY-LINE-AFTER-B` | `039301c24a2dea9e5f5e3a0bb9b8cfd328d9935a4cd2f2aea30f4b87fe7a3686` | **`2aeb58497b347af0041264184501237837c55964`**, the five | O20 |
+| 6 | **New:** `NEW-VIEW-SAYS-WHERE-ON-A-QUESTION` | `85e273ffdf0b278e4976944accbb7d536e7e006d6c595ba5b5b65a7551a37b3d` | **`e0787f437bfeb820eb2738e4d220a6da64757ed8`**, the six; alone `0da2404b6535` | none yet: behind the new student view's switch, no new word |
+
+In 1 and 4 only the ledger record of `QuestionEngine.jsx` moved. L is not to land without the bar patch.
+
+**The new one.** In the new student view, "Classwork, Question 3 of 4" ran under the Previous button on a question: from 769 to 912 wide, and to 1024 for a student with larger text. Now the words are whole. On a tablet they read "Classwork" and "Q3 of 4", as on a phone; a screen reader is still told "Question 3 of 4". Its check sits in `newStudentViewBarText.mjs`, which CI runs: 22 red without the change, none with it. Two other lanes' patches write the same ledger record (`studentNext.css.json`): walk patch 8 and `NEW-VIEWS-SCHOOL-HEIGHTS`. Whoever joins the set joins those rows.
+
+![Where a student is, before and after](polish-row-167/where-on-a-question.jpg)
+
+**Running on `e0787f437bfe` since 18:50 UTC:** first load, my own checks in both student views, and ten browser jobs with `polish-screens`.
+
 ## The cuts for main `bbd2fce5a9fd` (tree `6af0a9685736`, 25 December, the work order of 15:35 UTC)
 
 **Four new cuts. In each only a ledger record moved;** every changed line of code, test and note is the same as in the cut before. Ledger 0 from main and `switchLedger` 14 of 14 on every tree. No full platform suite, by the work order: no product line changed.
@@ -816,7 +837,7 @@ Walked on main `e9327740c`, today's teacher view, at 390 by 844 and 360 by 740: 
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
-| New student view, an open question, a tablet held upright (820 by 1180) | "Classwork, Question 3 of 4" at the top is under the Previous button: it reads "Class". Seen on main `bbd2fce5a9fd`, in the picture above. Today's view draws it whole | yes | student, visitor | `assignmentWorkspaceView.jsx`, the class `mathmaster-collapsed-current-location`; that file and `App.css` are in pull request #1005, so nothing is cut until it lands | the plain test school |
+| New student view, an open question, a tablet held upright, or a small laptop with larger text | "Classwork, Question 3 of 4" at the top is under the Previous button. **Cured by `NEW-VIEW-SAYS-WHERE-ON-A-QUESTION`** | yes | student, visitor | `studentNext.css` | the plain test school |
 | Class & Bell Schedule, on a phone: the bell times | Start and end times are off the right edge. **Cured by `BELL-SCHEDULE-PHONE`, held** | yes | teacher | `ClassScheduleSettings.jsx:32` | the plain test school |
 | Class & Bell Schedule, on a phone: Course & rigor by class | Each class's course level is off the right edge | yes | teacher | `ClassCourseSettings.jsx:16` (held by the polish top twenty lane) | the plain test school |
 | Students, on a phone | Mastery is cut, and Supports, Math Path and Open are off the edge. The student's name opens the same page and is in reach | yes | teacher | `StudentsRoster.jsx` (held by pull request #925 and the teacher data lane) | the plain test school |
