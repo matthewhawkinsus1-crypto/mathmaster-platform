@@ -2,7 +2,40 @@
 
 **The owner said yes to four rows here on 24 December, 00:37 UTC (Q347):** 167, 446 for the Bell Schedule, 475, and 476 as option A. I read it in `docs/commercial/owner-decisions.md` at `24cc8422e` and on the page answered, `docs/commercial/owner-polish-eight-groups.md` at `dd806fbbd`, with the long list it links to. **It is a yes to merge once checks are clean. It is not a release.** The integrator merges.
 
-## Where this lane stands (24 December, 12:40 UTC): A, B and the Bell Schedule READY on main `45f9341d7e24`
+## The cuts for main `bbd2fce5a9fd` (tree `6af0a9685736`, 25 December, the work order of 15:35 UTC)
+
+**Four new cuts. In each only a ledger record moved;** every changed line of code, test and note is the same as in the cut before. Ledger 0 from main and `switchLedger` 14 of 14 on every tree. No full platform suite, by the work order: no product line changed.
+
+| Patch in `slice-patches/` | sha256 | Tree | The owner's yes |
+| --- | --- | --- | --- |
+| A, `VERDICT-READABLE-IN-DARK-ON-bbd2fce5a` | `93a52f51106304a5eeb532c2954c6c6621ebfeb048e8b49ba15c78f6fdf2d788` | `431f724af846` | Q347 |
+| B, `VERDICT-IN-SIGHT-ON-A-PHONE`, unchanged | `185975bf8859f507db1720bf8a6db9e20f1dc683e265a6485d605c1d0bdf2655` | `38d0fdcad667` | Q347, Q356 item 6 |
+| `BELL-SCHEDULE-PHONE-ON-bbd2fce5a` | `bf81076676f3199b35bd2fb7bd7244af9884724587e2db15e6346cefb4974761` | `a94c69640a7e` | Q347 |
+| **The set: A, B, Bell Schedule** | | **`69f24fe557d8007c153d8e2756e9d56b1259322f`** | |
+| L, `VERDICT-IN-THE-LAST-TRY-LINE-ON-bbd2fce5a-AFTER-A` | `feba3ac3464ce92016a8a068ff8223a6bd7a664d334e2ad07c1e7f7a57427fd7` | with A `5966dd64221e`; after the set `ee8170640005` | OWNER-GATED, O21 |
+| C, `VERDICT-IN-SIGHT-ON-A-LAPTOP-ON-bbd2fce5a-AFTER-A` | `2817b7868fdbe2f7a09585d6bddcbaaa7680f169e677825da7cfa7fdfb487dd6` | with A `f98d2b2fc4b1` | the other answer to O21 |
+| Bar, `BAR-CLEAR-OF-THE-LAST-TRY-LINE`; `-AFTER-B`, both unchanged | `e8004ab9cb40`; `039301c24a2d` | alone `eb0f3f90076a`; after the set and L `22d5d217f3b9` | OWNER-GATED, O20 |
+| `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4`, unchanged | `c74ca7383ddc` | `92762d51737f` | Q347. It applies now: landing file 04 is on main. **The new teacher view does not draw this screen,** so by the work order nothing more is run for it |
+
+`FOUR-JOINED` and the strip that goes after it are the squeeze lane's, not this lane's. `VERDICT-IN-THE-STRIP` here is row 476's option B, which the owner did not choose.
+
+**My own checks, rig `308fa23a5`, no alarm:**
+
+| Check | Tree | Result |
+| --- | --- | --- |
+| Platform tests of the three patches, #954's, and main's `closedVerdictChipPlacement` | the set | 18 of 18 |
+| `closedVerdictChip` | the set | 142 of 142 |
+| `bellSchedulePhone` | the set | passes in all 7 settings |
+| `closedVerdictInSight --laptop=line --phone=stop`, today's student view | the set and L | 148 of 148 |
+| the same, **new student view** | the set and L | 146 of 148; the two are below, and are main's |
+
+**Main's green "Correct".** Main now says "Correct" in this same place when a student comes back to a question they got right. With A it stays green in both themes: 5.2 to 1 in light, 9.1 to 1 in dark, read on the page. "Incorrect" reads 6.7 and 8.9 to 1.
+
+**Found: in the new student view, on a tablet held upright (820 by 1180), the last-try line is behind the bottom bar after a graph.** The menu at the side leaves the bar less room, so it takes two rows. The page stops for a bar of one row, and neither the verdict nor the line is on the screen. Main alone does it too. **The bar patch cures it:** with it, 35 of 35 at that size. So O20 is not only about a short laptop screen, and L needs the bar patch beside it.
+
+![Main, and with the bar patch and L](polish-row-167/last-try-line-new-view-tablet.jpg)
+
+## Where this lane stood on 24 December, 12:40 UTC: A, B and the Bell Schedule READY on main `45f9341d7e24`
 
 **Two cut again, ledger records only: Bell Schedule and L.** With mine first the tree is `4899edbb7a15`; after the student screens lane's set one, `9c7c14575475`. What ran, and what did not, is under "The newest main". **The audit's TAKE carries to the new Bell Schedule cut, and L has a TAKE for if the owner says yes** (as the lead reported at 12:03 UTC).
 
@@ -774,6 +807,7 @@ Walked on main `e9327740c`, today's teacher view, at 390 by 844 and 360 by 740: 
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| New student view, an open question, a tablet held upright (820 by 1180) | "Classwork, Question 3 of 4" at the top is under the Previous button: it reads "Class". Seen on main `bbd2fce5a9fd`, in the picture above. Today's view draws it whole | yes | student, visitor | `assignmentWorkspaceView.jsx`, the class `mathmaster-collapsed-current-location`; that file and `App.css` are in pull request #1005, so nothing is cut until it lands | the plain test school |
 | Class & Bell Schedule, on a phone: the bell times | Start and end times are off the right edge. **Cured by `BELL-SCHEDULE-PHONE`, held** | yes | teacher | `ClassScheduleSettings.jsx:32` | the plain test school |
 | Class & Bell Schedule, on a phone: Course & rigor by class | Each class's course level is off the right edge | yes | teacher | `ClassCourseSettings.jsx:16` (held by the polish top twenty lane) | the plain test school |
 | Students, on a phone | Mastery is cut, and Supports, Math Path and Open are off the edge. The student's name opens the same page and is in reach | yes | teacher | `StudentsRoster.jsx` (held by pull request #925 and the teacher data lane) | the plain test school |
