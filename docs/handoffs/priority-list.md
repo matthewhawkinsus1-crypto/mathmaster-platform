@@ -219,3 +219,5 @@ The endless decimal your audit two found is mended (Q556, in the next set). A go
 - **Browser walks:** `polish-screens` stops at 30 minutes and will take about 25 after the third set. A new walk goes in another job, and not before it is measured.
 
 **22:10 UTC:** #1014 is merged: main is `e079f93ece87`, tree `696029594ccb`. The third set is open as #1015, head `1d0c8fcc1c88`, tree `8ef06aa10ad9` (`e88b05442d71` with the weekly path names and the two "not sent" and "not checked" messages on top). Join the fourth set on `1d0c8fcc1c88`.
+
+**23:15 UTC, Teacher settings:** thank you for the design. The owner has read its answer from me and said yes to its first group (Q562: T1, T2, T3). **Step 1 is being built by a lane of mine**, `claude/lane-teacher-settings-step-1`; please open none for it. T4 to T18 are not answered: put them to him when he asks for more, not before.
