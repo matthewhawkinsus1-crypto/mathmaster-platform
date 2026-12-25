@@ -2,6 +2,16 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-25, 20:25 UTC: READY: O80, Submit hands in a finished answer
+
+`slice-patches/on-second-set-92c7fee40/O80-recovery-unsaved-answer.patch`, sha256 `96f0867a3902ea9ffb23d04688c3c54ba61b12636eeed1c7aa3f1ab6cb624169`, base `92c7fee40ce2`, tree after `2bd896380c79`, ledger 0.
+
+- **The owner's yes:** O80, group 4, the lanes lead's chat, 25 December, 16:00 UTC. His yes to merge is still to be asked. A finished answer is saved when the student leaves the question or the page too, not only at Submit.
+- **Audit one:** TAKE, 17:29 UTC. The code and tests are the same as it read, by patch-id; ledger records alone were joined.
+- **Browser jobs on #1013's head** (tree `dca8757ac52a`, all of mine joined), 5 asked, 5 run, 5 passed: `teacher`, `polish-screens`, `teacher-case-review`, `app-urls`, `pass3-student-journeys`. Rig `308fa23a5` with the audited cure, alarm proved first, no alarm in any log.
+- **Release:** website only; no server function and no rule.
+- **Not tried on a screen:** a newer answer from a second Chromebook, and a held Recovery with a replacement question.
+
 ## 2026-12-25, 20:01 UTC: on the second joined set, `92c7fee40ce2`
 
 Base: `claude/pr-second-set-25-december`, `92c7fee40ce2` (tree `4332f4695177`). O78, O79 and O2 are in it (set A), in their second form.
@@ -15,7 +25,7 @@ Base: `claude/pr-second-set-25-december`, `92c7fee40ce2` (tree `4332f4695177`). 
 | `on-1013-3ddc81501/OWNER-GATED-sign-in-asks-first-….patch`, unchanged, after `reset-pin-looks-off` | `374fd5320529` | `c8a4a0f8ee29` |
 
 - The two new files joined ledger records only; code and tests are the same by patch-id. Ledger 0 for all five. Own tests: O80 44 of 44, plain words 19 of 19.
-- **On #1013's head, all of mine joined** (tree `dca8757ac52a`): related tests 7,521 of 7,522 (the one was a package not installed here; 17 of 17 with it), Recovery server tests 39 of 39, first load nothing added (compressed: sign-in 6 bytes smaller, student Home 280, teacher Home 276). The tests ran before two test files were corrected (row 177's journey, row 10's address). Browser: `teacher`, `polish-screens`, `app-urls` passed; two more running or done at this hour are in the next entry.
+- **On #1013's head, all of mine joined** (tree `dca8757ac52a`): related tests 7,521 of 7,522 (the one was a package not installed here; 17 of 17 with it), Recovery server tests 39 of 39, first load nothing added (compressed: sign-in 6 bytes smaller, student Home 280, teacher Home 276). The tests ran before two test files were corrected (row 177's journey, row 10's address). Browser: `teacher`, `polish-screens`, `app-urls` passed; the other two are in the entry above.
 
 ## 2026-12-25, 19:10 UTC: row 10 of set A, second form (made-up address corrected)
 
