@@ -779,6 +779,18 @@ Rig `308fa23a5`, no alarm. No full platform suite on this tree: the product line
 
 **ROW-210 is out** until the owner answers for its one difference: it also takes away the red label "Invalid for Live Challenge". Everything else of this lane waits for #1005 or #1003.
 
+### REHEARSED, NOT FOR USE: the other eleven on top of #1005 and #1003 as they stood at 17:35 UTC, 25 December
+
+Folder `slice-patches/student-screens/rehearsed/`. Each is cut again on main's tip once its pull request lands, then goes to the audit. They are kept so that a lost container costs nothing; `polish-student-screens-tools/tip.py` makes them.
+
+| On | Patches, in order | Result |
+| --- | --- | --- |
+| main `ec2d0ec5700a` + #1005 (`1cea3328f2d0`) + the eight READY | FOCUS, ROW-180, PHONE-TASK-FRACTION, ROW-109, ROW-368, ROW-23 | ledger 0, order test 14 of 14, own tests pass; tree `9e2a861996a5`; browser 3 asked, 3 ran, 3 passed (33 commands), `keyboardPhoneJourneys.mjs` exit 0. Joined by hand: ROW-109 (the words are now also what a screen reader is told), ROW-368 (test only), ROW-23 (one line, one test line) |
+| main `ec2d0ec5700a` + #1003 (`4aef67535806`) + the eight READY | PATH-MENU, ROW-416-PATH-TABS, HISTORY, WORDS-START, ROW-212 | ledger 0, order test 14 of 14, own tests pass; tree `2779d0b18907`; no browser yet. Joined by hand: ROW-212, which also spells #1003's own three new sentences the American way |
+
+- **#1003 and #1005 clash with each other** in `StudentLearningPath.jsx` and `WeeklyPathGoalPanel.jsx`: whichever lands second needs a join.
+- One "practise" is left for the Recovery lane: the sentence "this assignment's own Practice questions practise other skills".
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |

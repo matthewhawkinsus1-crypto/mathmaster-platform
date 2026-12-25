@@ -1,0 +1,102 @@
+From 8b801f573dfe25289734114874dd70f9eccabcf7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 17:08:06 +0000
+Subject: [PATCH] No "Focus on" under a question with one box
+
+Cut again on main 627a90a0e260; its ledger records joined with main's.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../notes/student-screens-focus-on.md              | 13 +++++++++++++
+ .../switch-ledger/src/QuestionEngine.jsx.json      |  1 +
+ src/QuestionEngine.jsx                             |  3 ++-
+ .../teacherWorkflow/submitAndFinishJourneys.mjs    | 14 ++++++++++++++
+ tests/platform/studentWords.test.mjs               |  2 ++
+ 5 files changed, 32 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-focus-on.md
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-focus-on.md b/docs/plans/switch-ledger/notes/student-screens-focus-on.md
+new file mode 100644
+index 000000000..b0a4d1eba
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-focus-on.md
+@@ -0,0 +1,13 @@
++# No "Focus on: w." under a question with one box (lane: polish student screens; first seen by the solver design lane)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** the result of a wrong answer, on a question with a single answer box.
++
++| Today | Proposed |
++| --- | --- |
++| Not quite. You have 2 tries left. Focus on: Expression for y. | Not quite. You have 2 tries left. |
++
++**What does not change:** a question with several parts still names the ones to look at, and any message about the student's own mistake stays.
++
++Held by `tests/platform/studentWords.test.mjs` and `tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 03b6244a5..5b5ce1870 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -2,6 +2,7 @@
+ {"key":"05eab18ef1c8e382","at":"+747","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
+ {"key":"0853b4e6eae8d2d0","at":"+3267,9","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"0977152ac8a1f848","at":"+2632,2","box":"a","what":"NEEDS THE OWNER'S YES: the focus line is named only where there is another part to rule out (notes/student-screens-focus-on.md)"},
+ {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"19be1ece0cc775e4","at":"+4069","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"1df9e3ed4f1f5ddd","at":"+4238,3","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index c74bb9a0c..7b7b84fe0 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -2649,7 +2649,8 @@ function QuestionEngineBody({
+         ? closedAttemptText({ maximumAttempts: resolvedMaximumAttempts, reviewAvailable: reviewAvailable && feedbackOpen, allowReplacement: Boolean(resolvedActivityPolicy?.allowReplacement) })
+         : missOutcomeText(remainingAttempts)))
+     : '';
+-  const attemptOutcomeFocus = feedback && !feedback.isCorrect && !isComposed && Array.isArray(feedback.incorrectParts) && feedback.incorrectParts.length > 0
++  // "Focus on: w." under a question with one box points at nothing: it is named only where there is another part to rule out.
++  const attemptOutcomeFocus = feedback && !feedback.isCorrect && !isComposed && Array.isArray(feedback.incorrectParts) && feedback.incorrectParts.length > 0 && feedback.partGrades?.length !== 1
+     ? focusOnText(feedback.incorrectParts)
+     : '';
+   const attemptOutcomeSpecific = missDetail?.message || '';
+diff --git a/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs b/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
+index 6c4230376..1b1974636 100644
+--- a/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
++++ b/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
+@@ -260,6 +260,20 @@ for (const device of DEVICES) {
+   check(!/Continue to .*Lesson/i.test(results), `${device.name}: not the next lesson`);
+   await page.screenshot({ path: path.join(ARTIFACTS, `${device.name}-results.png`) });
+   await context.close();
++
++  /* ------------------------------------------------- one box, nothing to point at */
++  // "Focus on: Expression for y." under a question with one box.
++  const single = await newSchoolContext(browser, { viewport: device.viewport, isMobile: device.isMobile, hasTouch: device.hasTouch });
++  const onePage = await single.newPage();
++  await onePage.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910004&questions=real`, { waitUntil: 'networkidle' });
++  await onePage.getByRole('button', { name: /^Start Warm-Up/ }).first().click();
++  await onePage.locator('math-field').first().waitFor({ timeout: 20000 });
++  await settle(onePage, 800);
++  await answerAll(onePage, ['7']);
++  await submit(onePage);
++  const oneBox = await resultsArea(onePage).innerText();
++  check(/You have 2 tries left/.test(oneBox) && !/Focus on/.test(oneBox), `${device.name}: a miss on a question with one box does not say "Focus on"`, oneBox.slice(0, 200));
++  await single.close();
+ }
+ 
+ await browser.close();
+diff --git a/tests/platform/studentWords.test.mjs b/tests/platform/studentWords.test.mjs
+index ed91c4e83..ecbdf49cb 100644
+--- a/tests/platform/studentWords.test.mjs
++++ b/tests/platform/studentWords.test.mjs
+@@ -415,5 +415,7 @@ test('FB16: "Focus on:" reads as one sentence whatever the part labels end with'
+   const { readFileSync } = await import('node:fs');
+   const engine = readFileSync(new URL('../../src/QuestionEngine.jsx', import.meta.url), 'utf8');
+   assert.match(engine, /\? focusOnText\(feedback\.incorrectParts\)/);
++  // Named only where there is another part to rule out.
++  assert.match(engine, /const attemptOutcomeFocus = [^;\n]*feedback\.incorrectParts\.length > 0 && feedback\.partGrades\?\.length !== 1\n/);
+   assert.doesNotMatch(engine, /`Focus on: \$\{/);
+ });
+-- 
+2.43.0
+

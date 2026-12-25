@@ -1,0 +1,149 @@
+From 09918cac8b3f99ff2d5aee071eb83f5c9fd24971 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 17:37:31 +0000
+Subject: [PATCH] Practice History: no answers yet is not 0% correct
+
+Cut again on main 89a81a693cb5; its ledger records joined with main's.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../notes/student-screens-no-answers-yet.md   | 11 ++++++++
+ .../student/StudentPracticeHistory.jsx.json   |  4 +++
+ .../student/StudentPracticeHistory.jsx        |  8 +++---
+ tests/browser/myMathPathProgress.mjs          | 26 ++++++++++++++++++-
+ tests/browser/myMathPathProgressMain.jsx      |  3 +++
+ 5 files changed, 47 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-no-answers-yet.md
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-no-answers-yet.md b/docs/plans/switch-ledger/notes/student-screens-no-answers-yet.md
+new file mode 100644
+index 000000000..42ec6b234
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-no-answers-yet.md
+@@ -0,0 +1,11 @@
++# Practice History with no answers yet (lane: polish student screens, second walk)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** My Math Path, Practice History, for a student who has checked no answer.
++
++**Today:** "Correct 0%", and "No answers match this view yet. New answers appear here automatically." though no skill was chosen. **Proposed:** "Correct —", and "No answers yet. Each answer you check appears here." With a skill chosen that has none of the answers loaded: "No answers for this skill in this list." (The list holds the 300 newest answers, so there may be older ones.) When the history could not be loaded, the red message stands alone, with no sentence about answers under it.
++
++**What does not change:** a student with answers sees what they see today.
++
++Held by `tests/browser/myMathPathProgress.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentPracticeHistory.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentPracticeHistory.jsx.json
+index dc8ec9b7f..1e20d4457 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentPracticeHistory.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/StudentPracticeHistory.jsx.json
+@@ -1,8 +1,12 @@
+ [
++{"key":"1353250226207376","at":"+169","box":"a","what":"NEEDS THE OWNER'S YES: Practice History with no answers says so (notes/student-screens-no-answers-yet.md)"},
+ {"key":"3f4878a37a0b76c7","at":"+203","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: Practice History is about the student"},
++{"key":"4fab9c1af62a6a58","at":"+167","box":"a","what":"NEEDS THE OWNER'S YES: Practice History with no answers says so (notes/student-screens-no-answers-yet.md)"},
+ {"key":"51162f833ef01308","at":"+81","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: Practice History is about the student"},
+ {"key":"806a10c2032aa7af","at":"+117","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: Practice History is about the student"},
+ {"key":"de89bcb565a11e1c","at":"+11","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: Practice History is about the student"},
++{"key":"e9954d8fb03a8720","at":"+134","box":"a","what":"NEEDS THE OWNER'S YES: Practice History with no answers says so (notes/student-screens-no-answers-yet.md)"},
+ {"key":"eb456a03416777f6","at":"+159","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: Practice History is about the student"},
++{"key":"f363b1fcfb6ab90e","at":"+102","box":"a","what":"NEEDS THE OWNER'S YES: Practice History with no answers says so (notes/student-screens-no-answers-yet.md)"},
+ {"key":"f5a6a93f4a57d631","at":"+148","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: Practice History is about the student"}
+ ]
+diff --git a/src/components/student/StudentPracticeHistory.jsx b/src/components/student/StudentPracticeHistory.jsx
+index 491f1b6a2..60371dcbf 100644
+--- a/src/components/student/StudentPracticeHistory.jsx
++++ b/src/components/student/StudentPracticeHistory.jsx
+@@ -101,7 +101,7 @@ export const StudentPracticeHistory = ({
+     () => buildStudentEvidenceTimeline(evidenceEvents, teksFilter === 'all' ? null : teksFilter),
+     [evidenceEvents, teksFilter],
+   );
+-  const accuracy = report.totalEvents ? Math.round((report.correctEvents / report.totalEvents) * 100) : 0;
++  const accuracy = report.totalEvents ? `${Math.round((report.correctEvents / report.totalEvents) * 100)}%` : '—';
+   const capNotice = practiceHistoryCapNotice({ loaded: evidenceEvents.length, limit: eventLimit });
+   const weeks = useMemo(
+     () => summarizePracticeByWeek(report.timeline, { loadedEvents: evidenceEvents, limit: eventLimit }),
+@@ -133,7 +133,7 @@ export const StudentPracticeHistory = ({
+       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))', gap: '10px', marginBottom: '24px' }}>
+         {[
+           ['Answers', report.totalEvents],
+-          ['Correct', `${accuracy}%`],
++          ['Correct', accuracy],
+           ['Independent', report.independentEvents],
+         ].map(([label, value]) => (
+           <div key={label} style={{ padding: '14px 16px', border: '1px solid var(--mm-border)', borderRadius: '9px', background: 'var(--mm-surface)' }}>
+@@ -166,9 +166,9 @@ export const StudentPracticeHistory = ({
+         </section>
+       )}
+ 
+-      {!report.totalEvents ? (
++      {!report.totalEvents ? !error && (
+         <div style={{ padding: '34px', border: '1px dashed var(--mm-border)', borderRadius: '12px', background: 'var(--mm-surface)', color: 'var(--mm-text-muted)', textAlign: 'center' }}>
+-          No answers match this view yet. New answers appear here automatically.
++          {evidenceEvents.length ? 'No answers for this skill in this list.' : 'No answers yet. Each answer you check appears here.'}
+         </div>
+       ) : Object.entries(report.groupedByDate).map(([dateLabel, items]) => (
+         <div key={dateLabel} style={{ marginBottom: '26px' }}>
+diff --git a/tests/browser/myMathPathProgress.mjs b/tests/browser/myMathPathProgress.mjs
+index 38ca3a1b0..c22fabbdc 100644
+--- a/tests/browser/myMathPathProgress.mjs
++++ b/tests/browser/myMathPathProgress.mjs
+@@ -72,10 +72,32 @@ const SCENES = [
+     mustContain: [
+       'Practice History', 'Showing your 300 most recent answers. Older answers still count toward your mastery.',
+       'By week', 'Older answers not shown', 'on your own', 'Tools on screen', 'You used',
+-      'Read aloud', 'Vocabulary', 'Hint', 'Worked steps', 'Adjusted version',
++      'Read aloud', 'Vocabulary', 'Hint', 'Worked steps', 'Adjusted version', 'CORRECT 67%',
+     ],
+     mustNotContain: ['textToSpeech', 'text-to-speech', 'modification', 'workedExample', 'largeText', 'mathScaffold', 'Evidence events', 'None recorded'],
+   },
++  {
++    // No answers yet is not "0% correct", and nothing is filtered.
++    name: 'practiceHistoryEmpty',
++    ready: 'No answers',
++    mustContain: ['Practice History', 'CORRECT —', 'No answers yet. Each answer you check appears here.'],
++    mustNotContain: ['0%', 'match this view', 'for this skill'],
++  },
++  {
++    // A skill with none of the 300 newest answers: older ones may exist, so not "yet".
++    name: 'practiceHistorySkillEmpty',
++    ready: 'Practice History',
++    choose: 'A.9A',
++    mustContain: ['Showing your 300 most recent answers.', 'CORRECT —', 'No answers for this skill in this list.'],
++    mustNotContain: ['0%', 'match this view', 'No answers yet', 'skill yet'],
++  },
++  {
++    // The history did not load: nothing is said about how many answers there are.
++    name: 'practiceHistoryOutage',
++    ready: 'temporarily unavailable',
++    mustContain: ['Practice history is temporarily unavailable.'],
++    mustNotContain: ['No answers', 'match this view', '0%'],
++  },
+   {
+     name: 'shell',
+     ready: 'The simulator keeps no weekly mastery snapshots',
+@@ -128,6 +150,8 @@ for (const device of VIEWPORTS) {
+       // Measured below; a scene that never became ready fails on its content.
+     }
+     // eslint-disable-next-line no-await-in-loop
++    if (scene.choose) await page.locator('[data-mm-scene] select').selectOption(scene.choose);
++    // eslint-disable-next-line no-await-in-loop
+     await page.waitForTimeout(300);
+ 
+     // eslint-disable-next-line no-await-in-loop
+diff --git a/tests/browser/myMathPathProgressMain.jsx b/tests/browser/myMathPathProgressMain.jsx
+index b04fd214a..29dbc3253 100644
+--- a/tests/browser/myMathPathProgressMain.jsx
++++ b/tests/browser/myMathPathProgressMain.jsx
+@@ -161,6 +161,9 @@ const SCENES = {
+     />
+   ),
+   progressOutage: () => <MyMathPathProgress now={NOW} loadMasteryHistory={loaders.failing} loadWeeklyHistory={loaders.weekly} />,
++  practiceHistoryEmpty: () => <StudentPracticeHistory evidenceEvents={[]} availableTeks={TEKS} eventLimit={300} />,
++  practiceHistorySkillEmpty: () => <StudentPracticeHistory evidenceEvents={evidenceEvents} availableTeks={[...TEKS, 'A.9A']} eventLimit={300} />,
++  practiceHistoryOutage: () => <StudentPracticeHistory evidenceEvents={[]} availableTeks={TEKS} eventLimit={300} error="Practice history is temporarily unavailable." />,
+   practiceHistory: () => <StudentPracticeHistory evidenceEvents={evidenceEvents} availableTeks={TEKS} eventLimit={300} />,
+   shell: () => <ShellScene />,
+ };
+-- 
+2.43.0
+
