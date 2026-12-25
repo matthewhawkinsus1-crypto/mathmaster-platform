@@ -2,6 +2,16 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-25 15:45 UTC: ON MAIN bbd2fce5a9fd: row 508 and the DOK line, recuts CONFIRMED. TAKE on the owner's yes (O35) when the lane's browser jobs are in
+
+claude/lane-coordinator-reports-design at 8fb451e1f. Ledger 0 over both in one step, order test passes, no row of main's lost, my comparison of keys, boxes and reasons: none changed.
+| patch | sha256 | tree |
+|---|---|---|
+| LEARNING-PROFILE-FITS-A-PHONE | 361d9b948e39b307378ddf03ab71a982eb447f630114d0a89b2c809b2b0acfce | c037108f20e1 |
+| DOK-NUMBER-ON-ONE-LINE, on it | 33c8543595dd74d19ad82a85bf1bbae6cd99173a3adab1ed787a687e057647d9 | 42d3eac38db1 |
+- Only the ledger record moved. Main's own changes to the Learning Profile (why a session was chosen, and one tile gone) do not meet these lines.
+- Run by me on the two together, own sealed rig: the lane's check 188 of 188 in both teacher views; 361 of 361 nearest tests, texasLogicGuard among them; 17 of 17 plain checks. Owed by the lane: its 11 CI jobs, polish-screens among them.
+
 ## 2026-12-24 15:14 UTC: ON THE FIRM BASE: Recovery's joined cut 1 and the O79 heading, both CONFIRMED
 
 Base 0ebb7031917ed283e6f5aa3ebf93d7661b2333ce, tree 62ee00308b54. Ledger 0 on it for each alone and for both together (af245df9dbe7), in that order.
