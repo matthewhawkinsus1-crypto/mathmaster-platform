@@ -4,6 +4,14 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 25 Dec 17:17 UTC: student walk, two debts paid; the eight stay TAKE
+
+By the lane's word, on main `ec2d0ec5700a`; not run by me.
+
+- **Patch 5's changed check:** main's own `liveChallengeShellQa.mjs` against the patched app is red at one place and nowhere else, a student with no points no longer told "You placed 4th of 4". The edited check passes on the same tree (`0be3629ca74d`, with ROW-109 first). That is what an edited expectation has to show.
+- **`polish-screens`** on the eight (`0cf5fe98b98c`): asked 1, ran 1, passed 1, 54 of 54 commands.
+- **Still running:** the lane's other 16 jobs on that tree.
+
 ### 25 Dec 17:08 UTC: student screens' READY set of eight, on main `ec2d0ec5700a`: TAKE
 
 The nine I read, without 06 (ROW-210, held for an owner's question): the same eight files, end tree `7102028dccbe`. The `polish-screens` count this set owed is in, by the lane's word: asked 1, ran 1, passed 1 (54 commands) on this tree, and the same on both earlier end trees.
