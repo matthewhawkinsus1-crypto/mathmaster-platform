@@ -1,0 +1,105 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-pacing-keeps-its-place.md b/docs/plans/switch-ledger/notes/walk-pacing-keeps-its-place.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..2bbb4dde47ce4319ed3c90535d415a13fb50a0ff
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-pacing-keeps-its-place.md
+@@ -0,0 +1,8 @@
++# Pacing: the list keeps its order while you work
++
++Box **a**, for the owner's yes: a visible change, in both views. No words change.
++
++- Pressing Open now, Recommend, Make priority or Hide lifted that skill to the top of the list at once, and the list jumped there with it. On a phone, for the last skill, the whole page fell to its top.
++- The skill stays where it is pressed, and its button shows the choice. Skills with a choice still come first when the page is opened again.
++
++What is saved does not change. Held by the `pacingHolds` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
+index ab91eeecc3537ab2e2094af01e6684cf828ba6b8..74877b57eb58adbfe06b4158f793e61b1b6e8cab 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
+@@ -1,10 +1,13 @@
+ [
+ {"key":"010ef4a066d24974","at":"+203,2","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
+ {"key":"0e8d0a8471b18fc4","at":"+226","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
++{"key":"107345b8c1f59e74","at":"+194,6","box":"a","what":"For the owner's yes: on Pacing a pressed skill stays where it is, and comes first when the page is opened again (notes/walk-pacing-keeps-its-place.md)"},
++{"key":"1e75706d174986de","at":"+120,3","box":"a","what":"For the owner's yes: on Pacing a pressed skill stays where it is, and comes first when the page is opened again (notes/walk-pacing-keeps-its-place.md)"},
+ {"key":"2062f67b3d17f9a5","at":"+370","box":"a","what":"Batch twelve, for the owner's yes (notes/pacing-preview-in-words.md)"},
+ {"key":"3fc3c9efdbbfc5e7","at":"+260","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
+ {"key":"4739329368e80f56","at":"+385","box":"a","what":"The preview says in words how each step was chosen, and when no calendar is in use; two patches change this line (notes/pacing-plain-words.md, notes/pacing-preview-in-words.md)"},
+ {"key":"5b855a1c931ee905","at":"+1,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"8e0c46f441910a09","at":"+179","box":"a","what":"For the owner's yes: on Pacing a pressed skill stays where it is, and comes first when the page is opened again (notes/walk-pacing-keeps-its-place.md)"},
+ {"key":"9744f9dd1e83120c","at":"+217,3","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
+ {"key":"9a82a66f10df68f9","at":"+271","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
+ {"key":"9ed9eb8fe04b6c19","at":"+253","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
+diff --git a/src/components/teacher/PacingControls.jsx b/src/components/teacher/PacingControls.jsx
+index fcef2b4cce53e3b8059bb310894a1bc87684a6ee..4784505bf59ba64678d1ea744a369969a12051e4 100644
+--- a/src/components/teacher/PacingControls.jsx
++++ b/src/components/teacher/PacingControls.jsx
+@@ -117,6 +117,9 @@ export default function PacingControls({
+   const courseId = classProfile?.course || fallbackCourseId;
+   const [skillFilter, setSkillFilter] = useState('');
+   const [previewOpen, setPreviewOpen] = useState(false);
++  // The skills pressed since this page was opened, and whether each had a choice before: its row stays where it is.
++  const [pressedHere, setPressedHere] = useState({});
++  const rowKey = (skillId) => `${classId}/${skillId}`;
+ 
+   const classAssignments = useMemo(() => (
+     (Array.isArray(assignments) ? assignments : []).filter((assignment) => assignmentIsForStudent(assignment, {
+@@ -173,6 +176,7 @@ export default function PacingControls({
+ 
+   const applyOverride = (skillId, action) => {
+     const existing = overrideBySkill[skillId];
++    setPressedHere((current) => (rowKey(skillId) in current ? current : { ...current, [rowKey(skillId)]: Boolean(existing) }));
+     // Tapping the active action again clears it — a toggle, so a teacher can
+     // undo without hunting for a separate remove control.
+     const next = existing?.action === action
+@@ -187,9 +191,12 @@ export default function PacingControls({
+       ? skills.filter((skill) => describeSkill(skill.skillId).label.toLowerCase().includes(query))
+       : skills;
+     // Skills the teacher has already acted on float to the top; otherwise a
+-    // change made ten minutes ago is invisible in a list of fifty.
+-    return [...list].sort((a, b) => Number(Boolean(overrideBySkill[b.skillId])) - Number(Boolean(overrideBySkill[a.skillId])));
+-  }, [skills, skillFilter, overrideBySkill]);
++    // change made ten minutes ago is invisible in a list of fifty. Not while
++    // the page is open: the row left the teacher's finger, the list jumped to
++    // its top with it, and the place in the fifty was lost.
++    const first = ({ skillId }) => Number(pressedHere[`${classId}/${skillId}`] ?? Boolean(overrideBySkill[skillId]));
++    return [...list].sort((a, b) => first(b) - first(a));
++  }, [skills, skillFilter, overrideBySkill, pressedHere, classId]);
+ 
+   return (
+     <div style={{ textAlign: 'left' }}>
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 0c7a1920b639f964af8c68e16f1a8fc4f30cb1aa..1731af520fc5e0886f62384021d34a4a4b8202f4 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -280,6 +280,30 @@ const JOURNEYS = [
+     }
+     await done('tool-seen');
+   }],
++  ['pacingHolds', 'Pacing: a skill that is pressed stays where it is, and comes first when the page is opened again', async (page, done) => {
++    await place(page, 'plan');
++    await tab(page, 'Pacing');
++    const filter = page.getByRole('textbox', { name: 'Filter skills' });
++    await filter.waitFor({ timeout: WAIT });
++    const list = filter.locator('xpath=following-sibling::*[1]');
++    const names = () => list.locator('strong').allInnerTexts();
++    const before = await names();
++    const last = before.length - 1;
++    const press = list.getByRole('button', { name: 'Recommend', exact: true }).nth(last);
++    await press.evaluate((node) => node.scrollIntoView({ block: 'center' }));
++    const was = (await press.boundingBox()).y;
++    await press.click();
++    await list.locator('button[aria-pressed="true"]', { hasText: 'Recommend' }).waitFor({ timeout: WAIT });
++    await page.waitForTimeout(300);
++    if ((await names()).join() !== before.join()) throw new Error('the list changed its order under the teacher');
++    const now = (await press.boundingBox()).y;
++    if (Math.abs(now - was) > 2) throw new Error(`the pressed button moved from ${Math.round(was)} to ${Math.round(now)}`);
++    await tab(page, 'Assignments');
++    await tab(page, 'Pacing');
++    await list.locator('strong').first().waitFor({ timeout: WAIT });
++    if ((await names())[0] !== before[last]) throw new Error(`opened again, the first skill is ${(await names())[0]}, not ${before[last]}`);
++    await done('pacing-holds');
++  }],
+   ['ownButtons', 'Review / Edit Setup and Failure notices: no button and no box is the browser\'s own', async (page, done) => {
+     const bare = () => page.evaluate(() => [...document.querySelectorAll('#root button, #root input, #root textarea, dialog button, [role="dialog"] button')]
+       .filter((node) => node.checkVisibility() && /outset|inset/.test(getComputedStyle(node).borderTopStyle)).map((node) => (node.getAttribute('aria-label') || node.innerText || node.placeholder || node.tagName).trim().slice(0, 40)));

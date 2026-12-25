@@ -2,6 +2,32 @@
 
 Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher view, made-up demo school only. Newest entry on top.
 
+## 2026-12-25 22:39 UTC: set 1 can land by itself; all sets are cut on main; set 6 is new
+
+Base: `main` `e079f93ece87` (#1014, the integrator's second set). Files are in `slice-patches/walk-new-teacher-view/on-main-e079f93/`. **They replace every older cut.**
+
+| Patch | Tree after it | What changed | sha256 |
+| --- | --- | --- | --- |
+| **`SET-1.patch`**, by itself | `2ebffaeaca03` | only its notes and ledger records: they say that the owner said yes to W1 and W2 | `200d031e394778a107afc91fba1f4eb4412e11cdb8f5debfb5fb4c12e7fda542` |
+| `SET-2-AFTER-SET-1.patch` | `531875dc66d1` | same file | `ec95d5bfa16c34408232908092679b1ebc681273f0f3154bb7b2ef334bb19422` |
+| `SET-3-AFTER-SETS-1-AND-2.patch` | `e42ece8c6da8` | same change; a neighbouring ledger row differs | `48d442cc3419a76479704305d2cba36359ce94a911d8a7cf2e9c8d35d4132275` |
+| `SET-4-AFTER-SETS-1-TO-3.patch` | `36e015953abf` | same file | `33dcfb36421ae867b9b0ac20be0cd60aa8d726f0718eb1536260464d2f36d5b7` |
+| `SET-5-AFTER-SETS-1-TO-4.patch` | `9fb5e2c2d8ba` | same file | `79505f177588f7a477ebf826ec17d108ee9ec18aa4385fda004ac9c4ef11ea09` |
+| `SET-6-AFTER-SETS-1-TO-5.patch` | `13501bb89ecc` | **new** | `ae1a7e39aafb37bfa4d648bfcf05feca15836c7b55ce05e479a638f014057b2d` |
+| `SETS-2-TO-5-AFTER-SET-1.patch` | `9fb5e2c2d8ba` | the four in one file | `33262852d44040abe7c80cbd2ee9dd65acb312ffd25d6779e1741c11f8516dc0` |
+| `ALL-FIVE-SETS.patch` | `9fb5e2c2d8ba` | the five in one file | `6590b42d7e971024f25ebcc4c59ae03abb667f5c8c98fe5239d1464da21adf5a` |
+
+- **Audit:** the worksheet audit takes the stricter set 5 (`79505f177588`) on the owner's yes, and finds that set 1 can be listed by itself. Audit one is asked to read sets 1 and 2 line by line.
+- **Ledger, in one step each, all exit 0:** set 1 alone on `main`; sets 2 to 5 on a made-up merge of set 1; sets 2 to 6 on the same; all six on `main`. `switchLedger.test.mjs` on set 1 alone: 14 pass.
+- **Running now:** `polish-screens` and `teacher-new-view` on set 1 alone.
+
+**Set 6, OWNER-GATED, one question each** (rows 33 and 34), found by a script that presses each kind of button and asks whether the answer is on the screen:
+
+- **15:** in Failure notices, the answer to "Save as my default" and to "Send through TEAMS" stands by the button (W14).
+- **16:** on Pacing, a skill that is pressed stays where it is (W15).
+- **Ran on `92c7fee40ce2`:** `teamsFailureNotices.mjs` 105 checks pass, and without the patch its four new ones fail at each size and theme they run in; `pacingHolds` passes, light and dark, 1366 and 390, and fails at both sizes without the patch. No existing check is edited; `teamsFailureNotices.mjs` gets new ones.
+- The script saw 31 places at both sizes, and four tabs of a student's page. Not seen by it: the tabs Assignments, My Math Path and Supports of a student's page, and what opens inside panels.
+
 ## 2026-12-25 22:15 UTC: the audit's word is TAKE on sets 3, 4 and 5; one check in set 5 is stricter
 
 - **Worksheet audit, final word: TAKE** for set 3 `88b99b7bf7be`, set 4 `33dcfb36421a` and set 5 `5c295ff00109`, on the owner's yes, and all five sets as ONE pull request. Its runs on `58aff8bf5d98`: 7 browser jobs, 85 of 86 commands. The one red, `testInClassJourneys` in `app-urls`, is the base's own and green on the integrator's `a76f6c2ec6d0`.
@@ -257,6 +283,8 @@ The lanes lead's order: the first-hour lane's `teacherNext.css` cure, then the a
 | W11 | On a phone, may the page move so that the part of Mastery you press is on the screen (new view), and may Save name and Cancel stand together (both views)? [Mastery](walk-new-teacher-view/set4-26-mastery-phone.jpg), [Edit name](walk-new-teacher-view/set4-27-edit-name-phone.jpg) | Yes |
 | W12 | In Math Tools on a phone, may the page move so that the tool you press is on the screen, with "Opening the tool…" while it loads? Both views. [Before and after](walk-new-teacher-view/set5-29-math-tool-before-after.jpg) | Yes |
 | W13 | May the plain grey browser buttons in Review / Edit Setup and six more places, and two boxes in Failure notices, have the app's own look? No words change. Both views. [Before and after](walk-new-teacher-view/set5-30-review-before-after.jpg) | Yes |
+| W14 | In Failure notices, may the answer to "Save as my default" and "Send through TEAMS" stand under those buttons? Today it is above the list of students, out of sight, and it holds the next step: open the extension and press Send queued emails. No words change. Both views. [Before and after](walk-new-teacher-view/set6-33-notice-answer-before-after.jpg) | Yes |
+| W15 | On Pacing, may a skill stay where it is when you press Open now, Recommend, Make priority or Hide? Today it jumps to the top of the list at once and the page can jump with it. It would come first only when the page is opened again. Both views. [Pressed, today, and after](walk-new-teacher-view/set6-34-pacing-pressed-before-after.jpg) | Yes |
 
 ## How it was walked
 
@@ -301,5 +329,7 @@ The lanes lead's order: the first-hour lane's `teacherNext.css` cure, then the a
 | 30. Assignments, Review / Edit Setup (1366, 390) | Cancel, Select all and Clear are grey browser buttons beside the app's own, and "Save Setup" takes two lines. The same kind in six more places, read in the code. [Before and after](walk-new-teacher-view/set5-30-review-before-after.jpg). Fixed in set 5 | yes | teacher, visitor | src/components/teacher/LessonPreflightModal.jsx:2868 | 3×3 Systems |
 | 31. Families, Failure notices, Message (1366, 390) | The Subject and Message boxes have the browser's own sunken edge. [Picture](walk-new-teacher-view/31-notice-boxes.jpg). Fixed in set 5 | no | teacher | src/components/teacher/teamsFailureNotices.css:29 | made-up class |
 | 32. Path Simulator, Rename, then New or Delete (read in the code) | The open "New name" form stays and would name another simulation. My own patch 7's fault. Fixed in set 5 | no | teacher | src/components/teacher/PathSimulator.jsx:661 | none needed |
+| 33. Families, Failure notices, "Save as my default" (1366, 390); "Send through TEAMS" (harness) | The answer is above the list of students, out of sight of the button, and it says what to do next. [Before and after](walk-new-teacher-view/set6-33-notice-answer-before-after.jpg). Fixed in set 6 | yes | teacher | src/components/teacher/TeamsFailureNotices.jsx:218 | made-up class |
+| 34. Plan, Pacing, press Recommend beside a skill (1366, 390) | The skill jumps to the top of the list and the list with it; for the last skill, on a phone, the page falls to its top. [Pressed, today, and after](walk-new-teacher-view/set6-34-pacing-pressed-before-after.jpg). Fixed in set 6 | yes | teacher, visitor | src/components/teacher/PacingControls.jsx:191 | Algebra I, Period 1 |
 
 **Left to others:** page titles, picture characters, the repeated Failure notices button (teacher-view-standard lane, Q503); Mastery's six buttons (first-hour lane); the attendance messages (rows 469, 521); "Compact roster first" and "canonical student ID" (polish-fixes-teacher-data).

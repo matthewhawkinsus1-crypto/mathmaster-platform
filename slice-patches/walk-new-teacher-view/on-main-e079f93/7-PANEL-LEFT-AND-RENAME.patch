@@ -1,0 +1,153 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-panel-and-rename.md b/docs/plans/switch-ledger/notes/walk-panel-and-rename.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..51cd7f6dfd389a86390b0f545ca2d9c7e9481e66
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-panel-and-rename.md
+@@ -0,0 +1,8 @@
++# A student's panel reads from the left; the Path Simulator renames on the page
++
++Box **a**, for the owner's yes: visible changes, in both views.
++
++- **A student's panel:** the name and the three facts were centred over lines that start at the left.
++- **Path Simulator, Rename:** the browser's own question box is gone. A box "New name" opens under the buttons, with "Save name" and "Cancel".
++
++Held by the `panelLeft` and `rename` journeys in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
+index d5218580d07995bef559b046f8461a87f3a9f508..5ebe326e0bb3d459c9c866c8a617f3b0f8e74f1e 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
+@@ -1,11 +1,16 @@
+ [
+ {"key":"02c4677fc9593b63","at":"+14","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+ {"key":"2c1041d428ecf79f","at":"+171,2","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
++{"key":"2f2f50192ab4dc37","at":"+660","box":"a","what":"For the owner's yes: a student's panel reads from the left; the Path Simulator renames on the page (notes/walk-panel-and-rename.md)"},
+ {"key":"6bcb7fba5df03a5b","at":"+114","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+ {"key":"897172b32c010dbc","at":"+1135","box":"a","what":"owner's yes to Q405, 24 December: a skill card ends where its panel does; the Path Simulator's search examples fit a phone (notes/exam-skill-cards-fit.md)"},
+ {"key":"8f3fae7896dcb85f","at":"+970","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
++{"key":"a89169da5c617fd6","at":"+653","box":"a","what":"For the owner's yes: a student's panel reads from the left; the Path Simulator renames on the page (notes/walk-panel-and-rename.md)"},
+ {"key":"bbd5e590b88a9144","at":"+496","box":"a","what":"Both views, every teacher: any other system, not a vendor's name. The owner's yes"},
+ {"key":"c319729fe3be64f3","at":"+111","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
++{"key":"c8e01dc34d1206cf","at":"+62,2","box":"a","what":"For the owner's yes: a student's panel reads from the left; the Path Simulator renames on the page (notes/walk-panel-and-rename.md)"},
++{"key":"cac06fd65ba39347","at":"+117,2","box":"a","what":"For the owner's yes: a student's panel reads from the left; the Path Simulator renames on the page (notes/walk-panel-and-rename.md)"},
++{"key":"eea4b81262ccfff6","at":"+663,19","box":"a","what":"For the owner's yes: a student's panel reads from the left; the Path Simulator renames on the page (notes/walk-panel-and-rename.md)"},
+ {"key":"f72d1063b9ae3140","at":"+705","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+ {"key":"f8b1d392ea29b312","at":"+916,2","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
+ {"key":"fe8aefbe9b445a3b","at":"+203,6","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"}
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
+index 1dc6f8584b7cb0d071ad53e4c2634ecba5313130..cb8b71ad936c975fc30ba24fc61415f774cd60f7 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"38e1debd8c22947b","at":"+191","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
++{"key":"84ea7e691be8ba20","at":"+54,2","box":"a","what":"For the owner's yes: a student's panel reads from the left; the Path Simulator renames on the page (notes/walk-panel-and-rename.md)"},
+ {"key":"a22e5263fced0f94","at":"+75","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"}
+ ]
+diff --git a/src/components/teacher/PathSimulator.jsx b/src/components/teacher/PathSimulator.jsx
+index 94f7eb1921c0aaf59b342e567283b36d821c355c..d413e5011c0a91513a8f311f69b072f4ff6c8d04 100644
+--- a/src/components/teacher/PathSimulator.jsx
++++ b/src/components/teacher/PathSimulator.jsx
+@@ -59,6 +59,8 @@ const FEEDBACK_CATEGORIES = [
+ 
+ const panel = { border: '1px solid var(--mm-border)', borderRadius: 12, background: 'var(--mm-surface)', padding: 16, marginBottom: 16 };
+ const heading = { margin: '0 0 10px', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-primary-text)' };
++// One function, so the box takes the cursor as it opens and never again.
++const takeFocus = (field) => field?.focus();
+ const smallButton = {
+   minHeight: 40, padding: '8px 12px', borderRadius: 8, border: '1px solid var(--mm-tint-border)',
+   background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 800, fontSize: 'calc(13 * var(--mm-px))', cursor: 'pointer',
+@@ -112,6 +114,8 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
+ 
+   const [assignmentId, setAssignmentId] = useState(() => runnableAssignments[0]?.id || '');
+   const [chosenQuestionIndex, setQuestionIndex] = useState(0);
++  // The simulation's new name while it is being typed; null when it is not being renamed.
++  const [newName, setNewName] = useState(null);
+   const [simulationCourseId, setSimulationCourseId] = useState('algebra1');
+   const courseWheelTeks = useMemo(() => getWheelTeksForCourse(simulationCourseId), [simulationCourseId]);
+   const [simulationTargetTeks, setSimulationTargetTeks] = useState(() => getWheelTeksForCourse('algebra1')[0] || '');
+@@ -646,16 +650,35 @@ export default function PathSimulator({ assignments = [], teacherId = 'teacher',
+             <h3 aria-level={2} style={heading}>Teacher controls</h3>
+ 
+             <label style={{ fontWeight: 800, fontSize: 'calc(13 * var(--mm-px))', display: 'block' }}>Simulation
+-              <select value={activeSlot.id} onChange={(event) => setActiveSlotId(event.target.value)} style={input}>
++              <select value={activeSlot.id} onChange={(event) => { setActiveSlotId(event.target.value); setNewName(null); }} style={input}>
+                 {slots.map((slot) => <option key={slot.id} value={slot.id}>{slot.name}</option>)}
+               </select>
+             </label>
+             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '8px 0 14px' }}>
+               <button type="button" onClick={addSlot} style={smallButton}>New</button>
+               <button type="button" onClick={() => { const copied = duplicateSlot(slots, activeSlot.id); setSlots(copied); setActiveSlotId(copied[copied.indexOf(copied.find((slot) => slot.name.endsWith('(copy)')))]?.id || activeSlot.id); }} style={smallButton}>Duplicate</button>
+-              <button type="button" onClick={() => { const name = window.prompt('Rename this simulation', activeSlot.name); if (name) setSlots((current) => renameSlot(current, activeSlot.id, name)); }} style={smallButton}>Rename</button>
++              <button type="button" aria-expanded={newName !== null} onClick={() => setNewName(newName === null ? activeSlot.name : null)} style={smallButton}>Rename</button>
+               <button type="button" onClick={() => { const next = removeSlot(slots, activeSlot.id); setSlots(next); setActiveSlotId(next[0].id); }} style={smallButton}>Delete</button>
+             </div>
++            {newName !== null && (
++              <form
++                onSubmit={(event) => {
++                  event.preventDefault();
++                  if (!newName.trim()) return;
++                  setSlots((current) => renameSlot(current, activeSlot.id, newName.trim()));
++                  setNewName(null);
++                }}
++                style={{ margin: '0 0 14px' }}
++              >
++                <label style={{ fontWeight: 800, fontSize: 'calc(13 * var(--mm-px))', display: 'block' }}>New name
++                  <input ref={takeFocus} value={newName} onChange={(event) => setNewName(event.target.value)} style={input} />
++                </label>
++                <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
++                  <button type="submit" disabled={!newName.trim()} style={smallButton}>Save name</button>
++                  <button type="button" onClick={() => setNewName(null)} style={smallButton}>Cancel</button>
++                </div>
++              </form>
++            )}
+ 
+             <label style={{ fontWeight: 800, fontSize: 'calc(13 * var(--mm-px))', display: 'block' }}>Course
+               <select
+diff --git a/src/components/teacher/StudentProfileDrawer.jsx b/src/components/teacher/StudentProfileDrawer.jsx
+index a21ea1273f7df811468eabb2be743e362eed3fda..59c467b1799bdae9b20fd74ad08f56fa77599b48 100644
+--- a/src/components/teacher/StudentProfileDrawer.jsx
++++ b/src/components/teacher/StudentProfileDrawer.jsx
+@@ -51,6 +51,8 @@ const PANEL = {
+   display: 'flex',
+   flexDirection: 'column',
+   overflow: 'hidden',
++  // Drawn outside the page's own content, so it says for itself that it reads from the left.
++  textAlign: 'left',
+ };
+ 
+ // The student page: the same panel, as wide as the screen allows, centred.
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index e9c1c3508d2fee4a7d734eb9db36ea63317fb715..ae160002c4866b05fce9f10b5770bbfbdc60d39a 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -138,6 +138,30 @@ const JOURNEYS = [
+     if (Math.abs(number.width - number.height) > 1) throw new Error(`a number is ${number.width} by ${number.height}`);
+     await done('path-row');
+   }],
++  ['panelLeft', 'a student\'s panel reads from the left: the name starts where the line under it does', async (page, done) => {
++    await place(page, 'students');
++    await page.locator('.mm-dashboard-content table').getByRole('button').first().click();
++    const panel = page.getByRole('dialog').first();
++    await panel.waitFor({ timeout: WAIT });
++    const centred = await panel.evaluate((root) => [...root.querySelectorAll('h2, h3, h4, p, div')].filter((node) => node.checkVisibility() && !node.children.length && node.innerText.trim() && getComputedStyle(node).textAlign === 'center').map((node) => node.innerText.trim().slice(0, 40)));
++    if (centred.length) throw new Error(`it centres ${JSON.stringify(centred)}`);
++    await done('panel-left');
++  }],
++  ['rename', 'the Path Simulator asks for a new name on the page, not in the browser\'s box', async (page, done) => {
++    page.on('dialog', (dialog) => { findings.push(`rename: the browser asked "${dialog.message()}"`); dialog.dismiss(); });
++    await place(page, 'setup');
++    await tab(page, 'Path Simulator');
++    await page.getByRole('button', { name: 'Rename', exact: true }).click();
++    const box = page.getByRole('textbox', { name: 'New name' });
++    await box.waitFor({ timeout: WAIT });
++    if (!await box.evaluate((node) => node === document.activeElement)) throw new Error('the box does not have the cursor');
++    await done('rename');
++    await box.fill('A student who is ahead');
++    await page.keyboard.press('Enter');
++    await box.waitFor({ state: 'detached', timeout: WAIT });
++    const chosen = await page.getByRole('combobox', { name: 'Simulation' }).evaluate((list) => list.selectedOptions[0].textContent);
++    if (chosen !== 'A student who is ahead') throw new Error(`the list says ${chosen}`);
++  }],
+   ['build', 'the account menu says which build this browser runs', async (page, done) => {
+     await page.locator('.tn-menu > summary').click();
+     await page.locator('.tn-menu [data-mathmaster-build]').filter({ hasText: /^Build \w+/ }).waitFor({ timeout: WAIT });
