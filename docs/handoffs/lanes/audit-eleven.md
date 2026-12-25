@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| The second joined set of 25 December, `claude/pr-second-set-25-december`: what the joining could have broken (asked by the integrator) | head `92c7fee40ce2` | #1013's head `6a770f227557` | `4332f4695177` (read here) | **NOT YET: one fault from the joining.** Seven tests in four of set C's worksheet test files are red on the joined tree and green on set C alone (38 of 38). Blank-submit's patch 5 removes two lesson files from `teacher-import-jsons/` (their replacements are in `tests/fixtures/lessons/`), and set C's tests count sheets and questions from that folder: 165 sheets where 171 are asked, 89 questions where 91. The rest of the joining is right (hundred-and-fifteenth round) |
 | Live Challenge files 1 to 11, cut again on the joined set #1013 (lane at `1933d88c6`) | 1 `7dc263f78600`, 2 `ce8f91b43834`, 3 `e286f002d503`, 4 `bd206db7a8ac`, 5 `6d7ae94a9c50`, 6 `bed82470cf30`, 7 `2239ba5fce17`, 8 `8592c907c3c4`, 9 `a009bd7576cc`, 10 `2dd4cf3eae57`, 11 `16772bc555aa` | #1013's head `3ddc815015ae`, tree `5093e2820604` | every tree as the lane's table; end `a0b5b002868f` | **TAKEs stand for files 1 to 7, 10 and 11; both hand joins are right.** Outside the ledger records, no added or taken line differs from the cuts I took. Ledger 0 after each file, and 0 from #1013's head over all. Lint 0. 3,394 of 3,395 tests in 298 files; the one red is the history test that is red on main in my copy (hundred-and-fourteenth round) |
 | Pull request #1013, the approved set of 25 December: what the joining could have broken (asked by the integrator) | head `3ddc815015ae`; REFUSED-SETTINGS in it is `850aa27aa2a3…` | main `6542e086487e` | `5093e2820604` (read here) | **TAKE for the joining.** Thirteen merge commits; four were joined by hand, in 16 files: 11 ledger files and 5 others. No ledger record lost or invented. The five others keep every line of both sides; two lines are written new, each the plain sum of both sides. The three tests still need the administrator: 24 pass, and 22 fail if the made-up address is not the administrator. Audit nine has answered on REFUSED-SETTINGS: TAKE. No removed export is still imported. 4,083 and 939 tests the set does not change: 0 fail. Lint 0, ledger 0, build 0 (hundred-and-thirteenth round) |
 | LATER-ROW-348-TIES: time never breaks a tie in the Rush games and Graph the Line (Live Challenge lane, at `698230b8f`) | `e99e0bd707c9…` | the lane's files 1 to 10 on main `ec2d0ec5700a`, then file 11 (`e9864b271cbb…`, one test), tree `0be1a52e6ba0` | `43f565385094` (matches) | **TAKE once the owner says yes (the lane's question 4); it lands only after file 2.** One ranking measure is dropped; one caller ranks a round, at its close, so no closed round is ranked again. Tied students share a place and its points, as before. No other words in the program say speed decides. The old rule put back: 2 tests red. Ledger 0 from file 11, lint 0. Live only with a functions release (hundred-and-twelfth round) |
@@ -7401,6 +7402,66 @@ base.
 **Not checked:** the rest of file 9, and its generated lists against a fresh run of their scripts; a browser on this base; the first loads (the lane now
 gives file 6 as +57 bytes on teacher Home, not 26: I did not measure it, and that number is the owner's
 to approve); the two LATER files on this base; a full suite.
+
+## Hundred-and-fifteenth round, 25 December: the second joined set, the joining
+
+Asked by the integrator, as for #1013: only what the joining could have broken. Branch
+`claude/pr-second-set-25-december`, head `92c7fee40ce2`, tree `4332f4695177`, on #1013's head
+`6a770f227557`: 79 commits, 4 of them merges (sets A, C, E and the browser copies); blank-submit's nine,
+row 641 and grades 6 to 8's eight lie under them in a line. Ledger from #1013's head 0. Lint 0.
+
+### The fault: NOT YET
+
+**Seven of set C's worksheet tests are red on the joined tree.** They are green on set C's own tree
+`a5ff884e94` (38 of 38) and red from Join 2C on (31 pass, 7 fail), alone and one at a time:
+
+| File | Test | It says |
+| --- | --- | --- |
+| `worksheetDrawsEveryPart.test.mjs` | what a student sorts, matches, chooses from and fills in is drawn | 89 questions (asks 91) |
+| `worksheetPagesAsRead.test.mjs` | three tests "on all 171 sheets", and the root typed by its name | 165 sheets |
+| `worksheetPrintsCards.test.mjs` | figures to match print every figure | 36 questions |
+| `worksheetPrintsWhole.test.mjs` | a question answered in parts prints every part | 1852 questions in parts |
+
+**Cause.** Blank-submit's patch 5 (`4c5d09c6e6`, 5-OWN-LESSON-QUESTIONS) removes
+`teacher-import-jsons/algebra2-honors-module2/L1_Operations_on_Polynomials.json` and
+`L2_Dividing_Polynomials.json` (68 files become 66) and puts our own lessons in `tests/fixtures/lessons/`.
+Set C's tests read every built-in sheet from that folder and ask for fixed least counts. Neither part is
+wrong alone. The mend is the lanes': set C's helper `tests/platform/helpers/builtInWorksheetQuestions.mjs`
+can read our own test lessons too, as blank-submit made `recoveryCoverageReport.test.mjs` do. Lowering the
+counts would loosen the tests.
+
+### What is right
+
+1. **Hand joins.** Join 6F is the automatic merge. Joins 1A, 2C and 3E differ from it only in five ledger
+   files and the two Path release files. No ledger record is lost: the one that Join 3E dropped from
+   `liveChallengeFunctions.js.json` is put back by the last commit. The last commit also puts one record
+   in place of two where two parts meet (`intervalNumberLine.mjs.json`) and two in place of four
+   (`pathReleaseManifest.generated.js.json`); the new words name both parts. `npm run release:path:build`
+   on the head changes no file.
+2. **`blankResponseMessage` in `liveChallengeFunctions.js`.** Two calls, the same lines as at the end of
+   blank-submit's own series; set E's side had none.
+3. **Clashes git does not show.**
+   - Set A's Recovery and the blank rule: the blank refusal is in the Practice step of
+     `runSectionRecoveryAction`. Set A's `submitRecoveryAnswers`, for Submit and for the turn-in at the
+     close, does not pass through it, so a saved blank scores 0 there as set A says.
+   - Late answers and the browser copies: the sign-out deletion removes only Firestore's own store, and
+     holds back when that store has unsent writes. A student's waiting answers are in another database,
+     `mathmaster-student-actions`.
+   - The blank rules and the new tools: blank-submit's generated tests ask every registry tool in every
+     mode, the switched ones included; all pass on the joined tree.
+   - Set E's bank and grades 6 to 8's: the bank tests pass with the new counts (3,354 templates, 1,178
+     families).
+4. **Test names.** By my count 22 names are gone (the integrator's script says 21). Each has its
+   replacement in the same file; the two I read by hand keep their counts of tests and assertions.
+
+**Tests.** 851 files that name a file two parts share or that concern blank answers, the new tools, late
+answers, Recovery, the browser copies or the bank: 10,576 tests, 10,563 pass. The 13 red: the 7 above; 5
+in `anthropicProvider.test.mjs`, which the set does not change (my container sends requests through a
+proxy; not run on the base); 1, the pull request history test, red on main in my copy.
+
+**Not checked:** the parts themselves; set C against a question with a picture or a data display on a
+printed sheet (the new pictures are Path questions behind switches that are off); the emulator groups; a
+browser; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
