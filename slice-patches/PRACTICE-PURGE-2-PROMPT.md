@@ -9,7 +9,7 @@ Not run by anybody yet. It deletes students' records in the scratch copy only. E
 - **The flag `--checkout-vouched-by` cannot be tried on the test emulators**: the tool refuses it there. It has only ever been used on a real scratch copy.
 - **The names in WORK are taken from what the terminal reported.** This page was written without seeing that folder. LIVE and DISTRICT are not known to be in `names.sh`, so step 1 puts them in a second file.
 - **The sign-in part is not practised.** The copy holds no sign-in accounts, so those numbers are 0 here. A PASS says nothing about them.
-- **Whether adminAuditLog grows by exactly one per student** is the runbook's word; it was not counted again.
+- **Whether adminAuditLog grows by exactly one per student** was counted by the fourth audit on the test emulator with two made-up students (it does), never on a full copy.
 
 It follows step 4 (4a, 4b, 4b2, 4c) of `docs/plans/2026-12-12-fresh-start-runbook-DRAFT.md` on the branch `claude/district-platform-phase2`. It differs on purpose in five things: a second checkout; the tool's own checkout test is asked BEFORE the long plan (the tool asks it only at the run); each long command runs from a small file in tmux; the check is read with five lines and sometimes a sixth (the runbook says four); and the runbook's step 3a and the readiness report are not repeated. If anything ELSE differs, stop and show me.
 
@@ -65,7 +65,7 @@ export LIVE="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "
 export SCRATCH
 DISTRICT=...
 OUT="$PWD/purge-2"
-[ -n "$SCRATCH" ] && [ -n "$LIVE" ] && [ -n "$DISTRICT" ] && [ "$SCRATCH" != "$LIVE" ] || { echo "STOP: a name is missing, or SCRATCH is LIVE"; false; }
+[ -n "$SCRATCH" ] && [ -n "$LIVE" ] && [ -n "$DISTRICT" ] && [ "$SCRATCH" != "$LIVE" ] || { echo "STOP: a name is missing, or SCRATCH is LIVE"; return 1; }
 ```
 
 It is always read after `names.sh`, never alone.
@@ -100,7 +100,7 @@ grep -E '^ +(grades|outsideIds|adminAuditLog) ' before-2.txt
 grep -c ' records, ' before-2.txt
 ```
 
-Expect: `True` and `SUCCESSFUL`; a file ending `.overall_export_metadata`; the count ends NOT COMPLETE with exit 1, which is expected; `SAME`; grades 200; **outsideIds 0** (the purge does not handle those, and the check would fail); 120 collections. STOP otherwise.
+Expect: `True` and `SUCCESSFUL`; a file ending `.overall_export_metadata`; the count ends NOT COMPLETE with exit 1, which is expected; `SAME`; grades 200; **outsideIds 0** (the purge does not handle those, and the check would fail); 119 collections (the 120 written down before counted the total line too). STOP otherwise. If the only difference is one collection line that one file has and the other has not, the "before" was counted by an older checkout: STOP all the same, and show me that line.
 
 ## 2. The plan (reads only; it deletes nothing)
 
@@ -151,7 +151,7 @@ STUDENTS=...
 EXPORT_OPERATION='...'
 OPERATOR=''
 OPERATOR_EMAIL=''
-[ "${#PLAN_SHA}" = 64 ] && [ "${#DRY_SHA}" = 64 ] && [ -n "$STUDENTS" ] && [ -n "$EXPORT_OPERATION" ] || { echo "STOP: a value of the plan is missing"; false; }
+[ "${#PLAN_SHA}" = 64 ] && [ "${#DRY_SHA}" = 64 ] && [ -n "$STUDENTS" ] && [ -n "$EXPORT_OPERATION" ] || { echo "STOP: a value of the plan is missing"; return 1; }
 ```
 
 EXPORT_OPERATION is the export's operation name, from WORK's logs (it is only written down; the tool cannot check it). OPERATOR and OPERATOR_EMAIL stay empty until step 3: without them the tool refuses to delete.
@@ -201,7 +201,7 @@ It must say, in `run.txt`:
 - `DONE: <STUDENTS> of <STUDENTS> student(s) finished; 0 failed.` and `exit 0`
 - `Sign-in accounts deleted: 0`
 - **`PASS actual equals planned, …: yes` for EVERY collection, and no FAIL.** In the first practice the Live Challenge rewards jobs were not as planned.
-- `Shared records deleted, liveChallengeAchievementJobs: …, of which 0 held a place of somebody outside the plan.` It must be 0 for every collection named. (No such line at all is also right: then no shared record was deleted.)
+- `Shared records deleted, liveChallengeAchievementJobs: …, of which 0 held a place of somebody outside the plan.` For the rewards jobs it must be 0; anything else is a FAIL. For the TEAMS copies (`teamsSyncClasses/…`) a number above 0, or "could not be read", can be right: such a copy lists the whole class, and the next sync writes it again. Show me those lines as printed. (No such line at all is also right: then no shared record was deleted.)
 - no `NOTE:` line
 - `The journal is removed.` with `<STUDENTS> entries`
 - the dry-run file's sha256, `(the one typed)`
@@ -240,7 +240,7 @@ Five lines, each PASS:
 
 1. every planned student finished
 2. nothing left to delete
-3. **no record names a planned student.** The first practice failed here: the deletion left some Live Challenge and sync records behind. This is the line this practice is for.
+3. **no record names a planned student.** The first practice failed here: the deletion left some Live Challenge and sync records behind. This is the line this practice is for. Under it, two pieces of information never make it fail, so show me both as printed even when it says PASS: the players that could not be tied to a student, and the finished Live Challenge records that are kept, which must end `None names a deleted player.` If that one says STILL HOLD THE NAME, STOP
 4. teachers' content kept. The information under it gives the rewards jobs left: total and "name nobody" must now be the same number, and equal to the plan's "name nobody"
 5. no sign-in account left behind: 0 tied, 0 with no owner
 
@@ -257,7 +257,7 @@ Then `PASS: the plan's purge is complete.` and `exit 0`.
 diff <(grep records before-2.txt) <(grep records after-2.txt)
 ```
 
-Again NOT COMPLETE with exit 1, as expected. Expect:
+Again NOT COMPLETE with exit 1, as expected; the `diff` shows that total line too, with a smaller number. Expect:
 
 - `grades`: 0, or 1 if one roster record was the connection check (then STUDENTS was 199)
 - `outsideIds`: 0
@@ -276,8 +276,9 @@ Times, UTC, start and end: plan / run / resume (if any) / check:
 My yes, word for word, and its time:
 Run: the DONE line, exit code, runs needed:
 "actual equals planned": how many PASS, how many FAIL, which:
-Shared records deleted, with somebody outside the plan (must be 0):
+Shared records deleted, as printed (rewards jobs: 0 of somebody outside the plan):
 Rewards jobs: at the plan total / name nobody; at the end total / name nobody:
+Under line 3: players tied to nobody / finished records still naming a deleted player:
 Check: lines 1 to 5 as printed, line 6 if any, last line, exit code:
 Counts before and after: every collection that changed:
 What was left behind, and why (counts and collection names only):
