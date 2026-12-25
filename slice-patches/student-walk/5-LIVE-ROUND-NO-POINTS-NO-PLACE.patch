@@ -14,30 +14,32 @@ index 000000000..ab46b1cd5
 +
 +**Held by:** `tests/platform/liveChallengeNoPointsRound.test.mjs`, `tests/platform/liveChallengeStandingsModel.test.mjs`; it fails on `main`.
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
-index 548735686..7ef4d027f 100644
+index b3762e75e..2b3cc29b2 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
-@@ -1,4 +1,7 @@
+@@ -1,5 +1,8 @@
  [
  {"key":"3dd4dbc0e5e71484","at":"+274","box":"a","what":"NEEDS THE OWNER'S YES. F24: \"Challenge complete\" is a heading and takes focus if it was lost (WCAG 2.4.3)"},
--{"key":"5b583d572af95b63","at":"+223,10","box":"a","what":"NEEDS THE OWNER'S YES. F24: takeLostFocus: only when focus is nowhere"}
-+{"key":"5b583d572af95b63","at":"+223,10","box":"a","what":"NEEDS THE OWNER'S YES. F24: takeLostFocus: only when focus is nowhere"},
+ {"key":"5b583d572af95b63","at":"+223,10","box":"a","what":"NEEDS THE OWNER'S YES. F24: takeLostFocus: only when focus is nowhere"},
+-{"key":"cef3887e6024cdcb","at":"+117","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"}
 +{"key":"b71565c87406c53a","at":"+161","box":"a","what":"NEEDS THE OWNER'S YES: \"No points this round.\" in place of \"You placed 1st of 1\" after an answer that earned nothing (notes/walk-live-round-no-points.md)"},
 +{"key":"c8a586bfc74c7a19","at":"+175","box":"a","what":"NEEDS THE OWNER'S YES: \"No points this round.\" in place of \"You placed 1st of 1\" after an answer that earned nothing (notes/walk-live-round-no-points.md)"},
++{"key":"cef3887e6024cdcb","at":"+117","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
 +{"key":"def27e61b14143b1","at":"+3","box":"a","what":"NEEDS THE OWNER'S YES: \"No points this round.\" in place of \"You placed 1st of 1\" after an answer that earned nothing (notes/walk-live-round-no-points.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json
-new file mode 100644
-index 000000000..035afa4d4
---- /dev/null
+index 8f65b36d6..5fba47c72 100644
+--- a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json
 +++ b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json
-@@ -0,0 +1,4 @@
-+[
+@@ -1,4 +1,6 @@
+ [
 +{"key":"004dafaf859a8578","at":"+414","box":"a","what":"NEEDS THE OWNER'S YES: \"No points this round.\" in place of \"You placed 1st of 1\" after an answer that earned nothing (notes/walk-live-round-no-points.md)"},
-+{"key":"d32abca16851c402","at":"+404,8","box":"a","what":"NEEDS THE OWNER'S YES: \"No points this round.\" in place of \"You placed 1st of 1\" after an answer that earned nothing (notes/walk-live-round-no-points.md)"}
-+]
+ {"key":"20f370b252c4fcd9","at":"+404","box":"a","what":"Live Challenge rows 76 and 381: the class screen's tags have names, and a round's place says of how many who answered; note live-challenge-named-tags-and-who-answered.md"},
++{"key":"78583a4f7df626a6","at":"+404,8","box":"a","what":"NEEDS THE OWNER'S YES: \"No points this round.\" in place of \"You placed 1st of 1\" after an answer that earned nothing (notes/walk-live-round-no-points.md)"},
+ {"key":"a1a39d9f08881e0c","at":"+408","box":"a","what":"Live Challenge rows 76 and 381: the class screen's tags have names, and a round's place says of how many who answered; note live-challenge-named-tags-and-who-answered.md"}
+ ]
 diff --git a/src/components/liveChallenge/ChallengeStudentShell.jsx b/src/components/liveChallenge/ChallengeStudentShell.jsx
-index 504e2129f..f55acc139 100644
+index e0c457b37..d8bbaa2e9 100644
 --- a/src/components/liveChallenge/ChallengeStudentShell.jsx
 +++ b/src/components/liveChallenge/ChallengeStudentShell.jsx
 @@ -1,6 +1,6 @@
@@ -67,14 +69,14 @@ index 504e2129f..f55acc139 100644
          )}
          {presentation.placementPoints && self && (
 diff --git a/src/platform/liveChallenge/challengeStandingsModel.js b/src/platform/liveChallenge/challengeStandingsModel.js
-index 910310559..4ec75e0af 100644
+index 90258799d..f335f5599 100644
 --- a/src/platform/liveChallenge/challengeStandingsModel.js
 +++ b/src/platform/liveChallenge/challengeStandingsModel.js
 @@ -401,10 +401,17 @@ export const roundMedalPlace = (view) => {
    return rank;
  };
  
--/** "You placed 4th of 22" / "You tied for 2nd of 22" / "No answer this round". */
+-/** "You placed 4th of the 22 who answered" / "You tied for …" / "No answer this round". The field is who answered, not who joined. */
 -export const roundPlacementSentence = (row, fieldSize) => {
 +/**
 + * An answered round that earned nothing, in a round ranked by points: its place is no news to give ("You placed 1st
@@ -82,12 +84,12 @@ index 910310559..4ec75e0af 100644
 + */
 +export const roundEarnedNothing = (view) => view?.rankedBy === 'points' && view.self?.participated === true && view.self.roundPoints === 0;
 +
-+/** "You placed 4th of 22" / "You tied for 2nd of 22" / "No points this round." / "No answer this round". */
++/** "You placed 4th of the 22 who answered" / "You tied for …" / "No points this round." / "No answer this round". The field is who answered, not who joined. */
 +export const roundPlacementSentence = (row, fieldSize, { earnedNothing = false } = {}) => {
    if (!row) return 'You will play from the next round.';
    if (!row.participated || row.rank === null) return 'No answer this round.';
 +  if (earnedNothing) return 'No points this round.';
-   const of = Number(fieldSize) > 0 ? ` of ${fieldSize}` : '';
+   const of = Number(fieldSize) > 0 ? ` of the ${fieldSize} who answered` : '';
    return row.tied ? `You tied for ${ordinal(row.rank)}${of}` : `You placed ${ordinal(row.rank)}${of}`;
  };
 diff --git a/tests/browser/liveChallengeShellQa.mjs b/tests/browser/liveChallengeShellQa.mjs
@@ -114,7 +116,7 @@ index cd5e20cee..8c196d0d4 100644
      if (standing) check(S, await waitForText(student, `Overall: ${standing.tied ? 'tied for ' : ''}${ordinal(standing.rank)}`, 4_000), `${student.studentId}: the overall place is not ${ordinal(standing.rank)}`);
 diff --git a/tests/platform/liveChallengeNoPointsRound.test.mjs b/tests/platform/liveChallengeNoPointsRound.test.mjs
 new file mode 100644
-index 000000000..b63637ed9
+index 000000000..3081445d9
 --- /dev/null
 +++ b/tests/platform/liveChallengeNoPointsRound.test.mjs
 @@ -0,0 +1,36 @@
@@ -147,7 +149,7 @@ index 000000000..b63637ed9
 +    assert.match(nothing, /\+0/);
 +    assert.doesNotMatch(nothing, /You placed|You tied|of 1 this round/);
 +    const earned = said(900);
-+    assert.match(earned, /You placed 1st of 1/);
++    assert.match(earned, /You placed 1st of the 1 who answered/);
 +    assert.match(earned, /of 1 this round/);
 +    assert.doesNotMatch(earned, /No points this round/);
 +  } finally {
@@ -155,7 +157,7 @@ index 000000000..b63637ed9
 +  }
 +});
 diff --git a/tests/platform/liveChallengeStandingsModel.test.mjs b/tests/platform/liveChallengeStandingsModel.test.mjs
-index caeb9332f..a041c5099 100644
+index e434e2239..799e52d9d 100644
 --- a/tests/platform/liveChallengeStandingsModel.test.mjs
 +++ b/tests/platform/liveChallengeStandingsModel.test.mjs
 @@ -10,6 +10,7 @@ import {
@@ -169,7 +171,7 @@ index caeb9332f..a041c5099 100644
 @@ -193,6 +194,13 @@ test('a per-response round lists what each player earned, so no place sits besid
    const points = view.rows.filter((row) => row.participated).map((row) => row.roundPoints);
    assert.deepEqual(points, [...points].sort((left, right) => right - left), 'never a smaller number above a bigger one');
-   assert.equal(roundPlacementSentence(view.self, view.fieldSize), 'You tied for 2nd of 4');
+   assert.equal(roundPlacementSentence(view.self, view.fieldSize), 'You tied for 2nd of the 4 who answered');
 +  // A round answered for no points is not dressed up as a place, not even when nobody did better.
 +  const alone = roundResultsView({ summary: { ...summary, fieldSize: 1, standings: [{ playerKey: 'owl', alias: 'Owl', rank: 1, position: 0, tied: false, participated: true, roundPoints: 0, matchPointsAwarded: 0 }] }, selfKey: 'owl' });
 +  assert.equal(roundEarnedNothing(alone), true);
