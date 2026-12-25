@@ -1,0 +1,132 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 20:16:09 +0000
+Subject: [PATCH] Set F, 04: HOME-CARD-OWN-RETESTS
+
+Home's Grading card counts a teacher's own retests when another teacher's Test is refused
+
+The lane's own file, sha256 841462363ded76d50138fcb5ea11adc297226ec04b456e533578c3998a252be1.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/home-card-own-retests.md            | 11 +++++++
+ .../notes/to-review-own-retests.md            |  2 +-
+ .../teacher/nextView/retestRead.js.json       |  6 ++++
+ src/platform/teacher/nextView/retestRead.js   |  8 +++--
+ tests/platform/homeCardOwnRetests.test.mjs    | 31 +++++++++++++++++++
+ 5 files changed, 54 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/home-card-own-retests.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/retestRead.js.json
+ create mode 100644 tests/platform/homeCardOwnRetests.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/home-card-own-retests.md b/docs/plans/switch-ledger/notes/home-card-own-retests.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e2a4d4e43cc8e79a279e6077347bbe53858042b9
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/home-card-own-retests.md
+@@ -0,0 +1,11 @@
++# Home's Grading card keeps its count when another teacher's Test is refused (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. OWNER-GATED: it is the other half of polish walk row 401 in the new teacher view, and waits for the owner's yes by number to merge.
++
++**What was wrong:** the new teacher view's Home asks the server about every Test in the school's shared list. The server refuses a Test that is another teacher's, or that no class has yet. One refusal failed the whole read, so the Grading card had no count of retest follow-ups.
++
++**What changes:** a refused Test gives no rows and leaves the others alone, by the same rule as To review (`notes/to-review-own-retests.md`), on which this stands. The card and To review then agree.
++
++**What does not:** what the server allows, every word, and every other error, which the card still reports.
++
++Held by `tests/platform/homeCardOwnRetests.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/to-review-own-retests.md b/docs/plans/switch-ledger/notes/to-review-own-retests.md
+index 4aa9a41ff82a52580e742f36ea2326d31eb751cc..2038d351e235004cb3d78959cdbc0b7d557bfc55 100644
+--- a/docs/plans/switch-ledger/notes/to-review-own-retests.md
++++ b/docs/plans/switch-ledger/notes/to-review-own-retests.md
+@@ -8,6 +8,6 @@ Box **a**, a visible change with no switch. It is part of polish walk row 401, a
+ 
+ **What does not:** what the server allows, every word, and every other error, which is still an error.
+ 
+-**Not mended here:** Home's Grading card, in the new view, makes the same request in `src/platform/teacher/nextView/retestRead.js`, and one refusal still makes it say that its follow-ups could not be read.
++**Home's Grading card,** in the new view, makes the same request; its half is `notes/home-card-own-retests.md`.
+ 
+ Held by `tests/platform/toReviewOwnRetests.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/retestRead.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/retestRead.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..018fe5d41281f7870f4068410fb1a18dda14a093
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/retestRead.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"17acac8a8651098f","at":"+25","box":"a","what":"Home's Grading card keeps its count when the server refuses another teacher's Test, for the owner's yes (notes/home-card-own-retests.md)"},
++{"key":"34ac854c9392f072","at":"+10,3","box":"a","what":"Home's Grading card keeps its count when the server refuses another teacher's Test, for the owner's yes (notes/home-card-own-retests.md)"},
++{"key":"d0191ea3182fbc2f","at":"+18","box":"a","what":"Home's Grading card keeps its count when the server refuses another teacher's Test, for the owner's yes (notes/home-card-own-retests.md)"},
++{"key":"d537cb3c2d2fc94c","at":"+22,0","box":"a","what":"Home's Grading card keeps its count when the server refuses another teacher's Test, for the owner's yes (notes/home-card-own-retests.md)"}
++]
+diff --git a/src/platform/teacher/nextView/retestRead.js b/src/platform/teacher/nextView/retestRead.js
+index d7b5ffa530327267a8019803f2f22cbf3a8428e2..982ea11c6eaff6bc17b6edd2a9ef02ed1f82f0ba 100644
+--- a/src/platform/teacher/nextView/retestRead.js
++++ b/src/platform/teacher/nextView/retestRead.js
+@@ -7,20 +7,22 @@
+  * Home asks the same question itself: for each Test Cycle assignment, the
+  * teacher's records (the callable the Action Center calls), projected by the
+  * Action Center's own function. What counts as a follow-up is then
+- * toReviewModel.js retestFollowUps, the rule To review lists them with.
++ * toReviewModel.js retestFollowUps, the rule To review lists them with. A
++ * Test the server refuses gives no rows here too (../testRecordsRead.js), or
++ * one other teacher's Test would leave the card with no count at all.
+  *
+  * `list` and `project` are the callable and the projection (a test passes its
+  * own); left out, they are fetched here, with Home, in no first load.
+  */
+ import { isTestCycleAssignment } from '../../assessment/testCycle.js';
++import { readTestRecords } from '../testRecordsRead.js';
+ 
+ export const readRetestRecoveryActions = async ({ assignments = [], list = null, project = null } = {}) => {
+   const cycles = (Array.isArray(assignments) ? assignments : []).filter(isTestCycleAssignment);
+   if (!cycles.length) return [];
+-  const listRecords = list || (await import('../../../services/testCycleService.js')).listTeacherTestCycleRecords;
+   const projectActions = project || (await import('../testCycleActionProjection.js')).projectTestCycleTeacherActions;
+   const groups = await Promise.all(cycles.map(async (assignment) => {
+-    const response = await listRecords({ assignmentId: assignment.id });
++    const response = await readTestRecords({ assignmentId: assignment.id }, list);
+     return projectActions({ records: response?.rows || [], assignment });
+   }));
+   return groups.flat();
+diff --git a/tests/platform/homeCardOwnRetests.test.mjs b/tests/platform/homeCardOwnRetests.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..b1e20657d06fc0f33318e5b3271b93ab1e956082
+--- /dev/null
++++ b/tests/platform/homeCardOwnRetests.test.mjs
+@@ -0,0 +1,31 @@
++// HOME'S GRADING CARD COUNTS A TEACHER'S OWN RETESTS WHEN THE SERVER REFUSES ANOTHER TEACHER'S TEST (new teacher view).
++//
++// The card asks about every Test in the school's shared list, as To review does. One refusal failed the whole read, so
++// the card had no count while To review listed the retests.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readRetestRecoveryActions } from '../../src/platform/teacher/nextView/retestRead.js';
++import { retestFollowUps } from '../../src/platform/teacher/nextView/toReviewModel.js';
++import { projectTestCycleTeacherActions as project } from '../../src/platform/teacher/testCycleActionProjection.js';
++import { isTestCycleAssignment } from '../../src/platform/assessment/testCycle.js';
++
++const cycle = (id) => ({ id, title: id, assessmentPolicy: { mode: 'testCycle' }, sections: [{ role: 'review', questions: [] }] });
++const students = [{ id: 's1', name: 'Ana Made-up', classId: 'c1' }];
++const classes = [{ id: 'c1', classId: 'c1', name: 'Period 1' }];
++const answers = (code) => async ({ assignmentId }) => {
++  if (assignmentId === 'theirs') throw Object.assign(new Error('refused'), { code });
++  return { rows: [{ studentId: 's1', classId: 'c1', stage: 'awaitingRelease', statusLabel: 'Retest ready to release' }] };
++};
++const read = (code) => readRetestRecoveryActions({ assignments: [cycle('theirs'), cycle('own')], list: answers(code), project });
++
++test('a refused Test gives no rows, and the card still counts the teacher\'s own retest', async () => {
++  assert.ok(isTestCycleAssignment(cycle('own')), 'the made-up lessons are Tests, or nothing would be asked');
++  for (const code of ['functions/permission-denied', 'functions/failed-precondition']) {
++    const counted = retestFollowUps({ retestRecoveryActions: await read(code), students, classes });
++    assert.deepEqual(counted.map((item) => item.assignmentId), ['own'], code);
++  }
++});
++
++test('any other error still fails the read, so the card says that it could not be read', async () => {
++  for (const code of ['functions/unavailable', 'functions/internal', undefined]) await assert.rejects(read(code), /refused/, String(code));
++});
+-- 
+2.43.0
+

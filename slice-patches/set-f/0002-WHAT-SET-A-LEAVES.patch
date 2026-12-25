@@ -1,0 +1,337 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 20:15:37 +0000
+Subject: [PATCH] Set F, 02: WHAT-SET-A-LEAVES
+
+A Test's passed checks are one line; To review keeps a teacher's own retests
+
+The lane's own file, sha256 f7133bfe51b7488ee294ba32d417d355b3a1c2d4fb01d560459ea70a67fd0249.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../switch-ledger/notes/test-checks-fold.md   | 11 ++++
+ .../notes/to-review-own-retests.md            | 13 +++++
+ .../src/app/teacher/teacherKit.js.json        |  3 +-
+ .../teacher/TestCycleControls.jsx.json        |  3 ++
+ .../platform/teacher/testRecordsRead.js.json  |  3 ++
+ src/app/teacher/teacherKit.js                 |  3 +-
+ src/components/teacher/TestCycleControls.jsx  |  7 ++-
+ src/platform/teacher/testRecordsRead.js       | 21 ++++++++
+ .../accessibilityNamedControls.test.mjs       | 11 ++++
+ .../platform/teksScreenOpensOnCourse.test.mjs | 13 +++++
+ tests/platform/testChecksFold.test.mjs        | 53 +++++++++++++++++++
+ tests/platform/toReviewOwnRetests.test.mjs    | 43 +++++++++++++++
+ 12 files changed, 180 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/test-checks-fold.md
+ create mode 100644 docs/plans/switch-ledger/notes/to-review-own-retests.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/testRecordsRead.js.json
+ create mode 100644 src/platform/teacher/testRecordsRead.js
+ create mode 100644 tests/platform/testChecksFold.test.mjs
+ create mode 100644 tests/platform/toReviewOwnRetests.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/test-checks-fold.md b/docs/plans/switch-ledger/notes/test-checks-fold.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..281435ac07c618de20e1762344eb0a8a87f6f8c7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/test-checks-fold.md
+@@ -0,0 +1,11 @@
++# A Test's passed checks fold into one line (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes, by number, to merge.
++
++**What was wrong:** ten ticks stood above the students of a Test, for a teacher who wants names and scores first.
++
++**What changes:** when every check has passed, the list is closed and opens from its own heading. When any check has not passed, the list is open as before, also when the Test can still be assigned (a Review that is optional and missing). What must be fixed is always in view.
++
++**What does not:** every word, every check, and when a Test can be assigned.
++
++Held by `tests/platform/testChecksFold.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/to-review-own-retests.md b/docs/plans/switch-ledger/notes/to-review-own-retests.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..4aa9a41ff82a52580e742f36ea2326d31eb751cc
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/to-review-own-retests.md
+@@ -0,0 +1,13 @@
++# To review keeps a teacher's own retests when another teacher's Test is refused (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. It is part of polish walk row 401, and waits for the owner's yes by number to merge.
++
++**What was wrong:** To review (the new teacher view) and the Action Center (the classic view) ask the server about every Test in the school's shared list. The server refuses a Test that is another teacher's, or that no class has yet. One refusal threw every answer away, so the teacher's own retest follow-ups were missing and nothing said so.
++
++**What changes:** a refused Test gives no rows and leaves the others alone. **Rows can appear that did not show before:** the teacher's own, from the same server answers.
++
++**What does not:** what the server allows, every word, and every other error, which is still an error.
++
++**Not mended here:** Home's Grading card, in the new view, makes the same request in `src/platform/teacher/nextView/retestRead.js`, and one refusal still makes it say that its follow-ups could not be read.
++
++Held by `tests/platform/toReviewOwnRetests.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json
+index 1710873b4cc938704072155c7abeacde8fd907a8..4a33fb1269c20571a99beb645a49671bcce3a662 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/teacherKit.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"2481511550ed8dcf","at":"+65,3","box":"a","what":"No change when it works: what Release Feedback asks first loads on the press instead of with every teacher's Home. If it cannot load, nothing is released and the teacher is told"},
+ {"key":"66a5f4429899ab43","at":"+25","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
+-{"key":"925fc644985b3afd","at":"+69,0","box":"a","what":"No change when it works: what Release Feedback asks first loads on the press instead of with every teacher's Home. If it cannot load, nothing is released and the teacher is told"}
++{"key":"925fc644985b3afd","at":"+69,0","box":"a","what":"No change when it works: what Release Feedback asks first loads on the press instead of with every teacher's Home. If it cannot load, nothing is released and the teacher is told"},
++{"key":"a2d82fe123fe589c","at":"+48,2","box":"a","what":"To review keeps a teacher's own retests when the server refuses another teacher's Test; part of row 401, for the owner's yes (notes/to-review-own-retests.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+index 52192672e200152694e2e363e653bad0057359cc..34a1c0b4379a705aa4a04b2acaab6395572c935f 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+@@ -2,6 +2,8 @@
+ {"key":"0c5b136eaf9833b6","at":"+674","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
+ {"key":"3346b327868c3f54","at":"+19","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
+ {"key":"392ed59f2564ebe0","at":"+42","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
++{"key":"3a5194baf63b91c8","at":"+553,3","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"},
++{"key":"3b51e2335d8c9e63","at":"+557","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"},
+ {"key":"4a2db871be55ec84","at":"+173","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"4eed49546f05d7c0","at":"+672","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
+ {"key":"520ac8de196a62b2","at":"+776","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+@@ -10,6 +12,7 @@
+ {"key":"8dda66743e29b54c","at":"+473,7","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
+ {"key":"abda79e80d2541ae","at":"+659","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
+ {"key":"b69b42ec9c23666e","at":"+563","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
++{"key":"dfcc70f41ea191d7","at":"+566","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"},
+ {"key":"ef5ce489f9b594fc","at":"+115","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
+ {"key":"fb784f53b2ce6424","at":"+335,7","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/testRecordsRead.js.json b/docs/plans/switch-ledger/src/platform/teacher/testRecordsRead.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1f0183ad322ab65f90967c3da2b56178b7a9b9b6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/testRecordsRead.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"11076edef4327017","at":"+1,21 (added)","box":"a","what":"To review keeps a teacher's own retests when the server refuses another teacher's Test; part of row 401, for the owner's yes (notes/to-review-own-retests.md)"}
++]
+diff --git a/src/app/teacher/teacherKit.js b/src/app/teacher/teacherKit.js
+index 159dbb1d31bada2568ea59c4129e44133afb13b9..35747333fb761b36c43850acc0d307e213bf6f8a 100644
+--- a/src/app/teacher/teacherKit.js
++++ b/src/app/teacher/teacherKit.js
+@@ -45,7 +45,8 @@ export {
+ // Only when a post is made: the topic resolver and the teacher's saved style
+ // (classroomTopicNamingKit.js, CF3), so they are not on Home's first load.
+ export const loadClassroomTopicNaming = () => import('./classroomTopicNamingKit.js');
+-export { listTeacherTestCycleRecords } from '../../services/testCycleService.js';
++// To review and the Action Center ask the kit for these: a Test the server refuses gives no rows, and leaves the others alone.
++export const listTeacherTestCycleRecords = async (request) => (await import('../../platform/teacher/testRecordsRead.js')).readTestRecords(request);
+ export {
+   fetchAttendanceForClassDateRange,
+   fetchStudentSupportHistory,
+diff --git a/src/components/teacher/TestCycleControls.jsx b/src/components/teacher/TestCycleControls.jsx
+index 147a9e8b4272efb7cba9d415f98331bfe5a359c0..9c2d2cb4112b2e08bbeaa15cc6681ee255a5180e 100644
+--- a/src/components/teacher/TestCycleControls.jsx
++++ b/src/components/teacher/TestCycleControls.jsx
+@@ -550,9 +550,11 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+               cannot issue equivalent secure coverage must not reach a classroom. */}
+           {preflight && (
+             <div style={{ margin: '12px 0', padding: '11px 13px', borderRadius: 9, textAlign: 'left', background: blocked ? 'var(--mm-error-bg)' : 'var(--mm-success-bg)', border: `1px solid ${blocked ? 'var(--mm-error-border-soft)' : 'var(--mm-success-border)'}` }}>
+-              <strong style={{ fontSize: 'calc(13 * var(--mm-px))', color: blocked ? 'var(--mm-error-text)' : 'var(--mm-success-text)' }}>
++              {/* Every check passed: one line, and the list opens from it, so the students come first. Any ✗: the list is open. */}
++              <details open={blocked || (preflight.checks || []).some((check) => !check.passed)}>
++              <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 'calc(13 * var(--mm-px))', color: blocked ? 'var(--mm-error-text)' : 'var(--mm-success-text)' }}>
+                 {onlyHeld ? 'Cannot be assigned while it is on hold' : blocked ? 'Cannot be assigned securely yet' : 'Secure preflight passed'}
+-              </strong>
++              </summary>
+               {/* The ✓ / ✗ is the bullet: list markers beside centred text read as a stray column. */}
+               <ul style={{ margin: '7px 0 0', padding: 0, listStyle: 'none', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
+                 {(preflight.checks || []).map((check) => (
+@@ -561,6 +563,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+                   </li>
+                 ))}
+               </ul>
++              </details>
+               {otherErrors.map((error) => (
+                 <p key={error} style={{ margin: '6px 0 0', fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-error-text)' }}>{error}</p>
+               ))}
+diff --git a/src/platform/teacher/testRecordsRead.js b/src/platform/teacher/testRecordsRead.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..18b46ea9df68307850d4ae2028e0fe129d5058a7
+--- /dev/null
++++ b/src/platform/teacher/testRecordsRead.js
+@@ -0,0 +1,21 @@
++/*
++ * THE TEACHER'S RECORDS OF ONE TEST, FOR THE RETEST FOLLOW-UPS.
++ *
++ * To review asks about every Test in the school's shared list, and the server
++ * refuses one that is another teacher's, or that no class has yet. A refusal
++ * is an answer: no rows from that Test. Thrown, it took the teacher's own
++ * Tests' rows with it. Any other error is still an error.
++ *
++ * Fetched by the teacher kit when the rows are asked for, in no first load.
++ */
++const REFUSALS = new Set(['functions/permission-denied', 'functions/failed-precondition']);
++
++export const readTestRecords = async ({ assignmentId }, list = null) => {
++  const ask = list || (await import('../../services/testCycleService.js')).listTeacherTestCycleRecords;
++  try {
++    return await ask({ assignmentId });
++  } catch (error) {
++    if (!REFUSALS.has(error?.code)) throw error;
++    return { rows: [] };
++  }
++};
+diff --git a/tests/platform/accessibilityNamedControls.test.mjs b/tests/platform/accessibilityNamedControls.test.mjs
+index 9aa49696573a39f67936aa3284e8f8060d1e7483..1a5f938866b201d2cb67305e46cbdedabfde6b92 100644
+--- a/tests/platform/accessibilityNamedControls.test.mjs
++++ b/tests/platform/accessibilityNamedControls.test.mjs
+@@ -428,6 +428,7 @@ test('the small controls the target-size run found are at least 24px tall', () =
+   // These two were pinned to an inline minHeight of 24. They wear the teacher screens' shared classes now, so the
+   // height is the class's, and it is read from the sheet: still at least 24px, and 34px as it stands.
+   const shared = parseCss(read('src/components/teacher/teacherWorkspace.css'));
++  const everySheet = readdirSync(path.join(repo, 'src'), { recursive: true }).filter((name) => name.endsWith('.css')).flatMap((name) => parseCss(read(path.join('src', name))));
+   for (const [pattern, selector, what] of [
+     [/className="tw-chip" aria-pressed=\{view === key\} onClick=\{\(\) => setView\(key\)\} style=\{\{ (?!.*[hH]eight)/, '.tw-chip', 'the TEKS views\' buttons'],
+     [/aria-label="Class" className="tw-select" style=\{\{ marginLeft: 'auto' \}\}>/, '.tw-select', 'the class selector'],
+@@ -435,6 +436,16 @@ test('the small controls the target-size run found are at least 24px tall', () =
+     assert.match(teks, pattern, what);
+     const height = Number.parseFloat(declared(shared, selector, 'min-height')?.value);
+     assert.ok(height >= 24, `${what}: ${selector} is ${height}px tall at least`);
++    // And in every state (pressed, hovered, focused, off), at every width and in every sheet: the inline 24 these
++    // replace beat them all, so no rule for the class may set a smaller height.
++    const wears = new RegExp(`\\${selector}(?![\\w-])[^\\s>+~]*$`);
++    for (const rule of everySheet.filter(({ selectors }) => selectors.some((one) => wears.test(one)))) {
++      for (const [property, { value }] of Object.entries(rule.declarations)) {
++        if (!/^(min-|max-)?(height|block-size)$/.test(property)) continue;
++        if (!property.startsWith('min-') && /^(auto|none)$/.test(value)) continue;
++        assert.ok(/^[\d.]+px$/.test(value) && Number.parseFloat(value) >= 24, `${what}: ${rule.selectors.join(', ')} sets ${property}: ${value}`);
++      }
++    }
+   }
+   assert.match(teks, /style=\{\{ minHeight: 24, padding: 0, border: 0, background: 'transparent', color: 'inherit', font: 'inherit',/, 'a student\'s name in the matrix');
+   const notices = parseCss(read('src/components/teacher/teamsFailureNotices.css'));
+diff --git a/tests/platform/teksScreenOpensOnCourse.test.mjs b/tests/platform/teksScreenOpensOnCourse.test.mjs
+index d565e752ca7e25ed52dfc5681742b769a6fbda6b..271d50e2ab84c9a13d34f51f82f66ee03e174f53 100644
+--- a/tests/platform/teksScreenOpensOnCourse.test.mjs
++++ b/tests/platform/teksScreenOpensOnCourse.test.mjs
+@@ -70,3 +70,16 @@ test('the pathway starts at a standard of the same course', () => {
+     assert.equal(getTexasStandard(teksPathwayStart(course))?.courseId, course);
+   }
+ });
++
++test('TEKS Pathway opens tracing the very standard its box shows', () => {
++  for (const course of ['algebra1', 'algebra2', 'grade7']) {
++    const screen = open(propsFor(classOf('a', course)));
++    screen.find((element) => element.type === 'button' && element.props.children === 'TEKS Pathway').onClick();
++    const box = screen.find((element) => element.type === 'select' && element.props['aria-label'] === 'TEKS to trace');
++    const target = screen.find((element) => element.props.emphasis === true && 'standard' in element.props).standard;
++    assert.equal(target.code, box.value, course);
++    assert.equal(target.courseId, course);
++    // The box can show it: a value that is not among its options is drawn as the first one.
++    assert.ok(findElement(box.children, (element) => element.type === 'option' && element.props.value === box.value), `${course}: ${box.value} is in the box`);
++  }
++});
+diff --git a/tests/platform/testChecksFold.test.mjs b/tests/platform/testChecksFold.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6d14b7e951ca52c5e31556ffa39ec8a8aa10019d
+--- /dev/null
++++ b/tests/platform/testChecksFold.test.mjs
+@@ -0,0 +1,53 @@
++// A TEST'S PASSED CHECKS ARE ONE LINE, SO ITS STUDENTS COME FIRST (Secure Exams).
++//
++// Ten ticks stood above the students. Passed, the heading opens them; with any of them failed, they are open, as before.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { preflightTestCycle } from '../../functions/shared/testCyclePreflight.mjs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const panel = region(executableSource(readFileSync(new URL('../../src/components/teacher/TestCycleControls.jsx', import.meta.url), 'utf8')), '{preflight && (', '{Array.isArray(preflight.secureRendering)', 'the checks panel');
++const fold = region(panel, '<details', '</details>', 'the fold');
++
++test('the list of checks opens from its heading, closed when all passed and open when one has not', () => {
++  assert.match(fold, /^<details open=\{[^}]+\}>\s*<summary /);
++  assert.match(fold, /<summary [^>]*>\s*\{onlyHeld \? '[^']+' : blocked \? '[^']+' : '[^']+'\}\s*<\/summary>\s*(?:\{ \}\s*)?<ul /, 'the heading is what opens it');
++  assert.match(fold, /\{\(preflight\.checks \|\| \[\]\)\.map\(/, 'and the checks are inside');
++});
++
++// The screen's own rule, on what the real checks say about three Tests.
++const drawnOpen = new Function('blocked', 'preflight', `return ${fold.match(/^<details open=\{([^}]+)\}>/)[1]};`);
++const checked = ({ review = {}, sections = ['review'], perTarget = 2 } = {}) => {
++  const ids = ['f1', 'f2', 'f3'];
++  const testBlueprint = { blueprintId: 'b', targets: [{ targetId: 't1', alignmentKey: 'texas:A.5A', questionCount: perTarget, familyIds: ids }] };
++  return preflightTestCycle({
++    assignment: { schemaVersion: 5, assessmentPolicy: { mode: 'testCycle', review }, testBlueprint, sections: sections.map((role) => ({ role, questions: [{ questionId: role }] })) },
++    blueprint: testBlueprint,
++    families: ids.map((id) => ({ id, generator: { parameters: { a: { min: 1, max: 9 } } } })),
++    familyIssuability: Object.fromEntries(ids.map((id) => [id, { issuable: true, reason: null }])),
++  });
++};
++
++test('a check that failed is never folded away, even when the Test can still be assigned', () => {
++  const optional = checked({ review: { required: false }, sections: ['corrections'] });
++  assert.equal(optional.blocked, false, 'a Review that is optional and missing does not stop the Test');
++  assert.deepEqual(optional.checks.filter((check) => !check.passed).map((check) => check.id), ['reviewConfigured']);
++  assert.equal(drawnOpen(optional.blocked, optional), true);
++
++  const passed = checked();
++  assert.ok(!passed.blocked && passed.checks.every((check) => check.passed));
++  assert.equal(drawnOpen(passed.blocked, passed), false);
++
++  const short = checked({ perTarget: 9 });
++  assert.equal(short.blocked, true);
++  assert.equal(drawnOpen(short.blocked, short), true);
++  assert.equal(drawnOpen(true, passed), true, 'blocked for a reason no check names: a Test on hold is one');
++});
++
++test('what a teacher must fix is never folded away', () => {
++  const after = panel.slice(panel.indexOf('</details>'));
++  assert.match(after, /\{otherErrors\.map\(/, 'every error but the hold, which has a box of its own above');
++  assert.match(after, /\(preflight\.warnings \|\| \[\]\)\.map\(/);
++  assert.doesNotMatch(fold, /preflight\.(errors|warnings)/);
++});
+diff --git a/tests/platform/toReviewOwnRetests.test.mjs b/tests/platform/toReviewOwnRetests.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7745d46a158e2837bf064295775be21814a0669e
+--- /dev/null
++++ b/tests/platform/toReviewOwnRetests.test.mjs
+@@ -0,0 +1,43 @@
++// TO REVIEW KEEPS A TEACHER'S OWN RETESTS WHEN THE SERVER REFUSES ANOTHER TEACHER'S TEST.
++//
++// The page asks the server about every Test in the school's shared list. One refusal threw every answer away, and the
++// teacher's own retest rows with it. The rows here are drawn by To review's own rule, from the records as it reads them.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { readTestRecords } from '../../src/platform/teacher/testRecordsRead.js';
++import { projectTestCycleTeacherActions } from '../../src/platform/teacher/testCycleActionProjection.js';
++import { retestFollowUps } from '../../src/platform/teacher/nextView/toReviewModel.js';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const refusal = (code) => async () => { throw Object.assign(new Error('refused'), { code }); };
++const mine = async () => ({ rows: [{ studentId: 's1', classId: 'c1', stage: 'awaitingRelease', statusLabel: 'Retest ready to release' }] });
++const students = [{ id: 's1', name: 'Ana Made-up', classId: 'c1' }];
++const classes = [{ id: 'c1', classId: 'c1', name: 'Period 1' }];
++
++// As useTeacherActionCenterData.js reads them: every Test at once, then the rows of all of them.
++const onToReview = async (tests) => {
++  const groups = await Promise.all(Object.entries(tests).map(async ([id, list]) => (
++    projectTestCycleTeacherActions({ records: (await readTestRecords({ assignmentId: id }, list)).rows || [], assignment: { id } })
++  )));
++  return retestFollowUps({ retestRecoveryActions: groups.flat(), students, classes }).map((item) => item.assignmentId);
++};
++
++test('a Test the server refuses gives no rows, and the teacher\'s own retest stays on To review', async () => {
++  assert.deepEqual(await onToReview({ own: mine }), ['own'], 'with nothing refused it is there');
++  for (const code of ['functions/permission-denied', 'functions/failed-precondition']) {
++    assert.deepEqual(await onToReview({ theirs: refusal(code), own: mine }), ['own'], code);
++  }
++});
++
++test('any other error is still an error, and reaches the page unchanged', async () => {
++  for (const code of ['functions/unavailable', 'functions/internal', 'functions/unauthenticated', undefined]) {
++    await assert.rejects(readTestRecords({ assignmentId: 'own' }, refusal(code)), (error) => error.message === 'refused' && error.code === code, String(code));
++  }
++});
++
++test('the page asks for its retests through this read, and no first load names its file', () => {
++  const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
++  assert.match(read('src/app/teacher/teacherKit.js'), /export const listTeacherTestCycleRecords = async \(request\) => \(await import\('\.\.\/\.\.\/platform\/teacher\/testRecordsRead\.js'\)\)\.readTestRecords\(request\);/);
++  assert.match(read('src/app/teacher/useTeacherActionCenterData.js'), /await teacherKit\.listTeacherTestCycleRecords\(\{ assignmentId: assignment\.id \}\)/);
++});
+-- 
+2.43.0
+

@@ -1,0 +1,158 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 20:24:26 +0000
+Subject: [PATCH] Set F, 15: TEST-TIME-WARNING-WORDS
+
+The lane's own file, sha256 64c64d0125f1b43e10a5be17475ce91c0078d1db91bcd65cc61f98ddd92ea861.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/test-time-warning-words.md          | 22 ++++++++
+ .../platform/student/timeLeftAlerts.js.json   |  5 ++
+ src/platform/student/timeLeftAlerts.js        |  5 +-
+ tests/browser/secureTimeWarning.mjs           | 55 +++++++++++++++++++
+ tests/platform/timeLeftAlerts.test.mjs        |  5 +-
+ 5 files changed, 87 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/test-time-warning-words.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/student/timeLeftAlerts.js.json
+ create mode 100644 tests/browser/secureTimeWarning.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/test-time-warning-words.md b/docs/plans/switch-ledger/notes/test-time-warning-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e4514086cb67b88a56a48e00d6c461959e3f87a5
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/test-time-warning-words.md
+@@ -0,0 +1,22 @@
++# The secure Test's time warning: the answers it has saved
++
++One sentence, `src/platform/student/timeLeftAlerts.js:71`. Box a: a visible change. The owner said yes (Q215, 22 December 2026).
++
++- Before: "When time ends, your test is turned in with the answers you have entered."
++- After: "When time ends, your test is turned in with the answers it has saved."
++
++It shows on a secure Test, a Retest and a practice test at 2 minutes and again at 30 seconds left, after "2 minutes left on this
++test.", and is read aloud by a screen reader. An answer entered but not saved (offline, or on a slow line) is not turned in, so
++the old words promised more than happens. Exit tickets and Warm-Ups have a sentence of their own, which is not changed.
++
++`tests/platform/timeLeftAlerts.test.mjs` pinned the old words. The pin changes with them, for this reason, and is stricter than it was:
++the whole sentence, not part of it.
++
++**First load:** this file is on the student's and the teacher's first load. It is the only file
++there whose content changes, and it is smaller than on `main`: 1,303 to 1,274 bytes as written, 723 to 722 with gzip, 645 to 644 with
++brotli (hashes in names blanked). The new sentence alone made it 2 bytes larger with gzip, so two checks that both return nothing, one
++after the other in `takeDueTimeAlert`, became one (box c): the same answers, compared with `main`'s on 25,735 calls.
++
++**Proof:** that test, and `tests/browser/secureTimeWarning.mjs`: the real Test screen at 1366x768, its clock moved on, shows the sentence at 2
++minutes and at 30 seconds, and not before. Broken on
++purpose, five ways, each red: each half of the joined check, the old words, no warning at 30 seconds, the sentence left out of the Test's header.
+diff --git a/docs/plans/switch-ledger/src/platform/student/timeLeftAlerts.js.json b/docs/plans/switch-ledger/src/platform/student/timeLeftAlerts.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0a81750d404a214ec2ce2a4e8927bc2f04c6bc48
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/timeLeftAlerts.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"2ab9fb76c47e9ab0","at":"+71","box":"a","what":"A visible change, words only, with the owner's yes (Q215): a secure Test's time warning says the answers it has saved are turned in, not the answers entered (test-time-warning-words)"},
++{"key":"aebcd1140c760cfc","at":"+39,0","box":"c","what":"No change in what happens: two checks in takeDueTimeAlert that both return nothing, joined into one, so that the approved words add nothing to the first load (Q215; test-time-warning-words)"},
++{"key":"ce033fb5e5e3b1f2","at":"+41","box":"c","what":"No change in what happens: two checks in takeDueTimeAlert that both return nothing, joined into one, so that the approved words add nothing to the first load (Q215; test-time-warning-words)"}
++]
+diff --git a/src/platform/student/timeLeftAlerts.js b/src/platform/student/timeLeftAlerts.js
+index e2b100f2cff081458468d0a16b48aa77e4ffd629..fabf0e015bd7790721a7af5a932ec58916e1e362 100644
+--- a/src/platform/student/timeLeftAlerts.js
++++ b/src/platform/student/timeLeftAlerts.js
+@@ -37,9 +37,8 @@ export const takeDueTimeAlert = ({ key, remainingMs, previousRemainingMs = null
+   announcedByWindow.set(key, said);
+   // The most urgent mark already passed.
+   const passed = TIME_ALERT_THRESHOLDS.filter((threshold) => remaining <= threshold.ms);
+-  if (!passed.length) return null;
+   const due = passed[passed.length - 1];
+-  if (said.has(due.ms)) return null;
++  if (!due || said.has(due.ms)) return null;
+   passed.forEach((threshold) => said.add(threshold.ms));
+   const previous = Number(previousRemainingMs);
+   const crossedWhileWatching = Number.isFinite(previous) && previous > due.ms;
+@@ -68,5 +67,5 @@ export const formatTimeLeft = (remainingMs) => {
+  */
+ export const UNFINISHED_WORK_LINE = Object.freeze({
+   section: 'When time ends, only completed answers are turned in. An answer you have not finished is not.',
+-  test: 'When time ends, your test is turned in with the answers you have entered.',
++  test: 'When time ends, your test is turned in with the answers it has saved.',
+ });
+diff --git a/tests/browser/secureTimeWarning.mjs b/tests/browser/secureTimeWarning.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2c730e47ba295223c3efb31b580232c3a0caf6a1
+--- /dev/null
++++ b/tests/browser/secureTimeWarning.mjs
+@@ -0,0 +1,55 @@
++// THE WARNING BEFORE A SECURE TEST'S TIME ENDS, in a real browser (1366x768).
++//
++//   node tests/browser/secureTimeWarning.mjs
++//
++// The real Test screen on the real service's MOCK_LOCAL sandbox, on the page
++// secureExamNavigation.mjs drives (?scenario=backtrack: a Test of 30 minutes).
++// The page's clock is moved on. Exits 1 on any finding.
++import { spawn } from 'node:child_process';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const PORT = 5248;
++const ORIGIN = `http://localhost:${PORT}`;
++const LINE = 'When time ends, your test is turned in with the answers it has saved.';
++const server = spawn('npx', ['vite', '--config', 'tests/browser/secureExamNavigation.vite.config.mjs', '--port', String(PORT), '--strictPort'], {
++  cwd: repo, env: { ...process.env, VITE_MATHMASTER_EXECUTION_MODE: 'mockLocal' }, stdio: 'ignore', detached: true,
++});
++process.on('exit', () => { try { process.kill(-server.pid, 'SIGKILL'); } catch { /* gone */ } });
++for (let attempt = 0; attempt < 120; attempt += 1) {
++  try { if ((await fetch(ORIGIN)).status < 500) break; } catch { /* not up yet */ }
++  await new Promise((resolve) => { setTimeout(resolve, 500); });
++}
++
++let failures = 0;
++const check = (ok, name, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${!ok && detail ? `: ${detail}` : ''}`); };
++const browser = await chromium.launch();
++const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, serviceWorkers: 'block' });
++await context.route('**/*', (route) => (/^https?:\/\/(localhost|127\.0\.0\.1)/.test(route.request().url()) || !/^https?:/.test(route.request().url()) ? route.continue() : route.abort()));
++const page = await context.newPage();
++await page.clock.install();
++await page.goto(`${ORIGIN}/tests/browser/secureExamNavigation.html?scenario=backtrack`, { timeout: 180000 });
++await page.waitForFunction(() => window.__secureHarness?.ready === true, null, { timeout: 60000 });
++await page.getByRole('button', { name: 'Start Test' }).click();
++await page.locator('main fieldset, main math-field').first().waitFor({ timeout: 20000 });
++const endsAt = await page.evaluate(async () => Number((await window.__secureHarness.session()).expiresAt));
++const leave = async (seconds) => {
++  const now = await page.evaluate(() => Date.now());
++  await page.clock.fastForward(Math.max(0, endsAt - seconds * 1000 - now));
++  await page.clock.runFor(1000);
++};
++// The words on the screen, and the ones a screen reader is given.
++const shown = () => page.locator('header[data-secure-exam-header]').locator('xpath=..').evaluate((element) => element.innerText.replace(/\s+/g, ' '));
++await leave(125);
++check(!(await shown()).includes('When time ends'), 'with more than 2 minutes left, nothing is said');
++await leave(119);
++let text = await shown();
++check(text.includes(`2 minutes left on this test. ${LINE}`), 'at 2 minutes: the time left, and what happens to the answers', text.slice(0, 400));
++await leave(29);
++text = await shown();
++check(text.includes(`30 seconds left on this test. ${LINE}`), 'at 30 seconds: the same words again', text.slice(0, 400));
++await browser.close();
++console.log(failures ? `${failures} finding(s)` : 'No findings');
++process.exit(failures ? 1 : 0);
+diff --git a/tests/platform/timeLeftAlerts.test.mjs b/tests/platform/timeLeftAlerts.test.mjs
+index 7af0404cdd915b4174e25c4482b030da204f181d..40840f07cb51ef24923d0b03cde5589891c9cf0d 100644
+--- a/tests/platform/timeLeftAlerts.test.mjs
++++ b/tests/platform/timeLeftAlerts.test.mjs
+@@ -66,6 +66,7 @@ test('the line about unfinished work matches what each close does', () => {
+   // A DOL and a Warm-Up turn in completed answers only (dolCloseCopy).
+   assert.match(UNFINISHED_WORK_LINE.section, /only completed answers/);
+   assert.match(UNFINISHED_WORK_LINE.section, /not finished is not/);
+-  // A secure test turns in what was saved.
+-  assert.match(UNFINISHED_WORK_LINE.test, /turned in with the answers you have entered/);
++  // A secure test turns in what was saved, and an answer entered but not yet
++  // saved is not turned in: the owner's Q215, 22 December 2026.
++  assert.equal(UNFINISHED_WORK_LINE.test, 'When time ends, your test is turned in with the answers it has saved.');
+ });
+-- 
+2.43.0
+

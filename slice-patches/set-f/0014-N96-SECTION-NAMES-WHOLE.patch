@@ -1,0 +1,91 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 20:18:50 +0000
+Subject: [PATCH] Set F, 14: N96-SECTION-NAMES-WHOLE
+
+New student view: a section's name is not cut in two
+
+The lane's own file, sha256 e4e4fb2c4c4a4574abc5bba15b647601cc4c36863e5a23852faf08b23ee7b919.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/student-screens-section-names-whole.md         | 9 +++++++++
+ .../student/next/StudentNextAssignment.jsx.json          | 1 +
+ src/components/student/next/StudentNextAssignment.jsx    | 2 +-
+ tests/browser/newStudentViewScreens.mjs                  | 7 ++++++-
+ 4 files changed, 17 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-section-names-whole.md
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-section-names-whole.md b/docs/plans/switch-ledger/notes/student-screens-section-names-whole.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..667cf1b67d946d78114f25295d697af3cdcb44c0
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-section-names-whole.md
+@@ -0,0 +1,9 @@
++# New student view: a section's name is not cut in two (lane: polish student screens, walk row N96)
++
++Box **b**: the new student view, whose switch is off.
++
++**Where:** the new student view, an assignment's page at 1024 wide (a small laptop, or a tablet on its side), the Sections table.
++
++**Today:** "Classwork" is drawn as "Classwo" over "rk", and "Warm-Up" on two lines. **Proposed:** each name on one line. No words change.
++
++Held by `tests/browser/newStudentViewScreens.mjs`, "small laptop".
+diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
+index 7ed66f974895e411693099dcc972d626f6fe0ee6..47afac471340841fb42de51a6b48ffb278ff6524 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
+@@ -4,6 +4,7 @@
+ {"key":"9590aa76e32ac44f","at":"+10,2","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"a6ecb4fb6ed4b2ae","at":"+93","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"bbb3b4f04a6ae8f7","at":"+227","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
++{"key":"e0fb011f766c22cc","at":"+304","box":"b","what":"New student view, switch off: a section's name stays on one line (notes/student-screens-section-names-whole.md)"},
+ {"key":"f79463f41de53f2c","at":"+197","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"f7e8a5553df02486","at":"+69","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"}
+ ]
+diff --git a/src/components/student/next/StudentNextAssignment.jsx b/src/components/student/next/StudentNextAssignment.jsx
+index 6b6b43c75d7109dddfe05a11ba74a0bc6d947388..fbc5726a757c95bd5dd15b1dbe845578205cdee8 100644
+--- a/src/components/student/next/StudentNextAssignment.jsx
++++ b/src/components/student/next/StudentNextAssignment.jsx
+@@ -301,7 +301,7 @@ export default function StudentNextAssignment({
+                   <tbody>
+                     {rows.map((row) => (
+                       <tr key={row.role} data-next-section={row.role}>
+-                        <th scope="row" className="svn-title">{row.label}</th>
++                        <th scope="row" className="svn-title svn-nowrap">{row.label}</th>
+                         <td><NextChip chip={row.chip} /></td>
+                         <td className="svn-muted">{row.answeredText}</td>
+                         <td className="svn-num"><NextGrade grade={row.grade} hidden={hidden} /></td>
+diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
+index 0ddbe8bc3554ce064fe0c16f8bee9067dde2d76b..0e645769ea596d0594bcb48fd2b1b95ae6f65bf7 100644
+--- a/tests/browser/newStudentViewScreens.mjs
++++ b/tests/browser/newStudentViewScreens.mjs
+@@ -90,12 +90,16 @@ const measure = (page, { least }) => page.evaluate((smallest) => {
+     .map((element) => `${element.getAttribute('aria-label') || element.textContent || element.id} ${box(element).height.toFixed(0)}px`);
+   const dock = root.querySelector('.svn-dock');
+   const bar = document.querySelector('[data-student-frame-places="bar"]');
+-  return { small, sideways: document.documentElement.scrollWidth - window.innerWidth, dockGap: dock && bar ? Math.abs(box(dock).bottom - box(bar).top) : null, docked: Boolean(dock) };
++  // A section's name stays on one line: "Classwork" was cut in two inside the word (polish walk, row N96).
++  const lines = (element) => { const range = document.createRange(); range.selectNodeContents(element); return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size; };
++  const broken = [...root.querySelectorAll('[data-next-section] th.svn-title')].filter((element) => lines(element) > 1).map((element) => element.textContent);
++  return { small, broken, sideways: document.documentElement.scrollWidth - window.innerWidth, dockGap: dock && bar ? Math.abs(box(dock).bottom - box(bar).top) : null, docked: Boolean(dock) };
+ }, least);
+ 
+ const SIZES = [
+   { name: 'laptop', width: 1366, height: 768 },
+   { name: 'laptop-dark', width: 1366, height: 768, dark: true },
++  { name: 'small laptop', width: 1024, height: 768 },
+   { name: 'tablet', width: 800, height: 1100 },
+   { name: 'phone', width: 390, height: 844 },
+   { name: 'phone-dark', width: 390, height: 844, dark: true },
+@@ -115,6 +119,7 @@ const look = async (size) => {
+     const problems = [
+       Object.keys(counts).length ? `axe: ${JSON.stringify(counts)}` : '',
+       m.sideways > 0 ? `scrolls sideways by ${m.sideways}px` : '',
++      m.broken.length ? `on two lines: ${m.broken.join('; ')}` : '',
+       m.small.length ? `too small: ${m.small.join('; ')}` : '',
+       phone && screen === 'assignment' && !(m.docked && m.dockGap < 1) ? `the docked button is ${m.dockGap}px from the bar` : '',
+     ].filter(Boolean);
+-- 
+2.43.0
+

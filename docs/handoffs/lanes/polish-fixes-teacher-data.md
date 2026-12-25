@@ -2,6 +2,29 @@
 
 Newest first.
 
+## 2026-12-25, 20:27 UTC: SET F is joined, 17 files; its long runs have not finished
+
+**The lanes lead, 20:00 UTC:** "YOU ARE THE FINISHER OF A NEW SET F. The owner said yes to its merge (Q555, on the decisions page)." Parts: row 21 (twelve), row 23 (two), row 24 (two), row 26 (one). "Audit three reads it whole." 20:14 UTC: the new cuts of rows 24 and 26, both used here.
+
+**Base** `92c7fee40ce2` (the integrator's second joined set), tree `4332f4695177`. Full sha256, source and tree of every file are in each folder's README.
+
+| Form | Folder | End tree |
+| --- | --- | --- |
+| On the base | `slice-patches/set-f/` | `c5d8cfa666c82f4617c0413d8f36a37b364a794c` |
+| **After set B (set B goes first)** | `slice-patches/set-f-after-set-b/` | `fc6154ea2a12e7a815026b68c31bf9df79d3372d`, on set B's `e52967820af1` |
+
+- **No code clash.** Two files clashed with the base in one ledger record each: 9 (`courseRigor.js.json`) and 13 (`studentRecoveryModel.js.json`). Both sides' rows are kept.
+- **Where F meets B:** `TexasStandardsDashboard.jsx`, `StudentLearningProfileView.jsx`, `studentCaseReview.js`. The last two also in their ledger records, joined in the second folder. Rows 20 and 21 share no file.
+- **Ran, first form:** ledger 0 from the base in one step; order test 14 of 14 after each file; rebuilt from the files to the same tree; no test title of the base is gone (titles written as plain words; titles built by a loop were not compared).
+- **Ran, second form:** the same ledger and order test; 809 of 809 tests in 92 files.
+- **Queued or running, first form:** near tests (472 files), two builds and first load, 15 browser jobs with `polish-screens`, two emulator suites. **No browser job is planned on the second form.**
+- **Red on the base alone, by the lead's word, the integrator's to mend:** `answerKeyAnswersEveryQuestion`, `choiceBoxKeysAreOptions`.
+- **Waits for the Chromebook day lane's word** on its new step `secureSaveRetry` on this base.
+
+**Audit three on row 21, 18:53 UTC, in full:** "Row 21 on 3ddc815015ae, your twelve at 2396b85522: CONFIRMED, every tree yours, end tree d4c40b32c082, ledger 0 in one step, 342 of 342 tests with the new server package. Each patch has the lines I took before and applied without help, so nothing of the base's is lost. The browser jobs and the two emulator suites remain yours."
+
+**Row 21's browser jobs on `d4c40b32c082`:** asked 12; 11 ran and passed, no alarm; `polish-screens` was still running at this entry. Its emulator suites are not run there: they run on set F's end tree instead.
+
 ## 2026-12-25, 18:50 UTC: row 21 is cut again on the head of #1013, now twelve patches; the audit and the browser jobs are still to come
 
 **NOT READY YET.** Base `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, tree `5093e2820604` (the lanes lead, 18:40 UTC: "NEW BASE FOR EVERY CUT FROM NOW ON: the head of pull request #1013 ... until I write that it has merged"). By `git am`, in this order. **End tree `d4c40b32c0820ea8250b78d29b11b25db4a140ea`.** The bytes of the 18:16 table are for main `6542e0864870` and are replaced by these.
