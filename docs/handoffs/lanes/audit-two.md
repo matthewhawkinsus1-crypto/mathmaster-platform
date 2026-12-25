@@ -4,7 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
-| **On main:** top twenty, ALL-contacts-and-follow-ups `c3a7d2238201…` (O62, O63, O65, O76, O82 and four faults), tree `d14c2689fb9a` | **TAKE**, once the lane's jobs are green on that tree. It replaces every contact, follow-up and Gradebook cut before it. **What a teacher sees beyond the owner's lines is listed below** |
+| **On main `ec2d0ec5700a`:** top twenty, ALL-contacts-and-follow-ups, second cut `d0a27522bdd8…`, tree `24bcb9e65426` | **CONFIRMED: TAKE**, once the lane's jobs are green on that tree. The only cut to use; replaces `c3a7d2238201` |
 | **On main:** survey lane, PATH-BANK-REGRESSION-TOLERANCE `535ffcd67190…`, and its records join `34180721fdf1…` | **TAKE**, once the lane's jobs are green; the owner's yes is O10. The join only if it shares a pull request with the labels. Replaces `050909196cae` |
 | **On main:** question screen, QUESTION-SCREEN-SET-OF-FIFTEEN `72f8933fe1d6…`, tree `ce5ba0015f40` | **CONFIRMED: every part is as taken.** My TAKE on the set follows its browser run, which is going now |
 | **On main:** the LETTER pair, `7dcef7d59c60…` then `7dd52be29e40…`, tree `fc48cf5e9e0d` | **CONFIRMED: TAKE**, once the lane's jobs and emulator suites are in. The owner's yes to the rule is O9, 25 December |
@@ -163,6 +163,15 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## ALL-contacts-and-follow-ups, second cut: CONFIRMED
+
+**Covers:** branch `claude/lane-polish-top-twenty` at `0c8a40362`, the same file, sha256 `d0a27522bdd854f14cb121d484615e593f8320abdd92202e50a3cf4e3f2f95e4`, on main `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2`. My tree `24bcb9e654260209ca5d5c510057bfb04e98fd84`, the lane's.
+
+- **One app line differs from the cut I took,** and it is the small thing I asked for: the first answer now clears what the form was opened for only if that is still the follow-up it answered. One new test holds it; with the old line put back it is red. No reason or box moved, and the notes are the same.
+- Ledger 0; the follow-up tests with the order test 22 of 22. The list of what a teacher sees beyond the owner's lines stands as it was.
+
+**Verdict: CONFIRMED, TAKE.** My browser checks ran on the first cut and were not run again for this line. Not run: the lane's jobs, first load on this cut.
 
 ## ALL-contacts-and-follow-ups, one set on main: TAKE
 
