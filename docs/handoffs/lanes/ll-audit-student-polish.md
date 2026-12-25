@@ -4,6 +4,14 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 25 Dec 16:28 UTC: row 167's set of five, on main `bbd2fce5a9fd`: TAKE
+
+A, B, Bell Schedule, L, then the bar patch AFTER-B (`039301c24a2d`, the same change as the bar patch `e8004ab9cb40` I passed: code, tests, note, keys, boxes and reasons). End tree `22d5d217f3b9`, confirmed. The owner's yes to O20 (the bar) and O21 (L, not C) is on the lanes lead's board; C is dropped. This replaces "L or C once the owner says yes" below. It still needs the lane's browser jobs green on this tree, `polish-screens` among them.
+
+- **Ran:** ledger 0 at each step and from main over the five; order and own tests 59 of 59.
+- **Land the bar patch with L, not after it.** The lane saw, on a tablet held upright in the new student view, the bottom bar cover the last-try line after a graph, on main too; with the bar patch it is clear. That is the lane's result, not mine.
+- **Not run by me:** any browser on this tree, any full suite.
+
 ### 25 Dec 16:26 UTC: new cuts of both walk lanes, on main `bbd2fce5a9fd`: all TAKE
 
 The owner's yes is recorded on the lanes lead's board: group 14 (S12 to S15) for the student walk's 4, 5, 6 and 7; O86 for the zoom patch; O87 for the attendance patch. So the rows below that waited for him no longer do. Each set still needs its lane's CI jobs green on its end tree.
