@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| New student view, the landing set at `211d1858c`, in place of `30b5ff738`: file 31 changed, one browser check | 31 `823a5f91d497…`; 41 `c5a12a9c2002…`, 42 `9513e823c88f…`, 44 `325317d62510…` (line numbers only); the rest as before | main `c87620a6588f` | groups 2 to 4 `7c1c4cad8279`, 5 `53c989196f05`, 6 `a2f216469837`, 7 `e2ceac04a1f8`, 8 `21d494666e6e`, 9 `6895cfe80152`, all as the README | **My words of the round before stand on these trees; file 31's change: TAKE.** The two end trees differ in one file, `tests/browser/newStudentViewQuestion.mjs`, 5 lines added, so no program line differs. The changed check passes 4 of 4; with the heading focus taken out of the program its two heading rows are red and the two fallback rows stay green (hundred-and-nineteenth round) |
 | The second joined set, mended: `92c7fee40ce2..692792e8d1e6` (asked by the integrator) | head `692792e8d1e6` | the head I gave NOT YET, `92c7fee40ce2` | `d1b7a5b3fa03` (read here) | **TAKE: the fault is mended, and my NOT YET is lifted.** Two commits, 11 test files, no program line. The worksheet helper reads our own test lessons too. The one lowered floor, 812 to 802 parts with choices for a viewer, is my count exactly: 1,624 on set C alone, 1,604 now. The ten files: 75 pass and 9 fail before, 84 of 84 after. I had missed two of the nine red tests in my first run (hundred-and-eighteenth round) |
 | Live Challenge files 1 to 13 on the second joined set (lane at `ce17d5f62`) | 1 `444f871377a6`, 2 `a4b09980c6a6`, 3 `998af891bf09`, 4 `a079afd795d2`, 5 `b5ebaea716a2`, 6 `33479f0c04c0`, 7 `f1ceb84a925d`, 8 `208655baea42`, 9 `67c334803c71`, 10 `1c4b4ef28e46`, 11 `eb9889927008`, 12 `d02e7c593435`, 13 `470cb1043755` | the second set's head `92c7fee40ce2` (tree `4332f4695177`) | every tree as the lane's table; end `75f9d7295739` | **TAKEs stand for 1 to 7, 10, 11 and 12; 13 (tags with a name, "of the 4 who answered"): TAKE.** Only one test in file 2 differs from the cuts I held. Ledger 0 after each file and over all. Lint 0. Gzip first load, files 1 to 12 together: student Home +94, teacher Home +378, sign-in 0; file 13 adds 0. The base itself is NOT YET by my hundred-and-fifteenth round, for a fault that is not this lane's (hundred-and-seventeenth round) |
 | New student view, the landing set cut again (places lane at `30b5ff738`): 31 patches, groups 2 to 9 | every sha256 as the lane's README; new: 67 `2199082be251…`, 68 `e6dd6acc9d1a…`, `950-join.diff` `13f01749aa8b…` | main `c87620a6588f` | every tree as the README: group 2 to 4 `cc4a79aa62f9`, 5 `63292a93cef4`, 6 `5234a010926b`, 7 `2c7e64fac0d5`, 8 `93855fded529`, 9 `ecb54cbe2cd4` | **Groups 2 to 4: TAKE stands** (46 and 47 audit eight's). **67: TAKE. 68: TAKE, with a note: no check goes red if its rule comes back.** Groups 5 and 7 to 9: same lines as I took. Switched-off build identical to main (813 files) after group 4 and after group 9. Ledger 0 group by group, not from main after group 5 (hundred-and-sixteenth round) |
@@ -7569,6 +7570,30 @@ Every worksheet, answer key and printed-page test file: 130 of 130.
 **TAKE.** With this the joining of the second set has my word.
 
 **Not checked:** anything beyond this difference since round 115; the emulator; a browser; a full suite.
+
+## Hundred-and-nineteenth round, 25 December: the landing set at `211d1858c`, file 31's browser check
+
+Places lane at `211d1858c`, in place of `30b5ff738`, same main `c87620a6588f`. All 31 patches applied in
+order; every sha256 and tree is in the README as I found it. Ledger 0 for each group against the group
+before.
+
+**What changed.** The end tree of this cut and of the last differ in one file,
+`tests/browser/newStudentViewQuestion.mjs`, by 5 added lines. No program line differs, so the builds I
+compared in the round before stand. Files 41, 42 and 44 have the same added and removed lines; only line
+numbers moved.
+
+**File 31's check.** #1013 gives focus to the work's own heading when an example closes on work that takes
+no cursor. The row that expected Hint (laptop) or Tools (phone) now expects the heading. A new row takes
+the heading's mark off the page first and expects Hint or Tools, so the older fallback is still held.
+
+- Run here on the tree after group 4, `--only="an example closed"`: 4 of 4, laptop and phone.
+- With the heading taken out of `yourTurnFocus.js`: the two heading rows are red ("Hint", "Tools" got the
+  focus), the two fallback rows stay green. 2 of 4.
+
+**TAKE** for the change. My words of the round before stand for the rest: groups 2 to 4 TAKE, 67 TAKE, 68
+TAKE with its note.
+
+**Not checked:** the rest of the Question check (the lane: running); lint; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
