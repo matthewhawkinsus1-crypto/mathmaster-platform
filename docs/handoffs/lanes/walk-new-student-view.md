@@ -22,14 +22,15 @@ The owner's yes is to group 14, 16:23 UTC. **Where a patch does less than its li
 
 **Only patch 5's hash is new:** its ledger record joins #1005's for the same file. No line of its code or tests changed. The other six are byte for byte what the audit took.
 
-## Two more, from the second part of the walk. Not audited, each waits for the owner's yes
+## Three more, from the second part of the walk. Not audited, each waits for the owner's yes
 
 | Patch | Full sha256 | Tree, alone on the same base |
 | --- | --- | --- |
 | `10-EXIT-TICKET-NOT-ALL-1` | `ec9cc858a5540576a2ef8843fe5b965c4ba81f5ebc241af5dcfe25c0227523fe` | `4885dc0c79f8` |
 | `11-ENDPOINT-EXAMPLE-FITS` | `ef00e3b6f737dc8431d701e151d9495a789f499efa71eb84e40e0486e85fc2f0` | `f543e4d174c6` |
+| `12-KEYPAD-LABELS-WHOLE` | `3a795f7d8e92d61c2b7f43266d8dca56eba00dd23f790ddffae83e205500e642` | `78293b55f8bf` |
 
-With the seven: tree `ec9db60f166d`. Ledger exit 0 for each. First load by content with patch 10: sign-in 0, student Home and teacher Home 2 bytes fewer. Patch 11's file is not in the first load. **Patch 11 changes one expectation of main's:** `tests/platform/intervalNumberLineAdaptiveV6.test.mjs` asked for "Exact endpoint, e.g. -13/8" and asks for "Endpoint, e.g. -13/8". Main's own copy, run on the patch, is red at that one test and passes the other seven. Pictures, before and after: [10](walk-new-student-view/13-exit-ticket-one.jpg), [11](walk-new-student-view/14-endpoint-example.jpg).
+With the seven: tree `92943eb21a6f`. Ledger exit 0 for each. Patch 12: its own test, `switchLedger.test.mjs` and every keypad test, 108 of 108; first load unchanged. The other nearby platform tests of the three are still running. First load by content with patch 10: sign-in 0, student Home and teacher Home 2 bytes fewer. Patch 11's file is not in the first load. **Patch 11 changes one expectation of main's:** `tests/platform/intervalNumberLineAdaptiveV6.test.mjs` asked for "Exact endpoint, e.g. -13/8" and asks for "Endpoint, e.g. -13/8". Main's own copy, run on the patch, is red at that one test and passes the other seven. Pictures, before and after: [10](walk-new-student-view/13-exit-ticket-one.jpg), [11](walk-new-student-view/14-endpoint-example.jpg), [12](walk-new-student-view/15-keypad-labels.jpg) (before above, after below, larger text on).
 
 **WITHDRAWN: 3 and 8.**
 
@@ -44,7 +45,9 @@ With the seven: tree `ec9db60f166d`. Ledger exit 0 for each. First load by conte
 
 **The platform tests that read a changed file, on this tree, with #1013's new server package installed: 3,501 of 3,501.** The first run, without that package, had six reds, all in the built-in AI's tests. All six pass with it.
 
-**Not finished here, so nothing is ready:** the 16 other CI jobs that open the changed screens (asked 17 in all; at 19:16 UTC finished 2, passed 2, with `polish-screens` 3 of 17).
+**One red, 19:22 UTC: `pass3-live-challenge-shell`, scenario `phone-round` only.** "No slow-connection line while offline" for two players, then "End Round Now" was not found within 8 seconds. The run's other scenarios passed. Patch 5 changes this screen's results card, not the connection line. This lane was running two builds on the same machine at that minute (load 37, memory full). That is suspected as the cause and not proved: the whole job runs again with nothing beside it, and both results are kept here.
+
+**Not finished here, so nothing is ready:** the CI jobs that open the changed screens: asked 17; at 19:29 UTC finished 4, passed 3, failed 1.
 
 **The audit's word on this base (student polish audit, 25 December, 18:37 UTC, by message): its TAKE stands for all seven,** patch 5 as `cacc4c27eff6` among them. It gets the same tree, ledger 0, and 1,344 of 1,344 platform tests that name a changed file.
 
@@ -74,6 +77,7 @@ With the seven: tree `ec9db60f166d`. Ledger exit 0 for each. First load by conte
 
 5. **On a phone, the panel for an open exit ticket of one question says "Finish all 1 question before time runs out."** May it leave out the word "all"? Recommended: yes. (Patch 10)
 6. **On a phone, the number line's endpoint box shows its example cut to "Exact endpoint, e.g. -13".** May it read "Endpoint, e.g. -13/8", which fits? Recommended: yes. (Patch 11)
+7. **On an answer box's keypad, "f⁻¹(x)" is cut for every student, and "logₐ" and "move out →" for a student with larger text.** May the keys be laid out so that every label shows whole? No key, order or action changes. Recommended: yes. (Patch 12)
 
 ## How it was walked
 
@@ -84,7 +88,8 @@ With the seven: tree `ec9db60f166d`. Ledger exit 0 for each. First load by conte
 - **Opened in the preview:** Notes, References, the graphing calculator and the Scratchpad; Work View on a laptop only.
 - **As a student with supports turned on** (Kai Price, all six supports): Assignments on both sizes, a question on both, Hint and More on a laptop.
 - **Second part, on #1013's head with the seven on top, the same stand-ins:** the exit ticket start to finish at both sizes, Hint and "Try a similar one" on a phone, drawing on the Scratchpad and saving, and a Test with supports on (extra time, read aloud, translation, vocabulary, every part at once) at both sizes. A phone has no Work View button in the exit ticket or in Classwork question 3, the two looked at.
-- **Not walked yet:** a My Math Path session (the stand-ins hold no practice questions), a Live Challenge with supports on.
+- **A Live Challenge with supports on** (Kai Price: extra time, read aloud, larger text), lobby to the first round's locked answer, both sizes.
+- **Not walked yet:** a My Math Path session: the stand-ins hold no practice questions.
 
 ## Polish notes
 
@@ -115,4 +120,5 @@ With the seven: tree `ec9db60f166d`. Ledger exit 0 for each. First load by conte
 | A question that graphs an interval, phone | The box's example is cut: "Exact endpoint, e.g. -13", where it says "-13/8". [Picture](walk-new-student-view/14-endpoint-example.jpg). **Fixed, patch 11** | yes | student | `IntervalNumberLine.jsx:670` | Unit 4 Test, question 2 |
 | A Test, any typed or multiple-choice question | The Calculator button touches the bottom edge of the question's card | no | student | `CalculatorPanel.jsx:522` | Unit 4 Test |
 | A Test, the last question | "Review answers →" and "Review and submit" stand together | no | student | | Unit 4 Test |
+| Any answer box with the full keypad (a Live Challenge round, Algebra II) | "f⁻¹(x)" is cut for every student; "logₐ" and "move out →" too with larger text on. [Picture](walk-new-student-view/15-keypad-labels.jpg). **Fixed, patch 12** | yes | student | `MathInput.jsx:1059`, `MathToolMobileLayout.css:265` | Kai Price |
 | Question tools, More | It opens to one button, "Start question over", laid over the other tools | no | student | | Classwork 3 |
