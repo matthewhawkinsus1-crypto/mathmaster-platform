@@ -113,6 +113,15 @@ const lessonItem = (lesson, questionId) => compileAuthoringIntentV5(lesson).pack
 const withSpanishPrompt = (question, prompt) => ({ ...question, translations: { es: { prompt } } });
 
 const QUESTIONS = {
+  // A task whose last line is a fraction (tests/browser/readAloudTranslate.mjs):
+  // the Language tools under it keep clear of the denominator on a phone.
+  //   ?q=fractionTask
+  fractionTask: {
+    questionId: 'fraction-task',
+    type: 'multiAnswer',
+    prompt: 'Write 6/8 in lowest terms.',
+    answerFields: [{ id: 'f', label: 'Fraction', answer: '3/4' }],
+  },
   // SHOW THE STEP (SP-4, tests/browser/showTheStep.mjs): a part whose
   // checkpoint asks for one step in a tool before its answer box opens.
   //   ?q=stepPoints|stepMoves|stepPair|stepRows   &parts=1 opens one part at a time

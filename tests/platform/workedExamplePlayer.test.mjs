@@ -348,6 +348,12 @@ test('"Your turn" puts focus where the student can act: the answer, the next emp
   assert.equal(run({ focusFirst: () => false, nextEmpty: () => null, acceptsFocus: () => true }), 'hint-control');
   assert.equal(doc.activeElement, hint);
   assert.equal(run({ focusFirst: () => false, nextEmpty: () => empty, acceptsFocus: () => false }), 'hint-control');
+  // Work with nothing to type in (Graph a line, Step by step): its heading, before the Hint control.
+  const heading = element('heading');
+  const drawn = { contains: () => false, querySelector: (selector) => ({ '[data-work-heading]': heading, '[data-hint-control]': hint })[selector] || null };
+  assert.equal(focusAfterYourTurn(drawn, { doc, focusFirst: () => false, nextEmpty: () => null }), 'work-heading');
+  assert.equal(doc.activeElement, heading);
+  assert.equal(heading.tabIndex, -1, 'reached by the hand-over only, never a Tab stop');
   // The Work View Help drawer's copy: the Hint control is found in the page when the work has none.
   const bare = { contains: () => false, querySelector: () => null };
   assert.equal(focusAfterYourTurn(bare, { doc: { activeElement: null, querySelector: (selector) => (selector === '[data-hint-control]' ? hint : null) }, focusFirst: () => false, nextEmpty: () => null }), 'hint-control');

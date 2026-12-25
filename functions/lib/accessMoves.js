@@ -158,10 +158,22 @@ async function dueAccessMoves(db, { nowMs = Date.now(), limit = 200, walkDistric
 /**
  * One student's change of teacher made outside a batch: their roster fields and
  * their job, in one commit. `teacher` is the teacher those fields give them, null for nobody.
+ * `fields` as a function is given the row as it stands, read in the same transaction; the row it was given comes
+ * back, or null when there is none (and nothing is written).
  */
 async function commitRosterMove(db, studentRef, fields, { teacher, auth = null, storedRow = null } = {}) {
   if (teacher === undefined) throw new TypeError("commitRosterMove needs the teacher this move gives the student (null for nobody).");
   const stamp = await districtStampFor(auth);
+  if (typeof fields === "function") {
+    return db.runTransaction(async (transaction) => {
+      const snapshot = await transaction.get(studentRef);
+      if (!snapshot.exists) return null;
+      const before = snapshot.data() || {};
+      transaction.set(studentRef, stamp(studentRef, fields(before), { stored: snapshot }), { merge: true });
+      queueAccessMoves(transaction, db, [studentRef.id], { stamp, teacherOf: () => teacher });
+      return before;
+    });
+  }
   const batch = db.batch();
   batch.set(studentRef, stamp(studentRef, fields, { stored: storedRow }), { merge: true });
   queueAccessMoves(batch, db, [studentRef.id], { stamp, teacherOf: () => teacher });

@@ -13,6 +13,7 @@
 {"key":"4fb0db3b3588ebcf","at":"+2141","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 {"key":"6d6f6d5248be8450","at":"+367,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a teacher's one empty tracker"},
 {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+{"key":"739c7b36d60ee3b8","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
 {"key":"755b58c776a41ad8","at":"+4054","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 {"key":"8788803bf1aad485","at":"+3749","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
 {"key":"a18a093f97097426","at":"+4405","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
@@ -23,6 +24,7 @@
 {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
 {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 {"key":"de44c224b5fc7806","at":"+3788","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+{"key":"df3f1cfdde50353c","at":"+377,3","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
 {"key":"e22752fd9b2b9a03","at":"+3072","box":"a","what":"NEEDS THE OWNER'S YES. F23: the same empty tracker on every draw for a teacher, so a waiting screen is not redrawn without end; a student's is as it was"},
 {"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
 {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"}

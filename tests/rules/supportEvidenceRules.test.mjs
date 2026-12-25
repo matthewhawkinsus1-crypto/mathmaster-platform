@@ -9,7 +9,7 @@ import {
 
 import { buildRevisionDocument, normalizeSupportRevisionInput } from '../../functions/shared/supportProfileModel.mjs';
 import {
-  buildServiceLogEntry, buildStaffEvidenceEvent, buildStudentEvidenceEvent,
+  availabilityEventId, buildServiceLogEntry, buildStaffEvidenceEvent, buildStudentEvidenceEvent,
   engagementDocId, epochMinuteOf, utcDayOf,
 } from '../../functions/shared/supportEvidenceModel.mjs';
 
@@ -283,6 +283,18 @@ test('a student records what a reduced item count delivered, and gaps, with boun
   await assertFails(setDoc(doc(studentB(), 'grades/S_B/supportEvidence/rw-unentitled'), reduced({ studentId: 'S_B', classId: 'class-b', authorizedTeacherEmails: [TEACHER_B] }, { studentId: 'S_B', classId: 'class-b', assignedTeacherEmail: TEACHER_B })));
   // Staff records carry a note, never platform details.
   await assertFails(setDoc(doc(teacherA(), 'grades/S_A/supportEvidence/staff-details'), staffEvent({ details: { reason: 'staff cannot' } })));
+});
+
+test('a new record of larger text carries its version beside an older record, which stays as it was', async () => {
+  const at = (id) => doc(studentInclusion(), `grades/S_INC/supportEvidence/${id}`);
+  const event = { studentId: 'S_INC', supportId: 'large-text', eventType: 'provided' };
+  const id = { assignmentId: 'A1', profileRevisionId: 'r1', supportId: 'large-text', eventType: 'provided' };
+  const [older, newer] = [availabilityEventId(id), availabilityEventId({ ...id, variant: 'v2' })];
+  await assertSucceeds(setDoc(at(older), studentEvent({ studentId: 'S_INC' }, event)));
+  await assertFails(setDoc(at(older), studentEvent({ studentId: 'S_INC' }, { ...event, details: { algorithmVersion: 2 } })));
+  await assertSucceeds(setDoc(at(newer), studentEvent({ studentId: 'S_INC' }, { ...event, details: { algorithmVersion: 2 } })));
+  // A version outside its bound is refused.
+  await assertFails(setDoc(at('large-text-bad'), studentEvent({ studentId: 'S_INC', details: { algorithmVersion: 100 } }, event)));
 });
 
 test('evidence is immutable, a relaunch cannot duplicate it, and a student cannot read staff evidence', async () => {

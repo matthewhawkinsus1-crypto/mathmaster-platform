@@ -380,6 +380,8 @@ export const buildTeacherWorkflowFixture = ({ now = Date.now(), Timestamp, param
       lesson({ id: 'a-shared', title: 'Shared Lesson', classIds: ['c-alg1-p1', COLLEAGUE_CLASS.classId], releaseMs: now, dueMs: now + DAY, lateMs: now + 5 * DAY, instructionMs: now }),
     );
   }
+  // `&twoToday=1`: Algebra II Period 3 has a second lesson on the same day.
+  if (params?.get?.('twoToday') === '1') assignments.push({ ...assignments.find((entry) => entry.id === 'a-today'), id: 'a-today-2', title: '3×3 Systems: Planes & Elimination' });
   // `&fullClass=1` (sessionReadsProbe.mjs): Algebra II Period 3 at its real size.
   const fullClass = params?.get?.('fullClass') === '1';
   if (fullClass) assignments.push(...fullClassLessons({ lesson, now, mp1 }));

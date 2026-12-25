@@ -271,7 +271,6 @@ export default function StudentAssignmentsCenter({
         fontFamily: '"Segoe UI", sans-serif',
         background: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)',
         minHeight: '100vh', padding: '20px 14px 48px',
-        fontSize: supportPresentation.largeText ? '120%' : undefined,
       }}
     >
       <div style={{ maxWidth: 920, margin: '0 auto' }}>

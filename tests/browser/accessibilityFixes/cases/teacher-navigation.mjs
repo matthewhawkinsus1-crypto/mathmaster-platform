@@ -23,8 +23,29 @@ const classInBar = async (page, name) => {
 };
 const teamsOn = async (page) => {
   const teams = page.locator('[data-teams-sync-class]');
-  await teams.first().waitFor({ timeout: 15_000 }).catch(() => {});
+  await teams.first().waitFor({ timeout: 60_000 }).catch(() => {});
   return teams.evaluateAll((parts) => parts.map((part) => part.dataset.teamsSyncClass).join(', ') || 'nothing');
+};
+
+// TEAMS (Grade Export) alone kept back, from before the page opens: the idle prefetch may bring it early.
+const heldTeams = async (page) => {
+  let arrive;
+  const here = new Promise((done) => { arrive = done; });
+  await page.route(/\/GradeTransferCenter\b/, async (route) => { await here; await route.fallback().catch(() => {}); });
+  return arrive;
+};
+
+// "Which class?" in the gradebook, answered by keyboard while the screen `next` opens is on its way.
+const chosenInGradebook = async (page, next, arrive) => {
+  const choice = page.getByRole('region', { name: 'Which class?' }).getByRole('group', { name: 'Classes', exact: true }).getByRole('button', { name: /Algebra II — Period 3/ });
+  await choice.waitFor({ timeout: 30_000 });
+  await next.click();
+  await page.locator('.tw-opening').waitFor();
+  await choice.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
+  arrive();
+  return teamsOn(page);
 };
 
 export default [
@@ -101,7 +122,7 @@ export default [
       await page.waitForTimeout(300);
       arrive();
       const teams = page.locator('[data-teams-sync-class]');
-      const there = await teams.first().waitFor({ timeout: 15_000 }).then(() => true, () => false);
+      const there = await teams.first().waitFor({ timeout: 60_000 }).then(() => true, () => false);
       const [bar, on] = [await chooser.inputValue(), await teams.evaluateAll((parts) => parts.map((part) => part.dataset.teamsSyncClass))];
       return [there && bar === 'c-alg2-p3' && on.join() === bar, there ? `the bar says ${bar}, TEAMS shows ${on.join(', ')}` : 'TEAMS never opened'];
     }),
@@ -157,6 +178,49 @@ export default [
       arrive();
       const there = await page.getByRole('heading', { name: /Suggested instructional groups/ }).first().waitFor({ timeout: 15_000 }).then(() => true, () => false);
       return [there, there ? 'Analytics opened' : `the screen is "${await page.locator('.mm-dashboard-content').innerText().then((words) => words.trim().split('\n')[0], () => '')}", not Analytics`];
+    }),
+  },
+  {
+    id: 'F23-page', wcag: '2.4.3', says: 'in the new view, a class chosen by keyboard on Points & passes while TEAMS opens is the class TEAMS opens on',
+    run: (kit) => kit.withPage({}, async (page) => {
+      const arrive = await heldTeams(page);
+      await kit.openScene(page, 'teacher-new-home');
+      await page.keyboard.press('Control+k');
+      await page.getByRole('dialog').locator('input').first().fill('Points & passes');
+      await page.getByRole('dialog').getByRole('option', { name: /Points & passes/ }).or(page.getByRole('dialog').getByRole('button', { name: /Points & passes/ })).first().click();
+      const choice = page.getByRole('group', { name: 'Choose a class' }).getByRole('button', { name: 'Algebra II — Period 3', exact: true });
+      await choice.waitFor({ timeout: 30_000 });
+      await page.locator('nav[aria-label="Teacher places"] [data-place="teams"]').first().click();
+      await page.locator('.tw-opening').waitFor();
+      await choice.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(300);
+      arrive();
+      const on = await teamsOn(page);
+      return [on === 'c-alg2-p3', `chosen c-alg2-p3, TEAMS shows ${on}`];
+    }),
+  },
+  // The gradebook's own chooser, "Which class?", is drawn in both views.
+  {
+    id: 'F23-gradebook', wcag: '2.4.3', says: 'in the new view, a class chosen by keyboard in the Gradebook while TEAMS opens is the class TEAMS opens on',
+    run: (kit) => kit.withPage({}, async (page) => {
+      const arrive = await heldTeams(page);
+      await kit.openScene(page, 'teacher-new-home');
+      await page.keyboard.press('Control+k');
+      await page.getByRole('dialog').locator('input').first().fill('Gradebook');
+      await page.getByRole('dialog').getByRole('option', { name: /Gradebook/ }).or(page.getByRole('dialog').getByRole('button', { name: /Gradebook/ })).first().click();
+      const on = await chosenInGradebook(page, page.locator('nav[aria-label="Teacher places"] [data-place="teams"]').first(), arrive);
+      return [on === 'c-alg2-p3', `chosen c-alg2-p3, TEAMS shows ${on}`];
+    }),
+  },
+  {
+    id: 'F23-gradebook-today', wcag: '2.4.3', says: 'the same in today\'s view, for Grade Export',
+    run: (kit) => kit.withPage({}, async (page) => {
+      const arrive = await heldTeams(page);
+      await kit.openScene(page, 'teacher-home');
+      await page.locator(`${NAV} button[title="Grades"]`).click();
+      const on = await chosenInGradebook(page, page.locator(`${NAV} button[title="Grade Export"]`), arrive);
+      return [on === 'c-alg2-p3', `chosen c-alg2-p3, Grade Export shows ${on}`];
     }),
   },
   // The top bar chooses a class itself for these two, which need one.

@@ -32,7 +32,7 @@ import { createJoinRetry, isFinalJoinRefusal } from '../../platform/liveChalleng
 import { createFinalStandingsRepair } from '../../platform/liveChallenge/challengeFinalRepair.js';
 import { readFinalStandingsFromServer } from '../../platform/liveChallenge/challengeFinalStandingsRead.js';
 import { db } from '../../firebase.js';
-import { GrandPrixStyles, StudentFinalCard, StudentGuidance, StudentLobbyCard, StudentMatchRecap, StudentRoundResultsCard } from './ChallengeStudentShell.jsx';
+import { GrandPrixStyles, StudentFinalCard, StudentGuidance, StudentLobbyCard, StudentMatchRecap, StudentRoundResultsCard, takeLostFocus } from './ChallengeStudentShell.jsx';
 import { GP_RACE_CSS } from './grandPrixTheme.js';
 import { RoundSolutionPanel } from './ChallengeSolutionParts.jsx';
 import {
@@ -606,8 +606,27 @@ export function ChallengeRound({
     ? lockedAnswerLine({ waitingForGo, waitingForResume, noteHasFocus: lockNoteHasFocus })
     : null;
 
+  // WHAT A SCREEN READER IS TOLD OF THE ROUND, in one region that is on the page from the start: a region that arrives
+  // with its words already in it is not reliably read. The clock is said once, as the last ten seconds start (the graph
+  // games' useTimeAnnouncements), and not to a student who has answered.
+  const timeUpWords = !expired || answerRecorded ? '' : liveShell
+    ? (lockedLong ? 'Time is up. Still counting everyone’s answers — this can take up to a minute. Keep this screen open.' : 'Time is up! The results are coming.')
+    : 'Time is up. Wait for your teacher to start the next round.';
+  const resultWords = !result ? '' : result.isCorrect ? 'Correct!' : `${Number(result.scorePercent) || 0}% credit`;
+  const comebackWords = result?.comebackBonus > 0 ? `Comeback! You missed the last one and got this one. +${result.comebackBonus}` : '';
+  const secondChanceWords = result?.secondChance && result.recoveryPoints > 0 ? `Second chance — you got points back on this one. +${result.recoveryPoints}` : '';
+  const pointsWords = !result ? '' : perRoundScoring
+    // A championship strategy ranks the round first; the points above
+    // are round performance, and placement points arrive at round close.
+    ? `+${Number(result.pointsAwarded) || 0} round points · ${(Number(result.totalScore) || 0).toLocaleString()} championship points so far`
+    // Their own points only: no rank while the class is still
+    // answering (their place comes with the round's results).
+    : `+${Number(result.pointsAwarded) || 0} points · Total ${(Number(result.totalScore) || 0).toLocaleString()}`;
+  const spoken = resultWords ? [resultWords, comebackWords, secondChanceWords, pointsWords].filter(Boolean).join(' ') : timeUpWords || (urgent && !locked ? '10 seconds left' : '');
+
   return (
     <div style={{ display: 'grid', gap: 14 }}>
+      <p role="status" data-mm-round-spoken="" className="mm-visually-hidden">{spoken}</p>
       {/* The start lights' styles (grandPrixTheme.js): this round is also a
           teacher's dry run, which has no student page around it. */}
       <style>{GP_RACE_CSS}</style>
@@ -638,7 +657,7 @@ export function ChallengeRound({
                 type="button"
                 data-mm-read-aloud="1"
                 onClick={() => speakAloud(promptText)}
-                style={{ minHeight: 44, padding: '6px 14px', borderRadius: 999, border: '1px solid rgba(255,255,255,.45)', background: 'rgba(0,0,0,.2)', color: '#fff', fontWeight: 900, cursor: 'pointer' }}
+                style={{ '--mm-focus': '#fff', minHeight: 44, padding: '6px 14px', borderRadius: 999, border: '1px solid rgba(255,255,255,.45)', background: 'rgba(0,0,0,.2)', color: '#fff', fontWeight: 900, cursor: 'pointer' }}
               >
                 <span aria-hidden="true">🔊 </span>Read aloud
               </button>
@@ -771,32 +790,15 @@ export function ChallengeRound({
       {submitError && <div role="alert" style={{ padding: 11, borderRadius: 9, background: '#4a3708', color: '#ffe9a8', border: '1px solid #f9ab00' }}>{submitError}</div>}
       {pending && !result && <button type="button" onClick={retryPending}>Retry locked answer</button>}
       {!result && !pending && (answeredOnServer || alreadyRecorded) && <div aria-live="polite" style={{ padding: 12, borderRadius: 9, background: 'rgba(10,16,52,.88)', border: '1px solid rgba(53,227,255,.35)', color: '#dbe4ff', fontWeight: 900 }}>{liveShell ? 'Your answer for this round is recorded. The results show when the round ends.' : 'Your answer for this round is recorded. Wait for your teacher to start the next round.'}</div>}
-      {expired && !answerRecorded && <div aria-live="polite" style={{ padding: 15, borderRadius: 11, background: 'rgba(255,255,255,.08)', color: '#eef1f6', border: '1px solid rgba(255,255,255,.16)', fontWeight: 900 }}>{liveShell
-        ? (lockedLong ? 'Time is up. Still counting everyone’s answers — this can take up to a minute. Keep this screen open.' : 'Time is up! The results are coming.')
-        : 'Time is up. Wait for your teacher to start the next round.'}</div>}
+      {timeUpWords && <div ref={takeLostFocus} tabIndex={-1} style={{ padding: 15, borderRadius: 11, background: 'rgba(255,255,255,.08)', color: '#eef1f6', border: '1px solid rgba(255,255,255,.16)', fontWeight: 900 }}>{timeUpWords}</div>}
       {liveShell && result && !expired && <div aria-live="polite" data-mm-finished-early="1" style={{ padding: 12, borderRadius: 9, background: 'rgba(10,16,52,.88)', border: '1px solid rgba(53,227,255,.35)', color: '#dbe4ff', fontWeight: 900 }}>Round complete for you — waiting for the others. The results show when the round ends.</div>}
       {result && (
-        <section aria-live="polite" style={{ padding: 16, borderRadius: 12, background: result.isCorrect ? 'var(--mm-success-bg)' : 'var(--mm-warning-soft)', color: result.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-warning-text)', textAlign: 'left' }}>
-          <div style={{ fontSize: 'calc(22 * var(--mm-px))', fontWeight: 1000 }}>{result.isCorrect ? 'Correct!' : `${Number(result.scorePercent) || 0}% credit`}</div>
-          {result.comebackBonus > 0 && (
-            <div style={{ marginTop: 4, fontSize: 'calc(15 * var(--mm-px))', fontWeight: 900 }}>
-              Comeback! You missed the last one and got this one. +{result.comebackBonus}
-            </div>
-          )}
-          {result.secondChance && result.recoveryPoints > 0 && (
-            <div style={{ marginTop: 4, fontSize: 'calc(15 * var(--mm-px))', fontWeight: 900 }}>
-              Second chance — you got points back on this one. +{result.recoveryPoints}
-            </div>
-          )}
-          <div style={{ marginTop: 5, fontWeight: 800 }}>
-            {perRoundScoring
-              // A championship strategy ranks the round first; the points above
-              // are round performance, and placement points arrive at round close.
-              ? `+${Number(result.pointsAwarded) || 0} round points · ${(Number(result.totalScore) || 0).toLocaleString()} championship points so far`
-              // Their own points only: no rank while the class is still
-              // answering (their place comes with the round's results).
-              : `+${Number(result.pointsAwarded) || 0} points · Total ${(Number(result.totalScore) || 0).toLocaleString()}`}
-          </div>
+        <section style={{ padding: 16, borderRadius: 12, background: result.isCorrect ? 'var(--mm-success-bg)' : 'var(--mm-warning-soft)', color: result.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-warning-text)', textAlign: 'left' }}>
+          <div style={{ fontSize: 'calc(22 * var(--mm-px))', fontWeight: 1000 }}>{resultWords}</div>
+          {[comebackWords, secondChanceWords].filter(Boolean).map((words) => (
+            <div key={words} style={{ marginTop: 4, fontSize: 'calc(15 * var(--mm-px))', fontWeight: 900 }}>{words}</div>
+          ))}
+          <div style={{ marginTop: 5, fontWeight: 800 }}>{pointsWords}</div>
           {!result.secondChance && (result.speedBonus > 0 || result.streakBonus > 0) && <div style={{ marginTop: 4, fontSize: 'calc(13 * var(--mm-px))' }}>Accuracy base {Number(result.basePoints) || 0} · Speed +{Number(result.speedBonus) || 0} · Streak +{Number(result.streakBonus) || 0}</div>}
         </section>
       )}

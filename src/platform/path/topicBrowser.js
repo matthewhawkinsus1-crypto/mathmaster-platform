@@ -174,19 +174,19 @@ const buildSkill = ({ skillId, strand, strandNumber }, context) => {
 
 // A unit's place in the class's year, read from its skills' own timing — the
 // engine rows the map reads — never from a second clock.
-const unitStanding = (unit, skills) => {
+const unitStanding = (unit, skills, whose = 'Your') => {
   const timings = skills.map((skill) => skill.calendarTiming).filter(Boolean);
-  if (timings.includes('current') && !unit?.embedded) return 'Your class is working on this unit now';
+  if (timings.includes('current') && !unit?.embedded) return `${whose} class is working on this unit now`;
   if (unit?.embedded) return 'Taught throughout the year';
-  if (unit && !unit.scheduled) return 'Not on your class calendar yet';
+  if (unit && !unit.scheduled) return `Not on ${whose.toLowerCase()} class calendar yet`;
   // Between two topic windows of one unit the class has covered part of it and
   // has not reached the rest. That is neither "starts soon" nor "covered
   // earlier" (MP17, a verifier minor of push D).
   if (timings.includes('review') && timings.some((timing) => timing === 'upcoming' || timing === 'future')) {
-    return 'Your class is partway through this unit';
+    return `${whose} class is partway through this unit`;
   }
-  if (timings.includes('upcoming')) return 'Your class starts this unit soon';
-  if (timings.length && timings.every((timing) => timing === 'review')) return 'Your class covered this unit earlier';
+  if (timings.includes('upcoming')) return `${whose} class starts this unit soon`;
+  if (timings.length && timings.every((timing) => timing === 'review')) return `${whose} class covered this unit earlier`;
   if (timings.includes('future')) return 'Later in the course';
   return null;
 };
@@ -221,6 +221,8 @@ export const buildTopicBrowser = ({
   isCovered = null,
   groupBy = null,
   query = '',
+  // 'teacher' for a teacher reading the student's Path: "The class", not "Your class" (Q459).
+  audience = 'student',
 } = {}) => {
   const course = courseId || pathOptions?.courseId || null;
   if (!course) return null;
@@ -279,7 +281,7 @@ export const buildTopicBrowser = ({
       kind: shell.kind,
       number: shell.number,
       color: shell.color,
-      standing: shell.kind === TOPIC_GROUPING.UNIT ? unitStanding(shell.unit, members) : null,
+      standing: shell.kind === TOPIC_GROUPING.UNIT ? unitStanding(shell.unit, members, audience === 'teacher' ? 'The' : 'Your') : null,
       ...summarize(members),
       skills: visible,
     };

@@ -518,6 +518,7 @@
    "assignedTeacherEmail": "zzp.teacher@district.example.test",
    "assignmentActivity": {},
    "classId": "zzp-class-1",
+   "classJoinedAt": 1765400000000,
    "classPeriod": "3",
    "classworkGradesByAssignment": {},
    "createdAt": "h7d437eda61a207f50156",
@@ -528,6 +529,19 @@
    "gradesByAssignment": {},
    "lastName": "Vantress",
    "linkedEmail": "quillon.vantress@student.example.test",
+   "pastClasses": [
+    {
+     "classId": "zzp-class-0",
+     "from": null,
+     "to": 1765400000000
+    }
+   ],
+   "signInOff": [
+    {
+     "from": 1765300000000,
+     "to": 1765400000000
+    }
+   ],
    "profile": {},
    "sisStudentId": "990077311",
    "status": "active",

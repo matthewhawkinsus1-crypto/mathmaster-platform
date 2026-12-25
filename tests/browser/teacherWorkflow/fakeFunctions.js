@@ -1610,6 +1610,15 @@ const handlers = {
     harnessStore.update(`liveChallengeInvites/${studentId}`, { status: room.status === 'running' ? 'running' : 'joined' });
     return { roomId, joined: true, playerKey: invite.playerKey, rejoined };
   },
+  // A locked-in answer's grading: only the one a driver put on the room beforehand (`harnessGrading`). Scoring is the
+  // real callable's, so with none there the call fails as an undeployed function would.
+  submitLiveChallengeResponse: ({ roomId } = {}) => {
+    requireStudent();
+    const grading = harnessStore.get(`liveChallengeRooms/${String(roomId || '').trim()}`)?.harnessGrading;
+    if (grading) return grading;
+    harness.unimplementedCalls.push('submitLiveChallengeResponse');
+    throw unimplementedCallableError('submitLiveChallengeResponse');
+  },
   // The signed-in student's weekly Path completions (functions/index.js
   // getMyWeeklyPathCompletions): the shared completion rule
   // (weeklyPathCompletion.mjs) over the student's own pathSessions documents —

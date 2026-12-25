@@ -69,6 +69,11 @@ export const practiceHistoryCapNotice = ({ loaded = 0, limit = PRACTICE_HISTORY_
     : null
 );
 
+// The same notice to a teacher reading the student's history (Q459).
+export const practiceHistoryCapNoticeForTeacher = (limit = PRACTICE_HISTORY_EVENT_LIMIT) => (
+  `Showing the ${limit} most recent answers. Older answers still count toward mastery.`
+);
+
 const eventMillis = (value) => {
   if (value && typeof value.toMillis === 'function') return value.toMillis();
   if (value instanceof Date) return value.getTime();

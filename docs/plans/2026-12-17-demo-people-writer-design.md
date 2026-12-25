@@ -3,7 +3,7 @@
 **Date:** 2026-12-17. **By:** the demo-district-early lane, for the lead and the owner. **Status:** DESIGN ONLY. No code is written until the owner says yes. It is item 1 of section 2 of [the demo district before January](2026-12-17-demo-district-before-january.md) (called "the page" below).
 
 **On `main` (2026-12-19, the people-writer lane).** The tool was cut onto `main` from the spine with three differences, each because `main` lacks a spine-only piece:
-- a spare student's roster row has no `classJoinedAt`: `main`'s `createStudentAccount` does not write it (that field is F2, spine only);
+- a spare student's roster row has no `classJoinedAt`: `main`'s `createStudentAccount` does not write it (that field is F2, spine only; both write it now);
 - the shapes are pinned against what `setTeacherAccess`, `saveClass` and `createStudentAccount` really write, in the emulator (`tests/integration/demoPeopleWriter/demoPeopleShapes.test.mjs`), not through `realShapes.mjs` (spine only);
 - the way back is rehearsed on the emulators (`demoPeopleWayBack.test.mjs`; the operator steps: [the people writer and its way back](2026-12-19-people-writer-and-its-way-back.md)).
 

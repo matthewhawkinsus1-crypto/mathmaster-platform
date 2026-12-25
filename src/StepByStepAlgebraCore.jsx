@@ -2741,14 +2741,14 @@ export default function StepByStepAlgebra({
           PQ-025) — it sat on "Reset work" at 1366x768. */}
       <div className={embedded ? 'algebra-embedded-toolbar' : 'algebra-toolbar'} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: embedded ? '8px 12px' : '12px', flexWrap: 'wrap', marginBottom: embedded ? '8px' : '16px' }}>
         {embedded ? (
-          <div className="algebra-embedded-heading">
+          <div className="algebra-embedded-heading" role="heading" aria-level={2} data-work-heading="">
             {embeddedTitle ? <strong>{embeddedTitle}</strong> : null}
             <span>{objectiveLabel}</span>
           </div>
         ) : (
           <>
             {teacherView ? <div data-support-badge="" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '8px 12px', borderRadius: '999px', background: supportPolicy.level >= 4 ? 'var(--mm-primary-soft)' : 'var(--mm-accent-soft)', color: supportPolicy.level >= 4 ? 'var(--mm-primary-text)' : 'var(--mm-accent-text)', fontWeight: 'bold' }}>{`Support ${supportPolicy.level} · ${supportPolicy.label}`}</div> : null}
-            <div style={{ padding: '8px 12px', borderRadius: '999px', background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', fontWeight: 'bold' }}>{objectiveLabel}</div>
+            <div role="heading" aria-level={2} data-work-heading="" style={{ padding: '8px 12px', borderRadius: '999px', background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', fontWeight: 'bold' }}>{objectiveLabel}</div>
           </>
         )}
         {stepCreditPercent > 0 && (
