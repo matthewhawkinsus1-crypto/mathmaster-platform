@@ -1,4 +1,4 @@
-From 0eb7f64c8b10577236ad4037ab541f7a61518199 Mon Sep 17 00:00:00 2001
+From 64f6a05f65a9ba423480bc30407426ea7106ee02 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 22:25:43 +0000
 Subject: [PATCH] My Math Path does not say "none mastered" when it could not
@@ -22,9 +22,9 @@ Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
  .../student/MyMathPathTopicBrowser.jsx        | 15 +--
  .../student/StudentLearningPath.jsx           | 19 +++-
  src/platform/path/unreadMastery.js            | 25 +++++
- .../noDatabaseTextJourneys.mjs                | 27 +++++-
+ .../noDatabaseTextJourneys.mjs                | 34 ++++++-
  tests/platform/pathUnreadMastery.test.mjs     | 92 +++++++++++++++++++
- 13 files changed, 233 insertions(+), 21 deletions(-)
+ 13 files changed, 239 insertions(+), 22 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/path-unread-is-not-zero.md
  create mode 100644 docs/plans/switch-ledger/src/platform/path/unreadMastery.js.json
  create mode 100644 src/platform/path/unreadMastery.js
@@ -503,7 +503,7 @@ index 0000000000000000000000000000000000000000..9e5fc2c8a45758b3e7fa18723e2d1d5b
 +  ? { ...card, evidence: card.evidence.filter((item) => item?.text !== NOT_PRACTISED_YET) }
 +  : card);
 diff --git a/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs b/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
-index 77136f9fe15a73b863112354711aa3a425714cbb..983e2dd55948d71f149b9fd1aa5a09c9c7de720c 100644
+index 77136f9fe15a73b863112354711aa3a425714cbb..8dc0a5be92756a82cd311d0dddd2df04b28207e1 100644
 --- a/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
 @@ -4,7 +4,8 @@
@@ -516,7 +516,15 @@ index 77136f9fe15a73b863112354711aa3a425714cbb..983e2dd55948d71f149b9fd1aa5a09c9
  //
  // When the server refused to give a student's mastery record, My Math Path showed
  // the database's own words in a red box ("evaluation error at L1204:26"). Here:
-@@ -35,6 +36,7 @@ const open = async (page, name) => {
+@@ -28,13 +29,14 @@ const check = (ok, label, detail = '') => {
+   console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
+   if (!ok) failures.push(label);
+ };
+-const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: true }) : null);
+ const open = async (page, name) => {
+   const item = page.locator('nav, aside').getByRole('button', { name }).first();
+   if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
    await item.click();
  };
  
@@ -532,11 +540,11 @@ index 77136f9fe15a73b863112354711aa3a425714cbb..983e2dd55948d71f149b9fd1aa5a09c9
 -    await page.getByText(/Welcome, /).first().waitFor({ timeout: 60000 });
 +    await page.goto(`${PAGE}?reset=1&as=student&studentId=910001&questions=real${NEW_VIEW ? '&studentView=new' : ''}`, { waitUntil: 'domcontentloaded', timeout: 180000 });
 +    await page.getByText(/Welcome, /).or(page.locator('[data-student-frame-places]')).first().waitFor({ timeout: 60000 });
-+    if (NEW_VIEW) check(await page.locator('html[data-student-view="new"]').count() === 1, 'student: this is the new view');
++    if (NEW_VIEW) check(await page.locator('html[data-student-view="new"]').waitFor({ state: 'attached', timeout: 30000 }).then(() => true, () => false), 'student: this is the new view');
      await page.getByRole('link', { name: /My Math Path/ }).or(page.getByRole('button', { name: /My Math Path/ })).first().click();
    }
    const alert = page.getByRole('alert').filter({ hasText: /\S/ }).first();
-@@ -101,6 +104,24 @@ for (const who of ['teacher', 'student']) {
+@@ -101,6 +104,29 @@ for (const who of ['teacher', 'student']) {
    check(/Mastery data is unavailable\./.test(words), `${who}: the screen's own sentence is there`);
    await alert.scrollIntoViewIfNeeded().catch(() => {});
    await shot(page, `path-refused-${who}`);
@@ -545,12 +553,17 @@ index 77136f9fe15a73b863112354711aa3a425714cbb..983e2dd55948d71f149b9fd1aa5a09c9
 +  const zero = /\d+ of \d+\s+(?:skills )?mastered|\b\d+ mastered|Not Enough Evidence|haven.t practised this yet/i;
 +  const says = async () => (await page.locator('main').last().innerText());
 +  const noZero = async (where) => { const now = await says(); check(!zero.test(now), `${who}: ${where} does not say none are mastered`, (now.match(zero) || [''])[0]); };
++  // A student's page opens on the Path, a teacher's on the Mastery Overview.
++  const tab = (name) => page.getByRole('navigation', { name: 'My Math Path navigation' }).getByRole('button', { name, exact: true });
++  await tab('Path').click();
++  await page.getByRole('button', { name: 'Browse all topics', exact: true }).waitFor({ timeout: 15000 });
++  await shot(page, `path-tab-refused-${who}`);
 +  await noZero('the Path tab');
 +  await page.getByRole('button', { name: 'Browse all topics', exact: true }).click();
 +  await page.getByRole('heading', { name: /topics/i }).first().waitFor({ timeout: 15000 });
 +  await noZero('the list of topics');
-+  await page.getByRole('button', { name: 'Mastery Overview', exact: true }).click();
-+  await page.getByRole('heading', { name: who === 'teacher' ? /Harper/ : /Welcome back/ }).first().waitFor({ timeout: 15000 });
++  await tab('Mastery Overview').click();
++  await page.getByText(/skills, and what to work on next/).waitFor({ timeout: 15000 });
 +  check((await says()).includes(SENTENCE), `${who}: the Mastery Overview says why, in the same sentence`);
 +  check(await page.getByText(/What the colours mean|skills map/i).count() === 0, `${who}: the Mastery Overview draws no empty wheel and no key to one`);
 +  await noZero('the Mastery Overview');
