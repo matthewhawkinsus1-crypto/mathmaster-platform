@@ -1,12 +1,12 @@
 diff --git a/docs/plans/switch-ledger/notes/walk-question-editor-left.md b/docs/plans/switch-ledger/notes/walk-question-editor-left.md
 new file mode 100644
-index 000000000..da55ff16e
+index 000000000..f3a0a26fa
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/walk-question-editor-left.md
 @@ -0,0 +1,5 @@
 +# The question editor reads from the left
 +
-+Box **a**, for the owner's yes: a visible change, in both views. No words change. The title, the lines under it and the labels were centred, unlike the screens around them. A question card's row of buttons has one shape and a colour of its own behind it. They took the browser's grey, on which the red words in the light theme, and the blue and brown ones in the dark, were too faint for the contrast rule (WCAG 1.4.3). The red is the one the app keeps for words.
++Box **a**, for the owner's yes: a visible change, in both views. No words change. The title, the lines under it and the labels were centred, unlike the screens around them. A question card's row of buttons has one shape and a colour of its own behind it. They took the browser's grey, on which the red words in the light theme, and the blue and brown ones in the dark, were too faint for the contrast rule (WCAG 1.4.3). The red is the one the app keeps for words. An arrow that cannot be pressed stays pale, as before.
 +
 +Held by the `editorLeft` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/walk-tables-on-a-phone.md b/docs/plans/switch-ledger/notes/walk-tables-on-a-phone.md
@@ -24,7 +24,7 @@ index 000000000..7284dda5c
 +
 +Held by the `slides` and `setupFits` journeys in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
-index 928b93bb3..800cc556b 100644
+index 928b93bb3..29b346c6b 100644
 --- a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
 +++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
 @@ -1,17 +1,24 @@
@@ -36,7 +36,7 @@ index 928b93bb3..800cc556b 100644
  {"key":"337366abfe76be93","at":"+6","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
 +{"key":"3659f27cdbfe0d0f","at":"+668","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
 +{"key":"3ee8a2bb8c96ac53","at":"+819","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
-+{"key":"45beb11a6ba932d8","at":"+802,3","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
++{"key":"507e3c7f4e49803b","at":"+71,6","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
  {"key":"58f694a6d5520b61","at":"+693","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
  {"key":"699b6e77dbd308e2","at":"+711","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
  {"key":"795ecceada8f7454","at":"+488","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
@@ -45,11 +45,11 @@ index 928b93bb3..800cc556b 100644
  {"key":"9a3d19a2c3070142","at":"+329","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
 +{"key":"aad04ef7dc02445d","at":"+821","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
  {"key":"b78077f72b462d43","at":"+709","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
-+{"key":"bd0d4ad1360ce01c","at":"+71,4","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
  {"key":"bdebead9b9889926","at":"+31","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
  {"key":"be34d4eeafa02785","at":"+906","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
 +{"key":"c556b2f70d1cada4","at":"+808","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
  {"key":"cbe9d0ac10593ad0","at":"+695","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
++{"key":"ed80a2561dc65a66","at":"+804,3","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
  {"key":"f5eb98d29776918b","at":"+101,6","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
@@ -65,21 +65,23 @@ index fcd552f9d..29619b3d2 100644
  {"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"},
  {"key":"f23100766c8b0a53","at":"+427,2","box":"a","what":"For the owner's yes. New teacher view only: every screen reads from the left (notes/walk-reads-from-the-left.md)"}
 diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
-index e0050f440..5fcaf180d 100644
+index e0050f440..e1fceb34f 100644
 --- a/src/AssignmentQuestionEditorBase.jsx
 +++ b/src/AssignmentQuestionEditorBase.jsx
-@@ -68,6 +68,10 @@ const promptSummary = (question) => String(
+@@ -68,6 +68,12 @@ const promptSummary = (question) => String(
    question.prompt || question.scenario || question.title || question.mathDisplay?.value || 'No prompt supplied',
  ).replace(/\s+/g, ' ').trim();
  
 +// A question card's buttons. With no colour of its own behind it, a button takes the browser's grey, and in the dark
 +// theme its words could not be read on it.
 +const cardButton = { minHeight: 44, padding: '0 12px', background: 'var(--mm-surface)', color: 'var(--mm-text)', border: '1px solid var(--mm-border)', borderRadius: 8 };
++// One that cannot be pressed is pale, as the browser draws one left to itself.
++const cardButtonThatIs = (shut) => (shut ? { ...cardButton, opacity: 0.4 } : cardButton);
 +
  // The colours of a supersession notice, from the theme's semantic tokens so
  // it reads in dark mode too.
  const SUPERSESSION_TONES = Object.freeze({
-@@ -661,7 +665,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -661,7 +667,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
  
    return (
      <div role="presentation" style={{ position: 'fixed', inset: 0, zIndex: 15000, background: 'rgba(32,33,36,.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '18px' }}>
@@ -88,15 +90,15 @@ index e0050f440..5fcaf180d 100644
          <header style={{ padding: '20px 24px', borderBottom: '1px solid var(--mm-border-soft)', display: 'flex', justifyContent: 'space-between', gap: '16px', alignItems: 'center' }}>
            <div><h2 style={{ margin: 0 }}>Assignment Question Editor</h2><p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>{hasLiveProtection ? 'This assignment is live or has student history. Existing question IDs and indexes are protected. Safe live response-entry repairs are allowed; real rewrites are still blocked.' : 'No student records exist. Questions may be removed and reordered permanently.'}</p></div>
            <button type="button" onClick={onClose} style={{ padding: '9px 13px', borderRadius: '8px', border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', fontWeight: 800 }}>Close</button>
-@@ -795,25 +799,26 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -795,25 +801,26 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
                            Suggest ×{suggestedQuestionWeight(question)}
                          </button>
                        )}
 -                      <button type="button" onClick={() => moveQuestion(index, -1)} disabled={hasLiveProtection || !canMove(index, -1)} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move up'}>↑</button>
 -                      <button type="button" onClick={() => moveQuestion(index, 1)} disabled={hasLiveProtection || !canMove(index, 1)} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move down'}>↓</button>
 -                      <button type="button" onClick={() => duplicateQuestion(index)}>Duplicate</button>
-+                      <button type="button" onClick={() => moveQuestion(index, -1)} disabled={hasLiveProtection || !canMove(index, -1)} style={cardButton} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move up'}>↑</button>
-+                      <button type="button" onClick={() => moveQuestion(index, 1)} disabled={hasLiveProtection || !canMove(index, 1)} style={cardButton} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move down'}>↓</button>
++                      <button type="button" onClick={() => moveQuestion(index, -1)} disabled={hasLiveProtection || !canMove(index, -1)} style={cardButtonThatIs(hasLiveProtection || !canMove(index, -1))} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move up'}>↑</button>
++                      <button type="button" onClick={() => moveQuestion(index, 1)} disabled={hasLiveProtection || !canMove(index, 1)} style={cardButtonThatIs(hasLiveProtection || !canMove(index, 1))} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move down'}>↓</button>
 +                      <button type="button" onClick={() => duplicateQuestion(index)} style={cardButton}>Duplicate</button>
                        <button
                          type="button"
@@ -156,7 +158,7 @@ index 9517d9629..0eb9f3243 100644
  .tn-elsewhere {
    display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin: 0 0 12px; padding: 9px 12px; text-align: left;
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index aa56cd088..02b0df64c 100644
+index aa56cd088..1295ff729 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 @@ -121,6 +121,14 @@ const JOURNEYS = [
@@ -174,7 +176,7 @@ index aa56cd088..02b0df64c 100644
      const said = await page.getByText(/^Use this only for an assembly/).innerText();
      if (/\d{4}-\d{2}-\d{2}/.test(said) || !/for today only, \w+day, \w+ \d+\./.test(said)) throw new Error(`it says: ${said}`);
      await done('setup-fits');
-@@ -162,6 +170,51 @@ const JOURNEYS = [
+@@ -162,6 +170,60 @@ const JOURNEYS = [
      const chosen = await page.getByRole('combobox', { name: 'Simulation' }).evaluate((list) => list.selectedOptions[0].textContent);
      if (chosen !== 'A student who is ahead') throw new Error(`the list says ${chosen}`);
    }],
@@ -189,6 +191,15 @@ index aa56cd088..02b0df64c 100644
 +    await editor.getByRole('heading', { name: 'Assignment Question Editor' }).waitFor({ timeout: WAIT });
 +    const centred = await editor.evaluate((root) => [...root.querySelectorAll('h2, h3, h4, p, label, summary')].filter((node) => node.checkVisibility() && node.innerText.trim() && getComputedStyle(node).textAlign === 'center').map((node) => node.innerText.trim().slice(0, 40)));
 +    if (centred.length) throw new Error(`it centres ${JSON.stringify(centred)}`);
++    // An arrow that cannot be pressed (a lesson students have begun shuts them all) is paler than a button that can.
++    const paler = await editor.evaluate((root) => {
++      const ink = (node) => { const pen = document.createElement('canvas').getContext('2d'); const style = getComputedStyle(node); pen.fillStyle = style.color; pen.fillRect(0, 0, 1, 1); return pen.getImageData(0, 0, 1, 1).data[3] / 255 * Number(style.opacity); };
++      const buttons = [...root.querySelectorAll('button')];
++      const shut = buttons.filter((node) => /^[↑↓]$/.test(node.innerText.trim()) && node.disabled);
++      return { shut: shut.length, palest: Math.max(0, ...shut.map(ink)), live: ink(buttons.find((node) => node.innerText.trim() === 'Duplicate')) };
++    });
++    if (!paler.shut) throw new Error('no arrow was shut, so none was checked');
++    if (paler.palest > paler.live * 0.7) throw new Error(`a shut arrow is as strong as a live button: ${JSON.stringify(paler)}`);
 +    await done('editor-left');
 +  }],
 +  ['slides', 'on a phone a table that goes on past its edge is shaded there, until its end is reached', async (page, done) => {

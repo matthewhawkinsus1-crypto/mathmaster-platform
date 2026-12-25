@@ -2,6 +2,20 @@
 
 Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher view, made-up demo school only. Newest entry on top.
 
+## 2026-12-25 18:10 UTC: set 1 is READY ON MAIN; set 3 is cut again for audit one
+
+- **Set 1:** the lanes lead lists it as ready on `main` (its row 20). **Set 2:** waits for audit one and W3 to W6.
+- **Set 3, audit one: "not yet", one fault, and it was right.** In the question editor every button had been given its own colour, so an arrow that cannot be pressed looked like one that can. It is pale again, and `editorLeft` asks for it: with the paleness taken out it fails at both sizes. **The set 3 hashes in the entry below are void.**
+
+| Set 3, on sets 1 and 2 over `main` `6542e0864` (#1007) | sha256 |
+| --- | --- |
+| `set-3/WHOLE-SET-AFTER-SETS-1-AND-2.patch`, tree `3fbb6358afbc8a6b509841df58de5acce907f91e` | `447e5bef5509c4ba7a2fbdf2b0b94713e6817f91b5389c4f9ed12eb8c4021ab9` |
+| `8-TABLES-ON-A-PHONE.patch`, the same change as before | `32f63237de87a8f7761aa86c3ae5642b7f16dc1ac25c78560b2b2a42a49d95d0` |
+| `9-QUESTION-EDITOR-LEFT.patch` | `eaba0f5c059b831ebfb844789681a0eb1cfa7c19e4865e98bab54b7347af2950` |
+
+- **Ran:** `editorLeft`, light and dark, 1366 and 390: pass. 800 near tests, 0 fail. Ledger over the three sets exit 0, 42 hunks; `switchLedger.test.mjs` 14 pass. Build 0, first-load within baseline. The code joins with `EDITOR-TWO-TOGETHER` in either order.
+- **Running now:** `polish-screens` and `teacher-new-view` on that tree. The run on the old cut was stopped by me before it ended and counts for nothing.
+
 ## 2026-12-25 18:01 UTC: set 2 passed CI; set 3 is cut
 
 | What | sha256 |
