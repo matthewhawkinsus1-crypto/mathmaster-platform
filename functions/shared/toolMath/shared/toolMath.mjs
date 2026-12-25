@@ -217,4 +217,28 @@ export const matchesNumericAnswer = (value, expected, tolerance = 0.01) => {
   return Math.abs(parsed - Number(expected)) <= tolerance;
 };
 
+/*
+ * How far a typed decimal may be from a value: `ceiling`, or a twentieth of the
+ * value when that is less. A fixed 0.01 is wider than 5^-3 itself (0.008), so 0
+ * passed for it. An answer that IS zero keeps the ceiling, and so does what a
+ * logarithm and a subtraction leave where zero is meant (1e-13). A value that is
+ * known exactly, such as a power, passes zeroBelow = 0. The last factor is for
+ * the machine's rounding: 0.07 for 1/15 is exactly a twentieth off, and right.
+ */
+export const decimalTolerance = (expected, ceiling = 0.01, zeroBelow = 1e-9) => {
+  const size = Math.abs(Number(expected));
+  return size === 0 || size < zeroBelow ? ceiling : Math.min(ceiling, (size / 20) * (1 + 1e-9));
+};
+
+/*
+ * A number as a screen prints it: four places, or four significant figures when
+ * it is under 0.1. Four places would print 2^-14 as 0.0001 and 10^-6 as 0, and a
+ * student who copies the screen must be right under decimalTolerance.
+ */
+export const roundForScreen = (value) => {
+  const number = Number(value);
+  const size = Math.abs(number);
+  return size < 0.1 && size >= 1e-12 ? Number(number.toPrecision(4)) : round(number, 4);
+};
+
 export const isBlankAnswer = (value) => parseNumericAnswer(value) == null;

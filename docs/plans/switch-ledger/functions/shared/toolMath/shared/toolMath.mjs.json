@@ -1,0 +1,3 @@
+[
+{"key":"1578f13726ccc544","at":"+220,24","box":"d","what":"a decimal is right within 0.01 or a twentieth of the value, whichever is less, and exactly a twentieth off is right: 0 was right for 5^-3; exponentialLogBridgeSmallValues.test.mjs"}
+]
