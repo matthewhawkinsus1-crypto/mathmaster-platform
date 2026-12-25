@@ -3166,3 +3166,15 @@ Before stopping, the lead in charge writes a dated "State" section above this li
 
 ## Open pull requests that share files with this branch
 Check before finishing any step: `gh api "repos/<owner>/mathmaster-platform/pulls?state=open&per_page=100"`, then each PR's files. On 2026-12-10: #755 (`rewardsFunctions.js`, `latePassStore.mjs`; test-merge clean), #766 (`newViewScreens.jsx`, `teacherPlaces.js`).
+
+## State for whoever leads next (25 December 2026, 15:50 UTC)
+
+Written because the integrator's usage is nearly spent. If the owner names a new integrator lead, start here, then read `docs/handoffs/two-leads.md`, `docs/handoffs/priority-list.md` and the top twelve paragraphs of `docs/commercial/owner-decisions.md`.
+
+- **Live:** `2bd2bc82a`. **main:** `bbd2fce5a9fd`, tree `6af0a9685736`. Merged on 25 December, each tree-checked and recorded: #995, #997, #1000, #998, #1001, #999, #1002, #1004, #961.
+- **No release to the live project until the owner says the second practice purge's run is done.** The owner's terminal runs it on the scratch copy (prompt: `slice-patches/PRACTICE-PURGE-2-PROMPT.md` at `728cd6e16` on `claude/preview-new-student-view`). The plan passed; the run waits for, or follows, his typed yes in the terminal. After the run's report: ask him by number for the release of main's tip (main must be green; merge nothing while a release is pinned), then the live purge, then the district separation switches.
+- **Open pull requests:** #1006 (My Math Path's sentence stays; Q521; expected tree `0147c2c7e2c7`) merges when green. #1003 (draft; Q520) needs the teacher view lane's join on the main after #1006. #1005 (accessibility place 6; Q476, Q487, Q499) is red in four jobs; the accessibility lane is finding which are its own. Do not re-run before a diagnosis; one re-run at most.
+- **Owed by lanes, each with the owner's yes recorded:** row 688 wording A (Q519; teacher view lane); the empty-answer pair (Q522), seven tools (Q523) and systems workspace (Q524) from the blank-submit lane.
+- **The lanes lead** has a work order (last section of `priority-list.md`). Its finished work appears under "READY ON MAIN" on `docs/handoffs/lanes-lead.md` (branch `claude/lanes-lead`), and its questions for the owner on `docs/handoffs/lanes/owner-questions-digest.md` there.
+- **Before every merge:** the owner's yes by number on the decisions page; both pages of check runs green; `git merge-tree` tree computed first and compared after; test names counted on the merged result against main (none lost unless an audit accepted them); the patch's sha256 equals the audited one. Record each merge on the decisions page in the same push; run the doc tests first (640 pass).
+- **Landing order left:** `priority-list.md`, places 8 to 10, then lines 4 and 5.
