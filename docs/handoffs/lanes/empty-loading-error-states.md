@@ -2,26 +2,26 @@
 
 Branch `claude/lane-empty-loading-error-states`. Audit: audit one. What every screen of the new teacher view and the new student view says when there is nothing, when a read is slow, refused, or has no connection, and when a save fails. Newest entry on top.
 
-## 25 December 2026, 18:02 UTC: the settings guard, then the weekly goal, each cut alone to land first; four more on top. NOT READY yet: browser jobs running
+## 25 December 2026, 18:22 UTC: the settings guard is READY; the weekly goal right after it and four more on top are in their browser jobs
 
 **Audit one:** the guard: take, and first. Of the others it asked three things, all done here. The weekly goal is its own patch. A refused weekly goal, pacing or override goes back to the last value read or saved, also when two changes were on their way; a unit test and the journey hold it, and the unit test fails with the earlier code. Assignments that were not read (signed in with no connection, nothing kept) are said to be not read. The Edit Questions notice is `main`'s again (`repairCenterLegacyAssignment.test.mjs`). The guard's own bytes have not changed since the audit read them.
 
-Base: `main` `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2`. They apply in this order.
+Base: `main` `6542e086487e132ddb910dacb32ac95466f08306` (#1007 in; it touches no file of these patches, and all six apply unchanged). Cut on `ec2d0ec57`. They apply in this order.
 
 | Patch | sha256 | Tree after |
 | --- | --- | --- |
-| `slice-patches/SETTINGS-NOT-SAVED-OVER.patch` (the settings guard: detail with the owner. **Alone, first**) | `1a13690c45ffed7a0a53ca827329aac3533a89f849342a1f8f6de72365346893` | `b5ed3469bee23489cbd384036229c7711f570b45` |
-| `slice-patches/WEEKLY-GOAL-OF-ITS-CLASS.patch` (Weekly Path shows and saves the chosen class's own goal. **Alone, second**) | `eb77134d2569103d0b74926e014e74dcd10178512349317f2d38fc25d3407004` | `ea4a7a60b8a86521ed037d626cedd5a90c5b41d1` |
-| `slice-patches/NOT-READ-IS-NOT-NONE.patch` (teacher's screens) | `8fd382a338ad4780939ba3ec74835bc1a4ee25c4b6e95004940ab2c33bb927bb` | `8c8ee0c1f462edfbef992ff70d9968969a6b81e1` |
-| `slice-patches/STUDENT-NOT-READ-IS-NOT-NONE.patch` (student's screens, sign-in) | `fea1b79b3ba15e53f5b8e8de323142c6c12be2b210f013a75f5285b7fbf7d9d5` | `2b76db03936e5572d09f799e7c58d19b03c5819c` |
-| `slice-patches/REFUSED-SAVES-SAID-PLAINLY.patch` (refused saves, no connection) | `4b666d3a20b3350e105594467d75f9ef2fc5c6dd411daf56677e708fe5445dd1` | `452e4157d68e5720ca81c1dea43e688876b19261` |
-| `slice-patches/EMPTY-SCHOOL-SENTENCES.patch` (empty Library and Gradebook, assignments not read) | `a61769cd52ed0b7de6abfb787af8d63f5b5e07fc24df11537b6db9f64d2f2e86` | `95a497a971c19b5fc21a52e7171ee8a604ce63d2` |
+| `slice-patches/SETTINGS-NOT-SAVED-OVER.patch` (the settings guard: detail with the owner. **Alone, first**) | `1a13690c45ffed7a0a53ca827329aac3533a89f849342a1f8f6de72365346893` | `f13e9cb5ae44bd68cac6172ff53797dc75286420` |
+| `slice-patches/WEEKLY-GOAL-OF-ITS-CLASS.patch` (Weekly Path shows and saves the chosen class's own goal. **Alone, second**) | `eb77134d2569103d0b74926e014e74dcd10178512349317f2d38fc25d3407004` | `36d2c08251bfbf53d7592e0f1fd0f08a5384fdda` |
+| `slice-patches/NOT-READ-IS-NOT-NONE.patch` (teacher's screens) | `8fd382a338ad4780939ba3ec74835bc1a4ee25c4b6e95004940ab2c33bb927bb` | `98acce26dc718232d30f8792372fc90959eb6ffc` |
+| `slice-patches/STUDENT-NOT-READ-IS-NOT-NONE.patch` (student's screens, sign-in) | `fea1b79b3ba15e53f5b8e8de323142c6c12be2b210f013a75f5285b7fbf7d9d5` | `d53ebc4d1bf79a1d622bfa241d4f4b2f33cf8e1c` |
+| `slice-patches/REFUSED-SAVES-SAID-PLAINLY.patch` (refused saves, no connection) | `4b666d3a20b3350e105594467d75f9ef2fc5c6dd411daf56677e708fe5445dd1` | `3acaa59ffe6733b9a094864a0c8f404e226fbe34` |
+| `slice-patches/EMPTY-SCHOOL-SENTENCES.patch` (empty Library and Gradebook, assignments not read) | `a61769cd52ed0b7de6abfb787af8d63f5b5e07fc24df11537b6db9f64d2f2e86` | `d11f62adf508b2cfb069531edb44782dc354bfe8` |
 
 **What ran:** the six applied in order on `main`'s tip give exactly those trees. Switch ledger over the whole set in one step: exit 0, 46 hunks in 9 files for the guard alone, 51 in 10 with the weekly goal, 344 in 76 for all six, none unexplained; `switchLedger.test.mjs` 14 of 14. Lint 0. Theme colours audit passed. The new browser journeys `savesRefused` and `presenceUnread` passed at 1366 and 390. The new unit tests of the first four patches, 16 of them, are all red on `main`.
 
 **First load, `npm run budget:exact`, `main` then the end tree of the first four:** sign-in 134.0, 134.2 KB; student Home 649.8, 650.8 KB; teacher Home 763.6, 766.2 KB. Within the baseline.
 
-**The guard's tree:** near platform tests, 765 files, none failed. **Still running or owed:** `polish-screens` and `teacher-new-view` on the guard's tree, then on the weekly goal's; the near tests and seven browser jobs on the whole set; the audit's word on the weekly goal and on the last four.
+**The guard, READY.** On its tree over `ec2d0ec57` (`b5ed3469b`): near platform tests 7,679 of 7,679; CI's `polish-screens` 54 commands and `teacher-new-view` 3, all exit 0, no alarm. Audit one: take, and first. On its tree over `6542e0864`: ledger exit 0, `switchLedger` and three more files 32 of 32, the journey `settingsUnread` at 1366 and 390; the two browser jobs were not run again there. It waits for the owner's answer to E4. **The weekly goal:** near tests 3,105 of 3,105 over `ec2d0ec57`. **Still running or owed:** `polish-screens` and `teacher-new-view` on the weekly goal's tree over `6542e0864` (the guard is in it); the near tests and seven browser jobs on the whole set; the audit's word on the weekly goal and the last four.
 
 **One check edited (named up front):** `tests/platform/teamsSyncPanel.test.mjs` line 121. Old: `ready={stateLoaded}`. New: `ready={stateLoaded && recordsRead}`. Stricter: nothing is sent to TEAMS before the students' grades are read, as well as the export history. `main`'s own copy of that check is red on the patched app at that one line.
 
