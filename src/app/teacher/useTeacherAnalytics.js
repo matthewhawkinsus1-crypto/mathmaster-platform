@@ -93,7 +93,7 @@ export function useTeacherAnalytics(
   const queueDayStart = useMemo(() => new Date(now).setHours(0, 0, 0, 0), [Math.floor(now / 3_600_000)]);
 
   const needsAttentionQueue = useMemo(() => {
-    if (!teacherKit || !['home', 'classesWorkspace'].includes(teacherTab)) return [];
+    if (!teacherKit || !['home', 'classesWorkspace', 'actionCenter'].includes(teacherTab)) return [];
     // What the queue is built from is worked out in the kit (./needsAttentionInputs.js).
     return teacherKit.buildNeedsAttentionQueue({
       ...teacherKit.needsAttentionInputs({

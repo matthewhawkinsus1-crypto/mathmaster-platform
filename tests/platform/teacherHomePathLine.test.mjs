@@ -139,3 +139,9 @@ test('small groups: "not checked" where grades were not read, "none" only where 
   assert.doesNotMatch(said(false), /No repeated academic pattern/);
   assert.match(said(true), /No repeated academic pattern is large enough/);
 });
+
+test('Grading → To review builds the list its small groups are made from; a tab that draws neither does not', async () => {
+  const teacherLearningProfiles = { s1: {}, s2: {} };
+  assert.equal(behind(await queueOnHome({ teacherTab: 'actionCenter', teacherLearningProfiles })).length, 2);
+  assert.deepEqual(await queueOnHome({ teacherTab: 'assignments', teacherLearningProfiles }), []);
+});
