@@ -2,6 +2,43 @@
 
 Branch `claude/lane-walk-coordinator-admin`. A walk of `main` as an instructional coordinator and as a school administrator from another district, at 1366 x 768 and 390 x 844. Audit: audit one.
 
+## 25 December 2026, 16:03 UTC: three cut again; this table replaces the two below
+
+All six on `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`, all OWNER-GATED, none ready: the audit has not read them and the browser jobs are running.
+
+| Patch, in `slice-patches/` | sha256 | Tree after, alone on that main | Since the tables below |
+| --- | --- | --- | --- |
+| `CASE-REVIEW-READS-CLEAR.patch` | `8d1a5702df5fe65c44e326128ed5306d888bbc8bc783d2939cf8b09557ab7576` | `4fd985b3e06f` | unchanged |
+| `READINESS-BASELINE-SAID-ONCE.patch` | `18c1416ed6c2a35498b715a5e73c3e827ec431614288aadfa8a7a63d763f8b82` | `960ba420e83a` | **cut again** |
+| `MASTERY-BAND-NEEDS-WORK.patch` | `b73f583be1a5fffacd12c5477c6c197db6f01b5b8f789f98d63e3d4c0aa4a3a9` | `d41b9b9fc187` | **cut again** |
+| `TEACHER-ACCOUNTS-FIRST.patch` | `10546a471db6033736c35d6229727cde8ad33b7a46b4ff3b48e707b73890af0b` | `a49949adc12b` | unchanged |
+| `ADMINISTRATION-READS-LEFT.patch` | `344940ed6970aa9ede5dc724161fa1a35ced735b5336720c480ad70d69a3f8e9` | `7aa7a36c15df` | **cut again** |
+| `REPORT-EMPTY-WORDS.patch` | `6775a5d517e47f2706a81361324ffd72a4185b29e6c67aea008ff7bf8a981dd9` | `c649528d79aa` | unchanged |
+
+The six together: tree `8ccdea525591`.
+
+- **`READINESS-BASELINE-SAID-ONCE`** no longer touches `instructionalGroups.js`, which the teacher data lane holds. The words beside each name are now "0 of 12 pieces of classifying evidence so far."
+- **`MASTERY-BAND-NEEDS-WORK`** has its lines moved so that they meet nobody's, and one fault more: in the new view no button on Mastery looked chosen (row 18). That adds two lines to `src/components/teacher/next/teacherNext.css`. The same rule covers Tests, where I have not looked at it.
+- **`ADMINISTRATION-READS-LEFT`**: my first cut did not cure the broken address. The picture showed it; my test had passed. The address now breaks after its "@".
+
+**Landing order, for the lanes lead.** Nothing here is held by another lane, so nothing is dropped.
+
+| Tried with `git apply` | Result |
+| --- | --- |
+| `MASTERY-BAND-NEEDS-WORK` after, and before, the accessibility lane's 03, 05 and 06 and the teacher data lane's `TEACHER-SCREEN-WORDS` | code and tests apply both ways. **The ledger record does not**: it is cut again last, records only, once those are on `main` |
+| `READINESS-BASELINE-SAID-ONCE` after `NOT-ENOUGH-WORK-YET-WORDS` and `TEACHER-SCREEN-WORDS` | applies whole (tried on the cut above) |
+| `CASE-REVIEW-READS-CLEAR` after `CASE-REVIEW-WORDS` | applies whole |
+
+| What ran | Result |
+| --- | --- |
+| Each patch's own test, with and without the fix | passes with, fails without: 5, 1, 2, 1, 3 and 2 tests |
+| Platform tests that name a changed screen or file, on the six | 1,118 pass, 0 fail |
+| Switch ledger from `main` over the six, one step | exit 0; `switchLedger.test.mjs` 14 of 14 |
+| `npm run lint`; `npm run audit:theme-colors` | exit 0; passed |
+| Seen on a screen, both sizes, on the six | Readiness, Mastery, CCMR Readiness, Administration's heading, classes and coverage page. **Not seen:** Marking periods with everything filed |
+| CI's browser jobs on the six: `polish-screens`, `teacher-case-review`, `district-id`, `teacher-new-view`, the teacher accessibility and large text jobs | **running**. Two earlier runs were stopped by me when the tree changed; they do not count |
+| CI's other browser jobs; first-load bytes; the full platform suite; `tests/tools` | **not run** |
+
 ## 25 December 2026, 15:53 UTC: two more patches cut; not yet seen on a screen
 
 Cut on `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`, OWNER-GATED, waiting for the audit. The rig is busy with the first four, so neither has been opened in a browser and no browser job has run on them.
@@ -22,7 +59,7 @@ Cut on `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`, OWNER-GATED, waiting f
 - My first cut of `ADMINISTRATION-READS-LEFT` took out a sentence that `pathCoverageArchitectureV2.test.mjs` protects. The sentence is back and the test is untouched.
 - The switch ledger over all six in one step: **not run yet**.
 
-5. **Administration: may its heading line up, and the coverage page explain itself in plain words?** I recommend yes.
+5. **Administration: may its heading line up, and the coverage page explain itself in plain words?** I recommend yes. ([picture](walk-coordinator-admin/08-coverage-before-after.jpg))
 6. **CCMR Readiness and Marking periods: may an empty list say what is true of it?** For example, "Every assignment is in a marking period." I recommend yes.
 
 ## 25 December 2026, 15:50 UTC: four patches cut, waiting for the audit; CI's browser jobs are running
@@ -85,3 +122,4 @@ No existing test or check was edited.
 | 15. Case review, Supports, a student with no support | "No support profile is recorded in MathMaster for this period." twice, one under the other. The file is in open pull request #1005, so it waits | no | teacher, visitor | `src/components/teacher/caseReview/CaseSupportTab.jsx` | Morgan Garza |
 | 16. Setup, Schedule | The page title and the bell schedule are centered over tables that start at the left; "Period 1" is centered under a heading at the left | no | teacher, administrator, visitor | not looked up | demo school |
 | 17. Grading, Readiness, the cards | "n=0 evidence-qualified" (row 154, held in part by another lane) | yes | teacher, administrator, visitor | `src/components/analytics/DistrictAnalyticsView.jsx` | demo school |
+| 18. New teacher view, Grading, Mastery | None of the six view buttons looks chosen, so nothing says which report is open. [Picture](walk-coordinator-admin/09-mastery-chosen-before-after.jpg). **Fixed in `MASTERY-BAND-NEEDS-WORK`** | yes | teacher, administrator, visitor | `src/components/teacher/next/teacherNext.css:439` | demo school |

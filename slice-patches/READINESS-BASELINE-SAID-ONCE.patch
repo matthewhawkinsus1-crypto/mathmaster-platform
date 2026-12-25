@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/readiness-baseline-said-once.md b/docs/plans/switch-ledger/notes/readiness-baseline-said-once.md
 new file mode 100644
-index 000000000..e8f6fb0d2
+index 000000000..6acd67d8f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/readiness-baseline-said-once.md
 @@ -0,0 +1,7 @@
@@ -8,49 +8,43 @@ index 000000000..e8f6fb0d2
 +
 +Box **a**, a visible change with no switch. New. For the owner's yes.
 +
-+Grading, Readiness, "Establishing baseline" printed the same sentence under every student, in one narrow column: 51 times and 6,518 pixels in the made-up school. The sentence is said once at the top, and the names go across the page, each with "0 of 12 pieces of evidence". 1,833 pixels.
++Grading, Readiness, "Establishing baseline" printed the same sentence under every student, in one narrow column: 51 times and 6,518 pixels in the made-up school. The sentence is said once at the top, and the names go across the page, each with "0 of 12 pieces of classifying evidence so far.". 1,833 pixels.
 +
 +Who is in which group does not change, and the other four groups are as they were. Held by `tests/platform/readinessBaselineSaidOnce.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json b/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
-index 687fbbb34..a3673fd10 100644
+index 687fbbb34..fc9ff4c50 100644
 --- a/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
 @@ -1,5 +1,11 @@
  [
-+{"key":"110faf4ffb28e6ab","at":"+84,2","box":"a","what":"Readiness says once why nobody in the baseline group is placed, names across the page; for the owner's yes (notes/readiness-baseline-said-once.md)"},
-+{"key":"298581fd8ef04b88","at":"+4","box":"a","what":"Readiness says once why nobody in the baseline group is placed, names across the page; for the owner's yes (notes/readiness-baseline-said-once.md)"},
++{"key":"110faf4ffb28e6ab","at":"+90,2","box":"a","what":"Readiness says once why nobody in the baseline group is placed, names across the page; for the owner's yes (notes/readiness-baseline-said-once.md)"},
  {"key":"39e231c7309aaa2c","at":"+59,6","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"},
-+{"key":"64762fc3e40f0812","at":"+104","box":"a","what":"Readiness says once why nobody in the baseline group is placed, names across the page; for the owner's yes (notes/readiness-baseline-said-once.md)"},
-+{"key":"6f3f84776230230b","at":"+94","box":"a","what":"Readiness says once why nobody in the baseline group is placed, names across the page; for the owner's yes (notes/readiness-baseline-said-once.md)"},
-+{"key":"864a77b829c3e0a5","at":"+92","box":"a","what":"Readiness says once why nobody in the baseline group is placed, names across the page; for the owner's yes (notes/readiness-baseline-said-once.md)"},
++{"key":"6f3f84776230230b","at":"+100","box":"a","what":"Readiness says once why nobody in the baseline group is placed, names across the page; for the owner's yes (notes/readiness-baseline-said-once.md)"},
++{"key":"7957e2a2d399d84a","at":"+110","box":"a","what":"Readiness says once why nobody in the baseline group is placed, names across the page; for the owner's yes (notes/readiness-baseline-said-once.md)"},
++{"key":"86ff9e2944756610","at":"+36,6","box":"a","what":"Readiness says once why nobody in the baseline group is placed, names across the page; for the owner's yes (notes/readiness-baseline-said-once.md)"},
++{"key":"b075646b5d9e1a86","at":"+98","box":"a","what":"Readiness says once why nobody in the baseline group is placed, names across the page; for the owner's yes (notes/readiness-baseline-said-once.md)"},
  {"key":"b0b99f2f2dfd385f","at":"+71,2","box":"a","what":"Polish groups 1 to 4, joined with the lines the queue changed; the words and looks are each group's own (approved 23 December 2026)"},
-+{"key":"c222f59b9633605d","at":"+87","box":"a","what":"Readiness says once why nobody in the baseline group is placed, names across the page; for the owner's yes (notes/readiness-baseline-said-once.md)"},
++{"key":"c222f59b9633605d","at":"+93","box":"a","what":"Readiness says once why nobody in the baseline group is placed, names across the page; for the owner's yes (notes/readiness-baseline-said-once.md)"},
  {"key":"e3248c526a0fbd84","at":"+66","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
  ]
-diff --git a/docs/plans/switch-ledger/src/platform/teacher/instructionalGroups.js.json b/docs/plans/switch-ledger/src/platform/teacher/instructionalGroups.js.json
-new file mode 100644
-index 000000000..7aff50b8e
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/platform/teacher/instructionalGroups.js.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"6fa9a2f6eae6927b","at":"+91,2","box":"a","what":"Readiness says once why nobody in the baseline group is placed, names across the page; for the owner's yes (notes/readiness-baseline-said-once.md)"},
-+{"key":"886c6fe88d78a907","at":"+68,3","box":"a","what":"Readiness says once why nobody in the baseline group is placed, names across the page; for the owner's yes (notes/readiness-baseline-said-once.md)"}
-+]
 diff --git a/src/components/analytics/TeacherAnalyticsDashboard.jsx b/src/components/analytics/TeacherAnalyticsDashboard.jsx
-index 49991d67e..1504f1403 100644
+index 49991d67e..14f03a14a 100644
 --- a/src/components/analytics/TeacherAnalyticsDashboard.jsx
 +++ b/src/components/analytics/TeacherAnalyticsDashboard.jsx
-@@ -1,7 +1,7 @@
- import React, { useMemo } from 'react';
- import DistrictAnalyticsView from './DistrictAnalyticsView.jsx';
- import { calculateMultiStakeholderAnalytics, USER_ROLES } from '../../platform/analytics/multiStakeholderAnalytics.js';
--import { buildInstructionalGroups, GROUP } from '../../platform/teacher/instructionalGroups.js';
-+import { BASELINE_NOT_PLACED, buildInstructionalGroups, GROUP } from '../../platform/teacher/instructionalGroups.js';
- import StudentNameLink from '../common/StudentNameLink.jsx';
- import { formatStudentName } from '../../platform/studentName.js';
+@@ -33,6 +33,12 @@ const TONE = {
+   [GROUP.BASELINE]: { background: 'var(--mm-surface-control)', accent: 'var(--mm-text-muted)' },
+ };
  
-@@ -81,15 +81,17 @@ export const TeacherAnalyticsDashboard = ({
++// A baseline student's reason is how far they are, then why nobody there is placed: the second is one sentence for all.
++const partsOfReason = (reason) => {
++  const end = String(reason).indexOf('. ') + 1;
++  return end > 0 ? { progress: reason.slice(0, end), notPlaced: reason.slice(end + 1) } : { progress: reason, notPlaced: '' };
++};
++
+ export const TeacherAnalyticsDashboard = ({
+   students = [],
+   masteryProfilesByStudentId = {},
+@@ -81,15 +87,17 @@ export const TeacherAnalyticsDashboard = ({
        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 14 }}>
          {groups.map(({ group, label, purpose, students: members }) => {
            const tone = TONE[group] || TONE[GROUP.BASELINE];
@@ -64,68 +58,50 @@ index 49991d67e..1504f1403 100644
                  <span style={{ fontWeight: 900, color: tone.accent }}>{members.length}</span>
                </div>
 -              <p style={{ margin: '6px 0 12px', fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text)', lineHeight: 1.45 }}>{purpose}</p>
-+              <p style={{ margin: '6px 0 12px', fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text)', lineHeight: 1.45 }}>{purpose}{waiting ? ` ${BASELINE_NOT_PLACED}` : ''}</p>
++              <p style={{ margin: '6px 0 12px', fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text)', lineHeight: 1.45 }}>{purpose}{waiting ? ` ${partsOfReason(members[0].reason).notPlaced}` : ''}</p>
  
 -              <div style={{ display: 'grid', gap: 7 }}>
 +              <div style={{ display: 'grid', gap: 7, ...(waiting ? { gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 190px), 1fr))' } : {}) }}>
                  {members.map((member) => (
                    <div key={member.studentId} style={{ background: 'var(--mm-surface-glass)', padding: '9px 10px', borderRadius: 8 }}>
                      <StudentNameLink
-@@ -99,7 +101,7 @@ export const TeacherAnalyticsDashboard = ({
+@@ -99,7 +107,7 @@ export const TeacherAnalyticsDashboard = ({
                        onOpen={onOpenStudent}
                        style={{ fontSize: 'calc(13.5 * var(--mm-px))' }}
                      />
 -                    <div style={{ marginTop: 3, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>{member.reason}</div>
-+                    <div style={{ marginTop: 3, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>{waiting ? member.progress : member.reason}</div>
++                    <div style={{ marginTop: 3, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>{waiting ? partsOfReason(member.reason).progress : member.reason}</div>
                    </div>
                  ))}
                  {!members.length && (
-diff --git a/src/platform/teacher/instructionalGroups.js b/src/platform/teacher/instructionalGroups.js
-index f4ab04591..e39c28b89 100644
---- a/src/platform/teacher/instructionalGroups.js
-+++ b/src/platform/teacher/instructionalGroups.js
-@@ -65,6 +65,9 @@ export const GROUP_PURPOSE = Object.freeze({
-   [GROUP.EXTENSION]: 'Working above the course expectation with reasoning evidence behind it. Depth, not acceleration past their peers.',
- });
- 
-+/** Why a student in the baseline group is in no other: the same for every one of them. */
-+export const BASELINE_NOT_PLACED = 'Not placed — MathMaster does not group a student it cannot yet describe.';
-+
- export const GROUP_ORDER = Object.freeze([
-   GROUP.INTENSIVE, GROUP.TARGETED, GROUP.CORE, GROUP.EXTENSION, GROUP.BASELINE,
- ]);
-@@ -85,7 +88,8 @@ export const groupForStudent = ({ studentId, studentName, profile, classId = nul
-       studentName,
-       classId,
-       group: GROUP.BASELINE,
--      reason: `${events} of ${needed} pieces of classifying evidence so far. Not placed — MathMaster does not group a student it cannot yet describe.`,
-+      reason: `${events} of ${needed} pieces of classifying evidence so far. ${BASELINE_NOT_PLACED}`,
-+      progress: `${events} of ${needed} pieces of evidence`,
-       findings: [],
-     };
-   }
 diff --git a/tests/platform/readinessBaselineSaidOnce.test.mjs b/tests/platform/readinessBaselineSaidOnce.test.mjs
 new file mode 100644
-index 000000000..5a3e86084
+index 000000000..300e73b74
 --- /dev/null
 +++ b/tests/platform/readinessBaselineSaidOnce.test.mjs
-@@ -0,0 +1,19 @@
+@@ -0,0 +1,25 @@
 +// READINESS SAYS WHY ONCE (docs/plans/switch-ledger/notes/readiness-baseline-said-once.md).
 +// For .jsx, which node cannot import, the statement that does the work is read.
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
-+import { BASELINE_NOT_PLACED, GROUP, buildInstructionalGroups } from '../../src/platform/teacher/instructionalGroups.js';
++import { GROUP, buildInstructionalGroups } from '../../src/platform/teacher/instructionalGroups.js';
 +
 +const source = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 +
 +test('Readiness: why nobody in the baseline group is placed is said once, over names that go across the page', () => {
-+  const groups = buildInstructionalGroups({ students: [{ id: '1', firstName: 'Ana', lastName: 'Reed' }, { id: '2', firstName: 'Bo', lastName: 'Lee' }] });
-+  const baseline = groups.find(({ group }) => group === GROUP.BASELINE).students;
-+  assert.deepEqual(baseline.map(({ progress }) => progress), ['0 of 12 pieces of evidence', '0 of 12 pieces of evidence']);
-+  baseline.forEach(({ reason }) => assert.ok(reason.endsWith(BASELINE_NOT_PLACED), 'the placement itself still carries its whole reason'));
 +  const screen = source('src/components/analytics/TeacherAnalyticsDashboard.jsx');
-+  assert.match(screen, /\{purpose\}\{waiting \? ` \$\{BASELINE_NOT_PLACED\}` : ''\}/);
-+  assert.match(screen, /\{waiting \? member\.progress : member\.reason\}/);
++  const from = screen.indexOf('const partsOfReason');
++  const partsOfReason = new Function(`${screen.slice(from, screen.indexOf('export const TeacherAnalyticsDashboard'))} return partsOfReason;`)();
++  const groups = buildInstructionalGroups({ students: [{ id: '1', firstName: 'Ana', lastName: 'Reed' }, { id: '2', firstName: 'Bo', lastName: 'Lee' }] });
++  const parts = groups.find(({ group }) => group === GROUP.BASELINE).students.map(({ reason }) => partsOfReason(reason));
++  assert.equal(parts.length, 2);
++  parts.forEach(({ progress, notPlaced }) => {
++    assert.match(progress, /^0 of 12 .*\.$/);
++    assert.match(notPlaced, /^Not placed/);
++  });
++  assert.equal(new Set(parts.map(({ notPlaced }) => notPlaced)).size, 1, 'one sentence is true of them all, so once is enough');
++  assert.match(screen, /\{purpose\}\{waiting \? ` \$\{partsOfReason\(members\[0\]\.reason\)\.notPlaced\}` : ''\}/);
++  assert.match(screen, /\{waiting \? partsOfReason\(member\.reason\)\.progress : member\.reason\}/);
 +  assert.match(screen, /waiting \? \{ gridColumn: '1 \/ -1' \}/);
 +});

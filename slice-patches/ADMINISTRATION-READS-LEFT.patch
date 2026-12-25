@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/administration-reads-left.md b/docs/plans/switch-ledger/notes/administration-reads-left.md
 new file mode 100644
-index 000000000..869bdc563
+index 000000000..4e6e90573
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/administration-reads-left.md
 @@ -0,0 +1,9 @@
@@ -9,7 +9,7 @@ index 000000000..869bdc563
 +Box **a**, a visible change with no switch. New. For the owner's yes.
 +
 +- **The dark heading.** "ROOT ADMINISTRATOR" and the address were centered over a title that starts at the left. All three now start at the left.
-+- **Classes & rosters on a phone.** A teacher's address broke inside a word. It now moves to the next line whole.
++- **Classes & rosters on a phone.** A teacher's address broke inside a word. It now breaks after the "@".
 +- **Path content coverage.** Two boxes explained the page with a program's names: "the secure pathQuestionBank", "issuer/grader", "a browser wheel", "Crosswalk relevance". They now say the same in plain words. The table, the counts and the buttons do not change.
 +
 +Held by `tests/platform/administrationReadsLeft.test.mjs`.
@@ -24,17 +24,20 @@ index d09980ee3..5699387ae 100644
  {"key":"cd12d5bf8b130f5a","at":"+27","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
-index fb238fc3b..a0ac38942 100644
+index fb238fc3b..8fb8f5faf 100644
 --- a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
-@@ -1,6 +1,7 @@
- [
- {"key":"187e27b80a0eba5a","at":"+501","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"},
- {"key":"2cbb4b44d9f63ec7","at":"+127,11","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
-+{"key":"31543ab03cf5659f","at":"+436","box":"a","what":"Administration: heading at one left edge, addresses whole on a phone, coverage page in plain words; for the owner's yes (notes/administration-reads-left.md)"},
- {"key":"3181542585aec80f","at":"+3,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+@@ -5,8 +5,10 @@
  {"key":"39414881003b9382","at":"+8","box":"a","what":"The administration checks name the right next step (polish walk row 472); waits for the owner's yes; notes/administration-checks-name-the-next-step.md"},
  {"key":"39d02beab859cbc5","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"49942c0d11732813","at":"+383","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"},
++{"key":"572095bad829d908","at":"+30,2","box":"a","what":"Administration: heading at one left edge, addresses break after the @, coverage page in plain words; for the owner's yes (notes/administration-reads-left.md)"},
+ {"key":"9e68a938c90bb53a","at":"+72,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"a506d94738eb1bae","at":"+248","box":"a","what":"The administration checks name the right next step (polish walk row 472); waits for the owner's yes; notes/administration-checks-name-the-next-step.md"},
+ {"key":"a57140446ded0c34","at":"+38,13","box":"a","what":"The administrator's answer is seen where they are, approved in batch eight; main does not load the notice here yet, so the join loads it (notes/admin-answer-in-sight.md)"},
++{"key":"d34563e3b406ac78","at":"+438","box":"a","what":"Administration: heading at one left edge, addresses break after the @, coverage page in plain words; for the owner's yes (notes/administration-reads-left.md)"},
+ {"key":"f203c06c86b37078","at":"+147,2","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
 index 66498b067..90e6b63d0 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/PathCoverageAudit.jsx.json
@@ -71,15 +74,24 @@ index 6b6d4b527..f2cab895b 100644
            </header>
            <div role="tablist" aria-label="Administration sections" className="mm-admin-tabs" onKeyDown={moveBetweenAdminTabs} style={{ display: 'flex', gap: 8, padding: '14px clamp(14px, 4vw, 28px) 0', flexWrap: 'wrap' }}>
 diff --git a/src/components/admin/ClassesAdmin.jsx b/src/components/admin/ClassesAdmin.jsx
-index e5f4369de..cbf9a57cf 100644
+index e5f4369de..e5dbe2a47 100644
 --- a/src/components/admin/ClassesAdmin.jsx
 +++ b/src/components/admin/ClassesAdmin.jsx
-@@ -433,7 +433,7 @@ export default function ClassesAdmin() {
+@@ -27,6 +27,8 @@ const danger = { ...quiet, color: 'var(--mm-danger)', borderColor: 'var(--mm-err
+ const pill = (background, color) => ({ display: 'inline-block', padding: '3px 9px', borderRadius: 999, background, color, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '.04em' });
+ const field = { fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text-muted)', display: 'block' };
+ 
++// An address wider than a phone's line breaks after its "@", not inside a word.
++const breakAfterAt = (email) => { const at = email.indexOf('@') + 1; return at > 0 ? <>{email.slice(0, at)}<wbr />{email.slice(at)}</> : email; };
+ const EMPTY_CLASS = { classId: '', name: '', course: 'algebra1', courseLevel: 'standard', period: 'Period 1', teacherOfRecord: '' };
+ 
+ export default function ClassesAdmin() {
+@@ -433,7 +435,7 @@ export default function ClassesAdmin() {
                      <strong style={{ fontSize: 'calc(16 * var(--mm-px))' }}>{entry.name}</strong>
                      <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 3 }}>
                        {courseLabel(entry.course)} · {courseLevelLabel(entry.courseLevel)} · {entry.period} ·{' '}
 -                      {entry.teacherOfRecord || <span style={{ color: 'var(--mm-error-text)' }}>no teacher of record</span>} · {count} student{count === 1 ? '' : 's'}
-+                      {entry.teacherOfRecord ? <span style={{ display: 'inline-block', maxWidth: '100%' }}>{entry.teacherOfRecord}</span> : <span style={{ color: 'var(--mm-error-text)' }}>no teacher of record</span>} · {count} student{count === 1 ? '' : 's'}
++                      {entry.teacherOfRecord ? breakAfterAt(entry.teacherOfRecord) : <span style={{ color: 'var(--mm-error-text)' }}>no teacher of record</span>} · {count} student{count === 1 ? '' : 's'}
                      </div>
                    </div>
                    <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -123,10 +135,10 @@ index c5d5e2991..96f73b3e2 100644
            <>
 diff --git a/tests/platform/administrationReadsLeft.test.mjs b/tests/platform/administrationReadsLeft.test.mjs
 new file mode 100644
-index 000000000..908c08f1c
+index 000000000..6cf1a79a9
 --- /dev/null
 +++ b/tests/platform/administrationReadsLeft.test.mjs
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,28 @@
 +// ADMINISTRATION READS LEFT, AND PLAINLY (docs/plans/switch-ledger/notes/administration-reads-left.md).
 +// The screens are .jsx, which node cannot import: the statement that does the work is read.
 +import test from 'node:test';
@@ -141,8 +153,10 @@ index 000000000..908c08f1c
 +  assert.match(view, /<div style=\{\{ textAlign: 'left' \}\}><div[^>]*>ROOT ADMINISTRATOR<\/div><h1/);
 +});
 +
-+test('a teacher\'s address moves to the next line whole; it does not break inside a word', () => {
-+  assert.match(source('src/components/admin/ClassesAdmin.jsx'), /<span style=\{\{ display: 'inline-block', maxWidth: '100%' \}\}>\{entry\.teacherOfRecord\}<\/span>/);
++test('a teacher\'s address wider than a phone\'s line breaks after its "@", not inside a word', () => {
++  const page = source('src/components/admin/ClassesAdmin.jsx');
++  assert.match(page, /email\.slice\(0, at\)\}<wbr \/>\{email\.slice\(at\)\}/);
++  assert.match(page, /\{entry\.teacherOfRecord \? breakAfterAt\(entry\.teacherOfRecord\) : </);
 +});
 +
 +test('Path content coverage explains itself without a program\'s names', () => {
