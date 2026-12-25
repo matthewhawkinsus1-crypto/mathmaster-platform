@@ -1,0 +1,112 @@
+diff --git a/docs/plans/switch-ledger/notes/empty-school-sentences.md b/docs/plans/switch-ledger/notes/empty-school-sentences.md
+new file mode 100644
+index 000000000..6ab931cb0
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/empty-school-sentences.md
+@@ -0,0 +1,3 @@
++# An empty list is not a filter that matched nothing
++
++Lane empty-loading-error-states, fifth patch. Box (a), the owner's yes: with no assignments the Library and the Gradebook's chooser say "No assignments yet", and an assignment opened for a class with no students says "This class has no students yet."
+diff --git a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
+index 6d0d962f7..3256c1b57 100644
+--- a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
+@@ -6,6 +6,7 @@
+ {"key":"a330c0af5034ab6e","at":"+283,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"ab08e0da46a6e74e","at":"+290,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"c08e7d44464a5750","at":"+420,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
++{"key":"cb424574ade38f12","at":"+371","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
+ {"key":"cc1d7cd4c599a8d8","at":"+418","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"cd397275125d6c01","at":"+157,4","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"f7322c1a9a5b5099","at":"+280,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"}
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
+index f86ba12bc..53aaac59f 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
+@@ -5,6 +5,8 @@
+ {"key":"4880ebf79165813b","at":"+77,4","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"4eb40c5b1535392c","at":"+83,7","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"5ccf37628c387eab","at":"+87,8","box":"a","what":"NEEDS THE OWNER'S YES. F17: the sentence a filter says (WCAG 4.1.3)"},
++{"key":"5cddb054adc34fb6","at":"+152","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
++{"key":"6516c5672c051356","at":"+121","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
+ {"key":"9f3ff797f569c2db","at":"+141","box":"a","what":"NEEDS THE OWNER'S YES. F17: Clear says it too"},
+ {"key":"b43ae05f98f63c41","at":"+68,3","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"bc1334a3e2d7527f","at":"+97","box":"a","what":"NEEDS THE OWNER'S YES. F17: the hidden status region"},
+diff --git a/src/AssignmentLibraryBase.jsx b/src/AssignmentLibraryBase.jsx
+index 0b6a8bbd9..373d42542 100644
+--- a/src/AssignmentLibraryBase.jsx
++++ b/src/AssignmentLibraryBase.jsx
+@@ -368,7 +368,7 @@ export default function AssignmentLibrary({
+         </div>}
+ 
+         <div style={{ flex: '1 1 320px', minWidth: '260px' }}>
+-          {filteredAssignments.length === 0 && <p style={{ color: 'var(--mm-text-subtle)' }}>No assignments match this filter.</p>}
++          {filteredAssignments.length === 0 && <p style={{ color: 'var(--mm-text-subtle)' }}>{assignments.length ? 'No assignments match this filter.' : 'No assignments yet. Create one under Assignments and it shows here.'}</p>}
+           {filteredAssignments.map((assignment) => {
+             const lifecycle = getAssignmentLifecycle(assignment, nowValue);
+             const lineage = normalizeContentLineage(assignment);
+diff --git a/src/components/teacher/GradebookAssignmentBar.jsx b/src/components/teacher/GradebookAssignmentBar.jsx
+index 9cec2604b..4215ebe01 100644
+--- a/src/components/teacher/GradebookAssignmentBar.jsx
++++ b/src/components/teacher/GradebookAssignmentBar.jsx
+@@ -118,7 +118,7 @@ export default function GradebookAssignmentBar({
+             disabled={disabled}
+             onChange={(event) => onSelectAssignment?.(event.target.value || null)}
+           >
+-            <option value="">Choose an assignment…</option>
++            <option value="">{assignments.length ? 'Choose an assignment…' : 'No assignments yet'}</option>
+             {groups.map((group) => (
+               <optgroup key={group.period.id} label={`${group.period.isCurrent ? 'Current · ' : ''}${group.period.label}${group.period.archived ? ' (closed)' : ''}`}>
+                 {group.assignments.map((assignment) => (
+@@ -149,7 +149,7 @@ export default function GradebookAssignmentBar({
+             ))}
+           </div>
+           <div className="tw-small tw-muted">
+-            {progress.average === null ? 'Nobody has finished yet.' : `Average ${progress.average}% for the ${progress.averageOf} student${progress.averageOf === 1 ? '' : 's'} who finished.`}
++            {progress.total === 0 ? 'This class has no students yet.' : progress.average === null ? 'Nobody has finished yet.' : `Average ${progress.average}% for the ${progress.averageOf} student${progress.averageOf === 1 ? '' : 's'} who finished.`}
+             {' '}Below {PASSING_DISPLAY_THRESHOLD}% counts finished work under {PASSING_DISPLAY_THRESHOLD}%, or under {PASSING_DISPLAY_THRESHOLD}% on the questions answered so far.
+             {progressFilter !== 'all' && <> Showing {stats.find((stat) => stat.key === progressFilter)?.label.toLowerCase()} only · <button type="button" className="tw-link" onClick={() => filterBy('all')}>show everyone</button></>}
+           </div>
+diff --git a/tests/platform/emptySchoolSentences.test.mjs b/tests/platform/emptySchoolSentences.test.mjs
+new file mode 100644
+index 000000000..90dad7389
+--- /dev/null
++++ b/tests/platform/emptySchoolSentences.test.mjs
+@@ -0,0 +1,37 @@
++// WHAT AN EMPTY SCHOOL IS TOLD: a list with nothing in it is not a filter that matched nothing.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++
++let loader;
++let Library;
++let Bar;
++test.before(async () => {
++  loader = await startAppModuleLoader();
++  Library = (await loader.ssrLoadModule('/src/AssignmentLibraryBase.jsx')).default;
++  Bar = (await loader.ssrLoadModule('/src/components/teacher/GradebookAssignmentBar.jsx')).default;
++});
++test.after(() => loader.close());
++
++const lesson = { id: 'a1', title: 'Lines', dueAt: '2026-12-17T23:59:00', classPeriods: ['Period 3'], questions: [] };
++const drawn = (Screen, props) => renderToStaticMarkup(React.createElement(Screen, props));
++
++test('Library: with no assignments it says there are none; the filter is named only when one hides some', () => {
++  const empty = drawn(Library, { assignments: [] });
++  assert.match(empty, /No assignments yet\. Create one under Assignments and it shows here\./);
++  assert.doesNotMatch(empty, /match this filter/);
++  assert.doesNotMatch(drawn(Library, { assignments: [lesson] }), /No assignments yet/);
++});
++
++test('Gradebook: no assignment to choose, and a class with no students, are said', () => {
++  const progress = { total: 0, complete: [], inProgress: [], notStarted: [], belowThreshold: [], average: null, averageOf: 0 };
++  const none = drawn(Bar, { assignments: [] });
++  assert.match(none, /No assignments yet/);
++  assert.doesNotMatch(none, /Choose an assignment/);
++  const empty = drawn(Bar, { assignments: [lesson], selectedAssignmentId: 'a1', progress });
++  assert.match(empty, /This class has no students yet\./);
++  assert.doesNotMatch(empty, /Nobody has finished yet/);
++  assert.match(drawn(Bar, { assignments: [lesson], selectedAssignmentId: 'a1', progress: { ...progress, total: 2 } }), /Nobody has finished yet/);
++});

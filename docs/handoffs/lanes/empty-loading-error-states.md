@@ -2,24 +2,25 @@
 
 Branch `claude/lane-empty-loading-error-states`. Audit: audit one. What every screen of the new teacher view and the new student view says when there is nothing, when a read is slow, refused, or has no connection, and when a save fails. Newest entry on top.
 
-## 25 December 2026, 16:43 UTC: four patches cut, in their checks, NOT READY yet
+## 25 December 2026, 16:45 UTC: five patches cut, in their checks, NOT READY yet
 
 **Patch 3 was cut again and patch 4 is new.** Patch 3 as first pushed (sha256 `743dee26…`) was red on `appSplitForbiddenPatterns.test.mjs`: a control may not import from the controls folder. The small file it adds now lives one folder up; nothing else in it changed. Use only the hashes below.
 
 **A fault on `main` found on the way (row 24):** on Weekly Path one class's goal was shown for the next class chosen, and the next press saved it over that class's own. Patch 4 stops it.
 
-Base: `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`. They apply in this order.
+Base: `main` `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2`. They apply in this order.
 
 | Patch | sha256 | Tree after |
 | --- | --- | --- |
-| `slice-patches/NOT-READ-IS-NOT-NONE.patch` (teacher's screens) | `ca2638017901228a2d3fc390757d5bc9d871b8735332ea645f9d67ae6e999066` | `3ae45d12e093bd63d1172b55d9ccd1d41a7cec0e` |
-| `slice-patches/STUDENT-NOT-READ-IS-NOT-NONE.patch` (student's screens, sign-in) | `fea1b79b3ba15e53f5b8e8de323142c6c12be2b210f013a75f5285b7fbf7d9d5` | `7820d8e9eb664a11c88f55f0666b54daeb66f063` |
-| `slice-patches/SETTINGS-NOT-SAVED-OVER.patch` (**lost settings**) | `97a80955d83307f513db2f1af14d5904ceccffa82fb70a03c95c37c317511b7f` | `7e1ca7367c90e9105f8397dcad0336cb3b88917d` |
-| `slice-patches/REFUSED-SAVES-SAID-PLAINLY.patch` (**one class's goal saved over another's**, refused saves, no connection) | `aee99a2a455be6a8240949ea4976eade7acbcdb63afd9214c4738264dd8ef8a6` | `f24c4d73af91dbd9421878816eeb3e197c5a8270` |
+| `slice-patches/NOT-READ-IS-NOT-NONE.patch` (teacher's screens) | `ca2638017901228a2d3fc390757d5bc9d871b8735332ea645f9d67ae6e999066` | `96a22cee66c2d1dca7114351e68b507473d2f508` |
+| `slice-patches/STUDENT-NOT-READ-IS-NOT-NONE.patch` (student's screens, sign-in) | `fea1b79b3ba15e53f5b8e8de323142c6c12be2b210f013a75f5285b7fbf7d9d5` | `af5fbbc340bba71b7b4bf177aab30a1c06a5f89b` |
+| `slice-patches/SETTINGS-NOT-SAVED-OVER.patch` (**lost settings**) | `97a80955d83307f513db2f1af14d5904ceccffa82fb70a03c95c37c317511b7f` | `48e1c8fbb7fad5256525a04418047f098e75f778` |
+| `slice-patches/REFUSED-SAVES-SAID-PLAINLY.patch` (**one class's goal saved over another's**, refused saves, no connection) | `aee99a2a455be6a8240949ea4976eade7acbcdb63afd9214c4738264dd8ef8a6` | `6900b9e1ad33c76fc30a4ee82483b47c3ddaa348` |
+| `slice-patches/EMPTY-SCHOOL-SENTENCES.patch` (empty Library and Gradebook) | `50a51e6a2fccc18024a149b3f485d6737c8c306a7e3f9ff581856a7e2aa99b6d` | `683dd5acaab11ecc4a6941ee4c751eb99fb8b1a1` |
 
-**What ran:** the four applied in order on `main`'s tip give exactly those trees. Switch ledger over the whole set in one step: exit 0, 329 hunks in 72 files, none unexplained; `switchLedger.test.mjs` 14 of 14. Lint 0. Theme colours audit passed. The new browser journeys `savesRefused` and `presenceUnread` passed at 1366 and 390.
+**What ran:** the five applied in order on `main`'s tip give exactly those trees. Switch ledger over the whole set in one step: exit 0, 332 hunks in 74 files, none unexplained; `switchLedger.test.mjs` 14 of 14. Lint 0. Theme colours audit passed. The new browser journeys `savesRefused` and `presenceUnread` passed at 1366 and 390. The new unit tests of the first four patches, 16 of them, are all red on `main`.
 
-**First load, `npm run budget:exact`, `main` then the end tree:** sign-in 134.0, 134.2 KB; student Home 649.8, 650.8 KB; teacher Home 763.6, 766.2 KB. Within the baseline.
+**First load, `npm run budget:exact`, `main` then the end tree of the first four:** sign-in 134.0, 134.2 KB; student Home 649.8, 650.8 KB; teacher Home 763.6, 766.2 KB. Within the baseline.
 
 **Still running or owed:** the near platform tests and CI's jobs `polish-screens`, `teacher-new-view`, `live-challenge-option-b/browser`, `pass3-secure-screens`, `teacher-case-review`, `district-id` and `teams-family-emails`, all on the end tree; the audit's word. On the end tree of the first three patches, before patch 3 was cut again, `live-challenge-option-b/browser` and `pass3-secure-screens` passed and `polish-screens` had 19 commands at exit 0 when it was stopped for this cut.
 
@@ -27,7 +28,7 @@ Base: `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`. They apply in this orde
 
 **No server function, rule or index is touched.** Files other open work also changes: `TeacherWorkspace.jsx` (#1003, #1005), `App.jsx`, `StudentDashboardView.jsx`, `StudentIdentityBar.jsx` and `StudentRewardsCenter.jsx` (#1005). The lines are different ones, but a join is likely if they land first.
 
-### Questions for the owner (all four patches are OWNER-GATED)
+### Questions for the owner (all five patches are OWNER-GATED)
 
 | # | Question | Recommendation |
 | --- | --- | --- |
@@ -36,6 +37,7 @@ Base: `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`. They apply in this orde
 | E3 | After a failed account load, may "Try again" stand before "Return to sign in", and may a sign-in that takes over 12 seconds say so? | Yes |
 | E4 | May a school setting that could not be read be shown as unread and refused a save, so nobody replaces the school's bell times or course levels by accident? | Yes, first of the five |
 | E5 | When a save is refused, may the screen say what was not saved in plain words and go back to what is stored, and may a line say when there is no internet connection? | Yes |
+| E6 | With no assignments, may the Library and the Gradebook say "No assignments yet", not that none match a filter? | Yes |
 
 ### The exact new words
 
@@ -63,6 +65,7 @@ Base: `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`. They apply in this orde
 | Files and TEAMS, a save | "The grade files could not be made. Try again.", "The upload was not marked. Try again.", "The district ID was not saved. Try again.", "The TEAMS link was not saved. Try again.", "The grades were not made ready for TEAMS. Try again.", "The choice of lessons was not saved. Try again." |
 | Under the new view's top bar | "No internet connection. What you see may be out of date, and a change is not saved until the connection is back." |
 | Home and Live room, statuses on their way | "Checking who is working…", after 12 seconds "Still loading who is working…" |
+| Library and Gradebook, nothing in them | "No assignments yet. Create one under Assignments and it shows here.", "No assignments yet", "This class has no students yet." |
 
 ## Polish notes
 
@@ -100,3 +103,5 @@ Pictures: `docs/handoffs/lanes/empty-loading-error-states/pictures/`. All on `ma
 | 28. Any teacher screen with no internet connection (`23`) | "Saving…" for as long as it lasts, or nothing; no word that the connection is gone. **Fixed**, fourth, new view only | yes | teacher | next/TeacherTopBar.jsx | the browser set offline |
 | 29. Home in class, the statuses only slow (`24`; refused, `25`) | "0 working, 8 not started" of students at work. **Fixed**, fourth | yes | teacher | next/NewTeacherHome.jsx | the class in session, reads held |
 | 30. Student, no connection, work not sent yet | "Offline, your work is saved on this device and will send when you reconnect" (as `main` says it). True; not changed | no | student | saveStatusModel.js | read in the code, not walked |
+| 31. Plan, Library, a school with no assignments (`26`) | "No assignments match this filter." No filter is on. The Gradebook's chooser asks for an assignment when there is none. **Fixed**, fifth | yes | teacher | AssignmentLibraryBase.jsx 371, GradebookAssignmentBar.jsx 121, 152 | the test school with its assignments taken out |
+| 32. Home, the class list refused at sign-in | "No classes yet… Only an administrator can create one." of a teacher who has four. It does add "If you should have a class, reload this page." Not touched: that screen is the first-hour lane's | yes | teacher | next/NewTeacherHome.jsx | the classes read refused |
