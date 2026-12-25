@@ -8,6 +8,6 @@ Box **a**, a visible change with no switch. It waits for the owner's own yes to 
 
 While a mark is saving in Attendance History, the buttons fade as they do in the live room; before, their words went gray.
 
-**What does not:** a second press while a mark is saving still does nothing. What is saved is the same.
+**What does not:** a second press while a mark is saving still does nothing. Holding Enter down saves one mark, as it did before. What is saved is the same.
 
 Held by `tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs`.

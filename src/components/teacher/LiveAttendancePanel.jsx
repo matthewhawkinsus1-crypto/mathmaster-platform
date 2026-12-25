@@ -15,6 +15,9 @@ const ATTENDANCE_LABEL = {
   unexcused: 'Absent',
 };
 
+// The buttons keep the keyboard while a mark saves, and a held Enter presses again and again: one hold is one mark.
+const ignoreHeldEnter = (event) => { if (event.repeat && event.key === 'Enter') event.preventDefault(); };
+
 export default function AttendancePanel({ roster, attendanceByStudentId, onMark, busyStudentId = null, buttonStyle = null }) {
   // Named students by last name, as on Students, then any with no name on file (by id). The id is
   // always the secondary line here, never the name.
@@ -54,6 +57,7 @@ export default function AttendancePanel({ roster, attendanceByStudentId, onMark,
                     type="button"
                     // Not `disabled`: that drops the keyboard's focus after every mark.
                     aria-disabled={busy || undefined}
+                    onKeyDown={ignoreHeldEnter}
                     onClick={() => { if (!busy) onMark(student, value); }}
                     aria-pressed={mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark))}
                     style={{ ...buttonStyle, padding: '4px 6px', background: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? '#1a73e8' : 'var(--mm-border)', opacity: busy ? 0.55 : 1 }}

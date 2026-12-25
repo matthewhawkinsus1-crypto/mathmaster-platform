@@ -73,6 +73,9 @@ function AuditTrail({ events }) {
  * prior mark is never edited or deleted, only superseded (see
  * src/platform/attendance/attendanceHistory.js).
  */
+// The buttons keep the keyboard while a mark saves, and a held Enter presses again and again: one hold is one mark.
+const ignoreHeldEnter = (event) => { if (event.repeat && event.key === 'Enter') event.preventDefault(); };
+
 function ClassicAttendanceHistory({
   db = null,
   classes = [],
@@ -307,6 +310,7 @@ function ClassicAttendanceHistory({
                       type="button"
                       // Not `disabled`: that drops the keyboard's focus after every mark.
                       aria-disabled={busyStudentId === id || undefined}
+                      onKeyDown={ignoreHeldEnter}
                       onClick={() => { if (busyStudentId !== id) submitCorrection(student, option.value); }}
                       aria-pressed={effective?.mark === option.value}
                       style={{ ...smallButtonStyle, background: effective?.mark === option.value ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: effective?.mark === option.value ? '#1a73e8' : 'var(--mm-border)', opacity: busyStudentId === id ? 0.55 : 1 }}

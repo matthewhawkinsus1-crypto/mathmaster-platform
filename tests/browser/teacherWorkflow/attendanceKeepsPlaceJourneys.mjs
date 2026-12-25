@@ -12,7 +12,7 @@
 // its way to the next button.) Here, in the live room and on Attendance History: the mark is saved, the
 // keyboard is still on the button pressed, and Tab goes on to the next one. And
 // while a mark is saving, the student's buttons are faded and more presses save
-// nothing more.
+// nothing more. Enter held down saves one mark, not one after another.
 //
 // Exit code 1 on any finding.
 import { mkdirSync } from 'node:fs';
@@ -81,6 +81,20 @@ for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]
     await page.waitForTimeout(1500);
     check(faded === '0.55', `${label}, ${place}: the buttons are faded while a mark is saving`, faded);
     check(await events() === before + 1, `${label}, ${place}: three presses save one mark`, `${await events() - before} records`);
+    // Enter held for three seconds, as a key that sticks or a finger that rests: the keyboard sends it again and again.
+    const held = await events();
+    await late.focus();
+    for (let sent = 0; sent < 30; sent += 1) {
+      await page.keyboard.down('Enter');
+      await page.waitForTimeout(100);
+    }
+    await page.keyboard.up('Enter');
+    await page.waitForTimeout(1500);
+    check(await events() === held + 1, `${label}, ${place}: a held Enter saves one mark`, `${await events() - held} records`);
+    check(await where() === 'BUTTON Late', `${label}, ${place}: and the keyboard is still on the button`, await where());
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(1500);
+    check(await events() === held + 2, `${label}, ${place}: a new press is a new mark, as before`, `${await events() - held} records`);
   }
   await context.close();
 }
