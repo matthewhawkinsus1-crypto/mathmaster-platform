@@ -17,7 +17,7 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 
 **D3 to D7 together on it** (tree `c6237f720008a560af64da31006d3972ad878276`): near platform and tools tests 3,610 pass, 0 fail; lint and ledger 0; `pass3-graph-feature-rush`, `pass3-student-screens-2`, `district-id` green; `polish-screens` and `certify/android-landscape` still running. Before that on `92c7fee40ce2` with D3, D4 and D6: 3,637 near tests pass; `pass3-student-screens-2`, `district-id`, `polish-screens`, `certify/android-landscape` green.
 
-### D8, 25 December 2026, 23:35: the notices journey holds its notice open with the event the app hears (tests only)
+### D8, 25 December 2026, 23:31: the notices journey holds its notice open with the event the app hears (tests only)
 
 - **Patch:** `slice-patches/notices-journey-holds-its-notice-open.patch`, sha256 `e2aec1a8308fd58192be844a8f19da43038d0f6161aa19f6ec56de2b993c862a`. Base: `1d0c8fcc1c88`. Tree after: `fcae098d83e0bf2e9b3e6ceb70ff1b9a6a6efa21`. It applies unchanged on main `e079f93ece87` too.
 - **Files:** `tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs` (one line and its comment), `tests/platform/noticeHeldByPointer.test.mjs` (new).
