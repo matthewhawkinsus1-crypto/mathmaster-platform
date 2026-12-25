@@ -1309,7 +1309,7 @@ It mends the fault it is for: `-f(x)` is wrong for `f(-x)`, and `4f(x)` for `f(4
 ## Place 7, third part: the last two empty-answer patches (25 December): TAKE
 
 - **No line outside the ledger records differs** from the cuts I took (`11bb3b223695…`, `7608ca8cb605…`). Ledger 0 over both, test names removed 0.
-- **Trees match:** `57a899f75834`, then `a1191a870f49`, on `1cff755c1c7b`. **The patch files alone do not give them.** After OWN-LESSON-QUESTIONS the same commit must also take out two lesson files, `L1_Operations_on_Polynomials.json` and `L2_Dividing_Polynomials.json` in `teacher-import-jsons/algebra2-honors-module2/`. Without that step the end is `24f052162fd1`.
+- **Trees match:** `57a899f75834`, then `a1191a870f49`, on `1cff755c1c7b`. **The patch files alone do not give them.** After OWN-LESSON-QUESTIONS the same commit must also take out two lesson files, `L1_Operations_on_Polynomials.json` and `L2_Dividing_Polynomials.json` in `teacher-import-jsons/algebra2-honors-module2/`. Without that step the end is `24f052162fd1`. **New trees, same day:** one test file under them changed (`worksheetPrintsNoAnswer.test.mjs`, read by audit six). The two patch files did not. They now end at `297bb10c8f69`, then `faf8a2128abc`, on `a64176621abf`; I built both, and the verdict stands.
 - **Checks, on the tree that still holds the two files:** no workflow job or step lost, one step added; 735 of 735 nearby tests; emulator 2 of 2 for the count, 158 of 158 for Tests; lint 0. The two patches do not read those files. **Not run by me:** the full suite.
 - The late-answer and own-lesson patches under them are not my reading.
 
