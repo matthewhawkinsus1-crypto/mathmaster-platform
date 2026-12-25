@@ -4248,7 +4248,7 @@ index b9d233f7e..a08e0e1ca 100644
  {"key":"d90c81d4f1502281","at":"+240,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
  {"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index e2d8bab2e..ec235f3e1 100644
+index 81d41a7ad..9f16a30f1 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 @@ -1,5 +1,7 @@
@@ -4256,9 +4256,9 @@ index e2d8bab2e..ec235f3e1 100644
 +{"key":"1840b4ad85507a9e","at":"+55,2","box":"b","what":"Slice 5, the question frame: the two imports and the one folded branch of placeQuestionStage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentQuestionSlot …>{stage}</StudentQuestionSlot> : stage`. NEW_STUDENT_VIEW is false: the build folds it to `stage` and drops the imports (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
  {"key":"233415955119fd27","at":"+190","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
 +{"key":"37b23e06f32a82f5","at":"+1434,17","box":"b","what":"Slice 5, the question frame: the two imports and one folded branch in the ordinary question's stage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id)`, drawn before the teacher's answers and the question. NEW_STUDENT_VIEW is false: the branch folds to the answers alone and both imports drop (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs; staarShell.test.mjs and askMyTeacherAnswersBack.test.mjs pass unchanged"},
+ {"key":"42c588be2021c4b3","at":"+1152","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
+ {"key":"4dc7484b891c29f6","at":"+1052","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"56f596ede5940363","at":"+1615","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
- {"key":"6ae53f2b5d4ab0b6","at":"+1634","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
- {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
 new file mode 100644
 index 000000000..b6652786b
@@ -4380,7 +4380,7 @@ index dc9ec18cf..30553550d 100644
  {"key":"d03b4006757a864e","at":"+1,48 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
  ]
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 0861b457f..9c5f381ab 100644
+index 1950bc7d3..b7dfa9ebd 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
 @@ -320,6 +320,9 @@ export const CI_AREAS = {
@@ -4394,10 +4394,10 @@ index 0861b457f..9c5f381ab 100644
      'functions/shared/**',
      'tests/browser/mathEntryContract*',
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index c6b58af3a..2005cd5d3 100644
+index 26c4e36a1..2604273f5 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
-@@ -54,6 +54,8 @@ import { loadedStudentRecoveryKit } from './studentRecoveryKitLoader.js';
+@@ -55,6 +55,8 @@ import QuestionChooser from './QuestionChooser.jsx';
  import { db } from '../../firebase.js';
  import { notePlatformLinkOpened } from '../../platform/signals/signalPageNotes.js';
  import { districtSetting } from '../../platform/district/districtSettings.js';
@@ -4406,7 +4406,7 @@ index c6b58af3a..2005cd5d3 100644
  
  // No Recovery is open on this assignment: no closed section's tab leads anywhere.
  const NO_SECTION_DOORS = Object.freeze([]);
-@@ -1454,7 +1456,23 @@ export function createAssignmentWorkspaceView(
+@@ -1448,7 +1450,23 @@ export function createAssignmentWorkspaceView(
                && <div style={{ display: 'inline-block', margin: '6px 8px', padding: '5px 10px', borderRadius: 999, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 950, letterSpacing: '0.08em' }}><span style={SR_ONLY_STYLE}>Instructional phase: </span>{({ iDo: 'I DO', weDo: 'WE DO', youDo: 'YOU DO' })[questions[currentQuestionIndex].instructionalPhase]}</div>}
              {/* "Ask my teacher" answers, on any question of this assignment —
                  one closed since it was asked keeps its answer here. */}
@@ -5942,7 +5942,7 @@ index 000000000..395e4a3ac
 +console.log(`${checks - failures.length} of ${checks} checks passed`);
 +process.exit(failures.length ? 1 : 0);
 diff --git a/tests/browser/teacherWorkflow/fakeFirestore.js b/tests/browser/teacherWorkflow/fakeFirestore.js
-index 126bc2f86..1537e079c 100644
+index cd3192760..7bca9fa52 100644
 --- a/tests/browser/teacherWorkflow/fakeFirestore.js
 +++ b/tests/browser/teacherWorkflow/fakeFirestore.js
 @@ -249,7 +249,9 @@ const lessonFixtures = ['matrices', 'dividing', 'radicals'].includes(requestedLe
@@ -5957,7 +5957,7 @@ index 126bc2f86..1537e079c 100644
  // `&inspector=1`: today's lesson answered and graded, for the Response
  // Inspector (inspectorFixture.js). Loaded only then: it pulls in every grader.
 diff --git a/tests/browser/teacherWorkflow/fixture.js b/tests/browser/teacherWorkflow/fixture.js
-index 3fe3693d6..339a40c89 100644
+index 39f4bbd56..9f1b3eafb 100644
 --- a/tests/browser/teacherWorkflow/fixture.js
 +++ b/tests/browser/teacherWorkflow/fixture.js
 @@ -246,7 +246,7 @@ export const DISTRICT_ID_CORRECTION = Object.freeze({
@@ -6182,7 +6182,7 @@ index 000000000..7d284c996
 +  return JSON.parse(JSON.stringify(compiled));
 +};
 diff --git a/tests/platform/forcedColorsStylesheet.test.mjs b/tests/platform/forcedColorsStylesheet.test.mjs
-index e71a2da6a..df3301edf 100644
+index 2f74770a0..deec6f661 100644
 --- a/tests/platform/forcedColorsStylesheet.test.mjs
 +++ b/tests/platform/forcedColorsStylesheet.test.mjs
 @@ -511,6 +511,7 @@ const NOT_A_DRAWING = [

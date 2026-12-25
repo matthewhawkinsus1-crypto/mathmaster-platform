@@ -1,0 +1,32 @@
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+index bfc0bd173..a27a96adf 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"a2a42966801f91ca","at":"+1,236 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"a2a42966801f91ca","at":"+1,236 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"bb0db827c9736c5d","at":"+188,0","box":"b","what":"Changed by 05-G-larger-text-once, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"eab923852aece405","at":"+115,0","box":"b","what":"Changed by 05-G-larger-text-once, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+ ]
+diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
+index 529eccfec..2cbcf990c 100644
+--- a/src/components/student/next/studentQuestion.css
++++ b/src/components/student/next/studentQuestion.css
+@@ -113,8 +113,6 @@ html[data-question-layout='columns'] .mathmaster-desktop-question-content > .mat
+ html[data-question-layout='columns'] .mathmaster-desktop-action-bar-primary { order: -1; flex-direction: column; align-items: stretch; gap: 8px; margin: 0; }
+ html[data-question-layout='columns'] .mathmaster-desktop-action-bar-tools { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+ html[data-question-layout='columns'] .mathmaster-desktop-action-bar-tools > button { justify-content: flex-start; border-radius: 9px !important; text-align: left; }
+-/* The large-text accommodation's 120% applies twice to these buttons, 27px, too wide for a column; here it is once. */
+-html[data-question-layout='columns'] .mathmaster-support-large-text .mathmaster-desktop-action-bar-tools > button { font-size: calc(17 * var(--mm-px)); }
+ html[data-question-layout='columns'] .mathmaster-desktop-action-bar-primary > button { width: 100%; max-width: 100%; white-space: normal; }
+ /* "Continue to your results" says nowrap in its own style, for today's wide bar; in a narrow column it takes a second line. */
+ html:is([data-question-layout='columns'], [data-question-layout='stack']) .mathmaster-bar-continue { white-space: normal !important; }
+@@ -188,7 +186,6 @@ html[data-question-layout='phone'] .mathmaster-assignment-unified-nav.is-collaps
+   border: 1px solid var(--mm-border); border-radius: 10px; background: var(--mm-surface); color: var(--mm-primary-text);
+   font: inherit; font-size: calc(14 * var(--mm-px)); font-weight: 850; cursor: pointer;
+ }
+-.mathmaster-support-large-text .sv-q-dock { font-size: calc(17 * var(--mm-px)); }
+ .sv-q-dock:disabled { color: var(--mm-text-subtle); background: var(--mm-surface-control); cursor: not-allowed; }
+ .sv-q-dock--tools { position: relative; }
+ /* What a tool in the closed sheet is asking for shows on Tools: a dot, and the words for a screen reader. */

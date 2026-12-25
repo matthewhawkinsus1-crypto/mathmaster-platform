@@ -15,7 +15,7 @@ index 049d73e15..bbcb43802 100644
    # The secure screens (results, navigation, access parity, the tools' Tab
    # round) against stubbed services. secureResults and secureExamNavigation
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index ee2d3a629..0bed97439 100644
+index b28e41790..1dbab1c0d 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -160,7 +160,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -26,7 +26,7 @@ index ee2d3a629..0bed97439 100644
 +| `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and the student's own Late Pass uses, read once after Home has painted; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
  | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
  | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
- | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+ | `ANTHROPIC_KEY_BOUND` | `functions/lib/config.js`, with the server's own setting `platformSettings/aiProvider` (`functions/lib/aiProvider.js`; the owner's AI-13, 2026-12-22) | off | give the AI functions the `ANTHROPIC_API_KEY` secret, so that, once an operator also sets `provider: "anthropic"`, every teacher AI request goes to Anthropic instead of today's two providers (`docs/plans/switch-ledger/notes/provider-move.md`) | `anthropicProvider.test.mjs` ("as shipped nothing goes to Anthropic", which also checks that no function names the secret), `lessonDraftFunction.test.mjs` ("with no provider setting today's provider is asked"). Off, each request reads the setting once |
 diff --git a/docs/plans/switch-ledger/notes/student-view-build.md b/docs/plans/switch-ledger/notes/student-view-build.md
 index 7a37bc0f8..dd658b900 100644
 --- a/docs/plans/switch-ledger/notes/student-view-build.md
@@ -223,7 +223,7 @@ index 000000000..24201738d
 +{"key":"eba811302b4920b0","at":"+1,66 (added)","box":"b","what":"Slice 1c, a new later file: the open Warm-Up or exit ticket for the live chip. Imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs"}
 +]
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 9c5f381ab..cbb5efc68 100644
+index b7dfa9ebd..e77f86b87 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
 @@ -323,6 +323,8 @@ export const CI_AREAS = {
@@ -1304,13 +1304,13 @@ index 000000000..3e3c5cc5d
 +  };
 +};
 diff --git a/tests/browser/newStudentViewBarText.mjs b/tests/browser/newStudentViewBarText.mjs
-index 2e7a9acc8..948affd70 100644
+index 41423ef4c..536af2fcb 100644
 --- a/tests/browser/newStudentViewBarText.mjs
 +++ b/tests/browser/newStudentViewBarText.mjs
-@@ -124,7 +124,7 @@ for (const [who, studentId, scales] of STUDENTS) for (const [width, height] of P
-   if (m.missing) problems.push(`no ${m.missing}`);
-   else {
-     if (m.root !== `${16 * scale}px`) problems.push(`the root font size is ${m.root}, not ${16 * scale}px: the text size did not apply`);
+@@ -126,7 +126,7 @@ for (const [who, studentId, scales] of STUDENTS) for (const [width, height] of P
+     // The large-text accommodation makes the page's root 20% larger, once (platform/layout/largerText.js).
+     const root = `${Math.round(160 * scale * (who === 'large-text' ? 1.2 : 1)) / 10}px`;
+     if (m.root !== root) problems.push(`the root font size is ${m.root}, not ${root}: the text size did not apply`);
 -    if (m.places.length < 4) problems.push(`${m.places.length} places in the bar`);
 +    if (m.places.length !== 5) problems.push(`${m.places.length} places in the bar, not its four and More`);
      for (const p of m.places) {
@@ -1698,7 +1698,7 @@ index 395e4a3ac..603a1461d 100644
      const hidden = [];
      for (const key of ['Tab', 'Shift+Tab']) {
 diff --git a/tests/browser/newStudentViewSecureTest.mjs b/tests/browser/newStudentViewSecureTest.mjs
-index 59d357840..0f7c85f2b 100644
+index 0c5fc3a2b..6c1604c83 100644
 --- a/tests/browser/newStudentViewSecureTest.mjs
 +++ b/tests/browser/newStudentViewSecureTest.mjs
 @@ -10,7 +10,8 @@
@@ -1721,7 +1721,7 @@ index 59d357840..0f7c85f2b 100644
    // The frame's own way there (a place, or one inside More) where it has one; today's navigation where it does not.
    const go = async (place, words) => {
      const ours = page.locator(`a[data-place="${place}"], button[data-place="${place}"]`);
-@@ -184,7 +188,8 @@ const play = async ({ view, width, kind }) => {
+@@ -185,7 +189,8 @@ const play = async ({ view, width, kind }) => {
    await exam(page, 'proctorExamAction', { examSessionId: id, action: 'forceSubmit' });
    seen.finished = await waitFor(page, async () => await page.locator('[data-secure-finished]').count() > 0);
    await page.waitForTimeout(500);
@@ -1731,7 +1731,7 @@ index 59d357840..0f7c85f2b 100644
    seen.errors = errors;
    await context.close();
    return seen;
-@@ -198,6 +203,7 @@ const compare = async (width, kind) => {
+@@ -199,6 +204,7 @@ const compare = async (width, kind) => {
    const at = `${kind === 'course' ? 'a course Test' : 'a practice test'} at ${width}`;
    try {
      const [now, next] = await Promise.all([play({ view: 'today', width, kind }), play({ view: 'new', width, kind })]);

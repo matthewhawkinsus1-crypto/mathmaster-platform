@@ -15,7 +15,7 @@ index 32a7e8ad4..ec20b4b55 100644
 +With the switch off there is no such alias, `StudentDashboardView.jsx` is
 +main's file again, and the build is main's by `diff -r`. No new read.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 6ed070c77..be0c8cf24 100644
+index 66e7b834f..7819da7e8 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
 @@ -5,6 +5,7 @@
@@ -26,12 +26,14 @@ index 6ed070c77..be0c8cf24 100644
  {"key":"3796afaa05f5a88f","at":"+4747","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
  {"key":"3a2e1f6491a06a31","at":"+3405","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
  {"key":"3ade5f269504c4f9","at":"+296","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-@@ -25,9 +26,12 @@
+@@ -28,11 +29,14 @@
  {"key":"b170b01f9d27a1d3","at":"+3451","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
  {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 +{"key":"ca36c1985beea4c9","at":"+2304,2","box":"b","what":"one folded constant: with NEW_STUDENT_VIEW off it is null, read by nothing, and is dropped"},
+ {"key":"d59d461950c073e2","at":"+3988","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
  {"key":"de44c224b5fc7806","at":"+3788","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"df3f1cfdde50353c","at":"+377,3","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"e22752fd9b2b9a03","at":"+3072","box":"a","what":"NEEDS THE OWNER'S YES. F23: the same empty tracker on every draw for a teacher, so a waiting screen is not redrawn without end; a student's is as it was"},
  {"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
  {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
@@ -115,11 +117,12 @@ index be157b015..ac2459f31 100644
  {"key":"f29dc034b2626d8d","at":"+1,59 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
-index 24f7b5cd9..27bb532f7 100644
+index 325d1b314..c67303114 100644
 --- a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
-@@ -1,4 +1,5 @@
+@@ -1,5 +1,6 @@
  [
+ {"key":"1a3c461f4b51efc0","at":"+461","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
  {"key":"32622dd9fcc68c62","at":"+460,4","box":"b","what":"one folded statement before today's return: with NEW_STUDENT_VIEW off it is dropped"},
 -{"key":"432059c867eb569a","at":"+581","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"}
 +{"key":"432059c867eb569a","at":"+581","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
@@ -164,10 +167,10 @@ index 000000000..25a685780
 +  replacement: fileURLToPath(new URL('../../src/app/student/next/studentHomeOnDemand.js', import.meta.url)),
 +});
 diff --git a/src/App.jsx b/src/App.jsx
-index 37fc12173..2d1d9c980 100644
+index 6fcf20ad5..c1e0436ce 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
-@@ -2310,6 +2310,8 @@ function App() {
+@@ -2313,6 +2313,8 @@ function App() {
            throw new Error('Your signed-in account does not have a MathMaster student ID.');
          }
          const studentId = session.studentId;
@@ -176,7 +179,7 @@ index 37fc12173..2d1d9c980 100644
          holdSignInTarget(doc(db, 'grades', studentId));
          const studentSnapshot = await getDoc(doc(db, 'grades', studentId));
          markStartupStage('record');
-@@ -2337,6 +2339,8 @@ function App() {
+@@ -2340,6 +2342,8 @@ function App() {
            // A secure Test this student was added to on their own.
            individualAssignmentIds: individuallyAssignedTestCycleIds(studentData.testCycleGrades),
          });
@@ -185,7 +188,7 @@ index 37fc12173..2d1d9c980 100644
          if (cancelled) return;
          const studentProfile = normalizeStudentProfile(studentData.profile || studentData);
          studentClassAssignmentsRef.current = fetchedAssignments
-@@ -4651,11 +4655,12 @@ function App() {
+@@ -4654,11 +4658,12 @@ function App() {
            student: studentRecord,
            assignments: studentPathAssignments,
            courseId: studentCourseId,
@@ -425,7 +428,7 @@ index 0a495c84b..aa83f9888 100644
 +  });
 +}
 diff --git a/src/components/student/StudentDashboardView.jsx b/src/components/student/StudentDashboardView.jsx
-index c3b95464b..0af4d1408 100644
+index bec833956..d3241a65a 100644
 --- a/src/components/student/StudentDashboardView.jsx
 +++ b/src/components/student/StudentDashboardView.jsx
 @@ -457,10 +457,6 @@ export default function StudentDashboardView({
@@ -437,7 +440,7 @@ index c3b95464b..0af4d1408 100644
 -  if (globalThis.__NEW_STUDENT_VIEW__ && arguments[0].next) return arguments[0].next.draw(arguments[0], () => <StudentDashboardView {...arguments[0]} next={null} />);
 -
    return (
-     <div className={`${supportPresentation.highContrast ? 'mathmaster-support-high-contrast' : ''} ${supportPresentation.largeText ? 'mathmaster-support-large-text' : ''}`} style={{ fontFamily: '"Segoe UI", sans-serif', backgroundColor: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)', minHeight: '100vh', padding: 'clamp(16px, 4vw, 34px) clamp(12px, 3vw, 20px)', fontSize: supportPresentation.largeText ? '120%' : undefined }}>
+     <div className={`${supportPresentation.highContrast ? 'mathmaster-support-high-contrast' : ''} ${supportPresentation.largeText ? 'mathmaster-support-large-text' : ''}`} style={{ fontFamily: '"Segoe UI", sans-serif', backgroundColor: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)', minHeight: '100vh', padding: 'clamp(16px, 4vw, 34px) clamp(12px, 3vw, 20px)' }}>
        <div style={{ maxWidth: '920px', margin: '0 auto' }}>
 diff --git a/src/platform/student/nextView/studentViewPreference.js b/src/platform/student/nextView/studentViewPreference.js
 index 927308ee8..f57359261 100644
