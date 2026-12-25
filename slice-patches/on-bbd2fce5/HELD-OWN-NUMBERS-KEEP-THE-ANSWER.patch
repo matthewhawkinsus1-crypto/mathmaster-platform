@@ -1,0 +1,302 @@
+HELD-OWN-NUMBERS-KEEP-THE-ANSWER, cut on main bbd2fce5a9fd: ledger rows only moved; every line of code, test and note is the same as on-45f9341d (df2ac5f6a0f2). HELD until the lanes lead releases it. Resulting tree: 6c273fac0c60.
+
+diff --git a/docs/plans/switch-ledger/notes/own-numbers-keep-the-answer.md b/docs/plans/switch-ledger/notes/own-numbers-keep-the-answer.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d183bd9287fbf95e9866a8f9dd7c7adffdbbf849
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/own-numbers-keep-the-answer.md
+@@ -0,0 +1,11 @@
++# A question with the student's own numbers keeps the answer typed into it (lane: student Chromebook day)
++
++One step in `src/QuestionEngine.jsx`, and the comparison it uses; box **d (a fix)**. HELD until the lanes lead releases it.
++
++**What a student saw on main.** The first time they opened a question that gives each student their own numbers, by its address, and typed a complete answer, Submit went grey about a second later and stayed grey, with nothing to say why. Typing again brought it back. In the same moment whatever they had open closed by itself: the calculator, the hint they were reading, the reference sheet, and the scratchpad, with the work in it gone and no question about saving it.
++
++**Why.** The app writes down which version of the question it showed and hands that back a moment later. The question is built again, word for word the same, and the step that starts a new question clean took the new object for a new question. It now compares what the question says, its version, and which problem it is (`generationKey`). How a version was dealt is left out: where a question has fewer versions than the class needs, that differs though the question does not. A new problem, though it has the same words, and a question the teacher has changed still start clean, and still close what was open.
++
++No switch: it changes nothing until a question is built again unchanged. No word a student reads changes.
++
++Tests: `tests/browser/ownNumbersKeepAnswer.mjs`. On main it is red at "Submit stays on", at the same check for a question with few versions, and at each of the four panels. Mutation-checked: without `generationKey`, without the words, and with how it was dealt, one check is red each. Without the version (`fingerprint`) none is: the words already differ. No workflow runs it yet. For the integrator, in `.github/workflows/student-runtime-browser-gates.yml`, beside `day2NonuniqueJourneys.mjs`: `run: node tests/browser/ownNumbersKeepAnswer.mjs`, with that job's `PLAYWRIGHT_MODULE: playwright`. It starts its own server.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 5a669340a85f27276536ec7e58ec9c0c9e7ca670..81b954fa6050550367f43087c8f33021fd577daa 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -5,6 +5,7 @@
+ {"key":"19be1ece0cc775e4","at":"+4069","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"1df9e3ed4f1f5ddd","at":"+4238,3","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
++{"key":"3772bed55f2a32a4","at":"+945","box":"d","what":"a question built again word for word keeps the answer typed into it (own-numbers-keep-the-answer)"},
+ {"key":"3a579cbb8f77c759","at":"+3762,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"3bbbbc5fa66d376c","at":"+3838,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+@@ -20,12 +21,15 @@
+ {"key":"b22eb6ee5b5b6b38","at":"+3105,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"b522509b7b0367c4","at":"+4072","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"bb039a7c7dc03513","at":"+111,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
++{"key":"c2c3193164dffe58","at":"+314,8","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
+ {"key":"c46347f56f433397","at":"+2128,5","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"ccc2aa304f756847","at":"+3842","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"dad7366c6c20e4e8","at":"+385,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"db41f903e2c57a05","at":"+3628,2","box":"a","what":"no tilted Correct over the student's answer, for the owner's yes (notes/no-stamp-over-answer.md)"},
++{"key":"ddd2c979af0fcba0","at":"+946,7","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
+ {"key":"de49a2c828956378","at":"+4201,0","box":"a","what":"no tilted Correct over the student's answer, for the owner's yes (notes/no-stamp-over-answer.md)"},
+ {"key":"deb73c30dca11db3","at":"+480,3","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"e5a0a66d2eeb8d69","at":"+4248","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+-{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
++{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
++{"key":"fa0521c217e15b28","at":"+956,4","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"}
+ ]
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 13b301f3b7b216ff0a6110499ba3ab071f685a10..4347a9554ef79127f7cf311e0377f219951b7949 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -313,6 +313,14 @@ const barActionLabel = (label) => {
+ // can "no tool work" be said of an attempt (teacher signals).
+ const ANSWER_BOX_TYPES = ['multiAnswer', 'fraction', 'orderedPair', 'system', 'table', 'literal'];
+ 
++// What a question asks, without how it was dealt: a question built again from
++// the version written down for it is dealt another way (`familyDelivery.wrapped`,
++// `skippedForExclusion`) where the class has more students than it has versions.
++const questionAsShown = (question) => {
++  const { familyDelivery, familyPinNotice, ...shown } = question || {};
++  return stableStringify([shown, familyDelivery?.fingerprint]);
++};
++
+ function QuestionEngineBody({
+   question,
+   onGrade,
+@@ -940,11 +948,20 @@ function QuestionEngineBody({
+    * again could not be submitted until the student changed an answer. The
+    * question this state belongs to is remembered, not a first-run flag, so
+    * React's development double mount is not mistaken for a new question.
++   *
++   * Nor is a question built again word for word (`questionAsShown`). The app writes down which
++   * version of a question with the student's own numbers it showed, and hands
++   * that back a moment later: the same question, as a new object. A complete
++   * answer typed by then was forgotten, and Submit went grey until the student
++   * typed again; an open scratchpad closed on work not saved, and an open
++   * calculator, hint or reference sheet closed by itself. Another problem (`generationKey`) is new, whatever it says.
+    */
+-  const resetForQuestionRef = useRef(processedQuestion);
++  const resetForQuestionRef = useRef({ question: processedQuestion, generationKey });
+   useEffect(() => {
+-    if (resetForQuestionRef.current === processedQuestion) return;
+-    resetForQuestionRef.current = processedQuestion;
++    const was = resetForQuestionRef.current;
++    if (was.question === processedQuestion) return;
++    resetForQuestionRef.current = { question: processedQuestion, generationKey };
++    if (was.generationKey === generationKey && questionAsShown(was.question) === questionAsShown(processedQuestion)) return;
+     setAnswerState(EMPTY_ANSWER_STATE);
+     setFeedback(null);
+     setLastSubmittedResponseKey(record.lastResponseKey || '');
+diff --git a/tests/browser/ownNumbersKeepAnswer.html b/tests/browser/ownNumbersKeepAnswer.html
+new file mode 100644
+index 0000000000000000000000000000000000000000..3e75ab2f51791adbe8236cc6ec7db4a1527663a2
+--- /dev/null
++++ b/tests/browser/ownNumbersKeepAnswer.html
+@@ -0,0 +1 @@
++<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>A question with its own numbers keeps its answer</title></head><body><div id="root"></div><script type="module" src="./ownNumbersKeepAnswerMain.jsx"></script></body></html>
+diff --git a/tests/browser/ownNumbersKeepAnswer.mjs b/tests/browser/ownNumbersKeepAnswer.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4bc053d6258e117760ff2688a2c76c61c0225048
+--- /dev/null
++++ b/tests/browser/ownNumbersKeepAnswer.mjs
+@@ -0,0 +1,130 @@
++// A QUESTION WITH THE STUDENT'S OWN NUMBERS KEEPS THE ANSWER TYPED INTO IT (1366x768).
++//
++//   node tests/browser/ownNumbersKeepAnswer.mjs        (starts its own Vite)
++//
++// THE FAULT. The app writes down which version of such a question the student was given, and a moment later hands that
++// back to the question. The question was rebuilt, word for word the same, and taken for a new one: a complete answer
++// already typed was no longer known to be complete, and Submit went grey with nothing to say why, until the student
++// typed again. A question that really is new must still start clean.
++//
++// The same step closed what the student had open: the calculator, a hint, the reference sheet, and the scratchpad with
++// the work in it, not saved and not asked about. They stay as the student left them, and close for a new problem.
++//
++// A question with fewer versions than the class needs is dealt another way when it is built again (?few): its words are
++// the same all the same.
++//
++// Exits 1 on any finding. Nothing reaches a network.
++import { spawn } from 'node:child_process';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const PORT = 5251;
++const ORIGIN = `http://127.0.0.1:${PORT}`;
++const vite = spawn('npx', ['vite', '--config', 'tests/browser/emulator/vite.config.mjs', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], { cwd: repo, stdio: 'ignore', detached: true });
++process.on('exit', () => { try { process.kill(-vite.pid, 'SIGKILL'); } catch { /* gone */ } });
++for (let attempt = 0; attempt < 120; attempt += 1) {
++  try { if ((await fetch(ORIGIN)).status < 500) break; } catch { /* not up yet */ }
++  await new Promise((resolve) => { setTimeout(resolve, 500); });
++}
++
++let failures = 0;
++const check = (ok, name, detail = '') => { if (!ok) failures += 1; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${!ok && detail ? `: ${detail}` : ''}`); };
++const browser = await chromium.launch();
++const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, serviceWorkers: 'block' });
++await context.route('**/*', (route) => (/^https?:\/\/(localhost|127\.0\.0\.1)/.test(route.request().url()) || !/^https?:/.test(route.request().url()) ? route.continue() : route.abort()));
++const page = await context.newPage();
++page.on('pageerror', (error) => check(false, 'no page error', error.message));
++// Each case is a student who has not been here before: what the page keeps of the last one is cleared.
++const visit = async (query = '') => {
++  await page.goto(`${ORIGIN}/tests/browser/ownNumbersKeepAnswer.html${query}`, { timeout: 180000 });
++  await page.evaluate(() => { window.localStorage.clear(); window.sessionStorage.clear(); });
++  await page.reload();
++  await box.waitFor({ timeout: 120000 });
++};
++const box = page.locator('math-field').first();
++const submit = page.getByRole('button', { name: /^Submit/ }).first();
++const prompt = () => page.evaluate(() => /For what x is[^?]*/.exec(document.body.innerText.replace(/\s+/g, ' '))?.[0] || '');
++
++await visit();
++check(await submit.isDisabled(), 'opened: nothing typed, Submit is off');
++check(await page.evaluate(() => window.__deliveries > 0 && window.__versionNoted === false), 'the version shown is reported, and the question does not have it back yet');
++await box.click();
++await page.keyboard.type('x>5', { delay: 40 });
++await page.waitForFunction(() => [...document.querySelectorAll('button')].some((button) => /^Submit/.test(button.textContent) && !button.disabled), null, { timeout: 5000 }).catch(() => {});
++check(await submit.isEnabled(), 'a complete answer: Submit is on');
++const before = await prompt();
++await page.evaluate(() => window.__renderAgain());
++await page.waitForTimeout(2500);
++check(await page.evaluate(() => window.__versionNoted) && await prompt() === before, 'the app hands the version back: the same question');
++check(await submit.isEnabled(), 'Submit stays on');
++check(await box.evaluate((field) => field.value) === 'x>5', 'the answer is still in the box');
++
++// A new problem is a new question, though it may deal the same words.
++await page.evaluate(() => window.__newProblem());
++await page.waitForTimeout(1500);
++check(await submit.isDisabled() && await box.evaluate((field) => field.value) === '', 'a new problem starts clean: an empty box, and Submit is off');
++await box.click();
++await page.keyboard.type('x>7', { delay: 40 });
++await page.waitForTimeout(500);
++check(await submit.isEnabled(), 'and takes an answer');
++
++// A student whose version a classmate has too: the question built again says it was dealt another way.
++await visit('?few');
++check(await page.evaluate(() => window.__wrapped), 'fewer versions than the class needs: this one is dealt twice');
++await box.click();
++await page.keyboard.type('x>5', { delay: 40 });
++await page.waitForTimeout(500);
++const dealt = await prompt();
++await page.evaluate(() => window.__renderAgain());
++await page.waitForTimeout(2500);
++check(await page.evaluate(() => window.__versionNoted) && await prompt() === dealt, 'fewer versions: the app hands the version back, the same question');
++check(await submit.isEnabled() && await box.evaluate((field) => field.value) === 'x>5', 'fewer versions: Submit stays on, with the answer');
++
++// What the student had open stays open, with the work in it, and closes for a new problem.
++const strokes = () => page.evaluate(() => Number(document.querySelector('[data-scratchpad-stroke-count]')?.dataset.scratchpadStrokeCount ?? -1));
++const tool = (label) => page.locator('.mathmaster-work-bar-tool').filter({ hasText: label });
++const PANELS = [
++  ['the calculator', async () => { await tool(/alculator/).click(); }, async () => await tool(/alculator/).getAttribute('aria-expanded') === 'true'],
++  ['the reference sheet', async () => { await tool('📐').click(); }, async () => await page.locator('[data-reference-sheet]').count() > 0],
++  ['the hint they are reading', async () => { await page.getByRole('button', { name: /^Hint/ }).first().click(); await page.locator('[data-hint-panel] button:visible').filter({ hasText: 'Show a hint' }).click(); }, async () => await page.getByText('Divide both sides by the number beside x.').filter({ visible: true }).count() > 0],
++  ['the scratchpad, with work not saved', async () => {
++    await tool('Scratchpad').click();
++    const paper = await page.locator('[data-scratchpad-stroke-count] canvas').boundingBox();
++    await page.mouse.move(paper.x + 100, paper.y + 100);
++    await page.mouse.down();
++    await page.mouse.move(paper.x + 300, paper.y + 140, { steps: 5 });
++    await page.mouse.up();
++  }, async () => await strokes() === 1],
++];
++for (const [name, open, isOpen] of PANELS) {
++  await visit();
++  await open();
++  await page.waitForTimeout(500);
++  const opened = await isOpen();
++  await page.evaluate(() => window.__renderAgain());
++  await page.waitForTimeout(1500);
++  check(opened && await page.evaluate(() => window.__versionNoted) && await isOpen(), `${name} stays open when the version is handed back`, JSON.stringify([opened, await isOpen()]));
++  await page.evaluate(() => window.__newProblem());
++  await page.waitForTimeout(1500);
++  check(!(await isOpen()), `${name} closes for a new problem`);
++}
++
++// What really is new clears the last try's message: a new problem with the very same words, and a teacher's edit.
++for (const [name, change] of [['a new problem with the same words', '__newProblem'], ['a question the teacher has changed', '__teacherEdits']]) {
++  await visit('?plain');
++  await box.click();
++  await page.keyboard.type('x>9', { delay: 40 });
++  await page.waitForTimeout(500);
++  await submit.click();
++  await page.waitForTimeout(1000);
++  const message = () => page.evaluate(() => /not quite|incorrect|try again|tries left/i.exec(document.querySelector('[data-question-feedback], [role="status"], [aria-live]')?.parentElement?.innerText || document.body.innerText)?.[0] || '');
++  const shown = await message();
++  await page.evaluate((what) => window[what](), change);
++  await page.waitForTimeout(1200);
++  check(shown !== '' && await message() === '', `${name}: the last try's message goes`, JSON.stringify([shown, await message()]));
++}
++await browser.close();
++console.log(failures ? `${failures} finding(s)` : 'No findings');
++process.exit(failures ? 1 : 0);
+diff --git a/tests/browser/ownNumbersKeepAnswerMain.jsx b/tests/browser/ownNumbersKeepAnswerMain.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..b3ee54dfbbcbbffd1502f88f9a38b4173c9fbe0f
+--- /dev/null
++++ b/tests/browser/ownNumbersKeepAnswerMain.jsx
+@@ -0,0 +1,62 @@
++// The page of ownNumbersKeepAnswer.mjs: the real QuestionEngine on a question that gives each student their own
++// numbers, with the app's own two functions around it (App.jsx handleFamilyDelivery, assignmentWorkspaceView.jsx):
++// the version shown is written down when the question reports it, and read back into `familyContext` on a later render.
++import React from 'react';
++import { MathfieldElement } from 'mathlive';
++import { createRoot } from 'react-dom/client';
++import QuestionEngine from '../../src/QuestionEngine.jsx';
++import { buildStudentFamilyContext } from '../../src/platform/generation/familyDelivery.js';
++import { writeLocalDeliveryPin } from '../../src/platform/generation/familyDeliveryPins.js';
++import '../../src/index.css';
++import '../../src/App.css';
++
++MathfieldElement.fontsDirectory = '/node_modules/mathlive/fonts';
++MathfieldElement.soundsDirectory = null;
++
++// ?plain: the same words in every problem, so that a new one can be told from the last by nothing it says.
++// ?few: fewer versions than the class needs, and a student who is dealt one a classmate has too.
++const asked = new URLSearchParams(window.location.search);
++const plain = asked.has('plain');
++const few = asked.has('few');
++const ownNumbers = {
++  questionId: 'own-numbers', activityRole: 'practice', type: 'multiAnswer', prompt: 'For what x is {{m}}x > {{t}}? Write an inequality.',
++  generator: { parameters: { m: { type: 'int', min: 3, max: 6 }, h: { type: 'int', min: 3, max: few ? 5 : 9 } }, derived: { t: 'm*h' } },
++  questionFamily: { scope: 'assignment' }, answerFields: [{ id: 'w', label: 'Answer', answer: 'x > {{h}}', inputProfile: 'inequality' }],
++  hints: ['Divide both sides by the number beside x.'], calculatorPolicy: 'scientific', referenceSheet: 'staarAlgebra1',
++};
++const firstQuestion = plain ? { questionId: 'plain', activityRole: 'practice', type: 'multiAnswer', prompt: 'For what x is 3x > 12? Write an inequality.', answerFields: [{ id: 'w', label: 'Answer', answer: 'x > 4', inputProfile: 'inequality' }] } : ownNumbers;
++const assignment = { id: 'own-numbers-lesson', schemaVersion: 5, sections: [{ id: 'pr', role: 'practice', questions: [firstQuestion] }] };
++const kept = new Map();
++const store = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, String(value)), removeItem: (key) => kept.delete(key) };
++const studentId = few ? 'made-up-student-1' : 'made-up-student';
++window.__deliveries = 0;
++
++const Page = () => {
++  const [, render] = React.useReducer((count) => count + 1, 0);
++  const [question, setQuestion] = React.useState(firstQuestion);
++  const [variantIndex, setVariant] = React.useState(0);
++  window.__renderAgain = render;
++  window.__newProblem = () => setVariant((now) => now + 1);
++  window.__teacherEdits = () => setQuestion((now) => ({ ...now, prompt: `${now.prompt} Use the sign > or <.` }));
++  const record = { variantIndex };
++  const familyContext = buildStudentFamilyContext({ assignment, question, storageIndex: 0, studentId, classId: 'made-up-class', record, store });
++  window.__versionNoted = Boolean(familyContext?.pin);
++  return (
++    <QuestionEngine
++      question={question}
++      questionRecord={record}
++      generationKey={`${assignment.id}|${studentId}|0|variant:${variantIndex}`}
++      familyContext={familyContext}
++      onFamilyDelivery={(delivery, rendered) => { window.__deliveries += 1; window.__wrapped = delivery?.wrapped === true; writeLocalDeliveryPin({ studentId, delivery, store, devicePinDropped: Boolean(rendered?.familyPinNotice) }); }}
++      onGrade={() => null}
++      onStepGrade={() => {}}
++      studentProfile={{}}
++      activityRole="practice"
++      maximumAttempts={3}
++      draftKey={`mathmaster:draft:own-numbers:${variantIndex}`}
++      assignmentId={assignment.id}
++      executionScope="student"
++    />
++  );
++};
++createRoot(document.getElementById('root')).render(<main style={{ maxWidth: 1000, margin: 'auto', padding: 12 }}><Page /></main>);
