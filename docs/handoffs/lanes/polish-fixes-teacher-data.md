@@ -2,6 +2,21 @@
 
 Newest first.
 
+## 2026-12-25, 16:12 UTC: the owner answered: row 147 is cut again with his words, both parts
+
+**The owner's answers, 25 December, in the lanes lead's chat** (`docs/handoffs/lanes-lead.md` on `claude/lanes-lead`): group 2, 16:00 UTC, yes to **O28** (the four sentences) and **O25** (the few bytes of "Not enough work yet"); 16:06 UTC, O28's one word: **"question pattern"**.
+
+| Patch | sha256 | Tree on main `bbd2fce5a9fd` | Owner's yes |
+| --- | --- | --- | --- |
+| `TEST-CHECKS-TEN-LINES.patch` | `019aaf965bc1a4fffef9f2cd73db340e82f70a7f5dc9b2d0f9caef09a2720f86` | `4e683c4cb3ef` | Q389, and O28's word |
+| `TEST-CHECKS-HEADINGS.patch`, on the ten lines and `02-WHAT-SET-A-LEAVES` | `c57a3d9723f3736e2a34376cc23743c56b9df1265a6d05ea5bdf0bbbab06fbd7` | `bdb8ed575f0c` | O28; Q356 item 8 |
+
+- **The three lines:** 1, "Each part of the Test has enough question patterns"; 6, "Each part has a spare question pattern, or one that makes new versions"; 7, "MathMaster can grade every question pattern in the Test's plan". The other lines are as they were.
+- **DO NOT USE:** `2c47f15292cf` (the ten lines with "kind of question") and `06d02918a318` (the headings marked as not answered).
+- **O25, one number differs from the digest's line:** it said 5 bytes for students and 8 for teachers; on this main the patch alone adds 6 and 6. With this lane's other patches both Homes get smaller.
+- **The end tree is now** `c1800e1ff8af`: all ten patches, ledger 0 from main in one step, 338 own tests pass. On the end tree before it, `c48be18962be`: 2,225 of 2,225 tests of the 190 files that read a changed file; `browser-accessibility-ratchet` and the teacher sweep are finishing. The other browser jobs, `polish-screens` first among them, run on `c1800e1ff8af`.
+- **Still owner-gated:** `03-HOME-CARD-OWN-RETESTS`, `GRADE-EXPORT-REASON-WORDS` (row 197), and row 195 (not cut). Sent to the lead as questions.
+
 ## 2026-12-25, 15:46 UTC: everything recut on main `bbd2fce5a9fd`
 
 **Work order, lanes lead, 15:40 UTC 25 Dec:** the lanes are open; the base is main's tip; claims no longer wait; owner-gated work is built and marked; READY needs a cut on the tip, the audit's word on it, CI's `polish-screens` on the end tree, and the ledger over the whole set in one step. This lane: "row 147's ten lines, then the screen-looks leftover".
