@@ -251,7 +251,9 @@ test('the classic Live Class shows those counts, with the bell of the class show
   const monitor = executableSource(read('src/components/teacher/LiveClassMonitor.jsx'));
   assert.match(monitor, /working: workingCount, needsYou: needLookCount \} = liveRoomCounts\(rows, timerContext && classSchedule && getPeriodWindow\(classSchedule, timerContext\.classPeriod, nowValue\), nowValue\)/);
   assert.match(monitor, /return classPeriod !== 'all' \? \{ classId: null, classPeriod \} : null;/, 'all periods together: no class, so no bell');
-  assert.match(monitor, /\{workingCount\} of /);
+  // Rows 639 and 94: out of everyone present, and a student in another lesson is said, not dropped.
+  assert.match(monitor, /\{workingCount\} of \{monitoredRoster\.length\} present students working/);
+  assert.match(monitor, /monitoredRoster\.length > counts\.total && ` · \$\{monitoredRoster\.length - counts\.total\} on another lesson`/);
   assert.equal(monitor.match(/\bneedLookCount\b/g).length, 5, 'named once, and read by the line and by the Attention tab');
   assert.doesNotMatch(monitor, /counts\.needsAttention|counts\.online/, 'no second count');
 });

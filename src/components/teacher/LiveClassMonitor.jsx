@@ -1196,7 +1196,9 @@ export default function LiveClassMonitor({
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginBottom: 12 }}>
         <h2 style={{ margin: 0, fontSize: 'calc(20 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Live Class</h2>
         <span style={{ fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>
-          {workingCount} of {counts.total} present students working
+          {workingCount} of {monitoredRoster.length} present students working
+          {/* With one lesson chosen, a student in another has no tile: say so, or they are in no number. */}
+          {monitoredRoster.length > counts.total && ` · ${monitoredRoster.length - counts.total} on another lesson`}
           {absentCount > 0 && <span> · {absentCount} absent</span>}
           {counts.helpRequests > 0 && <strong data-live-help-count="" style={{ color: 'var(--mm-danger)' }}> · {counts.helpRequests} asked for help</strong>}
           {needLookCount > 0 && <strong style={{ color: 'var(--mm-danger)' }}> · {needLookCount} need a look</strong>}

@@ -26,5 +26,10 @@ agreed with the lane that calms them.
 **First load:** a student's pages and sign-in, nothing. The classic teacher Home, about 0.4 KB before compression.
 For the owner's yes.
 
+**Rows 639 and 94, a commit of their own.** With one lesson chosen, a student in another lesson has no tile, and Live
+Class counted out of the tiles: the Room said "of 26", the Walkthrough "of 25" and lower down "26 present". Now every
+tab counts out of everyone present, and the line adds "· 1 on another lesson". The owner said yes to
+those words (Q507). Who is listed and who is flagged do not change. Walk: `elsewhere`, in the same file.
+
 Tests: `tests/platform/newTeacherView.test.mjs` (both views, minute by minute, calmed and not), the `counts`
 journey of `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`, and a line in `morningAfterJourneys.mjs`.
