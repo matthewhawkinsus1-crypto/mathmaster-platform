@@ -1,6 +1,6 @@
-From 45796d193335e3c582d78400f136b2485e82f214 Mon Sep 17 00:00:00 2001
+From f60d93c7599cc885601627de5a1e2984dc806041 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 17:28:00 +0000
+Date: Fri, 25 Dec 2026 18:28:28 +0000
 Subject: [PATCH] A test for held results and the harder-question rule together
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG

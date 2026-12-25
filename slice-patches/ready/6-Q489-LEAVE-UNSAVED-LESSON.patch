@@ -1,6 +1,6 @@
-From 1e7529d2362b75fb72deda50268ac35e7bd1880e Mon Sep 17 00:00:00 2001
+From 40280c3aabd53f1b0bba0a9fb93932f053ed4993 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 16:43:24 +0000
+Date: Fri, 25 Dec 2026 18:24:39 +0000
 Subject: [PATCH] Leaving a lesson that is not saved asks first
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -26,10 +26,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  create mode 100644 tests/browser/teacherWorkflow/leaveUnsavedLessonJourneys.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 11ea5d082..252dd5816 100644
+index 4d02b3097..72f3745fc 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
-@@ -1661,6 +1661,11 @@ jobs:
+@@ -1687,6 +1687,11 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
          run: node tests/browser/teacherWorkflow/setupGuardJourneys.mjs
@@ -64,14 +64,14 @@ index 000000000..3e526bd0d
 +
 +Tests: `accessibleDialog.test.mjs`, `newAssignmentRulesPreflight.test.mjs`, and the walk `leaveUnsavedLessonJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index d5368c88e..4a22a5398 100644
+index 52a79d491..66c15a9a6 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 @@ -17,6 +17,7 @@
  {"key":"3308c301df591cd9","at":"+377","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"341a0cb4443885b8","at":"+1660","box":"a","what":"Both views, every teacher: the Math Tools Lab line names no other product. The owner's yes"},
  {"key":"359d1cfb0230dbd5","at":"+1531","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
-+{"key":"366680614c42f5bc","at":"+1128","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
++{"key":"366680614c42f5bc","at":"+1126","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
  {"key":"39ade014fa5382c6","at":"+1006","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
  {"key":"3a2fe65de03a72eb","at":"+1170","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"3a691883d6f46644","at":"+541,2","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
@@ -98,36 +98,37 @@ index 7031f56c8..037e9c8b8 100644
  {"key":"6e49d08464f13e66","at":"+994,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
  {"key":"7083b160f2f2b60f","at":"+264,3","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index ddd85032d..514b3289b 100644
+index db58825e6..2a61743b6 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-@@ -1,13 +1,18 @@
+@@ -1,14 +1,19 @@
  [
-+{"key":"03bcb853db205d52","at":"+286,2","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
++{"key":"03bcb853db205d52","at":"+288,2","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+ {"key":"066aa6cf1b178c03","at":"+78,2","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
  {"key":"067ad54b4ba590cd","at":"+2783,2","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
  {"key":"0abb86c3d0447a05","at":"+2455","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
-+{"key":"0f02bdf778945bc9","at":"+2846","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
++{"key":"0f02bdf778945bc9","at":"+2871","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
  {"key":"1b066663b8a0645f","at":"+2038","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
  {"key":"1e002c15f65fb516","at":"+865","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 +{"key":"1e8f33e95a3c5f7d","at":"+72","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
  {"key":"1f0d5567bc507b44","at":"+100,2","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
  {"key":"2276205b714ca510","at":"+2122,3","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
-+{"key":"245ba472b6f4942b","at":"+339,2","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
++{"key":"245ba472b6f4942b","at":"+341,2","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
  {"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
  {"key":"35905732354578b5","at":"+253","box":"a","what":"NEEDS THE OWNER'S YES. F15b: each problem has an id its box points to"},
  {"key":"3752c7af000c21d3","at":"+2124,15","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
-+{"key":"378cb5b6cdf3914c","at":"+2761","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
++{"key":"378cb5b6cdf3914c","at":"+2786","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
  {"key":"39112a225d7e474e","at":"+1988,2","box":"a","what":"The Section menu is tied to its word, for the owner's yes (notes/preview-section-named.md)"},
  {"key":"3fba6a4d365c4c23","at":"+534,3","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"406abfcfe95e92df","at":"+940","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
-@@ -17,6 +22,7 @@
+@@ -19,6 +24,7 @@
  {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
  {"key":"5592a7db23f78766","at":"+240,7","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the ids and the box's attributes (WCAG 3.3.1)"},
  {"key":"589b9b7c9a25e6d3","at":"+1418,3","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the three date boxes are marked"},
-+{"key":"60ea1257529a49be","at":"+2843","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
++{"key":"60ea1257529a49be","at":"+2868","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
  {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
+ {"key":"64fe0ce0f3e2a7e9","at":"+2149,2","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
  {"key":"67ffa0fa18a154ce","at":"+1639,10","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
- {"key":"6a113312d3e479ba","at":"+980","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
 diff --git a/docs/plans/switch-ledger/src/ui/escapeAsksFirst.js.json b/docs/plans/switch-ledger/src/ui/escapeAsksFirst.js.json
 new file mode 100644
 index 000000000..15b0f8308
@@ -141,10 +142,10 @@ index 000000000..15b0f8308
 +{"key":"a934e9342f430200","at":"+12,2","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"}
 +]
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index a662b1a9d..8d90355f2 100644
+index 0ec4d8530..ff51f6d0b 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
-@@ -1125,6 +1125,7 @@ export default function TeacherWorkspace({
+@@ -1123,6 +1123,7 @@ export default function TeacherWorkspace({
              reviewMode={assignmentPreflight.mode || 'create'}
              // Imported or authored now, not a stored Library assignment reused (SP-5).
              authoredNow={assignmentPreflight.authoredNow === true}
@@ -180,7 +181,7 @@ index f0f9fcc87..f54212c6a 100644
        return { ok: false, errors: [opened?.error || 'Could not build Assignment Review from this assignment.'], warnings, sourceSchemaVersion: result.sourceSchemaVersion, compilerDefect: false };
      }
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index 29f109a24..90248a766 100644
+index fab7dee42..3eebaf71d 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
 @@ -69,7 +69,7 @@ import {
@@ -192,7 +193,7 @@ index 29f109a24..90248a766 100644
  import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
  import RepresentationAudit from './RepresentationAudit';
  import RecoveryReadinessPanel from './RecoveryReadinessPanel.jsx';
-@@ -283,6 +283,8 @@ export const LessonPreflightModal = ({
+@@ -285,6 +285,8 @@ export const LessonPreflightModal = ({
    busy = false,
    reviewMode = 'create',
    authoredNow = false,
@@ -201,7 +202,7 @@ index 29f109a24..90248a766 100644
    allowQuestionRepair = true,
    // Why repairs are locked, while they are: 'work' (students have some), or the
    // answer is not in yet ('checking') or could not be had ('unknown').
-@@ -334,7 +336,8 @@ export const LessonPreflightModal = ({
+@@ -336,7 +338,8 @@ export const LessonPreflightModal = ({
    const openedDraftRef = useRef(null);
    if (openedDraftRef.current === null) openedDraftRef.current = JSON.stringify(draft);
    const reviewTyped = JSON.stringify(draft) !== openedDraftRef.current || workingAssignmentV5 !== assignmentV5 || repairInstruction.trim() !== '';
@@ -211,7 +212,7 @@ index 29f109a24..90248a766 100644
    const [repairBusy, setRepairBusy] = useState(false);
    const [repairMessage, setRepairMessage] = useState('');
    // THE HONORS VERSION (canonicalCcmrHydration.js): the server's ranked plan of
-@@ -2755,7 +2758,7 @@ export const LessonPreflightModal = ({
+@@ -2780,7 +2783,7 @@ export const LessonPreflightModal = ({
                {draft.title || 'Untitled assignment'}{sourceLabel ? ` · ${sourceLabel}` : ''}
              </span>
            </div>
@@ -220,7 +221,7 @@ index 29f109a24..90248a766 100644
          </header>
  
          {/* The step rail doubles as the blocker summary: a step with an unresolved
-@@ -2837,10 +2840,10 @@ export const LessonPreflightModal = ({
+@@ -2862,10 +2865,10 @@ export const LessonPreflightModal = ({
                <button type="button" onClick={() => goToStep(PREFLIGHT_STEPS[currentIndex - 1].id)} disabled={busy} style={{ flex: 1, minHeight: 48, padding: '10px 16px', fontWeight: 700 }}>Back</button>
              )}
              {isNarrow && currentIndex === 0 && (

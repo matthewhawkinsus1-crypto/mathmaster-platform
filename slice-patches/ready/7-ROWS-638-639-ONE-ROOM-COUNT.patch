@@ -1,6 +1,6 @@
-From c9c71a9c8d4b73a7d45dc40a7c9f3ad6bc4d5ec6 Mon Sep 17 00:00:00 2001
+From 9b77d5cc21fc3604af9d4cc617a70ff59babcd0c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 16:44:03 +0000
+Date: Fri, 25 Dec 2026 18:24:55 +0000
 Subject: [PATCH 1/2] One count of the room in both teacher views
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -253,10 +253,10 @@ index 578c82257..d57eb63a7 100644
        check(!/Not started|Check the device/.test(said), `${label}: nobody is late for a lesson that is not there`, said.slice(0, 600));
        const tiles = await room.locator('[data-live-tile]').count();
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 74084ef57..d88056713 100644
+index 81ca3c06e..078efb266 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -363,6 +363,22 @@ const JOURNEYS = [
+@@ -432,6 +432,22 @@ const JOURNEYS = [
      if (!phone && screens > 2) throw new Error(`Home is ${screens.toFixed(2)} screens`);
      await done('strip');
    }, IN_CLASS],
@@ -356,9 +356,9 @@ index eaa9edfa9..94682569f 100644
    const events = [
      { id: 'e1', kind: SUPPORT_EVENT_KIND.INTEGRITY_REVIEW, stage: SUPPORT_EVENT_STAGE.TEACHER_CONFIRMED, studentId: '1', assignmentId: 'a1', assignmentTitle: 'Lesson 3', createdAt: '2026-12-08T10:00:00Z' },
 
-From dcc984c7f78d6e94fcd09d46e5e8a38938eb7ac5 Mon Sep 17 00:00:00 2001
+From 27273159f794ecc4c28dd9622e9a62090df7f9d6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 16:44:43 +0000
+Date: Fri, 25 Dec 2026 18:25:10 +0000
 Subject: [PATCH 2/2] Live Class says who is on another lesson
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -421,10 +421,10 @@ index 0ae9f224e..97987c0c3 100644
            {counts.helpRequests > 0 && <strong data-live-help-count="" style={{ color: 'var(--mm-danger)' }}> · {counts.helpRequests} asked for help</strong>}
            {needLookCount > 0 && <strong style={{ color: 'var(--mm-danger)' }}> · {needLookCount} need a look</strong>}
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index d88056713..89290ed91 100644
+index 078efb266..9acd80814 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -379,6 +379,23 @@ const JOURNEYS = [
+@@ -448,6 +448,23 @@ const JOURNEYS = [
      await done('counts-classic');
      if (JSON.stringify(classic) !== JSON.stringify(next)) throw new Error(`the classic view says ${JSON.stringify(classic)}, the new view ${JSON.stringify(next)}`);
    }, AT_SCALE.replace('p3Over=1', 'conduct=1&p3StartMin=20')],

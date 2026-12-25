@@ -1,8 +1,8 @@
-From 24b61f91a0fa5c43630c70443799f5ed4ad2569c Mon Sep 17 00:00:00 2001
+From c17b296ef70ff4e5fb7a7c483c79665e74cd4c85 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 17:11:59 +0000
+Date: Fri, 25 Dec 2026 18:28:28 +0000
 Subject: [PATCH] The Classroom manager's status line does not say who wrote
- the notes (needs the owner's yes)
+ the notes
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
 ---

@@ -1,6 +1,6 @@
-From 7a93fc1605c1fe9034f8c8fcb084b344cc1f817e Mon Sep 17 00:00:00 2001
+From f261347e1516427d2f09707b9dd7624464fcf48b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 16:40:18 +0000
+Date: Fri, 25 Dec 2026 18:22:49 +0000
 Subject: [PATCH] Live Challenge: demo fixes 2 to 9
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
@@ -64,7 +64,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  create mode 100644 tests/platform/liveChallengeStudentSceneTop.test.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 1f4e2ea48..925397f55 100644
+index bb76e97c6..7fa6d9e2e 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -504,6 +504,16 @@ jobs:
@@ -85,25 +85,32 @@ index 1f4e2ea48..925397f55 100644
    # Failure notices through TEAMS (docs/plans/2026-12-04-teams-failure-notices.md):
    # the TEAMS Sync extension's Email Parents page steps against fake HTML of
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
-index 36f9a5882..0985ed852 100644
+index e670c5157..ac6851dff 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
-@@ -1,7 +1,15 @@
+@@ -1,6 +1,8 @@
  [
  {"key":"030e02b5bc4ca9ba","at":"+501","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
-+{"key":"52b80fb64d403efb","at":"+730","box":"d","what":"Graph the Line projector: says what the round asks"},
-+{"key":"5ef32cfa12b3ac30","at":"+597,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"200d21d68cf01e57","at":"+471","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
++{"key":"52b80fb64d403efb","at":"+734","box":"d","what":"Graph the Line projector: says what the round asks"},
++{"key":"5ef32cfa12b3ac30","at":"+601,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"6c6ef5c433e6de23","at":"+464,2","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
+ {"key":"78984d433d5ef50c","at":"+439,5","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
+ {"key":"79d1a11f0a856889","at":"+312,0","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
+@@ -9,7 +11,13 @@
  {"key":"9c7b26a4d2397698","at":"+504,5","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
+ {"key":"a3c14a4015760a34","at":"+456","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
  {"key":"b4deac53c4f6078a","at":"+521,5","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
-+{"key":"b828576327d2e645","at":"+728","box":"d","what":"Graph the Line projector: says what the round asks"},
++{"key":"b828576327d2e645","at":"+732","box":"d","what":"Graph the Line projector: says what the round asks"},
 +{"key":"c39bdd04a07589f8","at":"+7","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
-+{"key":"d651f18f52b3d659","at":"+606,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"d150faf7e9040078","at":"+458","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
++{"key":"d651f18f52b3d659","at":"+610,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
  {"key":"d6f1b76c63b80f37","at":"+1133","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
 -{"key":"dfa35df0b731e54d","at":"+519,0","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"}
-+{"key":"d8ba4c7fbcc63e16","at":"+699,10","box":"d","what":"Graph the Line projector: says what the round asks"},
-+{"key":"df708b733701511e","at":"+580,4","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
++{"key":"d8ba4c7fbcc63e16","at":"+703,10","box":"d","what":"Graph the Line projector: says what the round asks"},
++{"key":"df708b733701511e","at":"+584,4","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
 +{"key":"dfa35df0b731e54d","at":"+519,0","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
-+{"key":"e3518190b1f36ca8","at":"+1095,3","box":"d","what":"Projector: the End Game and End Round question opens over the whole screen"}
++{"key":"e3518190b1f36ca8","at":"+1099,3","box":"d","what":"Projector: the End Game and End Round question opens over the whole screen"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
 new file mode 100644
@@ -116,28 +123,28 @@ index 000000000..e1675b2a7
 +{"key":"fa1cdd733b55551d","at":"+290,3","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-index 017d900b7..f555660c9 100644
+index 9a5036645..d5f0de20f 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
-@@ -4,6 +4,7 @@
- {"key":"226409f87d5f4e79","at":"+989","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
- {"key":"286b7c9f3dadfca1","at":"+1571","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+@@ -9,6 +9,7 @@
+ {"key":"2bb810863319c56d","at":"+776","box":"a","what":"NEEDS THE OWNER'S YES. F10: the time-up card uses the shared words, takes focus only if it was lost, and is spoken by the status line"},
+ {"key":"3a0e153212ac8f23","at":"+791,6","box":"a","what":"NEEDS THE OWNER'S YES. F12: the ring on Read aloud is white on the banner (WCAG 1.4.11)"},
  {"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
-+{"key":"4f9484fc4b440d33","at":"+706,2","box":"d","what":"Student countdown: the card is as tall as its words"},
++{"key":"4f9484fc4b440d33","at":"+725,2","box":"d","what":"Student countdown: the card is as tall as its words"},
  {"key":"63fc1eecbc0c6fee","at":"+287,2","box":"d","what":"A Pace Race with no deadline is no longer drawn as its last ten seconds (red, pulsing); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceBanner.test.mjs."},
  {"key":"66fd0fc3fdcc34f4","at":"+291","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
- {"key":"6bacd043dd0291f1","at":"+1265,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
-@@ -11,11 +12,16 @@
+ {"key":"6ab6cd6bb4069e67","at":"+612","box":"a","what":"NEEDS THE OWNER'S YES. F10: the always-mounted status line (WCAG 4.1.3)"},
+@@ -17,11 +18,16 @@
  {"key":"8ca78a531d0d743b","at":"+1275","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"a42aa1fd4aa62ec1","at":"+974","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"d170d85815871065","at":"+16","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
-+{"key":"d4360da3d620a47f","at":"+701","box":"d","what":"Student countdown: the card is as tall as its words"},
-+{"key":"d4ad61c706a1961b","at":"+1481","box":"d","what":"Student game page: a new scene opens at its top"},
++{"key":"d4360da3d620a47f","at":"+720","box":"d","what":"Student countdown: the card is as tall as its words"},
++{"key":"d4ad61c706a1961b","at":"+1483","box":"d","what":"Student game page: a new scene opens at its top"},
  {"key":"d8c03d71dc271bef","at":"+1003","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
-+{"key":"dd6156f6e5de84ae","at":"+709","box":"d","what":"Student countdown: the card is as tall as its words"},
++{"key":"dd6156f6e5de84ae","at":"+728","box":"d","what":"Student countdown: the card is as tall as its words"},
  {"key":"e49e5e694cb2ee1c","at":"+244,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"e4f1f37cc095642d","at":"+1023","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
-+{"key":"e68e69f915adf441","at":"+1177,3","box":"d","what":"Student game page: a new scene opens at its top"},
++{"key":"e68e69f915adf441","at":"+1179,3","box":"d","what":"Student game page: a new scene opens at its top"},
  {"key":"ec698e60e67fc5ad","at":"+1355,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"f704b2887d358e1c","at":"+983","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
  {"key":"fc8a1f610e6e1411","at":"+1540","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
@@ -146,22 +153,25 @@ index 017d900b7..f555660c9 100644
 +{"key":"fcb88ba470a0a580","at":"+31","box":"d","what":"Student game page: a new scene opens at its top"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
-index 1e14b4a8c..c1edc9eea 100644
+index 25ccec128..3e5aca140 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
-@@ -1,8 +1,14 @@
+@@ -1,11 +1,17 @@
  [
-+{"key":"146eeb253ff4e983","at":"+190","box":"d","what":"Report: a standard is shown without its catalog name"},
++{"key":"146eeb253ff4e983","at":"+189","box":"d","what":"Report: a standard is shown without its catalog name"},
  {"key":"1dc8bac2efff78d5","at":"+514","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
  {"key":"24a4760115effc83","at":"+509","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
  {"key":"40da97ccd7b3d8a0","at":"+507","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
-+{"key":"49566a9c46151bd7","at":"+171","box":"d","what":"Report: a standard is shown without its catalog name"},
++{"key":"49566a9c46151bd7","at":"+170","box":"d","what":"Report: a standard is shown without its catalog name"},
  {"key":"53d2797ef1267d34","at":"+75","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
-+{"key":"94f76116941af0a0","at":"+273","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"5c9238a527d68ae4","at":"+20,0","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
++{"key":"94f76116941af0a0","at":"+272","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"a8bbd0ecab4cddcc","at":"+608","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
 +{"key":"b2e54a82048e3147","at":"+8","box":"d","what":"Report: a standard is shown without its catalog name"},
  {"key":"bf99de141d9f1ae2","at":"+330","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
--{"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"}
-+{"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+-{"key":"e120954ed4446378","at":"+344","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"}
++{"key":"e120954ed4446378","at":"+344","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
 +{"key":"f4b1d08498d45bc0","at":"+13","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
 +{"key":"fcec839702161994","at":"+1395","box":"d","what":"Setup: says what the standings show a class of three"}
  ]
@@ -222,7 +232,7 @@ index 000000000..eb9ede542
 +{"key":"30e3c1c9c0b56684","at":"+1,45 (added)","box":"d","what":"Student game page: a new scene opens at its top"}
 +]
 diff --git a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
-index 9e73bd1e1..49084d3f1 100644
+index 6af3fe3bd..1ee7b623d 100644
 --- a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
 +++ b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
 @@ -4,6 +4,7 @@ import { useModalDialog } from '../../ui/Dialog.jsx';
@@ -233,7 +243,7 @@ index 9e73bd1e1..49084d3f1 100644
  import {
    ChallengeClockText,
    ChallengeCountdown,
-@@ -576,7 +577,10 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
+@@ -580,7 +581,10 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
    const liveRows = standingsRows(leaderboard);
    const liveBoard = publicStandingsRows(room, liveRows, { spaceForRows: rows });
    const prompt = String(room?.currentQuestion?.prompt || '');
@@ -245,7 +255,7 @@ index 9e73bd1e1..49084d3f1 100644
    const answeredShare = joinedCount > 0 ? Math.min(100, Math.round((answeredCount / joinedCount) * 100)) : 0;
    return (
      <div className="mm-arena-running-grid" style={{ height: '100%', minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0,1.45fr) minmax(min(100%, 320px),.85fr)', gap: 'clamp(12px, 1.6vw, 20px)' }}>
-@@ -590,7 +594,8 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
+@@ -594,7 +598,8 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
          {/* A long question scrolls in this box, and on a phone the column around it scrolls, and neither held anything
              Tab could reach (TT27, fifth slice; axe scrollable-region-focusable on a phone): a named region the keyboard
              can reach and scroll from. */}
@@ -255,7 +265,7 @@ index 9e73bd1e1..49084d3f1 100644
            <div style={labelStyle}>{finishing ? 'Finishing up' : locked ? 'Time is up' : 'Solve now'}</div>
            <MathText
              as="div"
-@@ -598,6 +603,8 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
+@@ -602,6 +607,8 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
            >
              {room?.currentQuestion?.prompt}
            </MathText>
@@ -264,7 +274,7 @@ index 9e73bd1e1..49084d3f1 100644
          </div>
          <div>
            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 'clamp(calc(14 * var(--mm-px)), calc(1.4vw * var(--mm-text-scale, 1)), calc(19 * var(--mm-px)))', fontWeight: 900, color: 'rgba(236,241,255,.78)' }}>
-@@ -689,6 +696,16 @@ const LINE_FORMAT_LABELS = Object.freeze({
+@@ -693,6 +700,16 @@ const LINE_FORMAT_LABELS = Object.freeze({
    [LINE_GRAPH_FORMAT.RUSH]: 'Rush',
  });
  
@@ -281,7 +291,7 @@ index 9e73bd1e1..49084d3f1 100644
  // `finishing`: past the class's buzzer while students with extended time
  // finish their set (Classic, Sprint) — the room's neutral "still finishing",
  // never who. Their lines after the buzzer never move the race board.
-@@ -708,9 +725,9 @@ function LineRunningView({ room, clock, clockOffsetMs, players, joinedCount, row
+@@ -712,9 +729,9 @@ function LineRunningView({ room, clock, clockOffsetMs, players, joinedCount, row
    const raceBoard = publicStandingsRows(room, rushRaceRanked(race), { spaceForRows: rows });
    let headline = 'Everyone has their own lines. Graph as many as you can!';
    if (locked) headline = 'Saving the last answers — results next.';
@@ -293,7 +303,7 @@ index 9e73bd1e1..49084d3f1 100644
    return (
      <div className="mm-arena-running-grid" data-mm-line-running={format || 'line'} style={{ height: '100%', minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0,1.2fr) minmax(min(100%, 320px),1fr)', gap: 'clamp(12px, 1.6vw, 20px)' }}>
        <section style={{ ...glassPanel, padding: 'clamp(16px, 2.4vw, 32px)', display: 'grid', gridTemplateRows: 'auto minmax(0,1fr) auto', gap: 14, overflow: 'hidden' }}>
-@@ -1075,6 +1092,9 @@ export default function LiveChallengeArenaProjector({
+@@ -1079,6 +1096,9 @@ export default function LiveChallengeArenaProjector({
            mask-image: linear-gradient(to bottom, rgba(0,0,0,.8), transparent 85%);
          }
          .mm-arena-shell > * { position: relative; z-index: 1; min-width: 0; }
@@ -326,7 +336,7 @@ index 4e157cca1..abf098e08 100644
          {fields.map((field, fieldIndex) => {
            const locked = disabled || busy;
 diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
-index d5532ccb3..7c5e6696c 100644
+index 0e719452f..3771d1c71 100644
 --- a/src/components/liveChallenge/LiveChallengeStudent.jsx
 +++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
 @@ -28,6 +28,7 @@ import { REFUSAL_OUTCOME, classifyAnswerRefusal, resendAtGoDelayMs } from '../..
@@ -337,7 +347,7 @@ index d5532ccb3..7c5e6696c 100644
  import { createJoinRetry, isFinalJoinRefusal } from '../../platform/liveChallenge/challengeJoinRetry.js';
  import { createFinalStandingsRepair } from '../../platform/liveChallenge/challengeFinalRepair.js';
  import { readFinalStandingsFromServer } from '../../platform/liveChallenge/challengeFinalStandingsRead.js';
-@@ -697,14 +698,15 @@ export function ChallengeRound({
+@@ -716,14 +717,15 @@ export function ChallengeRound({
          )}
        </section>
  
@@ -356,7 +366,7 @@ index d5532ccb3..7c5e6696c 100644
            <ChallengeCountdown
              look="student"
              clock={{ countdownStep: roundStarted ? null : Math.min(3, Math.max(1, Math.ceil(startsInMs / 1000))), showGo: roundStarted }}
-@@ -1172,6 +1174,9 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+@@ -1174,6 +1176,9 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
    // each boundary (a countdown step, the start, the deadline) — not on a timer.
    const stageClock = useChallengeClock(room, clock.offsetMs);
    const stage = stageClock.stage;
@@ -366,7 +376,7 @@ index d5532ccb3..7c5e6696c 100644
    // SOUND: the shared 3 · 2 · 1 and GO, off the round's own start, and this
    // student's own right or wrong (classic below; the rounds that grade on the
    // device report theirs). Nothing a classmate does makes a sound.
-@@ -1473,7 +1478,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+@@ -1475,7 +1480,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
    const finalLoading = !finalStandings || !summaryFresh || (selfRow?.joined === true && !ownFinal);
  
    return (
@@ -376,7 +386,7 @@ index d5532ccb3..7c5e6696c 100644
        <GrandPrixStyles />
        <div data-mm-student-stage={stage} style={{ maxWidth: 900, margin: '0 auto' }}>
 diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
-index fc6a4bd75..64d8d5179 100644
+index 24e3a1bbd..733aef3a4 100644
 --- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
 +++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
 @@ -5,10 +5,12 @@ import { RushHostStatus, RushRaceBoard, RushReport, rushSettingsLine } from './G
@@ -392,7 +402,7 @@ index fc6a4bd75..64d8d5179 100644
  import { fetchPathCoverage } from '../../platform/path/pathCoverageService.js';
  import { summarizeCoverage } from '../../../functions/shared/pathCoverage.mjs';
  import { publicLeaderboard } from '../../../functions/shared/liveChallenge.mjs';
-@@ -166,7 +168,7 @@ export function ChallengeReport({ report }) {
+@@ -165,7 +167,7 @@ export function ChallengeReport({ report }) {
        {report.weakestStandard && (
          <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--mm-warning-soft)', border: '1px solid #f9ab00', marginBottom: 14 }}>
            <div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-warning-text)' }}>Hardest for this class</div>
@@ -401,7 +411,7 @@ index fc6a4bd75..64d8d5179 100644
          </div>
        )}
        <ul style={{ display: 'flex', gap: 18, flexWrap: 'wrap', margin: '0 0 14px', padding: 0, listStyle: 'none', fontSize: 'calc(14 * var(--mm-px))', color: 'var(--mm-text)' }}>
-@@ -185,7 +187,7 @@ export function ChallengeReport({ report }) {
+@@ -184,7 +186,7 @@ export function ChallengeReport({ report }) {
            style={{ marginBottom: 14 }}
            title="By standard, hardest first"
            columns={['Standard', 'Results']}
@@ -410,7 +420,7 @@ index fc6a4bd75..64d8d5179 100644
            value={(entry) => `${entry.correct}/${entry.answered} correct · ${pct(entry.accuracyPercent)}`}
            rule="var(--mm-border-soft)"
          />
-@@ -268,6 +270,7 @@ export function ChallengeLiveStatus({ room, clockOffsetMs = 0, answeredCount = 0
+@@ -267,6 +269,7 @@ export function ChallengeLiveStatus({ room, clockOffsetMs = 0, answeredCount = 0
          <div style={{ flex: '1 1 320px', minWidth: 0 }}>
            <div style={{ color: 'var(--mm-primary-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 1000, textTransform: 'uppercase' }}>{clock.isReplay ? `Second Chance round ${clock.replayNumber}` : `Round ${(room.currentRound || 0) + 1} of ${room.roundCount}`} · {room.currentQuestion?.teksCode || 'Mixed review'}</div>
            <MathText as="div" style={{ marginTop: 8, whiteSpace: 'pre-wrap', fontSize: 'calc(20 * var(--mm-px))', lineHeight: 1.45, fontWeight: 700 }}>{room.currentQuestion?.prompt}</MathText>
@@ -1350,13 +1360,13 @@ index 000000000..2fe7da8f3
 +  assert.match(page, /<div className="mm-gp-arena-page" style=\{\{[^}]*\}\} ref=\{pageRef\}>/);
 +});
 diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
-index 3cfd8f69c..773854610 100644
+index 337fd553a..f13fb7a8a 100644
 --- a/tests/platform/pass3BrowserDriversInCi.test.mjs
 +++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
-@@ -204,6 +204,10 @@ const DRIVERS = [
-   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/conductFormWordsJourneys']],
-   // Home and the class page do not explain the program.
-   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/plainHomeWordsJourneys']],
+@@ -212,6 +212,10 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['caseTimelineClosedDays']],
+   // Polish walk: Offline, the teacher's screens say whose connection it is (row 669).
+   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/teacherOfflineNoticeJourneys']],
 +  // The 3-2-1 before a Live Challenge round, inside its box.
 +  ['student-teacher-journeys.yml', 'question-editor', 'teacher', ['teacherWorkflow/countdownInItsBoxJourneys']],
 +  // A Solver Race round's equation, on the projector.

@@ -1,6 +1,6 @@
-From 36c128a6bd445e8c6a5d4747b0930ebe9fdfaabd Mon Sep 17 00:00:00 2001
+From f6216bb9708a44762d6526006de9c64047c74200 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:12:49 +0000
+Date: Fri, 25 Dec 2026 19:09:28 +0000
 Subject: [PATCH] Live Challenge: named tags on the class screen, and a place
  among those who answered
 
@@ -38,17 +38,17 @@ index 000000000..fd0c92e0f
 +
 +**What does not change:** places, points, which question is asked, and what the server sends. Solver Race's tags are as they were.
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
-index 41ee83b74..0ed2bec90 100644
+index 4fd92a19a..976fbc872 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
-@@ -6,6 +6,7 @@
- {"key":"9c7b26a4d2397698","at":"+504,5","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
+@@ -13,6 +13,7 @@
+ {"key":"a3c14a4015760a34","at":"+456","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
  {"key":"b4deac53c4f6078a","at":"+521,5","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
- {"key":"b828576327d2e645","at":"+728","box":"d","what":"Graph the Line projector: says what the round asks"},
+ {"key":"b828576327d2e645","at":"+732","box":"d","what":"Graph the Line projector: says what the round asks"},
 +{"key":"c19b151785b047a5","at":"+227,3","box":"a","what":"Live Challenge rows 76 and 381: the class screen's tags have names, and a round's place says of how many who answered; note live-challenge-named-tags-and-who-answered.md"},
  {"key":"c39bdd04a07589f8","at":"+7","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
- {"key":"d651f18f52b3d659","at":"+606,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
- {"key":"d6f1b76c63b80f37","at":"+1133","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
+ {"key":"d150faf7e9040078","at":"+458","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
+ {"key":"d651f18f52b3d659","at":"+610,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
 diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json
 new file mode 100644
 index 000000000..8f65b36d6
@@ -71,7 +71,7 @@ index 000000000..2078ca3dd
 +{"key":"d2d54e6945488261","at":"+9","box":"a","what":"Live Challenge rows 76 and 381: the class screen's tags have names, and a round's place says of how many who answered; note live-challenge-named-tags-and-who-answered.md"}
 +]
 diff --git a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
-index 6a1c533ee..f69f37114 100644
+index 5b129d2b2..09753ec41 100644
 --- a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
 +++ b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
 @@ -224,7 +224,9 @@ function ArenaBadge({ children, accent = '#7aa8ff' }) {

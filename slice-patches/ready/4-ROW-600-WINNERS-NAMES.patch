@@ -1,6 +1,6 @@
-From ae60d89bd2af38cedf43cd765981b00702531a13 Mon Sep 17 00:00:00 2001
+From e606b88b467132c5267fd140b6f37e1a58d199cd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 16:42:12 +0000
+Date: Fri, 25 Dec 2026 18:23:58 +0000
 Subject: [PATCH] Live Challenge: every winner's name shows in the final
  standings
 
@@ -22,7 +22,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
  create mode 100644 tests/platform/liveChallengeStandingsNames.test.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 925397f55..11ea5d082 100644
+index 7fa6d9e2e..4d02b3097 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
 @@ -514,6 +514,11 @@ jobs:
@@ -340,10 +340,10 @@ index 000000000..ab9c703a8
 +  }
 +});
 diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
-index 773854610..f6f6d7d76 100644
+index f13fb7a8a..4be1ee361 100644
 --- a/tests/platform/pass3BrowserDriversInCi.test.mjs
 +++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
-@@ -208,6 +208,8 @@ const DRIVERS = [
+@@ -216,6 +216,8 @@ const DRIVERS = [
    ['student-teacher-journeys.yml', 'question-editor', 'teacher', ['teacherWorkflow/countdownInItsBoxJourneys']],
    // A Solver Race round's equation, on the projector.
    ['student-teacher-journeys.yml', 'question-editor', 'teacher', ['teacherWorkflow/liveChallengeProjectorEquation']],
