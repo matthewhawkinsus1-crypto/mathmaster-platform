@@ -55,7 +55,7 @@ index 139aaa21b..b6e47832a 100644
 +{"key":"efdab41e857349e1","at":"+51,2","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
-index 85965b3fd..ca32c9f59 100644
+index 992c767e7..6b32b8169 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
 @@ -1,4 +1,5 @@
@@ -152,7 +152,7 @@ index c723b5e1f..4f60bcbd8 100644
      const close = (event) => {
        const menu = menuRef.current;
 diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
-index b3d84cba9..525197cf9 100644
+index 9027cc5f9..0d3d4550c 100644
 --- a/src/components/teacher/next/teacherNext.css
 +++ b/src/components/teacher/next/teacherNext.css
 @@ -193,6 +193,8 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
@@ -437,7 +437,7 @@ index 000000000..c343d3c42
 +  },
 +];
 diff --git a/tests/browser/newStudentViewBarText.mjs b/tests/browser/newStudentViewBarText.mjs
-index 2e7a9acc8..ecc8cc628 100644
+index 41423ef4c..608a8efd8 100644
 --- a/tests/browser/newStudentViewBarText.mjs
 +++ b/tests/browser/newStudentViewBarText.mjs
 @@ -15,6 +15,9 @@
@@ -450,7 +450,7 @@ index 2e7a9acc8..ecc8cc628 100644
   *   node tests/browser/newStudentViewBarText.mjs [--shots=<dir>]
   *
   * It starts its own harness (tests/browser/teacherWorkflow/newStudentView.vite.config.mjs, the switch forced on
-@@ -141,10 +144,37 @@ for (const [who, studentId, scales] of STUDENTS) for (const [width, height] of P
+@@ -143,10 +146,37 @@ for (const [who, studentId, scales] of STUDENTS) for (const [width, height] of P
    await context.close();
  }
  

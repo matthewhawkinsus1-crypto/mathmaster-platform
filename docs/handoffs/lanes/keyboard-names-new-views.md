@@ -2,6 +2,19 @@
 
 Branch `claude/lane-keyboard-names-new-views`. Audit: audit three. Newest entry on top.
 
+## 25 December 2026, 18:29 UTC: all four on the new base, pull request #1013's head `3ddc815015ae15e78e2d525cc786ba8148faa0cb` (tree `5093e2820604`), at the lanes lead's word. NOT READY YET: the browser jobs run on this tree, first load on this base and tests/tools are owed, the audit reads 2 and 3 again
+
+| File in `slice-patches/` | sha256 | Tree after it | Audit three |
+| --- | --- | --- | --- |
+| `1-NEW-VIEWS-KEEP-KEYBOARD-PLACE.patch` | `5db39dd1eeae9430b0c62656cb063fe00befe79d4fe0654ffb10386820bf954c` | `6c159f4a3581` | TAKE on `a9c2b21f47ee`; the same added and removed lines, only a line number moved. To confirm |
+| `2-NEW-VIEWS-NAMES-SAY-WHO.patch` | `16868678c8c1e69a369984db391efc1d222d91affa1ae350092c0f84dd3ad4de` | `20d980c5da35` | to read (the cut before, `f973c54f1b60`, has the same code; #1013 already has a ledger record file for the lesson controls, so this one adds to it) |
+| `3-NEW-VIEWS-FIND-HEARD.patch` | `08329494546aa4c19e798cc1bd4be2747458c16f9b7c851b9ee2c39900ee517d` | `1dcbc7463450` | to read; same file as the cut before |
+| `4-NEW-TEACHER-VIEW-PAGE-TITLES.patch` | `fc70c9baa0ea46b2615b7242dbe2706147ad5c473c7d39b63f29d06c220a69e4` | `70c8eb2e77e1` | TAKE once the owner says yes; same file |
+
+- **On this base:** 909 of 909 near platform tests on the same code; ledger 0 in one step from the base (`--base`); ledger order test 14 of 14; lint 0.
+- **On the cut before (tree `171480838596`):** `teacher-new-view`, red before, now passes. `app-urls` was still running when this was written; the other seven were not started there.
+- **Now free but left:** #1013 holds #1003 and #1005, so K15 ("Open" on Students) and K17 ("See results" on Grades) could be changed. Five of main's checks press "Open" by exactly that name, and each button stands in its student's row or its assignment's card, so both stay as they are.
+
 ## 25 December 2026, 18:17 UTC: patches 2 and 3 cut again after CI's jobs turned red on them, all four on main `6542e086487e132ddb910dacb32ac95466f08306`. NOT READY YET: the browser jobs run again, the audit reads 2 and 3 again, tests/tools is owed
 
 | File in `slice-patches/` | sha256 | Tree after it | Audit three |
