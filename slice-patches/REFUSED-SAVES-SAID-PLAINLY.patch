@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/refused-saves-said-plainly.md b/docs/plans/switch-ledger/notes/refused-saves-said-plainly.md
 new file mode 100644
-index 000000000..9d169172e
+index 000000000..62606f126
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/refused-saves-said-plainly.md
 @@ -0,0 +1,9 @@
@@ -11,7 +11,7 @@ index 000000000..9d169172e
 +- The database's own words ("Missing or insufficient permissions.") are replaced on the teacher's screens and in the corner notices by what was not saved, or by the sentence MathMaster already uses ("Something went wrong on our side. Try again in a moment."). A sentence our server or our own checks wrote is kept.
 +- A weekly goal, pacing or skill override that was refused goes back to the last value read or saved, and the notice says so. It stayed on screen as if it had been saved.
 +- With no internet connection the new view's top bar says so.
-+- Save contact and an attendance mark say "Saving…"; a contact cannot be saved twice while it waits.
++- An attendance mark says "Saving…" while it is being saved.
 +- Home and the live room do not count a student as "not started" before the students' statuses arrived.
 diff --git a/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json b/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
 index 8138925a8..dab3de86b 100644
@@ -349,25 +349,22 @@ index 81a9214be..0aefce0fd 100644
 +{"key":"e96eb91aa4f34a97","at":"+444,2","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
-index 8eaf6308c..1010fc2ed 100644
+index 8eaf6308c..f6288ac33 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
-@@ -1,13 +1,17 @@
+@@ -1,13 +1,14 @@
  [
-+{"key":"0c4c739f106eecf3","at":"+99","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
  {"key":"1babe835fa6e1f3e","at":"+157","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
 -{"key":"2a8fe9fffa511e09","at":"+14","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
-+{"key":"6845f7a58783a392","at":"+14,2","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
  {"key":"6ac73071acc84356","at":"+163,7","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
++{"key":"727f7ded36c374c5","at":"+14,2","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
  {"key":"79c8dd7129e235db","at":"+187","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
 -{"key":"7c5562ac8c4121f2","at":"+40,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
-+{"key":"7fdaec22f9caa6e8","at":"+89,8","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
++{"key":"7c5562ac8c4121f2","at":"+41,3","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
  {"key":"addb4353349c06a0","at":"+181","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
  {"key":"b91a89787ad30e2b","at":"+142","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
  {"key":"b91a89787ad30e2b#2","at":"+150","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
  {"key":"bb5c37d844436c8e","at":"+2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
-+{"key":"c99db8274be01334","at":"+194","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
-+{"key":"d580fd98cf414079","at":"+41,5","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
 +{"key":"d97b5f1565c72852","at":"+146","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
  {"key":"e6df69f9bb762020","at":"+139","box":"a","what":"Q503, new teacher view only (classic is unchanged): Contact's buttons do not repeat the Failure notices tab; notes/new-view-names-and-buttons.md"},
  {"key":"f8fb4a0b5df6947c","at":"+27,3","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"}
@@ -1400,47 +1397,18 @@ index 12a2a188c..33068ee80 100644
        setBusy(false);
      }
 diff --git a/src/components/teacher/ParentContactCenter.jsx b/src/components/teacher/ParentContactCenter.jsx
-index 6606b3522..41ec96e7f 100644
+index 6606b3522..88463d2f4 100644
 --- a/src/components/teacher/ParentContactCenter.jsx
 +++ b/src/components/teacher/ParentContactCenter.jsx
-@@ -12,6 +12,7 @@ import { resolveReturnCheckIns } from '../../platform/attendance/returnCheckIn.j
+@@ -11,6 +11,7 @@ import {
+ import { resolveReturnCheckIns } from '../../platform/attendance/returnCheckIn.js';
  import { loadClassPracticePassKeys } from '../../platform/rewards/rewardsClient.js';
  import { localDateKeyOf } from '../../platform/attendance/classMeetings.js';
- import { parentContactsReadFailed, parentContactsStatus, subscribeParentContactsFailure } from '../../platform/teacher/parentContactsStatus.js';
 +import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
+ import { parentContactsReadFailed, parentContactsStatus, subscribeParentContactsFailure } from '../../platform/teacher/parentContactsStatus.js';
  
  // Failure notices through TEAMS: its own chunk, loaded when the teacher opens it.
- const TeamsFailureNotices = lazy(() => import('./TeamsFailureNotices.jsx'));
-@@ -37,6 +38,8 @@ export default function ParentContactCenter({ students = [], classes = [], assig
-   const [briefText, setBriefText] = useState('');
-   // The contact waiting on the teacher's answer to "does this complete the follow-up?" (null: not asking).
-   const [asking, setAsking] = useState(null);
-+  // Pressed again while it was being saved, one call home became two.
-+  const [saving, setSaving] = useState(false);
-   // "None recorded" is said only of a history that was read.
-   const readFailed = useSyncExternalStore(subscribeParentContactsFailure, parentContactsReadFailed, parentContactsReadFailed);
-   const historyRead = parentContactsStatus(contacts, { readFailed });
-@@ -83,10 +86,17 @@ export default function ParentContactCenter({ students = [], classes = [], assig
-     ? contacts.find((entry) => entry.id === sourceAction.completesContactId && !entry.followUpCompleted) || null : null;
-   const record = async (payload, completes = null) => {
-     setAsking(null);
--    try { await onRecordContact(payload); setDraft((current) => ({ ...current, notes: '', outcome: '', followUpDate: '' })); } catch (reason) { setError(reason.message); return; }
-+    setSaving(true);
-+    try {
-+      await onRecordContact(payload);
-+      setDraft((current) => ({ ...current, notes: '', outcome: '', followUpDate: '' }));
-+    } catch (reason) {
-+      setError(teacherErrorSentence(reason, 'The contact was not saved. What you typed is still here; try again.'));
-+      return;
-+    } finally { setSaving(false); }
-     if (completes) {
-       try { await onCompleteFollowUp(completes); } catch (reason) {
--        setError(`The contact was recorded. The earlier follow-up could not be marked complete (${reason.message}): press Mark complete on it in the history.`);
-+        setError(`The contact was recorded. The earlier follow-up was not marked complete. ${teacherErrorSentence(reason, 'Try again.')} Press Mark complete on it in the history.`);
-       }
-     }
-     // One save, whatever the answer: the hand-off is over.
-@@ -133,7 +143,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+@@ -133,7 +134,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
    const exportAll = async () => {
      setError('');
      let completeHistory;
@@ -1449,15 +1417,6 @@ index 6606b3522..41ec96e7f 100644
      const blob = new Blob([contactsCsv({ contacts: completeHistory, students, classes })], { type: 'text/csv;charset=utf-8' });
      const url = URL.createObjectURL(blob); const anchor = document.createElement('a');
      anchor.href = url; anchor.download = `parent-contact-history-${new Date().toISOString().slice(0, 10)}.csv`; anchor.click(); URL.revokeObjectURL(url);
-@@ -181,7 +191,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
-             <button type="button" style={button} onClick={() => setAsking(null)}>Back</button>
-           </div>
-         </div>}
--        <div style={{ display: 'flex', gap: 8, marginTop: 12 }}><button disabled={Boolean(asking)} style={{ ...button, background: '#1a73e8', color: '#fff' }}>Save contact</button><button type="button" style={button} onClick={buildBrief}>Generate progress brief</button></div>
-+        <div style={{ display: 'flex', gap: 8, marginTop: 12 }}><button disabled={saving || Boolean(asking)} style={{ ...button, background: '#1a73e8', color: '#fff' }}>{saving ? 'Saving…' : 'Save contact'}</button><button type="button" style={button} onClick={buildBrief}>Generate progress brief</button></div>
-         <p style={{ color: 'var(--mm-text-muted)', marginBottom: 0 }}>To text or email a family now, with the student's plan, use <button type="button" className="tw-link" onClick={() => setView('message')}>Message a family</button>. It records the contact for you.</p>
-       </form>
-       <div><h3 style={{ marginTop: 0 }}>History by student</h3>{!groups.length && (historyRead === 'failed' ? <p role="alert">The contact history could not be read. Reload this page to try again.</p> : <p>{historyRead === 'loading' ? 'Reading the contact history…' : 'No contacts recorded yet.'}</p>)}{groups.map((group) => <details key={group.studentId} open={group.studentId === studentId} style={{ borderBottom: '1px solid var(--mm-border-soft)', padding: 10 }}><summary><strong>{group.nameMissing ? formatStudentLabel(group.studentId) : group.studentName}</strong> · {group.contacts.length} contact{group.contacts.length === 1 ? '' : 's'}</summary>{group.contacts.map((entry) => <article key={entry.id || `${entry.occurredAt}:${entry.method}`} style={{ margin: '10px 0', paddingLeft: 12, borderLeft: '3px solid var(--mm-tint-border)' }}><strong>{new Date(entry.occurredAt).toLocaleString()} · {label(entry.method)} · {label(entry.category)}</strong><div>{entry.outcome}</div>{entry.notes && <div>{entry.notes}</div>}{entry.followUpDate && <div>Follow up: {entry.followUpDate} {entry.followUpCompleted ? '· Completed' : <button type="button" style={button} onClick={() => onCompleteFollowUp(entry)}>Mark complete</button>}</div>}</article>)}</details>)}</div>
 diff --git a/src/components/teacher/PathReleaseV2Panel.jsx b/src/components/teacher/PathReleaseV2Panel.jsx
 index e4362673d..677dfb870 100644
 --- a/src/components/teacher/PathReleaseV2Panel.jsx
@@ -2174,10 +2133,10 @@ index 752de14c9..2b8cc3af5 100644
   * is shown as not read, and is never saved over (app/teacher/unreadSetting.js).
   */
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index f993841e1..4009cfa1f 100644
+index f993841e1..6f9cd5b5d 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -479,6 +479,80 @@ const JOURNEYS = [
+@@ -479,6 +479,67 @@ const JOURNEYS = [
      await chooser.selectOption(first);
      if (await due.inputValue() !== String(changed.dueDayOfWeek)) throw new Error('the first class\'s own goal is not shown again');
    }],
@@ -2203,6 +2162,8 @@ index f993841e1..4009cfa1f 100644
 +    await page.evaluate(() => window.__mmHarnessStore.faults.release());
 +    await page.waitForFunction(([select, value]) => select.value === value, [await due.elementHandle(), before], { timeout: WAIT });
 +    await faults({ refuseWrites: ['*'] });
++    // On a phone the notices lie over the tabs until they are closed.
++    while (await page.locator('.mm-toast button').count()) await page.locator('.mm-toast button').first().click();
 +    await place(page, 'class');
 +    await tab(page, 'Attendance');
 +    await page.getByRole('button', { name: 'Absent', exact: true, pressed: false }).first().click();
@@ -2210,30 +2171,15 @@ index f993841e1..4009cfa1f 100644
 +    await page.getByText('Could not save the attendance record').waitFor({ timeout: WAIT });
 +    await plain('Attendance');
 +    await done('refused-mark');
-+    await place(page, 'families');
-+    await tab(page, 'Contact');
-+    await page.locator('select').filter({ hasText: 'Choose student' }).first().selectOption({ index: 2 });
-+    await page.getByLabel(/^Notes/).fill('Called home');
-+    await page.getByLabel(/^Outcome/).fill('Talked');
-+    const save = page.getByRole('button', { name: 'Save contact' });
-+    await save.click();
-+    await page.getByText('The contact was not saved. What you typed is still here; try again.').waitFor({ timeout: WAIT });
-+    if (await page.getByLabel(/^Notes/).inputValue() !== 'Called home') throw new Error('what was typed is gone');
-+    await done('refused-contact');
-+    // The same save with no answer: one press is one contact, and the screen says why it waits.
-+    await faults({ holdWrites: ['*'] });
++    // With no connection the screen says why nothing is saved, wherever the page is scrolled.
 +    await page.context().setOffline(true);
-+    await save.click();
-+    await page.getByRole('button', { name: 'Saving…' }).waitFor({ timeout: WAIT });
-+    if (await page.getByRole('button', { name: 'Saving…' }).isEnabled()) throw new Error('a contact being saved can be saved again');
-+    await page.getByText('No internet connection.').waitFor({ timeout: WAIT });
-+    if (!await page.getByText('No internet connection.').evaluate((note) => { const box = note.getBoundingClientRect(); return box.height > 0 && box.top >= 0 && box.bottom <= window.innerHeight && box.right <= document.documentElement.clientWidth; })) throw new Error('the no-connection line is off the screen');
++    const line = page.getByText('No internet connection.');
++    await line.waitFor({ timeout: WAIT });
++    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
++    if (!await line.evaluate((note) => { const box = note.getBoundingClientRect(); return box.height > 0 && box.top >= 0 && box.bottom <= window.innerHeight && box.right <= document.documentElement.clientWidth; })) throw new Error('the no-connection line is off the screen');
 +    await done('no-connection');
 +    await page.context().setOffline(false);
-+    await page.evaluate(() => { window.__mmHarnessStore.faults.set({}); window.__mmHarnessStore.faults.release(); });
-+    await page.getByText('No internet connection.').waitFor({ state: 'detached', timeout: WAIT });
-+    await save.waitFor({ timeout: WAIT });
-+    if (await page.getByLabel(/^Notes/).inputValue()) throw new Error('the contact was saved and its words are still in the form');
++    await line.waitFor({ state: 'detached', timeout: WAIT });
 +  }],
 +  ['presenceUnread', 'Nobody is counted as not started before the statuses arrived, or when they were refused', async (page, done) => {
 +    // A class is in session: Home draws its students.
@@ -2260,10 +2206,10 @@ index f993841e1..4009cfa1f 100644
      await page.locator('.tn-home').waitFor({ state: 'detached', timeout: WAIT });
 diff --git a/tests/platform/savesRefusedSaidPlainly.test.mjs b/tests/platform/savesRefusedSaidPlainly.test.mjs
 new file mode 100644
-index 000000000..16c4d7f2a
+index 000000000..1cdca9a39
 --- /dev/null
 +++ b/tests/platform/savesRefusedSaidPlainly.test.mjs
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,120 @@
 +// A SAVE THAT WAS REFUSED, IN THE NEW TEACHER VIEW.
 +//
 +// It says what was not saved, in MathMaster's words: the database's "Missing
@@ -2367,6 +2313,7 @@ index 000000000..16c4d7f2a
 + */
 +const PRINTS_ITS_OWN = new Map(Object.entries({
 +  'src/app/teacher/TeacherWorkspace.jsx': 'the Edit Questions notice, held by repairCenterLegacyAssignment.test.mjs',
++  'src/components/teacher/ParentContactCenter.jsx': 'saving a contact, another piece of work',
 +  'src/components/teacher/PathCoverageAudit.jsx': 'administrators only, held by an open pull request',
 +  'src/components/teacher/FullAssignmentAudit.jsx': 'why a file or an AI repair was refused',
 +  'src/components/teacher/GradeTransferCenter.jsx': 'the file writer\'s own code did not load, held by gradeExportDistrict.test.mjs',

@@ -310,10 +310,10 @@ index 2b8cc3af5..75f7d3340 100644
   * is shown as not read, and is never saved over (app/teacher/unreadSetting.js).
   */
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 4009cfa1f..b3f9456fb 100644
+index 6f9cd5b5d..58f34fe21 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -553,6 +553,28 @@ const JOURNEYS = [
+@@ -540,6 +540,28 @@ const JOURNEYS = [
      await room.getByRole('button', { name: 'Try again' }).click();
      await counts.waitFor({ timeout: WAIT });
    }, BASE.replace('&p3Over=1', '&holdReads=presence')],
