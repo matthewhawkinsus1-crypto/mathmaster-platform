@@ -70,14 +70,15 @@ index 7ed66f974..985f67da1 100644
  {"key":"bbb3b4f04a6ae8f7","at":"+227","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
  {"key":"f79463f41de53f2c","at":"+197","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
 diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json
-index a7bc64074..2192c1a57 100644
+index 8cdaa241f..9b35919d5 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json
-@@ -1,3 +1,4 @@
+@@ -1,4 +1,5 @@
  [
-+{"key":"12fba47f27dd0995","at":"+131","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button, or the group it is in, says which class, lesson, student or skill it is for"},
- {"key":"370f4518ec1c7278","at":"+1,164 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
- ]
++{"key":"12fba47f27dd0995","at":"+133","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button, or the group it is in, says which class, lesson, student or skill it is for"},
+ {"key":"370f4518ec1c7278","at":"+1,164 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"4d1a343a4ff9500f","at":"+34","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"6226f531cf87b9d2","at":"+32","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
 index ceb02d826..1d70d783c 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
@@ -225,10 +226,10 @@ index 6b6b43c75..c4850da96 100644
                      <tr><th scope="col">Section</th><th scope="col">Status</th><th scope="col">Answered</th><th scope="col" className="svn-num">Score</th><th scope="col" className="svn-num">Counts</th><th scope="col"><span className="svn-sr">Open</span></th></tr>
                    </thead>
 diff --git a/src/components/student/next/StudentNextAssignments.jsx b/src/components/student/next/StudentNextAssignments.jsx
-index 858103194..a9261f4ed 100644
+index 7349c885c..b1b944e3d 100644
 --- a/src/components/student/next/StudentNextAssignments.jsx
 +++ b/src/components/student/next/StudentNextAssignments.jsx
-@@ -128,7 +128,7 @@ export default function StudentNextAssignments({
+@@ -130,7 +130,7 @@ export default function StudentNextAssignments({
              ))}
            </ul>
          ) : (

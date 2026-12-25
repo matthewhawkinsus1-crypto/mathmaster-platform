@@ -59,10 +59,10 @@ index 4f60bcbd8..4be3c7686 100644
    useEffect(() => {
 diff --git a/tests/browser/accessibilityFixes/cases/new-views-titles.mjs b/tests/browser/accessibilityFixes/cases/new-views-titles.mjs
 new file mode 100644
-index 000000000..ab7a22918
+index 000000000..cb39f0164
 --- /dev/null
 +++ b/tests/browser/accessibilityFixes/cases/new-views-titles.mjs
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,27 @@
 +/* The new teacher view's page title is the open tab's own name. */
 +export default [{
 +  id: 'TITLE-tab', wcag: '2.4.2', says: 'each tab of the new teacher view has its own page title, and the classic view keeps its own',
@@ -70,13 +70,14 @@ index 000000000..ab7a22918
 +    await kit.openScene(page, 'teacher-new-home');
 +    const wrong = [];
 +    let read = 0;
-+    for (const place of ['class', 'grading', 'teams', 'families']) {
++    for (const [place, label] of [['class', 'Class'], ['grading', 'Grading'], ['teams', 'TEAMS'], ['families', 'Families']]) {
 +      await page.locator(`nav[aria-label="Teacher places"] [data-place="${place}"]`).first().click();
-+      const tabs = page.locator('.tn-tabs button');
-+      await page.waitForTimeout(500);
++      // The place's own row of tabs, not the one of the place before it.
++      const tabs = page.locator(`nav[aria-label="${label} screens"] button`);
++      await tabs.first().waitFor({ timeout: 20_000 });
 +      for (const name of await tabs.allInnerTexts()) {
 +        await tabs.filter({ hasText: name }).first().click();
-+        await page.waitForFunction((words) => document.title === words, `${name} – MathMaster`, { timeout: 1500 }).catch(async () => wrong.push(`${name}: "${await page.title()}"`));
++        await page.waitForFunction((words) => document.title === words, `${name} – MathMaster`, { timeout: 10_000 }).catch(async () => wrong.push(`${name}: "${await page.title()}"`));
 +        read += 1;
 +      }
 +    }

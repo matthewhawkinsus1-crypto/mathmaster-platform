@@ -2,6 +2,20 @@
 
 Branch `claude/lane-keyboard-names-new-views`. Audit: audit three. Newest entry on top.
 
+## 25 December 2026, 20:05 UTC: all four on the second joined set, `92c7fee40ce24baabbc5dcf44386c213a37c425c` (tree `4332f4695177`), at the lanes lead's word. NOT READY YET: four browser jobs run on this tree next, first load on this base and tests/tools are owed, the owner has not answered
+
+| File in `slice-patches/` | sha256 | Tree after it | Audit three, on `3ddc815015ae` |
+| --- | --- | --- | --- |
+| `1-NEW-VIEWS-KEEP-KEYBOARD-PLACE.patch` | `e1c5cc10da1cb784b4db53e87292c4b3ee9ac24fb06e90c9babb0344eec88cd7` | `eab81abfa81a` | CONFIRMED as `5db39dd1eeae`; only ledger records differ since |
+| `2-NEW-VIEWS-NAMES-SAY-WHO.patch` | `b51307dd9a93e6331c98266a058614e7c23dc5f6897f4aae8a04714c3b4c3749` | `cd1e036370e4` | CONFIRMED as `16868678c8c1`, once the owner accepts 18 bytes; only ledger records differ since |
+| `3-NEW-VIEWS-FIND-HEARD.patch` | `e2de1f7093a021f534523bbefcfddc8bd8ed4d73497981d5a0922a7b56f75434` | `cbf3b5458a8d` | CONFIRMED; same file |
+| `4-NEW-TEACHER-VIEW-PAGE-TITLES.patch` | `7f79afa9502166f00d9d066bfdd58588b34b5f1ec5df005fa3a27e2f5dfd031c` | `6a760ca4498a` | CONFIRMED as `fc70c9baa0ea`, once the owner says yes; since then ledger records and its own browser case. **The case is to be read** |
+
+- **On this base:** 924 of 924 near platform tests; ledger 0 in one step (`--base`); lint 0.
+- **CI's jobs on the cut before (tree `6d1be7be6276`, base `3ddc815015ae`), no alarm:** `polish-screens`, `teacher`, `private-controls`, `browser-accessibility-new-teacher-view`, `browser-accessibility-keyboard-and-names`, `pass3-student-screens-2` pass. `browser-accessibility-ratchet` FAILS on this lane's own title case, 75 of its 76 cases passing, `accessibilityCertification.mjs` among the passes. `app-urls` and `teacher-new-view` were still running when this was written.
+- **The title case's fault was the case's, not the app's:** it read the row of tabs half a second after a change of place, so on a slow machine it could read the place before's and press a tab that was gone. It now waits for the place's own row. Not yet run since.
+- **A red of `app-urls` on tree `171480838596` is counted for nothing:** this lane removed that copy's packages while it ran, and its last command could not load the accessibility library. The 18 commands before it passed.
+
 ## 25 December 2026, 18:29 UTC: all four on the new base, pull request #1013's head `3ddc815015ae15e78e2d525cc786ba8148faa0cb` (tree `5093e2820604`), at the lanes lead's word. NOT READY YET: the browser jobs run on this tree, first load on this base and tests/tools are owed, the audit confirms 1, 2 and 3 on this base
 
 | File in `slice-patches/` | sha256 | Tree after it | Audit three |
