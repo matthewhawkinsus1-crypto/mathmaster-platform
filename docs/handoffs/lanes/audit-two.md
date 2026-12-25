@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **The base is now `1d0c8fcc1c88`** (the third set, #1015), tree `8ef06aa10ad9` | Of what I took and is not in it, **all applies unchanged but the question screen's eleven and fifteen**, where one ledger file clashes. The lost-work fix is in it, line for line. Row 417 still needs its cut. Trees below |
 | **On `a76f6c2ec6d0`:** survey lane, BLANK-SUBMIT-INEQUALITY-REWRITE `95e9757c70fc…`, tree `64515304585b` (`05f380424b0b` on `28507a816231`) | **TAKE**, once CI's own browser job is green. The rule is the one the owner said yes to (Q522). I found no real work it calls blank |
 | **On the regression patch:** survey lane, COMPARE-ROBOTS-UNIT, the form that follows it, `2efc2991dd0f…`, tree `922ee227687e` with both (`4946ec88ce99` on `28507a816231`) | **TAKE**, once the owner says yes (N57). **The two in one pull request are ledger 1:** a records-only file is owed first. Use this form after the regression; `8100db9699ef` only without it |
 | **On the lane's three patches:** school heights, WARM-UP-BANNER-CLEARS-FOCUS, second cut `ff81bd0b8241…`; LEFT-BOX-STAYS-PUT, second cut `34b7d8504221…`; HEIGHTS-RECORDS-LAST `2e3114020055…`. End tree `6639a19673b9` on `28507a816231`, `773b70548a06` on `a76f6c2ec6d0` | **CONFIRMED: TAKE**, once the lane's jobs are green; LEFT-BOX also once the owner says yes. The records file only if all five go in together: ledger 0 in one step. Replaces `ab85d17bb927` and `35c58b42586a` |
@@ -281,6 +282,25 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - **The records file:** two ledger files, no code. All six in one step from the base: ledger 0. Its joined reasons keep both owner's questions as unanswered.
 - **In the browser,** on the tree with everything: the lane's journeys, 17 of 17. With our longest built-in title and larger text: nothing covered at 768 by 1024, 820 by 1180, 390 by 844, 320 by 640, on two phones held sideways, or at 1366 by 560. **One size is left:** at 1024 by 768 the banner wraps to 141 pixels and 9 of the places the keyboard stops are partly under it, by about 27 pixels. With the harness's own title nothing is covered there. Not a condition: no Chromebook of this school is that wide.
 - **Not run:** the lane's five jobs, which it has started again.
+
+## What I took, on the third set, 25 December, 22:50 UTC
+
+**Covers:** `claude/pr-third-set-25-december` at `1d0c8fcc1c88`, tree `8ef06aa10ad9`. Main is `e079f93ece87`. Each patch put on alone unless it says more. **Applying is all I tried here:** no test was run on these trees but the one named below.
+
+| Patch | Tree on the new base |
+| --- | --- |
+| regression `f08f0574a3c7` | `0e66ecb091fe` |
+| the robots' label alone `8100db9699ef`; or after the regression `2efc2991dd0f` | `97a5963dc00d`; `573f87e654bb` with both |
+| the untouched inequality rewrite `95e9757c70fc` | `3c7886b3390f` |
+| contacts `acd0b7073d8a` | `c251cd240749` |
+| Start over `0affa8e6c125` | `153bb1e078f2` |
+| school heights `b95dcbfd36c4`; Live Challenge button `c18df4f7d70e`; all five and their records file | `ac6fab2aebf6`; `5823d588c2ab`; `5c7d57d1ccff` |
+| chance failures D3, D4, D5 second cut, D6, D7 | `c9f52b1a2533`, `ae3b83640c17`, `922782f6cedb`, `bd56c0647f8a`, `92f43a66c7a9` |
+| row 437 `60d4868a6cd9` | `8bed31d000ed` |
+
+- **The eleven** (`7a7205889ec4`) **and the fifteen** (`83136ce69e2b`) do not apply: the ledger file of `src/QuestionEngine.jsx` has moved. They need a cut.
+- **QUESTION-DIALOG-AFTER-LEAVING** is in the set, `b93f48a63`: every code and test line is that of the file I took. Its own tests there, 3, 0 fail; Start over's on top, 2, 0 fail.
+- **Row 417** (`201bfb1fadaf`) does not apply, as before: `WeeklyPathControls.jsx.json`.
 
 ## An untouched inequality rewrite spends no try; the robots' label after the regression
 
