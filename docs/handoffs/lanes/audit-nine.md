@@ -30,6 +30,19 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Two from polish fixes on the joined set, #1013: TAKE both
+
+On #1013's head `6a770f227557`, which holds that lane's other four. They take the place of the two cuts below.
+
+| Patch | sha256 | Tree after it | Verdict |
+| --- | --- | --- | --- |
+| NOT-SENT-YET | `c05df88b6084` | `544f092deccd` | TAKE |
+| PRACTICE-NOT-CHECKED | `8e473babdff8` | `cb1e949614a7` | TAKE |
+
+**Owed:** nothing. The note I asked for is complete. One product line was joined by hand and is right: the new sentence stays on the screen for a student who has the less cluttered page. **They land after #1013 has merged.**
+
+**Ran:** the ledger over #1013, 0; lint, build, first load, 0; 1,027 related unit tests; both journeys. **Not run:** the full suite and polish-screens on this tree, which the lane is running. The owner's yes is still needed for each merge, and for the label "Not checked".
+
 ## Three from Live Challenge on the joined set, #1013: TAKE all three
 
 On #1013's `3ddc815015ae`. All eleven of the lane's files were rebuilt in order and every hash and tree matches; files 1 to 7 and 10 are audit eleven's.
