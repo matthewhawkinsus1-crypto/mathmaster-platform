@@ -2,6 +2,22 @@
 
 Newest first.
 
+## 2026-12-25, 20:51 UTC: SET F: audit three TAKES both forms; near tests, builds and first load are in; 15 browser jobs are running
+
+**Every long run is on the form that lands, after set B, `fc6154ea2a12`** (the lanes lead, 20:30 UTC: "that is the tree the integrator will land, and READY needs it there"). The form on the base alone, `c5d8cfa666c8`, has the ledger, the order test and the rebuild only.
+
+**Audit three, 20:51 UTC, in full:** "SET F at a532cc981: TAKE, both forms. End trees fc6154ea2a12 (after set B, the one to land) and c5d8cfa666c8, mine the same; ledger 0. No line, record or reason is lost, the four joined records included. The two red tests I met are the base's. For your README: F and B share five files, not three. The other two are scripts/lib/ciAreas.mjs and tests/platform/pass3BrowserDriversInCi.test.mjs; both sets' lines are there. Six browser checks and the secure Test's server suites (130 of 130) pass on the form after set B; your 15 jobs remain yours." The README is corrected.
+
+| Check, on `fc6154ea2a12` | Result |
+| --- | --- |
+| Tests of every file that reads a changed file, 477 files | 5,243 of 5,245; 2 red, both red on `92c7fee40ce2` without set F: "every built-in question has an answer on the key" and "figures to match print every figure" |
+| Builds and first-load budget, with and without set F | 0, 0 |
+| First load by content, names held still, against set B's tree | sign-in 0, student Home -10, teacher Home -1,886 bytes |
+| Browser jobs, asked 15 | running |
+| `test:challenge-finish`, `test:callable-isolation:emulator` | after them |
+
+**The Chromebook day lane, 20:24 UTC:** `pass3-secure-screens` passed 5 of 5 with the new `secureSaveRetry` step, on its own tree `7a9bda76b45b` (row 24 and one more patch of its own). It runs again here, on the set.
+
 ## 2026-12-25, 20:27 UTC: SET F is joined, 17 files; its long runs have not finished
 
 **The lanes lead, 20:00 UTC:** "YOU ARE THE FINISHER OF A NEW SET F. The owner said yes to its merge (Q555, on the decisions page)." Parts: row 21 (twelve), row 23 (two), row 24 (two), row 26 (one). "Audit three reads it whole." 20:14 UTC: the new cuts of rows 24 and 26, both used here.
