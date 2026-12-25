@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-25, 16:22 UTC: audit three: all ten stand
+
+**Audit three, 16:22 UTC, in full:** "main bbd2fce5a9fd: all ten stand; table at the top of my page. "Question pattern" is no more than each check tests, and truer than "kind of question". The edited browser checks: new copies pass, main's copies are red only at the words, and my breaks turn the new ones red. HOME-CARD-OWN-RETESTS 85a25395d651: TAKE once the owner says yes. GRADE-EXPORT-REASON-WORDS waits for him too. Two things: the evidence lane's SET-2 test presses "Full JSON"; whichever of you lands second changes that word. HEADINGS must land with WHAT-SET-A-LEAVES. Still yours: the CI jobs."
+
+- **For the integrator:** `TEACHER-SCREEN-WORDS` renames the button "Full JSON" to "Export everything"; the evidence lane's SET-2 has a test that presses it. Whichever lands second changes that word.
+- **`TEST-CHECKS-HEADINGS` lands with or after `02-WHAT-SET-A-LEAVES`.**
+
 ## 2026-12-25, 16:12 UTC: the owner answered: row 147 is cut again with his words, both parts
 
 **The owner's answers, 25 December, in the lanes lead's chat** (`docs/handoffs/lanes-lead.md` on `claude/lanes-lead`): group 2, 16:00 UTC, yes to **O28** (the four sentences) and **O25** (the few bytes of "Not enough work yet"); 16:06 UTC, O28's one word: **"question pattern"**.
