@@ -2,6 +2,13 @@
 
 Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher view, made-up demo school only. Newest entry on top.
 
+## 2026-12-25 17:16 UTC: CI passed on the corrected set 1; the walk is finished; CI runs on set 2
+
+- **Set 1 (`f37751bd4462…`, tree `77e20b563e38`):** CI's `polish-screens` and `teacher-new-view` both pass, 57 of 57 commands, no alarm. It waits for audit one.
+- **Main is `ec2d0ec5700a` since #1006.** None of its files is mine. Both sets apply there unchanged: tree after set 1 `5f153abae2724cc294a1381f639db095611780ab`, after set 2 `bd5fefa3e9c3961cfbd682e54f723605f8ab2128`. Ledger over both sets from that main: exit 0.
+- **Running now on that last tree:** the same two jobs, for set 2.
+- **Walked since:** the six other tabs of a student's page, More and the foot of a lesson's panel, the start of a case review, Create and Assign, Productivity review, at both sizes. Phone buttons: up to 16 kinds a tab, on one class, seen with both sets on. I stopped that script before its last tabs: Weekly Path, Demo and Path Simulator were cut short or not reached on a phone, Math Tools was left out as before. Every button that changed nothing was one already chosen, a filter with nothing in it, a Refresh, or a form that asks for a student first.
+
 ## 2026-12-25 16:41 UTC: the owner said yes to W1 and W2; one patch for the preview
 
 - **W1 and W2 are answered yes**, 16:22 UTC on 25 December, group 13, lines T1 to T4 on the lanes lead's board. Set 1 shows exactly those lines, so **patches 2 and 3 are no longer owner-gated.** The yes to merge is still the integrator's to ask. The patches' own notes still say "for the owner's yes": they were cut before it.
@@ -98,7 +105,7 @@ The lanes lead's order: the first-hour lane's `teacherNext.css` cure, then the a
 - The shared rig at `308fa23a5`, proved sealed before the first page. CI's fonts.
 - The demo school's files come from `claude/preview-new-student-view` at `728cd6e16`, joined by hand onto `main`'s tip. This is the rig's build, not the preview's own command. Where a server function has no stand-in here (creating a lobby, a practice test, a join code, messaging a family), the screen was not judged.
 - Every tab, at 1366 x 768 and 390 x 844, with "All classes" and with one class: seen.
-- Buttons: a script pressed the buttons of each tab once, at 1366 only, on one class. It was slow and I do not claim it reached every one: Math Tools was left out, at most 45 kinds of button a tab were tried, and what opens inside a panel or dialog was not pressed. Phone buttons: not yet pressed. Later, eighteen things that open inside panels, menus and dialogs were tried at both sizes; four did not run (three tabs of a student's page, and More on a lesson's panel) and are still to be seen.
+- Buttons: a script pressed the buttons of each tab once, at 1366 only, on one class. It was slow and I do not claim it reached every one: Math Tools was left out, at most 45 kinds of button a tab were tried, and what opens inside a panel or dialog was not pressed. Phone buttons: see the entry above. Later, eighteen things that open inside panels, menus and dialogs were tried at both sizes; four did not run (three tabs of a student's page, and More on a lesson's panel) and are still to be seen.
 
 ## Polish notes
 
@@ -127,6 +134,10 @@ The lanes lead's order: the first-hour lane's `teacherNext.css` cure, then the a
 | 21. Assignments, Edit Questions (1366, 390) | Title and paragraph centred, buttons at the right; "Existing question IDs and indexes are protected". [Picture](walk-new-teacher-view/21-question-editor-centred.jpg) | yes | teacher, visitor | src/AssignmentQuestionEditorBase.jsx | 3×3 Systems |
 | 22. Assignments, Dates & Classes; Library, Assign to class (1366, 390) | Three date boxes with the browser's grey sunken edge, unlike every other box. [Picture](walk-new-teacher-view/22-date-boxes-bare.jpg). Waits: the file is in #1005 | no | teacher, visitor | src/app/teacher/assignmentsTabView.jsx | 3×3 Systems |
 | 23. Gradebook, Details (1366, 390) | "Back to class list" is a bare grey browser button. Held: polish walk row 352, top twenty lane. [Picture](walk-new-teacher-view/23-back-button-bare.jpg) | no | teacher, visitor | src/app/teacher/gradebookTabView.jsx | Logan Dunn |
-| 24. Setup, Schedule, bell times, on a phone (390) | The End box is out of sight and nothing says the table slides | yes | teacher | src/components/teacher/ClassScheduleSettings.jsx | none needed |
+| 24. Setup, Schedule, bell times, on a phone (390) | The End box is out of sight and nothing says the table slides. [Picture](walk-new-teacher-view/24-bell-times-phone.jpg) | yes | teacher | src/components/teacher/ClassScheduleSettings.jsx | none needed |
+| 25. A student's page, Account (1366, 390) | One sentence, "Student PIN and Google-link support is available from Student Access.", with nothing to press. The new view calls that page Accounts. Seen before, rows 90 and N91. [Picture](walk-new-teacher-view/25-student-account.jpg). Waits: the file is in #1003 | yes | teacher, visitor | src/components/teacher/StudentsRoster.jsx | Oakley Garza |
+| 26. Mastery, press TEKS Registry or another part, on a phone (390) | What was asked for opens below the screen, so little or nothing seems to happen. [Picture](walk-new-teacher-view/26-mastery-part-below-phone.jpg) | yes | teacher, visitor | src/TexasStandardsDashboard.jsx | Algebra II, Period 3 |
+| 27. Setup, Accounts, Edit name, on a phone (390) | "Last name" shares its line with Save name, and Cancel drops alone below. [Picture](walk-new-teacher-view/27-edit-name-phone.jpg) | no | teacher | src/SignInAccess.jsx | Kai Adler |
+| 28. Weekly Path, the table, on a phone (390) | Academic profile is cut, and the grade and engagement are out of sight. The same fault as row 7. [Picture](walk-new-teacher-view/28-weekly-path-phone.jpg) | yes | teacher, visitor | src/App.css:388 (every table keeps 640 pixels) | Algebra II, Period 3 |
 
 **Left to others:** page titles, picture characters, the repeated Failure notices button (teacher-view-standard lane, Q503); Mastery's six buttons (first-hour lane); the attendance messages (rows 469, 521); "Compact roster first" and "canonical student ID" (polish-fixes-teacher-data).
