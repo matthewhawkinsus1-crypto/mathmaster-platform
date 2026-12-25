@@ -87,7 +87,7 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
-## 2026-12-25 20:08 UTC: sweep. TWO TESTS RED ON THE SECOND JOINED SET ALONE; where the sets stand; what is new
+## 2026-12-25 20:07 UTC: sweep. TWO TESTS RED ON THE SECOND JOINED SET ALONE; where the sets stand; what is new
 
 **A FAULT ON THE BASE `92c7fee40ce2`, for the integrator (found by the student walk lane, 20:06 UTC; no lane's patch is in it; not checked by an audit yet).** Two platform tests are red on that commit alone. Each pins a count that another part of the same set changed; neither is a fault in the app by itself.
 1. `tests/platform/answerKeyAnswersEveryQuestion.test.mjs`, "every built-in question has an answer on the key": it asks for at least 2 x 1729 = 3458 questions and there are 3328. 5-OWN-LESSON-QUESTIONS (`4c5d09c6e`) took away `L1_Operations_on_Polynomials.json` and `L2_Dividing_Polynomials.json`. The test stops at that count, so the real checks behind it did not run.
