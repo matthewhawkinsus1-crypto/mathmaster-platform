@@ -2,6 +2,12 @@
 
 Branch `claude/lane-walk-coordinator-admin`. A walk of `main` as an instructional coordinator and as a school administrator from another district, at 1366 x 768 and 390 x 844. Audit: audit one.
 
+## 25 December 2026, 21:13 UTC: all 12 browser jobs pass on the seven as they are now
+
+On tree `5fe0d76f1882` (the seven as pushed, on `3ddc815015ae`): 12 jobs asked, 12 ran, 12 passed, `polish-screens` among them; 106 commands, none failed. The seven also apply unchanged on `28507a816231`, where the second joined set stands now; no browser job has run there.
+
+READY: `READINESS-BASELINE-SAID-ONCE`, `TEACHER-ACCOUNTS-FIRST`. The other five wait for the owner's C1 to C9 (his batch 3, group 19, not answered), and four of them for audit one, as in the table below.
+
 ## 25 December 2026, 20:02 UTC: the seven on the second joined set, unchanged
 
 New base, by the lanes lead's word: `92c7fee40ce24baabbc5dcf44386c213a37c425c`, tree `4332f4695177`. All seven patch files apply there as they are, ledger records too, so every sha256 in the table below stands.
