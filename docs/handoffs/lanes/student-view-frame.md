@@ -11,14 +11,14 @@ today's students see, and the owner said yes to it.
 
 - **Design note, no code:** `docs/plans/2026-12-23-administrator-address-out-of-the-code.md`. Read from `main` 5083a3cd6; nothing in it was run.
 - **A former teacher keeps access to some of a student's records:** eleven files in `slice-patches/former-teacher/`, on `main` df50a21a8. Audited: take, all eleven. The eleventh is one line of test support, as the class rewards browser check failed on #988. Pull request #988: merged, and #993 (tests only) after it.
-- **25 December: #974 and administrator files 2 and 3 are inside #1013** (the owner's yes: Q409, Q536; audited, take).
+- **25 December: #974 and administrator files 2 and 3 are on `main`,** with #1013 (the owner's yes: Q409, Q536; audited, take).
 - **25 December: a teacher's saved copy of student records is deleted from the browser when they sign out, or when a student leaves them** (the owner's yes: Q545, merge only).
   `slice-patches/browser-copies/BROWSER-COPIES-on-1013.patch`, sha256 `4a6f4fcdbb25d41edf18a6f775e03becfcecd2508fb3d6eea3701999b3df105d`, on #1013's head 3ddc815015ae: tree `8866a1ccf4c0801ad812c987f86d986c0029d16e`.
-  Ledger 0, lint 0, its real-browser check and 1,543 related platform tests pass there; on `main` ec2d0ec5700a also `polish-screens` 54 of 54. Audited on that `main` (seven): take; its word on this cut is asked.
+  Ledger 0, lint 0, `polish-screens` 58 of 58, its real-browser check and 1,543 related platform tests pass there. Audited (seven) on that tree: take.
 - **The browser uses the server's answer for Administration:** audited, take, file 1 in `slice-patches/administrator-address/`; pull request #974, final read: take. Joins for the coming order are in the same folder. Full suite with #961: 23,260 tests, 0 failures. Not merged.
 - **The server knows the administrator by a fingerprint, and the documents no longer name the address:** files 2 and 3 in `slice-patches/administrator-address/`, cut again on 24 December for the firm base; one full run for the two, results on that page. For audit seven to read. They follow #974. Not merged.
 - **Test addresses to example.com: audited, take.** `slice-patches/administrator-address/` (55 files, tests and two certification scripts only).
-- **To do before the new view is turned on: larger text grows twice.** With accessibility patch M (`9e4887f6378c`, on #928) the new view would enlarge a student's larger text a second time (audit eight). To be cut once M is on `main`. Nothing today's students see: the switch is off.
+- **Larger text grows once in the new view (SV-2e): in the landing set,** file 67 in `slice-patches/landing/` on the places lane's branch, the same lines as this lane's patch. With audit eleven, as a pair with 05-G. It must be on `main` before the new view is turned on.
 
 ## First, on `main` 4d3a1e29f, before every other slice
 
