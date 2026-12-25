@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import CalculatorPanel from '../CalculatorPanel.jsx';
 import ProblemUnderstandingPanel from '../ProblemUnderstandingPanel.jsx';
 import QuestionEngine from '../../QuestionEngine.jsx';
+import { actionBarFocusOverlap } from '../../platform/layout/actionBarFocusReveal.js';
 import useActionBarFocusReveal from '../common/useActionBarFocusReveal.js';
 import QuestionPrompt from '../../QuestionPrompt.jsx';
 import MathText from '../common/MathText.jsx';
@@ -352,6 +353,7 @@ export const PathSessionPlayer = ({
   // server intersects both with the authorized set before believing them.
   const [supportDelivery, setSupportDelivery] = useState({ presented: [], used: [] });
   const feedbackRef = useRef(null);
+  const checkRef = useRef(null);
   const workspaceRef = useRef(null);
   // The Path has the sticky action bar but not the assignment screen's
   // scroll-padding: Tab must not park a control under it (S5, job H).
@@ -521,8 +523,9 @@ export const PathSessionPlayer = ({
   useEffect(() => {
     if (!lastFeedback && !lastGradingResult) return;
     feedbackRef.current?.focus?.();
-    // An older Chrome's own scroll on focus leaves out the room kept for the button when the words are already in the window.
-    feedbackRef.current?.scrollIntoView?.({ block: 'nearest' });
+    // An older Chrome leaves out the room kept for the button when the words are already in the window, so measure.
+    const covered = actionBarFocusOverlap({ target: feedbackRef.current?.getBoundingClientRect?.(), bar: checkRef.current?.getBoundingClientRect?.(), gap: 18 });
+    if (covered > 0) window.scrollBy(0, covered);
   }, [lastFeedback, lastGradingResult]);
 
   // Once a response is correct, Enter becomes the same deliberate continue
@@ -816,6 +819,7 @@ export const PathSessionPlayer = ({
             supported, so nothing is lost on an older browser. */}
         {!finalized && (
           <button
+            ref={checkRef}
             type="button"
             onClick={submit}
             disabled={!complete || isSubmitting}

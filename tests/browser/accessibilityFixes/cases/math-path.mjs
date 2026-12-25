@@ -30,14 +30,13 @@ export default [
       const heights = [560, 600, 633, 681, 768];
       const covered = [];
       for (const height of heights) covered.push(await read(height));
-      // An older Chrome (140, as in CI) does not scroll on focus when the words are in the window already, button over them or not.
+      // An older Chrome (140, as in CI) scrolls to nothing that is in the window already, button over it or not.
       await page.addInitScript(() => {
         /* eslint-disable no-undef */
-        const { focus } = HTMLElement.prototype;
-        HTMLElement.prototype.focus = function focusAsBefore(options) {
-          const box = this.getBoundingClientRect();
-          focus.call(this, box.top >= 0 && box.bottom <= innerHeight ? { ...options, preventScroll: true } : options);
-        };
+        const { focus, scrollIntoView } = HTMLElement.prototype;
+        const inWindow = (element) => { const box = element.getBoundingClientRect(); return box.top >= 0 && box.bottom <= innerHeight; };
+        HTMLElement.prototype.focus = function focusAsBefore(options) { focus.call(this, inWindow(this) ? { ...options, preventScroll: true } : options); };
+        HTMLElement.prototype.scrollIntoView = function scrollAsBefore(options) { if (!inWindow(this)) scrollIntoView.call(this, options); };
         /* eslint-enable no-undef */
       });
       const older = [];
