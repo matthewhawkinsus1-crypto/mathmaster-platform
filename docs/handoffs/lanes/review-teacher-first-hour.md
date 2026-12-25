@@ -863,7 +863,13 @@ Base branch `claude/pr-second-set-25-december`, tree `4332f4695177`; it holds ma
 
 Ledger in one step 0, order test 0 after each, lint 0. **1,949 tests pass, 0 fail,** in the 174 platform files that name a changed file. First load by content: sign-in -799, student Home -816, teacher Home -759 bytes.
 
-**Browser jobs.** On `5ad5b4fbde36` (the base before): `teacher`, `teacher-case-review` and `polish-screens` pass; `pass3-student-journeys` is finishing. On this tree, owed: `polish-screens` again, `teacher-new-view`, `app-urls`, `district-id`, `browser-accessibility-ratchet`, `browser-accessibility-new-teacher-view`, `pass3-secure-screens`, `pass3-student-screens-2`.
+**Audit three, 20:26 UTC: CONFIRMED,** the sixteen and row 1's new cut.
+
+**Browser jobs.**
+
+- On `5ad5b4fbde36` (the base before): `teacher`, `teacher-case-review`, `polish-screens`, `pass3-student-journeys` pass.
+- On `e082f8458d87`: 4 asked, 4 run. `polish-screens`, `teacher-new-view`, `district-id` pass. **`app-urls` is RED: `testInClassJourneys.mjs`, 3 findings, and it is the base's own.** The base alone at its newest head `28507a816231` gives the same three. Row 641 (`51d521e87`) folds a student who has not started to one line on a phone, and this check still looks for "Check the device" inside the card. Told to the lead at 21:36 UTC.
+- On `28507a816231` (all sixteen unchanged, tree `34b472fb3edb`): `browser-accessibility-ratchet`, `browser-accessibility-new-teacher-view`, `pass3-secure-screens`, `pass3-student-screens-2` are running.
 
 ## THE SET OF SIXTEEN on pull request #1013's head `3ddc815015ae`, 25 December, 19:00 UTC
 
