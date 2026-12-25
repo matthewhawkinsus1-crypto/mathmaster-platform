@@ -17,11 +17,24 @@ By the lanes lead's order this is the base until #1013 merges. **Six patches, in
 
 In 1 and 4 only the ledger record of `QuestionEngine.jsx` moved. L is not to land without the bar patch.
 
-**The new one.** In the new student view, "Classwork, Question 3 of 4" ran under the Previous button on a question: from 769 to 912 wide, and to 1024 for a student with larger text. Now the words are whole. On a tablet they read "Classwork" and "Q3 of 4", as on a phone; a screen reader is still told "Question 3 of 4". Its check sits in `newStudentViewBarText.mjs`, which CI runs. **My first runs of it (18:28 to 18:45 UTC) do not count:** the rig had not ended in "proved" on this base, and I missed it. The sealed network held and no page asked for anything outside. The rig has the audited cure now, and the check is being run again, with and without the change. Two other lanes' patches write the same ledger record (`studentNext.css.json`): walk patch 8 and `NEW-VIEWS-SCHOOL-HEIGHTS`. Whoever joins the set joins those rows.
+**The new one.** In the new student view, "Classwork, Question 3 of 4" ran under the Previous button on a question: from 769 to 912 wide, and to 1024 for a student with larger text. Now the words are whole. On a tablet they read "Classwork" and "Q3 of 4", as on a phone; a screen reader is still told "Question 3 of 4". Its check sits in `newStudentViewBarText.mjs`, which CI runs. **My first runs of it (18:28 to 18:45 UTC) do not count:** the rig had not ended in "proved" on this base, and I missed it. The sealed network held and no page asked for anything outside. It was run again on the cured rig; those figures are below. `NEW-VIEWS-SCHOOL-HEIGHTS` writes the same ledger record (`studentNext.css.json`); whoever joins the set joins those rows. (Walk patch 8 did too, and is withdrawn.)
 
 ![Where a student is, before and after](polish-row-167/where-on-a-question.jpg)
 
-**First load of the six** against the base: 0, 0, 0 bytes; no file's content changed. **Running on `e0787f437bfe` since 18:55 UTC,** rig `308fa23a5` with `RIG-MADE-UP-ADMINISTRATOR`: my own checks in both student views, then ten browser jobs with `polish-screens`.
+**First load of the six** against the base: 0, 0, 0 bytes; no file's content changed. **What ran on `e0787f437bfe`,** rig `308fa23a5` with `RIG-MADE-UP-ADMINISTRATOR`, proved, no alarm:
+
+| Check | Result |
+| --- | --- |
+| `newStudentViewBarText`, with the new check | 54 of 54; with the stylesheet put back, 22 of the 54 red |
+| `closedVerdictChip` | 142 of 142 |
+| `bellSchedulePhone` | passes in all 7 settings |
+| `closedVerdictInSight --laptop=line --phone=stop`, today's student view | 148 of 148 |
+| the same, new student view | 148 of 148 |
+| Ten browser jobs with `polish-screens` | started 19:15 UTC |
+
+**On #1013's newer head, `6a770f227557`** (one line of one test more), all six apply with the same sha256: the five `fc663f359b07b7c6d67edaaa3fce196660f47aaf`, the six `687d71804476ca092d2ac9169696626c27ce9ef0`, ledger 0. By the lead's ruling nothing is run again for it.
+
+**The lead's rulings, 18:54 UTC:** the sixth patch needs no further yes, because it mends a fault, brings no new word and is in a view whose switch is off. The yes to O21 covers "Almost." as well as "Incorrect.".
 
 ## The cuts for main `bbd2fce5a9fd` (tree `6af0a9685736`, 25 December, the work order of 15:35 UTC)
 
