@@ -101,6 +101,7 @@ test('the line about the week: one true sentence for each case', async () => {
   const { weeklyPathLine } = await load('/src/platform/teacher/needsAttention.js');
   const line = (given) => weeklyPathLine({ classChosen: true, loaded: true, weekKey: '2026-10-19', now: THURSDAY, ...given });
   assert.equal(line({ classChosen: false }), 'This week’s learning path is checked once you choose a class.');
+  assert.equal(line({ hasClasses: false, classChosen: false }), '', 'nobody is asked to choose a class when there is none to choose');
   assert.equal(line({ loaded: false, loading: true }), 'Checking this week’s learning path…');
   assert.equal(line({ loaded: false }), 'This week’s learning path could not be read for this class.');
   assert.equal(line({ now: at(19) }), 'This week’s learning path is checked from Thursday.');

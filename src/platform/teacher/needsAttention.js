@@ -107,9 +107,10 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 /**
  * What Home says about the chosen class's learning path when no row says it:
  * why there is none. Never "no one is behind" before the read has answered, or
- * before the day the rule starts to speak.
+ * before the day the rule starts to speak. Nothing to a teacher with no class to choose.
  */
-export const weeklyPathLine = ({ classChosen = false, loaded = false, loading = false, weekKey, now = Date.now() } = {}) => {
+export const weeklyPathLine = ({ hasClasses = true, classChosen = false, loaded = false, loading = false, weekKey, now = Date.now() } = {}) => {
+  if (!hasClasses) return '';
   if (!classChosen) return 'This week’s learning path is checked once you choose a class.';
   if (loading && !loaded) return 'Checking this week’s learning path…';
   if (!loaded) return 'This week’s learning path could not be read for this class.';

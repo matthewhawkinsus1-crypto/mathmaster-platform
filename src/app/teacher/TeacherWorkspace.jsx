@@ -719,7 +719,7 @@ export default function TeacherWorkspace({
       needsAttention={needsAttentionQueue}
       needsAttentionCompletionCoverage={Boolean(activeClass.classId) && weeklyPathProgressLoadedFor === activeClass.classId}
       needsAttentionWeeklyLine={weeklyPathLine({
-        classChosen: Boolean(activeClass.classId), now,
+        hasClasses: classes.length > 0, classChosen: Boolean(activeClass.classId), now,
         weekKey: weeklyPathWeekKey,
         loaded: weeklyPathProgressLoadedFor === activeClass.classId, loading: weeklyPathProgressLoading,
       })}
