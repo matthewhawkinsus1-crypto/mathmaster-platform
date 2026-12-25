@@ -1,0 +1,123 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-test-one-way-to-review.md b/docs/plans/switch-ledger/notes/walk-test-one-way-to-review.md
+new file mode 100644
+index 000000000..847f9de3c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-test-one-way-to-review.md
+@@ -0,0 +1,16 @@
++# A Test's last question has one button to the review (lane: walk of the new student view, patch 15)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** Polish walk row 184.
++
++**Where:** the buttons under a question in a Test, on every screen size.
++
++| | Today | Proposed |
++| --- | --- | --- |
++| The last question | "Review answers →" in blue and "Review and submit" under it; both open the same review page | one blue button, "Review and submit" |
++| Every other question | "Next →", and "Review and submit" under it | the same |
++
++**What does not change:** the review page, "Submit test" on it, what is saved on the way, and "Review module 1 →" at the end of a module. It is Next's own button that takes the new words, so a student on the keyboard stays where they were.
++
++**An expectation of main's is changed:** `tests/browser/secureExamNavigation.mjs`, the last question of the practice test. Old: the Next button there says "Review answers", and pressing it opens the review. New: there is exactly one button to the review there, it says "Review and submit", and pressing it opens the review.
++
++Held by `tests/platform/testOneWayToReview.test.mjs` and that browser check.
+diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+index ddffb0ec3..7868e0137 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+@@ -10,6 +10,8 @@
+ {"key":"491812a6a804441b","at":"+935","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"4a4186996d974ecb","at":"+211,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"551879fb7c429714","at":"+188,5","box":"a","what":"the save line's words when a save failed; the owner said yes, O24 (retry-a-failed-save)"},
++{"key":"55c644831711cab3","at":"+1241","box":"a","what":"NEEDS THE OWNER'S YES: on a Test's last question one button, \"Review and submit\", in place of two (notes/walk-test-one-way-to-review.md)"},
++{"key":"5b98b161728171fe","at":"+1420,2","box":"a","what":"NEEDS THE OWNER'S YES: on a Test's last question one button, \"Review and submit\", in place of two (notes/walk-test-one-way-to-review.md)"},
+ {"key":"5bd79c48aef2379f","at":"+718,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"668246ec5f1c8edb","at":"+684","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"6c6053c8f03d7278","at":"+1050,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+@@ -28,12 +30,14 @@
+ {"key":"ac77defbb837f45a","at":"+606,8","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"ae37dffbac18186e","at":"+207,3","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"b01cf0f550f81b83","at":"+1067","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
++{"key":"b16ec6f619dec186","at":"+1423","box":"a","what":"NEEDS THE OWNER'S YES: on a Test's last question one button, \"Review and submit\", in place of two (notes/walk-test-one-way-to-review.md)"},
+ {"key":"b32a0aea6b21d440","at":"+20","box":"d","what":"a fix: a secure Test's scratchpad keeps its drawing in the page's memory until the Test is over on that screen (secure-test-scratchpad)"},
+ {"key":"b7579a88d2f3b3e8","at":"+547,32","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"bec13e2cc6627fda","at":"+523","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"c31a3ec157d73d9d","at":"+227,8","box":"a","what":"NEEDS THE OWNER'S YES. F13: the \"Test submitted\" heading takes focus (WCAG 2.4.3)"},
+ {"key":"c6802df01d20a9c1","at":"+574","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"cb06c8e4ccf5f73a","at":"+783","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"dd9a777e47ff2a2f","at":"+1425","box":"a","what":"NEEDS THE OWNER'S YES: on a Test's last question one button, \"Review and submit\", in place of two (notes/walk-test-one-way-to-review.md)"},
+ {"key":"debedc67a8e5ce79","at":"+657,34","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
+ {"key":"dfeadd31ae57c365","at":"+1111","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
+ {"key":"e1bde6c0f96f496a","at":"+675","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
+index e605e250c..17ee9ad57 100644
+--- a/src/components/assessment/SecureExamContainer.jsx
++++ b/src/components/assessment/SecureExamContainer.jsx
+@@ -1241,6 +1241,7 @@ export const SecureExamContainer = ({
+ 
+   const current = Number.isInteger(position) ? position : null;
+   const next = current === null ? null : nextTarget(navigation, current);
++  const onLast = next?.kind === 'review';
+   const previous = current === null ? null : previousTarget(navigation, current);
+   const pause = pauseKind(session.status, session.clockPaused === true);
+   const allowance = timeAllowance(session);
+@@ -1419,11 +1420,12 @@ export const SecureExamContainer = ({
+             )}
+             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+               <button type="button" data-secure-nav="previous" onClick={() => move(previous)} disabled={busy || !previous} style={secondaryButton(!busy && Boolean(previous))}>← Previous</button>
+-              <button type="button" data-secure-nav="next" onClick={() => move(next)} disabled={busy || !next} style={primaryButton(!busy && Boolean(next))}>{nextActionLabel(next)} →</button>
++              {/* On the last question Next leads to the review: it is the one button to it, and says so. */}
++              <button type="button" data-secure-nav={onLast ? 'review' : 'next'} onClick={() => move(next)} disabled={busy || !next} style={primaryButton(!busy && Boolean(next))}>{onLast ? 'Review and submit' : <>{nextActionLabel(next)} →</>}</button>
+             </div>
+-            <div style={{ textAlign: 'center' }}>
++            {!onLast && <div style={{ textAlign: 'center' }}>
+               <button type="button" data-secure-nav="review" onClick={() => move({ kind: 'review' })} disabled={busy} style={{ ...secondaryButton(!busy), background: 'transparent' }}>Review and submit</button>
+-            </div>
++            </div>}
+           </nav>
+         </>
+       )}
+diff --git a/tests/browser/secureExamNavigation.mjs b/tests/browser/secureExamNavigation.mjs
+index 65a1ca7ea..749d97de9 100644
+--- a/tests/browser/secureExamNavigation.mjs
++++ b/tests/browser/secureExamNavigation.mjs
+@@ -517,8 +517,9 @@ const practiceJourney = async (context, device) => {
+   // Skip question 3; question 4's Next is the review.
+   await next(page);
+   await page.waitForFunction(() => document.querySelector('[data-secure-navigator-toggle]')?.textContent.includes('Question 4 of 4'));
+-  check(/Review answers/.test(await page.locator('[data-secure-nav="next"]').innerText()), label('the last question leads to the review'));
+-  await next(page);
++  const toReview = page.locator('nav[aria-label="Move between questions"] [data-secure-nav]:not([data-secure-nav="previous"])');
++  check(await toReview.count() === 1 && await toReview.getAttribute('data-secure-nav') === 'review' && (await toReview.innerText()).trim() === 'Review and submit', label('the last question has one button to the review, and it says so'), await toReview.allInnerTexts());
++  await toReview.click();
+   await page.waitForSelector('[data-secure-review="submit"]');
+   text = await bodyText(page);
+   check(/You answered 2 of 4 questions/.test(text), label('review counts answered of total'), text.match(/You answered[^.]*\./)?.[0] || '');
+diff --git a/tests/platform/testOneWayToReview.test.mjs b/tests/platform/testOneWayToReview.test.mjs
+new file mode 100644
+index 000000000..ca1efaea4
+--- /dev/null
++++ b/tests/platform/testOneWayToReview.test.mjs
+@@ -0,0 +1,23 @@
++// A Test's last question had two buttons to the same review (polish walk row 184; walk of the new student view, patch 15).
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { test } from 'node:test';
++import { nextTarget, readNavigation } from '../../src/platform/assessment/secureExamNavigationModel.js';
++
++const source = readFileSync(new URL('../../src/components/assessment/SecureExamContainer.jsx', import.meta.url), 'utf8');
++const nav = source.slice(source.indexOf('<nav aria-label="Move between questions"'), source.indexOf('</nav>', source.indexOf('<nav aria-label="Move between questions"')));
++
++test('on the last question, and only there, Next is the one button to the review', () => {
++  const navigation = readNavigation({ navigation: { total: 3, issued: 3, items: [0, 1, 2].map((position) => ({ position, status: 'unanswered' })) } });
++  const onLast = source.match(/const onLast = (.+);/)?.[1];
++  assert.ok(onLast, 'the screen works out whether this is the last question');
++  const answers = [0, 1, 2].map((current) => new Function('next', `return ${onLast};`)(nextTarget(navigation, current)));
++  assert.deepEqual(answers, [false, false, true]);
++  assert.equal(new Function('next', `return ${onLast};`)(null), false, 'no question open yet');
++
++  const buttons = nav.match(/<button\b[^]*?<\/button>/g);
++  assert.equal(buttons.length, 3, 'Previous, Next and the way to the review');
++  assert.match(buttons[1], /data-secure-nav=\{onLast \? 'review' : 'next'\} onClick=\{\(\) => move\(next\)\}/);
++  assert.match(buttons[1], />\{onLast \? 'Review and submit' : <>/);
++  assert.match(nav, /\{!onLast && <div[^>]*>\s*<button type="button" data-secure-nav="review"/, 'the second one is not drawn there');
++});

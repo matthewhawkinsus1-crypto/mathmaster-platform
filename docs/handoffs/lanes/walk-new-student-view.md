@@ -42,11 +42,11 @@ The other five, and 10, 11 and 12, apply here byte for byte.
 | `12-KEYPAD-LABELS-WHOLE` | `35532248eafe614384f6b7f5295b1d8902f8bd1fb2aaefea92abb3be3eb872ce` | `c44cbf9ae72a` | N46, asked |
 | `13-ALONE-IN-A-ROUND-ON-5` | `ce36b42b0e65e305f79a6c317f81096afb881eedda896051dd50ef1e7fd906be` | `2493c4edc382`, on 5 | N66, asked |
 | `14-TEST-CALCULATOR-OFF-THE-CARD` | `b6df64592b0aea912ecf8e517ef2e71c8f51fd7cb9e3c65c25bdad476a089cab` | `f89f8959fd52` | N76, asked |
-| `15-TEST-ONE-WAY-TO-REVIEW` | `7ebaebce8f69c4339c5e41471ddf444678ed801fab150f6f931cfc83b43beebe` | `d9d1a0654e87` | question 10 below |
+| `15-TEST-ONE-WAY-TO-REVIEW` | `7ebaebce8f69c4339c5e41471ddf444678ed801fab150f6f931cfc83b43beebe` | `d9d1a0654e87` | N78, asked |
 
 **Patch 14** is the polish walk's row 735: in a Test the Calculator button touched the question's card, and now stands 14 pixels clear. Cut on `07714767a9ef`, ledger exit 0, its own test red without it. Not yet opened in a browser, first load not yet measured, not audited. **After the secure Test lane's `TEST-SCRATCHPAD-KEEPS-DRAWING`** (`2d6b9f928f42`; only a ledger row collides): `14-TEST-CALCULATOR-OFF-THE-CARD-AFTER-SCRATCHPAD`, `8df0f0ce6d7011c7746130aa99461fafcbe01de47ac6e361852754435c09842f`, tree `93e8b18ea46c` with it.
 
-**Patch 15** is row 184: a Test's last question had two buttons to the same review. Cut on `07714767a9ef`, ledger exit 0, its own test red without it, main's 144 platform tests of the Test screens pass unedited. **It changes one expectation of main's,** `tests/browser/secureExamNavigation.mjs` line 520, named in its note with old and new. Not yet run in a browser, not audited. With `TEST-SCRATCHPAD-KEEPS-DRAWING` only ledger rows collide.
+**Patch 15** is row 184: a Test's last question had two buttons to the same review. Cut on `07714767a9ef`, ledger exit 0, its own test red without it, main's 144 platform tests of the Test screens pass unedited. **It changes one expectation of main's,** `tests/browser/secureExamNavigation.mjs` line 520, named in its note with old and new. Not yet run in a browser. Audit two reads it. **After `TEST-SCRATCHPAD-KEEPS-DRAWING`** (only ledger rows collide): `15-TEST-ONE-WAY-TO-REVIEW-AFTER-SCRATCHPAD`, `33403a305dfb4b6e07b8275b7b9d2252b473e2c828a4a240fbbace0383fcdaf9`, tree `3e0ab01dd541` with it. **Owed before it is done (the lanes lead):** in the sealed browser, for both kinds of Test, at laptop and phone size: the one button opens the same review page; answers, saving, time and the leave question are as before; the keyboard's order and the spoken name are right.
 
 **All thirteen together:** tree `4a57016a7746`. The CI jobs that open the changed screens are queued on it.
 
