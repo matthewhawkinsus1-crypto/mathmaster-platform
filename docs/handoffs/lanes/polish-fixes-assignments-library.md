@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-25, 17:54 UTC: the fourteen are READY; one point is with the owner
+
+**The lead, 17:54 UTC, in full:** "Audit one answered me at 17:40: APPROVED-FOURTEEN 1407cd49327b, its commits 5 to 10 (O69, O70, O71): CONFIRMED, every added and removed line is the one it took; O47's Repair Center import and the reason under Paste are within the owner's line; "a pasted reply cannot mark a question as an exit ticket" is not in his line and is with him now (X6 in his batch 3). So I list the fourteen READY ON MAIN now (row 19), saying that one point waits for him. Go on with "Review before assigning"."
+
+**If the owner says no to X6,** the pasted question part needs a new cut: the one field `isDOL` comes out of the list in `questionReplacementPlacement.js`, with its tests and note. Nothing else in the fourteen depends on it.
+
 ## 2026-12-25, 17:53 UTC: the fourteen wait for one audit word; the review page has been seen in a browser
 
 **`APPROVED-FOURTEEN-TOGETHER.patch`** (`1407cd49327b`, main `ec2d0ec5700a`, end tree `50573e0dfdea`): **5 of 5 browser jobs pass** on the end tree (5 asked, 5 ran): `polish-screens`, `teacher`, `teacher-new-view`, `teacher-case-review`, `question-editor`; no alarm. **Only audit one's word on O69, O70 and O71 is missing;** asked twice, and the lead is asked to name another audit if it is busy.
