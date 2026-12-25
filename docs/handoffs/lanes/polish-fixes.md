@@ -296,16 +296,12 @@ Main `df50a21a8` with the made-up school's files from the preview branch (`9e240
 
 ## READY ON MAIN
 
-The four below are in #1013, with the corrected test.
-
-On main `ec2d0ec5700a`, in this order, from `slice-patches/after-997/` on this branch. **File 3 was cut again on 25 December, after the ready message:** the first broke one test, `feedbackReleaseHold.test.mjs`. `polish-screens`: 54 of 54 on `a39be5b1bf30`, the same but for that test file. The ledger from main over the four in one step: 0. The whole unit suite on the end tree `74ecfbd78bc0`: 25,552 tests, 0 fail, 2 skipped as on main. Not run: the emulator suites.
+On main `c87620a6588f`, in this order, from `slice-patches/after-1013/` on this branch. The numbers are in its README. The four files of `after-997/` are on main (#1013).
 
 | Path | sha256 | Tree after it | Owner's yes | Audit nine |
 | --- | --- | --- | --- | --- |
-| `MATH-SIGNS-IN-WORDS.patch` | `cda053e954509b65f9edbc23eadcf5d26da404f7e4824e8b9075a6e92ce617b2` | `bad27741dc2f5777b947a99e7f5ee9c39fc5c09e` | Q530 | TAKE, nothing owed |
-| `MASTERY-LEAVES-OUT-UNANSWERED.patch` | `d2a62e52a7bf14bda81a7491ec36c61286f14dcc85b76493f94a9ba4de2040d4` | `1c600d52d0128c00422c6881552b85948c34bc68` | Q530 | TAKE, nothing owed |
-| `REFUSED-SETTINGS-IN-WORDS.patch` | `850aa27aa2a3c7dcbf96fce0fe859132e092d55baf4c5d936fa24ad2a4a6a4ef` | `1b01a2b711f3cb083dd074b51fe1adf3414d23ae` | Q530 | TAKE, nothing owed |
-| `BELL-SCHEDULE-SAYS-NOT-SAVED.patch` | `617be66eabcea59859aa001315daa8ca8525733d78fb2e69d89ef044cccfef03` | `74ecfbd78bc09cd1d7386cd5c5b4562486ac84f8` | Q530 | TAKE, nothing owed |
+| `NOT-SENT-YET.patch` | `c05df88b6084a75b477368e0ab16c7f7cb0e98a7f4cb0b1621924e65f8508b53` | `544f092deccde073ea16c5c769585da115a33320` | Q531 for the words; none yet to merge | TAKE, nothing owed |
+| `PRACTICE-NOT-CHECKED.patch` | `8e473babdff87a0c60a8cf8c8cf8795a5780038e9328aac257aa72c0b800e998` | `cb1e949614a71f757ae859605b493cdebfa0fc43` | Q532 for the sentence; none yet for the label "Not checked" or to merge | TAKE, nothing owed |
 
 ## Claims, 25 December 2026 (main `bbd2fce5a9fd`)
 
@@ -315,8 +311,8 @@ Set A, files 5 to 11, the held screen line and the live tile maths are on main (
 2. **Row 586, MASTERY-LEAVES-OUT-UNANSWERED, built, audited, ready.** The words are Q463's. It no longer waits for row 37: the two go together.
 3. **Row 241, REFUSED-SETTINGS-IN-WORDS, built, audited, ready.** Owner-gated. The files are in `src/app/teacher/controls/`; no open pull request has them, and the top twenty lane's held patch for contacts does not touch them.
 4. **BELL-SCHEDULE-SAYS-NOT-SAVED, built, audited, ready.** A refused "Save A/B Schedule" said nothing, so the new times looked saved. Owner-gated, its title included.
-5. **A save that waits for the internet says so (Q531, words approved), built, audit nine TAKE for the code: `after-1013/NOT-SENT-YET.patch`.** On #1013, which holds the four. One line each in `src/App.jsx` for three controls: #1005 has that file, but not those lines.
-6. **My Math Path, when the check of what is published fails (Q532, sentence approved), built, audit nine TAKE: `after-1013/PRACTICE-NOT-CHECKED.patch`.** After #1013 has merged, and after file 5.
+5. **A save that waits for the internet says so (Q531, words approved), built, audit nine TAKE for the code: `after-1013/NOT-SENT-YET.patch`.** On main. One line each in `src/App.jsx` for three controls: #1005 has that file, but not those lines.
+6. **My Math Path, when the check of what is published fails (Q532, sentence approved), built, audit nine TAKE: `after-1013/PRACTICE-NOT-CHECKED.patch`.** After file 5.
 ## For the owner
 
 Q530, Q531 and Q532 were answered on 25 December. The merges of the last two are each a later yes. One new question, for the same yes as Q532's merge:
