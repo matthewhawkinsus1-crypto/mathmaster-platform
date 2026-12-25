@@ -1,0 +1,77 @@
+diff --git a/docs/plans/switch-ledger/notes/pacing-two-short-sentences.md b/docs/plans/switch-ledger/notes/pacing-two-short-sentences.md
+new file mode 100644
+index 000000000..dd602ecfd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/pacing-two-short-sentences.md
+@@ -0,0 +1,17 @@
++# Curriculum Pacing: two sentences made shorter
++
++Lane `claude/lane-goal-setting-build`. Box **a**, words a teacher reads. **Waits for the owner's yes on the words.** The three phrases
++he approved for row 156 stay as they are.
++
++**What was wrong.** The two sentences were long, and went past what he approved. They also said what the chosen part does ("The part
++you choose here counts", "changes only the timing"). A student's app does not read that choice, so a teacher was told more than is so.
++
++**What changes, when no district calendar is in use.**
++- "Students still get work that fits what they know. The part you choose changes only the timing." is now "Students still get work that
++  fits what they know."
++- "MathMaster has split its skills evenly into parts. The part you choose here counts; which skills fall in it is an estimate until a
++  calendar is in use." is now "MathMaster has split its skills evenly into parts, as an estimate."
++
++**What does not.** Any setting, what it does, and the page while a calendar is in use.
++
++Held by `tests/platform/pacingPlainWords.test.mjs`. One expectation there was changed, because it is the changed sentence.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
+index ab91eeecc..ae28f939a 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
+@@ -1,10 +1,12 @@
+ [
+ {"key":"010ef4a066d24974","at":"+203,2","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
+ {"key":"0e8d0a8471b18fc4","at":"+226","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
++{"key":"205ec89ea3852dda","at":"+205","box":"a","what":"Two Curriculum Pacing sentences are shorter, for the owner's yes (notes/pacing-two-short-sentences.md)"},
+ {"key":"2062f67b3d17f9a5","at":"+370","box":"a","what":"Batch twelve, for the owner's yes (notes/pacing-preview-in-words.md)"},
+ {"key":"3fc3c9efdbbfc5e7","at":"+260","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
+ {"key":"4739329368e80f56","at":"+385","box":"a","what":"The preview says in words how each step was chosen, and when no calendar is in use; two patches change this line (notes/pacing-plain-words.md, notes/pacing-preview-in-words.md)"},
+ {"key":"5b855a1c931ee905","at":"+1,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"63b91d25e970ceeb","at":"+220","box":"a","what":"Two Curriculum Pacing sentences are shorter, for the owner's yes (notes/pacing-two-short-sentences.md)"},
+ {"key":"9744f9dd1e83120c","at":"+217,3","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
+ {"key":"9a82a66f10df68f9","at":"+271","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
+ {"key":"9ed9eb8fe04b6c19","at":"+253","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
+diff --git a/src/components/teacher/PacingControls.jsx b/src/components/teacher/PacingControls.jsx
+index fcef2b4cc..1db5cdef1 100644
+--- a/src/components/teacher/PacingControls.jsx
++++ b/src/components/teacher/PacingControls.jsx
+@@ -202,7 +202,7 @@ export default function PacingControls({
+         <div style={{ padding: '10px 12px', borderRadius: 8, background: storedPacing ? 'var(--mm-primary-subtle)' : 'var(--mm-success-bg)', color: storedPacing ? 'var(--mm-primary-text)' : 'var(--mm-success-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, marginBottom: 14 }}>
+           <strong>{!storedPacing ? 'Automatic pacing is active.' : isProvisional ? 'Manual pacing override is active.' : 'Your own numbers are saved, but not in use.'}</strong>{' '}
+           {storedPacing
+-            ? (isProvisional ? 'Students still get work that fits what they know. The part you choose changes only the timing.' : 'The district calendar sets the timing for this class.')
++            ? (isProvisional ? 'Students still get work that fits what they know.' : 'The district calendar sets the timing for this class.')
+             : 'No setup is required. MathMaster follows the district calendar when there is one, and otherwise the lessons you have open.'}
+           {storedPacing && normalizePacingByClass(pacingByClass)[classId] && (
+             <button type="button" disabled={busy} onClick={() => {
+@@ -217,8 +217,7 @@ export default function PacingControls({
+         {isProvisional ? (
+           <div style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, marginBottom: 14 }}>
+             <strong>No district calendar is in use for this course right now.</strong> MathMaster has
+-            split its skills evenly into parts. The part you choose here counts; which skills fall in
+-            it is an estimate until a calendar is in use.
++            split its skills evenly into parts, as an estimate.
+           </div>
+         ) : (
+           <div style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, marginBottom: 14 }}>
+diff --git a/tests/platform/pacingPlainWords.test.mjs b/tests/platform/pacingPlainWords.test.mjs
+index 45c4d9db9..c4e244912 100644
+--- a/tests/platform/pacingPlainWords.test.mjs
++++ b/tests/platform/pacingPlainWords.test.mjs
+@@ -69,7 +69,8 @@ test('a class with saved numbers is told whether they are in use: not while the
+   assert.match(inTheYear, /Return to automatic/, 'and can still let them go');
+ 
+   const noCalendar = page(BEFORE_IT_STARTS, saved);
+-  assert.match(noCalendar, /Manual pacing override is active\. Students still get work that fits what they know\. The part you choose changes only the timing\./);
++  assert.match(noCalendar, /Manual pacing override is active\. Students still get work that fits what they know\. (?:Return to automatic )?No district calendar is in use for this course right now\. MathMaster has split its skills evenly into parts, as an estimate\. /);
++  assert.doesNotMatch(noCalendar, /The part you choose/, 'the page does not claim what the choice does for a student');
+   assert.doesNotMatch(noCalendar, /not in use\./);
+ 
+   assert.match(page(IN_THE_YEAR), /Automatic pacing is active\./);

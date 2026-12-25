@@ -41,6 +41,22 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-25 23:09 UTC: four on the third joined set; checks running
+
+Base for all: commit `1d0c8fcc1c88495a7b2b5031a8b34150ae78fa4a`, tree `8ef06aa10ad97731cba1737b935c9daf599a1c87`. In this order; the end tree is `d03c17a21d7902702ebdd260490ef218b1d9410d`, ledger over all four in one step exit 0.
+
+| | Row | File in `slice-patches/` | sha256 | Tree in the series | Owner | Audit two |
+|---|---|---|---|---|---|---|
+| 1 | 437 | `weekly-path-settings/on-firm-base/1-…` (unchanged) | `60d4868a6cd9656973a4f2a2041d2dddbe7bf2d867b53c5c37ce9fef54c4ae3c` | `8bed31d000ed78effc8dc09f4a43690eb06f15b2` | Q347 | TAKE; applies here by its own word |
+| 2 | 417 | `weekly-path-settings/on-firm-base/2-…` (unchanged; it is cut on 437) | `201bfb1fadaf0e65788cb7b88db4f4af4b3131c85a210800fd745a1dc2cfd127` | `b340564212613ee755ce4f5cc0437ed45a43ace1` | Q388 | TAKE; asked again for this base |
+| 3 | "0 of 4" follow-up | `on-third-set/3-TEACHER-SEES-NO-COUNT-FOR-A-STUDENT-NOT-COUNTED.patch` (new cut of `679743dd0540`) | `92e732f06b3f2017073d6055bf68df03a7697227adb59c4bc59aa48d5a83ebf8` | `0e10b38c38e80705f79f6b30a93920ab2eb1e283`; alone `75f060ca3c3dd60cd5120bafca1efb3d51a38346` | O44, yes | asked |
+| 4 | 156, two sentences | `on-third-set/4-PACING-TWO-SHORT-SENTENCES.patch` (new) | `fdff737600b1a8a1dd3bd53a1e130ba16abad6a2ce4a36ff45ef6a045512579d` | `d03c17a21d7902702ebdd260490ef218b1d9410d`; alone `7a14a319edfd2bb307015fc5e06dd05b748b7e36` | **OWNER-GATED** | asked |
+
+- **3, what moved.** One product line, `{weeklyGoal && (` on the Path tab, sits under a sentence #1003 added; the rest is the same code. One test check more, the one audit two found missing: the week stays on the Path tab while the answer loads. Seven planted faults, each red, that one too.
+- **4, the words,** seen when no district calendar is in use. "Students still get work that fits what they know. The part you choose changes only the timing." becomes "Students still get work that fits what they know." And "MathMaster has split its skills evenly into parts. The part you choose here counts; which skills fall in it is an estimate until a calendar is in use." becomes "MathMaster has split its skills evenly into parts, as an estimate." Row 156's three approved phrases stay. Why: length, and a student's app does not read the part a teacher chooses.
+- **An expectation changed (4).** `tests/platform/pacingPlainWords.test.mjs`, last test: old "…what they know. The part you choose changes only the timing."; new, the two short sentences in full, and "The part you choose" must not appear. Main's own copy is red against the patched page at that one test and nowhere else (3 of 4 pass).
+- **A clash for the lanes lead to settle.** Its row 40, WEEKLY-GOAL-OF-ITS-CLASS, cures the same fault as row 437 in the same lines. Only one can land.
+
 ## 2026-12-24 15:09 UTC: rows 437 and 417 cut on the firm base, for audit two
 
 Named by the lanes lead for this. Firm base commit `0ebb7031917ed283e6f5aa3ebf93d7661b2333ce`, tree `62ee00308b54f8d055a51159b085b55af858cb23`. Files in `slice-patches/weekly-path-settings/on-firm-base/`, in this order:
