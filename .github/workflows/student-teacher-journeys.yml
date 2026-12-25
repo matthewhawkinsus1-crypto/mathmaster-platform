@@ -1120,6 +1120,13 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/progressTabEmptyJourneys.mjs
+      # Polish row 659.
+      - name: A closed day on the case review Timeline says what happened
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          AUDIT_ORIGIN: "http://127.0.0.1:5188"
+        run: node tests/browser/caseTimelineClosedDays.mjs
 
   # Its own runner: the teacher job is near its time limit. A few minutes:
   # every student screen reloaded, on a Chromebook and a phone.

@@ -513,6 +513,8 @@ export const CI_AREAS = {
     'package.json',
     'package-lock.json',
     'firebase.json',
+    // Polish row 659: its own page, served by the teacher harness (job polish-screens).
+    'tests/browser/caseTimelineClosedDays*',
   ],
   'systems-substitution-browser': [
     'src/tools/systemsWorkspace/**',

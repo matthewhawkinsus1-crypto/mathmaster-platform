@@ -43,6 +43,8 @@
 .cr-section > h2 { margin: 0; font-size: calc(16 * var(--mm-px)); color: var(--mm-text-strong); }
 .cr-section > h3 { margin: 4px 0 0; font-size: calc(14 * var(--mm-px)); color: var(--mm-text-strong); }
 .cr-note { margin: 0; font-size: calc(12 * var(--mm-px)); color: var(--mm-text-muted); line-height: 1.45; }
+/* What happened on a day, on its closed bar only: open, the day's own list is right under it. */
+details[open] > summary .cr-day-words { display: none; }
 .cr-lead { margin: 0; font-size: calc(14 * var(--mm-px)); line-height: 1.5; color: var(--mm-text-strong); }
 .cr-body .tw-disclosure > summary { font-size: calc(14 * var(--mm-px)); }
 .cr-body code { font-size: calc(11.5 * var(--mm-px)); padding: 0 5px; }
