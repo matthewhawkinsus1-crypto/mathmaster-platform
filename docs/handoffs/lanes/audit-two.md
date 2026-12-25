@@ -4,6 +4,10 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On main:** the LETTER pair, `7dcef7d59c60…` then `7dd52be29e40…`, tree `fc48cf5e9e0d` | **CONFIRMED: TAKE**, once the lane's jobs and emulator suites are in. The owner's yes to the rule is O9, 25 December |
+| **On main:** survey lane, similar problem `5b9519c8546e…`, labels `cbe85810d648…`, Live Challenge `9a361e8b0cd4…`, with the secure Test pair, tree `5749415b0323` | **CONFIRMED: TAKE**, once the lane's jobs are green on that tree. Live Challenge is still deployed only with no round open |
+| **On main:** question screen, rows 148, 229 (`c781892be483…`), 491 (`ffab5fb68a09…`), 84 (`79fd49b388d3…`) and EXAMPLE-ABOVE-IS-HEARD (`31bc8abf5349…`), one set, tree `69ceb41488c1` | **CONFIRMED: TAKE**, the whole set, once the lane's browser jobs are green on that tree. The owner's yes to all five is on record |
+| **On main:** question screen's nine others (rows 85, 88, 285, 295, 326, 346, 356, the finished graph, z²) | **CONFIRMED**, each, once the lane's own browser cases and jobs are run on it. **Three show words the owner's line did not name:** below |
 | **On main `bbd2fce5a9fd`:** the contact stack `1ba65e9eb8b9…`; then O76 `2e9b7ce17b69…`; then O82 `7b15ef197e51…` | **CONFIRMED: TAKE** the first, once the lane's polish-screens job is green. The other two the same, once the owner says yes to each. They replace every earlier contact cut |
 | **On main `bbd2fce5a9fd`:** the secure Test pair, `ddd534692132…` then `619a18daa34b…` | **CONFIRMED: TAKE**, both, once the lane's polish-screens and Test Cycle jobs are green. The same files I took before; owner's yes Q152 and Q204 |
 | CONTACT-REFUSED-ELSEWHERE, second cut `1a525ef7476e…`, on the three contact-form patches, `62ee00308b54` | **TAKE**, once the owner says yes (O82) and the lane's platform suite and CI's browser jobs are in; after the other three. The only cut to use |
@@ -156,6 +160,60 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The LETTER pair and the survey lane's five on main: CONFIRMED
+
+**The LETTER pair. Covers:** `claude/lane-solver-anywhere-design` at `aaf40784d`, `slice-patches/letter-alone/`: LETTER-ALONE-FINISHES `7dcef7d59c60d27e51607ca4da5723ca601b2cb1acbafc1055476c7d9453f523`, then SOLVED-BOARD-WORDS-AFTER-LETTER-ALONE `7dd52be29e406175a2f2bfea00798aa568a59b039c68c06ccc5ed1d5f3b9977d`. On main `bbd2fce5a9fd`. My tree `fc48cf5e9e0d`, the lane's. The same files as before.
+
+- **Main's marking changes do not reach it.** None of the 49 files that read the algebra engine, nor anything the engine itself reads, has changed since the base I last read it on. The step marking and the step credit are untouched. The only near changes are two import lines that point at the same helper in its new file.
+- Ledger 0 from main in one step, its tests with the order test 80 of 80. Every platform test that reads the engine, the step credit or the step solver's screen: 1,057 of 1,057.
+- **The owner's answer is this cut:** solved only when the letter stands alone, and 1 times the letter is not finished (O9, first half).
+- Not run by me again: the board walk and the click-through, because nothing they read has moved. The lane's nine emulator suites and browser jobs are still to come.
+
+**The survey lane's three. Covers:** `5b9519c8546e…` (tree alone `2cbc8a0b3680`), `cbe85810d648…` (`e016432ba183`), `9a361e8b0cd4…` on the labels (`e39f44be84ac`). With the secure Test pair, in the lane's landing order: tree `5749415b0323`, the lane's. The same files as before, and main has changed no app or test file they touch since `8397800f19fe`. Ledger 0 over the five in one step, tests 73 of 73. The owner's yes: O43, O37, O53. Records that still say "waits" may stay as they are.
+
+**Both sets also apply unchanged on `ec2d0ec5700a`.**
+
+## The question screen lane's cuts on main: CONFIRMED
+
+**Covers:** branch `claude/lane-polish-fixes-question-screen` at `37d49b72f`, and `47264d7f4` for EXAMPLE-ABOVE-IS-HEARD. Main `bbd2fce5a9fd`, tree `6af0a9685736`. Every tree is the lane's. All of them also apply, unchanged, on `ec2d0ec5700a`, which touches none of their files.
+
+**The set the owner has approved,** applied in this order: `69ceb41488c1`, ledger 0 from main in one step, 46 of 46 tests.
+
+| Patch | sha256 |
+| --- | --- |
+| ROWS-148-229 | `c781892be483…`, tree alone `fefa1d250f23` |
+| STAAR-ANSWER-BOX-COLOURS (491) | `ffab5fb68a09…`, tree with the first `7b04d7dddcfe` |
+| FUNCTION-CARDS-IN-THE-LAB (84, O75) | `79fd49b388d3…`, the file I took before |
+| EXAMPLE-ABOVE-IS-HEARD (O72) | `31bc8abf5349…` |
+
+- ROWS-148-229 is two patches I had read inside the approved nine. Its app lines are theirs. What went is twelve helper lines of the browser check, each already on main, and the two notes now name Q347. Q347 covers both rows.
+- Row 491's lines are those audit three and I read. The owner's yes to all nine colors is Q356, item 4. Its ledger words still say it waits; that is behind, not ahead, and may stay.
+- **In a browser,** `assignmentChromeJourneys` whole, with both of CI's servers, at 1366 by 768, 1366 by 633 and phone sizes, on tree `7b04d7dddcfe`: every check passes, exit 0. **Then the same checks with main's own code:** red at the table's boxes, the dark sample, and six of the STAAR colors, and nowhere else. So the moved checks still guard what they are for.
+
+**The nine others,** each alone on main, ledger 0, own tests green, trees as the lane gives them:
+
+| Patch | sha256 | Tree |
+| --- | --- | --- |
+| BUILDER-OPENS-EMPTY | `f306e539e633…` | `bcb823eae935` |
+| POINT-CARD-SAYS-X-ONCE | `283317e500f7…` | `ba4426dcd98e` |
+| STAAR-TASK-CARD-PINNED | `400f30c68ba3…` | `50c70bfa8941` |
+| MAPPING-CIRCLES-IN-THE-OVAL | `a74125ceb097…` | `0365d4b471ae` |
+| CALCULATOR-POINT-HINT, the newer cut | `64ee038644ed…` | `1d27f866b4ac` |
+| ONE-SUBMIT-IN-WORK-VIEW | `c2b3e6382b1d…` | `1387c8a9db19` |
+| LOADING-THE-TOOL | `30db99c0dbfb…` | `cba50c1458f5` |
+| CORRECT-KEEPS-THE-WORK | `a8eec73d5a9c…` | `2095736f2afc` |
+| COMPLEX-PLANE-POWERS-NOTATION | `95bdc05fdf3d…` | `a2dd487b765c` |
+
+I compared each with the cut that was taken last (the last one was audit three's). No app line, record or reason differs. What went is helper lines of the browser check that main now has. Their own browser cases are not run on this main by me; the lane is running them.
+
+**The owner said yes to these on 25 December (group 15), by one line each. Three show a student more than their line says:**
+
+1. BUILDER-OPENS-EMPTY (Q1): a new sentence under the empty graph, "Give a, h or k a value to draw your relation."
+2. POINT-CARD-SAYS-X-ONCE (Q2): on an exit ticket, quiz or test, a line of help now reads "Once it is drawn, Clear Sketch lets you move a point again".
+3. ONE-SUBMIT-IN-WORK-VIEW (Q6): on six kinds of question the side button that read "Check graph" or "Check this model" now reads "Submit" with what it costs, because it uses a try.
+
+All three are right, and I would keep them. The lead says whether they need a word from the owner.
 
 ## The contact stack on main's tip: CONFIRMED
 
