@@ -504,6 +504,16 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/questionEditorSupersession.mjs
+      - name: The 3-2-1 before a Live Challenge round stays inside its box
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/countdownInItsBoxJourneys.mjs
+      - name: The projector shows every Solver Race equation
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs
 
   # Failure notices through TEAMS (docs/plans/2026-12-04-teams-failure-notices.md):
   # the TEAMS Sync extension's Email Parents page steps against fake HTML of

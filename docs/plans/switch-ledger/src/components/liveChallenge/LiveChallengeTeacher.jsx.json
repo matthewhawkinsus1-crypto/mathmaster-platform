@@ -1,11 +1,17 @@
 [
+{"key":"146eeb253ff4e983","at":"+189","box":"d","what":"Report: a standard is shown without its catalog name"},
 {"key":"1dc8bac2efff78d5","at":"+514","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
 {"key":"24a4760115effc83","at":"+509","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
 {"key":"40da97ccd7b3d8a0","at":"+507","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
+{"key":"49566a9c46151bd7","at":"+170","box":"d","what":"Report: a standard is shown without its catalog name"},
 {"key":"53d2797ef1267d34","at":"+75","box":"d","what":"A host's remembered Live Challenge room that no longer exists is forgotten and said so, instead of loading for ever; a room already on screen is never dropped (CHALLENGE-ROOM-GONE). Test: liveChallengeJoinBackoff.test.mjs."},
 {"key":"5c9238a527d68ae4","at":"+20,0","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+{"key":"94f76116941af0a0","at":"+272","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
 {"key":"a8bbd0ecab4cddcc","at":"+608","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+{"key":"b2e54a82048e3147","at":"+8","box":"d","what":"Report: a standard is shown without its catalog name"},
 {"key":"bf99de141d9f1ae2","at":"+330","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
 {"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
-{"key":"e120954ed4446378","at":"+344","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"}
+{"key":"e120954ed4446378","at":"+344","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+{"key":"f4b1d08498d45bc0","at":"+13","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+{"key":"fcec839702161994","at":"+1395","box":"d","what":"Setup: says what the standings show a class of three"}
 ]

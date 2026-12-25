@@ -212,6 +212,10 @@ const DRIVERS = [
   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['caseTimelineClosedDays']],
   // Polish walk: Offline, the teacher's screens say whose connection it is (row 669).
   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/teacherOfflineNoticeJourneys']],
+  // The 3-2-1 before a Live Challenge round, inside its box.
+  ['student-teacher-journeys.yml', 'question-editor', 'teacher', ['teacherWorkflow/countdownInItsBoxJourneys']],
+  // A Solver Race round's equation, on the projector.
+  ['student-teacher-journeys.yml', 'question-editor', 'teacher', ['teacherWorkflow/liveChallengeProjectorEquation']],
   // Polish walk, row 439: with nothing chosen, Grades opens on the first lesson that anyone in the class has begun.
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/gradesOpensOnWorkJourneys']],
   // Polish walk, row 157: opening words at the left, no code in ordinary letters, a period once, and no repeat of the teacher's own email.

@@ -28,6 +28,7 @@ import { REFUSAL_OUTCOME, classifyAnswerRefusal, resendAtGoDelayMs } from '../..
 import { timerFromRoom } from '../../../functions/shared/liveChallengeTimer.mjs';
 import LiveChallengeFieldQuestion from './LiveChallengeFieldQuestion.jsx';
 import { ChallengeCountdown, ChallengeShellStyles, Confetti, ConnectionPill } from './ChallengeShellParts.jsx';
+import { studentScene, useSceneFromTop } from '../../platform/liveChallenge/studentSceneTop.js';
 import { createJoinRetry, isFinalJoinRefusal } from '../../platform/liveChallenge/challengeJoinRetry.js';
 import { createFinalStandingsRepair } from '../../platform/liveChallenge/challengeFinalRepair.js';
 import { readFinalStandingsFromServer } from '../../platform/liveChallenge/challengeFinalStandingsRead.js';
@@ -727,14 +728,15 @@ export function ChallengeRound({
         )}
       </section>
 
-      <div style={{ position: 'relative' }}>
+      <div className={roundStarted ? undefined : 'mm-gp-count-stack'} style={{ position: 'relative' }}>
       {/* 3 · 2 · 1 off the round's authoritative start (this device's
           monotonic anchor of it). The question is mounted only at GO (SI08):
           until then it is not in the page at all, so neither the inspector
           nor a screen reader can read it during the countdown. An empty box
-          keeps the countdown's size; GO never blocks a tap. */}
+          keeps the countdown's least size, in one cell with the card, which is
+          as tall as what it says; GO never blocks a tap. */}
       {(!roundStarted || elapsedMs < GO_FLASH_MS) && (
-        <div data-mm-round-countdown={roundStarted ? 'go' : 'counting'} style={{ position: 'absolute', inset: 0, zIndex: 2, display: 'grid', placeItems: 'center', borderRadius: 14, pointerEvents: roundStarted ? 'none' : 'auto', background: roundStarted ? 'transparent' : 'radial-gradient(120% 90% at 50% 0%, #2a0f5c 0%, #0c1446 60%, #080c2a 100%)', border: roundStarted ? 0 : '1px solid rgba(53,227,255,.35)', minHeight: 220 }}>
+        <div data-mm-round-countdown={roundStarted ? 'go' : 'counting'} style={{ ...(roundStarted ? { position: 'absolute', inset: 0 } : { position: 'relative' }), zIndex: 2, display: 'grid', placeItems: 'center', borderRadius: 14, pointerEvents: roundStarted ? 'none' : 'auto', background: roundStarted ? 'transparent' : 'radial-gradient(120% 90% at 50% 0%, #2a0f5c 0%, #0c1446 60%, #080c2a 100%)', border: roundStarted ? 0 : '1px solid rgba(53,227,255,.35)', minHeight: 220 }}>
           <ChallengeCountdown
             look="student"
             clock={{ countdownStep: roundStarted ? null : Math.min(3, Math.max(1, Math.ceil(startsInMs / 1000))), showGo: roundStarted }}
@@ -1185,6 +1187,9 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
   // each boundary (a countdown step, the start, the deadline) — not on a timer.
   const stageClock = useChallengeClock(room, clock.offsetMs);
   const stage = stageClock.stage;
+  // A new round, its results and the final standings each open at their own top.
+  const pageRef = useRef(null);
+  useSceneFromTop(pageRef, studentScene(room, stage));
   // SOUND: the shared 3 · 2 · 1 and GO, off the round's own start, and this
   // student's own right or wrong (classic below; the rounds that grade on the
   // device report theirs). Nothing a classmate does makes a sound.
@@ -1486,7 +1491,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
   const finalLoading = !finalStandings || !summaryFresh || (selfRow?.joined === true && !ownFinal);
 
   return (
-    <div className="mm-gp-arena-page" style={{ minHeight: '100vh', padding: '20px 14px 50px', fontFamily: '"Segoe UI", sans-serif', color: '#eef2ff' }}>
+    <div className="mm-gp-arena-page" style={{ minHeight: '100vh', padding: '20px 14px 50px', fontFamily: '"Segoe UI", sans-serif', color: '#eef2ff' }} ref={pageRef}>
       <ChallengeShellStyles />
       <GrandPrixStyles />
       <div data-mm-student-stage={stage} style={{ maxWidth: 900, margin: '0 auto' }}>

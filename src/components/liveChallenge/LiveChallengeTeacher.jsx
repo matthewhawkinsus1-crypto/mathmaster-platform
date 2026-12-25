@@ -5,10 +5,12 @@ import { RushHostStatus, RushRaceBoard, RushReport, rushSettingsLine } from './G
 import { LineGraphHostStatus, LineGraphReport, lineSettingsLine } from './LineGraphHost.jsx';
 import { GameReportTable } from './GameReportTable.jsx';
 import LiveChallengeArenaProjector from './LiveChallengeArenaProjector.jsx';
+import { toDisplayCode } from '../../utils/teksUtils.js';
 import { ChallengeClockText, ChallengeCountdown, ChallengeShellStyles, ConfirmDialog, StandingsBoard, useLowTime } from './ChallengeShellParts.jsx';
 import { HostControlBar, HostRosterPanel, HostRoundResultsPanel, HostSolutionPanel, NotJoinedLine, StagePill } from './ChallengeHostConsole.jsx';
 import MathText from '../common/MathText.jsx';
 import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
+import RoundQuestionMaterial from './RoundQuestionMaterial.jsx';
 import { fetchPathCoverage } from '../../platform/path/pathCoverageService.js';
 import { summarizeCoverage } from '../../../functions/shared/pathCoverage.mjs';
 import { publicLeaderboard } from '../../../functions/shared/liveChallenge.mjs';
@@ -165,7 +167,7 @@ export function ChallengeReport({ report }) {
       {report.weakestStandard && (
         <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--mm-warning-soft)', border: '1px solid #f9ab00', marginBottom: 14 }}>
           <div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-warning-text)' }}>Hardest for this class</div>
-          <strong style={{ display: 'block', marginTop: 4, fontSize: 'calc(17 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{report.weakestStandard.standard} — {pct(report.weakestStandard.accuracyPercent)} correct</strong>
+          <strong style={{ display: 'block', marginTop: 4, fontSize: 'calc(17 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{toDisplayCode(report.weakestStandard.standard)} — {pct(report.weakestStandard.accuracyPercent)} correct</strong>
         </div>
       )}
       <ul style={{ display: 'flex', gap: 18, flexWrap: 'wrap', margin: '0 0 14px', padding: 0, listStyle: 'none', fontSize: 'calc(14 * var(--mm-px))', color: 'var(--mm-text)' }}>
@@ -184,7 +186,7 @@ export function ChallengeReport({ report }) {
           style={{ marginBottom: 14 }}
           title="By standard, hardest first"
           columns={['Standard', 'Results']}
-          rows={report.standards.map((entry) => ({ ...entry, key: entry.standard, label: entry.standard }))}
+          rows={report.standards.map((entry) => ({ ...entry, key: entry.standard, label: toDisplayCode(entry.standard) }))}
           value={(entry) => `${entry.correct}/${entry.answered} correct · ${pct(entry.accuracyPercent)}`}
           rule="var(--mm-border-soft)"
         />
@@ -267,6 +269,7 @@ export function ChallengeLiveStatus({ room, clockOffsetMs = 0, answeredCount = 0
         <div style={{ flex: '1 1 320px', minWidth: 0 }}>
           <div style={{ color: 'var(--mm-primary-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 1000, textTransform: 'uppercase' }}>{clock.isReplay ? `Second Chance round ${clock.replayNumber}` : `Round ${(room.currentRound || 0) + 1} of ${room.roundCount}`} · {room.currentQuestion?.teksCode || 'Mixed review'}</div>
           <MathText as="div" style={{ marginTop: 8, whiteSpace: 'pre-wrap', fontSize: 'calc(20 * var(--mm-px))', lineHeight: 1.45, fontWeight: 700 }}>{room.currentQuestion?.prompt}</MathText>
+          <RoundQuestionMaterial question={room.currentQuestion} />
         </div>
         <div style={{ minWidth: 150, textAlign: 'center', padding: 12, borderRadius: 12, background: low || locked ? 'var(--mm-error-bg)' : 'var(--mm-primary-soft)', color: low || locked ? 'var(--mm-error-text)' : 'var(--mm-primary-text)' }}>
           <div style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>{timerLabel}</div>
@@ -1389,7 +1392,7 @@ export default function LiveChallengeTeacher({
                 </select>
                 <span style={{ display: 'block', marginTop: 6, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{standingsDisplay === STANDINGS_DISPLAY.FULL
                   ? 'Every player the screen has room for, last place included. Each student still sees their own place on their device.'
-                  : 'Nobody is shown in last place: the class sees the top 5, and each student sees their own place on their device.'}</span>
+                  : 'Nobody is shown in last place: the class sees the top 5 at most, and each student sees their own place on their device. With 3 players or fewer the standings show no names; choose Full standings to show them.'}</span>
               </label>
               {!ownSettingsGame && <label style={{ fontWeight: 800 }}>Scoring
                 <select data-mm-classic-scoring="1" value={classicStrategyId} onChange={(event) => setClassicScoringId(event.target.value)} style={field}>
