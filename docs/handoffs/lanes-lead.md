@@ -96,6 +96,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:55 UTC, 25 December: the side-list button fault is cured by a patch that already exists; two corrections
+
+- **The fault of 22:40 (a side-list button in Work View uses a try under another name):** not built anew. The question screen lane's `ONE-SUBMIT-IN-WORK-VIEW` `7f7c1913cb9e97c2bfa88fdc98443cffcbf5986755a6140bf99daa8b63453560` (polish row 346) makes the same change and more; it applies unchanged on `1d0c8fcc1c88`, tree `9f6f1fb79b8d`. Measured there by the survey lane on 20 made-up questions in the sealed browser: on the base alone the fault shows (18 of 20 open with nothing entered; 13 say "Check …" on a press that uses a try); with the patch all 20 side buttons have the tool's own words and state; with it and the blank-submit inequality patch together (tree `9fbe3b8f86da`), blank 20 of 20 closed and 0 tries, answered 15 of 15 say "uses 1 of 3 tries" and use exactly 1. Whether it is already answered by the owner and can be listed alone is asked of its lane.
+- **Correction:** the teacher walk's set 1 is not a patch of its own to list: it is commit 0031 of set B (row 20), line for line, and lands with the fourth set. Audit one's line-by-line TAKE on it (22:51) counts for that commit.
+- **Set D for the fourth set:** `claude/lane-build-gate-rider` at `77f8fe043ec3`, `slice-patches/set-d-third/`, 17 files; on the finisher's 65 commits end tree `4bdbfb0cdd36`, ledger 0; with the finisher and audit one.
+
 ## 22:50 UTC, 25 December: the held-Enter fix needs a change before it can be listed
 
 - Audit three on `HELD-ENTER-ONE-SUBMIT` (`c03a0d89f754…` on `1d0c8fcc1c88`, the same code as `fc8fde116306…`): **TAKE WITH CHANGES.** The fault on main is confirmed with a real held key (one hold used all three tries of a tool, and an exit ticket's only try). The patch stops it on a quiet machine but not on a busy one, where up to 3 tries still went in one hold. The change, about five lines, is with the lane; with it every hold used one try. No words change; first load 0. **Neither hash is to be taken; a new cut follows.**
