@@ -12,6 +12,8 @@
 
 `MARKED_WRONGLY_TODAY` (`tests/platform/fixtures/authoringCardWork.mjs`) is empty now. It must be empty before the switch goes on. If a new fault is found, name the action there.
 
+**Exact answers.** Four tools used to mark a fraction or a root wrong: `analyzeComplex`, `solveExponential`, `solveLogarithmic` and `exponentialLogBridge`. Audit ten found it, and #954 mended it. Their cards now say that such an answer is fine, and a test marks the answer each card names.
+
 **The proof.** `tests/platform/authoringCards.test.mjs` imports every example, once for each action and in every course it suits. It marks a right and a wrong answer with the server's own marking; the right answers were worked out by hand. It changes each number in each example and checks that the question changes, so a number that is dropped is caught. Three actions are not marked by that path (`fractionAnswer`, `chooseNumberLine`, `modelingLab`), and the reasons are written beside them.
 
 **Also here, tests only.** The alarm on the instructions now reads the whole list of actions (it missed `operateOnFunctions`). The amount held for one AI request is pinned to a number worked out by hand, 462,000 millionths of a dollar for 3,000 letters.

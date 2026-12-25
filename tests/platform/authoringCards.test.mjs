@@ -14,7 +14,7 @@ import { buildAssignmentV5PreflightModel } from '../../src/platform/preflight/as
 import { deliveredQuestionForGrading } from '../../functions/shared/serverGrading/deliveredQuestion.mjs';
 import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
 import { buildToolResponse } from '../../functions/shared/serverGrading/toolResponseContract.mjs';
-import { CARD_WORK, MARKED_WRONGLY_TODAY } from './fixtures/authoringCardWork.mjs';
+import { CARD_WORK, MARKED_WRONGLY_TODAY, NAMED_NOT_SHOWN, PROMPT_NUMBERS_WORKED_OUT } from './fixtures/authoringCardWork.mjs';
 import { ACTIONS_NOT_LISTED, ACTIONS_ONLY_LISTED } from './fixtures/authoringSheetGaps.mjs';
 
 const COURSES = ['grade6', 'grade7', 'grade8', 'algebra1', 'algebra2'];
@@ -83,6 +83,36 @@ test('MathMaster marks a right answer right and a wrong answer wrong', () => {
   }
 });
 
+/** The answer a card's own words name, beside its example: the question, what the student types, and what is close to it but wrong. */
+const NAMED_IN_THE_WORDS = {
+  analyzeComplex: ['1 + 2i gives √5', { prompt: '|1 + 2i|', complex: { z: { re: 1, im: 2 } } }, { magnitudeAnswer: '√5', conjugateRe: '1', conjugateIm: '-2' }, { magnitudeAnswer: '√3' }],
+  exponentialLogBridge: ['2⁻³ gives 1/8', { prompt: '2⁻³', base: 2, exponent: -3 }, { logAnswer: '-3', expAnswer: '1/8' }, { expAnswer: '1/6' }],
+  solveExponential: ['8^x = 4 gives 2/3', { prompt: '8^x = 4', equation: { base: 8, m: 1, c: 0, rhs: 4 } }, { xAnswer: '2/3', exponentAnswer: '2/3' }, { xAnswer: '3/2' }],
+  solveLogarithmic: ['log₂(3x + 1) = 3 gives 7/3', { prompt: 'log₂(3x + 1) = 3', equation: { base: 2, m: 3, c: 1, result: 3 } }, { argumentAnswer: '8', xAnswer: '7/3' }, { xAnswer: '5/3' }],
+};
+
+test('where a card says an answer can be a fraction or a root, that answer is marked right and one near it is not', () => {
+  for (const [action, [words, example, right, slip]] of Object.entries(NAMED_IN_THE_WORDS)) {
+    const card = ACTION_CARDS.find(({ actions }) => actions.includes(action));
+    assert.ok(card.supply.includes(words), `${action} says "${words}"`);
+    const { question } = build(card, action, example);
+    assert.deepEqual(mark(question, { tool: right }), { graded: true, isCorrect: true, reason: null }, `${action}: ${words}`);
+    assert.equal(mark(question, { tool: { ...right, ...slip } }).isCorrect, false, `${action}: ${JSON.stringify(slip)}`);
+  }
+});
+
+test('where a card says Pre-Flight stops a lesson with no model named, it does', () => {
+  const saying = ACTION_CARDS.filter(({ supply }) => supply.includes('Without it Pre-Flight stops the lesson'));
+  assert.deepEqual(saying.map(({ actions: [action] }) => action), ['analyzeData', 'predictFromModel']);
+  for (const card of saying) {
+    const { expectedModel, ...unnamed } = card.example;
+    assert.equal(expectedModel, 'linear');
+    const { parsed } = build(card, card.actions[0], unnamed);
+    const { errors } = buildAssignmentV5PreflightModel(parsed.assignmentV5, { isNewAssignment: true });
+    assert.match(JSON.stringify(errors), /does not say which model is right/, card.actions[0]);
+  }
+});
+
 /** Every number inside the example's mathematics, with a copy of the example in which only that number is one more. */
 const oneNumberChanged = (example) => {
   const found = [];
@@ -109,6 +139,58 @@ test('no number in an example is dropped on the way in: change one, and the ques
       assert.ok(changes, `${card.actions[0]}: the import does nothing with ${path}`);
     }
   }
+});
+
+const SMALL = '⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉';
+const numbersIn = (words) => (words.replace(new RegExp(`[${SMALL}]`, 'g'), (digit) => ` ${SMALL.indexOf(digit) % 10}`).match(/\d+(\.\d+)?/g) || []).map(Number);
+
+test('a prompt and its fields are about the same numbers', () => {
+  for (const { actions: [action], example: { prompt, ...fields } } of ACTION_CARDS) {
+    const held = [...numbersIn(JSON.stringify(fields)), ...(PROMPT_NUMBERS_WORKED_OUT[action] || [])];
+    // Each number in the fields answers for one number in the prompt, so one number changed into another is caught too.
+    const missing = numbersIn(prompt).filter((number) => {
+      const at = held.indexOf(number);
+      if (at >= 0) held.splice(at, 1);
+      return at < 0;
+    });
+    assert.deepEqual(missing, [], `${action}: "${prompt}"`);
+  }
+});
+
+test('a "Supply" line names only fields the example has, and its least number of rows is the real one', () => {
+  const COUNTS = { two: 2, three: 3, four: 4, five: 5 };
+  const refusals = ({ parsed }) => [...(parsed.errors || []), ...(buildAssignmentV5PreflightModel(parsed.assignmentV5, { isNewAssignment: true }).errors || [])]
+    .map((entry) => entry?.message || entry);
+  let limits = 0;
+  for (const card of ACTION_CARDS) {
+    const [action] = card.actions;
+    const known = new Set([...AUTHORING_INTENT_V5_ACTIONS, ...everyAction.map((entry) => entry.action), ...(NAMED_NOT_SHOWN[action] || [])]);
+    JSON.stringify(card.example, (key, value) => { known.add(key); return value; });
+    const named = [...card.supply.matchAll(/`([a-zA-Z][\w.]*)`/g)].flatMap(([, name]) => name.split('.'));
+    assert.deepEqual(named.filter((name) => !known.has(name)), [], `${action}: ${card.supply}`);
+    const [, count] = /at least (\w+)/.exec(card.supply) || [];
+    if (!count) continue;
+    limits += 1;
+    const cut = (rows) => {
+      const copy = structuredClone(card.example);
+      const holder = copy.data || copy;
+      const field = holder.points ? 'points' : 'rows';
+      holder[field] = holder[field].slice(0, rows);
+      return build(card, action, copy);
+    };
+    assert.deepEqual(refusals(cut(COUNTS[count])), [], `${action} with ${count}`);
+    let said;
+    try { said = refusals(cut(COUNTS[count] - 1)).join(' '); } catch (error) { said = error.message; }
+    assert.match(said, /at least (three|3)/, `${action} with fewer than ${count}`);
+  }
+  assert.ok(limits >= 5, `${limits} limits checked`);
+});
+
+test('the example a reader sees is the one that was marked, with the action it needs beside it', () => {
+  const on = sheet(null, true).split(`## ${ACTION_CARDS_SECTION}\n`)[1].split('\n## ')[0];
+  const shown = [...on.matchAll(/^ {2}`(\{.*\})`$/gm)].map(([, json]) => JSON.parse(json));
+  assert.deepEqual(shown, ACTION_CARDS.map((card) => ({ studentActions: [...(card.with || []), card.actions[0]], ...card.example })));
+  assert.ok(shown.some(({ studentActions }) => studentActions[0] === 'readGraph' && studentActions[1] === 'stateDomain'));
 });
 
 test('with the switch off, the instructions have no cards', () => {

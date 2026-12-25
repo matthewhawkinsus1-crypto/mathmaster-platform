@@ -134,7 +134,37 @@ export const CARD_WORK = Object.freeze({
 });
 
 /**
- * Actions whose questions MathMaster marks wrongly today, whatever the card says. The fault is in the import, not in the card.
+ * Numbers in a card's prompt that its fields do not hold, each worked out by hand. Any other number in a prompt must be in the
+ * fields, so a prompt that is changed alone is caught. (A changed sign, or two numbers changed places, is not caught.)
+ */
+export const PROMPT_NUMBERS_WORKED_OUT = Object.freeze({
+  fractionAnswer: [18, 24], // 18/24 = 3/4
+  chooseNumberLine: [5], // −3 + 5 = 2
+  investigateFunction: [2], // the power, here and in the next three
+  analyzeTransformations: [2],
+  factorPolynomial: [2],
+  dividePolynomial: [2],
+  analyzeSequence: [8, 11], // 5, and 3 more each time
+  findMissingTerm: [8, 11, 17],
+  writeExplicit: [11, 18], // 4, and 7 more each time
+  partialSum: [8, 11],
+  predictFromModel: [8], // the prompt says x = 8 twice
+  composeFunctions: [6], // and 6 twice
+  analyzeParabolaGeometry: [8], // 4p, with p = 2
+  solveInequality: [0],
+  exponentialLogBridge: [25], // 5²
+});
+
+/** Fields a "Supply" line names that its example leaves out on purpose. */
+export const NAMED_NOT_SHOWN = Object.freeze({
+  matchFigures: ['graph', 'text'],
+  writeGraphStory: ['graph'],
+  findInverse: ['h'],
+  composeFunctions: ['h'],
+});
+
+/**
+ * Actions whose questions MathMaster does not mark correctly today, whatever the card says. The fault is in the import, not in the card.
  * The test checks that each fault is still there, so a fix fails it until the entry is taken out.
  * AUTHORING_CARDS must not be turned on while this list has anything in it.
  */

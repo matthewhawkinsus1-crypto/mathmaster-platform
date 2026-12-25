@@ -165,7 +165,7 @@ export const ACTION_CARDS = Object.freeze([
   {
     actions: ['proveConstantRate'],
     does: 'Compares rows of a table to show whether the rate of change is constant.',
-    supply: '`rows`, at least four, each with x and y.',
+    supply: '`rows`, at least three, each with x and y.',
     example: { prompt: 'Is the rate of change constant?', rows: [{ x: 0, y: 5 }, { x: 1, y: 8 }, { x: 2, y: 11 }, { x: 3, y: 14 }] },
   },
   {
@@ -387,28 +387,28 @@ export const ACTION_CARDS = Object.freeze([
   {
     actions: ['analyzeData'],
     does: 'Describes the trend in a scatterplot and fits a line.',
-    supply: '`data.points`, at least five; and `expectedModel`, the shape that is right: "linear", "quadratic", "exponential" or "squareRoot". Without it Pre-Flight stops the lesson.',
+    supply: '`data.points`, at least three; and `expectedModel`, the shape that is right: "linear", "quadratic", "exponential" or "squareRoot". Without it Pre-Flight stops the lesson.',
     example: { prompt: 'Describe the trend. Then find the line of best fit.', data: { points: [[1, 5], [2, 9], [3, 12], [4, 17], [5, 20]] }, expectedModel: 'linear' },
     courses: ['grade8', ...HIGH_SCHOOL],
   },
   {
     actions: ['fitDataModel'],
     does: 'Fits a line to data.',
-    supply: '`data.points`, at least five.',
+    supply: '`data.points`, at least three.',
     example: { prompt: 'Find the line of best fit.', data: { points: [[1, 5], [2, 9], [3, 12], [4, 17], [5, 20]] } },
     courses: ['grade8', ...HIGH_SCHOOL],
   },
   {
     actions: ['predictFromModel'],
     does: 'Uses a line of best fit to predict a value, and says whether the value is inside the data.',
-    supply: '`data.points`, at least five; `data.predictionX`; and `expectedModel`, "linear" for a line. Without it Pre-Flight stops the lesson.',
+    supply: '`data.points`, at least three; `data.predictionX`; and `expectedModel`, "linear" for a line. Without it Pre-Flight stops the lesson.',
     example: { prompt: 'Predict y when x = 8. Is x = 8 inside the data?', data: { points: [[1, 5], [2, 9], [3, 12], [4, 17], [5, 20]], predictionX: 8 }, expectedModel: 'linear' },
     courses: ['grade8', ...HIGH_SCHOOL],
   },
   {
     actions: ['calculateCorrelation'],
     does: 'Enters data in a table, runs a regression, and reads r.',
-    supply: '`data.points`, at least four.',
+    supply: '`data.points`, at least three.',
     example: { prompt: 'Find r. Then describe the trend.', data: { points: [[1, 9], [2, 7], [3, 6], [4, 2]] } },
     courses: HIGH_SCHOOL,
   },
@@ -416,9 +416,9 @@ export const ACTION_CARDS = Object.freeze([
   /* ---------------------------------------------- Algebra II and Honors */
   {
     actions: ['findInverse'],
-    does: 'Finds the inverse of a function.',
+    does: 'Finds f at one number, then uses the inverse to get back to that number. It never asks for the rule of the inverse.',
     supply: '`function`. Write a line as ax + k, with `a` and `k` and no `h`.',
-    example: { prompt: 'Find the inverse of f(x) = 3x − 7.', function: { family: 'linear', a: 3, k: -7 } },
+    example: { prompt: 'Let f(x) = 3x − 7. Choose x and find f(x). Which input does the inverse give back?', function: { family: 'linear', a: 3, k: -7 } },
     courses: ALGEBRA_2,
   },
   {
@@ -466,28 +466,28 @@ export const ACTION_CARDS = Object.freeze([
   {
     actions: ['analyzeComplex'],
     does: 'Finds the magnitude and the conjugate of a complex number.',
-    supply: '`complex` with z.',
+    supply: '`complex` with z. The magnitude can be a whole number, as 6 + 8i gives 10, or a square root, as 1 + 2i gives √5.',
     example: { prompt: 'Find the magnitude and the conjugate of 6 + 8i.', complex: { z: { re: 6, im: 8 } } },
     courses: ALGEBRA_2,
   },
   {
     actions: ['exponentialLogBridge'],
     does: 'Writes one fact in exponential form and in logarithmic form.',
-    supply: '`base` and `exponent`.',
+    supply: '`base` and `exponent`. The exponent can be below 0. Then the answer is a fraction, as 2⁻³ gives 1/8.',
     example: { prompt: 'Write 5² = 25 in logarithmic form, and check the exponential form.', base: 5, exponent: 2 },
     courses: ALGEBRA_2,
   },
   {
     actions: ['solveExponential'],
     does: 'Solves base^(mx + c) = rhs.',
-    supply: '`equation` as numbers: base, m, c and rhs. Choose an rhs that is a power of the base.',
+    supply: '`equation` as numbers: base, m, c and rhs. Choose numbers that make x a whole number or a fraction, as 8^x = 4 gives 2/3.',
     example: { prompt: 'Solve 3^(x + 2) = 81.', equation: { base: 3, m: 1, c: 2, rhs: 81 } },
     courses: ALGEBRA_2,
   },
   {
     actions: ['solveLogarithmic'],
     does: 'Solves log_base(mx + c) = result.',
-    supply: '`equation` as numbers: base, m, c and result.',
+    supply: '`equation` as numbers: base, m, c and result. Choose numbers that make x a whole number or a fraction, as log₂(3x + 1) = 3 gives 7/3.',
     example: { prompt: 'Solve log₂(3x + 2) = 5.', equation: { base: 2, m: 3, c: 2, result: 5 } },
     courses: ALGEBRA_2,
   },
