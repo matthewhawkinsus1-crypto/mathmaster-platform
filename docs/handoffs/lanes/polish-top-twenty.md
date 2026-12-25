@@ -2,6 +2,14 @@
 
 Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/polish-walk.md` on `claude/lane-polish-walk`). Base: main `5f52032a5`. Made-up people only, in the in-memory test school on main and on single screens drawn from made-up data (not the demo school, which is not on main); nothing from production was read or written.
 
+## READY ON MAIN
+
+Nothing yet. Next: `slice-patches/polish-top-twenty/first-hour/on-main/ALL-contacts-and-follow-ups.patch`, `c3a7d2238201`, tree `d14c2689fb9a`, base main `bbd2fce5a9fd`; then rows 34 to 36, `slice-patches/polish-top-twenty/on-main/rows-34-35-36-projector-and-medal.patch`, `4ac9b3a63a10`, tree `44076152fb9c`. Both wait for their audit's word on this cut and for CI's jobs, which are running.
+
+## 2026-12-25, 16:18 UTC: cut on main's tip; the owner's yes to O62, O63, O65, O76, O82
+
+Read at the source: `docs/handoffs/lanes-lead.md` on `claude/lanes-lead`, "OWNER'S ANSWERS", group 3. A yes to build; the yes to merge is asked by number. All five and the four faults mended without a word changed are one set now. Eight older rows are on main already. The table of the rest: `slice-patches/polish-top-twenty/on-main/README.md`.
+
 ## 2026-12-24, 16:14 UTC: `contact-refused-elsewhere`, second cut. Audit two: TAKE once the owner says yes
 
 sha256 `1a525ef7476e58c8da0d6fa8deb8b358c268506991cd35bb5815887a4eeac229`, same place, tree `c34c77d5966a`. **HELD (O82).** It replaces `16b72069b880`, on which audit two said NOT YET: do not take that one. Both its changes and the lanes lead's ruling on the notice are in: the notice names no student and gives no reason. Browser, both views: the base 12 wrong, the patch 0 of 18. Bytes 0, 0, 0. The question and every word are in the first-hour README.

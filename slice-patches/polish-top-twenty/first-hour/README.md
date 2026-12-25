@@ -2,13 +2,22 @@
 
 ## Take these: the contact stack on main `bbd2fce5a9fd` (25 December)
 
-Folder `on-main/`, tree of the base `6af0a9685736`. **They replace every earlier cut of these patches below,** those in `firm-base/` too. The added and removed code lines are those the audits read; only the switch ledger's records are new, written for each set in one step.
+**ONE SET: `on-main/ALL-contacts-and-follow-ups.patch`,** sha256 `c3a7d22382012aaeed99ce7ffa76aa89a9aacd5a79c8cfa52dccd09657985034`, tree `d14c2689fb9a1f152fcade0c6c0a4e445f3cd01b`, on main alone; ledger exit 0 from main in one step. It is patches 1 to 5 below and row 10 (O62), line for line outside the ledger's records and one sentence in five notes. **The owner's yes to build: 25 December, 16:00 UTC, group 3 (O62, O63, O65, O76, O82),** in the lanes lead's chat. The yes to merge is asked by number.
+
+**New in the set, for the audit:** patch 4. With O65 and O82 together, a contact refused after the teacher had left, put back and saved again, forgot the follow-up it answered, which then stayed owed. It is remembered now (`press.putBack`), for that student and one save only.
+
+**What the owner's page did not say, and a teacher would see:** O76, with no connection the form is empty though nothing has reached the server, and a line with "Put it back in the form" when the form has gone on. O65, a teacher who leaves the screen without saving finds the form empty on return. O63, if the device goes offline before the list has come: "This device is offline. The list shows when it is back online."
+
+The same, patch by patch, for reading. Folder `on-main/`, tree of the base `6af0a9685736`. **They replace every earlier cut of these patches below,** those in `firm-base/` too. The added and removed code lines are those the audits read; only the switch ledger's records are new, written for each set in one step.
 
 | Order | Patch | sha256 | Tree | Owner |
 | --- | --- | --- | --- | --- |
 | 1 | `1-contact-stack.patch`: `mark-contacted-once`, `support-cards-one-press`, `save-contact-once`, `contact-form-keeps-the-next-words` in one | `1ba65e9eb8b92d9eff3c8b30fc491a828f48bc48d84330881157c2006aba46e5` | `5b991fc741a9bde8f2de9e81e28579c64d585fd4` | nothing of the owner's: no word changes |
-| 2 | `2-O76-contact-form-empties-at-the-press.patch`, on 1 | `2e9b7ce17b69f0add6bed0127d1f90ce95107b081032e8a7108c62d5aee98482` | `f470f1b38980c786b275ac72bce6aeab5a4ff85b` | **OWNER-GATED, O76** |
-| 3 | `3-O82-contact-refused-elsewhere.patch`, on 2 | `7b15ef197e51c83202c2b106d817d173e03afa1746685133be9599b5868d775f` | `77eca6dc3591f12a45d8a29a74c73891be344436` | **OWNER-GATED, O82** |
+| 2 | `2-O76-contact-form-empties-at-the-press.patch`, on 1 | `2e9b7ce17b69f0add6bed0127d1f90ce95107b081032e8a7108c62d5aee98482` | `f470f1b38980c786b275ac72bce6aeab5a4ff85b` | yes to build, O76 |
+| 3 | `3-O82-contact-refused-elsewhere.patch`, on 2 | `7b15ef197e51c83202c2b106d817d173e03afa1746685133be9599b5868d775f` | `77eca6dc3591f12a45d8a29a74c73891be344436` | yes to build, O82 |
+
+| 4 | `4-O65-contact-closes-its-follow-up.patch`, on 3 | `7e734bb3f26f495f9cbb6a7084042218628d04c3e5fe8c6042a5894d633c9995` | `d5ac5b9debdbb9d4fe465e00fedd087554066fa1` | yes to build, O65 |
+| 5 | `5-O63-take-off-the-follow-up-list.patch`, on 4 | `ab31a1811d9e1504d37e3e8d6e5eed8b75d4fac46c608a1681bb573300ee6cf8` | `778b9f3616dfedd110d08684ecc3bddb39fefc49` | yes to build, O63 |
 
 Each: ledger exit 0 from the one it stands on, `switchLedger.test.mjs` 14 of 14. **Each is a pull request of its own, the next after the one before is on main:** two in one turn the ledger red, and then a joined record must be cut. On 3, the 699 platform tests that read these files pass. Browser and bytes: see the status page.
 
