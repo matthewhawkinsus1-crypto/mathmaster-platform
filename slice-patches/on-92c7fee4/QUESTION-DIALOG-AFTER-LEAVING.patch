@@ -1,0 +1,299 @@
+From cd1e2571b5d70e46ca57f12cbcd161641f038279 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 17:51:47 +0000
+Subject: [PATCH] A question's dialog, answered after the student has left it,
+ clears nothing (lost work on main)
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../notes/question-dialog-after-leaving.md    | 11 ++++
+ .../switch-ledger/src/QuestionEngine.jsx.json |  6 +-
+ src/QuestionEngine.jsx                        | 11 ++++
+ .../stepAlgebraOperandDraftJourneys.mjs       | 60 +++++++++++++++--
+ .../questionDialogAfterLeaving.test.mjs       | 65 +++++++++++++++++++
+ 5 files changed, 146 insertions(+), 7 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/question-dialog-after-leaving.md
+ create mode 100644 tests/platform/questionDialogAfterLeaving.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/question-dialog-after-leaving.md b/docs/plans/switch-ledger/notes/question-dialog-after-leaving.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..42595a71cee3fc9dff97dc87d35f3a650a64c807
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/question-dialog-after-leaving.md
+@@ -0,0 +1,11 @@
++# A question's dialog, answered after the student has left it, clears nothing (lane `claude/lane-solver-anywhere-design`)
++
++Box **d**, a fix: lost work on main. No word and no picture changes.
++
++**What was wrong:** "Start this question over?" is asked in the app's own dialog, which stands above every screen. If the student went Back or Forward while it asked, the dialog stayed, and "Start over" pressed then cleared the saved work of the question they had left. Seen on main `bbd2fce5a9fd`, new student view, laptop and phone. "Start this question fresh?" and "Start a new problem?" are written the same way (read, not seen).
++
++**Now:** each asks again, after the answer, whether this question's work is the one on the page. My Math Path keeps one question screen and puts the next question in it, so it is the work that is compared, not only the screen. Starting over also asks whether the question is still open: it may have closed while the dialog stood.
++
++**As before:** answered on the question, each does what it did. A question that cannot open its saved work can still be started fresh when it is closed.
++
++Held by `tests/platform/questionDialogAfterLeaving.test.mjs` and `tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs` (`leftasking`).
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 25ca870034a99f8374b8866ad37cf436fd4f7649..155e0e4899e1032a4ef56f141ea0e53c0281fbef 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -2,11 +2,13 @@
+ {"key":"05eab18ef1c8e382","at":"+747","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
+ {"key":"0853b4e6eae8d2d0","at":"+3267,9","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"0c8bf20423f336ca","at":"+2085","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
+ {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"19be1ece0cc775e4","at":"+4069","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"1df9e3ed4f1f5ddd","at":"+4238,3","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"1e2ab30ab30a9b5a","at":"+3616,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"2010b29b434996ec","at":"+1794","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
++{"key":"255992a5eda70668","at":"+2035","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"34fc90a2a44ad789","at":"+3285","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"3a579cbb8f77c759","at":"+3762,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+@@ -36,6 +38,7 @@
+ {"key":"c46347f56f433397","at":"+2128,5","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"ccc2aa304f756847","at":"+3842","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"d56131cb1ecc600c","at":"+3320","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"d780d06c7d9183f7","at":"+2018,8","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
+ {"key":"dad7366c6c20e4e8","at":"+385,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"db41f903e2c57a05","at":"+3628,2","box":"a","what":"no tilted Correct over the student's answer, for the owner's yes (notes/no-stamp-over-answer.md)"},
+ {"key":"dddf9a1eea63bb5d","at":"+2969","box":"a","what":"visible wording, the owner's yes to O79, 25 December, 16:00 UTC, group 4, in the lanes lead's chat. In a Recovery turned in as a whole, the review of a question's parts says to save the answer, as its button does. No marking line changes (tests/platform/recoveryReviewHeading.test.mjs)"},
+@@ -44,5 +47,6 @@
+ {"key":"e398130646d03652","at":"+3336","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"e5a0a66d2eeb8d69","at":"+4248","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+-{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
++{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
++{"key":"ff118695e73cb989","at":"+2107","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"}
+ ]
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 2bfbb14ad76b8ff3470f9fa5897db38e3e524601..508b7bc8885f745e832e4b2da0282e23d261fb6c 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -2035,6 +2035,14 @@ function QuestionEngineBody({
+     }
+   };
+ 
++  // Each of the three below asks first, in the app's own dialog, which stays when the student leaves this question: answered
++  // then, it would clear work they are no longer looking at. So each asks again whether this question's work is the one on the
++  // page (My Math Path puts the next question in this same screen), and starting over whether it is still open.
++  const draftOnPageRef = useRef(null);
++  useEffect(() => { draftOnPageRef.current = draftKey; return () => { draftOnPageRef.current = null; }; }, [draftKey]);
++  const mayStartOverRef = useRef(false);
++  mayStartOverRef.current = !(locked || resettingQuestion || submitting || requesting);
++
+   const handleRequestNewQuestion = async () => {
+     if (!resolvedActivityPolicy?.allowReplacement || !onRequestNewQuestion || requesting) return;
+     if (replacementWarning) {
+@@ -2044,6 +2052,7 @@ function QuestionEngineBody({
+         confirmLabel: 'New problem',
+       });
+       if (!proceed) return;
++      if (draftOnPageRef.current !== draftKey) return;
+     }
+     setRequesting(true);
+     setReplacementNotice('');
+@@ -2093,6 +2102,7 @@ function QuestionEngineBody({
+       confirmLabel: 'Start fresh',
+     });
+     if (!proceed) return;
++    if (draftOnPageRef.current !== draftKey) return;
+     quarantineQuestionDraftFamily(draftKey, { reason: 'question-module-error' });
+     forgetToolDrafts(draftKey);
+     setAnswerState(EMPTY_ANSWER_STATE);
+@@ -2114,6 +2124,7 @@ function QuestionEngineBody({
+       confirmLabel: START_OVER,
+     });
+     if (!proceed) return;
++    if (draftOnPageRef.current !== draftKey || !mayStartOverRef.current) return;
+ 
+     setResettingQuestion(true);
+     try {
+diff --git a/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs b/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
+index e3965326fa10494eb97d38d133390b315ada1080..25a57d3eefb1af234763b3418002a28ab1142694 100644
+--- a/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
++++ b/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
+@@ -4,7 +4,7 @@
+ //   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
+ //   node tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
+ //
+-//   ONLY=fresh,cancelled,reload,stepped,phone   some journeys (names below)
++//   ONLY=fresh,cancelled,reload,stepped,phone,leftasking   some journeys (names below)
+ //   REPEAT=<n>       random races of each journey at each speed (default 2)
+ //   THROTTLE=1,4,6   CPU throttling rates the races run at (default 1,4), set
+ //                    once the question is on screen
+@@ -49,6 +49,12 @@
+ //              which was typed for 3x − 5 = 10 — saved steps still win.
+ //   phone      fresh, on a 390×844 phone: Divide and 3 tapped, the 3 on the
+ //              math keypad.
++//   leftasking  "Start this question over?" is asked, the student leaves the
++//              question by the browser's Forward, and presses "Start over" on
++//              the dialog that stays: the saved step they left is still there.
++//              Laptop and phone. In the new student view with
++//              STUDENT_VIEW=new, on the harness that builds it
++//              (newStudentView.vite.config.mjs); the page says which view it is.
+ //
+ // Exit code 1 on any failure.
+ 
+@@ -58,7 +64,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
+ 
+ const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
+ const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;
+-const JOURNEYS = ['fresh', 'cancelled', 'reload', 'stepped', 'phone'];
++const JOURNEYS = ['fresh', 'cancelled', 'reload', 'stepped', 'phone', 'leftasking'];
+ const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
+ const REPEAT = Number(process.env.REPEAT ?? 2);
+ const THROTTLE = (process.env.THROTTLE || '1,4').split(',').map(Number).filter((rate) => rate >= 1);
+@@ -164,7 +170,7 @@ const readLanded = async (page, rate) => {
+ 
+ /* ------------------------------------------------------------- devices */
+ 
+-const openDevice = async ({ server = null, storageState = null, device = 'chromebook', rate = 1, hold = true } = {}) => {
++const openDevice = async ({ server = null, storageState = null, device = 'chromebook', rate = 1, hold = true, view = '' } = {}) => {
+   const context = await newSchoolContext(browser, { ...DEVICES[device], ...(storageState ? { storageState } : {}) });
+   if (server) {
+     await context.addInitScript(([key, value]) => {
+@@ -177,7 +183,7 @@ const openDevice = async ({ server = null, storageState = null, device = 'chrome
+   await context.addInitScript(installOperandWatch);
+   const page = await context.newPage();
+   page.on('pageerror', (error) => failures.push(`page error: ${error.message}`));
+-  await page.goto(`${QUESTION}?${AS_STUDENT}${hold ? '&draftReadHold=1' : ''}`, { timeout: 180_000 });
++  await page.goto(`${QUESTION}?${AS_STUDENT}${hold ? '&draftReadHold=1' : ''}${view}`, { timeout: 180_000 });
+   await operationButton(page, 'Divide by').waitFor({ timeout: 180_000 });
+   // The race is run slowed: the student's presses, the read landing, the
+   // settle and any remount (the app's own first load is not).
+@@ -247,7 +253,7 @@ await pageA.locator('button.algebra-composer-cancel').click();
+ const cancelledA = await savedWhen(pageA, (saved) => saved && !saved.armedTile);
+ check(cancelledA && !cancelledA.armedTile && cancelledA.operand === '', 'A: the cancelled operation reaches the server copy', JSON.stringify(cancelledA));
+ SERVERS.cancelled = await serverDb(pageA);
+-if (wanted('stepped')) {
++if (wanted('stepped') || wanted('leftasking')) {
+   check(await addFive(pageA), 'A: Add 5 on both sides, the 5s crossed out, 10 + 5 simplified (3x = 15)');
+   const steppedA = await savedWhen(pageA, (saved) => saved?.workSteps?.length === 1);
+   check(steppedA?.workSteps?.length === 1, 'A: the step reaches the server copy', JSON.stringify(steppedA?.equation));
+@@ -349,8 +355,50 @@ const runJourney = async (journey) => {
+   }
+ };
+ 
++/* ================================================ left while it asks */
++
++const NEW_VIEW = process.env.STUDENT_VIEW === 'new';
++const shows = async (page, equation) => {
++  for (let tries = 0; tries < 40 && await equationShown(page) !== equation; tries += 1) await settle(page, 250);
++  return await equationShown(page) === equation;
++};
++/** The saved step on the board, with a Forward to leave by: out by the page's own arrow, and Back. */
++const onTheSavedStep = async (journey, device) => {
++  const label = `${journey}, ${NEW_VIEW ? 'new view' : 'today\'s view'}, ${device}`;
++  const { context, page } = await openDevice({ server: SERVERS.stepped, device, hold: false, view: NEW_VIEW ? '&studentView=new' : '' });
++  const drawn = await page.locator('html[data-student-view="new"]').count() > 0 && await page.locator('[data-student-frame-places]').count() > 0;
++  check(drawn === NEW_VIEW, `${label}: that is the view on the screen`);
++  const board = page.locator('button.algebra-reset-work').first();
++  const back = async () => { await page.goBack(); return board.waitFor({ timeout: 60_000 }).then(() => shows(page, '3x=15'), () => false); };
++  const gone = async () => { await board.waitFor({ state: 'detached', timeout: 15_000 }).catch(() => {}); return await board.count() === 0; };
++  await page.locator('button.mathmaster-unified-nav-back:visible').first().click();
++  await gone();
++  check(await back(), `${label}: the saved step is on the board (3x = 15)`);
++  return { context, page, label, board, back, leave: async () => { await page.goForward(); return gone(); } };
++};
++const leftAsking = async (device) => {
++  const { context, page, label, back, leave } = await onTheSavedStep('leftasking', device);
++  const asked = page.getByRole('alertdialog', { name: 'Start this question over?' });
++  const startOver = page.getByRole('button', { name: /Start question over|↺ Start over/ }).locator('visible=true').first();
++  const ask = async () => {
++    if (!await startOver.count()) await page.getByRole('button', { name: /^(⋯ ?)?More( tools)?$|More tools/ }).locator('visible=true').last().click();
++    await startOver.click();
++    await asked.waitFor({ timeout: 15_000 });
++  };
++  await ask();
++  check(await leave() && await asked.count() === 1, `${label}: the student leaves, and the dialog stays`);
++  await asked.getByRole('button', { name: 'Start over', exact: true }).click();
++  await settle(page, 2000);
++  check(await back(), `${label}: back on the question, the step is there`, await equationShown(page).catch(() => ''));
++  await ask();
++  await asked.getByRole('button', { name: 'Start over', exact: true }).click();
++  check(await shows(page, '3x-5=10'), `${label}: asked and answered on the question, it starts over (3x − 5 = 10)`, await equationShown(page));
++  await context.close();
++};
++if (wanted('leftasking')) for (const device of ['chromebook', 'phone']) await leftAsking(device);
++
+ for (const journey of JOURNEYS) {
+-  if (!wanted(journey)) continue;
++  if (journey === 'leftasking' || !wanted(journey)) continue;
+   await runJourney(journey);
+ }
+ 
+diff --git a/tests/platform/questionDialogAfterLeaving.test.mjs b/tests/platform/questionDialogAfterLeaving.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..62362e7700882568a3d5e1ed7464e609cdc76c6b
+--- /dev/null
++++ b/tests/platform/questionDialogAfterLeaving.test.mjs
+@@ -0,0 +1,65 @@
++// A DIALOG ANSWERED AFTER THE STUDENT HAS LEFT THE QUESTION CLEARS NOTHING.
++//
++// "Start this question over?", "Start this question fresh?" and "Start a new problem?" are asked in the app's own dialog.
++// It stands above every screen, so it stays when the student goes Back or Forward. On main, "Start over" pressed then
++// cleared the saved work of the question they had left (seen 25 December 2026; the browser part is in
++// tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs, "leftasking"). Here each of the three runs as written:
++// left, or another question's work on the same screen (My Math Path keeps one), and nothing is cleared; still there, it is.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const engine = executableSource(readFileSync(new URL('../../src/QuestionEngine.jsx', import.meta.url), 'utf8'));
++const [onPage] = engine.match(/useEffect\(\(\) => \{ draftOnPageRef\.current = draftKey;.*$/m) || assert.fail('the screen says whose work it holds');
++const THREE = [
++  ['handleRequestNewQuestion', 'const handleRequestNewQuestion', 'const handleRecoverQuestionModule'],
++  ['handleRecoverQuestionModule', 'const handleRecoverQuestionModule', 'const handleResetQuestion'],
++  ['handleResetQuestion', 'const handleResetQuestion', 'const openScratchpad'],
++];
++
++/** Runs one handler as written; `meanwhile` happens while the dialog is open. Returns the names it called after the answer. */
++const press = async ([name, from, to], { answer = true, meanwhile = () => {} } = {}) => {
++  const body = region(engine, from, to, name);
++  const called = [];
++  const page = { draft: { current: null }, may: { current: true }, clean: null };
++  const show = (draftKey) => {
++    page.clean?.();
++    new Function('useEffect', 'draftOnPageRef', 'draftKey', onPage)((effect, on) => { assert.deepEqual(on, [draftKey]); page.clean = effect(); }, page.draft, draftKey);
++  };
++  show('one');
++  let answered = false;
++  const known = {
++    draftOnPageRef: page.draft, mayStartOverRef: page.may, draftKey: 'one', resolvedActivityPolicy: { allowReplacement: true }, replacementWarning: 'w',
++    locked: false, resettingQuestion: false, submitting: false, requesting: false, record: {}, START_OVER: 'Start over', EMPTY_ANSWER_STATE: {}, lastMissShownRef: {},
++    confirmAction: async () => { meanwhile({ show, leave: () => page.clean(), close: () => { page.may.current = false; } }); answered = true; return answer; },
++  };
++  const scope = new Proxy(known, {
++    has: (target, key) => typeof key === 'string' && !(key in globalThis),
++    get: (target, key) => (key === Symbol.unscopables ? undefined : key in target ? target[key] : (...given) => { if (answered) called.push([key, ...given]); }),
++  });
++  await new Function('scope', `with (scope) { ${body}; return ${name}(); }`)(scope);
++  return called;
++};
++const cleared = (called) => called.filter(([name]) => /DraftFamily|forgetToolDrafts|onRequestNewQuestion/.test(name)).map(([name]) => name);
++
++test('still on the question: each does what it did', async () => {
++  assert.deepEqual(cleared(await press(THREE[0])), ['onRequestNewQuestion', 'removeQuestionDraftFamily', 'forgetToolDrafts']);
++  assert.deepEqual(cleared(await press(THREE[1])), ['quarantineQuestionDraftFamily', 'forgetToolDrafts']);
++  assert.deepEqual(cleared(await press(THREE[2])), ['resetQuestionDraftFamily', 'forgetToolDrafts']);
++  for (const one of THREE) assert.deepEqual(await press(one, { answer: false }), [], `${one[0]}: Cancel`);
++});
++
++test('left while it asked, or another question on the same screen: nothing is cleared, by any of the three', async () => {
++  for (const one of THREE) {
++    assert.deepEqual(await press(one, { meanwhile: ({ leave }) => leave() }), [], `${one[0]}: left`);
++    assert.deepEqual(await press(one, { meanwhile: ({ show }) => show('two') }), [], `${one[0]}: the next question on the same screen`);
++    assert.ok(cleared(await press(one, { meanwhile: ({ show }) => show('one') })).length, `${one[0]}: the same question drawn again is still there`);
++  }
++});
++
++test('closed while it asked: starting over clears nothing; a question that cannot open can still be started fresh', async () => {
++  assert.deepEqual(await press(THREE[2], { meanwhile: ({ close }) => close() }), []);
++  assert.ok(cleared(await press(THREE[1], { meanwhile: ({ close }) => close() })).length);
++  assert.match(engine, /mayStartOverRef\.current = !\(locked \|\| resettingQuestion \|\| submitting \|\| requesting\);/);
++});
+-- 
+2.43.0
+

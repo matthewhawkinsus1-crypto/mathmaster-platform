@@ -1,4 +1,4 @@
-# The solver as a support on `3ddc815015ae` (pull request #1013), 25 December: THE CHAIN TO USE, fourteen patches
+# The solver as a support on `3ddc815015ae` (pull request #1013), 25 December, fourteen patches: SUPERSEDED by `../restack-92c7fee4/`
 
 **Audit three, 18:44 UTC: 3A TAKE, the other thirteen and the one-step records CONFIRMED.** Base tree `5093e2820604`. The base is the lanes lead's word of 18:25 UTC, until #1013 has merged. The owner's yes: O38 and O9, second half. Hashes and trees, in landing order: `ROWS.txt`. Ledger exit 0 at every step; with the alternative records, over the whole set in one step (tree `10d588799014`). Order test 14 of 14 on each new file. Own tests: 292 of 292 in 20 files, 0 skipped.
 

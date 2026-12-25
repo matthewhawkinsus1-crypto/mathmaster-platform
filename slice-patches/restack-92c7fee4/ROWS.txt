@@ -1,0 +1,15 @@
+0-DISTRICT-SWITCH | tree 3b6e70d096f59dcd653d06389865d8ee2531746f | ledger exit 0 | same file as restack-3ddc8150 | sha256 2144a6d183550663d9f21522367a12212c0cece469faa3b940c5d4ef77006beb
+1-RESOLVER | tree ee825cc4b0852d7835772a8d1b7e7922870488c4 | ledger exit 0 | NEW, 14 lines differ | sha256 14d7d9a374f7096fd8e137dc2cd6ec7430c63d3f2be9ef45914bba28829ba250
+2-SETUP-CHECK | tree 4c55a1198f0115745de5a4c1ec7a15b45b75ab2d | ledger exit 0 | same file as restack-3ddc8150 | sha256 848bc19c26d9c81dc1465fffac5c31da691cbf5968f041e0a3025258f83fb4db
+3A-RECORD | tree e0ecdf327ccf5b3c0779235bad863f6d270ce51f | ledger exit 0 | NEW, 4 lines differ | sha256 4aad62d1482692953fdd1a62490da9eaaf9989c9bbdaae3c66b84c23f03e300d
+3B-CALLER | tree 1fb0b1e21d8850efa2ccb3c69637a713187f2ab2 | ledger exit 0 | NEW, 0 lines differ | sha256 ec8180264f749049cf2149eeccebdc6d39418027dc9fdda42649aeed2d27a5eb
+4-PREFLIGHT-SETTING | tree dac699ecc666ed967bd4ad9ef02043a6d44fe463 | ledger exit 0 | NEW, 4 lines differ | sha256 066a782b445babf09ac605a67c0a7ff4340c9c7c00d05386fc449791c1efa456
+1B-V5-QUESTIONS | tree 537f5dbbab7c988887adda52186372fd7a5a8853 | ledger exit 0 | NEW, 4 lines differ | sha256 38f4cf65c1a35b42550d97171040762db1c2c0cb54e2d9dc38b2a538a5d53812
+5A-THE-16-QUESTIONS | tree 2874b6bd884a53354d45945cbafa6d0667840f55 | ledger exit 0 | NEW, 0 lines differ | sha256 a220465147e6c4a19cdf24f68eed47bd610b490df16c9b091c72e149a397298e
+5B-PANEL | tree 28ce68b23d34f484e0721e132b50518bbc6e5c71 | ledger exit 0 | same file as restack-3ddc8150 | sha256 b067c91c785a1e88058f6393dbe6cd7706d6be09e996b1141b49ea5aebd9658e
+5C-BUTTON | tree f58f507e7a0f609373688de36b24c2d64acbc923 | ledger exit 0 | NEW, 0 lines differ | sha256 f9bf57031b18a78bf26466f6e4a5c85e3d39b464be5eebe21ead62151937542f
+5D-STUDENT-LESSON | tree 010c75934ddbbd08ba399ee391a74fd9bb64a08b | ledger exit 0 | same file as restack-3ddc8150 | sha256 e16c69b59f51a054f983153d259328c02fb733f66909df95c0bfc2cd819dd9f0
+5E-PREVIEW | tree 6b11e1cea33e072441ccbee91c2cc838b20f85ba | ledger exit 0 | same file as restack-3ddc8150 | sha256 d5b665f1393cf3fe58726da3b479de10d55e12284ed8b5ab376d4dfa8e7f8ab5
+5F-PANEL-AFTER-THE-WALK | tree 394127f38e31ce87f5e56733140a873354d99252 | ledger exit 0 | same file as restack-3ddc8150 | sha256 a479e78c05488a07ac07a1b74b0ae169a6b80d83a7ad150c9ba198a0fcc7e3ed
+6-SETTING-LOCKED | tree 42984b78bea9141415fd70707e9c9c7d66c04b50 | ledger exit 0 | same file as restack-3ddc8150 | sha256 552c7b67ef5f4ef24c581295e29586dc7c56a4bac8251cb10f048bfcbf0bddf6
+ALTERNATIVE, all fourteen in one step | tree cfb77dd834e88f23ecf05a519dea96b1b9e978a7 | ledger exit 0 | same rows | sha256 901d7cd4367cb46e3408b786b2fe9be2f5189a3bc1cdba46902e63cb92444d80

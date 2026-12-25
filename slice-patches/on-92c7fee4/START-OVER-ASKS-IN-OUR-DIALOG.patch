@@ -1,0 +1,322 @@
+From 60f6d6806ff3a7c86573ee66f5ed562ead8cc6f0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:14:34 +0000
+Subject: [PATCH] Start over in step-by-step algebra asks in the app's own
+ dialog (polish row 433; owner-gated)
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../notes/start-over-asks-in-our-dialog.md    | 13 ++++
+ .../src/StepByStepAlgebraCore.jsx.json        |  4 +
+ src/StepByStepAlgebraCore.jsx                 | 78 +++++++++++--------
+ .../stepAlgebraOperandDraftJourneys.mjs       | 51 ++++++++++--
+ .../stepAlgebraStartOverAsks.test.mjs         | 57 ++++++++++++++
+ 5 files changed, 167 insertions(+), 36 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/start-over-asks-in-our-dialog.md
+ create mode 100644 tests/platform/stepAlgebraStartOverAsks.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/start-over-asks-in-our-dialog.md b/docs/plans/switch-ledger/notes/start-over-asks-in-our-dialog.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..29708f786b618f4d79b78c30c8a6c73f84bc494e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/start-over-asks-in-our-dialog.md
+@@ -0,0 +1,13 @@
++# "Start over" in step-by-step algebra asks in the app's own dialog (lane `claude/lane-solver-anywhere-design`, polish row 433, first half)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:** the board's "Start over" asked in the browser's own plain box, which looks like another program and does not say "Start over" on its button.
++
++**What changes, for a student:** the same question and the same sentence, in the dialog the app uses for "Start this question over?", with the same two buttons: Cancel and Start over. It opens on Cancel; Escape keeps the work.
++
++**What does not:** what Start over clears, and tries and grades.
++
++**One thing the browser's box did by itself:** it stopped the page while it was open. The dialog does not, so if the work has closed, a step is saving, another problem is on screen or the student has left the page when they answer, nothing is cleared.
++
++Held by `tests/platform/stepAlgebraStartOverAsks.test.mjs` and `tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs` (`startover`: laptop and phone; in today's view as CI runs it, and in the new student view with `STUDENT_VIEW=new` on `newStudentView.vite.config.mjs`).
+diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+index 587a965b7e4bf16cc00085e845814fb1a668136b..c51ee5906c9964477464f83312be89f3f2ab9e50 100644
+--- a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
++++ b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"2172b456099a01e7","at":"+1152,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"239936f4ac065dc0","at":"+1608,38","box":"a","what":"\"Start over\" on the step-by-step board asks in the app's own dialog, not the browser's plain box; waits for the owner's yes (notes/start-over-asks-in-our-dialog.md)"},
+ {"key":"2e63ef630f2a672b","at":"+2744","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
+ {"key":"34d9da2321128897","at":"+2737","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
+ {"key":"6384ca34ab8f54d9","at":"+2367","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs (these lines: a closed question is not told its letter is not alone yet)"},
+@@ -8,9 +9,12 @@
+ {"key":"70d0b3cc1011e4be","at":"+1254","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"},
+ {"key":"7987ac1369518d2f","at":"+3160,2","box":"a","what":"The equation tool says how to cross out, and an unused balance line is not drawn (polish walk row 454); waits for the owner's yes; notes/cancel-words-and-the-beam.md"},
+ {"key":"8caf94d69fc613b7","at":"+128,3","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs (these lines: a closed question is not told its letter is not alone yet)"},
++{"key":"9af4208b259f7b64","at":"+110","box":"a","what":"\"Start over\" on the step-by-step board asks in the app's own dialog, not the browser's plain box; waits for the owner's yes (notes/start-over-asks-in-our-dialog.md)"},
+ {"key":"a3d72d2a2df36b06","at":"+1156,5","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"b95874b9ccc638ec","at":"+45","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"},
++{"key":"bde11e6345fcd9b0","at":"+1599,7","box":"a","what":"\"Start over\" on the step-by-step board asks in the app's own dialog, not the browser's plain box; waits for the owner's yes (notes/start-over-asks-in-our-dialog.md)"},
+ {"key":"c8d57e177c81ff1e","at":"+67","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"ceb6ff7a83e2cdae","at":"+1357,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"d88bc759f0a4c980","at":"+599","box":"a","what":"\"Start over\" on the step-by-step board asks in the app's own dialog, not the browser's plain box; waits for the owner's yes (notes/start-over-asks-in-our-dialog.md)"},
+ {"key":"f2f08526aa8f605c","at":"+1151","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"}
+ ]
+diff --git a/src/StepByStepAlgebraCore.jsx b/src/StepByStepAlgebraCore.jsx
+index 06af2636cc03b2661eb195fccee1a56652e6754c..ec23a16a2eb0254085b2c17e5067989774546c6b 100644
+--- a/src/StepByStepAlgebraCore.jsx
++++ b/src/StepByStepAlgebraCore.jsx
+@@ -108,6 +108,7 @@ import { useDeferredFocusHost } from './platform/interaction/answerFocusPolicy.j
+ import { focusFellToPage, operationTileAfterStep, operationTileKeyAction, typeAheadIntoOperand } from './platform/algebra/boardFocus.js';
+ import { START_OVER } from './platform/student/studentWords.js';
+ import { SR_ONLY_STYLE } from './ui/srOnly.js';
++import { useToast } from './ui/Toast.jsx';
+ 
+ const OPERATIONS = [
+   { id: 'add', symbol: '+', label: 'Add' },
+@@ -599,6 +600,7 @@ export default function StepByStepAlgebra({
+   const [dragOverSide, setDragOverSide] = useState(null);
+   const [shake, setShake] = useState(false);
+   const [savingStep, setSavingStep] = useState(false);
++  const { confirm: askFirst } = useToast();
+   const [cancelAnimating, setCancelAnimating] = useState(false);
+   /*
+    * ONE STEP COMMITTED AT A TIME (a review after #386). A balanced step settles
+@@ -1598,39 +1600,53 @@ export default function StepByStepAlgebra({
+     });
+   };
+ 
++  // What the question allows now: the student may answer the dialog below after the work has closed, on another problem, or
++  // after leaving this page (the dialog is the app's own and stays: a reset then would clear the saved work unseen).
++  const startOverNowRef = useRef(null);
++  startOverNowRef.current = { problemKey, open: !disabled && !savingStep };
++  const onPageRef = useRef(false);
++  useEffect(() => { onPageRef.current = true; return () => { onPageRef.current = false; }; }, []);
++
+   const resetQuestionWork = () => {
+     if (disabled || savingStep || !pristineEquation) return;
+-    const confirmed = typeof window === 'undefined' || window.confirm('Start this problem over? Your current workspace work will be cleared, but your tries will not change.');
+-    if (!confirmed) return;
+-
+-    // A reset first (a tombstone, as the question's own Start over writes):
+-    // every answer dated before it is gone on every device, including a
+-    // prompt answer typed elsewhere that this page never showed (RT22).
+-    writeQuestionDraft(localDraftKey, null, { edit: true });
+-    setEquation(pristineEquation);
+-    setCommittedHistory([]);
+-    setWorkSteps([]);
+-    setStructureTool(null);
+-    setOperand('');
+-    setDistributionState(null);
+-    setPendingMove(null);
+-    setCrossedSides([]);
+-    setCancelledPairIds({});
+-    setSelectedCancellationIndices({});
+-    setSimplificationAnswers({});
+-    setPromptAnswers({});
+-    setSimplifyTool(null);
+-    setRewriteMenuOpen(false);
+-    setStroke(null);
+-    setLockedStroke(null);
+-    setStruckTerms(null);
+-    setCollapsingSides([]);
+-    setArmedTile(null);
+-    setTapPlacementArmed(false);
+-    setPlacedOperationSides([]);
+-    setPlacedOperationPositions({});
+-    setHeldToken(null);
+-    setMessage({ tone: 'growth', text: 'You started over from the original equation. Your tries did not change.' });
++    askFirst({
++      title: 'Start this problem over?',
++      message: 'Your current workspace work will be cleared, but your tries will not change.',
++      confirmLabel: START_OVER,
++    }).then((yes) => {
++      const now = startOverNowRef.current;
++      const confirmed = yes && onPageRef.current && now.open && now.problemKey === problemKey;
++      if (!confirmed) return;
++
++      // A reset first (a tombstone, as the question's own Start over writes):
++      // every answer dated before it is gone on every device, including a
++      // prompt answer typed elsewhere that this page never showed (RT22).
++      writeQuestionDraft(localDraftKey, null, { edit: true });
++      setEquation(pristineEquation);
++      setCommittedHistory([]);
++      setWorkSteps([]);
++      setStructureTool(null);
++      setOperand('');
++      setDistributionState(null);
++      setPendingMove(null);
++      setCrossedSides([]);
++      setCancelledPairIds({});
++      setSelectedCancellationIndices({});
++      setSimplificationAnswers({});
++      setPromptAnswers({});
++      setSimplifyTool(null);
++      setRewriteMenuOpen(false);
++      setStroke(null);
++      setLockedStroke(null);
++      setStruckTerms(null);
++      setCollapsingSides([]);
++      setArmedTile(null);
++      setTapPlacementArmed(false);
++      setPlacedOperationSides([]);
++      setPlacedOperationPositions({});
++      setHeldToken(null);
++      setMessage({ tone: 'growth', text: 'You started over from the original equation. Your tries did not change.' });
++    });
+   };
+ 
+   const attemptMove = async (operation, _originSide = 'left', placementBySideOverride = null) => {
+diff --git a/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs b/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
+index 25a57d3eefb1af234763b3418002a28ab1142694..9be93ec50e318ba74ddadc812219d41a92e897b7 100644
+--- a/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
++++ b/tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
+@@ -4,7 +4,7 @@
+ //   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
+ //   node tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
+ //
+-//   ONLY=fresh,cancelled,reload,stepped,phone,leftasking   some journeys (names below)
++//   ONLY=fresh,cancelled,reload,stepped,phone,leftasking,startover   some journeys (names below)
+ //   REPEAT=<n>       random races of each journey at each speed (default 2)
+ //   THROTTLE=1,4,6   CPU throttling rates the races run at (default 1,4), set
+ //                    once the question is on screen
+@@ -52,7 +52,10 @@
+ //   leftasking  "Start this question over?" is asked, the student leaves the
+ //              question by the browser's Forward, and presses "Start over" on
+ //              the dialog that stays: the saved step they left is still there.
+-//              Laptop and phone. In the new student view with
++//   startover   the board's own "Start over" asks in the app's own dialog, not
++//              the browser's (polish row 433): Escape keeps the work, Start
++//              over clears it; left while it asks, it clears nothing.
++//              Both: laptop and phone. In the new student view with
+ //              STUDENT_VIEW=new, on the harness that builds it
+ //              (newStudentView.vite.config.mjs); the page says which view it is.
+ //
+@@ -64,7 +67,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/
+ 
+ const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
+ const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;
+-const JOURNEYS = ['fresh', 'cancelled', 'reload', 'stepped', 'phone', 'leftasking'];
++const JOURNEYS = ['fresh', 'cancelled', 'reload', 'stepped', 'phone', 'leftasking', 'startover'];
+ const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
+ const REPEAT = Number(process.env.REPEAT ?? 2);
+ const THROTTLE = (process.env.THROTTLE || '1,4').split(',').map(Number).filter((rate) => rate >= 1);
+@@ -253,7 +256,7 @@ await pageA.locator('button.algebra-composer-cancel').click();
+ const cancelledA = await savedWhen(pageA, (saved) => saved && !saved.armedTile);
+ check(cancelledA && !cancelledA.armedTile && cancelledA.operand === '', 'A: the cancelled operation reaches the server copy', JSON.stringify(cancelledA));
+ SERVERS.cancelled = await serverDb(pageA);
+-if (wanted('stepped') || wanted('leftasking')) {
++if (wanted('stepped') || wanted('leftasking') || wanted('startover')) {
+   check(await addFive(pageA), 'A: Add 5 on both sides, the 5s crossed out, 10 + 5 simplified (3x = 15)');
+   const steppedA = await savedWhen(pageA, (saved) => saved?.workSteps?.length === 1);
+   check(steppedA?.workSteps?.length === 1, 'A: the step reaches the server copy', JSON.stringify(steppedA?.equation));
+@@ -397,8 +400,46 @@ const leftAsking = async (device) => {
+ };
+ if (wanted('leftasking')) for (const device of ['chromebook', 'phone']) await leftAsking(device);
+ 
++/* ================================================ the board's own Start over */
++
++const startOver = async (device) => {
++  const { context, page, label, board, back, leave } = await onTheSavedStep('startover', device);
++  const native = [];
++  page.on('dialog', async (dialog) => { native.push(dialog.message()); await dialog.dismiss(); });
++  const asked = page.getByRole('alertdialog', { name: 'Start this problem over?' });
++  const press = async () => { await board.click(); await asked.waitFor({ timeout: 15_000 }).catch(() => {}); return asked.count(); };
++  const answer = (name) => asked.getByRole('button', { name, exact: true }).click();
++  check(await press() === 1 && native.length === 0, `${label}: it asks in the app's own dialog`, native.join(' | '));
++  if (!await asked.count()) { await context.close(); return; }
++  const text = (await asked.innerText()).replace(/\s+/g, ' ');
++  check(/Your current workspace work will be cleared, but your tries will not change\./.test(text), `${label}: with the same sentence as before`, text);
++  const box = await asked.boundingBox();
++  const { width, height } = DEVICES[device].viewport;
++  check(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height, `${label}: the whole dialog is on the screen`, JSON.stringify(box));
++  check(await asked.getByRole('button', { name: 'Cancel' }).evaluate((node) => node === document.activeElement), `${label}: it opens on Cancel`);
++  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/startover-${NEW_VIEW ? 'new' : 'today'}-${device}.png` });
++  await page.keyboard.press('Escape');
++  await asked.waitFor({ state: 'detached', timeout: 15_000 });
++  await settle(page, 300);
++  check(await equationShown(page) === '3x=15', `${label}: Escape keeps the work`);
++  check(await board.evaluate((node) => node === document.activeElement), `${label}: and the keyboard is back on the button`);
++  await press();
++  check(await leave() && await asked.count() === 1, `${label}: the student leaves while it asks, and the dialog stays`);
++  await answer('Start over');
++  await settle(page, 2000);
++  check(await back(), `${label}: back on the question, the step is there`, await equationShown(page).catch(() => ''));
++  await press();
++  await answer('Start over');
++  check(await shows(page, '3x-5=10'), `${label}: Start over clears it (3x − 5 = 10)`, await equationShown(page));
++  const saved = await savedWhen(page, (draft) => !draft?.workSteps?.length);
++  check(!saved?.workSteps?.length, `${label}: and the saved copy is cleared too`, JSON.stringify(saved?.workSteps));
++  check(native.length === 0, `${label}: the browser's own box never opened`, native.join(' | '));
++  await context.close();
++};
++if (wanted('startover')) for (const device of ['chromebook', 'phone']) await startOver(device);
++
+ for (const journey of JOURNEYS) {
+-  if (journey === 'leftasking' || !wanted(journey)) continue;
++  if (['leftasking', 'startover'].includes(journey) || !wanted(journey)) continue;
+   await runJourney(journey);
+ }
+ 
+diff --git a/tests/platform/stepAlgebraStartOverAsks.test.mjs b/tests/platform/stepAlgebraStartOverAsks.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..fa88a7d133f8d28974f3b29c23b7159931806a23
+--- /dev/null
++++ b/tests/platform/stepAlgebraStartOverAsks.test.mjs
+@@ -0,0 +1,57 @@
++// "Start over" on the step-by-step board asks in the app's own dialog (polish row 433), not the browser's plain box.
++// The dialog does not stop the page as the browser's did: the work can close, a step can be saving, or another problem
++// can be on screen when the student answers, or the student can have left the page. Then nothing is cleared. What a student sees is in
++// tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs, "startover".
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const core = executableSource(readFileSync(new URL('../../src/StepByStepAlgebraCore.jsx', import.meta.url), 'utf8'));
++const reset = region(core, 'const resetQuestionWork = () => {', 'const attemptMove', 'the board\'s Start over');
++
++const [onPage] = core.match(/useEffect\(\(\) => \{ onPageRef\.current = true;.*$/m) || assert.fail('the page says when it is left');
++
++/** The function as written, with everything it touches handed in. */
++const start = ({ disabled = false, savingStep = false, answer = true, after = {}, leaves = false } = {}) => {
++  const did = [];
++  const asked = [];
++  const setters = [...new Set(reset.match(/\bset[A-Z]\w+/g))];
++  const startOverNowRef = { current: { problemKey: 'one', open: !disabled && !savingStep } };
++  // The page's own effect, as written: on the page once it has run, off it once cleaned up.
++  const onPageRef = { current: false };
++  let leave = null;
++  new Function('useEffect', 'onPageRef', onPage)((effect, on) => { assert.deepEqual(on, []); leave = effect(); }, onPageRef);
++  const names = ['disabled', 'savingStep', 'pristineEquation', 'askFirst', 'START_OVER', 'startOverNowRef', 'onPageRef', 'problemKey', 'writeQuestionDraft', 'localDraftKey', ...setters];
++  const run = new Function(...names, `${reset}; return resetQuestionWork;`)(
++    disabled, savingStep, { left: '3x', right: '9' },
++    (options) => { asked.push(options); Object.assign(startOverNowRef.current, after); if (leaves) leave(); return Promise.resolve(answer); },
++    'Start over', startOverNowRef, onPageRef, 'one',
++    (...entry) => did.push(['draft', ...entry]), 'key', ...setters.map((name) => (value) => did.push([name, value])),
++  );
++  run();
++  return new Promise((resolve) => { setTimeout(() => resolve({ did, asked }), 0); });
++};
++
++test('it asks in the app\'s dialog, with the sentence it always had', async () => {
++  assert.doesNotMatch(core, /window\.(confirm|alert|prompt)\(/);
++  assert.match(core, /const \{ confirm: askFirst \} = useToast\(\);/);
++  const { asked, did } = await start();
++  assert.deepEqual(asked, [{
++    title: 'Start this problem over?', message: 'Your current workspace work will be cleared, but your tries will not change.', confirmLabel: 'Start over',
++  }]);
++  assert.deepEqual(did[0], ['draft', 'key', null, { edit: true }], 'the reset is written first');
++  assert.deepEqual(did[1], ['setEquation', { left: '3x', right: '9' }]);
++  assert.ok(did.length > 20);
++});
++
++test('nothing is cleared when the student says no, or the question changed while it asked', async () => {
++  for (const [name, given] of [
++    ['Cancel', { answer: false }],
++    ['the work closed', { after: { open: false } }],
++    ['another problem', { after: { problemKey: 'two' } }],
++    ['the student left the page', { leaves: true }],
++  ]) assert.deepEqual((await start(given)).did, [], name);
++  for (const given of [{ disabled: true }, { savingStep: true }]) assert.deepEqual((await start(given)).asked, [], 'and it does not ask when it may not');
++  assert.match(core, /startOverNowRef\.current = \{ problemKey, open: !disabled && !savingStep \};/);
++});
+-- 
+2.43.0
+

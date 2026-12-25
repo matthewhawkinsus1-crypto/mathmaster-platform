@@ -11,6 +11,13 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## BASE NOW, 25 Dec, 20:00 UTC: `92c7fee40ce2` (the second joined set), by the lead's word
+
+- **The letter pair is in it** (set E). #1013 has merged; main is `c87620a6588f`.
+- **The lost-work fix `4b63d36e7130`** (tree `6871fea43afd`) and **Start over `0affa8e6c125`** on it (`7a76f722cdcb`): `slice-patches/on-92c7fee4/`, one ledger record joined in each.
+- **The fourteen:** `slice-patches/restack-92c7fee4/` (tree `42984b78bea9`, in one step `cfb77dd834e8`). Three of our own tests went red on the new questions and the two lessons removed; the README there says what each now expects and why. To audit three.
+- **Runs:** `$S/ci/chain25.sh`, log `chain25.progress`; end tree `1facf3f5ec5f`; trees `$S/q6`, `$S/qE`, `$S/qM`. Browser jobs first.
+
 ## NEW BASE, 25 Dec, 18:25 UTC: `3ddc815015ae` (#1013), by the lead's word, until it merges
 
 - The letter pair is row 14 of joined set E (finisher: the survey lane; audit two). On the new base: `slice-patches/on-3ddc8150/`; the second file is a new cut, `134aee050bd2`, one ledger record joined. The lost-work fix `47461b52ad77` and Start over `210c6bc80c3b` too, the same way. No code, test or note line changed.
