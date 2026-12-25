@@ -2,6 +2,21 @@
 
 **What reaches students:** corrected questions and answer keys, only when a lesson or the question bank is next published. The merge and the publish each need the owner's yes.
 
+## READY ON MAIN, 25 December
+
+| | |
+|---|---|
+| Patch | `slice-patches/on-62ee0030/PR-8-9-13-TOGETHER.patch`, unchanged |
+| sha256 | `bc418f835de5ab7dc1b6a5be224d14ee3a890f6ed46b956b3756944d28cb1222` |
+| Main it was checked on | `bbd2fce5a9fd`, tree `6af0a9685736` |
+| Tree after it | `160fbe3f7746ac45a549e0f97df3b715faf3d981` |
+| Audit ten | Take, final, on the earlier base. No file in the patch has changed on main since then |
+| The owner's yes | **Not given yet.** May PR-8, PR-9 and PR-13 merge? I recommend yes. The question bank publish is a separate yes |
+
+Checked on that tree: `polish-screens`, 54 of 54; 5,196 of 5,196 tests in the 476 files that touch questions, lessons or the ledger; lint, build, first load and release identity; the switch ledger from main in one step. The full suite was not run again on this tree: its clean run is the one below, on the earlier base.
+
+## The earlier base
+
 **Base:** tree `62ee00308b54`, main after polish set A with #993 in. It is commit `0ebb7031917e` (on `claude/lane-blank-submit`). The one-file patch applies there and gives the tree below.
 
 **To merge as one pull request, use `PR-8-9-13-TOGETHER.patch`.** The other three are the same change in reading order. The last one ends on a tree that differs from it only in three switch-ledger records: each small patch is recorded against the one before it, and the pull request against main.
