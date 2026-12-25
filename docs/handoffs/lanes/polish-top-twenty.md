@@ -4,7 +4,11 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 ## READY ON MAIN
 
-Nothing yet. Next: `slice-patches/polish-top-twenty/first-hour/on-main/ALL-contacts-and-follow-ups.patch`, `3ee3e99925c4`, tree `c256a11dc500`, base main `ec2d0ec5700a`; then rows 34 to 36, `slice-patches/polish-top-twenty/on-main/rows-34-35-36-projector-and-medal.patch`, `4ac9b3a63a10`, tree on the same main `2b8b5167be86`. Audit two took the first in its cuts before (`c3a7d2238201`, `d0a27522bdd8`); one line has moved since, to keep the first load from growing. Both wait for their audit's word and for CI's jobs, which are running.
+Nothing yet. Next, on the head of #1013, `3ddc815015ae`: `slice-patches/polish-top-twenty/on-1013/`, two commits, end tree `aaa30a58bd40`. CI's jobs are running on the end tree.
+
+## 2026-12-25, 18:30 UTC: both cut again on the head of #1013
+
+Records only: `c01f18eaad5c` (contacts and follow-ups) and `a9a4302e2e0c` (rows 34 to 36). The contacts set passed CI's jobs on main `ec2d0ec5700a` in the cut before, `3ee3e99925c4`, tree `c256a11dc500`: 4 of 4 asked (`teacher`, `polish-screens`, `app-urls`, `teacher-new-view`), first load 0, 0, -13; audit two: CONFIRMED, TAKE.
 
 ## 2026-12-25, 16:18 UTC: cut on main's tip; the owner's yes to O62, O63, O65, O76, O82
 
