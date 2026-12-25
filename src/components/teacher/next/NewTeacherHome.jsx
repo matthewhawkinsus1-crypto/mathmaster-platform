@@ -15,7 +15,8 @@
  * re-made here, so its privacy rules (what the projector may show) are the
  * ones already in force. A "Live view" link from another screen opens it.
  *
- * It reads what the workspace already holds on Home and asks for nothing new.
+ * It reads what the workspace already holds on Home. Late answers are asked of
+ * the server, and only while no class is in session.
  */
 import { useEffect, useMemo, useState } from 'react';
 import ClassLessonControls from '../ClassLessonControls.jsx';
@@ -27,13 +28,17 @@ import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/s
 import {
   ROOM_FILTER, attentionRows, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, classesWithoutBells, gradingWaiting, needsYouEmptyLine, roomRowsFor,
 } from '../../../platform/teacher/nextView/homeModel.js';
+import { withLeftLessons } from '../../../platform/teacher/leftTheLesson.js';
 import { teamsHomeSummary } from '../../../platform/teacher/nextView/teamsHomeModel.js';
 import { DISTRICT_WORDS } from '../../../platform/teacher/nextView/districtWords.js';
 import { districtSwitchOn, isTestClass } from '../../../platform/teacher/nextView/teacherPlaces.js';
 import useTeamsSyncStates from './useTeamsSyncStates.js';
 import { db } from '../../../firebase.js';
 import { watchWaitingQuestions } from '../../../platform/teacher/nextView/waitingReads.js';
-import useWaitingRead from './useWaitingRead.js';
+import useWaitingRead, { useServerRead } from './useWaitingRead.js';
+import useWaitedTooLong from './useWaitedTooLong.js';
+import { listLateAnswers } from '../../../services/persistenceRecoveryService.js';
+import { lateAnswerStudentIds, lateWorkWaiting } from '../../../platform/teacher/lateAnswers.js';
 import useRetestFollowUps from './useRetestFollowUps.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
@@ -59,7 +64,7 @@ const StudentQuestionsPanel = drawnPanel(() => classicHome().then((module) => ({
 export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork }) {
   const {
     allStudents = [], assignments = [], classes = [], allClasses = classes, classSchedule, nowValue = Date.now(), presenceById = {},
-    needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], activeClassId = null, teacherEmail = '', isRootAdmin = false, liveFocus = null,
+    needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], studentSessionSummaries = [], activeClassId = null, teacherEmail = '', isRootAdmin = false, liveFocus = null,
     onOpenStudent, onOpenAssignment, onSelectClass, onOpenAdministration, onOpenWeeklyPath, needsAttentionCompletionCoverage,
     onToggleWarmup, onToggleSectionAccess, onUnlockDOL, onGrantDOLAttempt, onDolControl,
     warmupControlBusyKey, sectionAccessBusyKey, dolUnlockBusyKey, dolAttemptGrantBusyKey, dolControlBusyKey,
@@ -79,8 +84,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
   );
   const current = classInSession(day, activeClassId);
   const monitored = useMemo(
-    () => allStudents.map((student) => ({ ...student, liveStatus: presenceById[student.id] || null })),
-    [allStudents, presenceById],
+    () => withLeftLessons(allStudents.map((student) => ({ ...student, liveStatus: presenceById[student.id] || null })), studentSessionSummaries, current?.startMs),
+    [allStudents, presenceById, studentSessionSummaries, current?.startMs],
   );
   const roomModel = useMemo(
     () => buildHomeRoom({ students: monitored, classes, classEntry: current, supportEvents: studentSupportEvents, nowValue }),
@@ -89,9 +94,24 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
   // What waits is read with its own queries, answered by the server (useWaitingRead.js): every open
   // integrity review and every family follow-up owed, of any age. The live support history is laid over it.
   const waiting = useWaitingRead({ teacherEmail, liveEvents: studentSupportEvents, withQuestions: true });
+  // Answers that arrived after the close, asked for as To review asks: this teacher's own classes, the students
+  // in them now, and for the administrator the students in no class.
+  const lateClassIds = classIdsForTeacher(classes.filter((entry) => entry?.classId && entry.status !== 'archived'), teacherEmail).slice(0, 30).join('|');
+  const lateStudentIds = useMemo(
+    () => lateAnswerStudentIds({ students: allStudents, classes, classIds: lateClassIds ? lateClassIds.split('|') : [], noClass: isRootAdmin }).join('|'),
+    [allStudents, classes, lateClassIds, isRootAdmin],
+  );
+  const [lateAsked, setLateAsked] = useState(0);
+  const late = useServerRead(
+    async () => (current || !(lateClassIds || isRootAdmin) ? {} : lateWorkWaiting(await listLateAnswers({
+      classIds: lateClassIds ? lateClassIds.split('|') : [], studentIds: lateStudentIds ? lateStudentIds.split('|') : [], noClass: isRootAdmin,
+    }))),
+    [Boolean(current), lateClassIds, lateStudentIds, isRootAdmin, lateAsked],
+  );
+  const lateSlow = useWaitedTooLong(late.status);
   const needsYou = useMemo(
-    () => buildNeedsYou({ supportEvents: waiting.events, parentContacts: waiting.contacts, needsAttention, students: allStudents, classes, allClasses, isRootAdmin }),
-    [waiting.events, waiting.contacts, needsAttention, allStudents, classes, allClasses, isRootAdmin],
+    () => buildNeedsYou({ lateWork: late, supportEvents: waiting.events, parentContacts: waiting.contacts, needsAttention, students: allStudents, classes, allClasses, isRootAdmin }),
+    [late, waiting.events, waiting.contacts, needsAttention, allStudents, classes, allClasses, isRootAdmin],
   );
   // How many questions students left, live, for the Grading card, once the server has confirmed the count
   // (a first answer from the device's cache is not one). The panel below holds the questions themselves: it
@@ -107,7 +127,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
   const retests = useRetestFollowUps({ assignments, students: allStudents, classes, teacherEmail });
   const said = {
     needsYou, questions, reviews: waiting.status, reviewsComplete: waiting.eventsComplete, followUpsComplete: waiting.complete,
-    slow: waiting.slow, questionsSlow: waiting.questionsSlow, retests,
+    slow: waiting.slow, questionsSlow: waiting.questionsSlow, retests, late: { ...late, slow: lateSlow },
     // Home holds the light roster, so a held Recovery (listed in To review) is not known here.
     heldKnown: false,
   };
@@ -336,12 +356,12 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
 
       {(hasClass || needsYou.length > 0) && <section aria-labelledby="tn-needs" className="tn-needs">
         <h3 id="tn-needs" className="tn-needs__title">
-          Needs you {needsYou.length > 0 && <span className="tw-muted">({needsYou.length})</span>}
+          Waiting for you {needsYou.length > 0 && <span className="tw-muted">({needsYou.length})</span>}
         </h3>
         {/* "Nothing" is said only when every source of this list was read whole; else what was checked (homeModel.js needsYouEmptyLine). */}
         {emptyLine && <p className="tn-empty">{emptyLine}</p>}
-        {grading.status === 'loading' && <p role="status" className="tn-empty">{waiting.slow || waiting.questionsSlow || retests.slow ? 'Still loading…' : 'Checking what is waiting…'}</p>}
-        {grading.status === 'failed' && <p role="alert" className="tn-empty">{[grading.reviewStatus === 'failed' ? 'Reviews and follow-ups' : '', grading.questionStatus === 'failed' ? 'Questions from students' : '', grading.retestStatus === 'failed' ? 'Retest follow-ups' : ''].filter(Boolean).join(' and ')} could not be read. <button type="button" className="tw-link" onClick={waiting.reload}>Try again</button></p>}
+        {grading.status === 'loading' && <p role="status" className="tn-empty">{waiting.slow || waiting.questionsSlow || retests.slow || lateSlow ? 'Still loading…' : 'Checking what is waiting…'}</p>}
+        {grading.status === 'failed' && <p role="alert" className="tn-empty">{[grading.reviewStatus === 'failed' ? 'Reviews and follow-ups' : '', grading.questionStatus === 'failed' ? 'Questions from students' : '', grading.retestStatus === 'failed' ? 'Retest follow-ups' : '', grading.lateStatus === 'failed' ? 'Late answers' : ''].filter(Boolean).join(' and ')} could not be read. <button type="button" className="tw-link" onClick={() => { waiting.reload(); setLateAsked((value) => value + 1); }}>Try again</button></p>}
         <ul className="tn-needs__list">
           {shownNeeds.map((row) => (
             <li key={row.key} className="tn-needs__row">

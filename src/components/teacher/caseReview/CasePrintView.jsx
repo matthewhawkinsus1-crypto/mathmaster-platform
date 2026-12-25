@@ -13,6 +13,7 @@ import { day, pct, when } from './CaseReviewParts.jsx';
  * twelve keep their numbers).
  */
 
+export const CASE_PRINT_TITLE = 'Student Case Review — Academic Evidence';
 const SECTION_ORDER = ['warmup', 'classwork', 'practice', 'dol', 'assessment'];
 const title = (key) => PRINT_SECTIONS.find((section) => section.key === key)?.title || key;
 const label = (level) => CASE_PROVENANCE_LABEL[level] || level || '';
@@ -47,7 +48,7 @@ export default function CasePrintView({ model, nextSteps = '' }) {
   return (
     <article className="cr-print-doc" data-case-print={meta.studentId}>
       <section>
-        <h1>Student Case Review — Academic Evidence</h1>
+        <h1>{CASE_PRINT_TITLE}</h1>
         <h2>{title('overview')}</h2>
         <p>
           <strong>{meta.studentName}</strong> (ID {meta.studentId}) · {meta.className || 'No class'} · {meta.gradingPeriodLabel} · {meta.fromDateKey} to {meta.toDateKey}

@@ -7,6 +7,8 @@ import {
 } from '../../../platform/student/nextView/studentNextWork.js';
 import { OPEN_NOTICE, describeOpenNotice } from '../../../platform/student/studentOpenGate.js';
 import { PRACTICE_SKILL_LABEL, RESULT_STEP, describeResultNextStep, resultTryAgainLabel } from '../../../platform/student/studentResultNextStep.js';
+import { WAITING_FOR_TEACHER, lateAnswerWords } from '../../../platform/student/lateAnswerWords.js';
+import useMyLateAnswers from '../../../platform/student/useMyLateAnswers.js';
 import { LATE_PASS_OFFER } from '../../../platform/rewards/latePassCandidates.js';
 import ExtensionNote from '../ExtensionNote.jsx';
 import GradeSectionBreakdown from '../GradeSectionBreakdown.jsx';
@@ -64,7 +66,7 @@ export default function StudentNextAssignment({
   entry, sectionLabel = null, supportPresentation = {}, onReviewWork = null, onPractice = null, onPracticeSkill = null,
   notice = null, changes = [], extensionWords = null, onViewAllGrades = null, onViewAllAssignments = null, onBackToHome = null,
   onExportPdf = null, recoveryPanel = null, todayEntry = null, onContinue = null, upNext = null, onUpNext = null,
-  reviewPanel = null, nowValue = undefined, next = null,
+  reviewPanel = null, nowValue = undefined, next = null, studentId = null, watchLateAnswers = undefined,
 }) {
   const phone = useStudentFrameLayout() === STUDENT_LAYOUT.PHONE;
   const [mountedAt] = useState(() => Date.now());
@@ -88,6 +90,7 @@ export default function StudentNextAssignment({
   const address = useMemo(() => (step.kind === RESULT_STEP.CONTINUE && step.questionIndex !== null && entry?.assignment && !entry.isTestCycle
     ? questionAddressFor(studentQuestionEntries(entry.assignment, { omittedIndices: omittedIndicesOf(todayEntry) }), step.questionIndex) : null), [step, entry, todayEntry]);
 
+  const late = lateAnswerWords(entry, useMyLateAnswers(studentId, watchLateAnswers)[entry?.assignmentId]);
   if (!entry) {
     return (
       <main className={nextSupportClass(supportPresentation)} data-student-next="assignment">
@@ -191,7 +194,7 @@ export default function StudentNextAssignment({
           {!phone && entry.gradingPeriod?.label && <> · {entry.gradingPeriod.label}</>}
           {sectionLabel && <> · {sectionLabel}</>}
         </p>
-        <div className="svn-chips">{nextHeaderChips(entry, todayEntry, { nowValue: at }).map((item) => <NextChip key={item.text} chip={item} />)}</div>
+        <div className="svn-chips">{(late?.headline ? [{ kind: 'progress', icon: '◷', text: WAITING_FOR_TEACHER }] : nextHeaderChips(entry, todayEntry, { nowValue: at })).map((item) => <NextChip key={item.text} chip={item} />)}</div>
         <ExtensionNote words={extensionWords} />
       </div>
       {hasPrimary && !phone && <button type="button" className="svn-button svn-button--primary svn-button--big" onClick={start}>{continueLabel}</button>}
@@ -216,10 +219,12 @@ export default function StudentNextAssignment({
   const gradeCard = (
     <section className="svn-card svn-gradecard" aria-labelledby={`${panelId}-grade`}>
       <h2 id={`${panelId}-grade`} className="svn-eyebrow">{frozen ? 'Your grade · closed' : 'Grade so far'}</h2>
-      <p className={held ? 'svn-big svn-big--words' : 'svn-big'}><NextGrade grade={grade} hidden={hidden} /></p>
+      {late?.headline ? <p className="svn-big svn-big--words">{late.headline}</p>
+        : <p className={held ? 'svn-big svn-big--words' : 'svn-big'}><NextGrade grade={grade} hidden={hidden} /></p>}
+      {late && <p data-late-answers="">{late.sentence} {late.canChange}</p>}
       {held && <p className="svn-muted">Your work is saved. The grade shows here when your teacher releases it. It is not a zero.</p>}
       {!held && grade.kind === 'number' && !frozen && !entry.isTestCycle && entry.overall?.unanswered > 0 && <p className="svn-muted">Questions you have not answered yet count as 0 for now.</p>}
-      {entry.exclusionText && <p className="svn-muted">{entry.exclusionText}</p>}
+      {entry.exclusionText && !late?.headline && <p className="svn-muted">{entry.exclusionText}</p>}
       <WorkloadReceipt receipt={entry.workloadReceipt} showGrade={!hidden && !entry.feedbackHeld && entry.displayGrade !== null} />
       {showsClassroom && !hidden && <p data-classroom-receipt>Google Classroom shows <strong>{receipt.grade}%</strong> · {receipt.isFinal ? 'final' : 'not final'}</p>}
       {!entry.feedbackHeld && <TestCycleGradeBreakdown entry={entry} hidden={hidden} />}

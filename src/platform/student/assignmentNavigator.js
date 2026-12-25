@@ -89,7 +89,7 @@ const triesText = (count) => (attemptsAreUnlimited(count) ? 'unlimited tries' : 
  *   False while the rules that say whether a question can vary are still
  *   loading (they arrive with the family engine) and its policy would offer a
  *   new version.
- * @returns {{ status: string, spoken: string, label: string, triesLeft: number|null }}
+ * @returns {{ status: string, spoken: string, label: string, triesLeft: number|null, missed?: boolean }}
  *   `triesLeft` is null while the tries are not known.
  */
 export const describeNavigatorQuestion = ({
@@ -139,7 +139,8 @@ export const describeNavigatorQuestion = ({
   }
   // A closed section overrides "tries left": nothing more can be submitted.
   if (sectionClosed) {
-    return finish(QUESTION_STATUS.CLOSED, answered ? 'Closed' : 'Closed · not started', answered ? 'closed' : 'closed, not started');
+    if (answered) return finish(QUESTION_STATUS.CLOSED, 'Closed', 'closed');
+    return { ...finish(QUESTION_STATUS.CLOSED, 'Closed · not started', 'closed, not started'), missed: true };
   }
   if (answered) {
     const credit = getQuestionCredit(normalized);
@@ -174,7 +175,8 @@ export const outcomeWithheld = ({ feedbackMode = 'immediate', released = false, 
 /**
  * A section tab's words. `questions` are describeNavigatorQuestion results.
  * "✓ Complete" means every answer is right, so a held section never says it:
- * once all are in it says "All submitted".
+ * once all are in it says "All submitted". One that closed unanswered is
+ * `missed`: nothing was done or submitted, so it is in neither count.
  *
  * While one of its questions is PENDING the section's count is not known
  * either (that question may be done or not), so `pending` is set, the label is
@@ -183,7 +185,7 @@ export const outcomeWithheld = ({ feedbackMode = 'immediate', released = false, 
 export const describeNavigatorSectionProgress = ({ questions = [], feedbackHeld = false } = {}) => {
   const total = questions.length;
   const pending = questions.some((question) => question.status === QUESTION_STATUS.PENDING);
-  const done = pending ? null : questions.filter((question) => TERMINAL.has(question.status)).length;
+  const done = pending ? null : questions.filter((question) => TERMINAL.has(question.status) && !question.missed).length;
   const allCorrect = total > 0 && !feedbackHeld && questions.every((question) => question.status === QUESTION_STATUS.CORRECT);
   const allSubmitted = total > 0 && feedbackHeld && done === total;
   return {

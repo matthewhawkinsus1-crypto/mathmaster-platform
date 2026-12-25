@@ -48,6 +48,9 @@ const lastWeek = (nowMs) => disciplineDateKey(nowMs - 7 * 86400000);
 // A class reward, as a teacher writes one into their class's catalog.
 const REWARD_ITEM = Object.freeze({ itemId: 'seat-day', label: 'Choose your seat for a day', description: '', cost: 50, active: true, weeklyLimitPerStudent: 1 });
 
+// A teacher is named on the row only for a student in no class; otherwise the class sets their teacher.
+const outOfClass = ({ callAsAdministrator, A }) => callAsAdministrator('setStudentClass', { studentId: A.student, classId: null });
+
 // District A's teacher maps A's class to its Google Classroom course first: a mapping is the caller's own (by uid).
 const mapCourse = ({ call, A }) => call('saveClassroomCourseMapping', { courseId: A.course, courseName: 'District A Algebra (Classroom)', classId: A.class });
 
@@ -432,7 +435,7 @@ export const CALLABLES = Object.freeze({
     note: 'Open to anyone signed in or not: the class\'s join code is the secret. Every caller is handed district A\'s code (issued first by A\'s teacher), so this measures what the code alone allows.',
   }) },
   createStudentAccount: { module: 'accountsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ studentId: '7000001', firstName: 'Nova', lastName: 'Newcomb', classId: A.class }), ...ADMIN_TOOL }) },
-  assignStudentToTeacher: { module: 'accountsFunctions.js', ...drive({ takes: ['studentId', 'teacherEmail'], data: (A) => ({ studentId: A.student, teacherEmail: A.teacherEmail, classPeriod: '1' }), ...ADMIN_TOOL }) },
+  assignStudentToTeacher: { module: 'accountsFunctions.js', ...drive({ takes: ['studentId', 'teacherEmail'], prepare: outOfClass, data: (A) => ({ studentId: A.student, teacherEmail: A.teacherEmail, classPeriod: '1' }), ...ADMIN_TOOL }) },
   saveClass: { module: 'accountsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, name: 'District A Algebra, renamed' }), ...ADMIN_TOOL }) },
   setClassStatus: { module: 'accountsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, action: 'archive' }), ...ADMIN_TOOL }) },
   setStudentClass: { module: 'accountsFunctions.js', ...drive({ takes: ['studentId', 'classId'], data: (A) => ({ studentId: A.student, classId: A.noticeClass }), ...ADMIN_TOOL }) },
@@ -536,7 +539,7 @@ export const CALLABLES = Object.freeze({
   getStudentPersistenceRecoveryReport: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.assignment, classId: A.class }) }) },
   listClassTechniqueStages: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.assignment, classId: A.class }), note: 'Refused to everyone while CALCULATOR_TECHNIQUES is off (as shipped), before it reads anything.' }) },
   applyWorkspaceDraftRecovery: { module: 'gradingFunctions.js', ...drive({ takes: ['assignmentId', 'classId'], data: (A) => ({ assignmentId: A.assignment, classId: A.class }), note: 'A dry run (the default): it reports what it would recover and writes nothing.' }) },
-  reviewLateAnswers: { module: 'gradingFunctions.js', ...drive({ takes: ['classIds'], data: (A) => ({ action: 'list', classIds: [A.class] }), note: 'The list; deciding needs an answer that arrived late (callableBoundaries/lateArrivals.test.mjs).' }) },
+  reviewLateAnswers: { module: 'gradingFunctions.js', ...drive({ takes: ['classIds', 'studentIds'], data: (A) => ({ action: 'list', classIds: [A.class], studentIds: [A.student] }), note: 'The list; deciding needs an answer that arrived late (callableBoundaries/lateArrivals.test.mjs).' }) },
   listGradeTransferState: { module: 'gradingFunctions.js', ...drive({ takes: ['classIds'], data: (A) => ({ classIds: [A.class] }) }) },
   persistGradeTransferSnapshot: { module: 'gradingFunctions.js', ...drive({ takes: ['snapshot.classId', 'snapshot.assignmentId'], data: (A) => ({ snapshot: transferSnapshot(A, 'transfer_isoA0001') }) }) },
   confirmGradeTransferUploaded: { module: 'gradingFunctions.js', ...drive({ takes: ['transferId'], prepare: ({ call, A }) => call('persistGradeTransferSnapshot', { snapshot: transferSnapshot(A, 'transfer_isoA0002') }), data: () => ({ transferId: 'transfer_isoA0002' }) }) },

@@ -177,7 +177,7 @@ const {
   HONORS_ASSIGNMENT_AI_SECRETS,
   readGeminiApiKey,
 } = require('./lib/config');
-const { AssignmentAiError } = require('./lib/assignmentAi');
+const { AI_NOT_SET_UP_MESSAGE, AssignmentAiError } = require('./lib/assignmentAi');
 const {
   DEFAULT_GEMINI_ASSIGNMENT_MODEL,
   callGeminiAssignmentAuthor,
@@ -310,7 +310,7 @@ exports.authorHonorsAssignmentWithGemini = onCall({
     } else if (/GEMINI_API_KEY\s+is not configured/i.test(String(error?.message || error || ''))) {
       translated = new HttpsError(
         'failed-precondition',
-        'MathMaster Honors AI is not configured on this Firebase deployment. Set GEMINI_API_KEY in Firebase Secret Manager and redeploy authorHonorsAssignmentWithGemini.',
+        AI_NOT_SET_UP_MESSAGE,
       );
     } else {
       console.error('Gemini Honors Assignment AI failed:', error);

@@ -203,7 +203,8 @@ for (const [query, isRoot] of [['', false], ['&rootAdmin=1', true]]) {
     localStorage.setItem(key, JSON.stringify(db));
   });
   expect('C6', unplaced.includes('not on any class roster'), `the premise: ${who} is told of a student on no roster`);
-  expect('C6', unplaced.includes(isRoot ? 'Give them a class in Administration' : 'Ask your administrator to give them a class'), `${who} is told the wrong thing about a student on no roster`);
+  expect('C6', unplaced.includes(`which one they belong to. ${isRoot ? 'Give them a class in Administration' : 'Ask your administrator to give them a class'} and they will appear again.`), `${who} is told the wrong thing about a student on no roster`);
+  await shot(page, isRoot ? 'c6-no-roster-root' : 'c6-no-roster');
   const name = await page.evaluate(() => {
     const [, record] = JSON.parse(localStorage.getItem('mm-teacher-workflow-harness-db-v1')).find(([key, data]) => /^grades\/[^/]+$/.test(key) && data.classId === null && data.classPeriod === 'Period 3');
     return record.displayName || [record.firstName, record.lastName].join(' ');

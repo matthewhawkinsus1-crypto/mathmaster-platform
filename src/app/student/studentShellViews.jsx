@@ -23,7 +23,7 @@ import { markWhatChangedSeen } from '../../platform/student/whatChangedModel.js'
 import { describeLogoutRisk } from '../../platform/student/logoutGuard.js';
 import { persistenceStatusWithUnstoredWork } from '../../platform/student/saveStatusModel.js';
 import { packUpWorkLine } from '../../platform/student/packUpLine.js';
-import StudentIdentityBar, { STUDENT_IDENTITY_STACK_OFFSET } from '../../components/student/StudentIdentityBar.jsx';
+import StudentIdentityBar, { STUDENT_IDENTITY_STACK_OFFSET, STUDENT_IDENTITY_Z_INDEX } from '../../components/student/StudentIdentityBar.jsx';
 import { StudentNavAttention } from '../../components/student/StudentGlobalNav.jsx';
 import { assignmentIsExcusedForStudent } from '../../platform/student/studentGradeCenterModel.js';
 import { StudentFrameSlot, studentViewOptedIn } from './next/studentFrameSlot.js';
@@ -358,7 +358,9 @@ export function createStudentShellViews(
       {!preview && studentSpotlightRequest?.status === SPOTLIGHT_STATUS.REQUESTED && (
         // Not a dialog (NAV-23): it takes no focus and blocks nothing; it is a
         // labelled region, and its arrival is said in the live region above.
-        <section aria-label="Student Spotlight request" data-spotlight-request style={{ margin: '12px auto', maxWidth: 760, padding: '16px 18px', borderRadius: 12, border: '2px solid #681da8', background: 'var(--mm-accent-subtle)', color: 'var(--mm-text)' }}>
+        // Pinned under the name bar: a student further down a question never
+        // saw it, while the teacher waited in front of the class.
+        <section aria-label="Student Spotlight request" data-spotlight-request style={{ position: 'sticky', top: `calc(var(${STUDENT_IDENTITY_STACK_OFFSET}, 38px) + 8px)`, zIndex: STUDENT_IDENTITY_Z_INDEX - 2, boxShadow: '0 6px 20px rgba(0,0,0,0.25)', margin: '12px auto', maxWidth: 760, padding: '16px 18px', borderRadius: 12, border: '2px solid #681da8', background: 'var(--mm-accent-subtle)', color: 'var(--mm-text)' }}>
           <strong style={{ display: 'block', fontSize: 'calc(18 * var(--mm-px))' }}>{studentSpotlightRequest.teacherLabel || 'Your teacher'} would like to show your current MathMaster work to the class.</strong>
           <div style={{ marginTop: 5, fontSize: 'calc(13 * var(--mm-px))' }}>Nothing is visible unless you choose Present Now. This does not share your Chromebook screen.</div>
           <div style={{ display: 'flex', gap: 8, marginTop: 12 }}><button type="button" onClick={() => respondToSpotlight(true)} style={{ padding: '9px 14px', border: 0, borderRadius: 8, background: '#681da8', color: '#fff', fontWeight: 900 }}>Present Now</button><button type="button" onClick={() => respondToSpotlight(false)} style={{ padding: '9px 14px', border: '1px solid #681da8', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Not Now</button></div>

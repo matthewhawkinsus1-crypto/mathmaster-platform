@@ -12,7 +12,7 @@ import StudentPerformanceBadge from '../common/StudentPerformanceBadge.jsx';
 // prefetch (app/teacher/teacherPanels.js, teacher's first load).
 // So are Class points' award dialog and its activity panel, and Today's Live
 // Attendance, drawn only once the teacher opens one.
-import { ClassPointsAwardDialog, ClassPointsHistoryPanel, LiveAttendancePanel as AttendancePanel, StudentSpotlightView, WorthAConversationTile } from '../../app/teacher/teacherPanels.js';
+import { ClassPointsAwardDialog, ClassPointsHistoryPanel, LiveAttendancePanel as AttendancePanel, PromptLine, StudentSpotlightView, WorthAConversationTile } from '../../app/teacher/teacherPanels.js';
 import HelpAcknowledgeControls from './HelpAcknowledgeControls.jsx';
 import { classPointsBalanceFor, watchClassPointAccounts } from '../../platform/classPointsClient.js';
 import DOLCountdown from '../student/DOLCountdown.jsx';
@@ -86,7 +86,7 @@ const FLAG_LABEL = {
 
 const REPRESENTATION_GLYPH = {
   graph: '📈', table: '▦', numberLine: '↔', mapping: '⇉',
-  orderedPairs: '⁙', symbolic: '𝑥', interactive: '✥', text: '¶',
+  orderedPairs: '⁙', symbolic: '𝑥', interactive: '✥',
 };
 
 const STATE_COLOR = {
@@ -198,7 +198,7 @@ function StudentTile({
   // One line for assistive tech: the name, or "Name unavailable · ID 101410".
   const tileLabel = formatStudentLabel({ studentId: row.id, displayName: row.nameMissing ? '' : row.name }, { lastFirst: false });
   const live = row.live;
-  const glyph = REPRESENTATION_GLYPH[live?.representation] || REPRESENTATION_GLYPH.text;
+  const glyph = REPRESENTATION_GLYPH[live?.representation] || '';
 
   // The tile is a group, and its name row is the button that opens the student.
   // The whole tile used to be role="button" around the buttons below it, which a
@@ -246,9 +246,10 @@ function StudentTile({
         <div data-student-id-label="true" style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{row.idLabel}</div>
       )}
 
-      <div style={{ marginTop: 5 }}>
+      {/* Home does not load the levels: with none, nothing is said, not "Establishing Baseline" (polish walk, row 477). */}
+      {profile && <div style={{ marginTop: 5 }}>
         <StudentPerformanceBadge profile={profile} size="small" showEngagement={false} studentName={row.name} />
-      </div>
+      </div>}
 
       {classPoints && (
         <ClassPointsMiniControl
@@ -260,9 +261,9 @@ function StudentTile({
 
       {live?.assignmentId ? (
         <>
-          <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            <span aria-hidden="true" style={{ marginRight: 6 }}>{glyph}</span>
-            {String(live.activityRole || 'activity').toUpperCase()} Q{Number(live.sectionQuestionIndex ?? live.questionIndex ?? 0) + 1} · {live.questionLabel || live.assignmentTitle || 'Working'}
+          <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', overflowWrap: 'anywhere' }}>
+            {glyph && <span aria-hidden="true" style={{ marginRight: 6 }}>{glyph}</span>}
+            {String(live.activityRole || 'activity').toUpperCase()} Q{Number(live.sectionQuestionIndex ?? live.questionIndex ?? 0) + 1} · <PromptLine live={live} />
           </div>
           <ProgressStrip questionStates={live.questionStates} questionIndex={live.questionIndex} conceal={roomMode} />
           <div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-subtle)', marginTop: 6 }}>
@@ -289,7 +290,7 @@ function StudentTile({
           )}
         </>
       ) : (
-        <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>No assignment open</div>
+        <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{row.leftLesson ? [row.leftLesson.assignmentTitle, `${row.leftLesson.answered} answered`].filter(Boolean).join(' · ') : 'No assignment open'}</div>
       )}
 
       {suggestion && (
@@ -1343,7 +1344,7 @@ export default function LiveClassMonitor({
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
                 <div>
                   <strong style={{ color: 'var(--mm-primary-text)' }}>Teacher is on Classwork Q{effectiveTeacherQuestionIndex + 1} of {selectedClasswork.questions.length}</strong>
-                  <div style={{ marginTop: 4, maxWidth: 760, color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.45 }}>{String(currentQuestion?.prompt || currentQuestion?.question || 'Current classwork question').slice(0, 220)}</div>
+                  <div style={{ marginTop: 4, maxWidth: 760, color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.45 }}><PromptLine question={currentQuestion} /></div>
                 </div>
                 {liveTeachingActiveForClass ? (
                   <span style={{ fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-success-text)', background: 'var(--mm-success-bg)', padding: '5px 9px', borderRadius: 999 }}>Following the live teaching exemplar</span>

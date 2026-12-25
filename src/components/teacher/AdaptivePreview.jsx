@@ -1,5 +1,7 @@
 import { Fragment, useMemo, useState } from 'react';
 import { buildAdaptivePreview } from '../../platform/assignments/adaptivePreview.js';
+import MathText from '../common/MathText.jsx';
+import './adaptivePreview.css';
 
 /*
  * WHAT THREE DIFFERENT STUDENTS WOULD ACTUALLY RECEIVE.
@@ -64,18 +66,18 @@ export default function AdaptivePreview({
       </header>
 
       <div role="region" aria-label="Adaptive preview by question" tabIndex={0} style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(12.5 * var(--mm-px))', minWidth: 620 }}>
-          <thead>
-            <tr style={{ background: 'var(--mm-surface-sunken)', textAlign: 'left' }}>
-              <th style={{ padding: '9px 11px' }}>Question</th>
-              <th style={{ padding: '9px 11px' }}>Authored</th>
+        <table role="table" className="adaptive-preview-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(12.5 * var(--mm-px))' }}>
+          <thead role="rowgroup">
+            <tr role="row" style={{ background: 'var(--mm-surface-sunken)', textAlign: 'left' }}>
+              <th role="columnheader" style={{ padding: '9px 11px' }}>Question</th>
+              <th role="columnheader" style={{ padding: '9px 11px' }}>Authored</th>
               {preview.students.map((student) => (
-                <th key={student.id} style={{ padding: '9px 11px' }}>{student.label}</th>
+                <th role="columnheader" key={student.id} style={{ padding: '9px 11px' }}>{student.label}</th>
               ))}
-              <th style={{ padding: '9px 11px', position: 'relative' }}><span className="mm-visually-hidden">Details</span></th>
+              <th role="columnheader" style={{ padding: '9px 11px', position: 'relative' }}><span className="mm-visually-hidden">Details</span></th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {preview.rows.map((row) => {
               const tone = VARY_TONE[String(row.varies || row.ownVersion)];
               const expanded = openRow === row.questionId;
@@ -83,23 +85,25 @@ export default function AdaptivePreview({
                 // A real Fragment, because a bare <> cannot carry the key React
                 // needs for a two-row group.
                 <Fragment key={row.questionId}>
-                  <tr style={{ borderTop: '1px solid var(--mm-border-soft)', background: row.varies ? 'var(--mm-surface)' : 'var(--mm-surface)' }}>
-                    <td style={{ padding: '9px 11px', maxWidth: 240 }}>
+                  <tr role="row" style={{ borderTop: '1px solid var(--mm-border-soft)', background: row.varies ? 'var(--mm-surface)' : 'var(--mm-surface)' }}>
+                    <td role="cell" style={{ padding: '9px 11px', maxWidth: 240 }}>
                       <div style={{ fontWeight: 800 }}>
                         Q{row.index + 1} · {row.activityRole}
                       </div>
-                      <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.4 }}>{row.prompt || '—'}</div>
+                      <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.4 }}>{row.example && 'For example: '}<MathText>{row.prompt || '—'}</MathText></div>
                       <span style={{ display: 'inline-block', marginTop: 4, padding: '2px 7px', borderRadius: 999, background: tone.bg, color: tone.fg, border: `1px solid ${tone.border}`, fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>
                         {row.varies ? 'VARIES' : row.ownVersion ? 'DIFFERENT VERSIONS' : 'SAME FOR ALL'}
                       </span>
                     </td>
-                    <td style={{ padding: '9px 11px', color: 'var(--mm-text-muted)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                    <td role="cell" data-label="Authored" style={{ padding: '9px 11px', color: 'var(--mm-text-muted)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
                       DOK {row.assignedDok} · Band {row.assignedBand}
                       <div style={{ fontSize: 'calc(10.5 * var(--mm-px))', marginTop: 2 }}>{row.variationMode}</div>
                     </td>
                     {row.deliveries.map((delivery) => (
                       <td
+                        role="cell"
                         key={delivery.studentId}
+                        data-label={delivery.label}
                         style={{
                           padding: '9px 11px',
                           fontVariantNumeric: 'tabular-nums',
@@ -111,11 +115,12 @@ export default function AdaptivePreview({
                         DOK {delivery.dok} · Band {delivery.difficultyBand}
                       </td>
                     ))}
-                    <td style={{ padding: '9px 11px' }}>
+                    <td role="cell" style={{ padding: '9px 11px' }}>
                       <button
                         type="button"
                         onClick={() => setOpenRow(expanded ? null : row.questionId)}
                         aria-expanded={expanded}
+                        aria-label={`${expanded ? 'Hide' : 'Why'}, question ${row.index + 1}`}
                         style={{ padding: '5px 9px', border: '1px solid var(--mm-border)', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 800, fontSize: 'calc(11.5 * var(--mm-px))', cursor: 'pointer' }}
                       >
                         {expanded ? 'Hide' : 'Why'}
@@ -123,8 +128,8 @@ export default function AdaptivePreview({
                     </td>
                   </tr>
                   {expanded && (
-                    <tr style={{ background: 'var(--mm-surface-sunken)' }}>
-                      <td colSpan={3 + preview.students.length} style={{ padding: '11px 13px' }}>
+                    <tr role="row" style={{ background: 'var(--mm-surface-sunken)' }}>
+                      <td role="cell" colSpan={3 + preview.students.length} style={{ padding: '11px 13px' }}>
                         <div style={{ display: 'grid', gap: 7 }}>
                           {row.deliveries.map((delivery) => (
                             <div key={delivery.studentId} style={{ fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>

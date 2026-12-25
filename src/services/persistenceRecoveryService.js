@@ -101,8 +101,9 @@ export const resolveStudentPersistenceHold = ({
 
 /*
  * Answers that reached MathMaster after their assignment closed
- * (functions/shared/lateArrivals.mjs): what waits in the classes, and the
- * teacher's decision to count the named answers or not.
+ * (functions/shared/lateArrivals.mjs): what waits for the classes' students,
+ * and the teacher's decision to count the named answers or not. No class is
+ * the students in none, whom only the administrator may ask about.
  */
-export const listLateAnswers = ({ classIds }) => call('reviewLateAnswers', { action: 'list', classIds });
-export const decideLateAnswers = ({ classId, receiptIds, count }) => call('reviewLateAnswers', { action: 'decide', classIds: [classId], receiptIds, count });
+export const listLateAnswers = ({ classIds, studentIds = [], noClass = false }) => call('reviewLateAnswers', { action: 'list', classIds, studentIds, noClass });
+export const decideLateAnswers = ({ classId, receiptIds, count }) => call('reviewLateAnswers', { action: 'decide', ...(classId ? { classIds: [classId] } : { noClass: true }), receiptIds, count });

@@ -677,6 +677,28 @@ for (const device of DEVICES) {
     await page.close();
   }
 
+  /* --- a Test on hold: the teacher reads it before their students ask (polish walk row 519) --- */
+  for (const hold of ['1', 'more']) {
+    const { page, errors } = await openPage(context, `scene=teacher&hold=${hold}`);
+    await page.getByRole('button', { name: 'Hide results' }).waitFor({ timeout: 15000 });
+    await page.getByText(/This Test is on hold until its questions have new numbers/).first().waitFor({ timeout: 15000 });
+    const notice = page.locator('[data-test-on-hold]');
+    const said = await notice.count() ? await text(notice) : '';
+    check(/^No student can start this Test right now This Test is on hold until its questions have new numbers/.test(said) && /No student can start it or its Retest/.test(said), at(`hold ${hold}: the notice says that no student can start, and why`), said);
+    const panel = await text(page.locator('[data-test-cycle-teacher="held-test"]'));
+    check(/On hold — students cannot start/i.test(panel), at(`hold ${hold}: the Test is marked on hold beside its name`));
+    check(panel.split('This Test is on hold until').length === 2, at(`hold ${hold}: it is said once`));
+    check(hold === 'more'
+      ? /Cannot be assigned securely yet/.test(panel) && /Question target 3 has no retest version/.test(panel)
+      : /Cannot be assigned while it is on hold/.test(panel) && !/Cannot be assigned securely yet/.test(panel),
+    at(`hold ${hold}: any other problem is still listed, and only then`), panel.slice(0, 600));
+    check(await notice.count() === 1 && await notice.evaluate((element) => element.getBoundingClientRect().bottom <= window.innerHeight), at(`hold ${hold}: the notice is on the first screen`));
+    await layout(page, at(`hold ${hold}`), []);
+    await shot(page, device, `teacher-hold-${hold}`);
+    noErrors(errors, at(`hold ${hold}`));
+    await page.close();
+  }
+
   await context.close();
 }
 

@@ -142,13 +142,16 @@ test('15. every concept and course without a READY recipe gets a structured "una
       assert.equal(result.status, HONORS_RECIPE_STATUS.UNAVAILABLE, label);
       assert.equal(result.question, null, `${label}: no free-response or any other substitute`);
       assert.match(result.teacherMessage, /left unchanged/, label);
+      // The message a teacher reads names no question family and no part of the program (polish walk row 518).
+      assert.ok(!result.teacherMessage.includes(row.familyId), `${label}: ${result.teacherMessage}`);
+      assert.doesNotMatch(result.teacherMessage, /generator|recipe|vetted|tool:/i, label);
       assert.deepEqual(lesson, before, `${label}: the questions passed in are not mutated`);
       // The caller's candidate is the assignment itself when there is no question.
       assert.equal(withHonorsExtension(lessonV5, result.question), lessonV5, `${label}: nothing added`);
       const reason = honorsUnavailableReason(row.familyId, courseId);
       if (result.code === HONORS_RECIPE_UNAVAILABLE.NO_VETTED_RECIPE || result.code === HONORS_RECIPE_UNAVAILABLE.COURSE_NOT_SUPPORTED) {
         assert.ok(reason, `${label}: the audit has a plain reason`);
-        assert.ok(result.teacherMessage.includes(reason), `${label}: and the teacher reads it`);
+        assert.equal(result.reason, reason, `${label}: and the result carries it`);
       }
       checked += 1;
     }
@@ -336,5 +339,42 @@ test('19. swapping any recipe\'s extension — in place, or with student history
     assert.equal(upgrade.status, 'ready', served.label);
     assert.equal(describeHonorsExtension(upgrade.replacement).isCurrent, true, served.label);
     assert.deepEqual(preflightEditorCandidate(withAppendedQuestionSections(outdatedStored, upgrade.appendedSections), upgrade.questions).errors, [], served.label);
+  }
+});
+
+test('a question that only a tool names never puts the tool in the message a teacher reads (polish walk row 518)', () => {
+  const questions = [1, 2].map((n) => ({
+    questionId: `q${n}`, activityRole: 'classwork', type: 'interactive', prompt: 'Select all the equations with the same solution.',
+    toolId: 'multiAnswer', tool: { toolId: 'multiAnswer' }, interaction: { toolId: 'multiAnswer' },
+    alignments: [{ framework: 'TEKS', code: 'A.5A' }],
+  }));
+  const anchor = resolveHonorsAnchor(questions);
+  assert.match(JSON.stringify(anchor), /tool:multiAnswer/, 'the concept is known only by its tool');
+  const { teacherMessage } = selectHonorsExtensionRecipe({ questions, assignmentCourseId: 'algebra1' });
+  assert.equal(teacherMessage, 'MathMaster has no ready-made Honors question for this lesson yet. Your lesson was left unchanged.');
+});
+
+test('every message about the course keeps to a teacher\'s words too (polish walk row 518)', () => {
+  const { familyId, courseId } = SERVED[0];
+  const other = OTHER_COURSE[courseId];
+  const lesson = anchorLessonFor(familyId, courseId);
+  const otherTeks = relabel(lesson, lessonTeksFor(familyId, other));
+  const noTeks = lesson.map((question) => ({ ...question, standard: undefined, alignments: [] }));
+  const bothTeks = lesson.map((question, index) => ({ ...question, alignments: [...(question.alignments || []), ...(otherTeks[index].alignments || [])] }));
+  const { COURSE_NOT_SUPPORTED, COURSE_CONFLICT, COURSE_UNKNOWN } = HONORS_RECIPE_UNAVAILABLE;
+  const cases = [
+    ['the lesson is the other course\'s', COURSE_NOT_SUPPORTED, anchorLessonFor(familyId, other), other, /no ready-made Honors question for this lesson yet/],
+    ['a course with no Honors questions', COURSE_UNKNOWN, lesson, 'geometry', /no ready-made Honors questions for this lesson.s course/],
+    ['the course and the TEKS disagree', COURSE_CONFLICT, otherTeks, courseId, /This lesson is set to .* TEKS/],
+    ['two courses\' TEKS and no course', COURSE_CONFLICT, bothTeks, null, /questions are aligned to .* and .* TEKS/],
+    ['no course and no TEKS', COURSE_UNKNOWN, noTeks, null, /cannot tell which course/],
+  ];
+  for (const [label, code, questions, assignmentCourseId, says] of cases) {
+    const result = selectHonorsExtensionRecipe({ questions, assignmentCourseId });
+    assert.equal(result.code, code, label);
+    assert.match(result.teacherMessage, says, label);
+    assert.match(result.teacherMessage, /left unchanged/, label);
+    assert.ok(!result.teacherMessage.includes(familyId), `${label}: ${result.teacherMessage}`);
+    assert.doesNotMatch(result.teacherMessage, /generator|recipe|vetted|no-AI|tool:|algebra[12]|geometry/, label);
   }
 });

@@ -58,7 +58,9 @@ test('the gradebook mirror and copy are written in the step\'s transaction, per 
   assert.match(readFileSync(new URL('../../functions/gradingFunctions.js', import.meta.url), 'utf8'), /const teamsGradebookCopyDoc = \(classRef, classId, sectionRef\) => classRef\.collection\("gradebook"\)\.doc\(teamsSyncDocId\(classId, sectionRef\)\);/);
   const read = body('getTeamsSyncMirror');
   assert.match(read, /db\.getAll\(\.\.\.sections\.flatMap\(\(entry\) => \[\s*teamsSyncMirrorDoc\(classRef, authority\.classId, entry\.sectionRef\),\s*teamsGradebookCopyDoc\(classRef, authority\.classId, entry\.sectionRef\),\s*\]\)\)/);
-  assert.match(read, /gradebook: module\.parseTeamsGradebookCopy\(copy\.copy\)/);
+  assert.match(read, /copy: snapshots\[index \* 2 \+ 1\]\?\.exists \? module\.parseTeamsGradebookCopy\(snapshots\[index \* 2 \+ 1\]\.data\(\)\?\.copy\) : null/);
+  // Which students are left in it: tests/integration/studentsTaughtNow.test.mjs.
+  assert.match(read, /gradebook: forCaller\[index\]\.copy/);
   // A section unlinked from the class loses its mirror and its copy.
   const unlink = body('setTeamsSyncSections');
   assert.match(unlink, /transaction\.delete\(teamsSyncMirrorDoc\(ref, authority\.classId, entry\.sectionRef\)\);/);

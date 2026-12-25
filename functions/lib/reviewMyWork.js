@@ -366,6 +366,7 @@ function projectReviewMyWork({
   omitted = new Set(),
   excused = false,
   withholdWarmup = false,
+  lateAnswersByIndex = {},
   deps,
 } = {}) {
   const questions = runtimeQuestionsFromAssignment(assignment);
@@ -448,6 +449,8 @@ function projectReviewMyWork({
       solutionSource,
       submittedResponse: submitted.response,
       responseSource: submitted.source,
+      // With nothing recorded: "waiting" for the teacher, or "declined", when an answer arrived late.
+      lateAnswer: attempted || outcome === OUTCOME.EXCUSED ? null : lateAnswersByIndex[index] || null,
       outcome,
       credit,
       // Which parts were right. Not when a teacher changed the grade (the
@@ -544,12 +547,52 @@ const latestAudienceFinalCloseAt = async ({ db, assignment, assignmentId, deps }
 const LATE_PASS_CHOICE = Object.freeze({ ASK: "ask", SEE_SOLUTIONS: "seeSolutions" });
 const LATE_PASS_CHOICE_REFUSAL = "A Late Pass can still reopen this assignment. Seeing the solutions would end that. Reload this page to choose.";
 
-async function latePassChoiceBeforeSolutions({ db, gradeRef, studentId, assignmentId, assignment, data, latePassCheck }) {
-  if (typeof latePassCheck !== "function") return null;
-  const asked = clean(data?.latePass, 20);
-  if (asked === LATE_PASS_CHOICE.SEE_SOLUTIONS) return null;
+/*
+ * AND WHILE AN ANSWER THAT ARRIVED LATE WAITS FOR THE TEACHER (owner,
+ * 2026-12-24). It can still count, but the student may have others on another
+ * device: one that arrives after the solutions were seen does not. So the page
+ * asks first here too (`lateAnswersWaiting`, with no solutions), with or
+ * without a pass. `data.lateAnswers === 'ask'` is a page that can; one from
+ * before this is refused in words.
+ *
+ * An answer still on its way cannot be asked about: the server learns of it
+ * only when it arrives.
+ */
+const LATE_ANSWERS_CHOICE_REFUSAL = "Some of your answers arrived after this assignment closed, and your teacher has not decided yet. Reload this page to choose if you want to look at the solutions now.";
+
+/** The student's answers that arrived late on one assignment: how many wait, and by question what became of them. */
+async function lateAnswersOn({ db, studentId, assignmentId }) {
+  const { LATE_ARRIVAL_DECLINED_REASON, LATE_ARRIVAL_REASON, receiptIsHeld } = await import("../shared/lateArrivals.mjs");
+  const { docs } = await db.collection("studentSubmissionReceipts")
+    .where("studentId", "==", studentId).where("assignmentId", "==", assignmentId)
+    .where("reason", "in", [LATE_ARRIVAL_REASON, LATE_ARRIVAL_DECLINED_REASON])
+    .select("questionIndex", "disposition", "reason")
+    .get();
+  const receipts = docs.map((entry) => entry.data() || {});
+  const held = receipts.filter(receiptIsHeld);
+  return {
+    waiting: held.length,
+    byIndex: Object.fromEntries([
+      ...receipts.filter((receipt) => receipt.reason === LATE_ARRIVAL_DECLINED_REASON).map((receipt) => [receipt.questionIndex, "declined"]),
+      ...held.map((receipt) => [receipt.questionIndex, "waiting"]),
+    ]),
+  };
+}
+
+async function choiceBeforeSolutions({ gradeRef, assignmentId, assignment, data, waiting, ...rest }) {
+  if (clean(data?.latePass, 20) === LATE_PASS_CHOICE.SEE_SOLUTIONS) return null;
   const opened = await gradeRef.collection(REVIEW_MY_WORK_OPENS_COLLECTION).doc(assignmentId).get();
   if (opened?.exists) return null;
+  const pass = await latePassChoiceBeforeSolutions({ assignmentId, assignment, data, ...rest });
+  if (!waiting) return pass;
+  if (pass) return { ...pass, lateAnswersWaiting: waiting };
+  if (clean(data?.lateAnswers, 20) !== LATE_PASS_CHOICE.ASK) throw new HttpsError("failed-precondition", LATE_ANSWERS_CHOICE_REFUSAL);
+  return { assignmentId: String(assignmentId), title: clean(assignment?.title, 200) || null, lateAnswersWaiting: waiting };
+}
+
+async function latePassChoiceBeforeSolutions({ db, studentId, assignmentId, assignment, data, latePassCheck }) {
+  if (typeof latePassCheck !== "function") return null;
+  const asked = clean(data?.latePass, 20);
   let answer = null;
   let failed = false;
   try {
@@ -707,8 +750,15 @@ async function loadMyReviewWorkHandler({ db, auth, data, now = Date.now(), lateP
   }
 
   // Every gate above has passed: the solutions would be shown now. First the
-  // student's choice, when a Late Pass could still reopen this work.
-  const choice = await latePassChoiceBeforeSolutions({ db, gradeRef, studentId, assignmentId, assignment, data, latePassCheck });
+  // student's choice, when a Late Pass could still reopen this work or an
+  // answer waits for the teacher. Unread, nothing is shown: a retry can tell.
+  let lateAnswers;
+  try {
+    lateAnswers = await lateAnswersOn({ db, studentId, assignmentId });
+  } catch {
+    throw new HttpsError("failed-precondition", "Your answers and solutions cannot be shown right now. Try again later.", { retry: true });
+  }
+  const choice = await choiceBeforeSolutions({ db, gradeRef, studentId, assignmentId, assignment, data, latePassCheck, waiting: lateAnswers.waiting });
   if (choice) return choice;
 
   const resolvedOverride = deps.overrides.resolveStudentOverride({ assignment, studentId, privateOverride });
@@ -768,7 +818,7 @@ async function loadMyReviewWorkHandler({ db, auth, data, now = Date.now(), lateP
   }
 
   return projectReviewMyWork({
-    assignment, assignmentId, studentId, classId, gradeData, evidenceByIndex, audits, omitted, excused, withholdWarmup, deps,
+    assignment, assignmentId, studentId, classId, gradeData, evidenceByIndex, audits, omitted, excused, withholdWarmup, lateAnswersByIndex: lateAnswers.byIndex, deps,
   });
 }
 
@@ -777,6 +827,7 @@ module.exports = {
   REVIEW_MY_WORK_OPENS_COLLECTION,
   LATE_PASS_CHOICE,
   LATE_PASS_CHOICE_REFUSAL,
+  LATE_ANSWERS_CHOICE_REFUSAL,
   OUTCOME,
   PART_VERDICT,
   SOLUTION_SOURCE,

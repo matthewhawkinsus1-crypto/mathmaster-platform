@@ -41,7 +41,8 @@
  */
 
 const crypto = require("crypto");
-const { eachDocument } = require("./studentOwnWorkErasure");
+const { readOnce } = require("./dryRunWrites");
+const { eachDocument, rewriteForEach } = require("./studentOwnWorkErasure");
 const { holdsWhole } = require("./studentKeptRecords");
 const { canonicalNumber, isTheirId, isTheirNumber, namesStudent, whoIs } = require("./studentWho");
 const { eraseStudentsFromLiveChallenges, anonymousLiveChallengeRow, DELETED_STUDENT_LABEL } = require("./studentLiveChallengeErasure");
@@ -95,30 +96,6 @@ function wordsFor(student, id, who) {
     numberTraces: new Set([number].filter((value) => /^\d+$/.test(value))),
     idsOfOthers: [...who.roster].filter((other) => !who.own.has(other)).map((other) => other.toLowerCase()).filter((other) => traces.some((trace) => other.includes(trace))),
   };
-}
-
-/**
- * One transaction that applies each listed student's change to a document in turn
- * (each change replaces whole top-level fields, so they compose) and gives the
- * students it changed: one write for the document, whoever is in it.
- */
-async function rewriteForEach(db, ref, students, change) {
-  return db.runTransaction(async (transaction) => {
-    const snapshot = await transaction.get(ref);
-    if (!snapshot.exists) return [];
-    let data = snapshot.data() || {};
-    const patch = {};
-    const changed = [];
-    for (const student of students) {
-      const part = change(data, student);
-      if (!part) continue;
-      Object.assign(patch, part);
-      data = { ...data, ...part };
-      changed.push(student);
-    }
-    if (changed.length) transaction.update(ref, patch);
-    return changed;
-  });
 }
 
 /** Reads a whole collection once and rewrites each document for the students named in it. */
@@ -265,7 +242,7 @@ async function removeFromTeamsSyncClasses({ db, students, FieldPath, FieldValue,
 
     for (const [copyName, field] of Object.entries(TEAMS_COPIES)) {
       // eslint-disable-next-line no-await-in-loop
-      const copies = await document.ref.collection(copyName).get();
+      const copies = await readOnce(`${document.ref.path}/${copyName}`, () => document.ref.collection(copyName).get());
       for (const copy of copies.docs) {
         const text = copy.data()?.[field];
         if (typeof text !== "string") continue;
@@ -378,7 +355,7 @@ async function unlinkFromReconcileRuns({ db, students }) {
 async function unlinkFromCombinedAccounts({ db, students }) {
   const byId = new Map(students.map((student) => [student.id, student]));
   // Read whole, once: grades is queried only by the fields that must stay indexed (tests/platform/gradesIndexExemptions.test.mjs).
-  for (const account of (await db.collection("grades").select("mergedInto").get()).docs) {
+  for (const account of (await readOnce("grades mergedInto", () => db.collection("grades").select("mergedInto").get())).docs) {
     const student = byId.get(String(account.data()?.mergedInto ?? "").trim());
     if (!student) continue;
     // eslint-disable-next-line no-await-in-loop

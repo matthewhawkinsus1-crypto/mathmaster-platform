@@ -66,7 +66,7 @@ question, and the next item under an unkeyed engine, at both sizes).
 
 ### Polish
 
-- **One live region per result.** The tries strip, the Correct watermark (now `aria-hidden`), the closed verdict chip and
+- **One live region per result.** The tries strip, the closed verdict chip and
   the section completion card are no longer live regions; "<Section> complete." is said inside the result's own region
   (outcome, closed card or held-feedback note). Batch 1's tool outcome slot is untouched. Proof: `submitAndFinish`
   (rendered: one `role="status"` on a final miss), `submitAndFinishJourneys` (one non-empty region in the real App).

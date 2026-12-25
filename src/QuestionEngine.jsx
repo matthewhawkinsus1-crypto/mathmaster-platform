@@ -385,7 +385,6 @@ function QuestionEngineBody({
   showStandardBadge = true,
   onNextQuestion = null,
   nextQuestionLabel = '',
-  nextQuestionSectionLabel = '',
   sectionComplete = false,
   sectionLabel = '',
   sectionQuestionCount = 0,
@@ -749,6 +748,7 @@ function QuestionEngineBody({
   }, [sectionComplete]);
   const [scratchpadDataUrl, setScratchpadDataUrl] = useState('');
   const [scratchpadPages, setScratchpadPages] = useState(null);
+  const scratchpadSavedForRef = useRef(undefined);
   const [unchangedConfirmOpen, setUnchangedConfirmOpen] = useState(false);
   // The "values have not changed" confirm: named by its heading, opens on
   // Go Back (the safe choice), Escape = Go Back, focus returns to Submit.
@@ -1017,6 +1017,8 @@ function QuestionEngineBody({
   // attempts left. A teacher DOL grant raises the effective maximum, so the
   // same preserved record becomes editable again without deleting its history.
   const isExpired = remainingAttempts <= 0 && (record.status === 'expired' || feedback?.expired);
+  // A right answer the student has come back to: nothing on this visit says it was right.
+  const cameBackRight = isCorrect && !feedback;
   const locked = Boolean(isCorrect || isExpired || assignmentLocked);
   // TEACHER SIGNALS. Facts for the teacher's "worth a conversation", raised
   // beside the attempt and never inside it (useAttemptSignals.js).
@@ -2129,7 +2131,11 @@ function QuestionEngineBody({
     if (scratchpadLoading) return;
     setScratchpadLoading(true);
     try {
-      const saved = await onLoadScratchpad?.();
+      // My Math Path and Corrections keep no pages of their own: what was saved
+      // here for this question is what opens again. The draft key names it: the
+      // same question dealt again is another one, with a clean page.
+      const saved = await onLoadScratchpad?.()
+        || (scratchpadSavedForRef.current === draftKey ? { pages: scratchpadPages } : null);
       setScratchpadDataUrl(saved?.dataUrl || '');
       // A record saved before pages existed carries only dataUrl, and the
       // overlay falls back to it. Nothing already saved needs migrating.
@@ -2149,6 +2155,7 @@ function QuestionEngineBody({
     await onSaveScratchpad?.(list, metadata);
     // Work on the scratchpad is work the teacher can open.
     if (list.length) attemptSignals.noteToolWork();
+    scratchpadSavedForRef.current = draftKey;
     setScratchpadPages(list);
     setScratchpadDataUrl(list[0] || '');
   };
@@ -3646,8 +3653,8 @@ function QuestionEngineBody({
    * could be reached (the outcome sat at y=869 of an 844px screen, the worked
    * solution at y=1244); on a Chromebook it landed under the sticky action
    * bar. It renders inside the work area now, which scrolls on a phone, beside
-   * the tool rather than over it (the Correct watermark and the back-up step
-   * still cover only the tool). The element carrying the result is brought
+   * the tool rather than over it (the back-up step still covers only the
+   * tool). Nothing is drawn over the answer a student got right. The element carrying the result is brought
    * into view once per submit (attemptResultsReveal.js).
    */
   const previousMissHintOffered = Boolean(previousMiss && hintOfferedAfterMiss({ attemptNumber: Number(previousMiss.attempt) || record.attemptCount, hintsAvailable: hintState.canRevealNext, open: !locked }));
@@ -3767,8 +3774,8 @@ function QuestionEngineBody({
           messages, and the big "Next Question" card came before the worked
           solution, so Enter skipped the one thing a closed question still
           teaches. Now: the verdict once, what the student wrote, the worked
-          solution, a new problem where that is allowed — and only then the way
-          on (the card below, and Next in the action bar). A neutral panel, not
+          solution, a new problem where that is allowed. The way on is Next in the
+          action bar. A neutral panel, not
           a red box: the solution is to be read. A CLOSED QUESTION STAYS A
           QUESTION: the review renders from the question's data, outside the
           module's boundary (QuestionSupplementBoundary.jsx). */}
@@ -3843,50 +3850,11 @@ function QuestionEngineBody({
         </section>
       )}
 
-      {/* While outcome feedback is held (a quiz or test before the teacher
-          releases it), the bar says the question is closed either way: its
-          words must not carry the verdict the rest of the screen withholds. */}
-      {locked && !sectionComplete && typeof onNextQuestion === 'function' && (
-        <div role="navigation" aria-label="Continue to the next question" style={{ margin: '16px auto 6px', maxWidth: '700px', position: 'relative', zIndex: 50 }}>
-          <button
-            type="button"
-            onClick={onNextQuestion}
-            aria-keyshortcuts="Enter"
-            className="mathmaster-success-next-question"
-            style={{
-              width: '100%',
-              minHeight: '72px',
-              padding: '14px 18px',
-              border: '3px solid #0b57d0',
-              borderRadius: '14px',
-              background: '#1a73e8',
-              color: '#fff',
-              cursor: 'pointer',
-              boxShadow: '0 8px 22px rgba(26,115,232,0.30)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '16px',
-              textAlign: 'left',
-            }}
-          >
-            <span>
-              <span style={{ display: 'block', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 950, letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.88 }}>{isCorrect && !terminalFeedbackHidden ? 'You got it — keep going' : 'This question is closed — keep going'}</span>
-              <span style={{ display: 'block', marginTop: '3px', fontSize: 'calc(21 * var(--mm-px))', fontWeight: 950 }}>Next Question</span>
-              {(nextQuestionLabel || nextQuestionSectionLabel) && (
-                <span style={{ display: 'block', marginTop: '2px', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 750, opacity: 0.92 }}>
-                  {nextQuestionSectionLabel ? `${nextQuestionSectionLabel} · ` : ''}{nextQuestionLabel}
-                </span>
-              )}
-              <span style={{ display: 'block', marginTop: '5px', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, opacity: 0.9 }}>{ENTER_TO_CONTINUE_HINT}</span>
-            </span>
-            <span aria-hidden="true" style={{ width: '44px', height: '44px', flex: '0 0 44px', display: 'grid', placeItems: 'center', borderRadius: '999px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontSize: 'calc(30 * var(--mm-px))', lineHeight: 1, fontWeight: 950 }}>→</span>
-          </button>
-        </div>
-      )}
+      {/* ONE WAY ON (polish walk, row 415): Next question is the action bar's
+          button, where Submit was. No card repeats it here. */}
 
       {/* NOTHING WORKABLE AHEAD, A QUESTION SKIPPED (RUN-12): the way back to
-          it, where the Next card would be. */}
+          it, and why. */}
       {locked && closedQuestionWayOn?.kind === 'back' && (
         <div role="navigation" aria-label="Go back to a question you skipped" style={{ margin: '16px auto 6px', maxWidth: '700px', position: 'relative', zIndex: 50 }}>
           <button
@@ -4070,8 +4038,10 @@ function QuestionEngineBody({
             (--mm-work-view-opener-space, published by EnlargeableFigure) and
             the row is at least as tall as the opener's bottom edge, so nothing
             below it starts under the button either. Still shown only once the
-            question is closed and outcome feedback is allowed. */}
-        {isExpired && showOutcomeFeedback && (
+            question is closed and outcome feedback is allowed. A right answer
+            has it once the student comes back: just after the answer, the
+            outcome below says "Correct!" itself. */}
+        {(isExpired || cameBackRight) && showOutcomeFeedback && (
           <div
             className="mathmaster-closed-verdict-row"
             style={{
@@ -4096,9 +4066,10 @@ function QuestionEngineBody({
                 color: expiredAlmost ? 'var(--mm-warning-text)' : 'var(--mm-error-text)',
                 fontWeight: 900,
                 boxShadow: '0 3px 10px rgba(0,0,0,0.12)',
+                ...(cameBackRight ? { borderColor: 'var(--mm-success-border)', background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' } : {}),
               }}
             >
-              {expiredAlmost ? 'Almost' : 'Incorrect'}{reviewAvailable && feedbackOpen ? ' — review below' : ''}
+              {cameBackRight ? 'Correct' : <>{expiredAlmost ? 'Almost' : 'Incorrect'}{reviewAvailable && feedbackOpen ? ' — review below' : ''}</>}
             </div>
           </div>
         )}
@@ -4158,7 +4129,7 @@ function QuestionEngineBody({
               continue). Finished work is read-only instead (AX01): the guard
               bound here stops the keys, a screen reader's click and the
               pastes that pointer-events, which only stops the mouse, cannot. */}
-          <div aria-disabled={workAreaClosed ? 'true' : undefined} inert={workAreaInert ? true : undefined} data-work-read-only={workAreaReadOnly ? 'true' : undefined} ref={bindReadOnlyWorkArea} onPasteCapture={attemptSignals.onPasteCapture} style={{ pointerEvents: workAreaClosed ? 'none' : 'auto', opacity: moduleFailed ? 1 : locked ? 0.72 : scaffoldRequired || contextScaffoldRequired || pausedByAnotherTab ? 0.5 : 1 }}>
+          <div aria-disabled={workAreaClosed ? 'true' : undefined} inert={workAreaInert ? true : undefined} data-work-read-only={workAreaReadOnly ? 'true' : undefined} data-work-closed={assignmentLocked && !isCorrect ? 'true' : undefined} ref={bindReadOnlyWorkArea} onPasteCapture={attemptSignals.onPasteCapture} style={{ pointerEvents: workAreaClosed ? 'none' : 'auto', opacity: moduleFailed ? 1 : locked ? 0.72 : scaffoldRequired || contextScaffoldRequired || pausedByAnotherTab ? 0.5 : 1 }}>
             <QuestionModuleBoundary
               key={moduleBoundaryKey}
               questionType={processedQuestion?.type}
@@ -4220,20 +4191,6 @@ function QuestionEngineBody({
           </section>
         )}
 
-        {isCorrect && showOutcomeFeedback && !isToolQuestion && (
-          // The watermark only: "Correct!" is said once, by the outcome. It is
-          // drawn over a form of answers, never over a math tool: on the
-          // Transformations Lab it covered the whole grid the student had just
-          // plotted (a 340 x 882 px wash at 390 wide, FB16), and the tool says
-          // "Correct" in its own pill beside the grid.
-          <div aria-hidden="true" data-correct-watermark="" style={{ position: 'absolute', inset: 0, zIndex: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none', background: 'rgba(230,244,234,0.10)' }}>
-            <div style={{ transform: 'rotate(-8deg)', textAlign: 'center', color: 'rgba(24,128,56,0.16)', textShadow: '0 2px 18px rgba(24,128,56,0.12)' }}>
-              <div style={{ fontSize: 'clamp(calc(120 * var(--mm-px)), calc(24vw * var(--mm-text-scale, 1)), calc(250 * var(--mm-px)))', fontWeight: 900, lineHeight: 0.72 }}>✓</div>
-              <div style={{ fontSize: 'clamp(calc(42 * var(--mm-px)), calc(8vw * var(--mm-text-scale, 1)), calc(92 * var(--mm-px)))', fontWeight: 900, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Correct</div>
-            </div>
-          </div>
-        )}
-
       </div>
       {attemptResults}
       </EnlargeableFigure>
@@ -4282,11 +4239,9 @@ function QuestionEngineBody({
         </button>
         </>
         ) : barContinueAction ? (
-        // THE NEXT STEP GOES WHERE SUBMIT WAS. The large continuation card is
-        // rendered after the question container, which on a phone is a fixed
-        // 100dvh box with overflow hidden: after a correct answer "Next
-        // Question" sat at y=939 of an 844px screen, clipped and unreachable
-        // (live QA round 2). On desktop it sat ~100px below the fold.
+        // THE NEXT STEP GOES WHERE SUBMIT WAS, always on screen: a card after
+        // the question sat below a phone's screen, out of reach (live QA round
+        // 2), and repeated this button everywhere else (polish walk, row 415).
         <button
           ref={continueButtonRef}
           type="button"
@@ -4294,6 +4249,7 @@ function QuestionEngineBody({
           data-way-on={barContinueAction.kind}
           onClick={barContinueAction.onClick}
           aria-label={barContinueAction.label}
+          aria-keyshortcuts="Enter"
           style={{ minHeight: '44px', padding: '12px 20px', fontSize: 'calc(16 * var(--mm-px))', fontWeight: 'bold', border: 'none', borderRadius: '8px', background: '#1a73e8', color: 'white', cursor: 'pointer', boxShadow: '0 4px 6px rgba(26, 115, 232, 0.2)', whiteSpace: 'nowrap' }}
         >
           {barContinueAction.kind === 'back'

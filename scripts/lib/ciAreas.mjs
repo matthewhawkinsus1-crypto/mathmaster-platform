@@ -47,6 +47,7 @@ export const DRIVER_LESSONS = [
   'teacher-import-jsons/algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json',
   'teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review.json',
   'teacher-import-jsons/algebra1-module2-topic2/**',
+  'teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json',
   'teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing.json',
   'teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json',
   'teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json',
@@ -72,6 +73,8 @@ export const CI_AREAS = {
     'src/**',
     'index.html',
     'tests/browser/accessibility*',
+    // The accessibility fixes' cases, one file for each group (accessibilityFixes.mjs runs them).
+    'tests/browser/accessibilityFixes/**',
     // The November teacher screens' sweep (docs/audits/2026-11-28-teacher-screens-a11y.md).
     'tests/browser/teacherScreensA11ySweep*',
     'tests/browser/mathSpeech*',
@@ -485,6 +488,7 @@ export const CI_AREAS = {
     'tests/browser/showTheStep*',
     'tests/browser/readAloudTranslate*',
     'tests/browser/reviewMyWork*',
+    'tests/browser/scratchpadKept*',
     // The accommodation review's QA journey, run after its emulator test.
     'tests/browser/accommodationReviewQa*',
     // The Question Editor's own checks, and the assignments they build in node.

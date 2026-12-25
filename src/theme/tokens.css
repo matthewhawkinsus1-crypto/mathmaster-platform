@@ -133,6 +133,13 @@
   --mm-tap: 44px;
 }
 
+/* Paper is light whatever the screen is. The theme scripts also set
+   color-scheme on <html> itself, so a button or box with no colour of its own
+   printed the browser's white dark-theme text on white. */
+@media print {
+  :root { color-scheme: light !important; }
+}
+
 @media screen {
   :root[data-theme='dark'] {
     color-scheme: dark;

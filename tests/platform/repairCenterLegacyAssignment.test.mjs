@@ -1,12 +1,12 @@
 /*
- * TT24 — "Repair Center / Edit Questions" on a legacy assignment.
+ * TT24 — "Edit Questions" on a legacy assignment.
  *
  * The question editor rebuilds the stored assignment as Assignment V5 while it
  * renders (AssignmentQuestionEditor.jsx). An assignment saved before course and
  * TEKS were recorded on it cannot be rebuilt, and that throw landed in the
  * app's error screen ("Something went wrong on this screen") and took the whole
  * teacher workspace with it. Reproduced in the teacher harness first: the
- * Assignments list, "More actions", "Repair Center / Edit Questions".
+ * Assignments list, "More actions", "Edit Questions".
  *
  * What this holds: the editor is only opened for an assignment that can be
  * rebuilt; for one that cannot, the teacher gets a toast that says why and
@@ -39,10 +39,11 @@ const legacyAssignment = () => ({
 });
 
 test('a legacy assignment with no course cannot be rebuilt as V5, and says why in plain words', () => {
-  assert.throws(
-    () => storedAssignmentToV5(legacyAssignment()),
-    /does not contain enough course\/TEKS information/,
-  );
+  // The sentence itself, because a teacher reads it as it is (the notice below shows error.message). It was "does
+  // not contain enough course/TEKS information to reconstruct Assignment V5 safely", in words only its author knew.
+  assert.throws(() => storedAssignmentToV5(legacyAssignment()), {
+    message: 'This older lesson has no course saved with it, so it cannot be edited, copied or exported here. To change it, bring in the original lesson file again.',
+  });
   // The same record, once it names its course, rebuilds: the guard turns away
   // only what the editor itself could not open.
   const rebuilt = storedAssignmentToV5({ ...legacyAssignment(), courseId: 'algebra1' });
@@ -58,7 +59,7 @@ test('Edit Questions rebuilds the assignment first and opens the editor only if 
   assert.ok(open > guard, 'the editor is opened only after the rebuild succeeded');
   // The failure is a toast and a return: it never reaches the open call.
   const failure = region(handler, 'catch (error) {', '}\n    setQuestionEditorAssignment', 'the failure branch');
-  assert.match(failure, /toastError\(/);
+  assert.match(failure, /toastError\('Could not open the question editor', error\.message\)/, 'the notice shows the sentence above, unchanged');
   assert.match(failure, /return false;/);
   assert.match(handler, /return true;\s*\};\s*$/);
 });

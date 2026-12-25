@@ -1315,7 +1315,7 @@ test('a class move re-authorizes the record for the new teacher and keeps the or
   await fns.setStudentClass.run(rootRequest({ studentId: moved, classId: CLASS_A }));
   const record = await readOverride(moved, CLOSED);
   assert.equal(record.classId, CLASS_A);
-  assert.deepEqual([...record.authorizedTeacherEmails].sort(), [TEACHER_A, TEACHER_B].sort());
+  assert.deepEqual(record.authorizedTeacherEmails, [TEACHER_A], 'the teacher they have now, not the one they left');
   assert.equal(record.originTeacherEmail, TEACHER_B);
 });
 

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 
+import { currentTeacherList } from './authorizationContext.mjs';
 import { acceptStudentNamePart, resolveStudentIdentity, splitStudentDisplayName } from './studentIdentity.mjs';
 
 // Class Points: a classroom participation reward currency, scoped to
@@ -115,11 +116,8 @@ const cleanEmail = (value) => {
   return text || null;
 };
 const uniqueEmails = (values) => [...new Set((values || []).map(cleanEmail).filter(Boolean))].sort();
-const sameEmailList = (left, right) => {
-  const a = uniqueEmails(left);
-  const b = uniqueEmails(right);
-  return a.length === b.length && a.every((value, index) => value === b[index]);
-};
+/** `stored` is exactly this list: the database rules compare letter for letter, so an address in capitals or named twice is put right. */
+const isEmailList = (stored, list) => Array.isArray(stored) && stored.length === list.length && list.every((value) => stored.includes(value));
 
 /**
  * The stable id an account projection lives at.
@@ -393,19 +391,19 @@ export const applyTransaction = (account, transaction) => {
  * had.
  *
  * `originTeacherEmail` is frozen at whoever taught the class when this
- * studentId+classId wallet was first created — mirroring the origin/current
- * split in functions/shared/authorizationContext.mjs — and, per MathMaster's
- * existing historical-authorization policy, is never dropped from
- * `authorizedTeacherEmails` even after the class changes hands.
+ * studentId+classId wallet was first created. It is history and gives nobody
+ * access: the list is the student's current teacher only
+ * (functions/shared/authorizationContext.mjs).
+ *
+ * `studentRecord` is the student's roster row, and it is required: the student
+ * may have left `classRecord`'s class, and an administrator may still undo
+ * something there.
  */
-export const classPointsAuthorizationContext = ({ classRecord = null, existingRecord = null } = {}) => {
+export const classPointsAuthorizationContext = ({ classRecord = null, existingRecord = null, studentRecord = null } = {}) => {
+  if (!studentRecord) throw new TypeError("classPointsAuthorizationContext needs the student's roster row (studentRecord).");
   const currentTeacher = cleanEmail(classRecord?.teacherOfRecord);
   const originTeacherEmail = cleanEmail(existingRecord?.originTeacherEmail) || currentTeacher;
-  const authorizedTeacherEmails = uniqueEmails([
-    ...(Array.isArray(existingRecord?.authorizedTeacherEmails) ? existingRecord.authorizedTeacherEmails : []),
-    originTeacherEmail,
-    currentTeacher,
-  ]);
+  const authorizedTeacherEmails = currentTeacherList({ student: studentRecord, classRecord });
   return { originTeacherEmail, authorizedTeacherEmails };
 };
 
@@ -414,19 +412,22 @@ export const classPointsAuthorizationContext = ({ classRecord = null, existingRe
  * class's teacher of record changes, or `null` when nothing should change.
  *
  * Class Points are scoped to studentId + classId and must never migrate
- * between classes: a record belonging to a DIFFERENT class than
- * `classRecord` (e.g. a wallet the student earned before moving classes) is
- * left completely untouched, never re-pointed at the student's new class.
- * Only a record for the SAME class gains the new teacher's access, and the
- * classId itself is never part of the returned change.
+ * between classes: neither classId nor a balance is ever part of the returned
+ * change. Who may read the record does follow the student. `classRecord` is
+ * the class they are in now (null for none), and its teacher alone is listed,
+ * on a wallet from an earlier class too.
  */
 export const reauthorizeClassPointsRecord = (record = {}, { classRecord = null } = {}) => {
-  if (!classRecord?.classId) return null;
-  if (String(record?.classId || '') !== String(classRecord.classId)) return null;
+  if (!classRecord?.classId || String(record?.classId || '') !== String(classRecord.classId)) {
+    const authorizedTeacherEmails = currentTeacherList({ classRecord });
+    return isEmailList(record?.authorizedTeacherEmails, authorizedTeacherEmails)
+      ? null : { authorizedTeacherEmails };
+  }
 
-  const context = classPointsAuthorizationContext({ classRecord, existingRecord: record });
+  // The class IS the one they are in now, so that is all of the roster row this needs.
+  const context = classPointsAuthorizationContext({ classRecord, existingRecord: record, studentRecord: { classId: classRecord.classId } });
   const unchanged = cleanEmail(record.originTeacherEmail) === context.originTeacherEmail
-    && sameEmailList(record.authorizedTeacherEmails, context.authorizedTeacherEmails);
+    && isEmailList(record.authorizedTeacherEmails, context.authorizedTeacherEmails);
   if (unchanged) return null;
 
   return context;

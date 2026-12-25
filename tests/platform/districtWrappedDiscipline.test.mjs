@@ -89,6 +89,24 @@ test('disciplineFunctions: the fourteen callables, wrapped, behave exactly as be
   }
 });
 
+test('Send now: a teacher sends for the students they teach now, an administrator for the class; the schedule for everyone', async () => {
+  const asked = [];
+  const spec = { ...DISCIPLINE, modules: undefined, load: { standIns: { './lib/disciplineFormBatch': (real) => ({ ...real, submitDisciplineForms: async ({ scope, force }) => { asked.push({ scope, force }); return { submitted: [], unknown: [], failed: [] }; } }) } } };
+  const press = async (caller, data) => {
+    asked.length = 0;
+    const ran = await stateAfter(spec, 'submitDisciplineFormsNow', { data, auth: CALLERS[caller] }, Object.fromEntries(disciplineDb().dump()));
+    assert.ok(ran.outcome.answered, JSON.stringify(ran.outcome.failed));
+    return asked[0];
+  };
+  assert.deepEqual(await press('teacher', { classId: 'c1' }), { force: true, scope: { teacherEmail: TEACHER, taughtBy: TEACHER, classIds: ['c1'] } });
+  assert.deepEqual(await press('teacher', {}), { force: true, scope: { teacherEmail: TEACHER, taughtBy: TEACHER } });
+  assert.deepEqual(await press('root administrator', { classId: 'c1' }), { force: true, scope: { teacherEmail: TEACHER, classIds: ['c1'] } });
+  assert.equal('taughtBy' in (await press('root administrator', {})).scope, false);
+  asked.length = 0;
+  await stateAfter(spec, 'submitDisciplineFormsOnSchedule', { scheduleTime: '2026-12-04T15:00:00.000Z' }, {});
+  assert.deepEqual(asked, [{ scope: undefined, force: undefined }]);
+});
+
 test('disciplineFunctions: the scheduled form submission, wrapped, behaves exactly as before', async () => {
   const name = 'submitDisciplineFormsOnSchedule';
   const outcomes = [];

@@ -1,0 +1,12 @@
+[
+{"key":"067acf000ff92f14","at":"+294","box":"a","what":"a class reward request is closed by the student's teacher now, or the administrator; the refund goes to the account it was paid from (tests/integration/studentsTaughtNow.test.mjs)"},
+{"key":"1a035c0a56e4908f","at":"+382","box":"a","what":"a student's class reward requests, from any class, name their teacher now (tests/platform/classRewardLifecycle.test.mjs)"},
+{"key":"1dff446c671b311d","at":"+249","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
+{"key":"272159d9d94115b1","at":"+330","box":"a","what":"a class reward request is closed by the student's teacher now, or the administrator; the refund goes to the account it was paid from (tests/integration/studentsTaughtNow.test.mjs)"},
+{"key":"5b81320bd8fd6042","at":"+370","box":"a","what":"a student's class reward requests, from any class, name their teacher now (tests/platform/classRewardLifecycle.test.mjs)"},
+{"key":"636b48b115be9467","at":"+383,6","box":"c","what":"says that a reward request's list is the student's teacher now"},
+{"key":"7041320b3d96b2c3","at":"+104,20","box":"a","what":"a class reward request is closed by the student's teacher now, or the administrator; the refund goes to the account it was paid from (tests/integration/studentsTaughtNow.test.mjs)"},
+{"key":"754399285fb77fb1","at":"+32","box":"a","what":"a class reward request is closed by the student's teacher now, or the administrator; the refund goes to the account it was paid from (tests/integration/studentsTaughtNow.test.mjs)"},
+{"key":"8ca77fee19ef3d6a","at":"+373,0","box":"a","what":"a student's class reward requests, from any class, name their teacher now (tests/platform/classRewardLifecycle.test.mjs)"},
+{"key":"92126b505ea2bda7","at":"+331,4","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. A refund is read by the teacher the student has when it is paid. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
+]

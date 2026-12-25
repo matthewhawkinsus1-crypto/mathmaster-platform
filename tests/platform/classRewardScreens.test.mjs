@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { assertCapability, componentSource, executableSource, region } from './helpers/sourceContract.mjs';
+import { requestClassNote, requestsForClass } from '../../src/platform/rewards/classRewardsModel.js';
 
 // The class reward screens are wired to their logic. Node cannot render .jsx,
 // so these read the components as source (docs/handoffs/
@@ -119,14 +120,28 @@ test('the requests panel: a decline needs a reason before it is sent; actions ar
   assertCapability(panel, [/Decline and return \$\{request\.cost\} points/], 'the decline button says the points go back');
 });
 
-test('the client queries match the rules: own requests by student+class; teacher by authorized email+class+pending', () => {
+test('the client queries match the rules: own requests by student+class; teacher by authorized email+pending, whatever class it was made in', () => {
   const own = region(client, 'export const subscribeToStudentClassRewardRequests', '\n};', 'student query');
   assert.match(own, /where\('studentId', '==', student\), where\('classId', '==', cls\)/);
   const teacher = region(client, 'export const subscribeToPendingClassRewardRequests', '\n};', 'teacher query');
   assert.match(teacher, /where\('authorizedTeacherEmails', 'array-contains', email\)/);
-  assert.match(teacher, /where\('classId', '==', cls\)/);
+  // A student who changed class keeps a request made in the earlier one, and
+  // their teacher now must see it.
+  assert.doesNotMatch(teacher, /where\('classId'/);
   assert.match(teacher, /where\('status', '==', 'pending'\)/);
   // A missing identity opens nothing at all, never a broad query.
   assert.match(own, /if \(!db \|\| !student \|\| !cls\)/);
-  assert.match(teacher, /if \(!db \|\| !cls \|\| !email\)/);
+  assert.match(teacher, /if \(!db \|\| !email\)/);
+});
+
+test('a class\'s panel shows its students\' requests from any class, and says which class an earlier one came from', () => {
+  const made = (requestDocId, studentId, classId) => ({ requestDocId, studentId, classId, status: 'pending' });
+  const requests = [made('here', 's1', 'now'), made('earlier', 's1', 'old'), made('elsewhere', 's9', 'other'), made('not-loaded', 's2', 'now')];
+  const shown = requestsForClass(requests, { classId: 'now', studentNames: { s1: 'Ada' } });
+  assert.deepEqual(shown.map((entry) => entry.requestDocId), ['here', 'earlier', 'not-loaded'], 'another class\'s student is not here');
+  assert.equal(requestClassNote(requests[0], { classId: 'now' }), '');
+  assert.equal(requestClassNote(requests[1], { classId: 'now', classNames: { old: 'Algebra 1, Period 2' } }), 'From Algebra 1, Period 2');
+  assert.equal(requestClassNote(requests[1], { classId: 'now' }), 'From an earlier class', 'before the name is read');
+  assert.match(panel, /requestsForClass\(requests, \{ classId, studentNames \}\)/);
+  assert.match(panel, /classNote=\{requestClassNote\(request, \{ classId, classNames \}\)\}/);
 });

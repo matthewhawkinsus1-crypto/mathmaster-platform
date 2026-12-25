@@ -289,7 +289,7 @@ test('App wires the save line: the model it imports, an answer marked as sent on
   // unsaved-work notice: draftSaveFailureNotice.test.mjs).
   assert.match(region(app, 'const studentSaveLineShown = ', ';\n', 'when the line shows'), /^const studentSaveLineShown = studentPersistenceStatus !== 'idle'/);
   const saveLine = region(workspace, '{!preview && studentSaveLineShown && (', '</p>', 'the save line');
-  assert.match(saveLine, /\{studentSaveLine\s*\? studentSaveLine\s*: studentPersistenceStatus === 'rejected'/);
+  assert.match(saveLine, /\{studentSaveLine\s*\? \(currentSectionClosed \? saveLineWhenClosed\(studentSaveLine\) : studentSaveLine\)\s*: studentPersistenceStatus === 'rejected'/);
   assert.doesNotMatch(saveLine, /Recorded by MathMaster|Syncing ·/);
   // A routine save is not a second announcement of the result: the shown line
   // is not a live region; one always-mounted region says only what needs the
@@ -384,21 +384,34 @@ test('nothing ahead and a question skipped: the bar and a card offer the way bac
   assert.match(text, /class="mathmaster-bar-continue" data-way-on="back" aria-label="Go back to Practice Q1 \(not answered\)"/);
   assert.match(text, /<span class="mathmaster-action-label-short">Go back<\/span>/, 'the phone\'s short words: the start of its name (label in name)');
   assert.match(text, /class="mathmaster-go-back-question"[\s\S]*?Go back to Practice Q1 \(not answered\)[\s\S]*?Shortcut: press Enter again to continue\./);
-  // With a Next, no way back is offered.
+  // With a Next, no way back is offered, and Next is one button (polish walk, row 415).
   const withNext = await renderEngine({ role: 'practice', record: { status: 'correct', attemptCount: 1 }, props: { ...closedProps, onNextQuestion: () => {}, onGoBackToQuestion: () => {}, goBackLabel: label } });
   assert.doesNotMatch(withNext.html, /mathmaster-go-back-question|data-way-on="back"/);
+  const goingOn = decode(withNext.html).split('<button').slice(1).map((button) => button.split('</button>')[0]).filter((button) => /next question/i.test(button));
+  assert.equal(goingOn.length, 1, 'one way on');
+  assert.match(goingOn[0], /class="mathmaster-bar-continue"/);
 });
 
 /* ---------------------------------------------- live regions, Enter, focus */
 
-test('one live region per result: the strip, the watermark and the closed chip are not regions', async () => {
+test('one live region per result: the strip and the closed chip are not regions', async () => {
   const closed = await renderEngine({ role: 'classwork', record: { status: 'expired', attemptCount: 3, totalAttempts: 3 }, props: { ...closedProps, onNextQuestion: () => {} } });
   assert.equal((closed.html.match(/role="status"/g) || []).length, 1, 'a final miss: the closed card says it once');
   assert.match(closed.html, /data-closed-question-card=""[^>]*>[\s\S]{0,80}<div role="status"/);
   assert.match(closed.html, /class="mathmaster-closed-verdict"/, 'the chip is still shown');
   const correct = await renderEngine({ role: 'classwork', record: { status: 'correct', attemptCount: 1 }, props: { onNextQuestion: () => {} } });
   assert.doesNotMatch(correct.html, /role="status"[^>]*>[^<]*(Question complete|Correct)|aria-label="Correct answer"/);
-  assert.match(correct.html, /aria-hidden="true" data-correct-watermark=""/);
+  // Come back to later, a right answer says "Correct" where a miss says "Incorrect" (Q384). No stamp is drawn
+  // over what the student typed, and the card that said "You got it" is gone (one Next button).
+  const chip = (html) => html.match(/class="mathmaster-closed-verdict"[^>]*>([^<]*)/)?.[1];
+  assert.equal(chip(correct.html), 'Correct');
+  assert.match(chip(closed.html), /^Incorrect/);
+  const held = await renderEngine({ role: 'dol', record: { status: 'correct', attemptCount: 1 }, props: { onNextQuestion: () => {} } });
+  assert.equal(chip(held.html), undefined, 'a result that is held is not told');
+  assert.match(correct.html, /<strong>Question complete<\/strong>/);
+  assert.doesNotMatch(closed.html, /Question complete/);
+  assert.doesNotMatch(correct.html, /You got it|keep going/);
+  assert.doesNotMatch(correct.html, /rotate\(-8deg\)/);
   const engine = code('src/QuestionEngine.jsx');
   // The milestone is said inside the result's own region.
   assert.match(engine, /const sectionMilestoneWords = locked && sectionComplete && \(isCorrect \|\| isExpired\) \? `\$\{sectionLabel \|\| 'Section'\} complete\.` : '';/);
@@ -554,7 +567,7 @@ test('Enter on a closed question goes on only from the page or plain content; ev
     'contenteditable': el('div', { attrs: { contenteditable: 'true' } }),
   };
   for (const [name, target] of Object.entries(kept)) assert.equal(closedQuestionEnterAction(target), 'control', name);
-  for (const className of ['mathmaster-bar-continue', 'mathmaster-success-next-question', 'mathmaster-section-completion-continue', 'mathmaster-go-back-question']) {
+  for (const className of ['mathmaster-bar-continue', 'mathmaster-section-completion-continue', 'mathmaster-go-back-question']) {
     assert.equal(closedQuestionEnterAction(el('button', { className })), 'own', `${className}: its own click goes on, once`);
     assert.equal(closedQuestionEnterAction(el('span', { parent: el('button', { className }) })), 'own');
   }
