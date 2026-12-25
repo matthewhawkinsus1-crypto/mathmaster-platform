@@ -2149,7 +2149,7 @@ Each at five spots on the button, both views, 1366 and 390.
 
 | Patch | sha256 | Tree on `bbd2fce5a9fd` | State |
 |---|---|---|---|
-| GRAPHING-CALCULATOR-NO-ROOM | `11b07af5167e` | `fa2197099a18` | audit three: TAKE here, 15:50 UTC; its browser jobs are running |
+| GRAPHING-CALCULATOR-NO-ROOM | `11b07af5167e` | `fa2197099a18` | audit three: TAKE here, 15:50 UTC; **READY 16:20 UTC:** jobs 3 of 3 pass (`polish-screens` 54 commands, `pass3-secure-screens` 4, `student-runtime-2` 8), own check 129 of 129, rig `ea9fbd901`, no alarm |
 | GRAPHING-CALCULATOR-LINE-IN-SIGHT, on top (P66) | `58f5c0f75980` | `6db98c03d49a` | owner's yes in the lanes lead's chat, 25 December, 16:00 UTC, group 4 (O81); audit three: TAKE here; its jobs are running |
 
 Ledger over the two in one step 0; 699 and 701 related platform tests pass; lint and colours pass.
