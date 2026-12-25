@@ -4,9 +4,9 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On the second joined set `692792e8d1e6`:** contacts and follow-ups `acd0b7073d8a…`, tree `1cc36835faf1` | **CONFIRMED: TAKE**, once its jobs are green. My change is in, as I stated it. Replaces `188b0b0d653d` |
 | **On the second joined set `692792e8d1e6`:** LIVE-CHALLENGE-LOCK-IN-SIGHT, second cut `c18df4f7d70e…`, tree `e6e3a8f5eb00` | **TAKE**, once the owner says yes and the lane's jobs are green. Both things I asked for are done. Replaces `2206bc0e6ad0`. **At 20:55 I wrote "NOT YET, the cut I read before". That was wrong: it is a new cut, and I had not read it** |
 | **The base moved to `692792e8d1e6`** (#1014), test files only | Every patch in the seven rows below that I took still applies unchanged there, and so does the regression patch: my words stand, new trees below. CHOICE-BOX-COUNTS is withdrawn: the integrator made the same change |
-| **On the second joined set `92c7fee40ce2`:** contacts and follow-ups `188b0b0d653d…`, tree `229308d3db45`, new code | **TAKE WITH CHANGES**, one: keep the list in `parentContactCenter.js`, not in a file of its own. As cut it adds 10 bytes to student Home's first load and 3 to teacher Home's; so placed, 0 and −19. The new line itself is right, driven on the real Firestore library and rules |
 | **On the second joined set:** question screen, SET-OF-ELEVEN `7a7205889ec4…`, tree `3170fd420d62` | **CONFIRMED: TAKE**, once its browser jobs are green. Records only. Replaces `eb9784258a54` |
 | **On the second joined set:** question screen, SET-OF-FIFTEEN `9367ddfbaed7…`, tree `bcf661e52dc2`, and ONE-SUBMIT-IN-WORK-VIEW `ed6c5a32388f…`, tree `00e3a669d064`, new code | **TAKE**, once its browser jobs are green and the owner has answered on the four. The new code is right on all 14 kinds of tool it reaches. Replaces `dcc2ee5ef3c2` |
 | **On the second joined set:** survey lane, CHOICE-BOX-COUNTS `1538e344a162…`, tree `aade9c09eedd`, tests only | **TAKE WITH CHANGES**, one: the reason beside each new number. The numbers are right |
@@ -210,6 +210,15 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 **In plain words, for the owner:** in a Live Challenge on a short Chromebook window, may the spacing be tighter, and the question start beside its standard and kind, so that "Lock In Answer" is on the screen with the choices?
 
 **Not run:** the lane's four jobs, other browsers, a round sent to the emulators.
+
+### Contacts and follow-ups, my change in: CONFIRMED
+
+**Covers:** `claude/lane-polish-top-twenty` at `d37df983b`, sha256 `acd0b7073d8a1a189f4cf7e5ce5eb9294c7aae967c05904528c2654ff05703c9`, on `692792e8d1e6`. My tree `1cc36835faf1`, the lane's. Ledger 0.
+
+- The list is at the end of `parentContactCenter.js`, letter for letter; the small file is gone, both imports point there, and its record moved. No other line of code, test or note differs from `188b0b0d653d`.
+- The seven runs on the real Firestore library and rules, again on this tree: the words are kept in 7 of 7, 29 of 29 checks. Near tests 74, 0 fail; the stored copy's own, 23, 0 fail.
+- First load is the lane's figure here, 0, 0, −19; it is what I measured for the same placing on the base before.
+- **Not run:** the lane's jobs.
 
 ## The base moved to `692792e8d1e6`, 25 December, 20:55 UTC
 
