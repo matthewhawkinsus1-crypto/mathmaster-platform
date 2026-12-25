@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| New student view, groups 2 to 4 (files 21 to 47), cut again on the third set's head (places lane at `20ead4e02`) | every sha256 as the lane's README | `1d0c8fcc1c88` (#1015's head) | `5a133237ba62` after 47, and each tree as the README | **TAKE** (46 and 47 audit eight's). One program change since the cut I took: on the new Home a press anywhere on a laptop row opens that row's page, and a button in the row keeps its own press. The new test is red with the row press removed and red with the button check removed. The row check passes in a browser for Home and Assignments. Switched-off build identical to the base (825 files). Ledger 0, lint 0 (hundred-and-twenty-fourth round) |
 | #1015, the third set, three commits more: `e88b05442d71..1d0c8fcc1c88` (asked by the integrator) | WEEKLY-PATH-NAMES-LAST-FIRST `c53d63677975…` (mine); NOT-SENT-YET and PRACTICE-NOT-CHECKED are audit nine's | `e88b05442d71` | `8ef06aa10ad9` (read here) | **TAKE for the joining.** The weekly path commit has the lines I took. NOT-SENT-YET puts `toastInfo` into five control creators; each creator's parameters and its one call in `App.jsx` (and the one test that calls a creator) are in the same order. No record lost in the two joined ledger files. 545 unit test files, 5,743 of 5,743. Ledger 0, lint 0 (hundred-and-twenty-third round) |
 | #1014's new head `a76f6c2ec6d0` (one browser test more) and the third set's new head `e88b05442d71` (asked by the integrator) | n/a | `28507a816231` and `449684382f2a` | `696029594ccb` and `cc4bbafd5d65` (read here) | **TAKE, both.** #1014: 7 lines added to `testInClassJourneys.mjs`; the journey passes here, and with the phone fold taken out of the program three checks are red. Third set: the data map written again (its own check fails on the head before and passes now), and a merge of that same test change that is the automatic merge (hundred-and-twenty-second round) |
 | The third joined set, first part, `claude/pr-third-set-next`: what the joining could have broken (asked by the integrator) | head `449684382f2a` | the second set's head `28507a816231` | `fcad931debb5` (read here) | **TAKE for the joining.** 25 commits in a line, no merge. The Live Challenge part is the lane's newest cut (`d974ab974`), tree `0f468861d190` by my own apply; it differs from what I read only in two browser-test files, and that check passes here. Four test names gone, each replaced. Rules: `heldEvidenceEvents` and `questionRepairs` only, the same in the district draft. A repair does not release a held answer. 630 unit test files: 6,948 of 6,950, the two red also red on the base. Ledger 0, lint 0. One thing for the lanes: a repair empties a record but leaves its evidence, held or not (hundred-and-twenty-first round) |
@@ -7726,6 +7727,37 @@ from the head before 0; lint 0.
 
 **Not checked:** NOT-SENT-YET and PRACTICE-NOT-CHECKED against audit nine's files; first-load bytes of the
 three; a browser; the emulator; a full suite.
+
+## Hundred-and-twenty-fourth round, 25 December: new student view groups 2 to 4 on the third set
+
+Places lane at `20ead4e02`, `slice-patches/landing/`, files 21 to 47 applied in order on `1d0c8fcc1c88`.
+Every sha256 and tree is in the README as I found it; end tree `5a133237ba62`. Ledger from the base 0.
+Lint 0.
+
+**What differs from the cut I took (`211d1858c`), outside the ledger records.** Files 21, 22 and 23 only.
+
+- **File 21, `StudentNextHome.jsx`, two lines.** #1014 took away the button stretched over a list row and
+  made the row open by its own click. The new Home's table row now has that click too: it opens the row's
+  page unless the press is on a button inside the row. The class `svn-button--above` is gone from the
+  action button. A keyboard still has the row's own two buttons.
+- **File 21, `studentNextHome.test.mjs`:** one new test. 13 of 13. With the row's press removed: 1 red.
+  With the button check removed: 1 red.
+- **Files 22 and 23, `newStudentViewScreens.mjs`:** #1014's row check runs for Assignments and for Home,
+  each also with rows placed as Safari does, beside the Home journeys.
+
+**Browser, run here on the tree after 47,** the Screens check: 0 red; the row checks pass for Home and
+Assignments both ways, and so do Home by keyboard and Enter on a row.
+
+**Switched-off build.** Base and the tree after 47, built here with fixed stamps: the same by content, 825
+files, 0 differing. First load within baseline.
+
+**Tests.** The 8 platform test files the group changes: 97 of 97.
+
+**TAKE** for groups 2 to 4 on this base; 46 and 47 are audit eight's.
+
+**Not checked:** the other browser checks on this base (Question, Frame, SecureTest, BarText); the Home
+row check with the click taken out, in a browser (the lane reports it red); files 51 to 92, not asked; a
+full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
