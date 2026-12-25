@@ -30,6 +30,21 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Four from Live Challenge on the second joined set: TAKE all four
+
+On `92c7fee40ce2`. They take the place of the cuts below made for #1013.
+
+| File | sha256 | Tree after it | Verdict |
+| --- | --- | --- | --- |
+| 8, what counts as a harder question for Mastered | `208655baea42` | `510cd99d3760` | TAKE |
+| 9, held Quiz and Test results and the skill record | `67c334803c71` | `1d1f0efbc35a` | TAKE |
+| 11, both on, a test only | `eb9889927008` | `9d86afbcf461` | TAKE |
+| The check on Practice History's list, a test only | `0c561e1223aa` | `40d55aaa1e92` | TAKE |
+
+**Owed:** nothing. The set has since moved to `692792e8d1e6`, eleven test files; the four go on there unchanged and these verdicts stand there. The lane says the owner said yes to file 9's few bytes on Home (Q552).
+
+**Ran:** the ledger from the set, 0 after each; lint, build, first load, 0; 1,340 related unit tests, one red, which is the set's own and is green at `692792e8d1e6`; 8 rules tests; 26 emulator tests. **Not run:** the full suite, polish-screens and question-editor, which are the lane's to end.
+
 ## A teacher's lesson and another teacher's class, six on main `c87620a6588f`: TAKE
 
 End tree `bb10bdd77e41`. Nothing is owed. The detail is with the lane by message.
