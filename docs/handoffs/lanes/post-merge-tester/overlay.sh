@@ -26,11 +26,22 @@ import re, sys
 path = sys.argv[1]
 def both(match):
     ours, theirs = match[1], match[2]
+    # main now has a stand-in of the same name as one of the demo's: the demo's replaces it.
+    if any(re.search(r'\b%s:\s*\(' % key, ours) for key in re.findall(r'^  (\w+):\s*\(', theirs, re.M)):
+        return theirs
     for name in re.findall(r'^export const (\w+)', theirs, re.M):
         ours = re.sub(r'^export const %s\b.*\n' % name, '', ours, flags=re.M)
     open_entry = ours.strip() and not re.search(r'(\},|\}|;)\s*$', ours) and re.search(r'=>\s*\{', ours)
     return ours + ('  },\n' if open_entry else '') + theirs
 text, count = re.subn(r'^<<<<<<< ours\n(.*?)^=======\n(.*?)^>>>>>>> theirs\n', both, open(path).read(), flags=re.S | re.M)
+seen = set()
+def once(match):
+    names = [n.strip() for n in match[1].split(',') if n.strip()]
+    fresh = [n for n in names if n.split()[-1] not in seen]
+    seen.update(n.split()[-1] for n in fresh)
+    if len(fresh) == len(names): return match[0]
+    return 'import { %s } from %s;\n' % (', '.join(fresh), match[2]) if fresh else ''
+text = re.sub(r'^import \{([^}]*)\} from (\S+);\n', once, text, flags=re.M)
 open(path, 'w').write(text)
 sys.exit(0 if count else 1)
 PY
