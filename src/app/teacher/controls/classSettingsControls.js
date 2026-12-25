@@ -10,6 +10,7 @@ import { CLASS_PERIODS, normalizeSchedule, withDayTypeSetAt } from '../../../ass
 import { normalizeStudentProfile } from '../../../studentSupport';
 import { normalizeCourseProfiles } from '../../../platform/rigor/courseProfiles.js';
 import { sharedSettingRef, writeSharedSetting } from '../../../platform/district/districtSettings.js';
+import { refusedInWords } from '../refusedInWords.js';
 
 export function createClassSettingsControls(
   toastError, toastSuccess, setTeacherTab, classesRef, setActiveClass, setHomeNavigationPeriod, setAllStudents,
@@ -35,7 +36,7 @@ export function createClassSettingsControls(
       await fetchTeacherRosterSummaries();
     } catch (error) {
       console.error(error);
-      toastError('Could not change class', error?.message || 'Class membership could not be updated.');
+      toastError('Could not change class', refusedInWords(error));
     }
   };
 
@@ -82,7 +83,7 @@ export function createClassSettingsControls(
       toastSuccess('Course settings saved', 'Honors preflight now follows these class designations.');
     } catch (error) {
       console.error(error);
-      toastError('Could not save course settings', error.message);
+      toastError('Could not save course settings', refusedInWords(error));
     } finally {
       setCourseProfilesSaving(false);
     }

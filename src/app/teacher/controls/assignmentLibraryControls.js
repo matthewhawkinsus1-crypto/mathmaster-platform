@@ -85,7 +85,7 @@ export function createAssignmentLibraryControls(
       await fetchAssignments();
       toastSuccess(archiving ? 'Archived' : 'Unarchived', `“${assignment.title}”`);
     } catch (error) {
-      toastError(`Could not ${archiving ? 'archive' : 'unarchive'} the assignment`, error.message);
+      toastError(`Could not ${archiving ? 'archive' : 'unarchive'} the assignment`, refusedInWords(error));
     }
   };
 
@@ -104,7 +104,7 @@ export function createAssignmentLibraryControls(
       await fetchAssignments();
       toastSuccess(pausing ? 'Paused for students' : 'Visible to students again', `“${assignment.title}”`);
     } catch (error) {
-      toastError(`Could not ${pausing ? 'pause' : 'resume'} the assignment`, error.message);
+      toastError(`Could not ${pausing ? 'pause' : 'resume'} the assignment`, refusedInWords(error));
     }
   };
 
@@ -170,7 +170,7 @@ export function createAssignmentLibraryControls(
         // eslint-disable-next-line no-await-in-loop
         await manageAssignmentLifecycle({ assignmentId, action: shouldArchive ? 'archive' : 'unarchive' });
       } catch (error) {
-        failures.push(`${assignments.find((item) => item.id === assignmentId)?.title || assignmentId}: ${error.message}`);
+        failures.push(`${assignments.find((item) => item.id === assignmentId)?.title || assignmentId}: ${refusedInWords(error)}`);
       }
     }
     await fetchAssignments();
@@ -215,7 +215,7 @@ export function createAssignmentLibraryControls(
       return normalized;
     } catch (error) {
       console.error(error);
-      toastError('Could not save marking periods', error.message);
+      toastError('Could not save marking periods', refusedInWords(error));
       return gradingPeriodSettings;
     } finally {
       setGradingPeriodBusy(false);

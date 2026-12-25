@@ -27,7 +27,7 @@ export function createDolClassControls(
     // Not loaded, nobody was named: nothing is released, and the teacher is told.
     const { loadFeedbackRelease, readReleaseControls } = requireTeacherKit();
     const hold = await loadFeedbackRelease().catch((error) => {
-      toastError('Could not release assessment feedback', error.message);
+      toastError('Could not release assessment feedback', refusedInWords(error));
     });
     if (!hold) return;
     const { describeFeedbackRelease, releaseHoldReport } = hold;
