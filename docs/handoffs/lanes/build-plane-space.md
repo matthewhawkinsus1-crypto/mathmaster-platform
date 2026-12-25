@@ -2,6 +2,10 @@
 
 Lane `claude/lane-build-plane-space`, 22 December 2026. Nothing here is merged or deployed. Every patch ships with the switch `PLANE_SPACE` off.
 
+## Ready on main's tip (25 December)
+
+By the integrator's rule of 25 December the base is main's tip, `bbd2fce5a9fd`. All eight files apply there by plain `git am`, with the same sha256s; the lesson patch is already on main. Trees: `262686120ec8`, `ceab3e91a36d`, `836245d8c1f7`, `ff2a6ba3251b`, `cb1cc25cdbef`, `5fe3840c0d43`, `ecb6587d5f62`, and `4e4dad8a9f4d49432c0b2f520d58a818e1889bca` after patch 8. The switch ledger, measured from main over the whole set in one step, exits 0. The CI job `polish-screens`, run here on the end tree (its 54 browser checks against the teacher harness): 54 pass, 0 fail. No full suite was run on this tree; the last clean full run is the one recorded below, on the tree of 23 December.
+
 ## On the firm base, and inside the new views (24 December)
 
 The integrator's firm base is commit `0ebb7031917e` on `claude/lane-blank-submit` (tree `62ee00308b54`). All eight files apply there by plain `git am` with the same sha256s. The content fixes lane's lesson patch is already in that base, so it is not applied again before patch 7. Trees: `3fbf17e7946e`, `cf29aadc4680`, `da4803bae9bc`, `17135e85e67b`, `3b8255f6c226`, `4b353c20689c`, `5e6ac0d462ad`, and `d674224facc9` after patch 8. The ledger check for the whole branch exits 0. No suite was run there.
