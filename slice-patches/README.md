@@ -1,5 +1,7 @@
 # Answer-checker survey: slice patches
 
+**25 December: the newest state is at the top of `docs/handoffs/lanes/answer-checker-survey.md`.** The owner has said yes to labels (O43), Live Challenge (O53) and similar-problem (O37); the secure Test pair is ready on main `bbd2fce5a9fd`. Where the table below says these wait for his yes, it is overtaken.
+
 ## The queue now, on main `df50a21a8c9c`, 24 December
 
 This table replaces those under it, which are for older mains. Every tree is main with only the files named in that row.

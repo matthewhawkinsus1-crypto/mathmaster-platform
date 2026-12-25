@@ -101,6 +101,16 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-25 16:15 UTC: READY ON MAIN: the secure Test pair, in one pull request.** Base main `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9` (its own CI is queued). End tree `3d30855edb6726222feb9dd4fe64f223f7aba38f`.
+  - `slice-patches/SECURE-TEST-FACTORED-FORM-ACCEPTED.patch` `ddd53469213270466bf09906bbabb8481cb795f3d6fb38364f12f5f6654f0a63`, then `slice-patches/SECURE-TEST-FACTOR-BOX-KEY.after-959.patch` `619a18daa34b6c5bdb8dc1a159d4c050ac4fd81ba1dfef1060f20a301752355f`. Both unchanged.
+  - The owner's yes: Q152 and Q204. Audit two: CONFIRMED, TAKE for both on this base (15:57), once these jobs are green. They are.
+  - Browser, rig `308fa23a5`, 3 jobs asked for, 3 ran, 3 pass, 56 commands, no alarm: `student-teacher-journeys/polish-screens`, `pass3-test-cycle-rich-tools`, `pass3-test-cycle-lifecycle`.
+  - Ledger from main over both in one step 0; `switchLedger.test.mjs` 14 of 14; own tests 26 of 26; tools 2,063 pass; 16 plain checks and lint exit 0. The full platform suite last ran on the pair on main `df50a21a8c9c`; no line of it has changed since. Data only: no server function, rule or index.
+
+- **2026-12-25 16:12 UTC: the owner's answers of 25 December, given in the lanes lead's chat and written on its board.** Labels O43, yes (16:00). Live Challenge O53, yes (16:02). Similar-problem O37, yes (16:02). O10 is not answered. The yes to merge is still asked by number. **Entries below that say these three wait for his yes are overtaken.**
+  - All apply unchanged on `bbd2fce5a9fd`: similar-problem `5b9519c8…`, tree `2cbc8a0b3680`; labels `cbe85810…`, tree `e016432ba183`; Live Challenge `9a361e8b…` on the labels, tree `e39f44be84ac`. End tree of the pair and these three, in that order: `5749415b0323d4cfc6a96acab39d273edcb74f1c`, ledger in one step 0, 89 of 89 near tests. Its final run is under way, and audit two is asked for its word on this base.
+  - Typed words is on main with set A. Its CI file, `f3568bda…`, is not, and still applies; no CI job runs `numberBoxWords.mjs`.
+
 - **2026-12-24 15:08 UTC: the cheap check on the firm base, and a correction: typed words HAS the owner's yes.** Base: commit `0ebb7031917e`, tree `62ee00308b54` (main `0949942742b6` with polish set A).
   - **Correction.** This page and the README have said since 23 December that typed words waits for the owner. It does not. It is row 335 in polish group 8, which he accepted on 23 December at about 05:25 UTC ("Yes to polish 1-5 and 7-9"). The row named this exact file, `6c08c163a3b5`, and said that it narrows his 18 December decision. I read the decisions page for my patches' names and not the polish page it points to.
   - **Typed words is already in the firm base,** file for file: 12 of its 12 files. No cut is needed. Its record reasons there still say "Waits for the owner"; they claim less than the page.
