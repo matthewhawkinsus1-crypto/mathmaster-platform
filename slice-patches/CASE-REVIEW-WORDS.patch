@@ -1,6 +1,6 @@
-From c5a0c7271158d4c333ed45ec7a1c2c51e671f0b5 Mon Sep 17 00:00:00 2001
+From 57ebbf1264c5c675a4adb3358e62e92dd9bf27be Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 23:01:32 +0000
+Date: Fri, 25 Dec 2026 15:36:57 +0000
 Subject: [PATCH 1/2] A case review names its sources without a programmer's
  number
 
@@ -36,10 +36,10 @@ index 000000000..16ff0345f
 +
 +Nothing but the words on the screen changes. Held by `tests/platform/caseReviewWords.test.mjs`.
 diff --git a/src/platform/caseReview/narrativeFacts.js b/src/platform/caseReview/narrativeFacts.js
-index 8c5cb8737..139821541 100644
+index 34dd82449..3deaa01fa 100644
 --- a/src/platform/caseReview/narrativeFacts.js
 +++ b/src/platform/caseReview/narrativeFacts.js
-@@ -129,7 +129,7 @@ export const buildNarrativeFacts = (model) => {
+@@ -137,7 +137,7 @@ export const buildNarrativeFacts = (model) => {
      add('performance.standard-modified', 'performance', 'standardModified', {
        standard: conditions.completedStandard, modified: conditions.completedModified,
        assignmentWord: plural(conditions.completedStandard, 'assignment', 'assignments'), verb: plural(conditions.completedStandard, 'was', 'were'),
@@ -48,7 +48,7 @@ index 8c5cb8737..139821541 100644
    }
  
    // Attempts — grade-level work; Modified work in its own sentence.
-@@ -190,13 +190,13 @@ export const buildNarrativeFacts = (model) => {
+@@ -198,13 +198,13 @@ export const buildNarrativeFacts = (model) => {
    const individualized = assignments.filter((entry) => entry.individualizedDueAtMs);
    if (individualized.length) {
      add('deadline.individualized.count', 'deadlines', 'individualizedDueCount', { count: individualized.length, assignmentWord: plural(individualized.length, 'assignment', 'assignments') }, CASE_PROVENANCE.DERIVED,
@@ -64,7 +64,7 @@ index 8c5cb8737..139821541 100644
      }
      if (entry.attendanceExtension?.finalAtMs) {
        const days = absenceDatesText(entry.attendanceExtension);
-@@ -223,11 +223,11 @@ export const buildNarrativeFacts = (model) => {
+@@ -231,11 +231,11 @@ export const buildNarrativeFacts = (model) => {
    list(support.supports).forEach((entry) => {
      if (entry.uses > 0) {
        add(`supports.used.${entry.supportId}`, 'supports', 'supportUsed', { support: supportLabel(entry.supportId), uses: entry.uses, timesWord: plural(entry.uses, 'time', 'times') }, CASE_PROVENANCE.DIRECT,
@@ -78,7 +78,7 @@ index 8c5cb8737..139821541 100644
      }
      if (entry.configured && entry.automation === 'manual' && entry.staffRecords === 0) {
        add(`supports.no-record.${entry.supportId}`, 'evidence-gaps', 'noStaffRecord', { support: supportLabel(entry.supportId).toLowerCase() }, CASE_PROVENANCE.NOT_RECORDED, []);
-@@ -235,12 +235,12 @@ export const buildNarrativeFacts = (model) => {
+@@ -243,12 +243,12 @@ export const buildNarrativeFacts = (model) => {
    });
    if (support.serviceMinutesRecorded > 0) {
      add('supports.service', 'supports', 'serviceMinutes', { minutes: support.serviceMinutesRecorded }, CASE_PROVENANCE.STAFF,
@@ -93,7 +93,7 @@ index 8c5cb8737..139821541 100644
    }
  
    // Engagement.
-@@ -248,11 +248,11 @@ export const buildNarrativeFacts = (model) => {
+@@ -256,11 +256,11 @@ export const buildNarrativeFacts = (model) => {
    if (completion.activeMinutesServer > 0) {
      const counted = list(model?.completion?.assignments).filter((entry) => entry.time.activeSource === 'ledger').length;
      add('engagement.server-time', 'engagement', 'serverActiveTime', { minutes: completion.activeMinutesServer, count: counted, assignmentWord: plural(counted, 'assignment', 'assignments') }, CASE_PROVENANCE.DIRECT,
@@ -108,7 +108,7 @@ index 8c5cb8737..139821541 100644
    if (completion.practiceModeAssignments > 0) {
      const questions = list(model?.completion?.assignments).reduce((sum, entry) => sum + (entry.practiceMode?.questionsPracticed || 0), 0);
 diff --git a/src/platform/caseReview/studentCaseReview.js b/src/platform/caseReview/studentCaseReview.js
-index 79153c215..2f6f78edc 100644
+index 0742b807d..c84a959ec 100644
 --- a/src/platform/caseReview/studentCaseReview.js
 +++ b/src/platform/caseReview/studentCaseReview.js
 @@ -455,7 +455,7 @@ export const buildStudentCaseReview = ({
@@ -199,46 +199,47 @@ index 000000000..42d974459
 2.43.0
 
 
-From a159dea693df92fbbd49b7acc7c7f2fc57347064 Mon Sep 17 00:00:00 2001
+From 3a6a40bb49b0e34d02f402af0e1977636d54fa15 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 23:01:33 +0000
+Date: Fri, 25 Dec 2026 15:37:00 +0000
 Subject: [PATCH 2/2] Ledger: A case review names its sources without a
  programmer's number
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
- .../src/platform/caseReview/narrativeFacts.js.json    | 11 +++++++++++
- .../src/platform/caseReview/studentCaseReview.js.json |  3 +++
- 2 files changed, 14 insertions(+)
- create mode 100644 docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json
- create mode 100644 docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
+ .../src/platform/caseReview/narrativeFacts.js.json       | 9 +++++++++
+ .../src/platform/caseReview/studentCaseReview.js.json    | 3 ++-
+ 2 files changed, 11 insertions(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json b/docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json
-new file mode 100644
-index 000000000..ed7f4f3c0
---- /dev/null
+index e7138a069..6c70b109a 100644
+--- a/docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json
 +++ b/docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json
-@@ -0,0 +1,11 @@
-+[
-+{"key":"10a6b452e1e362ff","at":"+238","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
-+{"key":"18bc9c8876b1296c","at":"+193","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
-+{"key":"3d00744bb173a4ff","at":"+230","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
-+{"key":"4a2b4b4d63d844ed","at":"+243","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
-+{"key":"4b303bd9120a247e","at":"+132","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
-+{"key":"75e66ddedfbd1134","at":"+199","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
-+{"key":"7ad44feaa922350f","at":"+255","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
-+{"key":"a24c0fac37b1d92a","at":"+251","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
-+{"key":"c1c05692072a2ce8","at":"+226","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"}
-+]
+@@ -1,4 +1,13 @@
+ [
++{"key":"10a6b452e1e362ff","at":"+246","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
++{"key":"18bc9c8876b1296c","at":"+201","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
++{"key":"3d00744bb173a4ff","at":"+238","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
++{"key":"4a2b4b4d63d844ed","at":"+251","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
++{"key":"4b303bd9120a247e","at":"+140","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
++{"key":"75e66ddedfbd1134","at":"+207","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
++{"key":"7ad44feaa922350f","at":"+263","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
+ {"key":"90db907f39d7332c","at":"+90,6","box":"a","what":"The case review says how much assigned work is still open; the owner's ask, Q461 (notes/case-facts-say-what-is-open.md)"},
++{"key":"a24c0fac37b1d92a","at":"+259","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
++{"key":"c1c05692072a2ce8","at":"+234","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
+ {"key":"c2131bed66488e95","at":"+27,4","box":"a","what":"The case review says how much assigned work is still open; owner Q461 and Q467 (notes/case-facts-say-what-is-open.md)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
-new file mode 100644
-index 000000000..e94c7ee6a
---- /dev/null
+index d78945bc8..97339aab6 100644
+--- a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
 +++ b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
-@@ -0,0 +1,3 @@
-+[
+@@ -1,4 +1,5 @@
+ [
+ {"key":"53bd8327816cb735","at":"+488","box":"a","what":"The case timeline leaves a lesson out until it opens; the owner's ask, Q462 (notes/case-timeline-waits-for-the-day.md)"},
+-{"key":"65f804e9000f6498","at":"+69","box":"a","what":"The case review says the official gradebook; owner Q481 (notes/case-review-names-no-gradebook.md)"}
++{"key":"65f804e9000f6498","at":"+69","box":"a","what":"The case review says the official gradebook; owner Q481 (notes/case-review-names-no-gradebook.md)"},
 +{"key":"fc110900095c7231","at":"+458","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"}
-+]
+ ]
 -- 
 2.43.0
 

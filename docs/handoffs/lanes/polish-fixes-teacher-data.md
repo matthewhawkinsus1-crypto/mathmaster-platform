@@ -2,6 +2,35 @@
 
 Newest first.
 
+## 2026-12-25, 15:46 UTC: everything recut on main `bbd2fce5a9fd`
+
+**Work order, lanes lead, 15:40 UTC 25 Dec:** the lanes are open; the base is main's tip; claims no longer wait; owner-gated work is built and marked; READY needs a cut on the tip, the audit's word on it, CI's `polish-screens` on the end tree, and the ledger over the whole set in one step. This lane: "row 147's ten lines, then the screen-looks leftover".
+
+Main `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`, tree `6af0a9685736`. For each: ledger 0, `switchLedger.test.mjs` 14 of 14, own tests pass, red on main's code.
+
+| Patch | sha256 | Tree on main | Owner's yes | This cut | First load: sign-in / student / teacher |
+| --- | --- | --- | --- | --- | --- |
+| `TEST-CHECKS-TEN-LINES.patch` | `2c47f15292cf9d955c4de081cf1f80341298ec5aed3b62ae86ab8a6244e42be3` | `7191903b0c3d` | Q389 | unchanged bytes; TAKE of 24 December | 0 / 0 / 0 |
+| `landing-looks/02-WHAT-SET-A-LEAVES.patch` | `a14ac3cb552d33f2853ee1e50d9376d1569153599044d6fe901cc2c6ef17874d` | `b2c5e220806a` | fold: polish group 4; retests: Q347, row 401 | recut: one ledger record and context | 0 / -12 / -1,895 |
+| `landing-looks/03-HOME-CARD-OWN-RETESTS.patch` | `85a25395d65109001e0bb324bc0257dd6791863f46138d8e84407b1c7b895ead` | `bc4909c2c10c` | **OWNER-GATED**: "May Home's Grading card count your own retests when another teacher's Test is refused?" | new; goes on 02 | with 02: 0 / -12 / -1,886 |
+| `STUDENT-ASSIGNMENTS-OPENS.patch` | `7812a5ab86c8b95ed4607dc3acddcd82995f028777ef2a0e6170058a32336873` | `66af1985389a` | Q347, row 407 | unchanged bytes | 0 / 0 / 0 |
+| `FAILURE-NOTICES-NOT-READ.patch` | `e481299af518fad7c0af2e972879a63c0319c935de471703ff04923ce5b3a71c` | `234805a6102e` | Q347, row 468 | recut: joined with the new heading level | 0 / 0 / 0 |
+| `CASE-REVIEW-WORDS.patch` | `c8f761397e6ec7495be49fd195319c62bac19efbaa532326111e8e1270495ec9` | `43c998c8cf20` | Q347, row 227 | recut: context and records | 0 / 0 / 0 |
+| `TEACHER-SCREEN-WORDS.patch` | `e12b1feb7d96cd1cd87b1620c25d19d3c36b5469ff13116ce55f6834e65c4204` | `b8472268f972` | Q347, rows 4, 38, 319, 10, 42, 41, 151, 154, 158 | new cut of six word patches in one | 0 / 0 / 0 |
+| `NOT-ENOUGH-WORK-YET-WORDS.patch` | `2af1ef53893bb3150b55f32e58b3501a3d9c1eefc4ecf0576d909e29fe2f4747` | `fcf7bafbf8b9` | Q347, row 47; **OWNER-GATED on O25**: +6 bytes on both Homes from the longer words | recut; two of main's checks changed | 0 / +6 / +6 |
+| `GRADE-EXPORT-REASON-WORDS.patch` | `76bd91238ce4fdfe0c7a7c20b24f25b1a4a7d6b695d3879d28e10f7d939cc0f2` | `48ac32c77641` | **OWNER-GATED**, row 197: "May a held grade say why in words, not in a code?" | recut: records only | 0 / 0 / 0 |
+| `TEST-CHECKS-HEADINGS-OWNER-GATED.patch` | `06d02918a318f004edb3072679a831b30093984b4f7e893196d56c73af5f4d3a` | `029c60679718` | **OWNER-GATED**, O28 | new; goes on the ten lines and 02 | not measured |
+
+**The end tree** is the first nine, in this order, except `GRADE-EXPORT-OPEN-GRADES-NAMES` (meets the line above it): `c48be18962be`, ledger 0 from main in one step, 301 own tests pass, first load 0 / -6 / -1,880. The headings patch is not in it.
+
+**Checks of main's that name words and change with them,** each named in its patch's note, each as strict: `standardsPageJourneys.mjs`, `inspectorSaysWhoGradedJourneys.mjs`, `responseInspectorJourneys.mjs`, `accessibilityTeacherScreens.mjs`, `teacherScreensA11ySweep.mjs`, `teksScreenControls.test.mjs` (the six word patches); `teacherHomePathLine.test.mjs`, `homeBadgeSaysOnlyWhatIsKnownJourneys.mjs` (row 47); `secureResults.mjs`, `testCycleAuthoringPreflight.test.mjs`, `testCycleTeacherActionsPanel.test.mjs` (the headings).
+
+**Closed, main has them:** RESPONSE-HISTORY-TIMES, GRADE-EXPORT-NEEDS-REVIEW-WORDS and ten of the thirteen screen looks. **Waits for #1003,** which changes the same file: STUDENTS-INTRO-WORDS (`StudentsRoster.jsx`). **Waits for the owner:** PROCTOR-MONITOR-WORDS, row 195. **Left, old view only:** ACTION-CENTER-WORDS.
+
+**Claims** (checked against the open pull requests and main): Home's Grading card (`retestRead.js`); the six word patches in one.
+
+**Running on the end tree,** rig `308fa23a5`: the platform tests that read a changed file; thirteen browser jobs, `polish-screens` first; then `test:challenge-finish` and `test:callable-isolation:emulator`.
+
 ## 2026-12-24, 16:18 UTC: both patches: every ordered check passes on the firm base
 
 Firm base `0ebb7031917e`, tree `62ee00308b54`. Rig `ea9fbd901`, its alarm proved before each run, no alarm since, every command's last column 0.

@@ -1,6 +1,6 @@
-From 1eff330ad3b378a23abd9cefd5bacdb56a69955e Mon Sep 17 00:00:00 2001
+From 40867fdebefefcb825b9d3d5037ff868ad744389 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 06:41:12 +0000
+Date: Fri, 25 Dec 2026 15:36:26 +0000
 Subject: [PATCH 1/2] Failure notices does not say nobody is failing before
  TEAMS was read
 
@@ -41,10 +41,10 @@ index 000000000..4fe422c44
 +
 +Held by `tests/platform/failureNoticesNotRead.test.mjs`.
 diff --git a/src/components/teacher/TeamsFailureNotices.jsx b/src/components/teacher/TeamsFailureNotices.jsx
-index 81fc64e4e..87485553b 100644
+index cc8659cee..73d771a7e 100644
 --- a/src/components/teacher/TeamsFailureNotices.jsx
 +++ b/src/components/teacher/TeamsFailureNotices.jsx
-@@ -119,6 +119,8 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+@@ -122,6 +122,8 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
      return next;
    });
    const sendable = rows.filter((row) => row.sendable);
@@ -53,16 +53,16 @@ index 81fc64e4e..87485553b 100644
    const confirm = noticeConfirm({ rows, ticked, kind, classLabel });
    const activeJob = jobs.find((job) => ['queued', 'claimed', 'sending', 'unknown'].includes(job.state));
    const mode = prepared?.mode || 'off';
-@@ -220,7 +222,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+@@ -223,7 +225,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
  
      {prepared && prepared.linked && <div className="mm-notices__panel">
        <div className="mm-notices__head">
--        <h4>{kind === 'failure' ? `Below ${prepared.failingBelow || 70} in TEAMS` : 'Every family'} · {sendable.length} student{sendable.length === 1 ? '' : 's'}</h4>
-+        <h4>{kind === 'failure' ? `Below ${prepared.failingBelow || 70} in TEAMS` : 'Every family'}{known || rows.length > 0 ? ` · ${sendable.length} student${sendable.length === 1 ? '' : 's'}` : ''}</h4>
+-        <h4 aria-level={level}>{kind === 'failure' ? `Below ${prepared.failingBelow || 70} in TEAMS` : 'Every family'} · {sendable.length} student{sendable.length === 1 ? '' : 's'}</h4>
++        <h4 aria-level={level}>{kind === 'failure' ? `Below ${prepared.failingBelow || 70} in TEAMS` : 'Every family'}{known || rows.length > 0 ? ` · ${sendable.length} student${sendable.length === 1 ? '' : 's'}` : ''}</h4>
          <div className="mm-notices__buttons">
            <button type="button" className="mm-notices__button" onClick={() => setTicked(defaultTicked(rows))}>Tick all</button>
            <button type="button" className="mm-notices__button" onClick={() => setTicked(new Set())}>Untick all</button>
-@@ -228,7 +230,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+@@ -231,7 +233,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
        </div>
        <p className="mm-notices__meta">{prepared.readAt ? `TEAMS read ${shortDateTime(prepared.readAt)}.` : 'TEAMS has not been read for this class.'}{kind === 'failure' && prepared.averagesRead === false ? ' TEAMS showed no averages: show the Avg column in your TEAMS gradebook and run a Preview in the extension.' : ''}</p>
        {prepared.stale && <p className="mm-notices__banner">This TEAMS reading is more than 3 days old. For current averages, run a Preview in the MathMaster TEAMS Sync extension, then press Reload.</p>}
@@ -164,29 +164,31 @@ index 000000000..6456a5f27
 2.43.0
 
 
-From 89bf360968af1e8ccfef9fc07a89976c36627b87 Mon Sep 17 00:00:00 2001
+From e9c9ca47f0d272188caf452652830d0cadde6bc9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 06:41:13 +0000
+Date: Fri, 25 Dec 2026 15:36:30 +0000
 Subject: [PATCH 2/2] Ledger: Failure notices does not say nobody is failing
  before TEAMS was read
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
- .../src/components/teacher/TeamsFailureNotices.jsx.json      | 5 +++++
- 1 file changed, 5 insertions(+)
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json
+ .../src/components/teacher/TeamsFailureNotices.jsx.json      | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json
-new file mode 100644
-index 000000000..adf6cb11f
---- /dev/null
+index 1debf8cdb..4f25f8510 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json
-@@ -0,0 +1,5 @@
-+[
-+{"key":"0897515da9394bab","at":"+225","box":"a","what":"Failure notices does not say nobody is failing before TEAMS was read, for the owner's yes (notes/failure-notices-not-read.md)"},
-+{"key":"d8ecd2dc7cb9453e","at":"+233","box":"a","what":"Failure notices does not say nobody is failing before TEAMS was read, for the owner's yes (notes/failure-notices-not-read.md)"},
-+{"key":"f14b08b71527466d","at":"+122,2","box":"a","what":"Failure notices does not say nobody is failing before TEAMS was read, for the owner's yes (notes/failure-notices-not-read.md)"}
-+]
+@@ -8,5 +8,8 @@
+ {"key":"bf7e258ee2eb906f","at":"+250","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
+ {"key":"c4a9b3e11b975445","at":"+268","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
+ {"key":"cedfbf3c1ad67dd8","at":"+198","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
+-{"key":"d76fb9bb89dda0a1","at":"+29","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"}
++{"key":"d76fb9bb89dda0a1","at":"+29","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
++{"key":"d8ecd2dc7cb9453e","at":"+236","box":"a","what":"Failure notices does not say nobody is failing before TEAMS was read, for the owner's yes (notes/failure-notices-not-read.md)"},
++{"key":"f14b08b71527466d","at":"+125,2","box":"a","what":"Failure notices does not say nobody is failing before TEAMS was read, for the owner's yes (notes/failure-notices-not-read.md)"},
++{"key":"fd9e7e19c4f111f8","at":"+228","box":"a","what":"Failure notices does not say nobody is failing before TEAMS was read, for the owner's yes (notes/failure-notices-not-read.md)"}
+ ]
 -- 
 2.43.0
 

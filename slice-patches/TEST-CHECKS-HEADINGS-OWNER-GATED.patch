@@ -1,0 +1,238 @@
+From 589f053eee39b443ad138ee6bd3eed1472282a75 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:45:54 +0000
+Subject: [PATCH 1/2] The headings over a Test's checks, in a teacher's words
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/test-checks-headings.md             | 16 +++++++++
+ .../teacher/LessonPreflightModal.jsx          |  2 +-
+ src/components/teacher/TestCycleControls.jsx  |  4 +--
+ src/platform/teacher/testCycleCallErrors.js   |  4 +--
+ tests/browser/secureResults.mjs               |  4 +--
+ tests/platform/testChecksHeadings.test.mjs    | 33 +++++++++++++++++++
+ .../testCycleAuthoringPreflight.test.mjs      |  3 +-
+ .../testCycleTeacherActionsPanel.test.mjs     |  6 ++--
+ 8 files changed, 62 insertions(+), 10 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/test-checks-headings.md
+ create mode 100644 tests/platform/testChecksHeadings.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/test-checks-headings.md b/docs/plans/switch-ledger/notes/test-checks-headings.md
+new file mode 100644
+index 000000000..4761a5bd3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/test-checks-headings.md
+@@ -0,0 +1,16 @@
++# The headings over a Test's checks, in a teacher's words (lane: polish fixes, teacher data; row 147, second part)
++
++Box **a**, a visible change of words with no switch. **OWNER-GATED.** The question, O28: "May the headings over a Test's checks read as below?" It lands after `test-checks-words` (the ten lines) and `test-checks-fold`.
++
++| Where | Today | New | The owner's yes |
++| --- | --- | --- | --- |
++| First screen, heading | Cannot be assigned securely yet / Secure preflight passed | Not ready to assign yet / Ready to assign | Q356, item 8 |
++| The message when a button is refused | … this Test Cycle cannot be assigned securely yet. Fix what is listed under "Cannot be assigned securely yet" … | … this Test is not ready to assign yet. Fix what is listed under "Not ready to assign yet" … | Q356, item 8 |
++| First screen, beside buttons that are held back | Not available until this Test passes the secure preflight above. | Not available until this Test is ready to assign. See the list above. | waits, O28 |
++| Before publishing, heading | Test Cycle server preflight passed / Test Cycle cannot be published / Resolving secure Test… | Nothing in this list stops publishing / Not ready to publish yet / Checking the Test… | waits, O28 |
++
++**Why the heading before publishing changes:** "passed" can stand over a crossed line, because a line can be crossed without holding the Test back. The new one speaks of the list only.
++
++**What does not change:** the words for a Test on hold, every check, and what blocks a Test. App only, no server function.
++
++Held by `tests/platform/testChecksHeadings.test.mjs`. **Three of main's checks name the old heading and change with it, each as strict:** `tests/platform/testCycleAuthoringPreflight.test.mjs`, `tests/platform/testCycleTeacherActionsPanel.test.mjs`, and `tests/browser/secureResults.mjs:715` and `716`.
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 67fe90eeb..cfe4356c8 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -2581,7 +2581,7 @@ export const LessonPreflightModal = ({
+           at once now, so the gate has to be explicit. */}
+       {testCyclePreview && serverCyclePreflight && (
+         <section aria-label="Authoritative Test Cycle preflight" style={{ ...fieldsetStyle, background: serverCyclePreflight.blocked ? 'var(--mm-error-subtle)' : 'var(--mm-success-subtle)' }}>
+-          <strong>{serverCyclePreflight.loading ? 'Resolving secure Test…' : serverCyclePreflight.blocked ? 'Test Cycle cannot be published' : 'Test Cycle server preflight passed'}</strong>
++          <strong>{serverCyclePreflight.loading ? 'Checking the Test…' : serverCyclePreflight.blocked ? 'Not ready to publish yet' : 'Nothing in this list stops publishing'}</strong>
+           {(serverCyclePreflight.checks || []).map((check) => <div key={check.id}>{check.passed ? '✓' : '✗'} {check.label}</div>)}
+           {(serverCyclePreflight.errors || []).map((error) => <div key={error} role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</div>)}
+           {familiesToRegister.length > 0 && (
+diff --git a/src/components/teacher/TestCycleControls.jsx b/src/components/teacher/TestCycleControls.jsx
+index 6c9054524..9ab8d25b4 100644
+--- a/src/components/teacher/TestCycleControls.jsx
++++ b/src/components/teacher/TestCycleControls.jsx
+@@ -553,7 +553,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+               {/* Every check passed: one line, and the list opens from it, so the students come first. Any ✗: the list is open. */}
+               <details open={blocked || (preflight.checks || []).some((check) => !check.passed)}>
+               <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 'calc(13 * var(--mm-px))', color: blocked ? 'var(--mm-error-text)' : 'var(--mm-success-text)' }}>
+-                {onlyHeld ? 'Cannot be assigned while it is on hold' : blocked ? 'Cannot be assigned securely yet' : 'Secure preflight passed'}
++                {onlyHeld ? 'Cannot be assigned while it is on hold' : blocked ? 'Not ready to assign yet' : 'Ready to assign'}
+               </summary>
+               {/* The ✓ / ✗ is the bullet: list markers beside centred text read as a stray column. */}
+               <ul style={{ margin: '7px 0 0', padding: 0, listStyle: 'none', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
+@@ -844,7 +844,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+               {selectedIds.length > 0 && <button type="button" style={button()} onClick={() => setSelected(new Set())}>Clear selection</button>}
+               {/* The server refuses both on a Test that fails its preflight, so
+                   the reason is here rather than in an error after pressing. */}
+-              {blocked && <span style={{ flexBasis: '100%', fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{onlyHeld ? 'Not available while this Test is on hold.' : 'Not available until this Test passes the secure preflight above.'}</span>}
++              {blocked && <span style={{ flexBasis: '100%', fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{onlyHeld ? 'Not available while this Test is on hold.' : 'Not available until this Test is ready to assign. See the list above.'}</span>}
+             </div>
+           )}
+ 
+diff --git a/src/platform/teacher/testCycleCallErrors.js b/src/platform/teacher/testCycleCallErrors.js
+index 5695a2023..9acad0c60 100644
+--- a/src/platform/teacher/testCycleCallErrors.js
++++ b/src/platform/teacher/testCycleCallErrors.js
+@@ -41,8 +41,8 @@ export const describeTestCycleCallError = (error, { action = 'That action', call
+   const fn = callable ? ` (Cloud Function "${callable}")` : '';
+ 
+   if (CONTRACT_DIAGNOSTICS.has(String(error?.details?.diagnosticCode || ''))) {
+-    return `${action} is not available: this Test Cycle cannot be assigned securely yet. `
+-      + 'Fix what is listed under "Cannot be assigned securely yet" on this Test, then try again. Nothing was changed.';
++    return `${action} is not available: this Test is not ready to assign yet. `
++      + 'Fix what is listed under "Not ready to assign yet" on this Test, then try again. Nothing was changed.';
+   }
+   // What the callable wrapper sends for an exception the handler did not catch.
+   if (code === 'internal' && message === 'INTERNAL') {
+diff --git a/tests/browser/secureResults.mjs b/tests/browser/secureResults.mjs
+index beda926e1..1a770210d 100644
+--- a/tests/browser/secureResults.mjs
++++ b/tests/browser/secureResults.mjs
+@@ -712,8 +712,8 @@ for (const device of DEVICES) {
+     check(/On hold — students cannot start/i.test(panel), at(`hold ${hold}: the Test is marked on hold beside its name`));
+     check(panel.split('This Test is on hold until').length === 2, at(`hold ${hold}: it is said once`));
+     check(hold === 'more'
+-      ? /Cannot be assigned securely yet/.test(panel) && /Question target 3 has no retest version/.test(panel)
+-      : /Cannot be assigned while it is on hold/.test(panel) && !/Cannot be assigned securely yet/.test(panel),
++      ? /Not ready to assign yet/.test(panel) && /Question target 3 has no retest version/.test(panel)
++      : /Cannot be assigned while it is on hold/.test(panel) && !/Not ready to assign yet/.test(panel),
+     at(`hold ${hold}: any other problem is still listed, and only then`), panel.slice(0, 600));
+     check(await notice.count() === 1 && await notice.evaluate((element) => element.getBoundingClientRect().bottom <= window.innerHeight), at(`hold ${hold}: the notice is on the first screen`));
+     await layout(page, at(`hold ${hold}`), []);
+diff --git a/tests/platform/testChecksHeadings.test.mjs b/tests/platform/testChecksHeadings.test.mjs
+new file mode 100644
+index 000000000..f8fcbf537
+--- /dev/null
++++ b/tests/platform/testChecksHeadings.test.mjs
+@@ -0,0 +1,33 @@
++// THE HEADINGS OVER A TEST'S CHECKS CLAIM NO MORE THAN THE LIST UNDER THEM, AND THE MESSAGES NAME THEM AS THEY ARE.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { preflightTestCycle } from '../../functions/shared/testCyclePreflight.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
++const controls = read('src/components/teacher/TestCycleControls.jsx');
++
++test('the heading on a Test, and the message that sends a teacher to it, say the same', () => {
++  const heading = controls.match(/\{onlyHeld \? '([^']+)' : blocked \? '([^']+)' : '([^']+)'\}\s*<\/summary>/);
++  assert.deepEqual(heading?.slice(1), ['Cannot be assigned while it is on hold', 'Not ready to assign yet', 'Ready to assign']);
++  const message = read('src/platform/teacher/testCycleCallErrors.js');
++  assert.ok(message.includes('this Test is not ready to assign yet. ') && message.includes(`under "${heading[2]}" on this Test`));
++});
++
++test('the held-back buttons send a teacher to the list, by a sentence that is true of it', () => {
++  assert.match(controls, /\{blocked && <span [^>]*>\{onlyHeld \? 'Not available while this Test is on hold\.' : 'Not available until this Test is ready to assign\. See the list above\.'\}<\/span>\}/);
++});
++
++test('the heading before publishing speaks of the list only: a line can be crossed without holding the Test back', () => {
++  const families = ['f1', 'f2'].map((id) => ({ id, active: true, validated: true, generator: { parameters: { a: { type: 'int', min: 1, max: 9 } } }, prompt: 'Compute {{a}}.', responseFields: [{ id: 'answer', expected: '{{a}}' }] }));
++  const blueprint = { blueprintId: 'bp', title: 'Unit Test', targets: [{ targetId: 'A.3C', alignmentKey: 'texas:A.3C', questionCount: 1, anchor: true, familyIds: ['f1', 'f2', 'gone'] }] };
++  const result = preflightTestCycle({
++    assignment: { assessmentPolicy: { mode: 'testCycle' }, testBlueprint: blueprint, sections: [{ id: 'r', role: 'review' }] },
++    blueprint, families, familyIssuability: { f1: { issuable: true }, f2: { issuable: true } },
++  });
++  assert.deepEqual(result.checks.filter((check) => !check.passed).map((check) => check.id), ['privateGrading'], 'a kind the bank does not hold');
++  assert.equal(result.blocked, false, 'and it does not block');
++  const heading = read('src/components/teacher/LessonPreflightModal.jsx').match(/serverCyclePreflight\.loading \? '([^']+)' : serverCyclePreflight\.blocked \? '([^']+)' : '([^']+)'\}<\/strong>/);
++  assert.deepEqual(heading?.slice(1), ['Checking the Test…', 'Not ready to publish yet', 'Nothing in this list stops publishing']);
++});
+diff --git a/tests/platform/testCycleAuthoringPreflight.test.mjs b/tests/platform/testCycleAuthoringPreflight.test.mjs
+index c6b42b5d6..001709443 100644
+--- a/tests/platform/testCycleAuthoringPreflight.test.mjs
++++ b/tests/platform/testCycleAuthoringPreflight.test.mjs
+@@ -357,5 +357,6 @@ test('the teacher screen offers the class-wide action and the override controls'
+   }
+   assertCapability(controls, [/teacherActionsForRow\(row\)/, /teacherActionsForRow\(row, \{ external \}\)/], 'the panel must offer the row-appropriate controls.');
+   // Preflight is shown before the assign button, not after a failed attempt.
+-  assert.match(controls, /Cannot be assigned securely yet/);
++  // The owner's yes Q356, item 8 (notes/test-checks-headings.md); what is checked is the same.
++  assert.match(controls, /Not ready to assign yet/);
+ });
+diff --git a/tests/platform/testCycleTeacherActionsPanel.test.mjs b/tests/platform/testCycleTeacherActionsPanel.test.mjs
+index bff0d410c..4512ca7de 100644
+--- a/tests/platform/testCycleTeacherActionsPanel.test.mjs
++++ b/tests/platform/testCycleTeacherActionsPanel.test.mjs
+@@ -70,8 +70,10 @@ test('a Test Cycle that is not ready is explained to the teacher, not in the wor
+   for (const code of ['TEST_CYCLE_POLICY_MISSING', 'TEST_CYCLE_TEST_PHASE_MISSING']) {
+     const text = describeTestCycleCallError(notReady(code), { action: 'Waive Review', callable: 'runTestCycleBulkAction' });
+     assert.doesNotMatch(text, /Your teacher has been notified/, 'the teacher is the one reading this');
+-    assert.match(text, /^Waive Review is not available: this Test Cycle cannot be assigned securely yet\./);
+-    assert.match(text, /Fix what is listed under "Cannot be assigned securely yet"/);
++    // The owner's yes Q356, item 8 (notes/test-checks-headings.md); what is checked is the same.
++    assert.match(text, /^Waive Review is not available: this Test is not ready to assign yet\./);
++    // The owner's yes Q356, item 8 (notes/test-checks-headings.md); what is checked is the same.
++    assert.match(text, /Fix what is listed under "Not ready to assign yet"/);
+     assert.match(text, /Nothing was changed\./);
+   }
+   // Any other refusal with details still passes through as written.
+-- 
+2.43.0
+
+
+From 6e252fcc72dbcb36cab3c84d5637fb511c72a11f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:46:12 +0000
+Subject: [PATCH 2/2] Ledger: the headings over a Test's checks
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../src/components/teacher/LessonPreflightModal.jsx.json      | 1 +
+ .../src/components/teacher/TestCycleControls.jsx.json         | 4 ++--
+ .../src/platform/teacher/testCycleCallErrors.js.json          | 3 +++
+ 3 files changed, 6 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/testCycleCallErrors.js.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 15ac67898..3e6e4fe96 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -37,6 +37,7 @@
+ {"key":"adcf4143a958e37e","at":"+1589","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"b0099c8827549b77","at":"+1654","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
+ {"key":"b06fa1e68a6e5536","at":"+1796,12","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? ("},
++{"key":"bbf40ba3f0b88ad8","at":"+2584","box":"a","what":"The heading before publishing and the sentence beside held-back buttons, question O28 to the owner, not answered (notes/test-checks-headings.md)"},
+ {"key":"be983e2394c5f506","at":"+1578","box":"a","what":"A class tick box does not repeat its period, for the owner's yes (notes/period-once-in-choices.md)"},
+ {"key":"bfec095e95371f03","at":"+735","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"c9f94ee90da84200","at":"+2792","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+index 0dbbae49a..d0f946087 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
+@@ -1,9 +1,8 @@
+ [
+ {"key":"0c5b136eaf9833b6","at":"+674","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
++{"key":"0ef042b77e4e6a82","at":"+847","box":"a","what":"The heading before publishing and the sentence beside held-back buttons, question O28 to the owner, not answered (notes/test-checks-headings.md)"},
+ {"key":"3346b327868c3f54","at":"+19","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
+ {"key":"392ed59f2564ebe0","at":"+42","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
+-{"key":"3a5194baf63b91c8","at":"+553,3","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"},
+-{"key":"3b51e2335d8c9e63","at":"+557","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"},
+ {"key":"4eed49546f05d7c0","at":"+672","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
+ {"key":"53192ada78cd7bf9","at":"+553","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
+ {"key":"642b5548010cff8f","at":"+844","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
+@@ -11,6 +10,7 @@
+ {"key":"abda79e80d2541ae","at":"+659","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
+ {"key":"b69b42ec9c23666e","at":"+563","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
+ {"key":"dfcc70f41ea191d7","at":"+566","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"},
++{"key":"e50b4b8627472dcf","at":"+553,5","box":"a","what":"A Test's passed checks fold into one line, and the heading that opens them is in a teacher's words, the owner's yes Q356 item 8 (notes/test-checks-fold.md, notes/test-checks-headings.md)"},
+ {"key":"ef5ce489f9b594fc","at":"+115","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
+ {"key":"fb784f53b2ce6424","at":"+335,7","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/testCycleCallErrors.js.json b/docs/plans/switch-ledger/src/platform/teacher/testCycleCallErrors.js.json
+new file mode 100644
+index 000000000..094002eae
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/testCycleCallErrors.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b6039e3ca14754a3","at":"+44,2","box":"a","what":"The heading over a Test's checks and the message that names it, in a teacher's words, the owner's yes Q356 item 8 (notes/test-checks-headings.md)"}
++]
+-- 
+2.43.0
+
