@@ -4,6 +4,14 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (25 December 2026)
 
+**23:45 UTC. Two patches for the new teacher view, OWNER-GATED, with audit one:** `slice-patches/new-teacher-view/` (questions, trees, counts and pictures in its README). N105 with 708's second half; and N92, claimed at 23:02. First load +0 for both.
+
+**The fourth set is final with set D in it** (assignments lane, tree `1b5c06bf98b3`). The Math Tools Lab's three accessibility jobs on that tree: 3 asked, 3 ran, 3 passed. The near run on the joined pieces gave 4,721 of 4,722: the red was that set's commit 59 meeting a digest the third set pinned, not set D, and is mended there.
+
+The lanes lead, 23:38 UTC: #1015's head is `07714767a9ef`, tree `8ef84cfa0259`; two test files moved, no app line; new browser jobs start on that head. Set D's 17 there: `cee80b2201c9`.
+
+**Polish notes.** To review, in class, says "Questions from students" twice, as a heading and on the line under it (seen in the test school, 1366 by 768). Raised only.
+
 **22:55 UTC. Set D for the fourth set: `slice-patches/set-d-third/`, the same 17 commits.** On the assignments lane's 65 commits (tree `4c94f3fe4252`) they apply as they are: end tree `4bdbfb0cdd36…`, ledger 0 in one step, 241 of 241 of this tool's and the joined sets' own tests. No added or removed line differs from the set audit one took. No browser job has run on this tree. The jobs I had started on `a76f6c2ec6d0` were stopped after five minutes on the lanes lead's word (22:39): no result.
 
 **CLAIM, polish rows N105 and the second half of 708** (owner-gated): new Home says "No classes yet" of a class list that was refused; Students says "Establishing Baseline" of grades that were not read. Row 696 was not free: `GRADEBOOK-SAYS-WHAT-IT-FOUND` on the Grab the Graph lane's branch answers it. The first half of 708 is `NO-STUDENTS-YET` on the polish fixes lane's branch.

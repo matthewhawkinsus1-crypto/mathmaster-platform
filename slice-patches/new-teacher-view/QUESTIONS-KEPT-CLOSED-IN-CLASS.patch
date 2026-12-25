@@ -1,8 +1,8 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 23:02:36 +0000
-Subject: [PATCH] In class, the students' questions say why they are closed and
- when they open
+Date: Fri, 25 Dec 2026 23:28:11 +0000
+Subject: [PATCH] In class, the students' questions say when they open and why
+ not now
 
 Claude-Session: https://claude.ai/code/session_01L3q7PQyoEHkHyTVvSRPPcQ
 ---
@@ -16,7 +16,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PQyoEHkHyTVvSRPPcQ
 
 diff --git a/docs/plans/switch-ledger/notes/questions-kept-closed-in-class.md b/docs/plans/switch-ledger/notes/questions-kept-closed-in-class.md
 new file mode 100644
-index 000000000..f4236b1ef
+index 000000000..2a4bbaf48
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/questions-kept-closed-in-class.md
 @@ -0,0 +1,11 @@
@@ -26,22 +26,22 @@ index 000000000..f4236b1ef
 +
 +**What was wrong:** in the new view, Grading, To review said "Questions from students 2 shown here when no class is in session and the room tiles are off". There are no room tiles on that screen, and nothing said why two questions could not be opened.
 +
-+**What changes, in words that are new:** "Questions from students 2 kept closed while a class may see this screen. They open here after class."
++**What changes, in words that are new:** "Questions from students 2 shown here after class, not while a class can see this screen"
 +
 +**What does not:** when they are closed. During class, and while the room tiles are projected, only the number shows.
 +
 +Held by `tests/platform/askTeacherLifecycle.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentQuestionsPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentQuestionsPanel.jsx.json
 new file mode 100644
-index 000000000..bde88c39e
+index 000000000..52e643665
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentQuestionsPanel.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"a8536ab025e2b4b6","at":"+155","box":"a","what":"NEEDS THE OWNER'S YES: in class, the line says why students' questions are closed and when they open (notes/questions-kept-closed-in-class.md)"}
++{"key":"7f1ec9a169deb8f7","at":"+155","box":"a","what":"NEEDS THE OWNER'S YES: in class, the line says when students' questions open and why not now (notes/questions-kept-closed-in-class.md)"}
 +]
 diff --git a/src/components/teacher/StudentQuestionsPanel.jsx b/src/components/teacher/StudentQuestionsPanel.jsx
-index 990a9bb26..ef370ff3d 100644
+index 990a9bb26..5b44467b7 100644
 --- a/src/components/teacher/StudentQuestionsPanel.jsx
 +++ b/src/components/teacher/StudentQuestionsPanel.jsx
 @@ -152,7 +152,7 @@ export default function StudentQuestionsPanel({ teacherEmail = '', students = []
@@ -49,12 +49,12 @@ index 990a9bb26..ef370ff3d 100644
          Questions from students{' '}
          <span className="tw-pill" data-tone="warning">{more ? `${TEACHER_QUESTIONS_SHOWN}+` : waiting.length}</span>{' '}
 -        <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>shown here when no class is in session and the room tiles are off</span>
-+        <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>kept closed while a class may see this screen. They open here after class.</span>
++        <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>shown here after class, not while a class can see this screen</span>
        </p>
      ) : null;
    }
 diff --git a/tests/platform/askTeacherLifecycle.test.mjs b/tests/platform/askTeacherLifecycle.test.mjs
-index 123426d6a..eb609c22f 100644
+index 123426d6a..20a999fac 100644
 --- a/tests/platform/askTeacherLifecycle.test.mjs
 +++ b/tests/platform/askTeacherLifecycle.test.mjs
 @@ -69,3 +69,10 @@ test('while a class is in session or the room tiles are projected, only the coun
@@ -64,7 +64,7 @@ index 123426d6a..eb609c22f 100644
 +
 +test('in class the count says why the questions are closed and when they open, in words both teacher views have', () => {
 +  const withheld = region(executableSource(componentSource('src/components/teacher/StudentQuestionsPanel.jsx')), 'if (withheld) {', '\n  }\n', 'the withheld view');
-+  assert.match(withheld, />kept closed while a class may see this screen\. They open here after class\.</);
++  assert.match(withheld, />shown here after class, not while a class can see this screen</);
 +  // The new view's To review has no room tiles to turn off (polish row N92).
 +  assert.doesNotMatch(withheld, /room tiles/);
 +});
