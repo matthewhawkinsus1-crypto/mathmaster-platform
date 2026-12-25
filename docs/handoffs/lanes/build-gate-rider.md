@@ -4,6 +4,12 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (25 December 2026)
 
+**21:30 UTC.** Audit one took the co-teacher patch on the owner's yes, with two small points; both are mended in a new form, sha256 `547e6974ee45…`. In full:
+
+> Audit one. A-LESSON-TWO-TEACHERS-SHARE 9550c4615dd4, tree 00ced8629a38 on 92c7fee40ce2: TAKE on the owner's yes. C1 to C15 pass, C13 to C15 red without it, 1,479 of 1,479 near tests. Two small things if you cut it again: a class with no teacher of record reads "taught by another teacher... show to that teacher"; and Grades may open the teacher's own ARCHIVED class before the active one, as on main. Set D: send the folder and end tree when it is ready; I read from the new form only.
+
+**A check is red on `92c7fee40ce2` alone,** with none of this lane's work on it: `tests/browser/matrixLabFeedback.mjs`, "DOL 1 from the Work View rail: the rail's Submit is off until the work is filled", 2 of 2 runs (one with set D, one without). Told to the lanes lead.
+
 **20:50 UTC. Two pieces.**
 
 - **The co-teacher patch is cut and with audit one:** `slice-patches/co-teacher/`, sha256 `9550c4615dd4…`, OWNER-GATED (CT2 to CT5; CT4 is the lanes lead's N50). Its README has the questions, the pictures and the counts.
