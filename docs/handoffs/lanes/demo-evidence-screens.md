@@ -2,6 +2,14 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 25 December 2026, 17:47 UTC: set 1's browser jobs are done; the approved three have one job to go
+
+| Tree | Jobs asked, ran | Result |
+| --- | --- | --- |
+| Set 1 alone, `3f0146d1bc2e`, on `bbd2fce5a9fd`, rig `308fa23a5` | 12, 12 | 10 pass, `polish-screens` among them. 2 red: forced colours, desktop and phone. In both only the self-test's `math-fixed-colour` light is red, the known local result; the certification beside it exits 0. No alarm |
+| Set 1, 1B and `CASE-REVIEW-WAITING-WORDS` joined, `2bc6c356ea70`, on `ec2d0ec5700a` | 5, 4 so far | 4 pass: `teacher-case-review`, `district-id`, `private-controls`, `teacher-new-view`. `polish-screens` was cut off at the two-hour limit of my run, with no result, and runs again now |
+| All six joined, `ff346f16fa52`, on `ec2d0ec5700a` | 19, 0 | Next |
+
 ## 25 December 2026, 16:47 UTC: audit three's word on the two new files
 
 - `CASE-REVIEW-WAITING-WORDS` `1cc54879a805`: **TAKE** (O50). The audit ran its emulator test too; it passes there.
