@@ -20,6 +20,15 @@ export const plainRelation = (value) => String(value ?? '')
   .replace(/\\lor(?![a-z])|\\(?:text|mathrm)\s*\{\s*or\s*\}/g, ' or ').replace(/\\land(?![a-z])|\\(?:text|mathrm)\s*\{\s*and\s*\}/g, ' and ')
   .replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/−/g, '-').replace(/\\[,;: ]/g, ' ');
 
+/*
+ * Dividing by the unknown is not read: (x² − 49)/(x − 7) is a straight line everywhere except at 7, where it is nothing at all,
+ * and points between the marks would never notice. The same for a power other than 1, 2, 3 … of the unknown.
+ */
+const SIGNS = new Set(['+', '-', '*', '/', '^']);
+const holdsUnknown = (node) => node.filter((one) => one.type === 'SymbolNode' && one.name !== 'pi').length > 0;
+const isPositiveWhole = (node) => node.type === 'ConstantNode' && Number.isInteger(node.value) && node.value > 0;
+const hasAHole = ({ op, args }) => (op === '/' && holdsUnknown(args[1])) || (op === '^' && args.some(holdsUnknown) && !isPositiveWhole(args[1]));
+
 const ALLOWED = new Set(['OperatorNode', 'ParenthesisNode', 'ConstantNode', 'SymbolNode', 'FunctionNode']);
 
 /** A side of a relation: its value at a number, its unknowns, and what stands inside each absolute value, innermost first. */
@@ -33,6 +42,7 @@ const readSide = (source) => {
   let readable = true;
   tree.traverse((node, path, parent) => {
     if (!ALLOWED.has(node.type)) readable = false;
+    if (node.type === 'OperatorNode' && (!SIGNS.has(node.op) || hasAHole(node))) readable = false;
     if (node.type === 'FunctionNode') {
       if (node.fn?.name === 'abs' && node.args.length === 1) insides.unshift(node.args[0]);
       else readable = false;
@@ -110,7 +120,8 @@ export const solveRelation = (source) => {
     if (a === null || b === null) return null;
     return close(a, b) ? 0 : a - b;
   };
-  let marks = bends;
+  // A bend needs no mark of its own: the answer can change only where two sides are equal.
+  let marks = [];
   for (const one of tests.flat()) {
     const zeros = zerosOf((x) => difference(one, x), bends);
     if (!zeros) return NOT_STRAIGHT;

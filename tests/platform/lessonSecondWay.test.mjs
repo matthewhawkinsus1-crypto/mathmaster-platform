@@ -38,6 +38,9 @@ test('absolute values, with false solutions left out', () => {
   gives('|x| > 0', [piece(null, false, 0, false), piece(0, false, null, false)]);
   gives('|x - 3| <= 0', [at(3)]);
   gives('|x| >= 0', ALL);
+  gives('x/2 + (x + 1)^1/4 < 1', [piece(null, false, 1, false)]);
+  gives('|x| + |x - 1| = 1', [piece(0, true, 1, true)]); // Equal along a whole stretch.
+  gives('|x| = x', [piece(0, true, null, false)]);
   gives('|x| = -3', []);
   gives('abs(abs(x) - 3) = 1', [at(-4), at(-2), at(2), at(4)]);
 });
@@ -47,6 +50,8 @@ test('what it cannot solve has a reason, and no answer', () => {
   cannot('x^3 - 3x^2 + 3x = 5', /straight-line/);
   cannot('1/x > 2', /straight-line/);
   cannot('sqrt(x) = 2', /straight-line/);
+  for (const hole of ['(x^2 - 49)/(x - 7) >= 3', 'x*(x - 7)/(x - 7) = 7', '(x - 7)*(x - 7)^(-1) + x = 8', '(x - 7)^0 + x = 8', 'x + 1^x = 3', '|x|/|x| + x = 1']) cannot(hole, /straight-line/); // Nothing at all at one value.
+  cannot('x + 3! = 7', /straight-line/);
   cannot('||x| - 3| = 1', /straight-line/); // Bars inside bars are not read.
   cannot('y = 2x + 1', /more than one unknown/);
   cannot('3 < 5', /no unknown/);

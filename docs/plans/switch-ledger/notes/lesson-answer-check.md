@@ -10,7 +10,11 @@
 
 **What it can solve so far** (`functions/shared/lessonSecondWay.mjs`, which shares no solving code with the tools or their marking). Straight-line equations and inequalities in the step solver, with absolute values if there are any. Systems of two or three linear equations, and lines on the graph screen. An inequality to graph on a number line, read from the words of the question. It plays back answer boxes, tables, pairs, typed systems and formulas. It says every other kind is not read yet.
 
-**"Checked" needs plain words too.** The sentence may ask for more than the mathematics does ("what is x + 10?"). So a question is checked only when its sentence is a plain "solve" or "graph", made of words on a short list, and its mathematics is the question's own. Any other sentence needs a look. A story always does. Every answer written on the question is compared as well, wherever it is written.
+**"Checked" needs plain words too.** The sentence may ask for more than the mathematics does ("what is x + 10?", "triple the answer"). So a question is checked only when every part of its sentence is a whole phrase on a short list, and its mathematics is the question's own. Any other sentence needs a look. A story always does.
+
+**What else the question carries.** Every answer written on the question is compared, wherever it is written, and both answers when a line gives two. Its context and directions must be plain too. A hint or a worked step that ends in another value needs a look. So does a label beside a line that is not that line's equation. A part of the question this check was never taught to read is named, not passed over.
+
+**Dividing by the unknown is not read.** (x² − 49)/(x − 7) is a straight line with a hole at 7, and the check could not see the hole.
 
 **A question that differs for each student.** Six versions are built and each is checked. The worst one speaks for all. "Checked" then says that six were tried and the others were not.
 

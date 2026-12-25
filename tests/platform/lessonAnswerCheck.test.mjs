@@ -41,6 +41,10 @@ test('an equation it cannot solve is never called checked', () => {
   says(solve('x + 1 = x + 2'), 'needsYourLook', '', /no value solves/);
   says(solve('2x + 2 = 2(x + 1)'), 'needsYourLook', '', /every value solves/);
   says(solve('x*x*x - 3x*x + 3x = 5'), 'needsYourLook', '', /not linear/);
+  // A straight line with a hole in it: 7 makes the denominator zero, so x = 7 is no solution.
+  says(solve('(x^2 - 49)/(x - 7) = 14'), 'needsYourLook', '', /straight-line/);
+  says(solve('(x*x - 49)/(x - 7) = 14'), 'needsYourLook', '', /straight-line/);
+  says(relation('(x^2 - 49)/(x - 7) >= 3'), 'needsYourLook', '', /straight-line/);
   says(solve(''), 'needsYourLook');
   says({ ...solve('3x + 6 = 21'), algebraPrompts: [{ id: 'a', prompt: 'What is 3x?', acceptedExpressions: ['15'] }] }, 'needsYourLook', '', /more than the solution/);
   says({ ...solve('y = 2(x + 3)'), objective: { kind: 'rewriteLinearForm' } }, 'needsYourLook');
@@ -119,6 +123,57 @@ test('a sentence that asks for something else is never called checked', () => {
   says(asks('Solve 2x + 3 < 9.'), 'couldNotBeUsed', undefined, /do not have the same answer/);
 });
 
+test('plain words can make a sentence that is not plain: whole phrases are read', () => {
+  const asks = (rest) => solve('2x + 3 = 7', `Solve 2x + 3 = 7${rest}`);
+  for (const rest of [
+    '.', '. Clear the fractions first if you like.', '. Distribute first, or divide both sides first — your choice.', ' and check your solution.', '. If no value of x makes the equation true, or every value does, say so.',
+    ', then give the solution.', '. Do the same thing to both sides, one step at a time.', ' for x. Keep the answer exact.',
+  ]) says(asks(rest), 'checked', 'x = 2');
+  for (const rest of [
+    ', then divide the answer by three.', '. Give the absolute value of the solution.', '. Triple the answer.', '. Reduce the answer by one.', '. Write the first step.', '. Write a different equation with the same solution.',
+    '. Split the answer into two.', '. Give the answer to the system.', '. Give a fraction with the same answer.', '. Give 3 solutions.', '. Give x', '. Write x.', ' and choose the equation.', ' in two steps', ' or not.', '. No.', '. Clear.',
+    '. Multiply both sides first.', '; give the opposite.', ' (give the opposite).', '. Give the solution to both.', '. Halve it and check your solution.', '. Then graph 2x + 3 = 7, then divide.',
+  ]) says(asks(rest), 'needsYourLook', 'x = 2', /read them/);
+  const lines = (prompt) => graphed(1, 2, -1, 4, { prompt });
+  says(lines('Graph the system.'), 'checked', '(1, 3)');
+  says(lines('Graph the system, then divide y by x.'), 'needsYourLook', '(1, 3)', /read them/);
+  says(solve('2x + 3 = 7', 'Explain how to solve 2x + 3 = 7.'), 'needsYourLook', 'x = 2', /read them/);
+  says(algebraic(['x + y = 5', 'x - y = 1'], { prompt: 'Graph the system.' }), 'needsYourLook', 'x = 3, y = 2', /read them/);
+  // A graph alone does not ask to solve, and to solve does not ask for a graph.
+  says(solve('2x + 3 = 7', 'Graph 2x + 3 = 7.'), 'needsYourLook', 'x = 2', /read them/);
+  says({ type: 'intervalNumberLine', ask: ['graph'], prompt: 'Solve x ≥ −2.', intervals: [{ min: -2, max: null, minClosed: true, maxClosed: false }] }, 'needsYourLook', 'x ≥ -2', /read them/);
+});
+
+test('what else the question carries is read, or named', () => {
+  const holds = (rest) => solve('2x + 3 = 7', 'Solve 2x + 3 = 7.', rest);
+  says(holds({ context: 'Find x + 10.' }), 'needsYourLook', 'x = 2', /read them/);
+  says(holds({ context: { scenario: 'A pen costs x dollars.' } }), 'needsYourLook', 'x = 2', /read them/);
+  says(holds({ directions: 'Show your work.', context: '' }), 'checked');
+  for (const key of ['instructions', 'directions', 'taskDirections']) says(holds({ [key]: 'Double it.' }), 'needsYourLook', 'x = 2', /read them/);
+  says(holds({ directions: 'Solve 9x = 9.' }), 'needsYourLook', 'x = 2', /read them/);
+  says(holds({ followUp: 'Now find x + 10.' }), 'needsYourLook', 'x = 2', /also has "followUp"/);
+  says(graphed(1, 2, -1, 4, { context: 'Find y + 10.' }), 'needsYourLook', '(1, 3)', /read them/);
+  says({ type: 'intervalNumberLine', ask: ['graph'], prompt: 'Graph x ≥ −2.', context: 'Double it.', intervals: [{ min: -2, max: null, minClosed: true, maxClosed: false }] }, 'needsYourLook', 'x ≥ -2', /read them/);
+  says(holds({ followUp: '', other: [], more: null }), 'checked');
+  // A hint or a worked step that ends in another value.
+  for (const rest of [{ hints: ['Undo the adding.', 'So x = 5.'] }, { solutionReview: { steps: ['2x = 4', 'x = 5'] } }, { solutionReview: { reasoning: 'Divide by 2: $x = 5$.' } }, { attemptFeedback: ['x = 5 is right.'] }]) says(holds(rest), 'needsYourLook', 'x = 2', /says x = 5\. That is not the solution/);
+  says(holds({ solutionReview: { finalAnswer: 'x = 5' } }), 'couldNotBeUsed', 'x = 2', /got a different one/);
+  says(holds({ hints: ['2x = 4, so x = 2.', 'Not x = 3 + 3.', '3 + x = 9'], solutionReview: { finalAnswer: 'x = 2', steps: ['2x + 3 = 7', '2x = 4', 'x = 2'], commonError: 'Adding 3: x = 5.' } }), 'checked');
+  says(algebraic(['x + y = 5', 'x - y = 1'], { hints: ['Add: 2x = 6, so x = 3.', 'x + y = 5 gives y = 2.'] }), 'checked');
+  says(algebraic(['x + y = 5', 'x - y = 1'], { hints: ['So y = 3.'] }), 'needsYourLook', undefined, /says y = 3/);
+  // For an inequality a hint may try a value. The side it gives must be the solution's.
+  const below = (hint) => ({ type: 'stepAlgebra', relationWorkspace: true, prompt: 'Solve.', equation: '2x + 3 < 9', hints: [hint] });
+  says(below('Try x = 1. Then x < 3.'), 'checked', 'x < 3');
+  for (const hint of ['So x > 3.', 'So x ≤ 3.', 'So x < 4.']) says(below(hint), 'needsYourLook', 'x < 3', /That is not the solution/);
+});
+
+test('the label beside a line is that line\'s own equation', () => {
+  const lines = (...equationLabels) => graphed(1, 2, -1, 4, { equationLabels });
+  says(lines('y = x + 2', 'y = −x + 4'), 'checked', '(1, 3)');
+  says(lines('$y = x + 2$', 'x + y = 4'), 'checked', '(1, 3)');
+  for (const labels of [['y = x + 2', 'y = −x + 6'], ['y = −x + 4', 'y = x + 2'], ['y = x + 2', 'the second line']]) says(lines(...labels), 'needsYourLook', '(1, 3)', /could not match the label/);
+});
+
 test('the words of a system must be its equations', () => {
   const system = (prompt, rest = {}) => algebraic(['x + y = 5', 'x - y = 1'], { prompt, ...rest });
   for (const prompt of ['Solve the system.', 'Solve the system x + y = 5 and x − y = 1 by elimination.', 'Solve $2x + 2y = 10$ and $x - y = 1$.']) says(system(prompt), 'checked', 'x = 3, y = 2');
@@ -169,6 +224,13 @@ test('an inequality, and an absolute value, in the step solver', () => {
   says(relation('x - 4 < 3', { answer: '(−∞, 7)', solution: 'x < 7, written (−∞, 7)' }), 'checked');
   says(relation('|x + 1| = 5', { answer: 'x = 4 and x = −6' }), 'checked');
   says(relation('|x + 1| = 5', { answer: 'x = 4' }), 'couldNotBeUsed');
+  for (const answer of ['x = 4, or x = -6', 'x = 4, x = -6', '$x = 4$ or $x = -6$', 'x = -6, and x = 4']) says(relation('|x + 1| = 5', { answer }), 'checked');
+  says(relation('2x + 3 < 9', { answer: 'x < 3, or x > 10' }), 'couldNotBeUsed', 'x < 3', /got a different one/);
+  // Said twice: both are compared. A remark nobody can place is not passed over.
+  says(relation('2x + 3 < 9', { answer: 'x < 3, or (−∞, 3)' }), 'checked');
+  for (const answer of ['x < 3, written (−∞, 8)', 'x < 8, written (−∞, 3)']) says(relation('2x + 3 < 9', { answer }), 'couldNotBeUsed', 'x < 3');
+  says(relation('|x + 1| = 5', { answer: 'x = 4 or x = -6 (x = 9 is extraneous)' }), 'checked');
+  says(relation('2x + 3 < 9', { answer: 'x < 3 (or x > 10)' }), 'needsYourLook', 'x < 3', /could not read/);
   says(relation('x - 4 < 3', { answer: 'all of them' }), 'needsYourLook', undefined, /could not read/);
   says(relation('x - 4 < 3', { algebraPrompts: [{ id: 'a' }] }), 'needsYourLook', '', /more than the solution/);
 });
