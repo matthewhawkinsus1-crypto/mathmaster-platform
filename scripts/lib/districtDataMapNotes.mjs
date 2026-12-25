@@ -496,7 +496,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     confirmed: true,
   },
   grades: {
-    holds: 'One student\'s roster row and gradebook: name, district id, class (with when they joined it, and the classes they were in before), teacher, grades and activity per assignment, and support profile.',
+    holds: 'One student\'s roster row and gradebook: name, district id, class (with when they joined it, the classes they were in before, and when their sign-in was off), teacher, grades and activity per assignment, and support profile.',
     keyedBy: 'student id (district SIS number for most accounts)',
     studentData: ['name', 'ids', 'work', 'grades'],
     other: 'district SIS id; Google user id/name/email; assigned teacher email; accommodation/support profile projection; account status',

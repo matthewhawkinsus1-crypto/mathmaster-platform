@@ -536,6 +536,12 @@
      "to": 1765400000000
     }
    ],
+   "signInOff": [
+    {
+     "from": 1765300000000,
+     "to": 1765400000000
+    }
+   ],
    "profile": {},
    "sisStudentId": "990077311",
    "status": "active",

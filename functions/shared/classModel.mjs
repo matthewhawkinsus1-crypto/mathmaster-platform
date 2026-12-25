@@ -259,6 +259,26 @@ export const classMoveFields = ({ previous = {}, periodClassId = null, nextClass
 };
 
 /**
+ * WHEN A STUDENT'S SIGN-IN WAS OFF (Q475: a lesson due in that time is left
+ * out). Turning it back on clears `deactivatedAt`, so the time away is kept
+ * beside it: `signInOff` on the roster row, [{ from, to }], newest last.
+ */
+export const SIGN_IN_OFF_FIELD = 'signInOff';
+export const SIGN_IN_OFF_KEPT = 20;
+
+/**
+ * What turning sign-in back on saves. Nothing when it was not off, or when no
+ * time was saved for when it was turned off: no day is guessed. `at` is the
+ * server's own clock, as in classMoveFields.
+ */
+export const signInBackOnFields = ({ previous = {}, at } = {}) => {
+  if (previous?.status !== ACCOUNT_STATUS.DISABLED || !previous.deactivatedAt) return {};
+  if (at === undefined || at === null) throw new Error('signInBackOnFields: at is required');
+  const kept = Array.isArray(previous[SIGN_IN_OFF_FIELD]) ? previous[SIGN_IN_OFF_FIELD] : [];
+  return { [SIGN_IN_OFF_FIELD]: [...kept, { from: previous.deactivatedAt, to: at }].slice(-SIGN_IN_OFF_KEPT) };
+};
+
+/**
  * Plan the period-to-class migration, and say exactly what it found.
  *
  * Pure, so the plan can be inspected and the counts asserted before anything is

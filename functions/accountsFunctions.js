@@ -2243,11 +2243,24 @@ exports.setStudentAccountStatus = onCall(withCallerDistrict("setStudentAccountSt
   }
   const stamp = await districtStampFor(request.auth);
 
-  await studentRef.set(stamp(studentRef, {
-    status: active ? model.ACCOUNT_STATUS.ACTIVE : model.ACCOUNT_STATUS.DISABLED,
-    deactivatedAt: active ? null : FieldValue.serverTimestamp(),
-    updatedAt: FieldValue.serverTimestamp(),
-  }, { stored: studentSnapshot }), { merge: true });
+  const at = Timestamp.now();
+  // Read and written together, so two presses at once keep one time away, and a row deleted meanwhile is not made again.
+  const written = await db.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(studentRef);
+    if (!snapshot.exists) return false;
+    const before = snapshot.data() || {};
+    // Off already: the day it was first turned off stays.
+    const offSince = before.status === model.ACCOUNT_STATUS.DISABLED ? before.deactivatedAt : null;
+    transaction.set(studentRef, stamp(studentRef, {
+      status: active ? model.ACCOUNT_STATUS.ACTIVE : model.ACCOUNT_STATUS.DISABLED,
+      deactivatedAt: active ? null : offSince || FieldValue.serverTimestamp(),
+      // When sign-in was off (Q475), kept as it is turned back on.
+      ...(active ? model.signInBackOnFields({ previous: before, at }) : {}),
+      updatedAt: FieldValue.serverTimestamp(),
+    }, { stored: snapshot }), { merge: true });
+    return true;
+  });
+  if (!written) throw new HttpsError("not-found", "That student account is not present in MathMaster.");
 
   await writeAdminAudit(db, actor, active ? "student_account_reactivated" : "student_account_deactivated", studentId, {
     sessionsRevoked, accountsNotChanged,

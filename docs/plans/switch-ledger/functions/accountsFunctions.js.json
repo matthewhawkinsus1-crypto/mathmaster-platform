@@ -80,6 +80,7 @@
 {"key":"e4179bee8886578d","at":"+150,2","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
 {"key":"e4219f86901392a1","at":"+3078","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
 {"key":"e5eb7845a36d1945","at":"+2679,3","box":"d","what":"A comment: which records the student's own step reaches, and which the shared one."},
+{"key":"e609f5b8bbc63387","at":"+2228,18","box":"d","what":"Turning a student's sign-in back on also keeps when it was off (signInOff) on the roster row, in one transaction; turning it off when it is off already keeps the first day; a row deleted meanwhile is not made again. Nothing on any screen changes. The owner's Q475; live only with a functions release the owner approves"},
 {"key":"e644a55f8d11958b","at":"+16","box":"a","what":"imports for the scheduled job that finishes a move"},
 {"key":"e68098a6c4851378","at":"+3163,3","box":"d","what":"Fix: the deletion goes through every game, so it has nine minutes and 1 GiB in place of the default minute."},
 {"key":"e80c525f8beb212a","at":"+2978,2","box":"d","what":"Puts a deletion's counts in the order of their names."},

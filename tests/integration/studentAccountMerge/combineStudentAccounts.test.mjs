@@ -363,7 +363,13 @@ test('combining jordan.sample and 118122: dry run, refusals, the merge, the reti
   // setStudentClass stamped classJoinedAt (decision 65, F2); the last step puts it back.
   assert.ok((await gradeRef(RETIRE).get()).data().classJoinedAt, 'setStudentClass stamps the time it put the student back');
   const joinedBefore = snapshot.retireFieldsBefore.classJoinedAt;
-  await gradeRef(RETIRE).update({ classJoinedAt: joinedBefore.absent ? FieldValue.delete() : joinedBefore.value });
+  // So does setStudentAccountStatus with the time sign-in was off (Q475).
+  assert.equal((await gradeRef(RETIRE).get()).data().signInOff.length, 1, 'turning sign-in back on keeps the time it was off');
+  const offBefore = snapshot.retireFieldsBefore.signInOff;
+  await gradeRef(RETIRE).update({
+    classJoinedAt: joinedBefore.absent ? FieldValue.delete() : joinedBefore.value,
+    signInOff: offBefore.absent ? FieldValue.delete() : offBefore.value,
+  });
 
   const restored = await everything();
   const withoutStamps = ({ updatedAt: _updated, deactivatedAt, ...rest }) => (deactivatedAt === null || deactivatedAt === undefined ? rest : { ...rest, deactivatedAt });

@@ -20,3 +20,13 @@ A lesson both classes were given still counts after a move, and a move saves its
 - An account merge and its way back add nothing to it. It goes with the row when the student is deleted.
 - **To be released together with the joining time above.** Released apart, a move in between loses the class that was left.
 - Before any screen reads it, `firestore.rules` must refuse it from every browser, as it does `classJoinedAt`.
+
+## When a student's sign-in was off (Q475)
+
+A lesson due while a student's sign-in was off is left out of "Not finishing enough work". Turning sign-in back on clears `deactivatedAt`, so `setStudentAccountStatus` keeps the time away: `signInOff` on the same row, `[{ from, to }]`, newest last, the newest 20.
+
+- Written only when sign-in is turned back on, and only when the day it was turned off is known. No day is guessed.
+- Turning it off when it is off already now keeps the first day. It used to save a new one.
+- The row is read and written in one transaction. A row deleted meanwhile is not made again; the administrator is told the student is not there.
+- Before the screen reads it, `firestore.rules` must refuse it from every browser, as it does the two fields above.
+- A combined account's way back turns its sign-in on, which would keep a time away that was only the merge's. The undo record holds the old list, and the last step puts it back, as for the joining time.

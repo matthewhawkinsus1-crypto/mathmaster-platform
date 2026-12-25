@@ -414,6 +414,11 @@ test('the snapshot splits into parts under the size limit and joins back whole',
   const putBackInClass = merge.UNDO_STEPS.findIndex((step) => step.includes('setStudentClass (this gives its teacher back'));
   const putBackTime = merge.UNDO_STEPS.findIndex((step) => /classJoinedAt back from retireFieldsBefore, or delete it/.test(step));
   assert.ok(putBackInClass >= 0 && putBackTime > putBackInClass);
+  // So is when sign-in was off (Q475), which turning sign-in back on writes in the step before.
+  assert.deepEqual(back.retireFieldsBefore.signInOff, { absent: true });
+  const away = [{ from: joinedAt, to: joinedAt }];
+  assert.deepEqual(merge.fieldsBefore({ ...retireAccount().data, signInOff: away }, merge.RETIRE_FIELDS_CHANGED).signInOff, { value: away });
+  assert.ok(merge.UNDO_STEPS.findIndex((step) => step.includes('Do the same with its signInOff')) > merge.UNDO_STEPS.findIndex((step) => step.includes('with setStudentAccountStatus')));
   assert.deepEqual(back.keepRootBefore, JSON.parse(JSON.stringify(result.before.keepRoot)));
   assert.deepEqual(back.keepDocsBefore, JSON.parse(JSON.stringify(result.before.keepDocs)));
   assert.ok(merge.SNAPSHOT_PART_MAX_BYTES < 1_048_576 * 0.8, 'a part stays far below Firestore\'s 1 MiB');
