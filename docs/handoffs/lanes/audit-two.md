@@ -4,8 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On the lane's three patches:** school heights, WARM-UP-BANNER-CLEARS-FOCUS, second cut `ff81bd0b8241…`; LEFT-BOX-STAYS-PUT, second cut `34b7d8504221…`; HEIGHTS-RECORDS-LAST `2e3114020055…`. End tree `6639a19673b9` on `28507a816231`, `773b70548a06` on `a76f6c2ec6d0` | **CONFIRMED: TAKE**, once the lane's jobs are green; LEFT-BOX also once the owner says yes. The records file only if all five go in together: ledger 0 in one step. Replaces `ab85d17bb927` and `35c58b42586a` |
 | **On `28507a816231`:** chance failures, D5, second cut `573448a2eeda…`, tree `76f32bb37e2d`, tests only | **TAKE.** It mends both reds. It still goes red on an extra event and on a missing one, and its wait ends after 5 seconds. Replaces `093d2450c456` |
-| **On `28507a816231` and the lane's three patches (`d6dc3208d876`):** school heights, WARM-UP-BANNER-CLEARS-FOCUS `ab85d17bb927…`, tree `ae58cbf9604a`; then LEFT-BOX-STAYS-PUT `35c58b42586a…`, tree `3638fd1b72f7` | **TAKE**, both, once the lane's jobs are green. The first is in the new view only, which is off, and goes in with NEW-VIEWS-SCHOOL-HEIGHTS. The second also once the owner says yes: it changes today's view too. **All in one pull request needs a records file first:** each is 0 against the one before it, but the five together from the base are ledger 1 |
 | **On `28507a816231`:** chance failures, D7 `58072d77b664…`, tree `106044c4e502`, tests only | **TAKE.** It finds no cause and says so. (D5's first cut, read with it, is void) |
 | **On `28507a816231`:** survey lane, COMPARE-ROBOTS-UNIT `8100db9699ef…`, tree `a0f44fa506ca` | **TAKE**, once the owner says yes (N57: one label a student reads, and "3 feet" marked right). **It and the regression patch do not go on together as cut:** both write the Path release's name. Whichever is second needs a new cut |
 | **On `28507a816231`:** question screen, SET-OF-FIFTEEN `83136ce69e2b…`, tree `2c1041b7286d`, and ONE-SUBMIT-IN-WORK-VIEW `7f7c1913cb9e…`, tree `b12f4cda2cb9` | **CONFIRMED: TAKE**, once its browser jobs are green and the owner has answered on the four. Both my changes are in. Replaces `35d47925a1e7` and `23c42c90662f` |
@@ -269,6 +269,16 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - My three faults in the driver, a shorter wait, the 0.3 seconds taken out and a comparison that always passes, are red in its unit test. Near tests 18, 0 fail.
 - **Not run:** a browser that ends full screen by itself (this one does not; I made it end), the phone size, the whole CI job.
 - **The lane's own remark is worth the owner's knowing, and is not a fault of this patch:** where a browser does end full screen, a student who types an address and then chooses to stay gets one integrity event. Nobody has tried a real Chromebook.
+
+### The two keyboard patches cut again, and their records file: CONFIRMED
+
+**Covers:** `claude/lane-chromebook-heights-new-views` (read at `96964ba5d`), after its three patches I took, on `28507a816231`: WARM-UP-BANNER-CLEARS-FOCUS `ff81bd0b8241c764d5246485c3a5c2b3bf74a1075632905716eca04dd50fce98`, tree `d8a1058e5bbb`; LEFT-BOX-STAYS-PUT `34b7d85042219d78231dbde6b0583c45701796891641ec28f722d80f0073529f`, tree `deab71259f94`; HEIGHTS-RECORDS-LAST `2e31140200555e9de1487f49a4b33c4739eb255d875e2e3ce3cf3a5dda9569c6`, tree `6639a19673b9`. My trees, the lane's. On the newer tip `a76f6c2ec6d0`: `cdd5bc29f71c`, `fd05cff0f26e`, `773b70548a06`. The other three files are, by checksum, those I took.
+
+- **LEFT-BOX:** no line of code, test or note differs from the cut I took.
+- **WARM-UP:** on a screen held upright the page now leaves more room, and a check holds both numbers. My two faults in them are red.
+- **The records file:** two ledger files, no code. All six in one step from the base: ledger 0. Its joined reasons keep both owner's questions as unanswered.
+- **In the browser,** on the tree with everything: the lane's journeys, 17 of 17. With our longest built-in title and larger text: nothing covered at 768 by 1024, 820 by 1180, 390 by 844, 320 by 640, on two phones held sideways, or at 1366 by 560. **One size is left:** at 1024 by 768 the banner wraps to 141 pixels and 9 of the places the keyboard stops are partly under it, by about 27 pixels. With the harness's own title nothing is covered there. Not a condition: no Chromebook of this school is that wide.
+- **Not run:** the lane's five jobs, which it has started again.
 
 ## Two more from the school heights lane: TAKE, both
 
