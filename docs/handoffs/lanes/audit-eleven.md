@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Public pages lane's four, in order, at `d76bded13`: ROW-665-CARD-STAYS-IN-VIEW, ROW-655-PROGRESS-TAB-EMPTY, ROW-659-TIMELINE-CLOSED-DAY-WORDS, ROW-669-TEACHER-OFFLINE-NOTICE | `cf6e4985e811…`, `22eda15c77b9…`, `96d810c098fc…`, `9b7317f3a79a…` | main `bbd2fce5a9fd` as stated; also today's main `ec2d0ec5700a` | stated base: `e1955287b75b`, `3f28cbc8c574`, `31cdf6cadafe`, `f6da30b65cf8` (all match); today's main: `997656c72ac8`, `22f97f052ccb`, `af99ee6c318d`, `83fbbd252f98` | **665: TAKE, but it CLASHES with the new courses lane's MASTERY-PAGE-ON-MAIN, which carries the same fix; one of the two must be cut again after the other. 655: TAKE once the owner says yes to the words. 659: TAKE once the owner says yes. 669: TAKE WITH ONE CHANGE: the bytes are not stated; measured teacher Home +462, student Home +18.** Seven faults put back, seven red. Ledger 0, lint 0, test names removed 0 (hundred-and-ninth round) |
 | WEEKLY-PATH-NAMES-LAST-FIRST, polish row 651 (screens lane, at `50a23a5a6`); REPORT-PAGES-SAY-IT-PLAINLY was withdrawn by the lane before I read it | `c53d636779753045…` | main `ec2d0ec5700a` | `f7c1c8de1ba9` (matches) | **TAKE once the owner says yes** (the lane marks it owner-gated; I found no number for it). One program line: the weekly path grade rows write "Exampleton, Rowan". Screen only: the name is not in what goes to Classroom and nothing stored changes. The old order put back turns the test red. Bytes 0, 0, 0. Ledger 0, lint 0 (hundred-and-eighth round) |
 | ROW-641-NOT-STARTED-ONE-LINE (grades 6 to 8 lane, at `203d413ad`) | `a66e29e124f17017…` | main `bbd2fce5a9fd` as stated; also today's main `ec2d0ec5700a` | `bf2097b9d654` on the stated base (matches); `20ecc60ab7c4` on today's main | **TAKE WITH ONE CHANGE; the owner's Q504.** The change: the bytes are not stated exactly and have no yes by number. Measured: teacher Home **+640**, student Home **+65**, sign-in 0. The student's 65 are a teacher-only rule placed in `src/livePresence.js`, which students load; in a teacher file it would be 0. The rest is sound: 6 of 7 faults red, four journeys pass, ledger 0, lint 0 (hundred-and-seventh round) |
 | MASTERY-PAGE-ON-MAIN: rows 665 and 609 in one file (new courses lane, at `610b8be96`) | `ce3df96c7406…` | main `bbd2fce5a9fd` | `cd683db0cd1a` (matches) | **TAKE; the owner's Q500 and Q502.** Both program files are byte for byte those of the join I took (`8ace17da3158`). What is new: the row 665 check is a step in the CI job polish-screens (26 jobs to 26, 246 steps to 247), with its rows in the check list and `ciAreas.mjs`, and one ledger file. On the teacher harness the check is 33 of 33, and red with main's own page. Ledger 0, lint 0, test names removed 0 (hundred-and-sixth round) |
@@ -7028,6 +7029,70 @@ no question number for it.
 **Not checked:** the rows on a screen (my one try did not reach the panel; the lane has pictures); whether
 the rows' order, which the patch does not change, reads as last-name order; polish-screens on this tree
 (the lane ran it on the withdrawn patch, not this one); a full suite.
+
+## Hundred-and-ninth round, 25 December: the public pages lane's four polish patches
+
+Lane at `d76bded13`. On the stated base `bbd2fce5a9fd` the four give `e1955287b75b`, `3f28cbc8c574`,
+`31cdf6cadafe`, `f6da30b65cf8`, as stated. On today's main `ec2d0ec5700a` they apply unchanged:
+`997656c72ac8`, `22f97f052ccb`, `af99ee6c318d`, `83fbbd252f98`. All below is on today's main. Ledger 0 for
+each against its parent and 0 over the four in one step. Lint 0. The workflow parses: 26 jobs to 26, none
+with fewer steps, 246 steps to 250. Test names removed: 0. The five changed platform test files: 132 of 132.
+
+The ledger records say "for the owner's yes" and name no question number. I found none either.
+
+### What each does, as read
+
+- **665.** The pressed student's card beside the Student Matrix is sticky, at main's width of 280 px. One
+  program file. The same fix as my ninety-third round, moved.
+- **655.** A student's empty Progress tab: in place of "Not enough tagged evidence yet." it says "Nothing to
+  show here yet.", then "This page fills in when (first name) has answered questions that are tagged to a
+  standard. Work turned in so far is under Assignments.", and a button, "Open Assignments". One file.
+- **659.** A closed day on the case review Timeline adds the day's first event label and ", and N more".
+  The words are hidden by a style rule while the day is open. Three files, one new.
+- **669.** A new line on teacher Home (both views) and Classes (two places), shown only while the browser
+  reports it is offline: "This computer is offline. Who is here, and what each student is doing, may be out
+  of date until the connection is back." It reads `navigator.onLine` and the browser's online and offline
+  events; no student's status is touched and nothing is read or written.
+
+### In a browser, and faults put back
+
+| | On the end tree | Fault put back | Result |
+| --- | --- | --- | --- |
+| 665, its own page | 33 of 33 | main's own page | red |
+| 655 journey | 24 of 24 | the old empty tab | red, 20 |
+| 659, its own page | 18 of 18 | the old closed bar | red |
+| | | open days keep the words too | red |
+| 669 journey | 56 of 56 | the new Home says nothing | red, 6 |
+| | | shown while online | red, 48 |
+| | | one place on Classes says nothing | red, 12 |
+
+### Bytes (fixed stamps, gzip, names normalised), from main `ec2d0ec5700a`
+
+| After | Sign-in | Student Home | Teacher Home |
+| --- | --- | --- | --- |
+| main | 135,626 | 654,613 | 767,128 |
+| 665 | 0 | 0 | 0 |
+| 655 | 0 | 0 | 0 |
+| 659 | 0 | 0 | 0 |
+| 669 | 0 | **+18** | **+462** |
+
+Budget within baseline. The lane's page gives no count for 669.
+
+### Verdicts
+
+- **665: TAKE as a patch. It clashes with the new courses lane's `MASTERY-PAGE-ON-MAIN.patch`** (my
+  hundred-and-sixth round), which carries the same row 665 fix with row 609. Ten files are in both; the
+  second to land does not apply. One lane must drop row 665 or cut again on the other. Told to both.
+- **655: TAKE once the owner says yes** to the new words and the button.
+- **659: TAKE once the owner says yes.** It changes what a teacher reads.
+- **669: TAKE WITH ONE CHANGE.** State the bytes for the owner's yes: teacher Home +462, student Home +18.
+
+**For the polish lane, one line:** on the Timeline, a day whose events have no label would end ": " with
+nothing after it.
+
+**Not checked:** 669 with students' presence ageing (the lane says the same); 669 on a real dropped
+connection rather than the browser's offline switch; the pictures by eye; the other polish-screens walks; a
+full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
