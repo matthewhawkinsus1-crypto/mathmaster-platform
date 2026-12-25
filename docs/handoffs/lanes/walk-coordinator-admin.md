@@ -2,6 +2,27 @@
 
 Branch `claude/lane-walk-coordinator-admin`. A walk of `main` as an instructional coordinator and as a school administrator from another district, at 1366 x 768 and 390 x 844. Audit: audit one.
 
+## 25 December 2026, 19:55 UTC: two READY; the seventh cut again for the first load
+
+Base `3ddc815015ae15e78e2d525cc786ba8148faa0cb`. #1013's head has moved to `6a770f227557` (one line of one integration test); by the lanes lead's ruling cuts stay on this base. The cuts were tried on the new head and apply there.
+
+| Patch, in `slice-patches/` | sha256 | Tree after, alone | Owner's line, and what goes beyond it | Audit one | State |
+| --- | --- | --- | --- | --- | --- |
+| `READINESS-BASELINE-SAID-ONCE` | `18c1416ed6c2a35498b715a5e73c3e827ec431614288aadfa8a7a63d763f8b82` | `58de39c178e2` | T6, exactly | TAKE | **READY** |
+| `TEACHER-ACCOUNTS-FIRST` | `10546a471db6033736c35d6229727cde8ad33b7a46b4ff3b48e707b73890af0b` | `45bbe469e014` | T8, exactly | TAKE | **READY** |
+| `REPORT-EMPTY-WORDS` | `6775a5d517e47f2706a81361324ffd72a4185b29e6c67aea008ff7bf8a981dd9` | `e43adeb1b964` | T10, and "1 student has met" | TAKE | waits for the owner on the extra |
+| `ADMINISTRATION-READS-LEFT` | `78b82f9ca593263643ce8ff1ba3bc578693ae61f92bdd912d3bbecf183ceece4` | `f9b2d87b0c2c` | T9, and the address breaks after its "@" | TAKE; its ledger records are new since | waits for the owner on the extra |
+| `CASE-REVIEW-READS-CLEAR` | `23b35026aa0efe0cf06f2256b9b79a04ce36a9678ef2d5c102b4eaa616e07797` | `2a0a8193faa5` | T5 without the tab row, and four small extras | TAKE; its ledger records are new since | waits for the owner on the extras |
+| `MASTERY-BAND-NEEDS-WORK` | `5c8359549069fc38f763390fe8e45f43afe807a49087d4edfb117acf1a4e1b10` | `863f2a132ce7` | T7 without the chosen button, and centered headings and the file | TAKE; its ledger records are new since | waits for the owner on the extras |
+| `STUDENT-RECORDS-IN-WORDS` | `c79f56c709643a0ae96d3a54cd47da0eccf48b9a45aac160f9e585a8678427c3` | `f2663590e262` | T11 without the attendance line, and "1 standard" and the week | **must be read again** | not ready |
+
+- **Browser jobs, on the seven as they were (tree `0ecbf0c6ab49`):** 12 asked, 12 ran, 12 passed; 106 commands, none failed, no alarm.
+- **First load, by content, names held still:** the six patches other than the seventh add 0 bytes to sign-in, the student Home and the teacher Home. The seventh added 397 to the teacher Home, all of it the words for an attendance mark. That part is out: **row 613 is open again.** Without it, 0 bytes on all three.
+- **The seven as they are now:** tree `5fe0d76f1882`. Ledger in one step exit 0; `switchLedger.test.mjs` 14 of 14; lint exit 0; 537 platform tests that name the seventh's files pass. The same 12 browser jobs are running again on this tree. The two READY patches did not change; if this run turns one red, I say so at once.
+- **Landing after set B** (tried on its 50 commits, tree `772cf6f344e3`, before the seventh was cut again): the code of all seven applies. The ledger records of `CASE-REVIEW-READS-CLEAR`, `MASTERY-BAND-NEEDS-WORK` and `STUDENT-RECORDS-IN-WORDS` clash and are cut again then. The two READY ones apply whole.
+- **At release:** website only. No server function, no rules, no workflow.
+- **Not run:** CI's other browser jobs, the full platform suite, `tests/tools`.
+
 ## 25 December 2026, 18:29 UTC: the seven on the head of #1013
 
 Base, by the lanes lead's word: `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, tree `5093e2820604`, read from pull request #1013 itself. None is READY.

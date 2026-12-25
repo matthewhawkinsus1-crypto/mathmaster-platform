@@ -1,37 +1,38 @@
 diff --git a/docs/plans/switch-ledger/notes/student-records-in-words.md b/docs/plans/switch-ledger/notes/student-records-in-words.md
 new file mode 100644
-index 000000000..a9376cfd8
+index 000000000..fae29a604
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/student-records-in-words.md
-@@ -0,0 +1,14 @@
+@@ -0,0 +1,15 @@
 +# A student's records, in a teacher's words (lane: walk-coordinator-admin)
 +
-+Box **a**, a visible change with no switch. Rows 569, 593, 613 and part of 651 of the polish walk. For the owner's yes.
++Box **a**, a visible change with no switch. Rows 569, 593 and part of 651 of the polish walk. The owner's yes, T11.
 +
 +| Where | It said | It says |
 +| --- | --- | --- |
-+| A student, Support & intervention history | "liveAttendance · Present for 2026-12-16." | "Attendance", "Present for Dec 16, 2026." |
 +| A student, Assignments, a lesson that has closed | "In progress · 25/29 answered" | "Not finished · 25/29 answered" |
 +| Gradebook, Weekly learning path | "week of 2026-12-14" | "week of Dec 14, 2026" |
 +| A student, Learning Profile | "across 1 standards" | "across 1 standard" |
 +
-+"Not finished" is true even of a student who has more time than the class. Where a record came from is shown only when it has words. No stored record, count or grade changes. The order of names in the weekly table (the rest of row 651) is left.
++"Not finished" is true even of a student who has more time than the class. No stored record, count or grade changes. The order of names in the weekly table (the rest of row 651) is left.
++
++The attendance line in a student's support history (row 613) is left as it was: naming it added 397 compressed bytes to the teacher's first page.
 +
 +Held by `tests/platform/studentRecordsInWords.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentAssignmentsList.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentAssignmentsList.jsx.json
 new file mode 100644
-index 000000000..b09b610b4
+index 000000000..86d3999c2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentAssignmentsList.jsx.json
 @@ -0,0 +1,6 @@
 +[
-+{"key":"88526508aad28de5","at":"+61","box":"a","what":"A student's records say attendance, days and closed lessons in words; for the owner's yes (notes/student-records-in-words.md)"},
-+{"key":"da20d10de43a047b","at":"+28","box":"a","what":"A student's records say attendance, days and closed lessons in words; for the owner's yes (notes/student-records-in-words.md)"},
-+{"key":"e0853adef9f84fa2","at":"+24,2","box":"a","what":"A student's records say attendance, days and closed lessons in words; for the owner's yes (notes/student-records-in-words.md)"},
-+{"key":"f993a5ac3d37516a","at":"+59,0","box":"a","what":"A student's records say attendance, days and closed lessons in words; for the owner's yes (notes/student-records-in-words.md)"}
++{"key":"88526508aad28de5","at":"+61","box":"a","what":"A student's closed lessons, week and standards said in words; the owner's yes, T11 (notes/student-records-in-words.md)"},
++{"key":"da20d10de43a047b","at":"+28","box":"a","what":"A student's closed lessons, week and standards said in words; the owner's yes, T11 (notes/student-records-in-words.md)"},
++{"key":"e0853adef9f84fa2","at":"+24,2","box":"a","what":"A student's closed lessons, week and standards said in words; the owner's yes, T11 (notes/student-records-in-words.md)"},
++{"key":"f993a5ac3d37516a","at":"+59,0","box":"a","what":"A student's closed lessons, week and standards said in words; the owner's yes, T11 (notes/student-records-in-words.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
-index 59f58f378..bcbbb7935 100644
+index 59f58f378..d62c8e466 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
 @@ -4,5 +4,6 @@
@@ -40,58 +41,17 @@ index 59f58f378..bcbbb7935 100644
  {"key":"5bb3f04a96451811","at":"+120","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
 -{"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."}
 +{"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
-+{"key":"e6c56d0431686292","at":"+190","box":"a","what":"A student's records say attendance, days and closed lessons in words; for the owner's yes (notes/student-records-in-words.md)"}
- ]
-diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
-index 1dc6f8584..f57ba1ff3 100644
---- a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
-+++ b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
-@@ -1,4 +1,9 @@
- [
-+{"key":"22b330b051692763","at":"+290","box":"a","what":"A student's records say attendance, days and closed lessons in words; for the owner's yes (notes/student-records-in-words.md)"},
- {"key":"38e1debd8c22947b","at":"+191","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
--{"key":"a22e5263fced0f94","at":"+75","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"}
-+{"key":"3dd30a05ddc264ed","at":"+300","box":"a","what":"A student's records say attendance, days and closed lessons in words; for the owner's yes (notes/student-records-in-words.md)"},
-+{"key":"9f2398eb3175fc28","at":"+302","box":"a","what":"A student's records say attendance, days and closed lessons in words; for the owner's yes (notes/student-records-in-words.md)"},
-+{"key":"a22e5263fced0f94","at":"+75","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
-+{"key":"ef7cfa3a0c32feb7","at":"+8,2","box":"a","what":"A student's records say attendance, days and closed lessons in words; for the owner's yes (notes/student-records-in-words.md)"},
-+{"key":"f7c18f8ff1b4789d","at":"+296","box":"a","what":"A student's records say attendance, days and closed lessons in words; for the owner's yes (notes/student-records-in-words.md)"}
- ]
-diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json
-index 495a41ea1..35c2e297e 100644
---- a/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json
-+++ b/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json
-@@ -1,6 +1,11 @@
- [
-+{"key":"02b2fb640cd2fca0","at":"+8,0","box":"a","what":"A student's records say attendance, days and closed lessons in words; for the owner's yes (notes/student-records-in-words.md)"},
- {"key":"527666eca3abb2dd","at":"+333","box":"a","what":"PROPOSED, Q349: where grades were not read, Suggested Small Groups says 'Not checked here' instead of saying no pattern was found"},
-+{"key":"6a1f210a7fd5089a","at":"+510","box":"a","what":"A student's records say attendance, days and closed lessons in words; for the owner's yes (notes/student-records-in-words.md)"},
-+{"key":"954937039d63a645","at":"+7,0","box":"a","what":"A student's records say attendance, days and closed lessons in words; for the owner's yes (notes/student-records-in-words.md)"},
- {"key":"a6d12cd997f92399","at":"+49,2","box":"a","what":"PROPOSED, Q349: where grades were not read, Suggested Small Groups says 'Not checked here' instead of saying no pattern was found"},
-+{"key":"c0157ba78639f12e","at":"+5","box":"a","what":"A student's records say attendance, days and closed lessons in words; for the owner's yes (notes/student-records-in-words.md)"},
- {"key":"d6de77cb81d66ae3","at":"+54,2","box":"a","what":"PROPOSED, needs the owner's yes: in Grading, To review, after recent sessions could not be read, Productivity Review says 'Not checked: recent sessions could not be read.' instead of saying no session meets the threshold"},
--{"key":"d78f24b700d8ceb5","at":"+459","box":"a","what":"PROPOSED, needs the owner's yes: in Grading, To review, after recent sessions could not be read, Productivity Review says 'Not checked: recent sessions could not be read.' instead of saying no session meets the threshold"}
-+{"key":"d78f24b700d8ceb5","at":"+459","box":"a","what":"PROPOSED, needs the owner's yes: in Grading, To review, after recent sessions could not be read, Productivity Review says 'Not checked: recent sessions could not be read.' instead of saying no session meets the threshold"},
-+{"key":"e26b62c999f6d668","at":"+512","box":"a","what":"A student's records say attendance, days and closed lessons in words; for the owner's yes (notes/student-records-in-words.md)"}
++{"key":"e6c56d0431686292","at":"+190","box":"a","what":"A student's closed lessons, week and standards said in words; the owner's yes, T11 (notes/student-records-in-words.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathGradePanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathGradePanel.jsx.json
 new file mode 100644
-index 000000000..acc5beacb
+index 000000000..bc36ba527
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathGradePanel.jsx.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"c70422d18b16808c","at":"+29,6","box":"a","what":"A student's records say attendance, days and closed lessons in words; for the owner's yes (notes/student-records-in-words.md)"},
-+{"key":"e19bd222c0534a39","at":"+89","box":"a","what":"A student's records say attendance, days and closed lessons in words; for the owner's yes (notes/student-records-in-words.md)"}
-+]
-diff --git a/docs/plans/switch-ledger/src/platform/teacher/supportEventWords.js.json b/docs/plans/switch-ledger/src/platform/teacher/supportEventWords.js.json
-new file mode 100644
-index 000000000..a2d3fed74
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/platform/teacher/supportEventWords.js.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"3a26f49172cff24a","at":"+1,29 (added)","box":"a","what":"A student's records say attendance, days and closed lessons in words; for the owner's yes (notes/student-records-in-words.md)"}
++{"key":"c70422d18b16808c","at":"+29,6","box":"a","what":"A student's closed lessons, week and standards said in words; the owner's yes, T11 (notes/student-records-in-words.md)"},
++{"key":"e19bd222c0534a39","at":"+89","box":"a","what":"A student's closed lessons, week and standards said in words; the owner's yes, T11 (notes/student-records-in-words.md)"}
 +]
 diff --git a/src/components/teacher/StudentAssignmentsList.jsx b/src/components/teacher/StudentAssignmentsList.jsx
 index b904180a6..cceee35aa 100644
@@ -134,72 +94,6 @@ index 3a0eaad1d..1a39c15c3 100644
          />
          <Stat
            label="Working difficulty"
-diff --git a/src/components/teacher/StudentProfileDrawer.jsx b/src/components/teacher/StudentProfileDrawer.jsx
-index a21ea1273..a4ba62c16 100644
---- a/src/components/teacher/StudentProfileDrawer.jsx
-+++ b/src/components/teacher/StudentProfileDrawer.jsx
-@@ -5,7 +5,8 @@ import StudentPerformanceBadge from '../common/StudentPerformanceBadge.jsx';
- import StudentLearningProfileView from './StudentLearningProfileView.jsx';
- import { resolveAdaptiveRigorFromProfile } from '../../platform/rigor/courseRigor.js';
- import { courseLabel, courseLevelLabel } from '../../../functions/shared/classModel.mjs';
--import { SUPPORT_EVENT_LABEL, SUPPORT_STAGE_LABEL, buildArchivedIntegrityReviewSignal } from '../../platform/teacher/studentSupportSignals.js';
-+import { supportEventWords } from '../../platform/teacher/supportEventWords.js';
-+import { buildArchivedIntegrityReviewSignal } from '../../platform/teacher/studentSupportSignals.js';
- import WorthAConversation from './WorthAConversation.jsx';
- import StudentAssignmentsList from './StudentAssignmentsList.jsx';
- import StudentSupportEvidencePanel from './StudentSupportEvidencePanel.jsx';
-@@ -286,18 +287,19 @@ export default function StudentProfileDrawer({
-             {supportEvents.length ? (
-               <div style={{ display: 'grid', gap: 7 }}>
-                 {supportEvents.slice(0, 20).map((event) => {
-+                  const words = supportEventWords(event);
-                   const date = new Date(event.createdAt || '');
-                   const when = Number.isNaN(date.getTime()) ? '' : date.toLocaleString();
-                   return (
-                     <div key={event.id} style={{ padding: '9px 10px', borderRadius: 8, background: 'var(--mm-surface-sunken)', border: '1px solid var(--mm-border-soft)' }}>
-                       <div style={{ display: 'flex', gap: 8, justifyContent: 'space-between', flexWrap: 'wrap' }}>
--                        <strong style={{ fontSize: 'calc(12.5 * var(--mm-px))' }}>{SUPPORT_EVENT_LABEL[event.kind] || event.kind}</strong>
-+                        <strong style={{ fontSize: 'calc(12.5 * var(--mm-px))' }}>{words.title}</strong>
-                         <span style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-subtle)' }}>{when}</span>
-                       </div>
-                       <div style={{ marginTop: 2, fontSize: 'calc(11.5 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>
--                        {SUPPORT_STAGE_LABEL[event.stage] || event.stage}{event.source ? ` · ${event.source}` : ''}
-+                        {words.where}
-                       </div>
--                      {event.summary && <div style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text)', lineHeight: 1.4 }}>{event.summary}</div>}
-+                      {words.summary && <div style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text)', lineHeight: 1.4 }}>{words.summary}</div>}
-                       {event.note && <div style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text)', lineHeight: 1.4 }}><strong>Teacher note:</strong> {event.note}</div>}
-                     </div>
-                   );
-diff --git a/src/components/teacher/StudentSupportDashboard.jsx b/src/components/teacher/StudentSupportDashboard.jsx
-index f266e4a7f..efb2b4f24 100644
---- a/src/components/teacher/StudentSupportDashboard.jsx
-+++ b/src/components/teacher/StudentSupportDashboard.jsx
-@@ -2,11 +2,10 @@ import { useMemo, useState } from 'react';
- import { summarizeLiveClass } from '../../livePresence.js';
- import { compareStudentsByName, formatStudentLabel, formatStudentName, resolveRosterStudentName } from '../../platform/studentName.js';
- import { rosterStudentLabel, rosterStudentNameForStorage } from '../../platform/teacher/teacherRosterSummary.js';
-+import { supportEventWords } from '../../platform/teacher/supportEventWords.js';
- import {
-   SUPPORT_EVENT_KIND,
--  SUPPORT_EVENT_LABEL,
-   SUPPORT_EVENT_STAGE,
--  SUPPORT_STAGE_LABEL,
-   buildArchivedIntegrityReviewSignal,
-   buildIntegrityReviewSignal,
-   buildParentFollowUpCandidates,
-@@ -508,9 +507,9 @@ export default function StudentSupportDashboard({
-                 <span style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-subtle)' }}>{fmt(event.createdAt)}</span>
-               </div>
-               <div style={{ marginTop: 2, fontSize: 'calc(11.5 * var(--mm-px))' }}>
--                <strong>{SUPPORT_EVENT_LABEL[event.kind] || event.kind}</strong> · {SUPPORT_STAGE_LABEL[event.stage] || event.stage}
-+                <strong>{supportEventWords(event).title}</strong> · {supportEventWords(event).where}
-               </div>
--              {event.summary && <div style={{ marginTop: 2, fontSize: 'calc(11.5 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{event.summary}</div>}
-+              {event.summary && <div style={{ marginTop: 2, fontSize: 'calc(11.5 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{supportEventWords(event).summary}</div>}
-             </div>
-           )) : <div style={{ color: 'var(--mm-text-subtle)', fontSize: 'calc(12 * var(--mm-px))' }}>No stored support events for this class yet.</div>}
-         </div>
 diff --git a/src/components/teacher/WeeklyPathGradePanel.jsx b/src/components/teacher/WeeklyPathGradePanel.jsx
 index 0071aae1e..9b4dcb6b0 100644
 --- a/src/components/teacher/WeeklyPathGradePanel.jsx
@@ -226,71 +120,19 @@ index 0071aae1e..9b4dcb6b0 100644
          <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, maxWidth: '70ch' }}>
            A separate grade from assignment work: 80% for completing the week&apos;s assigned sessions, 20% for how
            they went. A student who completes every session scores at least 80%, whatever the quality — this grade
-diff --git a/src/platform/teacher/supportEventWords.js b/src/platform/teacher/supportEventWords.js
-new file mode 100644
-index 000000000..8eca56c69
---- /dev/null
-+++ b/src/platform/teacher/supportEventWords.js
-@@ -0,0 +1,29 @@
-+/*
-+ * A SUPPORT EVENT, IN A TEACHER'S WORDS: what it is called, where it came from, and its own line with the day as a day.
-+ * The stored record keeps its codes ('liveAttendance', '2026-12-16'); only what is read on a screen passes through here.
-+ */
-+import { SUPPORT_EVENT_LABEL, SUPPORT_STAGE_LABEL } from './studentSupportSignals.js';
-+
-+// Attendance marks share the store and are not one of the support kinds (attendance/attendanceHistory.js).
-+const OTHER_KINDS = Object.freeze({ liveAttendance: 'Attendance' });
-+
-+const SOURCES = Object.freeze({
-+  liveAttendance: 'Live class',
-+  liveMonitor: 'Live class',
-+  attendanceHistory: 'Attendance',
-+  attendanceCorrectionReview: 'Attendance',
-+  returnCheckIn: 'Return check-in',
-+  teacherNote: 'Teacher note',
-+});
-+
-+const dayWords = (text) => String(text).replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (whole, year, month, day) => {
-+  const at = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
-+  return Number.isNaN(at.getTime()) ? whole : at.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-+});
-+
-+export const supportEventWords = (event = {}) => ({
-+  title: SUPPORT_EVENT_LABEL[event.kind] || OTHER_KINDS[event.kind] || event.kind,
-+  // A source with no words is left out: its code tells a teacher nothing.
-+  where: [SUPPORT_STAGE_LABEL[event.stage] || event.stage, SOURCES[event.source]].filter(Boolean).join(' · '),
-+  summary: event.summary ? dayWords(event.summary) : '',
-+});
 diff --git a/tests/platform/studentRecordsInWords.test.mjs b/tests/platform/studentRecordsInWords.test.mjs
 new file mode 100644
-index 000000000..832c7a750
+index 000000000..1229e8a5e
 --- /dev/null
 +++ b/tests/platform/studentRecordsInWords.test.mjs
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,25 @@
 +// A STUDENT'S RECORDS, IN A TEACHER'S WORDS (docs/plans/switch-ledger/notes/student-records-in-words.md).
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
-+import { supportEventWords } from '../../src/platform/teacher/supportEventWords.js';
-+import { SUPPORT_EVENT_LABEL, SUPPORT_STAGE_LABEL } from '../../src/platform/teacher/studentSupportSignals.js';
 +
 +const source = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 +const cut = (text, from, to) => text.slice(text.indexOf(from), text.indexOf(to, text.indexOf(from)));
-+
-+test('an attendance mark reads as one: no code name, no code source, the day as a day', () => {
-+  const words = supportEventWords({ kind: 'liveAttendance', stage: 'teacherConfirmed', source: 'liveAttendance', summary: 'Present for 2026-12-16.' });
-+  assert.deepEqual(words, { title: 'Attendance', where: 'Teacher reviewed / confirmed · Live class', summary: 'Present for Dec 16, 2026.' });
-+});
-+
-+test('every support kind and stage keeps its own words, and a source with none is left out', () => {
-+  Object.entries(SUPPORT_EVENT_LABEL).forEach(([kind, label]) => assert.equal(supportEventWords({ kind }).title, label));
-+  Object.entries(SUPPORT_STAGE_LABEL).forEach(([stage, label]) => assert.equal(supportEventWords({ stage, source: 'someNewCode' }).where, label));
-+  ['StudentProfileDrawer', 'StudentSupportDashboard'].forEach((name) => {
-+    const screen = source(`src/components/teacher/${name}.jsx`);
-+    assert.match(screen, /supportEventWords\(event\)/, name);
-+    assert.doesNotMatch(screen, /\|\| event\.kind|event\.source \?|>\{event\.summary\}</, name);
-+  });
-+});
 +
 +test('a lesson closed to the class and partly answered is "Not finished", not "In progress"', () => {
 +  const list = source('src/components/teacher/StudentAssignmentsList.jsx');
