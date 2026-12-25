@@ -39,13 +39,11 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 
 **25 December: the six grading patches are on main (#1004).**
 
-**CLAIM, 25 December: rows 665 and 609 cut again on main `bbd2fce5a9fd`.** Rows 663/664 are on main; these two are not. Files: `src/TexasStandardsDashboard.jsx`, `src/platform/mastery/serverMasteryRecord.js`, the CI step for row 665's browser check, their tests and ledger rows. Checked first: no open pull request holds either row, and neither lane has a cut on this main. **Built:** `slice-patches/MASTERY-PAGE-ON-MAIN`; all 55 checks of `polish-screens` pass; audit eleven: TAKE; ready message sent to the lead on 25 December.
+**CLAIM, 25 December: row 609's words, alone.** `slice-patches/ROW-609-ON-MAIN`, on main `ec2d0ec5700a`. It replaces MASTERY-PAGE-ON-MAIN, which also carried row 665; the public pages lane keeps that row, and the two patches apply in either order. All of `polish-screens` passes. With audit eleven.
 
 **CLAIM, kept from 24 December: an unfinished answer uses no try.** It starts when the four empty-answer patches are on main.
 
 **24 December, the owner's yes to merge all six grading patches (Q510)**, recorded on the spine's decisions page; the lead lands them in their turn.
-
-**24 December, ROW-609-MASTERY-RECORD-WORDS** (Q502: "With My Path and tests: 100% · Secure"): built on the firm base in `slice-patches/`, before its claim was answered. The lead said OK: audit eleven; no full run of its own, as it rides in one pull request with rows 663/664 and 665, last of the three. Audit eleven: TAKE, and the one ledger row it asked for in the join is in.
 
 **24 December, cut again for main after polish set A:** the lighter Home (the owner's yes, Q468), rows 40 and 573 and the bracket fix are in `slice-patches/after-set-a/`, with the same program lines. Land those, not the cuts above. Their full run is clean (23,300 tests, 0 fail). The simplified-fraction box (`GRADER-FUNCTION-POWERS-IN-FRACTIONS`) is there too, as number 6: its own full run is clean, and audit ten takes it. Audit ten takes all of them. Rows 40, 573, the brackets and the fraction box still need the owner's yes.
 
