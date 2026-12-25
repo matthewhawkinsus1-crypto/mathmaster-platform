@@ -145,19 +145,19 @@ index 60236855f4f803f467829d33724b369a928f655b..4cacdbb825a6abcfbfa22c36b852e198
   * One page-wide flag, html[data-mm-pinch-zoomed="true"], for CSS that must
   * behave differently under a magnifying glass. It used to be set by the
 diff --git a/tests/browser/newViewsSchoolHeights.mjs b/tests/browser/newViewsSchoolHeights.mjs
-index 14963e12ab20b4c6d494eda8866501af930aa29b..f70379e259e7b6b021b3b6de996211bb74a4b356 100644
+index f4ed957377655b35a6412212cb4147d2f2b679ef..721de56b42b74f53ee2a20999408387f2d599b90 100644
 --- a/tests/browser/newViewsSchoolHeights.mjs
 +++ b/tests/browser/newViewsSchoolHeights.mjs
-@@ -11,6 +11,8 @@
-  *                        (its top was under the bar at 600 and 560, that row cut in half at 560)
-  *            warm-up     with a Warm-Up open, Shift+Tab up Grades and up a question stops on nothing the yellow banner
+@@ -13,6 +13,8 @@
   *                        covers, all or part (it did at every height)
+  *            upright     the same up Grades on a small phone (320 by 640) and an upright tablet (768 by 1024), with larger
+  *                        text and the longest lesson title built in, where the banner wraps
 + *            left box    with larger text, Shift+Tab out of an answer box to Open Work View leaves the page where that
 + *                        put it (the box scrolled the page back, and the button under the card, at 633 and 600)
   *   teacher  simulator   Setup, Path Simulator: "Teacher controls" ends inside the window, and Tab goes through it in sight
   *            print       Plan, Assignments, More actions, Print / Answer Key: Cancel and Export are in sight (at 560 they
   *                        could not be reached at all, at 600 they were cut)
-@@ -38,8 +40,8 @@ const check = (ok, words, detail = '') => {
+@@ -40,8 +42,8 @@ const check = (ok, words, detail = '') => {
  const size = (height) => ({ viewport: { width: 1366, height } });
  const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : null);
  
@@ -168,9 +168,9 @@ index 14963e12ab20b4c6d494eda8866501af930aa29b..f70379e259e7b6b021b3b6de996211bb
    const { page } = view;
    await page.getByRole('button', { name: /^(Continue|Start)/ }).first().click();
    const pick = page.getByLabel('Choose a question').first();
-@@ -110,6 +112,20 @@ const JOURNEYS = {
-       await context.close();
-     }
+@@ -124,6 +126,20 @@ const JOURNEYS = {
+     check(stops > 15 && !hidden.length, `${height}: held upright, a wrapped Warm-Up banner covers nothing the keyboard stops on`, `${stops} stops; ${[...new Set(hidden)].slice(0, 6).join('; ')}`);
+     await context.close();
    },
 +  leftbox: async (height) => {
 +    const { page, context } = await openQuestion(height, 'real', 'Classwork Q1', '910005');

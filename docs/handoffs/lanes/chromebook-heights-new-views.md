@@ -2,7 +2,23 @@
 
 Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-views`. Newest entry on top.
 
-## 25 December 2026, 21:52 UTC: second walk, two faults, two small patches
+## 25 December 2026, 22:06 UTC: both second-walk patches cut again, and a records-only file to go last
+
+Audit two said TAKE on both cuts of the entry below, with two remarks. This cut answers them, so it needs that audit's word again. After this lane's first three patches on `28507a81623173748716a248d06902c7a150eeb3`, in this order:
+
+| Patch | sha256 | Tree after |
+| --- | --- | --- |
+| `WARM-UP-BANNER-CLEARS-FOCUS` | `ff81bd0b8241c764d5246485c3a5c2b3bf74a1075632905716eca04dd50fce98` | `d8a1058e5bbbc5b3caac728b0f0391dc6224ec45` |
+| `LEFT-BOX-STAYS-PUT` (OWNER-GATED, question 3) | `34b7d85042219d78231dbde6b0583c45701796891641ec28f722d80f0073529f` | `deab71259f94e618fbd270fd01ee5ff49d085074` |
+| `HEIGHTS-RECORDS-LAST` (ledger records only; only if all five land together) | `2e31140200555e9de1487f49a4b33c4739eb255d875e2e3ce3cf3a5dda9569c6` | `6639a19673b9d459b01d226417bf453ea060c672` |
+
+- **Changed in the first:** a screen held upright leaves room for the banner as it wraps with larger text and the longest lesson title built in. A new journey ("upright", 320 by 640 and 768 by 1024) holds it: red on the cut before, green now. A platform test holds both numbers.
+- **Changed in the second:** only the lines around it in the shared browser check. Its code is the same.
+- **Ledger:** 0 at each step, and 0 in one step from the set with the records file last.
+- **Ran again on the final code:** the upright, warm-up, left-box and tab journeys, 22 of 22; near platform tests 858 of 858; first load 34 to 41 bytes less.
+- **Running, not finished:** the five CI browser jobs named below, on tree `6639a19673b9`. The run on the cut before was stopped before any job finished.
+
+## 25 December 2026, 21:52 UTC: second walk, two faults, two small patches (these cuts are dead: see above)
 
 The second walk went over the second joined set `28507a81623173748716a248d06902c7a150eeb3` with this lane's three patches on it: every teacher tab, every student place, 83 questions and 181 button presses. It found two new faults, both by keyboard. **The three patches already audited are not touched.** These go on after them, in this order:
 
