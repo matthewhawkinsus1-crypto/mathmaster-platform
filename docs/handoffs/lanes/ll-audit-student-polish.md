@@ -4,6 +4,21 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 25 Dec 16:26 UTC: new cuts of both walk lanes, on main `bbd2fce5a9fd`: all TAKE
+
+The owner's yes is recorded on the lanes lead's board: group 14 (S12 to S15) for the student walk's 4, 5, 6 and 7; O86 for the zoom patch; O87 for the attendance patch. So the rows below that waited for him no longer do. Each set still needs its lane's CI jobs green on its end tree.
+
+**Student walk,** `c636e8e1f0eb`, seven together `143e95bacc39`: 1, 2, 4, 5, 6, 8 as read before. **7 is recut:** sha256 `ab80a1260384`, tree `01a8443d2bde`, only its note differs. It does a little less than line S15 says: tools whose details end in other words ("Points:") still show them. Still owed by the lane: main's own `liveChallengeShellQa.mjs` against patch 5.
+
+**Safari lane,** `c75b35167e82`, six together `87f2604cb908`:
+
+- **SAFARI-ROW-PRESS,** `301f8dabe6fd`, tree `1c324650b83e`: **TAKE.** My line 28 is in and named in the note. The Open button turns grey with its row again, so the small difference I named is gone (read, not looked at again in a browser).
+- **IPHONE-BOX-ZOOM,** `afda5b0a293a`, tree `3d58fb11c069`: **TAKE.** 500px, and the words match. The size is now `calc(16 * var(--mm-px))`, which is 16px at ordinary text size in both of the app's base sizes. **I had missed** that the first cut turned `pxFontSizeRatchet.test.mjs` red; the lane found it, and it is green now.
+- **TEACHER-RAIL-SCROLLS after it,** `25b866043440`: **TAKE.** The same change with the record moved.
+- The other three are the files I read before.
+
+**Ran:** ledger from main over each whole set 0; order and own tests 65 of 65 (student walk) and 55 of 55 (Safari, the font-size test among them). **Not run by me:** a browser on these new cuts, `polish-screens`, any full suite.
+
 ### 25 Dec 16:25 UTC: the student walk's patch 8, on main `bbd2fce5a9fd`: TAKE
 
 `8-SIDE-MENU-AT-LARGER-TEXT`, sha256 `d53a713f7e4e`, `claude/lane-walk-new-student-view` at `c3911df70656`. Alone `eeedcbfb1d7c`; the seven together `3bcf5b0f7495`. Switch off: no school sees a change today. It still needs the lane's CI jobs green on the tree of seven.
