@@ -727,6 +727,26 @@ Main `0949942742b6` with polish set A on top. Applied alone, one at a time; noth
 
 None of these changes is already in the firm base.
 
+### Cut on main `bbd2fce5a9fd` (25 December, 15:45 UTC), by the work order of 15:35 UTC. NOT READY YET: browser jobs running, audit to read
+
+Files: `slice-patches/student-screens/on-bbd2fce5/`, applied in number order. Three are new cuts: 01, 08 and 09. In each, the code, note and test lines are those of the cut before; only ledger records and the lines round them moved.
+
+| File | sha256 | Tree after it | Owner's yes |
+| --- | --- | --- | --- |
+| 01 ROW-24-YOUR-ANSWER | `8f0e85e6a60a` | `cd56f9eca670` | Q347, Q356 item 3 |
+| 02 ROW-246-RADICAL-FACTORS | `ba2384362427` | `fc8ef4b641fe` | Q347 |
+| 03 INTERVAL-KEEPS-BOTH-ENDS | `b56985893d5c` | `018b28b2705a` | Q347 (row 435) |
+| 04 ROW-235-PATH-COULD-NOT | `81375b6e1672` | `ee19d3dfd140` | OWNER-GATED, O22: may it end "If it keeps happening, tell your teacher."? |
+| 05 ROW-266-TEST-NOT-TAKEN | `74e09b6e5537` | `9a5983a075be` | OWNER-GATED: a Test not taken yet says "Not counted yet — nothing has been recorded for this assignment."? |
+| 06 ROW-210-ROUND-NOT-DRAWN | `8890af027824` | `232050eabcfb` | OWNER-GATED: "This question can’t be answered here. Tell your teacher."? |
+| 07 F57-TAB-WHILE-LOADING | `48d8d8abd227` | `45082c2d549e` | OWNER-GATED: a student who tabs while a question loads stays where they are? |
+| 08 BLANK-POWER-RAISED-AFTER-INTERVAL | `b198799a048a` | `4db14d859921` | OWNER-GATED: a power asked for as "?" is drawn raised? |
+| 09 REWARDS-WAITING-BUTTON | `714d5f27a9a7` | `f7863db3efda` | OWNER-GATED: a button that waits is dark grey on pale grey, so it can be read? |
+
+Ledger from main over the whole stack 0 after each; `switchLedger.test.mjs` 14 of 14 after each; own platform tests all pass (ROW-246 and REWARDS have none).
+
+**Waiting for the open pull requests that hold the same files.** After #1005: ROW-23, ROW-368, FOCUS, ROW-180, PHONE-TASK-FRACTION, ROW-109. After #1003 and #1006: PATH-MENU, ROW-416-PATH-TABS, HISTORY, WORDS-START, ROW-212. **Left** by the new-views rule: ROW-168, ROW-55, HINT-LINES, GRADES-BOXES-APART.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
