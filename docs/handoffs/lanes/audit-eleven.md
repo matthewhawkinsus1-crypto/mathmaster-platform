@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| LATER-ROW-348-TIES: time never breaks a tie in the Rush games and Graph the Line (Live Challenge lane, at `698230b8f`) | `e99e0bd707c9…` | the lane's files 1 to 10 on main `ec2d0ec5700a`, then file 11 (`e9864b271cbb…`, one test), tree `0be1a52e6ba0` | `43f565385094` (matches) | **TAKE once the owner says yes (the lane's question 4); it lands only after file 2.** One ranking measure is dropped; one caller ranks a round, at its close, so no closed round is ranked again. Tied students share a place and its points, as before. No other words in the program say speed decides. The old rule put back: 2 tests red. Ledger 0 from file 11, lint 0. Live only with a functions release (hundred-and-twelfth round) |
 | Places lane's landing set, new student view groups 2 to 9, 29 patches, `slice-patches/landing/` at `a4b7a9b41`; and `950-join.diff` `2ac88a0d4138…` | as the lane's README; all 29 checksums match | main `ec2d0ec5700a` | group ends `69857d6a945e`, `cd71da43a4bb`, `1613481cf9b6`, `2ca932ae01d4`, `006607c6bfbb`, `d9a7e397f470`; all 29 trees match | **Groups 2 to 4: TAKE** (46 and 47 on audit eight's word). **Groups 5 to 8: the trees and records are confirmed and the lines are the ones I took; file 71's new driver lines TAKE. Group 9: trees and records confirmed; I held no copy of 91 and 92 to compare.** Switch off, the build is identical to main's, 812 files, after group 4 and after group 9. Ledger 0 for every group against the one before. The #950 join gives `9a4d1f84d2a5` (hundred-and-eleventh round) |
 | ROW-641-NOT-STARTED-ONE-LINE, second cut (grades 6 to 8 lane, at `21f277109`) | `585b6dc61e6e05f8…` | main `ec2d0ec5700a` | `02dbd91abc9f` (matches) | **TAKE; the owner's Q504, and his yes to the bytes: teacher Home +596, student Home +11, sign-in 0 (my measure; the lane's is +593 and +10).** My change is made: the rule is in a teacher file. The press-height check now asks for 44 px. The Home badge check that failed in the lane's run fails four at a time on main's own code here too, 12 of 12, and passes alone: load, not this patch. Ledger 0, lint 0 |
 | Public pages lane's second cuts of rows 655, 659 and 669, over ROW-665 (`cf6e4985e811…`, unchanged), at `353734f89` | `5aa87d4edc1e…`, `19039e2a0590…`, `00f45b66c52a…` | main `ec2d0ec5700a` then row 665 (`997656c72ac8`); also main alone | `822c968d4fd3`, `7cbbae9a5552`, `95dd836b1dc1`; without 665 `90b09986e890`, `9c3e7898157f`, `bdbac79df091` (all match) | **655: TAKE once the owner says yes. 659: TAKE once the owner says yes; the dangling colon is gone and a test holds it. 669: TAKE once the owner says yes to the line and its bytes, now stated (+462 teacher Home, +18 student Home).** One program line differs from the cut I read. Ledger from main 0, lint 0 |
@@ -7259,6 +7260,46 @@ Trees, records and build as above; the lines are the ones I took, but for 91 and
 for groups 2 to 4 on the main before #1006 and is running 7 to 9); polish-screens; lint and tests after
 groups 5 to 9; files 91 and 92 against an audited copy; the clash the README names with #1005; a full
 suite, which the lane says it will run once.
+
+## Hundred-and-twelfth round, 25 December: row 348, time never breaks a tie
+
+Live Challenge lane at `698230b8f`, `slice-patches/ready/LATER-ROW-348-TIES.patch`, `e99e0bd707c9…`. Base:
+the lane's files 1 to 10 on main `ec2d0ec5700a`, then file 11 (`11-BOTH-ON-TEST`, `e9864b271cbb…`, one test
+file, 23 lines), tree `0be1a52e6ba0`, as stated. After the patch `43f565385094`, as stated. Ledger measured
+from file 11: 0. Lint 0. It rewrites sentences file 2 also rewrites, so it cannot land before file 2.
+
+### What it changes
+
+- `functions/shared/liveChallengeModes.mjs`: the question-set round, which the Rush games and Graph the
+  Line use, ranks by work done and then accuracy. The third measure, the time of the last right answer, is
+  taken out of the ranking. The time is still recorded.
+- Words: the two descriptions of the Sprint format and the set-up sentence of four games end "then
+  accuracy. Equal on both is a tie." in place of "then who finished first".
+
+### The three things the lane asked
+
+1. **Does anything rank a closed round again?** `roundRankingFor` has one reader, `buildRoundResult`, and
+   that has one caller in the program, `applyLiveChallengeRoundClose`, at the close of a round. Closed
+   rounds keep the standings written then. A round closed before the release keeps its old order.
+2. **Championship points when many tie.** `rankEntries` gives tied students the same place, and the next
+   student the place after all of them (1, 1, 1, 4). Each tied student gets the points of the shared place,
+   and each tied for first with credit counts a round won. That rule is as it was; there will now be more
+   ties under it. A round where nobody earns anything still places nobody.
+3. **Other words that say speed decides.** I searched the program for "finished first", "fastest finish",
+   "then time", "then speed", "tie-break" and the like. None is left in these games.
+
+**Tests.** 401 of 401 in 34 files. With the old `liveChallengeModes.mjs` put back, the two changed tests
+are red. Two titles reworded, none lost.
+
+### Verdict
+
+**TAKE once the owner says yes.** A server change: live only with a functions release.
+
+**For the lane, one line:** tied students are listed by name, so where a screen shows only the first five,
+a larger tie is cut by the alphabet; worth a look now that ties are more common.
+
+**Not checked:** a browser; the emulator tests (the lane reports 129 pass); bytes (the set-up sentences are
+shorter); a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
