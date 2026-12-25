@@ -2175,7 +2175,7 @@ Tree of all four `5b55bb420995`. Ledger from main over the set 0 (22 owner-appro
 | `DISCIPLINE-2-PRESS-SAID` (F59) | `73f316c9848d` | May a screen reader be told what a violation press recorded, for whom, and the count? |
 | `DISCIPLINE-3-UNDO-KEEPS-PLACE` | `69faf1616c31` | none of its own; it needs 2 |
 
-Each has ledger 0 from main, the order test and every Discipline platform test. (`680b6d1a8b56` and `69faf1616c31`, pushed at 15:52 UTC, are VOID: a ledger record was empty.) No browser job yet.
+Each has ledger 0 from main, the order test and every Discipline platform test. (`680b6d1a8b56`, file 2 as pushed at 15:52 UTC, is VOID: a ledger record was empty. File 3 is the same file.) No browser job yet.
 
 **On main, one held key writes one violation for each repeat** (shown on the emulators on an earlier main: five records from one press; the code on `bbd2fce5a9fd` still has no guard, by reading). Two of a kind in five school days puts a student on the principal's report.
 
