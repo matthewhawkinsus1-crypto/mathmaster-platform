@@ -2,6 +2,36 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-25 20:37 UTC: ON THE SECOND JOINED SET 92c7fee40ce2: SET B TAKE as a whole; the settings guard TAKE; two small patches of the coordinator reports lane
+
+Bases: 3ddc815015ae and 6a770f227557 (#1013), then 92c7fee40ce2 (tree 4332f4695177). Every tree below was rebuilt by me. Ledger 0 in one step from the base, unless said. Browser runs were sealed. "The yes" is the owner's, as the lanes lead's page records it.
+
+| What | sha256 or commit | Tree on 92c7fee40ce2 | Word |
+| --- | --- | --- | --- |
+| Set B, 50 commits, slice-patches/set-b-on-92c7fee | 4a284b1daa | e52967820af1 | TAKE AS A WHOLE |
+| Empty states 1, SETTINGS-NOT-SAVED-OVER | 0902610f4948959cc7b0aeb02318758f09792c2c9bc8d8d73a29264ea4058023 | 18bb7efc1074 | TAKE, first. The settings guard: detail with the owner |
+| Empty states 2, WEEKLY-GOAL-OF-ITS-CLASS | 3fc288f28262faddfaeae70c363a0bd5b11c8f9ce9188441f51352773b3650b9 | 859445888e42 | TAKE, second |
+| Empty states 3, NOT-READ-IS-NOT-NONE | 183ff53f3671781fffd9ff801b6442cfb2138d4d053cffbb1f72a9aed2f618cb | a2b42c01b632 | READ RIGHT |
+| Empty states 4, STUDENT-NOT-READ-IS-NOT-NONE | 66d75be4cb49e7d22e88f71228597aeecd7b10647ae3ff364cecb63eedb46243 | 356b19573804 | READ RIGHT |
+| Empty states 5, REFUSED-SAVES-SAID-PLAINLY | ed1808b36700f49b6d8d9df6e89e24f8bffcea34306449881cda5b3bcc24fede | 10a6357f40cb | READ RIGHT |
+| Empty states 6, EMPTY-SCHOOL-SENTENCES | d98a39534c58eae6edcc271b7c409b658b60a2ee6b19f5e653e5dddde8b73c96 | f3fa15bcb162 | READ RIGHT |
+| Coordinator reports, SECOND-SCHOOL-TRUE-WORDS | dd827b9b89df384c4ae1db4270da5e578481bb0620d51295a5b913c62e923336 | bfce9df38671 on 3ddc815015ae | TAKE on the yes |
+| Coordinator reports, READINESS-FITS-A-MIDDLE-SCHOOL, on it | 2d924d54173b8d3aec229d4b82d66c6999e8c565ff5cd14667f4ce1b9a6d9bae | 4309adf369b9 on 3ddc815015ae | TAKE on the yes |
+| Coordinator walk, CASE-REVIEW-READS-CLEAR | 23b35026aa0efe0cf06f2256b9b79a04ce36a9678ef2d5c102b4eaa616e07797 | 2a0a8193faa5 on 3ddc815015ae | records only; the TAKE stands |
+| Coordinator walk, MASTERY-BAND-NEEDS-WORK | 5c8359549069fc38f763390fe8e45f43afe807a49087d4edfb117acf1a4e1b10 | in the seven, 0ecbf0c6ab49 | records only; the TAKE stands |
+| Coordinator walk, ADMINISTRATION-READS-LEFT | 78b82f9ca593263643ce8ff1ba3bc578693ae61f92bdd912d3bbecf183ceece4 | in the seven, 0ecbf0c6ab49 | records only; the TAKE stands |
+| Teacher-view walk, set 3, on main 6542e086487e | 447e5bef5509c4ba7a2fbdf2b0b94713e6817f91b5389c4f9ed12eb8c4021ab9 | 3fbb6358afbc there | TAKE; the form f6c531e91b6e is void |
+
+**Set B.** By script, every commit's code, test and note lines equal its source patch's. The whole platform suite and tests/tools ran on its form of 18:44, on 3ddc815015ae: 26,005 pass, no real failure. On this base 4,010 of 4,011 near tests; the one red is the base's.
+
+**The base is red in two test files.** answerKeyAnswersEveryQuestion.test.mjs and worksheetPrintsCards.test.mjs count the built-in lessons, and commit 4c5d09c6e6 takes two lesson files out. Both are red on the bare base. Told to the lanes lead for the integrator.
+
+**SECOND-SCHOOL.** I compared the engine before and after on 300 made-up students in five courses: 14,220 offered skills and 1,200 sessions, the same order, scores, timing and levels. Only the words differ.
+
+**Corrected.** I passed the settings guard's cut 1454c2871219 before my near tests on that base had ended. refusedInWords.test.mjs was red with it: one comparison of an error's text, which nobody sees. I withdrew the word, the lane mended it, and the form above has every near test ended: 1,354 of 1,355, the one red the base's.
+
+**Not mine any more:** the teacher-view walk's set 4 and Recovery's row 177 went to the worksheet audit. Set D (Gate Rider) is being cut again on this base; I wait for it.
+
 ## 2026-12-25 18:06 UTC: teacher-view walk, set 3: NOT YET, one small thing
 
 slice-patches/walk-new-teacher-view/set-3/WHOLE-SET-AFTER-SETS-1-AND-2.patch, sha256 f6c531e91b6e5e3c093c1b7444472c6c5240ec12ddc08331244cd607b8c29a16. Rebuilt by me on sets 1 and 2: tree 3c0567d12aa3 on ec2d0ec5700a, as the lane gives it, and 377d7ea6a8a7 on main 6542e086487e (#1007). Ledger 0 as one change from main.
