@@ -1,0 +1,264 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/transformationsLab.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/transformationsLab.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..cb4ff3ff4df3b29b00c1f40807e167eaf9bb35f7
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/transformationsLab.mjs.json
+@@ -0,0 +1,6 @@
++[
++{"key":"509d76c977a283b0","at":"+57","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; transformationsLabSmallValues.test.mjs"},
++{"key":"5b08c94059fb7e55","at":"+253","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; transformationsLabSmallValues.test.mjs"},
++{"key":"603865683b6edb06","at":"+165","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; transformationsLabSmallValues.test.mjs"},
++{"key":"ef2fbc4ccf103863","at":"+70,2","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; transformationsLabSmallValues.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/transformations/transformationsMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/transformations/transformationsMath.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..35d31a2e70fe37b32c37990d73dd5660448a50c9
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/transformations/transformationsMath.mjs.json
+@@ -0,0 +1,8 @@
++[
++{"key":"2beeb75946dee557","at":"+185","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; transformationsLabSmallValues.test.mjs"},
++{"key":"3561df6d9ff4251e","at":"+165,3","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; transformationsLabSmallValues.test.mjs"},
++{"key":"690264fae2eae80b","at":"+255","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; transformationsLabSmallValues.test.mjs"},
++{"key":"83c17a02b5b857cd","at":"+1","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; transformationsLabSmallValues.test.mjs"},
++{"key":"94c8b816800c76b0","at":"+195","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; transformationsLabSmallValues.test.mjs"},
++{"key":"cfb5265cffc0517d","at":"+247,3","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; transformationsLabSmallValues.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/notes/transformations-lab-small-values.md b/docs/plans/switch-ledger/notes/transformations-lab-small-values.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..70643141c34e837e1a66a04a9a024f1e9cb4022c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/transformations-lab-small-values.md
+@@ -0,0 +1,13 @@
++# Transformations lab: small values
++
++A small value is right only within a twentieth of it, so 0 is no longer right for 0.008.
++
++**Before:** 0 was right for a shift of 0.008, in the typed parameters, the mapped point, the description and the anchor (0.01 either way).
++
++**Now:** A typed decimal is right within the old allowance or a twentieth of the value, whichever is less. Exactly a twentieth off is right. Nothing changes from 0.2 up. A value that is zero still takes 0.
++
++**Not changed:** the points a student plots, and the graph drawn from typed parameters in the match view, which is compared as a picture.
++
++**Tests:** `tests/tools/transformationsLabSmallValues.test.mjs`.
++
++Nothing stored is marked again. Marking changes in the browser and on the server: this needs a Functions deploy, with or before Hosting.
+diff --git a/docs/plans/switch-ledger/src/tools/shared/reviews/transformationsLabReview.js.json b/docs/plans/switch-ledger/src/tools/shared/reviews/transformationsLabReview.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..63b51a451decd09d18c0a07ce9bd8de059866453
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/shared/reviews/transformationsLabReview.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"9d86e98b0814a202","at":"+64","box":"d","what":"the worked solution keeps enough figures that the value it states is marked right; transformationsLabSmallValues.test.mjs"},
++{"key":"bbb2f68e2eccfa4f","at":"+175,3","box":"d","what":"the worked solution keeps enough figures that the value it states is marked right; transformationsLabSmallValues.test.mjs"}
++]
+diff --git a/functions/shared/serverGrading/tools/transformationsLab.mjs b/functions/shared/serverGrading/tools/transformationsLab.mjs
+index ee14f54893abe62a639eeb0a2779ac186878b1c8..593d7e720c695fc8264c9d7799933c187d3f0747 100644
+--- a/functions/shared/serverGrading/tools/transformationsLab.mjs
++++ b/functions/shared/serverGrading/tools/transformationsLab.mjs
+@@ -54,7 +54,7 @@
+ import declaration from '../declarations/transformationsLab.mjs';
+ import { bindToolGrader } from '../toolGraderDefinition.mjs';
+ import { gradedResult } from '../gradingResult.mjs';
+-import { matchesNumericAnswer, parseNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
++import { decimalTolerance, matchesNumericAnswer, parseNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
+ import {
+   descriptionDrawsSameFunction,
+   mapParentPoint,
+@@ -67,7 +67,8 @@ import {
+   transformedSourcePoints,
+ } from '../../toolMath/transformations/transformationsMath.mjs';
+ 
+-// The lab's tolerances: typed values, parameters, mapped and plotted points;
++// The lab's tolerances (a twentieth of a typed value where that is less than
++// 0.01): typed values, parameters, mapped and plotted points;
+ // and the sampled graph in match mode.
+ const TOLERANCE = 0.01;
+ const GRAPH_TOLERANCE = 0.02;
+@@ -161,7 +162,7 @@ const pointMap = (question, work) => {
+   const expected = mapParentPoint(parentPoint, investigationSpec);
+   // The lab awards a coordinate only once both are entered.
+   const checks = bothEntered && expected
+-    ? typed.map((value, index) => matchesNumericAnswer(value, expected[index], TOLERANCE))
++    ? typed.map((value, index) => matchesNumericAnswer(value, expected[index], decimalTolerance(expected[index], TOLERANCE)))
+     : [false, false];
+   return gradedResult({
+     isComplete: bothEntered,
+@@ -249,7 +250,7 @@ const numberPart = (id, label, value, expected) => {
+     id,
+     label,
+     isComplete: parseNumericAnswer(typed) != null,
+-    isCorrect: matchesNumericAnswer(typed, expected, TOLERANCE),
++    isCorrect: matchesNumericAnswer(typed, expected, decimalTolerance(expected, TOLERANCE)),
+     response: typed,
+   };
+ };
+diff --git a/functions/shared/toolMath/transformations/transformationsMath.mjs b/functions/shared/toolMath/transformations/transformationsMath.mjs
+index 442c97dd3154052b3c3cfabb155b77c49b372bc8..71bdfad23fac3f4695d6df6c8ba3c0159b9ebaca 100644
+--- a/functions/shared/toolMath/transformations/transformationsMath.mjs
++++ b/functions/shared/toolMath/transformations/transformationsMath.mjs
+@@ -1,4 +1,4 @@
+-import { evaluateFunctionSpec, nearlyEqual, parseNumericAnswer, round } from '../shared/toolMath.mjs';
++import { decimalTolerance, evaluateFunctionSpec, nearlyEqual, parseNumericAnswer, round } from '../shared/toolMath.mjs';
+ 
+ export const TRANSFORMATION_FAMILIES = [
+   'linear', 'quadratic', 'absolute', 'cubic', 'cubeRoot',
+@@ -162,6 +162,9 @@ const equivalentParameters = (student, target) => {
+   return null;
+ };
+ 
++// Within `tolerance` of the key, or a twentieth of it where that is less.
++const near = (value, key, tolerance) => nearlyEqual(value, key, decimalTolerance(key, tolerance));
++
+ /** The student's a, b, h, k (b defaults to 1) rewritten in the target's form, or null. */
+ const rewrittenForTarget = (student, target) => {
+   if (!TRANSFORMATION_FAMILIES.includes(target?.type)) return null;
+@@ -179,7 +182,7 @@ const rewrittenForTarget = (student, target) => {
+  */
+ export const sameTransformedFunction = (student = {}, target = {}, tolerance = 1e-6) => {
+   const pair = rewrittenForTarget(student, target);
+-  return Boolean(pair) && ['a', 'b', 'h', 'k'].every((key) => nearlyEqual(pair.rewritten[key], pair.own[key], tolerance));
++  return Boolean(pair) && ['a', 'b', 'h', 'k'].every((key) => near(pair.rewritten[key], pair.own[key], tolerance));
+ };
+ 
+ /*
+@@ -189,7 +192,7 @@ export const sameTransformedFunction = (student = {}, target = {}, tolerance = 1
+  * the student was shown, and it does not single out the question's own set.
+  */
+ export const transformationParameterScore = (student = {}, target = {}, tolerance = 1e-6) => {
+-  const ownChecks = ['a', 'b', 'h', 'k'].map((key) => nearlyEqual(Number(student[key] ?? (key === 'b' ? 1 : undefined)), Number(target[key] ?? (key === 'b' ? 1 : undefined)), tolerance));
++  const ownChecks = ['a', 'b', 'h', 'k'].map((key) => near(Number(student[key] ?? (key === 'b' ? 1 : undefined)), Number(target[key] ?? (key === 'b' ? 1 : undefined)), tolerance));
+   const checks = ownChecks.every(Boolean) || !sameTransformedFunction(student, target, tolerance) ? ownChecks : ownChecks.map(() => true);
+   return { checks, score: checks.filter(Boolean).length / checks.length, isCorrect: checks.every(Boolean) };
+ };
+@@ -241,15 +244,15 @@ export const descriptionDrawsSameFunction = (description, target = {}, tolerance
+   if (!pair) return false;
+   const { rewritten, own } = pair;
+   return Math.sign(rewritten.a) === Math.sign(own.a) && Math.sign(rewritten.b) === Math.sign(own.b)
+-    && nearlyEqual(Math.abs(rewritten.a), Math.abs(own.a), tolerance)
+-    && nearlyEqual(1 / Math.abs(rewritten.b), 1 / Math.abs(own.b), tolerance)
+-    && nearlyEqual(rewritten.h, own.h, tolerance) && nearlyEqual(rewritten.k, own.k, tolerance);
++    && near(Math.abs(rewritten.a), Math.abs(own.a), tolerance)
++    && near(1 / Math.abs(rewritten.b), 1 / Math.abs(own.b), tolerance)
++    && near(rewritten.h, own.h, tolerance) && near(rewritten.k, own.k, tolerance);
+ };
+ 
+ export const mappedPointIsCorrect = (studentPoint, parentPoint, spec, tolerance = 1e-6) => {
+   const expected = mapParentPoint(parentPoint, spec);
+   if (!expected || !Array.isArray(studentPoint) || studentPoint.length !== 2) return false;
+-  return nearlyEqual(studentPoint[0], expected[0], tolerance) && nearlyEqual(studentPoint[1], expected[1], tolerance);
++  return near(studentPoint[0], expected[0], tolerance) && near(studentPoint[1], expected[1], tolerance);
+ };
+ 
+ /** Every source point carried through the transformation, in source order (unmappable points dropped). */
+diff --git a/src/tools/shared/reviews/transformationsLabReview.js b/src/tools/shared/reviews/transformationsLabReview.js
+index 31b1d8122d57f89226632ca2dfcca39e214027cc..0f9380461d9d4cfed37c4ca06257a5ef83519cfd 100644
+--- a/src/tools/shared/reviews/transformationsLabReview.js
++++ b/src/tools/shared/reviews/transformationsLabReview.js
+@@ -61,7 +61,7 @@
+ import transformationsGrader from '../../../../functions/shared/serverGrading/tools/transformationsLab.mjs';
+ import { gradeWorkWithGrader } from '../../../../functions/shared/serverGrading/toolWorkGrading.mjs';
+ import { TRANSFORMATIONS_LAB_MODES } from '../../../../functions/shared/serverGrading/declarations/transformationsLab.mjs';
+-import { exactFractionText, round } from '../../../../functions/shared/toolMath/shared/toolMath.mjs';
++import { decimalTolerance, exactFractionText, round, roundForScreen } from '../../../../functions/shared/toolMath/shared/toolMath.mjs';
+ import {
+   TRANSFORMATION_FAMILY_LABELS,
+   evaluateParentFunction,
+@@ -172,7 +172,9 @@ const makeWriter = () => {
+   const entry = (value, digits) => {
+     const decimal = shortDecimal(value);
+     if (decimal != null) return { typed: decimal, shown: decimal };
+-    const rounded = round(Number(value), digits);
++    const few = round(Number(value), digits);
++    // Four significant figures where these places would be marked wrong.
++    const rounded = Math.abs(few - Number(value)) <= decimalTolerance(value) ? few : roundForScreen(value);
+     const typed = String(rounded === 0 ? 0 : rounded);
+     if (!Number.isFinite(rounded) || /e/i.test(typed)) exact = false;
+     return { typed, shown: `${plain(value)} ≈ ${typed}` };
+diff --git a/tests/tools/transformationsLabSmallValues.test.mjs b/tests/tools/transformationsLabSmallValues.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6589b022ac0bfcba125d1cc4f4bb54374ea7118b
+--- /dev/null
++++ b/tests/tools/transformationsLabSmallValues.test.mjs
+@@ -0,0 +1,80 @@
++// The transformations lab allowed 0.01 either way however small the value, so 0 was right for a shift of 0.008.
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import grader from '../../functions/shared/serverGrading/tools/transformationsLab.mjs';
++import { gradeWorkWithGrader } from '../../functions/shared/serverGrading/toolWorkGrading.mjs';
++import { mappedPointIsCorrect } from '../../functions/shared/toolMath/transformations/transformationsMath.mjs';
++import { buildTransformationsLabReview } from '../../src/tools/shared/reviews/transformationsLabReview.js';
++
++const marks = (question, work) => Object.fromEntries(gradeWorkWithGrader({ grader, question: { type: 'transformationsLab', ...question }, work }).parts.map((part) => [part.id, part.isCorrect]));
++
++const curve = (more) => ({ type: 'quadratic', a: 1, b: 1, h: 0, k: 0, ...more });
++
++test('a small anchor coordinate is right within a twentieth of it, and never as 0', () => {
++  for (const k of [0.008, -0.008]) {
++    const minus = k < 0 ? '-' : '';
++    const mark = (typed) => marks({ mode: 'anchor', function: curve({ k }) }, { anchorX: '0', anchorY: minus + typed })['anchor-y'];
++    for (const typed of ['0.008', '1/125', '0.0084', '0.0076']) assert.equal(mark(typed), true, typed);
++    for (const typed of ['0', '0.01', '0.0085']) assert.equal(mark(typed), false, typed);
++  }
++});
++
++test('the typed parameters read a small value the same way, also through another form of the same graph', () => {
++  const question = { mode: 'identify', function: curve({ a: 4, h: 0.008, k: 0.008 }) };
++  const typed = (a, b, h, k) => marks(question, { a, b, h, k });
++  assert.deepEqual(typed('4', '1', '0.008', '0.008'), { a: true, b: true, h: true, k: true });
++  assert.deepEqual(typed('4', '1', '0', '0'), { a: true, b: true, h: false, k: false });
++  // 4(x − h)² drawn as (2(x − h))²: right with the shifts, not with zeros.
++  assert.ok(Object.values(typed('1', '2', '0.008', '0.008')).every(Boolean));
++  assert.ok(!Object.values(typed('1', '2', '0', '0')).every(Boolean));
++});
++
++test('a mapped point and a description read a small value the same way', () => {
++  const map = { mode: 'pointMap', function: curve({ h: 0.008, k: 0.008 }), parentPoint: [0, 0] };
++  assert.deepEqual(marks(map, { mappedX: '0.008', mappedY: '0.008' }), { 'mapped-x': true, 'mapped-y': true });
++  assert.deepEqual(marks(map, { mappedX: '0', mappedY: '0' }), { 'mapped-x': false, 'mapped-y': false });
++  const describe = { mode: 'describe', function: curve({ k: 0.008 }) };
++  const words = (direction, distance) => marks(describe, {
++    reflection: 'no', scaleKind: 'unchanged', scaleFactor: '1', horizontalReflection: 'no', horizontalScaleKind: 'unchanged', horizontalScaleFactor: '1',
++    horizontalDirection: 'none', horizontalDistance: '0', verticalDirection: direction, verticalDistance: distance,
++  });
++  assert.ok(Object.values(words('up', '0.008')).every(Boolean));
++  assert.equal(words('none', '0')['vertical-distance'], false);
++  assert.equal(words('none', '0')['vertical-direction'], false);
++});
++
++test('each number of a description, and each coordinate of a mapped point, is read that way on its own', () => {
++  const describe = (fn, more) => Object.values(marks({ mode: 'describe', function: curve(fn) }, {
++    reflection: 'no', scaleKind: 'unchanged', scaleFactor: '1', horizontalReflection: 'no', horizontalScaleKind: 'unchanged', horizontalScaleFactor: '1',
++    horizontalDirection: 'none', horizontalDistance: '0', verticalDirection: 'none', verticalDistance: '0', ...more,
++  })).every(Boolean);
++  // 0.108 for 0.1 is within the old 0.01 and more than a twentieth off.
++  const cases = [
++    [{ a: 0.1 }, (typed) => ({ scaleKind: 'compression', scaleFactor: typed }), '0.1', '0.108'],
++    [{ b: 10 }, (typed) => ({ horizontalScaleKind: 'compression', horizontalScaleFactor: typed }), '0.1', '0.108'],
++    // An exponential cannot trade a horizontal factor for a vertical one.
++    [{ type: 'exponential', base: 2, b: 10 }, (typed) => ({ horizontalScaleKind: 'compression', horizontalScaleFactor: typed }), '0.1', '0.108'],
++    [{ h: 0.1 }, (typed) => ({ horizontalDirection: 'right', horizontalDistance: typed }), '0.1', '0.108'],
++    [{ k: 0.1 }, (typed) => ({ verticalDirection: 'up', verticalDistance: typed }), '0.1', '0.108'],
++  ];
++  for (const [fn, more, right, wrong] of cases) assert.deepEqual([describe(fn, more(right)), describe(fn, more(wrong))], [true, false], JSON.stringify(fn));
++  const point = (x, y) => mappedPointIsCorrect([x, y], [0, 0], curve({ h: 0.008, k: 0.008 }), 0.01);
++  assert.deepEqual([point(0.008, 0.008), point(0, 0.008), point(0.008, 0)], [true, false, false]);
++});
++
++test('a value that is zero still takes 0, and from 0.2 up nothing changes', () => {
++  const mark = (k, typed) => marks({ mode: 'anchor', function: curve({ k }) }, { anchorX: '0', anchorY: typed })['anchor-y'];
++  assert.equal(mark(0, '0'), true);
++  assert.equal(mark(0, '0.005'), true);
++  for (const [typed, right] of [['0.33', true], ['0.34', true], ['0.32', false]]) assert.equal(mark(1 / 3, typed), right, typed);
++});
++
++test('the worked solution never rounds a small value to one marked wrong', () => {
++  for (const [k, answer] of [[1 / 130, '1/130'], [1 / 700, '1/700'], [1 / 15, '1/15']]) {
++    const question = { type: 'transformationsLab', mode: 'anchor', function: curve({ k }) };
++    const review = buildTransformationsLabReview(question);
++    assert.ok(review, answer);
++    const text = JSON.stringify(review);
++    for (const [, stated] of text.matchAll(/≈ (0(?:\.\d+)?)/g)) assert.equal(marks(question, { anchorX: '0', anchorY: stated })['anchor-y'], true, `${answer} ≈ ${stated}`);
++  }
++});
