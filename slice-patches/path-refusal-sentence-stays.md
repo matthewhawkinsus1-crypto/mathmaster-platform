@@ -69,3 +69,15 @@ not find whether the teacher's view can change student without closing.
   failing; the re-read answering at once; an empty watch passing; the old check
   dropped; the read taking no time.
 - Not run: any full suite; CI's Playwright 1.55.
+
+## Audit four: TAKE, nothing owed, both cuts
+
+- Box (d) is right.
+- The case above cannot happen today: in `StudentsRoster.jsx` a teacher changes
+  student only from the list, which closes the view first, or through
+  `recordToOpen`, which sets the tab to Overview. Either way the Path is closed.
+  (The ledger note in the patch still says "One case to know"; it is true but
+  not reachable today.)
+- Keep the 150 ms: without it the old page was red in 2 of 3 of its runs.
+- The driver on the #1003 cut: 3 of 3 clean, which I had not run. Main cut 3 of 3.
+- When reads are answered again after two refusals, the sentence goes, as it should.
