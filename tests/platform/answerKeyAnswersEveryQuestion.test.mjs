@@ -10,6 +10,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { answerKeyLines } from '../../src/platform/resources/assignmentAnswerKeyLines.js';
+import { graphsItsSolution } from '../../src/platform/resources/assignmentWorksheetWorkspaces.js';
 import { assignmentWorksheetModel, PRINT_OUTPUT_MODES } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
 import { buildTeacherAssignmentWorksheetModel } from '../../src/platform/resources/teacherAssignmentWorksheetExport.js';
 import { gradeQuestionResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
@@ -105,6 +106,36 @@ test('a solved equation or inequality is true exactly where the key says, by the
     }
   });
   assert.ok(marked >= 90, `${marked} equations marked by the grader`);
+});
+
+test('where a question says to graph its solution, the key says the graph, and rightly', () => {
+  const asked = ofKind('stepAlgebra').filter(({ question }) => graphsItsSolution(question));
+  assert.ok(asked.length >= 2 * 42);
+  asked.forEach(({ question, lines, where }) => {
+    const line = lines.find((entry) => entry.startsWith('Number-line graph: '));
+    assert.ok(line, `${where}: ${lines.join(' ; ')}`);
+    const variable = question.variable || question.solveFor || 'x';
+    const state = parseRelationSource(relationSourceFromQuestion(question), variable);
+    const ends = [...line.matchAll(/(open|closed) circle at ([−\d./]+)/g)].map(([, kind, at]) => ({ closed: kind === 'closed', at: number(at) }));
+    assert.ok(ends.length, line);
+    const pieces = line.slice(line.indexOf(':') + 1).split(';');
+    const shaded = (value) => pieces.some((piece) => {
+      const marks = [...piece.matchAll(/(open|closed) circle at ([−\d./]+)/g)].map(([, kind, at]) => ({ closed: kind === 'closed', at: number(at) }));
+      if (marks.some(({ closed, at }) => at === value && !closed)) return false;
+      if (/shaded left/.test(piece)) return value <= marks[0].at;
+      if (/shaded right/.test(piece)) return value >= marks[0].at;
+      return value >= marks[0].at && value <= marks[1].at;
+    });
+    ends.flatMap(({ at }) => [at - 0.5, at, at + 0.5]).forEach((value) => assert.equal(shaded(value), verifyRelationCandidate(state, value, variable) === true, `${where}: ${line}, at ${value}`));
+  });
+});
+
+test('a graph of a solution is said for a fraction, for no solution and for every number', () => {
+  const graphOf = (solutionKey) => answerKeyLines({ type: 'stepAlgebra', prompt: 'Solve 2x > 1. Then graph its solution.', inequalityText: '2x > 1', variable: 'x', solutionKey }).at(-1);
+  assert.equal(graphOf({ display: 'x > 1/2' }), 'Number-line graph: open circle at 1/2, shaded right');
+  assert.equal(graphOf({ display: 'x ≤ −2/3 or x > 4' }), 'Number-line graph: closed circle at −2/3, shaded left; open circle at 4, shaded right');
+  assert.equal(graphOf({ outcome: 'noSolution' }), 'Number-line graph: nothing shaded');
+  assert.equal(graphOf({ outcome: 'allReals' }), 'Number-line graph: the whole line shaded');
 });
 
 test('the answers never reach a student sheet, and the student export never loads the key', () => {

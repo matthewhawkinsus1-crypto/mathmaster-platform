@@ -23,7 +23,9 @@ import { buildClosedQuestionReview } from '../supports/review/closedQuestionRevi
 import { pristineEquation } from '../../../functions/shared/serverGrading/stepAlgebraEquationVerdict.mjs';
 import { parseRelationSource, relationSourceFromQuestion, verifyRelationCandidate } from '../../../functions/shared/toolMath/algebra-relations/algebraRelationFoundation.mjs';
 import { evaluateExpression } from '../../../functions/shared/pathQuestionGeneration.mjs';
+import { parseInequalityText, parseIntervalNotation } from '../../../functions/shared/toolMath/intervalNumberLine/intervalMath.mjs';
 import { answerLinesFromResolvedQuestion } from './assignmentWorksheetPdfModel.js';
+import { graphsItsSolution } from './assignmentWorksheetWorkspaces.js';
 
 const clean = (value) => String(value ?? '').trim();
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -100,6 +102,23 @@ const solvedWrapped = (question, variable) => {
   return answers.includes(null) ? null : answers.map((answer) => `${variable} = ${answer}`).join(' or ');
 };
 
+// "Then graph its solution": in the words the key has for a number-line question.
+const GRAPH = 'Number-line graph';
+const graphLines = (stated, variable) => {
+  if (/^no solution/i.test(stated)) return [`${GRAPH}: nothing shaded`];
+  if (/^all real/i.test(stated)) return [`${GRAPH}: the whole line shaded`];
+  const typed = {};
+  // The readers take "x < 0.5"; the line goes back to the 1/2 the solution has.
+  const text = stated.split(', written')[0].replace(/−/g, '-').replace(/-?\d+\/\d+/g, (part) => {
+    const value = String(evaluateExpression(part, {}));
+    typed[value.replace('-', '−')] = part.replace('-', '−');
+    return value;
+  });
+  const intervals = parseInequalityText(text, variable) ?? parseIntervalNotation(text) ?? [];
+  const words = list(buildToolSolutionReviewModel({ type: 'intervalNumberLine', ask: ['graph'], intervals })?.items).find(({ label }) => label === GRAPH)?.value;
+  return words ? [`${GRAPH}: ${Object.entries(typed).reduce((line, [value, part]) => line.replaceAll(`at ${value},`, `at ${part},`), words)}`] : [];
+};
+
 const STATES_AN_ANSWER = /^(?:[a-z]\s*[=<>≤≥]|[−-]?[\d/.]+\s*[<>≤≥]|[([]|no solution|all real)/i;
 const stepAlgebraLines = (question) => {
   const key = question.solutionKey;
@@ -111,7 +130,7 @@ const stepAlgebraLines = (question) => {
     || (STATES_AN_ANSWER.test(summary) && summary)
     || quietly(() => (question.inequalityText ? solvedInequality(question) : solvedEquation(question)))
     || quietly(() => solvedWrapped(question, variable));
-  return stated ? [`Solution: ${stated}`] : [];
+  return stated ? [`Solution: ${stated}`, ...(graphsItsSolution(question) ? quietly(() => graphLines(stated, variable)) ?? [] : [])] : [];
 };
 
 /* ---- a composed question's sort or choice, in the words of its cards ---- */

@@ -68,12 +68,14 @@ const systemPlane = (question) => (['linear', 'inequalities', 'linearQuadratic']
   : []);
 
 const INEQUALITY = /[<>≤≥]|\\(?:l|g)(?:e|eq|t)(?![a-zA-Z])/;
-const solutionLine = (question) => {
+/** Is the solution of this inequality to be graphed? The key answers it where the sheet gives a line to draw on. */
+export const graphsItsSolution = (question) => {
   const relation = [question.inequalityText, question.equation, question.equationLatex, question.expression].find((text) => String(text ?? '').trim()) ?? question.prompt;
-  return INEQUALITY.test(String(relation ?? '')) && inequalitySolutionRepresentationStages(question).includes('graph')
-    ? [{ kind: 'numberLine', givesRoom: true, unnumbered: true, note: 'Number the line yourself.', intervals: [], showAnswer: false }]
-    : [];
+  return INEQUALITY.test(String(relation ?? '')) && inequalitySolutionRepresentationStages(question).includes('graph');
 };
+const solutionLine = (question) => (graphsItsSolution(question)
+  ? [{ kind: 'numberLine', givesRoom: true, unnumbered: true, note: 'Number the line yourself.', intervals: [], showAnswer: false }]
+  : []);
 
 const curve = (evaluate, { xMin, xMax }, dashed = false) => ({
   dashed,
