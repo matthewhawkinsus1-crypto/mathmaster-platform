@@ -1,0 +1,24 @@
+From e39f40650ee9487309a470981d5832c4f1ebe5e2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:42:05 +0000
+Subject: [PATCH 37/50] Ledger: The Action Center's sentence calls Grade Export
+ by its name
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../src/platform/teacher/teacherActionCenter.js.json           | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/teacherActionCenter.js.json
+
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/teacherActionCenter.js.json b/docs/plans/switch-ledger/src/platform/teacher/teacherActionCenter.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4b4e677ab879153f0fae12d4befd24ffcf060647
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/teacherActionCenter.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"55619ac09bb8d2b7","at":"+188","box":"a","what":"The Action Center's sentence calls Grade Export by its name, the owner's yes O64, 25 December 2026 (notes/action-center-grade-export-sentence.md)"}
++]
+-- 
+2.43.0
+

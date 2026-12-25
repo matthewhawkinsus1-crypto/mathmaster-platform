@@ -1,0 +1,332 @@
+From db4ab6bf6bd691602d286fca82bff3c830c504b3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 03:53:48 +0000
+Subject: [PATCH 28/50] HELD: a content upgrade that takes out the last exit
+ ticket turns its timing off
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/exit-ticket-timing-ends-upgrade.md  |  13 ++
+ functions/authoringFunctions.js               |   4 +
+ functions/lib/assignmentContentVersion.js     |  24 ++-
+ .../teacher/AssignmentContentUpgradeModal.jsx |   9 ++
+ ...itTicketTimingAfterContentUpgrade.test.mjs | 153 ++++++++++++++++++
+ .../helpers/wrappedFunctionsHarness.mjs       |  10 +-
+ 6 files changed, 211 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/exit-ticket-timing-ends-upgrade.md
+ create mode 100644 tests/platform/exitTicketTimingAfterContentUpgrade.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/exit-ticket-timing-ends-upgrade.md b/docs/plans/switch-ledger/notes/exit-ticket-timing-ends-upgrade.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..3767a9b6a94d5a242b5b1e879c3ff06415192286
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/exit-ticket-timing-ends-upgrade.md
+@@ -0,0 +1,13 @@
++# HELD: a content upgrade that takes out the last exit ticket turns its timing off (lane: polish fixes, assignments and Library)
++
++Box **a**, a visible change with no switch, and new words. **HELD: a draft.** It waits for the integrator's go-ahead by file (`functions/authoringFunctions.js`, `functions/lib/assignmentContentVersion.js`), then for the owner's yes. Nothing lands before both.
++
++**What was wrong:** "Retire flawed question only", in Upgrade to Content V2, can leave an assigned copy with no exit ticket question while its exit ticket timing stays on. The timer then times a classwork question in its place, and students find that question locked until the last minutes of class.
++
++**What changes:** the same save turns the timing off, and the upgrade screen says, under "Upgrade complete": "Exit ticket timing is off. This lesson no longer has an exit ticket (DOL), so its timing is turned off; if you add one back, turn the timing on again in Review / Edit Setup." These are the question editor's words for the same thing ([exit-ticket-timing-ends.md](exit-ticket-timing-ends.md), a patch of its own; neither needs the other).
++
++**What does not:** an upgrade that puts in a corrected exit ticket, or leaves one; a lesson that never had one, which may time one question on purpose; timing that was already off; student work, grades and Classroom links.
++
++**Server functions the release names:** `commitAssignmentContentUpgrade`, `commitTeacherQuestionRepair`, `createAssignmentContentVersion`, `previewAssignmentContentUpgrade`, `previewTeacherQuestionRepair`. Only the first behaves differently; the others load a file that changed. Site and server may go out in either order: an old site ignores the new part of the answer, and an old server never sends it.
++
++Held by `tests/platform/exitTicketTimingAfterContentUpgrade.test.mjs`. The tests' stand-in database (`tests/platform/helpers/wrappedFunctionsHarness.mjs`) now reads a dotted name in an update as a field inside a map, as Firestore does; it kept it as a field of that name.
+diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
+index 9efedf715cb0e2d6a0e3a926ad70ce1674c64a41..702fbc1d83588b636b6226dfa29d8b9394467646 100644
+--- a/functions/authoringFunctions.js
++++ b/functions/authoringFunctions.js
+@@ -881,6 +881,8 @@ exports.commitAssignmentContentUpgrade = onCall(withCallerDistrict("commitAssign
+         plan,
+         fundamentalChoices,
+       });
++      // The lesson's last exit ticket left with this upgrade: its timing goes with it.
++      const exitTicketTimingEnds = assignmentContentVersion.exitTicketTimingEnds(liveAssignment, upgraded.assignment);
+       const correctedAt = new Date().toISOString();
+       // Recovery the upgrade adds without changing a question: certified
+       // against the questions as this upgrade leaves them, stored beside them.
+@@ -933,6 +935,7 @@ exports.commitAssignmentContentUpgrade = onCall(withCallerDistrict("commitAssign
+           upgradedBy: request.auth.uid,
+         },
+         ...(recoveryUpdate ? { recoveryContent: recoveryUpdate.content } : {}),
++        ...(exitTicketTimingEnds ? { "dol.enabled": false, "dol.questionIndex": null } : {}),
+         updatedAt: FieldValue.serverTimestamp(),
+       });
+ 
+@@ -1001,6 +1004,7 @@ exports.commitAssignmentContentUpgrade = onCall(withCallerDistrict("commitAssign
+         migratedStudentCount: migratedStudents,
+         gradeReconciliationRequested,
+         recoveryBindingsAdded: recoveryUpdate ? [...recoveryUpdate.added, ...recoveryUpdate.replaced] : [],
++        ...(exitTicketTimingEnds ? { exitTicketTimingTurnedOff: true } : {}),
+       };
+     });
+   } catch (error) {
+diff --git a/functions/lib/assignmentContentVersion.js b/functions/lib/assignmentContentVersion.js
+index b7b2eb73b50575ad904add90debf0139eda286ce..546a90b9a12b7ca13e630dcee4e8a3135fa4cc7e 100644
+--- a/functions/lib/assignmentContentVersion.js
++++ b/functions/lib/assignmentContentVersion.js
+@@ -74,7 +74,7 @@ function prepareContentRelease({
+   return { release };
+ }
+ 
+-module.exports = { prepareContentRelease, buildContentUpgradePlan, buildUpgradedAssignment, questionRows, planHashFor };
++module.exports = { prepareContentRelease, buildContentUpgradePlan, buildUpgradedAssignment, exitTicketTimingEnds, questionRows, planHashFor };
+ 
+ 
+ let upgradePolicyModule = null;
+@@ -122,6 +122,28 @@ function planHashFor(value) {
+   return crypto.createHash("sha256").update(JSON.stringify(canonicalize(value))).digest("hex");
+ }
+ 
++/*
++ * A LESSON WITH NO EXIT TICKET LEFT IS NOT TIMED AS IF IT HAD ONE.
++ *
++ * "Retire flawed question only" can take a lesson's last exit ticket (DOL)
++ * question out of an assigned copy. With `dol.enabled` still true, the timer
++ * (src/assignmentLifecycle.js resolveDOLQuestionIndices) finds no exit ticket
++ * and times another question in its place: students find it locked until the
++ * end of class. A question counts here exactly as it does there: not taken
++ * out, and an exit ticket by its own role, by its section's, or by `isDOL`.
++ */
++function hasExitTicket(assignment = {}) {
++  return questionRows(assignment).some(({ question, sectionRole }) => (
++    question?.teacherExcluded !== true
++    && (question?.isDOL === true
++      || String(question?.activityRole || sectionRole).trim().toLowerCase() === "dol")
++  ));
++}
++
++function exitTicketTimingEnds(before, after) {
++  return before?.dol?.enabled === true && hasExitTicket(before) && !hasExitTicket(after);
++}
++
+ async function buildContentUpgradePlan({ liveAssignment, targetAssignment } = {}) {
+   if (!liveAssignment?.id || !targetAssignment?.id) {
+     throw new Error("Both the live assignment and target content release are required.");
+diff --git a/src/components/teacher/AssignmentContentUpgradeModal.jsx b/src/components/teacher/AssignmentContentUpgradeModal.jsx
+index c7303082da2f7977b98137bd73e8586d55690d07..7b25e34689ba367b0dc6d583cce2f3a32912038a 100644
+--- a/src/components/teacher/AssignmentContentUpgradeModal.jsx
++++ b/src/components/teacher/AssignmentContentUpgradeModal.jsx
+@@ -55,6 +55,7 @@ export default function AssignmentContentUpgradeModal({
+   const [committing, setCommitting] = useState(false);
+   const [error, setError] = useState(null);
+   const [success, setSuccess] = useState('');
++  const [exitTicketTimingTurnedOff, setExitTicketTimingTurnedOff] = useState(false);
+   const [fundamentalChoices, setFundamentalChoices] = useState({});
+ 
+   useEffect(() => {
+@@ -62,6 +63,7 @@ export default function AssignmentContentUpgradeModal({
+     setLoading(true);
+     setError(null);
+     setSuccess('');
++    setExitTicketTimingTurnedOff(false);
+     teacherAdmin.previewAssignmentContentUpgrade({
+       assignmentId: assignment.id,
+       targetAssignmentId: targetAssignment.id,
+@@ -118,6 +120,7 @@ export default function AssignmentContentUpgradeModal({
+           ? `Content V${version} was already saved on this assigned copy. No second upgrade was created.`
+           : `Content V${version} is saved on this assigned copy. Student work and Classroom links were preserved.`,
+       );
++      setExitTicketTimingTurnedOff(result?.exitTicketTimingTurnedOff === true);
+ 
+       try {
+         await onUpgraded?.(result);
+@@ -277,6 +280,12 @@ export default function AssignmentContentUpgradeModal({
+           {success && (
+             <div role="status" style={{ marginBottom: 10, padding: 12, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', borderRadius: 8 }}>
+               <strong>Upgrade complete.</strong> {success}
++              {/* The words the question editor's Save says for the same thing (workspaceAssignmentActions.js). */}
++              {exitTicketTimingTurnedOff && (
++                <div style={{ marginTop: 8 }}>
++                  <strong>Exit ticket timing is off.</strong> This lesson no longer has an exit ticket (DOL), so its timing is turned off; if you add one back, turn the timing on again in Review / Edit Setup.
++                </div>
++              )}
+             </div>
+           )}
+           {preview && error && (
+diff --git a/tests/platform/exitTicketTimingAfterContentUpgrade.test.mjs b/tests/platform/exitTicketTimingAfterContentUpgrade.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..57acc2bf8ad539a986ff888aa3023c0ef818576c
+--- /dev/null
++++ b/tests/platform/exitTicketTimingAfterContentUpgrade.test.mjs
+@@ -0,0 +1,153 @@
++/*
++ * A CONTENT UPGRADE THAT TAKES OUT THE LAST EXIT TICKET TURNS ITS TIMING OFF.
++ *
++ * "Retire flawed question only" can leave an assigned copy with no exit ticket
++ * (DOL) question. Its timing (`dol.enabled`) stayed on, and the timer, finding
++ * no exit ticket, timed a classwork question in its place: students found it
++ * locked until the last minutes of class. The upgrade turns the timing off
++ * now, and the teacher's screen says so.
++ *
++ * The real callables run here (previewAssignmentContentUpgrade, then
++ * commitAssignmentContentUpgrade, with the plan hash the preview gave), and
++ * what they stored is read by the student's own timer.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { getDOLState, resolveDOLQuestionIndices } from '../../src/assignmentLifecycle.js';
++import { projectCurrentAssignmentContent } from '../../src/platform/assignments/currentContentProjection.js';
++import { CALLERS, TEACHER, stateAfter } from './helpers/wrappedFunctionsProof.mjs';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++const { exitTicketTimingEnds } = createRequire(import.meta.url)('../../functions/lib/assignmentContentVersion.js');
++const AUTHORING = { file: 'authoringFunctions.js', nowMs: Date.parse('2026-10-20T13:00:00.000Z') };
++const DAY = '2026-10-20';
++const NOTICE = 'Exit ticket timing is off. This lesson no longer has an exit ticket (DOL), so its timing is turned off; if you add one back, turn the timing on again in Review / Edit Setup.';
++
++const choice = (questionId, prompt, extra = {}) => ({ questionId, type: 'choice', prompt, answer: 'A', options: ['A', 'B'], ...extra });
++const corrected = (questionId) => ({ questionId, type: 'multiAnswer', prompt: 'Corrected task', answerFields: [{ id: 'a', answer: 0.7 }, { id: 'b', answer: 1.64 }] });
++const flawed = (questionId, extra = {}) => ({ questionId, type: 'dataModelingLab', mode: 'full', prompt: 'Do an impossible workflow.', ...extra });
++const TIMED = { enabled: true, instructionDate: DAY, minutesBeforeEnd: 10, closeMinutesBeforeEnd: 5 };
++const section = (role, questions) => ({ id: role, role, title: role, questions });
++
++const seedOf = ({ dol = TIMED, live = [flawed('d1')], target = [corrected('d1')], dolRole = 'dol' } = {}) => ({
++  'classes/c1': { name: 'Period 1', teacherOfRecord: TEACHER, period: '1' },
++  'assignments/live': {
++    schemaVersion: 5, title: 'Lines', assignmentRevision: 1, assignedClassIds: ['c1'], ...(dol ? { dol } : {}),
++    contentLineage: { familyId: 'fam', version: 1, releaseStatus: 'superseded' },
++    sections: [section('classwork', [choice('c1', 'One'), choice('c2', 'Two'), choice('c3', 'Three')]), section(dolRole, live)],
++  },
++  'assignments/v2': {
++    schemaVersion: 5, title: 'Lines', assignmentRevision: 1, assignedClassIds: [],
++    contentLineage: { familyId: 'fam', version: 2, releaseStatus: 'current' },
++    sections: [section('classwork', [choice('c1', 'One'), choice('c2', 'Two'), choice('c3', 'Three')]), section(dolRole, target)],
++  },
++});
++
++const upgrade = async (seed, fundamentalChoices) => {
++  const auth = CALLERS.teacher;
++  const preview = await stateAfter(AUTHORING, 'previewAssignmentContentUpgrade', { auth, data: { assignmentId: 'live', targetAssignmentId: 'v2' } }, seed);
++  const plan = preview.outcome.answered;
++  assert.ok(plan, `the preview answers: ${JSON.stringify(preview.outcome.failed)}`);
++  const commit = await stateAfter(AUTHORING, 'commitAssignmentContentUpgrade', {
++    auth,
++    data: {
++      assignmentId: 'live', targetAssignmentId: 'v2', expectedPlanHash: plan.planHash,
++      expectedAssignmentRevision: plan.liveAssignmentRevision, expectedTargetRevision: plan.targetAssignmentRevision, fundamentalChoices,
++    },
++  }, preview.seed);
++  assert.ok(commit.outcome.answered, `the upgrade is saved: ${JSON.stringify(commit.outcome.failed)}`);
++  const stored = commit.seed['assignments/live'];
++  assert.equal(stored.assignmentRevision, 2);
++  return { answer: commit.outcome.answered, stored };
++};
++const timerOf = (assignment) => getDOLState({ assignment, schedule: null, classId: 'c1', classPeriod: 'Period 1', nowValue: new Date(`${DAY}T09:00:00`) });
++
++test('retiring the only exit ticket turns its timing off: no classwork question is timed in its place', async () => {
++  const { answer, stored } = await upgrade(seedOf(), { d1: 'retire-only' });
++  assert.deepEqual(stored.dol, { ...TIMED, enabled: false, questionIndex: null }, 'the rest of the timing is kept');
++  assert.equal(answer.exitTicketTimingTurnedOff, true);
++  assert.equal(timerOf(stored).status, 'unavailable');
++  // What the timer did with it on: a classwork question, never an exit ticket.
++  const [timed] = resolveDOLQuestionIndices(stored);
++  assert.equal(timerOf({ ...stored, dol: TIMED }).enabled, true);
++  assert.equal(projectCurrentAssignmentContent(stored).entries.find((entry) => entry.storageIndex === timed).logicalRole, 'classwork');
++});
++
++test('retiring it with a corrected replacement keeps the timing, on the replacement', async () => {
++  const { answer, stored } = await upgrade(seedOf(), { d1: 'retire-and-replace' });
++  assert.deepEqual(stored.dol, TIMED);
++  assert.equal('exitTicketTimingTurnedOff' in answer, false);
++  assert.deepEqual(timerOf(stored).questionIndices, [4]);
++});
++
++test('retiring one of two exit tickets keeps the timing', async () => {
++  const both = { live: [flawed('d1'), choice('d2', 'Exit')], target: [corrected('d1'), choice('d2', 'Exit')] };
++  const { answer, stored } = await upgrade(seedOf(both), { d1: 'retire-only' });
++  assert.deepEqual(stored.dol, TIMED);
++  assert.equal('exitTicketTimingTurnedOff' in answer, false);
++  assert.deepEqual(timerOf(stored).questionIndices, [4]);
++});
++
++test('timing that is off, or was never set, is left exactly as it is, and nothing is said', async () => {
++  for (const dol of [{ ...TIMED, enabled: false }, null]) {
++    // eslint-disable-next-line no-await-in-loop
++    const { answer, stored } = await upgrade(seedOf({ dol }), { d1: 'retire-only' });
++    assert.deepEqual(stored.dol ?? null, dol);
++    assert.equal('exitTicketTimingTurnedOff' in answer, false);
++  }
++});
++
++test('a lesson that never had an exit ticket keeps the question its teacher chose to time', async () => {
++  const { answer, stored } = await upgrade(seedOf({ dolRole: 'practice', dol: { ...TIMED, questionIndex: 1 } }), { d1: 'retire-only' });
++  assert.deepEqual(stored.dol, { ...TIMED, questionIndex: 1 });
++  assert.equal('exitTicketTimingTurnedOff' in answer, false);
++});
++
++test('the server counts an exit ticket exactly as the timer does', () => {
++  const shapes = {
++    'by its section': section('dol', [choice('q', 'Q')]),
++    'by its own role': section('practice', [choice('q', 'Q', { activityRole: 'DOL' })]),
++    'by isDOL': section('practice', [choice('q', 'Q', { isDOL: true })]),
++    'its own role is not the section\'s': section('dol', [choice('q', 'Q', { activityRole: 'practice' })]),
++    'taken out': section('dol', [choice('q', 'Q', { teacherExcluded: true })]),
++    'none': section('practice', [choice('q', 'Q')]),
++  };
++  const none = { sections: [] };
++  for (const [label, only] of Object.entries(shapes)) {
++    const lesson = { dol: { enabled: true }, sections: [only] };
++    const timerSees = projectCurrentAssignmentContent(lesson).entries.some((entry) => entry.logicalRole === 'dol' || entry.question?.isDOL === true);
++    assert.equal(exitTicketTimingEnds(lesson, none), timerSees, label);
++  }
++});
++
++let loader;
++before(async () => { loader = await startRerenderingLoader(); });
++after(() => loader?.close());
++
++const textOf = (node) => {
++  if (node == null || typeof node === 'boolean') return '';
++  if (Array.isArray(node)) return node.map(textOf).join('');
++  return typeof node === 'object' ? textOf(node.props?.children) : String(node);
++};
++const statusAfter = async (result) => {
++  const { teacherAdmin } = await loader.ssrLoadModule('/src/auth/authService.js');
++  const Modal = (await loader.ssrLoadModule('/src/components/teacher/AssignmentContentUpgradeModal.jsx')).default;
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  teacherAdmin.previewAssignmentContentUpgrade = async () => ({ fromVersion: 1, toVersion: 2, counts: {}, changes: [], planHash: 'h', liveAssignmentRevision: 1, targetAssignmentRevision: 1 });
++  teacherAdmin.commitAssignmentContentUpgrade = async () => result;
++  const settle = () => new Promise((resolve) => { setTimeout(resolve, 5); });
++  const view = mount(Modal, { assignment: { id: 'live', title: 'Lines' }, targetAssignment: { id: 'v2', contentLineage: { version: 2 } }, onClose() {}, onUpgraded() {} });
++  await settle();
++  findElement(view.output, (node) => node.type === 'button' && /Upgrade and Save/.test(textOf(node))).props.onClick();
++  await settle();
++  return textOf(findElement(view.output, (node) => node.props?.role === 'status')).replace(/\s+/g, ' ').trim();
++};
++
++test('the upgrade screen tells the teacher, in the question editor\'s words, only when the timing was turned off', async () => {
++  const told = await statusAfter({ contentVersion: 2, exitTicketTimingTurnedOff: true });
++  assert.match(told, /^Upgrade complete\./);
++  assert.ok(told.endsWith(NOTICE), told);
++  assert.doesNotMatch(await statusAfter({ contentVersion: 2 }), /timing/i);
++});
+diff --git a/tests/platform/helpers/wrappedFunctionsHarness.mjs b/tests/platform/helpers/wrappedFunctionsHarness.mjs
+index 49956c71d23ff83f3a8c78ded323ce0c7acede55..f51d45a53da8deccfccac3076b7cd0655d1f6867 100644
+--- a/tests/platform/helpers/wrappedFunctionsHarness.mjs
++++ b/tests/platform/helpers/wrappedFunctionsHarness.mjs
+@@ -395,7 +395,15 @@ export function documentDb(seed = {}, { failing = false } = {}) {
+   };
+   const updateWith = (docPath, args) => {
+     if (!store.has(docPath)) throw new Error(`NOT_FOUND ${docPath}`);
+-    if (args.length === 1) { write(docPath, args[0], { merge: true }); return; }
++    if (args.length === 1) {
++      // A dotted key names a field inside a map, as Firestore's update() reads it; it was kept as a field of that name.
++      const dotted = Object.keys(args[0]).filter((key) => key.includes('.'));
++      const plain = Object.fromEntries(Object.entries(args[0]).filter(([key]) => !dotted.includes(key)));
++      let data = { ...store.get(docPath), ...copyOf(plain) };
++      for (const key of dotted) data = setAt(data, segmentsOf(key), args[0][key]);
++      store.set(docPath, data);
++      return;
++    }
+     let data = store.get(docPath);
+     for (let index = 0; index < args.length; index += 2) data = setAt(data, segmentsOf(args[index]), args[index + 1]);
+     store.set(docPath, data);
+-- 
+2.43.0
+

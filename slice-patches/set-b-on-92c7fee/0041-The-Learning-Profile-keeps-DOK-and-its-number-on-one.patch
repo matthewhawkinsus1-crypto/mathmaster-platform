@@ -1,0 +1,105 @@
+From 93a822fa919136c6c06155327de0c597a0051d79 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:59:34 +0000
+Subject: [PATCH 41/50] The Learning Profile keeps DOK and its number on one
+ line
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../switch-ledger/notes/dok-number-on-one-line.md    |  5 +++++
+ .../teacher/StudentLearningProfileView.jsx.json      |  1 +
+ .../teacher/StudentLearningProfileView.jsx           |  4 ++--
+ tests/browser/learningProfileFitsPhone.mjs           | 12 ++++++++++++
+ tests/platform/learningProfileFitsPhone.test.mjs     |  7 +++++++
+ 5 files changed, 27 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/dok-number-on-one-line.md
+
+diff --git a/docs/plans/switch-ledger/notes/dok-number-on-one-line.md b/docs/plans/switch-ledger/notes/dok-number-on-one-line.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..033d7fd064985634d43a9ece3706529826771700
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/dok-number-on-one-line.md
+@@ -0,0 +1,5 @@
++# DOK and its number stay on one line
++
++**Box d.** A fix, with no switch. No words change.
++
++On a phone the first column of the Depth of Knowledge table on a student's Learning Profile is narrow, and "DOK 1" broke after "DOK". The two now stay together; the word after them may still go to the next line.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+index cfb298716ddc05db37269ed805d3f1e36982ada4..fb1e39b2bc66fea8822595f74b623c95571b0680 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+@@ -10,6 +10,7 @@
+ {"key":"5bb3f04a96451811","at":"+120","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
+ {"key":"700f1de0961b3475","at":"+25,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
+ {"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
++{"key":"8e557d31e514ec70","at":"+65,2","box":"d","what":"a fix, no switch: DOK and its number stay on one line (notes/dok-number-on-one-line.md)"},
+ {"key":"b930a9cc76de4187","at":"+210,4","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
+ {"key":"bf82da1b2115bc5c","at":"+159,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
+ {"key":"f2933d6dd5d6d398","at":"+229","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"}
+diff --git a/src/components/teacher/StudentLearningProfileView.jsx b/src/components/teacher/StudentLearningProfileView.jsx
+index 91c7eca2561fc4c21e56379dc2a80ac5a1c8b502..7d2572868f5eebf3bdf70d6f292fe1d0e57b46f7 100644
+--- a/src/components/teacher/StudentLearningProfileView.jsx
++++ b/src/components/teacher/StudentLearningProfileView.jsx
+@@ -62,8 +62,8 @@ function DokTable({ dokProfile }) {
+         {rows.map((row) => (
+           <tr key={row.level}>
+             <td style={{ padding: '7px 8px', fontWeight: 800, color: 'var(--mm-text-strong)' }}>
+-              DOK {row.level}
+-              <span style={{ ...MUTED, fontWeight: 600, marginLeft: 6 }}>
++              <span style={{ whiteSpace: 'nowrap', marginRight: 6 }}>DOK {row.level}</span><wbr />
++              <span style={{ ...MUTED, fontWeight: 600 }}>
+                 {row.level === '1' ? 'recall' : row.level === '2' ? 'procedure' : 'strategic reasoning'}
+               </span>
+             </td>
+diff --git a/tests/browser/learningProfileFitsPhone.mjs b/tests/browser/learningProfileFitsPhone.mjs
+index 3e250ac0ac489f2fbab76a9714b5447f917aac71..ed3709af66acebdc7363bdbad31f220c1ad6f707 100644
+--- a/tests/browser/learningProfileFitsPhone.mjs
++++ b/tests/browser/learningProfileFitsPhone.mjs
+@@ -75,9 +75,20 @@ const measure = (around) => {
+   }
+   const table = [...panel.querySelectorAll('table')].find((one) => one.textContent.includes('DOK 1'));
+   if (!table) return { noTable: true };
++  // "DOK 1" is one line when its words are drawn in one row of boxes.
++  const split = [...table.querySelectorAll('tbody td:first-child')].filter((cell) => {
++    const from = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
++    const label = document.createRange();
++    label.setStart(from.nextNode(), 0);
++    let last = from.currentNode;
++    while (!/\d/.test(last.data)) last = from.nextNode();
++    label.setEnd(last, last.data.search(/\d/) + 1);
++    return new Set([...label.getClientRects()].map((one) => Math.round(one.top))).size > 1;
++  }).length;
+   const box = table.parentElement;
+   return {
+     past,
++    split,
+     edge: Math.round(edge - 1),
+     rootFont: parseFloat(getComputedStyle(document.documentElement).fontSize),
+     pageScrolls: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+@@ -133,6 +144,7 @@ for (const view of VIEWS) for (const { name, textScale = 1, ...options } of SIZE
+       check(seen.rootFont >= 16 * textScale, `${where}: the text size is ${textScale * 100}%`, `${seen.rootFont} px`);
+       check(seen.past.length === 0, `${where}: no card and no words pass the edge at ${seen.edge}`, seen.past.slice(0, 3).join('; '));
+       if (textScale === 1) check(seen.accuracy <= seen.edge + 1, `${where}: the accuracy column is on screen as it opens`, `ends at ${seen.accuracy}`);
++      check(seen.split === 0, `${where}: DOK and its number stand on one line`, `${seen.split} rows split`);
+       check(!seen.pageScrolls, `${where}: the page does not scroll sideways`);
+       const box = page.locator(around).getByRole('region', { name: 'Depth of knowledge' });
+       check(await box.count() === 1, `${where}: the table's box has a name a screen reader speaks`);
+diff --git a/tests/platform/learningProfileFitsPhone.test.mjs b/tests/platform/learningProfileFitsPhone.test.mjs
+index 0a01447ade9910f8c58e390b84dd5d14de9bdcd1..800f5f99777fdb13c8f718110749bbd6daa34a65 100644
+--- a/tests/platform/learningProfileFitsPhone.test.mjs
++++ b/tests/platform/learningProfileFitsPhone.test.mjs
+@@ -38,3 +38,10 @@ test('with none, there is one line and no empty box to tab to', () => {
+ test('the cards take the width of the page, not of the widest thing in them', () => {
+   assert.match(draw([]), /^<section style="[^"]*grid-template-columns:minmax\(0, 1fr\)/);
+ });
++
++// The <wbr> lets the word after them go down a line. Without it the first column grows, and on a phone it
++// pushes the last column out of sight.
++test('each row keeps DOK and its number on one line, and the word after them may go to the next', () => {
++  const html = draw([{ teks: 'A.5A', dok: 1, totalAttempts: 1, eventuallyCorrect: true, lastAttemptAt: '2026-12-01T00:00:00.000Z' }]);
++  for (const level of [1, 2, 3]) assert.match(html, new RegExp(`<span style="white-space:nowrap;margin-right:6px">DOK (<!-- -->)?${level}</span><wbr/><span style="(?![^"]*margin-left)`));
++});
+-- 
+2.43.0
+

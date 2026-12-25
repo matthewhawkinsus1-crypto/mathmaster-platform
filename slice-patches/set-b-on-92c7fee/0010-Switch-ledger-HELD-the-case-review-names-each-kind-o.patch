@@ -1,0 +1,37 @@
+From 1b1396a860af737b8e2edf06a66987761b7555cc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 11:36:31 +0000
+Subject: [PATCH 10/50] Switch ledger: HELD: the case review names each kind of
+ question
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../components/teacher/caseReview/CaseQuestionsTab.jsx.json  | 5 +++++
+ .../src/components/teacher/caseReview/questionKind.js.json   | 3 +++
+ 2 files changed, 8 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/CaseQuestionsTab.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/questionKind.js.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseQuestionsTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseQuestionsTab.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..61927af314e352071f8b527b4ff872323690427b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseQuestionsTab.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"69b9caeaf1f29559","at":"+8","box":"a","what":"A question's kind in words, for the owner's yes (notes/case-review-question-kinds.md)"},
++{"key":"abc27b9512f572e4","at":"+107","box":"a","what":"A question's kind in words, for the owner's yes (notes/case-review-question-kinds.md)"},
++{"key":"d1df38e275dea9b2","at":"+138","box":"a","what":"A question's kind in words, for the owner's yes (notes/case-review-question-kinds.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/questionKind.js.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/questionKind.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4d1136b486773f15d7e73c9505e1f14759cc2ad1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/questionKind.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2c703e0ca0b286fa","at":"+1,71 (added)","box":"a","what":"A question's kind in words, for the owner's yes (notes/case-review-question-kinds.md)"}
++]
+-- 
+2.43.0
+

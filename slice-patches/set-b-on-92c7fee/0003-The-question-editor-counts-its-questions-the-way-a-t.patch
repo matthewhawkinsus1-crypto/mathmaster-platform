@@ -1,0 +1,94 @@
+From 8a705907f7341f3113d1c23c1efcc092b44e4c00 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:51:23 +0000
+Subject: [PATCH 03/50] The question editor counts its questions the way a
+ teacher does
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/editor-counts-questions.md          | 11 +++++
+ src/AssignmentQuestionEditorBase.jsx          |  2 +-
+ tests/platform/editorCountsQuestions.test.mjs | 40 +++++++++++++++++++
+ 3 files changed, 52 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/editor-counts-questions.md
+ create mode 100644 tests/platform/editorCountsQuestions.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/editor-counts-questions.md b/docs/plans/switch-ledger/notes/editor-counts-questions.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..31a6fa7ef4e348778394667825f0d1a22d0e91f3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/editor-counts-questions.md
+@@ -0,0 +1,11 @@
++# The question editor counts its questions the way a teacher does (lane: polish fixes, assignments and Library)
++
++Box **a**: no switch. The first line of Assignments, ⋮, Edit Questions.
++
++**Was:** "37 included · 0 excluded · 37 stored · 59.5 total grade-weight units".
++
++**Now:** "37 questions · grade weights add up to 59.5". With one excluded: "36 of 37 questions included · grade weights add up to 58".
++
++**What does not change:** the counting, and each question's own weight and share.
++
++Held by `tests/platform/editorCountsQuestions.test.mjs`.
+diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
+index 885e20299188b95971765ecbf8788df57dafd981..25242a4bf7e2db9fe641ae678793b2970d43abad 100644
+--- a/src/AssignmentQuestionEditorBase.jsx
++++ b/src/AssignmentQuestionEditorBase.jsx
+@@ -680,7 +680,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+             <input value={title} onChange={(event) => setTitle(event.target.value)} style={{ display: 'block', width: '100%', boxSizing: 'border-box', padding: '11px', marginTop: '7px', border: '1px solid var(--mm-border)', borderRadius: '8px', fontSize: 'calc(17 * var(--mm-px))' }} />
+           </label>
+           <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: '12px', alignItems: 'center' }}>
+-            <strong>{includedCount} included · {questions.length - includedCount} excluded · {questions.length} stored · {Number(totalGradeWeight.toFixed(2))} total grade-weight units</strong>
++            <strong>{includedCount === questions.length ? `${questions.length} question${questions.length === 1 ? '' : 's'}` : `${includedCount} of ${questions.length} questions included`} · grade weights add up to {Number(totalGradeWeight.toFixed(2))}</strong>
+             <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+               <button
+                 type="button"
+diff --git a/tests/platform/editorCountsQuestions.test.mjs b/tests/platform/editorCountsQuestions.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4d6f336e87c192a6d84ce7f37f19627d754f3c14
+--- /dev/null
++++ b/tests/platform/editorCountsQuestions.test.mjs
+@@ -0,0 +1,40 @@
++/*
++ * THE QUESTION EDITOR COUNTS ITS QUESTIONS THE WAY A TEACHER DOES.
++ *
++ * Its first line read "37 included · 0 excluded · 37 stored · 59.5 total
++ * grade-weight units": one number twice, a nought, and a unit nobody uses.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Screen;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Screen = (await loader.ssrLoadModule('/src/AssignmentQuestionEditorBase.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(() => loader?.close());
++
++const textOf = (node) => {
++  if (node == null || typeof node === 'boolean') return '';
++  if (Array.isArray(node)) return node.map(textOf).join('');
++  return typeof node === 'object' ? textOf(node.props?.children) : String(node);
++};
++
++const question = (questionId, extra = {}) => ({ questionId, type: 'multiAnswer', prompt: 'Solve 2x = 6.', questionWeight: 1.5, answerFields: [{ id: 'x', label: 'x', answer: '3', inputProfile: 'number' }], solution: 'Divide.', primaryTEKS: 'A.5A', dok: 1, ...extra });
++const firstLine = (questions) => {
++  const view = mount(Screen, { assignment: { id: 'lesson', schemaVersion: 5, title: 'Quiz', courseId: 'algebra1', sections: [{ id: 'quiz', role: 'quiz', title: 'Quiz', questions }] }, hasLiveProtection: false, onSave() {}, onClose() {} });
++  return textOf(findElement(view.output, (node) => node.type === 'strong' && /question/.test(textOf(node)) && /weight/.test(textOf(node))));
++};
++
++test('with every question included it says how many, once', () => {
++  assert.equal(firstLine([question('a'), question('b')]), '2 questions · grade weights add up to 3');
++  assert.equal(firstLine([question('a')]), '1 question · grade weights add up to 1.5');
++});
++
++test('with one excluded it says how many of them students get', () => {
++  assert.equal(firstLine([question('a'), question('b'), question('c', { teacherExcluded: true })]), '2 of 3 questions included · grade weights add up to 3');
++});
+-- 
+2.43.0
+

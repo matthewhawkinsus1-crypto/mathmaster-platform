@@ -1,0 +1,88 @@
+From 0367fa280925f7d83a0cd46c793ef6b3f93d1b6b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:22:50 +0000
+Subject: [PATCH 26/50] The question editor names the Grade Export screen as
+ the menu does
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/editor-names-grade-export.md        |  9 +++++
+ src/AssignmentQuestionEditorBase.jsx          |  2 +-
+ .../platform/editorNamesGradeExport.test.mjs  | 36 +++++++++++++++++++
+ 3 files changed, 46 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/editor-names-grade-export.md
+ create mode 100644 tests/platform/editorNamesGradeExport.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/editor-names-grade-export.md b/docs/plans/switch-ledger/notes/editor-names-grade-export.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..9c14b0b0ccc08aa6514bd04653f2fb4b7abcae57
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/editor-names-grade-export.md
+@@ -0,0 +1,9 @@
++# The question editor names the Grade Export screen as the menu does (lane: polish fixes, assignments and Library)
++
++Box **a**: no switch. One word in the message a teacher reads before saving a new grade weight on work students have done.
++
++**Was:** "... and Grade Transfer will mark anything already exported whose grades change as Changed since export."
++
++**Now:** "... and Grade Export will mark anything already exported whose grades change as Changed since export."
++
++Held by `tests/platform/editorNamesGradeExport.test.mjs`. The other places that say Grade Transfer are other lanes'.
+diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
+index ac44ab385fa5c750aa1730bf65daa85d6ac805f1..8128492d33035dbdba1c1d291bfbe5d1c5a24f63 100644
+--- a/src/AssignmentQuestionEditorBase.jsx
++++ b/src/AssignmentQuestionEditorBase.jsx
+@@ -667,7 +667,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+     if (hasLiveProtection && changedWeights.length > 0) {
+       const proceed = await confirmAction({
+         title: `Recalculate live grades using ${changedWeights.length} new question weight${changedWeights.length === 1 ? '' : 's'}?`,
+-        message: 'Student answers, attempts, and partial-credit history will stay exactly as recorded. Their assignment grade, and the grade of each section a re-weighted question is in, will be recalculated from those same records using the new weights. MathMaster will queue Google Classroom to reconcile those grades, and Grade Transfer will mark anything already exported whose grades change as Changed since export.',
++        message: 'Student answers, attempts, and partial-credit history will stay exactly as recorded. Their assignment grade, and the grade of each section a re-weighted question is in, will be recalculated from those same records using the new weights. MathMaster will queue Google Classroom to reconcile those grades, and Grade Export will mark anything already exported whose grades change as Changed since export.',
+         confirmLabel: 'Recalculate Grades',
+       });
+       if (!proceed) return;
+diff --git a/tests/platform/editorNamesGradeExport.test.mjs b/tests/platform/editorNamesGradeExport.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9011be8874b858c7b55f754e73ad26cb13735ff3
+--- /dev/null
++++ b/tests/platform/editorNamesGradeExport.test.mjs
+@@ -0,0 +1,36 @@
++/*
++ * THE QUESTION EDITOR NAMES THE GRADE EXPORT SCREEN AS THE MENU DOES.
++ *
++ * Saving a new grade weight on work students have done asks first. The message
++ * sent the teacher to "Grade Transfer"; the menu says Grade Export.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Screen;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Screen = (await loader.ssrLoadModule('/src/AssignmentQuestionEditorBase.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(() => loader?.close());
++
++test('the message before live grades are worked out again says Grade Export', async () => {
++  const asked = [];
++  globalThis.window = { alert() {}, confirm: (message) => { asked.push(message); return false; } };
++  try {
++    const question = { questionId: 'q1', type: 'multiAnswer', prompt: 'Solve 2x = 6.', questionWeight: 1, answerFields: [{ id: 'x', label: 'x', answer: '3', inputProfile: 'number' }], solution: 'Divide.', primaryTEKS: 'A.5A', dok: 1 };
++    const view = mount(Screen, { assignment: { id: 'lesson', schemaVersion: 5, title: 'Quiz', courseId: 'algebra1', sections: [{ id: 'quiz', role: 'quiz', title: 'Quiz', questions: [question] }] }, hasLiveProtection: true, onSave() {}, onClose() {} });
++    findElement(view.output, (node) => node.props['aria-label'] === 'Grade weight for Question 1').props.onChange({ target: { value: '2' } });
++    await findElement(view.output, (node) => node.type === 'button' && node.props.children === 'Save Assignment Questions').props.onClick();
++  } finally {
++    delete globalThis.window;
++  }
++  assert.equal(asked.length, 1);
++  assert.match(asked[0], /Grade Export will mark anything already exported/);
++  assert.doesNotMatch(asked[0], /Grade Transfer/);
++});
+-- 
+2.43.0
+

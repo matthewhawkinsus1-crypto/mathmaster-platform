@@ -1,0 +1,113 @@
+From 6bf0ccba5727e6838d1e6418c7b9bd5fb2c5d14b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:36:45 +0000
+Subject: [PATCH 42/50] The equation box says "Your answer", not the tool's
+ name
+
+Cut again on main bbd2fce5a9fd; its ledger records joined with main's.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../notes/student-screens-your-answer.md         | 16 ++++++++++++++++
+ .../switch-ledger/src/LiteralGrader.jsx.json     |  4 +++-
+ src/LiteralGrader.jsx                            |  4 ++--
+ .../teacherWorkflow/submitAndFinishJourneys.mjs  |  9 +++++++++
+ tests/platform/literalWithoutSolveFor.test.mjs   |  7 ++++++-
+ 5 files changed, 36 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-your-answer.md
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-your-answer.md b/docs/plans/switch-ledger/notes/student-screens-your-answer.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..4a12cf4cee3d5feee894c5411fff483df043be27
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-your-answer.md
+@@ -0,0 +1,16 @@
++# "Your answer" over the answer box (lane: polish student screens, walk row 24)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** any question a student answers in the equation box: Warm-Up, Classwork, Practice, Exit Ticket.
++
++| | Today | Proposed |
++| --- | --- | --- |
++| Over the box | Literal Equations | Your answer |
++| In the empty box | type expression for y | Type your answer |
++
++**Why:** "Literal Equations" is the tool's name. It stands over questions about systems and exponents too, and "expression" is wrong when the answer is a number.
++
++**What does not change:** the task above it, the "y =" beside the box, what a screen reader calls the box, and the grading.
++
++Held by `tests/platform/literalWithoutSolveFor.test.mjs` and `tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/LiteralGrader.jsx.json b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
+index a517a955035c49cc7a6c4aca56b6b59594147c5b..eefcf60ebf2a4cf71bab81fe7fe0e32d08969683 100644
+--- a/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
++++ b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
+@@ -1,4 +1,6 @@
+ [
+ {"key":"31b2a2303d27e911","at":"+48,6","box":"a","what":"The formula box is drawn only when the question has a formula (waits for the owner's yes) (notes/no-empty-formula-box.md)"},
+-{"key":"4f4c9c2fc44a321d","at":"+58,5","box":"a","what":"On an equation question the variable stands beside its answer box, for the owner's yes (notes/label-beside-its-box.md)"}
++{"key":"4f4c9c2fc44a321d","at":"+58,5","box":"a","what":"On an equation question the variable stands beside its answer box, for the owner's yes (notes/label-beside-its-box.md)"},
++{"key":"dbfd87cad382bc55","at":"+61","box":"a","what":"NEEDS THE OWNER'S YES: the equation box is headed \"Your answer\" and says \"Type your answer\" (notes/student-screens-your-answer.md)"},
++{"key":"e5190fbc454965a5","at":"+46","box":"a","what":"NEEDS THE OWNER'S YES: the equation box is headed \"Your answer\" and says \"Type your answer\" (notes/student-screens-your-answer.md)"}
+ ]
+diff --git a/src/LiteralGrader.jsx b/src/LiteralGrader.jsx
+index b707dc4798a316c7a5d642f906afdca33c2c46f0..89b1fbe00cb72db7372fca6fd0fad69ffc29879e 100644
+--- a/src/LiteralGrader.jsx
++++ b/src/LiteralGrader.jsx
+@@ -43,7 +43,7 @@ export default function LiteralGrader({ question, onStateChange, onUndoStateChan
+ 
+   return (
+     <div>
+-      <h2 className="mathmaster-grader-heading" style={{ color: 'var(--mm-text-strong)', marginTop: 0 }}>Literal Equations</h2>
++      <h2 className="mathmaster-grader-heading" style={{ color: 'var(--mm-text-strong)', marginTop: 0 }}>Your answer</h2>
+       <QuestionPrompt>{prompt || (displayedSolveFor ? `Given the formula below, solve for $${displayedSolveFor}$.` : 'Given the formula below, rearrange it as the question asks.')}</QuestionPrompt>
+       {/* Only a question with a formula of its own: with none, this drew an empty pale square. */}
+       {displayedFormula ? (
+@@ -61,7 +61,7 @@ export default function LiteralGrader({ question, onStateChange, onUndoStateChan
+         {/* A box of its own: the field's automatic margins would push the
+             "y =" before it to the far left of the row. */}
+         <div style={{ flex: '0 1 540px', minWidth: 0 }}>
+-          <MathInput value={answer} onChange={setAnswer} placeholder={variable ? `type expression for ${variable}` : 'type your answer'} ariaLabel={variable ? `${variable} =` : 'Your answer'} onUndoStateChange={onUndoStateChange} inputStatus={lastPart ? (lastPart.isCorrect ? 'correct' : 'incorrect') : 'neutral'} />
++          <MathInput value={answer} onChange={setAnswer} placeholder="Type your answer" ariaLabel={variable ? `${variable} =` : 'Your answer'} onUndoStateChange={onUndoStateChange} inputStatus={lastPart ? (lastPart.isCorrect ? 'correct' : 'incorrect') : 'neutral'} />
+         </div>
+       </div>
+       <TypedEntryNotice message={entryProblem} entry={answer} style={{ margin: '12px auto 0', width: 'fit-content', maxWidth: '100%' }} />
+diff --git a/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs b/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
+index f7a53c8ae37e3cfd47b5f30ec82e7d966be37d03..6c42303765155a679502cc1bf52ac9329394fc89 100644
+--- a/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
++++ b/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
+@@ -209,6 +209,15 @@ for (const device of DEVICES) {
+   await settle(page, 1200);
+   check(/Solve the system x \+ y = 5/.test(await page.locator('body').innerText()), `${device.name}: it goes back to Practice Q1`);
+ 
++  /* ------------------------------------------------- an equation to solve */
++  // Polish walk, row 24: the box is under the student's words, not the tool's.
++  await goTo(page, 'Warm-Up Q1');
++  const solving = page.locator('.mathmaster-question-engine');
++  check(await solving.getByRole('heading', { name: 'Your answer', exact: true }).count() === 1, `${device.name}: an equation to solve has "Your answer" over its box`, JSON.stringify(await solving.locator('h2').allInnerTexts()));
++  const boxWords = await solving.locator('math-field').first().evaluate((field) => field.placeholder);
++  check(boxWords === '\\text{Type your answer}', `${device.name}: and the empty box says "Type your answer"`, boxWords);
++  await goTo(page, 'Practice Q1');
++
+   /* ------------------------------------------------- finishing */
+   await useUpTries();
+   check(await page.locator('.mathmaster-section-completion-card:visible').count() === 1, `${device.name}: a section that ends on a miss gets its complete card`);
+diff --git a/tests/platform/literalWithoutSolveFor.test.mjs b/tests/platform/literalWithoutSolveFor.test.mjs
+index 68da9bff8f246d338ca9191df76ce045d33e1ac7..089515a7274bc3612d186619e83f0453f3480971 100644
+--- a/tests/platform/literalWithoutSolveFor.test.mjs
++++ b/tests/platform/literalWithoutSolveFor.test.mjs
+@@ -49,5 +49,10 @@ test('the screen says nothing about "undefined" when the question names no varia
+   assert.doesNotMatch(unnamed, / equals</, 'no "… =" label in front of the box');
+   // The box's placeholder is set after mount (MathInput), so it is read from the source.
+   const source = readFileSync(new URL('../../src/LiteralGrader.jsx', import.meta.url), 'utf8');
+-  assert.match(source, /placeholder=\{variable \? `type expression for \$\{variable\}` : 'type your answer'\}/);
++  assert.match(source, /<MathInput [^\n]*placeholder="Type your answer"/);
++  // The student is told what to do, not the name of the tool that draws the box (polish walk, row 24).
++  for (const html of [named, unnamed]) {
++    assert.match(html, /<h2 [^>]*>Your answer<\/h2>/);
++    assert.doesNotMatch(html, /Literal Equation/i);
++  }
+ });
+-- 
+2.43.0
+

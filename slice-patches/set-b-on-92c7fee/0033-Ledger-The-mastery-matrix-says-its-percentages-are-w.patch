@@ -1,0 +1,39 @@
+From c7fd21676d26b8cf173d4f7d7af2802ed8550671 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:26:43 +0000
+Subject: [PATCH 33/50] Ledger: The mastery matrix says its percentages are
+ weighted
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json  | 2 ++
+ .../src/platform/mastery/serverMasteryRecord.js.json           | 3 ++-
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index 0cedb2ca36de2478dcf25f283e79927eaeb61215..1df10c83ce06095ddcd74f00c4f875acb129c9a3 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -17,7 +17,9 @@
+ {"key":"6f59c4a6d28dba36","at":"+348,4","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"6f861e41e5f79bdc","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"7769dcea33095a71","at":"+344,3","box":"a","what":"The class grid and TEKS & Mastery say what a blank question does (polish walk row N69); waits for the owner's yes; notes/blank-questions-said.md"},
++{"key":"7ac06c12d3a5563b","at":"+22","box":"a","what":"The mastery matrix says its percentages are weighted, for the owner's yes (notes/mastery-matrix-says-weighted.md)"},
+ {"key":"90ff439ee8e4d2fd","at":"+229","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"99296abf43def6c8","at":"+417","box":"a","what":"The mastery matrix says its percentages are weighted, for the owner's yes (notes/mastery-matrix-says-weighted.md)"},
+ {"key":"995cc06426bd4cf1","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
+diff --git a/docs/plans/switch-ledger/src/platform/mastery/serverMasteryRecord.js.json b/docs/plans/switch-ledger/src/platform/mastery/serverMasteryRecord.js.json
+index 04475d7c077a43cd4ddf8bac61ed92d766a2d5d2..2a987e8b84967cf51e2b31ab1fefa907756c8f98 100644
+--- a/docs/plans/switch-ledger/src/platform/mastery/serverMasteryRecord.js.json
++++ b/docs/plans/switch-ledger/src/platform/mastery/serverMasteryRecord.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"8a03f5d09eed3540","at":"+19,2","box":"a","what":"The Mastery box says With My Path and tests in place of Record (row 609); the owner's yes is Q502; notes/mastery-record-words.md"}
++{"key":"8a03f5d09eed3540","at":"+19,2","box":"a","what":"The Mastery box says With My Path and tests in place of Record (row 609); the owner's yes is Q502; notes/mastery-record-words.md"},
++{"key":"8e23aebd627db312","at":"+25,4","box":"a","what":"The mastery matrix says its percentages are weighted, for the owner's yes (notes/mastery-matrix-says-weighted.md)"}
+ ]
+-- 
+2.43.0
+

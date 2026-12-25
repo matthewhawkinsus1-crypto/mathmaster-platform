@@ -2,12 +2,20 @@
 
 Newest first.
 
+## 2026-12-25, 19:59 UTC: SET B on the integrator's second joined set
+
+**The lead, 20:00 UTC, in short:** the integrator names a new base for set B: `claude/pr-second-set-25-december`, commit `92c7fee40ce2` (tree `4332f4695177`), which holds main and sets A, C and E. Let the browser jobs on the old end tree finish; put the 50 on the new base; near tests and `polish-screens` there. The 4 bytes of first load are not covered by an answer the lead knows of, and are asked of the owner now.
+
+**`slice-patches/set-b-on-92c7fee/`, 50 commits:** end tree `e52967820af13583e02e33bc00e4b135f94bfce6`, ledger 0 in one step, lint 0, built again from the files. **47 apply unchanged; 30, 31 and 43 needed one ledger record file joined.** Every line of code, tests and notes is the same as before. The old folder stays.
+
+**Queued on the new end tree,** behind the two jobs still running on the old one: the near tests, first load, and six browser jobs: `polish-screens`, `teacher-new-view`, `radical-workshop`, `browser-accessibility-keyboard-and-names`, `pass3-student-screens-2`, `app-urls`. The last four move here from the old tree, because set B and the other sets both change Radical Workshop.
+
 ## 2026-12-25, 19:57 UTC: SET B: tests green; #1013 is on main, and the set applies there unchanged
 
 - **#1013 has merged.** Main is `c87620a6588f` (tree `cb866d289f51`): set B's base and one changed line in one server test (`secureTestQuestions.test.mjs`), which no part of set B touches. The 50 files apply there as they are: **end tree on main `87a7099c8599256a065bada7ec316791335c03ef`, ledger 0 in one step.**
 - **Tests on end tree `772cf6f344e3`: 5,977 of 5,977,** in 581 files, none skipped.
 - **First load by content, against the base:** sign-in 0; student Home +4 bytes; teacher Home +4 bytes. Two files changed, both from row 8: `studentGradeCenterModel` (the words for a Test not taken yet) and `rewards.css` (the waiting button). The budget check passes.
-- **Browser jobs so far, the block proved first:** `teacher-case-review`, `question-editor`, `submit-and-finish` and `restored-draft-focus` pass. Still to come: `polish-screens`, `teacher`, `teacher-new-view`, then four more.
+- **Browser jobs so far, the block proved first:** `teacher`, `teacher-case-review`, `question-editor`, `submit-and-finish` and `restored-draft-focus` pass. Still to come: `polish-screens`, `teacher-new-view`, then four more.
 - **Audit three, 19:06 UTC, in full:** "Audit three. AFTER-SET-B-THREE 1c6b14c4c409, tree d4f0eaec4a72 on set B's 772cf6f344e3, which I built from your 50 files: CONFIRMED, same lines, ledger 0."
 
 ## 2026-12-25, 19:00 UTC: audit three takes this lane's next three pieces

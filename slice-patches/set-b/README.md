@@ -1,5 +1,7 @@
 # Set B: screens and words (Q541)
 
+**The cut to land is in [`set-b-on-92c7fee`](../set-b-on-92c7fee/README.md). This one stays for whoever is reading it.**
+
 One file per commit, in order. Apply all with `git am slice-patches/set-b/*.patch` on the head of #1013, `3ddc815015ae15e78e2d525cc786ba8148faa0cb` (tree `5093e2820604`). End tree `772cf6f344e3a51eda9a55cd46a1ad1697762138`, 50 commits.
 
 | Commits | Row | Patch file it comes from | sha256 begins |

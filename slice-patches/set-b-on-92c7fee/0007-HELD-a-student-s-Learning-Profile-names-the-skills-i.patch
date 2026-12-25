@@ -1,0 +1,112 @@
+From f7e28f4571ad6db1a3c9c6e80840376eba210975 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 14:26:22 +0000
+Subject: [PATCH 07/50] HELD: a student's Learning Profile names the skills it
+ lists
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/planned-skills-are-named.md         | 11 +++++
+ .../teacher/StudentLearningProfileView.jsx    |  7 +++-
+ tests/platform/plannedSkillsAreNamed.test.mjs | 41 +++++++++++++++++++
+ 3 files changed, 57 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/planned-skills-are-named.md
+ create mode 100644 tests/platform/plannedSkillsAreNamed.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/planned-skills-are-named.md b/docs/plans/switch-ledger/notes/planned-skills-are-named.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a523f72a6d336f73e15b266a9c812e0225a48356
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/planned-skills-are-named.md
+@@ -0,0 +1,11 @@
++# A student's Learning Profile names the skills it lists (lane: polish fixes, assignments and Library)
++
++Box **a**: no switch. **HELD: it waits for the owner's yes.** Row 21 of the coordinator's first hour. Students, a student, Learning Profile, "Planned from today's evidence" and "Deliberately held back this week"; the student drawer shows the same part.
++
++**Was:** the code alone, "A2.5A".
++
++**Now:** the code and the name My Math Path gives the same skill. The plan already carried the name.
++
++**What does not change:** which skills are planned, their order, and what a student sees. A skill with no name shows its code, as before.
++
++Held by `tests/platform/plannedSkillsAreNamed.test.mjs`.
+diff --git a/src/components/teacher/StudentLearningProfileView.jsx b/src/components/teacher/StudentLearningProfileView.jsx
+index 3a0eaad1db470e01d8cafa927832cd0353375793..e8d59db3e35bed67f027241d302e64dc714f0152 100644
+--- a/src/components/teacher/StudentLearningProfileView.jsx
++++ b/src/components/teacher/StudentLearningProfileView.jsx
+@@ -105,12 +105,15 @@ const WHY_THIS_LEVEL = Object.freeze({
+   core_expectation_at_stable_band: 'the level the student is steady at now',
+ });
+ 
++/** A skill as My Math Path names it, after its code: "A.5A · Solving linear equations". The plan carries both. */
++const skillName = ({ teksCode, studentLabel }) => [...new Set([teksCode, studentLabel])].filter(Boolean).join(' · ');
++
+ function SessionRow({ session }) {
+   return (
+     <li style={{ padding: '11px 0', borderTop: '1px solid var(--mm-border-soft)', listStyle: 'none' }}>
+       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'baseline' }}>
+         <div style={{ fontWeight: 900, color: 'var(--mm-text-strong)', fontSize: 'calc(14 * var(--mm-px))' }}>
+-          {session.teksCode}
++          {skillName(session)}
+           <span style={{ ...MUTED, fontWeight: 700, marginLeft: 8 }}>{session.purposeLabel}</span>
+         </div>
+         <div style={{ ...MUTED, fontWeight: 700 }}>
+@@ -245,7 +248,7 @@ export default function StudentLearningProfileView({
+           <ul style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 5 }}>
+             {suppressed.slice(0, 8).map((entry) => (
+               <li key={entry.skillId} style={{ ...MUTED, fontSize: 'calc(13 * var(--mm-px))' }}>
+-                <strong style={{ color: 'var(--mm-text-strong)' }}>{entry.teksCode}</strong>
++                <strong style={{ color: 'var(--mm-text-strong)' }}>{skillName(entry)}</strong>
+                 {' — '}
+                 {entry.eligibility.reason === 'cooling_down'
+                   ? `worked recently; back in ${entry.eligibility.daysRemaining} day${entry.eligibility.daysRemaining === 1 ? '' : 's'}`
+diff --git a/tests/platform/plannedSkillsAreNamed.test.mjs b/tests/platform/plannedSkillsAreNamed.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d353353fe84ad979f80ab18566df81ce24c9231d
+--- /dev/null
++++ b/tests/platform/plannedSkillsAreNamed.test.mjs
+@@ -0,0 +1,41 @@
++// THE LEARNING PROFILE NAMES THE SKILLS IT LISTS, NOT ONLY THEIR CODES (Students, a student, Learning Profile; and the
++// student drawer). My Math Path gives the same skills their names; a visitor from another state cannot look codes up.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { createServer } from 'vite';
++import { renderToStaticMarkup } from 'react-dom/server';
++import React from 'react';
++import { flattenEngineRows } from '../../src/platform/path/weeklyPathPlan.js';
++import { describeSkill } from '../../src/platform/path/skillGraph.js';
++
++let server; let View;
++before(async () => {
++  server = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
++  ({ default: View } = await server.ssrLoadModule('/src/components/teacher/StudentLearningProfileView.jsx'));
++});
++after(() => server?.close());
++
++const profile = { skillsWithEvidence: 0, dokProfile: {}, difficultyProfile: {}, baseline: { established: true } };
++// Rows as the planner makes them, so the name is read where the plan keeps it.
++const [row] = flattenEngineRows({ required: [{ skillId: 'teks:A.5A', score: 1 }] });
++const session = { ...row, slot: 1, dok: 2, difficultyBand: 3, context: 'course', purposeLabel: 'Review' };
++const shown = (plan) => renderToStaticMarkup(React.createElement(View, { studentName: 'Sample Student', profile, plan })).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ');
++
++test('a planned skill shows its code and its name', () => {
++  const name = describeSkill('teks:A.5A').studentLabel;
++  assert.ok(name && name !== 'A.5A', 'the skill has a name to show');
++  assert.ok(shown({ sessions: [session] }).includes(`A.5A · ${name}`));
++});
++
++test('so does one held back this week', () => {
++  const text = shown({ sessions: [], suppressed: [{ ...row, eligibility: { reason: 'cooling_down', daysRemaining: 2 } }] });
++  assert.ok(text.includes(`A.5A · ${describeSkill('teks:A.5A').studentLabel}`), text);
++});
++
++test('a skill with no name keeps its code alone, once', () => {
++  for (const studentLabel of [null, undefined, '', 'A.5A']) {
++    const text = shown({ sessions: [{ ...session, studentLabel }] });
++    assert.equal(text.match(/A\.5A/g).length, 1, `${studentLabel}`);
++    assert.doesNotMatch(text, /A\.5A ·/);
++  }
++});
+-- 
+2.43.0
+
