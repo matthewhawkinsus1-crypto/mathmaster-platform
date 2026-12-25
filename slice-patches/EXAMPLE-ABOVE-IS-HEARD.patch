@@ -1,4 +1,4 @@
-From c5255b9fa8999f501257a7bf07b3a2409586c74c Mon Sep 17 00:00:00 2001
+From 4be218648b85b8e5edcd68bbeaf5e5ba4010a690 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:11:54 +0000
 Subject: [PATCH 1/2] The example above an empty answer box is heard
@@ -86,7 +86,7 @@ index f003aa7ef..96e3e0110 100644
                  </div>;
                })}
 diff --git a/src/MathInput.jsx b/src/MathInput.jsx
-index d494cb1fe..797bc8ecc 100644
+index cbcb26387..e67f9e32e 100644
 --- a/src/MathInput.jsx
 +++ b/src/MathInput.jsx
 @@ -266,6 +266,9 @@ export default function MathInput({
@@ -398,7 +398,7 @@ index 24b0a6b5d..5e73a48d0 100644
 2.43.0
 
 
-From e98f24a209c858c1e84d80c2aea46d0beadd86e9 Mon Sep 17 00:00:00 2001
+From 0375216c888022e282b1bce9ffd313cb921b8fbb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:11:54 +0000
 Subject: [PATCH 2/2] Ledger: The example above an empty answer box is heard,
@@ -429,11 +429,13 @@ index 52b34d6b0..d6341e6a3 100644
 +{"key":"e5adc9496091a6d2","at":"+365","box":"a","what":"The line above an empty answer box is its description, so a screen reader says the example (the owner's yes, O72) (notes/example-above-is-heard.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/MathInput.jsx.json b/docs/plans/switch-ledger/src/MathInput.jsx.json
-index 88956cc16..d53b93169 100644
+index 85fd4d93c..c5367bc6e 100644
 --- a/docs/plans/switch-ledger/src/MathInput.jsx.json
 +++ b/docs/plans/switch-ledger/src/MathInput.jsx.json
-@@ -1,4 +1,6 @@
+@@ -1,6 +1,8 @@
  [
+ {"key":"96a4e8006cb9a553","at":"+878","box":"a","what":"THE OWNER'S YES IS Q476. F39: the answer box's edge is a name high contrast can change"},
+ {"key":"bb5e218b5b97e365","at":"+899","box":"a","what":"THE OWNER'S YES IS Q476. F39: that name's own colour, the blue the edge has always had"},
 +{"key":"cd69841dd59fb64e","at":"+516","box":"a","what":"The line above an empty answer box is its description, so a screen reader says the example (the owner's yes, O72) (notes/example-above-is-heard.md)"},
  {"key":"d33951c0c57e1246","at":"+30","box":"a","what":"Waits for the owner: a box with the number keypad keeps the words typed in it (row 335)."},
 -{"key":"fafb936cfcef66fc","at":"+534,2","box":"a","what":"Waits for the owner: a box with the number keypad keeps the words typed in it (row 335)."}

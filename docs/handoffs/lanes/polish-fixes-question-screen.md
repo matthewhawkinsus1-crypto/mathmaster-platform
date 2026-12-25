@@ -1,5 +1,21 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 18:32 UTC: both sets on the new base, the head of #1013; one red to explain
+
+- **From the lanes lead, 18:25 UTC, in short:** every cut from now on is on the head of pull request #1013, `3ddc815015ae`, tree `5093e2820604`, until the lead writes that it has merged; then main's tip again. The twenty READY rows land as five joined sets, A to E, each finished by one lane; none of this lane's work is in them. The lead's board proposes the set of eleven for a further set H, student screens.
+- **New cuts on `3ddc815015ae`.** Only ledger records clashed, and are joined by key; no product or test line differs from the last cut, compared line by line:
+
+  | File | sha256 | Tree | Void |
+  | --- | --- | --- | --- |
+  | **`QUESTION-SCREEN-SET-OF-ELEVEN`** | `eb9784258a54` | `4030d2a2fabd` | `e5b1e6dcc462` |
+  | `QUESTION-SCREEN-SET-OF-FIFTEEN` (four wait for the owner) | `dcc2ee5ef3c2` | `12ea298910dc` | `154b03351d92` |
+  | `EXAMPLE-ABOVE-IS-HEARD` | `103ecd4aadab` | `328de8a401b9` | `31bc8abf5349` |
+  | `LOADING-THE-TOOL` | `317366312332` | `67a51d812b4e` | `7d45cbf1edcc` |
+  | `STEP-SOLVER-KEEPS-THE-KEYBOARD` | `42112b368f59` | `bc9173417da1` | `7fa98202b589` |
+
+  Ledger 0 in one step and order test 14 of 14 on each; own tests 84 of 84 on the eleven, 159 of 159 on the fifteen. Every other file of mine applies there with the same sha256; the heading patch gives tree `5c8559029598`.
+- **Browser jobs on the eleven's last cut** (main `ec2d0ec5700a`, tree `801abf25f984`, rig `ea9fbd901`), still running: `polish-screens` 55 of 55, `pass3-student-journeys` 20 of 20, `keyboard-and-names` and `every-question-renders` clean. **`pass3-student-screens-2`: 20 of 21 steps clean, ONE RED:** `newStudentViewSecureTest.mjs`, 7 of 192. Three are the known chance red (as many integrity events as today). **Four are not on the known list:** "the saved words are today's", a course Test at 390 and at 1366, paused: the new view still showed the passing notice "Use Submit test when you are finished. Your answers are saved as you type." and today's view did not. GitHub's own run of that job on main `ec2d0ec5700a` is green. No patch of mine changes that screen or that notice; not yet proved to be chance. The step runs next twice on the base alone and twice with the eleven.
+
 ## 25 Dec, 17:19 UTC: audit two takes the new set of fifteen too, on two conditions
 
 - **Audit two, 17:19 UTC, in full:** "AUDIT TWO: SET-OF-FIFTEEN 154b03351d92 and ONE-SUBMIT 4db7ac52c47f: TAKE, once your browser jobs are green and the owner has answered on the four. The edited check passes on the fifteen and goes red with the comparison pushed 24 px down; main's own copy is red only at that place."

@@ -1,4 +1,4 @@
-From 373f27bae2122bf5be59759e0b8bf3b973585fe3 Mon Sep 17 00:00:00 2001
+From 7e20e02bc8e5330c16c1c53d6b9e28ecd2aaa781 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 19:19:00 +0000
 Subject: [PATCH 1/2] The step solver keeps the keyboard's place after a move
@@ -33,7 +33,7 @@ index 000000000..0ff7975ab
 +
 +Held by `stepAlgebraBoardFocus.test.mjs` and by `toCancel` in `tests/browser/stepAlgebraFirstOperand.mjs`, on a Chromebook and a phone.
 diff --git a/src/StepByStepAlgebraCore.jsx b/src/StepByStepAlgebraCore.jsx
-index 8608c16b9..f19566fe2 100644
+index 9215b311e..492d20a2b 100644
 --- a/src/StepByStepAlgebraCore.jsx
 +++ b/src/StepByStepAlgebraCore.jsx
 @@ -104,7 +104,7 @@ import { hintCostSentence } from './platform/supports/hints/hintCopy.js';
@@ -227,7 +227,7 @@ index ab69557ff..1a65deef3 100644
 2.43.0
 
 
-From f78e4d240ea089214928eb401ef42f3fb6235c8d Mon Sep 17 00:00:00 2001
+From 53e8a441d49a31ea8a5486f365b7153737382750 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 19:19:01 +0000
 Subject: [PATCH 2/2] Ledger: The step solver keeps the keyboard's place after
@@ -241,13 +241,15 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  create mode 100644 docs/plans/switch-ledger/src/platform/algebra/boardFocus.js.json
 
 diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
-index 0b3f3b899..879203907 100644
+index 6de7e2ca1..66ffdd837 100644
 --- a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
 +++ b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
-@@ -1,7 +1,11 @@
+@@ -1,9 +1,13 @@
  [
  {"key":"2172b456099a01e7","at":"+1152,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
 +{"key":"21fb4d85a22d2614","at":"+731,13","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (the owner's yes, Q8) (notes/step-solver-keeps-the-keyboard.md)"},
+ {"key":"2e63ef630f2a672b","at":"+2744","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
+ {"key":"34d9da2321128897","at":"+2737","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
 +{"key":"6199c73c5b27f0e5","at":"+107","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (the owner's yes, Q8) (notes/step-solver-keeps-the-keyboard.md)"},
 +{"key":"63031f4db2a8a7f2","at":"+1651","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (the owner's yes, Q8) (notes/step-solver-keeps-the-keyboard.md)"},
  {"key":"701356b92c3269ce","at":"+1349,8","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},

@@ -1,4 +1,4 @@
-From 1f672bc03af7b94336d96589919a3d22c48f3d1d Mon Sep 17 00:00:00 2001
+From 6b6c0fcd1737ea3fab660ce707f0cd35ed3ed169 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:31:37 +0000
 Subject: [PATCH 1/2] =?UTF-8?q?A=20tool=20that=20is=20loading=20says=20"Lo?=
@@ -49,10 +49,10 @@ index 000000000..e53d350f6
 +
 +Held by `toolLoadingWords` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 13b301f3b..feb179252 100644
+index c74bb9a0c..a80676c6e 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
-@@ -2831,7 +2831,7 @@ function QuestionEngineBody({
+@@ -2833,7 +2833,7 @@ function QuestionEngineBody({
                {/* Named, so the phone's room under the Work View button does not
                    open for this line and close again when the tool loads
                    (WorkViewShell.css). */}
@@ -284,7 +284,7 @@ index 525718d75..af1af265b 100644
 2.43.0
 
 
-From 5cfe38d14307593e64c86d718d5fa6a837ba3e46 Mon Sep 17 00:00:00 2001
+From a9e97afba1ae41342fab10fe2b113d373ebbed22 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:31:37 +0000
 Subject: [PATCH 2/2] =?UTF-8?q?Ledger:=20A=20tool=20that=20is=20loading=20?=
@@ -299,13 +299,13 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  1 file changed, 2 insertions(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index 5a669340a..1a35e944f 100644
+index 03b6244a5..c30842cff 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -27,5 +27,6 @@
- {"key":"de49a2c828956378","at":"+4201,0","box":"a","what":"no tilted Correct over the student's answer, for the owner's yes (notes/no-stamp-over-answer.md)"},
- {"key":"deb73c30dca11db3","at":"+480,3","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+@@ -37,5 +37,6 @@
+ {"key":"e398130646d03652","at":"+3336","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"e5a0a66d2eeb8d69","at":"+4248","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
 -{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"}
 +{"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
 +{"key":"f1b86232884ce8e8","at":"+2822","box":"a","what":"A tool that is loading says \"Loading the tool…\" (the owner's yes, Q7) (notes/loading-the-tool.md)"}
