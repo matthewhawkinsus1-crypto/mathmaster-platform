@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| JOINED-999: #999's nine joined to main `470f01536d1c` (tree `5c33df1349b0`, Home 01 to 08 and #1000), commit `18901e21044d`; then TEST-IN-CLASS-TILES-ON-JOINED-999 (screens lane) | bundle ref `joined-999`; tiles `5b1d8cd63025…` | parents `0ea69e82bf52` and `470f01536d1c` | `03b4897354a5`, then `84ecd22acf8f` (both match) | **TAKE, both.** I made the same merge: three files conflict, the rest of the join equals the automatic merge. The one program line keeps both sides. No ledger record lost or invented. Program lines equal #999's and my last Test tiles read. Ledger 0, lint 0. Four journeys pass in a browser on the end tree (hundred-and-second round) |
 | pr-998/no-class-to-choose, the fix for #998's red polish-screens check (teacher view lane) | `d2bfc3522c90e3fd…` | #998's head `f2bbfc0f01d0` (tree `ea033bbf3670`, Home 04 as I took it) | `e12a8e9d95f5` (matches) | **TAKE.** A real fault in Home 01, which I missed: it asked a teacher with no class to choose one. The fix says nothing when there is no class to choose, in both views. The journey passes with it (6 of 6) and has 4 findings without it. Ledger from main 0, lint 0. Home 05 to 08 apply unchanged on top, ending `b2094b5a4e67`. Test names removed: 0 (hundred-and-first round) |
 | ROWS-663-664 and TEST-IN-CLASS-TILES for main `2c5031b6bc70`, the row moved (screens lane, at `eb03e4353af4`) | `0acd1e11ab19…`, `7ddcff9fab3b…` | the eighth tree, `752423cdcff9` | `ce44c73464d9`, then `c0005b0172b5` (both match; the end tree is the one I matched before) | **TAKE; all ten now.** The CI-drivers test is 107 pass, 0 fail after nine and 108, 0 after ten. Ledger 0 each and over the first nine. The other eight files are unchanged. Replaces `ab3217921bc5` and `c84db499a7b7` |
 | Teacher Home 09-one-ledger-record, so 01 to 08 go in as one pull request (teacher view lane) | `d75b814551bcedbe…` | Home 08 on main `2c5031b6bc70` | `7530f9fa03d3` (matches) | **TAKE.** One ledger file, no program line: two records become one that says both. Measured from main over all nine the ledger exits 0; without it, 1 (one hunk with no record). Lint 0 |
@@ -6806,6 +6807,32 @@ bytes (two short program lines); a full suite.
 for Home 08 on the fixed #998, `b2094b5a4e67`, nine files differ, all under `tests/`, and each is identical
 to main's copy: they are #1000's. So #1001 is exactly Home 05 to 08 as I took them, on today's main. Its
 ledger measured from main: 0. **The TAKE stands for #1001.** Nothing else was run.
+
+## Hundred-and-second round, 25 December: #999 joined to main `470f01536d1c`
+
+Main is `470f01536d1c`, tree `5c33df1349b0` (read here): Home 01 to 08 and #1000 are in. The lane's join is
+commit `18901e21044d`, tree `03b4897354a5`, parents #999's head `0ea69e82bf52` and main, from
+`slice-patches/after-997/JOINED-999.bundle` at ref `joined-999`. The bundle verifies.
+
+- **I made the same merge.** Three files conflict: `NewTeacherHome.jsx` and the ledger files of
+  `NewTeacherHome.jsx` and `TeacherWorkspace.jsx`. Every other file in the lane's join equals what the
+  automatic merge gives.
+- **The program line.** The settings of `NewTeacherHome` keep `gradingPeriodSettings = null` (the nine) and
+  `needsAttentionWeeklyLine` (Home 01); both are still used further down.
+- **Ledger files.** `TeacherWorkspace.jsx.json`: 85 records on each side, 89 in the join.
+  `NewTeacherHome.jsx.json`: 38 and 35, 40 in the join. No record from either side is missing and none is new.
+- **Program lines.** Under `src` and `functions`, main to the join is line for line #999 from its base, and
+  #999's head to the join is line for line what main gained. Ledger from main 0. Lint 0.
+- **Test tiles on the join,** `5b1d8cd63025…`, gives `84ecd22acf8f`, as stated. Ledger 0. Its program lines
+  equal my last read.
+- **Workflows parse;** no job lost. Nearby platform tests: 497 of 497 on the join, 504 of 504 with Test tiles.
+- **In a browser, on the end tree,** where Home 01's weekly line and row 459's calm tiles meet: no class to
+  choose 6 of 6, morning after 52 of 52, Test in class 72 of 72, standards page 20 of 20.
+
+**TAKE, both.**
+
+**Not checked:** the other polish-screens walks (the lane is running all 54 on the join); bytes on this base;
+a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
