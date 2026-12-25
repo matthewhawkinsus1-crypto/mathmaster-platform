@@ -21,6 +21,16 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## OWN-LESSON-QUESTIONS and OWN-LESSON-EXAMPLES, in the place-7 series on #1013
+
+**`ba22b3cf9f40`: TAKE WITH CHANGES. `1c33de5a58cb`: TAKE after it.**
+
+- **Owed, in the first:** `tests/platform/lessonLinksPreflight.test.mjs` goes red. It is new with #1013 and asks for 57 files in `teacher-import-jsons`; the patch leaves 55. It passes on `3ddc815015ae` and on the series up to patch 4. With the sweep reading `tests/fixtures/lessons` too, it passes, 10 of 10, with the minimum unchanged.
+- **Trees match:** on `3ddc815015ae` with patches 1 to 4 (`71afa3dc37ac`), then `69415d47f116`, then `b14becd7c121`. The fix will change the last two.
+- **What differs from the cuts I took:** nothing in the first; two switch-ledger files in the second. Ledger over both and writing check are clean.
+- **Ran:** all 266 test files that read a lesson file or use a shared lesson fixture: 3,229 tests, 3,228 pass, 1 fail (the one above).
+- **Not run on this tree:** browser drivers, `polish-screens`, the full platform suite.
+
 ## OWN-LESSON-QUESTIONS and OWN-LESSON-EXAMPLES, cut again for place 7
 
 **`d3f4f83aea38` then `4bc2d2db1da8`: TAKE both, nothing owed.** The lane reports the owner's yes for both (Q528).
