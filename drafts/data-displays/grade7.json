@@ -1,0 +1,1778 @@
+{
+  "documents": [
+    {
+      "id": "mm_gen_7_7_6G_bar-total",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.6G"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.6G:gen-bar-total",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.6G",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "The graph shows the books sold in one week. What fraction of all the books were comics?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "barGraph",
+          "axisLabel": "Kind of book",
+          "valueLabel": "Books sold",
+          "max": 12,
+          "step": 1,
+          "bars": [
+            {
+              "label": "Comics",
+              "value": "{{v1}}"
+            },
+            {
+              "label": "Sports",
+              "value": "{{v2}}"
+            },
+            {
+              "label": "Science",
+              "value": "{{v3}}"
+            },
+            {
+              "label": "Art",
+              "value": "{{v4}}"
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Fraction that were comics",
+          "inputProfile": "number",
+          "expected": "{{v1}}/{{total}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Compare the comics bar with all four bars.",
+        "reasoning": [
+          "There were ${{v1}}+{{v2}}+{{v3}}+{{v4}}={{total}}$ books in all.",
+          "${{v1}}$ of the ${{total}}$ books were comics."
+        ],
+        "answerSummary": "$\\frac{{{v1}}}{{{total}}}$"
+      },
+      "attemptFeedback": [
+        "Compare comics with all the books, not with one other kind."
+      ],
+      "supportHints": [
+        "How many books were sold in all? Comics are one part of that."
+      ],
+      "generator": {
+        "parameters": {
+          "v1": {
+            "type": "int",
+            "min": 2,
+            "max": 12
+          },
+          "v2": {
+            "type": "int",
+            "min": 2,
+            "max": 12
+          },
+          "v3": {
+            "type": "int",
+            "min": 2,
+            "max": 12
+          },
+          "v4": {
+            "type": "int",
+            "min": 2,
+            "max": 12
+          }
+        },
+        "derived": {
+          "total": "v1+v2+v3+v4"
+        },
+        "constraints": [
+          "v1 != v2"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_7_7_6G_dotplot-frequency",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.6G"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.6G:gen-dotplot-frequency",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.6G",
+      "taskType": "procedural",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Each dot is one game. In what percent of the games did the team score ${{k}}$ goals?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "dotPlot",
+          "axisLabel": "Goals scored",
+          "min": 0,
+          "max": 5,
+          "step": 1,
+          "groups": [
+            {
+              "counts": [
+                {
+                  "value": 0,
+                  "count": "{{c0}}"
+                },
+                {
+                  "value": 1,
+                  "count": "{{c1}}"
+                },
+                {
+                  "value": 2,
+                  "count": "{{c2}}"
+                },
+                {
+                  "value": 3,
+                  "count": "{{c3}}"
+                },
+                {
+                  "value": 4,
+                  "count": "{{c4}}"
+                },
+                {
+                  "value": 5,
+                  "count": "{{c5}}"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Percent of the games",
+          "inputProfile": "number",
+          "expected": "{{ans}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Compare one stack of dots with all the dots.",
+        "reasoning": [
+          "There are ${{total}}$ dots, so there were ${{total}}$ games.",
+          "${{h}}$ of ${{total}}$ is the same as ${{ans}}$ of $100$."
+        ],
+        "answerSummary": "${{ans}}\\%$"
+      },
+      "attemptFeedback": [
+        "The dots give a number of games. Change it to a percent."
+      ],
+      "supportHints": [
+        "Count all the dots first. Then count the stack above ${{k}}$."
+      ],
+      "generator": {
+        "parameters": {
+          "total": {
+            "type": "choice",
+            "values": [
+              10,
+              20
+            ]
+          },
+          "k": {
+            "type": "int",
+            "min": 1,
+            "max": 4
+          },
+          "c0": {
+            "type": "int",
+            "min": 1,
+            "max": 7
+          },
+          "c1": {
+            "type": "int",
+            "min": 1,
+            "max": 7
+          },
+          "c2": {
+            "type": "int",
+            "min": 1,
+            "max": 7
+          },
+          "c3": {
+            "type": "int",
+            "min": 1,
+            "max": 7
+          },
+          "c4": {
+            "type": "int",
+            "min": 1,
+            "max": 7
+          }
+        },
+        "derived": {
+          "c5": "total-c0-c1-c2-c3-c4",
+          "h": "(k==1)*c1+(k==2)*c2+(k==3)*c3+(k==4)*c4",
+          "ans": "h*100/total"
+        },
+        "constraints": [
+          "c5 >= 0",
+          "c5 <= 6",
+          "h != k"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_7_7_6G_part-to-part",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.6G"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.6G:gen-part-to-part",
+      "familyVersion": 3,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.6G",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "The graph shows the shirts sold at a school store. What is the ratio of blue shirts to red shirts? Write it as a fraction.",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "barGraph",
+          "axisLabel": "Color",
+          "valueLabel": "Shirts sold",
+          "max": 24,
+          "step": 2,
+          "bars": [
+            {
+              "label": "Red",
+              "value": "{{v1}}"
+            },
+            {
+              "label": "Blue",
+              "value": "{{v2}}"
+            },
+            {
+              "label": "Green",
+              "value": "{{v3}}"
+            },
+            {
+              "label": "Black",
+              "value": "{{v4}}"
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Blue to red",
+          "inputProfile": "number",
+          "expected": "{{v2}}/{{v1}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A ratio of blue to red puts the blue number first.",
+        "reasoning": [
+          "The blue bar reads ${{v2}}$. The red bar reads ${{v1}}$.",
+          "Blue to red is ${{v2}}$ to ${{v1}}$."
+        ],
+        "answerSummary": "$\\frac{{{v2}}}{{{v1}}}$"
+      },
+      "attemptFeedback": [
+        "Keep the order of the words: blue first, then red."
+      ],
+      "supportHints": [
+        "Which color comes first in the question? Read that bar first."
+      ],
+      "generator": {
+        "parameters": {
+          "v1": {
+            "type": "int",
+            "min": 3,
+            "max": 24
+          },
+          "v2": {
+            "type": "int",
+            "min": 3,
+            "max": 24
+          },
+          "v3": {
+            "type": "int",
+            "min": 3,
+            "max": 24
+          },
+          "v4": {
+            "type": "int",
+            "min": 3,
+            "max": 24
+          }
+        },
+        "derived": {},
+        "constraints": [
+          "v1 != v2"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_7_7_6G_fraction-of-total",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.6G"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.6G:gen-fraction-of-total",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.6G",
+      "taskType": "procedural",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Each student voted for one club. What percent of the votes were for art or music?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "barGraph",
+          "axisLabel": "Club",
+          "valueLabel": "Number of votes",
+          "max": 12,
+          "step": 1,
+          "bars": [
+            {
+              "label": "Art",
+              "value": "{{v1}}"
+            },
+            {
+              "label": "Music",
+              "value": "{{v2}}"
+            },
+            {
+              "label": "Chess",
+              "value": "{{v3}}"
+            },
+            {
+              "label": "Drama",
+              "value": "{{v4}}"
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Percent for art or music",
+          "inputProfile": "number",
+          "expected": "{{ans}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Put the two clubs together. Then compare them with all the votes.",
+        "reasoning": [
+          "Art and music have ${{v1}}+{{v2}}={{two}}$ votes.",
+          "There are ${{total}}$ votes in all. That makes ${{ans}}\\%$."
+        ],
+        "answerSummary": "${{ans}}\\%$"
+      },
+      "attemptFeedback": [
+        "Add the two bars first. Then compare with all the votes."
+      ],
+      "supportHints": [
+        "How many votes do art and music have together? How many votes are there in all?"
+      ],
+      "generator": {
+        "parameters": {
+          "total": {
+            "type": "choice",
+            "values": [
+              20,
+              25
+            ]
+          },
+          "v1": {
+            "type": "int",
+            "min": 2,
+            "max": 9
+          },
+          "v2": {
+            "type": "int",
+            "min": 2,
+            "max": 9
+          },
+          "v3": {
+            "type": "int",
+            "min": 2,
+            "max": 9
+          }
+        },
+        "derived": {
+          "two": "v1+v2",
+          "v4": "total-two-v3",
+          "ans": "two*100/total"
+        },
+        "constraints": [
+          "v4 >= 1",
+          "v4 <= 12",
+          "v1 != v2"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_7_7_6G_circle-part",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.6G"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.6G:gen-circle-part",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.6G",
+      "taskType": "application",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "${{n}}$ students each chose one sport. How many students chose tennis?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "circleGraph",
+          "axisLabel": "Favorite sport",
+          "valueLabel": "Percent of students",
+          "percent": true,
+          "sectors": [
+            {
+              "label": "Tennis",
+              "value": "{{v1}}"
+            },
+            {
+              "label": "Soccer",
+              "value": "{{v2}}"
+            },
+            {
+              "label": "Baseball",
+              "value": "{{v3}}"
+            },
+            {
+              "label": "Running",
+              "value": "{{v4}}"
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Students who chose tennis",
+          "inputProfile": "number",
+          "expected": "{{part}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The circle is all the students. Tennis is one part.",
+        "reasoning": [
+          "Tennis is ${{v1}}\\%$ of the circle.",
+          "${{v1}}\\%$ of ${{n}}$ is ${{part}}$."
+        ],
+        "answerSummary": "${{part}}$"
+      },
+      "attemptFeedback": [
+        "The graph gives a percent. The question asks for a number of students."
+      ],
+      "supportHints": [
+        "What percent chose tennis? Find that percent of all the students."
+      ],
+      "generator": {
+        "parameters": {
+          "v1": {
+            "type": "int",
+            "min": 10,
+            "max": 45,
+            "step": 5
+          },
+          "v2": {
+            "type": "int",
+            "min": 10,
+            "max": 45,
+            "step": 5
+          },
+          "v3": {
+            "type": "int",
+            "min": 10,
+            "max": 45,
+            "step": 5
+          },
+          "n": {
+            "type": "int",
+            "min": 20,
+            "max": 200,
+            "step": 20,
+            "exclude": [
+              100
+            ]
+          }
+        },
+        "derived": {
+          "v4": "100-v1-v2-v3",
+          "part": "v1*n/100"
+        },
+        "constraints": [
+          "v4 >= 10",
+          "v4 <= 50",
+          "v1 != v2"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_7_7_6G_circle-whole",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.6G"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.6G:gen-circle-whole",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 4,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.6G",
+      "taskType": "reverseReasoning",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "${{part}}$ students chose pizza. How many students chose a lunch in all?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "circleGraph",
+          "axisLabel": "Lunch choice",
+          "valueLabel": "Percent of students",
+          "percent": true,
+          "sectors": [
+            {
+              "label": "Pizza",
+              "value": "{{v1}}"
+            },
+            {
+              "label": "Salad",
+              "value": "{{v2}}"
+            },
+            {
+              "label": "Soup",
+              "value": "{{v3}}"
+            },
+            {
+              "label": "Tacos",
+              "value": "{{v4}}"
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Students in all",
+          "inputProfile": "number",
+          "expected": "{{n}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "You know one part and its percent. Find the whole.",
+        "reasoning": [
+          "Pizza is ${{v1}}\\%$, and that is ${{part}}$ students.",
+          "${{v1}}\\%$ of ${{n}}$ is ${{part}}$, so the whole is ${{n}}$."
+        ],
+        "answerSummary": "${{n}}$"
+      },
+      "attemptFeedback": [
+        "Check: does the pizza percent of your answer give ${{part}}$?"
+      ],
+      "supportHints": [
+        "Is ${{part}}$ the whole group or only one part of it?"
+      ],
+      "generator": {
+        "parameters": {
+          "v1": {
+            "type": "int",
+            "min": 10,
+            "max": 45,
+            "step": 5
+          },
+          "v2": {
+            "type": "int",
+            "min": 10,
+            "max": 45,
+            "step": 5
+          },
+          "v3": {
+            "type": "int",
+            "min": 10,
+            "max": 45,
+            "step": 5
+          },
+          "n": {
+            "type": "int",
+            "min": 20,
+            "max": 200,
+            "step": 20,
+            "exclude": [
+              100
+            ]
+          }
+        },
+        "derived": {
+          "v4": "100-v1-v2-v3",
+          "part": "v1*n/100"
+        },
+        "constraints": [
+          "v4 >= 10",
+          "v4 <= 50",
+          "v1 != v2",
+          "n != v1"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_7_7_6G_circle-part-to-part",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.6G"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.6G:gen-circle-part-to-part",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.6G",
+      "taskType": "comparison",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "What is the ratio of students who walk to students who take the bus? Write it as a fraction.",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "circleGraph",
+          "axisLabel": "How students get to school",
+          "valueLabel": "Percent of students",
+          "percent": true,
+          "sectors": [
+            {
+              "label": "Walk",
+              "value": "{{v1}}"
+            },
+            {
+              "label": "Bus",
+              "value": "{{v2}}"
+            },
+            {
+              "label": "Car",
+              "value": "{{v3}}"
+            },
+            {
+              "label": "Bike",
+              "value": "{{v4}}"
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Walk to bus",
+          "inputProfile": "number",
+          "expected": "{{v1}}/{{v2}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The two percents have the same whole, so compare them.",
+        "reasoning": [
+          "Walk is ${{v1}}\\%$. Bus is ${{v2}}\\%$.",
+          "Walk to bus is ${{v1}}$ to ${{v2}}$."
+        ],
+        "answerSummary": "$\\frac{{{v1}}}{{{v2}}}$"
+      },
+      "attemptFeedback": [
+        "Keep the order of the words: walk first, then bus."
+      ],
+      "supportHints": [
+        "Which two parts does the question name? Which comes first?"
+      ],
+      "generator": {
+        "parameters": {
+          "v1": {
+            "type": "int",
+            "min": 10,
+            "max": 45,
+            "step": 5
+          },
+          "v2": {
+            "type": "int",
+            "min": 10,
+            "max": 45,
+            "step": 5
+          },
+          "v3": {
+            "type": "int",
+            "min": 10,
+            "max": 45,
+            "step": 5
+          }
+        },
+        "derived": {
+          "v4": "100-v1-v2-v3"
+        },
+        "constraints": [
+          "v4 >= 10",
+          "v4 <= 50",
+          "v1 != v2"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_7_7_6G_circle-two-parts",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.6G"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.6G:gen-circle-two-parts",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.6G",
+      "taskType": "application",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "${{n}}$ campers each chose one activity. How many campers chose swimming or art?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "circleGraph",
+          "axisLabel": "Camp activity",
+          "valueLabel": "Percent of campers",
+          "percent": true,
+          "sectors": [
+            {
+              "label": "Swimming",
+              "value": "{{v1}}"
+            },
+            {
+              "label": "Art",
+              "value": "{{v2}}"
+            },
+            {
+              "label": "Hiking",
+              "value": "{{v3}}"
+            },
+            {
+              "label": "Music",
+              "value": "{{v4}}"
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Campers who chose swimming or art",
+          "inputProfile": "number",
+          "expected": "{{ans}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Put the two parts together first.",
+        "reasoning": [
+          "Swimming and art are ${{v1}}+{{v2}}={{two}}$ percent.",
+          "${{two}}\\%$ of ${{n}}$ is ${{ans}}$."
+        ],
+        "answerSummary": "${{ans}}$"
+      },
+      "attemptFeedback": [
+        "Did you use both parts? Did you change the percent to a number of campers?"
+      ],
+      "supportHints": [
+        "What percent is swimming and art together?"
+      ],
+      "generator": {
+        "parameters": {
+          "v1": {
+            "type": "int",
+            "min": 10,
+            "max": 45,
+            "step": 5
+          },
+          "v2": {
+            "type": "int",
+            "min": 10,
+            "max": 45,
+            "step": 5
+          },
+          "v3": {
+            "type": "int",
+            "min": 10,
+            "max": 45,
+            "step": 5
+          },
+          "n": {
+            "type": "int",
+            "min": 20,
+            "max": 200,
+            "step": 20,
+            "exclude": [
+              100
+            ]
+          }
+        },
+        "derived": {
+          "v4": "100-v1-v2-v3",
+          "two": "v1+v2",
+          "ans": "two*n/100"
+        },
+        "constraints": [
+          "v4 >= 10",
+          "v4 <= 50",
+          "v1 != v2",
+          "ans != v1",
+          "ans != v2",
+          "ans != 100"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_7_7_6G_circle-percent-from-counts",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.6G"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.6G:gen-circle-percent-from-counts",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.6G",
+      "taskType": "representationTranslation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "The graph shows the songs on a playlist. What percent of the songs are pop?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "circleGraph",
+          "axisLabel": "Kind of song",
+          "valueLabel": "Number of songs",
+          "sectors": [
+            {
+              "label": "Pop",
+              "value": "{{v1}}"
+            },
+            {
+              "label": "Rock",
+              "value": "{{v2}}"
+            },
+            {
+              "label": "Country",
+              "value": "{{v3}}"
+            },
+            {
+              "label": "Jazz",
+              "value": "{{v4}}"
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Percent that are pop",
+          "inputProfile": "number",
+          "expected": "{{ans}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Compare the pop songs with all the songs.",
+        "reasoning": [
+          "There are ${{v1}}+{{v2}}+{{v3}}+{{v4}}={{total}}$ songs in all.",
+          "${{v1}}$ of ${{total}}$ is the same as ${{ans}}$ of $100$."
+        ],
+        "answerSummary": "${{ans}}\\%$"
+      },
+      "attemptFeedback": [
+        "The graph gives a number of songs. Change it to a percent."
+      ],
+      "supportHints": [
+        "How many songs are there in all? Pop is one part of that."
+      ],
+      "generator": {
+        "parameters": {
+          "total": {
+            "type": "choice",
+            "values": [
+              20,
+              25,
+              50
+            ]
+          },
+          "v1": {
+            "type": "int",
+            "min": 2,
+            "max": 20
+          },
+          "v2": {
+            "type": "int",
+            "min": 2,
+            "max": 20
+          },
+          "v3": {
+            "type": "int",
+            "min": 2,
+            "max": 20
+          }
+        },
+        "derived": {
+          "v4": "total-v1-v2-v3",
+          "ans": "v1*100/total"
+        },
+        "constraints": [
+          "v4 >= 1",
+          "10*v1 >= total",
+          "10*v2 >= total",
+          "10*v3 >= total",
+          "10*v4 >= total",
+          "v1 != v2"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_7_7_12A_compare-medians",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.12A"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.12A:gen-compare-medians",
+      "familyVersion": 3,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.12A",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Two teams ran the same race. Which team has the greater median time? How much greater is it?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "boxPlot",
+          "axisLabel": "Time in minutes",
+          "min": 10,
+          "max": 34,
+          "step": 2,
+          "groups": [
+            {
+              "label": "Team 1",
+              "low": "{{alow}}",
+              "q1": "{{aq1}}",
+              "median": "{{amedian}}",
+              "q3": "{{aq3}}",
+              "high": "{{ahigh}}"
+            },
+            {
+              "label": "Team 2",
+              "low": "{{blow}}",
+              "q1": "{{bq1}}",
+              "median": "{{bmedian}}",
+              "q3": "{{bq3}}",
+              "high": "{{bhigh}}"
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "greater",
+          "label": "Team {{w}}"
+        },
+        {
+          "id": "other",
+          "label": "Team {{o}}"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "group",
+          "label": "Team with the greater median",
+          "inputProfile": "choice",
+          "expected": "greater"
+        },
+        {
+          "id": "gap",
+          "label": "How many minutes greater",
+          "inputProfile": "number",
+          "expected": "{{gap}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The line inside each box marks the median.",
+        "reasoning": [
+          "Team 1 has a median of ${{amedian}}$. Team 2 has a median of ${{bmedian}}$.",
+          "They are ${{gap}}$ minutes apart."
+        ],
+        "answerSummary": "The medians are ${{gap}}$ minutes apart."
+      },
+      "attemptFeedback": [
+        "Compare the lines inside the boxes, not the ends of the boxes."
+      ],
+      "supportHints": [
+        "Find the line inside each box. What number is below it?"
+      ],
+      "generator": {
+        "parameters": {
+          "al": {
+            "type": "int",
+            "min": 0,
+            "max": 4
+          },
+          "bl": {
+            "type": "int",
+            "min": 0,
+            "max": 4
+          },
+          "as1": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "as2": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "as3": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "as4": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "bs1": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "bs2": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "bs3": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "bs4": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          }
+        },
+        "derived": {
+          "alow": "10+2*al",
+          "blow": "10+2*bl",
+          "aq1": "alow+2*as1",
+          "amedian": "aq1+2*as2",
+          "aq3": "amedian+2*as3",
+          "ahigh": "aq3+2*as4",
+          "bq1": "blow+2*bs1",
+          "bmedian": "bq1+2*bs2",
+          "bq3": "bmedian+2*bs3",
+          "bhigh": "bq3+2*bs4",
+          "gap": "abs(amedian-bmedian)",
+          "w": "1+(bmedian>amedian)",
+          "o": "3-w"
+        },
+        "constraints": [
+          "ahigh <= 34",
+          "bhigh <= 34",
+          "gap > 0"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_7_7_12A_compare-iqr",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.12A"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.12A:gen-compare-iqr",
+      "familyVersion": 3,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.12A",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Which group has the greater interquartile range (IQR)? What is its IQR?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "boxPlot",
+          "axisLabel": "Hours of sleep in a week",
+          "min": 30,
+          "max": 66,
+          "step": 3,
+          "groups": [
+            {
+              "label": "Group 1",
+              "low": "{{alow}}",
+              "q1": "{{aq1}}",
+              "median": "{{amedian}}",
+              "q3": "{{aq3}}",
+              "high": "{{ahigh}}"
+            },
+            {
+              "label": "Group 2",
+              "low": "{{blow}}",
+              "q1": "{{bq1}}",
+              "median": "{{bmedian}}",
+              "q3": "{{bq3}}",
+              "high": "{{bhigh}}"
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "greater",
+          "label": "Group {{w}}"
+        },
+        {
+          "id": "other",
+          "label": "Group {{o}}"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "group",
+          "label": "Group with the greater IQR",
+          "inputProfile": "choice",
+          "expected": "greater"
+        },
+        {
+          "id": "iqr",
+          "label": "Its IQR, in hours",
+          "inputProfile": "number",
+          "expected": "{{ans}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The group with the longer box has the greater IQR.",
+        "reasoning": [
+          "Group 1: ${{aq3}}-{{aq1}}={{ai}}$. Group 2: ${{bq3}}-{{bq1}}={{bi}}$.",
+          "The greater IQR is ${{ans}}$ hours."
+        ],
+        "answerSummary": "The greater IQR is ${{ans}}$ hours."
+      },
+      "attemptFeedback": [
+        "The IQR uses the box only. Leave out the lines at each side."
+      ],
+      "supportHints": [
+        "The IQR is the length of the box. Which box is longer?"
+      ],
+      "generator": {
+        "parameters": {
+          "al": {
+            "type": "int",
+            "min": 0,
+            "max": 4
+          },
+          "bl": {
+            "type": "int",
+            "min": 0,
+            "max": 4
+          },
+          "as1": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "as2": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "as3": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "as4": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "bs1": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "bs2": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "bs3": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "bs4": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          }
+        },
+        "derived": {
+          "alow": "30+3*al",
+          "blow": "30+3*bl",
+          "aq1": "alow+3*as1",
+          "amedian": "aq1+3*as2",
+          "aq3": "amedian+3*as3",
+          "ahigh": "aq3+3*as4",
+          "bq1": "blow+3*bs1",
+          "bmedian": "bq1+3*bs2",
+          "bq3": "bmedian+3*bs3",
+          "bhigh": "bq3+3*bs4",
+          "ai": "aq3-aq1",
+          "bi": "bq3-bq1",
+          "ans": "max(ai,bi)",
+          "w": "1+(bi>ai)",
+          "o": "3-w"
+        },
+        "constraints": [
+          "ahigh <= 66",
+          "bhigh <= 66",
+          "ai != bi"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_7_7_12A_median-difference",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.12A"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.12A:gen-median-difference",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.12A",
+      "taskType": "procedural",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Each dot is one player. There are $9$ players on each team. What is the median for each team?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "dotPlot",
+          "axisLabel": "Goals scored",
+          "min": 1,
+          "max": 7,
+          "step": 1,
+          "groups": [
+            {
+              "label": "Team A",
+              "counts": [
+                {
+                  "value": 1,
+                  "count": "{{a1}}"
+                },
+                {
+                  "value": 2,
+                  "count": "{{a2}}"
+                },
+                {
+                  "value": 3,
+                  "count": "{{a3}}"
+                },
+                {
+                  "value": 4,
+                  "count": "{{a4}}"
+                },
+                {
+                  "value": 5,
+                  "count": "{{a5}}"
+                },
+                {
+                  "value": 6,
+                  "count": "{{a6}}"
+                },
+                {
+                  "value": 7,
+                  "count": "{{a7}}"
+                }
+              ]
+            },
+            {
+              "label": "Team B",
+              "counts": [
+                {
+                  "value": 1,
+                  "count": "{{b1}}"
+                },
+                {
+                  "value": 2,
+                  "count": "{{b2}}"
+                },
+                {
+                  "value": 3,
+                  "count": "{{b3}}"
+                },
+                {
+                  "value": 4,
+                  "count": "{{b4}}"
+                },
+                {
+                  "value": 5,
+                  "count": "{{b5}}"
+                },
+                {
+                  "value": 6,
+                  "count": "{{b6}}"
+                },
+                {
+                  "value": 7,
+                  "count": "{{b7}}"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "a",
+          "label": "Median for Team A",
+          "inputProfile": "number",
+          "expected": "{{am}}"
+        },
+        {
+          "id": "b",
+          "label": "Median for Team B",
+          "inputProfile": "number",
+          "expected": "{{bm}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "With $9$ dots in order, the median is the fifth dot.",
+        "reasoning": [
+          "Count dots from the left. The fifth dot has four dots on each side.",
+          "For Team A it is above ${{am}}$. For Team B it is above ${{bm}}$."
+        ],
+        "answerSummary": "Team A: ${{am}}$. Team B: ${{bm}}$."
+      },
+      "attemptFeedback": [
+        "The median is the middle dot, not the tallest stack."
+      ],
+      "supportHints": [
+        "Count dots from the left. Which dot is in the middle of $9$?"
+      ],
+      "generator": {
+        "parameters": {
+          "a1": {
+            "type": "int",
+            "min": 0,
+            "max": 2
+          },
+          "a2": {
+            "type": "int",
+            "min": 0,
+            "max": 2
+          },
+          "a3": {
+            "type": "int",
+            "min": 0,
+            "max": 2
+          },
+          "a4": {
+            "type": "int",
+            "min": 0,
+            "max": 2
+          },
+          "a5": {
+            "type": "int",
+            "min": 0,
+            "max": 2
+          },
+          "a6": {
+            "type": "int",
+            "min": 0,
+            "max": 2
+          },
+          "b1": {
+            "type": "int",
+            "min": 0,
+            "max": 2
+          },
+          "b2": {
+            "type": "int",
+            "min": 0,
+            "max": 2
+          },
+          "b3": {
+            "type": "int",
+            "min": 0,
+            "max": 2
+          },
+          "b4": {
+            "type": "int",
+            "min": 0,
+            "max": 2
+          },
+          "b5": {
+            "type": "int",
+            "min": 0,
+            "max": 2
+          },
+          "b6": {
+            "type": "int",
+            "min": 0,
+            "max": 2
+          }
+        },
+        "derived": {
+          "a7": "9-a1-a2-a3-a4-a5-a6",
+          "b7": "9-b1-b2-b3-b4-b5-b6",
+          "am": "1+(a1<5)+(a1+a2<5)+(a1+a2+a3<5)+(a1+a2+a3+a4<5)+(a1+a2+a3+a4+a5<5)+(a1+a2+a3+a4+a5+a6<5)",
+          "bm": "1+(b1<5)+(b1+b2<5)+(b1+b2+b3<5)+(b1+b2+b3+b4<5)+(b1+b2+b3+b4+b5<5)+(b1+b2+b3+b4+b5+b6<5)"
+        },
+        "constraints": [
+          "a7 >= 0",
+          "a7 <= 4",
+          "b7 >= 0",
+          "b7 <= 4",
+          "am != bm"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_7_7_12A_shape-center-spread",
+      "active": true,
+      "alignmentKeys": [
+        "texas:7.12A"
+      ],
+      "courseId": "grade7",
+      "familyId": "mathmaster:7.12A:gen-shape-center-spread",
+      "familyVersion": 3,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 3,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "7.12A",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Each dot is one student. Which statement about the two classes is true?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "dotPlot",
+          "axisLabel": "Hours of homework",
+          "min": 0,
+          "max": 10,
+          "step": 1,
+          "groups": [
+            {
+              "label": "Class 1",
+              "counts": [
+                {
+                  "value": 0,
+                  "count": "{{a0}}"
+                },
+                {
+                  "value": 1,
+                  "count": "{{a1}}"
+                },
+                {
+                  "value": 2,
+                  "count": "{{a2}}"
+                },
+                {
+                  "value": 3,
+                  "count": "{{a3}}"
+                },
+                {
+                  "value": 4,
+                  "count": "{{a4}}"
+                },
+                {
+                  "value": 5,
+                  "count": "{{a5}}"
+                },
+                {
+                  "value": 6,
+                  "count": "{{a6}}"
+                },
+                {
+                  "value": 7,
+                  "count": "{{a7}}"
+                },
+                {
+                  "value": 8,
+                  "count": "{{a8}}"
+                },
+                {
+                  "value": 9,
+                  "count": "{{a9}}"
+                },
+                {
+                  "value": 10,
+                  "count": "{{a10}}"
+                }
+              ]
+            },
+            {
+              "label": "Class 2",
+              "counts": [
+                {
+                  "value": 0,
+                  "count": "{{b0}}"
+                },
+                {
+                  "value": 1,
+                  "count": "{{b1}}"
+                },
+                {
+                  "value": 2,
+                  "count": "{{b2}}"
+                },
+                {
+                  "value": 3,
+                  "count": "{{b3}}"
+                },
+                {
+                  "value": 4,
+                  "count": "{{b4}}"
+                },
+                {
+                  "value": 5,
+                  "count": "{{b5}}"
+                },
+                {
+                  "value": 6,
+                  "count": "{{b6}}"
+                },
+                {
+                  "value": 7,
+                  "count": "{{b7}}"
+                },
+                {
+                  "value": 8,
+                  "count": "{{b8}}"
+                },
+                {
+                  "value": 9,
+                  "count": "{{b9}}"
+                },
+                {
+                  "value": 10,
+                  "count": "{{b10}}"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "both",
+          "label": "Class {{m}} has the greater median. Class {{r}} has the greater range."
+        },
+        {
+          "id": "medianOnly",
+          "label": "Class {{m}} has the greater median. Class {{ro}} has the greater range."
+        },
+        {
+          "id": "rangeOnly",
+          "label": "Class {{mo}} has the greater median. Class {{r}} has the greater range."
+        },
+        {
+          "id": "neither",
+          "label": "Class {{mo}} has the greater median. Class {{ro}} has the greater range."
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "True statement",
+          "inputProfile": "choice",
+          "expected": "both"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Compare the middle of each plot. Then compare the ranges.",
+        "reasoning": [
+          "Class 1: median ${{ca}}$, range ${{ra}}$. Class 2: median ${{cb}}$, range ${{rb}}$.",
+          "Only one statement fits both facts."
+        ],
+        "answerSummary": "Class 1: median ${{ca}}$, range ${{ra}}$. Class 2: median ${{cb}}$, range ${{rb}}$."
+      },
+      "attemptFeedback": [
+        "Check both parts of the statement: the median and the range."
+      ],
+      "supportHints": [
+        "Find the middle of each plot first. How far apart are its end dots?"
+      ],
+      "generator": {
+        "parameters": {
+          "c": {
+            "type": "int",
+            "min": 3,
+            "max": 7
+          },
+          "h": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "g": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "m": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "r": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          }
+        },
+        "derived": {
+          "mo": "3-m",
+          "ro": "3-r",
+          "ca": "c+(m==1)*g",
+          "cb": "c+(m==2)*g",
+          "ha": "h+(r==1)",
+          "hb": "h+(r==2)",
+          "ra": "2*ha",
+          "rb": "2*hb",
+          "a0": "(abs(0-ca)<=ha)*(1+2*(0==ca)+(abs(0-ca)==1))",
+          "a1": "(abs(1-ca)<=ha)*(1+2*(1==ca)+(abs(1-ca)==1))",
+          "a2": "(abs(2-ca)<=ha)*(1+2*(2==ca)+(abs(2-ca)==1))",
+          "a3": "(abs(3-ca)<=ha)*(1+2*(3==ca)+(abs(3-ca)==1))",
+          "a4": "(abs(4-ca)<=ha)*(1+2*(4==ca)+(abs(4-ca)==1))",
+          "a5": "(abs(5-ca)<=ha)*(1+2*(5==ca)+(abs(5-ca)==1))",
+          "a6": "(abs(6-ca)<=ha)*(1+2*(6==ca)+(abs(6-ca)==1))",
+          "a7": "(abs(7-ca)<=ha)*(1+2*(7==ca)+(abs(7-ca)==1))",
+          "a8": "(abs(8-ca)<=ha)*(1+2*(8==ca)+(abs(8-ca)==1))",
+          "a9": "(abs(9-ca)<=ha)*(1+2*(9==ca)+(abs(9-ca)==1))",
+          "a10": "(abs(10-ca)<=ha)*(1+2*(10==ca)+(abs(10-ca)==1))",
+          "b0": "(abs(0-cb)<=hb)*(1+2*(0==cb)+(abs(0-cb)==1))",
+          "b1": "(abs(1-cb)<=hb)*(1+2*(1==cb)+(abs(1-cb)==1))",
+          "b2": "(abs(2-cb)<=hb)*(1+2*(2==cb)+(abs(2-cb)==1))",
+          "b3": "(abs(3-cb)<=hb)*(1+2*(3==cb)+(abs(3-cb)==1))",
+          "b4": "(abs(4-cb)<=hb)*(1+2*(4==cb)+(abs(4-cb)==1))",
+          "b5": "(abs(5-cb)<=hb)*(1+2*(5==cb)+(abs(5-cb)==1))",
+          "b6": "(abs(6-cb)<=hb)*(1+2*(6==cb)+(abs(6-cb)==1))",
+          "b7": "(abs(7-cb)<=hb)*(1+2*(7==cb)+(abs(7-cb)==1))",
+          "b8": "(abs(8-cb)<=hb)*(1+2*(8==cb)+(abs(8-cb)==1))",
+          "b9": "(abs(9-cb)<=hb)*(1+2*(9==cb)+(abs(9-cb)==1))",
+          "b10": "(abs(10-cb)<=hb)*(1+2*(10==cb)+(abs(10-cb)==1))"
+        },
+        "constraints": [
+          "c+g+h+1 <= 10",
+          "c-h-1 >= 0"
+        ]
+      }
+    }
+  ]
+}

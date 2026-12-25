@@ -1,0 +1,1772 @@
+{
+  "documents": [
+    {
+      "id": "mm_gen_6_6_12D_percent-bar-largest",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.12D"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.12D:gen-percent-bar-largest",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.12D",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Students at one school voted for a shirt design. Which design got the most votes? What percent voted for it?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "barGraph",
+          "axisLabel": "Design",
+          "valueLabel": "Percent of students",
+          "max": 60,
+          "step": 10,
+          "percent": true,
+          "bars": [
+            {
+              "label": "1",
+              "value": "{{v1}}"
+            },
+            {
+              "label": "2",
+              "value": "{{v2}}"
+            },
+            {
+              "label": "3",
+              "value": "{{v3}}"
+            },
+            {
+              "label": "4",
+              "value": "{{v4}}"
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "tallest",
+          "label": "Design {{w}}"
+        },
+        {
+          "id": "other1",
+          "label": "Design {{o1}}"
+        },
+        {
+          "id": "other2",
+          "label": "Design {{o2}}"
+        },
+        {
+          "id": "other3",
+          "label": "Design {{o3}}"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "design",
+          "label": "Design with the most votes",
+          "inputProfile": "choice",
+          "expected": "tallest"
+        },
+        {
+          "id": "percent",
+          "label": "Percent who voted for it",
+          "inputProfile": "number",
+          "expected": "{{t}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The tallest bar shows the design with the most votes.",
+        "reasoning": [
+          "Find the tallest bar.",
+          "Go across from its top to the scale. It reads ${{t}}\\%$."
+        ],
+        "answerSummary": "Design {{w}} got ${{t}}\\%$ of the votes."
+      },
+      "attemptFeedback": [
+        "Compare the tops of the bars, not the words under them."
+      ],
+      "supportHints": [
+        "Which bar is tallest? Go across from its top to the scale."
+      ],
+      "generator": {
+        "parameters": {
+          "w": {
+            "type": "int",
+            "min": 1,
+            "max": 4
+          },
+          "tt": {
+            "type": "choice",
+            "values": [
+              40,
+              45,
+              50
+            ]
+          },
+          "xx": {
+            "type": "int",
+            "min": 2,
+            "max": 7
+          },
+          "yy": {
+            "type": "int",
+            "min": 2,
+            "max": 7
+          }
+        },
+        "derived": {
+          "t": "tt",
+          "x": "5*xx",
+          "y": "5*yy",
+          "z": "100-t-x-y",
+          "v1": "(w==1)*t+(w!=1)*x",
+          "v2": "(w==2)*t+(w!=2)*y",
+          "v3": "(w==3)*t+(w!=3)*z",
+          "v4": "(w==4)*t+(w==1)*x+(w==2)*y+(w==3)*z",
+          "o1": "(w+1-1)%4+1",
+          "o2": "(w+2-1)%4+1",
+          "o3": "(w+3-1)%4+1"
+        },
+        "constraints": [
+          "z >= 10",
+          "z < t",
+          "x < t",
+          "y < t"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_12D_mode",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.12D"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.12D:gen-mode",
+      "familyVersion": 3,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.12D",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Each student voted for one poster. Which poster is the mode? How many students voted in all?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "barGraph",
+          "axisLabel": "Poster",
+          "valueLabel": "Number of students",
+          "max": 12,
+          "step": 1,
+          "bars": [
+            {
+              "label": "1",
+              "value": "{{v1}}"
+            },
+            {
+              "label": "2",
+              "value": "{{v2}}"
+            },
+            {
+              "label": "3",
+              "value": "{{v3}}"
+            },
+            {
+              "label": "4",
+              "value": "{{v4}}"
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "tallest",
+          "label": "Poster {{w}}"
+        },
+        {
+          "id": "other1",
+          "label": "Poster {{o1}}"
+        },
+        {
+          "id": "other2",
+          "label": "Poster {{o2}}"
+        },
+        {
+          "id": "other3",
+          "label": "Poster {{o3}}"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "mode",
+          "label": "The mode",
+          "inputProfile": "choice",
+          "expected": "tallest"
+        },
+        {
+          "id": "total",
+          "label": "Students who voted",
+          "inputProfile": "number",
+          "expected": "{{total}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The mode is the group with the most votes.",
+        "reasoning": [
+          "The tallest bar is the mode.",
+          "Add all four bars: ${{v1}}+{{v2}}+{{v3}}+{{v4}}={{total}}$."
+        ],
+        "answerSummary": "The mode is Poster {{w}}. ${{total}}$ students voted."
+      },
+      "attemptFeedback": [
+        "The mode is a poster. The total counts every bar."
+      ],
+      "supportHints": [
+        "The mode has the most votes. For the total, add all the bars."
+      ],
+      "generator": {
+        "parameters": {
+          "w": {
+            "type": "int",
+            "min": 1,
+            "max": 4
+          },
+          "t": {
+            "type": "int",
+            "min": 9,
+            "max": 12
+          },
+          "x": {
+            "type": "int",
+            "min": 2,
+            "max": 8
+          },
+          "y": {
+            "type": "int",
+            "min": 2,
+            "max": 8
+          },
+          "z": {
+            "type": "int",
+            "min": 2,
+            "max": 8
+          }
+        },
+        "derived": {
+          "v1": "(w==1)*t+(w!=1)*x",
+          "v2": "(w==2)*t+(w!=2)*y",
+          "v3": "(w==3)*t+(w!=3)*z",
+          "v4": "(w==4)*t+(w==1)*x+(w==2)*y+(w==3)*z",
+          "total": "v1+v2+v3+v4",
+          "o1": "(w+1-1)%4+1",
+          "o2": "(w+2-1)%4+1",
+          "o3": "(w+3-1)%4+1"
+        },
+        "constraints": [
+          "x != y",
+          "y != z",
+          "x != z"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_12D_relative-frequency",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.12D"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.12D:gen-relative-frequency",
+      "familyVersion": 3,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.12D",
+      "taskType": "procedural",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Each student named one favorite pet. What percent of the students named a dog?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "barGraph",
+          "axisLabel": "Favorite pet",
+          "valueLabel": "Number of students",
+          "max": 12,
+          "step": 1,
+          "bars": [
+            {
+              "label": "Dog",
+              "value": "{{v1}}"
+            },
+            {
+              "label": "Cat",
+              "value": "{{v2}}"
+            },
+            {
+              "label": "Fish",
+              "value": "{{v3}}"
+            },
+            {
+              "label": "Bird",
+              "value": "{{v4}}"
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Percent who named a dog",
+          "inputProfile": "number",
+          "expected": "{{pct}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Compare the dog bar with all the students.",
+        "reasoning": [
+          "There are ${{v1}}+{{v2}}+{{v3}}+{{v4}}={{total}}$ students in all.",
+          "${{v1}}$ of ${{total}}$ is the same as ${{pct}}$ of $100$."
+        ],
+        "answerSummary": "${{pct}}\\%$"
+      },
+      "attemptFeedback": [
+        "The bar gives a number of students, not a percent."
+      ],
+      "supportHints": [
+        "How many students are there in all? Write the dog bar as a part of 100."
+      ],
+      "generator": {
+        "parameters": {
+          "total": {
+            "type": "choice",
+            "values": [
+              20,
+              25
+            ]
+          },
+          "v1": {
+            "type": "int",
+            "min": 3,
+            "max": 12
+          },
+          "v2": {
+            "type": "int",
+            "min": 2,
+            "max": 9
+          },
+          "v3": {
+            "type": "int",
+            "min": 1,
+            "max": 8
+          }
+        },
+        "derived": {
+          "v4": "total-v1-v2-v3",
+          "pct": "v1*100/total"
+        },
+        "constraints": [
+          "v4 >= 1",
+          "v4 <= 9"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_12D_category-count-from-percent",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.12D"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.12D:gen-category-count-from-percent",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.12D",
+      "taskType": "procedural",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "The graph shows how ${{n}}$ students get to school. How many of them ride the bus?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "barGraph",
+          "axisLabel": "Way to school",
+          "valueLabel": "Percent of students",
+          "max": 60,
+          "step": 10,
+          "percent": true,
+          "bars": [
+            {
+              "label": "Car",
+              "value": "{{v1}}"
+            },
+            {
+              "label": "Bus",
+              "value": "{{v2}}"
+            },
+            {
+              "label": "Walk",
+              "value": "{{v3}}"
+            },
+            {
+              "label": "Bike",
+              "value": "{{v4}}"
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Students who ride the bus",
+          "inputProfile": "number",
+          "expected": "{{ans}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Read the bus percent. Then find that percent of all the students.",
+        "reasoning": [
+          "The bus bar reads ${{v2}}\\%$.",
+          "${{v2}}\\%$ of ${{n}}$ is ${{ans}}$."
+        ],
+        "answerSummary": "${{ans}}$ students"
+      },
+      "attemptFeedback": [
+        "The bar shows a percent. The question asks for a number of students."
+      ],
+      "supportHints": [
+        "Read the bus percent first. What is $10\\%$ of ${{n}}$?"
+      ],
+      "generator": {
+        "parameters": {
+          "n": {
+            "type": "choice",
+            "values": [
+              40,
+              50,
+              60,
+              80,
+              120,
+              200
+            ]
+          },
+          "b": {
+            "type": "int",
+            "min": 2,
+            "max": 5
+          },
+          "c": {
+            "type": "int",
+            "min": 1,
+            "max": 4
+          },
+          "k": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          }
+        },
+        "derived": {
+          "v2": "10*b",
+          "v1": "10*c",
+          "v3": "10*k",
+          "v4": "100-v1-v2-v3",
+          "ans": "n*b/10"
+        },
+        "constraints": [
+          "v4 >= 10",
+          "v4 <= 60",
+          "v4 != v2"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_13A_dotplot-mode",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.13A"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.13A:gen-dotplot-mode",
+      "familyVersion": 3,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.13A",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Each dot is one student. Which number of books was read by the most students?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "dotPlot",
+          "axisLabel": "Books read",
+          "min": 1,
+          "max": 7,
+          "step": 1,
+          "groups": [
+            {
+              "counts": [
+                {
+                  "value": 1,
+                  "count": "{{c1}}"
+                },
+                {
+                  "value": 2,
+                  "count": "{{c2}}"
+                },
+                {
+                  "value": 3,
+                  "count": "{{c3}}"
+                },
+                {
+                  "value": 4,
+                  "count": "{{c4}}"
+                },
+                {
+                  "value": 5,
+                  "count": "{{c5}}"
+                },
+                {
+                  "value": 6,
+                  "count": "{{c6}}"
+                },
+                {
+                  "value": 7,
+                  "count": "{{c7}}"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Number of books",
+          "inputProfile": "number",
+          "expected": "{{m}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The tallest stack of dots shows the number read most.",
+        "reasoning": [
+          "The tallest stack is above ${{m}}$.",
+          "So ${{m}}$ books is the mode."
+        ],
+        "answerSummary": "${{m}}$ books"
+      },
+      "attemptFeedback": [
+        "Give the number under the stack, not the number of dots."
+      ],
+      "supportHints": [
+        "Find the tallest stack. What number is under it?"
+      ],
+      "generator": {
+        "parameters": {
+          "m": {
+            "type": "int",
+            "min": 1,
+            "max": 7
+          },
+          "t": {
+            "type": "int",
+            "min": 8,
+            "max": 9
+          },
+          "d1": {
+            "type": "int",
+            "min": 0,
+            "max": 5
+          },
+          "d2": {
+            "type": "int",
+            "min": 0,
+            "max": 5
+          },
+          "d3": {
+            "type": "int",
+            "min": 0,
+            "max": 5
+          },
+          "d4": {
+            "type": "int",
+            "min": 0,
+            "max": 5
+          },
+          "d5": {
+            "type": "int",
+            "min": 0,
+            "max": 5
+          },
+          "d6": {
+            "type": "int",
+            "min": 0,
+            "max": 5
+          },
+          "d7": {
+            "type": "int",
+            "min": 0,
+            "max": 5
+          }
+        },
+        "derived": {
+          "c1": "(m==1)*t+(m!=1)*d1",
+          "c2": "(m==2)*t+(m!=2)*d2",
+          "c3": "(m==3)*t+(m!=3)*d3",
+          "c4": "(m==4)*t+(m!=4)*d4",
+          "c5": "(m==5)*t+(m!=5)*d5",
+          "c6": "(m==6)*t+(m!=6)*d6",
+          "c7": "(m==7)*t+(m!=7)*d7"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_6_6_13A_dotplot-at-least",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.13A"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.13A:gen-dotplot-at-least",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.13A",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Each dot is one student. How many students read ${{k}}$ or more books?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "dotPlot",
+          "axisLabel": "Books read",
+          "min": 1,
+          "max": 7,
+          "step": 1,
+          "groups": [
+            {
+              "counts": [
+                {
+                  "value": 1,
+                  "count": "{{c1}}"
+                },
+                {
+                  "value": 2,
+                  "count": "{{c2}}"
+                },
+                {
+                  "value": 3,
+                  "count": "{{c3}}"
+                },
+                {
+                  "value": 4,
+                  "count": "{{c4}}"
+                },
+                {
+                  "value": 5,
+                  "count": "{{c5}}"
+                },
+                {
+                  "value": 6,
+                  "count": "{{c6}}"
+                },
+                {
+                  "value": 7,
+                  "count": "{{c7}}"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Number of students",
+          "inputProfile": "number",
+          "expected": "{{ans}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Count the dots above ${{k}}$ and above every greater number.",
+        "reasoning": [
+          "Start at the stack above ${{k}}$. Count each dot from there to the right.",
+          "There are ${{ans}}$ dots."
+        ],
+        "answerSummary": "${{ans}}$ students"
+      },
+      "attemptFeedback": [
+        "Count dots, and count the stack above ${{k}}$ too."
+      ],
+      "supportHints": [
+        "Each dot is one student. Does \"or more\" count the stack above ${{k}}$?"
+      ],
+      "generator": {
+        "parameters": {
+          "k": {
+            "type": "int",
+            "min": 3,
+            "max": 6
+          },
+          "c1": {
+            "type": "int",
+            "min": 1,
+            "max": 5
+          },
+          "c2": {
+            "type": "int",
+            "min": 1,
+            "max": 5
+          },
+          "c3": {
+            "type": "int",
+            "min": 1,
+            "max": 5
+          },
+          "c4": {
+            "type": "int",
+            "min": 1,
+            "max": 5
+          },
+          "c5": {
+            "type": "int",
+            "min": 1,
+            "max": 5
+          },
+          "c6": {
+            "type": "int",
+            "min": 1,
+            "max": 5
+          },
+          "c7": {
+            "type": "int",
+            "min": 1,
+            "max": 5
+          }
+        },
+        "derived": {
+          "ans": "(1>=k)*c1+(2>=k)*c2+(3>=k)*c3+(4>=k)*c4+(5>=k)*c5+(6>=k)*c6+(7>=k)*c7"
+        },
+        "constraints": [
+          "ans != c3",
+          "ans != c4",
+          "ans != c5",
+          "ans != c6"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_13A_histogram-total",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.13A"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.13A:gen-histogram-total",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.13A",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "The graph shows how long some students read last night. How many students are in the data?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "histogram",
+          "axisLabel": "Minutes",
+          "valueLabel": "Number of students",
+          "max": 10,
+          "step": 1,
+          "bins": [
+            {
+              "from": 0,
+              "to": 9,
+              "count": "{{b1}}"
+            },
+            {
+              "from": 10,
+              "to": 19,
+              "count": "{{b2}}"
+            },
+            {
+              "from": 20,
+              "to": 29,
+              "count": "{{b3}}"
+            },
+            {
+              "from": 30,
+              "to": 39,
+              "count": "{{b4}}"
+            },
+            {
+              "from": 40,
+              "to": 49,
+              "count": "{{b5}}"
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Number of students",
+          "inputProfile": "number",
+          "expected": "{{ans}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Each bar counts the students in one group of times.",
+        "reasoning": [
+          "Read each bar. Then add.",
+          "${{b1}}+{{b2}}+{{b3}}+{{b4}}+{{b5}}={{ans}}$."
+        ],
+        "answerSummary": "${{ans}}$ students"
+      },
+      "attemptFeedback": [
+        "Use the height of every bar, not the number of bars."
+      ],
+      "supportHints": [
+        "What does the height of one bar count? Add the heights."
+      ],
+      "generator": {
+        "parameters": {
+          "b1": {
+            "type": "int",
+            "min": 1,
+            "max": 9
+          },
+          "b2": {
+            "type": "int",
+            "min": 1,
+            "max": 9
+          },
+          "b3": {
+            "type": "int",
+            "min": 1,
+            "max": 9
+          },
+          "b4": {
+            "type": "int",
+            "min": 1,
+            "max": 9
+          },
+          "b5": {
+            "type": "int",
+            "min": 1,
+            "max": 9
+          }
+        },
+        "derived": {
+          "ans": "b1+b2+b3+b4+b5"
+        },
+        "constraints": [
+          "ans != 5"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_13A_histogram-at-least",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.13A"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.13A:gen-histogram-at-least",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.13A",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "The graph shows how long some students read last night. How many read for ${{cut}}$ minutes or more?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "histogram",
+          "axisLabel": "Minutes",
+          "valueLabel": "Number of students",
+          "max": 10,
+          "step": 1,
+          "bins": [
+            {
+              "from": 0,
+              "to": 9,
+              "count": "{{b1}}"
+            },
+            {
+              "from": 10,
+              "to": 19,
+              "count": "{{b2}}"
+            },
+            {
+              "from": 20,
+              "to": 29,
+              "count": "{{b3}}"
+            },
+            {
+              "from": 30,
+              "to": 39,
+              "count": "{{b4}}"
+            },
+            {
+              "from": 40,
+              "to": 49,
+              "count": "{{b5}}"
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Number of students",
+          "inputProfile": "number",
+          "expected": "{{ans}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Add the bars that start at ${{cut}}$ or later.",
+        "reasoning": [
+          "Find the bar that starts at ${{cut}}$ minutes.",
+          "Add that bar and every bar to its right. The sum is ${{ans}}$."
+        ],
+        "answerSummary": "${{ans}}$ students"
+      },
+      "attemptFeedback": [
+        "Add the heights of the bars you need. Leave out shorter times."
+      ],
+      "supportHints": [
+        "Which bar starts at ${{cut}}$ minutes? Which bars show longer times?"
+      ],
+      "generator": {
+        "parameters": {
+          "k": {
+            "type": "int",
+            "min": 2,
+            "max": 4
+          },
+          "b1": {
+            "type": "int",
+            "min": 1,
+            "max": 9
+          },
+          "b2": {
+            "type": "int",
+            "min": 1,
+            "max": 9
+          },
+          "b3": {
+            "type": "int",
+            "min": 1,
+            "max": 9
+          },
+          "b4": {
+            "type": "int",
+            "min": 1,
+            "max": 9
+          },
+          "b5": {
+            "type": "int",
+            "min": 1,
+            "max": 9
+          }
+        },
+        "derived": {
+          "cut": "10*(k-1)",
+          "ans": "(1>=k)*b1+(2>=k)*b2+(3>=k)*b3+(4>=k)*b4+(5>=k)*b5"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_6_6_13A_boxplot-iqr",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.13A"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.13A:gen-boxplot-iqr",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.13A",
+      "taskType": "procedural",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "The box plot shows the heights of some plants. What is the interquartile range (IQR)?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "boxPlot",
+          "axisLabel": "Height in centimeters",
+          "min": 0,
+          "max": 60,
+          "step": 5,
+          "groups": [
+            {
+              "low": "{{low}}",
+              "q1": "{{q1}}",
+              "median": "{{median}}",
+              "q3": "{{q3}}",
+              "high": "{{high}}"
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "IQR, in centimeters",
+          "inputProfile": "number",
+          "expected": "{{ans}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The IQR is the length of the box.",
+        "reasoning": [
+          "The box starts at ${{q1}}$ and ends at ${{q3}}$.",
+          "${{q3}}-{{q1}}={{ans}}$."
+        ],
+        "answerSummary": "${{ans}}$ centimeters"
+      },
+      "attemptFeedback": [
+        "Use the two ends of the box, not the ends of the lines."
+      ],
+      "supportHints": [
+        "The IQR is how long the box is. Where does it start and end?"
+      ],
+      "generator": {
+        "parameters": {
+          "l": {
+            "type": "int",
+            "min": 0,
+            "max": 4
+          },
+          "s1": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "s2": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "s3": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "s4": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          }
+        },
+        "derived": {
+          "low": "5*l",
+          "q1": "low+5*s1",
+          "median": "q1+5*s2",
+          "q3": "median+5*s3",
+          "high": "q3+5*s4",
+          "ans": "q3-q1"
+        },
+        "constraints": [
+          "high <= 60"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_13A_boxplot-part",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.13A"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.13A:gen-boxplot-part",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.13A",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "The box plot shows the high temperature on many days. About what percent of the days were warmer than ${{v}}$ degrees?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "boxPlot",
+          "axisLabel": "Temperature in degrees",
+          "min": 40,
+          "max": 100,
+          "step": 5,
+          "groups": [
+            {
+              "low": "{{low}}",
+              "q1": "{{q1}}",
+              "median": "{{median}}",
+              "q3": "{{q3}}",
+              "high": "{{high}}"
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Percent of the days",
+          "inputProfile": "number",
+          "expected": "{{ans}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Each of the four parts of a box plot holds about $25\\%$ of the data.",
+        "reasoning": [
+          "${{v}}$ is one of the lines of the box.",
+          "About ${{ans}}\\%$ of the data is to the right of it."
+        ],
+        "answerSummary": "About ${{ans}}\\%$"
+      },
+      "attemptFeedback": [
+        "A longer part does not hold more days. Count the parts."
+      ],
+      "supportHints": [
+        "A box plot has four parts. About what percent is in each one?"
+      ],
+      "generator": {
+        "parameters": {
+          "w": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "l": {
+            "type": "int",
+            "min": 0,
+            "max": 4
+          },
+          "s1": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "s2": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "s3": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "s4": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          }
+        },
+        "derived": {
+          "low": "40+5*l",
+          "q1": "low+5*s1",
+          "median": "q1+5*s2",
+          "q3": "median+5*s3",
+          "high": "q3+5*s4",
+          "v": "(w==1)*q1+(w==2)*median+(w==3)*q3",
+          "ans": "100-25*w"
+        },
+        "constraints": [
+          "high <= 100"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_13A_boxplot-center-compare",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.13A"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.13A:gen-boxplot-center-compare",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.13A",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Two classes took the same quiz. Which class has the greater median? How much greater is it?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "boxPlot",
+          "axisLabel": "Quiz score",
+          "min": 0,
+          "max": 60,
+          "step": 5,
+          "groups": [
+            {
+              "label": "Class 1",
+              "low": "{{alow}}",
+              "q1": "{{aq1}}",
+              "median": "{{amedian}}",
+              "q3": "{{aq3}}",
+              "high": "{{ahigh}}"
+            },
+            {
+              "label": "Class 2",
+              "low": "{{blow}}",
+              "q1": "{{bq1}}",
+              "median": "{{bmedian}}",
+              "q3": "{{bq3}}",
+              "high": "{{bhigh}}"
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "greater",
+          "label": "Class {{w}}"
+        },
+        {
+          "id": "other",
+          "label": "Class {{o}}"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "group",
+          "label": "Class with the greater median",
+          "inputProfile": "choice",
+          "expected": "greater"
+        },
+        {
+          "id": "gap",
+          "label": "How much greater",
+          "inputProfile": "number",
+          "expected": "{{gap}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The line inside the box marks the median.",
+        "reasoning": [
+          "Class 1 has a median of ${{amedian}}$. Class 2 has a median of ${{bmedian}}$.",
+          "They are ${{gap}}$ apart."
+        ],
+        "answerSummary": "The medians are ${{gap}}$ points apart."
+      },
+      "attemptFeedback": [
+        "Read the line inside each box, not the end of the box."
+      ],
+      "supportHints": [
+        "Which line in a box plot marks the median?"
+      ],
+      "generator": {
+        "parameters": {
+          "al": {
+            "type": "int",
+            "min": 0,
+            "max": 5
+          },
+          "bl": {
+            "type": "int",
+            "min": 0,
+            "max": 5
+          },
+          "as1": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "as2": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "as3": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "as4": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "bs1": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "bs2": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "bs3": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "bs4": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          }
+        },
+        "derived": {
+          "alow": "5*al",
+          "blow": "5*bl",
+          "aq1": "alow+5*as1",
+          "amedian": "aq1+5*as2",
+          "aq3": "amedian+5*as3",
+          "ahigh": "aq3+5*as4",
+          "bq1": "blow+5*bs1",
+          "bmedian": "bq1+5*bs2",
+          "bq3": "bmedian+5*bs3",
+          "bhigh": "bq3+5*bs4",
+          "gap": "abs(amedian-bmedian)",
+          "w": "1+(bmedian>amedian)",
+          "o": "3-w"
+        },
+        "constraints": [
+          "ahigh <= 60",
+          "bhigh <= 60",
+          "gap > 0",
+          "gap != abs(ahigh-bhigh)"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_6_6_13A_stemleaf-count",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.13A"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.13A:gen-stemleaf-count",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.13A",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Each leaf is one game. In how many games did the team score ${{cut}}$ or more points?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "stemAndLeaf",
+          "axisLabel": "Points scored",
+          "rows": [
+            {
+              "stem": 2,
+              "leaves": [
+                "{{p1}}",
+                "{{p2}}",
+                "{{p3}}"
+              ]
+            },
+            {
+              "stem": 3,
+              "leaves": [
+                "{{q1}}",
+                "{{q2}}",
+                "{{q3}}",
+                "{{q4}}"
+              ]
+            },
+            {
+              "stem": 4,
+              "leaves": [
+                "{{r1}}",
+                "{{r2}}",
+                "{{r3}}",
+                "{{r4}}",
+                "{{r5}}"
+              ]
+            },
+            {
+              "stem": 5,
+              "leaves": [
+                "{{s1}}",
+                "{{s2}}"
+              ]
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Number of games",
+          "inputProfile": "number",
+          "expected": "{{ans}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Count every leaf that makes a score of ${{cut}}$ or more.",
+        "reasoning": [
+          "Put each stem and leaf together to read a score.",
+          "There are ${{ans}}$ scores of ${{cut}}$ or more."
+        ],
+        "answerSummary": "${{ans}}$ games"
+      },
+      "attemptFeedback": [
+        "Count leaves, not stems. Check the row where the scores pass ${{cut}}$."
+      ],
+      "supportHints": [
+        "The stem gives the tens. Which row has scores close to ${{cut}}$?"
+      ],
+      "generator": {
+        "parameters": {
+          "c": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "p1": {
+            "type": "int",
+            "min": 0,
+            "max": 3
+          },
+          "pa": {
+            "type": "int",
+            "min": 0,
+            "max": 3
+          },
+          "pb": {
+            "type": "int",
+            "min": 0,
+            "max": 3
+          },
+          "q1": {
+            "type": "int",
+            "min": 0,
+            "max": 2
+          },
+          "qa": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "qb": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "qc": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "r1": {
+            "type": "int",
+            "min": 0,
+            "max": 1
+          },
+          "ra": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "rb": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "rc": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "rd": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "s1": {
+            "type": "int",
+            "min": 0,
+            "max": 4
+          },
+          "sa": {
+            "type": "int",
+            "min": 1,
+            "max": 5
+          }
+        },
+        "derived": {
+          "p2": "p1+pa",
+          "p3": "p2+pb",
+          "q2": "q1+qa",
+          "q3": "q2+qb",
+          "q4": "q3+qc",
+          "r2": "r1+ra",
+          "r3": "r2+rb",
+          "r4": "r3+rc",
+          "r5": "r4+rd",
+          "s2": "s1+sa",
+          "cut": "(c==1)*(30+q3)+(c==2)*(40+r3)",
+          "ans": "(c==1)*9+(c==2)*5"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_6_6_13A_stemleaf-range",
+      "active": true,
+      "alignmentKeys": [
+        "texas:6.13A"
+      ],
+      "courseId": "grade6",
+      "familyId": "mathmaster:6.13A:gen-stemleaf-range",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "6.13A",
+      "taskType": "procedural",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 2
+      },
+      "prompt": "Each leaf is one game. What is the range of the points scored?",
+      "stimulus": {
+        "kind": "display",
+        "display": {
+          "kind": "stemAndLeaf",
+          "axisLabel": "Points scored",
+          "rows": [
+            {
+              "stem": 2,
+              "leaves": [
+                "{{p1}}",
+                "{{p2}}",
+                "{{p3}}"
+              ]
+            },
+            {
+              "stem": 3,
+              "leaves": [
+                "{{q1}}",
+                "{{q2}}",
+                "{{q3}}",
+                "{{q4}}"
+              ]
+            },
+            {
+              "stem": 4,
+              "leaves": [
+                "{{r1}}",
+                "{{r2}}",
+                "{{r3}}",
+                "{{r4}}",
+                "{{r5}}"
+              ]
+            },
+            {
+              "stem": 5,
+              "leaves": [
+                "{{s1}}",
+                "{{s2}}"
+              ]
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Range",
+          "inputProfile": "number",
+          "expected": "{{ans}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The range is the greatest value minus the least value.",
+        "reasoning": [
+          "The greatest score is $5{{s2}}$. The least is $2{{p1}}$.",
+          "$5{{s2}}-2{{p1}}={{ans}}$."
+        ],
+        "answerSummary": "${{ans}}$ points"
+      },
+      "attemptFeedback": [
+        "Read whole scores. A leaf alone gives only the ones."
+      ],
+      "supportHints": [
+        "Where are the least and greatest scores? Read each stem with its leaf."
+      ],
+      "generator": {
+        "parameters": {
+          "p1": {
+            "type": "int",
+            "min": 0,
+            "max": 3
+          },
+          "pa": {
+            "type": "int",
+            "min": 0,
+            "max": 3
+          },
+          "pb": {
+            "type": "int",
+            "min": 0,
+            "max": 3
+          },
+          "q1": {
+            "type": "int",
+            "min": 0,
+            "max": 2
+          },
+          "qa": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "qb": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "qc": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "r1": {
+            "type": "int",
+            "min": 0,
+            "max": 1
+          },
+          "ra": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "rb": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "rc": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "rd": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          },
+          "s1": {
+            "type": "int",
+            "min": 0,
+            "max": 4
+          },
+          "sa": {
+            "type": "int",
+            "min": 1,
+            "max": 5
+          }
+        },
+        "derived": {
+          "p2": "p1+pa",
+          "p3": "p2+pb",
+          "q2": "q1+qa",
+          "q3": "q2+qb",
+          "q4": "q3+qc",
+          "r2": "r1+ra",
+          "r3": "r2+rb",
+          "r4": "r3+rc",
+          "r5": "r4+rd",
+          "s2": "s1+sa",
+          "ans": "30+s2-p1"
+        }
+      }
+    }
+  ]
+}

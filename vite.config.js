@@ -10,6 +10,7 @@ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
 import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
 import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
 import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
 import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
 import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
 
@@ -62,6 +63,8 @@ export default defineConfig(() => {
       'globalThis.__TEACHER_GUIDES__': JSON.stringify(TEACHER_GUIDES),
       // Administration's "Your school" page (src/platform/admin/yourSchoolSwitch.js), OFF as shipped.
       'globalThis.__YOUR_SCHOOL__': JSON.stringify(YOUR_SCHOOL),
+      // A plot drawn as question material (functions/shared/dataDisplaySwitch.mjs).
+      'globalThis.__PATH_DATA_DISPLAYS__': JSON.stringify(PATH_DATA_DISPLAYS),
       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
       // as shipped: the tool and every technique branch fold out of the build.
       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
