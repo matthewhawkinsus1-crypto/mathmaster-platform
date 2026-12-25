@@ -875,7 +875,7 @@ export default function MathInput({
     ? '#d93025'
     : inputStatus === 'correct'
       ? '#188038'
-      : 'var(--mm-math-edge, #1a73e8)';
+      : 'var(--mm-math-edge)';
 
   return (
     <div
@@ -896,6 +896,7 @@ export default function MathInput({
         if (typingElsewhere) setFieldActive(false);
       }}
       style={{
+        '--mm-math-edge': '#1a73e8', // The field's own edge; high contrast gives the field another (App.css).
         width: `min(100%, ${maxWidth}px)`,
         maxWidth: '100%',
         minWidth: 0,

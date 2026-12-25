@@ -519,7 +519,10 @@ export const PathSessionPlayer = ({
   // short, and a student who submitted at the bottom of the card should not
   // have to hunt for what the platform said back.
   useEffect(() => {
-    if (lastFeedback || lastGradingResult) feedbackRef.current?.focus?.();
+    if (!lastFeedback && !lastGradingResult) return;
+    feedbackRef.current?.focus?.();
+    // An older Chrome's own scroll on focus leaves out the room kept for the button when the words are already in the window.
+    feedbackRef.current?.scrollIntoView?.({ block: 'nearest' });
   }, [lastFeedback, lastGradingResult]);
 
   // Once a response is correct, Enter becomes the same deliberate continue
