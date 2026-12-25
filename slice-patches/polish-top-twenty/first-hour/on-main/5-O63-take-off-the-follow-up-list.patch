@@ -1,6 +1,6 @@
-From 51dd10af81af0e12ff7403e7cc00afe083702aec Mon Sep 17 00:00:00 2001
+From 81bcc9b61bb615e1c6a2bcb47df0505279835d92 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 16:15:28 +0000
+Date: Fri, 25 Dec 2026 16:38:10 +0000
 Subject: [PATCH] A parent follow-up pressed by mistake can be taken back
 
 One press on a live tile put a student on the Parent Follow-Up list, with

@@ -4,7 +4,7 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 ## READY ON MAIN
 
-Nothing yet. Next: `slice-patches/polish-top-twenty/first-hour/on-main/ALL-contacts-and-follow-ups.patch`, `c3a7d2238201`, tree `d14c2689fb9a`, base main `bbd2fce5a9fd`; then rows 34 to 36, `slice-patches/polish-top-twenty/on-main/rows-34-35-36-projector-and-medal.patch`, `4ac9b3a63a10`, tree `44076152fb9c`. Both wait for their audit's word on this cut and for CI's jobs, which are running.
+Nothing yet. Next: `slice-patches/polish-top-twenty/first-hour/on-main/ALL-contacts-and-follow-ups.patch`, `d0a27522bdd8`, tree `24bcb9e65426`, base main `ec2d0ec5700a`; then rows 34 to 36, `slice-patches/polish-top-twenty/on-main/rows-34-35-36-projector-and-medal.patch`, `4ac9b3a63a10`, tree on the same main `2b8b5167be86`. Audit two took the first in its cut before (`c3a7d2238201`); one line of that audit's is in since. Both wait for their audit's word and for CI's jobs, which are running.
 
 ## 2026-12-25, 16:18 UTC: cut on main's tip; the owner's yes to O62, O63, O65, O76, O82
 

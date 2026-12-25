@@ -2,9 +2,9 @@
 
 ## Take these: the contact stack on main `bbd2fce5a9fd` (25 December)
 
-**ONE SET: `on-main/ALL-contacts-and-follow-ups.patch`,** sha256 `c3a7d22382012aaeed99ce7ffa76aa89a9aacd5a79c8cfa52dccd09657985034`, tree `d14c2689fb9a1f152fcade0c6c0a4e445f3cd01b`, on main alone; ledger exit 0 from main in one step. It is patches 1 to 5 below and row 10 (O62), line for line outside the ledger's records and one sentence in five notes. **The owner's yes to build: 25 December, 16:00 UTC, group 3 (O62, O63, O65, O76, O82),** in the lanes lead's chat. The yes to merge is asked by number.
+**ONE SET: `on-main/ALL-contacts-and-follow-ups.patch`,** sha256 `d0a27522bdd854f14cb121d484615e593f8320abdd92202e50a3cf4e3f2f95e4`, on main `ec2d0ec5700a` alone, tree `24bcb9e654260209ca5d5c510057bfb04e98fd84`; ledger exit 0 from main in one step. It replaces `c3a7d2238201`, which audit two took: one line more, that audit's own. It is patches 1 to 5 below and row 10 (O62), line for line outside the ledger's records and one sentence in five notes. **The owner's yes to build: 25 December, 16:00 UTC, group 3 (O62, O63, O65, O76, O82),** in the lanes lead's chat. The yes to merge is asked by number.
 
-**New in the set, for the audit:** patch 4. With O65 and O82 together, a contact refused after the teacher had left, put back and saved again, forgot the follow-up it answered, which then stayed owed. It is remembered now (`press.putBack`), for that student and one save only.
+**New in the set, for the audit:** patch 4. With O65 and O82 together, a contact refused after the teacher had left, put back and saved again, forgot the follow-up it answered, which then stayed owed. It is remembered now (`press.putBack`), for that student and one save only. And in `TeacherWorkspace.jsx`: a follow-up opened while an earlier contact is still being saved is no longer forgotten when that answer comes; it stayed owed after its contact was saved (audit two).
 
 **What the owner's page did not say, and a teacher would see:** O76, with no connection the form is empty though nothing has reached the server, and a line with "Put it back in the form" when the form has gone on. O65, a teacher who leaves the screen without saving finds the form empty on return. O63, if the device goes offline before the list has come: "This device is offline. The list shows when it is back online."
 
@@ -16,8 +16,8 @@ The same, patch by patch, for reading. Folder `on-main/`, tree of the base `6af0
 | 2 | `2-O76-contact-form-empties-at-the-press.patch`, on 1 | `2e9b7ce17b69f0add6bed0127d1f90ce95107b081032e8a7108c62d5aee98482` | `f470f1b38980c786b275ac72bce6aeab5a4ff85b` | yes to build, O76 |
 | 3 | `3-O82-contact-refused-elsewhere.patch`, on 2 | `7b15ef197e51c83202c2b106d817d173e03afa1746685133be9599b5868d775f` | `77eca6dc3591f12a45d8a29a74c73891be344436` | yes to build, O82 |
 
-| 4 | `4-O65-contact-closes-its-follow-up.patch`, on 3 | `7e734bb3f26f495f9cbb6a7084042218628d04c3e5fe8c6042a5894d633c9995` | `d5ac5b9debdbb9d4fe465e00fedd087554066fa1` | yes to build, O65 |
-| 5 | `5-O63-take-off-the-follow-up-list.patch`, on 4 | `ab31a1811d9e1504d37e3e8d6e5eed8b75d4fac46c608a1681bb573300ee6cf8` | `778b9f3616dfedd110d08684ecc3bddb39fefc49` | yes to build, O63 |
+| 4 | `4-O65-contact-closes-its-follow-up.patch`, on 3 | `c81b1697cf136085ced1f01867b8beb5d01ad7cde1fa783a7e5a6785905dfafe` | `e0ea74a377a391b994824fed28cfec755813b0eb` | yes to build, O65 |
+| 5 | `5-O63-take-off-the-follow-up-list.patch`, on 4 | `86d77bdbf96fb41fa2b43e5ddc7c1be134b54f53e3f21e3051c66b9b843d310f` | `87e439855c3386999c104aefc6b0f5398cd69310` | yes to build, O63 |
 
 Each: ledger exit 0 from the one it stands on, `switchLedger.test.mjs` 14 of 14. **Each is a pull request of its own, the next after the one before is on main:** two in one turn the ledger red, and then a joined record must be cut. On 3, the 699 platform tests that read these files pass. Browser and bytes: see the status page.
 

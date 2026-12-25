@@ -1,6 +1,6 @@
-From 75d8ad089084f31b6bd96951952f9379047da47f Mon Sep 17 00:00:00 2001
+From 537159918c4c8b5269d79dd2731a96d5280963ff Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 16:15:17 +0000
+Date: Fri, 25 Dec 2026 16:38:00 +0000
 Subject: [PATCH] A contact recorded for a parent follow-up closes it
 
 A teacher opened a follow-up, saved the contact, was told it was recorded, and
@@ -13,12 +13,12 @@ A contact refused and put back still answers its follow-up.
 Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
 ---
  ...top-twenty-contact-closes-its-follow-up.md |  23 +++
- .../src/app/teacher/TeacherWorkspace.jsx.json |   7 +-
+ .../src/app/teacher/TeacherWorkspace.jsx.json |   8 +-
  .../teacher/ParentContactCenter.jsx.json      |   9 +-
- src/app/teacher/TeacherWorkspace.jsx          |   9 +-
- .../teacher/ParentContactCenter.jsx           |  26 +++-
- tests/platform/contactClosesFollowUp.test.mjs | 142 ++++++++++++++++++
- 6 files changed, 207 insertions(+), 9 deletions(-)
+ src/app/teacher/TeacherWorkspace.jsx          |  11 +-
+ .../teacher/ParentContactCenter.jsx           |  26 ++-
+ tests/platform/contactClosesFollowUp.test.mjs | 149 ++++++++++++++++++
+ 6 files changed, 216 insertions(+), 10 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-contact-closes-its-follow-up.md
  create mode 100644 tests/platform/contactClosesFollowUp.test.mjs
 
@@ -52,7 +52,7 @@ index 000000000..30fd1fdeb
 +
 +**So that a teacher's first load does not grow,** two other lines of `TeacherWorkspace.jsx` say the same thing shorter: opening Grade Export from an Action Center row, and a student's Gradebook from their drawer. Neither behaves differently: what each left out is done again by the function it calls, or by the line below.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index d5368c88e..0667a9915 100644
+index d5368c88e..1f470a1d1 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 @@ -28,11 +28,13 @@
@@ -77,15 +77,16 @@ index d5368c88e..0667a9915 100644
  {"key":"9e11ac2f8057c9ef","at":"+739","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
  {"key":"9f3b424dd7127a68","at":"+329","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"a04b3cf120b3aa6f","at":"+746,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
-@@ -61,6 +64,7 @@
+@@ -61,6 +64,8 @@
  {"key":"a71d49343542a32d","at":"+914","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"a9d718a0f0da4433","at":"+1058","box":"a","what":"A Chromebook reads Ctrl K, not the Mac key, for the owner's yes (notes/find-key-for-this-computer.md)"},
  {"key":"aa435f26f303d55a","at":"+1309","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"aafd50041abd3d0f","at":"+1452","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O65): a contact saved for a follow-up closes it, and only that one"},
 +{"key":"acabb0ced0f07f11","at":"+953","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O65): a contact saved for a follow-up closes it, and only that one"},
  {"key":"b0b6dfac4cb03dae","at":"+1149","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
  {"key":"b247c66c297f9024","at":"+65","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"b4f6e459e6652be4","at":"+1031","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
-@@ -87,5 +91,6 @@
+@@ -87,5 +92,6 @@
  {"key":"f7d278250a2963f2","at":"+1024","box":"c","what":"The same view, read from the object already made: no behaviour change"},
  {"key":"f9c4bbcb0ea0c188","at":"+1266","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
  {"key":"fa1b735a371c1356","at":"+44","box":"a","what":"NEEDS THE OWNER'S YES. F23: the import"},
@@ -129,7 +130,7 @@ index 9827e4db1..0926889ca 100644
 +{"key":"fc9d8b2d5ad021cc","at":"+134","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O65): a contact saved for a follow-up closes it, and only that one"}
  ]
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index a662b1a9d..d43a01c1b 100644
+index a662b1a9d..9602820c4 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -682,7 +682,7 @@ export default function TeacherWorkspace({
@@ -161,7 +162,8 @@ index a662b1a9d..d43a01c1b 100644
 -                    sourceEventId: contact.sourceEventId, resolvesEventId: contact.sourceEventId,
 -                    summary: 'Parent follow-up completed by recorded parent contact.',
                    });
-                   setParentContactSourceAction(null);
+-                  setParentContactSourceAction(null);
++                  setParentContactSourceAction((now) => (now?.sourceId === contact.sourceEventId ? null : now));
                  }
                  return recorded;
                }}
@@ -247,10 +249,10 @@ index 80e146668..e73abed37 100644
      setError('');
 diff --git a/tests/platform/contactClosesFollowUp.test.mjs b/tests/platform/contactClosesFollowUp.test.mjs
 new file mode 100644
-index 000000000..556bc2573
+index 000000000..75a40e0a0
 --- /dev/null
 +++ b/tests/platform/contactClosesFollowUp.test.mjs
-@@ -0,0 +1,142 @@
+@@ -0,0 +1,149 @@
 +/*
 + * A CONTACT RECORDED FOR A PARENT FOLLOW-UP CLOSES IT.
 + *
@@ -292,12 +294,12 @@ index 000000000..556bc2573
 +  .find((entry) => entry.kind === 'parentFollowUp' && entry.studentId === 's-1');
 +
 +/** Saves a contact as the form does, opened from `sourceAction`; what the support log then holds. */
-+const saveContact = async (studentId, sourceAction) => {
++const saveContact = async (studentId, sourceAction, openBy = sourceAction) => {
 +  written.length = 0; const cleared = [];
 +  const names = {
 +    parentContactStore: async () => ({ recordParentContact: async ({ contact }) => contact }), db: {}, user: { email: 'pat@example.org' },
 +    handleRecordStudentSupportEvent: (event) => recordStudentSupportEvent({ db: {}, teacherEmail: 'pat@example.org', event }),
-+    SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE, setParentContactSourceAction: (value) => cleared.push(value),
++    SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE, setParentContactSourceAction: (change) => cleared.push(change(openBy)),
 +  };
 +  await new Function(...Object.keys(names), `return ${save}`)(...Object.values(names))({ studentId, classId: 'c-1', sourceEventId: answers(sourceAction, studentId) || null });
 +  return { events: written.map((event, index) => ({ id: `r${index + 1}`, ...event })), cleared };
@@ -311,6 +313,13 @@ index 000000000..556bc2573
 +  assert.ok(WAITING_EVENT_KINDS.includes(events[0].kind), 'a kind the new view asks the server for');
 +  assert.equal(item([...events, followUp]).status, 'completed');
 +  assert.deepEqual(cleared, [null]);
++});
++
++test('another follow-up opened before the answer came is still what the form is open for', async () => {
++  const next = { ...item([followUp]), sourceId: 'f-2', studentId: 's-2' };
++  const { events, cleared } = await saveContact('s-1', item([followUp]), next);
++  assert.equal(item([...events, followUp]).status, 'completed');
++  assert.deepEqual(cleared, [next]);
 +});
 +
 +test('a second follow-up for the same student stays owed', async () => {
