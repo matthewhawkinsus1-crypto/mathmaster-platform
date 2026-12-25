@@ -2,6 +2,22 @@
 
 Branch `claude/lane-walk-coordinator-admin`. A walk of `main` as an instructional coordinator and as a school administrator from another district, at 1366 x 768 and 390 x 844. Audit: audit one.
 
+## 25 December 2026, 20:02 UTC: the seven on the second joined set, unchanged
+
+New base, by the lanes lead's word: `92c7fee40ce24baabbc5dcf44386c213a37c425c`, tree `4332f4695177`. All seven patch files apply there as they are, ledger records too, so every sha256 in the table below stands.
+
+| Patch | Tree there, alone |
+| --- | --- |
+| `READINESS-BASELINE-SAID-ONCE` | `1217b68cc021` |
+| `TEACHER-ACCOUNTS-FIRST` | `3576ae2f297c` |
+| `REPORT-EMPTY-WORDS` | `cd4ef817d3e3` |
+| `STUDENT-RECORDS-IN-WORDS` | `1271cc0839c9` |
+| `ADMINISTRATION-READS-LEFT` | `0f23c7254f5f` |
+| `CASE-REVIEW-READS-CLEAR` | `a20886894c94` |
+| `MASTERY-BAND-NEEDS-WORK` | `5eb8a34da08b` |
+
+The seven together there: tree `8c90a630e0bd`. Ledger in one step exit 0; `switchLedger.test.mjs` 14 of 14; lint exit 0; platform tests that name a changed screen or file: 1253 pass, 0 fail. No browser job has run on this base; the base changes none of the source files the seven change.
+
 ## 25 December 2026, 19:55 UTC: two READY; the seventh cut again for the first load
 
 Base `3ddc815015ae15e78e2d525cc786ba8148faa0cb`. #1013's head has moved to `6a770f227557` (one line of one integration test); by the lanes lead's ruling cuts stay on this base. The cuts were tried on the new head and apply there.
