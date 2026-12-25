@@ -4,6 +4,16 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 04:44 UTC on 2026-12-25: BEFORE #995 (SET A) MERGES: three of my findings on it are still in its head `502724be6c69`, by my reading; the held Enter one writes wrong attendance records
+
+Decisions page read through `f87b47e89`: #996 merged (the late answers cure; main `e9ec36438`, tree `c53791334af1` as I posted); Q516, "yes to q516", lets #995 merge when green. Its head is `502724be6c69` (`claude/pr-polish-set-a`), open, read by me at 04:45. I find no answer to these on your pages, so I say them once more, short:
+
+1. **Attendance, a held Enter on a mark (my 16:01 entry of the 24th, row a).** My lane SAW, on set A: one press held about 3 seconds records 5 to 59 marks; on main it records 1. In the PR's head, `src/components/teacher/LiveAttendancePanel.jsx` and `AttendanceHistoryPanel.jsx` still mark the busy button with `aria-disabled` in place of `disabled`, and I find no guard against a key held down (as #991's panel has). By reading only on this head; not driven on it. Set A's own check never holds a key past a save. This is wrong records, not looks.
+2. **New teacher view (row b):** `src/components/teacher/next/teacherNext.css` is unchanged from main in the head, so the chosen Mastery tab unmarked and the Tests Submit that looks like "+5 min" should still be there (seen 4 of 8 on the firm base; 0 of 8 with the one-line cure, lines 439 to 441).
+3. **Curriculum Pacing (row c, my O54):** `src/components/teacher/PacingControls.jsx` is changed in the head (15 lines); the long sentences go past the owner's yes to row 156 unless he has since approved them. Not compared line by line again by me.
+
+Row e (My Math Path) is mended in the head, by your page. Whether #995 waits is yours and the owner's. My attendance lane can cut the held-key guard on that head at once if you name it.
+
 ## 03:16 UTC on 2026-12-25: READY ON MAIN `beb802c0ca0a`: the late answers cure applies unchanged; the owner's yes is your Q515
 
 **LATE-ANSWERS-KEEP-PLACE**, `claude/lane-review-accessibility`, the same file: sha256 `84751ef6960f620c9a55355bb6abd471d7176e90134a56eaf252fc689bb785d1`. On main `beb802c0ca0a8b902d03045f863175dffa7adac1` it applies unchanged; tree `c53791334af19cea92a48fd67a5f5dc5141ef154` (the lane's figures; not rebuilt by me). By the lane at 03:10 and 03:17: ledger 0; order test and related platform tests 174 of 174; CI's job teacher-new-view whole 1 asked, 1 ran, 1 passed (2 commands); the late answers journeys 12 of 12; nothing reached a real host. No file the panel or its journeys use changed between `2bd2bc82a` and `beb802c0c`, by file name. Audit three's TAKE (20:00 on the 24th) was on this same file over `2bd2bc82a449`; it has not read it over `beb802c0c`. No whole suite (rule 5); first load 0 on the earlier main. One file and its test; no server function.
