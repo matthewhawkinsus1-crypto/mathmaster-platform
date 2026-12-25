@@ -4,11 +4,12 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On main `ec2d0ec5700a`:** question screen, SET-OF-ELEVEN `e5b1e6dcc462…`, tree `801abf25f984` | **TAKE**, once the lane's browser jobs are green on that tree. All eleven have the owner's yes, and none shows more than its line |
+| **On main:** question screen, SET-OF-FIFTEEN, first cut `72f8933fe1d6…`, and ONE-SUBMIT-IN-WORK-VIEW `2703a335369f…` and `c2b3e6382b1d…` | **NOT YET.** One of main's own browser checks goes red. My CONFIRMED on `c2b3e6382b1d` is withdrawn. New cuts are in: my run on them is going |
 | **On main `ec2d0ec5700a`:** top twenty, ALL-contacts-and-follow-ups, third cut `3ee3e99925c4…`, tree `c256a11dc500` | **CONFIRMED: TAKE**, once the lane's jobs are green on that tree. The only cut to use; replaces `d0a27522bdd8` |
 | **On main `ec2d0ec5700a`:** NEW-VIEWS-SCHOOL-HEIGHTS, second cut `defc0d4e1638…`, tree `b97e65d9f73e` | **TAKE**, once the owner says yes (one question, below) and the lane's jobs are green. Its CI step `b47838eede86…` changes a workflow file: **TAKE**, with the integrator's word |
 | **On main:** chance failures, grader-fuzz-screen-applies-the-answer-form `6f25abf7efde…`, tests only, tree `94d861762ab7` | **TAKE.** It mends a false alarm and still goes red on a real disagreement |
 | **On main:** survey lane, PATH-BANK-REGRESSION-TOLERANCE `535ffcd67190…`, and its records join `34180721fdf1…` | **TAKE**, once the lane's jobs are green; the owner's yes is O10. The join only if it shares a pull request with the labels. Replaces `050909196cae` |
-| **On main:** question screen, QUESTION-SCREEN-SET-OF-FIFTEEN `72f8933fe1d6…`, tree `ce5ba0015f40` | **CONFIRMED: every part is as taken.** My TAKE on the set follows its browser run, which is going now |
 | **On main:** the LETTER pair, `7dcef7d59c60…` then `7dd52be29e40…`, tree `fc48cf5e9e0d` | **CONFIRMED: TAKE**, once the lane's jobs and emulator suites are in. The owner's yes to the rule is O9, 25 December |
 | **On main:** survey lane, similar problem `5b9519c8546e…`, labels `cbe85810d648…`, Live Challenge `9a361e8b0cd4…`, with the secure Test pair, tree `5749415b0323` | **CONFIRMED: TAKE**, once the lane's jobs are green on that tree. Live Challenge is still deployed only with no round open |
 | **On main:** question screen, rows 148, 229 (`c781892be483…`), 491 (`ffab5fb68a09…`), 84 (`79fd49b388d3…`) and EXAMPLE-ABOVE-IS-HEARD (`31bc8abf5349…`), one set, tree `69ceb41488c1` | **CONFIRMED: TAKE**, the whole set, once the lane's browser jobs are green on that tree. The owner's yes to all five is on record |
@@ -165,6 +166,17 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The question screen's set of eleven: TAKE; the first set of fifteen: NOT YET
+
+**The eleven. Covers:** branch `claude/lane-polish-fixes-question-screen` at `b880227a1`, `slice-patches/QUESTION-SCREEN-SET-OF-ELEVEN.patch`, sha256 `e5b1e6dcc4627f314a6473ff961a0cede4f4d6410bd3813f4f849d27d3919a47`, on main `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2`. My tree `801abf25f984`, the lane's.
+
+- Rows 13, 148, 229, 285, 295, 326, 356, 491, 557, the four function cards (O75) and z² in the Powers panel. Each was taken before, by me or audit three, and no app line differs.
+- With the four patches it leaves out put on top, the app's code is that of the set of fifteen, so nothing is lost or added between them.
+- Ledger 0 from main in one step; its tests with the order test 98 of 98.
+- **In a browser,** `assignmentChromeJourneys` whole, with both of CI's servers, at 1366 by 768, 1366 by 633 and phone sizes, outside addresses refused: 260 checks, all pass, exit 0.
+
+**The fifteen, first cut, `72f8933fe1d6…`:** 449 checks pass and one is red, "in Work View the comparison starts at the top of its column". ONE-SUBMIT-IN-WORK-VIEW hides a comparison's own Submit in Work View, and that check, which is on main now, looks for it. The lane had the edit for this in an older cut and left it out here. The same fault is in the single file as I confirmed it this afternoon, on condition that its browser cases were run; that word is withdrawn. The approved five (`69ceb41488c1`) do not hold that patch.
 
 ## ALL-contacts-and-follow-ups, third cut: CONFIRMED
 
