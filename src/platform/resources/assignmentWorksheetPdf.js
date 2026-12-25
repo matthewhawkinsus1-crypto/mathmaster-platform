@@ -7,7 +7,7 @@ import { stackDivisions } from '../../../functions/shared/stackDivisions.mjs';
 import { PRINT_OUTPUT_MODES, worksheetFileName } from './assignmentWorksheetPdfModel.js';
 import { graphsAcross, renderWorksheetVisual as drawVisual } from './assignmentWorksheetVisuals.js';
 import { breakLongWords, formulaPieces, pictureCodeAsWords, wordPieces } from './worksheetLongContent.js';
-import { answerLinePieces, worksInDecimals } from './answerLineWords.js';
+import { answerLinePieces, withDrawnRoots, worksInDecimals } from './answerLineWords.js';
 import { flowQuestionsOntoPages, fontsArrived, squeezedRoom, whereTheyAre } from './worksheetPageFlow.js';
 
 const PAGE_WIDTH = 816;
@@ -78,7 +78,7 @@ const renderWorksheetVisual = (visual) => shown(drawVisual(visual), NAMES[visual
 
 const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
   const line = el('div', { fontSize: `${size}px`, fontWeight: String(weight), lineHeight: '1.45', whiteSpace: 'pre-wrap' });
-  const text = pictureCodeAsWords(value);
+  const text = withDrawnRoots(pictureCodeAsWords(value));
   // Words that may take a page: in pieces, so that they can part between two.
   const long = text.length > LONG_TEXT;
   if (long) line.dataset.flowLead = '0';

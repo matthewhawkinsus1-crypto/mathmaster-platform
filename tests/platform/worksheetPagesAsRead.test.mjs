@@ -9,6 +9,7 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { buildAssignmentWorksheetModel, PRINT_OUTPUT_MODES } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
+import { typedRoots, withDrawnRoots } from '../../src/platform/resources/answerLineWords.js';
 import { answerKeyLines } from '../../src/platform/resources/assignmentAnswerKeyLines.js';
 import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
 import { openPrinter } from './helpers/printedPages.mjs';
@@ -281,6 +282,27 @@ test('an inequality typed with ">=" is printed with its sign', async () => {
   assert.match(given, /≥/);
   assert.match(given, /≤/);
   assert.doesNotMatch(given, /&gt;|&lt;/);
+});
+
+test('a root typed by its name is printed as a root, and no built-in sheet prints the name', async () => {
+  assert.equal(typedRoots('sqrt(x + 4) + 2 = x'), '\\sqrt{x + 4} + 2 = x');
+  assert.equal(typedRoots('2 nthRoot(x - 6, 4) - 3 = 1'), '2 \\sqrt[4]{x - 6} - 3 = 1');
+  assert.equal(typedRoots('cbrt(2(x + 1)) = sqrt(sqrt(x))'), '\\sqrt[3]{2(x + 1)} = \\sqrt{\\sqrt{x}}');
+  // LaTeX already, or not to be read: as it was.
+  ['\\sqrt{x}', '\\sqrt(x)', 'sqrt(x', 'nthRoot(x)', 'sqrt(x, 4)', '3(x + 1)'].forEach((formula) => assert.equal(typedRoots(formula), formula));
+
+  assert.equal(withDrawnRoots('Equation: $2 nthRoot(3x - 6, 5) + 4 = 10$'), 'Equation: $2 \\sqrt[5]{3x - 6} + 4 = 10$');
+  assert.equal(withDrawnRoots('$5 for cbrt(8) and $3, or cbrt(2)'), '$5 for cbrt(8) and $3, or cbrt(2)');
+
+  let read = 0;
+  for (const { name, model } of await everySheet()) {
+    for (const page of await print(model)) {
+      const text = words(page);
+      if (/Solving_Radical_Equations_Honors_Step_Algebra/.test(name) && /Equation:/.test(text)) read += 1;
+      assert.doesNotMatch(text, /sqrt|cbrt|nthRoot/i, name);
+    }
+  }
+  assert.ok(read >= 6, `${read} pages with an equation in the step lesson's three sheets`);
 });
 
 test('on all 171 sheets no question comes down to the line over the page\'s foot, wherever the foot stands', async () => {

@@ -85,3 +85,25 @@ export const answerLinePieces = (line, options) => {
   });
   return pieces;
 };
+
+const ROOTS = /(?<![\\A-Za-z])(sqrt|cbrt|nthRoot)\s*\(/;
+/** A formula whose roots are typed by name, as the step tools read them, with roots LaTeX draws: "nthRoot(x - 6, 4)" is \sqrt[4]{x - 6}. */
+export const typedRoots = (formula) => {
+  const found = ROOTS.exec(formula);
+  if (!found) return formula;
+  const start = found.index + found[0].length;
+  let depth = 1;
+  let comma = -1;
+  let end = start;
+  for (; end < formula.length; end += 1) {
+    if (formula[end] === '(') depth += 1;
+    else if (formula[end] === ')') { depth -= 1; if (!depth) break; }
+    else if (formula[end] === ',' && depth === 1) comma = end;
+  }
+  // Left as typed where it cannot be read: a bracket never closed, or an nthRoot that does not say which.
+  if (depth || (found[1] === 'nthRoot') !== (comma > 0)) return `${formula.slice(0, start)}${typedRoots(formula.slice(start))}`;
+  const index = { sqrt: '', cbrt: '[3]' }[found[1]] ?? `[${formula.slice(comma + 1, end).trim()}]`;
+  return `${formula.slice(0, found.index)}\\sqrt${index}{${typedRoots(formula.slice(start, comma > 0 ? comma : end))}}${typedRoots(formula.slice(end + 1))}`;
+};
+/** A line with the typed roots of its formulas drawn. Before it is divided: "$2 nthRoot(3x - 6, 5) + 4 = 10$" was taken for money. */
+export const withDrawnRoots = (line) => line.replace(/\$(?!\s)([^$]*[^$\s])\$/g, (whole, formula) => (ROOTS.test(formula) ? `$${typedRoots(formula)}$` : whole));

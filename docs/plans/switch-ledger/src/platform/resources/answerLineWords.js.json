@@ -1,3 +1,4 @@
 [
+{"key":"711bd6bbc8856757","at":"+88,22","box":"d","what":"Worksheet lane, patch 21: a root typed by its name in a formula prints as a root, as the screen draws it. Waits for the owner's yes. Test: worksheetPagesAsRead.test.mjs."},
 {"key":"a21f0e91cd44ca81","at":"+1,87 (added)","box":"d","what":"Worksheet lane, patch 9: the printed key in a reader's words, its figures named as on the sheet. Paper only. Test: answerLineWords.test.mjs."}
 ]
