@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On main `ec2d0ec5700a`:** NEW-VIEWS-SCHOOL-HEIGHTS, second cut `defc0d4e1638…`, tree `b97e65d9f73e` | **TAKE**, once the owner says yes (one question, below) and the lane's jobs are green. Its CI step `b47838eede86…` changes a workflow file: **TAKE**, with the integrator's word |
+| **On main:** chance failures, grader-fuzz-screen-applies-the-answer-form `6f25abf7efde…`, tests only, tree `94d861762ab7` | **TAKE.** It mends a false alarm and still goes red on a real disagreement |
 | **On main `ec2d0ec5700a`:** top twenty, ALL-contacts-and-follow-ups, second cut `d0a27522bdd8…`, tree `24bcb9e65426` | **CONFIRMED: TAKE**, once the lane's jobs are green on that tree. The only cut to use; replaces `c3a7d2238201` |
 | **On main:** survey lane, PATH-BANK-REGRESSION-TOLERANCE `535ffcd67190…`, and its records join `34180721fdf1…` | **TAKE**, once the lane's jobs are green; the owner's yes is O10. The join only if it shares a pull request with the labels. Replaces `050909196cae` |
 | **On main:** question screen, QUESTION-SCREEN-SET-OF-FIFTEEN `72f8933fe1d6…`, tree `ce5ba0015f40` | **CONFIRMED: every part is as taken.** My TAKE on the set follows its browser run, which is going now |
@@ -163,6 +165,43 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The new views on a short school Chromebook: TAKE, once the owner says yes
+
+**Covers:** branch `claude/lane-chromebook-heights-new-views` at `fa1c5e932`, `slice-patches/NEW-VIEWS-SCHOOL-HEIGHTS.patch`, sha256 `defc0d4e16385c91d3a4335d1171e40493d1e997a9e856e112bf87c693995849`, on main `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2`. My tree `b97e65d9f73e`, the lane's. The first cut, `3fb2eadf6b31`, is dead. With `NEW-VIEWS-SCHOOL-HEIGHTS-CI-STEP.patch`, sha256 `b47838eede86…`: tree `582731bbb421`, the lane's.
+
+- **In a browser, 1366 wide and 768, 681, 633, 600 and 560 tall,** outside addresses refused, made-up school, new student view and new teacher view. The lane's five journeys: 30 checks, all pass. **The same checks with main's own code: 18 red,** in the four places the patch mends. The fifth, the box a student types in, is green on both, as it should be: it guards against the repair the lane withdrew.
+- **My own:** Tab and Shift+Tab through two other questions (a second question of the Systems lesson, and one of another lesson) at all five heights: every stop in sight.
+- **Read whole.** The calculator now keeps below the name bar however it is moved, and where there is no name bar it goes where it always could. Its keys get shorter only in windows 501 to 640 tall, never under 32 pixels; phones keep their own sizes. The Path Simulator's panel scrolls by itself only in the new teacher view. The Print window keeps its title and buttons and scrolls the choices; the classic view gets this too, since it is one window. No words change, no marking, no server code.
+- Ledger 0. 679 platform tests in the files that read what it changes, 0 fail.
+- The CI step only adds this check to a job that already runs that harness, and names the file in the list of areas.
+
+**For the owner:** "On a short Chromebook screen, may the calculator stay below the name bar with slightly shorter keys, so that its last row shows whole, and may the Print window and the Path Simulator's controls scroll, so that every button can be reached?" I would say yes.
+
+**Seen, not a fault of the patch:** at 560 the open calculator covers most of the Submit button. It does today as well, and it can be moved.
+
+Not run: the lane's fifteen CI jobs, first load (the lane says 0, 0, 0), larger text sizes. With larger text the calculator may scroll again at 560, as it does today.
+
+## The nightly grader check: TAKE
+
+**Covers:** branch `claude/lane-chance-failures` at `1758525cd`, `slice-patches/grader-fuzz-screen-applies-the-answer-form.patch`, sha256 `6f25abf7efdec35ac83a17e0c1f40529dd3606b0008d52ce96327747ba73da01`, on main `bbd2fce5a9fd`. My tree `94d861762ab7`, the lane's; it applies on `ec2d0ec5700a`. Ledger 0. Tests only.
+
+**What was wrong, and it was the check.** The nightly run compares what the screen says with what the server says. Its model of the screen left out the rule for a box that asks for a form, a fraction for example. So it called "0.3" right for a box that wants a fraction, which no student's screen does, and reported a disagreement that nobody could meet.
+
+**It uses the screen's own rule.** It imports `withAnswerFormsApplied` and `loadAnswerForms` from `src/platform/interaction/useAnswerFormRules.js`, the same file and function the answer screen uses. No answer is added to a list of known findings, and nothing is skipped.
+
+| Run, 20,000 cases, typed boxes | Result |
+| --- | --- |
+| Main's check, seed 2026-12-23 | red, one false alarm |
+| Patched, seeds 2026-12-22 to 2026-12-25 and one of my own | green, 0 findings |
+| Patched, with the **server** made to forget the form | **red**: the server says right, the screen says wrong |
+| Patched, with the **server** made to refuse right fractions in a fraction box | **red**, three findings, the key itself among them |
+
+The new test also goes red with the first of those two faults. The other eleven tests in its file pass as before.
+
+**What it cannot see:** a fault in the form rule itself, because the screen and the server share that one file. That was so before, and the rule has its own tests.
+
+**Verdict: TAKE.** Not run: the other targets of the nightly run, which the patch does not touch.
 
 ## ALL-contacts-and-follow-ups, second cut: CONFIRMED
 
