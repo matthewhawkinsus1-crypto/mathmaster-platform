@@ -90,6 +90,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Its emulator suites are clean too: **final**. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
+| Grades 6 to 8, recut on main `6542e0864`: GRADES-6-8-1, 2, 3, 5, 6, 7, 8 | **TAKE**, all seven (keys, bank and server). If it lands beside the place 7 series, the second to land owes the join below |
 | Place 7 as one series of nine, on `3ddc815015ae` (#1013): patches 1, 2, 7, 8, 9 | 1 (`18e776c7d619…`): **TAKE WITH CHANGES**, two lines in two browser scripts. 2, 7, 8, 9: **TAKE** |
 | Place 7, third part, on main `ec2d0ec5700a`: BLANK-ATTEMPTS-COUNT `659c7c9a2fa4…` and TEST-BLANK-IS-UNANSWERED `7842505fe682…` | **TAKE**, both, switch off. The lane reports the owner's yes (Q529). Running the count on real data and turning the switch on are two more yeses |
 | Place 7, second part, on main `bbd2fce5a9fd`. **A:** the eight small-values patches and their two follow-ups. **B:** BLANK-SUBMIT `7afba651e75f…`, GREYED-SUBMIT `14ba8be29d31…` | **TAKE**, both. The lane reports the owner's yes (Q522 to Q524). Functions with or before Hosting |
@@ -1306,6 +1307,26 @@ It mends the fault it is for: `-f(x)` is wrong for `f(-x)`, and `4f(x)` for `f(4
 - **4** is a new file. Apart from one ledger record, every line is the third cut's. Ledger 0 from main, lint 0, 1,201 of 1,201 grading tests pass.
 - **4 and 5 on one key:** 25,000 random keys with fractions, each letter in either case, seven answers each, checked by putting in numbers. No unequal answer became right. For `A/a+1`, `a/A+1` is wrong and `1+\frac{A}{a}` right, in lessons and in My Math Path. The few equal answers lost (229 of about 90,000) swap the case inside a fraction that cancels to 1. Not owed.
 - **Not run by me:** the full suite on either, the build, the emulator. My clean full run on 4 was on its third cut, without 5.
+
+## Grades 6 to 8, recut on main `6542e0864` (25 December): TAKE, all seven
+
+Patches 1 `3ee36f27c280…`, 2 `42710ac1d540…`, 3 `a65d5acb25dc…`, 5 `bf0ec32511e6…`, 6 `389a752144a5…`, 7 `024271ce325a…`, 8 `c38ea3eea1fd…`. End tree `6d63752b1b67`, as stated. Ledger 0 from main after every patch.
+
+**What changed since the cuts I took**
+- **Bank (patch 1):** 25 questions, 17 new and 8 rewritten, 3,337 to 3,354. No question of main's is lost. 24 are the ones I audited. `tank-story` is the 25th: the question I audited as `table-check`, under its own name, so main's `table-check` stays. 1,050 right answers in seven forms all taken; 1,800 wrong ones all refused.
+- **Drafts:** the 60 money questions are the same. In the others only version numbers changed, and `trend-predict` is out. Every draft that replaces a question is exactly one version above main's. Main has reworded 27 of the replaced questions; none of them has a picture, so no draft takes one away.
+- **Code:** the data display, the pictures and their drawing are the same files. The two test-helper joins and `vite.config.js` keep both sides.
+- **Tests:** no check lost. Three of main's test names changed because they hold a count (3,337 twice, 1,161); the new counts are as strict. The planted fault on `trend-predict` is replaced by one on a moved median.
+- **The nine ledger descriptions that now read Q29:** fine as they are.
+
+**Ran on the end tree:** 2,765 of 2,765 nearby tests; Path emulator 22 of 22; lint 0; build; first load student 665,450, teacher 781,918 bytes. Faults: 4 of 4 red (a swapped rate, a draft at main's version, a wrong money key, the display switch ignored). **Not run by me:** the full suite, `polish-screens`, the screens by eye. A person still has to check the money facts.
+
+**Join with the place 7 series (nine patches). The second to land owes three things:**
+1. `functions/shared/serverGrading/tools/intervalNumberLine.mjs`: keep both sides. `bindToolGrader` comes from `toolGraderBinding.mjs`; the two place-a-point imports stay.
+2. `src/tools/intervalNumberLine/PlacePointLine.jsx:179` draws its own Submit. It must use `<SubmitText>Check</SubmitText>`, as the number line does. Without it `blankSubmitSpendsNoTry.test.mjs` goes red ("without the shared closing"). I tried this change on the joined tree: green.
+3. The Path release manifest and its generated copy are built again, not merged, and so are the ledger records.
+
+The rule for an empty answer already reads Place a Point's work: no points is empty, one point is an answer, at 0 too.
 
 ## Place 7 as one series of nine, on `3ddc815015ae` (25 December)
 
