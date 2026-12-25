@@ -4,6 +4,24 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 25 Dec 18:33 UTC: Safari lane's six on the new base `3ddc815015ae` (#1013's head): all TAKE
+
+`claude/lane-safari-firefox-new-views` at `a3d8476f4efe`, `slice-patches/on-1013/`; the six together `a76dcb98a92a`. These replace every earlier hash of the lane.
+
+| | sha256 | Tree alone | Against what I read |
+| --- | --- | --- | --- |
+| SAFARI-ROW-PRESS | `301f8dabe6fd` | `7dc4069188af` | the same file |
+| IPHONE-BOX-ZOOM | `ce50b362aa92` | `bb08d23e923a` | record only: same code, tests, note, keys, boxes, reasons |
+| TEACHER-RAIL-SCROLLS; after the zoom | `934b743737b1`; `b1bf03565b5f` | `6676e5562018` | record only, both forms |
+| ATTENDANCE-NO-DAY-TO-COME | `9179a1b2cc54` | `b8276f55afcb` | the same file |
+| SAFARI-KEEPS-THE-DOWNLOAD | `39133cec7397` | `7a81fb9cf69e` | one more screen, below |
+| SAFARI-DRAG-SELECTS-NO-WORDS | `3839cb28d70d` | `75885162629e` | two more components, below |
+
+- **Download:** `SupportEvidenceReportView.jsx` keeps its file's address 40 seconds too. Its test's exception list is one name shorter. `PastedRosterDialog.jsx` is still left out, and named, because #885 holds it.
+- **Drag:** the cancellation board of step-by-step algebra and the My Math Path wheel get Safari's word as well. The board holds only buttons, no box to type in, so nothing there stops taking typing. The exception list is gone, so the test now asks it of every component.
+
+**Ran:** ledger from the base 0 for each and over the six; order test, own tests and those that name the three added files, 954 of 954. **Not run by me:** any browser on this base, `polish-screens`, any full suite. **Owed by the lane:** its 15 browser jobs, `polish-screens` among them, and its near tests.
+
 ### 25 Dec 18:26 UTC: row 167's five, the jobs are in; a new cut is owed
 
 - **By the lane's word, on `22d5d217f3b9`:** browser jobs asked 10, ran 10, passed 10, `polish-screens` among them. Nothing was owed on that tree after this.
