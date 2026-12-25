@@ -1,15 +1,16 @@
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
-index a27a96adf..5d3646bcb 100644
+index a27a96adf..66d168d14 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
-@@ -1,4 +1,5 @@
+@@ -1,4 +1,6 @@
  [
++{"key":"7b9a1814e0af6c96","at":"+56,4","box":"b","what":"Changed by 05-J-strip-status-whole, inside what is boxed as slice 5's new file of the new student view's question frame: in full screen a long status takes a second line, with the due time at its left and \"Exit full screen\" at its right, in the window. NEW_STUDENT_VIEW is false: it is not in the build. tests/browser/newStudentViewQuestion.mjs, a long status in full screen."},
 +{"key":"98de1a4a8111f46c","at":"+28","box":"b","what":"Changed by 05-J-strip-status-whole, inside what is boxed as slice 5's new file of the new student view's question frame: the strip's status label is never squeezed under its own words (larger text read \"Warm-Up o…\"). NEW_STUDENT_VIEW is false: it is not in the build. tests/browser/newStudentViewQuestion.mjs, larger text is larger once."},
  {"key":"a2a42966801f91ca","at":"+1,236 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
  {"key":"bb0db827c9736c5d","at":"+188,0","box":"b","what":"Changed by 05-G-larger-text-once, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
  {"key":"eab923852aece405","at":"+115,0","box":"b","what":"Changed by 05-G-larger-text-once, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
 diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
-index 2cbcf990c..0489a3b5f 100644
+index 2cbcf990c..8ba868c16 100644
 --- a/src/components/student/next/studentQuestion.css
 +++ b/src/components/student/next/studentQuestion.css
 @@ -25,7 +25,7 @@
@@ -21,11 +22,22 @@ index 2cbcf990c..0489a3b5f 100644
  html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-assignment-status-panel { display: grid; max-height: 60dvh; overflow-y: auto; }
  /* Where the frame's own bars are not drawn, Log Out is in the strip's More (a phone, a short window, full screen). */
  .sv-q-account { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+@@ -53,6 +53,10 @@ html[data-question-layout='columns'] .mathmaster-assignment-screen { padding: 12
+ html[data-question-layout='columns'] .mathmaster-assignment-shell { max-width: none !important; }
+ html[data-question-layout='columns'] .mathmaster-assignment-unified-nav { margin-bottom: 12px; }
+ html[data-question-layout='columns'] .mathmaster-assignment-unified-top { justify-content: flex-start; }
++/* In full screen this is the only row: a long status takes a second line, and "Exit full screen" stays in the window, at the right. */
++html[data-question-full][data-question-layout='columns'] .mathmaster-assignment-unified-top { flex-wrap: wrap; row-gap: 4px; }
++html[data-question-full][data-question-layout='columns'] .sv-q-full--strip { margin-left: auto; }
++html[data-question-full][data-question-layout='columns'] .mathmaster-assignment-unified-top > .sv-q-due { margin-left: 0; }
+ html[data-question-layout='columns'] .mathmaster-section-tabs { justify-content: flex-start; }
+ html[data-question-layout='columns'] :is(.mathmaster-section-tab, .mathmaster-overview-button, .mathmaster-question-number, .mathmaster-unified-question-controls button, .mathmaster-unified-question-controls select) { min-height: 40px; }
+ html[data-question-layout='columns'] .mathmaster-question-stage { min-height: 0 !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; }
 diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
-index cfb2fbdaa..260ca2523 100644
+index cfb2fbdaa..8a585b579 100644
 --- a/tests/browser/newStudentViewQuestion.mjs
 +++ b/tests/browser/newStudentViewQuestion.mjs
-@@ -781,6 +781,24 @@ const frame = () => [
+@@ -781,6 +781,42 @@ const frame = () => [
        await close();
      }));
    }],
@@ -45,6 +57,24 @@ index cfb2fbdaa..260ca2523 100644
 +      }));
 +      check(Math.abs(large.size / plain.size - 1.2) < 0.02, `frame: on ${name}, larger text makes a tool's button 1.2 times the size`, JSON.stringify([plain.size, large.size]));
 +      check(large.words && large.cut <= 1 && plain.cut <= 1, `frame: on ${name}, the strip's status is whole`, JSON.stringify([plain, large]));
++    }));
++  }],
++  ['frame: a long status in full screen', async () => {
++    // The longest real one, a reopened lesson's (myTeamsGrades.js, describeReopenedWork), written into the chip.
++    await Promise.all([[1366, '910005'], [1200, '910005'], [1200, '910004']].map(async ([width, student]) => {
++      const { page, close } = await openQuestion('classwork/1', { device: { viewport: { width, height: 768 } }, student });
++      await page.locator('[data-question-full-screen="off"]').filter({ visible: true }).first().click();
++      await page.locator('html[data-question-full]').waitFor({ state: 'attached', timeout: 10_000 });
++      const seen = await page.evaluate(() => {
++        const way = () => [...document.querySelectorAll('[data-question-full-screen="on"]')].find((entry) => entry.checkVisibility()).getBoundingClientRect();
++        const before = way().right;
++        const chip = document.querySelector('.mathmaster-assignment-status-chip');
++        chip.textContent = 'Reopened: earn up to 85 until Fri, Jan 16, 11:59 PM +1';
++        const out = way();
++        return { before, cut: chip.scrollWidth - chip.clientWidth, chip: chip.getBoundingClientRect().right, right: out.right, window: window.innerWidth };
++      });
++      check(seen.cut <= 1 && seen.chip <= seen.window && seen.right <= seen.window && Math.abs(seen.right - seen.before) <= 1, `frame: in full screen ${width} wide, ${student === '910005' ? 'larger text, ' : ''}a long status is whole and "Exit full screen" stays at the right, in the window`, JSON.stringify(seen));
++      await close();
 +    }));
 +  }],
    ['frame: Hide task beside an open calculator', async () => {
