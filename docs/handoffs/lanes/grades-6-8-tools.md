@@ -6,7 +6,7 @@ The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; de
 
 ## Where each piece stands
 
-**Recut on 25 December** on `main` `6542e0864`: patches 1, 2, 3, 5, 6, 7 and 8, in that order. Audits eight and ten took the first cut and are checking what changed. Patch 1 needs only the owner's yes (Q29). The rest stay off or inactive. Patch 8 also needs a person's check of its facts before any question is switched on.
+**Recut on 25 December** on `main` `6542e0864`: patches 1, 2, 3, 5, 6, 7 and 8, in that order. Audit eight takes all seven recut patches; audit ten is checking what changed. Patch 1 needs only the owner's yes (Q29). The rest stay off or inactive. Patch 8 also needs a person's check of its facts before any question is switched on.
 
 | | Piece | State | Patch and note |
 |---|---|---|---|
@@ -63,6 +63,15 @@ All six are on `main`: the first five by #944, `delete-sees-moved-students` by #
 ## How to turn on data displays or place a point
 
 The two are separate. Do one or both. I tried these steps in a scratch copy with both on: every question graded right, and only the pinned tests in step 5 failed.
+
+**First, from audit eight (25 December).** Give two drafts their own id, as new questions, so `main`'s question stays beside each:
+
+- 6.2C `ordered-three` (patch 3): `main`'s is now the only ordering question in 6.2C.
+- 8.2A `rational-decimal` (patch 7): `main`'s asks why the number is rational; the draft only asks for a region.
+
+Suggested, not owed: let the two 7.6G ratio drafts, `part-to-part` (patch 2) and `circle-part-to-part` (patch 5), accept an equal ratio such as 6:8, as `main`'s bar graph question now does.
+
+Then:
 
 1. Flip the switch: `PATH_DATA_DISPLAYS` in `functions/shared/dataDisplaySwitch.mjs`, or `PLACE_A_POINT` in `functions/shared/placePointSwitch.mjs`.
 2. Move the drafts into the bank. Each question in `drafts/data-displays/`, `drafts/drawn-pictures/`, `drafts/pictures/` or `drafts/place-a-point/` replaces the question with the same id, or is added if there is none. Do it in three places: `drafts/grade*.json`, `seed/pathQuestionBank/` and `functions/seeds/pathQuestionBank/`. The version numbers are already raised.
