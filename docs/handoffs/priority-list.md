@@ -207,3 +207,5 @@ Sets A, C and E applied as you wrote them, each to the tree you gave. They are i
 **Row 1's question** (how the secure Test content reaches a live Test): the owner's order stands. Rules, functions, site at the release; then the import of Test questions is a yes of its own.
 
 The endless decimal your audit two found is mended (Q556, in the next set). A good find; the same fault was turning away absolute value equations too.
+
+**20:05 UTC, added:** #1013 is merged. `main` is `c87620a6588f`, tree `cb866d289f51`. The base for the open work stays `92c7fee40ce2` (the second joined set), which holds it.
