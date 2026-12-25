@@ -12,12 +12,21 @@
 | B, `VERDICT-IN-SIGHT-ON-A-PHONE`, unchanged | `185975bf8859f507db1720bf8a6db9e20f1dc683e265a6485d605c1d0bdf2655` | `38d0fdcad667` | Q347, Q356 item 6 |
 | `BELL-SCHEDULE-PHONE-ON-bbd2fce5a` | `bf81076676f3199b35bd2fb7bd7244af9884724587e2db15e6346cefb4974761` | `a94c69640a7e` | Q347 |
 | **The set: A, B, Bell Schedule** | | **`69f24fe557d8007c153d8e2756e9d56b1259322f`** | |
-| L, `VERDICT-IN-THE-LAST-TRY-LINE-ON-bbd2fce5a-AFTER-A` | `feba3ac3464ce92016a8a068ff8223a6bd7a664d334e2ad07c1e7f7a57427fd7` | with A `5966dd64221e`; after the set `ee8170640005` | OWNER-GATED, O21 |
-| C, `VERDICT-IN-SIGHT-ON-A-LAPTOP-ON-bbd2fce5a-AFTER-A` | `2817b7868fdbe2f7a09585d6bddcbaaa7680f169e677825da7cfa7fdfb487dd6` | with A `f98d2b2fc4b1` | the other answer to O21 |
-| Bar, `BAR-CLEAR-OF-THE-LAST-TRY-LINE`; `-AFTER-B`, both unchanged | `e8004ab9cb40`; `039301c24a2d` | alone `eb0f3f90076a`; after the set and L `22d5d217f3b9` | OWNER-GATED, O20 |
+| L, `VERDICT-IN-THE-LAST-TRY-LINE-ON-bbd2fce5a-AFTER-A` | `feba3ac3464ce92016a8a068ff8223a6bd7a664d334e2ad07c1e7f7a57427fd7` | with A `5966dd64221e`; after the set `ee8170640005` | yes, O21 |
+| C, `VERDICT-IN-SIGHT-ON-A-LAPTOP-ON-bbd2fce5a-AFTER-A` | `2817b7868fdbe2f7a09585d6bddcbaaa7680f169e677825da7cfa7fdfb487dd6` | with A `f98d2b2fc4b1` | not chosen: dropped |
+| Bar, `BAR-CLEAR-OF-THE-LAST-TRY-LINE`; `-AFTER-B`, both unchanged | `e8004ab9cb40`; `039301c24a2d` | alone `eb0f3f90076a`; after the set and L `22d5d217f3b9` | yes, O20 |
 | `ACTION-CENTER-PHONE-ROWS-AFTER-GROUP-4`, unchanged | `c74ca7383ddc` | `92762d51737f` | Q347. It applies now: landing file 04 is on main. **The new teacher view does not draw this screen,** so by the work order nothing more is run for it |
 
 `FOUR-JOINED` and the strip that goes after it are the squeeze lane's, not this lane's. `VERDICT-IN-THE-STRIP` here is row 476's option B, which the owner did not choose.
+
+**The set to land is five** (25 December): the owner said yes to O20 (the bar patch, 16:00 UTC, group 4) and to O21 as L, not C (16:06 UTC), as the lanes lead's board records. Order: A, B, Bell Schedule, L, then the bar patch as `-AFTER-B`. C is dropped. **L is not to land without the bar patch** (below).
+
+| Main | End tree of the five | What ran there |
+| --- | --- | --- |
+| `bbd2fce5a9fd` | `22d5d217f3b914a6237b411f063e5d198179e939` | Ledger 0 in one step; own tests and `switchLedger` 68 of 68; first load 0, 0, 0 bytes by content. **Browser jobs, 10 of 10 pass:** `polish-screens`, `submit-and-finish`, `student`, `student-teaching`, `pass3-student-journeys`, `teacher-new-view`, `student-runtime-2`, `pass3-student-screens`, `pass3-student-screens-2`, `keyboard-and-names`. The student polish audit: TAKE |
+| `6542e086487e` (#1006, #1007) | `3eba075b5a5fa5fe06ddc8fd7dc3a425bc3f6285` | The same files, same sha256. Ledger 0 in one step; 68 of 68. `polish-screens`, `submit-and-finish` and `keyboard-and-names` started 18:26 UTC |
+
+The Bell Schedule after "Use B Day Today" and "Clear Today Override", on a phone in both teacher views: the chosen day follows, the cards stay cards, nothing scrolls sideways.
 
 **My own checks, rig `308fa23a5`, no alarm:**
 
