@@ -17,11 +17,11 @@ By the lanes lead's order this is the base until #1013 merges. **Six patches, in
 
 In 1 and 4 only the ledger record of `QuestionEngine.jsx` moved. L is not to land without the bar patch.
 
-**The new one.** In the new student view, "Classwork, Question 3 of 4" ran under the Previous button on a question: from 769 to 912 wide, and to 1024 for a student with larger text. Now the words are whole. On a tablet they read "Classwork" and "Q3 of 4", as on a phone; a screen reader is still told "Question 3 of 4". Its check sits in `newStudentViewBarText.mjs`, which CI runs: 22 red without the change, none with it. Two other lanes' patches write the same ledger record (`studentNext.css.json`): walk patch 8 and `NEW-VIEWS-SCHOOL-HEIGHTS`. Whoever joins the set joins those rows.
+**The new one.** In the new student view, "Classwork, Question 3 of 4" ran under the Previous button on a question: from 769 to 912 wide, and to 1024 for a student with larger text. Now the words are whole. On a tablet they read "Classwork" and "Q3 of 4", as on a phone; a screen reader is still told "Question 3 of 4". Its check sits in `newStudentViewBarText.mjs`, which CI runs. **My first runs of it (18:28 to 18:45 UTC) do not count:** the rig had not ended in "proved" on this base, and I missed it. The sealed network held and no page asked for anything outside. The rig has the audited cure now, and the check is being run again, with and without the change. Two other lanes' patches write the same ledger record (`studentNext.css.json`): walk patch 8 and `NEW-VIEWS-SCHOOL-HEIGHTS`. Whoever joins the set joins those rows.
 
 ![Where a student is, before and after](polish-row-167/where-on-a-question.jpg)
 
-**Running on `e0787f437bfe` since 18:50 UTC:** first load, my own checks in both student views, and ten browser jobs with `polish-screens`.
+**First load of the six** against the base: 0, 0, 0 bytes; no file's content changed. **Running on `e0787f437bfe` since 18:55 UTC,** rig `308fa23a5` with `RIG-MADE-UP-ADMINISTRATOR`: my own checks in both student views, then ten browser jobs with `polish-screens`.
 
 ## The cuts for main `bbd2fce5a9fd` (tree `6af0a9685736`, 25 December, the work order of 15:35 UTC)
 
