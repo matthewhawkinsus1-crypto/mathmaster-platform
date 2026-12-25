@@ -30,6 +30,17 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Two accessibility patches cut again for main `d2dd8fd1da66`: TAKE both
+
+`claude/lane-accessibility-fixes` at `5b96b62412aa`, `slice-patches/after-group-3/`, on groups 2 and 3 as cut there (tree `abac1df446a6`, which I get too; audit eight reads those two groups).
+
+| Patch | sha256 | Tree after it | Verdict |
+| --- | --- | --- | --- |
+| `A11Y-W-ASSIGN-FROM-LIBRARY` | `68d6505c2f75` | `50da826d810c` | **TAKE.** Only blob names differ from `5d256f4012ef` |
+| `A11Y-GROUP-1-FIX-NEW-VIEW-SCREENS` | `3484fbed2c6c` | `ec6839da7693` | **TAKE.** Every added and removed line outside the ledger is as in `d6b134733968`; the join in `TeacherWorkspace.jsx` keeps main's `teacherClassControls` |
+
+**Owed:** nothing. **Ran:** the ledger from main exits 0 after each of the four; 812 tests that read `TeacherWorkspace.jsx` or that the two patches change; no test name or workflow job lost. **Not run:** browser checks and the full suite; the lane is running its own.
+
 ## Holding Enter on an attendance button, for #995, `2df652e0e404`: TAKE
 
 One commit on #995's head `502724be6c69`; tree after it `9b1c61229f94`. It mends a fault of set A, which I took without seeing it: the attendance buttons kept the keyboard while a mark saved, so a held Enter saved a new record after every save.
