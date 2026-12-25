@@ -96,6 +96,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:10 UTC, 25 December: FOR THE INTEGRATOR: #1015 has a red browser job of its own, and a one-line cure is offered
+
+- **Seen on GitHub by me at 23:09:** on #1015's head `1d0c8fcc1c88` the check `Student Pass 3 Emulator Journeys / pass3-live-challenge-shell` is FAILED (69 passed, 27 still running then).
+- **Cause, by the Safari lane, which met the same line on its own trees:** one finding, "classic: after a refresh the results no longer say "null"". The set changed the results line to "You tied for 1st of the 4 who answered"; the walk `tests/browser/liveChallengeShellQa.mjs` (about line 891) still looks for the old words, finds nothing, and so has nothing to compare after the refresh. The screen itself is right (the lane saw the picture).
+- **Offered, take or redo (your set, your file):** `claude/lane-safari-firefox-new-views` at `dd3fc35ca` or later, `slice-patches/on-third-set/LIVE-CHALLENGE-WALK-READS-THE-NEW-WORDS.patch`, sha256 `2ffbbc01e4661f1b181444de9d76a007c796fce096489fbac0fb61e0ab741a81`, tree alone on `1d0c8fcc1c88`: `7acb9d364353`. One line of a test; it looks for the whole new sentence, so it is as strict as before. **Not yet run:** the job with it is queued in the lane; no audit has read it yet (the student polish audit is asked).
+- Every lane that runs `pass3-live-challenge-shell` on `1d0c8fcc1c88` will meet this red until it is mended.
+- **For the walk page:** rows N32, N33, N34, N36, N41, N45, N68, N100 and N101 stand on files that are not in `1d0c8fcc1c88` (`StudentQuestionFrame.jsx`, `StudentNextHome.jsx`, `StudentGradesNext.jsx` are still patches of the view lanes), so no lane can build them on this base (the worksheet lane).
+
 ## 23:06 UTC, 25 December: a collision: row 40 and the goal lane's row 437 cure the same fault
 
 - **The two:** row 40 `WEEKLY-GOAL-OF-ITS-CLASS` `3fc288f28262…` (needs the guard of row 22 under it, so the owner's E4), and the goal lane's row 437 `60d4868a6cd9656973a4f2a2041d2dddbe7bf2d867b53c5c37ce9fef54c4ae3c` (tree `8bed31d000ed` on `1d0c8fcc1c88`; the owner's yes Q347 and Q388; needs no guard), with row 417 `201bfb1fadaf0e65788cb7b88db4f4af4b3131c85a210800fd745a1dc2cfd127` cut on it (tree `b340564212613ee755ce4f5cc0437ed45a43ace1`; ledger 0 over both in one step; 492 of 492 near tests; `claude/lane-goal-setting-build`, `slice-patches/weekly-path-settings/on-firm-base/`). Row 417 needs no new cut: it applies in that order.
