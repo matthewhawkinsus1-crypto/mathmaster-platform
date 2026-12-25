@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| pr-998/no-class-to-choose, the fix for #998's red polish-screens check (teacher view lane) | `d2bfc3522c90e3fd…` | #998's head `f2bbfc0f01d0` (tree `ea033bbf3670`, Home 04 as I took it) | `e12a8e9d95f5` (matches) | **TAKE.** A real fault in Home 01, which I missed: it asked a teacher with no class to choose one. The fix says nothing when there is no class to choose, in both views. The journey passes with it (6 of 6) and has 4 findings without it. Ledger from main 0, lint 0. Home 05 to 08 apply unchanged on top, ending `b2094b5a4e67`. Test names removed: 0 (hundred-and-first round) |
 | ROWS-663-664 and TEST-IN-CLASS-TILES for main `2c5031b6bc70`, the row moved (screens lane, at `eb03e4353af4`) | `0acd1e11ab19…`, `7ddcff9fab3b…` | the eighth tree, `752423cdcff9` | `ce44c73464d9`, then `c0005b0172b5` (both match; the end tree is the one I matched before) | **TAKE; all ten now.** The CI-drivers test is 107 pass, 0 fail after nine and 108, 0 after ten. Ledger 0 each and over the first nine. The other eight files are unchanged. Replaces `ab3217921bc5` and `c84db499a7b7` |
 | Teacher Home 09-one-ledger-record, so 01 to 08 go in as one pull request (teacher view lane) | `d75b814551bcedbe…` | Home 08 on main `2c5031b6bc70` | `7530f9fa03d3` (matches) | **TAKE.** One ledger file, no program line: two records become one that says both. Measured from main over all nine the ledger exits 0; without it, 1 (one hunk with no record). Lint 0 |
 | Screens lane's ten for main `2c5031b6bc70` (tree `a1bfe0eb6799`), `slice-patches/after-997/` at `6a64e88d3`, new order | as the lane's README; four recut: `366f2f101755…` (row 459), `66bed292a4c7…` (question bench), `ab3217921bc5…` (rows 663/664), `c84db499a7b7…` (Test tiles) | main `2c5031b6bc70` | all ten match the README, ending `d93cc15ec228` after nine and `c0005b0172b5` after ten | **Eight TAKE as they stood. ROWS-663-664: NOT YET, one line.** Its recut adds the Test-tiles walk's row to `pass3BrowserDriversInCi.test.mjs`, but that walk's CI step arrives only with Test tiles, which lands later as its own pull request. After the first nine that test is red (107 pass, 1 fail). Move the row to the Test tiles patch. No program line differs from the cuts I read (hundredth round) |
@@ -6758,6 +6759,45 @@ Lane at `eb03e4353af4`. Rows 663/664 `0acd1e11ab19…` on the eighth tree gives 
 the first nine. `pass3BrowserDriversInCi.test.mjs`: after nine, 107 pass and 0 fail; after ten, 108 and 0.
 The other eight files are the same by checksum. **All ten TAKE on main `2c5031b6bc70`,** with the owner's
 yes where named before.
+
+## Hundred-and-first round, 25 December: the fix for pull request #998
+
+Pull request #998 (Home 01 to 04) has head `f2bbfc0f01d0`, tree `ea033bbf3670`: Home 04 on main, as I
+confirmed it. Its polish-screens check is red. The lane's fix, `d2bfc3522c90e3fd…`, on that head gives
+`e12a8e9d95f5`, as stated. Ledger from main 0, lint 0.
+
+### The two faults
+
+1. **In the product, from Home 01.** Its new line, "This week's learning path is checked once you choose a
+   class.", was also shown to a teacher who has no class to choose. An older fix had taken that request away
+   for such a teacher; Home 01 brought it back in new words. **I took Home 01 without seeing this.** The
+   journey that guards it was not among those I ran, and two of its three checks looked for "Choose a class"
+   with a capital C, which the new sentence does not have.
+2. **In the journey.** It looked for the old sentence, which Home 01 replaces by the owner's Q349 and Q491.
+
+### The fix
+
+`weeklyPathLine` takes `hasClasses` and returns nothing when it is false; the workspace passes
+`classes.length > 0`. Both views read the line from the workspace. The journey now reads the approved
+sentence and ignores letter case; one unit check is added.
+
+| | Platform, 218 tests in 15 files | The journey, on my harness |
+| --- | --- | --- |
+| The fix | 218 of 218 | 6 of 6, twice |
+| #998's own program files | | 4 findings |
+| The rule removed | red, 1 | |
+| The workspace not passing the fact | green | 4 findings |
+
+### What follows it
+
+Home 05 to 08, the files I took, apply unchanged on top and end at `b2094b5a4e67`, as stated. The ledger for
+those four measured from the fixed #998 is 0. Measured from main in one step it is 1 without file 09 and 0
+with it (ending `67e5c1086199`), as before.
+
+**TAKE.** Test names removed: 0.
+
+**Not checked:** the rest of the polish-screens job, which the lane is running on both trees; first-load
+bytes (two short program lines); a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
