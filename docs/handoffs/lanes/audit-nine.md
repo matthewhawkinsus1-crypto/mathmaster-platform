@@ -72,6 +72,10 @@ One commit on #995's head `95a8dae798bf`; tree after it `1a21e25d386c`. Tests an
 
 **A note, not owed:** if the list of published practice cannot be read (a dropped connection), every card says "Practice for this skill is being prepared. Your teacher can see when it is ready." Before set A the press gave an answer just as wrong. The next visit reads the list again.
 
+## A teacher's lesson and another teacher's class: a fourth patch on those three, `c10534cd5c2f`, TAKE WITH TWO SMALL CHANGES
+
+On main `bbd2fce5a9fd` with the three below; tree after it `b7d43a51bfc6`. One style and two ledger records are owed. It waits for the owner's yes to new words. The detail is with the lane by message.
+
 ## A teacher's lesson and another teacher's class: a third patch on those two, `f39481f65022`, TAKE
 
 Tree after all three `44c6d926546a`. Two of the three changes owed below are made and hold. The third waits for the owner's answer; the detail is by message.
@@ -82,7 +86,7 @@ From the last-three-switches lane, on tree `62ee00308b54`; tree after both `e5c3
 
 ## A teacher's lesson and another teacher's class: five commits, TAKE
 
-**On main `bbd2fce5a9fd`:** the five apply unchanged, end tree `29aa7e16994d`. **Owed before they land:** the switch ledger, measured from main over all five in one step, exits 1 (6 hunks with no box, 28 records gone). Measured one commit at a time, as I did before, it exits 0. The TAKE of the code stands; the records are the lane's to mend. A sixth patch, `38c391fe386d` (tree `ddf48778ef01`, ledger files only), makes the one-step check exit 0: **TAKE WITH ONE CHANGE.** Its six records must be box (a) with the owner's decision numbers, as 18 of the records they replace were. The three patches of the two entries above this one also apply unchanged, end tree `d73bdcb8bb94`, and that ledger exits 0 in one step.
+**On main `bbd2fce5a9fd`:** the five apply unchanged, end tree `29aa7e16994d`. **Found there:** the switch ledger, measured from main over all five in one step, exits 1 (6 hunks with no box, 28 records gone). Measured one commit at a time, as I did before, it exits 0. The TAKE of the code stands; the records are the lane's to mend. A sixth patch, `18c4f97aa417` (tree `3b1f3a4c6636`, ledger files only), mends them, and the one-step check exits 0: **TAKE for all six, nothing owed.** The lane's full run is still to end. The three patches of the two entries above this one also apply unchanged, end tree `d73bdcb8bb94`, and that ledger exits 0 in one step.
 
 From the last-three-switches lane, on tree `62ee00308b54`; tree after them `665b268097be`. The first four were TAKE WITH CHANGES; the fifth makes both changes. The detail is with the lane by message.
 
