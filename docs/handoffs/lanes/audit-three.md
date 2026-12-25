@@ -2,6 +2,15 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 25 December 2026, 21:01 UTC: the Test-in-class check reads the opened cards: TAKE
+
+**Covers:** `TEST-IN-CLASS-READS-THE-OPENED-CARDS`, `claude/lane-review-student-chromebook-day` at `4b0b74140`, `slice-patches/on-692792e8/`, sha256 `ae545f715cfc7cb13beb95e65f5551425ac09fb41e862225f7fe1356c7c592d9`, on pull request #1014's head `692792e8d1e6`. My tree is the lane's, `be7ee58ef2f8`. Ledger 0. Tests only: seven lines added to `tests/browser/teacherWorkflow/testInClassJourneys.mjs`.
+
+- **Is any old expectation loosened? No.** No line is changed or removed. The check presses open the students who are one line each on a phone, then asks everything it asked before. It also asks something new: that six are one line each there, and that nobody is anywhere else.
+- **Run by me in a browser, behind the block:** as it stood on #1014's head, 3 of its 72 checks fail; with the patch 80 of 80 pass.
+- **Three faults of mine in the live room, all red:** the fold on a laptop too (5 checks), a line that opens on nothing (3), and no fold on a phone at all (3).
+- **To know:** "no sideways scroll" is now asked with the cards open, as it was before the fold existed. The folded lines' own width is not asked here.
+
 ## 25 December 2026, 20:51 UTC: joined set F, read as a whole, both forms: TAKE
 
 **Covers:** `claude/lane-polish-fixes-teacher-data` at `a532cc981`, 17 files, applied by me with `git am` in order.
