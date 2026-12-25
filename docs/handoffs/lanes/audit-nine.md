@@ -39,7 +39,7 @@ They go on after files 1 to 7 of that lane's ready list, which are audit eleven'
 | `8-MASTERED` `26f9d33ae07b` | **TAKE** | One test's fingerprint of main. I made it again on main's own code: the same, `85063411808c` |
 | `9-HELD-RESULTS-WAIT` `6369d0732f38` (held Quiz and Test results and the skill record) | **TAKE** | One import line, one name in a test |
 
-**Owed before both switches are on together, not before the merge:** one test of the two together. They work together; nothing yet holds it. The detail is with the lane by message. **Before the second one's switch goes on:** a browser look at a student's My Math Path, as before.
+**Nothing is owed now.** The test of the two switches together that I asked for is file 11, `e9864b271cbb`, a test only: **TAKE**. It goes red with each of two faults of mine. The lane says it has done the browser look at a student's My Math Path before and after a release, at laptop and phone size; I have not seen it myself.
 
 **Ran:** the ledger from main in one step, 0, and 0 after each of the nine files; lint, build, first load, four plain checks, 0; 2,101 related tests; the emulator and rules tests of both; the two switches together, on the page's code and through the real server functions. **Not run:** the full suite and the lane's three browser jobs, which are still to end.
 
