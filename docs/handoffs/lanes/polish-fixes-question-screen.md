@@ -1,5 +1,13 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 22:44 UTC: every held patch together: the journeys job is clean; the headings and the step solvers' words go to audit
+
+- **`pass3-student-journeys` on every held patch together** (the fifteen, the headings, the step solvers' words; on `28507a816231`, tree `e4a7e1d834d2`): 1 job, 20 steps of 20 exit 0. It holds each patch's own case: among them `oneSubmitInWorkView` (Submit pressed on 13 kinds) and `plainHeading` (8 of 8: "Your work" on three tools, "Your answer" on one, at 768 and 633 high; a teacher in Math Tools still reads the tool's name).
+- **Looked at, after only:** `slice-patches/pictures/question-heading-your-work-your-answer.jpg`, a made-up student's Classwork question at 1366 by 633: a systems question headed "Your work", a formula question headed "Your answer". Seen there too, not changed: the tag "GUIDED NOTES · CLASSWORK" beside the lesson's title, the part of row 65 this patch leaves.
+- **To audit two:** `QUESTION-HEADING-NOT-TOOL-NAME` `57be727a2641` and `STEP-WORDS-ABOUT-THE-MATH` `6588776577e6`, trees on `1d0c8fcc1c88` `413d4dd1cc72` and `62c49917e7d3`. Both wait for the owner (N1 and N43).
+- **Not run:** no browser case of its own holds the step solvers' words; first load of both; a phone picture.
+- **Running:** `polish-screens` on the eleven's new tree, then the closed-or-waiting check, the chance-failures lane's second cut four times, and three more jobs on every held patch.
+
 ## 25 Dec, 22:44 UTC: the base is the integrator's third set, `1d0c8fcc1c88`; both sets are cut there, one ledger record
 
 - **From the lanes lead, 22:38 UTC, in short:** #1014 is merged (main `e079f93ece87`, the tree of `a76f6c2ec6d0`). The third set is #1015, branch `claude/pr-third-set-25-december`, head `1d0c8fcc1c88`, tree `8ef06aa10ad9`: everything not yet delivered is cut and run there. A file that applies unchanged still counts. `polish-screens` takes about 25 of its 30 minutes: no new walk goes into it.
