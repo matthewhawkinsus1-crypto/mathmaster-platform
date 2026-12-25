@@ -452,7 +452,8 @@ export const printableVisualsFromResolvedQuestion = (question = {}, { includeAns
 // The question's own pictures, then what its screen gives. A graph the screen draws or orders by its own rule (`given`) stands in for the sheet's reading of it.
 const visualsOf = (question, { includeAnswers, includeSolutions, workspacesOf }) => {
   const given = workspacesOf(question).filter((visual) => !visual.givesRoom || !includeAnswers || includeSolutions);
-  const own = printableVisualsFromResolvedQuestion(question, { includeAnswers });
+  // An answer key has nothing to draw on.
+  const own = printableVisualsFromResolvedQuestion(question, { includeAnswers }).filter(({ kind }) => kind !== 'blankGraph' || !includeAnswers || includeSolutions);
   const replaced = new Set(given.filter((visual) => visual.given).map(({ kind }) => kind));
   return [...own.filter(({ kind }) => !replaced.has(kind)), ...given];
 };

@@ -246,3 +246,47 @@ test('no empty working box is printed under an answer, and the student keeps the
   }
   assert.ok(boxes.student > questions.length / 2, `${boxes.student} boxes on the student's sheet`);
 });
+
+test('a graph with no parts shares its height with the room for the work, or with the answer', async () => {
+  const graph = { kind: 'graph', label: 'Graph', graph: { functions: [], xMin: -5, xMax: 5, yMin: -5, yMax: 5 } };
+  const model = await modelOf([]);
+  const cardOf = async (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => cardsOf((await print({ ...model, outputMode, sections: [{ label: 'Practice', questions: [{ number: 1, type: 'transformationsLab', prompt: 'Read it.', visuals: [graph], ...question }] }] }))[0])[0];
+  const plot = (card) => all(card).find(isPlot);
+  // The product's own cards: the picture and what stands beside it are in one block, and nothing is under it.
+  for (const [card, beside] of [
+    [await cardOf({}), isEmptyBox],
+    [await cardOf({ answerLines: ['x = 2'] }, PRINT_OUTPUT_MODES.TEACHER), (node) => /^Answer/.test(words(node))],
+    [await cardOf({ answerLines: ['x = 2'] }, PRINT_OUTPUT_MODES.ANSWER_KEY), (node) => /^Answer/.test(words(node))],
+  ]) {
+    const block = card.children.at(-1);
+    assert.ok(all(block).includes(plot(card)) && block.children.slice(1).some(beside), words(card));
+    assert.ok(!card.children.slice(1, -1).some(beside));
+    assert.ok(!/Graph(?!\w)/.test(words(card).replace('graph', '')), 'no heading that only says "Graph"');
+  }
+});
+
+test('an answer key holds nothing to draw on', async () => {
+  const model = await modelOf(everyQuestion.map(({ question }) => question), PRINT_OUTPUT_MODES.ANSWER_KEY);
+  const visuals = model.sections.flatMap(({ questions }) => questions).flatMap((question) => question.visuals ?? []);
+  assert.ok(visuals.length > 200, `${visuals.length} pictures`);
+  assert.deepEqual(visuals.filter(({ kind, showAnswer }) => kind === 'blankGraph' || (kind === 'numberLine' && !showAnswer)), []);
+});
+
+test('a teacher\'s copy keeps the plane its question has, or has the finished graph on it', async () => {
+  const questions = everyQuestion.map(({ question }) => question);
+  const pictures = (model) => model.sections.flatMap((section) => section.questions).map(({ visuals = [] }) => visuals);
+  const isPlane = ({ kind }) => kind === 'blankGraph';
+  const student = pictures(await modelOf(questions));
+  const copy = pictures(await modelOf(questions, PRINT_OUTPUT_MODES.TEACHER));
+  assert.ok(student.filter((visuals) => visuals.some(isPlane)).length > 100);
+  student.forEach((visuals, index) => {
+    if (visuals.some(isPlane)) assert.ok(copy[index].some((visual) => isPlane(visual) || visual.label === 'Solved graph'), everyQuestion[index].where);
+  });
+});
+
+test('a heading over a graph stays where it says more than "Graph"', async () => {
+  const model = await modelOf([]);
+  const over = async (label) => (await print({ ...model, sections: [{ label: 'Practice', questions: [{ number: 1, type: 'graphing2', prompt: 'Read it.', visuals: [{ kind: 'graph', label, graph: { functions: [], xMin: -5, xMax: 5, yMin: -5, yMax: 5 } }] }] }] })).map(words).join('');
+  assert.match(await over('Solved graph'), /Solved graph/);
+  assert.doesNotMatch(await over('Graph'), /Graph/);
+});

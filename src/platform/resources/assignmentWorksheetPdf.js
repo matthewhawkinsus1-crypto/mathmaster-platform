@@ -362,20 +362,20 @@ const isShort = ({ label, choices = [], graph, ...part }) => !graph && !FILLED_I
 const comesAgain = (visual) => visual?.kind === 'matrices'
   || (visual?.kind === 'graphChoices' && visual.graphs?.length <= 3)
   || (visual?.kind === 'table' && visual.table?.rows?.length <= 8 && !visual.table.rows.some((row) => Object.values(row).some((cell) => String(cell?.text ?? cell ?? '').trim() === '')));
-/** `{ graph }` or `{ over }`, the pictures that go with the parts, and the parts that are asked about them. Null for any other question. */
+/** `{ graph }` or `{ over }`, the pictures that go with the parts, or a graph by itself, and the parts that are asked about them. Null for any other question. */
 const askedAbout = (visuals, parts) => {
   const [first, ...others] = parts;
   // A graph its author gave as the first thing in the question, with no words of its own.
   if (!visuals.length && first?.graph && first.told && !first.label && others.length && others.every(isShort)) return { graph: { kind: 'graph', graph: first.graph }, parts: others };
-  if (visuals.length !== 1 || !parts.length || !parts.every(isShort)) return null;
+  if (visuals.length !== 1 || !parts.every(isShort)) return null;
   if (visuals[0].kind === 'graph') return { graph: visuals[0], parts };
-  return comesAgain(visuals[0]) ? { over: visuals[0], parts } : null;
+  return parts.length && comesAgain(visuals[0]) ? { over: visuals[0], parts } : null;
 };
 // This few, and the room for the work fills the column under them; of more, those below the graph take the card's width.
 const FEW_PARTS = 4;
 const askedNode = ({ graph, over, parts }, room) => {
   const wrap = el('div', room
-    ? { display: 'grid', gridTemplateColumns: '360px minmax(0, 1fr)', gridTemplateRows: `repeat(${parts.length}, auto) minmax(84px, 1fr)`, columnGap: '16px' }
+    ? { display: 'grid', gridTemplateColumns: '360px minmax(0, 1fr)', gridTemplateRows: `${'auto '.repeat(parts.length)}minmax(84px, 1fr)`, columnGap: '16px' }
     : { display: 'flow-root' });
   wrap.dataset.flowLead = '1';
   wrap.dataset.flowStart = 'true';
@@ -496,7 +496,7 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
   if (parts.length) {
     // A sort is done on its own lines.
     if (roomForWork && !roomInColumn && !parts.some((part) => part.cards)) card.appendChild(room(72));
-  } else if (roomForWork) {
+  } else if (roomForWork && !roomInColumn) {
     const type = String(question.type || '').toLowerCase();
     const visualKinds = new Set(visuals.map((visual) => visual?.kind).filter(Boolean));
     const hasConstructionWorkspace = ['blankGraph', 'numberLine', 'mapping'].some((kind) => visualKinds.has(kind));

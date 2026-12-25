@@ -121,7 +121,8 @@ const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
     alignItems: 'center',
     gap: '5px',
   });
-  if (visual.label) {
+  // Neither an empty plane nor a graph needs a heading that only says so.
+  if (visual.label && !blank && !/^graph$/i.test(visual.label)) {
     wrap.appendChild(make('div', {
       fontSize: '11px',
       fontWeight: '800',
