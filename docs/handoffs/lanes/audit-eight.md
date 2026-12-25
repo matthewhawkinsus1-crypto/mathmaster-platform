@@ -295,6 +295,18 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### #1005 joined with #1003 (with #1006) and #1009
+
+Bundle `99c7011f65a9`, commit `e519719ca7ba`, tree `78e30907634a`; it holds #1005's `1cea3328f2d0`, #1003's `4aef67535806` and #1009's `efb3dbd13526`. **TAKE for the two files joined by hand**, nothing owed.
+
+- **`StudentLearningPath.jsx` and `WeeklyPathGoalPanel.jsx`:** against #1003 they differ only by #1005's marks and its one split sentence; against #1005, only by #1003's words for a teacher and its missing Start.
+- **The frame "What the student reads" is never left empty by a hidden sentence:** a page is decluttered only for a signed-in student, and the frame is drawn only for a teacher.
+- **Files git joined without asking** (`App.css`, `TeacherWorkspace.jsx`, `MyMathPathTopicBrowser.jsx`): #1005's lines are carried whole.
+- **Drawn at 1366 and 390 wide** as a student, a decluttered student and a teacher (`teacherView` set by hand on the lane's scenes): every mark hides, no frame is empty, no Start for a teacher, nothing scrolls sideways, no page errors.
+- **Run:** 1,841 related platform tests in 176 files, 0 fail; ledger from main `bbd2fce5a` in one step 0; lint 0.
+- Seen, and as the owner chose on 22 December: a decluttered student's Path shows no topic cards, only "Browse all topics". #1005 alone does the same.
+- **Not run:** `polish-screens`, the accessibility cases on this tree (the lane has both running), the full suite.
+
 ### The CI fix for #1005 (`PLACE-6-CI-FIX`, accessibility lane)
 
 sha256 `dd1330cc29cf`, on #1005's head `99e1cc2f1e27`: tree `1e240998fee4`; merged with main `bbd2fce5a` (with #961): tree `82836429c21b`, no conflict. **TAKE.** The first cut, `deb80628f8d8`, is **not** to be taken: it turned `chromebookLayout.test.mjs` red here, as it did for the lane.
