@@ -2,6 +2,19 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 25 December 2026, 15:49 UTC: the graphing calculator's two patches, on main's tip: the crash fix TAKE; the line in sight TAKE once the owner says yes (O81)
+
+**Covers:** `claude/lane-review-accessibility` at `cbdb190bfe`, on main `bbd2fce5a9fd`, tree `6af0a9685736`. My trees are the lane's.
+
+1. `GRAPHING-CALCULATOR-NO-ROOM`, sha256 `11b07af5167edfc8b6b08d0f8638d8c06e4486a6741d6c4f542a4e4b0cef7e0f`, tree `fa2197099a18`: **TAKE.** The file I took on 24 December, unchanged. The calculator's own code has not changed on main since; the Test page and its browser check have (#961).
+2. `GRAPHING-CALCULATOR-LINE-IN-SIGHT-AFTER-NO-ROOM`, sha256 `58f5c0f7598099a7d60b02fdd890ac7d1d694bbaabaea53d9d39a0c854da8f68`, tree `6db98c03d49a` on top of 1: **TAKE once the owner says yes.** The only line that differs from the file I read is the paragraph I asked for, as I wrote it.
+
+**Run on both together:** the ledger over the whole set in one step 0, and 0 for each; the order test passes; 703 platform tests that name the calculator or the Test check pass, none skipped; first load by content 0 bytes on all three pages, no file there changed; the lane's browser check 129 of 129; my own drives, 0 of 89 looks wrong on phones and 0 of 15 at 1366 by 768.
+
+**Owed before READY, the lane has them running:** polish-screens, pass3-secure-screens and student-runtime-2 on each tree. A red there takes this word back. **Not run by me:** those jobs, so also the joined `secureExamNavigation.mjs`; Safari and Firefox.
+
+**The owner's question** is as I put it on 24 December: a small phone, or a laptop zoomed in.
+
 ## 24 December 2026, 20:00 UTC: the late answers list, a third cut, on main: TAKE once the owner says yes (O83)
 
 **Covers:** `LATE-ANSWERS-KEEP-PLACE`, `claude/lane-review-accessibility` at `f5944a3eda`, sha256 `84751ef6960f`, on main `2bd2bc82a449`, tree `7081d9e67ad8`. My tree is the lane's, `b6ed93d768ea`. Read as new code. It replaces `d384a0c86f62`, **which I took at 18:12 and should not have as it stood:** I tried a slow second click on "Count them" only. Another audit tried "Do not count" too, where the second click could land on "Yes, do not count".
