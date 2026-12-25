@@ -2,13 +2,13 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
-## 25 December 2026, 20:05 UTC: the base moved to `92c7fee40ce2`; only EV-1 is cut again
+## 25 December 2026, 20:05 UTC: the base moved to `92c7fee40ce2`; EV-1 and EV-1-VITE are cut again
 
 **The lanes lead, 20:00** (shortened):
 
 > THE BASE HAS MOVED. Pull request #1013 merged at 19:55 UTC (main is c87620a6588f [...]). The integrator has taken sets A, C and E into its SECOND JOINED SET, and that is now the base for everything not yet delivered: branch claude/pr-second-set-25-december, commit 92c7fee40ce24baabbc5dcf44386c213a37c425c, tree 4332f4695177. [...] finish the job that is running; then check that your open patches apply on 92c7fee40ce2 and cut again only those that do not [...]. Send me the new sha256 and tree only where a file changed; where it applies unchanged, one line with the tree there.
 
-**Everything applies with the same bytes except EV-1.** One row of its, in the list of switches, stood at the end of a table others add to. I moved the row up the table; no other line changed. EV-1 is now sha256 `d079324785a61379d00f1d6e863b165a72acbfb562f82386ea121d1d11894890`, tree `42b3c72718c4`. All trees: `slice-patches/README.md`. 536 platform tests on EV-1's screens pass there; ledger exit 0 and the order test for every row.
+**Everything applies with the same bytes except EV-1 and EV-1-VITE.** One row of its, in the list of switches, stood at the end of a table others add to. I moved the row up the table; no other line changed. EV-1 is now sha256 `d079324785a61379d00f1d6e863b165a72acbfb562f82386ea121d1d11894890`, tree `42b3c72718c4`. EV-1-VITE's three lines moved beside new neighbors in `vite.config.js`: sha256 `5732286ef3f6ef9c68ed6f69a6be4fa7f2abebd3e65f85068de1e5e38078489b`, tree `94c4a6ad2273`. (The commit before this one, `27ba4f747`, still held its old file, which does not apply.) All trees: `slice-patches/README.md`. 536 platform tests on EV-1's screens pass there; ledger exit 0 and the order test for every row.
 
 **Finished since the last entry:**
 
