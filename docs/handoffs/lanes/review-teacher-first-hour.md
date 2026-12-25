@@ -882,7 +882,9 @@ Pull request #1015's head, tree `8ef06aa10ad9`; it holds main `e079f93ece87`. **
 
 Ledger in one step 0, order test 0 after each, lint 0. **1,966 tests pass, 0 fail,** in the 176 platform files that name a changed file. First load by content: sign-in -793, student Home -811, teacher Home -752 bytes. No rule, index or function changes.
 
-**Browser jobs so far, each with the tree it ran on:** `teacher`, `teacher-case-review`, `pass3-student-journeys` on `5ad5b4fbde36`; `teacher-new-view`, `district-id` on `e082f8458d87`; `browser-accessibility-ratchet`, `browser-accessibility-new-teacher-view`, `pass3-student-screens-2`, `pass3-secure-screens` on `34b472fb3edb`: **9 of 9 pass.** Running on this end tree: `polish-screens`, `app-urls`.
+**Browser jobs so far, each with the tree it ran on:** `teacher`, `teacher-case-review`, `pass3-student-journeys` on `5ad5b4fbde36`; `teacher-new-view`, `district-id` on `e082f8458d87`; `browser-accessibility-ratchet`, `browser-accessibility-new-teacher-view`, `pass3-student-screens-2`, `pass3-secure-screens` on `34b472fb3edb`: **9 of 9 pass.** On this end tree: `polish-screens`, `app-urls`: **2 of 2 pass,** 23:38 UTC. **Eleven different jobs, eleven pass.**
+
+**#1015's head moved to `07714767a9ef`** (two test files, no app line): all sixteen apply unchanged, end tree `54193342ee04`.
 
 ## The sixteen on the second joined set `92c7fee40ce2`, 25 December, 20:08 UTC
 
