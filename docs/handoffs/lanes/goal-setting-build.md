@@ -41,6 +41,28 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-25 23:42 UTC: row 501, the finding (no code yet); row 26 cut on the third set; trees on `07714767a9ef`
+
+**Trees on #1015's head `07714767a9ef` (tree `8ef84cfa0259`),** all four in `on-third-set/` unchanged, in order: `821154d5709c`, `43536044882d`, `0c61a46e7a33`, `40a58fb8e4a0`. Ledger 0. First load of the four together, by content: 0 bytes on sign-in, student Home and teacher Home (base `1d0c8fcc1c88`). The 21 plain checks: all exit 0.
+
+**Row 26:** `on-third-set/5-WEEKLY-PATH-PRACTICE-EXISTS.patch`, sha256 `e08bacb53379521e46f83113214ff5226be1321e12531fc849f287154fb49a10`, on the four above, tree `21ef0fe1ec09ec120d32365aa88fb38ed2f3c437`. **OWNER-GATED (N71).** Every ledger key is the one audit two read, so no changed hunk moved in content; one line's neighbour is set A's. 336 of 336 nearby Weekly Path tests; ledger 0. First load to be measured again.
+
+**Row 501. What a teacher picks for a class in Curriculum Pacing does not reach a student's week.** Claimed; OWNER-GATED; built only after the lanes lead answers.
+
+1. **Browser and server plan different weeks.** Made-up student, class with one choice stored, the real modules on `1d0c8fcc1c88` (`slice-patches/row-501/browser-and-server-plan-different-weeks.mjs`):
+
+| Course, the teacher's choice | With the server's inputs | The student's browser |
+|---|---|---|
+| Algebra I, recommend A.9D | **A.9D** A.9A A.12A A.2A | A.9A A.9B A.12A A.2A |
+| Algebra I, hide A.9A | A.9B A.9D A.12A A.2A | **A.9A** A.9B A.12A A.2A |
+| Algebra II, recommend A2.5A | A2.6A A2.8A **A2.5A** A2.2A | A2.6A A2.8A A2.2A A2.3A |
+| Algebra II, hide A2.6A | A2.6B A2.8A A2.2A A2.3A | **A2.6A** A2.8A A2.2A A2.3A |
+
+   **The student gets the browser's week.** The server plans for itself only when the browser's week is too short (`functions/lib/weeklyPathFreezeInputs.js`). So a skill a teacher hides is still given. Seen on the emulators on an older main for Recommend; the same drive, with Hide added, is queued on this base.
+2. **Reading it needs no rule change.** The two documents are `settings/classPacing` and `settings/skillOverrides`; the code to read them is there (`fetchClassPacing`, `fetchSkillOverrides`) and only teacher sign-in calls it (`src/App.jsx`).
+3. **The day it lands.** A week already given is returned as it is, before any check (`resolveWeeklyPathGoalSnapshot`, `functions/mathPathFunctions.js`). So the first change is in the next week given. To be held by a test that a given week stays the same with a choice stored. A choice also changes what My Math Path and Home recommend, at once.
+4. **Files:** `src/app/student/useStudentPathSignals.js`, `src/App.jsx`, `src/components/student/MyMathPathApp.jsx`, tests. To be cut after PATH-UNREAD-IS-NOT-ZERO `2ec3197a21fa` and the student screens lane's 17 and 18. Cost: two reads more at each student sign-in.
+
 ## 2026-12-25 23:23 UTC: 437 cut once more with row 40's screen code, by the lanes lead's ruling; 417 on it
 
 This takes the place of the table in the section below. Base `1d0c8fcc1c88`. All four files are in `slice-patches/on-third-set/`; end tree `8591ad83533cea3da7040be2cd6a5bdf556c0057`; ledger over all four in one step exit 0.
