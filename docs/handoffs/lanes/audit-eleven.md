@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| #1015, two tests-only commits: `1d0c8fcc1c88..07714767a9ef` (asked by the integrator) | n/a | `1d0c8fcc1c88` | `8ef84cfa0259` (read here) | **TAKE; neither check is looser.** Two browser-test files, no program line. The Live Challenge check's pattern now asks for more words, not fewer. The accessibility sweep's `asks` marking is used once, on the lesson review; for it the sweep adds three checks and still demands that the dialog closes; every other dialog runs as before. Run here for the lesson review: 62 checks pass; with Escape made to close at once, two `escape-asks` findings (hundred-and-twenty-fifth round) |
 | New student view, groups 2 to 4 (files 21 to 47), cut again on the third set's head (places lane at `20ead4e02`) | every sha256 as the lane's README | `1d0c8fcc1c88` (#1015's head) | `5a133237ba62` after 47, and each tree as the README | **TAKE** (46 and 47 audit eight's). One program change since the cut I took: on the new Home a press anywhere on a laptop row opens that row's page, and a button in the row keeps its own press. The new test is red with the row press removed and red with the button check removed. The row check passes in a browser for Home and Assignments. Switched-off build identical to the base (825 files). Ledger 0, lint 0 (hundred-and-twenty-fourth round) |
 | #1015, the third set, three commits more: `e88b05442d71..1d0c8fcc1c88` (asked by the integrator) | WEEKLY-PATH-NAMES-LAST-FIRST `c53d63677975…` (mine); NOT-SENT-YET and PRACTICE-NOT-CHECKED are audit nine's | `e88b05442d71` | `8ef06aa10ad9` (read here) | **TAKE for the joining.** The weekly path commit has the lines I took. NOT-SENT-YET puts `toastInfo` into five control creators; each creator's parameters and its one call in `App.jsx` (and the one test that calls a creator) are in the same order. No record lost in the two joined ledger files. 545 unit test files, 5,743 of 5,743. Ledger 0, lint 0 (hundred-and-twenty-third round) |
 | #1014's new head `a76f6c2ec6d0` (one browser test more) and the third set's new head `e88b05442d71` (asked by the integrator) | n/a | `28507a816231` and `449684382f2a` | `696029594ccb` and `cc4bbafd5d65` (read here) | **TAKE, both.** #1014: 7 lines added to `testInClassJourneys.mjs`; the journey passes here, and with the phone fold taken out of the program three checks are red. Third set: the data map written again (its own check fails on the head before and passes now), and a merge of that same test change that is the automatic merge (hundred-and-twenty-second round) |
@@ -7758,6 +7759,31 @@ files, 0 differing. First load within baseline.
 **Not checked:** the other browser checks on this base (Question, Frame, SecureTest, BarText); the Home
 row check with the click taken out, in a browser (the lane reports it red); files 51 to 92, not asked; a
 full suite.
+
+## Hundred-and-twenty-fifth round, 25 December: #1015, two tests-only commits
+
+Asked by the integrator: `1d0c8fcc1c88..07714767a9ef`, tree `8ef84cfa0259`. Two commits, two files under
+`tests/browser/`, no program line.
+
+1. **`liveChallengeShellQa.mjs`.** The pattern was `of \d+`; it is `of the \d+ who answered`. It asks for
+   more than before and matches only the new words (Q554). Not looser. I did not run this check.
+2. **`teacherScreensA11ySweep.mjs`.** `checkDialog` takes one more option, `asks`. Without it nothing in
+   the function runs differently. With it, after Escape the sweep demands that the question is shown with
+   the dialog still open (`escape-asks`), that focus is inside the question, that Escape on the question
+   goes back into the dialog with focus in it (`escape-stays`), and then, by the question's "Leave without
+   saving", that the dialog closes (`escape-closes`, the check that was there before). So three checks are
+   added and none is taken away.
+   - **The marking is on one scene only,** the last step of the lesson review (`preflight`). The file has no
+     other `asks:`.
+   - Run here with my own harness, `--only=preflight --modes=light`: 62 checks pass, 0 findings, laptop
+     and phone.
+   - With the review's Escape made to close at once in `LessonPreflightModal.jsx`: 2 findings, "Escape did
+     not ask before leaving unsaved work", laptop and phone.
+
+**TAKE.**
+
+**Not checked:** the sweep's other screens and the dark and forced-colours modes (the integrator: 62 of 62
+in all three); `liveChallengeShellQa` run; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
