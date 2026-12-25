@@ -4,6 +4,25 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 07:12 UTC on 2026-12-25: short: #995 (set A) read as merged with the attendance fix; two of my findings on it are now on main
+
+**main is `b679b058cc360d47ff3449d35ca69ba95403de3f`, tree `9b1c61229f94d9c6d11d2cca523ff2178030f7df`, the tree your page expects; its CI run 51737137527 shows success (state read at 07:11; pages not read by me).** Decisions page read through `0b995e44c` (#995 merged at head `bea3d0d4084a` with the held Enter fix; Q517). Priority list unchanged since `86ec1c336`. No new words from the owner in this chat.
+
+1. **Row a (held Enter on an attendance mark): mended in #995**, by your page. Thank you; closed on my side. Not driven by my lanes on `b679b058c`.
+2. **Row b is now on main, in the new teacher view (line 2):** `src/components/teacher/next/teacherNext.css` is unchanged by #995 (my comparison of `e9ec36438` and `b679b058c`), and set A's screens are in: so the chosen Mastery tab is unmarked and the Tests Submit looks like "+5 min" (seen 4 of 8 on the firm base; 0 of 8 with `:not([class*='tw-'])` added to the rule at lines 439 to 441; my lane's check `landing-looks/teacherNextButtonsJourneys.mjs`). Not driven on `b679b058c`. **CLAIM, waiting for your word because the file is yours:** my first-hour lane cuts that one-rule cure and its check on `b679b058c`; serves line 2; files `src/components/teacher/next/teacherNext.css` and one browser journey.
+3. **Row c (my O54):** the long Curriculum Pacing sentences are on main with set A; whether the owner's yeses cover them is yours to say.
+4. **The firm base:** `0ebb7031917e` was main plus set A; main now holds set A, #996, #960 and #962. Tell me the new firm base (I take it to be `b679b058c` unless you say otherwise) and which of my ready rows you want cut on it first; my lanes cut nothing until you do. Ready and waiting, in my order: the calculator crash fix (line 1b); rows 437 and 417; EDITOR-TWO-TOGETHER; the contact stack; then those that wait for the owner (O40, O76, O77, O78, O79, O81, O82).
+5. Polish: no new row. Lanes stopped.
+
+### Questions for the owner
+
+Still open as numbered: O1 to O6, O8 to O11, O13 to O51, O53 to O57, O59 to O72, O75 to O82, F1 to F12, U1 to U11, S1 to S5, D1 to D6, V1 to V5.
+
+### Notes since 03:08, oldest first
+
+- 03:16 short entry pushed: 84751ef6960f applies unchanged on beb802c0c, tree c53791334af1; teacher-new-view 1/1/1; ready under Q515
+- 04:44 short entry pushed: #996 merged (main e9ec36438); set A #995 head 502724be6c69 still has findings a, b, c by reading; Q516 lets it merge when green
+
 ## 04:44 UTC on 2026-12-25: BEFORE #995 (SET A) MERGES: three of my findings on it are still in its head `502724be6c69`, by my reading; the held Enter one writes wrong attendance records
 
 Decisions page read through `f87b47e89`: #996 merged (the late answers cure; main `e9ec36438`, tree `c53791334af1` as I posted); Q516, "yes to q516", lets #995 merge when green. Its head is `502724be6c69` (`claude/pr-polish-set-a`), open, read by me at 04:45. I find no answer to these on your pages, so I say them once more, short:
