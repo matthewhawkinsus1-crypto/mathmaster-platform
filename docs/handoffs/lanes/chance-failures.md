@@ -4,7 +4,11 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 
 ## Deliveries
 
-**All four patches on main `6542e086487e132ddb910dacb32ac95466f08306` (25 December, 18:10):** each applies alone and all four together (tree `eec57e25be84cbf8f071c4dda4c302f0d23b5f16`). On the four together: the platform and tools tests that name a browser driver or the fuzz tool, 3,567 pass, 0 fail; `npm run lint` and `npm run ledger:switches`, exit 0. Trees alone on that main: D1 `778a719de2a5`, D2 `e367c05a4b60`, D3 `0e209e636731`, D4 `4e4e69f6a5aa`. **Still running there:** CI's jobs `district-id`, `pass3-student-screens-2`, `private-controls` and `polish-screens`, with all four in.
+**THE BASE NOW: the head of #1013, `3ddc815015ae15e78e2d525cc786ba8148faa0cb`** (tree `5093e2820604`), as the lanes lead asked at 18:26. All four patches apply there byte for byte, so each sha256 below stands. Trees after, each alone: D1 `c8506e18736f`, D2 `d9a63ff63bdc`, D3 `e540428f893d`, D4 `592e62917f83`. All four together: `6597c9ea22bc4455321ed2c6749f405f1976f40a`. On the four together: `npm run lint` and `npm run ledger:switches`, exit 0.
+
+**Still running on that tree:** the near platform and tools tests, and CI's jobs `district-id`, `pass3-student-screens-2`, `private-controls` and `polish-screens`. Not READY until they are in and audit two has read each patch.
+
+Before that, on main `6542e086487e` with all four in (tree `eec57e25be84`): 3,567 near tests pass, 0 fail; lint and ledger 0. The base, tree and browser proof named in each entry below are those it was cut and tried on.
 
 ### D4, 25 December 2026, 18:10: a practice "Check" press that missed the button is made again (tests only)
 
@@ -12,7 +16,7 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 - **Files:** `tests/browser/support/pressThatLands.mjs` (new), `tests/browser/afterLastMiss.mjs`, `tests/platform/pressThatLands.test.mjs` (new).
 - **The failure:** `afterLastMiss.mjs`, "phone factorings: wrong answers are marked ✗", with nothing between the commas.
 - **Why:** not the 400 ms wait. The marks come 4 to 150 ms after a press that lands, even with the CPU slowed 16 times. The page had moved between the mouse going down and coming up, so the button heard nothing and no mark ever came.
-- **How often:** 1 of 100 presses here with the CPU slowed. 0 of 115 on main's CI.
+- **How often:** 1 of 100 mouse presses here, most of them with the CPU slowed. 0 of 115 on main's CI.
 - **The cure:** the driver asks the button whether it heard the press, and presses again only if it did not, three times at most. A press the button heard is never repeated. The checks of the marks are unchanged.
 - **Proof in a real browser** (whole driver, on main `bbd2fce5a`, through the rig):
 
@@ -71,7 +75,7 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 | `teamsRemovalJourneys.mjs`, phone, step T1 | 0 of 115 (red twice on pull requests, 24 December) | red 4 of 4 when the moment is forced | The app gives focus back twice after a question closes; the second time took the test's Delete key | D3 |
 | `privateControlsJourneys.mjs`, `P2 retired 820` ("the teacher walk that timed out after 828 checks" is this same run) | 1 of 115 (24 December) | 0 of 240 openings; the whole job green 2 of 2 | Not found. The page never showed "Log Out" in 120 s on its first opening, and the test kept nothing that says what it showed | D2 makes the next one readable; the cause stays open |
 | `newStudentViewSecureTest.mjs`, "as many integrity events as today" | 0 of 115 | 0 of 48 pairs, half with the CPU slowed 6 times; whole job green 2 of 2 | Not found: no event on either side in 96 plays | Not reproduced |
-| `workViewCertification.mjs`, android-landscape, `dataModelingLab` | 1 of 115 (23 December) | 0 of 24 | Likely: after turning the screen back the check looks once, after 180 ms, and a slow machine may still have the upright screen drawn | Trial running |
+| `workViewCertification.mjs`, android-landscape, `dataModelingLab` | 1 of 115 (23 December) | 0 of 24 | Not shown. The check looks once, 180 ms after turning the screen back, so I tried slow machines: main 0 of 25 red, the CPU slowed up to 20 times | A sharper trial is queued |
 | `afterLastMiss.mjs`, `phone factorings: wrong answers are marked ✗` | 0 of 115 (seen once by the rig's lane) | 1 of 100 presses with the CPU slowed | The page moved during the press, so the button never heard it | D4 |
 | `graphFeatureRushGame.mjs`, "Finish & Show Final Standings did not finish the game" | 1 of 115 (18 December) | 0 of 20 presses, the CPU slowed up to 20 times | Not found. That run's report shows the server never got the command, so the press did nothing. It may be a missed press, as in D4: not shown | Open |
 | `secureExamNavigation.mjs`, "the record keeps the points beside the answers" | 0 of 115 | | The answer box took the cursor while the test typed | Mended on main by #961 |
@@ -91,3 +95,14 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 ## Questions for the owner
 
 None yet.
+
+## Emulator and integration suites, here, on main `bbd2fce5a9fd` alone
+
+Each suite as CI's `full-platform-suite.yml` runs it, one at a time, in a sealed network of its own.
+
+- Round 1, `test:live-challenge-launch:emulator`: exit 0, 11 tests, 0 fail
+- Round 1, `test:challenge-finish`: exit 0, 754 tests, 0 fail
+- Round 1, `test:demo-people-writer:emulator`: exit 0, 21 tests, 0 fail
+- Round 1, `test:rules`: exit 0, 481 tests, 0 fail
+- Round 1, `test:path-release:emulator`: exit 0, 4 tests, 0 fail
+- Round 1, `test:identity-repair:emulator`: exit 0, 4 tests, 0 fail
