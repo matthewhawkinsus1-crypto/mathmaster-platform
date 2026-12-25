@@ -2,6 +2,10 @@
 
 Nothing here is to be used: the files and trees are in `README.md`. What was found, run and measured on the way stays written down.
 
+## 25 December 2026 (UTC): 22 goes on 4D, before the shuffle
+
+By the lead's word. Withdrawn: `22.ON-4C.R6` (`ed95d787`). Same code.
+
 ## 25 December 2026 (UTC): 23.R2
 
 23 as first cut (`10b63ea8`) left PT's test red: the sheet's new load was measured, 0 bytes, but not named in the test's list. R2 names it; nothing under `src/` differs. Every file after 23 is the same file.

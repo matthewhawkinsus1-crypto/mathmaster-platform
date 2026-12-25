@@ -25,7 +25,8 @@ The owner said yes in the lanes lead's chat at 16:02 UTC to group 6: O61, O8, O5
 
 Left as they are: "use technology", "the matrix calculator" and "run linear regression", which a student does with a calculator beside the paper. DOL3 Review Honors, question 11, also asks for a line "by moving the slope and the intercept yourself"; new words alone may not mend it.
 
-- **4B, 4C and 22 wait** for the choice-shuffle pair on this `main`.
+- **22 is cut again on 4D** (R7, `d0707729816b`, tree `0c5c56159ade`), before the shuffle, by the lead's word. Same code; ledger, order test, lint and theme colours 0; the sheet's own tests 143 of 143. 4D and 22 as one pull request need no join.
+- **4B and 4C wait** for the choice-shuffle pair on this `main`.
 - **Owed before READY:** the audit's word; CI's browser jobs on the end tree.
 
 ## 2026-12-25, 16:05 UTC: 2, 2B and 3 on `main` `bbd2fce5a9fd`

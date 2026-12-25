@@ -6,7 +6,7 @@
 
 **Cut again: ledger records only,** but for two. **4E** no longer brings the title's colour, which `main` has word for word; the raised "?" and the tests stay. **23 is new.** `P` stands beside imports `main` has added since. 2, 2B, 4T and PT are the same files. Earlier cuts: `EARLIER-CUTS.md`.
 
-**Still owed:** the audit's word on these cuts; CI's browser jobs on the end tree. **4B, 4C and 22** stand on the choice-shuffle pair and wait for its cut on this `main`; their rows are of `8397800f19fe`.
+**Still owed:** the audit's word on these cuts; CI's browser jobs on the end tree. **4B and 4C** stand on the choice-shuffle pair and wait for its cut on this `main`; their rows are of `8397800f19fe`. **4D** stands on `INTERVAL-KEEPS-BOTH-ENDS`, which has the owner's yes and lands with the student screens' set.
 
 ## First: these need no build change
 
@@ -21,6 +21,8 @@
 | 4E | `WORKSHEET-4E-INK-IN-EVERY-THEME.ON-MAIN-25DEC.patch` | An exponent to find, "x^?", is raised; a test that every heading keeps its ink in every theme | `96988eba13f1e8713ce375e2624b14871cb6ce12` | `97d394ee5e5e220c78176c27a9cc07d523aecb87c879ad9dae7da3dab4e4088c` |
 
 ## Then: P touches `vite.config.js`
+
+Two lines of it, each in its own hunk: the import of `printedOnItsOwn` after that of `preloadOnlyWhatIsMissing`, and `printedOnItsOwn()` first in `plugins`. The lead opened the file to this lane on 25 December, 17:20 UTC.
 
 They are cut on 4E.
 
@@ -47,7 +49,7 @@ They are cut on 4E.
 
 ## After 21, in this order
 
-The order: **2 to 21, then 17, 13, 23, 4D, 4B, 4C, 22, one on another.** 4 to 21 wait for the owner alone (and P for the integrator's word on `vite.config.js`). 17 and 13 are choices, so nothing before them leans on them. 4D, 4B and 4C wait for other lanes' patches, so they come last. If one is left out, those after it keep their code and have their change-ledger records cut again.
+The order: **2 to 21, then 17, 13, 23, 4D, 22, then 4B and 4C with the shuffle pair, one on another.** 4 to 21 wait for the owner alone (and P for the integrator's word on `vite.config.js`). 17 and 13 are choices, so nothing before them leans on them. 4D, 4B and 4C wait for other lanes' patches, so they come last. If one is left out, those after it keep their code and have their change-ledger records cut again.
 
 | | File | What it is, and what it stands on | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
@@ -56,9 +58,9 @@ The order: **2 to 21, then 17, 13, 23, 4D, 4B, 4C, 22, one on another.** 4 to 21
 | 23 | `WORKSHEET-23-PAPER-WORDS.R2.ON-MAIN-25DEC.patch` | **New.** Paper speaks of paper: 44 questions told the student to use a button, click a cell or write "in the tool" (O57). On 13 | `87c2d8fbd0d68cc4476ac678ee595e72bb188bc6` | `6173f0529849829c77d88bb18b05c74fc693206ab15d01aeab9da15ef021532f` |
 | 24 | `WORKSHEET-24-MORE-PAPER-WORDS.OWNER-GATED.patch` | **OWNER-GATED.** Nine more sentences that speak of the screen, in 17 questions; not in the table he read. On 23. If it lands, 4D is cut again on it | `56baea933200bfef2e4d49dd5630d8202b727ee2` | `a2c67e5f84c0b519447216cd170f241b41c1f075d6a9b03607fc67de9961ff7a` |
 | 4D | `WORKSHEET-4D-INTERVAL-ENDS.ON-MAIN-25DEC.patch` | "[0, ∞)" prints with both ends. On 13 with the student-screens lane's `INTERVAL-KEEPS-BOTH-ENDS` (`b5698589…`, tree `5167673d8813`), never before it | `1bf7b4bed747ba1d3b7281a808c4d9764ce6aee7` | `c7ac5b25311e5bb3ef223ec58bfccd0bf5465823cef94b4c2c065b1edf09105c` |
+| **22** | `WORKSHEET-22-ON-SCREEN-ONLY.R7.ON-4D.ON-MAIN-25DEC.patch` | **Cut again on 4D,** before the shuffle, by the lead's word of 17:20; same code. A question about a system's three planes prints its choices, and a line says the 3D model is on the screen. A question the sheet may not hold all of gets a line too. No built-in question gets one. Three that lost the value they start with print it under "Given" | `0c5c56159adef5df30d4f49d82c4cc3e26735aca` | `d0707729816b2d9fc7674fe604a6f77dda5f908799f1ff53189c7ef575bec621` |
 | 4B | `WORKSHEET-4B-SCREEN-ORDER.ON-4D.R11.HELD.patch` | The sheet prints in the screen's order. On 4D with `EVEN-CHOICE-SHUFFLE-1` (`4047cd73…`) and `-2C-NOTHING-ADDED` (`1ff2c000…`), tree `3833e2553631`; lands together with them, never before. **Cut again,** its own test alone: two lines name the prop the shuffle pair now hands the question screen. `2C-MIN` is withdrawn; the same file served both | `0599a9d9c5b0b84341d2a98c67bb9d4ca0a20ae0` | `2f1757586c42ac783a590e437b655cb3640835f6668c598988940f905a6dd35a` |
 | 4C | `WORKSHEET-4C-ONE-VALUE.ON-4B.R8.HELD.patch` | Last, on 4B. Waits for the integrator's word on `src/app/student/studentWorksheetExport.js` too | `66441642cbac5f4191f423f806c0002baf1c70a3` | `2c46698ab6289ebda20218d3f018ebbe10674c5e7a301d81f28115f131e55fd7` |
-| **22** | `WORKSHEET-22-ON-SCREEN-ONLY.ON-4C.R6.HELD.patch` | **New, last, on 4C. Its two sentences are the owner's to choose.** A question about a system's three planes prints its choices, and a line says the 3D model is on the screen. A question the sheet may not hold all of gets a line too: a kind nobody has read on paper, or a tool question whose words do not say what the tool holds. No built-in question gets one. Three that lost the value they start with print it under "Given" | `ebcdac874561765f4ce1bb9241963cd6060e0ee1` | `ed95d787f0afb7cfad4e7d715bff713dcfcf020835b310a6a54ee91de2b2bc0e` |
 | join | `WORKSHEET-JOIN-2-TO-2B-OR-3.RECORDS-ONLY.patch` | 2 to 2B, or 2 to 3, as one pull request: on 2B or on 3 | `732d7a78a7ef2dcee5e39577fc753f7d431eb901` | `aad290cdd9aa0d220e8a664f8ac8365bbba85ff03924d3fdbb11052afed72a15` |
 | join | `WORKSHEET-JOIN-2-TO-4E.RECORDS-ONLY.patch` | 2 to 4E, on 4E | `d67e428f872148efe30fa0176b95bb00c48086be` | `e13ec34cfbb0dcba21ccb6ede536700f925406d5da7c6fc93731d7f364eccf3d` |
 | join | `WORKSHEET-JOIN-2-TO-21.RECORDS-ONLY.patch` | 2 to 21, on 21 | `fbce72347f8ddab17954e790e53b8a5414d2cce6` | `5ef05c0a163dcc75ec745fee947a7787bf40077b10aae6dca06c3e2f6ae8488d` |
