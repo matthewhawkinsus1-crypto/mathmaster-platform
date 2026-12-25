@@ -4,6 +4,37 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 25 Dec 16:52 UTC: both walk lanes on main `ec2d0ec5700a` (#1006 landed): all TAKE
+
+This replaces the hashes and trees of the entries below for these two lanes. Each set still needs its lane's CI jobs green on its end tree, `polish-screens` among them.
+
+**Student walk,** `770b3b9ff788`, eight together `0cf5fe98b98c`: **TAKE.**
+
+| | sha256 | Against what I read |
+| --- | --- | --- |
+| 1, 2, 4, 5, 7, 8 | `09fecf1f5c23`, `1d3ac150d3b2`, `8cfdbe3d084f`, `fae6647e4a57`, `ab80a1260384`, `d53a713f7e4e` | the same files |
+| 6 | `cc13d114968f` | its note only: says what it leaves out |
+| 9, on 6 | `c18077c2cdea` | the change I asked for, made by the lane before my word reached it; main's line-break test passes unedited |
+
+27,887 bank texts drawn by main and by 9, half of them with breaks put after formulas: no word and no break differs, and no mark is left loose. Still owed by the lane: main's own `liveChallengeShellQa.mjs` against patch 5.
+
+**Safari lane,** `159800b16ba3`, six together `fc25d0f2b513`: **TAKE.**
+
+| | sha256 | Tree alone | Against what I read |
+| --- | --- | --- | --- |
+| SAFARI-ROW-PRESS | `301f8dabe6fd` | `92066f6044c8` | the same file |
+| IPHONE-BOX-ZOOM | `25ab563ef4ec` | `ca97109a742b` | new shape, below |
+| SAFARI-KEEPS-THE-DOWNLOAD | `88014b01e57d` | `494ad3f71c63` | the 40 seconds written in each of the seven screens, no shared file |
+| TEACHER-RAIL-SCROLLS | `af6c6926e4df` | `530e5b8adc9c` | the same file; after the zoom patch, `2cb4ce1c83a0` |
+| ATTENDANCE-NO-DAY-TO-COME | `9179a1b2cc54` | `8318137a7c52` | the same file |
+| SAFARI-DRAG-SELECTS-NO-WORDS | `6d671893d12b` | `bb0e7a5a8069` | the same file |
+
+- **The zoom patch now goes by the device's own name, not by width,** so it is exactly what the owner said yes to: an iPhone, and no iPad at any width. In Chromium under each device's name, one window size: an iPhone's boxes 16px, an iPad's as they were (14 and 13); on main, 14 and 13 on both. Its one limit is in its note: an iPhone asked for the desktop site calls itself a Mac and still zooms.
+- `newTeacherViewWidths.mjs`: 0 findings with the patches, 4 on main (Plan and Setup out of reach on a phone held sideways).
+- Still true: nobody has seen these in a real Safari.
+
+**Ran:** ledger from main 0 for each patch and over each whole set. Platform tests that name a changed file or read the source folder: Safari set 4,086 of 4,086; student walk, those that name a changed file, 1,344 of 1,344. Rig `ea9fbd901`, no call reached outside. **Not run by me:** `polish-screens`, any full suite, first load (the lanes measured it: nothing added).
+
 ### 25 Dec 16:34 UTC: the student walk's patch 9, on main `bbd2fce5a9fd`: TAKE WITH CHANGE
 
 `9-MARKS-STAY-IN-THE-QUESTION-ON-6`, sha256 `ee4eebf09b50`, `claude/lane-walk-new-student-view` at `36d2d68cbd09`; on patch 6 `2d44b906d552`, all eight together `a6521ab67892`. The owner's yes is S14. 8 and the new hash of 7 were read in the entry below: TAKE.
