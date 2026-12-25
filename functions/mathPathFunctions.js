@@ -266,6 +266,7 @@ exports.promoteQuestionToPathBank = onCall(withCallerDistrict("promoteQuestionTo
 async function processPathSeedImport({ db, actor, items, dryRun = false }) {
   const accepted = [];
   const rejected = [];
+  const testQuestionIds = new Set(publishedSecureSeeds().map((family) => family.id));
   // The answer-form key check, only for a package that carries an answerForm
   // setting: then the check and the generator are loaded (a load that fails
   // refuses the import, which has written nothing), and the bank's stored
@@ -306,6 +307,11 @@ async function processPathSeedImport({ db, actor, items, dryRun = false }) {
     });
     if (!id) { rejected.push(describe("missing_id")); continue; }
     if (!standards.length) { rejected.push(describe("no_alignment_keys")); continue; }
+    // A known Test question that has lost its mark would be stored as practice, and students would be given it.
+    if (testQuestionIds.has(id) && !isTestOnlyQuestion(item)) {
+      rejected.push(describe("secure_test_question_not_marked", { detail: "This is a secure Test question. Its activityRole must be \"test\"." }));
+      continue;
+    }
 
     // Compile the record into the EXACT object that will be stored, and refuse
     // it here if that object is not legal Firestore data. This used to be a

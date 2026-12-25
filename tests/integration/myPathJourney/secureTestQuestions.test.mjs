@@ -108,6 +108,15 @@ test('all or nothing: one bad question and neither collection is written', async
   assert.deepEqual([await idsIn(CLOSED), await idsIn(BANK)], [[], []]);
 });
 
+test('a Test question that has lost its mark is refused, and nothing is stored', async () => {
+  for (const role of ['practice', '', undefined, null]) {
+    // eslint-disable-next-line no-await-in-loop
+    const answer = await importing([practice, fresh[0], { ...fresh[1], activityRole: role }]);
+    assert.deepEqual([answer.imported, answer.rejected.map(({ id, reason }) => [id, reason])], [false, [[fresh[1].id, 'secure_test_question_not_marked']]], String(role));
+  }
+  assert.deepEqual([await idsIn(CLOSED), await idsIn(BANK)], [[], []]);
+});
+
 test('only the root administrator imports', async () => {
   for (const request of [asAdministrator, asTeacher, asStudent]) {
     // eslint-disable-next-line no-await-in-loop

@@ -66,6 +66,7 @@ const listOrDash = (values) => (values && values.length ? values.join(', ') : 'â
 
 const REJECTION_REASON_HELP = Object.freeze({
   missing_id: 'The document has no stable question ID.',
+  secure_test_question_not_marked: 'This is a secure Test question, but it is not marked as one (activityRole "test").',
   no_alignment_keys: 'The document is not aligned to a Path standard.',
   no_gradable_definition: 'The question has no server-gradeable expected answer.',
   no_server_grader_for_this_tool: 'The question names an interaction that the secure server does not know how to grade.',
