@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| New student view, the landing set cut again (places lane at `30b5ff738`): 31 patches, groups 2 to 9 | every sha256 as the lane's README; new: 67 `2199082be251…`, 68 `e6dd6acc9d1a…`, `950-join.diff` `13f01749aa8b…` | main `c87620a6588f` | every tree as the README: group 2 to 4 `cc4a79aa62f9`, 5 `63292a93cef4`, 6 `5234a010926b`, 7 `2c7e64fac0d5`, 8 `93855fded529`, 9 `ecb54cbe2cd4` | **Groups 2 to 4: TAKE stands** (46 and 47 audit eight's). **67: TAKE. 68: TAKE, with a note: no check goes red if its rule comes back.** Groups 5 and 7 to 9: same lines as I took. Switched-off build identical to main (813 files) after group 4 and after group 9. Ledger 0 group by group, not from main after group 5 (hundred-and-sixteenth round) |
 | The second joined set of 25 December, `claude/pr-second-set-25-december`: what the joining could have broken (asked by the integrator) | head `92c7fee40ce2` | #1013's head `6a770f227557` | `4332f4695177` (read here) | **NOT YET: one fault from the joining.** Seven tests in four of set C's worksheet test files are red on the joined tree and green on set C alone (38 of 38). Blank-submit's patch 5 removes two lesson files from `teacher-import-jsons/` (their replacements are in `tests/fixtures/lessons/`), and set C's tests count sheets and questions from that folder: 165 sheets where 171 are asked, 89 questions where 91. The rest of the joining is right (hundred-and-fifteenth round) |
 | Live Challenge files 1 to 11, cut again on the joined set #1013 (lane at `1933d88c6`) | 1 `7dc263f78600`, 2 `ce8f91b43834`, 3 `e286f002d503`, 4 `bd206db7a8ac`, 5 `6d7ae94a9c50`, 6 `bed82470cf30`, 7 `2239ba5fce17`, 8 `8592c907c3c4`, 9 `a009bd7576cc`, 10 `2dd4cf3eae57`, 11 `16772bc555aa` | #1013's head `3ddc815015ae`, tree `5093e2820604` | every tree as the lane's table; end `a0b5b002868f` | **TAKEs stand for files 1 to 7, 10 and 11; both hand joins are right.** Outside the ledger records, no added or taken line differs from the cuts I took. Ledger 0 after each file, and 0 from #1013's head over all. Lint 0. 3,394 of 3,395 tests in 298 files; the one red is the history test that is red on main in my copy (hundred-and-fourteenth round) |
 | Pull request #1013, the approved set of 25 December: what the joining could have broken (asked by the integrator) | head `3ddc815015ae`; REFUSED-SETTINGS in it is `850aa27aa2a3…` | main `6542e086487e` | `5093e2820604` (read here) | **TAKE for the joining.** Thirteen merge commits; four were joined by hand, in 16 files: 11 ledger files and 5 others. No ledger record lost or invented. The five others keep every line of both sides; two lines are written new, each the plain sum of both sides. The three tests still need the administrator: 24 pass, and 22 fail if the made-up address is not the administrator. Audit nine has answered on REFUSED-SETTINGS: TAKE. No removed export is still imported. 4,083 and 939 tests the set does not change: 0 fail. Lint 0, ledger 0, build 0 (hundred-and-thirteenth round) |
@@ -7462,6 +7463,40 @@ proxy; not run on the base); 1, the pull request history test, red on main in my
 **Not checked:** the parts themselves; set C against a question with a picture or a data display on a
 printed sheet (the new pictures are Path questions behind switches that are off); the emulator groups; a
 browser; a full suite.
+
+## Hundred-and-sixteenth round, 25 December: the new student view's landing set on main `c87620a6588f`
+
+Places lane at `30b5ff738`, `slice-patches/landing/`, 31 patches applied in order on main `c87620a6588f`.
+Every sha256 and every tree matches the lane's README. Outside the ledger records, the 29 files I held add
+and take exactly the same lines as on `a4b7a9b41`; 67 and 68 are new.
+
+**Ledger.** 0 for each group against the group before, which is the order they land in. Measured from main
+it is 0 after every patch of groups 2 to 4 and not 0 from patch 52 on (hunks with no box, recorded hunks
+gone): a later group writes again the records of an earlier one. So each group passes only once the group
+before is on main. The lane's "ledger 0 after every patch" holds in that sense, not from main.
+
+**Switched-off build.** Built here with fixed stamps: main, after group 4, after group 9. Each is the same
+as main by content, 813 files, 0 differing. First load within baseline on the end tree.
+
+**The hand join in 41** (`tests/browser/newStudentViewBarText.mjs`): one line changes, the count of places
+(`!== 5` in place of `< 4`); main's new root-size lines are untouched.
+
+**`950-join.diff`.** #950's head `30b66369cfe4` merged with main stops at the two record files the README
+names; main's taken for both and the diff applied gives `3d5ea4b77049`, the tree after 23.
+
+**67, larger text once, the frame (SV-2e).** It takes out the new view's own large-text sizes from three
+style sheets, since main now grows text at the page's root, and adds a browser check, `larger`. The check
+passes on the tree after 68, laptop and phone: every word measured is 1.2 times its size. With one removed
+rule put back (`.sv-up`), the check is red (1.27 and 1.43 times) and so is one platform test. Test titles:
+two reworded into three, none lost. **TAKE.**
+
+**68, larger text once, the question (05-G).** Three rules taken out of `studentQuestion.css`; nothing else
+but a record. **TAKE, with a note:** with `.sv-q-dock`'s rule put back, the 16 platform tests that name
+that sheet still pass, and the `larger` check does not open a question. Nothing would go red if the second
+growth came back there.
+
+**Not checked:** lint; the other browser checks on this main, the question's among them (the frame's 128
+checks pass); the platform tests after each group (the lane: 387 of 387 on the end tree); a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
