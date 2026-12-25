@@ -29,7 +29,7 @@ import {
   ROOM_FILTER, attentionRows, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, classesWithoutBells, gradingWaiting, needsYouEmptyLine, roomRowsFor,
 } from '../../../platform/teacher/nextView/homeModel.js';
 import { withLeftLessons } from '../../../platform/teacher/leftTheLesson.js';
-import { liveToday, startOfDay } from '../../../platform/teacher/liveAttendance.js';
+import { liveToday, startOfDay, testOpenLine } from '../../../platform/teacher/liveAttendance.js';
 import { walkthroughAssignmentsForClass } from '../../../platform/assignments/assignmentAvailability.js';
 import { teamsHomeSummary } from '../../../platform/teacher/nextView/teamsHomeModel.js';
 import { DISTRICT_WORDS } from '../../../platform/teacher/nextView/districtWords.js';
@@ -93,10 +93,12 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
   // The same list the live room offers; it changes on the minute (a release, a cutoff), not on every tick.
   const currentClassId = current?.classId || null;
   const minute = Math.floor(now.getTime() / 60_000);
-  const nothingOpen = useMemo(
-    () => Boolean(currentClassId) && walkthroughAssignmentsForClass({ assignments, classId: currentClassId, nowValue: minute * 60_000, gradingPeriodSettings }).length === 0,
+  const openToClass = useMemo(
+    () => (currentClassId ? walkthroughAssignmentsForClass({ assignments, classId: currentClassId, nowValue: minute * 60_000, gradingPeriodSettings }) : []),
     [assignments, currentClassId, minute, gradingPeriodSettings],
   );
+  const testLine = testOpenLine(openToClass, currentClassId, current && { start: current.startMs, end: current.endMs }, now.getTime());
+  const nothingOpen = testLine ? 'test' : Boolean(currentClassId) && openToClass.length === 0;
   const roomModel = useMemo(
     () => buildHomeRoom({ students: monitored, classes, classEntry: current, supportEvents: studentSupportEvents, nowValue, nothingOpen }),
     [monitored, classes, current, studentSupportEvents, nowValue, nothingOpen],
@@ -321,6 +323,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
             </button>
           </div>
 
+          {testLine && <p className="tn-empty">{testLine}</p>}
           {shownRows.length === 0 ? (
             <p className="tn-empty">
               {filter === ROOM_FILTER.NEEDS_YOU

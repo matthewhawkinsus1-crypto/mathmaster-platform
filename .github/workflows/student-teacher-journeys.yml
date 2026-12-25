@@ -1155,6 +1155,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/morningAfterJourneys.mjs
+      - name: While a class sits a Test, Home calls nobody late
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/testInClassJourneys.mjs
       - name: Grades opens on a lesson the class has begun
         if: ${{ !cancelled() }}
         env:

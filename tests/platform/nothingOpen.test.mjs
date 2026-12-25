@@ -75,4 +75,5 @@ test('with yesterday\'s record dropped first, a student who worked today and lef
   assert.deepEqual(roomRowsFor(room(true), ROOM_FILTER.ALL).map((row) => [row.id, row.tone]).sort(), [['1', 'warning'], ['2', 'ok']], 'amber for the one who worked and left, plain for the other');
   assert.deepEqual(words(room(false)), { 1: 'No assignment open · 3 answered', 2: 'Not started' });
   assert.equal(room(false).counts.needsYou, 1, 'only the one who has not started');
+  assert.deepEqual(roomRowsFor(room('test'), ROOM_FILTER.ALL).map((row) => [row.id, row.status, row.tone]).sort(), [['1', 'Not in a lesson · 3 answered', 'ok'], ['2', 'Not in a lesson', 'ok']], 'in a Test both read the same, and plain');
 });

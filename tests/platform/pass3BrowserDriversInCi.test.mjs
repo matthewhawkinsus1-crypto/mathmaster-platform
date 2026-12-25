@@ -232,6 +232,8 @@ const DRIVERS = [
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
   // Home called every student late for a lesson that had closed the day before.
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/morningAfterJourneys']],
+  // Home called a class sitting a Test late for a lesson.
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/testInClassJourneys']],
   // The standards page listed every class's lessons for one chosen class, and cut its second standard in half.
   ['student-teacher-journeys.yml', 'teacher-new-view', 'teacher', ['teacherWorkflow/standardsPageJourneys']],
   // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
