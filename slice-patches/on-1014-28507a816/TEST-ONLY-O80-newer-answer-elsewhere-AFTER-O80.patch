@@ -1,0 +1,90 @@
+diff --git a/docs/plans/switch-ledger/notes/recovery-unsaved-answer.md b/docs/plans/switch-ledger/notes/recovery-unsaved-answer.md
+index 1b2c2062c..fe1a84800 100644
+--- a/docs/plans/switch-ledger/notes/recovery-unsaved-answer.md
++++ b/docs/plans/switch-ledger/notes/recovery-unsaved-answer.md
+@@ -12,4 +12,4 @@
+ - **How it knows:** the question already reports a finished, changed answer to an ordinary lesson (`onResponseCheckpoint`), never one the student only opened. It does so 1.2 seconds after the last keystroke, so Submit waits 1.3 seconds first.
+ - No marking code and no server function changes. The answer is saved as "Save answer" saves it and marked by the server as before.
+ - **Still not known to Submit:** a finished answer that was already in the box, unsaved, when the Recovery opened (a page that ended with no warning, or one from before this change). It is treated as today: the student presses Save answer, or changes it.
+-- Tests: `tests/platform/recoveryUnsavedAnswer.test.mjs`; "unsaved" and "unsavedBack" in `tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs`.
++- Tests: `tests/platform/recoveryUnsavedAnswer.test.mjs`; "unsaved", "unsavedBack" and "unsavedElsewhere" in `tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs`.
+diff --git a/tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs b/tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs
+index ecfc36ddf..4896f7832 100644
+--- a/tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs
++++ b/tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs
+@@ -38,6 +38,9 @@
+ //   unsavedBack  Q1 and Q2 saved, changed to 99, changed back: the saved
+ //            answer is marked (Q2's 99 had been saved for him as the page went
+ //            out of sight). Q3 finished and left by Back is saved.
++//   unsavedElsewhere  Q1 and Q2 stand on 99 here while the right answer is
++//            saved on another Chromebook. Going on to the next question,
++//            closing the lid again and Submit all leave the newer one alone.
+ //
+ // At every viewport nothing scrolls sideways and the page raises no errors.
+ // Exit code 1 on any failure. Screenshots in
+@@ -492,6 +495,65 @@ const journeys = {
+     check(where, after?.rawScore === 100, 'what is on the screen is what is marked: Recovery score 100', `${after?.rawScore} ${items.map((item) => after?.results?.[item.itemId]?.status).join()}`);
+     await closeDevice(device);
+   },
++
++  async unsavedElsewhere(viewport) {
++    const device = await openDevice(`unsavedElsewhere ${viewport.width}x${viewport.height}`, { viewport });
++    const { where, page } = device;
++    const before = await harnessDb(page);
++    const { items } = recoveryRecord(before).plan;
++    const answers = items.map((item) => recoveryFieldAnswers(assignmentFrom(before), item));
++    const runner = await openRunner(page);
++    const sight = async (state) => {
++      await page.evaluate((value) => {
++        Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => value });
++        Object.defineProperty(document, 'hidden', { configurable: true, get: () => value === 'hidden' });
++        document.dispatchEvent(new Event('visibilitychange'));
++      }, state);
++      await page.waitForTimeout(700);
++    };
++    const storedFor = async (item) => entriesOf(await serverDraft(page)).find((entry) => itemOfKey(entry.key) === item.itemId);
++    // The other Chromebook saves this question's right answer now.
++    const savedOnTheOther = (entry) => page.evaluate(([doc, key, valueJson]) => {
++      const draft = window.__mmHarnessStore.get(doc);
++      window.__mmHarnessStore.set(doc, { ...draft, entries: draft.entries.map((one) => (one.key === key ? { ...one, valueJson, writer: 'the-other-chromebook', revision: 1, savedAt: Date.now() } : one)) });
++    }, [DRAFT_DOC, entry.key, entry.valueJson]);
++    for (const [index, lidClosed] of [[0, false], [1, true]]) {
++      const item = items[index];
++      const last = answers[index].length - 1;
++      const box = () => (last ? partBox(page, last, { root: RUNNER_ROOT }) : runner.locator('.mathmaster-multipart-fields').locator('math-field, input[type="text"]').first());
++      await itemButton(runner, item.itemId).click();
++      await answerQuestion(page, runner, answers[index]);
++      await waitForState(runner, item.itemId, 'saved');
++      const right = await storedFor(item);
++      if (last && !(await box().count())) await openPart(page, last, { root: RUNNER_ROOT });
++      await setAnswerBox(box(), '99');
++      await page.waitForTimeout(1600);
++      if (lidClosed) {
++        await sight('hidden');
++        check(where, JSON.stringify((await storedFor(item)).value).includes('99'), `Q${index + 1}: 99 is saved for him as the lid closes`);
++      }
++      await page.waitForTimeout(300);
++      await savedOnTheOther(right);
++      if (lidClosed) {
++        await sight('visible');
++        await sight('hidden');
++        await sight('visible');
++        const now = await storedFor(item);
++        check(where, now.writer === 'the-other-chromebook' && now.valueJson === right.valueJson, `Q${index + 1}: opened and closed again, this Chromebook leaves the newer answer alone`, `${now.writer} ${now.valueJson}`);
++      }
++    }
++    // Back to Q1 is not needed: leaving it for Q2 already handed 99 on, or not.
++    const first = await storedFor(items[0]);
++    check(where, first.writer === 'the-other-chromebook', 'Q1: going on to Q2 leaves the newer answer alone', `${first.writer} ${first.valueJson}`);
++    await itemButton(runner, items[2].itemId).click();
++    await answerQuestion(page, runner, answers[2]);
++    await waitForState(runner, items[2].itemId, 'saved');
++    await runner.getByRole('button', { name: /^Submit Exit ticket Recovery/ }).click();
++    await page.locator('[data-recovery-runner="complete"]').waitFor({ timeout: 30000 });
++    const after = recoveryRecord(await harnessDb(page));
++    check(where, after?.rawScore === 100, 'the answers saved last are the ones marked: Recovery score 100', `${after?.rawScore} ${items.map((item) => after?.results?.[item.itemId]?.status).join()}`);
++    await closeDevice(device);
++  },
+ };
+ 
+ const started = Date.now();

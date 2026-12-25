@@ -2,6 +2,22 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-25, 21:22 UTC: a Recovery fits a phone (built, being proved); the walk of Recovery in the new student view
+
+**The walk** (tree `2bd896380c79`, O80 on `92c7fee40ce2`; 1366 by 657 and 390 by 844; the script signs in with the new view on, goes Grades, See results, Continue, answers, leaves by Back, returns, submits): it works end to end. No wrong mark, no lost work. A held Recovery with a replacement question takes an answer never saved by hand: 38 of 38. So nothing of O80 is untried on a screen now. `polish-screens` on that tree: passed.
+
+**`on-1014-28507a816/OWNER-GATED-recovery-fits-a-phone-AFTER-O80-AND-TEST-ONLY.patch`**, sha256 `356378979c50d731589d926f1889ba3854dda7abada2491a7847fedc35906a90`, tree `608728095bd9`. Base: pull request 1014's head `28507a816231`, then O80, then its test-only patch (both apply there unchanged; trees `0582001a0b92`, `864017bf61b1`). Ledger 0.
+
+- On a phone, "Save answer" and Submit were below the screen or behind the new view's menu, under an empty gap. Now the question, "Save answer" and Submit are on one screen at 390 by 844. Pressing the answer box brings its number keys into view. Both views; laptop unchanged.
+- The Recovery's title starts at the same edge as the line under it.
+- **Owner-gated, one part:** the new view's "Second chances" no longer says "You have one here." after the Recovery is finished.
+- Seen at 100% and 200% text, new view and today's (390 by 844, touch). My first form hid the answer box behind the button; I had measured only the buttons. A new journey, "phoneFits", measures the box too, and goes red without either rule.
+- **Being proved:** related tests, first load, `teacher`, `polish-screens`, `pass3-student-journeys`.
+
+**Left to others:** a page that opens part-way down (worksheet lane, N38); "Closed" beside 90% after a finished Recovery (`nextView`, posted by the lead).
+
+**Traced, not touched:** the browser's Back after "Done" passes through leftover entries. A Recovery's own Back and Done close it by writing a new history entry (`src/App.jsx` `onExit`, `src/app/student/useStudentBrowserHistory.js`) where they could step back, so each visit leaves two presses that change nothing.
+
 ## 2026-12-25, 20:29 UTC: O80's untried case is seen on screen: a newer answer from another Chromebook
 
 `on-second-set-92c7fee40/TEST-ONLY-O80-a-newer-answer-on-another-Chromebook-ON-TOP-OF-O80.patch`, sha256 `0d5a87f3214b2899faebbc13fe9e13753edf1d935dc5f2fc6faa373281ddb452`, tree `7b315e315253` on O80. A browser journey and one line of the note; no product line. O80 is READY without it.
