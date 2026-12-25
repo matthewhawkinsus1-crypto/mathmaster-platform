@@ -1,6 +1,11 @@
 [
 {"key":"05ec8accbf076cbf","at":"+27,2","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+{"key":"15f88573ca4fcc34","at":"+131,2","box":"d","what":"the factored-form reader takes a function with its argument as one factor, by the same reader (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
 {"key":"2c0f212c9a13fee3","at":"+165","box":"d","what":"a function's value is not the letter times the bracket"},
+{"key":"365f10e78cec7f44","at":"+29","box":"d","what":"the factored-form reader takes a function with its argument as one factor, by the same reader (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
+{"key":"3c3e97ea2b2740be","at":"+67,2","box":"d","what":"the factored-form reader takes a function with its argument as one factor, by the same reader (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
 {"key":"6526d69edfa45edb","at":"+182,6","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
-{"key":"ca319965f4323012","at":"+196,2","box":"d","what":"a function's value is not the letter times the bracket"}
+{"key":"9945f1a926b0807a","at":"+162,3","box":"d","what":"the factored-form reader takes a function with its argument as one factor, by the same reader (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"},
+{"key":"ca319965f4323012","at":"+196,2","box":"d","what":"a function's value is not the letter times the bracket"},
+{"key":"e43b75b4f17d1cb2","at":"+55","box":"d","what":"the factored-form reader takes a function with its argument as one factor, by the same reader (GRADER-READER-KNOWS-FUNCTIONS): a wrong answer the grader marked right, by the integrator's ruling of 2026-12-22; readerKnowsFunctionNames.test.mjs"}
 ]

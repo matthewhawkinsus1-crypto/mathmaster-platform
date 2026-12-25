@@ -111,6 +111,7 @@ const GRADE_PATHS = [
   // Marking, on the device and shared with the server.
   'src/MultiAnswerGrader.jsx', 'src/grading', 'src/platform/grading', 'src/platform/grades',
   'functions/shared/attemptPolicy.mjs', 'functions/shared/ordinaryResponseGrading.mjs',
+  'functions/shared/ordinaryResponse.mjs', 'functions/shared/pairKeyReader.mjs',
   'functions/shared/answerEquivalence.mjs', 'functions/shared/legacyFieldGrading.mjs',
   'functions/shared/responseCheckpointSchema.mjs', 'functions/shared/attemptEvidenceEvent.mjs',
   'functions/shared/gradeEntryStorage.mjs', 'functions/shared/gradeDocumentAuthority.mjs',

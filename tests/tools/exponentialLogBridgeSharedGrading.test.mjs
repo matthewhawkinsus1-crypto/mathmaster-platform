@@ -137,8 +137,9 @@ test('the inline verdict code is gone from the component', () => {
 /* the old inline Check, as a parity oracle                            */
 /* ------------------------------------------------------------------ */
 
-// Verbatim from ExponentialLogBridge.jsx before the shared grader.
-const matchesNumber = (answer, expected, tolerance = 0.01) => `${answer}`.trim() !== '' && nearlyEqual(answer, expected, tolerance);
+// From ExponentialLogBridge.jsx before the shared grader, but for its fixed 0.01: 0 was right for 5^-3 (0.008).
+const matchesNumber = (answer, expected, tolerance = 0.01) => `${answer}`.trim() !== ''
+  && nearlyEqual(answer, expected, Math.abs(expected) < 1e-9 ? tolerance : Math.min(tolerance, Math.abs(expected) / 20));
 const expSpec = (question) => normalizeExponentialSpec(question.function || question.exponential || {
   a: question.a ?? 1, base: question.base ?? 2, h: question.h ?? 0, k: question.k ?? 0,
 });
@@ -183,7 +184,7 @@ test('equivalentForms: both notations, half credit each, blanks incomplete, defa
   const correct = assertLegacyParity(question, { logAnswer: '-2', expAnswer: '0.04' }, 'correct');
   assert.equal(correct.isCorrect, true);
   assert.deepEqual(partIds(correct), ['logarithm', 'power']);
-  assert.equal(assertLegacyParity(question, { logAnswer: ' -2 ', expAnswer: '.045' }, 'tolerance').isCorrect, true, 'within 0.01');
+  assert.equal(assertLegacyParity(question, { logAnswer: ' -2 ', expAnswer: '.041' }, 'tolerance').isCorrect, true, 'within a twentieth of 0.04');
   const half = assertLegacyParity(question, { logAnswer: '2', expAnswer: '0.04' }, 'half');
   assert.deepEqual(failedIds(half), ['logarithm']);
   assert.equal(half.score, 0.5);
@@ -362,10 +363,10 @@ test('correct work fails against a question whose key was altered', () => {
 /* ------------------------------------------------------------------ */
 
 test('the 0.01 tolerance is a ceiling: 0.015 off is wrong, as it was on screen', () => {
-  // 5⁻² = 0.04. 0.0499 is inside 0.01; 0.055 is 0.015 off and must fail.
-  const question = q({ base: 5, exponent: -2 });
-  assert.equal(assertLegacyParity(question, { logAnswer: '-2', expAnswer: '0.0499' }, 'inside').isCorrect, true);
-  const outside = assertLegacyParity(question, { logAnswer: '-2', expAnswer: '0.055' }, 'outside');
+  // 2⁻¹ = 0.5. 0.5099 is inside 0.01; 0.515 is 0.015 off and must fail.
+  const question = q({ base: 2, exponent: -1 });
+  assert.equal(assertLegacyParity(question, { logAnswer: '-1', expAnswer: '0.5099' }, 'inside').isCorrect, true);
+  const outside = assertLegacyParity(question, { logAnswer: '-1', expAnswer: '0.515' }, 'outside');
   assert.deepEqual(failedIds(outside), ['power']);
   // log₃(81) = 4 → x = 1.5; 1.515 is 0.015 off.
   const solve = q({ mode: 'solveExponential', equation: { base: 3, m: 2, c: 1, rhs: 81 } });

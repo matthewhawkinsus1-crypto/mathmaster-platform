@@ -6,6 +6,7 @@
 // same student response should receive the same verdict everywhere MathMaster
 // grades it.
 
+import { numbersOfPowers } from './powerNumbers.mjs';
 import { agreesOnFunctionValues } from './functionNotation.mjs';
 import {
   expandLatexShorthand,
@@ -978,6 +979,37 @@ const hasVariableGrouping = (value) => {
  * vertex form into standard form, factor, distribute, reorder terms, or move
  * anything across the equals sign.
  */
+// Brackets round one number, which group nothing and go: `x-(-5)`, `3(2)^n`.
+// Round a NEGATIVE number under a power they do group: (-2)^n is not -2^n, nor
+// (-2)^2 -2^2, so they stay. An odd whole power, 3 or -1, is the same without them.
+const ODD_POWER = '(?:[-−]\\s*)?\\d*[13579](?![\\d.])';
+const PLAIN_NUMBER_BRACKETS = `\\((\\d+(?:\\.\\d+)?|-\\d+(?:\\.\\d+)?(?!\\)\\s*\\^(?!\\s*(?:${ODD_POWER}|\\{\\s*${ODD_POWER}\\s*\\}|\\(\\s*${ODD_POWER}\\s*\\)))))\\)`;
+// …and straight after a factor they say "times": x(-5) is x*-5, never x-5. Not
+// after a function's name, a command (`\cdot`, `\ne`) or a word: `x is (-5)`,
+// `3 to (-1)`. Letters with a space after them are a word, but for one alone.
+const TIMES_NEGATIVE = /((?:[\d)\]π]|(?<!(?:or|and|\\(?:text|mathrm|operatorname)\s*\{[^{}]*)\s*)\}|(?<![A-Za-z\\])(?:[A-Za-z]|(?!(?:or|and|is|to|sin|cos|tan|sec|csc|cot|log|ln|abs|exp)(?![A-Za-z]))[A-Za-z]{2,3}(?!\s)))\s*)(?=\(\s*[-−]\s*\d+(?:\.\d+)?\s*\))/g;
+// The same after the bar that closes an absolute value, |x|(-5): every second one.
+const BAR_BEFORE_NEGATIVE = /(?<=[\w)\]}]\s*)\|\s*(?=\(\s*[-−]\s*\d+(?:\.\d+)?\s*\))/g;
+// Both with a long minus or a space inside: `(− 3)^2`, `x(− 5)`. Elsewhere such
+// brackets are read as they always were, `(−2)/(x+1)` over its whole denominator.
+const LOOSE_NEGATIVE = /((?:\*|\\cdot|\\times)\s*)?\(\s*[-−]\s*(\d+(?:\.\d+)?)\s*\)(\s*\^)?/g;
+const tightNegative = (match, times = '', number, power = '') => (times || power ? `${times}(-${number})${power}` : match);
+// Beside brackets that stay, `sqrt((-3)^2+16)`, a root and a power are written
+// as the editor does: the readers of a typed root stop at a bracket inside it.
+const BRACKETS_KEPT = /\(-\d+(?:\.\d+)?\)/;
+const BRACED_POWER = /(\^)\s*\{(?!\s*-?\d+\s*\})([^{}]*)\}/g;
+// …and without the times sign that changes how a fraction is read: `(-4)^2n`.
+const TIMES_UNWRITTEN = /(?<=[A-Za-z)\]}]|\)\s*\^\s*\d+)\s*(?:\*|\\cdot(?![A-Za-z])|\\times(?![A-Za-z]))\s*(?=[A-Za-z(\\])/g;
+const TYPED_ROOT = /((?<![A-Za-z\\])(?:sqrt|cbrt)|[√∛∜]|\\surd)\s*(?=\()/g;
+const ROOT_INDEX = { cbrt: '[3]', '∛': '[3]', '∜': '[4]' };
+const besideKeptBrackets = (value) => (!BRACKETS_KEPT.test(value) ? value : [...value.matchAll(TYPED_ROOT)].reverse()
+  .reduce((text, { 0: match, 1: name, index }) => {
+    const open = index + match.length;
+    const close = closingGroupEnd(text, open);
+    return close < 0 ? text : `${text.slice(0, index)}\\sqrt${ROOT_INDEX[name] || ''}{${text.slice(open + 1, close)}}${text.slice(close + 1)}`;
+  }, value)
+  .replace(BRACED_POWER, '$1($2)')
+  .replace(TIMES_UNWRITTEN, ''));
 // A plus that opens a bracket or a brace (normalizeFormPreservingSide).
 const OPENING_PLUS = /([({])\+/g;
 const normalizeFormPreservingSide = (value, { side = false } = {}) => {
@@ -1006,8 +1038,11 @@ const normalizeFormPreservingSide = (value, { side = false } = {}) => {
     // BEFORE removing numeric bookkeeping parentheses. Restrict this to a
     // numeric coefficient immediately followed by a powered numeric base, so
     // named calls such as sqrt(4) and structural groups are untouched.
-    .replace(/(\d)\((-?\d+(?:\.\d+)?)\)(?=\s*\^)/g, '$1*$2')
-    .replace(/\((-?\d+(?:\.\d+)?)\)/g, '$1');
+    .replace(TIMES_NEGATIVE, '$1*')
+    .replace(BAR_BEFORE_NEGATIVE, (bar, at, whole) => (whole.slice(0, at).split('|').length % 2 ? bar : '|*'))
+    .replace(LOOSE_NEGATIVE, tightNegative)
+    .replace(new RegExp(`(\\d)${PLAIN_NUMBER_BRACKETS}(?=\\s*\\^)`, 'g'), '$1*$2')
+    .replace(new RegExp(PLAIN_NUMBER_BRACKETS, 'g'), '$1');
 
   for (let guard = 0; guard < 4; guard += 1) {
     const next = radicalReady
@@ -1024,6 +1059,7 @@ const normalizeFormPreservingSide = (value, { side = false } = {}) => {
   // call BEFORE MathLive/ASCII radical normalization.
   radicalReady = radicalReady
     .replace(/([0-9A-Za-z)\]])sqrt\s*\(/g, '$1*sqrt(');
+  radicalReady = besideKeptBrackets(radicalReady);
 
   let text = canonicalizeDivisions(normalizeStructuralMathLive(radicalReady), { side })
     .replace(/\\cdot|\\times/g, '*')
@@ -1040,7 +1076,7 @@ const normalizeFormPreservingSide = (value, { side = false } = {}) => {
   //   x-(-2) -> x--2 -> x+2
   //   +(-3) -> +-3 -> -3
   // They are not algebraic grouping around a variable expression.
-  text = text.replace(/\((-?\d+(?:\.\d+)?)\)/g, '$1');
+  text = text.replace(new RegExp(PLAIN_NUMBER_BRACKETS, 'g'), '$1');
 
   // Settle adjacent signs created by removing numeric bookkeeping parentheses.
   for (let guard = 0; guard < 4; guard += 1) {
@@ -1064,9 +1100,9 @@ const normalizeFormPreservingSide = (value, { side = false } = {}) => {
   // An explicit multiplication mark next to a variable/group is just a typing
   // style. Do NOT remove 2*3, because turning it into 23 would change value.
   text = text
-    .replace(/([0-9A-Za-z)\]])\*(?=[A-Za-z(])/g, '$1')
+    .replace(/([0-9A-Za-z)\]}])\*(?=[A-Za-z(])/g, '$1')
     .replace(/([0-9A-Za-z)\]])\*(?=\\sqrt[[{])/g, '$1')
-    .replace(/([A-Za-z)\]])\*(?=\()/g, '$1');
+    .replace(/([A-Za-z)\]|])\*(?=\()/g, '$1');
 
   // A power of one is no power (grader spellings, 2026-11): a generated
   // `x^1*\sqrt[3]{x^1}` is the `x\sqrt[3]{x}` the editor writes. Only on a
@@ -1161,6 +1197,9 @@ const commutedProduct = (term) => {
     factors.push(term.slice(0, end));
     index = end;
   }
+  // A factor's own minus is the term's, and its number the coefficient:
+  // `(-4)^n*-2` is `-2(-4)^n`.
+  let minus = '';
   let letterRun = 0;
   let onlyLetters = !coefficient && !factors.length;
   let capitals = 0;
@@ -1171,14 +1210,18 @@ const commutedProduct = (term) => {
     let end = -1;
     let isLetter = false;
     if (character === '*') {
-      // A product sign, then any factor: a number is one only here (`x*2`).
-      const numeral = /^\*(\d+(?:\.\d+)?)(?![\d.\\])/.exec(rest);
+      // A product sign, then any factor: a number is one only here (`x*2`, `x*-2`).
+      const numeral = /^\*(-?\d+(?:\.\d+)?)(?![\d.\\])/.exec(rest);
       if (numeral) {
         // (A product sign with no factor before it finishes nothing: below.)
         if (!coefficient && !factors.length) return null;
         end = attachmentsEnd(term, index + numeral[0].length);
         if (end < 0) return null;
-        factors.push(term.slice(index + 1, end));
+        const minusLength = numeral[1][0] === '-' ? 1 : 0;
+        if (minusLength) minus = minus ? '' : '-';
+        const factor = term.slice(index + 1 + minusLength, end);
+        if (minusLength && !coefficient && !/[\^_]/.test(factor)) coefficient = factor;
+        else factors.push(factor);
         index = end;
         letterRun = 0;
         onlyLetters = false;
@@ -1189,6 +1232,8 @@ const commutedProduct = (term) => {
         if (!coefficient && !factors.length) return null;
         if (index + 1 >= term.length || term[index + 1] === '*') return null;
         index += 1;
+        // `x_1*-x` is minus the term too.
+        if (/^-[A-Za-z(]/.test(term.slice(index))) { minus = minus ? '' : '-'; index += 1; }
       }
       continue;
     }
@@ -1279,7 +1324,7 @@ const commutedProduct = (term) => {
   }
   if (capitals >= 2) return null;
   if (onlyLetters && factors.length > 1) return null;
-  return [coefficient, ...factors.sort()].filter(Boolean).join('·');
+  return minus + [coefficient, ...factors.sort()].filter(Boolean).join('·');
 };
 
 const commutedSum = (text) => {
@@ -1311,7 +1356,7 @@ const commutedSum = (text) => {
     if (!body) return null;
     const product = commutedProduct(body);
     if (product === null) return null;
-    ordered.push(`${sign}${product}`);
+    ordered.push(product[0] === '-' ? `${sign === '-' ? '+' : '-'}${product.slice(1)}` : `${sign}${product}`);
   }
   return ordered.sort().join('');
 };
@@ -2454,6 +2499,11 @@ const sameValueAsProducts = (typedValue, right, tolerance = 1e-6, { thousandsSep
   if (sameStandardFormMultiple(left, right, { sidesAsKeyed })) return true;
   if (sameCompoundInequality(left, right, tolerance)) return true;
   if (typed && sameFunctionNames(left, right, { sidesAsKeyed })) return true;
+  // `(.5)^t`, `(50/100)^t` and `(1/2)^t` for `(0.5)^t` (powerNumbers.mjs).
+  const leftNumbers = numbersOfPowers(left);
+  const rightNumbers = numbersOfPowers(right);
+  if ((leftNumbers !== String(left ?? '') || rightNumbers !== String(right ?? ''))
+    && sameValue(leftNumbers, rightNumbers, tolerance, { thousandsSeparators, exactNumber, arithmetic, anyLineForm, sidesAsKeyed, typed, orderedPair, swappedAbsoluteInequality })) return true;
   // A field that keeps the key's sides (GR17) stops here.
   if (sidesAsKeyed) return false;
   // Q30b: an absolute-value inequality with its sides swapped and its

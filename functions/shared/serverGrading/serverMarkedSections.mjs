@@ -12,6 +12,7 @@
  */
 import { GRADING_AUTHORITY } from './gradingAuthority.mjs';
 import { serverResponseGradingSupport } from './gradingSupport.mjs';
+import '../answerUtils.mjs'; // the reader of a pair's key, which gradingSupport.mjs asks (pairKeyReader.mjs)
 import { deliveredQuestionForGrading } from './deliveredQuestion.mjs';
 
 const clean = (value) => String(value ?? '').trim();
