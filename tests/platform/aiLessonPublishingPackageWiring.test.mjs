@@ -67,7 +67,8 @@ test('Classroom manager automatically generates, uploads and publishes the V5 no
   assert.match(src, /storeLessonNotesPdf/);
   assert.match(src, /Google Classroom post and notes</);
   assert.match(src, /' with its resources'/);
-  assert.doesNotMatch(src, /AI-prepared|AI-written/);
+  assert.match(src, /`Ready: \$\{notes\.title [^`]+ page target\) and the Google Classroom post\.`/);
+  assert.doesNotMatch(src, /AI[- ]prepared|AI-written/);
   assert.match(src, /classroomTitle:/);
   assert.match(src, /gradePassbackEnabled:/);
 });

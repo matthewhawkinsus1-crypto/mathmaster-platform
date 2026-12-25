@@ -300,7 +300,7 @@ export default function ClassroomManagerV2({
     setMaterials(authoredLinks.length ? authoredLinks.map((item) => ({ title: item.title || '', url: item.url || '' })) : [{ title: '', url: '' }]);
     setSelectedCourseIds(matchingCoursesForAssignment(selectedAssignment, mappings, classes));
     if (notes?.enabled) {
-      setStatus(`AI prepared ${notes.title || 'student notes'} (${Number(notes.targetPages) === 1 ? 1 : 2} page target) and Classroom publishing information.`);
+      setStatus(`Ready: ${notes.title || 'student notes'} (${Number(notes.targetPages) === 1 ? 1 : 2} page target) and the Google Classroom post.`);
     }
   }, [selectedAssignment?.id, mappings, classes]);
 
