@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/walk-number-line-endpoint-example.md b/docs/plans/switch-ledger/notes/walk-number-line-endpoint-example.md
 new file mode 100644
-index 000000000..0ce81300c
+index 000000000..5dd2a772c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/walk-number-line-endpoint-example.md
-@@ -0,0 +1,14 @@
+@@ -0,0 +1,16 @@
 +# The number line's endpoint box shows its whole example on a phone (lane: walk of the new student view, patch 11)
 +
 +Box **a**, a visible change with no switch. **Waits for the owner's yes.**
@@ -14,6 +14,8 @@ index 000000000..0ce81300c
 +| --- | --- | --- |
 +| The grey example in the empty box | Exact endpoint, e.g. -13/8 | Endpoint, e.g. -13/8 |
 +| What a 390-pixel phone shows of it | Exact endpoint, e.g. -13 | all of it |
++
++**Which phones it fits:** whole at 390 and 360 pixels wide. At 320, the narrowest, about 11 pixels of it are still cut (measured by the student polish audit).
 +
 +**What does not change:** the name a screen reader says ("Exact endpoint value"), what the box accepts, how it is graded, the button and the help line.
 +

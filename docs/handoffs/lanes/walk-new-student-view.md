@@ -5,7 +5,7 @@ Lane of the lanes lead. Branch `claude/lane-walk-new-student-view`. Audit: the s
 ## Now (25 December 2026, 18:30 UTC): seven fixes, cut again on the head of #1013. NOT READY YET
 
 - **Base:** the head of pull request #1013, `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, tree `5093e2820604`, by the lanes lead's order of 18:26. Not main's tip.
-- **#1013's head has moved since, to `6a770f227557`** (seen 19:31 UTC). One line of one file differs, a made-up address in `tests/integration/myPathJourney/secureTestQuestions.test.mjs`. None of these patches changes that file. All ten apply there as they are: the seven give tree `85a7bce2aa5d`, with 10, 11 and 12 `e9d23d232603`.
+- **#1013's head has moved since, to `6a770f227557`** (seen 19:31 UTC). One line of one file differs, a made-up address in `tests/integration/myPathJourney/secureTestQuestions.test.mjs`. None of these patches changes that file. All ten apply there as they are: the seven give tree `85a7bce2aa5d`, with 10, 11 and 12 `9b62f1bc5abe`.
 - **All seven together:** tree `299b4841e9ba842141c50a2a6da47164f73e1011`. They touch different files and apply in any order, but for one: patch 9 needs patch 6 first. Server functions touched: none.
 - **Folder:** `slice-patches/student-walk/`.
 
@@ -23,15 +23,17 @@ The owner's yes is to group 14, 16:23 UTC. **Where a patch does less than its li
 
 **Only patch 5's hash is new:** its ledger record joins #1005's for the same file. No line of its code or tests changed. The other six are byte for byte what the audit took.
 
-## Three more, from the second part of the walk. Not audited, each waits for the owner's yes
+## Three more, from the second part of the walk. Each waits for the owner's yes
 
 | Patch | Full sha256 | Tree, alone on the same base |
 | --- | --- | --- |
 | `10-EXIT-TICKET-NOT-ALL-1` | `ec9cc858a5540576a2ef8843fe5b965c4ba81f5ebc241af5dcfe25c0227523fe` | `4885dc0c79f8` |
-| `11-ENDPOINT-EXAMPLE-FITS` | `ef00e3b6f737dc8431d701e151d9495a789f499efa71eb84e40e0486e85fc2f0` | `f543e4d174c6` |
+| `11-ENDPOINT-EXAMPLE-FITS` | `ea26427f58e07a8b3d628536a1e2770d330def65a8e190b8130b366d63a5fce2` | `00e155d64a6b` |
 | `12-KEYPAD-LABELS-WHOLE` | `3a795f7d8e92d61c2b7f43266d8dca56eba00dd23f790ddffae83e205500e642` | `78293b55f8bf` |
 
-With the seven: tree `92943eb21a6f`. Ledger exit 0 for each.
+With the seven: tree `6b44dbf71bdf`. Ledger exit 0 for each.
+
+**The student polish audit, 25 December, 19:40 UTC: TAKE for 10 and 11 once the owner says yes,** with the seven at `ec9db60f166d`, 1,051 of 1,051 nearby tests. It asked for one line in 11's note: the example is whole on phones 390 and 360 pixels wide, and about 11 pixels are still cut at 320. The line is in, so 11's hash is new; its code and tests are byte for byte what the audit took. **Patch 12 is not audited yet.**
 
 **Patch 12 meets the student screens lane's row 261** (`14-ROW-261-PHONE-DIGIT-PAD`, `fc69cdbfaf5e`, waiting for the owner): the same style block of `MathInput.jsx`. The lines join as they are; only the ledger file does not. So there are two cuts, and one of them is used:
 
