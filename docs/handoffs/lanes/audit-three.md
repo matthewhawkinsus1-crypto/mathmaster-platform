@@ -2,6 +2,37 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 25 December 2026, 20:26 UTC: four lanes' cuts on the integrator's second set
+
+**Covers:** the cuts below, applied from scratch in each lane's own order on `92c7fee40ce2` (tree `4332f4695177`). Every tree is the lane's. Ledger 0 for each and for each stack; own tests pass, none skipped.
+
+| Lane | Patch | sha256 | Tree | Verdict |
+|---|---|---|---|---|
+| Chromebook day | `TEST-TIME-WARNING-WORDS` | `64c64d0125f1` | `3990990668e4` | CONFIRMED |
+| | `RETRY-A-FAILED-TEST-SAVE`, now with its CI step | `3602d60439c0` | alone `85f429f3fd7c`, after the one above `5e1287bd4a7d` | TAKE |
+| | `HELD-OWN-NUMBERS-KEEP-THE-ANSWER` | `e417af21a5ac` | alone `c4121534e570`, after both `7a9bda76b45b` | CONFIRMED |
+| Coordinator reports, off | `EV-1`, `EV-1-VITE` | `d079324785a6`, `5732286ef3f6` | `42b3c72718c4`, `94c4a6ad2273` | CONFIRMED |
+| | `EV-1C`, `CR-1`, `CR-1-VITE`, the same files | | `eda0b53e5f4d`, `c622d34ae71a`, `b64874ccf4f9` | CONFIRMED |
+| First hour | `new-view-keeps-shared-button-look-over-92c7fee40` | `052182002c60` | alone `e3b78c262cf9` | CONFIRMED |
+| | the whole sixteen with it | | `e082f8458d87` | CONFIRMED |
+| Solver, off | 1 | `14d7d9a374f7` | `ee825cc4b085` | TAKE |
+| | 4 and 1B | `066a782b445b`, `38f4cf65c1a3` | `dac699ecc666`, `537f5dbbab7c` | TAKE |
+| | the other eleven, and the records for one step | | last `42984b78bea9`, one step `cfb77dd834e8` | CONFIRMED |
+
+**The Test's save and its CI step.** The app's lines and its own tests are the ones I took. New: one step in `pass3-secure-screens`, its driver listed in the CI areas, and a test that holds the step in its job. **I ran what the step runs, on this base:** 53 checks, no findings. The server keeps a device's verdict.
+
+**Own numbers beside the new "nothing entered" rule.** They keep separate state, and neither clears the other's. Its browser check on this base: 21 checks, no findings.
+
+**The solver's three edited tests, read as new:**
+
+- **The three new story questions belong in. I tried to break the lane's judgment and could not.** Each asks the student to write the equation, then find n, exactly as "break-even" does, which is already in. The solver takes only what the student typed: a wrong equation (`5+3n=25+10n` for a story with a loss) is taken as readily as the right one, and nothing says which is right. Each of the three can be carried to its end from the equation its story tells. The test is stricter than it was: grades 7 and 8 are held by name, not by number.
+- **One correction to the lane's words.** It says nothing changes for students without the calculator accommodation. For grade 8 it does: the tank story is offered to them too, 2 to 3. The test holds that number; a comment there and the lane's message say otherwise. Right for a course whose calculator is open to all, but the comment should say so at the next cut.
+- **"At least 55 lessons", from 57:** the base holds exactly 55, two polynomial lessons having been taken out on purpose. The owner's sixteen are still held by name.
+- **The base's "nothing was entered":** the lane read it right. It returns before anything of the solver's is written, and the second call only asks whether an answer is blank.
+- 306 of 306 tests on the end tree.
+
+**Not run by me:** first load on this base, CI's jobs, and the emulator suites.
+
 ## 25 December 2026, 20:13 UTC: the keyboard lane's four on the integrator's second set: CONFIRMED
 
 **Covers:** `claude/lane-keyboard-names-new-views`, applied in order on `92c7fee40ce2` (`claude/pr-second-set-25-december`, tree `4332f4695177`). Every tree is the lane's. Ledger 0 for the four in one step; own tests pass, none skipped.
