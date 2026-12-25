@@ -2,6 +2,23 @@
 
 Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-views`. Newest entry on top.
 
+## 25 December 2026, 22:46 UTC: all six files on the third joined set
+
+Base: #1015's head `1d0c8fcc1c88495a7b2b5031a8b34150ae78fa4a`, tree `8ef06aa10ad9`. All six apply **unchanged**, in this order (the hashes are those of the two entries below):
+
+| File | Tree after |
+| --- | --- |
+| `NEW-VIEWS-SCHOOL-HEIGHTS` | `ac6fab2aebf66a2d40dea6ec518469b1e979a1dc` |
+| `NEW-VIEWS-SCHOOL-HEIGHTS-CI-STEP` (WORKFLOW) | `38c124eb1ea9b2b7064266251c5b12d533a101ba` |
+| `LIVE-CHALLENGE-LOCK-IN-SIGHT` | `2c911f95889476eb43f02784f1ea238c195a1b54` |
+| `WARM-UP-BANNER-CLEARS-FOCUS` | `f2e1a24bd238d9b50dca3e8d960c39a5e02e7482` |
+| `LEFT-BOX-STAYS-PUT` | `fef924cc8f5c12d64293e1c7729c2b7c9145c21e` |
+| `HEIGHTS-RECORDS-LAST` | `5c7d57d1ccffc34beec6c8cdb206f7ed7a185987` |
+
+Ledger 0 in one step; 1,322 platform tests in the files that read a changed file pass; first load 34 to 43 bytes less. The new browser walk is in the job `pass3-student-screens-2`, not in `polish-screens`.
+
+**CI's browser jobs on `a76f6c2ec6d0`, tree `773b70548a06`:** `browser-focus-not-obscured`, `browser-accessibility-keyboard-and-names` and `student-runtime-4` pass; `pass3-student-screens-2` and `polish-screens` are running. **Queued on this base:** those last two again, `teacher-new-view`, `live-challenge-option-b/browser`. **Owed:** the owner's answers (N20, N36, N61).
+
 ## 25 December 2026, 22:06 UTC: both second-walk patches cut again, and a records-only file to go last
 
 Audit two said TAKE on both cuts of the entry below, with two remarks. This cut answers them, so it needed that audit's word again: **audit two, 22:12 UTC: CONFIRMED, all three files, on both heads.** After this lane's first three patches on `28507a81623173748716a248d06902c7a150eeb3`, in this order:
