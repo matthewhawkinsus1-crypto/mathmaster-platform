@@ -2,6 +2,10 @@
 
 Nothing here is to be used: the files and trees are in `README.md`. What was found, run and measured on the way stays written down.
 
+## 25 December 2026 (UTC): 23.R2
+
+23 as first cut (`10b63ea8`) left PT's test red: the sheet's new load was measured, 0 bytes, but not named in the test's list. R2 names it; nothing under `src/` differs. Every file after 23 is the same file.
+
 ## 25 December 2026 (UTC): 4 to 4D are cut again for `main` `ec2d0ec5700a`
 
 Set A brought a ledger file that all of them write, and the title's colour that 4E had. The files before are in this branch's history at `0f0163287`. The joins that counted patch 1 (1 to 4E, 15, 16, 21, 13) are replaced by 2 to 4E, 2 to 21 and 2 to 23.

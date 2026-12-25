@@ -85,6 +85,18 @@ index 0000000000000000000000000000000000000000..2b32ab3e3a24a5bf2402892cadf7325d
 +  if (!rules || typeof question.prompt !== 'string') return question;
 +  return { ...question, prompt: rules.reduce((words, [screen, paper]) => words.replace(screen, paper), question.prompt).trim() };
 +};
+diff --git a/tests/platform/printLoadsAreListed.test.mjs b/tests/platform/printLoadsAreListed.test.mjs
+index 3978bbbf5e65b1c155b8eabe7f5ad4f7df71ac61..689d883c047f70919c27cafbc8c35e70058936b0 100644
+--- a/tests/platform/printLoadsAreListed.test.mjs
++++ b/tests/platform/printLoadsAreListed.test.mjs
+@@ -44,6 +44,7 @@ const SHARED_AND_MEASURED = {
+     './assignmentWorksheetVisuals.js',
+     './worksheetLongContent.js',
+     './worksheetPageFlow.js',
++    './worksheetPaperWords.js',
+   ],
+ };
+ 
 diff --git a/tests/platform/worksheetPaperWords.test.mjs b/tests/platform/worksheetPaperWords.test.mjs
 new file mode 100644
 index 0000000000000000000000000000000000000000..14e97832b295f7b8a65a803ef770914c75c8ec63
