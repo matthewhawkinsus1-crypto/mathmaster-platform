@@ -6,7 +6,9 @@ Posted 04:10 UTC on 2026-12-23 by the lanes lead, so that new lanes can be brief
 
 The integrator's work order, with the owner's approval, is on `docs/handoffs/priority-list.md` on `claude/district-platform-phase2`, last section. Read it. In short:
 
-- **THE BASE FROM 18:40 UTC ON 25 DECEMBER IS THE HEAD OF PULL REQUEST #1013**, commit `3ddc815015ae` (branch `claude/pr-approved-set-25-december`), until the lanes lead writes that it has merged; then main's tip again. Work lands as joined sets, each finished by one lane and read whole by one audit (the lanes lead's board, entry of 18:40).
+- ****THE BASE FROM 20:00 UTC ON 25 DECEMBER IS `92c7fee40ce24baabbc5dcf44386c213a37c425c`** (tree `4332f4695177`), the head of branch `claude/pr-second-set-25-december`: the integrator's SECOND JOINED SET, which holds main (pull request #1013 merged at 19:55 UTC; main is `c87620a6588f`, tree `cb866d289f51`) and sets A, C and E. Everything not yet delivered is cut on it: set B, set D, the new set F and every lane's open work. Check once that the branch's head is still that commit before you cut; if it has moved, tell the lanes lead and cut on the commit named here. `npm ci` in `functions/` and the rig's cure still hold. The lines below are the history of the base.
+
+THE BASE FROM 18:40 UTC ON 25 DECEMBER IS THE HEAD OF PULL REQUEST #1013**, commit `3ddc815015ae` (branch `claude/pr-approved-set-25-december`), until the lanes lead writes that it has merged; then main's tip again. Work lands as joined sets, each finished by one lane and read whole by one audit (the lanes lead's board, entry of 18:40).
 
 THE HEAD OF #1013 MOVED AT ABOUT 19:05 UTC to `6a770f227557` (one commit more: one line of one test file, `tests/integration/myPathJourney/secureTestQuestions.test.mjs`; seen by me at 19:11). RULING: nobody cuts again for it. Cuts and sets stay on `3ddc815015ae`; a lane checks once that its patches apply on `6a770f227557` and gives that tree beside the other. Jobs are not run again for it unless a patch touches that test file.
 
