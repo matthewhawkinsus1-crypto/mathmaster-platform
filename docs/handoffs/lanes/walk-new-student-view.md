@@ -2,7 +2,7 @@
 
 Lane of the lanes lead. Branch `claude/lane-walk-new-student-view`. Audit: the student polish audit. Rules: `lane-rules.md` and `brief-2026-12-25.md` on `claude/lanes-lead`.
 
-## Now (25 December 2026, 16:34 UTC): eight fixes cut, with the audit next. NONE IS READY YET
+## Now (25 December 2026, 17:17 UTC): eight fixes cut and taken by the audit. NOT READY YET: 16 CI jobs still run
 
 **Patch 3 is WITHDRAWN.** The student screens lane's ROW-266 (`claude/lane-polish-student-screens`, `slice-patches/student-screens/on-bbd2fce5/05-ROW-266-TEST-NOT-TAKEN.patch`, sha256 `74e09b6e5537…`) is the same change to the same line, audited, and adds nothing to the first load. This lane found the fault again and missed that it was held. The others keep their numbers and hashes. Patches 1, 2, 4, 5, 6 and 7 were each seen to apply on top of ROW-266; 8 touches none of its files.
 
@@ -42,9 +42,17 @@ Lane of the lanes lead. Branch `claude/lane-walk-new-student-view`. Audit: the s
 
 **A red, found and cured before anything rested on it:** the first cut of patch 9 (`ee4eebf09b50`) turned one of main's own platform tests red (`promptLineBreaks.test.mjs`, 804 of 805): it had rewritten the line of source that test looks for. The new cut keeps that line; the test passes unedited.
 
-**Not finished, so nothing is ready:** CI's `polish-screens` (running on all eight, on the new main), 16 CI jobs that open the changed screens (queued on all eight). The full platform suite is not run, by the brief.
+**CI's browser jobs, in CI's fonts, rig `308fa23a5`, no alarm:**
 
-**One expectation of main's own check is changed, in patch 5.** `tests/browser/liveChallengeShellQa.mjs`, the line that works out the sentence each results card must say. Old: the model's place sentence. New: the model's sentence, told whether the round earned nothing. It still asks for that exact sentence. Main's own copy against the patched app is queued. It must be red at that one place.
+| Job | Tree | Result |
+| --- | --- | --- |
+| `polish-screens` | all eight, `0cf5fe98b98c` | PASS, 54 of 54 commands exit 0 |
+| `pass3-live-challenge-shell` | ROW-109, then all eight, `0be3629ca74d` | PASS, no findings |
+| the same, with main's own unedited `liveChallengeShellQa.mjs` | the same but for that file, `0a780f15a5f5` | red at one place and nowhere else, as it must be: "shell-qa-p3-s02: the results do not say 'You placed 4th of 4'" (1 finding) |
+
+**Not finished, so nothing is ready:** 16 CI jobs that open the changed screens, on all eight: asked 16, finished 0. The full platform suite is not run, by the brief.
+
+**One expectation of main's own check is changed, in patch 5.** `tests/browser/liveChallengeShellQa.mjs`, the line that works out the sentence each results card must say. Old: the model's place sentence. New: the model's sentence, told whether the round earned nothing. It still asks for that exact sentence. Main's own copy against the patched app is red at that one place and nowhere else (below).
 
 **A check of main's is widened, in patch 8:** `tests/browser/newStudentViewBarText.mjs` measured the phone's bottom bar and now measures the laptop's side menu too. Nothing it asked before is dropped.
 
