@@ -2,6 +2,39 @@
 
 Newest first.
 
+## 2026-12-25, 18:16 UTC: READY ON MAIN: eleven patches, one set
+
+Main `6542e086487e132ddb910dacb32ac95466f08306`, tree `bacb35f15be3`. All in `slice-patches/`, by `git am`, in this order. **End tree `537be17211b9891534e6d7e666aac17a1645984a`.** Audit three: TAKE on all eleven, on the same bytes.
+
+| # | Patch | sha256 | Tree, alone | Owner's yes | To know |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `TEST-CHECKS-TEN-LINES.patch` | `019aaf965bc1a4fffef9f2cd73db340e82f70a7f5dc9b2d0f9caef09a2720f86` | `73eb0a17356b` | Q389; O28's word | functions release, seven functions |
+| 2 | `landing-looks/02-WHAT-SET-A-LEAVES.patch` | `a14ac3cb552d33f2853ee1e50d9376d1569153599044d6fe901cc2c6ef17874d` | `d2a8222cc0f0` | polish group 4; Q347, row 401 |  |
+| 3 | `TEST-CHECKS-HEADINGS.patch` | `c57a3d9723f3736e2a34376cc23743c56b9df1265a6d05ea5bdf0bbbab06fbd7` | `on the two above` | O28; Q356 item 8 | with or after 02 |
+| 4 | `landing-looks/03-HOME-CARD-OWN-RETESTS.patch` | `85a25395d65109001e0bb324bc0257dd6791863f46138d8e84407b1c7b895ead` | `on 02` | T12 | after 02 |
+| 5 | `STUDENT-ASSIGNMENTS-OPENS.patch` | `7812a5ab86c8b95ed4607dc3acddcd82995f028777ef2a0e6170058a32336873` | `c1cb244f7bef` | Q347, row 407 |  |
+| 6 | `FAILURE-NOTICES-NOT-READ.patch` | `e481299af518fad7c0af2e972879a63c0319c935de471703ff04923ce5b3a71c` | `78735bf5d614` | Q347, row 468 |  |
+| 7 | `CASE-REVIEW-WORDS.patch` | `c8f761397e6ec7495be49fd195319c62bac19efbaa532326111e8e1270495ec9` | `376e31a084fd` | Q347, row 227 |  |
+| 8 | `TEACHER-SCREEN-WORDS.patch` | `e12b1feb7d96cd1cd87b1620c25d19d3c36b5469ff13116ce55f6834e65c4204` | `1dcce1563ab8` | Q347, rows 4, 38, 319, 10, 42, 41, 151, 154, 158 | renames "Full JSON": the evidence lane's SET-2 test presses it |
+| 9 | `NOT-ENOUGH-WORK-YET-WORDS.patch` | `2af1ef53893bb3150b55f32e58b3501a3d9c1eefc4ecf0576d909e29fe2f4747` | `2f078c61a987` | Q347, row 47; O25 |  |
+| 10 | `GRADE-EXPORT-REASON-WORDS.patch` | `76bd91238ce4fdfe0c7a7c20b24f25b1a4a7d6b695d3879d28e10f7d939cc0f2` | `13e8e3585495` | T13 |  |
+| 11 | `PROCTOR-MONITOR-WORDS.patch` | `92ca2c59c404293020611e2f3768e63f7762b9741d0a5afca95319b33305f3ad` | `76d83ae6e956` | T14 |  |
+
+| Check | Tree | Result |
+| --- | --- | --- |
+| Apply, ledger from main over the whole set in one step, `switchLedger.test.mjs` | `537be17211b9`, main `6542e0864870` | 0; 14 of 14 |
+| Own tests, all eleven | the same | 340 of 340 |
+| Builds, first-load budget; first load by content, names held still | the same | 0, 0; sign-in 0, student Home -6, teacher Home -1,880 bytes |
+| Tests of every platform file that reads a changed file | `ff5a2553539e`, main `ec2d0ec5700a` | 2,796 of 2,796 in 252 files |
+| Lint, theme colours | the same | 0, 0 |
+| Browser jobs, rig `308fa23a5`, alarm proved, no alarm: asked 9, ran 9, passed 9 | the same | `polish-screens`, `teacher`, `teacher-new-view`, `teacher-case-review`, `teams-family-emails`, `browser-accessibility-new-teacher-view`, `pass3-secure-screens`, `pass3-test-cycle-lifecycle`, `pass3-test-cycle-rich-tools` |
+| Emulator suites | the same | `test:challenge-finish` 754 of 754; `test:callable-isolation:emulator` 5 of 5 |
+| `browser-accessibility-ratchet`, `browser-teacher-a11y-sweep` 1 to 3 | `c48be18962be`, main `bbd2fce5a9fd`, nine of the eleven | 4 of 4 |
+
+**Between the two mains is only #1007** (59 files, a new tool behind its switch); it shares one file with this set, `vite.config.js`, in another place. The 236 tests that read that file or the kinds of question pass on the end tree. **Not run:** the browser jobs on `6542e0864870`, the whole platform suite, the other 36 emulator suites.
+
+**Server:** only patch 1, `functions/shared/testCyclePreflight.mjs`: `preflightTestCycleAssignment`, `preflightTestCycleCandidate`, `assignTestCycleSessions`, `attachTestCycleContract`, `runTestCycleBulkAction`, `publishAssignmentToClassrooms`, `publishAssignmentToClassroom`. Release the functions first, then the site.
+
 ## 2026-12-25, 16:25 UTC: the owner said yes to the last three; all eleven apply on main `ec2d0ec5700a`
 
 **Owner's answers, 16:22 UTC, group 13** (the lanes lead's board): **T12** Home's Grading card counts own retests (`03-HOME-CARD-OWN-RETESTS`); **T13** Grade Export "No final grade yet" and "This grade needs your review" (`GRADE-EXPORT-REASON-WORDS`, row 197); **T14** the line over the live monitor, with "to a timed one" (`PROCTOR-MONITOR-WORDS`, row 195). Each patch shows exactly its line. **Nothing of this lane is owner-gated any more;** the words "OWNER-GATED" in three notes are from before the answers.
