@@ -7645,8 +7645,9 @@ from the base 0. Lint 0.
      on the base, that cut gives tree `0f468861d190`, which is the set's tree after its sixteenth commit.
      Against the cut I read (`ce17d5f62`), only files 1 and 13 differ, and only in two browser-test files,
      `liveChallengeProjectorEquation.mjs` and its page: one page load for the size in place of one for each
-     equation. Run here on the set's head: 50 of 50 equations shown whole at 1920 and at 390. I did not put
-     a fault back under it.
+     equation. Run here on the set's head: every equation shown whole at five sizes (99 at 1024, 50 at each
+     of the others). With file 13's tag put back on one line the check is red: "390: a long skill name
+     pushes the question 73px out of its panel". **TAKE** for the two test files; sent to the lane too.
    - *The other parts* (question repair 1 to 4, EXACT-ENDS, the two Test patches, the dialog fix): I hold
      no copy of their lanes' files and did not compare them. The integrator checked their checksums.
 2. **Test names.** 94 test files change. Four names are gone and each has its replacement in the same file:
