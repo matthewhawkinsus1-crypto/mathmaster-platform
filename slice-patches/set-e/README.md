@@ -12,6 +12,8 @@ Take them with `git am slice-patches/set-e/*.patch` on that base; it gives the e
 | 4 | 17 b | `0004-Two-labels-of-one-Path-question-name-their-letters-P.patch` | `16d7afcd8fe56a52eea12b20dda329590ec66fb57e5cfbefd09aeff4ecd40cfb` | `109a04688717020514d9f621590e666d3ad74e26` |
 | 5 | 17 c | `0005-Live-Challenge-rounds-vary-in-level-LIVE-CHALLENGE-L.patch` | `8b81a6605366db663d5e4c0163f69f9d01060e20a37302de545c5f3650f15018` | `1375e8140c4853663d3818f6e05fa6ba7c011545` |
 
+**Row 14 is the solver lane's own cut for this base,** `claude/lane-solver-anywhere-design` at `6e14980e1`, `slice-patches/on-3ddc8150/`: `7dcef7d59c60…` and `134aee050bd2…` (it replaces `7dd52be29e40…`). Files 0001 and 0002 hold the same diffs, line for line, under a commit message; the trees are the same, `fbfed6d38ab0` and `801161c6f225`. Only git's index lines and closing signature differ.
+
 **What joining changed: no line of code, bank or test.** The code, draft and test lines were compared with the five parts: identical.
 
 - **Ledger records of `StepByStepAlgebraCore.jsx`:** the base's 9 rows and the board-words patch's 5, all kept.
