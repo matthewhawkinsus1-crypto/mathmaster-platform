@@ -27,6 +27,8 @@ Cut on main's tip `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`, with the audit's w
 
 **main moved to `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2` (#1006) at about 16:20. Checked by me at 16:25 (apply only, nothing run): all three patch sets above apply unchanged there, with the sha256 given.** Trees on `ec2d0ec5700a`: row 1 `726d9a2f6a9e6320d4eefe3e4139a84d37486a04`; row 2 `00b2f89b8939c31e67b30bd2630c5078405b1d2b`; row 3 `70f3eb7898aea1f1902a94faaec9b85f43b3905b`. Their jobs ran on `bbd2fce5a9fd`.
 
+**For the integrator, 17:41 (from my student screens lane; not checked by me): your open #1003 (head `4aef67535806`) and #1005 (head `1cea3328f2d0`) clash with each other** in `src/components/student/StudentLearningPath.jsx` and `src/components/student/WeeklyPathGoalPanel.jsx`, and in three ledger files; whichever lands second needs a join.
+
 Order where files are shared: `teacherNext.css` and its ledger record: the first-hour lane's cure (not ready yet), then row 3 above, then the teacher-view walk's set 1. Rows 1 to 3 above share no file with each other.
 
 ## OWNER'S ANSWERS
