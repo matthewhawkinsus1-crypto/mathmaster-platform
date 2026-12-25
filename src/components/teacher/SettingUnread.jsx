@@ -1,8 +1,7 @@
 /*
- * A SETTING THAT COULD NOT BE READ, in place of the form that would show its
- * defaults as if they were the school's own (platform/teacher/failedReads.js,
- * app/teacher/unreadSetting.js). `name`: 'classSchedule',
- * 'courseProfiles' or 'path'. With the setting read, what is inside is drawn.
+ * A setting that was not read is shown as not read (platform/teacher/failedReads.js,
+ * app/teacher/unreadSetting.js). `name`: 'classSchedule', 'courseProfiles' or
+ * 'path'. With the setting read, what is inside is drawn.
  */
 import { useSyncExternalStore } from 'react';
 import { failedRead, subscribeFailedReads } from '../../platform/teacher/failedReads.js';

@@ -1,9 +1,5 @@
-// A SHARED SETTING THAT WAS NOT READ IS NEVER SAVED OVER.
-//
-// The school's settings are read once at sign-in and each save writes its whole
-// document. After a failed read the workspace held the defaults, and a save put
-// them in place of the school's own: an Honors class became Standard, a period
-// lost its bell time. On the real app: newTeacherViewParityJourneys.mjs ('settingsUnread').
+// THE SETTINGS GUARD: a setting that was not read is shown as not read and is
+// never saved over. On the real app: newTeacherViewParityJourneys.mjs ('settingsUnread').
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

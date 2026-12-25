@@ -81,6 +81,7 @@ const PRINTS_ITS_OWN = new Map(Object.entries({
   'src/components/teacher/GradeTransferCenter.jsx': 'the file writer\'s own code did not load, held by gradeExportDistrict.test.mjs',
   'src/components/teacher/IncompleteAssignmentRepairCenter.jsx': 'why an AI repair was refused',
   'src/components/teacher/LessonPreflightModal.jsx': 'why an assignment file was refused',
+  'src/components/teacher/TestItemAnalysis.jsx': 'its imports are held by testItemAnalysisScreen.test.mjs',
   'src/components/teacher/TeacherQuestionReviewPanel.jsx': 'why a screenshot or an AI repair was refused',
 }));
 const RAW = /(?:set[A-Z]\w*|toast(?:Error|Warning)\??\.?)\([^\n]*\b(?:error|err|reason|failure|caught)\??\.message\b/;

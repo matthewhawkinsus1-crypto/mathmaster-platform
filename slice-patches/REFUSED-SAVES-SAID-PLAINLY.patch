@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/refused-saves-said-plainly.md b/docs/plans/switch-ledger/notes/refused-saves-said-plainly.md
 new file mode 100644
-index 000000000..4083830e5
+index 000000000..032188e15
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/refused-saves-said-plainly.md
 @@ -0,0 +1,10 @@
@@ -10,7 +10,7 @@ index 000000000..4083830e5
 +
 +- The database's own words ("Missing or insufficient permissions.") are replaced on the teacher's screens and in the corner notices by what was not saved, or by the sentence MathMaster already uses ("Something went wrong on our side. Try again in a moment."). A sentence our server or our own checks wrote is kept.
 +- A weekly goal, pacing or skill override that was refused goes back to what is stored, and the notice says so. It stayed on screen as if it had been saved.
-+- Weekly Path keeps no copy of its own: a goal changed in one class was shown, and could be saved, for the next class chosen.
++- Weekly Path always shows the chosen class's own goal.
 +- With no internet connection the new view's top bar says so.
 +- Save contact and an attendance mark say "Saving…"; a contact cannot be saved twice while it waits.
 +- Home and the live room do not count a student as "not started" before the students' statuses arrived.
@@ -166,6 +166,15 @@ index 9c7d9b1ca..e535aec62 100644
 +{"key":"3992dcd4c2293790","at":"+1,19 (added)","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
 +{"key":"83beca3a467adf86","at":"+20,3","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
 +{"key":"bfb8f5a1cd9d38d3","at":"+12","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/unreadSetting.js.json b/docs/plans/switch-ledger/src/app/teacher/unreadSetting.js.json
+index 6a3558269..55f3fc0b7 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/unreadSetting.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/unreadSetting.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"36716d15cf29f2e5","at":"+1,16 (added)","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"}
++{"key":"36716d15cf29f2e5","at":"+1,16 (added)","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/useTeacherPresence.js.json b/docs/plans/switch-ledger/src/app/teacher/useTeacherPresence.js.json
 index f7f992817..1c9c872d6 100644
@@ -483,6 +492,15 @@ index 000000000..ddaed2376
 +{"key":"99a509874739f213","at":"+72","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
 +{"key":"d4cedb154f585083","at":"+11","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
 +]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/SettingUnread.jsx.json b/docs/plans/switch-ledger/src/components/teacher/SettingUnread.jsx.json
+index b14152427..47f05e52f 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/SettingUnread.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/SettingUnread.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"f9986380397a90e8","at":"+1,21 (added)","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"}
++{"key":"f9986380397a90e8","at":"+1,21 (added)","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/SimulatedStudentExperience.jsx.json b/docs/plans/switch-ledger/src/components/teacher/SimulatedStudentExperience.jsx.json
 new file mode 100644
 index 000000000..8f9c86b7c
@@ -643,23 +661,25 @@ index bf14cfafd..f86f8a9ad 100644
  {"key":"ffb3ad92d98f104c","at":"+174","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
-index 406a16844..39d88baa6 100644
+index 406a16844..85147ec4b 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
-@@ -1,8 +1,13 @@
+@@ -1,9 +1,14 @@
  [
 +{"key":"0b9dee9dfc7489cf","at":"+90,2","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
 +{"key":"54d92d47861493bb","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
  {"key":"63ca2f7349a74852","at":"+62","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
  {"key":"7d8f97e84fc4c138","at":"+54,3","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
  {"key":"8b9884083a3fa35c","at":"+58","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
-+{"key":"a2a0f04e1d76d8d9","at":"+87,2","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
 +{"key":"a6db8bc52e90dc94","at":"+83,0","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
  {"key":"a9d6af37ac6778a8","at":"+8","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
 +{"key":"b1c0782c3fcf71b0","at":"+95,0","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
  {"key":"d484d59b6c1796c7","at":"+80,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
  {"key":"dac748ebea0dcf99","at":"+265","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
- {"key":"f20dad21878fa5ab","at":"+140","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"}
+-{"key":"f20dad21878fa5ab","at":"+140","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"}
++{"key":"f20dad21878fa5ab","at":"+140","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
++{"key":"f26b2247d00eb8f2","at":"+87","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
 index 9029862d2..aec7b71fa 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
@@ -776,13 +796,13 @@ index 000000000..29246e07b
 +{"key":"6fb993bc1c72b777","at":"+360","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/failedReads.js.json b/docs/plans/switch-ledger/src/platform/teacher/failedReads.js.json
-index 52ecf30ba..2a3208f84 100644
+index f07ed6dfd..9608b86a5 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/failedReads.js.json
 +++ b/docs/plans/switch-ledger/src/platform/teacher/failedReads.js.json
 @@ -1,3 +1,3 @@
  [
--{"key":"bc0cfcd59c27e131","at":"+1,26 (added)","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/settings-not-saved-over.md)"}
-+{"key":"5c653b4dc5aeba78","at":"+1,26 (added)","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
+-{"key":"006d186cd2f60ed8","at":"+1,26 (added)","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"}
++{"key":"187ac9946afca889","at":"+1,26 (added)","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
  ]
 diff --git a/src/ClassroomManagerV2.jsx b/src/ClassroomManagerV2.jsx
 index 8e25ff14d..9aff00690 100644
@@ -2213,7 +2233,7 @@ index 1b83c8511..766e93f09 100644
      } finally {
        if (alive.current) setWorking(null);
 diff --git a/src/components/teacher/WeeklyPathControls.jsx b/src/components/teacher/WeeklyPathControls.jsx
-index 61b549250..a9fa8a524 100644
+index 61b549250..0379ef289 100644
 --- a/src/components/teacher/WeeklyPathControls.jsx
 +++ b/src/components/teacher/WeeklyPathControls.jsx
 @@ -1,4 +1,4 @@
@@ -2222,7 +2242,7 @@ index 61b549250..a9fa8a524 100644
  import {
    CCMR_EXPECTATION, FRAMEWORK, SELECTION_MODE, SELECTION_MODE_LABEL, WEEKLY_GOAL,
    buildTeacherWeeklyView, normalizeWeeklyGoalConfig,
-@@ -81,19 +81,18 @@ export default function WeeklyPathControls({
+@@ -81,19 +81,17 @@ export default function WeeklyPathControls({
    recordsMode = 'full',
    now = Date.now(),
  }) {
@@ -2231,8 +2251,7 @@ index 61b549250..a9fa8a524 100644
    const activeClass = classes.find((entry) => entry.classId === selectedClassId) || classes[0] || null;
    const honors = String(activeClass?.courseLevel || '').toLowerCase() === 'honors';
    const stored = goalsByClass?.[activeClass?.classId] || null;
-+  // The workspace shows a change at once and puts a refused one back. A copy kept here crossed from one class
-+  // to the next: change one class, choose another, and the next press saved the first class's goal over it.
++  // The chosen class's own goal, always: the workspace shows a change at once and puts a refused one back.
    const config = useMemo(
 -    () => normalizeWeeklyGoalConfig(dirty || stored || {}, { honors }),
 -    [dirty, stored, honors],
@@ -2406,7 +2425,7 @@ index 6ca424c17..297b95b95 100644
    doneKeys: [],
  });
 diff --git a/src/platform/teacher/failedReads.js b/src/platform/teacher/failedReads.js
-index 74f898b85..bd8578c6a 100644
+index 752de14c9..2b8cc3af5 100644
 --- a/src/platform/teacher/failedReads.js
 +++ b/src/platform/teacher/failedReads.js
 @@ -6,7 +6,7 @@
@@ -2416,15 +2435,15 @@ index 74f898b85..bd8578c6a 100644
 - * student.
 + * student; 'presence:waiting' until each student's has answered once.
   * 'setting:…': a shared setting read at sign-in (App.jsx). One that was not read
-  * shows its defaults, and is never saved over (app/teacher/unreadSetting.js).
+  * is shown as not read, and is never saved over (app/teacher/unreadSetting.js).
   */
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 14871ff32..e048b12dc 100644
+index 7f331283d..8bf01dd23 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -374,6 +374,88 @@ const JOURNEYS = [
+@@ -373,6 +373,88 @@ const JOURNEYS = [
      await page.getByText('Course settings saved').first().waitFor({ timeout: WAIT });
-     if (await page.evaluate(() => window.__mmHarnessStore.get('settings/courseProfiles').profiles['Period 5'].courseLevel) !== 'honors') throw new Error('the Honors class became Standard');
+     if (await page.evaluate(() => window.__mmHarnessStore.get('settings/courseProfiles').profiles['Period 5'].courseLevel) !== 'honors') throw new Error('the course level is not what the school has');
    }],
 +  ['savesRefused', 'A save that was refused says so in plain words, and the screen shows what is stored', async (page, done) => {
 +    const faults = (set) => page.evaluate((lists) => window.__mmHarnessStore.faults.set(lists), set);
@@ -2450,10 +2469,10 @@ index 14871ff32..e048b12dc 100644
 +    await due.selectOption({ index: 4 });
 +    await page.waitForFunction((id) => window.__mmHarnessStore.get('settings/weeklyPathGoals')?.byClass?.[id], first, { timeout: WAIT });
 +    await chooser.selectOption(second);
-+    if (await due.inputValue() !== before) throw new Error('one class\'s weekly goal is shown for the next class');
++    if (await due.inputValue() !== before) throw new Error('a class\'s weekly goal is not its own');
 +    await page.getByRole('checkbox', { name: /Intervention mode/ }).click();
 +    await page.waitForFunction((id) => window.__mmHarnessStore.get('settings/weeklyPathGoals')?.byClass?.[id], second, { timeout: WAIT });
-+    if (String((await goals())[second].dueDayOfWeek ?? '') === String((await goals())[first].dueDayOfWeek)) throw new Error('one class\'s weekly goal was saved over the next class\'s');
++    if (String((await goals())[second].dueDayOfWeek ?? '') === String((await goals())[first].dueDayOfWeek)) throw new Error('a class\'s weekly goal is not its own');
 +    await chooser.selectOption(first);
 +    await faults({ refuseWrites: ['*'] });
 +    await place(page, 'class');
@@ -2513,10 +2532,10 @@ index 14871ff32..e048b12dc 100644
      await page.locator('.tn-home').waitFor({ state: 'detached', timeout: WAIT });
 diff --git a/tests/platform/savesRefusedSaidPlainly.test.mjs b/tests/platform/savesRefusedSaidPlainly.test.mjs
 new file mode 100644
-index 000000000..3ef350afb
+index 000000000..bf3bc2b23
 --- /dev/null
 +++ b/tests/platform/savesRefusedSaidPlainly.test.mjs
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,94 @@
 +// A SAVE THAT WAS REFUSED, IN THE NEW TEACHER VIEW.
 +//
 +// It says what was not saved, in MathMaster's words: the database's "Missing
@@ -2600,6 +2619,7 @@ index 000000000..3ef350afb
 +  'src/components/teacher/GradeTransferCenter.jsx': 'the file writer\'s own code did not load, held by gradeExportDistrict.test.mjs',
 +  'src/components/teacher/IncompleteAssignmentRepairCenter.jsx': 'why an AI repair was refused',
 +  'src/components/teacher/LessonPreflightModal.jsx': 'why an assignment file was refused',
++  'src/components/teacher/TestItemAnalysis.jsx': 'its imports are held by testItemAnalysisScreen.test.mjs',
 +  'src/components/teacher/TeacherQuestionReviewPanel.jsx': 'why a screenshot or an AI repair was refused',
 +}));
 +const RAW = /(?:set[A-Z]\w*|toast(?:Error|Warning)\??\.?)\([^\n]*\b(?:error|err|reason|failure|caught)\??\.message\b/;

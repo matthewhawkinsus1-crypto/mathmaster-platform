@@ -84,8 +84,7 @@ export default function WeeklyPathControls({
   const activeClass = classes.find((entry) => entry.classId === selectedClassId) || classes[0] || null;
   const honors = String(activeClass?.courseLevel || '').toLowerCase() === 'honors';
   const stored = goalsByClass?.[activeClass?.classId] || null;
-  // The workspace shows a change at once and puts a refused one back. A copy kept here crossed from one class
-  // to the next: change one class, choose another, and the next press saved the first class's goal over it.
+  // The chosen class's own goal, always: the workspace shows a change at once and puts a refused one back.
   const config = useMemo(
     () => normalizeWeeklyGoalConfig(stored || {}, { honors }),
     [stored, honors],

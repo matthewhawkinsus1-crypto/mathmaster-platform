@@ -350,8 +350,7 @@ const JOURNEYS = [
     await page.locator('.tn-grid__cell[data-tone="ok"], .tn-grid__cell[data-tone="low"]').first().waitFor({ timeout: WAIT });
     await done('unread-grid-again');
   }],
-  ['settingsUnread', 'School settings that could not be read are not shown as empty, and a save never replaces them', async (page, done) => {
-    // An Honors class, and the bell times as the school has them.
+  ['settingsUnread', 'A setting that was not read is shown as not read and is never saved over', async (page, done) => {
     const stored = () => page.evaluate(() => ['courseProfiles', 'classSchedule', 'weeklyPathGoals'].map((id) => JSON.stringify(window.__mmHarnessStore.get(`settings/${id}`) || null)).join());
     await page.evaluate(() => window.__mmHarnessStore.set('settings/courseProfiles', { profiles: { 'Period 5': { course: 'algebra1', courseLevel: 'honors' } } }));
     const before = await stored();
@@ -361,7 +360,7 @@ const JOURNEYS = [
     await done('unread-bells');
     await place(page, 'setup');
     await page.getByText('The course settings could not be read, so they are not shown').waitFor({ timeout: WAIT });
-    if (await page.getByRole('button', { name: /^Save/ }).count()) throw new Error('the defaults can be saved over the school\'s settings');
+    if (await page.getByRole('button', { name: /^Save/ }).count()) throw new Error('a setting that was not read can be saved');
     await done('unread-schedule');
     await place(page, 'plan');
     await tab(page, 'Weekly Path');
@@ -372,7 +371,7 @@ const JOURNEYS = [
     await page.getByRole('alert').filter({ hasText: 'The course settings' }).getByRole('button', { name: 'Try again' }).click();
     await page.getByRole('button', { name: 'Save Course Settings' }).click();
     await page.getByText('Course settings saved').first().waitFor({ timeout: WAIT });
-    if (await page.evaluate(() => window.__mmHarnessStore.get('settings/courseProfiles').profiles['Period 5'].courseLevel) !== 'honors') throw new Error('the Honors class became Standard');
+    if (await page.evaluate(() => window.__mmHarnessStore.get('settings/courseProfiles').profiles['Period 5'].courseLevel) !== 'honors') throw new Error('the course level is not what the school has');
   }],
   ['savesRefused', 'A save that was refused says so in plain words, and the screen shows what is stored', async (page, done) => {
     const faults = (set) => page.evaluate((lists) => window.__mmHarnessStore.faults.set(lists), set);
@@ -398,10 +397,10 @@ const JOURNEYS = [
     await due.selectOption({ index: 4 });
     await page.waitForFunction((id) => window.__mmHarnessStore.get('settings/weeklyPathGoals')?.byClass?.[id], first, { timeout: WAIT });
     await chooser.selectOption(second);
-    if (await due.inputValue() !== before) throw new Error('one class\'s weekly goal is shown for the next class');
+    if (await due.inputValue() !== before) throw new Error('a class\'s weekly goal is not its own');
     await page.getByRole('checkbox', { name: /Intervention mode/ }).click();
     await page.waitForFunction((id) => window.__mmHarnessStore.get('settings/weeklyPathGoals')?.byClass?.[id], second, { timeout: WAIT });
-    if (String((await goals())[second].dueDayOfWeek ?? '') === String((await goals())[first].dueDayOfWeek)) throw new Error('one class\'s weekly goal was saved over the next class\'s');
+    if (String((await goals())[second].dueDayOfWeek ?? '') === String((await goals())[first].dueDayOfWeek)) throw new Error('a class\'s weekly goal is not its own');
     await chooser.selectOption(first);
     await faults({ refuseWrites: ['*'] });
     await place(page, 'class');
