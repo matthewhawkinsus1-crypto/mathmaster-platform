@@ -119,7 +119,7 @@ index 75c1c5485..5cdf47046 100644
 +{"key":"fb865ed388a2499d","at":"+50,2","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
-index 977627b9d..52008ae81 100644
+index 977627b9d..249d5aee6 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
 @@ -1,6 +1,15 @@
@@ -128,11 +128,11 @@ index 977627b9d..52008ae81 100644
  {"key":"191ff0c21561ad0e","at":"+16","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 +{"key":"40833becca356fb5","at":"+67","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
 +{"key":"4300a19bed508b75","at":"+218","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
++{"key":"4f29bc4cd1a56ab3","at":"+15","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/settings-not-saved-over.md)"},
  {"key":"56d20d0804d3793e","at":"+145","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
 +{"key":"6bd3948424d15718","at":"+65","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
 +{"key":"6bd3948424d15718#2","at":"+70","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
 +{"key":"75c9f2828d7fa79e","at":"+47,9","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
-+{"key":"794e315d7625b219","at":"+15","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
 +{"key":"9b517bef10ad98c5","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
 +{"key":"ba73fae8d0324529","at":"+58,5","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
  {"key":"c73c7caac06abed4","at":"+14","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
@@ -140,45 +140,45 @@ index 977627b9d..52008ae81 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json
 new file mode 100644
-index 000000000..1ee6911ed
+index 000000000..d7c4566d2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json
 @@ -0,0 +1,6 @@
 +[
 +{"key":"0123f1d957a0567f","at":"+94","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
-+{"key":"30db48188ddc3a97","at":"+13,2","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
 +{"key":"51f8c1e638d49b4d","at":"+60,15","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
++{"key":"76eeefbc55cbdcf1","at":"+13,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/settings-not-saved-over.md)"},
 +{"key":"ce3c8a99962f83fb","at":"+85","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/pathPacingControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/pathPacingControls.js.json
 new file mode 100644
-index 000000000..fa4cf2183
+index 000000000..9103bbb1f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/teacher/controls/pathPacingControls.js.json
 @@ -0,0 +1,6 @@
 +[
 +{"key":"01fd9219d2eb9c68","at":"+18","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
 +{"key":"01fd9219d2eb9c68#2","at":"+50","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
-+{"key":"acb235bf0dfe7889","at":"+32","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"},
-+{"key":"feb06310d91f2556","at":"+9","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"}
++{"key":"23abdb3e04da2743","at":"+9","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/settings-not-saved-over.md)"},
++{"key":"acb235bf0dfe7889","at":"+32","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"}
 +]
-diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/unreadSetting.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/unreadSetting.js.json
+diff --git a/docs/plans/switch-ledger/src/app/teacher/unreadSetting.js.json b/docs/plans/switch-ledger/src/app/teacher/unreadSetting.js.json
 new file mode 100644
-index 000000000..0d5c711d7
+index 000000000..07a802665
 --- /dev/null
-+++ b/docs/plans/switch-ledger/src/app/teacher/controls/unreadSetting.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/unreadSetting.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"a4aa4072748671e1","at":"+1,22 (added)","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"}
++{"key":"7721458d58dbb1fc","at":"+1,22 (added)","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/settings-not-saved-over.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/SettingUnread.jsx.json b/docs/plans/switch-ledger/src/components/teacher/SettingUnread.jsx.json
 new file mode 100644
-index 000000000..8b847a137
+index 000000000..aa3749207
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/SettingUnread.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"3ac8c530c6032bb2","at":"+1,22 (added)","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"}
++{"key":"d661e94c3ed48477","at":"+1,22 (added)","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/settings-not-saved-over.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
 index 30e8ccb8b..5166630a0 100644
@@ -222,13 +222,13 @@ index 30e8ccb8b..5166630a0 100644
  {"key":"eaee85d90e674693","at":"+103,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"eb4fb4697fee6bb9","at":"+161,4","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/failedReads.js.json b/docs/plans/switch-ledger/src/platform/teacher/failedReads.js.json
-index 05aa337e5..760cce7cf 100644
+index 05aa337e5..52ecf30ba 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/failedReads.js.json
 +++ b/docs/plans/switch-ledger/src/platform/teacher/failedReads.js.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"704d76cb67f4f783","at":"+1,24 (added)","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"}
-+{"key":"7e8b52e15b052ffa","at":"+1,26 (added)","box":"a","what":"NEEDS THE OWNER'S YES: a school setting that was not read is not saved over (notes/settings-not-saved-over.md)"}
++{"key":"bc0cfcd59c27e131","at":"+1,26 (added)","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/settings-not-saved-over.md)"}
  ]
 diff --git a/src/App.jsx b/src/App.jsx
 index 4e48a25f4..0f8823850 100644
@@ -367,14 +367,14 @@ index c0bbd7a8f..275f0851e 100644
            )}
  
 diff --git a/src/app/teacher/controls/assignmentLibraryControls.js b/src/app/teacher/controls/assignmentLibraryControls.js
-index 1ee51478d..bfcb26593 100644
+index 1ee51478d..c7a200646 100644
 --- a/src/app/teacher/controls/assignmentLibraryControls.js
 +++ b/src/app/teacher/controls/assignmentLibraryControls.js
 @@ -12,6 +12,7 @@ import { GRADING_PERIOD_SETTINGS_DOC, gradingPeriodAssignmentPatch, normalizeGra
  import { defaultAssignmentDateInputs } from '../../../platform/assignments/assignmentDateDefaults.js';
  import { writeSharedSetting } from '../../../platform/district/districtSettings.js';
  import { refusedInWords } from '../refusedInWords.js';
-+import { UNREAD_SETTING, refusedAsUnread } from './unreadSetting.js';
++import { UNREAD_SETTING, refusedAsUnread } from '../unreadSetting.js';
  
  export function createAssignmentLibraryControls(
    confirmAction, toastError, toastSuccess, allClasses, assignments, setEditingAssignmentId, setEditingAssignmentDates,
@@ -441,7 +441,7 @@ index 1ee51478d..bfcb26593 100644
      } finally {
        setGradingPeriodBusy(false);
 diff --git a/src/app/teacher/controls/classSettingsControls.js b/src/app/teacher/controls/classSettingsControls.js
-index d3207692f..ad8aee2b0 100644
+index d3207692f..3fdfacdc6 100644
 --- a/src/app/teacher/controls/classSettingsControls.js
 +++ b/src/app/teacher/controls/classSettingsControls.js
 @@ -10,6 +10,8 @@ import { CLASS_PERIODS, normalizeSchedule, withDayTypeSetAt } from '../../../ass
@@ -449,7 +449,7 @@ index d3207692f..ad8aee2b0 100644
  import { normalizeCourseProfiles } from '../../../platform/rigor/courseProfiles.js';
  import { sharedSettingRef, writeSharedSetting } from '../../../platform/district/districtSettings.js';
 +import { refusedInWords } from '../refusedInWords.js';
-+import { refusedAsUnread } from './unreadSetting.js';
++import { refusedAsUnread } from '../unreadSetting.js';
  
  export function createClassSettingsControls(
    toastError, toastSuccess, setTeacherTab, classesRef, setActiveClass, setHomeNavigationPeriod, setAllStudents,
@@ -502,14 +502,14 @@ index d3207692f..ad8aee2b0 100644
        setCourseProfilesSaving(false);
      }
 diff --git a/src/app/teacher/controls/pathPacingControls.js b/src/app/teacher/controls/pathPacingControls.js
-index 41e662828..aa391f93b 100644
+index 41e662828..c4c78dc96 100644
 --- a/src/app/teacher/controls/pathPacingControls.js
 +++ b/src/app/teacher/controls/pathPacingControls.js
 @@ -6,6 +6,7 @@
  import { db } from '../../../firebase';
  import { rosterStudentLabel, rosterStudentNameForStorage } from '../../../platform/teacher/teacherRosterSummary.js';
  import { saveClassPacing, saveSkillOverrides, saveWeeklyGoalSettings, setStudentPathIntervention } from '../../../platform/path/pathStore.js';
-+import { refusedAsUnread } from './unreadSetting.js';
++import { refusedAsUnread } from '../unreadSetting.js';
  import { SUPPORT_EVENT_KIND, SUPPORT_EVENT_STAGE } from '../../../platform/teacher/supportEventKinds.js';
  
  export function createPathPacingControls(
@@ -538,11 +538,11 @@ index 41e662828..aa391f93b 100644
      setSkillOverrides(next);
      setPacingBusy(true);
      try {
-diff --git a/src/app/teacher/controls/unreadSetting.js b/src/app/teacher/controls/unreadSetting.js
+diff --git a/src/app/teacher/unreadSetting.js b/src/app/teacher/unreadSetting.js
 new file mode 100644
-index 000000000..92f6b5dca
+index 000000000..996a496a9
 --- /dev/null
-+++ b/src/app/teacher/controls/unreadSetting.js
++++ b/src/app/teacher/unreadSetting.js
 @@ -0,0 +1,22 @@
 +/*
 + * A SETTING THAT WAS NOT READ IS NOT SAVED OVER.
@@ -554,7 +554,7 @@ index 000000000..92f6b5dca
 + * Honors class became Standard, a period lost its bell time. The save is
 + * refused instead, and the setting is asked for again.
 + */
-+import { failedRead } from '../../../platform/teacher/failedReads.js';
++import { failedRead } from '../../platform/teacher/failedReads.js';
 +
 +export const UNREAD_SETTING = 'The saved settings could not be read, so saving now could replace them. Nothing was changed. They are being read again: check them, then save.';
 +
@@ -568,14 +568,14 @@ index 000000000..92f6b5dca
 +};
 diff --git a/src/components/teacher/SettingUnread.jsx b/src/components/teacher/SettingUnread.jsx
 new file mode 100644
-index 000000000..a2372fea8
+index 000000000..a74dde177
 --- /dev/null
 +++ b/src/components/teacher/SettingUnread.jsx
 @@ -0,0 +1,22 @@
 +/*
 + * A SETTING THAT COULD NOT BE READ, in place of the form that would show its
 + * defaults as if they were the school's own (platform/teacher/failedReads.js,
-+ * app/teacher/controls/unreadSetting.js). `name`: 'classSchedule',
++ * app/teacher/unreadSetting.js). `name`: 'classSchedule',
 + * 'courseProfiles' or 'path'. With the setting read, what is inside is drawn.
 + */
 +import { useSyncExternalStore } from 'react';
@@ -655,7 +655,7 @@ index 5640d5c01..e4062d75e 100644
        )}
  
 diff --git a/src/platform/teacher/failedReads.js b/src/platform/teacher/failedReads.js
-index b6de02b80..2adec4809 100644
+index b6de02b80..74f898b85 100644
 --- a/src/platform/teacher/failedReads.js
 +++ b/src/platform/teacher/failedReads.js
 @@ -7,6 +7,8 @@
@@ -663,7 +663,7 @@ index b6de02b80..2adec4809 100644
   * and Recovery follow-ups. 'presence': who is working now, refused for every
   * student.
 + * 'setting:…': a shared setting read at sign-in (App.jsx). One that was not read
-+ * shows its defaults, and is never saved over (app/teacher/controls/unreadSetting.js).
++ * shows its defaults, and is never saved over (app/teacher/unreadSetting.js).
   */
  const failures = new Map();
  const listeners = new Set();
@@ -704,7 +704,7 @@ index abff0e202..14871ff32 100644
      await page.locator('.tn-home').waitFor({ state: 'detached', timeout: WAIT });
 diff --git a/tests/platform/settingsNotSavedOver.test.mjs b/tests/platform/settingsNotSavedOver.test.mjs
 new file mode 100644
-index 000000000..6bd6fd2b0
+index 000000000..eb4049cf9
 --- /dev/null
 +++ b/tests/platform/settingsNotSavedOver.test.mjs
 @@ -0,0 +1,101 @@
@@ -727,7 +727,7 @@ index 000000000..6bd6fd2b0
 +test.before(async () => {
 +  loader = await startAppModuleLoader();
 +  reads = await load('/src/platform/teacher/failedReads.js');
-+  ({ UNREAD_SETTING } = await load('/src/app/teacher/controls/unreadSetting.js'));
++  ({ UNREAD_SETTING } = await load('/src/app/teacher/unreadSetting.js'));
 +});
 +test.after(() => loader.close());
 +

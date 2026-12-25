@@ -2,7 +2,11 @@
 
 Branch `claude/lane-empty-loading-error-states`. Audit: audit one. What every screen of the new teacher view and the new student view says when there is nothing, when a read is slow, refused, or has no connection, and when a save fails. Newest entry on top.
 
-## 25 December 2026, 16:18 UTC: three patches cut, in their browser checks, NOT READY yet
+## 25 December 2026, 16:43 UTC: four patches cut, in their checks, NOT READY yet
+
+**Patch 3 was cut again and patch 4 is new.** Patch 3 as first pushed (sha256 `743dee26…`) was red on `appSplitForbiddenPatterns.test.mjs`: a control may not import from the controls folder. The small file it adds now lives one folder up; nothing else in it changed. Use only the hashes below.
+
+**A fault on `main` found on the way (row 24):** on Weekly Path one class's goal was shown for the next class chosen, and the next press saved it over that class's own. Patch 4 stops it.
 
 Base: `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`. They apply in this order.
 
@@ -10,26 +14,28 @@ Base: `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`. They apply in this orde
 | --- | --- | --- |
 | `slice-patches/NOT-READ-IS-NOT-NONE.patch` (teacher's screens) | `ca2638017901228a2d3fc390757d5bc9d871b8735332ea645f9d67ae6e999066` | `3ae45d12e093bd63d1172b55d9ccd1d41a7cec0e` |
 | `slice-patches/STUDENT-NOT-READ-IS-NOT-NONE.patch` (student's screens, sign-in) | `fea1b79b3ba15e53f5b8e8de323142c6c12be2b210f013a75f5285b7fbf7d9d5` | `7820d8e9eb664a11c88f55f0666b54daeb66f063` |
-| `slice-patches/SETTINGS-NOT-SAVED-OVER.patch` (**lost settings**) | `743dee266c09d6bc0b0864e0fdf0d773f197fa0f47202577e51334c370d45cc9` | `89ca288c3d25022c6d0daaf656ff33b0f205a6b5` |
+| `slice-patches/SETTINGS-NOT-SAVED-OVER.patch` (**lost settings**) | `97a80955d83307f513db2f1af14d5904ceccffa82fb70a03c95c37c317511b7f` | `7e1ca7367c90e9105f8397dcad0336cb3b88917d` |
+| `slice-patches/REFUSED-SAVES-SAID-PLAINLY.patch` (**one class's goal saved over another's**, refused saves, no connection) | `aee99a2a455be6a8240949ea4976eade7acbcdb63afd9214c4738264dd8ef8a6` | `f24c4d73af91dbd9421878816eeb3e197c5a8270` |
 
-**What ran on the end tree:** the three applied in order on `main`'s tip give exactly that tree. Switch ledger over the whole set in one step: exit 0, 185 hunks, none unexplained; `switchLedger.test.mjs` 14 of 14. Lint 0. Theme colours audit passed. First-load budget within its baseline.
+**What ran:** the four applied in order on `main`'s tip give exactly those trees. Switch ledger over the whole set in one step: exit 0, 329 hunks in 72 files, none unexplained; `switchLedger.test.mjs` 14 of 14. Lint 0. Theme colours audit passed. The new browser journeys `savesRefused` and `presenceUnread` passed at 1366 and 390.
 
-**First load, against `main` built the same way (rounded, not the by-content measure):** sign-in 134.0 to 134.2 KB, student Home 649.9 to 650.7 KB, teacher Home 763.6 to 765.9 KB.
+**First load, `npm run budget:exact`, `main` then the end tree:** sign-in 134.0, 134.2 KB; student Home 649.8, 650.8 KB; teacher Home 763.6, 766.2 KB. Within the baseline.
 
-**Still running or owed:** CI's jobs `polish-screens`, `teacher-new-view`, `live-challenge-option-b/browser` and `pass3-secure-screens` on the end tree; the near platform tests on the end tree; the audit's word; the by-content first-load measure.
+**Still running or owed:** the near platform tests and CI's jobs `polish-screens`, `teacher-new-view`, `live-challenge-option-b/browser`, `pass3-secure-screens`, `teacher-case-review`, `district-id` and `teams-family-emails`, all on the end tree; the audit's word. On the end tree of the first three patches, before patch 3 was cut again, `live-challenge-option-b/browser` and `pass3-secure-screens` passed and `polish-screens` had 19 commands at exit 0 when it was stopped for this cut.
 
 **One check edited (named up front):** `tests/platform/teamsSyncPanel.test.mjs` line 121. Old: `ready={stateLoaded}`. New: `ready={stateLoaded && recordsRead}`. Stricter: nothing is sent to TEAMS before the students' grades are read, as well as the export history. `main`'s own copy of that check is red on the patched app at that one line.
 
 **No server function, rule or index is touched.** Files other open work also changes: `TeacherWorkspace.jsx` (#1003, #1005), `App.jsx`, `StudentDashboardView.jsx`, `StudentIdentityBar.jsx` and `StudentRewardsCenter.jsx` (#1005). The lines are different ones, but a join is likely if they land first.
 
-### Questions for the owner (all three patches are OWNER-GATED)
+### Questions for the owner (all four patches are OWNER-GATED)
 
 | # | Question | Recommendation |
 | --- | --- | --- |
 | E1 | When something could not be read, may the teacher's screens say so, with Try again, in place of "0", "none" or a wait with no end? | Yes |
 | E2 | The same for the student's My Rewards and Tests & Exams, and may a student in no class be told that? | Yes |
 | E3 | After a failed account load, may "Try again" stand before "Return to sign in", and may a sign-in that takes over 12 seconds say so? | Yes |
-| E4 | May a school setting that could not be read be shown as unread and refused a save, so nobody replaces the school's bell times or course levels by accident? | Yes, first of the four |
+| E4 | May a school setting that could not be read be shown as unread and refused a save, so nobody replaces the school's bell times or course levels by accident? | Yes, first of the five |
+| E5 | When a save is refused, may the screen say what was not saved in plain words and go back to what is stored, and may a line say when there is no internet connection? | Yes |
 
 ### The exact new words
 
@@ -51,6 +57,12 @@ Base: `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`. They apply in this orde
 | Setup, Weekly Path, Pacing | "The course settings / The bell schedule / The weekly goals / The pacing settings could not be read, so they are not shown and cannot be changed here yet. Try again" |
 | Home | "The bell schedule could not be read, so today's classes are not shown. Try again", "The bell schedule could not be read" |
 | A save refused | "Not saved. The saved settings could not be read, so saving now could replace them. Nothing was changed. They are being read again: check them, then save.", "The bell schedule was not saved", "The folder was not added / renamed / removed" |
+| A save refused, everywhere on the teacher's side | "Something went wrong on our side. Try again in a moment." (already on `main`), in place of the database's own words. "Pacing is / The weekly goal is what it was. Try again.", "The skill overrides are what they were. Try again." |
+| Contact, a save | "Saving…", "The contact was not saved. What you typed is still here; try again.", "The contact history could not be read, so no file was made. Try again.", "(The contact was recorded.) The earlier follow-up was not marked complete. (why) Press Mark complete on it in the history." |
+| Conduct, a save | "The violation was not undone. It is still on the record; try again.", "The detail was not saved. Try again.", "Nothing was sent to the district form. Try again.", "No message was queued. Try again.", "That was not saved. Try again.", "The SchoolStatus switch was not saved. It is what it was.", "This was not logged in Parent Contacts. Try again.", "The principal report was not marked sent. Try again.", "The settings were not saved. Try again." |
+| Files and TEAMS, a save | "The grade files could not be made. Try again.", "The upload was not marked. Try again.", "The district ID was not saved. Try again.", "The TEAMS link was not saved. Try again.", "The grades were not made ready for TEAMS. Try again.", "The choice of lessons was not saved. Try again." |
+| Under the new view's top bar | "No internet connection. What you see may be out of date, and a change is not saved until the connection is back." |
+| Home and Live room, statuses on their way | "Checking who is working…", after 12 seconds "Still loading who is working…" |
 
 ## Polish notes
 
@@ -81,3 +93,10 @@ Pictures: `docs/handoffs/lanes/empty-loading-error-states/pictures/`. All on `ma
 | 21. Students, a teacher with classes and no student (`17`) | "No students match that search." Nobody searched. Not fixed: `StudentsRoster.jsx` is #1003's until it lands | yes | teacher | StudentsRoster.jsx | an emptied school |
 | 22. Students, the grades refused or on their way | "Establishing Baseline" beside every student. Not fixed, for the same reason | yes | teacher | StudentsRoster.jsx | Algebra II, Period 3 |
 | 23. Student, My Path, no connection | "0 of 48 skills mastered" under "Can't reach MathMaster right now". Not touched: #1003 and #1006 hold those files | yes | student | MyMathPathApp.jsx | Oakley Garza |
+| 24. **On `main`: Plan, Weekly Path; change one class's goal, choose another class (`19`)** | The next class shows the first class's goal, and pressing anything there saves it over that class's own. Classic view too. **Fixed**, fourth | yes | teacher | WeeklyPathControls.jsx 81 | Algebra II Period 3, then Algebra I Period 1 |
+| 25. Attendance, support notes, Contact, a save refused (`20`, `22`) | "Missing or insufficient permissions." The same could show on some 30 other teacher screens. **Fixed**, fourth, with a test that lists the seven files that still print an error's own text and why | yes | teacher | attendanceExtensionControls.js, ParentContactCenter.jsx and others | every write refused |
+| 26. Weekly Path, Pacing, a save refused (`21`) | "The change is showing locally but did not reach the server", and the new value stays on screen as if saved. **Fixed**, fourth | yes | teacher | pathPacingControls.js | the same |
+| 27. Contact, Save contact with no answer yet (`23`) | Nothing says it is being saved, and nothing stops a second press, which writes a second contact (read in the code, not pressed). **Fixed**, fourth | yes | teacher | ParentContactCenter.jsx | writes held |
+| 28. Any teacher screen with no internet connection (`23`) | "Saving…" for as long as it lasts, or nothing; no word that the connection is gone. **Fixed**, fourth, new view only | yes | teacher | next/TeacherTopBar.jsx | the browser set offline |
+| 29. Home in class, the statuses only slow (`24`; refused, `25`) | "0 working, 8 not started" of students at work. **Fixed**, fourth | yes | teacher | next/NewTeacherHome.jsx | the class in session, reads held |
+| 30. Student, no connection, work not sent yet | "Offline, your work is saved on this device and will send when you reconnect" (as `main` says it). True; not changed | no | student | saveStatusModel.js | read in the code, not walked |
