@@ -2,6 +2,14 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-25, 20:29 UTC: O80's untried case is seen on screen: a newer answer from another Chromebook
+
+`on-second-set-92c7fee40/TEST-ONLY-O80-a-newer-answer-on-another-Chromebook-ON-TOP-OF-O80.patch`, sha256 `0d5a87f3214b2899faebbc13fe9e13753edf1d935dc5f2fc6faa373281ddb452`, tree `7b315e315253` on O80. A browser journey and one line of the note; no product line. O80 is READY without it.
+
+- **It holds.** At 1366 and 390, 14 of 14 checks: with 99 standing on this Chromebook and the right answer saved later on another, the right one is marked: after going on to the next question, after the lid is opened and closed again, and at Submit. The script writes the other Chromebook's save into the made-up school's stored copy; it does not open two windows.
+- With the three guards taken out of the code, the journey goes red.
+- **Still not tried on a screen:** a held Recovery with a replacement question.
+
 ## 2026-12-25, 20:25 UTC: READY: O80, Submit hands in a finished answer
 
 `slice-patches/on-second-set-92c7fee40/O80-recovery-unsaved-answer.patch`, sha256 `96f0867a3902ea9ffb23d04688c3c54ba61b12636eeed1c7aa3f1ab6cb624169`, base `92c7fee40ce2`, tree after `2bd896380c79`, ledger 0.
