@@ -7,9 +7,8 @@ The rest of row 651. **Owner-gated.** In the gradebook, the weekly path grade wr
 - sha256: `c53d636779753045a655023eb73e17461a329ae84931ec92e792eb483fde00de`
 - Tree: `f7c1c8de1ba9`
 
-Checks on this tree: switch ledger 0, lint 0, 137 related tests with 0 fail. Full suite: running; the result goes here.
-polish-screens (54 of 54) and the unchanged first load were measured on the withdrawn six-row patch, on main `bbd2fce5a9fd`. That patch held this same line. They were not run on this tree.
-The picture `after.png` is from that patch too, so it also shows the week as a date, which now comes from `STUDENT-RECORDS-IN-WORDS` (walk-coordinator-admin lane). That patch applies on top of this one.
+Checks, all on this tree: switch ledger 0, lint 0; full suite 23,478 tests, 23,476 pass, 0 fail, 2 skipped; polish-screens 54 of 54. Audit eleven: take, once the owner says yes; it measured 0 bytes added to each first load.
+`after.png` is this tree on a screen. It still shows the week as "2026-12-14": that half of row 651 is in `STUDENT-RECORDS-IN-WORDS` (walk-coordinator-admin lane), which applies on top of this patch.
 
 ## Withdrawn: REPORT-PAGES-SAY-IT-PLAINLY
 

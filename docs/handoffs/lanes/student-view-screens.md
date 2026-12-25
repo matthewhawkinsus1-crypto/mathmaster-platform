@@ -19,7 +19,7 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 
 **25 December, 16:45 UTC: REPORT-PAGES-SAY-IT-PLAINLY is withdrawn.** The walk-coordinator-admin lane already had patches for rows 652, 656, 657, 658 and 666 and for the date in row 651, with an owner's yes recorded on its page. My check of the lane branches before I claimed them missed that. Its patches stand.
 
-**What stays mine: the names in row 651.** `WEEKLY-PATH-NAMES-LAST-FIRST` on main `ec2d0ec5700a` ([page](../../../slice-patches/weekly-path-names/README.md)): sha256 `c53d63677975`, tree `f7c1c8de1ba9`. With audit eleven; the full suite is running.
+**What stays mine: the names in row 651.** `WEEKLY-PATH-NAMES-LAST-FIRST` on main `ec2d0ec5700a` ([page](../../../slice-patches/weekly-path-names/README.md)): sha256 `c53d63677975`, tree `f7c1c8de1ba9`. Audit eleven: take. Full suite and polish-screens clean. It waits only for the owner's yes. One line is not a pull request's worth, so it has not been sent to the integrator: it can ride with the next set.
 
 **For the owner (no number yet):** may the weekly path grade write "Ashdown, Nico", as the gradebook above it does? *Recommended: yes.*
 
