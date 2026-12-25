@@ -1,7 +1,7 @@
-From c27ecfafb3b440607de7eb74ccd94646e8736ee9 Mon Sep 17 00:00:00 2001
+From f7872c82b0ce01bff7435b7acc1017f956b1445d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:26:52 +0000
-Subject: [PATCH 35/66] Ledger: The Action Center's button to Grade Export has
+Subject: [PATCH 35/65] Ledger: The Action Center's button to Grade Export has
  the page's name
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK

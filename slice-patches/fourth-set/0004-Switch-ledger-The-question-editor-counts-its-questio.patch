@@ -1,7 +1,7 @@
-From 75a5cffe90cbce34047bbb20bfcda6cb51fbbf2b Mon Sep 17 00:00:00 2001
+From 8f919ea714c80ce8ecc5db7efe20b23e3b058b90 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 07:51:24 +0000
-Subject: [PATCH 04/66] Switch ledger: The question editor counts its questions
+Subject: [PATCH 04/65] Switch ledger: The question editor counts its questions
  the way a teacher does
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz

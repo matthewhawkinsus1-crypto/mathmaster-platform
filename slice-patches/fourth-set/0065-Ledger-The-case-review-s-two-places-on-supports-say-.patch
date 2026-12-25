@@ -1,7 +1,7 @@
-From f19981f0b6fc1584b24deeb0cbd2580b5db59019 Mon Sep 17 00:00:00 2001
+From f28137027c356f165c07908f1551d1d2f0b3763a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:31:23 +0000
-Subject: [PATCH 66/66] Ledger: The case review's two places on supports say
+Subject: [PATCH 65/65] Ledger: The case review's two places on supports say
  the same thing
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK

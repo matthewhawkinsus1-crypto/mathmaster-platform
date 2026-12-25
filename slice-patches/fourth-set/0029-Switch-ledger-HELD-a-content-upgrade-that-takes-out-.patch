@@ -1,7 +1,7 @@
-From 7d8f38b60214d840cb8af4d19756c464c1971cca Mon Sep 17 00:00:00 2001
+From 3cd1a83f7e48c064cff8928091796ea0a070d599 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 03:53:49 +0000
-Subject: [PATCH 29/66] Switch ledger: HELD: a content upgrade that takes out
+Subject: [PATCH 29/65] Switch ledger: HELD: a content upgrade that takes out
  the last exit ticket turns its timing off
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz

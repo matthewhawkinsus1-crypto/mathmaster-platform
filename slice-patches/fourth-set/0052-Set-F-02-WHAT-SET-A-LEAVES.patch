@@ -1,7 +1,7 @@
-From 325f165a28184c36d6e69f790e48e362cb608acf Mon Sep 17 00:00:00 2001
+From 8cd0e1d9f3978218c2736b1c88ce8d289f2acf18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 20:20:14 +0000
-Subject: [PATCH 52/66] Set F, 02: WHAT-SET-A-LEAVES
+Subject: [PATCH 52/65] Set F, 02: WHAT-SET-A-LEAVES
 
 A Test's passed checks are one line; To review keeps a teacher's own retests
 

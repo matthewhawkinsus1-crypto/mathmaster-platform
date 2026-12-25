@@ -1,7 +1,7 @@
-From e1c549d8df8edf8051d277a6dcd250edda85a290 Mon Sep 17 00:00:00 2001
+From b9f7c6fecb017bf7dfcc062a8c9ed55b3001f14d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 20:21:12 +0000
-Subject: [PATCH 55/66] Set F, 05: STUDENT-ASSIGNMENTS-OPENS
+Subject: [PATCH 55/65] Set F, 05: STUDENT-ASSIGNMENTS-OPENS
 
 A scheduled lesson on a student's page says when it opens
 

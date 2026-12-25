@@ -1,7 +1,7 @@
-From 4758a853177822b685bd27261fd6f64b8bd54cbc Mon Sep 17 00:00:00 2001
+From 8ef480226eb4281b0b4222771611bf1bd9383b92 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 14:26:25 +0000
-Subject: [PATCH 08/66] Switch ledger: HELD: a student's Learning Profile names
+Subject: [PATCH 08/65] Switch ledger: HELD: a student's Learning Profile names
  the skills it lists
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz

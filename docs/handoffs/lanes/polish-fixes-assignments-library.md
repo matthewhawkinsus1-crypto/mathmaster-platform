@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-25, 22:42 UTC: THE FOURTH SET: 65 commits, one patch left out
+
+**The lead, 22:43 UTC, in short:** leave `STUDENTS-INTRO-WORDS` out: a set holds what was named and audited as named. The teacher data lane sends it to the lead by itself, on top of the fourth set. The phone check's move to `teacher-new-view`: agreed; the README says it.
+
+**`slice-patches/fourth-set/`: 65 commits, tree `4c94f3fe4252ce338c3aac5a908c4a194c0b1060`** (was 66, `f1ef2dc08025`), ledger 0, lint 0, built again from the files. The unit suite starts again on it.
+
 ## 2026-12-25, 22:40 UTC: this lane joins THE FOURTH SET
 
 **The lead, 22:39 UTC, for the integrator, in short:** #1014 is merged. Join the fourth set on the head of #1015, `1d0c8fcc1c88` (tree `8ef06aa10ad9`), in this order: set B, row 21, row 23, row 27, then set D. One folder, numbered files, one commit each. No code line changed by the finisher; a file that does not apply goes back to its lane and its audit. On the end tree: the whole unit suite, every emulator group, the browser jobs with `polish-screens`, first load. Audit one reads the whole. A new browser walk never goes into `polish-screens` again.

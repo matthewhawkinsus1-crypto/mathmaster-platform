@@ -1,7 +1,7 @@
-From de9d4a106704c80894421c96f5d049dc0d5ea090 Mon Sep 17 00:00:00 2001
+From 5cb2c1d88d5543951c399906a44e106207aabac7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 04:03:12 +0000
-Subject: [PATCH 25/66] Switch ledger: Putting an exit ticket back says its
+Subject: [PATCH 25/65] Switch ledger: Putting an exit ticket back says its
  timing is still off
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz

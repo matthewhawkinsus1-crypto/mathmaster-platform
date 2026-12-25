@@ -1,7 +1,7 @@
-From 72fb7455ef30fa568f64825a0cc442ba5914d6a0 Mon Sep 17 00:00:00 2001
+From f3b1dc178bff877a18667690b3b79de2ea5ca709 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 20:20:51 +0000
-Subject: [PATCH 54/66] Set F, 04: HOME-CARD-OWN-RETESTS
+Subject: [PATCH 54/65] Set F, 04: HOME-CARD-OWN-RETESTS
 
 Home's Grading card counts a teacher's own retests when another teacher's Test is refused
 

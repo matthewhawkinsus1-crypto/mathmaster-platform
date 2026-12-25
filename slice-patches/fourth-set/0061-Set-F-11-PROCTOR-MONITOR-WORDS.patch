@@ -1,7 +1,7 @@
-From 023f8cd5a32441dc198e5937e0430c6b63500ee7 Mon Sep 17 00:00:00 2001
+From 6c4fcbaceed961e1fd9a677b4bb9c39b12d09cea Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 20:23:07 +0000
-Subject: [PATCH 61/66] Set F, 11: PROCTOR-MONITOR-WORDS
+Subject: [PATCH 61/65] Set F, 11: PROCTOR-MONITOR-WORDS
 
 The live test monitor says what a teacher can do there
 
