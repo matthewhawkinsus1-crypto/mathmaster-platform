@@ -1,3 +1,13 @@
 [
-{"key":"b2e07f59544d426e","at":"+631","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."}
+{"key":"13dd7c5cd56bc9af","at":"+69","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"},
+{"key":"30bd11a13fe7fae8","at":"+732","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"},
+{"key":"3f0b5dadbcc5bf27","at":"+752","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+{"key":"3f68a0dfeb4f2b3b","at":"+370","box":"a","what":"TOOL-FEEDBACK-SAYS-WHAT-IS-TRUE, for the owner's yes: a message calls a part right only when the grader marked it right (toolFeedbackSaysWhatIsTrue.test.mjs)"},
+{"key":"4f3a331512c1412a","at":"+9","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+{"key":"57823e95af92b0fc","at":"+166","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+{"key":"57e3e70b1a5888a1","at":"+491","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+{"key":"b2e07f59544d426e","at":"+631","box":"d","what":"PLANE-STEP-PER-AXIS: an axis may have its own plotting step. Without xSnapStep or ySnapStep every plane snaps, draws and describes itself as before."},
+{"key":"bbf7f6819a19f6e8","at":"+682","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+{"key":"c0dac8e032a89d8a","at":"+901","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+{"key":"d5b091b3908cac0e","at":"+907,2","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"}
 ]

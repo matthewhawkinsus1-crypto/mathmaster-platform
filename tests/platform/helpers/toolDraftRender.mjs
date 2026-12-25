@@ -10,6 +10,8 @@
  *             value, its `normalize`, and the tool file that declared it;
  *   hydrated  what hydrateToolDraftField restored for each field (value,
  *             issues), with the record it read;
+ *   work      the raw work the tool reports to the platform as it opens
+ *             (useReportToolWork.js): what a deadline or a Submit would send;
  *   rawRecord a record handed to the in-memory cache as it is, for values JSON
  *             cannot carry (NaN, Infinity, undefined): a remount in the same
  *             session reads the cache, not storage.
@@ -38,13 +40,20 @@ const PROBES = Symbol.for('mathmaster.toolDraftRender');
 const SWITCH_DEFINES = Object.freeze({
   CALCULATOR_TECHNIQUES: 'globalThis.__CALCULATOR_TECHNIQUES__',
   PLANE_SPACE: 'globalThis.__PLANE_SPACE__',
+  PLACE_A_POINT: 'globalThis.__PLACE_A_POINT__',
 });
 const HOOK_FILE = '/src/tools/shared/usePersistentToolState.js';
+const WORK_FILE = '/src/tools/shared/useReportToolWork.js';
+const WORK_MARKER = 'export default function useReportToolWork(work, { enabled = true } = {}) {';
 
 const probes = {
   name: 'tool-draft-render-probes',
   enforce: 'pre',
   transform(code, id) {
+    if (id.split('?')[0].endsWith(WORK_FILE)) {
+      if (!code.includes(WORK_MARKER)) throw new Error(`toolDraftRender: "${WORK_MARKER}" is not in ${WORK_FILE}; update the probes.`);
+      return code.replace(WORK_MARKER, `${WORK_MARKER}\n  if (enabled) globalThis[Symbol.for('mathmaster.toolDraftRender')]?.work?.(work);`);
+    }
     if (!id.split('?')[0].endsWith(HOOK_FILE)) return null;
     const inject = (marker, line) => {
       if (!code.includes(marker)) throw new Error(`toolDraftRender: "${marker}" is not in ${HOOK_FILE}; update the probes.`);
@@ -136,20 +145,22 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {}) 
    * Open `question` on `record` (written to storage, as a reload reads it) or
    * on `raw` (handed to the cache as it is). `scopes` writes the records of
    * nested draft scopes beside it ({ scope: record }, as a 3×3 keeps its
-   * reduced 2×2's work). Every error React reports is collected; the render
+   * reduced 2×2's work). `runtime` is what the question frame tells the tool
+   * (ToolRuntimeProvider's props). Every error React reports is collected; the render
    * never rejects.
    */
-  const open = async (question, { record = null, raw = null, scopes = {} } = {}) => {
+  const open = async (question, { record = null, raw = null, scopes = {}, runtime = {} } = {}) => {
     opened += 1;
     const draftKey = `tool-draft-test-${opened}`;
     const key = `${draftKey}:work:tool`;
     const fields = [];
     const hydrated = [];
+    const works = [];
     const { registry: toolRegistry, ToolRuntimeProvider, ToolDraftScopeProvider } = await runtimeFor(question);
     const definition = toolRegistry.getToolDefinition(question.toolId || question.type);
     if (!definition) throw new Error(`toolDraftRender: ${question.id} opens ${question.toolId || question.type}, which is in no registry of its server`);
     const Tool = definition.component;
-    const element = React.createElement(ToolRuntimeProvider, { showImmediateFeedback: true },
+    const element = React.createElement(ToolRuntimeProvider, { showImmediateFeedback: true, ...runtime },
       React.createElement(ToolDraftScopeProvider, { draftKey },
         React.createElement(Tool, { questionData: question, onAction() {}, draftKey })));
     const previous = globalThis.window;
@@ -170,6 +181,7 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {}) 
     globalThis[PROBES] = {
       field: (name, initial, options, stack) => fields.push({ name, initial, normalize: options?.normalize ?? null, file: declaredIn(stack) }),
       hydrated: (entry) => { if (entry.key === key) hydrated.push(entry); },
+      work: (work) => works.push(work),
       rawRecord: raw ? (candidate) => (candidate === key ? raw : null) : undefined,
     };
     // A repaired draft is reported once, as the student's console would.
@@ -189,7 +201,7 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {}) 
       if (previous === undefined) delete globalThis.window;
       else globalThis.window = previous;
     }
-    return { html, errors, fields, hydrated, warnings };
+    return { html, errors, fields, hydrated, warnings, works };
   };
 
   const close = async () => {

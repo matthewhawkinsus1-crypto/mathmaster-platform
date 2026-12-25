@@ -678,6 +678,12 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/newStudentViewSecureTest.mjs
 
+      - name: Submit on an untouched tool spends no try (both student views and the teacher's preview, keyboard only)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/blankSubmit.mjs
+
   # The secure screens (results, navigation, access parity, the tools' Tab
   # round) against stubbed services. secureResults and secureExamNavigation
   # start their own Vite; secureAccessParity uses the emulator config's stubs;

@@ -39,6 +39,7 @@ import { executableSource, region } from './helpers/sourceContract.mjs';
 import { TRANSLATION_COVERAGE, loadLanguagePack, translateWithPack } from '../../src/platform/language/translationProviders.js';
 import { hintRelease } from '../../src/platform/supports/hints/questionHints.js';
 import { publishableHints } from '../../src/tools/shared/toolHintChannel.js';
+import { testLessonFiles } from './helpers/testLessons.mjs';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
@@ -54,6 +55,7 @@ const LESSON_FILES = (() => {
   walk(join(ROOT, 'teacher-import-jsons'));
   walk(join(ROOT, 'docs/assignments'));
   files.push(join(ROOT, 'SAMPLE_AUTHORING_INTENT_V5.json'));
+  testLessonFiles().forEach((file) => files.push(join(ROOT, file)));
   return files;
 })();
 let lessons = null;
@@ -215,8 +217,8 @@ test('over every real lesson, every teacher-written hint is shown, and none of t
         .forEach((value) => assert.ok(!hintRevealsAnswer(hint, [value]), `${question.questionId} shows "${hint}", which contains the answer ${value}`));
     });
   });
-  // 200 on the base; Operations on Polynomials (Algebra II Honors, module 2)
-  // added 87, Dividing Polynomials 90, the Algebra I DOL #3 Review 39 (three
+  // 200 on the base; our own Polynomial Operations test lesson added 87
+  // and Polynomial Division 90 (three on each of 29 and 30 questions), the Algebra I DOL #3 Review 39 (three
   // on each of its 13 questions), the Algebra II Honors DOL #2 review 66, the
   // Algebra I Honors DOL #3 Review 44 (the same 39, three on its Honors
   // extension and one on each audited TSIA2 item), the Module 3 lessons 417

@@ -489,7 +489,7 @@ test('the closed workspace: the questions wait behind the Late Pass choice, and 
   // Until the server has answered for this assignment, only the checking line is returned.
   assert.match(component, /if \(state\.id !== assignmentId \|\| state\.status === 'checking'\) \{\s*return <p role="status" data-late-pass-gate="checking"/);
   // While the server has not answered, and while the choice stands, no child is returned.
-  const choice = region(component, "if (offer?.kind === 'offer' && !acknowledged) {", '\n  return (\n    <>', 'the choice');
+  const choice = region(component, 'if ((passOffered || lateAnswersWait) && !acknowledged) {', '\n  return (\n    <>', 'the choice');
   assert.doesNotMatch(choice, /\{children\}/);
   // The record is awaited before the acknowledgement that draws the questions.
   assert.match(choice, /await onRecordPractice\(\{ assignmentId \}\);\s*practiced\.add\(assignmentId\);\s*answers\.delete\(assignmentId\);\s*setAcknowledged\(true\);/);
@@ -498,7 +498,8 @@ test('the closed workspace: the questions wait behind the Late Pass choice, and 
   // and practising again is recorded again (review of #771).
   assert.match(component, /const \[acknowledged, setAcknowledged\] = useState\(false\);/);
   assert.doesNotMatch(component, /sessionStorage|closedPracticeAcknowledged/);
-  assert.match(choice, /LATE_PASS_OFFER\.practiceWarning/);
+  assert.match(component, /const passOffered = offer\?\.kind === 'offer';/);
+  assert.match(choice, /lateAnswersWait \? LATE_ANSWER_PRACTICE\.sentence : LATE_PASS_OFFER\.practiceWarning/);
   // "Use a Late Pass" only opens the confirm step.
   assert.match(choice, /data-late-pass-use="" [^>]*onClick=\{\(\) => setDialogOpen\(true\)\}/);
   assert.match(choice, /<UseLatePassDialog/);

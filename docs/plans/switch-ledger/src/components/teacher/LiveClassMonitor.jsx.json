@@ -1,4 +1,5 @@
 [
+{"key":"06d059b1dd5d3a4d","at":"+46","box":"a","what":"On a phone, a student whose only flag is Not started is one line in the live room, and a press opens the card; owner Q504 (notes/not-started-is-one-line.md)"},
 {"key":"072b30bb5d803316","at":"+89","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
 {"key":"0d60e0265ac5e730","at":"+793,3","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
 {"key":"111fc4b2da24b982","at":"+1185","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
@@ -6,6 +7,7 @@
 {"key":"366f7f20a767daa4","at":"+966","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
 {"key":"5032d54482619e44","at":"+211,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
 {"key":"53331d24f5cb7ac6","at":"+292","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
+{"key":"5754425b357b53c9","at":"+1436","box":"a","what":"On a phone, a student whose only flag is Not started is one line in the live room, and a press opens the card; owner Q504 (notes/not-started-is-one-line.md)"},
 {"key":"58e3de29c58efca5","at":"+201","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
 {"key":"5b59f6775efc3bff","at":"+1347","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
 {"key":"5e4bd06e669a6a85","at":"+263","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
@@ -16,11 +18,15 @@
 {"key":"8f21e9c6b1796d39","at":"+51","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
 {"key":"92d910496e3c266d","at":"+297","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
 {"key":"9db34a0767689684","at":"+25","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+{"key":"9e8479212e707954","at":"+372,15","box":"a","what":"On a phone, a student whose only flag is Not started is one line in the live room, and a press opens the card; owner Q504 (notes/not-started-is-one-line.md)"},
 {"key":"b1b2867ba4012653","at":"+969","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
 {"key":"b69ee5a39e4e5b8d","at":"+1184,2","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
 {"key":"b8ebf6ed746e50a8","at":"+32","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
 {"key":"bace551b06650263","at":"+660","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
 {"key":"d4e99076ac726b34","at":"+791,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
 {"key":"db020f08cc4bad4a","at":"+237","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
-{"key":"f65331e95341afd3","at":"+1257","box":"c","what":"Hands the attendance panel the same button style"}
+{"key":"e7a31b776e99e773","at":"+22","box":"a","what":"On a phone, a student whose only flag is Not started is one line in the live room, and a press opens the card; owner Q504 (notes/not-started-is-one-line.md)"},
+{"key":"e7efc9063bcdd9b0","at":"+1453","box":"a","what":"On a phone, a student whose only flag is Not started is one line in the live room, and a press opens the card; owner Q504 (notes/not-started-is-one-line.md)"},
+{"key":"f65331e95341afd3","at":"+1257","box":"c","what":"Hands the attendance panel the same button style"},
+{"key":"fa14c11cc048f0d2","at":"+635","box":"a","what":"On a phone, a student whose only flag is Not started is one line in the live room, and a press opens the card; owner Q504 (notes/not-started-is-one-line.md)"}
 ]

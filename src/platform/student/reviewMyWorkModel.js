@@ -1,5 +1,6 @@
 import { EXIT_TICKET } from './studentWords.js';
-import { LATE_ANSWER_TEXT, WAITING_FOR_TEACHER } from './lateAnswerWords.js';
+import { LATE_ANSWER_TEXT } from './lateAnswerReviewWords.js';
+import { WAITING_FOR_TEACHER } from './lateAnswerWords.js';
 import { getStoredAssignmentQuestions } from '../contract/storedAssignmentV5.js';
 import { getIncludedQuestionIndices } from '../../assignmentLifecycle.js';
 

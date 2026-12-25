@@ -6,7 +6,7 @@ import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workVie
 import ToolShell, { Panel, ToolSplit, ResultPill, TaskCard, HintPanel } from '../shared/ToolShell';
 import CoordinatePlane from '../shared/CoordinatePlane';
 import { parseNumericAnswer, solveTwoLines, round } from '../shared/toolMath';
-import { useHostSubmitLabel, useRevealAnswers, useSubmitLabel } from '../shared/ToolRuntimeContext';
+import { useHostSubmitLabel, useRevealAnswers, useSubmitLabel, SubmitButton, SubmitText } from '../shared/ToolRuntimeContext';
 import {
   SYSTEMS_WORKSPACE_DEFAULTS,
   feasibleRegionPolygon,
@@ -66,6 +66,7 @@ const DEFAULT_INEQUALITY_GRAPH = SYSTEMS_WORKSPACE_DEFAULTS.inequalityGraph;
 // Every Check below is marked by the workspace's shared grader — the function
 // the server runs as the authority — through gradeToolCheck, and its feedback
 // reads the parts that grader returned. No verdict is computed in this file.
+const partEmpty = (feedback, id) => (feedback?.metadata?.parts || []).some((item) => item.id === id && item.isComplete === false);
 const partCorrect = (feedback, id) => (feedback?.metadata?.parts || []).some((item) => item.id === id && item.isCorrect === true);
 const inputStyle = { width:'100%', boxSizing:'border-box', padding:'11px 12px', border:'1px solid var(--mm-tint-border)', borderRadius:9, background:'var(--mm-surface)', fontSize:'calc(15 * var(--mm-px))', minHeight:44 };
 const actionStyle = { marginTop:16, padding:'11px 18px', border:0, borderRadius:9, background:'#1a73e8', color:'#fff', fontWeight:800, cursor:'pointer', minHeight:44 };
@@ -162,7 +163,7 @@ function LinearMode({ questionData, onAction }) {
     <Panel title="Classify and solve">
       <Field label="How many solutions does this system have?"><select value={classification} onChange={(e)=>setClassification(e.target.value)} style={inputStyle}><option value={UNANSWERED}>Choose…</option><option value="one">Exactly one solution</option><option value="none">No solution</option><option value="infinite">Infinitely many solutions</option></select></Field>
       {classification === 'one' ? <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginTop:12}}><Field label="x"><input type="number" inputMode="decimal" value={x} onChange={(e)=>setX(e.target.value)} style={inputStyle}/></Field><Field label="y"><input type="number" inputMode="decimal" value={y} onChange={(e)=>setY(e.target.value)} style={inputStyle}/></Field></div> : null}
-      <button data-mm-enter-action="submit" type="button" onClick={check} disabled={!ready} style={{...actionStyle,opacity:ready?1:0.5}}>{checkSystemLabel}</button>
+      <SubmitButton data-mm-enter-action="submit" type="button" onClick={check} disabled={!ready} style={{...actionStyle,opacity:ready?1:0.5}}><SubmitText>{checkSystemLabel}</SubmitText></SubmitButton>
       {!ready ? <p style={{margin:'8px 0 0',color:'var(--mm-text-muted)',fontSize:'calc(13 * var(--mm-px))'}}>{classified ? 'Type x and y for the point where the lines cross.' : 'Choose how many solutions the system has first.'}</p> : null}
       {feedback ? <div style={{marginTop:14}}><ResultPill ok={feedback.isCorrect} message={message()}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill></div> : null}
       <HintPanel
@@ -366,6 +367,7 @@ function ClassicInequalityMode({ questionData, onAction }) {
     }
     const testCorrect = partCorrect(feedback, 'test-point');
     const candidateFeasible = partCorrect(feedback, 'candidate-point');
+    if (testCorrect && partEmpty(feedback, 'candidate-point')) return 'Your judgement about the test point is right. Now enter both coordinates of a point in the shaded overlap.';
     if (testCorrect && !candidateFeasible) return 'Your judgement about the test point is right, but the point you entered is outside the shaded overlap. Substitute it into each inequality and find the one it fails.';
     if (!testCorrect && candidateFeasible) return 'Your own point works. Re-check the purple test point: substitute its coordinates into each inequality separately.';
     return 'Neither part is right yet. A point is feasible only when it satisfies every inequality at the same time, not just one of them.';
@@ -486,7 +488,7 @@ function ClassicInequalityMode({ questionData, onAction }) {
       ) : null}
 
       <div className="mm-ineq-actions">
-        <button type="button" className="mm-ineq-action" onClick={check} disabled={!choicesMade}>{checkLabel}</button>
+        <SubmitButton type="button" className="mm-ineq-action" onClick={check} disabled={!choicesMade}><SubmitText>{checkLabel}</SubmitText></SubmitButton>
       </div>
       {!choicesMade ? <p className="mm-ineq-note">{[
         constructionChoicesMade ? null : 'Choose a boundary style and a side to shade for every inequality.',
@@ -678,7 +680,7 @@ function LinearConstructMode({ questionData, onAction }) {
       <Field label="How many solutions does this system have?"><select value={classification} onChange={(e)=>setClassification(e.target.value)} style={inputStyle}><option value={UNANSWERED}>Choose…</option><option value="one">Exactly one solution</option><option value="none">No solution</option><option value="infinite">Infinitely many solutions</option></select></Field>
       {classification === 'one' ? <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}><Field label={names.x}><input type="number" inputMode="decimal" value={x} onChange={(e)=>setX(e.target.value)} style={inputStyle}/></Field><Field label={names.y}><input type="number" inputMode="decimal" value={y} onChange={(e)=>setY(e.target.value)} style={inputStyle}/></Field></div> : null}
       <div className="mm-ineq-actions">
-        <button type="button" className="mm-ineq-action" onClick={check} disabled={!ready}>{checkSystemLabel}</button>
+        <SubmitButton type="button" className="mm-ineq-action" onClick={check} disabled={!ready}><SubmitText>{checkSystemLabel}</SubmitText></SubmitButton>
       </div>
       {!ready ? <p className="mm-ineq-note">{[
         pointsTyped ? null : 'Plot two points on each line.',
@@ -728,6 +730,7 @@ function LinearQuadraticMode({ questionData, onAction }) {
   const message = () => {
     if (feedback.isCorrect) return 'Correct — the count and every intersection point check out.';
     if (!partCorrect(feedback, 'count')) return 'The number of intersections is not right. Look at how many times the line actually crosses the parabola — a line can miss it, touch it once, or cut through it twice.';
+    if (feedback.metadata?.parts?.some((part) => part?.id !== 'count' && part?.isComplete === false)) return 'The count is right. At least one coordinate is still empty.';
     return 'The count is right but at least one coordinate is off. Substitute each point into both the line and the parabola: a real intersection satisfies both.';
   };
 
@@ -747,7 +750,7 @@ function LinearQuadraticMode({ questionData, onAction }) {
       <Field label="How many real intersections are there?"><select value={count} onChange={(e)=>setCount(e.target.value)} style={inputStyle}><option value="">Choose…</option><option value="0">0</option><option value="1">1</option><option value="2">2</option></select></Field>
       {Number(count) >= 1 ? <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginTop:12}}><Field label="x₁"><input type="number" inputMode="decimal" step="0.1" value={values.x1} onChange={update('x1')} style={inputStyle}/></Field><Field label="y₁"><input type="number" inputMode="decimal" step="0.1" value={values.y1} onChange={update('y1')} style={inputStyle}/></Field></div> : null}
       {Number(count) >= 2 ? <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginTop:10}}><Field label="x₂"><input type="number" inputMode="decimal" step="0.1" value={values.x2} onChange={update('x2')} style={inputStyle}/></Field><Field label="y₂"><input type="number" inputMode="decimal" step="0.1" value={values.y2} onChange={update('y2')} style={inputStyle}/></Field></div> : null}
-      <button data-mm-enter-action="submit" type="button" onClick={check} disabled={count === ''} style={{ ...actionStyle, opacity: count === '' ? 0.5 : 1 }}>{checkIntersectionsLabel}</button>
+      <SubmitButton data-mm-enter-action="submit" type="button" onClick={check} disabled={count === ''} style={{ ...actionStyle, opacity: count === '' ? 0.5 : 1 }}><SubmitText>{checkIntersectionsLabel}</SubmitText></SubmitButton>
       {feedback ? <div style={{marginTop:14}}><ResultPill ok={feedback.isCorrect} message={message()}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill></div> : null}
       <HintPanel
         hints={[
@@ -896,14 +899,14 @@ function MatrixMode({ questionData, onAction }) {
         <Field label="y"><input type="number" inputMode="decimal" value={y} onChange={(e)=>setY(e.target.value)} style={inputStyle}/></Field>
         {isMatrix3?<Field label="z"><input type="number" inputMode="decimal" value={z} onChange={(e)=>setZ(e.target.value)} style={inputStyle}/></Field>:null}
       </div>:null}
-      <button
+      <SubmitButton
         type="button"
         onClick={check}
         disabled={!ready}
         style={{...actionStyle,opacity:ready?1:0.5}}
       >
-        {needsTechnology ? 'Use RREF technology first' : checkMatrixLabel}
-      </button>
+        <SubmitText ownWords={needsTechnology}>{needsTechnology ? 'Use RREF technology first' : checkMatrixLabel}</SubmitText>
+      </SubmitButton>
       {!ready && !needsTechnology ? <p style={{margin:'8px 0 0',color:'var(--mm-text-muted)',fontSize:'calc(13 * var(--mm-px))'}}>{classified ? `Type ${isMatrix3 ? 'x, y and z' : 'x and y'} for the solution.` : 'Choose how many solutions the system has first.'}</p> : null}
       {feedback?<div style={{marginTop:14}}><ResultPill ok={feedback.isCorrect} message={message()}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill></div>:null}
       <HintPanel

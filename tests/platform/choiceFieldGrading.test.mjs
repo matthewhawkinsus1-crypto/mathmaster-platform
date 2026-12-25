@@ -27,10 +27,10 @@ import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
 const ROOT = new URL('../../', import.meta.url);
 
 test('only the key\'s own option is right, whatever the other options are worth', () => {
-  const simplify = { id: 'product', type: 'choice', answer: '8a^5b^2', options: ['8a^5b^2', '(2a^2b)(4a^3b)', '6a^5b', '8a^6b^2'] };
-  assert.equal(matchesFieldAnswer('8a^5b^2', simplify), true);
-  assert.equal(matchesFieldAnswer('(2a^2b)(4a^3b)', simplify), false, 'the unsimplified distractor has the key\'s value and is not the key');
-  assert.equal(matchesFieldAnswer('6a^5b', simplify), false);
+  const simplify = { id: 'product', type: 'choice', answer: '6c^6d^2', options: ['6c^6d^2', '(3c^2d)(2c^4d)', '5c^6d', '6c^8d^2'] };
+  assert.equal(matchesFieldAnswer('6c^6d^2', simplify), true);
+  assert.equal(matchesFieldAnswer('(3c^2d)(2c^4d)', simplify), false, 'the unsimplified distractor has the key\'s value and is not the key');
+  assert.equal(matchesFieldAnswer('5c^6d', simplify), false);
   const half = { id: 'half', type: 'choice', answer: '1/2', options: ['1/2', '2/4', '1/3'] };
   assert.equal(matchesFieldAnswer('2/4', half), false);
   assert.equal(matchesFieldAnswer('1/2', half), true);
@@ -50,7 +50,7 @@ test('only the key\'s own option is right, whatever the other options are worth'
 test('a field that is not a choice is graded exactly as before', () => {
   assert.equal(isChoiceAnswerField({ type: 'text' }), false);
   assert.equal(matchesFieldAnswer('2/4', { id: 'n', answer: '1/2' }), true, 'a typed value is still read as a value');
-  assert.equal(matchesFieldAnswer('8a^5b^2', { id: 'e', answer: '8a^5b^2' }), true);
+  assert.equal(matchesFieldAnswer('6c^6d^2', { id: 'e', answer: '6c^6d^2' }), true);
 });
 
 const choiceFieldsOf = (questions) => questions.flatMap((question, index) => (question.answerFields || [])
@@ -104,17 +104,17 @@ test('every choice field in every lesson: the key is right and no other option i
 
 test('Pre-Flight lists a choice option worth the same as the key, as advice, never for words or function notation', async () => {
   const { choiceOptionsWithKeyValue, auditAssignmentChoiceOptions } = await import('../../src/platform/preflight/choiceOptionPreflight.js');
-  assert.deepEqual(choiceOptionsWithKeyValue({ type: 'choice', answer: '8a^5b^2', options: ['8a^5b^2', '(2a^2b)(4a^3b)', '6a^5b'] }), ['(2a^2b)(4a^3b)']);
+  assert.deepEqual(choiceOptionsWithKeyValue({ type: 'choice', answer: '6c^6d^2', options: ['6c^6d^2', '(3c^2d)(2c^4d)', '5c^6d'] }), ['(3c^2d)(2c^4d)']);
   assert.deepEqual(choiceOptionsWithKeyValue({ type: 'choice', answer: '1/2', options: ['1/2', '2/4', '\\frac{3}{6}', '1/3'] }), ['2/4', '\\frac{3}{6}']);
   assert.deepEqual(choiceOptionsWithKeyValue({ type: 'choice', answer: '3f(x) − 2', options: ['3f(x) − 2', 'f(3x) − 2'] }), [], 'function notation is not compared');
   assert.deepEqual(choiceOptionsWithKeyValue({ type: 'choice', answer: 'Whole numbers from 0 to 600', options: ['Whole numbers from 0 to 600', 'Every number from 0 to 300'] }), [], 'words are not compared');
   assert.deepEqual(choiceOptionsWithKeyValue({ answer: '1/2', options: ['1/2', '2/4'] }), [], 'only a choice field');
   const { warnings } = auditAssignmentChoiceOptions([
-    { answerFields: [{ id: 'p', type: 'choice', label: 'Product', answer: '8a^5b^2', options: ['8a^5b^2', '(2a^2b)(4a^3b)'] }] },
+    { answerFields: [{ id: 'p', type: 'choice', label: 'Product', answer: '6c^6d^2', options: ['6c^6d^2', '(3c^2d)(2c^4d)'] }] },
     { teacherExcluded: true, answerFields: [{ id: 'q', type: 'choice', answer: '1/2', options: ['1/2', '2/4'] }] },
   ], { deliveredOnly: true });
   assert.equal(warnings.length, 1);
-  assert.match(warnings[0], /^Question 1 \(Product\): "\(2a\^2b\)\(4a\^3b\)" has the same value as the key "8a\^5b\^2"\./);
+  assert.match(warnings[0], /^Question 1 \(Product\): "\(3c\^2d\)\(2c\^4d\)" has the same value as the key "6c\^6d\^2"\./);
 
   // Wired: in the Pre-Flight model as advice, and shown in its own panel.
   const { componentSource, executableSource, region } = await import('./helpers/sourceContract.mjs');

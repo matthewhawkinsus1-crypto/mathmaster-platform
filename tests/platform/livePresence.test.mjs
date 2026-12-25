@@ -4,6 +4,7 @@ import {
   buildLiveStatus, classifyLiveStudent, countQuestionStates, summarizeLiveClass,
   LIVE_FLAGS, LIVE_SEVERITY, IDLE_AFTER_MS, OFFLINE_AFTER_MS,
 } from '../../src/livePresence.js';
+import { onlyNotStarted } from '../../src/platform/teacher/onlyNotStarted.js';
 
 const NOW = 1_700_000_000_000;
 const student = (id, liveStatus) => ({ id, name: id, classPeriod: 'Period 1', liveStatus });
@@ -233,4 +234,18 @@ test('encodeQuestionStates mirrors the attempt-policy statuses', async () => {
   assert.equal(encodeQuestionStates({ 0: 'correct' }, [0]), 'c', 'legacy string records still read');
   assert.equal(encodeQuestionStates(null, [0, 1]), '..');
   assert.equal(encodeQuestionStates({}, []), '');
+});
+
+// On a phone the live room draws such a student as one line (polish walk row 641); anybody else keeps the whole card.
+test('only "not started" is said of a student with no work, no hand up, no signal, and a lesson to open', () => {
+  const row = (liveStatus, extra = {}) => classifyLiveStudent({ ...student('s1', liveStatus), ...extra }, { nowValue: NOW });
+  const never = row(null);
+  assert.equal(onlyNotStarted(never), true);
+  assert.equal(onlyNotStarted({ ...never, flags: [], severity: LIVE_SEVERITY.OK }), true, 'in the first minutes, when it is no alarm, too');
+  assert.equal(onlyNotStarted(row(live())), false, 'one at work');
+  assert.equal(onlyNotStarted(row(live({ helpRequestedAt: NOW }))), false, 'a hand up');
+  assert.equal(onlyNotStarted({ ...never, flags: [...never.flags, LIVE_FLAGS.HELP_REQUESTED] }), false, 'anything else to say of them');
+  assert.equal(onlyNotStarted(never, { eventKey: 'review' }), false, 'an integrity signal to look at');
+  assert.equal(onlyNotStarted(row(null, { leftRow: { leftLesson: { answered: 2 } } })), false, 'worked and left');
+  assert.equal(onlyNotStarted({ ...never, nothingOpen: true, flags: [] }), false, 'nothing for them to open');
 });

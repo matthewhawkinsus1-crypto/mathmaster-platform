@@ -14,6 +14,8 @@ import { RecoveryInlineNotice } from './RecoveryOpportunities.jsx';
 import { readAssignmentsView, writeAssignmentsView } from '../../platform/student/assignmentsCenterMemory.js';
 import { SEE_RESULTS } from '../../platform/student/studentWords.js';
 import ExtensionNote from './ExtensionNote.jsx';
+import { lateAnswerWords } from '../../platform/student/lateAnswerWords.js';
+import useMyLateAnswers from '../../platform/student/useMyLateAnswers.js';
 
 /*
  * THE ASSIGNMENTS CENTER.
@@ -62,7 +64,7 @@ const control = (primary) => ({
   color: primary ? 'var(--mm-on-primary)' : 'var(--mm-text)',
 });
 
-function AssignmentRow({ row, onContinue, onOpenResult, onPractice, studentId, onOpenRecovery, extensionWords = null }) {
+function AssignmentRow({ row, onContinue, onOpenResult, onPractice, studentId, onOpenRecovery, extensionWords = null, late = null }) {
   const tone = STATUS_TONE[row.status] || STATUS_TONE.notStarted;
   // The row's main button, which the whole card opens (index.css,
   // .mm-assignment-card): Start/Continue, else its Recovery, else its results.
@@ -119,6 +121,9 @@ function AssignmentRow({ row, onContinue, onOpenResult, onPractice, studentId, o
               {row.standing.line}
             </div>
           )}
+          {late && (
+            <p data-late-answers="" style={{ margin: '8px 0 0', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, color: 'var(--mm-text)' }}>{late.sentence}</p>
+          )}
           <ExtensionNote words={extensionWords} />
         </div>
         <div style={{ textAlign: 'right', minWidth: 0 }}>
@@ -127,7 +132,7 @@ function AssignmentRow({ row, onContinue, onOpenResult, onPractice, studentId, o
           )}
           {row.statusLabel && (
             <span style={{ display: 'inline-block', marginTop: 4, padding: '4px 9px', borderRadius: 999, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase', background: tone.bg, color: tone.color }}>
-              {row.statusLabel}
+              {late?.headline || row.statusLabel}
             </span>
           )}
         </div>
@@ -224,7 +229,10 @@ export default function StudentAssignmentsCenter({
   // ATTENTION): the list opens on exactly the work it counted. Told once.
   initialAttention = null,
   onInitialAttentionShown = null,
+  // For tests: what tells this screen which late answers wait (useMyLateAnswers).
+  watchLateAnswers = undefined,
 }) {
+  const waitingAnswers = useMyLateAnswers(studentId, watchLateAnswers);
   // As the student left them, when they come Back (assignmentsCenterMemory.js).
   const [remembered] = useState(() => readAssignmentsView(studentId));
   const [search, setSearch] = useState(remembered.search || '');
@@ -479,6 +487,7 @@ export default function StudentAssignmentsCenter({
               onPractice={onPractice}
               studentId={studentId}
               onOpenRecovery={onOpenRecovery}
+              late={lateAnswerWords(row.gradeEntry, waitingAnswers[row.assignmentId])}
             />
           ))
         )}

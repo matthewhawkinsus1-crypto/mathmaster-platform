@@ -6,7 +6,7 @@ import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workVie
 import { ResultPill, HintPanel } from '../shared/ToolShell';
 import CoordinatePlane from '../shared/CoordinatePlane';
 import { parseNumericAnswer } from '../shared/toolMath';
-import { useToolRuntimeContext, useSubmitLabel } from '../shared/ToolRuntimeContext';
+import { SubmitText, useToolRuntimeContext, useSubmitLabel } from '../shared/ToolRuntimeContext';
 import {
   INEQUALITY_STEP_COMPLETION_TEXT,
   REASONING_COMPLETION_TEXT,
@@ -1173,7 +1173,7 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
             </>
           ), vertices.length ? `${vertices.length} marked` : (verticesChecked ? 'No corners' : '')) : null}
 
-          <button type="button" className="mm-ineq-submit" data-ready={flow.complete ? 'true' : 'false'} onClick={finalCheck} data-primary-answer-action="true">{submitActionLabel}</button>
+          <button type="button" className="mm-ineq-submit" data-ready={flow.complete ? 'true' : 'false'} onClick={finalCheck} data-primary-answer-action="true"><SubmitText>Check my work</SubmitText></button>
           {feedback ? <div><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill></div> : null}
 
           <HintPanel

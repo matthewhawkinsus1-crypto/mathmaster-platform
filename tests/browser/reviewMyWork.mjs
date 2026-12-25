@@ -59,6 +59,8 @@ const SCENES = [
   },
   { name: 'latePassAndLate', mustContain: ['A Late Pass can reopen this assignment', 'Those answers can still count.'], mustNotContain: ['Look at the solutions now?'], mustReach: ['Use a Late Pass instead', 'See the solutions anyway'], maxSolutions: 0 },
   { name: 'lateRows', mustContain: ['Waiting for your teacher', 'Your teacher will decide if it counts.', 'Your teacher did not count it.'], minSolutions: 4 },
+  { name: 'practiceLate', mustContain: ['Practice now?', 'Those answers can still count. If you practice here now, you will see answers. Any answer that has not reached MathMaster yet will not count, and you cannot use a Late Pass on this assignment.'], mustNotContain: ['The practice question', 'A Late Pass can reopen'], mustReach: ['Practice anyway (no credit)', 'Not now'], maxSolutions: 0 },
+  { name: 'practiceLateWithPass', mustContain: ['A Late Pass can reopen this assignment', 'Those answers can still count. If you practice here now, you will see answers. Any answer that has not reached MathMaster yet will not count, and you cannot use a Late Pass on this assignment.'], mustNotContain: ['The practice question', 'Practice now?'], mustReach: ['Use a Late Pass', 'Practice anyway (no credit)'], mustNotReach: ['Not now'], maxSolutions: 0 },
   { name: 'loading', mustContain: ['Loading your answers'], maxSolutions: 0 },
 ];
 
@@ -168,6 +170,23 @@ for (const viewport of VIEWPORTS) {
   const kept = focused[0] === 'See the solutions' && focused[1] === 'Look at the solutions now?' && focused[2] === 'Your answers and solutions' && opened > 0;
   console.log(`${kept ? 'ok  ' : 'FAIL'} ${viewport.name}/lateAnswers by keyboard: ${focused.join(' | ')}, solutions ${opened > 0}`);
   if (!kept) failures.push(`${viewport.name}/lateAnswers by keyboard`);
+  // The practice copy's question, the same way.
+  // eslint-disable-next-line no-await-in-loop
+  await page.evaluate(() => window.__mmReviewScene('practiceLate'));
+  const practised = [];
+  for (const press of ['Not now', 'Practice anyway (no credit)', 'Practice anyway (no credit)']) {
+    // eslint-disable-next-line no-await-in-loop
+    await page.getByRole('button', { name: press, exact: true }).focus();
+    // eslint-disable-next-line no-await-in-loop
+    await page.keyboard.press('Enter');
+    // eslint-disable-next-line no-await-in-loop
+    await page.waitForTimeout(300);
+    // eslint-disable-next-line no-await-in-loop
+    practised.push(await page.evaluate(() => `${document.activeElement === document.body ? 'nothing' : document.activeElement.innerText}${document.body.innerText.includes('The practice question') ? ', open' : ''}`));
+  }
+  const asksAgain = practised[0] === 'Practice anyway (no credit)' && practised[1] === 'Practice now?' && practised[2].endsWith(', open');
+  console.log(`${asksAgain ? 'ok  ' : 'FAIL'} ${viewport.name}/practiceLate by keyboard: ${practised.join(' | ')}`);
+  if (!asksAgain) failures.push(`${viewport.name}/practiceLate by keyboard`);
   // eslint-disable-next-line no-await-in-loop
   await context.close();
 }

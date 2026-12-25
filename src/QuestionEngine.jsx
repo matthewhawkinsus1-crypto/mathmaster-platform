@@ -91,6 +91,8 @@ import { ToolRuntimeProvider } from './tools/shared/ToolRuntimeContext';
 import { createAttemptOutcomeSlots } from './tools/shared/attemptOutcomeSlots.js';
 import { createToolHintChannel } from './tools/shared/toolHintChannel.js';
 import { readableStoredResponseLatex } from './tools/graphing2/storedLineText.js';
+import { TOOL_GRADING_DECLARATIONS } from '../functions/shared/serverGrading/gradingManifest.mjs';
+import { toolWorkIsBlank } from '../functions/shared/serverGrading/blankRules.mjs';
 import { gradeRegistryToolWork, sharedVerdictWithholdsAttempt } from './platform/grading/registryToolGrading.js';
 import { attemptInputsFromGrading } from '../functions/shared/serverGrading/gradingResult.mjs';
 import { AUTO_SUBMIT_DELAY_MS, shouldAutoSubmitWhenSolved, submitIsBlocked } from './platform/interaction/autoSubmitWhenSolved.js';
@@ -1788,8 +1790,23 @@ function QuestionEngineBody({
   const toolWorkSequenceRef = useRef(0);
   const registryToolId = missingToolDefinition?.toolId || null;
   const registryToolLabel = missingToolDefinition?.label || 'Math tool';
+  const blankRuleApplies = Boolean(registryToolId && TOOL_GRADING_DECLARATIONS[registryToolId]) && !hostSubmitLabel;
+  /*
+   * NOTHING ENTERED IS NOT AN ATTEMPT (blankWork.mjs, one rule for every
+   * tool). While the live work holds no answer the tool's Submit is closed and
+   * says so, and a press that gets here anyway records nothing. A host that
+   * names the action itself (a secure Test's "Save answer") keeps its own
+   * rule: there a student may leave a question blank and move on.
+   */
+  const toolWorkHoldsNothing = useCallback(
+    (work) => blankRuleApplies && toolWorkIsBlank(registryToolId, TOOL_GRADING_DECLARATIONS[registryToolId], toolWorkQuestionRef.current, work),
+    [blankRuleApplies, registryToolId],
+  );
+  const [blankToolKey, setBlankToolKey] = useState(null);
+  const blankToolQuestionKey = `${registryToolId}|${generationKey}|${questionResetVersion}`;
   const handleToolWork = useCallback((work) => {
     if (!registryToolId) return;
+    setBlankToolKey(toolWorkHoldsNothing(work) ? blankToolQuestionKey : null);
     /*
      * A SERVER-GRADED REGISTRY TOOL'S LIVE WORK IS ITS RAW RESPONSE.
      *
@@ -1829,7 +1846,7 @@ function QuestionEngineBody({
         toolResponse: result.toolResponse,
       });
     });
-  }, [registryToolId, registryToolLabel, serverGrading]);
+  }, [registryToolId, registryToolLabel, serverGrading, toolWorkHoldsNothing, blankToolQuestionKey]);
 
   const handleMissingToolAction = async (type, payload = {}) => {
     // A hint revealed inside a tool is mathematical help, exactly like a hint
@@ -1848,6 +1865,7 @@ function QuestionEngineBody({
       return;
     }
     if (type !== 'ATTEMPT_SUBMITTED' || submitting || locked || pausedByAnotherTab) return;
+    if (toolWorkHoldsNothing(payload?.response)) return;
     if (serverGrading) {
       // The registry tools already hand back the student's work in the shape
       // the contract grades. `payload.isCorrect` and `payload.score` are the
@@ -2796,6 +2814,8 @@ function QuestionEngineBody({
           attemptOutcome={toolAttemptOutcome}
           attemptOutcomeSlots={toolOutcomeSlots}
           reportWork={locked ? null : handleToolWork}
+          blankSubmit={!locked && blankToolKey === blankToolQuestionKey}
+          workIsBlank={toolWorkHoldsNothing}
           submitLabel={hostSubmitLabel}
           // The tool's own final action records an attempt here: it says
           // Submit and what that costs (RUN-4, D9).
@@ -2975,7 +2995,7 @@ function QuestionEngineBody({
       case 'multiAnswer':
         // An exit ticket, a quiz or a test before its release: the keypad says
         // nothing about the answer (N56, withheldVerdictKeypad.js).
-        return <MultiAnswerGrader {...commonModuleProps} verdictsWithheld={!showOutcomeFeedback} partByPart={walkAnswerParts} onShownPartsChange={setShownAnswerParts} stepsOptional={supportPresentation.everyPartAtOnce === true} StepComponent={ShowTheStep} />;
+        return <MultiAnswerGrader {...commonModuleProps} verdictsWithheld={!showOutcomeFeedback} partByPart={walkAnswerParts} onShownPartsChange={setShownAnswerParts} stepsOptional={supportPresentation.everyPartAtOnce === true} StepComponent={ShowTheStep} savesFirst={Boolean(hostSubmitLabel) && !secureTest} />;
       case 'relationshipModel':
         return <RelationshipModel {...commonModuleProps} />;
       case 'graphScenarioMatch':

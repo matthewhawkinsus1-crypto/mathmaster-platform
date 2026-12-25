@@ -39,6 +39,8 @@ for (const [label, width, height] of [['laptop', 1366, 900], ['phone', 390, 844]
     if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
     await item.click();
   };
+  // On a phone, one who has not started is one line; a press opens the card.
+  if (label === 'phone') await page.locator('[data-not-started-line="910008"] > summary').click();
   await page.locator('[data-live-tile="910008"]').first().getByRole('button').first().click();
   const line = page.locator('[data-student-profile-drawer="910008"] [data-worth-a-conversation]').getByText(/^Nothing from/);
   await line.waitFor({ timeout: 60000 });

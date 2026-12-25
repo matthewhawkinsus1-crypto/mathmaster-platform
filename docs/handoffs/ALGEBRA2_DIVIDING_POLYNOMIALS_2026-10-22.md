@@ -1,52 +1,27 @@
 # Algebra II Honors — Dividing Polynomials (A2.7C)
 
+*Shortened on 24 December 2026. The lesson it describes was replaced with our own.*
+
 Branch `claude/determined-hawking-m81z7h`, built on Lesson 1's branch
 `claude/a2h-operations-on-polynomials-20261022` (PR #514, merged in up to its
 head `2589df75`) and `main` at `39eb065`. **Merge PR #514 first:** this branch
 carries its commits, and the division modes read typed polynomials through
 its simplest-form reader.
 
-A Recovery-ready lesson built from the district's "Lesson 2: Dividing
-Polynomials" slides and textbook Lesson 5-2 (Practice 1–33, Exercises 34–51,
-Name the Math and the Extension), and the Polynomial Workshop upgrade it
-needed, so that a student shows every step of the division instead of pasting
+The Polynomial Workshop upgrade for dividing polynomials, so that a student
+shows every step of the division instead of pasting
 a quotient a solver or an AI produced.
 
 ## The lesson
 
-`teacher-import-jsons/algebra2-honors-module2/L2_Dividing_Polynomials.json`
-— Pre-Flight: valid, 0 errors, 0 warnings. 33 questions, all A2.7C, 90 minutes.
-
-| Section | Minutes | Questions |
-| --- | --- | --- |
-| Warm-Up — Divide, Multiply, Subtract | 10 | the three moves of every round: divide monomials; multiply a polynomial by a monomial (multiplying back); subtract polynomials, including a long-division line whose leading terms cancel |
-| Classwork — Long Division and Synthetic Division | 32 | Example 1 (a sum of quotients) and its Check Your Progress, typed; Example 2 and its Check Your Progress in **long division**; the TEKS item (x³ − 4x + 2) ÷ (x + 3), which has no x² term; Example 3, (a² − 5a + 3)(2 − a)⁻¹, in long division, then its test items; Example 4 and its Check Your Progress in **synthetic division**; Example 5, a divisor 2y − 1 (divide through by 2, then put the remainder back over 2y − 1), and its Check Your Progress typed |
-| Practice — Dividing Polynomials | 36 | Exercises 12, 15, 18, 19; 3 and 10 in long division (10 divides by 3b + 8); 25 in synthetic division (two missing powers); 7; 49–51; 32 (the box); 33 (physics, synthetic); 34 (the card trick); 43 (Sharon and Jamal); 44–46; 47; Name the Math (synthetic). Honors: Exercise 6, long division by y² + y − 5; Exercises 36 and 41 and the Extension, (x⁴ − 6x² + 8) ÷ (x − √2) |
-| DOL — Dividing Polynomials | 12 | divide by a monomial (typed); (2x³ − 5x² + 7) ÷ (x − 3) in **long division**; (x⁴ − 5x² + 3x − 4) ÷ (x + 2) in **synthetic division** |
-
-Every worked example is in the tool and its Check Your Progress follows it. The
-DOL is one try, no hints, feedback after submit, and has no worked solution, as
-in every other lesson. After the last try, every Warm-Up, Classwork and Practice
-item walks through its steps: the Workshop reviews its own division, and each
-typed item has a `solutionReview`. Every equation in those steps is checked by
-evaluating both sides (`algebra2DividingPolynomialsLesson.test.mjs`). All 90
-hints are shown; none states an answer.
-
-**For the teacher to check:**
-
-- **Slide typo, not carried over.** On the Check Your Progress after
-  Example 4, (x² + 8x + 7) ÷ (x + 1), choices B and D are both x + 7. The
-  lesson asks it in synthetic division, with no choices.
-- **Exercise 49's choices** come from the textbook's Diagnose Student Errors
-  note (A divides the exponents, D subtracts the coefficients). Check them
-  against the printed page.
+The lesson these upgrades were built for was replaced with our own test
+questions: `tests/fixtures/lessons/Polynomial_Division.json`.
 
 ## The upgrade: Polynomial Workshop long and synthetic division
 
 The Workshop already read typed polynomials in any letter (Lesson 1), and its
 coefficient-list `division` view is unchanged. Two modes were added. In both,
-`polynomial.dividend` and `polynomial.divisor` are written as polynomials
-(`"x^3-4x+2"`, `"x+3"`), up to a degree-6 dividend and a degree-3 divisor:
+`polynomial.dividend` and `polynomial.divisor` are written as polynomials, up to a degree-6 dividend and a degree-3 divisor:
 
 1. **Long division** (`mode: "longDivision"`, V5 action `longDivision`). One
    round per quotient term, drawn as on paper: the student types the term
@@ -60,9 +35,8 @@ coefficient-list `division` view is unchanged. Two modes were added. In both,
    `syntheticDivision`). The student types r, the coefficient row with a 0
    for every missing power, every number of the middle and bottom rows, and
    the quotient. For a divisor ax + b they divide through by a first, and
-   the remainder goes back over ax + b. The table's 2 for (8y³ − 12y² + 4y +
-   10) ÷ (2y + 1) is over y + ½, and over 2y + 1 it is 4. Leaving out the
-   zeros, or Exercise 43's r = −3 for x − 3, is marked where it happens.
+   the remainder goes back over ax + b. Leaving out the
+   zeros, or the wrong sign for r, is marked where it happens.
 
 **Why the answer alone is not enough:** every box is a graded part. On the
 DOL, a quotient and remainder pasted from a solver earn 2 of 11 in long

@@ -11,10 +11,11 @@
  * any order. One part, score 0 or 1. (radicalSolve, the staged solver added
  * later, is the exception: one part per stage — see it below.)
  *
- * Completeness: at least one interval / candidate is selected. An empty
- * selection is still GRADED on an explicit Check — it is the right answer when
- * nothing qualifies, as on screen — but it cannot be told apart from a chart
- * nobody touched, so a deadline never auto-submits it.
+ * Completeness: at least one interval / candidate is selected, or the student
+ * chose that nothing qualifies (`noneSelected`). An empty selection without
+ * that choice is a chart nobody touched: it can no longer be submitted
+ * (blankWork.mjs), and a deadline never auto-submits it. Work from a client
+ * older than the choice is still marked right when nothing qualifies.
  *
  * ONE DELIBERATE DIFFERENCE FROM THE PRE-SHARED TOOL (radicalCheck): a
  * selected candidate is compared by its numeric value. The screen compared the
@@ -25,7 +26,7 @@
  * candidates grade exactly as before.
  */
 import declaration from '../declarations/signSolutionAnalyzer.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult, ungradedResult } from '../gradingResult.mjs';
 import { parsePolynomial } from '../../algebraicForm.mjs';
 import { decimalTolerance, matchesNumericAnswer, nearlyEqual } from '../../toolMath/shared/toolMath.mjs';
@@ -66,13 +67,13 @@ const intervalLabel = (interval) => (interval
   ? `(${Number.isFinite(interval.left) ? interval.left : '−∞'}, ${Number.isFinite(interval.right) ? interval.right : '∞'})`
   : '?');
 
-const selectionResult = ({ id, label, selection, isCorrect, response }) => {
-  const complete = selection !== null && selection.length > 0;
+const selectionResult = ({ id, label, selection, none, isCorrect, response }) => {
+  const complete = selection !== null && (selection.length > 0 || none === true);
   return gradedResult({
     isComplete: complete,
     // Exactly the qualifying set — which may be empty — is correct.
     isCorrect,
-    parts: [{ id, label, isComplete: complete, isCorrect, response }],
+    parts: [{ id, label, isComplete: complete, isCorrect, response: response || (complete ? 'None' : '') }],
   });
 };
 
@@ -92,7 +93,7 @@ const signChart = (rational) => (question, work) => withKey(
     const response = selection
       ? [...selection].sort((a, b) => Number(a) - Number(b)).map((index) => intervalLabel(Number.isInteger(index) ? intervals[index] : null)).join(' ∪ ')
       : '';
-    return selectionResult({ id: 'intervals', label: 'Solution intervals', selection, isCorrect, response });
+    return selectionResult({ id: 'intervals', label: 'Solution intervals', selection, none: work.noneSelected, isCorrect, response });
   },
 );
 
@@ -115,7 +116,7 @@ const radicalCheck = (question, work) => withKey(
     const selection = Array.isArray(work.selected) ? work.selected : null;
     const isCorrect = selection !== null && sameValues(selection.map(candidateValue), expected);
     const response = selection ? selection.map((value) => `x = ${typeof value === 'string' || typeof value === 'number' ? value : '?'}`).join(', ') : '';
-    return selectionResult({ id: 'candidates', label: 'Genuine solutions', selection, isCorrect, response });
+    return selectionResult({ id: 'candidates', label: 'Genuine solutions', selection, none: work.noneSelected, isCorrect, response });
   },
 );
 

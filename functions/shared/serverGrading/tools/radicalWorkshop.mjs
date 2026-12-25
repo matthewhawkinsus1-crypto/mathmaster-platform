@@ -19,7 +19,7 @@
  * Spanish pack (esSupport.js, radicalWorkshopFixes) can translate every one.
  */
 import declaration from '../declarations/radicalWorkshop.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult, ungradedResult } from '../gradingResult.mjs';
 import {
   extractablePiece,

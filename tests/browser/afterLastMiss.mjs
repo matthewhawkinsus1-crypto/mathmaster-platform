@@ -19,7 +19,7 @@
 //              offers the same system with new numbers: one box per
 //              variable, ✗ then ✓ typed with real keys, no grade, the worked
 //              solution, another one; nothing on a DOL or an unvouched host.
-//   polynomial, matrix   the same for Operations on Polynomials PR 3 (three
+//   polynomial, matrix   the same for our Polynomial Operations PR 5 (three
 //              products, two in two letters) and the matrices lesson's PR 7
 //              (a system solved with matrices, in fractions): one box per
 //              answer, ✗ then ✓ typed with real keys, no grade, the worked
@@ -294,7 +294,7 @@ for (const device of DEVICES) {
     await context.close();
   }
 
-  /* ---- the item with new numbers: Operations on Polynomials PR 3, the matrices lesson's PR 7 */
+  /* ---- the item with new numbers: our Polynomial Operations PR 5, the matrices lesson's PR 7 */
   // Typed with real keys on the desktop: an exponent is closed with the right
   // arrow, as a student leaves a superscript, and "/" makes a fraction.
   const typeMath = async (page, value) => {

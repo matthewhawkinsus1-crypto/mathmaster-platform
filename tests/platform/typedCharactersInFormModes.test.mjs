@@ -27,7 +27,7 @@ const marks = (gradingMode, answer, typed) => matchesFieldAnswer(typed, field(gr
 test('equivalentExpression reads a typed ², · and × as the editor writes them', () => {
   for (const typed of ['2·x+3', '2×x+3', '2⋅x+3', '2\\cdot x+3', '3+2·x']) assert.equal(marks('equivalentExpression', '2x+3', typed), true, typed);
   for (const typed of ['x²-64', 'x²−64', 'x^{2}-64']) assert.equal(marks('equivalentExpression', 'x^2-64', typed), true, typed);
-  assert.equal(marks('equivalentExpression', 'n^2-2n-63', 'n²−2·n−63'), true);
+  assert.equal(marks('equivalentExpression', 'n^2-3n-54', 'n²−3·n−54'), true);
 });
 
 test('equivalentExpression: a wrong answer typed with those characters is still wrong', () => {

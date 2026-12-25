@@ -85,6 +85,8 @@ export const describeToolWork = (pathToolId, raw) => {
       Object.entries(isObject(raw.answers) ? raw.answers : {}).forEach(([id, value]) => add(`answer-${id}`, 'Answer', value));
       break;
     case 'intervalNumberLine':
+      // Points placed by name, with its switch on (functions/shared/placePointSwitch.mjs).
+      if (globalThis.__PLACE_A_POINT__) add('points', 'Points placed', (Array.isArray(raw.points) ? raw.points : []).map((entry) => `${entry?.label} at ${num(entry?.value)}`));
       add('graph', 'Graph', (Array.isArray(raw.intervals) ? raw.intervals : []).map(interval));
       add('notation', 'Notation', raw.notation);
       add('inequality', 'Inequality', raw.inequality);

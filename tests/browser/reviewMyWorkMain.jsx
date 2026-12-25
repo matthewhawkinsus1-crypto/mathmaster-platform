@@ -8,6 +8,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import ReviewMyWork from '../../src/components/student/ReviewMyWork.jsx';
+import ClosedWorkLatePass, { forgetClosedWorkLatePassAnswers } from '../../src/components/student/ClosedWorkLatePass.jsx';
 import '../../src/index.css';
 import '../../src/App.css';
 
@@ -72,15 +73,21 @@ const SCENES = {
   latePassAndLate: { load: async () => ({ latePassChoice: { windowEndsWords: 'Thu 12:00 pm', passesHeld: 1 }, lateAnswersWaiting: 2 }) },
   lateRows: { load: async () => ({ ...result, questions: result.questions.map((entry, at) => (at === 4 ? { ...entry, lateAnswer: 'waiting' } : at === 2 ? row(2, algebraTemplate, { deliveredQuestion: algebraDelivered, solutionSource: 'delivered', lateAnswer: 'declined' }) : entry)) }) },
   loading: { load: () => new Promise(() => {}) },
+  // The closed assignment's practice copy, asked first while late answers wait: without a pass, and with one.
+  practiceLate: { check: { allowed: false, reason: 'no-pass', lateAnswersWaiting: 2 } },
+  practiceLateWithPass: { check: { allowed: true, sentence: 'Classwork and Practice open for 24 hours.', windowEndsWords: 'Thu 12:00 pm', passesHeld: 1, lateAnswersWaiting: 2 } },
 };
 
 const root = createRoot(document.getElementById('root'));
 window.__mmReviewScene = (name) => {
   const scene = SCENES[name] || SCENES.ready;
+  forgetClosedWorkLatePassAnswers();
   root.render(
     <main data-mm-scene={name} style={{ minHeight: '100vh', background: 'var(--mm-page-bg, #f1f3f4)', padding: '16px', boxSizing: 'border-box', fontFamily: '"Segoe UI", sans-serif' }}>
       <section style={{ maxWidth: 860, margin: '0 auto', minWidth: 0 }}>
-        <ReviewMyWork key={name + Date.now()} assignment={assignment} load={scene.load} onClose={() => {}} />
+        {scene.check
+          ? <ClosedWorkLatePass key={name + Date.now()} assignmentId="asg-review" onCheck={async () => scene.check} onRecordPractice={async () => {}}><p>The practice question</p></ClosedWorkLatePass>
+          : <ReviewMyWork key={name + Date.now()} assignment={assignment} load={scene.load} onClose={() => {}} />}
       </section>
     </main>,
   );

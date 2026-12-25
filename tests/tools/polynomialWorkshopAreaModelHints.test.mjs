@@ -4,8 +4,8 @@
  * polynomialWorkshopAddSubtractHints.test.mjs).
  *
  * The area model showed the same fixed hints on every item. Its second, "a² ·
- * 3a = 3a³, because a² · a = a³", filled in Operations on Polynomials CW 10's
- * first cell before the last hint, and spoke of a on items in x, y and m; the
+ * 3a = 3a³, because a² · a = a³", could fill in an item's first cell before
+ * the last hint, and spoke of a on items in x, y and m; the
  * binomial view opened with "An area model is just organised distribution" on
  * Algebra II Honors L4 CW 3 and PR 2, which have no hints of their own. Now
  * (areaModelHints.js), on every item the lessons and the Recovery family give,
@@ -39,12 +39,12 @@ import { generateQuestion } from '../../src/problemGenerator.js';
 import { answersStated, stepsDone } from '../platform/helpers/polynomialStepsStated.mjs';
 import { executableSource, region } from '../platform/helpers/sourceContract.mjs';
 
-const lesson = (file) => compileTeacherImport(readFileSync(new URL(`../../teacher-import-jsons/${file}`, import.meta.url), 'utf8')).questions
+const lesson = (file) => compileTeacherImport(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')).questions
   .filter((question) => question.type === 'polynomialWorkshop' && question.mode === 'multiplyArea');
 const LESSONS = [
-  ...lesson('algebra2-honors-module2/L1_Operations_on_Polynomials.json'),
-  ...lesson('algebra2-honors-module1/L4_Operations_on_Functions_Composition.json'),
-  ...lesson('algebra2-polynomials-radicals/1_Factoring_Polynomials.json'),
+  ...lesson('tests/fixtures/lessons/Polynomial_Operations.json'),
+  ...lesson('teacher-import-jsons/algebra2-honors-module1/L4_Operations_on_Functions_Composition.json'),
+  ...lesson('teacher-import-jsons/algebra2-polynomials-radicals/1_Factoring_Polynomials.json'),
 ];
 const writesFactors = (question) => typeof question.leftFactor === 'string' || typeof question.rightFactor === 'string';
 const byId = (id) => LESSONS.find((question) => question.questionId === id);
@@ -144,7 +144,7 @@ const binomialWork = (question) => {
 const allHints = () => [...factorItems.map((question) => [question, hintsOf(question)]), ...binomialItems.map((question) => [question, binomialHintsOf(question)])];
 
 test('every item the hints are read on can be drawn, and each gets three', () => {
-  assert.deepEqual(LESSONS.filter(writesFactors).map((question) => question.questionId), ['opp-cw-7', 'opp-cw-10', 'opp-pr-7', 'opp-pr-11', 'opp-dol-2']);
+  assert.deepEqual(LESSONS.filter(writesFactors).map((question) => question.questionId), ['polyops-cw-7', 'polyops-cw-10', 'polyops-pr-6', 'polyops-pr-7', 'polyops-dol-2']);
   assert.deepEqual(binomialItems.slice(0, 2).map((question) => question.questionId), ['q_classwork-2_2_3', 'q_practice-3_3_2']);
   assert.equal(familyItems.length, 120);
   assert.equal(dealtWarmups.length, 12);
@@ -166,20 +166,20 @@ test('the hints are written with the item\'s own factors, never the old a² exam
     assert.ok(first.includes(polynomialReadoutText(left)) && first.includes(polynomialReadoutText(right)), `${question.questionId}: "${first}"`);
     binomialHintsOf(question).forEach((hint) => assert.doesNotMatch(hint, /organised distribution|FOIL|diagonal/, `${question.questionId}: "${hint}"`));
   });
-  // The walk's item, and L4 CW 3, read whole.
-  assert.deepEqual(hintsOf(byId('opp-cw-10')), [
-    'Each cell multiplies a term of a² + 3a − 4 by a term of a + 2. Do you multiply or add their coefficients, and do you multiply or add the exponents of a?',
-    'What power of a does 3a · a have, and what number is in front of it? Once every cell is filled in, which cells have the same letters with the same exponents?',
-    '3a · a = 3a²: multiply the coefficients and add the exponents of a. Then add the cells that are like terms, the a² cells and the a cells, and keep each other cell as it is.',
+  // Our CW 10, and L4 CW 3, read whole.
+  assert.deepEqual(hintsOf(byId('polyops-cw-10')), [
+    'Each cell multiplies a term of n² + 3n − 5 by a term of n − 4. Do you multiply or add their coefficients, and do you multiply or add the exponents of n?',
+    'What power of n does 3n · n have, and what number is in front of it? Once every cell is filled in, which cells have the same letters with the same exponents?',
+    '3n · n = 3n²: multiply the coefficients and add the exponents of n. Then add the cells that are like terms, the n² cells and the n cells, and keep each other cell as it is.',
   ]);
   assert.deepEqual(binomialHintsOf(byId('q_classwork-2_2_3')), [
     'Each cell multiplies a term of 2x + 3 by a term of x − 4, and its box holds that product\'s signed coefficient. Do you add or multiply the two terms\' coefficients?',
     'Which cells multiply by a negative term, and what sign does each of those products have? Which two cells hold x terms? Their coefficients add to make the expanded polynomial\'s middle number.',
     'The x² cell multiplies the two x terms, the constant cell the two numbers, and each x cell an x term by a number: multiply their coefficients, and a negative times a positive is negative. Then add the two x cells\' coefficients for the middle number, and list the numbers from x² down to the constant, with a zero for any power that cancels.',
   ]);
-  // A sign to watch is asked about first: CW 7's −y, DOL 2's −3x.
-  assert.match(hintsOf(byId('opp-cw-7'))[1], /^Is \(−y\) · 4y² positive or negative/);
-  assert.match(hintsOf(byId('opp-dol-2'))[1], /^Is \(−3x\) · x positive or negative/);
+  // A sign to watch is asked about first: CW 7's −r², DOL 2's −9t.
+  assert.match(hintsOf(byId('polyops-cw-7'))[1], /^Is \(−r²\) · r² positive or negative/);
+  assert.match(hintsOf(byId('polyops-dol-2'))[1], /^Is \(−9t\) · 3t positive or negative/);
 });
 
 test('a hint asks before it tells: the first is a question', () => {
@@ -199,10 +199,10 @@ test('no hint but the last gives a cell\'s or a box\'s answer, or does the step'
   binomialItems.forEach((question) => check(question, binomialHintsOf(question), withBinomialBoxes(question), binomialWork(question)));
   assert.deepEqual(problems, []);
   assert.equal(read, (factorItems.length + binomialItems.length) * 2);
-  // What the readers count: the old second hint gives CW 10 its first cell.
-  const cw10 = byId('opp-cw-10');
-  const old = 'Multiply the numbers and keep the letters: a² · 3a = 3a³, because a² · a = a³ (add the exponents).';
-  assert.ok(answersStated(old, withFactorBoxes(cw10)).includes('term-1-1 (a^{3})'), answersStated(old, withFactorBoxes(cw10)).join(', '));
+  // What the readers count: a second hint like the old one gives CW 10 its first cell.
+  const cw10 = byId('polyops-cw-10');
+  const old = 'Multiply the numbers and keep the letters: n² · 3n = 3n³, because n² · n = n³ (add the exponents).';
+  assert.ok(answersStated(old, withFactorBoxes(cw10)).includes('term-1-1 (n^{3})'), answersStated(old, withFactorBoxes(cw10)).join(', '));
 });
 
 test('the last hint works one cell out and says which cells combine; the binomial view\'s says the step in words', () => {
@@ -218,8 +218,8 @@ test('the last hint works one cell out and says which cells combine; the binomia
     if (!alike.length) assert.match(last, /No two cells are like terms/, question.questionId);
     alike.forEach((cell) => assert.ok(last.includes(`the ${cell.signature ? termPlainText({ ...cell, coefficient: 1 }) : 'constant'} cells`), `${question.questionId}: "${last}" names the ${termPlainText(cell)} cells`));
   });
-  // PR 7's like terms cancel, and the last says so.
-  assert.match(hintsOf(byId('opp-pr-7'))[2], /add to 0 drop out/);
+  // PR 6's like terms cancel, and the last says so.
+  assert.match(hintsOf(byId('polyops-pr-6'))[2], /add to 0 drop out/);
   // In the binomial view every cell and the expanded list are numbers the
   // platform's leak guard reads as answers, so the last says the step in
   // words: what each cell multiplies, the item's own sign rules, and how the
@@ -248,7 +248,7 @@ test('read aloud says every hint in words, and Translate treats them as it did t
     'Every term of the first factor multiplies every term of the second — that is what the area model shows: one cell for each pair.',
     'An area model is just organised distribution — every cell is one of the products you would get from FOIL.',
   ];
-  assert.match(speechTextFor(hintsOf(byId('opp-cw-10'))[1]), /What power of a does 3a times a have/);
+  assert.match(speechTextFor(hintsOf(byId('polyops-cw-10'))[1]), /What power of n does 3n times n have/);
   assert.match(speechTextFor(binomialHintsOf(byId('q_classwork-2_2_3'))[0]), /a term of 2x plus 3 by a term of x minus 4/);
   [...LESSONS.filter(writesFactors), ...familyItems.slice(0, 12), ...shapes].forEach((question) => hintsOf(question).forEach((hint) => {
     assert.doesNotMatch(speechTextFor(hint), /[−·⁰¹²³⁴⁵⁶⁷⁸⁹^]/, `read aloud leaves no symbol raw: ${hint}`);
@@ -256,7 +256,7 @@ test('read aloud says every hint in words, and Translate treats them as it did t
   binomialItems.forEach((question) => binomialHintsOf(question).forEach((hint) => {
     assert.doesNotMatch(speechTextFor(hint), /[−·⁰¹²³⁴⁵⁶⁷⁸⁹^]/, `read aloud leaves no symbol raw: ${hint}`);
   }));
-  for (const text of [...OLD, ...hintsOf(byId('opp-cw-10')), ...binomialHintsOf(byId('q_classwork-2_2_3'))]) {
+  for (const text of [...OLD, ...hintsOf(byId('polyops-cw-10')), ...binomialHintsOf(byId('q_classwork-2_2_3'))]) {
     const result = await resolveTranslation({ text, language: 'es' });
     assert.deepEqual([result.coverage, result.reason], [TRANSLATION_COVERAGE.NONE, TRANSLATION_GAP.NO_RESOURCE], `English until the Spanish review (AX07): ${text}`);
   }

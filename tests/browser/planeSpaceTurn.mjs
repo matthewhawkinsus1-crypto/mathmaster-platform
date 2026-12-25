@@ -88,9 +88,10 @@ const keyPress = async (page, selector, times = 1, key = 'Enter') => {
   assert.match(await said(page), /All three planes meet in one point\..*0 of 3 equations name one letter alone\./s);
   assert.match(await log(page), /Moves \(0 of 40\): none yet\./);
 
-  // No move is not an answer.
+  // No move is not an answer: Submit is closed and says so.
   await keyPress(page, '[data-plane-space-submit]');
-  assert.match(await page.locator('[data-plane-space-note]').innerText(), /No move has been made yet/);
+  assert.equal(await page.locator('[data-plane-space-submit]').getAttribute('aria-disabled'), 'true');
+  assert.equal((await page.locator('[data-plane-space-submit]').innerText()).trim(), 'Submit — enter an answer first');
   assert.deepEqual(await graded(page), []);
 
   /** One "add" move, entirely by keyboard: the plane to change, the plane to add, how many times, Do this move. */

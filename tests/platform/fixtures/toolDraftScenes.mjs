@@ -17,8 +17,8 @@ import { DRAFT_SCENES } from '../../browser/draftPersistenceScenes.mjs';
 export const TOOL_DRAFT_EXTRA_SCENES = Object.freeze([
   { id: 'systemsWorkspace-algebraic', type: 'systemsWorkspace', mode: 'algebraic' },
   { id: 'systemsWorkspace-inequalities', type: 'systemsWorkspace', mode: 'inequalities', inequalities: [{ orientation: 'vertical', x: 1, relation: '>=' }, { orientation: 'horizontal', y: 3, relation: '<' }], studentBuild: { boundary: true, lineStyle: true, shading: true }, reasoning: { classifyRegion: true }, graph: { xMin: -6, xMax: 8, yMin: -4, yMax: 10 } },
-  { id: 'polynomialWorkshop-longDivision', type: 'polynomialWorkshop', mode: 'longDivision', dividend: 'y^4-3y^3+2y^2-20', divisor: 'y^2+y-5' },
-  { id: 'polynomialWorkshop-syntheticDivision', type: 'polynomialWorkshop', mode: 'syntheticDivision', dividend: '4y^3-6y^2+4y-1', divisor: '2y-1' },
+  { id: 'polynomialWorkshop-longDivision', type: 'polynomialWorkshop', mode: 'longDivision', dividend: 'y^4-2y^3+5y^2-12', divisor: 'y^2+y-4' },
+  { id: 'polynomialWorkshop-syntheticDivision', type: 'polynomialWorkshop', mode: 'syntheticDivision', dividend: '4y^3+2y^2-6y+3', divisor: '2y-1' },
   { id: 'polynomialWorkshop-multiplyArea', type: 'polynomialWorkshop', mode: 'multiplyArea', leftFactor: 'x^2-3x+4', rightFactor: 'x-5' },
   { id: 'signSolutionAnalyzer-radicalSolve', type: 'signSolutionAnalyzer', mode: 'radicalSolve', radicalEquation: { variable: 'm', index: 6, coefficient: 7, radicand: { m: 5, b: 4 }, outside: -4, rhs: { m: 0, b: 10 } } },
   { id: 'sequenceExplorer-fullBridge', type: 'sequenceExplorer', mode: 'fullBridge', sequence: { kind: 'arithmetic', first: 3, difference: 2 }, displayCount: 5, targetN: 8 },
@@ -90,6 +90,8 @@ export const TOOL_DRAFT_SWITCHED_SCENES = Object.freeze([
   { id: 'planeSpace-build', switchOn: 'PLANE_SPACE', type: 'planeSpace', mode: 'build', goal: 'onePoint', startPlanes: { A: [0, 0, 1, -3], B: [0, 0, 1, 0], C: [0, 0, 1, 3] } },
   // Plane Space, Turn the planes: its list of moves.
   { id: 'planeSpace-turn', switchOn: 'PLANE_SPACE', type: 'planeSpace', mode: 'turn', system: { A: [2, 3, -1, 9], B: [3, -2, 2, -3], C: [1, 4, 3, 6] } },
+  // Number Line and Intervals' place-a-point mode (PLACE_A_POINT, functions/shared/placePointSwitch.mjs): the points put on the line.
+  { id: 'intervalNumberLine-placePoint', switchOn: 'PLACE_A_POINT', type: 'intervalNumberLine', mode: 'placePoint', prompt: 'Place point A at $-3\\frac{3}{4}$ and point B at $1.75$.', min: -4, max: 4, labelStep: 1, snapStep: 0.25, pointTolerance: 0, points: [{ label: 'A' }, { label: 'B' }] },
 ].map((question) => Object.freeze(question)));
 
 /*

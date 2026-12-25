@@ -314,7 +314,7 @@ export const rationalFeatureTypeAt = (features = [], targetValue) => (
  * POLYNOMIALS WRITTEN AS TEXT — the any-size area model and add & subtract.
  *
  * The coefficient-list views above are one letter, x. These read a polynomial
- * the way a teacher writes it — `a^2+3a-4`, `-y`, `4y^2+2y-3`, `x-y` — in any
+ * the way a teacher writes it — `n^2+3n-5`, `-r^2`, `2a^2-ab+3b^2`, `x-y` — in any
  * letters, term by term in the order written, through the same simplest-form
  * reader the typed-answer grader uses (../../simplifiedPolynomialForm.mjs).
  * A term is { coefficient, powers: { letter: exponent }, signature }.
@@ -469,7 +469,7 @@ const writeTerm = (term, power, minus) => {
   return `${term.coefficient < 0 ? minus : ''}${unit ? '' : magnitudeText(term.coefficient)}${letters}`;
 };
 
-/** "−4y³": one term as plain text, for labels a screen reader also reads. */
+/** "−6r³": one term as plain text, for labels a screen reader also reads. */
 export const termPlainText = (term) => (term ? writeTerm(term, (exponent) => String(exponent).split('').map((digit) => SUPERSCRIPTS[Number(digit)]).join(''), MINUS_SIGN) : '0');
 
 /** "-4y^{3}": one term as LaTeX. */
@@ -486,7 +486,7 @@ export const polynomialTermsLatex = (terms = []) => {
   }).join('');
 };
 
-/** "a³ + 8a − 9": a list of terms as plain text. */
+/** "5k² + 6k − 6": a list of terms as plain text. */
 export const polynomialTermsPlainText = (terms = []) => {
   const shown = terms.filter((term) => term && term.coefficient !== 0);
   if (!shown.length) return '0';
@@ -505,7 +505,7 @@ export const columnPlainText = (column) => (column.signature ? lettersText(colum
  * (Algebra II Honors, "Dividing Polynomials", A2.7C).
  *
  * Both modes read `dividend` and `divisor` written as text in ONE letter
- * ("x^3-4x+2", "x+3", "-a+2", "y^2+y-5"): whole-number coefficients, simplest
+ * ("n^3+4n^2-10", "n+3", "-r+4", "y^2-y+2"): whole-number coefficients, simplest
  * form, any term order. (The `division` view above reads coefficient lists in
  * x and asks only for the quotient and the remainder; it is unchanged.) The
  * arithmetic is exact — fractions, never floats — so a quotient term of
@@ -753,13 +753,13 @@ const writeExactPolynomial = (entries, letter, style) => {
   }).join(style === 'plain' ? ' ' : '');
 };
 
-/** "x² − 3x + 5": exact terms as plain text (zero terms left out; "0" for none). */
+/** "x² − 3x − 28": exact terms as plain text (zero terms left out; "0" for none). */
 export const exactPolynomialPlainText = (entries, letter) => writeExactPolynomial(entries, letter, 'plain');
-/** "x^{2}-3x+5": exact terms as LaTeX. */
+/** "x^{2}-3x-28": exact terms as LaTeX. */
 export const exactPolynomialLatex = (entries, letter) => writeExactPolynomial(entries, letter, 'latex');
-/** "x^2-3x+5": exact terms as a student types them. */
+/** "x^2-3x-28": exact terms as a student types them. */
 export const exactPolynomialTyped = (entries, letter) => writeExactPolynomial(entries, letter, 'typed');
-/** "x³ + 0x² − 4x + 2": every power shown, a 0 holding each missing one (plain text). */
+/** "n³ + 4n² + 0n − 10": every power shown, a 0 holding each missing one (plain text). */
 export const placeholderPolynomialPlainText = (coefficients, letter) => {
   const degree = coefficients.length - 1;
   return coefficients.map((coefficient, index) => {

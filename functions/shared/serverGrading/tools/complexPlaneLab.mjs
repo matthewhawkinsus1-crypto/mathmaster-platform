@@ -8,7 +8,7 @@
  * power's magnitude), the same all-or-nothing rule for quadratic roots.
  */
 import declaration from '../declarations/complexPlaneLab.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult, ungradedResult } from '../gradingResult.mjs';
 import { exactEntryEquals } from '../../toolMath/shared/exactEntry.mjs';
 import { decimalTolerance, nearlyEqual } from '../../toolMath/shared/toolMath.mjs';

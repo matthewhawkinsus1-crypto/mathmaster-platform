@@ -1,4 +1,12 @@
 [
+{"key":"0224dec2c0558803","at":"+472","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
+{"key":"0cdc40c4d1a6c128","at":"+756","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
+{"key":"49b80d9a6f1c2b05","at":"+760","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
+{"key":"4e9feeca0125352b","at":"+508","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
+{"key":"50ce08565c58b8ab","at":"+489","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
+{"key":"5d86bbec01d98d8d","at":"+758","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
 {"key":"7ad4c860d741d652","at":"+293","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; polynomialWorkshopSmallValues.test.mjs"},
-{"key":"ae0178ad1ba92984","at":"+1","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; polynomialWorkshopSmallValues.test.mjs"}
+{"key":"a5471ac35e531cd5","at":"+317","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
+{"key":"ae0178ad1ba92984","at":"+1","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; polynomialWorkshopSmallValues.test.mjs"},
+{"key":"b71342caf0cf8bcd","at":"+762","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."}
 ]

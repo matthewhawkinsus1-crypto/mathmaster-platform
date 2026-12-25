@@ -20,7 +20,7 @@
  * malformed work is read as no answer, never as an exception.
  */
 import declaration from '../declarations/responseFormats.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult, ungradedResult } from '../gradingResult.mjs';
 import {
   readResponseFormatsQuestion,

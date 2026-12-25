@@ -25,7 +25,7 @@
  *     graded exactly like an unparseable equation.
  */
 import declaration from '../declarations/linearTableWorkbench.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult } from '../gradingResult.mjs';
 import {
   equationTextIsSafeToEvaluate,

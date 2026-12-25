@@ -11,7 +11,7 @@
 //   ?q=system3                           a 3×3 system solved by hand (Day 1, 3x3-d1-pr-5): no
 //                                        family sibling, so the practice is the item with new
 //                                        numbers (FB19, numericVariant.js)
-//   ?q=polynomial|matrix                 the same for Operations on Polynomials PR 3 (three
+//   ?q=polynomial|matrix                 the same for our Polynomial Operations PR 5 (three
 //                                        products, polynomialVariant.js) and the matrices
 //                                        lesson's PR 7 (matrixSystemVariant.js)
 //   ?q=factoring                         the same for Factoring Polynomials PR 6 (three
@@ -45,7 +45,7 @@ import dol1Lesson from '../../teacher-import-jsons/algebra1-dol1/District_DOL1_T
 import dol2Lesson from '../../teacher-import-jsons/algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review.json';
 import sampleLesson from '../../SAMPLE_AUTHORING_INTENT_V5.json';
 import systems3x3Lesson from '../../docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json';
-import operationsLesson from '../../teacher-import-jsons/algebra2-honors-module2/L1_Operations_on_Polynomials.json';
+import operationsLesson from '../../tests/fixtures/lessons/Polynomial_Operations.json';
 import matricesLesson from '../../teacher-import-jsons/algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices.json';
 import factoringLesson from '../../teacher-import-jsons/algebra2-polynomials-radicals/1_Factoring_Polynomials.json';
 import PracticeLikeThis from '../../src/platform/supports/workedExample/PracticeLikeThis.jsx';
@@ -79,7 +79,7 @@ const QUESTIONS = {
   // FB19: no family sibling; the practice is this system with new numbers.
   system3: () => lessonItem(systems3x3Lesson, '3x3-d1-pr-5'),
   // The same, for polynomial arithmetic (three products, two of them in two letters) and a system solved with matrices.
-  polynomial: () => lessonItem(operationsLesson, 'opp-pr-3'),
+  polynomial: () => lessonItem(operationsLesson, 'polyops-pr-5'),
   matrix: () => lessonItem(matricesLesson, 'l3m-pr-7'),
   // Three trinomials to factor: each box is the item's own factored-form box, keyed to the variant.
   factoring: () => lessonItem(factoringLesson, 'fp-p-6'),

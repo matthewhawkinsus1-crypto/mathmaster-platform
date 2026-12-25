@@ -660,7 +660,12 @@ async function buildSimulationExamItem({ examSessionId, session, position, runti
   if (!candidates.length) throw new HttpsError("failed-precondition", `No unused secure ${session.examType} exam items are available.`);
   const authored = secureExamNavigation.seededOrder(`${examSessionId}|${position}`, candidates, (question) => question?.id)[0];
   const questionInstanceId = mathPath.runtimeId("examq");
-  const instantiated = await mathPath.instantiateQuestion(authored, `${examSessionId}|${questionInstanceId}`);
+  // The lowest level, named: a simulation keeps issuing each family's easiest
+  // version, as it always has (a call with no level now means a random version).
+  const instantiated = await mathPath.instantiateQuestion(authored, `${examSessionId}|${questionInstanceId}`, {
+    preferredDok: 0,
+    preferredDifficultyBand: 0,
+  });
   if (!instantiated.question) throw new HttpsError("failed-precondition", "This secure exam item could not be generated.");
   const issuedQuestion = instantiated.question;
   const issuePlan = await mathPath.buildIssuePlan(issuedQuestion);
@@ -879,7 +884,8 @@ exports.saveSecureExamDraft = onCall(withCallerDistrict("saveSecureExamDraft", a
       includeWorkspaceDrafts: true,
     })
     : null;
-  const hasWork = draft ? await secureItems.payloadHasWork(secureExamItems.recordedPayloadOf(draft)) : undefined;
+  const draftPayload = draft ? secureExamItems.recordedPayloadOf(draft) : null;
+  const draftHasWork = draft ? await secureItems.payloadHasWork(draftPayload) : undefined;
   // Which page sent this save and how new it is (secureExamItems.staleDraftWrite).
   const stamp = draft ? secureExamItems.draftStampOf(request.data) : null;
   const db = getFirestore();
@@ -899,6 +905,7 @@ exports.saveSecureExamDraft = onCall(withCallerDistrict("saveSecureExamDraft", a
     if (draft && secureExamItems.staleDraftWrite(itemData?.draftResponse, stamp)) {
       return { next: upgrade.session, stale: true, answeredChanged: false };
     }
+    const hasWork = draftHasWork && itemData?.item ? await secureItems.savedWorkIsAnswer(itemData.item, draftPayload) : draftHasWork;
     const now = Date.now();
     const nextEntry = {
       ...entry,
@@ -999,6 +1006,7 @@ exports.submitSecureExamResponse = onCall(withCallerDistrict("submitSecureExamRe
     const safeResponsePayload = (await sanitizeSecureExamDraft(request.data?.responsePayload, safeSupport)).responsePayload;
     const responseRecord = await secureExamItems.buildResponseRecord(itemData.item, {
       session: upgrade.session, responsePayload: safeResponsePayload, supportUsage: safeSupport, now,
+      unanswered: !(await secureItems.savedWorkIsAnswer(itemData.item, safeResponsePayload)),
     });
     const items = { ...navigationState.items, [questionInstanceId]: { ...entry, state: secureExamNavigation.ITEM_STATE.RECORDED, hasWork: true } };
     const navigationNext = { ...navigationState, items };
@@ -3053,6 +3061,8 @@ exports.submitTestCycleCorrectionResponse = onCall(withCallerDistrict("submitTes
   // this exact question is still open before it records anything, so a double
   // click or a second tab cannot credit the same answer twice.
   const grading = await secureItems.gradeIssuedItem(openForGrading, request.data?.responsePayload || {});
+  const blankMessage = await secureItems.issuedItemBlankMessage(openForGrading, request.data?.responsePayload || {}, grading);
+  if (blankMessage) throw new HttpsError("invalid-argument", blankMessage, { reason: "blank-response" });
   // An unfinished construction is told so, and does not spend one of the
   // three tries — exactly as a secure item refuses it.
   if (grading.rejected) {

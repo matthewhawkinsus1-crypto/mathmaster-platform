@@ -18,7 +18,7 @@ import linearTableWorkbenchGrader, {
 } from '../../../functions/shared/serverGrading/tools/linearTableWorkbench.mjs';
 import { resolveLinearTableWorkbenchMode } from '../../../functions/shared/serverGrading/declarations/linearTableWorkbench.mjs';
 import { FRACTION_ENTRY_PROPS } from '../../platform/interaction/numberEntry.js';
-import { SubmitText } from '../shared/ToolRuntimeContext';
+import { SubmitText, SubmitButton } from '../shared/ToolRuntimeContext';
 import { questionAxisLabels } from '../shared/planeAxisTitles.js';
 import { givenXyTable } from '../shared/toolTableReading.js';
 import { PublishFigureReading } from '../../platform/language/figureReadings.js';
@@ -479,7 +479,7 @@ export default function LinearTableWorkbench({ questionData = {}, onAction }) {
 
       <div style={{ marginTop: 18, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <button type="button" onClick={startOver} style={{ ...button }}>Start over</button>
-        <button
+        <SubmitButton
           className="linear-table-workbench-submit"
           data-primary-answer-action="true"
           type="button"
@@ -488,7 +488,7 @@ export default function LinearTableWorkbench({ questionData = {}, onAction }) {
           style={{ ...button, background: '#1a73e8', color: '#fff', border: 0 }}
         >
           <SubmitText>Check my work</SubmitText>
-        </button>
+        </SubmitButton>
         {feedback ? <ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Correct' : 'Needs another look'}</ResultPill> : null}
       </div>
       {notice ? <p role="status" style={{ color: 'var(--mm-text-muted)' }}>{notice} <button type="button" onClick={restoreFromNotice}>Restore</button></p> : null}

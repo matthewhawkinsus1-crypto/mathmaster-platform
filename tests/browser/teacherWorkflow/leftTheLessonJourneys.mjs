@@ -61,6 +61,8 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
   const said = (await tile(left).innerText()).replace(/\s+/g, ' ');
   check(/No assignment open/.test(said) && /Lesson 3: Elimination · 2 answered/.test(said), `${label}: ${nameOf(left)} worked and left: the tile says so`, said);
   check(!/Not started|Has not started|Check the device/.test(said), `${label}: it does not say "Not started"`, said);
+  // On a phone, one who has not started is one line; a press opens the card.
+  if (label === 'phone') await page.locator(`[data-not-started-line="${never.id}"] > summary`).click();
   const other = (await tile(never).innerText()).replace(/\s+/g, ' ');
   check(/Not started/.test(other) && /Has not started/.test(other), `${label}: ${nameOf(never)}, who did not work, still reads "Not started"`, other);
   await tile(left).scrollIntoViewIfNeeded();

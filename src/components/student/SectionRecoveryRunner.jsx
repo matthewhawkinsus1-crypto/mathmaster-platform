@@ -51,6 +51,11 @@ import {
   submitSectionRecovery,
 } from '../../services/sectionRecoveryService.js';
 import { RecoveryMasteryMeter } from './SectionRecoveryPanel.jsx';
+import {
+  recoveryClosingNotice,
+  recoveryTimeUpNotice,
+} from '../../platform/recovery/studentRecoveryModel.js';
+import { RECOVERY_TURN_IN_SETTLES_MS } from '../../../functions/shared/sectionRecoveryRecord.mjs';
 import { QuestionResolutionFailure } from '../../QuestionResolutionBoundary.jsx';
 import { QUESTION_RESOLUTION_FAILURE, recoveryForFailure } from '../../platform/generation/familyPinReplay.js';
 import { normalizeDeliveryPin } from '../../../functions/shared/questionGenerationIdentity.mjs';
@@ -591,6 +596,23 @@ function PracticeRunner({ assignment, entry, studentId, studentProfile, teacherQ
 // teacher (functions/shared/sectionRecoveryEvidence.mjs).
 export const UNAVAILABLE_QUESTION_NOTICE = 'MathMaster could not grade this Recovery question. It will not count against your score.';
 
+/** True once `endsAtMs` has passed. Its own clock: the page's Recovery summary is not recomputed as time goes by. */
+function useTimeEnded(endsAtMs) {
+  const past = () => endsAtMs !== null && Date.now() > endsAtMs;
+  const [ended, setEnded] = useState(past);
+  useEffect(() => {
+    setEnded(past());
+    if (endsAtMs === null) return undefined;
+    // A clock read each second, not one long timer: a Chromebook that slept
+    // through the close reads the right time as it wakes.
+    const timer = setInterval(() => setEnded(past()), 1000);
+    return () => clearInterval(timer);
+    // `past` reads endsAtMs alone.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [endsAtMs]);
+  return ended;
+}
+
 function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit, onRecord }) {
   const { confirm } = useToast();
   const plan = entry.plan;
@@ -623,6 +645,8 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
   const [position, setPosition] = useState(() => Math.max(0, items.findIndex((item) => !submittedIds.has(item.itemId))));
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const timeEnded = useTimeEnded(entry.endsAtMs ?? null);
+  const turnInSettled = useTimeEnded(entry.endsAtMs ? entry.endsAtMs + RECOVERY_TURN_IN_SETTLES_MS : null);
   // itemId -> classification, for each question this device could not show.
   // Kept on the device like the answers, so leaving and coming back still
   // reports it (and the Submit warning never calls it incorrect).
@@ -768,6 +792,7 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
               <div><dt style={{ color: 'var(--mm-text-muted)' }}>Final</dt><dd style={{ margin: 0, fontWeight: 900, fontSize: 'calc(18 * var(--mm-px))' }}>{entry.result.final}</dd></div>
             </dl>
           )}
+          {entry.limit && <p data-recovery-limit="true" style={{ margin: 0, color: 'var(--mm-text-muted)' }}>{entry.limit}</p>}
           {entry.note && <p data-recovery-note="true" style={{ margin: 0, color: 'var(--mm-text-muted)' }}>{entry.note}</p>}
           <div><button type="button" onClick={onExit} style={actionButton(true)}>Done</button></div>
         </div>
@@ -787,6 +812,23 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
           <p style={{ margin: 0, color: 'var(--mm-text-muted)' }}>
             Nothing you did caused this, and nothing MathMaster could not grade will count against you. Your teacher will let you know what happens next.
           </p>
+          <div><button type="button" onClick={onExit} style={actionButton(true)}>Done</button></div>
+        </div>
+      </div>
+    );
+  }
+
+  // Time is up and the server turns in what was saved. Nothing more can be
+  // typed or submitted; the result replaces this once it is graded. Only when
+  // the server will do it (turnsInAtClose): any other Recovery stays as it was.
+  if (timeEnded && entry.turnsInAtClose && ['inProgress', 'closed'].includes(entry.state)) {
+    const anySaved = openItems.some((item) => responses[item.itemId] && !itemOver(item.itemId)
+      && drafts.savedWhere[item.itemId] === RECOVERY_ANSWER_SAVED_WHERE.ACCOUNT);
+    return (
+      <div style={shellStyle} data-recovery-runner="time-ended" data-recovery-section={entry.section}>
+        <RecoveryHeader label={entry.label} subtitle="Recovery closed." onExit={onExit} />
+        <div role="status" style={{ ...panelStyle, display: 'grid', gap: 10 }}>
+          <p style={{ margin: 0, fontWeight: 700 }}>{recoveryTimeUpNotice({ anySaved, settled: turnInSettled })}</p>
           <div><button type="button" onClick={onExit} style={actionButton(true)}>Done</button></div>
         </div>
       </div>
@@ -865,14 +907,22 @@ function AssessmentRunner({ assignment, entry, studentId, studentProfile, onExit
           );
         })}
       </nav>
-      <p aria-live="polite" style={{ margin: 0, fontSize: 'calc(13.5 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>
-        Question {position + 1} of {items.length}
-        {currentSubmitted
-          ? ' · Already submitted.'
-          : currentOver
-            ? ' · Every try on this question is used, so it will count as incorrect.'
-            : ''}
-      </p>
+      {/* Beside the question count, not in a box above: a laptop has 20 px to spare before Submit leaves the screen. */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '4px 24px' }}>
+        {entry.endsAtLabel && (
+          <p data-recovery-closes="" style={{ flex: '1 1 300px', margin: 0, textAlign: 'left', fontSize: 'calc(13.5 * var(--mm-px))', lineHeight: 1.35, fontWeight: 700 }}>
+            {recoveryClosingNotice({ endsAtLabel: entry.endsAtLabel, turnsInAtClose: entry.turnsInAtClose })}
+          </p>
+        )}
+        <p aria-live="polite" style={{ flex: entry.endsAtLabel ? '0 1 auto' : 1, margin: 0, fontSize: 'calc(13.5 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>
+          Question {position + 1} of {items.length}
+          {currentSubmitted
+            ? ' · Already submitted.'
+            : currentOver
+              ? ' · Every try on this question is used, so it will count as incorrect.'
+              : ''}
+        </p>
+      </div>
       {!currentSubmitted && !currentOver && responses[current.itemId] && currentSavedWhere && (
         <p
           role="status"

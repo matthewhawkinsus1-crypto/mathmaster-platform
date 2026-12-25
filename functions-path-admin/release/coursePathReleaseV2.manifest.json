@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "compilerSchemaVersion": 2,
   "releaseLine": "course",
-  "releaseId": "course-path-v2-dab758e3c4fe0fbd",
-  "contentHash": "dab758e3c4fe0fbdfb079d8ee294324ad1f1907c1a7f86e5b828f5e4bfe6dd9c",
-  "questionCount": 1161,
+  "releaseId": "course-path-v2-65a44afd38ab611f",
+  "contentHash": "65a44afd38ab611f17abf0622382ace868bfa134d51f820dfb00b665b1c49482",
+  "questionCount": 1178,
   "courses": [
     "grade6",
     "grade7",
@@ -13,9 +13,9 @@
     "algebra2"
   ],
   "courseCounts": {
-    "grade6": 237,
-    "grade7": 212,
-    "grade8": 227,
+    "grade6": 241,
+    "grade7": 218,
+    "grade8": 234,
     "algebra1": 245,
     "algebra2": 240
   },
@@ -24,26 +24,26 @@
     {
       "courseId": "grade6",
       "file": "grade6_pathQuestionBank_seed.json",
-      "sha256": "6c47873217834c7d14b492b0fd9835a822b4ec937f947534f7fa575c1d1b24f5",
-      "bytes": 471464
+      "sha256": "083f82f02bbd6b02362e6209f80b3b45213eff0527019ebf47400606c37be06f",
+      "bytes": 485116
     },
     {
       "courseId": "grade7",
       "file": "grade7_pathQuestionBank_seed.json",
-      "sha256": "f2a6f5c51379e4788eca68e6d238d4ff2d7acd4109288dfe4f890e0a802dcc29",
-      "bytes": 432161
+      "sha256": "720f1f95210565c5ab4a17c9978385d41df3121aaf62a70034158c0b2368a3f6",
+      "bytes": 445869
     },
     {
       "courseId": "grade8",
       "file": "grade8_pathQuestionBank_seed.json",
-      "sha256": "84cb36a64474ddf36646bc113876447336020a7888ba1fce9488ea655fd26ff6",
-      "bytes": 486083
+      "sha256": "15f002117c1bb13464a234047633fbdfb57760e5b4ef04248cb83909381fd6ba",
+      "bytes": 510902
     },
     {
       "courseId": "algebra1",
       "file": "algebra1_pathQuestionBank_seed.json",
-      "sha256": "78aed0a9514c0bef339d5c7cb48a255a14a0d6e42f1775e58bcfd43a66ded55b",
-      "bytes": 964713
+      "sha256": "b8a38f7494965fb01e924e3d85847fd508e539ba27e84e869fd3ff9bcb7591af",
+      "bytes": 964723
     },
     {
       "courseId": "algebra2",
@@ -2199,7 +2199,7 @@
       "id": "mm_A_2A_v2_context-domain-range",
       "familyId": "mathmaster:A.2A:v2-context-domain-range",
       "courseId": "algebra1",
-      "contentHash": "cd828f79f7bbf4f0956399b241e969009374659816d76863f48cc4490fd870b9",
+      "contentHash": "433d556a54c76d457693b43921d5095a6ca5b4d6e5948d22f11c79b9cf8dc070",
       "samples": 12
     },
     {
@@ -3459,7 +3459,7 @@
       "id": "mm_gen_6_6_10A_solve-addition",
       "familyId": "mathmaster:6.10A:gen-solve-addition",
       "courseId": "grade6",
-      "contentHash": "6c714be39135426589790bed2f4c6231e5ba8f1d06d3dc0c46ad2e51d4f07aca",
+      "contentHash": "bb65007910edf2714a1d28bf5d72bdefd98edc9d7a0c6c269b01bf10ce5f5df9",
       "samples": 12
     },
     {
@@ -3473,14 +3473,14 @@
       "id": "mm_gen_6_6_10A_solve-multiplication",
       "familyId": "mathmaster:6.10A:gen-solve-multiplication",
       "courseId": "grade6",
-      "contentHash": "e256005b8c36f6c93ac99b7dce3ac47c2748451785749ff5cbcade6c4de93183",
+      "contentHash": "9777c639ce8282511819d8233cdc805ff9b9b3063bbd4e1c6eaf364eb0386c4b",
       "samples": 12
     },
     {
       "id": "mm_gen_6_6_10A_solve-subtraction",
       "familyId": "mathmaster:6.10A:gen-solve-subtraction",
       "courseId": "grade6",
-      "contentHash": "2ebf3eea2cda3e04bdbfef71602f2632bf96ae04e6bee5c8694f56221eb1e706",
+      "contentHash": "13ee3cb0ed58859385e6c5effd6acc947317c416f52bc3a23986fa7d5e12a268",
       "samples": 12
     },
     {
@@ -4688,6 +4688,20 @@
       "samples": 12
     },
     {
+      "id": "mm_gen_6_6_6C_graph-plus-rule",
+      "familyId": "mathmaster:6.6C:gen-graph-plus-rule",
+      "courseId": "grade6",
+      "contentHash": "0dad3f9cadb11477ab7a1eb8117b190971e787d1cd51e3edb1f6216ccc23758e",
+      "samples": 12
+    },
+    {
+      "id": "mm_gen_6_6_6C_graph-times-rule",
+      "familyId": "mathmaster:6.6C:gen-graph-times-rule",
+      "courseId": "grade6",
+      "contentHash": "cd477a01ac5e8d1979a6957b65c37f7e49cfff109ec55d3395fe28444d659277",
+      "samples": 12
+    },
+    {
       "id": "mm_gen_6_6_6C_representation-match",
       "familyId": "mathmaster:6.6C:gen-representation-match",
       "courseId": "grade6",
@@ -4698,7 +4712,7 @@
       "id": "mm_gen_6_6_7A_equivalent-expression-value",
       "familyId": "mathmaster:6.7A:gen-equivalent-expression-value",
       "courseId": "grade6",
-      "contentHash": "da39c5ca3edba497a8563b1e4ace2ebf8827c22e311c6e583872583f0b75d762",
+      "contentHash": "f3e15d6e06dfdaa6447ea31b4e63592c79e1367dbaf287c9f22cd9daf813f56c",
       "samples": 12
     },
     {
@@ -4730,10 +4744,24 @@
       "samples": 12
     },
     {
+      "id": "mm_gen_6_6_7A_power-is-not-times",
+      "familyId": "mathmaster:6.7A:gen-power-is-not-times",
+      "courseId": "grade6",
+      "contentHash": "93a6199d04999bc1ce9be579179a5737cf93d3046f875f102e3fbe9e79c92b16",
+      "samples": 12
+    },
+    {
       "id": "mm_gen_6_6_7A_prime-factor-power",
       "familyId": "mathmaster:6.7A:gen-prime-factor-power",
       "courseId": "grade6",
-      "contentHash": "171ef408dda6ca24de31e9f85544b9e50ed6dfa1c58e03d76e2919232da996c2",
+      "contentHash": "a39009ef0363bfe711ce986bde7489dad561d6e75933375f3abdf53a79a8a902",
+      "samples": 12
+    },
+    {
+      "id": "mm_gen_6_6_7A_prime-factors-only",
+      "familyId": "mathmaster:6.7A:gen-prime-factors-only",
+      "courseId": "grade6",
+      "contentHash": "54093bd26557187b6c888ec03636346a1d98f9779b5cc10b671be8804f33c657",
       "samples": 12
     },
     {
@@ -5255,6 +5283,20 @@
       "samples": 12
     },
     {
+      "id": "mm_gen_7_7_11A_temperature-rise",
+      "familyId": "mathmaster:7.11A:gen-temperature-rise",
+      "courseId": "grade7",
+      "contentHash": "59b983ee6c8a18cbae5ca5202429a4e68ee770433dda7f8d20e697568db53a9d",
+      "samples": 12
+    },
+    {
+      "id": "mm_gen_7_7_11A_ticket-coupon",
+      "familyId": "mathmaster:7.11A:gen-ticket-coupon",
+      "courseId": "grade7",
+      "contentHash": "7b034728e43b2b81bbbd72df2191dbd208b67700552141aa6e5e4fe9d8ac3872",
+      "samples": 12
+    },
+    {
       "id": "mm_gen_7_7_11B_boundary-inclusive",
       "familyId": "mathmaster:7.11B:gen-boundary-inclusive",
       "courseId": "grade7",
@@ -5679,6 +5721,20 @@
       "familyId": "mathmaster:7.4A:gen-distance-equation",
       "courseId": "grade7",
       "contentHash": "6a1f05c783072d3a99b211c51a7fb2eb7a0893db8489d4e2fffefd7d551c97d0",
+      "samples": 12
+    },
+    {
+      "id": "mm_gen_7_7_4A_graph-distance",
+      "familyId": "mathmaster:7.4A:gen-graph-distance",
+      "courseId": "grade7",
+      "contentHash": "6e8244b21933a652c1d5af00d9fb28a597effaf540417e2e717867c2a218fce6",
+      "samples": 12
+    },
+    {
+      "id": "mm_gen_7_7_4A_graph-from-one-pair",
+      "familyId": "mathmaster:7.4A:gen-graph-from-one-pair",
+      "courseId": "grade7",
+      "contentHash": "791942ab8c471d8e61c3403ef8b746f1e3dde92556310088224e0d54a38ea578",
       "samples": 12
     },
     {
@@ -6305,10 +6361,24 @@
       "samples": 12
     },
     {
+      "id": "mm_gen_7_7_7_graph-going-down",
+      "familyId": "mathmaster:7.7:gen-graph-going-down",
+      "courseId": "grade7",
+      "contentHash": "0c7f6fc7357345e0fa17e88b6c9c2c57c7ccce19f6277a8201a2d3a9418b4fc3",
+      "samples": 12
+    },
+    {
       "id": "mm_gen_7_7_7_graph-point",
       "familyId": "mathmaster:7.7:gen-graph-point",
       "courseId": "grade7",
       "contentHash": "2aff968d277f9438a91cfb3dc38231850c0a7931c3fd21f53a46b05f14ce03be",
+      "samples": 12
+    },
+    {
+      "id": "mm_gen_7_7_7_graph-start-and-rate",
+      "familyId": "mathmaster:7.7:gen-graph-start-and-rate",
+      "courseId": "grade7",
+      "contentHash": "ff5bfedd435bdb1877b282b765d6cd50629751a94ed5f0144041c7bc1ada9a48",
       "samples": 12
     },
     {
@@ -6942,6 +7012,13 @@
       "samples": 12
     },
     {
+      "id": "mm_gen_8_8_12D_both-kinds-many-years",
+      "familyId": "mathmaster:8.12D:gen-both-kinds-many-years",
+      "courseId": "grade8",
+      "contentHash": "e3abc47524896b5bd349880980458591c55547eb23b0d001ce5e7ebea00f9612",
+      "samples": 12
+    },
+    {
       "id": "mm_gen_8_8_12D_compare-methods",
       "familyId": "mathmaster:8.12D:gen-compare-methods",
       "courseId": "grade8",
@@ -6953,6 +7030,13 @@
       "familyId": "mathmaster:8.12D:gen-compound-two-years",
       "courseId": "grade8",
       "contentHash": "210b6f3c9208500ee026a3b40ba7daf67cf8a1fe017d6a81c5838e18f54825ce",
+      "samples": 12
+    },
+    {
+      "id": "mm_gen_8_8_12D_gap-grows",
+      "familyId": "mathmaster:8.12D:gen-gap-grows",
+      "courseId": "grade8",
+      "contentHash": "235da2608512d0d517d3f449a906e221c76b9a6e370eef68e84f5161c016adab",
       "samples": 12
     },
     {
@@ -6974,6 +7058,13 @@
       "familyId": "mathmaster:8.12D:gen-table-difference",
       "courseId": "grade8",
       "contentHash": "6b43e359d1cc9286aaebe810ff64588f54c9b045e1330add9b93d0c7ca16f95e",
+      "samples": 12
+    },
+    {
+      "id": "mm_gen_8_8_12D_which-account-wins",
+      "familyId": "mathmaster:8.12D:gen-which-account-wins",
+      "courseId": "grade8",
+      "contentHash": "f80bd32107ebc39529cef9636ec3c995cf8f663624283620439607436da9a345",
       "samples": 12
     },
     {
@@ -7239,7 +7330,7 @@
       "id": "mm_gen_8_8_3C_context-vertex",
       "familyId": "mathmaster:8.3C:gen-context-vertex",
       "courseId": "grade8",
-      "contentHash": "4cfc416537d9bd1a329f6356b6b9f17f4baafe27f4baa5efd9dd9b089dab1c39",
+      "contentHash": "939a76bfa06cc1ae3487ddd555aff1a9baee696feec4f6e5c298661156e1d371",
       "samples": 12
     },
     {
@@ -7274,7 +7365,7 @@
       "id": "mm_gen_8_8_3C_write-image-x",
       "familyId": "mathmaster:8.3C:gen-write-image-x",
       "courseId": "grade8",
-      "contentHash": "bbd3f3ca1f438d9d5662cb59c13340f331a4992393e969263eaad5542e40125b",
+      "contentHash": "6ad645bd7c3aaf7db89cce50aa000f59f7283fe101ecdecdf45b343f9dd8833a",
       "samples": 12
     },
     {
@@ -7320,6 +7411,20 @@
       "samples": 12
     },
     {
+      "id": "mm_gen_8_8_4B_compare-graph-and-words",
+      "familyId": "mathmaster:8.4B:gen-compare-graph-and-words",
+      "courseId": "grade8",
+      "contentHash": "075458831abbe89171c93f2680b4a9f2d2a67a9a4a7cb4a15f3b48526d976d56",
+      "samples": 12
+    },
+    {
+      "id": "mm_gen_8_8_4B_graph-unit-rate",
+      "familyId": "mathmaster:8.4B:gen-graph-unit-rate",
+      "courseId": "grade8",
+      "contentHash": "3682902ddb0f4e27b187940319c85c71363d0eba8a4c0c6002e31a40e49aa7cb",
+      "samples": 12
+    },
+    {
       "id": "mm_gen_8_8_4B_plot-proportional",
       "familyId": "mathmaster:8.4B:gen-plot-proportional",
       "courseId": "grade8",
@@ -7338,6 +7443,13 @@
       "familyId": "mathmaster:8.4B:gen-reverse-point",
       "courseId": "grade8",
       "contentHash": "dc19a528f57bb065dd465dd36a5e84041c34c2c6c1b622f69598af761186c1bd",
+      "samples": 12
+    },
+    {
+      "id": "mm_gen_8_8_4B_slope-means-rate",
+      "familyId": "mathmaster:8.4B:gen-slope-means-rate",
+      "courseId": "grade8",
+      "contentHash": "fd2d6a78d79c4dfc36b04a524ac286ce4f2da982102b445a9fc4509787982722",
       "samples": 12
     },
     {
@@ -8072,7 +8184,7 @@
       "id": "mm_gen_8_8_8C_break-even",
       "familyId": "mathmaster:8.8C:gen-break-even",
       "courseId": "grade8",
-      "contentHash": "d31ae7161818e0a54cbc0f6960fd4e8aa841d0d0e5ab87be1a2ca26e4b234b21",
+      "contentHash": "6ee55aa15bde89d5d52fb4c8a07ef7703bb236e6f2567113b06131c12b4ca8d0",
       "samples": 12
     },
     {
@@ -8101,6 +8213,13 @@
       "familyId": "mathmaster:8.8C:gen-table-check",
       "courseId": "grade8",
       "contentHash": "006525edc2ef954e1a16c756e27c0bf010a372a150a04350c5e46e53582d653e",
+      "samples": 12
+    },
+    {
+      "id": "mm_gen_8_8_8C_tank-story",
+      "familyId": "mathmaster:8.8C:gen-tank-story",
+      "courseId": "grade8",
+      "contentHash": "b8297dd938a60761c8fd298f04002d348b5c7e7537b0f50ccf81927b48ac182d",
       "samples": 12
     },
     {
@@ -8182,10 +8301,10 @@
     }
   ],
   "build": {
-    "builtAt": "2026-12-24T14:39:54.714Z",
+    "builtAt": "2026-12-25T19:47:27.487Z",
     "builtBy": "scripts/build-course-path-release-v2.mjs",
-    "gitCommit": "8ea1d9c51c8a7954fef64c6f39f80fc4eb3f1d46",
-    "nodeVersion": "v22.24.0",
-    "certificationMs": 1158
+    "gitCommit": "2f2e932ce8b23daf699e3ea31d1b4e091c8b33c0",
+    "nodeVersion": "v22.23.5",
+    "certificationMs": 1154
   }
 }

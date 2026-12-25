@@ -29,7 +29,7 @@ const CLOSED = 'late-arrivals-closed';
 const JUST_CLOSED = 'late-arrivals-just-closed';
 const STUDENTS = ['offline', 'saved', 'drafted', 'tries', 'declined', 'again', 'elsewhere', 'moretime', 'extended', 'quick', 'moved', 'opens',
   'newteacher', 'sameteacher', 'noclass', 'back', 'later', 'latercounted', 'pass', 'newpass', 'lostclass', 'noteacher', 'plainlist',
-  'twotries', 'racecount', 'racedecline', 'dol', 'individual', 'norow', 'crowded', 'twice', 'later31'];
+  'twotries', 'racecount', 'racedecline', 'dol', 'individual', 'norow', 'crowded', 'twice', 'later31', 'empty'];
 const idOf = (name) => `late-arrivals-${name}`;
 const people = {};
 const RIGHT = { kind: 'scalar', type: 'literal', value: '2x+1', fields: [] };
@@ -77,6 +77,18 @@ before(async () => {
   }
 });
 after(shutdown);
+
+test('an empty answer that arrives after the close is refused as empty, and nothing waits for the teacher', async () => {
+  const empty = { ...RIGHT, value: ' ' };
+  assert.deepEqual(await send('empty', answer('empty', { response: empty })), [['permanently-invalid', 'blank-response']]);
+  assert.deepEqual(await waiting('empty'), []);
+  // Behind an answer that itself waits, too: the device drops it and does not send it again and again.
+  assert.deepEqual(await send('empty', answer('empty', { tag: '-real' }), answer('empty', { tag: '-next', previousTotalAttempts: 1, response: empty })), [...HELD, ['permanently-invalid', 'blank-response']]);
+  const rows = await waiting('empty');
+  assert.equal(rows.length, 1);
+  await decide('empty', rows, true);
+  assert.deepEqual([(await recordOf('empty')).status, (await recordOf('empty')).totalAttempts], ['correct', 1]);
+});
 
 test('an answer that arrives after the close is kept whole and changes no grade until the teacher counts it', async () => {
   const was = await projectSnapshot();
@@ -489,10 +501,15 @@ test('an answer that arrived before the student opened the solutions can still b
   assert.deepEqual(await send('opens', answer('opens')), HELD);
   // As a class saved in the app leaves it: whose roster the Late Pass check reads.
   for (const name of ['opens', 'declined']) await db.collection('grades').doc(idOf(name)).update({ assignedTeacherEmail: 'late.arrivals.teacher@district-one.test' });
+  // The closed assignment's own screen asks before its practice copy shows answers, with no pass held.
+  const check = () => people.opens.call('checkLatePassUse', { assignmentId: CLOSED });
+  const asked = await check();
+  assert.deepEqual([asked.allowed, asked.lateAnswersWaiting], [false, 1]);
   const review = (extra) => people.opens.call('loadMyReviewWork', { assignmentId: CLOSED, latePass: 'ask', lateAnswers: 'ask', ...extra });
   assert.deepEqual(await review(), { assignmentId: CLOSED, title: CLOSED, lateAnswersWaiting: 1 }, 'asked first, with no solutions');
   await refused(review({ lateAnswers: null }), 'failed-precondition');
   assert.deepEqual((await review({ latePass: 'seeSolutions' })).questions.map((row) => row.lateAnswer), ['waiting', null, null, null]);
+  assert.equal(Object.hasOwn(await check(), 'lateAnswersWaiting'), false, 'the solutions were opened: nothing more to ask');
   assert.deepEqual(await send('opens', answer('opens', { n: 1 })), [['permanently-invalid', 'solutions-already-opened']]);
   assert.deepEqual(await send('opens', answer('opens')), HELD, 'sent again: it still waits');
   const rows = await waiting('opens');

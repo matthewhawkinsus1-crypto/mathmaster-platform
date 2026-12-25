@@ -11,6 +11,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { ANY_ENTRY } from '../../functions/shared/serverGrading/blankWork.mjs';
 
 import {
   NON_WORK_KEYS,
@@ -22,7 +23,8 @@ import {
   readToolWork,
 } from '../../functions/shared/serverGrading/toolResponseContract.mjs';
 import { attemptInputsFromGrading, gradedResult } from '../../functions/shared/serverGrading/gradingResult.mjs';
-import { SHARED, bindToolGrader, clientGraded, declareTool } from '../../functions/shared/serverGrading/toolGraderDefinition.mjs';
+import { bindToolGrader } from '../../functions/shared/serverGrading/toolGraderBinding.mjs';
+import { SHARED, clientGraded, declareTool } from '../../functions/shared/serverGrading/toolGraderDefinition.mjs';
 import {
   gradeServerResponse,
   gradeToolWork,
@@ -119,7 +121,7 @@ test('a tool response from the wire is re-bounded: a device is not trusted to ha
 
 test('a client-graded mode must name its blocker, and a shared mode must have a grader', () => {
   assert.throws(() => declareTool({ modes: { a: clientGraded('') } }), /documented blocker/);
-  const declaration = declareTool({ defaultMode: 'a', modes: { a: SHARED, b: clientGraded('Strokes are judged in screen space.') } });
+  const declaration = declareTool({ blank: ANY_ENTRY, defaultMode: 'a', modes: { a: SHARED, b: clientGraded('Strokes are judged in screen space.') } });
   const problemsOf = (graders) => bindToolGrader(declaration, 'demo', graders).problems.join(' ');
   assert.match(problemsOf({}), /declared shared-server but has no grade function/);
   assert.match(problemsOf({ a: () => ({}), b: () => ({}) }), /supplies a grade function/);
@@ -128,14 +130,14 @@ test('a client-graded mode must name its blocker, and a shared mode must have a 
 });
 
 test('a drifted grader fails closed for that tool only: it refuses to grade instead of crashing the registry', () => {
-  const declaration = declareTool({ defaultMode: 'a', modes: { a: SHARED } });
+  const declaration = declareTool({ blank: ANY_ENTRY, defaultMode: 'a', modes: { a: SHARED } });
   const drifted = bindToolGrader(declaration, 'demo', {});
   assert.equal(drifted.grade({}, { any: 1 }).reason, 'grader-declaration-drift');
   assert.equal(drifted.support({}).supported, false);
 });
 
 test('a grader that throws on tampered work yields "no verdict", never a crash and never "correct"', () => {
-  const declaration = declareTool({ defaultMode: 'a', modes: { a: SHARED } });
+  const declaration = declareTool({ blank: ANY_ENTRY, defaultMode: 'a', modes: { a: SHARED } });
   const grader = bindToolGrader(declaration, 'demo', { a: (question, work) => { if (!Array.isArray(work.points)) throw new Error('points'); return gradedResult({ parts: [] }); } });
   assert.equal(grader.grade({}, { points: 'nope' }).reason, 'malformed-response');
   assert.equal(grader.grade({}, null).reason, 'empty-response');

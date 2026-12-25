@@ -23,7 +23,7 @@
  * board the screen can submit, the verdict and the credit are unchanged.
  */
 import declaration from '../declarations/graphScenarioMatch.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult } from '../gradingResult.mjs';
 import { ownValue, readScenarioMatches } from '../../toolMath/scenario/scenarioWork.mjs';
 

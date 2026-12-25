@@ -14685,7 +14685,7 @@
     {
       "id": "a2h_pr_synthetic_quartic",
       "familyId": "mathmaster:a2h-polynomials-radicals-test:a2h_pr_synthetic_quartic",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "courseId": "algebra2",
       "active": true,
       "validated": true,
@@ -14720,7 +14720,7 @@
           "id": "factor",
           "label": "Is x + 3 a factor of P(x)?",
           "inputProfile": "choice",
-          "expected": "No",
+          "expected": "no",
           "choices": [
             {
               "id": "yes",
@@ -14773,7 +14773,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -14826,7 +14826,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -14879,7 +14879,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -14932,7 +14932,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -14985,7 +14985,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15038,7 +15038,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15091,7 +15091,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15144,7 +15144,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15197,7 +15197,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15250,7 +15250,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15303,7 +15303,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15356,7 +15356,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15409,7 +15409,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15462,7 +15462,7 @@
               "id": "factor",
               "label": "Is x + 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15515,7 +15515,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -15568,7 +15568,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15621,7 +15621,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15674,7 +15674,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15727,7 +15727,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15780,7 +15780,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15833,7 +15833,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -15886,7 +15886,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15939,7 +15939,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -15992,7 +15992,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16045,7 +16045,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16098,7 +16098,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16151,7 +16151,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -16204,7 +16204,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16257,7 +16257,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16310,7 +16310,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16363,7 +16363,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -16416,7 +16416,7 @@
               "id": "factor",
               "label": "Is x + 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -16469,7 +16469,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16522,7 +16522,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -16575,7 +16575,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -16628,7 +16628,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16681,7 +16681,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16734,7 +16734,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16787,7 +16787,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -16840,7 +16840,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16893,7 +16893,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -16946,7 +16946,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -16999,7 +16999,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -17052,7 +17052,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17105,7 +17105,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -17158,7 +17158,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17211,7 +17211,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -17264,7 +17264,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -17317,7 +17317,7 @@
               "id": "factor",
               "label": "Is x + 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17370,7 +17370,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17423,7 +17423,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17476,7 +17476,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17529,7 +17529,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17582,7 +17582,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17635,7 +17635,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -17688,7 +17688,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17741,7 +17741,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -17794,7 +17794,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17847,7 +17847,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17900,7 +17900,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -17953,7 +17953,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -18006,7 +18006,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -18059,7 +18059,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -18112,7 +18112,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -18165,7 +18165,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -18218,7 +18218,7 @@
               "id": "factor",
               "label": "Is x − 1 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -18271,7 +18271,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -18324,7 +18324,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -18377,7 +18377,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -18430,7 +18430,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -18483,7 +18483,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -18536,7 +18536,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -18589,7 +18589,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -18642,7 +18642,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -18695,7 +18695,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -18748,7 +18748,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -18801,7 +18801,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -18854,7 +18854,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -18907,7 +18907,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -18960,7 +18960,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19013,7 +19013,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19066,7 +19066,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19119,7 +19119,7 @@
               "id": "factor",
               "label": "Is x − 2 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19172,7 +19172,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19225,7 +19225,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -19278,7 +19278,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19331,7 +19331,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19384,7 +19384,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "Yes",
+              "expected": "yes",
               "choices": [
                 {
                   "id": "yes",
@@ -19437,7 +19437,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19490,7 +19490,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19543,7 +19543,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19596,7 +19596,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19649,7 +19649,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19702,7 +19702,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19755,7 +19755,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -19808,7 +19808,7 @@
               "id": "factor",
               "label": "Is x − 3 a factor of P(x)?",
               "inputProfile": "choice",
-              "expected": "No",
+              "expected": "no",
               "choices": [
                 {
                   "id": "yes",
@@ -60035,7 +60035,7 @@
     {
       "id": "a2h_pr_rationalize_binomial",
       "familyId": "mathmaster:a2h-polynomials-radicals-test:a2h_pr_rationalize_binomial",
-      "familyVersion": 1,
+      "familyVersion": 2,
       "courseId": "algebra2",
       "active": true,
       "validated": true,
@@ -60250,7 +60250,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(9+9sqrt(3))/2",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(9(1+sqrt(3)))/2",
+                "9(1+sqrt(3))/2",
+                "9/2(1+sqrt(3))",
+                "(9/2)(1+sqrt(3))",
+                "(9(sqrt(3)+1))/2",
+                "9(sqrt(3)+1)/2",
+                "9/2(sqrt(3)+1)",
+                "(9/2)(sqrt(3)+1)",
+                "(-9(-1-sqrt(3)))/2",
+                "-9(-1-sqrt(3))/2",
+                "-9/2(-1-sqrt(3))",
+                "(-9/2)(-1-sqrt(3))",
+                "-(9(-1-sqrt(3)))/2",
+                "(-9)/2(-1-sqrt(3))",
+                "-(9/2)(-1-sqrt(3))",
+                "(-9(-sqrt(3)-1))/2",
+                "-9(-sqrt(3)-1)/2",
+                "-9/2(-sqrt(3)-1)",
+                "(-9/2)(-sqrt(3)-1)",
+                "-(9(-sqrt(3)-1))/2",
+                "(-9)/2(-sqrt(3)-1)",
+                "-(9/2)(-sqrt(3)-1)"
+              ]
             }
           ],
           "supportHints": [
@@ -60314,7 +60338,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(3sqrt(5)-3)/2",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(3(-1+sqrt(5)))/2",
+                "3(-1+sqrt(5))/2",
+                "3/2(-1+sqrt(5))",
+                "(3/2)(-1+sqrt(5))",
+                "(3(sqrt(5)-1))/2",
+                "3(sqrt(5)-1)/2",
+                "3/2(sqrt(5)-1)",
+                "(3/2)(sqrt(5)-1)",
+                "(-3(1-sqrt(5)))/2",
+                "-3(1-sqrt(5))/2",
+                "-3/2(1-sqrt(5))",
+                "(-3/2)(1-sqrt(5))",
+                "-(3(1-sqrt(5)))/2",
+                "(-3)/2(1-sqrt(5))",
+                "-(3/2)(1-sqrt(5))",
+                "(-3(-sqrt(5)+1))/2",
+                "-3(-sqrt(5)+1)/2",
+                "-3/2(-sqrt(5)+1)",
+                "(-3/2)(-sqrt(5)+1)",
+                "-(3(-sqrt(5)+1))/2",
+                "(-3)/2(-sqrt(5)+1)",
+                "-(3/2)(-sqrt(5)+1)"
+              ]
             }
           ],
           "supportHints": [
@@ -60378,7 +60426,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(3sqrt(6)-3)/5",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(3(-1+sqrt(6)))/5",
+                "3(-1+sqrt(6))/5",
+                "3/5(-1+sqrt(6))",
+                "(3/5)(-1+sqrt(6))",
+                "(3(sqrt(6)-1))/5",
+                "3(sqrt(6)-1)/5",
+                "3/5(sqrt(6)-1)",
+                "(3/5)(sqrt(6)-1)",
+                "(-3(1-sqrt(6)))/5",
+                "-3(1-sqrt(6))/5",
+                "-3/5(1-sqrt(6))",
+                "(-3/5)(1-sqrt(6))",
+                "-(3(1-sqrt(6)))/5",
+                "(-3)/5(1-sqrt(6))",
+                "-(3/5)(1-sqrt(6))",
+                "(-3(-sqrt(6)+1))/5",
+                "-3(-sqrt(6)+1)/5",
+                "-3/5(-sqrt(6)+1)",
+                "(-3/5)(-sqrt(6)+1)",
+                "-(3(-sqrt(6)+1))/5",
+                "(-3)/5(-sqrt(6)+1)",
+                "-(3/5)(-sqrt(6)+1)"
+              ]
             }
           ],
           "supportHints": [
@@ -60410,7 +60482,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(8sqrt(6)-8)/5",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(8(-1+sqrt(6)))/5",
+                "8(-1+sqrt(6))/5",
+                "8/5(-1+sqrt(6))",
+                "(8/5)(-1+sqrt(6))",
+                "(8(sqrt(6)-1))/5",
+                "8(sqrt(6)-1)/5",
+                "8/5(sqrt(6)-1)",
+                "(8/5)(sqrt(6)-1)",
+                "(-8(1-sqrt(6)))/5",
+                "-8(1-sqrt(6))/5",
+                "-8/5(1-sqrt(6))",
+                "(-8/5)(1-sqrt(6))",
+                "-(8(1-sqrt(6)))/5",
+                "(-8)/5(1-sqrt(6))",
+                "-(8/5)(1-sqrt(6))",
+                "(-8(-sqrt(6)+1))/5",
+                "-8(-sqrt(6)+1)/5",
+                "-8/5(-sqrt(6)+1)",
+                "(-8/5)(-sqrt(6)+1)",
+                "-(8(-sqrt(6)+1))/5",
+                "(-8)/5(-sqrt(6)+1)",
+                "-(8/5)(-sqrt(6)+1)"
+              ]
             }
           ],
           "supportHints": [
@@ -60474,7 +60570,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(2sqrt(7)-2)/3",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(2(-1+sqrt(7)))/3",
+                "2(-1+sqrt(7))/3",
+                "2/3(-1+sqrt(7))",
+                "(2/3)(-1+sqrt(7))",
+                "(2(sqrt(7)-1))/3",
+                "2(sqrt(7)-1)/3",
+                "2/3(sqrt(7)-1)",
+                "(2/3)(sqrt(7)-1)",
+                "(-2(1-sqrt(7)))/3",
+                "-2(1-sqrt(7))/3",
+                "-2/3(1-sqrt(7))",
+                "(-2/3)(1-sqrt(7))",
+                "-(2(1-sqrt(7)))/3",
+                "(-2)/3(1-sqrt(7))",
+                "-(2/3)(1-sqrt(7))",
+                "(-2(-sqrt(7)+1))/3",
+                "-2(-sqrt(7)+1)/3",
+                "-2/3(-sqrt(7)+1)",
+                "(-2/3)(-sqrt(7)+1)",
+                "-(2(-sqrt(7)+1))/3",
+                "(-2)/3(-sqrt(7)+1)",
+                "-(2/3)(-sqrt(7)+1)"
+              ]
             }
           ],
           "supportHints": [
@@ -60506,7 +60626,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(4+4sqrt(7))/3",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(4(1+sqrt(7)))/3",
+                "4(1+sqrt(7))/3",
+                "4/3(1+sqrt(7))",
+                "(4/3)(1+sqrt(7))",
+                "(4(sqrt(7)+1))/3",
+                "4(sqrt(7)+1)/3",
+                "4/3(sqrt(7)+1)",
+                "(4/3)(sqrt(7)+1)",
+                "(-4(-1-sqrt(7)))/3",
+                "-4(-1-sqrt(7))/3",
+                "-4/3(-1-sqrt(7))",
+                "(-4/3)(-1-sqrt(7))",
+                "-(4(-1-sqrt(7)))/3",
+                "(-4)/3(-1-sqrt(7))",
+                "-(4/3)(-1-sqrt(7))",
+                "(-4(-sqrt(7)-1))/3",
+                "-4(-sqrt(7)-1)/3",
+                "-4/3(-sqrt(7)-1)",
+                "(-4/3)(-sqrt(7)-1)",
+                "-(4(-sqrt(7)-1))/3",
+                "(-4)/3(-sqrt(7)-1)",
+                "-(4/3)(-sqrt(7)-1)"
+              ]
             }
           ],
           "supportHints": [
@@ -60570,7 +60714,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(4+4sqrt(10))/9",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(4(1+sqrt(10)))/9",
+                "4(1+sqrt(10))/9",
+                "4/9(1+sqrt(10))",
+                "(4/9)(1+sqrt(10))",
+                "(4(sqrt(10)+1))/9",
+                "4(sqrt(10)+1)/9",
+                "4/9(sqrt(10)+1)",
+                "(4/9)(sqrt(10)+1)",
+                "(-4(-1-sqrt(10)))/9",
+                "-4(-1-sqrt(10))/9",
+                "-4/9(-1-sqrt(10))",
+                "(-4/9)(-1-sqrt(10))",
+                "-(4(-1-sqrt(10)))/9",
+                "(-4)/9(-1-sqrt(10))",
+                "-(4/9)(-1-sqrt(10))",
+                "(-4(-sqrt(10)-1))/9",
+                "-4(-sqrt(10)-1)/9",
+                "-4/9(-sqrt(10)-1)",
+                "(-4/9)(-sqrt(10)-1)",
+                "-(4(-sqrt(10)-1))/9",
+                "(-4)/9(-sqrt(10)-1)",
+                "-(4/9)(-sqrt(10)-1)"
+              ]
             }
           ],
           "supportHints": [
@@ -60666,7 +60834,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(3+3sqrt(11))/5",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(3(1+sqrt(11)))/5",
+                "3(1+sqrt(11))/5",
+                "3/5(1+sqrt(11))",
+                "(3/5)(1+sqrt(11))",
+                "(3(sqrt(11)+1))/5",
+                "3(sqrt(11)+1)/5",
+                "3/5(sqrt(11)+1)",
+                "(3/5)(sqrt(11)+1)",
+                "(-3(-1-sqrt(11)))/5",
+                "-3(-1-sqrt(11))/5",
+                "-3/5(-1-sqrt(11))",
+                "(-3/5)(-1-sqrt(11))",
+                "-(3(-1-sqrt(11)))/5",
+                "(-3)/5(-1-sqrt(11))",
+                "-(3/5)(-1-sqrt(11))",
+                "(-3(-sqrt(11)-1))/5",
+                "-3(-sqrt(11)-1)/5",
+                "-3/5(-sqrt(11)-1)",
+                "(-3/5)(-sqrt(11)-1)",
+                "-(3(-sqrt(11)-1))/5",
+                "(-3)/5(-sqrt(11)-1)",
+                "-(3/5)(-sqrt(11)-1)"
+              ]
             }
           ],
           "supportHints": [
@@ -60698,7 +60890,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(6sqrt(11)-6)/5",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(6(-1+sqrt(11)))/5",
+                "6(-1+sqrt(11))/5",
+                "6/5(-1+sqrt(11))",
+                "(6/5)(-1+sqrt(11))",
+                "(6(sqrt(11)-1))/5",
+                "6(sqrt(11)-1)/5",
+                "6/5(sqrt(11)-1)",
+                "(6/5)(sqrt(11)-1)",
+                "(-6(1-sqrt(11)))/5",
+                "-6(1-sqrt(11))/5",
+                "-6/5(1-sqrt(11))",
+                "(-6/5)(1-sqrt(11))",
+                "-(6(1-sqrt(11)))/5",
+                "(-6)/5(1-sqrt(11))",
+                "-(6/5)(1-sqrt(11))",
+                "(-6(-sqrt(11)+1))/5",
+                "-6(-sqrt(11)+1)/5",
+                "-6/5(-sqrt(11)+1)",
+                "(-6/5)(-sqrt(11)+1)",
+                "-(6(-sqrt(11)+1))/5",
+                "(-6)/5(-sqrt(11)+1)",
+                "-(6/5)(-sqrt(11)+1)"
+              ]
             }
           ],
           "supportHints": [
@@ -60730,7 +60946,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(6-3sqrt(2))/2",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(3(2-sqrt(2)))/2",
+                "3(2-sqrt(2))/2",
+                "3/2(2-sqrt(2))",
+                "(3/2)(2-sqrt(2))",
+                "(3(-sqrt(2)+2))/2",
+                "3(-sqrt(2)+2)/2",
+                "3/2(-sqrt(2)+2)",
+                "(3/2)(-sqrt(2)+2)",
+                "(-3(-2+sqrt(2)))/2",
+                "-3(-2+sqrt(2))/2",
+                "-3/2(-2+sqrt(2))",
+                "(-3/2)(-2+sqrt(2))",
+                "-(3(-2+sqrt(2)))/2",
+                "(-3)/2(-2+sqrt(2))",
+                "-(3/2)(-2+sqrt(2))",
+                "(-3(sqrt(2)-2))/2",
+                "-3(sqrt(2)-2)/2",
+                "-3/2(sqrt(2)-2)",
+                "(-3/2)(sqrt(2)-2)",
+                "-(3(sqrt(2)-2))/2",
+                "(-3)/2(sqrt(2)-2)",
+                "-(3/2)(sqrt(2)-2)"
+              ]
             }
           ],
           "supportHints": [
@@ -61114,7 +61354,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(8sqrt(7)-16)/3",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(8(-2+sqrt(7)))/3",
+                "8(-2+sqrt(7))/3",
+                "8/3(-2+sqrt(7))",
+                "(8/3)(-2+sqrt(7))",
+                "(8(sqrt(7)-2))/3",
+                "8(sqrt(7)-2)/3",
+                "8/3(sqrt(7)-2)",
+                "(8/3)(sqrt(7)-2)",
+                "(-8(2-sqrt(7)))/3",
+                "-8(2-sqrt(7))/3",
+                "-8/3(2-sqrt(7))",
+                "(-8/3)(2-sqrt(7))",
+                "-(8(2-sqrt(7)))/3",
+                "(-8)/3(2-sqrt(7))",
+                "-(8/3)(2-sqrt(7))",
+                "(-8(-sqrt(7)+2))/3",
+                "-8(-sqrt(7)+2)/3",
+                "-8/3(-sqrt(7)+2)",
+                "(-8/3)(-sqrt(7)+2)",
+                "-(8(-sqrt(7)+2))/3",
+                "(-8)/3(-sqrt(7)+2)",
+                "-(8/3)(-sqrt(7)+2)"
+              ]
             }
           ],
           "supportHints": [
@@ -61178,7 +61442,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(2sqrt(10)-4)/3",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(2(-2+sqrt(10)))/3",
+                "2(-2+sqrt(10))/3",
+                "2/3(-2+sqrt(10))",
+                "(2/3)(-2+sqrt(10))",
+                "(2(sqrt(10)-2))/3",
+                "2(sqrt(10)-2)/3",
+                "2/3(sqrt(10)-2)",
+                "(2/3)(sqrt(10)-2)",
+                "(-2(2-sqrt(10)))/3",
+                "-2(2-sqrt(10))/3",
+                "-2/3(2-sqrt(10))",
+                "(-2/3)(2-sqrt(10))",
+                "-(2(2-sqrt(10)))/3",
+                "(-2)/3(2-sqrt(10))",
+                "-(2/3)(2-sqrt(10))",
+                "(-2(-sqrt(10)+2))/3",
+                "-2(-sqrt(10)+2)/3",
+                "-2/3(-sqrt(10)+2)",
+                "(-2/3)(-sqrt(10)+2)",
+                "-(2(-sqrt(10)+2))/3",
+                "(-2)/3(-sqrt(10)+2)",
+                "-(2/3)(-sqrt(10)+2)"
+              ]
             }
           ],
           "supportHints": [
@@ -61210,7 +61498,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(3sqrt(10)-6)/2",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(3(-2+sqrt(10)))/2",
+                "3(-2+sqrt(10))/2",
+                "3/2(-2+sqrt(10))",
+                "(3/2)(-2+sqrt(10))",
+                "(3(sqrt(10)-2))/2",
+                "3(sqrt(10)-2)/2",
+                "3/2(sqrt(10)-2)",
+                "(3/2)(sqrt(10)-2)",
+                "(-3(2-sqrt(10)))/2",
+                "-3(2-sqrt(10))/2",
+                "-3/2(2-sqrt(10))",
+                "(-3/2)(2-sqrt(10))",
+                "-(3(2-sqrt(10)))/2",
+                "(-3)/2(2-sqrt(10))",
+                "-(3/2)(2-sqrt(10))",
+                "(-3(-sqrt(10)+2))/2",
+                "-3(-sqrt(10)+2)/2",
+                "-3/2(-sqrt(10)+2)",
+                "(-3/2)(-sqrt(10)+2)",
+                "-(3(-sqrt(10)+2))/2",
+                "(-3)/2(-sqrt(10)+2)",
+                "-(3/2)(-sqrt(10)+2)"
+              ]
             }
           ],
           "supportHints": [
@@ -61242,7 +61554,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(2sqrt(11)-4)/7",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(2(-2+sqrt(11)))/7",
+                "2(-2+sqrt(11))/7",
+                "2/7(-2+sqrt(11))",
+                "(2/7)(-2+sqrt(11))",
+                "(2(sqrt(11)-2))/7",
+                "2(sqrt(11)-2)/7",
+                "2/7(sqrt(11)-2)",
+                "(2/7)(sqrt(11)-2)",
+                "(-2(2-sqrt(11)))/7",
+                "-2(2-sqrt(11))/7",
+                "-2/7(2-sqrt(11))",
+                "(-2/7)(2-sqrt(11))",
+                "-(2(2-sqrt(11)))/7",
+                "(-2)/7(2-sqrt(11))",
+                "-(2/7)(2-sqrt(11))",
+                "(-2(-sqrt(11)+2))/7",
+                "-2(-sqrt(11)+2)/7",
+                "-2/7(-sqrt(11)+2)",
+                "(-2/7)(-sqrt(11)+2)",
+                "-(2(-sqrt(11)+2))/7",
+                "(-2)/7(-sqrt(11)+2)",
+                "-(2/7)(-sqrt(11)+2)"
+              ]
             }
           ],
           "supportHints": [
@@ -61274,7 +61610,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(8+4sqrt(11))/7",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(4(2+sqrt(11)))/7",
+                "4(2+sqrt(11))/7",
+                "4/7(2+sqrt(11))",
+                "(4/7)(2+sqrt(11))",
+                "(4(sqrt(11)+2))/7",
+                "4(sqrt(11)+2)/7",
+                "4/7(sqrt(11)+2)",
+                "(4/7)(sqrt(11)+2)",
+                "(-4(-2-sqrt(11)))/7",
+                "-4(-2-sqrt(11))/7",
+                "-4/7(-2-sqrt(11))",
+                "(-4/7)(-2-sqrt(11))",
+                "-(4(-2-sqrt(11)))/7",
+                "(-4)/7(-2-sqrt(11))",
+                "-(4/7)(-2-sqrt(11))",
+                "(-4(-sqrt(11)-2))/7",
+                "-4(-sqrt(11)-2)/7",
+                "-4/7(-sqrt(11)-2)",
+                "(-4/7)(-sqrt(11)-2)",
+                "-(4(-sqrt(11)-2))/7",
+                "(-4)/7(-sqrt(11)-2)",
+                "-(4/7)(-sqrt(11)-2)"
+              ]
             }
           ],
           "supportHints": [
@@ -61306,7 +61666,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(18+9sqrt(11))/7",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(9(2+sqrt(11)))/7",
+                "9(2+sqrt(11))/7",
+                "9/7(2+sqrt(11))",
+                "(9/7)(2+sqrt(11))",
+                "(9(sqrt(11)+2))/7",
+                "9(sqrt(11)+2)/7",
+                "9/7(sqrt(11)+2)",
+                "(9/7)(sqrt(11)+2)",
+                "(-9(-2-sqrt(11)))/7",
+                "-9(-2-sqrt(11))/7",
+                "-9/7(-2-sqrt(11))",
+                "(-9/7)(-2-sqrt(11))",
+                "-(9(-2-sqrt(11)))/7",
+                "(-9)/7(-2-sqrt(11))",
+                "-(9/7)(-2-sqrt(11))",
+                "(-9(-sqrt(11)-2))/7",
+                "-9(-sqrt(11)-2)/7",
+                "-9/7(-sqrt(11)-2)",
+                "(-9/7)(-sqrt(11)-2)",
+                "-(9(-sqrt(11)-2))/7",
+                "(-9)/7(-sqrt(11)-2)",
+                "-(9/7)(-sqrt(11)-2)"
+              ]
             }
           ],
           "supportHints": [
@@ -61338,7 +61722,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(-6-2sqrt(2))/7",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(2(-3-sqrt(2)))/7",
+                "2(-3-sqrt(2))/7",
+                "2/7(-3-sqrt(2))",
+                "(2/7)(-3-sqrt(2))",
+                "(2(-sqrt(2)-3))/7",
+                "2(-sqrt(2)-3)/7",
+                "2/7(-sqrt(2)-3)",
+                "(2/7)(-sqrt(2)-3)",
+                "(-2(3+sqrt(2)))/7",
+                "-2(3+sqrt(2))/7",
+                "-2/7(3+sqrt(2))",
+                "(-2/7)(3+sqrt(2))",
+                "-(2(3+sqrt(2)))/7",
+                "(-2)/7(3+sqrt(2))",
+                "-(2/7)(3+sqrt(2))",
+                "(-2(sqrt(2)+3))/7",
+                "-2(sqrt(2)+3)/7",
+                "-2/7(sqrt(2)+3)",
+                "(-2/7)(sqrt(2)+3)",
+                "-(2(sqrt(2)+3))/7",
+                "(-2)/7(sqrt(2)+3)",
+                "-(2/7)(sqrt(2)+3)"
+              ]
             }
           ],
           "supportHints": [
@@ -61370,7 +61778,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(-18-6sqrt(2))/7",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(6(-3-sqrt(2)))/7",
+                "6(-3-sqrt(2))/7",
+                "6/7(-3-sqrt(2))",
+                "(6/7)(-3-sqrt(2))",
+                "(6(-sqrt(2)-3))/7",
+                "6(-sqrt(2)-3)/7",
+                "6/7(-sqrt(2)-3)",
+                "(6/7)(-sqrt(2)-3)",
+                "(-6(3+sqrt(2)))/7",
+                "-6(3+sqrt(2))/7",
+                "-6/7(3+sqrt(2))",
+                "(-6/7)(3+sqrt(2))",
+                "-(6(3+sqrt(2)))/7",
+                "(-6)/7(3+sqrt(2))",
+                "-(6/7)(3+sqrt(2))",
+                "(-6(sqrt(2)+3))/7",
+                "-6(sqrt(2)+3)/7",
+                "-6/7(sqrt(2)+3)",
+                "(-6/7)(sqrt(2)+3)",
+                "-(6(sqrt(2)+3))/7",
+                "(-6)/7(sqrt(2)+3)",
+                "-(6/7)(sqrt(2)+3)"
+              ]
             }
           ],
           "supportHints": [
@@ -61402,7 +61834,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(-36-12sqrt(2))/7",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(12(-3-sqrt(2)))/7",
+                "12(-3-sqrt(2))/7",
+                "12/7(-3-sqrt(2))",
+                "(12/7)(-3-sqrt(2))",
+                "(12(-sqrt(2)-3))/7",
+                "12(-sqrt(2)-3)/7",
+                "12/7(-sqrt(2)-3)",
+                "(12/7)(-sqrt(2)-3)",
+                "(-12(3+sqrt(2)))/7",
+                "-12(3+sqrt(2))/7",
+                "-12/7(3+sqrt(2))",
+                "(-12/7)(3+sqrt(2))",
+                "-(12(3+sqrt(2)))/7",
+                "(-12)/7(3+sqrt(2))",
+                "-(12/7)(3+sqrt(2))",
+                "(-12(sqrt(2)+3))/7",
+                "-12(sqrt(2)+3)/7",
+                "-12/7(sqrt(2)+3)",
+                "(-12/7)(sqrt(2)+3)",
+                "-(12(sqrt(2)+3))/7",
+                "(-12)/7(sqrt(2)+3)",
+                "-(12/7)(sqrt(2)+3)"
+              ]
             }
           ],
           "supportHints": [
@@ -61434,7 +61890,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(-3-sqrt(3))/2",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "((-3-sqrt(3)))/2",
+                "(-3-sqrt(3))/2",
+                "1/2(-3-sqrt(3))",
+                "(1/2)(-3-sqrt(3))",
+                "((-sqrt(3)-3))/2",
+                "(-sqrt(3)-3)/2",
+                "1/2(-sqrt(3)-3)",
+                "(1/2)(-sqrt(3)-3)",
+                "(-(3+sqrt(3)))/2",
+                "-(3+sqrt(3))/2",
+                "-1/2(3+sqrt(3))",
+                "(-1/2)(3+sqrt(3))",
+                "-((3+sqrt(3)))/2",
+                "(-1)/2(3+sqrt(3))",
+                "-(1/2)(3+sqrt(3))",
+                "(-(sqrt(3)+3))/2",
+                "-(sqrt(3)+3)/2",
+                "-1/2(sqrt(3)+3)",
+                "(-1/2)(sqrt(3)+3)",
+                "-((sqrt(3)+3))/2",
+                "(-1)/2(sqrt(3)+3)",
+                "-(1/2)(sqrt(3)+3)"
+              ]
             }
           ],
           "supportHints": [
@@ -61466,7 +61946,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(12-4sqrt(3))/3",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(4(3-sqrt(3)))/3",
+                "4(3-sqrt(3))/3",
+                "4/3(3-sqrt(3))",
+                "(4/3)(3-sqrt(3))",
+                "(4(-sqrt(3)+3))/3",
+                "4(-sqrt(3)+3)/3",
+                "4/3(-sqrt(3)+3)",
+                "(4/3)(-sqrt(3)+3)",
+                "(-4(-3+sqrt(3)))/3",
+                "-4(-3+sqrt(3))/3",
+                "-4/3(-3+sqrt(3))",
+                "(-4/3)(-3+sqrt(3))",
+                "-(4(-3+sqrt(3)))/3",
+                "(-4)/3(-3+sqrt(3))",
+                "-(4/3)(-3+sqrt(3))",
+                "(-4(sqrt(3)-3))/3",
+                "-4(sqrt(3)-3)/3",
+                "-4/3(sqrt(3)-3)",
+                "(-4/3)(sqrt(3)-3)",
+                "-(4(sqrt(3)-3))/3",
+                "(-4)/3(sqrt(3)-3)",
+                "-(4/3)(sqrt(3)-3)"
+              ]
             }
           ],
           "supportHints": [
@@ -61562,7 +62066,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(27-9sqrt(5))/4",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(9(3-sqrt(5)))/4",
+                "9(3-sqrt(5))/4",
+                "9/4(3-sqrt(5))",
+                "(9/4)(3-sqrt(5))",
+                "(9(-sqrt(5)+3))/4",
+                "9(-sqrt(5)+3)/4",
+                "9/4(-sqrt(5)+3)",
+                "(9/4)(-sqrt(5)+3)",
+                "(-9(-3+sqrt(5)))/4",
+                "-9(-3+sqrt(5))/4",
+                "-9/4(-3+sqrt(5))",
+                "(-9/4)(-3+sqrt(5))",
+                "-(9(-3+sqrt(5)))/4",
+                "(-9)/4(-3+sqrt(5))",
+                "-(9/4)(-3+sqrt(5))",
+                "(-9(sqrt(5)-3))/4",
+                "-9(sqrt(5)-3)/4",
+                "-9/4(sqrt(5)-3)",
+                "(-9/4)(sqrt(5)-3)",
+                "-(9(sqrt(5)-3))/4",
+                "(-9)/4(sqrt(5)-3)",
+                "-(9/4)(sqrt(5)-3)"
+              ]
             }
           ],
           "supportHints": [
@@ -61594,7 +62122,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(6-2sqrt(6))/3",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(2(3-sqrt(6)))/3",
+                "2(3-sqrt(6))/3",
+                "2/3(3-sqrt(6))",
+                "(2/3)(3-sqrt(6))",
+                "(2(-sqrt(6)+3))/3",
+                "2(-sqrt(6)+3)/3",
+                "2/3(-sqrt(6)+3)",
+                "(2/3)(-sqrt(6)+3)",
+                "(-2(-3+sqrt(6)))/3",
+                "-2(-3+sqrt(6))/3",
+                "-2/3(-3+sqrt(6))",
+                "(-2/3)(-3+sqrt(6))",
+                "-(2(-3+sqrt(6)))/3",
+                "(-2)/3(-3+sqrt(6))",
+                "-(2/3)(-3+sqrt(6))",
+                "(-2(sqrt(6)-3))/3",
+                "-2(sqrt(6)-3)/3",
+                "-2/3(sqrt(6)-3)",
+                "(-2/3)(sqrt(6)-3)",
+                "-(2(sqrt(6)-3))/3",
+                "(-2)/3(sqrt(6)-3)",
+                "-(2/3)(sqrt(6)-3)"
+              ]
             }
           ],
           "supportHints": [
@@ -61914,7 +62466,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(9sqrt(11)-27)/2",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(9(-3+sqrt(11)))/2",
+                "9(-3+sqrt(11))/2",
+                "9/2(-3+sqrt(11))",
+                "(9/2)(-3+sqrt(11))",
+                "(9(sqrt(11)-3))/2",
+                "9(sqrt(11)-3)/2",
+                "9/2(sqrt(11)-3)",
+                "(9/2)(sqrt(11)-3)",
+                "(-9(3-sqrt(11)))/2",
+                "-9(3-sqrt(11))/2",
+                "-9/2(3-sqrt(11))",
+                "(-9/2)(3-sqrt(11))",
+                "-(9(3-sqrt(11)))/2",
+                "(-9)/2(3-sqrt(11))",
+                "-(9/2)(3-sqrt(11))",
+                "(-9(-sqrt(11)+3))/2",
+                "-9(-sqrt(11)+3)/2",
+                "-9/2(-sqrt(11)+3)",
+                "(-9/2)(-sqrt(11)+3)",
+                "-(9(-sqrt(11)+3))/2",
+                "(-9)/2(-sqrt(11)+3)",
+                "-(9/2)(-sqrt(11)+3)"
+              ]
             }
           ],
           "supportHints": [
@@ -61978,7 +62554,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(12-3sqrt(2))/7",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(3(4-sqrt(2)))/7",
+                "3(4-sqrt(2))/7",
+                "3/7(4-sqrt(2))",
+                "(3/7)(4-sqrt(2))",
+                "(3(-sqrt(2)+4))/7",
+                "3(-sqrt(2)+4)/7",
+                "3/7(-sqrt(2)+4)",
+                "(3/7)(-sqrt(2)+4)",
+                "(-3(-4+sqrt(2)))/7",
+                "-3(-4+sqrt(2))/7",
+                "-3/7(-4+sqrt(2))",
+                "(-3/7)(-4+sqrt(2))",
+                "-(3(-4+sqrt(2)))/7",
+                "(-3)/7(-4+sqrt(2))",
+                "-(3/7)(-4+sqrt(2))",
+                "(-3(sqrt(2)-4))/7",
+                "-3(sqrt(2)-4)/7",
+                "-3/7(sqrt(2)-4)",
+                "(-3/7)(sqrt(2)-4)",
+                "-(3(sqrt(2)-4))/7",
+                "(-3)/7(sqrt(2)-4)",
+                "-(3/7)(sqrt(2)-4)"
+              ]
             }
           ],
           "supportHints": [
@@ -62010,7 +62610,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(24-6sqrt(2))/7",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(6(4-sqrt(2)))/7",
+                "6(4-sqrt(2))/7",
+                "6/7(4-sqrt(2))",
+                "(6/7)(4-sqrt(2))",
+                "(6(-sqrt(2)+4))/7",
+                "6(-sqrt(2)+4)/7",
+                "6/7(-sqrt(2)+4)",
+                "(6/7)(-sqrt(2)+4)",
+                "(-6(-4+sqrt(2)))/7",
+                "-6(-4+sqrt(2))/7",
+                "-6/7(-4+sqrt(2))",
+                "(-6/7)(-4+sqrt(2))",
+                "-(6(-4+sqrt(2)))/7",
+                "(-6)/7(-4+sqrt(2))",
+                "-(6/7)(-4+sqrt(2))",
+                "(-6(sqrt(2)-4))/7",
+                "-6(sqrt(2)-4)/7",
+                "-6/7(sqrt(2)-4)",
+                "(-6/7)(sqrt(2)-4)",
+                "-(6(sqrt(2)-4))/7",
+                "(-6)/7(sqrt(2)-4)",
+                "-(6/7)(sqrt(2)-4)"
+              ]
             }
           ],
           "supportHints": [
@@ -62042,7 +62666,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(-8-2sqrt(3))/13",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(2(-4-sqrt(3)))/13",
+                "2(-4-sqrt(3))/13",
+                "2/13(-4-sqrt(3))",
+                "(2/13)(-4-sqrt(3))",
+                "(2(-sqrt(3)-4))/13",
+                "2(-sqrt(3)-4)/13",
+                "2/13(-sqrt(3)-4)",
+                "(2/13)(-sqrt(3)-4)",
+                "(-2(4+sqrt(3)))/13",
+                "-2(4+sqrt(3))/13",
+                "-2/13(4+sqrt(3))",
+                "(-2/13)(4+sqrt(3))",
+                "-(2(4+sqrt(3)))/13",
+                "(-2)/13(4+sqrt(3))",
+                "-(2/13)(4+sqrt(3))",
+                "(-2(sqrt(3)+4))/13",
+                "-2(sqrt(3)+4)/13",
+                "-2/13(sqrt(3)+4)",
+                "(-2/13)(sqrt(3)+4)",
+                "-(2(sqrt(3)+4))/13",
+                "(-2)/13(sqrt(3)+4)",
+                "-(2/13)(sqrt(3)+4)"
+              ]
             }
           ],
           "supportHints": [
@@ -62074,7 +62722,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(-24-6sqrt(3))/13",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(6(-4-sqrt(3)))/13",
+                "6(-4-sqrt(3))/13",
+                "6/13(-4-sqrt(3))",
+                "(6/13)(-4-sqrt(3))",
+                "(6(-sqrt(3)-4))/13",
+                "6(-sqrt(3)-4)/13",
+                "6/13(-sqrt(3)-4)",
+                "(6/13)(-sqrt(3)-4)",
+                "(-6(4+sqrt(3)))/13",
+                "-6(4+sqrt(3))/13",
+                "-6/13(4+sqrt(3))",
+                "(-6/13)(4+sqrt(3))",
+                "-(6(4+sqrt(3)))/13",
+                "(-6)/13(4+sqrt(3))",
+                "-(6/13)(4+sqrt(3))",
+                "(-6(sqrt(3)+4))/13",
+                "-6(sqrt(3)+4)/13",
+                "-6/13(sqrt(3)+4)",
+                "(-6/13)(sqrt(3)+4)",
+                "-(6(sqrt(3)+4))/13",
+                "(-6)/13(sqrt(3)+4)",
+                "-(6/13)(sqrt(3)+4)"
+              ]
             }
           ],
           "supportHints": [
@@ -62106,7 +62778,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(-48-12sqrt(3))/13",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(12(-4-sqrt(3)))/13",
+                "12(-4-sqrt(3))/13",
+                "12/13(-4-sqrt(3))",
+                "(12/13)(-4-sqrt(3))",
+                "(12(-sqrt(3)-4))/13",
+                "12(-sqrt(3)-4)/13",
+                "12/13(-sqrt(3)-4)",
+                "(12/13)(-sqrt(3)-4)",
+                "(-12(4+sqrt(3)))/13",
+                "-12(4+sqrt(3))/13",
+                "-12/13(4+sqrt(3))",
+                "(-12/13)(4+sqrt(3))",
+                "-(12(4+sqrt(3)))/13",
+                "(-12)/13(4+sqrt(3))",
+                "-(12/13)(4+sqrt(3))",
+                "(-12(sqrt(3)+4))/13",
+                "-12(sqrt(3)+4)/13",
+                "-12/13(sqrt(3)+4)",
+                "(-12/13)(sqrt(3)+4)",
+                "-(12(sqrt(3)+4))/13",
+                "(-12)/13(sqrt(3)+4)",
+                "-(12/13)(sqrt(3)+4)"
+              ]
             }
           ],
           "supportHints": [
@@ -62138,7 +62834,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(-12-3sqrt(5))/11",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(3(-4-sqrt(5)))/11",
+                "3(-4-sqrt(5))/11",
+                "3/11(-4-sqrt(5))",
+                "(3/11)(-4-sqrt(5))",
+                "(3(-sqrt(5)-4))/11",
+                "3(-sqrt(5)-4)/11",
+                "3/11(-sqrt(5)-4)",
+                "(3/11)(-sqrt(5)-4)",
+                "(-3(4+sqrt(5)))/11",
+                "-3(4+sqrt(5))/11",
+                "-3/11(4+sqrt(5))",
+                "(-3/11)(4+sqrt(5))",
+                "-(3(4+sqrt(5)))/11",
+                "(-3)/11(4+sqrt(5))",
+                "-(3/11)(4+sqrt(5))",
+                "(-3(sqrt(5)+4))/11",
+                "-3(sqrt(5)+4)/11",
+                "-3/11(sqrt(5)+4)",
+                "(-3/11)(sqrt(5)+4)",
+                "-(3(sqrt(5)+4))/11",
+                "(-3)/11(sqrt(5)+4)",
+                "-(3/11)(sqrt(5)+4)"
+              ]
             }
           ],
           "supportHints": [
@@ -62170,7 +62890,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(-32-8sqrt(5))/11",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(8(-4-sqrt(5)))/11",
+                "8(-4-sqrt(5))/11",
+                "8/11(-4-sqrt(5))",
+                "(8/11)(-4-sqrt(5))",
+                "(8(-sqrt(5)-4))/11",
+                "8(-sqrt(5)-4)/11",
+                "8/11(-sqrt(5)-4)",
+                "(8/11)(-sqrt(5)-4)",
+                "(-8(4+sqrt(5)))/11",
+                "-8(4+sqrt(5))/11",
+                "-8/11(4+sqrt(5))",
+                "(-8/11)(4+sqrt(5))",
+                "-(8(4+sqrt(5)))/11",
+                "(-8)/11(4+sqrt(5))",
+                "-(8/11)(4+sqrt(5))",
+                "(-8(sqrt(5)+4))/11",
+                "-8(sqrt(5)+4)/11",
+                "-8/11(sqrt(5)+4)",
+                "(-8/11)(sqrt(5)+4)",
+                "-(8(sqrt(5)+4))/11",
+                "(-8)/11(sqrt(5)+4)",
+                "-(8/11)(sqrt(5)+4)"
+              ]
             }
           ],
           "supportHints": [
@@ -62202,7 +62946,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(-4-sqrt(6))/10",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "((-4-sqrt(6)))/10",
+                "(-4-sqrt(6))/10",
+                "1/10(-4-sqrt(6))",
+                "(1/10)(-4-sqrt(6))",
+                "((-sqrt(6)-4))/10",
+                "(-sqrt(6)-4)/10",
+                "1/10(-sqrt(6)-4)",
+                "(1/10)(-sqrt(6)-4)",
+                "(-(4+sqrt(6)))/10",
+                "-(4+sqrt(6))/10",
+                "-1/10(4+sqrt(6))",
+                "(-1/10)(4+sqrt(6))",
+                "-((4+sqrt(6)))/10",
+                "(-1)/10(4+sqrt(6))",
+                "-(1/10)(4+sqrt(6))",
+                "(-(sqrt(6)+4))/10",
+                "-(sqrt(6)+4)/10",
+                "-1/10(sqrt(6)+4)",
+                "(-1/10)(sqrt(6)+4)",
+                "-((sqrt(6)+4))/10",
+                "(-1)/10(sqrt(6)+4)",
+                "-(1/10)(sqrt(6)+4)"
+              ]
             }
           ],
           "supportHints": [
@@ -62234,7 +63002,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(8-2sqrt(6))/5",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(2(4-sqrt(6)))/5",
+                "2(4-sqrt(6))/5",
+                "2/5(4-sqrt(6))",
+                "(2/5)(4-sqrt(6))",
+                "(2(-sqrt(6)+4))/5",
+                "2(-sqrt(6)+4)/5",
+                "2/5(-sqrt(6)+4)",
+                "(2/5)(-sqrt(6)+4)",
+                "(-2(-4+sqrt(6)))/5",
+                "-2(-4+sqrt(6))/5",
+                "-2/5(-4+sqrt(6))",
+                "(-2/5)(-4+sqrt(6))",
+                "-(2(-4+sqrt(6)))/5",
+                "(-2)/5(-4+sqrt(6))",
+                "-(2/5)(-4+sqrt(6))",
+                "(-2(sqrt(6)-4))/5",
+                "-2(sqrt(6)-4)/5",
+                "-2/5(sqrt(6)-4)",
+                "(-2/5)(sqrt(6)-4)",
+                "-(2(sqrt(6)-4))/5",
+                "(-2)/5(sqrt(6)-4)",
+                "-(2/5)(sqrt(6)-4)"
+              ]
             }
           ],
           "supportHints": [
@@ -62266,7 +63058,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(36-9sqrt(6))/10",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(9(4-sqrt(6)))/10",
+                "9(4-sqrt(6))/10",
+                "9/10(4-sqrt(6))",
+                "(9/10)(4-sqrt(6))",
+                "(9(-sqrt(6)+4))/10",
+                "9(-sqrt(6)+4)/10",
+                "9/10(-sqrt(6)+4)",
+                "(9/10)(-sqrt(6)+4)",
+                "(-9(-4+sqrt(6)))/10",
+                "-9(-4+sqrt(6))/10",
+                "-9/10(-4+sqrt(6))",
+                "(-9/10)(-4+sqrt(6))",
+                "-(9(-4+sqrt(6)))/10",
+                "(-9)/10(-4+sqrt(6))",
+                "-(9/10)(-4+sqrt(6))",
+                "(-9(sqrt(6)-4))/10",
+                "-9(sqrt(6)-4)/10",
+                "-9/10(sqrt(6)-4)",
+                "(-9/10)(sqrt(6)-4)",
+                "-(9(sqrt(6)-4))/10",
+                "(-9)/10(sqrt(6)-4)",
+                "-(9/10)(sqrt(6)-4)"
+              ]
             }
           ],
           "supportHints": [
@@ -62298,7 +63114,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(8-2sqrt(7))/9",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(2(4-sqrt(7)))/9",
+                "2(4-sqrt(7))/9",
+                "2/9(4-sqrt(7))",
+                "(2/9)(4-sqrt(7))",
+                "(2(-sqrt(7)+4))/9",
+                "2(-sqrt(7)+4)/9",
+                "2/9(-sqrt(7)+4)",
+                "(2/9)(-sqrt(7)+4)",
+                "(-2(-4+sqrt(7)))/9",
+                "-2(-4+sqrt(7))/9",
+                "-2/9(-4+sqrt(7))",
+                "(-2/9)(-4+sqrt(7))",
+                "-(2(-4+sqrt(7)))/9",
+                "(-2)/9(-4+sqrt(7))",
+                "-(2/9)(-4+sqrt(7))",
+                "(-2(sqrt(7)-4))/9",
+                "-2(sqrt(7)-4)/9",
+                "-2/9(sqrt(7)-4)",
+                "(-2/9)(sqrt(7)-4)",
+                "-(2(sqrt(7)-4))/9",
+                "(-2)/9(sqrt(7)-4)",
+                "-(2/9)(sqrt(7)-4)"
+              ]
             }
           ],
           "supportHints": [
@@ -62330,7 +63170,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(8-2sqrt(7))/3",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(2(4-sqrt(7)))/3",
+                "2(4-sqrt(7))/3",
+                "2/3(4-sqrt(7))",
+                "(2/3)(4-sqrt(7))",
+                "(2(-sqrt(7)+4))/3",
+                "2(-sqrt(7)+4)/3",
+                "2/3(-sqrt(7)+4)",
+                "(2/3)(-sqrt(7)+4)",
+                "(-2(-4+sqrt(7)))/3",
+                "-2(-4+sqrt(7))/3",
+                "-2/3(-4+sqrt(7))",
+                "(-2/3)(-4+sqrt(7))",
+                "-(2(-4+sqrt(7)))/3",
+                "(-2)/3(-4+sqrt(7))",
+                "-(2/3)(-4+sqrt(7))",
+                "(-2(sqrt(7)-4))/3",
+                "-2(sqrt(7)-4)/3",
+                "-2/3(sqrt(7)-4)",
+                "(-2/3)(sqrt(7)-4)",
+                "-(2(sqrt(7)-4))/3",
+                "(-2)/3(sqrt(7)-4)",
+                "-(2/3)(sqrt(7)-4)"
+              ]
             }
           ],
           "supportHints": [
@@ -62362,7 +63226,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(16-4sqrt(7))/3",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(4(4-sqrt(7)))/3",
+                "4(4-sqrt(7))/3",
+                "4/3(4-sqrt(7))",
+                "(4/3)(4-sqrt(7))",
+                "(4(-sqrt(7)+4))/3",
+                "4(-sqrt(7)+4)/3",
+                "4/3(-sqrt(7)+4)",
+                "(4/3)(-sqrt(7)+4)",
+                "(-4(-4+sqrt(7)))/3",
+                "-4(-4+sqrt(7))/3",
+                "-4/3(-4+sqrt(7))",
+                "(-4/3)(-4+sqrt(7))",
+                "-(4(-4+sqrt(7)))/3",
+                "(-4)/3(-4+sqrt(7))",
+                "-(4/3)(-4+sqrt(7))",
+                "(-4(sqrt(7)-4))/3",
+                "-4(sqrt(7)-4)/3",
+                "-4/3(sqrt(7)-4)",
+                "(-4/3)(sqrt(7)-4)",
+                "-(4(sqrt(7)-4))/3",
+                "(-4)/3(sqrt(7)-4)",
+                "-(4/3)(sqrt(7)-4)"
+              ]
             }
           ],
           "supportHints": [
@@ -62490,7 +63378,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(-12-3sqrt(11))/5",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(3(-4-sqrt(11)))/5",
+                "3(-4-sqrt(11))/5",
+                "3/5(-4-sqrt(11))",
+                "(3/5)(-4-sqrt(11))",
+                "(3(-sqrt(11)-4))/5",
+                "3(-sqrt(11)-4)/5",
+                "3/5(-sqrt(11)-4)",
+                "(3/5)(-sqrt(11)-4)",
+                "(-3(4+sqrt(11)))/5",
+                "-3(4+sqrt(11))/5",
+                "-3/5(4+sqrt(11))",
+                "(-3/5)(4+sqrt(11))",
+                "-(3(4+sqrt(11)))/5",
+                "(-3)/5(4+sqrt(11))",
+                "-(3/5)(4+sqrt(11))",
+                "(-3(sqrt(11)+4))/5",
+                "-3(sqrt(11)+4)/5",
+                "-3/5(sqrt(11)+4)",
+                "(-3/5)(sqrt(11)+4)",
+                "-(3(sqrt(11)+4))/5",
+                "(-3)/5(sqrt(11)+4)",
+                "-(3/5)(sqrt(11)+4)"
+              ]
             }
           ],
           "supportHints": [
@@ -62522,7 +63434,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(-32-8sqrt(11))/5",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(8(-4-sqrt(11)))/5",
+                "8(-4-sqrt(11))/5",
+                "8/5(-4-sqrt(11))",
+                "(8/5)(-4-sqrt(11))",
+                "(8(-sqrt(11)-4))/5",
+                "8(-sqrt(11)-4)/5",
+                "8/5(-sqrt(11)-4)",
+                "(8/5)(-sqrt(11)-4)",
+                "(-8(4+sqrt(11)))/5",
+                "-8(4+sqrt(11))/5",
+                "-8/5(4+sqrt(11))",
+                "(-8/5)(4+sqrt(11))",
+                "-(8(4+sqrt(11)))/5",
+                "(-8)/5(4+sqrt(11))",
+                "-(8/5)(4+sqrt(11))",
+                "(-8(sqrt(11)+4))/5",
+                "-8(sqrt(11)+4)/5",
+                "-8/5(sqrt(11)+4)",
+                "(-8/5)(sqrt(11)+4)",
+                "-(8(sqrt(11)+4))/5",
+                "(-8)/5(sqrt(11)+4)",
+                "-(8/5)(sqrt(11)+4)"
+              ]
             }
           ],
           "supportHints": [
@@ -62554,7 +63490,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(-5-sqrt(2))/23",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "((-5-sqrt(2)))/23",
+                "(-5-sqrt(2))/23",
+                "1/23(-5-sqrt(2))",
+                "(1/23)(-5-sqrt(2))",
+                "((-sqrt(2)-5))/23",
+                "(-sqrt(2)-5)/23",
+                "1/23(-sqrt(2)-5)",
+                "(1/23)(-sqrt(2)-5)",
+                "(-(5+sqrt(2)))/23",
+                "-(5+sqrt(2))/23",
+                "-1/23(5+sqrt(2))",
+                "(-1/23)(5+sqrt(2))",
+                "-((5+sqrt(2)))/23",
+                "(-1)/23(5+sqrt(2))",
+                "-(1/23)(5+sqrt(2))",
+                "(-(sqrt(2)+5))/23",
+                "-(sqrt(2)+5)/23",
+                "-1/23(sqrt(2)+5)",
+                "(-1/23)(sqrt(2)+5)",
+                "-((sqrt(2)+5))/23",
+                "(-1)/23(sqrt(2)+5)",
+                "-(1/23)(sqrt(2)+5)"
+              ]
             }
           ],
           "supportHints": [
@@ -62586,7 +63546,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(-20-4sqrt(2))/23",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(4(-5-sqrt(2)))/23",
+                "4(-5-sqrt(2))/23",
+                "4/23(-5-sqrt(2))",
+                "(4/23)(-5-sqrt(2))",
+                "(4(-sqrt(2)-5))/23",
+                "4(-sqrt(2)-5)/23",
+                "4/23(-sqrt(2)-5)",
+                "(4/23)(-sqrt(2)-5)",
+                "(-4(5+sqrt(2)))/23",
+                "-4(5+sqrt(2))/23",
+                "-4/23(5+sqrt(2))",
+                "(-4/23)(5+sqrt(2))",
+                "-(4(5+sqrt(2)))/23",
+                "(-4)/23(5+sqrt(2))",
+                "-(4/23)(5+sqrt(2))",
+                "(-4(sqrt(2)+5))/23",
+                "-4(sqrt(2)+5)/23",
+                "-4/23(sqrt(2)+5)",
+                "(-4/23)(sqrt(2)+5)",
+                "-(4(sqrt(2)+5))/23",
+                "(-4)/23(sqrt(2)+5)",
+                "-(4/23)(sqrt(2)+5)"
+              ]
             }
           ],
           "supportHints": [
@@ -62618,7 +63602,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(45-9sqrt(2))/23",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(9(5-sqrt(2)))/23",
+                "9(5-sqrt(2))/23",
+                "9/23(5-sqrt(2))",
+                "(9/23)(5-sqrt(2))",
+                "(9(-sqrt(2)+5))/23",
+                "9(-sqrt(2)+5)/23",
+                "9/23(-sqrt(2)+5)",
+                "(9/23)(-sqrt(2)+5)",
+                "(-9(-5+sqrt(2)))/23",
+                "-9(-5+sqrt(2))/23",
+                "-9/23(-5+sqrt(2))",
+                "(-9/23)(-5+sqrt(2))",
+                "-(9(-5+sqrt(2)))/23",
+                "(-9)/23(-5+sqrt(2))",
+                "-(9/23)(-5+sqrt(2))",
+                "(-9(sqrt(2)-5))/23",
+                "-9(sqrt(2)-5)/23",
+                "-9/23(sqrt(2)-5)",
+                "(-9/23)(sqrt(2)-5)",
+                "-(9(sqrt(2)-5))/23",
+                "(-9)/23(sqrt(2)-5)",
+                "-(9/23)(sqrt(2)-5)"
+              ]
             }
           ],
           "supportHints": [
@@ -62682,7 +63690,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(15-3sqrt(3))/11",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(3(5-sqrt(3)))/11",
+                "3(5-sqrt(3))/11",
+                "3/11(5-sqrt(3))",
+                "(3/11)(5-sqrt(3))",
+                "(3(-sqrt(3)+5))/11",
+                "3(-sqrt(3)+5)/11",
+                "3/11(-sqrt(3)+5)",
+                "(3/11)(-sqrt(3)+5)",
+                "(-3(-5+sqrt(3)))/11",
+                "-3(-5+sqrt(3))/11",
+                "-3/11(-5+sqrt(3))",
+                "(-3/11)(-5+sqrt(3))",
+                "-(3(-5+sqrt(3)))/11",
+                "(-3)/11(-5+sqrt(3))",
+                "-(3/11)(-5+sqrt(3))",
+                "(-3(sqrt(3)-5))/11",
+                "-3(sqrt(3)-5)/11",
+                "-3/11(sqrt(3)-5)",
+                "(-3/11)(sqrt(3)-5)",
+                "-(3(sqrt(3)-5))/11",
+                "(-3)/11(sqrt(3)-5)",
+                "-(3/11)(sqrt(3)-5)"
+              ]
             }
           ],
           "supportHints": [
@@ -62714,7 +63746,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(30-6sqrt(3))/11",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(6(5-sqrt(3)))/11",
+                "6(5-sqrt(3))/11",
+                "6/11(5-sqrt(3))",
+                "(6/11)(5-sqrt(3))",
+                "(6(-sqrt(3)+5))/11",
+                "6(-sqrt(3)+5)/11",
+                "6/11(-sqrt(3)+5)",
+                "(6/11)(-sqrt(3)+5)",
+                "(-6(-5+sqrt(3)))/11",
+                "-6(-5+sqrt(3))/11",
+                "-6/11(-5+sqrt(3))",
+                "(-6/11)(-5+sqrt(3))",
+                "-(6(-5+sqrt(3)))/11",
+                "(-6)/11(-5+sqrt(3))",
+                "-(6/11)(-5+sqrt(3))",
+                "(-6(sqrt(3)-5))/11",
+                "-6(sqrt(3)-5)/11",
+                "-6/11(sqrt(3)-5)",
+                "(-6/11)(sqrt(3)-5)",
+                "-(6(sqrt(3)-5))/11",
+                "(-6)/11(sqrt(3)-5)",
+                "-(6/11)(sqrt(3)-5)"
+              ]
             }
           ],
           "supportHints": [
@@ -62746,7 +63802,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(15-3sqrt(5))/20",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(3(5-sqrt(5)))/20",
+                "3(5-sqrt(5))/20",
+                "3/20(5-sqrt(5))",
+                "(3/20)(5-sqrt(5))",
+                "(3(-sqrt(5)+5))/20",
+                "3(-sqrt(5)+5)/20",
+                "3/20(-sqrt(5)+5)",
+                "(3/20)(-sqrt(5)+5)",
+                "(-3(-5+sqrt(5)))/20",
+                "-3(-5+sqrt(5))/20",
+                "-3/20(-5+sqrt(5))",
+                "(-3/20)(-5+sqrt(5))",
+                "-(3(-5+sqrt(5)))/20",
+                "(-3)/20(-5+sqrt(5))",
+                "-(3/20)(-5+sqrt(5))",
+                "(-3(sqrt(5)-5))/20",
+                "-3(sqrt(5)-5)/20",
+                "-3/20(sqrt(5)-5)",
+                "(-3/20)(sqrt(5)-5)",
+                "-(3(sqrt(5)-5))/20",
+                "(-3)/20(sqrt(5)-5)",
+                "-(3/20)(sqrt(5)-5)"
+              ]
             }
           ],
           "supportHints": [
@@ -62778,7 +63858,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(10-2sqrt(5))/5",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(2(5-sqrt(5)))/5",
+                "2(5-sqrt(5))/5",
+                "2/5(5-sqrt(5))",
+                "(2/5)(5-sqrt(5))",
+                "(2(-sqrt(5)+5))/5",
+                "2(-sqrt(5)+5)/5",
+                "2/5(-sqrt(5)+5)",
+                "(2/5)(-sqrt(5)+5)",
+                "(-2(-5+sqrt(5)))/5",
+                "-2(-5+sqrt(5))/5",
+                "-2/5(-5+sqrt(5))",
+                "(-2/5)(-5+sqrt(5))",
+                "-(2(-5+sqrt(5)))/5",
+                "(-2)/5(-5+sqrt(5))",
+                "-(2/5)(-5+sqrt(5))",
+                "(-2(sqrt(5)-5))/5",
+                "-2(sqrt(5)-5)/5",
+                "-2/5(sqrt(5)-5)",
+                "(-2/5)(sqrt(5)-5)",
+                "-(2(sqrt(5)-5))/5",
+                "(-2)/5(sqrt(5)-5)",
+                "-(2/5)(sqrt(5)-5)"
+              ]
             }
           ],
           "supportHints": [
@@ -62810,7 +63914,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(-15-3sqrt(5))/5",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(3(-5-sqrt(5)))/5",
+                "3(-5-sqrt(5))/5",
+                "3/5(-5-sqrt(5))",
+                "(3/5)(-5-sqrt(5))",
+                "(3(-sqrt(5)-5))/5",
+                "3(-sqrt(5)-5)/5",
+                "3/5(-sqrt(5)-5)",
+                "(3/5)(-sqrt(5)-5)",
+                "(-3(5+sqrt(5)))/5",
+                "-3(5+sqrt(5))/5",
+                "-3/5(5+sqrt(5))",
+                "(-3/5)(5+sqrt(5))",
+                "-(3(5+sqrt(5)))/5",
+                "(-3)/5(5+sqrt(5))",
+                "-(3/5)(5+sqrt(5))",
+                "(-3(sqrt(5)+5))/5",
+                "-3(sqrt(5)+5)/5",
+                "-3/5(sqrt(5)+5)",
+                "(-3/5)(sqrt(5)+5)",
+                "-(3(sqrt(5)+5))/5",
+                "(-3)/5(sqrt(5)+5)",
+                "-(3/5)(sqrt(5)+5)"
+              ]
             }
           ],
           "supportHints": [
@@ -62842,7 +63970,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(-15-3sqrt(6))/19",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(3(-5-sqrt(6)))/19",
+                "3(-5-sqrt(6))/19",
+                "3/19(-5-sqrt(6))",
+                "(3/19)(-5-sqrt(6))",
+                "(3(-sqrt(6)-5))/19",
+                "3(-sqrt(6)-5)/19",
+                "3/19(-sqrt(6)-5)",
+                "(3/19)(-sqrt(6)-5)",
+                "(-3(5+sqrt(6)))/19",
+                "-3(5+sqrt(6))/19",
+                "-3/19(5+sqrt(6))",
+                "(-3/19)(5+sqrt(6))",
+                "-(3(5+sqrt(6)))/19",
+                "(-3)/19(5+sqrt(6))",
+                "-(3/19)(5+sqrt(6))",
+                "(-3(sqrt(6)+5))/19",
+                "-3(sqrt(6)+5)/19",
+                "-3/19(sqrt(6)+5)",
+                "(-3/19)(sqrt(6)+5)",
+                "-(3(sqrt(6)+5))/19",
+                "(-3)/19(sqrt(6)+5)",
+                "-(3/19)(sqrt(6)+5)"
+              ]
             }
           ],
           "supportHints": [
@@ -62874,7 +64026,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(-40-8sqrt(6))/19",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(8(-5-sqrt(6)))/19",
+                "8(-5-sqrt(6))/19",
+                "8/19(-5-sqrt(6))",
+                "(8/19)(-5-sqrt(6))",
+                "(8(-sqrt(6)-5))/19",
+                "8(-sqrt(6)-5)/19",
+                "8/19(-sqrt(6)-5)",
+                "(8/19)(-sqrt(6)-5)",
+                "(-8(5+sqrt(6)))/19",
+                "-8(5+sqrt(6))/19",
+                "-8/19(5+sqrt(6))",
+                "(-8/19)(5+sqrt(6))",
+                "-(8(5+sqrt(6)))/19",
+                "(-8)/19(5+sqrt(6))",
+                "-(8/19)(5+sqrt(6))",
+                "(-8(sqrt(6)+5))/19",
+                "-8(sqrt(6)+5)/19",
+                "-8/19(sqrt(6)+5)",
+                "(-8/19)(sqrt(6)+5)",
+                "-(8(sqrt(6)+5))/19",
+                "(-8)/19(sqrt(6)+5)",
+                "-(8/19)(sqrt(6)+5)"
+              ]
             }
           ],
           "supportHints": [
@@ -62906,7 +64082,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(-5-sqrt(7))/18",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "((-5-sqrt(7)))/18",
+                "(-5-sqrt(7))/18",
+                "1/18(-5-sqrt(7))",
+                "(1/18)(-5-sqrt(7))",
+                "((-sqrt(7)-5))/18",
+                "(-sqrt(7)-5)/18",
+                "1/18(-sqrt(7)-5)",
+                "(1/18)(-sqrt(7)-5)",
+                "(-(5+sqrt(7)))/18",
+                "-(5+sqrt(7))/18",
+                "-1/18(5+sqrt(7))",
+                "(-1/18)(5+sqrt(7))",
+                "-((5+sqrt(7)))/18",
+                "(-1)/18(5+sqrt(7))",
+                "-(1/18)(5+sqrt(7))",
+                "(-(sqrt(7)+5))/18",
+                "-(sqrt(7)+5)/18",
+                "-1/18(sqrt(7)+5)",
+                "(-1/18)(sqrt(7)+5)",
+                "-((sqrt(7)+5))/18",
+                "(-1)/18(sqrt(7)+5)",
+                "-(1/18)(sqrt(7)+5)"
+              ]
             }
           ],
           "supportHints": [
@@ -62938,7 +64138,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(-10-2sqrt(7))/9",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(2(-5-sqrt(7)))/9",
+                "2(-5-sqrt(7))/9",
+                "2/9(-5-sqrt(7))",
+                "(2/9)(-5-sqrt(7))",
+                "(2(-sqrt(7)-5))/9",
+                "2(-sqrt(7)-5)/9",
+                "2/9(-sqrt(7)-5)",
+                "(2/9)(-sqrt(7)-5)",
+                "(-2(5+sqrt(7)))/9",
+                "-2(5+sqrt(7))/9",
+                "-2/9(5+sqrt(7))",
+                "(-2/9)(5+sqrt(7))",
+                "-(2(5+sqrt(7)))/9",
+                "(-2)/9(5+sqrt(7))",
+                "-(2/9)(5+sqrt(7))",
+                "(-2(sqrt(7)+5))/9",
+                "-2(sqrt(7)+5)/9",
+                "-2/9(sqrt(7)+5)",
+                "(-2/9)(sqrt(7)+5)",
+                "-(2(sqrt(7)+5))/9",
+                "(-2)/9(sqrt(7)+5)",
+                "-(2/9)(sqrt(7)+5)"
+              ]
             }
           ],
           "supportHints": [
@@ -62970,7 +64194,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(-5-sqrt(7))/2",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "((-5-sqrt(7)))/2",
+                "(-5-sqrt(7))/2",
+                "1/2(-5-sqrt(7))",
+                "(1/2)(-5-sqrt(7))",
+                "((-sqrt(7)-5))/2",
+                "(-sqrt(7)-5)/2",
+                "1/2(-sqrt(7)-5)",
+                "(1/2)(-sqrt(7)-5)",
+                "(-(5+sqrt(7)))/2",
+                "-(5+sqrt(7))/2",
+                "-1/2(5+sqrt(7))",
+                "(-1/2)(5+sqrt(7))",
+                "-((5+sqrt(7)))/2",
+                "(-1)/2(5+sqrt(7))",
+                "-(1/2)(5+sqrt(7))",
+                "(-(sqrt(7)+5))/2",
+                "-(sqrt(7)+5)/2",
+                "-1/2(sqrt(7)+5)",
+                "(-1/2)(sqrt(7)+5)",
+                "-((sqrt(7)+5))/2",
+                "(-1)/2(sqrt(7)+5)",
+                "-(1/2)(sqrt(7)+5)"
+              ]
             }
           ],
           "supportHints": [
@@ -63002,7 +64250,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(10-2sqrt(10))/15",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(2(5-sqrt(10)))/15",
+                "2(5-sqrt(10))/15",
+                "2/15(5-sqrt(10))",
+                "(2/15)(5-sqrt(10))",
+                "(2(-sqrt(10)+5))/15",
+                "2(-sqrt(10)+5)/15",
+                "2/15(-sqrt(10)+5)",
+                "(2/15)(-sqrt(10)+5)",
+                "(-2(-5+sqrt(10)))/15",
+                "-2(-5+sqrt(10))/15",
+                "-2/15(-5+sqrt(10))",
+                "(-2/15)(-5+sqrt(10))",
+                "-(2(-5+sqrt(10)))/15",
+                "(-2)/15(-5+sqrt(10))",
+                "-(2/15)(-5+sqrt(10))",
+                "(-2(sqrt(10)-5))/15",
+                "-2(sqrt(10)-5)/15",
+                "-2/15(sqrt(10)-5)",
+                "(-2/15)(sqrt(10)-5)",
+                "-(2(sqrt(10)-5))/15",
+                "(-2)/15(sqrt(10)-5)",
+                "-(2/15)(sqrt(10)-5)"
+              ]
             }
           ],
           "supportHints": [
@@ -63034,7 +64306,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(10-2sqrt(10))/5",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(2(5-sqrt(10)))/5",
+                "2(5-sqrt(10))/5",
+                "2/5(5-sqrt(10))",
+                "(2/5)(5-sqrt(10))",
+                "(2(-sqrt(10)+5))/5",
+                "2(-sqrt(10)+5)/5",
+                "2/5(-sqrt(10)+5)",
+                "(2/5)(-sqrt(10)+5)",
+                "(-2(-5+sqrt(10)))/5",
+                "-2(-5+sqrt(10))/5",
+                "-2/5(-5+sqrt(10))",
+                "(-2/5)(-5+sqrt(10))",
+                "-(2(-5+sqrt(10)))/5",
+                "(-2)/5(-5+sqrt(10))",
+                "-(2/5)(-5+sqrt(10))",
+                "(-2(sqrt(10)-5))/5",
+                "-2(sqrt(10)-5)/5",
+                "-2/5(sqrt(10)-5)",
+                "(-2/5)(sqrt(10)-5)",
+                "-(2(sqrt(10)-5))/5",
+                "(-2)/5(sqrt(10)-5)",
+                "-(2/5)(sqrt(10)-5)"
+              ]
             }
           ],
           "supportHints": [
@@ -63066,7 +64362,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(20-4sqrt(10))/5",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(4(5-sqrt(10)))/5",
+                "4(5-sqrt(10))/5",
+                "4/5(5-sqrt(10))",
+                "(4/5)(5-sqrt(10))",
+                "(4(-sqrt(10)+5))/5",
+                "4(-sqrt(10)+5)/5",
+                "4/5(-sqrt(10)+5)",
+                "(4/5)(-sqrt(10)+5)",
+                "(-4(-5+sqrt(10)))/5",
+                "-4(-5+sqrt(10))/5",
+                "-4/5(-5+sqrt(10))",
+                "(-4/5)(-5+sqrt(10))",
+                "-(4(-5+sqrt(10)))/5",
+                "(-4)/5(-5+sqrt(10))",
+                "-(4/5)(-5+sqrt(10))",
+                "(-4(sqrt(10)-5))/5",
+                "-4(sqrt(10)-5)/5",
+                "-4/5(sqrt(10)-5)",
+                "(-4/5)(sqrt(10)-5)",
+                "-(4(sqrt(10)-5))/5",
+                "(-4)/5(sqrt(10)-5)",
+                "-(4/5)(sqrt(10)-5)"
+              ]
             }
           ],
           "supportHints": [
@@ -63098,7 +64418,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(15-3sqrt(11))/14",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(3(5-sqrt(11)))/14",
+                "3(5-sqrt(11))/14",
+                "3/14(5-sqrt(11))",
+                "(3/14)(5-sqrt(11))",
+                "(3(-sqrt(11)+5))/14",
+                "3(-sqrt(11)+5)/14",
+                "3/14(-sqrt(11)+5)",
+                "(3/14)(-sqrt(11)+5)",
+                "(-3(-5+sqrt(11)))/14",
+                "-3(-5+sqrt(11))/14",
+                "-3/14(-5+sqrt(11))",
+                "(-3/14)(-5+sqrt(11))",
+                "-(3(-5+sqrt(11)))/14",
+                "(-3)/14(-5+sqrt(11))",
+                "-(3/14)(-5+sqrt(11))",
+                "(-3(sqrt(11)-5))/14",
+                "-3(sqrt(11)-5)/14",
+                "-3/14(sqrt(11)-5)",
+                "(-3/14)(sqrt(11)-5)",
+                "-(3(sqrt(11)-5))/14",
+                "(-3)/14(sqrt(11)-5)",
+                "-(3/14)(sqrt(11)-5)"
+              ]
             }
           ],
           "supportHints": [
@@ -63130,7 +64474,31 @@
               "label": "Simplest form",
               "inputProfile": "expression",
               "expected": "(20-4sqrt(11))/7",
-              "equivalence": "simplestRadicalForm"
+              "equivalence": "simplestRadicalForm",
+              "accepted": [
+                "(4(5-sqrt(11)))/7",
+                "4(5-sqrt(11))/7",
+                "4/7(5-sqrt(11))",
+                "(4/7)(5-sqrt(11))",
+                "(4(-sqrt(11)+5))/7",
+                "4(-sqrt(11)+5)/7",
+                "4/7(-sqrt(11)+5)",
+                "(4/7)(-sqrt(11)+5)",
+                "(-4(-5+sqrt(11)))/7",
+                "-4(-5+sqrt(11))/7",
+                "-4/7(-5+sqrt(11))",
+                "(-4/7)(-5+sqrt(11))",
+                "-(4(-5+sqrt(11)))/7",
+                "(-4)/7(-5+sqrt(11))",
+                "-(4/7)(-5+sqrt(11))",
+                "(-4(sqrt(11)-5))/7",
+                "-4(sqrt(11)-5)/7",
+                "-4/7(sqrt(11)-5)",
+                "(-4/7)(sqrt(11)-5)",
+                "-(4(sqrt(11)-5))/7",
+                "(-4)/7(sqrt(11)-5)",
+                "-(4/7)(sqrt(11)-5)"
+              ]
             }
           ],
           "supportHints": [

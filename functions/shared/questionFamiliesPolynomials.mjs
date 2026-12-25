@@ -112,7 +112,7 @@ const descending = (letter, coefficients) => coefficients.map((coefficient, inde
  * reader, so a recognized question is one whose polynomials are simplified.
  * ------------------------------------------------------------------------- */
 
-// A label is plain Unicode ("(3x²)(−4x⁵)"); the reader takes ASCII powers.
+// A label is plain Unicode ("(−3m³)(−4m²)"); the reader takes ASCII powers.
 const asciiPowers = (text) => String(text ?? '').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (digits) => `^${digits.split('').map((digit) => SUPERSCRIPTS.indexOf(digit)).join('')}`);
 
 /** One simplified term: { coefficient, powers }, or null. */
@@ -145,7 +145,7 @@ const onlyLetter = (terms) => {
   return letters.length === 1 ? letters[0] : null;
 };
 
-// "Multiply (3x²)(−4x⁵)" → ['3x²', '−4x⁵'].
+// "Multiply (−3m³)(−4m²)" → ['−3m³', '−4m²'].
 const productLabelParts = (label) => {
   const match = /^Multiply \(([^()]+)\)\(([^()]+)\)$/.exec(clean(label));
   return match ? [match[1], match[2]] : null;
@@ -360,7 +360,7 @@ export const oppositeAndLikeTermsFamily = defineQuestionFamily({
     if (clean(question?.type) !== 'multiAnswer') return null;
     const fields = list(question?.answerFields);
     if (fields.length !== 2) return null;
-    // "The opposite: −(a³ − 3a + 2)" and "Combine like terms: 4a² + 3a − a² − 5a"
+    // "The opposite: −(4x³ + 2x − 9)" and "Combine like terms: 5x² + 9x − 4x² − 7x"
     const opposite = /^The opposite: [−-]\(([^()]+)\)$/.exec(clean(fields[0]?.label));
     const combine = /^Combine like terms: ([^()=]+)$/.exec(clean(fields[1]?.label));
     if (!opposite || !combine) return null;
@@ -813,7 +813,7 @@ export const profitModelFamily = defineQuestionFamily({
     const profit = fields.find((field) => /^The profit P\(x\) in simplest form$/i.test(clean(field?.label)));
     const value = fields.find((field) => /^The profit, in dollars, when \d+ .+ are sold$/i.test(clean(field?.label)));
     if (fields.length !== 3 || !setup || !profit || !value) return null;
-    // "12x − (0.002x² + 4x + 350)"
+    // "15x − (0.004x² + 7x + 300)"
     const match = /^(\d+)x [−-] \((0\.00[1-9])x² \+ (\d+)x \+ (\d+)\)$/.exec(clean(setup.answer));
     const sold = /when (\d+) (.+) are sold$/i.exec(clean(value.label));
     if (!match || !sold) return null;

@@ -36,6 +36,18 @@ const relationSymbol = (relation) => RELATION_SYMBOLS[relation] || relation;
 
 const actionStyle = { marginTop:16, padding:'11px 18px', border:0, borderRadius:9, background:'#1a73e8', color:'#fff', fontWeight:800, cursor:'pointer', minHeight:44 };
 
+/*
+ * "Nothing works" is an answer the student gives, not a chart left alone: an
+ * empty chart cannot be submitted, so this choice says it. It travels only
+ * when chosen, and the shared grader marks it as the empty selection.
+ */
+const nothingQualifiesWork = ({ selected, noneSelected }) => (noneSelected && !selected.length ? { selected, noneSelected: true } : { selected });
+const NoneChoice = ({ chosen, onToggle, children }) => (
+  <button type="button" aria-pressed={chosen} onClick={onToggle} style={{ display:'block', width:'100%', marginTop:8, padding:13, minHeight:44, borderRadius:10, border:chosen ? '2px solid #1a73e8' : '1px solid var(--mm-tint-border)', background:chosen ? 'var(--mm-primary-subtle)' : 'var(--mm-surface)', color:'var(--mm-text)', fontWeight:800, textAlign:'left', cursor:'pointer' }}>
+    {children} <span style={{ float:'right', color:'var(--mm-text-muted)', fontSize:'calc(13 * var(--mm-px))' }}>{chosen ? 'selected' : 'tap or press Enter to select'}</span>
+  </button>
+);
+
 export default function SignSolutionAnalyzer({ questionData = {}, onAction }) {
   const mode = questionData.mode || (questionData.denominatorFactors?.length ? 'rational' : 'polynomial');
   const { feedback, submit } = useToolSubmission(onAction);
@@ -56,15 +68,16 @@ function SignChart({ questionData, feedback, submit, mode, onAction }) {
   const [selected, setSelected] = usePersistentToolState('selected', [], {
     normalize: draftNormalizer(s.list(s.number({ integer: true, min: 0, max: analysis.intervals.length - 1 }))),
   });
-  const toggle = (index) => setSelected((old) => old.includes(index) ? old.filter((value) => value !== index) : [...old, index]);
+  const [noneSelected, setNoneSelected] = usePersistentToolState('noneSelected', false);
+  const toggle = (index) => { setNoneSelected(false); setSelected((old) => old.includes(index) ? old.filter((value) => value !== index) : [...old, index]); };
   // Universal Undo over the chosen intervals (TOOL-2, useFieldUndoHistory.js).
-  useFieldUndoHistory({ questionData, fields: { selected: [selected, setSelected] } });
+  useFieldUndoHistory({ questionData, fields: { selected: [selected, setSelected], noneSelected: [noneSelected, setNoneSelected] } });
 
   // The verdict comes from the shared grader the server runs; this chart only
   // shows it. The same work is reported live so a deadline can finalize it.
   // Any mode but 'rational' is the polynomial chart (denominators ignored).
   const chartMode = mode === 'rational' ? 'rational' : 'polynomial';
-  const work = { selected };
+  const work = nothingQualifiesWork({ selected, noneSelected });
   useReportToolWork(work);
   const check = () => {
     const result = gradeToolCheck(signSolutionGrader, questionData, work);
@@ -125,6 +138,7 @@ function SignChart({ questionData, feedback, submit, mode, onAction }) {
             );
           })}
         </div>
+        <NoneChoice chosen={noneSelected && !selected.length} onToggle={() => { setSelected([]); setNoneSelected(!(noneSelected && !selected.length)); }}>No interval works</NoneChoice>
       </Panel>
 
       <Panel title="Your solution set">
@@ -134,7 +148,7 @@ function SignChart({ questionData, feedback, submit, mode, onAction }) {
                 const interval = analysis.intervals[index];
                 return `(${Number.isFinite(interval.left)?interval.left:'−∞'}, ${Number.isFinite(interval.right)?interval.right:'∞'})`;
               }).join(' ∪ ')
-            : 'Select intervals to build your answer.'}
+            : noneSelected ? 'No interval works' : 'Select intervals to build your answer.'}
         </div>
         {revealAnswers ? (
           <p style={{fontSize:'calc(12 * var(--mm-px))',color:'var(--mm-text-muted)',marginTop:8}}>
@@ -162,9 +176,10 @@ function RadicalCheck({ questionData, feedback, submit, onAction }) {
   const revealAnswers = useRevealAnswers();
   const expected = validRadicalCandidates(spec, candidates);
   const [selected, setSelected] = usePersistentToolState('selected', [], { normalize: normalizeChosenCandidates });
-  const toggle = (value) => setSelected((old) => old.includes(value) ? old.filter((entry) => entry !== value) : [...old, value]);
-  useFieldUndoHistory({ questionData, fields: { selected: [selected, setSelected] } });
-  const work = { selected };
+  const [noneSelected, setNoneSelected] = usePersistentToolState('noneSelected', false);
+  const toggle = (value) => { setNoneSelected(false); setSelected((old) => old.includes(value) ? old.filter((entry) => entry !== value) : [...old, value]); };
+  useFieldUndoHistory({ questionData, fields: { selected: [selected, setSelected], noneSelected: [noneSelected, setNoneSelected] } });
+  const work = nothingQualifiesWork({ selected, noneSelected });
   useReportToolWork(work);
   const check = () => {
     const result = gradeToolCheck(signSolutionGrader, questionData, work);
@@ -213,6 +228,7 @@ function RadicalCheck({ questionData, feedback, submit, onAction }) {
             </button>
           );
         })}
+        <NoneChoice chosen={noneSelected && !selected.length} onToggle={() => { setSelected([]); setNoneSelected(!(noneSelected && !selected.length)); }}>None of these is a solution</NoneChoice>
       </Panel>
       <Panel title="How to verify">
         <ol style={{paddingLeft:20,lineHeight:1.7,margin:0}}>

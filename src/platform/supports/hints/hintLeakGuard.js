@@ -113,7 +113,7 @@ const POINT = /\(\s*-?[\d./]+\s*,\s*-?[\d./]+\s*\)/g;
  * module 2 walk, 2026-11-06). "5xy" is the term 5xy, not the number 5 and the
  * word "xy": letters glued to a number, to a power or to a closing bracket are
  * variables multiplied ("5xy", "2ab³", "(x + 1)yz"), and a power written as a
- * superscript belongs to the term ("−4x²y³" was read as "−4x"). So a hint
+ * superscript belongs to the term ("−5x²y³" was read as "−5x"). So a hint
  * that names a term the student reads ("What is the degree of 5xy?" beside the
  * box "Degree of 5xy") quotes it, as "solve 0 = 3x − 8" quotes g(x) = 3x − 8,
  * and is not hidden when another box's answer is 5. The rule for what counts

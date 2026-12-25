@@ -32,6 +32,7 @@ import { fieldKeyValues, inferRequiredAnswerSymbols, neededAnswerSymbols, resolv
 import { answerCandidatesForField, matchesFieldAnswer } from '../../functions/shared/answerUtils.mjs';
 import { gradeMultiAnswerResponse } from '../../functions/shared/ordinaryResponseGrading.mjs';
 import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
+import { testLessonFiles } from './helpers/testLessons.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const lessonFiles = () => {
@@ -43,6 +44,7 @@ const lessonFiles = () => {
   });
   walk(path.join(ROOT, 'teacher-import-jsons'));
   walk(path.join(ROOT, 'docs/assignments'));
+  testLessonFiles().forEach((file) => files.push(path.join(ROOT, file)));
   readdirSync(ROOT).filter((name) => /^SAMPLE_.*\.json$/.test(name)).sort().forEach((name) => files.push(path.join(ROOT, name)));
   return files;
 };
@@ -112,10 +114,10 @@ test('across every lesson file, in every version a student is dealt, no box\'s r
     'teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json m3t2l2h-pr-10.value',
     'teacher-import-jsons/algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review.json dol2r-wu-4.compare',
     'teacher-import-jsons/algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review.json dol2r-pr-15.angleB',
-    'teacher-import-jsons/algebra2-honors-module2/L2_Dividing_Polynomials.json dp-cw-11.remainder',
     'teacher-import-jsons/algebra2-polynomials-radicals/1_Factoring_Polynomials.json fp-p-15.grouped',
     'teacher-import-jsons/algebra2-polynomials-radicals/4_Rational_Exponents.json re-cw-7.power',
     'teacher-import-jsons/algebra2-polynomials-radicals-honors/1_Factoring_Polynomials_Honors.json fph-cw-2.grouped',
+    'tests/fixtures/lessons/Polynomial_Division.json polydiv-pr-8.remainder',
   ]);
 });
 

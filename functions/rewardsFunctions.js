@@ -568,8 +568,27 @@ async function runLatePass(request, { check }) {
   }
 }
 
-/** What a Late Pass would do on one assignment, for the confirm step. Writes nothing. */
-exports.checkLatePassUse = onCall(withCallerDistrict("checkLatePassUse", (request) => runLatePass(request, { check: true })));
+/**
+ * What a Late Pass would do on one assignment, for the confirm step. Writes
+ * nothing. With it, for the closed assignment's own screen: how many late
+ * answers wait for the teacher (`lateAnswersWaiting`, only when some do), so
+ * that screen can ask before it shows answers. If they cannot be read, the
+ * pass's answer stands alone.
+ */
+async function checkLatePass(request) {
+  const { studentId } = requireStudent(request);
+  const [answer, lateAnswersWaiting] = await Promise.all([
+    runLatePass(request, { check: true }),
+    require("./lib/reviewMyWork").lateAnswersBeforePractice({
+      db: getFirestore(), studentId, assignmentId: String(request.data?.assignmentId || "").trim().slice(0, 200),
+    }).catch((error) => {
+      console.warn("checkLatePassUse: the late answers that wait could not be counted", { code: error?.code || error?.name || "unknown" });
+      return 0;
+    }),
+  ]);
+  return lateAnswersWaiting > 0 ? { ...answer, lateAnswersWaiting } : answer;
+}
+exports.checkLatePassUse = onCall(withCallerDistrict("checkLatePassUse", checkLatePass));
 
 /** A student uses a Late Pass: one transaction spends the pass and opens the 24 hours. */
 exports.useLatePass = onCall(withCallerDistrict("useLatePass", (request) => runLatePass(request, { check: false })));

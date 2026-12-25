@@ -2149,7 +2149,7 @@ function App() {
   // What the save line says aloud: only when the student must act.
   const studentSaveLineAnnouncement = studentPersistenceStatus === 'rejected'
     ? 'This change was not accepted because the assignment is no longer available.'
-    : ['offline', 'needs-review', 'held'].includes(studentPersistenceStatus) ? studentSaveLine || '' : '';
+    : ['offline', 'needs-review', 'held', 'blank'].includes(studentPersistenceStatus) ? studentSaveLine || '' : '';
   // From the subject the line shows (the fold's), not the state it last started from.
   const markAnswerSent = () => setStudentSaveSubject((current) => nextSaveSubject(renderFold.from('saveSubject', current), { type: 'answer-sent' }));
   // The line is about this student's work in this assignment: it starts over
@@ -4647,6 +4647,8 @@ function App() {
         recoveryOpportunities={studentRecoveryDiscovery}
         onOpenRecovery={openStudentRecovery}
         reopenedByAssignment={reopenedWork}
+        studentId={user.id}
+        teacherGrades={teacherGradeOverridesByAssignment}
         // A count under the next action: Assignments opens on that work.
         onOpenAttention={(attention) => { setAssignmentsAttention(attention); navigateStudent(STUDENT_DESTINATION.ASSIGNMENTS); }}
         recommended={{

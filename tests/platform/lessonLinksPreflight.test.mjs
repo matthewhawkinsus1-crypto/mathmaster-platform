@@ -108,9 +108,11 @@ test('an existing assignment is not asked about the links it already had, only a
 test('mathematics and plain words are not addresses, and no lesson file in the repository is stopped', () => {
   for (const text of ['Solve 3.5x + 2.25 = 9.', 'f(x)=2x.', 'e.g. the slope', 'y = mx + b...', '\\frac{1}{2}.', 'A.5A', 'ratio 3:4', 'x.co-ordinate']) assert.deepEqual(addressesIn(text), [], text);
   for (const text of ['https://a.example/b', 'HTTP://A.EXAMPLE', 'www.a.example', 'bit.ly/xyz', 'docs.google.com/d/1', 'evil.tk/x', 'site.ai', 'docs.page', 'example.ca/x', '1.evil.com', '...evil.com/x', 'word_evil.com']) assert.equal(addressesIn(text).length, 1, text);
-  const files = readdirSync('teacher-import-jsons', { recursive: true }).filter((name) => String(name).endsWith('.json'));
+  const files = ['teacher-import-jsons', 'tests/fixtures/lessons'].flatMap((folder) => (
+    readdirSync(folder, { recursive: true }).filter((name) => String(name).endsWith('.json')).map((name) => `${folder}/${name}`)
+  ));
   assert.ok(files.length >= 57);
-  for (const name of files) assert.deepEqual(collectLessonLinks(JSON.parse(readFileSync(`teacher-import-jsons/${name}`, 'utf8'))), [], String(name));
+  for (const name of files) assert.deepEqual(collectLessonLinks(JSON.parse(readFileSync(name, 'utf8'))), [], name);
 });
 
 test('Pre-Flight draws the list in the Check step, and shows an address as words, never as something to press', () => {

@@ -33,6 +33,8 @@ const onScreen = (button) => {
 export const toolCheckButtonDisabled = (button) => {
   if (!button) return true;
   if (button.disabled) return true;
+  // Closed but still reached by Tab: nothing is entered yet (useBlankSubmitRef).
+  if (button.getAttribute?.('aria-disabled') === 'true') return true;
   try {
     if (typeof button.matches === 'function' && button.matches(':disabled')) return true;
   } catch { /* an old engine without :disabled on buttons */ }

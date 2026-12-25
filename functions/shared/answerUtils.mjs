@@ -364,7 +364,7 @@ export const matchesFieldAnswer = (typedAnswer, field = {}) => {
 
   // A field that asks for a polynomial in simplest form (answerForm:
   // 'simplifiedPolynomial') takes only an answer with nothing left to do:
-  // 2a^3+5a-7-a^3+3a-2 has a^3+8a-9's value, and is still not simplified.
+  // 7k^2-3k+4-2k^2+9k-10 has 5k^2+6k-6's value, and is still not simplified.
   // The value is then compared as for any other field.
   if (fieldRequiresSimplifiedPolynomial(field) && !isSimplifiedPolynomial(studentAnswer)) return false;
 

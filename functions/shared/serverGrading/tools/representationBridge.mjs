@@ -3,7 +3,7 @@
  * live in ./representationBridge/.
  */
 import declaration from '../declarations/representationBridge.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import linearGraders from './representationBridge/linear.mjs';
 import lmrGraders from './representationBridge/lmr.mjs';
 

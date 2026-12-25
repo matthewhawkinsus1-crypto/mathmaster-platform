@@ -520,7 +520,7 @@ export default function SolutionReview({ question, incorrectParts = [], embedded
       {/* `hideAnswerDetails`: the panel already lists each part, with what
           the student wrote beside it (SolutionReviewPanel, HELP-11).
           Each line is a box's label and its key as the author wrote them
-          ("n^2-2n-63"), so each is drawn as every other key on the platform
+          ("15x^2+14x-8"), so each is drawn as every other key on the platform
           is (the panel's "Correct:", My Math Path's recap, a Test's results):
           through MathText, which sets the powers, the relations, a slash
           fraction and a $…$ label. As bare text it showed the caret. */}

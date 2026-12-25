@@ -1,3 +1,5 @@
 [
+{"key":"151958482a585c5c","at":"+25,2","box":"c","what":"BLANK-SUBMIT-SPENDS-NO-TRY: Plane Space's grader is bound from toolGraderBinding.mjs, and its own rule for an empty answer is held in blankRules.mjs. A build with the Plane Space switch off drops both"},
+{"key":"3790ab797a11c55f","at":"+62,0","box":"c","what":"BLANK-SUBMIT-SPENDS-NO-TRY: Plane Space's grader is bound from toolGraderBinding.mjs, and its own rule for an empty answer is held in blankRules.mjs. A build with the Plane Space switch off drops both"},
 {"key":"9499632956beb8f0","at":"+1,74 (added)","box":"b","what":"PLANE-SPACE, patches 1 to 7 landed as one branch: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the tool's grading declaration, built on first use and called only inside the switched registration. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
 ]

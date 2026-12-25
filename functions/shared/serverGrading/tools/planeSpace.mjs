@@ -1,7 +1,7 @@
 /*
  * Shared grader for the `planeSpace` registry tool: run by the tool when the
  * student presses its final button, and by the server as the authority. See
- * ../toolGraderDefinition.mjs.
+ * ../toolGraderBinding.mjs.
  *
  * Nothing here reads a stored answer, because there is none. A build is judged
  * from the twelve whole numbers the student made; a turn from the student's
@@ -12,7 +12,7 @@
  * 'plane-space-off'.
  */
 import { planeSpaceDeclaration } from '../declarations/planeSpace.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult, ungradedResult } from '../gradingResult.mjs';
 import { planeSpaceOn } from '../../learningDesignSwitches.mjs';
 import {

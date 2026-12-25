@@ -31,6 +31,7 @@ import { getAssessmentStandardReferences, referenceLabel } from '../../platform/
 import { assessmentItemTypeLabel, describeChallengeTier, frameworkExperience } from '../../platform/ccmr/assessmentFidelity.js';
 import { ENTER_TO_CONTINUE_HINT, shouldAdvanceOnEnter } from '../../platform/interaction/answerEntryUx.js';
 import { gradingClosesQuestion, latestAttemptCount, pathEngineQuestionRecord, sessionHeaderQuestionNumber } from '../../platform/path/pathProgression.js';
+import { forgetPathAnswers, readPathAnswers, savePathAnswers } from '../../platform/path/pathAnswerDraft.js';
 import { coursePathLevelName } from '../../platform/path/pathPassPresentation.js';
 import { PURPOSE_LABEL } from '../../platform/path/recommendationV2.js';
 import { toneTextColor } from '../../theme/themeColorRoles.js';
@@ -341,6 +342,9 @@ export const PathSessionPlayer = ({
   // Simulator, Demo Experience) has one already and passes false: the session is then a plain
   // <div>, so the page has one main and not a main inside a main (TT27).
   mainLandmark = true,
+  // A student's own session keeps what is typed on this device (pathAnswerDraft.js).
+  // Demo Experience does not: its questions have the same ids every time.
+  keepAnswers = false,
 }) => {
   const [responsesByQuestion, setResponsesByQuestion] = useState({});
   // SHOW THE STEP (SP-4b): whether each field's step lets its box open, for
@@ -360,12 +364,18 @@ export const PathSessionPlayer = ({
   useActionBarFocusReveal(workspaceRef);
 
   const instanceId = questionInstance?.questionInstanceId || '';
+  // What this device kept of the question on screen: its boxes open with it.
+  const keptAnswers = useMemo(() => (keepAnswers ? readPathAnswers(instanceId) : {}), [keepAnswers, instanceId]);
+  // Closed (right, or out of tries): the kept copy has done its work.
+  useEffect(() => {
+    if (keepAnswers && gradingClosesQuestion(lastGradingResult)) forgetPathAnswers(instanceId);
+  }, [keepAnswers, lastGradingResult, instanceId]);
   // The responses the last result is about: a choice changed since then has not been checked.
   const [checked, setChecked] = useState(null);
   const responsesRef = useRef(responsesByQuestion);
   responsesRef.current = responsesByQuestion;
   useEffect(() => {
-    setChecked(lastGradingResult ? { grading: lastGradingResult, values: responsesRef.current[instanceId] || {} } : null);
+    setChecked(lastGradingResult ? { grading: lastGradingResult, values: responsesRef.current[instanceId] || keptAnswers } : null);
   }, [lastGradingResult, instanceId]);
   // The form a box asks for (answerForm, Q51/Q52), loaded only when such a box
   // is on screen; until it is in, those boxes hold their entry and Check waits (useAnswerFormRules.js).
@@ -645,7 +655,7 @@ export const PathSessionPlayer = ({
   const fields = questionInstance.responseFields?.length
     ? questionInstance.responseFields
     : [{ id: 'answer', label: 'Answer', inputProfile: questionInstance.choices?.length ? 'choice' : 'text' }];
-  const values = responsesByQuestion[instanceId] || {};
+  const values = responsesByQuestion[instanceId] || keptAnswers;
   // A field with a step is not answered, and Check waits, until its step lets
   // the box open (SP-4b). The student's See every part at once support opens
   // every box at once.
@@ -661,12 +671,13 @@ export const PathSessionPlayer = ({
   };
 
   const setFieldValue = (fieldId, value) => {
-    setResponsesByQuestion((current) => ({
-      ...current,
+    setResponsesByQuestion((current) => {
       // Keyed by question instance, so a second attempt opens with the work the
       // student already did rather than an empty box.
-      [instanceId]: { ...(current[instanceId] || {}), [fieldId]: value },
-    }));
+      const next = { ...(current[instanceId] || keptAnswers), [fieldId]: value };
+      if (keepAnswers) savePathAnswers(instanceId, next);
+      return { ...current, [instanceId]: next };
+    });
   };
 
   const submit = async () => {

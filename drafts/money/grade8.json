@@ -1,0 +1,1406 @@
+{
+  "courseId": "grade8",
+  "documents": [
+    {
+      "id": "mm_gen_8_8_12E_which-method",
+      "active": false,
+      "alignmentKeys": [
+        "texas:8.12E"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.12E:gen-which-method",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.12E",
+      "taskType": "conceptual",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "If you lose it, the money is most likely gone. Which payment method fits best?",
+      "choices": [
+        {
+          "id": "cash",
+          "label": "Cash"
+        },
+        {
+          "id": "check",
+          "label": "Check"
+        },
+        {
+          "id": "debit",
+          "label": "Debit card"
+        },
+        {
+          "id": "credit",
+          "label": "Credit card"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Payment method",
+          "inputProfile": "choice",
+          "expected": "cash"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Lost cash is very hard to get back.",
+        "reasoning": [
+          "Ask whose money it is, and when it moves.",
+          "A lost card can be turned off. Cash cannot."
+        ],
+        "answerSummary": "Cash"
+      },
+      "attemptFeedback": [
+        "Whose money is it, and when does it move?"
+      ],
+      "supportHints": [
+        "Think about when the money leaves you: now, in a few days, or later."
+      ],
+      "variants": [
+        {
+          "prompt": "If you lose it, the money is most likely gone. Which payment method fits best?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Payment method",
+              "inputProfile": "choice",
+              "expected": "cash"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Lost cash is very hard to get back.",
+            "reasoning": [
+              "Ask whose money it is, and when it moves.",
+              "A lost card can be turned off. Cash cannot."
+            ],
+            "answerSummary": "Cash"
+          }
+        },
+        {
+          "prompt": "You buy now and pay later, and you may owe interest. Which payment method fits best?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Payment method",
+              "inputProfile": "choice",
+              "expected": "credit"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A credit card lends you money.",
+            "reasoning": [
+              "Ask whose money it is, and when it moves.",
+              "Interest is the cost of not paying the whole bill."
+            ],
+            "answerSummary": "Credit card"
+          }
+        },
+        {
+          "prompt": "You write the amount and the name of who is paid, and you sign it. Which payment method fits best?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Payment method",
+              "inputProfile": "choice",
+              "expected": "check"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A check is a signed note to your bank.",
+            "reasoning": [
+              "Ask whose money it is, and when it moves.",
+              "Your bank pays the person you named."
+            ],
+            "answerSummary": "Check"
+          }
+        },
+        {
+          "prompt": "The money leaves your checking account right away. Which payment method fits best?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Payment method",
+              "inputProfile": "choice",
+              "expected": "debit"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A debit card spends money you already have.",
+            "reasoning": [
+              "Ask whose money it is, and when it moves.",
+              "There is no bill to pay later."
+            ],
+            "answerSummary": "Debit card"
+          }
+        },
+        {
+          "prompt": "It works when the store's card reader is broken, and no bank is needed. Which payment method fits best?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Payment method",
+              "inputProfile": "choice",
+              "expected": "cash"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Cash works by itself.",
+            "reasoning": [
+              "Ask whose money it is, and when it moves.",
+              "The cards need a reader, and a check needs a bank."
+            ],
+            "answerSummary": "Cash"
+          }
+        },
+        {
+          "prompt": "It can take a few days before the money leaves your account. Which payment method fits best?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Payment method",
+              "inputProfile": "choice",
+              "expected": "check"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A check has to go through the bank.",
+            "reasoning": [
+              "Ask whose money it is, and when it moves.",
+              "You must remember that the money is already spent."
+            ],
+            "answerSummary": "Check"
+          }
+        },
+        {
+          "prompt": "Paying the bill on time helps build a credit history. Which payment method fits best?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Payment method",
+              "inputProfile": "choice",
+              "expected": "credit"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A credit card is borrowed money.",
+            "reasoning": [
+              "Ask whose money it is, and when it moves.",
+              "Paying it back on time shows lenders you can be trusted."
+            ],
+            "answerSummary": "Credit card"
+          }
+        },
+        {
+          "prompt": "It is easy to spend more than you can pay back. Which payment method fits best?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Payment method",
+              "inputProfile": "choice",
+              "expected": "credit"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A credit card lets you spend borrowed money.",
+            "reasoning": [
+              "Ask whose money it is, and when it moves.",
+              "The bill comes later, so it is easy to lose track."
+            ],
+            "answerSummary": "Credit card"
+          }
+        },
+        {
+          "prompt": "At an ATM, it takes cash out of your own checking account. Which payment method fits best?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Payment method",
+              "inputProfile": "choice",
+              "expected": "debit"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A debit card is tied to your checking account.",
+            "reasoning": [
+              "Ask whose money it is, and when it moves.",
+              "The cash is money you already have."
+            ],
+            "answerSummary": "Debit card"
+          }
+        },
+        {
+          "prompt": "You can only spend what is in your hand, and nothing is written down. Which payment method fits best?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Payment method",
+              "inputProfile": "choice",
+              "expected": "cash"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Cash has no record.",
+            "reasoning": [
+              "Ask whose money it is, and when it moves.",
+              "That keeps you from overspending, but it is hard to track."
+            ],
+            "answerSummary": "Cash"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_8_8_12E_cost-of-paying-later",
+      "active": false,
+      "alignmentKeys": [
+        "texas:8.12E"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.12E:gen-cost-of-paying-later",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.12E",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A laptop costs ${{c}}$ dollars in cash. On a payment plan it costs ${{p}}$ dollars a month for ${{m}}$ months. How much more does the plan cost?",
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars more",
+          "inputProfile": "number",
+          "expected": "{{g}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Paying later often costs more in all.",
+        "reasoning": [
+          "The plan costs ${{p}}\\times{{m}}={{t}}$ dollars.",
+          "${{t}}-{{c}}={{g}}$."
+        ],
+        "answerSummary": "${{g}}$ dollars"
+      },
+      "attemptFeedback": [
+        "Compare the whole cost, not one payment."
+      ],
+      "supportHints": [
+        "What do all the payments add up to?"
+      ],
+      "generator": {
+        "parameters": {
+          "p": {
+            "type": "int",
+            "min": 40,
+            "max": 90
+          },
+          "m": {
+            "type": "choice",
+            "values": [
+              12,
+              18,
+              24
+            ]
+          },
+          "x": {
+            "type": "int",
+            "min": 4,
+            "max": 15
+          }
+        },
+        "derived": {
+          "t": "p*m",
+          "g": "10*x+(p*m)%10",
+          "c": "p*m-10*x-(p*m)%10"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_8_8_12E_cash-discount-or-rewards",
+      "active": false,
+      "alignmentKeys": [
+        "texas:8.12E"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.12E:gen-cash-discount-or-rewards",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.12E",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A store takes ${{d}}\\%$ off the price if you pay cash. A credit card gives back ${{r}}\\%$, and you pay the whole bill on time. For a price of ${{P}}$ dollars, which costs less, and by how much?",
+      "responseFields": [
+        {
+          "id": "method",
+          "label": "Costs less",
+          "inputProfile": "choice",
+          "expected": "cash"
+        },
+        {
+          "id": "gap",
+          "label": "Dollars less",
+          "inputProfile": "number",
+          "expected": "{{g}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Find what each way saves.",
+        "reasoning": [
+          "Cash saves ${{P}}\\times{{d}}\\div100={{x}}$ dollars. The card gives back ${{P}}\\times{{r}}\\div100={{y}}$ dollars.",
+          "${{hi}}-{{lo}}={{g}}$."
+        ],
+        "answerSummary": "Cash costs ${{g}}$ dollars less."
+      },
+      "attemptFeedback": [
+        "Find the savings in dollars for each way first."
+      ],
+      "supportHints": [
+        "What is ${{d}}\\%$ of the price? What is ${{r}}\\%$ of the price?"
+      ],
+      "generator": {
+        "parameters": {
+          "k": {
+            "type": "int",
+            "min": 1,
+            "max": 9
+          },
+          "d": {
+            "type": "int",
+            "min": 1,
+            "max": 6
+          },
+          "r": {
+            "type": "int",
+            "min": 1,
+            "max": 6
+          }
+        },
+        "derived": {
+          "P": "100*k",
+          "x": "k*d",
+          "y": "k*r",
+          "hi": "max(x,y)",
+          "lo": "min(x,y)",
+          "g": "abs(x-y)"
+        },
+        "constraints": [
+          "d > r"
+        ]
+      },
+      "choices": [
+        {
+          "id": "cash",
+          "label": "Cash"
+        },
+        {
+          "id": "credit",
+          "label": "Credit card"
+        }
+      ],
+      "variants": [
+        {
+          "responseFields": [
+            {
+              "id": "method",
+              "label": "Costs less",
+              "inputProfile": "choice",
+              "expected": "cash"
+            },
+            {
+              "id": "gap",
+              "label": "Dollars less",
+              "inputProfile": "number",
+              "expected": "{{g}}"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Find what each way saves.",
+            "reasoning": [
+              "Cash saves ${{P}}\\times{{d}}\\div100={{x}}$ dollars. The card gives back ${{P}}\\times{{r}}\\div100={{y}}$ dollars.",
+              "${{hi}}-{{lo}}={{g}}$."
+            ],
+            "answerSummary": "Cash costs ${{g}}$ dollars less."
+          },
+          "generator": {
+            "parameters": {
+              "k": {
+                "type": "int",
+                "min": 1,
+                "max": 9
+              },
+              "d": {
+                "type": "int",
+                "min": 1,
+                "max": 6
+              },
+              "r": {
+                "type": "int",
+                "min": 1,
+                "max": 6
+              }
+            },
+            "derived": {
+              "P": "100*k",
+              "x": "k*d",
+              "y": "k*r",
+              "hi": "max(x,y)",
+              "lo": "min(x,y)",
+              "g": "abs(x-y)"
+            },
+            "constraints": [
+              "d > r"
+            ]
+          }
+        },
+        {
+          "responseFields": [
+            {
+              "id": "method",
+              "label": "Costs less",
+              "inputProfile": "choice",
+              "expected": "credit"
+            },
+            {
+              "id": "gap",
+              "label": "Dollars less",
+              "inputProfile": "number",
+              "expected": "{{g}}"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Find what each way saves.",
+            "reasoning": [
+              "Cash saves ${{P}}\\times{{d}}\\div100={{x}}$ dollars. The card gives back ${{P}}\\times{{r}}\\div100={{y}}$ dollars.",
+              "${{hi}}-{{lo}}={{g}}$."
+            ],
+            "answerSummary": "The credit card costs ${{g}}$ dollars less."
+          },
+          "generator": {
+            "parameters": {
+              "k": {
+                "type": "int",
+                "min": 1,
+                "max": 9
+              },
+              "d": {
+                "type": "int",
+                "min": 1,
+                "max": 6
+              },
+              "r": {
+                "type": "int",
+                "min": 1,
+                "max": 6
+              }
+            },
+            "derived": {
+              "P": "100*k",
+              "x": "k*d",
+              "y": "k*r",
+              "hi": "max(x,y)",
+              "lo": "min(x,y)",
+              "g": "abs(x-y)"
+            },
+            "constraints": [
+              "r > d"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_8_8_12E_overdraft",
+      "active": false,
+      "alignmentKeys": [
+        "texas:8.12E"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.12E:gen-overdraft",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.12E",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "Your checking account has ${{b}}$ dollars. You pay ${{p}}$ dollars with a debit card. The bank lets it go through and adds a fee of ${{f}}$ dollars. What is your balance now?",
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars",
+          "inputProfile": "number",
+          "expected": "{{t}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A debit card can cost you if the account is too low.",
+        "reasoning": [
+          "After the purchase: ${{b}}-{{p}}={{m}}$.",
+          "After the fee: ${{m}}-{{f}}={{t}}$."
+        ],
+        "answerSummary": "${{t}}$ dollars"
+      },
+      "attemptFeedback": [
+        "The balance can go below $0$. Did you take away the fee?"
+      ],
+      "supportHints": [
+        "Take away the purchase first. Then take away the fee."
+      ],
+      "generator": {
+        "parameters": {
+          "b": {
+            "type": "int",
+            "min": 10,
+            "max": 60
+          },
+          "x": {
+            "type": "int",
+            "min": 5,
+            "max": 40
+          },
+          "f": {
+            "type": "int",
+            "min": 20,
+            "max": 35
+          }
+        },
+        "derived": {
+          "p": "b+x",
+          "m": "-x",
+          "t": "-x-f"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_8_8_12E_good-and-bad",
+      "active": false,
+      "alignmentKeys": [
+        "texas:8.12E"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.12E:gen-good-and-bad",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 4,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.12E",
+      "taskType": "conceptual",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "You pay ${{p}}$ dollars in cash. Which statement gives an advantage and a disadvantage?",
+      "choices": [
+        {
+          "id": "cash",
+          "label": "There is no interest. But if you lose it, you may not get it back."
+        },
+        {
+          "id": "check",
+          "label": "You can mail it to pay a bill. But you have to fill one out each time."
+        },
+        {
+          "id": "debit",
+          "label": "The money leaves your account right away. But it has to be there first."
+        },
+        {
+          "id": "credit",
+          "label": "You can pay later. But you may owe interest."
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Statement",
+          "inputProfile": "choice",
+          "expected": "cash"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Every way to pay has a good side and a bad side.",
+        "reasoning": [
+          "Ask when the money leaves you, and what could go wrong.",
+          "This statement is about paying in cash."
+        ],
+        "answerSummary": "There is no interest. But if you lose it, you may not get it back."
+      },
+      "attemptFeedback": [
+        "Each statement is true of one way to pay. Is it this one?"
+      ],
+      "supportHints": [
+        "When does the money leave you? What could go wrong?"
+      ],
+      "generator": {
+        "parameters": {
+          "p": {
+            "type": "int",
+            "min": 20,
+            "max": 150
+          }
+        }
+      },
+      "variants": [
+        {
+          "prompt": "You pay ${{p}}$ dollars in cash. Which statement gives an advantage and a disadvantage?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Statement",
+              "inputProfile": "choice",
+              "expected": "cash"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Every way to pay has a good side and a bad side.",
+            "reasoning": [
+              "Ask when the money leaves you, and what could go wrong.",
+              "This statement is about paying in cash."
+            ],
+            "answerSummary": "There is no interest. But if you lose it, you may not get it back."
+          }
+        },
+        {
+          "prompt": "You pay ${{p}}$ dollars by check. Which statement gives an advantage and a disadvantage?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Statement",
+              "inputProfile": "choice",
+              "expected": "check"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Every way to pay has a good side and a bad side.",
+            "reasoning": [
+              "Ask when the money leaves you, and what could go wrong.",
+              "This statement is about paying by check."
+            ],
+            "answerSummary": "You can mail it to pay a bill. But you have to fill one out each time."
+          }
+        },
+        {
+          "prompt": "You pay ${{p}}$ dollars with a debit card. Which statement gives an advantage and a disadvantage?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Statement",
+              "inputProfile": "choice",
+              "expected": "debit"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Every way to pay has a good side and a bad side.",
+            "reasoning": [
+              "Ask when the money leaves you, and what could go wrong.",
+              "This statement is about paying with a debit card."
+            ],
+            "answerSummary": "The money leaves your account right away. But it has to be there first."
+          }
+        },
+        {
+          "prompt": "You pay ${{p}}$ dollars with a credit card. Which statement gives an advantage and a disadvantage?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Statement",
+              "inputProfile": "choice",
+              "expected": "credit"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Every way to pay has a good side and a bad side.",
+            "reasoning": [
+              "Ask when the money leaves you, and what could go wrong.",
+              "This statement is about paying with a credit card."
+            ],
+            "answerSummary": "You can pay later. But you may owe interest."
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_8_8_12F_responsible-or-not",
+      "active": false,
+      "alignmentKeys": [
+        "texas:8.12F"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.12F:gen-responsible-or-not",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.12F",
+      "taskType": "conceptual",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A worker saves part of each paycheck for emergencies. Is this a responsible money choice?",
+      "choices": [
+        {
+          "id": "yes",
+          "label": "Yes"
+        },
+        {
+          "id": "no",
+          "label": "No"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Responsible?",
+          "inputProfile": "choice",
+          "expected": "yes"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Savings can pay for a surprise without a loan.",
+        "reasoning": [
+          "Ask what the choice may cost or save later.",
+          "The benefit is no debt and no interest."
+        ],
+        "answerSummary": "Yes"
+      },
+      "attemptFeedback": [
+        "What could this choice cost later?"
+      ],
+      "supportHints": [
+        "Think about what happens next month, not only today."
+      ],
+      "variants": [
+        {
+          "prompt": "A worker saves part of each paycheck for emergencies. Is this a responsible money choice?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Responsible?",
+              "inputProfile": "choice",
+              "expected": "yes"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Savings can pay for a surprise without a loan.",
+            "reasoning": [
+              "Ask what the choice may cost or save later.",
+              "The benefit is no debt and no interest."
+            ],
+            "answerSummary": "Yes"
+          }
+        },
+        {
+          "prompt": "A person pays only part of the card bill each month to buy more things. Is this a responsible money choice?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Responsible?",
+              "inputProfile": "choice",
+              "expected": "no"
+            }
+          ],
+          "solutionReview": {
+            "headline": "What is not paid keeps adding interest.",
+            "reasoning": [
+              "Ask what the choice may cost or save later.",
+              "The cost is a debt that grows."
+            ],
+            "answerSummary": "No"
+          }
+        },
+        {
+          "prompt": "A student compares prices before buying a phone. Is this a responsible money choice?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Responsible?",
+              "inputProfile": "choice",
+              "expected": "yes"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Comparing can save money.",
+            "reasoning": [
+              "Ask what the choice may cost or save later.",
+              "The benefit is more money for other needs."
+            ],
+            "answerSummary": "Yes"
+          }
+        },
+        {
+          "prompt": "A person buys concert tickets with the rent money. Is this a responsible money choice?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Responsible?",
+              "inputProfile": "choice",
+              "expected": "no"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A need should be paid before a want.",
+            "reasoning": [
+              "Ask what the choice may cost or save later.",
+              "The cost can be late fees, or losing the home."
+            ],
+            "answerSummary": "No"
+          }
+        },
+        {
+          "prompt": "A family makes a budget and follows it. Is this a responsible money choice?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Responsible?",
+              "inputProfile": "choice",
+              "expected": "yes"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A budget shows where the money goes.",
+            "reasoning": [
+              "Ask what the choice may cost or save later.",
+              "The benefit is that the bills get paid."
+            ],
+            "answerSummary": "Yes"
+          }
+        },
+        {
+          "prompt": "A person signs a loan without reading the interest rate. Is this a responsible money choice?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Responsible?",
+              "inputProfile": "choice",
+              "expected": "no"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The rate decides how much the loan costs.",
+            "reasoning": [
+              "Ask what the choice may cost or save later.",
+              "The cost can be far more than the price."
+            ],
+            "answerSummary": "No"
+          }
+        },
+        {
+          "prompt": "A worker pays every bill before it is due. Is this a responsible money choice?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Responsible?",
+              "inputProfile": "choice",
+              "expected": "yes"
+            }
+          ],
+          "solutionReview": {
+            "headline": "On-time payments have no late fees.",
+            "reasoning": [
+              "Ask what the choice may cost or save later.",
+              "They also build a positive credit history."
+            ],
+            "answerSummary": "Yes"
+          }
+        },
+        {
+          "prompt": "A person borrows money to buy lottery tickets. Is this a responsible money choice?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Responsible?",
+              "inputProfile": "choice",
+              "expected": "no"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The loan must be paid back, win or lose.",
+            "reasoning": [
+              "Ask what the choice may cost or save later.",
+              "The cost is the loan and its interest."
+            ],
+            "answerSummary": "No"
+          }
+        },
+        {
+          "prompt": "A driver puts money away each month for car repairs. Is this a responsible money choice?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Responsible?",
+              "inputProfile": "choice",
+              "expected": "yes"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Cars need repairs sooner or later.",
+            "reasoning": [
+              "Ask what the choice may cost or save later.",
+              "The benefit is no loan when that happens."
+            ],
+            "answerSummary": "Yes"
+          }
+        },
+        {
+          "prompt": "A person ignores a bill and hopes it goes away. Is this a responsible money choice?",
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Responsible?",
+              "inputProfile": "choice",
+              "expected": "no"
+            }
+          ],
+          "solutionReview": {
+            "headline": "An unpaid bill does not go away.",
+            "reasoning": [
+              "Ask what the choice may cost or save later.",
+              "The cost is late fees and a weaker credit history."
+            ],
+            "answerSummary": "No"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_8_8_12F_cost-of-late-payments",
+      "active": false,
+      "alignmentKeys": [
+        "texas:8.12F"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.12F:gen-cost-of-late-payments",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.12F",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A person pays a card bill late ${{n}}$ times in a year. Each late payment adds a fee of ${{f}}$ dollars. The person also pays ${{i}}$ dollars of interest. What did paying late cost in all?",
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars",
+          "inputProfile": "number",
+          "expected": "{{t}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Paying late has a cost, and it buys nothing.",
+        "reasoning": [
+          "The fees are ${{n}}\\times{{f}}={{x}}$ dollars.",
+          "${{x}}+{{i}}={{t}}$."
+        ],
+        "answerSummary": "${{t}}$ dollars"
+      },
+      "attemptFeedback": [
+        "There are fees and interest. Did you count both?"
+      ],
+      "supportHints": [
+        "How much are all the late fees?"
+      ],
+      "generator": {
+        "parameters": {
+          "n": {
+            "type": "int",
+            "min": 2,
+            "max": 9
+          },
+          "f": {
+            "type": "int",
+            "min": 25,
+            "max": 40
+          },
+          "i": {
+            "type": "int",
+            "min": 30,
+            "max": 150
+          }
+        },
+        "derived": {
+          "x": "n*f",
+          "t": "n*f+i"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_8_8_12F_emergency-savings",
+      "active": false,
+      "alignmentKeys": [
+        "texas:8.12F"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.12F:gen-emergency-savings",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.12F",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A car repair costs ${{c}}$ dollars. A driver has saved ${{s}}$ dollars a month for ${{m}}$ months. How much must the driver still borrow?",
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars to borrow",
+          "inputProfile": "number",
+          "expected": "{{b}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Saving a little each month makes a loan smaller.",
+        "reasoning": [
+          "The driver has saved ${{s}}\\times{{m}}={{t}}$ dollars.",
+          "${{c}}-{{t}}={{b}}$."
+        ],
+        "answerSummary": "${{b}}$ dollars"
+      },
+      "attemptFeedback": [
+        "Find all the savings, not one month of it."
+      ],
+      "supportHints": [
+        "How much has the driver saved so far?"
+      ],
+      "generator": {
+        "parameters": {
+          "s": {
+            "type": "int",
+            "min": 20,
+            "max": 60
+          },
+          "m": {
+            "type": "int",
+            "min": 4,
+            "max": 12
+          },
+          "x": {
+            "type": "int",
+            "min": 2,
+            "max": 20
+          }
+        },
+        "derived": {
+          "t": "s*m",
+          "b": "25*x",
+          "c": "s*m+25*x"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_8_8_12F_save-first-or-borrow",
+      "active": false,
+      "alignmentKeys": [
+        "texas:8.12F"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.12F:gen-save-first-or-borrow",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.12F",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A couch costs ${{c}}$ dollars. One person saves first and pays the price. Another borrows and pays ${{p}}$ dollars a month for ${{m}}$ months. How much does saving first save?",
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Dollars saved",
+          "inputProfile": "number",
+          "expected": "{{g}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Waiting and saving can cost less than borrowing.",
+        "reasoning": [
+          "Borrowing costs ${{p}}\\times{{m}}={{t}}$ dollars.",
+          "${{t}}-{{c}}={{g}}$."
+        ],
+        "answerSummary": "${{g}}$ dollars"
+      },
+      "attemptFeedback": [
+        "Compare what each person pays in all."
+      ],
+      "supportHints": [
+        "What do all the loan payments add up to?"
+      ],
+      "generator": {
+        "parameters": {
+          "p": {
+            "type": "int",
+            "min": 35,
+            "max": 80
+          },
+          "m": {
+            "type": "choice",
+            "values": [
+              12,
+              18,
+              24
+            ]
+          },
+          "x": {
+            "type": "int",
+            "min": 5,
+            "max": 15
+          }
+        },
+        "derived": {
+          "t": "p*m",
+          "g": "10*x",
+          "c": "p*m-10*x"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_8_8_12F_can-you-afford-it",
+      "active": false,
+      "alignmentKeys": [
+        "texas:8.12F"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.12F:gen-can-you-afford-it",
+      "familyVersion": 1,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 4,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.12F",
+      "taskType": "application",
+      "representation": "verbal",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "A person earns ${{i}}$ dollars a month and has ${{e}}$ dollars of bills. A new car payment would be ${{p}}$ dollars a month. Is it a responsible choice, and how much is left or short?",
+      "choices": [
+        {
+          "id": "yes",
+          "label": "Yes, the income covers it."
+        },
+        {
+          "id": "no",
+          "label": "No, the income does not cover it."
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "choice",
+          "label": "Is it responsible?",
+          "inputProfile": "choice",
+          "expected": "yes"
+        },
+        {
+          "id": "left",
+          "label": "Dollars left, or short, each month",
+          "inputProfile": "number",
+          "expected": "{{g}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "A payment is responsible only if the income can cover it.",
+        "reasoning": [
+          "After bills there is ${{i}}-{{e}}={{r}}$ dollars.",
+          "${{r}}-{{p}}={{g}}$."
+        ],
+        "answerSummary": "Yes. There is ${{g}}$ dollars left each month."
+      },
+      "attemptFeedback": [
+        "Is there enough money after the bills to make the payment?"
+      ],
+      "supportHints": [
+        "How much is left after the bills? Compare that with the payment."
+      ],
+      "generator": {
+        "parameters": {
+          "k": {
+            "type": "int",
+            "min": 24,
+            "max": 48
+          },
+          "y": {
+            "type": "int",
+            "min": 20,
+            "max": 45
+          },
+          "z": {
+            "type": "int",
+            "min": 3,
+            "max": 15
+          }
+        },
+        "derived": {
+          "i": "100*k",
+          "r": "10*y",
+          "e": "100*k-10*y",
+          "g": "10*z",
+          "p": "10*y-10*z"
+        },
+        "constraints": [
+          "p >= 100"
+        ]
+      },
+      "variants": [
+        {
+          "responseFields": [
+            {
+              "id": "choice",
+              "label": "Is it responsible?",
+              "inputProfile": "choice",
+              "expected": "yes"
+            },
+            {
+              "id": "left",
+              "label": "Dollars left, or short, each month",
+              "inputProfile": "number",
+              "expected": "{{g}}"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A payment is responsible only if the income can cover it.",
+            "reasoning": [
+              "After bills there is ${{i}}-{{e}}={{r}}$ dollars.",
+              "${{r}}-{{p}}={{g}}$."
+            ],
+            "answerSummary": "Yes. There is ${{g}}$ dollars left each month."
+          },
+          "generator": {
+            "parameters": {
+              "k": {
+                "type": "int",
+                "min": 24,
+                "max": 48
+              },
+              "y": {
+                "type": "int",
+                "min": 20,
+                "max": 45
+              },
+              "z": {
+                "type": "int",
+                "min": 3,
+                "max": 15
+              }
+            },
+            "derived": {
+              "i": "100*k",
+              "r": "10*y",
+              "e": "100*k-10*y",
+              "g": "10*z",
+              "p": "10*y-10*z"
+            },
+            "constraints": [
+              "p >= 100"
+            ]
+          }
+        },
+        {
+          "responseFields": [
+            {
+              "id": "choice",
+              "label": "Is it responsible?",
+              "inputProfile": "choice",
+              "expected": "no"
+            },
+            {
+              "id": "left",
+              "label": "Dollars left, or short, each month",
+              "inputProfile": "number",
+              "expected": "{{g}}"
+            }
+          ],
+          "solutionReview": {
+            "headline": "A payment is responsible only if the income can cover it.",
+            "reasoning": [
+              "After bills there is ${{i}}-{{e}}={{r}}$ dollars.",
+              "${{p}}-{{r}}={{g}}$."
+            ],
+            "answerSummary": "No. The person is ${{g}}$ dollars short each month."
+          },
+          "generator": {
+            "parameters": {
+              "k": {
+                "type": "int",
+                "min": 24,
+                "max": 48
+              },
+              "y": {
+                "type": "int",
+                "min": 20,
+                "max": 45
+              },
+              "z": {
+                "type": "int",
+                "min": 3,
+                "max": 15
+              }
+            },
+            "derived": {
+              "i": "100*k",
+              "r": "10*y",
+              "e": "100*k-10*y",
+              "g": "10*z",
+              "p": "10*y+10*z"
+            },
+            "constraints": [
+              "p >= 100"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -57,8 +57,8 @@ test('accepted response arrays are never mistaken for visible multiple-choice op
   assert.equal(JSON.stringify(printable).includes('SECRET_CORRECT_RESPONSE'), false);
 });
 
-test('worksheet model contains only entries the runtime declared printable and numbers them by section', () => {
-  const model = buildAssignmentWorksheetModel({
+test('worksheet model contains only entries the runtime declared printable and numbers them by section', async () => {
+  const model = await buildAssignmentWorksheetModel({
     assignment: { id: 'a1', title: 'Functions Practice', dueAt: '2026-08-28T20:00:00.000Z' },
     student: { displayName: 'Student One', classPeriod: '3rd Period' },
     entries: [
@@ -69,6 +69,7 @@ test('worksheet model contains only entries the runtime declared printable and n
     ],
   });
 
+  assert.equal(model.title, 'Functions Practice');
   assert.equal(model.sections.length, 2);
   assert.equal(JSON.stringify(model).includes('Locked DOL must not print'), false);
   assert.deepEqual(model.sections.map((section) => section.label), ['Warm-Up', 'Practice']);
@@ -78,7 +79,7 @@ test('worksheet model contains only entries the runtime declared printable and n
 });
 
 
-test('teacher and answer-key models reveal only resolved answer data when explicitly requested', () => {
+test('teacher and answer-key models reveal only resolved answer data when explicitly requested', async () => {
   const entry = {
     sourceIndex: 0,
     sectionRole: 'practice',
@@ -93,17 +94,17 @@ test('teacher and answer-key models reveal only resolved answer data when explic
     },
   };
 
-  const studentModel = buildAssignmentWorksheetModel({
+  const studentModel = await buildAssignmentWorksheetModel({
     assignment: { id: 'a', title: 'Modes' },
     entries: [entry],
     outputMode: PRINT_OUTPUT_MODES.STUDENT,
   });
-  const teacherModel = buildAssignmentWorksheetModel({
+  const teacherModel = await buildAssignmentWorksheetModel({
     assignment: { id: 'a', title: 'Modes' },
     entries: [entry],
     outputMode: PRINT_OUTPUT_MODES.TEACHER,
   });
-  const keyModel = buildAssignmentWorksheetModel({
+  const keyModel = await buildAssignmentWorksheetModel({
     assignment: { id: 'a', title: 'Modes' },
     entries: [entry],
     outputMode: PRINT_OUTPUT_MODES.ANSWER_KEY,

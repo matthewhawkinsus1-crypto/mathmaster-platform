@@ -317,6 +317,18 @@ for (const viewport of VIEWPORTS) {
     });
   }
 
+  await scene('centerLateAnswers', async (problems) => {
+    expect(problems, await clickButton(page, 'Closed') === 'ok', 'could not open the closed tab');
+    await page.waitForTimeout(120);
+    const rowText = (id) => page.locator(`[data-assignment-row="${id}"]`).innerText();
+    const waiting = await rowText('untouched');
+    expect(problems, /waiting for your teacher/i.test(waiting) && waiting.includes('3 of your answers arrived after this assignment closed. Your teacher will decide if they count.') && !/not counted/i.test(waiting), `the waiting row: ${JSON.stringify(waiting)}`);
+    const graded = await rowText('closed');
+    expect(problems, !/waiting for your teacher/i.test(graded) && graded.includes('1 of your answers arrived after this assignment closed. Your teacher will decide if it counts.'), `the graded row: ${JSON.stringify(graded)}`);
+    problems.push(...await layoutProblems(page));
+    if (SHOTS) await screenshotKeepingTouch(page, { path: path.join(SHOTS, `${viewport.name}-center-late-answers.png`), fullPage: true });
+  });
+
   await scene('resultExcused', async (problems) => {
     expect(problems, !(await buttons(page)).some((label) => /Try .*again/.test(label)), 'excused work offered a retry');
     expect(problems, /excused/i.test(await textOf(page)), 'excused result does not say Excused');

@@ -45,10 +45,12 @@ import {
 import {
   gradeServerResponse,
   serverResponseGradingSupport,
+  serverResponseIsBlank,
   questionGraderAccepts,
   sharedGraderDrift,
   usesToolResponse,
 } from './serverGrading/serverResponseGrading.mjs';
+import { BLANK_RESPONSE_REASON } from './serverGrading/blankWork.mjs';
 import { isToolResponse } from './serverGrading/toolResponseContract.mjs';
 import { attemptInputsFromGrading } from './serverGrading/gradingResult.mjs';
 import { gradeModelingLabEvaluation } from './serverGrading/modelingLabGrading.mjs';
@@ -728,6 +730,19 @@ export const buildIngestedAttempt = ({
     if (!regradeGrading.graded && DEVICE_GRADED_REASON.test(text(regradeGrading.reason))) {
       regrade = { regrade: false, reason: regradeGrading.reason };
     }
+  }
+  /*
+   * NOTHING WAS ENTERED, SO NOTHING IS RECORDED (blankWork.mjs).
+   *
+   * The screen closes Submit until a tool holds an answer. A device still
+   * running an older build does not, and its empty response was marked wrong
+   * and spent a try (an untouched rewrite earned 75%). No attempt, no grade,
+   * no evidence: `blank` tells the caller to retire the delivery with a
+   * receipt, and `record` is the canonical record as it stands.
+   */
+  if (envelope.kind === 'ordinarySubmission' && !modelingLab
+    && serverResponseIsBlank({ question: gradingQuestion, response: envelope.response, grading: regradeGrading })) {
+    return { blocked: false, blank: true, reason: BLANK_RESPONSE_REASON, record: canonical, gradedBy: null };
   }
   /*
    * A STEP ALGEBRA STEP THAT CARRIES ITS RAW WORK IS CREDITED BY THE SERVER.

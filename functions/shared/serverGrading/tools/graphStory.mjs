@@ -21,7 +21,7 @@
  * exists, as the screen does.
  */
 import declaration from '../declarations/graphStory.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult } from '../gradingResult.mjs';
 import { graphStoryRequiresSketch, isQualifyingStroke, readGraphStoryText } from '../../toolMath/scenario/graphStoryMath.mjs';
 

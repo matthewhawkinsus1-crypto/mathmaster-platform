@@ -29,13 +29,14 @@
  *             inverses (l3m-wu-3), the sort of products by size (l3m-cw-4) and
  *             the entry and sizes of AB, CD and DC (l3m-pr-12-ccmr). Each count
  *             is read from the arrays shown, each size from its card or prompt.
- *   Polynomials  Algebra II Honors Module 2, Operations on Polynomials: its two
- *             sorts, by number of terms (opp-cw-1) and always, sometimes or
- *             never (opp-pr-15). Each card is read from its own expression, and
- *             each example's result is checked for what the step says it is.
- *             Its exit ticket's profit item (opp-dol-3), and the term-by-term
- *             division of Dividing Polynomials' (dp-dol-1): each typed part
- *             stated in its step and marked right by its own grader, every "="
+ *   Polynomials  Two sorts written in this file, by number of terms
+ *             (own-sort-terms) and always, sometimes or never (own-sort-claims).
+ *             Each card is read from its own expression, and each example's
+ *             result is checked for what the step says it is. And, in our own
+ *             two polynomial lessons (tests/fixtures/lessons), the exit
+ *             tickets' profit item (polyops-dol-3) and term-by-term division
+ *             (polydiv-dol-1): each typed part stated in its step and marked
+ *             right by its own grader, every "="
  *             checked. An exit ticket shows its steps only once it closes
  *             (afterAssignmentSubmit), and names its mistake with no ";", so
  *             nothing is said while it is open.
@@ -71,8 +72,8 @@
  *     a given quoted from what the item shows (its prompt, labels and choices);
  *     and the numbers are the student's: the points they plotted or were shown;
  *   - nothing changes while the item is open: the review names no common error
- *     (FB04 says a common error's mistake half on a miss), or, in Operations on
- *     Polynomials, whose every review names one, a common error with no ";"
+ *     (FB04 says a common error's mistake half on a miss), or, in the four
+ *     polynomial items, whose every review names one, a common error with no ";"
  *     that FB04 never says, whatever the student sends; and the hints and the
  *     back-up step are the same with or without the review;
  *   - every line is shown as words: a dollar sign is money ("$25 grocery
@@ -136,7 +137,8 @@ import { resolveWorkflowGraphStages, workflowTableArtifact } from '../../functio
 import { GRAPH_WORKSPACE_VIEWBOX, graphWorkspaceModelFor } from '../../functions/shared/toolMath/graphWorkspace/graphWorkspaceModel.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
-const read = (relative) => readFileSync(new URL(relative, ROOT), 'utf8');
+const fromFile = (relative) => readFileSync(new URL(relative, ROOT), 'utf8');
+const read = (relative) => (relative === OWN_SORTS ? OWN_SORTS_TEXT : fromFile(relative));
 const math = create(all, { number: 'Fraction' });
 const ascii = (value) => String(value ?? '').replace(/[−–]/g, '-');
 const text = (value) => String(value ?? '').trim();
@@ -150,7 +152,7 @@ const count = (haystack, needle) => haystack.split(needle).length - 1;
  * A claim as a step writes it ("j(x + 4) = 2(x + 4) − 1 = 2x + 7", "0 = 3x − 8",
  * "(5/8) × (−8/5) = −1"), read by mathjs with the item's own functions. A
  * single-letter variable before "(" is a product (m(x − n) is m·(x − n)), and
- * letters written together are a product (mn, mx).
+ * letters written together are a product (mn, mx, 2xy).
  */
 const VARIABLES = ['x', 'y', 'm', 'n', 'b', 't'];
 const SAMPLES = Object.freeze({ x: ['-3', '0', '1/2', '2', '7'], y: ['-2', '1/3', '4'], m: ['-2', '1/3', '3'], n: ['-1', '2', '5/2'], b: ['-4', '0', '3/5'], t: ['0', '1/2', '5/2', '4'] });
@@ -162,7 +164,7 @@ const typed = (value) => ascii(value).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,
 const prepare = (expression, functions) => {
   let out = ascii(expression).replace(/÷/g, '/').replace(/[×·]/g, '*').replace(/\|([^|]+)\|/g, 'abs($1)');
   out = out.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (run) => `^(${powerOf(run)})`).replace(/\^\((\d+)\)(?=[a-z(])/g, '^($1)*');
-  out = out.replace(/\b([a-z]{2,})\b/g, (word) => ([...word].every((letter) => VARIABLES.includes(letter)) ? [...word].join('*') : word));
+  out = out.replace(/(?<![a-z])([a-z]{2,})(?![a-z])/g, (word) => ([...word].every((letter) => VARIABLES.includes(letter)) ? [...word].join('*') : word));
   out = out.replace(/\b([a-z])\s*\(/g, (match, letter) => (functions.includes(letter) ? match : `${letter}*(`));
   return out;
 };
@@ -190,8 +192,72 @@ const DOL1 = 'teacher-import-jsons/algebra1-dol1/District_DOL1_Technology_Graph_
 const MATRICES = 'teacher-import-jsons/algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices.json';
 // A matrix's rows as numbers. (A stored copy holds each row as { cells }: Firestore holds no array of arrays.)
 const matrixRows = (matrix) => matrix.rows.map((row) => (Array.isArray(row) ? row : row.cells));
-const POLY_OPS = 'teacher-import-jsons/algebra2-honors-module2/L1_Operations_on_Polynomials.json';
-const POLY_DIV = 'teacher-import-jsons/algebra2-honors-module2/L2_Dividing_Polynomials.json';
+const POLY_OPS = 'tests/fixtures/lessons/Polynomial_Operations.json';
+const POLY_DIV = 'tests/fixtures/lessons/Polynomial_Division.json';
+/*
+ * Two sorts whose steps name each card ("Card 3") and its category, written
+ * here and imported in place of the polynomial lesson's own two.
+ */
+const OWN_SORTS = 'own sorts';
+const SORTS = Object.freeze({
+  'polyops-cw-1': {
+    questionId: 'own-sort-terms',
+    prompt: 'Sort each expression by its number of terms, or as not a polynomial.',
+    figures: [
+      { id: 'e1', text: 'k − 6', category: 'two' }, { id: 'e2', text: '−2c⁴d', category: 'one' }, { id: 'e3', text: '4k + √k', category: 'none' },
+      { id: 'e4', text: '5n² + n − 8', category: 'three' }, { id: 'e5', text: '9', category: 'one' }, { id: 'e6', text: '(2c − d)/(c² + 1)', category: 'none' },
+      { id: 'e7', text: '3w² + 7', category: 'two' }, { id: 'e8', text: 'a + 6b − 3c', category: 'three' }, { id: 'e9', text: '√(w + 9)', category: 'none' },
+      { id: 'e10', text: '8mn', category: 'one' }, { id: 'e11', text: 'c³d + c²d⁵', category: 'two' },
+    ],
+    categories: [{ id: 'one', label: 'Monomial' }, { id: 'two', label: 'Binomial' }, { id: 'three', label: 'Trinomial' }, { id: 'none', label: 'Not a polynomial' }],
+    solutionReview: {
+      headline: 'Look for a letter under a radical or in a denominator. Then count the terms.',
+      reasoning: [
+        'Monomial: Card 2 (−2c⁴d), Card 5 (9) and Card 10 (8mn) are each one term.',
+        'Binomial: Card 1 (k − 6), Card 7 (3w² + 7) and Card 11 (c³d + c²d⁵) are each two terms.',
+        'Trinomial: Card 4 (5n² + n − 8) and Card 8 (a + 6b − 3c) are each three terms.',
+        'Not a polynomial: Card 3 (4k + √k) and Card 9 (√(w + 9)) have a letter under a radical, and Card 6 ((2c − d)/(c² + 1)) has letters in a denominator.',
+      ],
+      commonError: 'Counting letters. The card 8mn has two letters but only one term.',
+      answerSummary: 'Monomial: cards 2, 5 and 10. Binomial: cards 1, 7 and 11. Trinomial: cards 4 and 8. Not a polynomial: cards 3, 6 and 9.',
+    },
+  },
+  'polyops-pr-3': {
+    questionId: 'own-sort-claims',
+    prompt: 'Sort each statement. Is it true always, sometimes or never?',
+    figures: [
+      { id: 's1', text: 'The sum of two polynomials is a polynomial.', category: 'always' },
+      { id: 's2', text: 'The difference of two trinomials is a trinomial.', category: 'sometimes' },
+      { id: 's3', text: 'A polynomial has a letter under a square root.', category: 'never' },
+      { id: 's4', text: 'A polynomial plus its opposite equals 0.', category: 'always' },
+      { id: 's5', text: 'The product of two binomials has 3 terms after like terms are combined.', category: 'sometimes' },
+      { id: 's6', text: 'A polynomial of degree 2 times one of degree 1 has degree 2.', category: 'never' },
+      { id: 's7', text: 'The product of two polynomials is a polynomial.', category: 'always' },
+      { id: 's8', text: 'The difference of two polynomials of degree 2 has degree 2.', category: 'sometimes' },
+    ],
+    categories: [{ id: 'always', label: 'Always true' }, { id: 'sometimes', label: 'Sometimes true' }, { id: 'never', label: 'Never true' }],
+    solutionReview: {
+      headline: 'Test each statement with examples. A "sometimes" needs an example each way.',
+      reasoning: [
+        'Card 1, a sum of two polynomials: Always true. Adding only combines like terms, for example (2x² + 1) + (x² − 5x) = 3x² − 5x + 1.',
+        'Card 2, a difference of two trinomials: Sometimes true. (3x² + 4x + 5) − (x² + x + 1) = 2x² + 3x + 4 is a trinomial, but (x² + 4x + 5) − (x² + x + 1) = 3x + 4 has two terms.',
+        'Card 3, a letter under a square root: Never true. Each letter in a polynomial has a whole-number exponent.',
+        'Card 4, a polynomial plus its opposite: Always true. Every term cancels, for example (3x − 2) + (−3x + 2) = 0.',
+        'Card 5, a product of two binomials: Sometimes true. (x + 2)(x + 3) = x² + 5x + 6 has 3 terms, but (x + 2)(x − 2) = x² − 4 has only 2.',
+        'Card 6, degree 2 times degree 1: Never true. The highest powers give x² · x = x³, so the degree is 2 + 1 = 3, for example (x² + 1)(x − 2) = x³ − 2x² + x − 2.',
+        'Card 7, a product of two polynomials: Always true. Multiplying adds whole-number exponents, for example (2x³)(5x²) = 10x⁵.',
+        'Card 8, a difference with degree 2: Sometimes true. (3x² + x) − (x² + 4) = 2x² + x − 4 has degree 2, but (x² + x) − (x² + 4) = x − 4 has degree 1.',
+      ],
+      commonError: 'Deciding from one example. One example that works does not make a statement always true.',
+      answerSummary: 'Always true: cards 1, 4 and 7. Sometimes true: cards 2, 5 and 8. Never true: cards 3 and 6.',
+    },
+  },
+});
+const OWN_SORTS_TEXT = (() => {
+  const lesson = JSON.parse(fromFile(POLY_OPS));
+  lesson.sections.forEach((section) => { section.questions = section.questions.map((question) => ({ ...question, ...SORTS[question.questionId] })); });
+  return JSON.stringify(lesson);
+})();
 // A quotient's letters are never 0: x and y as the samples draw them, but not x = 0.
 const NONZERO = Object.freeze([{ x: '-3', y: '-2' }, { x: '1/2', y: '1/3' }, { x: '2', y: '4' }, { x: '7', y: '-2' }]);
 // An expression's terms as printed: the parts joined by " + " or " − " outside parentheses.
@@ -827,15 +893,14 @@ const ITEMS = Object.freeze([
     },
   },
   {
-    files: [POLY_OPS],
-    questionId: 'opp-cw-1',
+    files: [OWN_SORTS],
+    questionId: 'own-sort-terms',
     kind: 'figureMatch',
     quote: 'parens',
-    // Every review of this lesson names the usual mistake (algebra2OperationsOnPolynomialsLesson).
     commonError: true,
     parts: {
-      e1: [0, 'Monomial'], e2: [0, 'Monomial'], e3: [0, 'Monomial'], e4: [1, 'Binomial'], e5: [1, 'Binomial'], e6: [1, 'Binomial'],
-      e7: [2, 'Trinomial'], e8: [2, 'Trinomial'], e9: [3, 'Not a polynomial'], e10: [3, 'Not a polynomial'], e11: [3, 'Not a polynomial'],
+      e1: [1, 'Binomial'], e2: [0, 'Monomial'], e3: [3, 'Not a polynomial'], e4: [2, 'Trinomial'], e5: [0, 'Monomial'], e6: [3, 'Not a polynomial'],
+      e7: [1, 'Binomial'], e8: [2, 'Trinomial'], e9: [3, 'Not a polynomial'], e10: [0, 'Monomial'], e11: [1, 'Binomial'],
     },
     // Each card is read from its own expression, not from the key: a variable
     // under a radical or in a denominator, or else its terms counted.
@@ -856,33 +921,35 @@ const ITEMS = Object.freeze([
     },
   },
   {
-    files: [POLY_OPS],
-    questionId: 'opp-pr-15',
+    files: [OWN_SORTS],
+    questionId: 'own-sort-claims',
     kind: 'figureMatch',
     commonError: true,
     parts: {
-      s1: [0, 'Always true'], s2: [1, 'Always true'], s3: [2, 'Always true'], s4: [3, 'Sometimes true'],
-      s5: [4, 'Sometimes true'], s6: [5, 'Sometimes true'], s7: [6, 'Never true'], s8: [7, 'Never true'],
+      s1: [0, 'Always true'], s2: [1, 'Sometimes true'], s3: [2, 'Never true'], s4: [3, 'Always true'],
+      s5: [4, 'Sometimes true'], s6: [5, 'Never true'], s7: [6, 'Always true'], s8: [7, 'Sometimes true'],
     },
     claims: [
-      [0, '(3x²)(4x³) = 12x⁵'], [1, '(x² + 1) − (3x − 4) = x² − 3x + 5'], [2, '(x² + 2x) − (x² + 2x) = 0'],
-      [3, '(x + 1) + (x + 2) = 2x + 3'], [3, '(x + 1) + (y + 2) = x + y + 3'],
-      [4, '(x + y)(x² + y² + 1) = x³ + xy² + x + x²y + y³ + y'], [4, '(x + 1)(x² − x + 1) = x³ + 1'],
-      [5, '(x³ + x) + (x³ − 1) = 2x³ + x − 1'], [5, 'x³ + (−x³ + x) = x'],
-      [7, 'x · x = x²'], [7, '1 + 1 = 2'], [7, '(x + 1)(x + 2) = x² + 3x + 2'],
+      [0, '(2x² + 1) + (x² − 5x) = 3x² − 5x + 1'],
+      [1, '(3x² + 4x + 5) − (x² + x + 1) = 2x² + 3x + 4'], [1, '(x² + 4x + 5) − (x² + x + 1) = 3x + 4'],
+      [3, '(3x − 2) + (−3x + 2) = 0'],
+      [4, '(x + 2)(x + 3) = x² + 5x + 6'], [4, '(x + 2)(x − 2) = x² − 4'],
+      [5, 'x² · x = x³'], [5, '2 + 1 = 3'], [5, '(x² + 1)(x − 2) = x³ − 2x² + x − 2'],
+      [6, '(2x³)(5x²) = 10x⁵'],
+      [7, '(3x² + x) − (x² + 4) = 2x² + x − 4'], [7, '(x² + x) − (x² + 4) = x − 4'],
     ],
     // What a step says an example's result is, read from the result itself;
     // and a "sometimes" is shown both ways, an example that holds and one that fails.
     check: ({ item, review }) => {
       const said = [
-        [0, '12x⁵.', (result) => termsOf(result) === 1 && review.reasoning[0].includes('leaves one term')],
-        [3, '2x + 3 is a binomial', (result) => termsOf(result) === 2],
-        [3, 'x + y + 3 has three terms', (result) => termsOf(result) === 3],
-        [4, 'x³ + xy² + x + x²y + y³ + y has 6 terms', (result) => termsOf(result) === 6],
-        [4, 'x³ + 1 has only 2 once like terms are combined', (result) => termsOf(result) === 2],
-        [5, '2x³ + x − 1 has degree 3', (result) => degreeOf(result) === 3],
-        [5, 'x has degree 1', (result) => degreeOf(result) === 1],
-        [7, 'x² + 3x + 2.', (result) => degreeOf(result) === 2 && review.reasoning[7].includes('its degree is 1 + 1 = 2')],
+        [1, '2x² + 3x + 4 is a trinomial', (result) => termsOf(result) === 3],
+        [1, '3x + 4 has two terms', (result) => termsOf(result) === 2],
+        [4, 'x² + 5x + 6 has 3 terms', (result) => termsOf(result) === 3],
+        [4, 'x² − 4 has only 2.', (result) => termsOf(result) === 2],
+        [5, 'x³ − 2x² + x − 2.', (result) => degreeOf(result) === 3 && review.reasoning[5].includes('the degree is 2 + 1 = 3')],
+        [6, '10x⁵.', (result) => termsOf(result) === 1 && degreeOf(result) === 5],
+        [7, '2x² + x − 4 has degree 2', (result) => degreeOf(result) === 2],
+        [7, 'x − 4 has degree 1', (result) => degreeOf(result) === 1],
       ];
       said.forEach(([at, words, holds]) => {
         assert.ok(review.reasoning[at].includes(`= ${words}`), `${review.reasoning[at]} says "= ${words}"`);
@@ -897,43 +964,45 @@ const ITEMS = Object.freeze([
   },
   {
     files: [POLY_OPS],
-    questionId: 'opp-dol-3',
+    questionId: 'polyops-dol-3',
     commonError: true,
     // Only the first term of the cost taken away, carried through: the slip its common error names.
-    slips: { profit: ['−0.002x² + 16x + 350'], value: ['7850'] },
-    parts: { setup: [0, '12x − (0.002x² + 4x + 350)'], profit: [2, '−0.002x² + 8x − 350'], value: [3, '3150'] },
-    define: ['C(x) = 0.002x^2 + 4x + 350', 'R(x) = 12x', 'P(x) = R(x) - C(x)'],
+    slips: { profit: ['−0.005x² + 26x + 640'], value: ['14440'] },
+    parts: { setup: [1, '19x − (0.005x² + 7x + 640)'], profit: [1, '−0.005x² + 12x − 640'], value: [3, '4760'] },
+    define: ['C(x) = 0.005x^2 + 7x + 640', 'R(x) = 19x', 'P(x) = R(x) - C(x)'],
     claims: [
-      [0, 'P(x) = R(x) − C(x) = 12x − (0.002x² + 4x + 350)'],
-      [2, 'P(x) = −0.002x² + 8x − 350'],
-      [3, 'P(500) = −0.002(500)² + 8(500) − 350 = −500 + 4000 − 350 = 3150'],
-      ['summary', 'P(x) = 12x − (0.002x² + 4x + 350) = −0.002x² + 8x − 350'], ['summary', 'P(500) = 3150'],
+      [1, '19x − (0.005x² + 7x + 640) = −0.005x² + 12x − 640'],
+      [2, 'x = 600', [{ x: '600' }]], [2, '0.005x² = 1800', [{ x: '600' }]], [2, '12x = 7200', [{ x: '600' }]],
+      [3, '−1800 + 7200 − 640 = 4760'],
+      ['summary', 'P(x) = 19x − (0.005x² + 7x + 640)'],
     ],
-    summary: [['12x − (0.002x² + 4x + 350)', ['setup']], ['−0.002x² + 8x − 350', ['profit']], ['P(500) = 3150', ['value']]],
-    // The cost and the revenue are the prompt's; the distributed line is the bracket taken away.
-    check: ({ question, review }) => {
-      assert.ok(question.prompt.includes('C(x) = 0.002x² + 4x + 350') && question.prompt.includes('R(x) = 12x'), question.prompt);
-      const distributed = /: (12x − 0\.002x² − 4x − 350)\.$/.exec(review.reasoning[1]);
-      assert.ok(distributed && claimHolds(`${distributed[1]} = 12x − (0.002x² + 4x + 350)`), review.reasoning[1]);
+    summary: [['19x − (0.005x² + 7x + 640)', ['setup']], ['−0.005x² + 12x − 640', ['profit']], ['the profit is $4,760', ['value']]],
+    // The cost, the revenue and the 600 units are the item's, and the last line is P at 600.
+    check: ({ item, question, review }) => {
+      assert.ok(question.prompt.includes('C(x)=0.005x^2+7x+640') && question.prompt.includes('R(x)=19x'), question.prompt);
+      assert.match(question.answerFields.find((field) => field.id === 'value').label, /when 600 units are sold/);
+      assert.ok(claimHolds('P(x) = −0.005x² + 12x − 640 = −1800 + 7200 − 640', { define: item.define, at: [{ x: '600' }] }), review.reasoning[3]);
     },
   },
   {
     files: [POLY_DIV],
-    questionId: 'dp-dol-1',
+    questionId: 'polydiv-dol-1',
     commonError: true,
     // The last term dropped: the slip its common error names.
-    slips: { t3: ['0'], quotient: ['2x²y − 3x'] },
-    parts: { t1: [1, '2x²y'], t2: [2, '−3x'], t3: [2, '1'], quotient: [3, '2x²y − 3x + 1'] },
+    slips: { t3: ['0'], quotient: ['2xy² − 7y'] },
+    parts: { t1: [0, '2xy²'], t2: [1, '−7y'], t3: [2, '−1'], quotient: [3, '2xy² − 7y − 1'] },
     claims: [
-      [1, '12x⁴y² ÷ (6x²y) = 2x²y', NONZERO], [1, '12 ÷ 6 = 2'], [1, 'x⁴ ÷ x² = x²', NONZERO], [1, 'y² ÷ y = y', NONZERO],
-      [2, '−18x³y ÷ (6x²y) = −3x', NONZERO], [2, '6x²y ÷ (6x²y) = 1', NONZERO],
+      [0, '8x³y³ ÷ (4x²y) = 2xy²', NONZERO], [1, '−28x²y² ÷ (4x²y) = −7y', NONZERO], [2, '−4x²y ÷ (4x²y) = −1', NONZERO],
     ],
-    summary: [['divide to 2x²y, −3x and 1', ['t1', 't2', 't3']], ['the quotient is 2x²y − 3x + 1', ['quotient']]],
+    summary: [
+      ['8x³y³ ÷ 4x²y is 2xy²', ['t1']], ['−28x²y² ÷ 4x²y is −7y', ['t2']], ['−4x²y ÷ 4x²y is −1', ['t3']],
+      ['The quotient is 2xy² − 7y − 1', ['quotient']],
+    ],
     // The three quotients are the prompt's terms, each over the monomial, and they add to the quotient.
     check: ({ question, review }) => {
-      assert.ok(question.prompt.includes('\\frac{12x^4y^2 - 18x^3y + 6x^2y}{6x^2y}'), question.prompt);
-      assert.ok(claimHolds('(12x⁴y² − 18x³y + 6x²y) ÷ (6x²y) = 2x²y − 3x + 1', { at: NONZERO }));
-      assert.ok(review.reasoning[3].endsWith('the quotient is 2x²y − 3x + 1.'), review.reasoning[3]);
+      assert.ok(question.prompt.includes('(8x^3y^3-28x^2y^2-4x^2y)\\div 4x^2y'), question.prompt);
+      assert.ok(claimHolds('(8x³y³ − 28x²y² − 4x²y) ÷ (4x²y) = 2xy² − 7y − 1', { at: NONZERO }));
+      assert.ok(review.reasoning[3].endsWith(': 2xy² − 7y − 1.'), review.reasoning[3]);
     },
   },
   {
@@ -1030,7 +1099,8 @@ test('the closed review shows each item\'s own worked steps, in every copy, whol
   assert.equal(ITEMS.filter((item) => item.files.includes(L2)).length, 14, 'the 14 Lesson 2 items');
   assert.equal(ITEMS.filter((item) => item.files.includes(DOL1)).length, 10, 'ten of the DOL #1 review');
   assert.equal(ITEMS.filter((item) => item.files.includes(MATRICES)).length, 4, 'four of the matrices lesson');
-  assert.equal(ITEMS.filter((item) => item.files.includes(POLY_OPS)).length, 3, 'the two sorts of Operations on Polynomials and its exit ticket\'s profit');
+  assert.equal(ITEMS.filter((item) => item.files.includes(OWN_SORTS)).length, 2, 'the two sorts written here');
+  assert.equal(ITEMS.filter((item) => item.files.includes(POLY_OPS)).length, 1, 'the profit of Operations on Polynomials\' exit ticket');
   assert.equal(ITEMS.filter((item) => item.files.includes(POLY_DIV)).length, 1, 'the term-by-term division of Dividing Polynomials\' exit ticket');
   assert.equal(ITEMS.filter((item) => item.files.includes(ABS_BRIDGE) || item.files.includes(L2_DAY2)).length, 2, 'the two |x| items');
   assert.equal(ITEMS.filter((item) => item.kind === 'model').length, 6, 'six relationship models: three of DOL #1, two of L1 Day 2, DOL #3\'s in both files');
@@ -1181,7 +1251,8 @@ test('each part\'s answer is stated in its own step, naming no other choice, and
     for (const [phrase, ids] of item.summary || []) {
       assert.ok(review.answerSummary.includes(phrase), `${source}: the summary says "${phrase}"`);
       ids.forEach((id) => {
-        const number = /(−?\d+\/\d+|−?\d+)$/.exec(phrase);
+        // Money may write its thousands with a comma: $6,170.
+        const number = /(−?\d+\/\d+|−?\d+)$/.exec(phrase.replace(/(\d),(?=\d{3}$)/, '$1'));
         if (number && /^−?\d+(\/\d+)?$/.test(stated[id])) assert.ok(math.equal(F(number[1]), F(stated[id])), `${source}: "${phrase}" is ${id}'s ${stated[id]}`);
         else assert.ok(phrase.includes(stated[id]), `${source}: "${phrase}" is ${id}'s "${stated[id]}"`);
       });
@@ -1247,9 +1318,9 @@ test('the words are plain and short, and nothing changes while the item is open'
       assert.ok(!splitMathSegments(line).some(isMathSegment), `${source}: shown as words: ${line}`);
     }
     // A common error's mistake half, the part before a ";", is said on a miss
-    // (FB04, attemptFeedbackPlan.js). Most of these reviews name none; the
-    // Operations on Polynomials sorts and the two polynomial exit tickets name
-    // one, as every review of those lessons does, with no ";", so FB04 says
+    // (FB04, attemptFeedbackPlan.js). Most of these reviews name none; the two
+    // polynomial sorts and the two polynomial exit tickets name one, as every
+    // review of those lessons does, with no ";", so FB04 says
     // nothing whatever the student sends: each card, each category, each
     // choice, the slip the error names; and the DOL #3 model keeps the one it
     // had. An open item's feedback is what it was.

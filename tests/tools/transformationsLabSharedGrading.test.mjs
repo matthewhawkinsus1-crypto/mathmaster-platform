@@ -738,7 +738,7 @@ test('identify starts with empty boxes; an authored start and every other mode k
   assert.deepEqual(start({ mode: 'match', target: { a: 2, h: 1, k: 0 } }), { a: '1', b: '1', h: '0', k: '0' }, 'match keeps its drawn starting graph');
   // The lab's Check is held while a box is blank, as the plot waits for its points.
   assert.match(code, /const identifyIncomplete = mode === 'identify'\s*&& parameterValues\.some\(/);
-  assert.match(code, /<button type="button" onClick=\{check\} disabled=\{identifyIncomplete\}[^\n]*Check parameters/);
+  assert.match(code, /<SubmitButton type="button" onClick=\{check\} disabled=\{identifyIncomplete\}[^\n]*Check parameters/);
 });
 
 // Same check: on a plot-the-images question the small source points sat close

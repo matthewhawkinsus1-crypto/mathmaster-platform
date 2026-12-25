@@ -10,17 +10,17 @@
  * student who missed an item's last try got the worked solution and nothing
  * to try again. Its arithmetic items have a shape a variant can keep exactly:
  *
- *   a sum or a difference            (2a³ + 5a − 7) − (a³ − 3a + 2)
- *   a monomial times a polynomial    −y(4y² + 2y − 3), 3p(np − z)
- *   a product of polynomials         (n − 9)(n + 7), (x − y)(x² + 2xy + y²)
- *   a square or a cube               (4n − 5)², (4n − 5)³
- *   distributed, then combined       4(a² + 5a − 6) − 3(2a³ + 4a − 5)
+ *   a sum or a difference            (7k² − 3k + 4) − (2k² − 9k + 10)
+ *   a monomial times a polynomial    −r²(r² − 6r + 3), 4g²(3g² − 2g + 5)
+ *   a product of polynomials         (5x − 2)(3x + 4), (2a² − ab + 3b²)(a + 4b)
+ *   a square or a cube               (2w − 3)², (2w − 3)³
+ *   distributed, then combined       3(2b² − b + 4) − 5(b³ + b² − 2)
  *
  * WHERE THE WORK IS READ. A Polynomial Workshop item (add and subtract, or the
  * area model) names its polynomials in its own fields, and its prompt must
  * write the whole operation as mathematics. A multi-answer item's box names
- * its expression in its label ("Simplify (3x² + 2x − 3) − (4x² + x − 5)",
- * "Step 1: (4n − 5)², in simplest form"), or, when it is the item's one box
+ * its expression in its label ("Simplify (8x³ + 3x² − 6) − (x³ + 6x² − 4)",
+ * "Step 1: (2w − 3)², in simplest form"), or, when it is the item's one box
  * and its label is only words ("Simplified expression"), in the prompt's one
  * piece of mathematics. A box is read only when it asks for a polynomial in
  * simplest form and the expression read has exactly its key's value, with
@@ -38,17 +38,16 @@
  *
  * THE SAME SHAPE, NEVER EASIER. Every polynomial keeps its terms, letters and
  * exponents in its order, and every coefficient its sign. A coefficient 1
- * that leads a polynomial or multiplies one (the x² of x² − 5x + 2, the −y of
- * −y(…)) stays 1; a later 1 may become 1 to 4; any other coefficient moves at
+ * that leads a polynomial or multiplies one (the r² of r² − 6r + 3, the −r² of
+ * −r²(…)) stays 1; a later 1 may become 1 to 4; any other coefficient moves at
  * most one down or two up, never below 2. Their sizes add up to at least the
  * item's, and a polynomial whose coefficients share a factor appears only
  * where the item's does. Each answer has exactly the item's terms, with the
- * item's signs: what cancels in the item cancels in the variant (PR 7's
- * (m² − m + 1)(m + 1) = m³ + 1 becomes (m² − 2m + 4)(m + 2) = m³ + 8), and
+ * item's signs: what cancels in the item cancels in the variant (a
+ * product that leaves a sum of two cubes becomes another that does), and
  * nothing else does. Its coefficients stay within twice the item's largest, or
  * 20 more. A polynomial the item writes twice is one polynomial in the variant
- * too: both of CW 5's differences subtract 4x² + x − 5, and PR 12 squares and
- * then cubes 4n − 5.
+ * too: PR 9 squares and then cubes 2w − 3.
  *
  * NEVER A GIVE-AWAY. No answer of the variant equals a key of the item, and no
  * piece of mathematics it writes (prompt, steps, answer) has a key's value,
@@ -160,28 +159,28 @@ const lettersLatex = (powers) => Object.keys(powers).filter((letter) => powers[l
 const lettersTyped = (powers) => Object.keys(powers).filter((letter) => powers[letter] > 0).sort()
   .map((letter) => (powers[letter] === 1 ? letter : `${letter}^${powers[letter]}`)).join('');
 
-/** A term without its sign: "4y^2", "y", "3". */
+/** A term without its sign: "6r^3", "r", "3". */
 const sizeLatex = (term, letters = lettersLatex) => {
   const shown = letters(term.powers);
   const size = Math.abs(term.c);
   return shown ? `${size === 1 ? '' : size}${shown}` : String(size);
 };
-/** One term on its own, sign and all: "-4y^3". */
+/** One term on its own, sign and all: "-6r^3". */
 const termLatex = (term) => `${term.c < 0 ? '-' : ''}${sizeLatex(term)}`;
 /** A term as a factor after "\cdot": a negative one in brackets. */
 const factorLatex = (term) => (term.c < 0 ? `(${termLatex(term)})` : termLatex(term));
-/** Terms in the order given, "4y^2 + 2y - 3". */
+/** Terms in the order given, "r^2 - 6r + 3". */
 const polyLatex = (terms) => (terms.length ? terms.map((term, index) => (index === 0
   ? termLatex(term)
   : `${term.c < 0 ? ' - ' : ' + '}${sizeLatex(term)}`)).join('') : '0');
-/** As a student types it into a box: "-4y^3-2y^2+3y". */
+/** As a student types it into a box: "-r^4+6r^3-3r^2". */
 const polyTyped = (terms) => (terms.length ? terms.map((term, index) => `${term.c < 0 ? '-' : index === 0 ? '' : '+'}${sizeLatex(term, lettersTyped)}`).join('') : '0');
 
 /* ------------------------------------------------- reading the item's math */
 
 const SUPERSCRIPT_DIGITS = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9' };
 
-/** Math as written (Unicode, LaTeX or typed) → "(3x^2+2x-3)-(4x^2+x-5)", or null for anything else. */
+/** Math as written (Unicode, LaTeX or typed) → "(8x^3+3x^2-6)-(x^3+6x^2-4)", or null for anything else. */
 const normalizeMath = (raw) => {
   const value = text(raw)
     .replace(/\\left|\\right/g, '')
@@ -286,7 +285,7 @@ const parseExpressionText = (raw) => {
   return products.length ? products : null;
 };
 
-/** A Workshop polynomial ("2a^3+5a-7", "-y"): its terms in order, or null. */
+/** A Workshop polynomial ("7k^2-3k+4", "-r^2"): its terms in order, or null. */
 const parseLiteralText = (raw) => {
   const products = parseExpressionText(`(${text(raw)})`);
   return products?.length === 1 && !products[0].multiplier && products[0].factors.length === 1 && products[0].factors[0].power === 1
@@ -352,7 +351,7 @@ const confirmedBy = (products, key) => {
   return sameLetters(lettersOfMap(value), keyLetters) && samePolynomial(mapAsPlatform(value), expected, 1e-9);
 };
 
-// "Simplify (…) − (…)", "Multiply (n − 9)(n + 7)", "Step 1: (4n − 5)², in simplest form".
+// "Simplify (…) − (…)", "Multiply (5x − 2)(3x + 4)", "Step 1: (2w − 3)², in simplest form".
 const LABEL_LEAD = /^(?:(?:simplify|multiply|find|expand|add|subtract)\s*:?\s+|step\s+\d+\s*:\s*)/i;
 const LABEL_TAIL = /\s*(?:,\s*)?(?:in\s+simplest\s+form)?\s*[.:]?\s*$/i;
 const labelMath = (label) => text(label).replace(LABEL_LEAD, '').replace(LABEL_TAIL, '');
@@ -453,14 +452,14 @@ const frontLatex = (multiplier, index) => {
   const sign = multiplier.c < 0 ? (index === 0 ? '-' : ' - ') : (index === 0 ? '' : ' + ');
   return isUnit(multiplier) ? sign : `${sign}${sizeLatex(multiplier)}`;
 };
-/** The expression as LaTeX: "(3x^2 + 2x - 3) - (4x^2 + x - 5)", "4(a^2 + 5a - 6) - 3(2a^3 + 4a - 5)". */
+/** The expression as LaTeX: "(8x^3 + 3x^2 - 6) - (x^3 + 6x^2 - 4)", "3(2b^2 - b + 4) - 5(b^3 + b^2 - 2)". */
 const expressionLatex = (products) => products.map(({ multiplier, factors }, index) => (
   `${frontLatex(multiplier, index)}${factors.map(({ terms, power }) => `(${polyLatex(terms)})${power > 1 ? `^${power}` : ''}`).join('')}`
 )).join('');
 
 const productsList = (left, right) => left.flatMap((a) => right.map((b) => `${termLatex(a)} \\cdot ${factorLatex(b)} = ${termLatex(termTimes(a, b))}`)).join(', \\; ');
 
-/** "(5y^2 - 2y^2) + (-2y + 6y) + (4 - 1)": the terms of each like kind together, in the answer's order. */
+/** "(4t^2 - 2t^2) + (-3t + 8t) + (6 - 1)": the terms of each like kind together, in the answer's order. */
 const groupedLatex = (terms) => {
   const groups = new Map();
   terms.forEach((term) => {

@@ -55,8 +55,6 @@ export const DRIVER_LESSONS = [
   'teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities.json',
   'teacher-import-jsons/algebra2-honors-dol2/**',
   'teacher-import-jsons/algebra2-honors-module1/**',
-  'teacher-import-jsons/algebra2-honors-module2/L1_Operations_on_Polynomials.json',
-  'teacher-import-jsons/algebra2-honors-module2/L2_Dividing_Polynomials.json',
   'teacher-import-jsons/algebra2-honors-radicals/**',
   'teacher-import-jsons/algebra2-polynomials-radicals-honors/1_Factoring_Polynomials_Honors.json',
   'teacher-import-jsons/algebra2-polynomials-radicals-honors/3_Radical_Expressions_Honors.json',
@@ -151,6 +149,7 @@ export const CI_AREAS = {
     'seed/pathQuestionBank/**',
     'src/grading/**',
     'teacher-import-jsons/**',
+    'tests/fixtures/lessons/**',
     'scripts/audit-correct-answer-acceptance.mjs',
     'tests/platform/correctAnswerAcceptance.test.mjs',
     'tests/platform/pathPassCompletion.test.mjs',
@@ -319,6 +318,8 @@ export const CI_AREAS = {
     'tests/browser/teacherWorkflow/innerScreensFixture.js',
     // Its Assignments list and assignment page (slice 3), on the same harness.
     'tests/browser/newStudentViewScreens.mjs',
+    // Submit on an untouched tool, both student views and the teacher's preview, on the same harness.
+    'tests/browser/blankSubmit.mjs',
     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
     'functions/shared/**',
     'tests/browser/mathEntryContract*',
@@ -484,6 +485,8 @@ export const CI_AREAS = {
     // tests/platform/ciPlan.test.mjs reads the drivers and fails when one
     // names a lesson that is missing here.
     ...DRIVER_LESSONS,
+    // Our own test lessons: the drivers open these too.
+    'tests/fixtures/lessons/**',
     'tests/browser/referenceCards*',
     'tests/browser/stepAlgebraReplay*',
     'tests/browser/radicalReplay*',
@@ -746,7 +749,7 @@ export const AREA_PARTS = {
   'student-teacher-journeys': {
     // Every question of every lesson compiles and renders: five minutes, and
     // the one browser job that reads every lesson file.
-    lessons: { jobs: ['every-question-renders'], patterns: ['teacher-import-jsons/**'], fast: true },
+    lessons: { jobs: ['every-question-renders'], patterns: ['teacher-import-jsons/**', 'tests/fixtures/lessons/**'], fast: true },
   },
 };
 

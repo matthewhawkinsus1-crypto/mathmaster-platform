@@ -1,4 +1,7 @@
 [
+{"key":"005f288dabefc1e0","at":"+789","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+{"key":"1722aa6b05899bf5","at":"+6","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
 {"key":"befcc7fc14c2f0a9","at":"+13","box":"d","what":"TABLE-ROWS-ORDER: the interval is named from the smaller x to the larger, the order the grader has always read. No grader, key or score rule changes."},
+{"key":"e9f9042cee4155cd","at":"+780","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
 {"key":"fe0df1c484bc32db","at":"+255,2","box":"d","what":"TABLE-ROWS-ORDER: the interval is named from the smaller x to the larger, the order the grader has always read. No grader, key or score rule changes."}
 ]

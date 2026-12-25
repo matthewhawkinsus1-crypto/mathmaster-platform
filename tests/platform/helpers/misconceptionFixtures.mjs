@@ -74,7 +74,7 @@ const simplestFormCase = (name, answer, typed, expected, { answerForm = 'simplif
   name,
   question: {
     type: 'multiAnswer',
-    prompt: 'Simplify (2a^3 + 5a - 7) - (a^3 - 3a + 2).',
+    prompt: 'Simplify (3c^3 + 6c - 8) - (2c^3 - 4c + 1).',
     answerFields: [{ id: 'simplified', label: 'Simplified polynomial', answer, ...(answerForm ? { answerForm } : {}) }],
   },
   response: fieldsResponse({ simplified: typed }),
@@ -258,12 +258,12 @@ export const MISCONCEPTION_FIXTURES = Object.freeze([
     prompt: 'Write line A in standard form.',
     before: { label: 'Line A', answer: '3x+y=5' },
   }),
-  // --- ordinary / multiAnswer: right value, not simplified (operations on polynomials) ----
-  simplestFormCase('simplest form: correct', 'a^3+8a-9', 'a^3+8a-9', []),
-  simplestFormCase('simplest form: distributed, like terms not combined', 'a^3+8a-9', '2a^3+5a-7-a^3+3a-2', ['polynomial-not-simplified']),
-  simplestFormCase('simplest form: a retyped product', '8a^5b^2', '(2a^2b)(4a^3b)', ['polynomial-not-simplified']),
-  // Walkthrough 2026-10-22 (Operations CW 5): only the written 1 is left.
-  simplestFormCase('simplest form: a coefficient of one written out', '-x^2+x+2', '-1x^2+x+2', ['polynomial-unit-coefficient']),
+  // --- ordinary / multiAnswer: right value, not simplified (simplest form of a polynomial) ----
+  simplestFormCase('simplest form: correct', 'c^3+10c-9', 'c^3+10c-9', []),
+  simplestFormCase('simplest form: distributed, like terms not combined', 'c^3+10c-9', '3c^3+6c-8-2c^3+4c-1', ['polynomial-not-simplified']),
+  simplestFormCase('simplest form: a retyped product', '6c^6d^2', '(3c^2d)(2c^4d)', ['polynomial-not-simplified']),
+  // Walkthrough 2026-10-22: only the written 1 is left.
+  simplestFormCase('simplest form: a coefficient of one written out', '-x^2+x+4', '-1x^2+x+4', ['polynomial-unit-coefficient']),
   simplestFormCase('simplest form: a written one AND like terms left is about the like terms', '3x', '1x+2x', ['polynomial-not-simplified']),
   // --- ordinary / multiAnswer: the key's value, refused for its form (walkthrough 2026-10-23) ----
   formModeCase('radical form: a perfect square left under the root', 'simplestRadicalForm', '2\\sqrt{3}', '\\sqrt{12}', ['radical-not-simplest-form']),
@@ -283,8 +283,8 @@ export const MISCONCEPTION_FIXTURES = Object.freeze([
   formModeCase('factored form: only partly factored', 'factoredForm', '2(x-2)(x+2)', '2(x^2-4)', ['polynomial-not-fully-factored']),
   formModeCase('factored form: correct, in another order', 'factoredForm', '(x+2)(x+3)', '(x+3)(x+2)', []),
   formModeCase('factored form: a different polynomial is not named', 'factoredForm', '(x+2)(x+3)', '(x+1)(x+6)', []),
-  simplestFormCase('simplest form: a wrong value is not named', 'a^3+8a-9', 'a^3+2a-5', []),
-  simplestFormCase('simplest form: a field that does not ask for it is not named', 'a^3+8a-9', '2a^3+5a-7-a^3+3a-2', [], { answerForm: null }),
+  simplestFormCase('simplest form: a wrong value is not named', 'c^3+10c-9', 'c^3+2c-7', []),
+  simplestFormCase('simplest form: a field that does not ask for it is not named', 'c^3+10c-9', '3c^3+6c-8-2c^3+4c-1', [], { answerForm: null }),
   // Review S5a: a CORRECT field written in another accepted form is never classified.
   // Another field is wrong, so the question is graded wrong and the
   // classifier runs: only the per-part gate keeps the correct field out.

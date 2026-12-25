@@ -1,10 +1,10 @@
 /*
  * THE CLASSWORK WORKED-EXAMPLE COVERAGE OF THE REAL LESSONS (WE-B).
  *
- *   measureClassworkExampleCoverage({ root }) → { lessons, summary, lessonsWithClasswork, lessonsWithNoBuiltIn }
+ *   measureClassworkExampleCoverage({ root, files }) → { lessons, summary, lessonsWithClasswork, lessonsWithNoBuiltIn }
  *
- * Read-only and local: it reads the lesson files in teacher-import-jsons/ and
- * nothing else (no Firestore, no network), compiles each with the V5 compiler,
+ * Read-only and local: it reads the lesson files in teacher-import-jsons/ (or
+ * the files it is given) and nothing else (no Firestore, no network), compiles each with the V5 compiler,
  * and checks every Classwork question as QuestionEngine receives it
  * (compileAuthoringIntentV5 → prepareQuestionForRuntimeRouting →
  * generateQuestion → normalizeContextualQuestion), the way
@@ -48,8 +48,8 @@ export const lessonFiles = (root) => {
   return found;
 };
 
-export const measureClassworkExampleCoverage = ({ root, prepareQuestion = asQuestionEngineReceivesIt } = {}) => {
-  const lessons = lessonFiles(root).map((file) => {
+export const measureClassworkExampleCoverage = ({ root, files = lessonFiles(root), prepareQuestion = asQuestionEngineReceivesIt } = {}) => {
+  const lessons = files.map((file) => {
     const compiled = compileAuthoringIntentV5(JSON.parse(readFileSync(path.join(root, file), 'utf8')));
     const coverage = classworkExampleCoverage(compiled, { prepareQuestion });
     return { file, title: compiled?.package?.assignment?.title || '', ...coverage };

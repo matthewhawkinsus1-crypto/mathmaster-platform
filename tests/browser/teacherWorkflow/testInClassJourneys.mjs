@@ -76,6 +76,13 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
       await page.waitForTimeout(1500);
       await page.evaluate(aTest, setup);
       await page.waitForTimeout(1500);
+      if (view === 'usual') {
+        // On a phone each who has not started is one line; a press opens the card.
+        const lines = room.locator('[data-not-started-line] > summary');
+        const folded = width <= 640 && !calm ? 6 : 0;
+        check(await lines.count() === folded, `${label}: ${folded ? 'the six are one line each' : 'every card is whole'}`, String(await lines.count()));
+        for (const line of await lines.all()) await line.click();
+      }
       const said = flat(await room.innerText());
       const times = (words) => said.split(words).length - 1;
       check(times(LINE) === (calm ? 1 : 0), `${label}: ${calm ? 'one line says the Test is open' : 'no line about a Test'}`, said.slice(0, 300));

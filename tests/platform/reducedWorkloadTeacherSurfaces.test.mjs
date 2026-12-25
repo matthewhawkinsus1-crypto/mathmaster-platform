@@ -159,13 +159,13 @@ test('walkthrough: a teacher question this student does not have reads as done',
   assert.match(row.reason, /Not required/);
 });
 
-test('a per-student printed worksheet holds that student\'s own items', () => {
+test('a per-student printed worksheet holds that student\'s own items', async () => {
   const { assignment, omitted, student } = setup();
-  const model = buildTeacherAssignmentWorksheetModel({ assignment, student });
+  const model = await buildTeacherAssignmentWorksheetModel({ assignment, student });
   const printed = model.sections.flatMap((section) => section.questions);
   assert.equal(printed.length, 20 - omitted.size);
   // A classmate's worksheet (no support) prints all 20.
-  const classmate = buildTeacherAssignmentWorksheetModel({ assignment, student: { ...student, id: 'S9', profile: {} } });
+  const classmate = await buildTeacherAssignmentWorksheetModel({ assignment, student: { ...student, id: 'S9', profile: {} } });
   assert.equal(classmate.sections.flatMap((section) => section.questions).length, 20);
 });
 

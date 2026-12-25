@@ -6,7 +6,7 @@ import useToolSubmission from '../shared/useToolSubmission';
 import useReportToolWork from '../shared/useReportToolWork.js';
 import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
 import { gradeToolCheck } from '../shared/sharedToolGrading.js';
-import { SubmitText } from '../shared/ToolRuntimeContext';
+import { SubmitText, SubmitButton } from '../shared/ToolRuntimeContext';
 import { spokenMathValue } from '../shared/spokenMathValue.js';
 import MathText from '../../components/common/MathText.jsx';
 import responseFormatsGrader from '../../../functions/shared/serverGrading/tools/responseFormats.mjs';
@@ -137,9 +137,9 @@ function CheckRow({ label, onCheck, progress, feedback, notice }) {
   return (
     <div className="mm-rf-check">
       <div className="mm-rf-check-row">
-        <button data-primary-answer-action="true" data-mm-enter-action="submit" type="button" className="mm-rf-primary" onClick={onCheck} disabled={!enabled}>
+        <SubmitButton data-primary-answer-action="true" data-mm-enter-action="submit" type="button" className="mm-rf-primary" onClick={onCheck} disabled={!enabled}>
           <SubmitText>{label}</SubmitText>
-        </button>
+        </SubmitButton>
         {feedback ? <ResultPill ok={feedback.isCorrect} stageCheck>{verdict}</ResultPill> : null}
         <span className="mm-rf-progress" aria-live="polite" data-rf-progress="">{`${progress.done} of ${progress.total} answered`}</span>
       </div>

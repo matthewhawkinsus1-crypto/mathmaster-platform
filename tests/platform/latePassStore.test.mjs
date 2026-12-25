@@ -411,7 +411,8 @@ test('Review My Work records the first open, and re-checks the cutoff in the sam
 test('the callables are wired to the store, the student\'s callable takes the student from the token, and undo needs a teacher', () => {
   const source = executableSource(readFileSync(new URL('../../functions/rewardsFunctions.js', import.meta.url), 'utf8'));
   // Each handler runs under the district request wrapper (functions/lib/districtRequest.js), given its own name.
-  assert.match(source, /exports\.checkLatePassUse = onCall\(withCallerDistrict\("checkLatePassUse", \(request\) => runLatePass\(request, \{ check: true \}\)\)\)/);
+  assert.match(source, /exports\.checkLatePassUse = onCall\(withCallerDistrict\("checkLatePassUse", checkLatePass\)\)/);
+  assert.match(source, /async function checkLatePass\(request\) \{\s*const \{ studentId \} = requireStudent\(request\);\s*const \[answer, lateAnswersWaiting\] = await Promise\.all\(\[\s*runLatePass\(request, \{ check: true \}\),/);
   assert.match(source, /exports\.useLatePass = onCall\(withCallerDistrict\("useLatePass", \(request\) => runLatePass\(request, \{ check: false \}\)\)\)/);
   assert.match(source, /async function runLatePass\(request, \{ check \}\) \{\s*const \{ studentId \} = requireStudent\(request\);/);
   assert.match(source, /exports\.undoLatePassUse = onCall\(withCallerDistrict\("undoLatePassUse", async \(request\) => \{\s*const teacher = await rewardTeacher\(request\);/);

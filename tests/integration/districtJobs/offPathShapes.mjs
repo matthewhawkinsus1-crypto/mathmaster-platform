@@ -23,6 +23,7 @@ export const OFF_PATH = Object.freeze({
         "getAll studentResponseCheckpoints x1",
         "studentResponseCheckpoints where status EQUAL \"active\" where candidateFinalizeAt EQUAL null limit 200",
         "studentResponseCheckpoints where status EQUAL \"active\" where candidateFinalizeAt LESS_THAN_OR_EQUAL <time> orderBy candidateFinalizeAt limit 200",
+        "studentResponseCheckpoints where status EQUAL \"recovery-open\" where candidateFinalizeAt LESS_THAN_OR_EQUAL <time> orderBy candidateFinalizeAt limit 200",
       ],
       writes: [
         "changed studentResponseCheckpoints/{p}-student__{p}-assignment__w1",
@@ -34,6 +35,7 @@ export const OFF_PATH = Object.freeze({
       queries: [
         "studentResponseCheckpoints where status EQUAL \"active\" where candidateFinalizeAt EQUAL null limit 200",
         "studentResponseCheckpoints where status EQUAL \"active\" where candidateFinalizeAt LESS_THAN_OR_EQUAL <time> orderBy candidateFinalizeAt limit 200",
+        "studentResponseCheckpoints where status EQUAL \"recovery-open\" where candidateFinalizeAt LESS_THAN_OR_EQUAL <time> orderBy candidateFinalizeAt limit 200",
       ],
       writes: [],
     },

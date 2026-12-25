@@ -18,6 +18,7 @@ const { isTestOnlyQuestion } = require("./lib/testOnlyQuestions");
 const authLib = require("./lib/auth");
 const { studentsTaughtNow } = require("./lib/currentTeacher");
 const mathPath = require("./lib/mathPath");
+const { blankResponseMessage } = require("./lib/blankResponse");
 const {
   LIVE_CHALLENGE_INVITES,
   LIVE_CHALLENGE_MATCH_RESULTS,
@@ -667,15 +668,30 @@ function liveChallengeQuestionPlanner(mode) {
   return planner;
 }
 
-async function buildLiveChallengePublicQuestion(db, { roomId, roundIndex, questionId, authoredQuestion = null, solutionSink = null }) {
+/**
+ * The one draw behind a round: opening it, its progress, its grading and the
+ * teacher's dry run all come through here, so they always hold the same version.
+ * A second-chance round asks its original round's version again, with new
+ * numbers of its own (liveChallengeDraw.mjs replayDrawable).
+ */
+async function drawLiveChallengeQuestion(authored, { roomId, roundIndex, questionId, secondChanceOf = null }) {
+  const { liveChallengeDrawable, replayDrawable } = await import("./shared/liveChallengeDraw.mjs");
+  const seedKey = (round) => `challenge|${roomId}|${round}|${questionId}`;
+  let drawable = liveChallengeDrawable(authored);
+  if (!drawable) return { question: null, parameters: null, reason: "No version of this question can be answered in a live round." };
+  const original = secondChanceOf?.[String(roundIndex)];
+  if (original != null) drawable = replayDrawable(drawable, await mathPath.instantiateQuestion(drawable, seedKey(original)));
+  return mathPath.instantiateQuestion(drawable, seedKey(roundIndex));
+}
+
+async function buildLiveChallengePublicQuestion(db, { roomId, roundIndex, questionId, authoredQuestion = null, secondChanceOf = null, solutionSink = null }) {
   const authored = authoredQuestion || await readChallengeBankQuestion(db, questionId);
   if (!authored) throw new HttpsError("failed-precondition", "A Live Challenge question is no longer in the secure bank.");
   // A bank record may be a generator template. Live Challenge must instantiate
   // it on the server exactly as My Math Path does; grading reconstructs the
   // same draw from this deterministic seed, so the browser never chooses the
   // numbers or receives the answer-bearing generator parameters.
-  const seedKey = `challenge|${roomId}|${roundIndex}|${questionId}`;
-  const instantiated = await mathPath.instantiateQuestion(authored, seedKey);
+  const instantiated = await drawLiveChallengeQuestion(authored, { roomId, roundIndex, questionId, secondChanceOf });
   if (!instantiated.question) throw new HttpsError("failed-precondition", "A Live Challenge question could not be generated.");
   const issued = { ...instantiated.question, activityRole: "practice" };
   const plan = await mathPath.buildIssuePlan(issued);
@@ -1453,11 +1469,13 @@ exports.gradeChallengeDryRunResponse = onCall(withCallerDistrict("gradeChallenge
   const authoredQuestion = dryRun.roundQuestions?.[roundIndex] || null;
   const authored = authoredQuestion || await readChallengeBankQuestion(db, questionId);
   if (!authored) throw new HttpsError("failed-precondition", "That question is no longer in the secure bank.");
-  const instantiated = await mathPath.instantiateQuestion(authored, `challenge|${ref.id}|${roundIndex}|${questionId}`);
+  const instantiated = await drawLiveChallengeQuestion(authored, { roomId: ref.id, roundIndex, questionId });
   if (!instantiated.question) throw new HttpsError("failed-precondition", "That question could not be regenerated.");
   const plan = await mathPath.buildIssuePlan(instantiated.question);
   if (!plan.issuable) throw new HttpsError("failed-precondition", "That question can no longer be securely graded.");
   const grading = await mathPath.gradePathToolResponse(plan.privateGrading, request.data?.responsePayload || {});
+  const blankMessage = await blankResponseMessage(plan.privateGrading, request.data?.responsePayload, grading);
+  if (blankMessage) throw new HttpsError("failed-precondition", blankMessage, { reason: "blank-response" });
   if (grading?.rejected) throw new HttpsError("failed-precondition", grading.reason || "The response could not be graded.");
 
   // Shaped like submitLiveChallengeResponse so the round renders identically,
@@ -1641,7 +1659,9 @@ async function prepareLiveChallengeRoundOpening(db, { roomId, room, privateState
   if (!questionId) throw new HttpsError("failed-precondition", "That Live Challenge round has no question.");
   const authoredQuestion = privateState.roundQuestions?.[roundIndex] || null;
   const solutionSink = {};
-  const currentQuestion = await buildLiveChallengePublicQuestion(db, { roomId, roundIndex, questionId, authoredQuestion, solutionSink });
+  const currentQuestion = await buildLiveChallengePublicQuestion(db, {
+    roomId, roundIndex, questionId, authoredQuestion, secondChanceOf: privateState.secondChanceOf, solutionSink,
+  });
   // A multi-step (DOK 3+) question never runs under DOK3_MIN_ROUND_SECONDS in
   // a timed round, whatever the adjustment gave (liveChallengeDifficulty.mjs).
   const { difficulty } = await liveChallengeEngine();
@@ -3835,7 +3855,7 @@ exports.reportLiveChallengeProgress = onCall(withCallerDistrict("reportLiveChall
     const privateAuthored = privateState.roundQuestions?.[roundIndex] || null;
     const authored = privateAuthored || (questionId ? await readChallengeBankQuestion(db, questionId) : null);
     if (authored) {
-      const instantiated = await mathPath.instantiateQuestion(authored, `challenge|${roomId}|${roundIndex}|${questionId}`);
+      const instantiated = await drawLiveChallengeQuestion(authored, { roomId, roundIndex, questionId, secondChanceOf: privateState.secondChanceOf });
       const plan = instantiated.question ? await mathPath.buildIssuePlan(instantiated.question) : null;
       if (plan?.issuable && plan.privateGrading?.pathToolId === "stepAlgebra") {
         const grading = await mathPath.gradePathToolResponse(plan.privateGrading, { raw: rawProgress });
@@ -4123,12 +4143,13 @@ exports.submitLiveChallengeResponse = onCall(withCallerDistrict("submitLiveChall
   const privateAuthored = privateState.roundQuestions?.[submittedRound] || null;
   const authored = privateAuthored || (questionId ? await readChallengeBankQuestion(db, questionId) : null);
   if (!authored) throw new HttpsError("failed-precondition", LIVE_CHALLENGE_QUESTION_UNAVAILABLE);
-  const seedKey = `challenge|${roomId}|${submittedRound}|${questionId}`;
-  const instantiated = await mathPath.instantiateQuestion(authored, seedKey);
+  const instantiated = await drawLiveChallengeQuestion(authored, { roomId, roundIndex: submittedRound, questionId, secondChanceOf: privateState.secondChanceOf });
   if (!instantiated.question) throw new HttpsError("failed-precondition", LIVE_CHALLENGE_QUESTION_UNAVAILABLE);
   const plan = await mathPath.buildIssuePlan(instantiated.question);
   if (!plan.issuable) throw new HttpsError("failed-precondition", LIVE_CHALLENGE_QUESTION_UNAVAILABLE);
   const grading = await mathPath.gradePathToolResponse(plan.privateGrading, request.data?.responsePayload || {});
+  const blankMessage = await blankResponseMessage(plan.privateGrading, request.data?.responsePayload, grading);
+  if (blankMessage) throw new HttpsError("failed-precondition", blankMessage, { reason: "blank-response" });
   if (grading?.rejected) throw new HttpsError("failed-precondition", grading.reason || "The response could not be graded.");
 
   let finalPlayer = null;

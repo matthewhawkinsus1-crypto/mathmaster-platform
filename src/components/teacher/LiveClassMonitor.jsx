@@ -19,6 +19,7 @@ import DOLCountdown from '../student/DOLCountdown.jsx';
 import { dolExtraTimeForClass } from '../../platform/teacher/dolExtraTimeRoster.js';
 import { STUDENT_NAME_UNAVAILABLE, formatStudentLabel } from '../../platform/studentName';
 import { smallButtonStyle } from './liveMonitorStyles.js';
+import usePhoneWidth from '../../platform/layout/usePhoneWidth.js';
 import {
   assignmentIsForStudent,
   getDOLState,
@@ -42,6 +43,7 @@ import {
 import { studentsInClass } from '../../../functions/shared/classModel.mjs';
 import { suggestMovesForClass } from '../../platform/teacher/liveCoaching.js';
 import { seeNextQueue } from '../../platform/teacher/liveSeeNext.js';
+import { onlyNotStarted } from '../../platform/teacher/onlyNotStarted.js';
 import { liveInspectorTarget } from '../../platform/teacher/liveInspectorTarget.js';
 import {
   SPOTLIGHT_FRAME_COLLECTION,
@@ -367,6 +369,21 @@ function StudentTile({
   );
 }
 
+// On a phone, a class of 26 where 22 have not started was 17 screens of one card. Each is one line there, and a press opens the card.
+function NotStartedLine({ row, folded, children }) {
+  if (!folded) return children;
+  const style = SEVERITY_STYLE[row.severity] || SEVERITY_STYLE[LIVE_SEVERITY.OK];
+  return (
+    <details className="tw-disclosure" data-not-started-line={row.id} style={{ minWidth: 0, border: 0, background: 'none' }}>
+      <summary style={{ flexWrap: 'nowrap', padding: '9px 14px', border: `2px solid ${style.border}`, borderRadius: 12, background: style.background }}>
+        <span style={{ flex: 1, minWidth: 0, fontWeight: 700, overflowWrap: 'anywhere' }}>{row.name}{row.nameMissing && row.idLabel ? ` · ${row.idLabel}` : ''}</span>
+        <span style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 700, whiteSpace: 'nowrap', color: row.severity === LIVE_SEVERITY.OK ? 'var(--mm-text-muted)' : style.chip }}>{row.headline}</span>
+      </summary>
+      <div style={{ marginTop: 6 }}>{children}</div>
+    </details>
+  );
+}
+
 function withClassworkStates(roster, selectedAssignment, progressPositions) {
   if (!selectedAssignment) return roster;
   return roster.map((student) => {
@@ -615,6 +632,7 @@ export default function LiveClassMonitor({
   // is shown there. The ordinary Room view is the teacher's own screen, so a
   // nameless student keeps the labelled 'ID x' line that tells them apart.
   const projecting = mode === 'room' && roomMode;
+  const phone = usePhoneWidth();
   useEffect(() => {
     onProjectingChange?.(projecting);
   }, [projecting, onProjectingChange]);
@@ -1415,8 +1433,7 @@ export default function LiveClassMonitor({
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fill, minmax(${roomMode ? 330 : 230}px, 1fr))`, gap: roomMode ? 16 : 12 }}>
           {visibleRows.map((row) => (
-            <StudentTile
-              key={row.id}
+            <NotStartedLine key={row.id} row={row} folded={phone && !projecting && onlyNotStarted(row, integrityByStudentId[row.id])}><StudentTile
               row={row}
               onOpenStudent={onOpenStudent}
               profile={learningProfilesByStudentId[row.id] || null}
@@ -1433,7 +1450,7 @@ export default function LiveClassMonitor({
               teacherEmail={teacherEmail}
               showAttemptSignals={!projecting}
               onInspect={inspectFor(row)}
-            />
+            /></NotStartedLine>
           ))}
         </div>
       )}

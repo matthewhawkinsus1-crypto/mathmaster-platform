@@ -38,6 +38,8 @@
 //             Chromebook's DOL keeps it); an answer made with the key is spelled
 //             as the answer key is, and grades correct on both.
 // Exits non-zero on any failure.
+import { enterOneRegressionRow } from './support/regressionOneRow.mjs';
+
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://localhost:5199';
 
@@ -72,7 +74,15 @@ const open = async (device, role, tool, prior = 0) => {
 // A wrong attempt, the way a student makes one.
 const attemptWrong = async (page, tool) => {
   if (tool === 'board') {
-    // Submit the board with its parts still empty; it asks first.
+    // Submit the board with one box filled and its other parts still empty; it
+    // asks first. (With nothing at all entered Submit is closed.)
+    // A phone draws one part at a time, so it is whichever box is on screen.
+    await page.locator('.mathmaster-tool-shell math-field:visible, .mathmaster-tool-shell input[type=text]:visible').first().evaluate((element) => {
+      if (element.tagName === 'MATH-FIELD') element.setValue('99');
+      else Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(element, '99');
+      element.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.waitForTimeout(150);
     // The board's Submit says its cost (student pass 3, D9): "Submit — uses 1 of 3 tries".
     const submitBoard = page.getByRole('button', { name: /^Submit — / }).first();
     await submitBoard.scrollIntoViewIfNeeded();
@@ -107,6 +117,8 @@ const attemptWrong = async (page, tool) => {
       });
     });
     await page.waitForTimeout(150);
+  } else {
+    await enterOneRegressionRow(page);
   }
   const button = page.locator('.mathmaster-tool-shell button[data-mm-enter-action="submit"], .mathmaster-tool-shell button[data-primary-answer-action="true"]').first();
   await button.scrollIntoViewIfNeeded();
@@ -177,7 +189,7 @@ for (const device of ['chromebook', 'phone']) {
       `${device} practice inverse, wrong attempt ${attempt}: "Focus on" names only the asked parts, readably`, state.text);
     // The tool's own words are said with the outcome (A11Y-1), and after a
     // miss they come first, ahead of the generic "Not quite" (packet tool check).
-    check(/^\s*(Neither composition|The arithmetic is right|The inverse value is off|\(g ∘ f\) is right|\(f ∘ g\) is right)[\s\S]*\S\s+Not quite\.[^]*tr(?:y|ies) left/.test(state.liveText),
+    check(/^\s*([^.]*(?:is|are) (?:right|not right yet|still empty)\.)[\s\S]*\S\s+Not quite\.[^]*tr(?:y|ies) left/.test(state.liveText),
       `${device} practice inverse, wrong attempt ${attempt}: the live region says the tool's coaching with the outcome`, state.liveText.slice(0, 220));
     // From the second miss the hint the platform has ready is offered here (HELP-7).
     check(state.hintOffer === (attempt >= 2), `${device} practice inverse, wrong attempt ${attempt}: the hint offer ${attempt >= 2 ? 'is' : 'is not yet'} in the tool`, `offer: ${state.hintOffer}`);

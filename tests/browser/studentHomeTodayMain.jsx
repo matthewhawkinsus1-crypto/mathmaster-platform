@@ -81,6 +81,8 @@ const A = {
   excused: lesson('excused', 'Scatter Plots', { classwork: 1, practice: 1 }, { dueAt: at(-24 * HOUR), lateDueAt: at(5 * 24 * HOUR), studentOverrides: { [STUDENT_ID]: { excused: true } } }),
   finished: lesson('finished', 'Solving Two-Step Equations', { classwork: 1, practice: 2 }, { dueAt: at(-24 * HOUR), lateDueAt: at(5 * 24 * HOUR) }),
   closed: lesson('closed', 'Order of Operations', { classwork: 1, practice: 2 }, { dueAt: at(-10 * 24 * HOUR), lateDueAt: at(-3 * 24 * HOUR) }),
+  // Closed with nothing recorded: its answers came in late (lateAnswers).
+  untouched: lesson('untouched', 'Rates of Change', { classwork: 1, practice: 2 }, { dueAt: at(-10 * 24 * HOUR), lateDueAt: at(-3 * 24 * HOUR) }),
   dollive: lesson('dollive', 'Rate of Change', { classwork: 1, dol: 2 }, { dol: { enabled: true, instructionDate: TODAY } }),
   // A live Warm-Up whose first question is already answered: Start lands on
   // the second one, never back on the finished first.
@@ -210,6 +212,11 @@ const SCENES = {
   waitingOnly: () => home({ assignments: [A.locked, A.dolwait], weeklyProgress: { completed: 2, required: 2, remaining: 0 }, extras: { rewardWallet: WALLET, onOpenRewards: record('rewards') } }),
   nothingAssigned: () => home({ assignments: [], extras: { rewardWallet: WALLET, onOpenRewards: record('rewards') } }),
   allDone: () => home({ assignments: [A.finished, A.excused, A.closed], weeklyProgress: { completed: 2, required: 2, remaining: 0 }, extras: { rewardWallet: WALLET, onOpenRewards: record('rewards') } }),
+  // Late answers wait for the teacher: nothing recorded, and a recorded grade.
+  lateAnswers: () => home({
+    assignments: [A.inprog, A.closed, A.untouched],
+    extras: { studentId: STUDENT_ID, watchLateAnswers: (_studentId, onCounts) => { onCounts({ untouched: 3, closed: 1 }); return () => {}; } },
+  }),
   weeklyPath: () => home({ assignments: [A.finished, A.excused], extras: { rewardWallet: WALLET, onOpenRewards: record('rewards') } }),
   pathUnknown: () => home({ assignments: [A.finished], weeklyProgress: null }),
 };

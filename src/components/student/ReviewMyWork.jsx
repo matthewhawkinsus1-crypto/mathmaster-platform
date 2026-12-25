@@ -23,7 +23,7 @@ import {
 
 import { LATE_PASS_OFFER, latePassHeldWords } from '../../platform/rewards/latePassCandidates.js';
 import { checkLatePassUse, spendLatePass } from '../../platform/rewards/rewardsClient.js';
-import { LATE_ANSWER_CHOICE } from '../../platform/student/lateAnswerWords.js';
+import { LATE_ANSWER_CHOICE } from '../../platform/student/lateAnswerReviewWords.js';
 
 // The Late Pass confirm step (#694), loaded only when the student presses "Use a Late Pass instead".
 const UseLatePassDialog = lazy(() => import('./rewards/UseLatePassDialog.jsx'));

@@ -34,6 +34,7 @@ import { fileURLToPath } from 'node:url';
 
 import { compileAuthoringIntentV5 } from '../../src/platform/contract/authoringIntentV5.js';
 import { asQuestionEngineReceivesIt, lessonFiles, measureClassworkExampleCoverage } from '../../scripts/lib/classworkExampleCoverageReport.mjs';
+import { testLessonFiles } from './helpers/testLessons.mjs';
 import { familyFor } from '../../src/platform/supports/families/index.js';
 import * as linearReasoning from '../../src/platform/supports/families/linearReasoning.js';
 import * as perpendicularLines from '../../src/platform/supports/families/perpendicularLines.js';
@@ -56,7 +57,7 @@ const roleOf = (section) => text(section?.role || section?.activityRole).toLower
 let walked = null;
 const walk = () => {
   if (walked) return walked;
-  walked = lessonFiles(repo).map((file) => {
+  walked = [...lessonFiles(repo), ...testLessonFiles()].map((file) => {
     const compiled = compileAuthoringIntentV5(JSON.parse(readFileSync(path.join(repo, file), 'utf8')));
     const sections = compiled.package.sections.map((section) => ({
       role: roleOf(section),
@@ -202,7 +203,7 @@ test('coverage of the Algebra I answer boxes, from the report: before WE-I 140 u
   // A.5A 16, A.2H 14, A.3H 14, A.5C 11, A.3D 10, A.2F 8, A.3E 4, A.2G 4, A.3F 4,
   // A.3C 3, A.3B 2, A.2C 2, A.2A 2, A.3G 2, A.12C 1).
   const uncovered = {};
-  measureClassworkExampleCoverage({ root: repo }).lessons.flatMap((lesson) => lesson.questions)
+  measureClassworkExampleCoverage({ root: repo, files: [...lessonFiles(repo), ...testLessonFiles()] }).lessons.flatMap((lesson) => lesson.questions)
     .filter((entry) => entry.status === 'uncovered' && entry.kind === 'multipleResponses' && /^A\.\d/.test(entry.standard || ''))
     .forEach((entry) => { uncovered[entry.standard] = (uncovered[entry.standard] || 0) + 1; });
   const total = Object.values(uncovered).reduce((sum, count) => sum + count, 0);

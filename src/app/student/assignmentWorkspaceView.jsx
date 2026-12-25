@@ -1523,7 +1523,7 @@ export function createAssignmentWorkspaceView(
                 ? currentDolCopy.lockMessage
                 : closedUnansweredWarmup ? closedUnansweredWarmup
                 : !preview && currentIsWarmup && warmupState.status === 'closed'
-                  ? 'Your teacher closed the Warm-Up for this class. Your saved work is available for review, but no new submission is allowed.'
+                  ? 'The Warm-Up is closed for this class. Your saved work is available for review, but no new submission is allowed.'
                   : !preview && currentIsWarmup && warmupState.status === 'ended'
                     ? 'This class period has ended. Your Warm-Up is available for review only.'
                     : !preview && currentIsWarmup && warmupState.status === 'waiting'

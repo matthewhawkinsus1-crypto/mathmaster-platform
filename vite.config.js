@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+import { printedOnItsOwn } from './scripts/lib/printedOnItsOwn.mjs'
 import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
 import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
 import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
@@ -10,6 +11,8 @@ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
 import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
 import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
 import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
+import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
 import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
 import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
 
@@ -44,7 +47,7 @@ export default defineConfig(() => {
   // student's first load that told the browser nothing.
   const preload = preloadOnlyWhatIsMissing()
   return {
-    plugins: [react(), preload.plugin],
+    plugins: [printedOnItsOwn(), react(), preload.plugin],
     // THE BROWSER CARRIES ITS DISTRICT: its one switch, as a constant the build
     // folds (src/platform/district/browserCarriesDistrict.js). Off, as shipped,
     // every one of the 22 writes builds to exactly today's code: not one
@@ -62,6 +65,10 @@ export default defineConfig(() => {
       'globalThis.__TEACHER_GUIDES__': JSON.stringify(TEACHER_GUIDES),
       // Administration's "Your school" page (src/platform/admin/yourSchoolSwitch.js), OFF as shipped.
       'globalThis.__YOUR_SCHOOL__': JSON.stringify(YOUR_SCHOOL),
+      // A plot drawn as question material (functions/shared/dataDisplaySwitch.mjs).
+      'globalThis.__PATH_DATA_DISPLAYS__': JSON.stringify(PATH_DATA_DISPLAYS),
+      // Points placed on a number line (functions/shared/placePointSwitch.mjs).
+      'globalThis.__PLACE_A_POINT__': JSON.stringify(PLACE_A_POINT),
       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
       // as shipped: the tool and every technique branch fold out of the build.
       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),

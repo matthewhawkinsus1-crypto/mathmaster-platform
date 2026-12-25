@@ -19,7 +19,7 @@
  */
 import { parse } from '../../algebra/safeMath.mjs';
 import declaration from '../declarations/sequenceExplorer.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult } from '../gradingResult.mjs';
 import { decimalTolerance, matchesNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
 import {

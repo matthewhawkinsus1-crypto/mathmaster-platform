@@ -429,7 +429,7 @@ export const HONORS_FAMILY_AUDIT = Object.freeze({
     algebra2: Object.freeze({
       status: BLOCKED,
       reason: 'It is the lesson\'s Warm-Up review of multiplying back: a monomial times a trinomial and a negative monomial times x + q. Larger factors are its only remaining lever, which is not rigor.',
-      missingCapability: 'A `divisor` knob that multiplies a quotient term by a quadratic divisor (−4y(y² + y − 5), textbook 5-2 #6), the multiply-back step of dividing by a degree-2 polynomial.',
+      missingCapability: 'A `divisor` knob that multiplies a quotient term by a quadratic divisor, the multiply-back step of dividing by a degree-2 polynomial.',
       teacherReason: 'MathMaster\'s multiply-back generator only uses linear divisors, so it cannot yet build the quadratic-divisor work a built-in Honors extension needs.',
     }),
   }),
@@ -446,7 +446,7 @@ export const HONORS_FAMILY_AUDIT = Object.freeze({
     algebra1: Object.freeze(ALIGNED_TO_ALGEBRA_II('Dividing a polynomial by a monomial', 'A.11B', 'dividing by a monomial', 'A2.7C')),
     algebra2: Object.freeze({
       status: BLOCKED,
-      reason: 'Every version divides a trinomial by a two-letter monomial, one term of it the divisor itself. A term that does not divide evenly (−w² + 16w + 1000 over w, textbook 5-2 #19) gives a quotient that is not a polynomial, which this family does not write.',
+      reason: 'Every version divides a trinomial by a two-letter monomial, one term of it the divisor itself. A term that does not divide evenly (a constant over w) gives a quotient that is not a polynomial, which this family does not write.',
       missingCapability: 'A `remainderTerm` knob that leaves one term over the monomial (1000/w), answered as the polynomial part plus that term\'s numerator, with a judgment that the quotient is not a polynomial.',
       teacherReason: 'MathMaster\'s divide-by-a-monomial generator only writes terms that divide evenly, so it cannot yet build the not-a-polynomial work a built-in Honors extension needs.',
     }),
@@ -455,7 +455,7 @@ export const HONORS_FAMILY_AUDIT = Object.freeze({
     algebra1: Object.freeze(ALGEBRA_II_ONLY('Long division of a cubic polynomial', 'A2.7C')),
     algebra2: Object.freeze({
       status: BLOCKED,
-      reason: 'Every version divides a cubic with one missing term by x − r. The Honors depth — a quartic divided by a quadratic (textbook 5-2 #6) or a divisor ax + b — is a knob this family does not have, though the Polynomial Workshop\'s long division already draws both.',
+      reason: 'Every version divides a cubic with one missing term by x − r. The Honors depth — a quartic divided by a quadratic or a divisor ax + b — is a knob this family does not have, though the Polynomial Workshop\'s long division already draws both.',
       missingCapability: 'A `divisor: quadratic | scaled` knob writing a quadratic or an ax + b divisor, answered in the Workshop\'s long division round by round.',
       teacherReason: 'MathMaster\'s long-division generator only divides by x − r, so it cannot yet build the quadratic-divisor work a built-in Honors extension needs.',
     }),
@@ -464,7 +464,7 @@ export const HONORS_FAMILY_AUDIT = Object.freeze({
     algebra1: Object.freeze(ALGEBRA_II_ONLY('Synthetic division', 'A2.7C')),
     algebra2: Object.freeze({
       status: BLOCKED,
-      reason: 'Every version divides a quartic with one missing term by x − r. The Honors depth — a divisor ax + b, divided through by a first (the lesson\'s Example 5) — is a knob this family does not have, though the Polynomial Workshop\'s synthetic division already draws it.',
+      reason: 'Every version divides a quartic with one missing term by x − r. The Honors depth — a divisor ax + b, divided through by a first — is a knob this family does not have, though the Polynomial Workshop\'s synthetic division already draws it.',
       missingCapability: 'A `leading` knob writing the divisor as ax + b (a = 2 or 3), answered in the Workshop\'s synthetic division with its remainder-over-ax + b box.',
       teacherReason: 'MathMaster\'s synthetic-division generator only divides by x − r, so it cannot yet build the divide-through-first work a built-in Honors extension needs.',
     }),
@@ -486,7 +486,7 @@ export const HONORS_FAMILY_AUDIT = Object.freeze({
     algebra2: Object.freeze({
       status: BLOCKED,
       reason: 'It is the lesson\'s Warm-Up review: the opposite of one polynomial and two pairs of like terms. Wider coefficients are its only remaining lever, which is not rigor.',
-      missingCapability: 'A `scaled` knob that subtracts multiples, k·P − m·Q (textbook 5-1 #34), so the opposite is a distribution as well as a sign change.',
+      missingCapability: 'A `scaled` knob that subtracts multiples, k·P − m·Q, so the opposite is a distribution as well as a sign change.',
       teacherReason: 'MathMaster\'s like-terms generator only changes signs and combines pairs, so it cannot yet build the distribute-then-subtract work a built-in Honors extension needs.',
     }),
   }),
@@ -504,7 +504,7 @@ export const HONORS_FAMILY_AUDIT = Object.freeze({
     algebra2: Object.freeze({
       status: BLOCKED,
       reason: 'Every version is two cubics in one letter, one with a missing term. The Polynomial Workshop\'s add & subtract mode lines up terms in several letters, but this family does not write them.',
-      missingCapability: 'A `letters: two` knob writing both polynomials in two letters (3a²b − 2ab² + …), which the Workshop\'s add & subtract mode already lines up by kind of term.',
+      missingCapability: 'A `letters: two` knob writing both polynomials in two letters (4c²d − 3cd² + …), which the Workshop\'s add & subtract mode already lines up by kind of term.',
       teacherReason: 'MathMaster\'s subtraction generator uses one letter, so it cannot yet build the several-letter work a built-in Honors extension needs.',
     }),
   }),
@@ -513,7 +513,7 @@ export const HONORS_FAMILY_AUDIT = Object.freeze({
     algebra2: Object.freeze({
       status: BLOCKED,
       reason: 'Every version is a trinomial times a binomial in one letter. The area model draws up to 16 cells, but this family never asks a product of three factors, a trinomial squared or a binomial cubed.',
-      missingCapability: 'A `shape` knob for a trinomial times a trinomial and for (an + b)³ as two area models in turn (textbook 5-1 #58–60), answered in the Workshop\'s area model.',
+      missingCapability: 'A `shape` knob for a trinomial times a trinomial and for (an + b)³ as two area models in turn, answered in the Workshop\'s area model.',
       teacherReason: 'MathMaster\'s area-model generator multiplies one trinomial by one binomial, so it cannot yet build the larger-product work a built-in Honors extension needs.',
     }),
   }),

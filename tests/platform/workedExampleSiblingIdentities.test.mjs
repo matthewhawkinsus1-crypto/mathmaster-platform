@@ -27,6 +27,7 @@ import path from 'node:path';
 import { create, all } from 'mathjs';
 
 import { asQuestionEngineReceivesIt, lessonFiles } from '../../scripts/lib/classworkExampleCoverageReport.mjs';
+import { testLessonFiles } from './helpers/testLessons.mjs';
 import { compileAuthoringIntentV5 } from '../../src/platform/contract/authoringIntentV5.js';
 import { familyFor } from '../../src/platform/supports/families/index.js';
 
@@ -78,7 +79,7 @@ const valueFor = (assume) => {
 };
 
 // Every item a WE-I family claims, in every section, as QuestionEngine receives it.
-const CLAIMED = lessonFiles(ROOT).flatMap((file) => {
+const CLAIMED = [...lessonFiles(ROOT), ...testLessonFiles()].flatMap((file) => {
   const compiled = compileAuthoringIntentV5(JSON.parse(readFileSync(path.join(ROOT, file), 'utf8')));
   return (compiled?.package?.sections || []).flatMap((section) => (section.questions || []).map((raw) => {
     try { return asQuestionEngineReceivesIt(raw); } catch { return null; }

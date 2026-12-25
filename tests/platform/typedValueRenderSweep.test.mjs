@@ -324,8 +324,8 @@ test('the relation workspace draws an expression longer than the parser reads, a
 const EXTRA_MODES = [
   { type: 'systemsWorkspace', mode: 'algebraic' },
   { type: 'systemsWorkspace', mode: 'inequalities', inequalities: [{ orientation: 'vertical', x: 1, relation: '>=' }, { orientation: 'horizontal', y: 3, relation: '<' }], studentBuild: { boundary: true, lineStyle: true, shading: true }, reasoning: { classifyRegion: true }, graph: { xMin: -6, xMax: 8, yMin: -4, yMax: 10 } },
-  { type: 'polynomialWorkshop', mode: 'longDivision', dividend: 'y^4-3y^3+2y^2-20', divisor: 'y^2+y-5' },
-  { type: 'polynomialWorkshop', mode: 'syntheticDivision', dividend: '4y^3-6y^2+4y-1', divisor: '2y-1' },
+  { type: 'polynomialWorkshop', mode: 'longDivision', dividend: 'y^4-2y^3+5y^2-12', divisor: 'y^2+y-4' },
+  { type: 'polynomialWorkshop', mode: 'syntheticDivision', dividend: '4y^3+2y^2-6y+3', divisor: '2y-1' },
   { type: 'polynomialWorkshop', mode: 'multiplyArea', leftFactor: 'x^2-3x+4', rightFactor: 'x-5' },
   { type: 'signSolutionAnalyzer', mode: 'radicalSolve', radicalEquation: { variable: 'm', index: 6, coefficient: 7, radicand: { m: 5, b: 4 }, outside: -4, rhs: { m: 0, b: 10 } } },
   { type: 'sequenceExplorer', mode: 'fullBridge', sequence: { kind: 'arithmetic', first: 3, difference: 2 }, displayCount: 5, targetN: 8 },

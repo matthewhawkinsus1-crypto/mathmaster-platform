@@ -15,6 +15,7 @@
 //   closed      a last miss: ✗ stays on the choice, over the worked solution
 //   two boxes   a right choice beside a wrong number keeps its ✓
 //   lost send   a second answer that never reached the server is not marked
+//   refreshed   a choice brought back after a refresh, checked untouched: ✗ too
 //
 // Exits non-zero on any failure. Pictures: SHOTS, or tests/browser/artifacts/pathMarkedChoice.
 import { mkdirSync } from 'node:fs';
@@ -95,6 +96,17 @@ for (const { name, theme, ...device } of SCREENS) {
   await pick(2);
   await send();
   await says('--✓', 'an answer that never reached the server is not marked');
+
+  await open('&keep=1');
+  await pick(0);
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.getByRole('radio').first().waitFor({ timeout: 60000 });
+  await says('✓--', 'after a refresh the choice is there again, not checked');
+  await send();
+  await says('✗--', 'checked untouched and wrong, it has a ✗');
+  await pick(1);
+  await send();
+  await says('-✓-', 'and the right one then chosen has a ✓');
   await context.close();
 }
 

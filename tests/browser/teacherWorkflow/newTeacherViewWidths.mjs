@@ -7,7 +7,7 @@
  * page and every screen began half a screen down. At each width around both
  * limits, every place must start at the top, beside the rail (on a
  * phone the rail is the bar at the foot), its tabs in sight, and nothing scroll
- * sideways.
+ * sideways. On a phone held sideways, every place of the rail can be reached.
  *
  *   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
  *   node tests/browser/teacherWorkflow/newTeacherViewWidths.mjs
@@ -55,6 +55,25 @@ const walk = async (width) => {
   await context.close();
 };
 await Promise.all([0, 1].map(async () => { while (queue.length) await walk(queue.shift()); }));
+
+// A phone held sideways is shorter than the rail: every place is still reached by scrolling the rail, as a finger does.
+const sideways = async (width, height) => {
+  const context = await newSchoolContext(browser, { viewport: { width, height }, hasTouch: true });
+  await context.addInitScript(() => { try { window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'); } catch { /* not remembered */ } });
+  const page = await context.newPage();
+  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&p3Over=1`, { waitUntil: 'load' });
+  await page.locator('.tn-rail').waitFor({ timeout: 60_000 });
+  for (const place of PLACES) {
+    await page.mouse.move(20, height / 2);
+    await page.mouse.wheel(0, -2000);
+    const inSight = () => page.evaluate((name) => { const box = document.querySelector(`.tn-rail__item[data-place="${name}"]`).getBoundingClientRect(); return box.top >= -1 && box.bottom <= window.innerHeight + 1; }, place);
+    for (let turn = 0; turn < 12 && !await inSight(); turn += 1) { await page.mouse.wheel(0, 60); await page.waitForTimeout(80); }
+    if (!await inSight()) findings.push(`${width}x${height}, sideways: ${place} cannot be brought into sight`);
+  }
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `sideways-${width}x${height}.png`) });
+  await context.close();
+};
+for (const [width, height] of [[844, 390], [932, 430]]) await sideways(width, height);
 await browser.close();
 findings.forEach((line) => console.log(`FAIL ${line}`));
 console.log(`${WIDTHS.length} widths, ${PLACES.length} places each: ${findings.length} findings.`);

@@ -4,6 +4,7 @@ import { ALL_PERIODS_ID } from '../../../platform/student/studentAssignmentsCent
 import { STUDENT_DESTINATION } from '../../../platform/student/navigationModel.js';
 import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
 import { NEXT_TAB, NEXT_TAB_EMPTY, NEXT_TAB_ORDER, buildNextAssignments } from '../../../platform/student/nextView/studentNextWork.js';
+import useMyLateAnswers from '../../../platform/student/useMyLateAnswers.js';
 import BuildStamp from '../BuildStamp.jsx';
 import useStudentNextLatePass from './useStudentNextLatePass.js';
 import { NextChip, NextGrade, NextLatePassDialog, NextTabs, nextSupportClass } from './StudentNextParts.jsx';
@@ -28,8 +29,9 @@ export default function StudentNextAssignments({
   dashboard, gradeCenter, gradingPeriodSettings = null, supportPresentation = {},
   onNavigate = null, onContinue = null, onOpenResult = null, onPractice = null,
   recoveryByAssignment = {}, studentId = null, onOpenRecovery = null, reopenedByAssignment = {},
-  initialAttention = null, onInitialAttentionShown = null, next = null,
+  initialAttention = null, onInitialAttentionShown = null, next = null, watchLateAnswers = undefined,
 }) {
+  const waitingAnswers = useMyLateAnswers(studentId, watchLateAnswers);
   const layout = useStudentFrameLayout();
   const phone = layout === STUDENT_LAYOUT.PHONE;
   const nowValue = dashboard?.nowValue;
@@ -51,8 +53,8 @@ export default function StudentNextAssignments({
   const view = useMemo(() => buildNextAssignments({
     dashboard, gradeCenter, gradingPeriodSettings, search, periodId, recoveryByAssignment, reopenedByAssignment, attention, nowValue,
     tab, reopenable: latePass.candidates, windows: latePass.windows, passesHeld: latePass.passesHeld,
-    weeklyPath: next?.weeklyPath || null, hideCountdowns: supportPresentation.hideCountdowns === true,
-  }), [dashboard, gradeCenter, gradingPeriodSettings, search, periodId, recoveryByAssignment, reopenedByAssignment, attention, nowValue, tab, latePass.candidates, latePass.windows, latePass.passesHeld, next?.weeklyPath, supportPresentation.hideCountdowns]);
+    weeklyPath: next?.weeklyPath || null, hideCountdowns: supportPresentation.hideCountdowns === true, waitingAnswers,
+  }), [dashboard, gradeCenter, gradingPeriodSettings, search, periodId, recoveryByAssignment, reopenedByAssignment, attention, nowValue, tab, latePass.candidates, latePass.windows, latePass.passesHeld, next?.weeklyPath, supportPresentation.hideCountdowns, waitingAnswers]);
   const { tabs, activeTab, periodOptions, activePeriodId, visibleEntries, isSearching, attention: shown } = view;
   const across = isSearching || Boolean(shown);
   const periodLabel = periodOptions.find((option) => option.id === activePeriodId)?.label || 'All marking periods';
@@ -137,7 +139,7 @@ export default function StudentNextAssignments({
             </thead>
             <tbody>
               {visibleEntries.map((row, index) => (
-                <tr key={row.assignmentId} className="svn-row" data-next-row={row.assignmentId}>
+                <tr key={row.assignmentId} className="svn-row" data-next-row={row.assignmentId} onClick={(event) => { if (!event.target.closest('button')) open(row); }}>
                   <th scope="row" className="svn-title">{row.title}</th>
                   <td className="svn-muted">{row.dueText}</td>
                   <td><NextChip chip={row.chip} /></td>
@@ -145,7 +147,7 @@ export default function StudentNextAssignments({
                   <td className="svn-num">{row.grade ? <NextGrade grade={row.grade} hidden={hidden} /> : <span className="svn-muted" aria-hidden="true">—</span>}</td>
                   <td className="svn-actions">
                     {row.action && (
-                      <button type="button" className={`svn-button svn-button--above${index === 0 && activeTab === NEXT_TAB.TO_DO && !across ? ' svn-button--primary' : ''}`} aria-label={`${row.action.label}: ${row.title}`} onClick={() => press(row)}>
+                      <button type="button" className={`svn-button${index === 0 && activeTab === NEXT_TAB.TO_DO && !across ? ' svn-button--primary' : ''}`} aria-label={`${row.action.label}: ${row.title}`} onClick={() => press(row)}>
                         {row.action.label}
                       </button>
                     )}

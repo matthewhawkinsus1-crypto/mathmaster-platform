@@ -579,6 +579,20 @@ async function lateAnswersOn({ db, studentId, assignmentId }) {
   };
 }
 
+/**
+ * How many late answers wait on one assignment whose solutions the student has
+ * not opened: what the closed assignment's screen asks about before it draws
+ * the practice copy. Zero once they were opened. It writes nothing.
+ */
+async function lateAnswersBeforePractice({ db, studentId, assignmentId }) {
+  if (!studentId || !assignmentId || assignmentId.includes("/")) return 0;
+  const [opened, { waiting }] = await Promise.all([
+    db.collection("grades").doc(studentId).collection(REVIEW_MY_WORK_OPENS_COLLECTION).doc(assignmentId).get(),
+    lateAnswersOn({ db, studentId, assignmentId }),
+  ]);
+  return opened?.exists ? 0 : waiting;
+}
+
 async function choiceBeforeSolutions({ gradeRef, assignmentId, assignment, data, waiting, ...rest }) {
   if (clean(data?.latePass, 20) === LATE_PASS_CHOICE.SEE_SOLUTIONS) return null;
   const opened = await gradeRef.collection(REVIEW_MY_WORK_OPENS_COLLECTION).doc(assignmentId).get();
@@ -838,4 +852,5 @@ module.exports = {
   projectReviewMyWork,
   loadMyReviewWorkHandler,
   recordClosedPracticeHandler,
+  lateAnswersBeforePractice,
 };

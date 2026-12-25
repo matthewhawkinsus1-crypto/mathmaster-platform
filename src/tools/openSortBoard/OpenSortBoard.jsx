@@ -3,14 +3,13 @@ import usePersistentToolState from '../shared/usePersistentToolState.js';
 import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
 import ToolShell, { Panel, ResultPill, TaskCard, HintPanel } from '../shared/ToolShell';
 import CoordinatePlane from '../shared/CoordinatePlane';
-import { evaluateFunctionSpec } from '../shared/toolMath';
 import useToolSubmission from '../shared/useToolSubmission';
 import { gradeToolCheck } from '../shared/sharedToolGrading.js';
 import useReportToolWork from '../shared/useReportToolWork.js';
 import openSortBoardGrader from '../../../functions/shared/serverGrading/tools/openSortBoard.mjs';
 import { controlledSortWrongItems, openSortMisfitItems, openSortProgress, openSortSettings, sortCardTable } from './openSortMath';
 import { readGraphPointCoordinates } from '../../graphPointUtils.js';
-import { SubmitText } from '../shared/ToolRuntimeContext';
+import { SubmitText, SubmitButton } from '../shared/ToolRuntimeContext';
 import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workView/useMathUndoHistory.js';
 import FocusSafeButton from '../../components/common/FocusSafeButton.jsx';
 import MathText from '../../components/common/MathText.jsx';
@@ -28,46 +27,12 @@ import {
   rationaleInputLabel,
   removeGroupName,
 } from './openSortBoardA11y.js';
+import { previewLayers } from './sortCardGraph.js';
 
 const button = { minHeight: 42, padding: '9px 13px', borderRadius: 9, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', fontWeight: 800, cursor: 'pointer' };
 const input = { width: '100%', boxSizing: 'border-box', minHeight: 42, padding: 9, border: '1px solid var(--mm-tint-border)', borderRadius: 8, fontSize: 'calc(15 * var(--mm-px))' };
 
-const functionFor = (spec) => (x) => evaluateFunctionSpec(spec || {}, x);
 const pointPair = (point) => readGraphPointCoordinates(point) || [Number.NaN, Number.NaN];
-
-// A circle or a sideways parabola is ONE relation, drawn as one curve in one
-// style. Passed as two functions, the plane drew the upper branch solid blue and
-// the lower dashed red — two relations, or a part left out — and gave away the
-// "two outputs" idea the card is sorted on (walkthrough 2026-10-22, DOL #3 PR 12).
-const SAME_CURVE = { stroke: '#1a73e8', strokeWidth: 3 };
-const previewLayers = (spec = {}, bounds = {}) => {
-  const type = spec.type || 'linear';
-  if (type === 'verticalLine') return { functions: [], verticalLines: [Number(spec.x ?? spec.verticalX ?? 0)] };
-  if (type === 'circle') {
-    const h = Number(spec.h ?? 0);
-    const k = Number(spec.k ?? 0);
-    const radius = Math.max(0.1, Number(spec.radius ?? spec.r ?? 3));
-    const points = Array.from({ length: 121 }, (_, index) => {
-      const angle = (index / 120) * 2 * Math.PI;
-      return [h + radius * Math.cos(angle), k + radius * Math.sin(angle)];
-    });
-    return { functions: [], verticalLines: [], polylines: [{ points, ...SAME_CURVE }] };
-  }
-  if (type === 'sidewaysParabola') {
-    const a = Number(spec.a ?? 1);
-    const h = Number(spec.h ?? 0);
-    const k = Number(spec.k ?? 0);
-    // x = a(y − k)² + h, traced along y across the visible window.
-    const yMin = Number(bounds.yMin ?? -6);
-    const yMax = Number(bounds.yMax ?? 6);
-    const points = Array.from({ length: 121 }, (_, index) => {
-      const y = yMin + ((yMax - yMin) * index) / 120;
-      return [a * (y - k) ** 2 + h, y];
-    });
-    return { functions: [], verticalLines: [], polylines: [{ points, ...SAME_CURVE }] };
-  }
-  return { functions: [functionFor(spec)], verticalLines: [] };
-};
 
 // A table of values, drawn with spans in a grid rather than a <table>: the
 // card holding it is a button in an open sort, where only phrasing content is
@@ -514,7 +479,7 @@ export default function OpenSortBoard({ questionData = {}, onAction }) {
       )}
 
       <div style={{ marginTop: 18, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-        <button type="button" data-work-view-check="true" onClick={check} disabled={!ready} style={{ ...button, background: ready ? '#1a73e8' : '#dadce0', color: ready ? '#fff' : 'var(--mm-text-muted)', border: 0, minHeight: 46 }}><SubmitText>Check my sort</SubmitText></button>
+        <SubmitButton type="button" data-work-view-check="true" onClick={check} disabled={!ready} style={{ ...button, background: ready ? '#1a73e8' : '#dadce0', color: ready ? '#fff' : 'var(--mm-text-muted)', border: 0, minHeight: 46 }}><SubmitText>Check my sort</SubmitText></SubmitButton>
         {!ready && <span style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>{unassigned.length ? `Place ${unassigned.length} remaining card${unassigned.length === 1 ? '' : 's'}.` : !controlled && usedGroups.length < minGroups ? `Use at least ${minGroups} groups.` : !namesComplete ? 'Give each used group a short mathematical name.' : !rationaleComplete ? (controlled ? 'Finish the explanation for each category that has cards.' : 'Finish the explanation for each used group.') : 'Finish the sort.'}</span>}
         {feedback && <ResultPill ok={feedback.isCorrect} showFocus={!wrongShown.length} message={feedback.isCorrect ? null : (controlled ? controlledMissMessage(wrongShown.length) : openMissMessage(wrongShown.length))}>{feedback.isCorrect ? (controlled ? 'Correct classification' : 'Valid mathematical sort') : (controlled ? 'Some cards need to move' : 'Revise the grouping')}</ResultPill>}
       </div>
