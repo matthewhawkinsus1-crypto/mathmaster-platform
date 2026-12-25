@@ -6,7 +6,10 @@
  *
  *   value       sameValue                       the shared equivalence layer
  *   assignment  matchesFieldAnswer              an assignment's field matcher
- *   device      gradeMultiAnswerResponse        what the student's screen shows
+ *   device      gradeMultiAnswerResponse        what the student's screen shows,
+ *                                               with the form its box asks for
+ *                                               (answerForm) applied as the
+ *                                               screen applies it
  *   server      gradeServerResponse             what the gradebook records, on
  *                                               the response as it is sent
  *                                               (normalizeOrdinaryResponse)
@@ -37,6 +40,7 @@ import { matchesFieldAnswer } from '../../../../functions/shared/answerUtils.mjs
 import { gradeMultiAnswerResponse, normalizeOrdinaryResponse } from '../../../../functions/shared/ordinaryResponseGrading.mjs';
 import { gradeServerResponse } from '../../../../functions/shared/serverGrading/serverResponseGrading.mjs';
 import { gradeResponseField } from '../../../../src/grading/fieldGrader.js';
+import { loadAnswerForms, withAnswerFormsApplied } from '../../../../src/platform/interaction/useAnswerFormRules.js';
 import { typedFieldCorpus } from '../corpus.mjs';
 import { errorLine, finding } from '../findings.mjs';
 import { INPUT_CLASSES, breakOf, isUnfinished, typedInput } from '../inputs.mjs';
@@ -48,6 +52,12 @@ const mathPath = require('../../../../functions/lib/mathPath.js');
 const secureItems = require('../../../../functions/lib/secureItems.js');
 
 export const id = 'typedFields';
+
+// The screen loads the form rule when a box asks for a form (answerForm: a
+// fraction, a complex number in standard form) and lets nothing be checked
+// before it is in. Without it this model called "0.3" right for a fraction
+// box, which no student's screen does (nightly, 22 to 24 December 2026).
+await loadAnswerForms();
 
 const THROWN = Symbol('thrown');
 // The box does not let the entry be submitted (unfinished, or too long): no verdict.
@@ -76,7 +86,7 @@ const gradersOf = ({ field, assignmentField, question, grading }) => ({
   // The screen: the box's own refusal first (MultiAnswerGrader's entryProblems), then its verdict.
   device: (typed) => (typedEntryNotice(typed, { keys: [field.expected, ...(Array.isArray(field.accepted) ? field.accepted : [])] })
     ? REFUSED
-    : gradeMultiAnswerResponse(question, { answer: typed }).parts[0].isCorrect === true),
+    : withAnswerFormsApplied(question, gradeMultiAnswerResponse(question, { answer: typed })).parts[0].isCorrect === true),
   server: (typed) => {
     const result = gradeServerResponse({ question, response: wireResponse(question, typed) });
     return result.graded ? result.parts?.[0]?.isCorrect === true : `ungraded:${result.reason}`;
