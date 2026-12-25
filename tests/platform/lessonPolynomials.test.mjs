@@ -110,6 +110,30 @@ test('the sentence asks for more than the tool has a box for, or says what is no
   needsALook(long('$(x^2+7x+10) \\div (x+2)$', ...SEVEN));
 });
 
+test('the sentence must show the problem written out, as the tool does', () => {
+  needsALook(factors('Factor $(x+3)(x+4)$.', [1, 7, 12]), /could not match/);
+  needsALook(factors('Factor $x^2+3x+4x+12$.', [1, 7, 12]), /could not match/);
+  needsALook(long('Find $\\frac{(x+5)(x+2)}{x+2}$.', ...SEVEN), /could not match/);
+  needsALook(table('Find $P(2)$ for $P(x)=(x-2)(x+2)$.', [1, 0, -4], 2), /could not match/);
+  needsALook(multiplies('Multiply $(x+x+3)(x-3)$.', '2x+3', 'x-3'), /could not match/);
+  needsALook(adds('Simplify $(x^2+3)-(2x)$.', 'add', 'x^2+3', '-2x'), /could not match/);
+  needsALook(adds('Simplify $(x^2+3)+(2x)$.', 'subtract', 'x^2+3', '2x'), /could not match/);
+  needsALook(adds('Simplify $(x^2+3)+(x)^2$.', 'subtract', 'x^2+3', 'x'), /could not match/);
+  isChecked(adds('Simplify $(x^2+3)+(-2x)$.', 'add', 'x^2+3', '-2x'));
+  // Nor may the tool hold one that is not.
+  needsALook(multiplies('Multiply $(3x)(x-3)$.', 'x+2x', 'x-3'), /cannot check this kind/);
+  needsALook(long('Find $(x+2) \\div (x^2+7x+10)$.', 'x+2', 'x^2+7x+10'), /cannot check this kind/);
+  needsALook(check({ mode: 'division', prompt: 'Find $(x+2) \\div (x^2+7x+10)$.', dividend: [1, 2], divisor: [1, 7, 10] }), /cannot check this kind/);
+});
+
+test('a second polynomial is never just added, and a title that turns the problem goes to the teacher', () => {
+  const subtract = ['subtract', 'x^2+3', '2x'];
+  isChecked(adds('Simplify $(x^2+3)-(2x)$. Write the opposite of every term of the second polynomial, then add.', ...subtract));
+  needsALook(adds('Simplify $(x^2+3)-(2x)$. Add.', ...subtract));
+  needsALook(adds('Simplify $(x^2+3)-(2x)$.', ...subtract, { sectionTitle: 'Opposites' }), /title/);
+  isChecked(long(DIVIDE, ...SEVEN, { sectionTitle: 'The Quotient and the Remainder' }));
+});
+
 test('an answer written beside it is compared, and one that cannot be read is not passed over', () => {
   isChecked(long(DIVIDE, ...SEVEN, summary('Quotient x + 5, remainder 0')));
   isChecked(long(DIVIDE, ...SEVEN, summary('x + 5')));
@@ -131,8 +155,8 @@ test('an answer written beside it is compared, and one that cannot be read is no
 });
 
 test('a hint or a worked step that is not so goes to the teacher, and a worked example is held against its own problem', () => {
-  for (const hint of ['The quotient is x + 4.', 'The remainder is 3.', 'So x + 2 is not a factor.', '5(x + 2) = 5x + 7']) needsALook(long(DIVIDE, ...SEVEN, { hints: [hint] }), /hint or a worked step/);
-  for (const hint of ['The quotient is x + 5.', 'Is x + 2 a factor?', 'Decide whether x + 2 is a factor.', 'x + 3 is not a factor.', 'y + 5 is not a factor.', '5(x + 2) = 5x + 10']) isChecked(long(DIVIDE, ...SEVEN, { hints: [hint] }));
+  for (const hint of ['The quotient is x + 4.', 'The remainder is 3.', 'The answer is $x+4$.', 'The quotient is x + 5 + 1/(x + 2).', 'The quotient will be $x+4$.', 'The remainder equals 3.', 'Remainder = 3', 'Remainder: 3', 'The quotient comes out to x + 4.', 'Quotient x + 4', 'The remainder of the division is 3.', 'So x + 2 is not a factor.', '5(x + 2) = 5x + 7']) needsALook(long(DIVIDE, ...SEVEN, { hints: [hint] }), /hint or a worked step/);
+  for (const hint of ['The quotient is x + 5.', 'The answer is $x+5$.', 'Remainder = 0', 'When the remainder is 3, x + 2 is no factor.', 'The remainder is a number.', 'Is x + 2 a factor?', 'Decide whether x + 2 is a factor.', 'x + 3 is not a factor.', 'y + 5 is not a factor.', '5(x + 2) = 5x + 10']) isChecked(long(DIVIDE, ...SEVEN, { hints: [hint] }));
   const example = (instruction) => ({ guidedNotes: { steps: [{ title: 'Worked example', instruction }] } });
   isChecked(long(DIVIDE, ...SEVEN, example('Divide (x² + 6x + 8) ÷ (x + 2). → Quotient x + 4, remainder 0')));
   needsALook(long(DIVIDE, ...SEVEN, example('Divide (x² + 6x + 8) ÷ (x + 2). → Quotient x + 5, remainder 0')));
@@ -140,7 +164,11 @@ test('a hint or a worked step that is not so goes to the teacher, and a worked e
   isChecked(table(...value, example('For P(x) = x³ + x² − 4x + 1, find P(2). P(2) = 8 + 4 − 8 + 1 = 5 → The remainder of P(x) ÷ (x − 2) is 5')));
   needsALook(table(...value, example('For P(x) = x³ + x² − 4x + 1, find P(2). P(2) = 6')));
   needsALook(adds('Simplify $(x^2+3)+(2x)$.', 'add', 'x^2+3', '2x', { hints: ['The sum is x² + 2x + 4.'] }));
+  needsALook(adds('Simplify $(x^2+3)+(2x)$.', 'add', 'x^2+3', '2x', { hints: ['The total is $x^2+2x+4$.'] }));
   needsALook(factors('Factor $x^2+7x+12$.', [1, 7, 12], { hints: ['The numbers are 2 and 6.'] }));
+  needsALook(factors('Factor $x^2+7x+12$.', [1, 7, 12], { hints: ['The two numbers you need are 2 and 6.'] }));
+  needsALook(factors('Factor $x^2+7x+12$.', [1, 7, 12], { hints: ['The answer is (x + 2)(x + 6).'] }));
+  isChecked(factors('Factor $x^2+7x+12$.', [1, 7, 12], { hints: ['The two numbers you need are 4 and 3.', 'The answer is (x + 4)(x + 3).'] }));
 });
 
 test('what the tool cannot do is said', () => {
@@ -151,7 +179,7 @@ test('what the tool cannot do is said', () => {
   needsALook(check({ mode: 'division', prompt: 'Divide $3x^2+x+1$ by $2x+1$.', dividend: [3, 1, 1], divisor: [2, 1] }), /marks 3\/2 wrong and 1\.5 right/);
   needsALook(long(DIVIDE, ...SEVEN, { targetRoot: 3 }), /targetRoot/);
   // With no numbers of its own the workshop shows its sample, which nobody wrote for this question.
-  for (const mode of ['addSubtract', 'multiplyArea', 'longDivision', 'syntheticDivision', 'division', 'synthetic', 'factorZero', 'factorQuadratic', 'graphConnection', 'rationalFeatures']) {
+  for (const mode of ['addSubtract', 'multiplyArea', 'longDivision', 'syntheticDivision', 'division', 'synthetic', 'factorZero', 'factorQuadratic', 'graphConnection', 'rationalFeatures', 'constructor', 'toString', undefined]) {
     assert.equal(workshopProblem({ mode }), null, mode);
     needsALook(check({ mode, prompt: 'Factor $x^2-6x+9$.' }));
   }

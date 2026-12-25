@@ -409,6 +409,10 @@ test('boxes that state their own problem: the sentence, the steps and the hints 
   says(asks('Evaluate √64.', [box('√36 =', '6')]), 'needsYourLook', undefined, /words may ask for something more/);
   says(asks('Evaluate $\\sqrt{36}$.', [box('√36 =', '6')], { supportHints: ['√36 = 18, because 36 is 2 · 18.'] }), 'needsYourLook', undefined, /A hint says √36 = 18/);
   says(asks('Evaluate $\\sqrt{36}$.', [box('√36 =', '6')], { supportHints: ['6 · 6 = 36'] }), 'checked');
+  for (const [hint, status] of [['The answer is 7.', 'needsYourLook'], ['So the answer must be $7$.', 'needsYourLook'], ['The answer is 6.', 'checked']]) says(asks('Evaluate $\\sqrt{36}$.', [box('√36 =', '6')], { supportHints: [hint] }), status);
+  // No list of wordings finds every wrong hint, so a checked row with help on it says that the help must be read.
+  assert.match(checkQuestionAnswer(asks('Evaluate $\\sqrt{36}$.', [box('√36 =', '6')], { supportHints: ['It is seven.'] })).stillToRead, /did not check the words of the hints/);
+  assert.equal('stillToRead' in checkQuestionAnswer(asks('Evaluate $\\sqrt{36}$.', [box('√36 =', '6')])), false);
   // A step in solving an equation is another side, not another way to write the first.
   says(asks('Solve $\\sqrt{x + 7} = \\sqrt{2x - 1}$.', [box('Square both sides: x + 7 =', '2x-1')]), 'needsYourLook');
   says(asks('Simplify $\\sqrt{x + 7} = \\sqrt{2x - 1}$.', [box('x + 7 =', '2x-1')]), 'needsYourLook');

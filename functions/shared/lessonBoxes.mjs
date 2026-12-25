@@ -515,6 +515,22 @@ export const wrongEquality = (words) => {
   return null;
 };
 
+/** The longest expression a line starts with, as it is written; or null. */
+const atStart = (words) => {
+  for (const end of [...words.matchAll(/(?=[\s,;:.!?→)]|$)/g)].map(({ index }) => index).reverse()) if (end && readMath(words.slice(0, end))) return words.slice(0, end).trim();
+  return null;
+};
+/**
+ * What a line says that a thing is: "The answer is x + 4", "The quotient will be x + 4", "Remainder = 3". `things` are the names to look for. "When the
+ * remainder is 0" says nothing about this one. Not every wording is found, so the teacher is told to read the hints as well.
+ */
+export const saidToBe = (words, things) => {
+  const line = String(words ?? '').replace(/\$/g, '').replace(/−/g, '-');
+  const claims = new RegExp(String.raw`\b(${things})\b(?: (?:you|we) (?:need|want|get|should get|are looking for)| here| of [^.;,=→]{1,60}?)?(?:\s*(?:=|:)\s*|\s+(?:is|are|equals?|(?:will|would|should|must|has to|have to|ought to) (?:be|equal)|(?:comes?|works?|turns?) out (?:to|as|to be)|comes? to|(?:is|are) (?:equal to|just|simply|actually))\s+)(?!a\s+[a-z]{2})(?=[-+\d(|√\\]|[a-z](?![a-z]))`, 'gi');
+  return [...line.matchAll(claims)].filter(({ index }) => !/\b(?:if|when|whether|unless|until|suppose)(?: (?:the|its|your|this))?\s*$/i.test(line.slice(0, index)))
+    .flatMap(({ index, 0: opening, 1: thing }) => { const said = atStart(line.slice(index + opening.length)); return said ? [{ thing: thing.toLowerCase(), said, words: `${opening.trim()} ${said}` }] : []; });
+};
+
 /* ------------------------------------------------- what the box asks */
 
 const THE_WHOLE_ANSWER = /^(?:simplified(?: form| expression)?|expanded form|simplify|value|exact value|answer|result|product|(?:completely )?factored(?: form)?|choose the correct answer|equivalent expression)$/i;

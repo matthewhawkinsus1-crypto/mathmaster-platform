@@ -11,7 +11,7 @@
  * Every piece of mathematics in the sentence must be a part of that problem, and every phrase must be on a short list. Shares no
  * code with the marking. Pure.
  */
-import { everyNode, fraction, fromText, judge, lettersIn, readMath, wrongEquality } from './lessonBoxes.mjs';
+import { everyNode, fraction, fromText, judge, lettersIn, readMath, saidToBe, wrongEquality } from './lessonBoxes.mjs';
 
 /* ------------------------------------------------- polynomials, exactly: Map { "x:2,y:1" => { n, d } } */
 
@@ -146,8 +146,8 @@ const ADDING = phrases(
 );
 const SUBTRACTING = phrases(
   [`(?:simplify|find|subtract|what is) ‹whole›${MORE}`, ['result']], [`subtract ‹two› from ‹one›${MORE}`, ['result']], [`find the difference${MORE}`, ['result']],
-  ['(?:line up|align) (?:the )?like terms(?: vertically)?'], ['add'], ['combine (?:the |each column of )?like terms(?: column by column)?'], [WRITE_IT], ['write the (?:result|difference)(?: in simplest form)?'],
-  ['write the opposite of every term (?:of the second polynomial|you subtract)'], ['subtracting a polynomial means adding its opposite'],
+  ['(?:line up|align) (?:the )?like terms(?: vertically)?'], ['combine (?:the |each column of )?like terms(?: column by column)?'], [WRITE_IT], ['write the (?:result|difference)(?: in simplest form)?'],
+  ['write the opposite of every term (?:of the second polynomial|you subtract)(?:,? then add)?'], ['subtracting a polynomial means adding its opposite'],
 );
 const AREA = '(?: (?:with|using) (?:the|an) area model)?';
 const MULTIPLYING = phrases(
@@ -200,7 +200,8 @@ const tidied = (piece) => piece.replace(/\\left|\\right/g, '').replace(/\\cdot(?
 const ruleOf = (piece, { one, two, joinedBy, letter }, rules) => {
   const [, name, of, rest] = /^([A-Za-z])\s*\(\s*([a-z])\s*\)\s*=\s*(.+)$/.exec(tidied(piece)) || [];
   if (!name) return undefined;
-  const terms = readPolynomial(rest)?.terms;
+  const its = readPolynomial(rest);
+  const terms = its && isWrittenOut(its) ? its.terms : null;
   if (!terms || of !== letter || rules.includes(name)) return null;
   const isSecond = rules.length === 1 && ['+', '-', '*'].includes(joinedBy);
   if (rules.length ? !isSecond || !same(terms, two) : !same(terms, one)) return null;
@@ -230,15 +231,17 @@ const nameOf = (piece, problem, rules) => {
   const read = readMath(words);
   if (!read) return null;
   const { tree } = read;
-  const is = (node, terms) => { try { return same(expand(node), terms); } catch (error) { if (error === NOT_ONE) return false; throw error; } };
+  // Written out, as the tool shows it: (x + 3)(x + 4) is x² + 7x + 12, and "Factor (x + 3)(x + 4)" is no problem at all.
+  const is = (node, terms) => { try { const its = expand(node); return same(its, terms) && isWrittenOut({ tree: node, terms: its }); } catch (error) { if (error === NOT_ONE) return false; throw error; } };
   if (joinedBy === '/' && tree.kind === 'quotient' && is(tree.of, one) && is(tree.by, two)) return '‹whole›';
   if (['+', '-'].includes(joinedBy) && tree.kind === 'sum' && tree.of.length === 2) {
     const [first, last] = tree.of;
-    if (joinedBy === '-' ? last.kind === 'minus' && is(first, one) && is(last.of, two) : is(first, one) && is(last, two)) return '‹whole›';
+    if (joinedBy === '-' ? last.kind === 'minus' && is(first, one) && is(last.of, two) : (last.kind !== 'minus' || last.held) && is(first, one) && is(last, two)) return '‹whole›';
   }
+  const productOf = (nodes) => (nodes.length === 1 ? nodes[0] : { kind: 'product', of: nodes });
   // 3x(2x² − x + 4) is three factors. They are the tool's two when the first of them make one, and the rest the other.
-  if (joinedBy === '*' && tree.kind === 'product' && tree.of.some((_, cut) => cut && is({ kind: 'product', of: tree.of.slice(0, cut) }, one) && is({ kind: 'product', of: tree.of.slice(cut) }, two))) return '‹whole›';
-  if (joinedBy === '*' && tree.kind === 'minus' && tree.of.kind === 'product' && tree.of.of.some((_, cut) => cut && is({ kind: 'minus', of: { kind: 'product', of: tree.of.of.slice(0, cut) } }, one) && is({ kind: 'product', of: tree.of.of.slice(cut) }, two))) return '‹whole›';
+  if (joinedBy === '*' && tree.kind === 'product' && tree.of.some((_, cut) => cut && is(productOf(tree.of.slice(0, cut)), one) && is(productOf(tree.of.slice(cut)), two))) return '‹whole›';
+  if (joinedBy === '*' && tree.kind === 'minus' && tree.of.kind === 'product' && tree.of.of.some((_, cut) => cut && is({ kind: 'minus', of: productOf(tree.of.of.slice(0, cut)) }, one) && is(productOf(tree.of.of.slice(cut)), two))) return '‹whole›';
   if (is(tree, one)) return '‹one›';
   if (two && is(tree, two)) return '‹two›';
   if (words === letter) return '‹letter›';
@@ -290,7 +293,7 @@ const READ_THEM = 'Its words may ask for something more, so please read them.';
 
 /* ------------------------------------------------- what a line says */
 
-/** The longest polynomial a line starts, or ends, with. */
+/** The longest polynomial a line starts with. */
 const atStart = (words) => { for (const end of [...words.matchAll(/(?=[\s,;:.!?→)]|$)/g)].map(({ index }) => index).reverse()) { const read = end ? readPolynomial(words.slice(0, end)) : null; if (read) return read; } return null; };
 const factorClaims = (words) => [...words.matchAll(/([A-Za-z])\s*([-+])\s*(\d+(?:\/\d+)?)\s+is\s+(not\s+)?a factor\b/g)]
   .filter(({ index }) => !/\b(?:if|whether|when|that|then|unless)\s*$/i.test(words.slice(0, index)) && !/^\s*(?:exactly|only|if|when)\b/.test(words.slice(index).replace(/^.*?a factor/, '')))
@@ -323,26 +326,28 @@ const wrongInDivision = (line, problem) => {
   for (const claim of factorClaims(words)) if (claim.letter === letter && isZero(valueAt(one, claim.root)) !== claim.says) return `${letter} ${claim.root.n < 0n ? '+' : '−'} ${typedNumber(claim.root).replace('-', '')} is ${claim.says ? '' : 'not '}a factor`;
   if (!its.two) return null;
   const { quotient, remainder } = divide(one, its.two);
-  for (const [name, values] of [['quotient', quotient], ['remainder', remainder]]) {
-    for (const { index, 0: opening } of words.matchAll(new RegExp(`\\b${name}(?: is|:| of)?\\s+(?=[-\\d${letter}(])`, 'gi'))) {
-      const read = atStart(words.slice(index + opening.length));
-      if (read && !same(read.terms, fromList(values, letter))) return `${opening.trim()} ${shown(read.terms)}`;
-    }
-  }
-  return null;
+  const [top, left] = [quotient, remainder].map((values) => fromList(values, letter));
+  // "Quotient x + 5" says it with no word between.
+  const bare = [...words.matchAll(/\b(quotient|remainder)\s+(?!a\s+[a-z]{2})(?=[-\d(]|[a-z](?![a-z]))/gi)].flatMap(({ index, 0: opening, 1: thing }) => { const read = atStart(words.slice(index + opening.length)); return read ? [{ thing: thing.toLowerCase(), read, words: `${opening.trim()} ${shown(read.terms)}` }] : []; });
+  const claims = [...bare, ...saidToBe(words, 'quotient|remainder|answer|result').map((claim) => ({ ...claim, read: readPolynomial(claim.said) }))];
+  const isSo = { quotient: (terms) => same(terms, top), remainder: (terms) => same(terms, left) };
+  // "The answer is …" may name either. What is not a polynomial, such as x + 5 + 1/(x + 2), is left to a person.
+  const wrong = claims.find(({ thing, read }) => !read || !(isSo[thing] ? isSo[thing](read.terms) : isSo.quotient(read.terms) || isSo.remainder(read.terms)));
+  return wrong ? wrong.words : null;
 };
 const wrongInResult = (line, { result }) => {
   const slip = wrongEquality(line);
   if (slip) return slip;
-  const found = /\b(?:answer|result|sum|difference|product)(?: is|:)\s+(?=[-−\d(a-z])/i.exec(line);
-  const read = found && atStart(line.slice(found.index + found[0].length).replace(/\$/g, ''));
-  return read && !same(read.terms, result) ? `${found[0].trim()} ${shown(read.terms)}` : null;
+  const wrong = saidToBe(line, 'answer|result|sum|difference|product|total').find(({ said }) => { const read = readPolynomial(said); return !read || !same(read.terms, result); });
+  return wrong ? wrong.words : null;
 };
-const wrongInFactors = (line, { pair }) => {
+const wrongInFactors = (line, { pair, one }) => {
   const slip = wrongEquality(line);
   if (slip) return slip;
-  const found = /\b(?:numbers|pair)(?: is| are|:)\s+([-−]?\d+) and ([-−]?\d+)/i.exec(line);
-  return found && !samePair(found.slice(1).map(numberIn), pair) ? found[0] : null;
+  const found = /\b(?:numbers|pair|factors)(?: (?:you|we) (?:need|want|are looking for)| here)?(?:\s*[:=]| is| are| (?:will|should|must) be)\s+([-−]?\d+) and ([-−]?\d+)/i.exec(line.replace(/\$/g, ''));
+  if (found && !samePair(found.slice(1).map(numberIn), pair)) return found[0];
+  const wrong = saidToBe(line, 'answer|result|factored form').find(({ said }) => { const read = readPolynomial(said); return !read || !same(read.terms, one); });
+  return wrong ? wrong.words : null;
 };
 const samePair = (one, other) => [one, [...one].reverse()].some((order) => order.every((value, index) => value && sameNumber(value, other[index])));
 
@@ -583,7 +588,7 @@ const factorPair = (question) => {
       const parts = read.tree.kind === 'product' ? read.tree.of : read.tree.kind === 'power' && read.tree.to.value === 2 ? [read.tree.of, read.tree.of] : [];
       return parts.length === 2 && parts.every((part) => lettersIn(part).length) ? 'same' : null;
     },
-    wrongIn: (line) => wrongInFactors(line, { pair }),
+    wrongIn: (line) => wrongInFactors(line, { pair, one }),
   };
 };
 
@@ -592,6 +597,6 @@ const MODES = { addSubtract: addOrSubtract, multiplyArea: areaModel, longDivisio
 export const WORKSHOP_FIELDS = ['operation', 'firstPolynomial', 'secondPolynomial', 'leftFactor', 'rightFactor', 'leftBinomial', 'rightBinomial', 'dividend', 'divisor', 'coefficients', 'candidateRoot'];
 /** The problem in the tool, worked out; or null when this does not read it. `wordsProblem(prompt)` says why a person must read the words, or null. */
 export const workshopProblem = (question) => {
-  const problem = MODES[question.mode]?.(question) || null;
+  const problem = Object.hasOwn(MODES, question.mode) ? MODES[question.mode](question) : null;
   return problem && { ...problem, wordsProblem: (prompt) => wordsProblem(prompt, problem) };
 };

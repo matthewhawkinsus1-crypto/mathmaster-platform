@@ -61,3 +61,20 @@
 **Box c.** Nothing loads these files yet, so no teacher or student sees a change.
 
 **The proof.** `tests/platform/lessonPolynomials.test.mjs`, which also makes up 640 problems, and `lessonBoxes.test.mjs`. 47 faults were put in one at a time, and each turned a test red.
+
+## Part 10: hints that say a wrong answer in plain words
+
+**Why.** An audit wrote "The answer is x + 4" beside a question whose answer is x + 5, and the check passed it. Parts 1 to 9 read "= " in a hint and few other wordings.
+
+**What it does.**
+
+- `saidToBe` in `lessonBoxes.mjs` reads many more: "the quotient will be", "the remainder equals", "comes out to", "the two numbers you need are". The polynomial workshop and the answer boxes that state their own problem use it. A wrong one goes to the teacher.
+- No list finds every wording. So a checked question with hints, worked steps or feedback now also carries `stillToRead`: "MathMaster checked the answer. It did not check the words of the hints, worked steps and feedback. Please read them." The result screen must show it.
+- The sentence must show the workshop's problem written out. "Factor (x + 3)(x + 4)" was checked, and it is no problem at all.
+- A unit title such as "Opposites" sends a workshop question to the teacher. So does "Add." after a subtraction, unless the sentence first says to write the opposites.
+
+**In our lesson files.** 351 of 1,826 questions are checked. Two that part 9 checked now need a look, because of a word in their title. None is refused.
+
+**Box c.** Nothing loads these files yet, so no teacher or student sees a change.
+
+**The proof.** The same three test files. 23 more faults were put in one at a time, and each turned a test red.

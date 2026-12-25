@@ -26,7 +26,7 @@
 import { answerCandidatesForField, choiceFieldOptions, isChoiceAnswerField, matchesFieldAnswer } from './answerUtils.mjs';
 import { latexToExpression } from './algebra/latexToExpression.mjs';
 import { evaluate } from './algebra/safeMath.mjs';
-import { asksForAForm, asksToFactor, asTyped, holdsAnEquation, isTheProblem, judge, knowsTheSentences, problemOf, readMath, saidPositive, saysBelowZero, shownAndNotAsked, turnsIt, unfinished, wrongEquality } from './lessonBoxes.mjs';
+import { asksForAForm, asksToFactor, asTyped, holdsAnEquation, isTheProblem, judge, knowsTheSentences, problemOf, readMath, saidPositive, saidToBe, saysBelowZero, shownAndNotAsked, turnsIt, unfinished, wrongEquality } from './lessonBoxes.mjs';
 import { halfPlane, holdsAt, pointsIn, regionOf, sameHalfPlane, wrongAbout } from './lessonHalfPlanes.mjs';
 import { workshopProblem, WORKSHOP_FIELDS } from './lessonPolynomials.mjs';
 import { linearSolutionOf, readNumber } from './lessonKeyChecks.mjs';
@@ -185,9 +185,12 @@ const workOutBoxes = (question, boxes, answer, takes) => {
   if (format) return LOOK(`MathMaster worked this out. A box also asks for "${textsIn([format]).join(' ')}". Please read it.`, answer);
   const alone = shownAndNotAsked(question.prompt, boxes.map((box) => readMath(problemOf(box.label, question.prompt, boxes.length))));
   if (alone) return LOOK(`MathMaster worked out every box. The sentence also shows ${alone}, and no box says that it is about it. Please read the sentence.`, answer);
-  const slip = textsIn([question.supportHints, question.directionSteps]).map(wrongEquality).find(Boolean);
+  // "The answer is 7" must be what one of the boxes comes to.
+  const worked = boxes.map((box) => readMath(box.keys[0]));
+  const wrongIn = (line) => wrongEquality(line) || saidToBe(line, 'answer').find(({ said }) => !worked.some((key) => judge(key, readMath(said)) === 'same'))?.words || null;
+  const slip = textsIn([question.supportHints, question.directionSteps]).map(wrongIn).find(Boolean);
   if (slip) return LOOK(`A hint says ${slip}. MathMaster could not match that to the mathematics, so please read it.`, answer);
-  return otherPartsProblem(question, [], { wrongIn: wrongEquality, heldAgainst: 'mathematics' }, answer, READ_WITH_BOXES) || CHECKED(answer);
+  return otherPartsProblem(question, [], { wrongIn, heldAgainst: 'mathematics' }, answer, READ_WITH_BOXES) || CHECKED(answer);
 };
 
 const playBackOne = (question) => {
@@ -845,12 +848,14 @@ const solveNumberLine = (question) => {
 };
 
 /** The polynomial workshop (lessonPolynomials.mjs). It holds no key: what must agree is the problem in the tool and the one in the words. */
+/** "The Quotient and the Remainder" is a fair title for a division. */
+const WORKSHOP_TITLES = /\b(?:quotient|remainder)s?\b/gi;
 const solveWorkshop = (question) => {
   const problem = workshopProblem(question);
   if (!problem) return LOOK('MathMaster cannot check this kind of question yet. Please solve it yourself.');
   if (problem.noAnswer) return REFUSED(problem.noAnswer);
   const { answer, compare, wrongIn, right, wrong, caution } = problem;
-  const words = problem.wordsProblem(question.prompt);
+  const words = turnsIt(text(question.sectionTitle).replace(WORKSHOP_TITLES, '')) ? 'Its title may ask for something more, so please read it.' : problem.wordsProblem(question.prompt);
   return writtenAnswerProblem(question, compare, answer) || (words ? LOOK(`MathMaster worked out the problem in the tool. ${words}`, answer) : null)
     || otherPartsProblem(question, [], { wrongIn, heldAgainst: 'problem in the tool' }, answer, WORKSHOP_FIELDS)
     || (caution ? LOOK(caution, answer) : null)
@@ -904,9 +909,13 @@ const check = (question) => {
 };
 
 /** One question as the import stored it: { status, answer, reason }. Never throws: a question that breaks the check needs a look. */
+/** "Checked" is about the answer. No list of wordings finds every wrong hint, so the row says that the help must still be read. */
+const HELP = ['hints', 'supportHints', 'directionSteps', 'attemptFeedback', 'guidedNotes', 'guidedSteps', 'solutionReview', 'misconceptions'];
+export const READ_THE_HELP = 'MathMaster checked the answer. It did not check the words of the hints, worked steps and feedback. Please read them.';
 export const checkQuestionAnswer = (question) => {
   try {
-    return check(deliveredQuestionForGrading(question));
+    const row = check(deliveredQuestionForGrading(question));
+    return row.status === 'checked' && textsIn(HELP.map((part) => question[part])).some(text) ? { ...row, stillToRead: READ_THE_HELP } : row;
   } catch {
     return LOOK('MathMaster could not check this question. Please solve it yourself.');
   }
