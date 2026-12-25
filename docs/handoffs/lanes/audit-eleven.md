@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| WEEKLY-PATH-NAMES-LAST-FIRST, polish row 651 (screens lane, at `50a23a5a6`); REPORT-PAGES-SAY-IT-PLAINLY was withdrawn by the lane before I read it | `c53d636779753045…` | main `ec2d0ec5700a` | `f7c1c8de1ba9` (matches) | **TAKE once the owner says yes** (the lane marks it owner-gated; I found no number for it). One program line: the weekly path grade rows write "Exampleton, Rowan". Screen only: the name is not in what goes to Classroom and nothing stored changes. The old order put back turns the test red. Bytes 0, 0, 0. Ledger 0, lint 0 (hundred-and-eighth round) |
 | ROW-641-NOT-STARTED-ONE-LINE (grades 6 to 8 lane, at `203d413ad`) | `a66e29e124f17017…` | main `bbd2fce5a9fd` as stated; also today's main `ec2d0ec5700a` | `bf2097b9d654` on the stated base (matches); `20ecc60ab7c4` on today's main | **TAKE WITH ONE CHANGE; the owner's Q504.** The change: the bytes are not stated exactly and have no yes by number. Measured: teacher Home **+640**, student Home **+65**, sign-in 0. The student's 65 are a teacher-only rule placed in `src/livePresence.js`, which students load; in a teacher file it would be 0. The rest is sound: 6 of 7 faults red, four journeys pass, ledger 0, lint 0 (hundred-and-seventh round) |
 | MASTERY-PAGE-ON-MAIN: rows 665 and 609 in one file (new courses lane, at `610b8be96`) | `ce3df96c7406…` | main `bbd2fce5a9fd` | `cd683db0cd1a` (matches) | **TAKE; the owner's Q500 and Q502.** Both program files are byte for byte those of the join I took (`8ace17da3158`). What is new: the row 665 check is a step in the CI job polish-screens (26 jobs to 26, 246 steps to 247), with its rows in the check list and `ciAreas.mjs`, and one ledger file. On the teacher harness the check is 33 of 33, and red with main's own page. Ledger 0, lint 0, test names removed 0 (hundred-and-sixth round) |
 | Teacher view lane's `slice-patches/landing-after-1003/` at `fc564b531`: row 688, row 22, row 46, then owner-gated 4-new-view-names-and-buttons | `4535b530f3f30011…`, `3f9ce90ed1584572…`, `9898904652b8804c…`, `2a9b3b46a7971a13…` | main `bbd2fce5a9fd`; and #1003's head merged with #1006's head (`53169f18b45c`) | on main `9dc25f6fcd65`, `ed15c8b4b53d`, `01a6dd6993f2`, `e30057c641a3`; after both `82d5b0b5ce5b`, `6952e719ca65`, `f69d5ba9bb9d`, `8e48b1079843` (all eight match) | **Trees confirmed; my TAKEs stand.** The first three are the files I took, by checksum. The fourth has every line of the cut I took, in 18 files; only where a ledger record sits has moved; it still waits for the owner to see the pictures. Ledger 0 in one step over three and over four, on both bases. Lint 0. The merge of #1003 with #1006 gives `53169f18b45c`, as the lane expects (hundred-and-fifth round) |
@@ -7003,6 +7004,30 @@ As built: +1, +50 and +665. Budget within baseline. The delivery note says "+0.1
 
 **Not checked:** `ROW-641-JOIN-WITH-ROW-48.patch` (two browser checks; row 48 is not on main); the pictures
 by eye; the other polish-screens walks; a full suite (the lane did not run one either).
+
+## Hundred-and-eighth round, 25 December: weekly path names, last name first
+
+Screens lane at `50a23a5a6`, `slice-patches/weekly-path-names/WEEKLY-PATH-NAMES-LAST-FIRST.patch`,
+`c53d636779753045…`. On main `ec2d0ec5700a` it gives `f7c1c8de1ba9`, as stated. Ledger 0. Lint 0.
+The lane withdrew REPORT-PAGES-SAY-IT-PLAINLY before I read it; I did not read it.
+
+- **The change.** One line in `src/platform/path/weeklyPathGradebook.js`: `formatStudentName(student)` in
+  place of `formatStudentName(student, { lastFirst: false })`. The weekly path grade rows now write
+  "Exampleton, Rowan", as the assignment table beside them does.
+- **Where the name goes.** One reader, `WeeklyPathGradePanel.jsx`: the name link and the name given to the
+  performance badge. The payload for Classroom built from the same rows carries the student's id, score and
+  counts, not the name; the review screen takes the name from the roster. So nothing sent or stored changes.
+- **The changed expectation** in `teacherSurfaceStudentIdentity.test.mjs` is two lines, the same two names
+  in the new order. No test name removed. 120 of 120 in 8 files. The old order put back: red, 1.
+- **Bytes** (fixed stamps, gzip, names normalised): sign-in 135,626, student Home 654,613, teacher Home
+  767,128, each the same as main.
+
+**TAKE once the owner says yes.** It changes what a teacher sees, the lane marks it owner-gated, and I found
+no question number for it.
+
+**Not checked:** the rows on a screen (my one try did not reach the panel; the lane has pictures); whether
+the rows' order, which the patch does not change, reads as last-name order; polish-screens on this tree
+(the lane ran it on the withdrawn patch, not this one); a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
