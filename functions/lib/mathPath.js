@@ -449,7 +449,7 @@ function privateFollowThrough(field) {
 // key nobody anticipated cannot ride along.
 const DISPLAY_NUMBERS = ['min', 'max', 'step', 'value', 'count', 'low', 'q1', 'median', 'q3', 'high', 'from', 'to', 'stem'];
 const DISPLAY_WORDS = ['kind', 'axisLabel', 'valueLabel', 'label'];
-const DISPLAY_LISTS = ['groups', 'counts', 'bins', 'bars', 'rows'];
+const DISPLAY_LISTS = ['groups', 'counts', 'bins', 'bars', 'sectors', 'rows'];
 function sanitizeDisplay(source, depth = 0) {
   const clean = {};
   DISPLAY_WORDS.forEach((key) => { if (typeof source[key] === 'string') clean[key] = source[key].slice(0, 80); });

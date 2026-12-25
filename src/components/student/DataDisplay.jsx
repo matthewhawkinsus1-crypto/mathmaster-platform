@@ -3,7 +3,7 @@ import { axisTicks, dataDisplayTable, dataDisplayWords, stemAndLeafKey } from '.
 
 /*
  * THE DATA A QUESTION IS READ FROM, DRAWN: a dot plot, box plot, histogram,
- * bar graph or stem-and-leaf plot, from `stimulus.display`
+ * bar graph, circle graph or stem-and-leaf plot, from `stimulus.display`
  * (functions/shared/dataDisplay.mjs, which has already refused a display that
  * cannot be read).
  *
@@ -11,7 +11,7 @@ import { axisTicks, dataDisplayTable, dataDisplayWords, stemAndLeafKey } from '.
  * axis is as large on a phone as on a Chromebook, and grows with the student's
  * text size. One color, and every mark is a shape with an outline, so nothing
  * is told by color. No value is printed beside a mark: reading it from the
- * axis is the task. A screen reader gets the same numbers as a table. Under a
+ * axis is the task. A circle graph has no axis, so each part has its number. A screen reader gets the same numbers as a table. Under a
  * contrast theme each part is drawn in the theme's colors (data-mm-drawing).
  */
 const HIDDEN = { position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 };
@@ -33,6 +33,8 @@ const useRoom = () => {
     if (typeof ResizeObserver === 'undefined') return undefined;
     const observer = new ResizeObserver(measure);
     observer.observe(box);
+    // The student may change the text size while the question is open.
+    if (box.firstElementChild) observer.observe(box.firstElementChild);
     return () => observer.disconnect();
   }, []);
   return [ref, room];
@@ -191,7 +193,84 @@ function Bars({ display, room }) {
   };
 }
 
-const PLOTS = { dotPlot: DotPlot, boxPlot: BoxPlot, histogram: Bars, barGraph: Bars };
+/** Words on as many lines as they need to stay inside the width. */
+const wrap = (words, most) => words.split(' ').reduce((lines, word) => {
+  const longer = lines.length ? `${lines.at(-1)} ${word}` : word;
+  return lines.length && longer.length > most ? [...lines, word] : [...lines.slice(0, -1), longer];
+}, []);
+
+/**
+ * Clockwise from the top, in the order written. Each part's name and number
+ * stand just outside it. Where that leaves too little circle (a phone, or
+ * large text), each part has a letter and the names are listed under it, so
+ * the words are never smaller than the student asked for.
+ */
+export function CircleGraph({ display, room }) {
+  const { width, unit } = room;
+  const { sectors } = display;
+  const total = sectors.reduce((sum, sector) => sum + sector.value, 0);
+  const said = (sector) => (display.percent ? `${sector.value}%` : `${sector.value}`);
+  const size = 14 * unit;
+  const wide = 0.62;
+  const gap = 8 * unit;
+  const longest = Math.max(4, ...sectors.map((sector) => sector.label.length)) * size * wide;
+  const beside = width / 2 - longest - gap - 4;
+  const listed = beside < 70;
+  const round = Math.min(105 * unit, listed ? width / 2 - 8 : beside);
+  const most = Math.floor((width - 8) / (size * wide));
+  const title = [...wrap(display.axisLabel, most).map((text) => ({ text, bold: true })), ...wrap(display.valueLabel, most).map((text) => ({ text }))];
+  const under = size * 1.3 * title.length;
+  const middle = { x: width / 2, y: under + (listed ? size : gap + size * 2) + round };
+  const at = (turn, far) => [middle.x + far * Math.sin(2 * Math.PI * turn), middle.y - far * Math.cos(2 * Math.PI * turn)];
+  let turned = 0;
+  const parts = sectors.map((sector, index) => {
+    const from = turned;
+    turned += sector.value / total;
+    const half = (from + turned) / 2;
+    const [aside, up] = [Math.sin(2 * Math.PI * half), Math.cos(2 * Math.PI * half)];
+    const [x, y] = at(half, listed ? round * 0.68 : round + gap);
+    return { sector, letter: 'ABCDE'[index], start: at(from, round), end: at(turned, round), large: turned - from > 0.5 ? 1 : 0, x, y: listed ? y + size * 0.35 : y - up * size * 0.9, anchor: listed || Math.abs(aside) < 0.2 ? 'middle' : aside > 0 ? 'start' : 'end' };
+  });
+  let rows = 0;
+  const list = parts.map(({ sector, letter }) => wrap(`${letter}: ${sector.label}, ${said(sector)}`, most).map((text) => {
+    rows += 1;
+    return { text, row: rows - 1 };
+  }));
+  const listLeft = Math.max(4, (width - Math.max(...list.flat().map(({ text }) => text.length)) * size * wide) / 2);
+  const foot = middle.y + round + (listed ? size * 0.6 : gap + size * 2.2);
+  return {
+    height: foot + (listed ? size * (1.5 * rows + 0.4) : 0),
+    marks: (
+      <>
+        <g style={INK}>
+          {title.map(({ text, bold }, index) => <Label key={index} x={middle.x} y={size * (1 + 1.3 * index)} size={size} bold={bold}>{text}</Label>)}
+        </g>
+        {parts.map((part, index) => (
+          <g key={part.sector.label} data-mm-sector={part.sector.label}>
+            <g style={MARK}>
+              <path d={`M ${middle.x} ${middle.y} L ${part.start.join(' ')} A ${round} ${round} 0 ${part.large} 1 ${part.end.join(' ')} Z`} fill="currentColor" fillOpacity=".18" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" data-mm-plane-part="chip" />
+            </g>
+            <g style={INK}>
+              {listed ? (
+                <>
+                  <Label x={part.x} y={part.y} size={size} bold>{part.letter}</Label>
+                  {list[index].map(({ text, row }) => <Label key={row} x={listLeft} y={foot + size * (1 + 1.5 * row)} size={size} anchor="start">{text}</Label>)}
+                </>
+              ) : (
+                <>
+                  <Label x={part.x} y={part.y - size * 0.2} size={size} anchor={part.anchor}>{part.sector.label}</Label>
+                  <Label x={part.x} y={part.y + size * 0.95} size={size} anchor={part.anchor} bold>{said(part.sector)}</Label>
+                </>
+              )}
+            </g>
+          </g>
+        ))}
+      </>
+    ),
+  };
+}
+
+const PLOTS = { dotPlot: DotPlot, boxPlot: BoxPlot, histogram: Bars, barGraph: Bars, circleGraph: CircleGraph };
 
 function StemAndLeaf({ display }) {
   const cell = { padding: '3px 12px', fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text-strong)', fontVariantNumeric: 'tabular-nums' };

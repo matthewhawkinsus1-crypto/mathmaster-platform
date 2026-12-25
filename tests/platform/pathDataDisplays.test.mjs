@@ -10,7 +10,7 @@ import { PATH_DATA_DISPLAYS } from '../../functions/shared/dataDisplaySwitch.mjs
 import { isMathSegment, splitMathSegments } from '../../src/components/common/mathSegments.js';
 
 /*
- * DRAWN DATA DISPLAYS, AND THE 21 QUESTIONS THAT READ ONE (6.12D, 6.13A, 7.6G,
+ * DRAWN DATA DISPLAYS, AND THE 26 QUESTIONS THAT READ ONE (6.12D, 6.13A, 7.6G,
  * 7.12A). Off as shipped: no bank holds one of these questions, and the server
  * refuses to issue one.
  *
@@ -29,6 +29,7 @@ const DRAWS = 24;
 const sum = (values) => values.reduce((total, value) => total + value, 0);
 const numbers = (text) => (text.match(/(?<![\w^])-?\d+/g) || []).map(Number);
 const bar = (display, label) => { const found = display.bars.filter((entry) => entry.label === label); assert.equal(found.length, 1, label); return found[0].value; };
+const part = (display, label) => { const found = display.sectors.filter((entry) => entry.label === label); assert.equal(found.length, 1, label); return found[0].value; };
 const tallest = (display) => { const top = Math.max(...display.bars.map((entry) => entry.value)); const found = display.bars.filter((entry) => entry.value === top); assert.equal(found.length, 1, 'one tallest bar'); return found[0]; };
 const dotsOf = (group) => group.counts.flatMap(({ value, count }) => Array(count).fill(value)).sort((a, b) => a - b);
 const middle = (values) => (values.length % 2 ? values[(values.length - 1) / 2] : (values[values.length / 2 - 1] + values[values.length / 2]) / 2);
@@ -67,6 +68,11 @@ const CASES = {
   '7_6G_dotplot-frequency': (q, d) => { const [k] = numbers(q.prompt); const all = dotsOf(d.groups[0]); const share = (all.filter((value) => value === k).length * 100) / all.length; return oneNumber(share, share / 100, all.filter((value) => value === k).length, k); },
   '7_6G_part-to-part': (q, d) => fraction(bar(d, 'Blue'), bar(d, 'Red'), `${bar(d, 'Blue')}/${bar(d, 'Red') + bar(d, 'Blue')}`),
   '7_6G_fraction-of-total': (q, d) => { const total = sum(d.bars.map((entry) => entry.value)); const two = bar(d, 'Art') + bar(d, 'Music'); return oneNumber((two * 100) / total, two, (bar(d, 'Art') * 100) / total); },
+  '7_6G_circle-part': (q, d) => { const [n] = numbers(q.prompt); return oneNumber((n * part(d, 'Tennis')) / 100, part(d, 'Tennis'), n - (n * part(d, 'Tennis')) / 100); },
+  '7_6G_circle-whole': (q, d) => { const [n] = numbers(q.prompt); return oneNumber((n * 100) / part(d, 'Pizza'), n, n + part(d, 'Pizza'), 100); },
+  '7_6G_circle-part-to-part': (q, d) => fraction(part(d, 'Walk'), part(d, 'Bus'), `${part(d, 'Walk')}/100`, `${part(d, 'Walk')}/${part(d, 'Walk') + part(d, 'Bus')}`),
+  '7_6G_circle-two-parts': (q, d) => { const [n] = numbers(q.prompt); const two = part(d, 'Swimming') + part(d, 'Art'); return oneNumber((n * two) / 100, two, (n * part(d, 'Swimming')) / 100); },
+  '7_6G_circle-percent-from-counts': (q, d) => { const total = sum(d.sectors.map((entry) => entry.value)); return oneNumber((part(d, 'Pop') * 100) / total, part(d, 'Pop'), total, 100 - (part(d, 'Pop') * 100) / total); },
   '7_12A_compare-medians': (q, d) => { const [a, b] = d.groups; return pickAndNumber(q, ['group', wider(d, (box) => box.median).label], ['gap', Math.abs(a.median - b.median)], Math.max(a.median, b.median)); },
   '7_12A_compare-iqr': (q, d) => { const iqr = (box) => box.q3 - box.q1; const group = wider(d, iqr); return pickAndNumber(q, ['group', group.label], ['iqr', iqr(group)], group.high - group.low); },
   '7_12A_median-difference': (q, d) => { const [a, b] = d.groups.map(dotsOf); assert.deepEqual([a.length, b.length], [9, 9], 'nine players, as the prompt says'); const right = { a: middle(a), b: middle(b) }; return { right: [right], wrong: [{ a: right.b, b: right.a }, { ...right, a: right.a + 1 }, { ...right, b: right.b - 1 }, { ...right, b: '' }] }; },
@@ -104,7 +110,7 @@ test('off as shipped: no bank holds a display, and the server issues none', asyn
   assert.equal((await mathPath.buildIssuePlan(inPanel, ON)).issuable, true);
 });
 
-test('21 questions: 17 take the place of one that described its graph in words, 4 are new', () => {
+test('26 questions: 18 take the place of one that described its graph in words, 8 are new', () => {
   assert.deepEqual(QUESTIONS.map(short), Object.keys(CASES));
   const bank = new Map(['6', '7'].flatMap((grade) => read(`seed/pathQuestionBank/grade${grade}_pathQuestionBank_seed.json`)).map((entry) => [entry.id, entry]));
   for (const question of QUESTIONS) {
@@ -112,7 +118,7 @@ test('21 questions: 17 take the place of one that described its graph in words, 
     assert.equal(question.familyVersion, now ? now.familyVersion + 1 : 1, question.id);
     if (now) assert.equal(question.familyId, now.familyId);
   }
-  assert.equal(QUESTIONS.filter((question) => bank.has(question.id)).length, 17);
+  assert.equal(QUESTIONS.filter((question) => bank.has(question.id)).length, 18);
   assert.deepEqual([...new Set(QUESTIONS.map((question) => question.stimulus.display.kind))].sort(), [...DATA_DISPLAY_KINDS].sort());
 });
 
@@ -138,7 +144,7 @@ test('the words and the table a screen reader gets hold every number drawn, and 
     const [{ question: drawn }] = samplePathInstances(question, 1);
     const { display } = (await serve(drawn)).served.stimulus;
     const said = dataDisplayWords(display);
-    assert.match(said, /plot|Histogram|Bar graph/);
+    assert.match(said, /plot|Histogram|Bar graph|Circle graph/);
     assert.ok(said.includes(display.axisLabel));
     assert.doesNotMatch(said, /undefined|median|mode|most/i);
     const { headers, rows } = dataDisplayTable(display);
@@ -149,6 +155,7 @@ test('the words and the table a screen reader gets hold every number drawn, and 
       boxPlot: () => display.groups.flatMap(({ low, q1, median, q3, high }) => [low, q1, median, q3, high]),
       histogram: () => display.bins.map((entry) => entry.count),
       barGraph: () => display.bars.map((entry) => entry.value),
+      circleGraph: () => display.sectors.map((entry) => entry.value),
       stemAndLeaf: () => display.rows.flatMap((row) => row.leaves),
     }[display.kind]();
     drawnNumbers.forEach((value) => assert.match(told, new RegExp(`(?<!\\d)${value}(?!\\d)`)));
@@ -185,6 +192,14 @@ test('a display that could not be read is never issued', async () => {
   assert.equal(await broken('6_13A_histogram-total', (d) => { d.step = 5; d.max = 10; d.bins[0].count = 7; }), 'value_cannot_be_read');
   assert.equal(await broken('6_12D_percent-bar-largest', (d) => { d.bars[0].value = 5; }), 'percents_not_100');
   assert.equal(await broken('6_12D_mode', (d) => { d.bars[0].label = 'A sport with a very long name'; }), 'bar_labels');
+  assert.equal(await broken('7_6G_circle-part', (d) => { d.sectors[0].value += 5; }), 'percents_not_100');
+  assert.equal(await broken('7_6G_circle-part', (d) => { d.valueLabel = ''; }), 'value_label');
+  assert.equal(await broken('7_6G_circle-part', (d) => { d.sectors[1].label = 'Tennis'; }), 'sector_labels');
+  assert.equal(await broken('7_6G_circle-part', (d) => { d.sectors[1].label = 'Table tennis'; }), 'sector_labels');
+  assert.equal(await broken('7_6G_circle-part', (d) => { d.sectors = [{ label: 'Tennis', value: 100 }]; }), 'sectors');
+  assert.equal(await broken('7_6G_circle-percent-from-counts', (d) => { d.sectors[0].value = 2.5; }), 'sectors');
+  assert.equal(await broken('7_6G_circle-percent-from-counts', (d) => { d.sectors[0].value = 1; d.sectors[1].value = 20; }), 'sector_too_thin');
+  assert.equal(await broken('7_6G_circle-percent-from-counts', (d) => { d.sectors.forEach((entry) => { entry.value = 0; }); }), 'sector_too_thin');
   assert.equal(await broken('6_13A_stemleaf-count', (d) => { d.rows.splice(1, 1); }), 'stem_missing');
   assert.equal(await broken('6_13A_stemleaf-count', (d) => { d.rows[1].leaves.reverse(); }), 'leaves');
   assert.equal(await broken('6_13A_stemleaf-count', (d) => { d.rows[1].leaves = []; d.rows[2].leaves.push('x'); }), 'leaves');
@@ -194,6 +209,45 @@ test('a display that could not be read is never issued', async () => {
   // A stem with no leaves is drawn, empty: that is how the plot shows a gap.
   const gap = structuredClone(drawn('6_13A_stemleaf-count').stimulus.display);
   assert.equal(dataDisplayFault({ ...gap, rows: [{ stem: 1, leaves: [2] }, { stem: 2, leaves: [] }, { stem: 3, leaves: [0] }] }), null);
+});
+
+test('circle graphs: the explanation is true, its answer is the right one, and copying the percent is never right', async () => {
+  const circles = QUESTIONS.filter((question) => question.stimulus.display.kind === 'circleGraph');
+  assert.equal(circles.length, 5);
+  for (const question of circles) {
+    for (const { question: drawn } of samplePathInstances(question, 200)) {
+      const { display } = drawn.stimulus;
+      const { right: [{ answer }] } = CASES[short(question)](drawn, display);
+      const { reasoning, answerSummary } = drawn.solutionReview;
+      const shown = /^\$\\frac\{(\d+)\}\{(\d+)\}\$$/.exec(answerSummary) || /^\$(\d+)(?:\\%)?\$$/.exec(answerSummary);
+      assert.equal(shown.slice(1).join('/'), String(answer), `${question.id}: ${answerSummary}`);
+      if (short(question) === '7_6G_circle-percent-from-counts') assert.match(answerSummary, /\\%\$$/);
+      const text = reasoning.join(' ');
+      let facts = 0;
+      const each = (pattern, isTrue) => [...text.matchAll(pattern)].forEach((match) => { facts += 1; assert.ok(isTrue(...match.slice(1)), `${question.id}: ${text}`); });
+      each(/([\d+]+\+\d+)=(\d+)/g, (parts, total) => sum(parts.split('+').map(Number)) === Number(total));
+      each(/\$(\d+)\\%\$ of \$(\d+)\$ is \$(\d+)\$/g, (percent, whole, amount) => Number(percent) * Number(whole) === 100 * Number(amount));
+      each(/\$(\d+)\$ of \$(\d+)\$ is the same as \$(\d+)\$ of \$100\$/g, (amount, whole, percent) => Number(percent) * Number(whole) === 100 * Number(amount));
+      each(/(Tennis|Pizza|Walk|Bus) is \$(\d+)\\%\$/g, (name, percent) => part(display, name) === Number(percent));
+      each(/Walk to bus is \$(\d+)\$ to \$(\d+)\$/g, (walk, bus) => part(display, 'Walk') === Number(walk) && part(display, 'Bus') === Number(bus));
+      assert.equal(facts, short(question) === '7_6G_circle-part-to-part' ? 3 : 2, `${question.id}: ${text}`);
+      // The percents a student could copy instead of working out a number, and the 100 a circle always makes.
+      const copied = { '7_6G_circle-part': ['Tennis'], '7_6G_circle-whole': ['Pizza'], '7_6G_circle-two-parts': ['Swimming', 'Art'] }[short(question)]?.map((name) => part(display, name));
+      if (copied) assert.ok(![...copied, sum(copied), 100].includes(answer), `${question.id}: ${answer} can be copied`);
+    }
+  }
+});
+
+test('circle graphs: the edges of what the server takes, and percent signs in the table', () => {
+  const circle = (values, name = 'Part') => ({ kind: 'circleGraph', axisLabel: 'Pets', valueLabel: 'Percent', percent: true, sectors: values.map((value, index) => ({ label: `${name}${index}`, value })) });
+  assert.equal(dataDisplayFault(circle([10, 90])), null);
+  assert.equal(dataDisplayFault(circle([9, 91])), 'sector_too_thin');
+  assert.equal(dataDisplayFault(circle([20, 20, 20, 20, 20])), null);
+  assert.equal(dataDisplayFault(circle([20, 20, 20, 20, 10, 10])), 'sectors');
+  assert.equal(dataDisplayFault(circle([50, 50], 'NineLette')), null, 'ten letters');
+  assert.equal(dataDisplayFault(circle([50, 50], 'TenLetters')), 'sector_labels', 'eleven letters');
+  assert.deepEqual(dataDisplayTable(circle([40, 60])).rows, [['Part0', '40%'], ['Part1', '60%']]);
+  assert.deepEqual(dataDisplayTable({ ...circle([4, 6]), percent: undefined }).rows, [['Part0', 4], ['Part1', 6]]);
 });
 
 test('nothing but the display reaches the browser with it', async () => {
@@ -325,6 +379,54 @@ const holdPictureToNumbers = {
     assert.ok(display.rows.some((row) => row.stem === stem && row.leaves.includes(leaf)), 'the key is one of the values');
   },
 };
+/** Each part's share of the circle, measured from its own corners; its name and number stand beside it, clear of the others. */
+holdPictureToNumbers.circleGraph = (html, display) => {
+  const total = sum(display.sectors.map((entry) => entry.value));
+  const [width, height] = html.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/).slice(1).map(Number);
+  const parts = [...html.matchAll(/<g data-mm-sector="([^"]*)">(.*?)<\/g><g style[^>]*>(.*?)<\/g><\/g>/g)];
+  assert.deepEqual(parts.map(([, name]) => name), display.sectors.map(({ label }) => label));
+  const NUMBER = '(-?[\\d.]+(?:e-?\\d+)?)';
+  let ended = null;
+  const boxes = parts.map(([, name, drawn, text], index) => {
+    const { value } = display.sectors[index];
+    const [d] = tags(drawn, 'path').map((path) => path.d);
+    const [cx, cy, x1, y1, r, , large, x2, y2] = new RegExp(`^M ${NUMBER} ${NUMBER} L ${NUMBER} ${NUMBER} A ${NUMBER} ${NUMBER} 0 ([01]) 1 ${NUMBER} ${NUMBER} Z$`).exec(d).slice(1).map(Number);
+    const turn = (x, y) => { near(Math.hypot(x - cx, y - cy), r, `${name}, a corner on the circle`); return (Math.atan2(x - cx, cy - y) / (2 * Math.PI) + 1) % 1; };
+    const share = (turn(x2, y2) - turn(x1, y1) + 1) % 1;
+    near(share * total, value, `${name}, its share`);
+    assert.equal(large, share > 0.5 + 1e-9 ? 1 : 0, `${name} is drawn the long way only past half`);
+    if (ended) { near(x1, ended[0], `${name} starts where the last part ends`); near(y1, ended[1], name); }
+    ended = [x2, y2];
+    const printed = [...text.matchAll(/(<text [^>]*>)([^<]*)<\/text>/g)].map(([, tag, said]) => ({ ...attributes(tag), said }));
+    const number = `${value}${display.percent ? '%' : ''}`;
+    const listed = printed[0].said === 'ABCDE'[index];
+    // A listed name may take more than one line.
+    if (listed) assert.equal(printed.slice(1).map(({ said }) => said).join(' '), `${'ABCDE'[index]}: ${name}, ${number}`);
+    else assert.deepEqual(printed.map(({ said }) => said), [name, number]);
+    return printed.map((line, place) => {
+      const size = Number(line['font-size']); const wide = line.said.length * size * 0.62; const x = Number(line.x); const y = Number(line.y);
+      const left = x - { start: 0, middle: wide / 2, end: wide }[line['text-anchor']];
+      // Beside its own part: the nearest end of the words is just outside the circle, at the middle of the part.
+      const at = (Math.atan2(x - cx, cy - y) / (2 * Math.PI) + 1) % 1; const start = turn(x1, y1);
+      if (!listed || place === 0) assert.ok((at - start + 1) % 1 < share, `${line.said} is at ${name}`);
+      if (listed && place === 0) assert.ok(Math.hypot(x - cx, y - cy) < r - size, `${line.said} is inside the circle`);
+      else if (listed) assert.ok(y - size > cy + r, `${line.said} is under the circle`);
+      else assert.ok(Math.hypot(x - cx, y - cy) > r, `${line.said} is outside the circle`);
+      return { said: line.said, left, right: left + wide, top: y - size * 0.8, bottom: y + size * 0.2 };
+    });
+  }).flat();
+  // The title: every word of it, inside the picture and clear of the rest.
+  const title = [...html.slice(0, html.indexOf('data-mm-sector')).matchAll(/(<text [^>]*>)([^<]*)<\/text>/g)].map(([, tag, line]) => {
+    const { x, y, 'font-size': size } = attributes(tag); const wide = line.length * size * 0.62;
+    return { said: line, left: x - wide / 2, right: Number(x) + wide / 2, top: y - size * 0.8, bottom: Number(y) + size * 0.2 };
+  });
+  assert.equal(title.map(({ said }) => said).join(' '), `${display.axisLabel} ${display.valueLabel}`);
+  boxes.push(...title);
+  boxes.forEach((box, index) => {
+    assert.ok(box.left >= 0 && box.right <= width && box.bottom <= height, `${box.said} is inside the picture`);
+    boxes.slice(index + 1).forEach((other) => assert.ok(box.right <= other.left || other.right <= box.left || box.bottom <= other.top || other.bottom <= box.top, `${box.said} and ${other.said} do not touch`));
+  });
+};
 holdPictureToNumbers.histogram = holdPictureToNumbers.bars;
 holdPictureToNumbers.barGraph = holdPictureToNumbers.bars;
 
@@ -336,6 +438,34 @@ test('the picture: every mark, read against its own axis, is the number sent; a 
   t.after(() => vite.close());
   const { default: DataDisplay } = await vite.ssrLoadModule('/src/components/student/DataDisplay.jsx');
   const { PathQuestionStimulus } = await vite.ssrLoadModule('/src/components/student/PathQuestionStimulus.jsx');
+  // No question draws a part past half, and the longest name and thinnest part allowed must still fit.
+  for (const sectors of [[70, 30], [50, 50], [10, 80, 10], [10, 10, 10, 10, 60], [45, 10, 10, 10, 25]]) {
+    const circle = { kind: 'circleGraph', axisLabel: 'Pets', valueLabel: 'Percent', percent: true, sectors: sectors.map((value, index) => ({ label: `Animals ${'ABCDE'[index]}Z`, value })) };
+    assert.equal(dataDisplayFault(circle), null);
+    holdPictureToNumbers.circleGraph(renderToStaticMarkup(createElement(DataDisplay, { display: circle })), circle);
+  }
+  // On a phone, and at any text size, the words are as large as the student asked for and stay in the picture.
+  const { CircleGraph } = await vite.ssrLoadModule('/src/components/student/DataDisplay.jsx');
+  const circles = QUESTIONS.filter((question) => question.stimulus.display.kind === 'circleGraph');
+  const layouts = new Set();
+  for (const question of circles) for (const { question: other } of samplePathInstances(question, 40)) {
+    const { display } = (await serve(other)).served.stimulus;
+    for (const width of [230, 262, 300, 420, 620]) for (const unit of [1, 1.25, 1.5, 1.8]) {
+      const { height, marks } = CircleGraph({ display, room: { width, unit } });
+      const html = renderToStaticMarkup(createElement('svg', { viewBox: `0 0 ${width} ${height}` }, marks));
+      holdPictureToNumbers.circleGraph(html, display);
+      tags(html, 'text').forEach((text) => assert.equal(Number(text['font-size']), 14 * unit));
+      layouts.add(html.includes('>A</text>'));
+    }
+  }
+  assert.equal(layouts.size, 2, 'both layouts were drawn');
+  // The longest name the server takes, at every one of those sizes.
+  const longest = { kind: 'circleGraph', axisLabel: 'Favorite sport', valueLabel: 'Percent', percent: true, sectors: [{ label: 'Basketball', value: 20 }, { label: 'Volleyball', value: 80 }] };
+  assert.equal(dataDisplayFault(longest), null);
+  for (const width of [230, 262, 300, 420, 620]) for (const unit of [1, 1.25, 1.5, 1.8]) {
+    const { height, marks } = CircleGraph({ display: longest, room: { width, unit } });
+    holdPictureToNumbers.circleGraph(renderToStaticMarkup(createElement('svg', { viewBox: `0 0 ${width} ${height}` }, marks)), longest);
+  }
   const contrast = readFileSync(new URL('src/theme/forcedColors.css', root), 'utf8');
   for (const question of QUESTIONS) {
     for (const { question: other } of samplePathInstances(question, 8)) {

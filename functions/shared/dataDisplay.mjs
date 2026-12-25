@@ -11,16 +11,17 @@
  *   boxPlot      { axisLabel, min, max, step, groups: [{ label, low, q1, median, q3, high }] }
  *   histogram    { axisLabel, valueLabel, max, step, bins: [{ from, to, count }] }
  *   barGraph     { axisLabel, valueLabel, max, step, percent, bars: [{ label, value }] }
+ *   circleGraph  { axisLabel, valueLabel, percent, sectors: [{ label, value }] }
  *   stemAndLeaf  { axisLabel, rows: [{ stem, leaves: [n] }] }
  */
-export const DATA_DISPLAY_KINDS = Object.freeze(['dotPlot', 'boxPlot', 'histogram', 'barGraph', 'stemAndLeaf']);
+export const DATA_DISPLAY_KINDS = Object.freeze(['dotPlot', 'boxPlot', 'histogram', 'barGraph', 'circleGraph', 'stemAndLeaf']);
 
 export const DATA_DISPLAY_NAMES = Object.freeze({
-  dotPlot: 'Dot plot', boxPlot: 'Box plot', histogram: 'Histogram', barGraph: 'Bar graph', stemAndLeaf: 'Stem-and-leaf plot',
+  dotPlot: 'Dot plot', boxPlot: 'Box plot', histogram: 'Histogram', barGraph: 'Bar graph', circleGraph: 'Circle graph', stemAndLeaf: 'Stem-and-leaf plot',
 });
 
 // What still reads on a 390-pixel phone, and is countable by eye.
-const MOST = Object.freeze({ ticks: 13, dots: 12, groups: 2, bars: 6, rows: 8, leaves: 12, steps: 13 });
+const MOST = Object.freeze({ ticks: 13, dots: 12, groups: 2, bars: 6, rows: 8, leaves: 12, steps: 13, sectors: 5, sectorLabel: 10 });
 
 const list = (value) => (Array.isArray(value) ? value : []);
 const words = (value) => typeof value === 'string' && value.trim() !== '' && !value.includes('{{');
@@ -93,6 +94,15 @@ const FAULTS = {
     if (bars.some((bar) => !onStep(bar.value, 0, display.step / 2))) return 'value_cannot_be_read';
     return display.percent === true && Math.abs(bars.reduce((sum, bar) => sum + bar.value, 0) - 100) > 1e-9 ? 'percents_not_100' : null;
   },
+  // No axis to read, so the number of each part is printed. A part under a tenth is too thin to name beside.
+  circleGraph: (display) => {
+    const sectors = list(display.sectors);
+    if (sectors.length < 2 || sectors.length > MOST.sectors || !sectors.every((sector) => words(sector?.label) && whole(sector?.value))) return 'sectors';
+    if (new Set(sectors.map((sector) => sector.label)).size < sectors.length || sectors.some((sector) => sector.label.length > MOST.sectorLabel)) return 'sector_labels';
+    const total = sectors.reduce((sum, sector) => sum + sector.value, 0);
+    if (display.percent === true && total !== 100) return 'percents_not_100';
+    return total === 0 || sectors.some((sector) => sector.value * 10 < total) ? 'sector_too_thin' : null;
+  },
   stemAndLeaf: (display) => {
     const rows = list(display.rows);
     if (rows.length < 2 || rows.length > MOST.rows || !rows.every((row) => whole(row?.stem) && Array.isArray(row?.leaves))) return 'rows';
@@ -107,7 +117,7 @@ export const dataDisplayFault = (display) => {
   if (!display || typeof display !== 'object') return 'missing';
   if (!DATA_DISPLAY_KINDS.includes(display.kind)) return 'kind';
   if (!words(display.axisLabel)) return 'axis_label';
-  if (['histogram', 'barGraph'].includes(display.kind) && !words(display.valueLabel)) return 'value_label';
+  if (['histogram', 'barGraph', 'circleGraph'].includes(display.kind) && !words(display.valueLabel)) return 'value_label';
   return FAULTS[display.kind](display);
 };
 
@@ -135,6 +145,7 @@ export const dataDisplayWords = (display) => {
   const groups = list(display.groups).map((group) => group.label).filter(Boolean);
   const of = groups.length > 1 ? ` for ${groups.join(' and ')}` : '';
   if (display.kind === 'histogram' || display.kind === 'barGraph') return `${name}. Across: ${display.axisLabel}. Up: ${display.valueLabel}, from 0 to ${display.max}.`;
+  if (display.kind === 'circleGraph') return `${name}. ${display.axisLabel}. ${display.valueLabel} in each part.`;
   if (display.kind === 'stemAndLeaf') return `${name} of ${display.axisLabel}. Key: ${stemAndLeafKey(display)}.`;
   return `${name}${of}. ${display.axisLabel}, from ${display.min} to ${display.max}.`;
 };
@@ -157,6 +168,7 @@ export const dataDisplayTable = (display) => {
     };
     case 'histogram': return { headers: [display.axisLabel, display.valueLabel], rows: display.bins.map((bin) => [binName(bin), bin.count]) };
     case 'barGraph': return { headers: [display.axisLabel, display.valueLabel], rows: display.bars.map((bar) => [bar.label, display.percent ? `${bar.value}%` : bar.value]) };
+    case 'circleGraph': return { headers: [display.axisLabel, display.valueLabel], rows: display.sectors.map((sector) => [sector.label, display.percent ? `${sector.value}%` : sector.value]) };
     default: return { headers: ['Stem', 'Leaves'], rows: display.rows.map((row) => [row.stem, row.leaves.join(' ') || 'none']) };
   }
 };

@@ -1,6 +1,6 @@
 /*
- * THE SWITCH FOR DRAWN DATA DISPLAYS (dot plot, box plot, histogram, bar graph
- * and stem-and-leaf plot as the material a My Math Path question is read from).
+ * THE SWITCH FOR DRAWN DATA DISPLAYS (dot plot, box plot, histogram, bar graph,
+ * circle graph and stem-and-leaf plot as the material a My Math Path question is read from).
  *
  * OFF as shipped. Off, the server issues no question that carries one
  * (buildIssuePlan, functions/lib/mathPath.js: `data_displays_off`) and the
