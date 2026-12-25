@@ -9,8 +9,8 @@ To read one: `git fetch slice-patches/administrator-address/<file> refs/tags/<ta
 | --- | --- | --- | --- | --- | --- |
 | `0-test-addresses.bundle` | `xadm-0` | `02b005605b20b4d41fab28854d6fd60aa945f52b` | `90e313436f91d5d7fceedf131866c079ae7bdd7f` | `main` df50a21a8 | Audited: take. The same change, moved to this `main` |
 | `1-browser-uses-the-servers-answer.bundle` | `xadm-1` | `fa33f3d124fe500086f0e8935a35355dd313268b` | `57efa63f8bfcfde3a2e715092e213c83b015f2d4` | `xadm-0` (fetch file 0 first) | Audited: take. The same change, moved to this `main` |
-| `2-the-server-knows-a-fingerprint.bundle` | `fadm-2` | `71fcc75833f2d28d367743150df243c9491863e3` | `0447c3dce59a213b5cc03222e397bf56ab1f0b56` | `0ebb7031917e`, then stand-ins for #961 and #974 (in the bundle), last `c7cd1d8c0686` | For audit seven to read. Test names: 3 removed, all rewritten under new names, 7 added |
-| `3-the-documents.bundle` | `fadm-3` | `ef7ca4b09cdde10aa4e99d1a51c16d9779b2cc2f` | `23e9bac374fef3301b6af8705c1af440b65ea402` | `fadm-2` (fetch file 2 first) | For audit seven to read. Test names: 1 removed, rewritten, 1 added |
+| `2-the-server-knows-a-fingerprint.bundle` | `fadm-2` | `71fcc75833f2d28d367743150df243c9491863e3` | `0447c3dce59a213b5cc03222e397bf56ab1f0b56` | `0ebb7031917e`, then stand-ins for #961 and #974 (in the bundle), last `c7cd1d8c0686` | Audited (seven): take. Test names: 3 removed, all rewritten under new names, 7 added |
+| `3-the-documents.bundle` | `fadm-3` | `ef7ca4b09cdde10aa4e99d1a51c16d9779b2cc2f` | `23e9bac374fef3301b6af8705c1af440b65ea402` | `fadm-2` (fetch file 2 first) | Audited (seven): take. Test names: 1 removed, rewritten, 1 added |
 
 Files 2 and 3 were cut again on 24 December for the firm base. The full suites on the two together: every emulator suite, 0 failures; lint 0; ledger 0 for each;
 platform 23,285 tests, 23,282 pass, 2 skipped, 1 failure. That one, "the places this repository ignores are the allowed ones", found two log files
@@ -62,6 +62,20 @@ They follow #974, and are moved again once that `main` is real. Each needs the o
 2. `functions/gradingFunctions.js` (`reviewLateAnswers`) still passes the old constant: take it out.
 3. Five newer test files take the made-up administrator instead: `accessMoves`, `studentMovedTest`, `studentsTaughtNow`,
    `studentAccountMerge/periodMigrationMoves` and `callableBoundaries/lateArrivals`.
+
+## #961 and its step check on `main` 2c5031b6bc70 (25 December): ready
+
+`main` 2c5031b6bc7047caecb3b5410c79b22c8d2b42b9, tree `a1bfe0eb67998ff3925920ee34680e04ca3bfc57`. Nothing was cut again; the steps for #961 are the ones below.
+
+| Step | File | sha256 | Tree after it |
+| --- | --- | --- | --- |
+| #961 (`ec3dded0d59d`), joined | `JOIN-961-after-set-A.patch` | `b4270192d26552430fab3b14ca950bd3c4ed71dd8500b744f66fbc7aa90c65b7` | `42987e660e8a94cf0784c6a263477706afd5be8b` |
+| Its step check, tests only (the question lane's file, the same bytes) | `AFTER-961-CORRECTIONS-STEP-CHECK.patch` | `d17b47ad33e85afaf614bbce076c0f5a271353b5f333e2cd1c4d6189f3777c9a` | `9d21a04da7397698da70ebacd6e751e9a8dc7a95` |
+
+Audit eight made both trees and says take to both. Ledger 0 at each step, lint 0. On the second tree: `showTheStep` every check, `secureResults` 390 of 390,
+`secureExamNavigation` 681 of 681, the platform files that name the three components 493 of 493. No full run: no product line was cut again.
+
+The tables below for #974 are for the `main` before this one.
 
 ## #961, then #974: after polish set A
 

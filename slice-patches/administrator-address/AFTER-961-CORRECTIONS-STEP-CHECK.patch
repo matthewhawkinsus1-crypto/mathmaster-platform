@@ -1,0 +1,91 @@
+diff --git a/tests/browser/secureResults.mjs b/tests/browser/secureResults.mjs
+index 9dd6126d2..50830985d 100644
+--- a/tests/browser/secureResults.mjs
++++ b/tests/browser/secureResults.mjs
+@@ -503,6 +503,29 @@ for (const device of DEVICES) {
+     check(await scope.locator('[data-secure-answer-editor]').count() === 0, at('corrections step: no answer box before the step'));
+     check(await scope.locator('form button[type="submit"]').isDisabled(), at('corrections step: Submit waits for the step'));
+     const press = async (...keys) => { for (const key of keys) { await page.keyboard.press(key); await new Promise((resolve) => { setTimeout(resolve, 30); }); } };
++    // An accepted step, (0, 4) and (1, 7), whose run is typed again as 12, key by
++    // key: the box opens at the 1 and leaves the cursor in the step.
++    await stepBox.locator('svg[data-mm-plane]').focus();
++    await press('ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Enter', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Enter');
++    await stepBox.locator('[data-step-entry="rise"]').fill('3');
++    await stepBox.locator('[data-step-entry="run"]').fill('1');
++    await stepBox.locator('[data-step-check]').click();
++    await scope.locator('[data-secure-answer-editor]').first().waitFor({ state: 'visible', timeout: 8000 });
++    await page.waitForTimeout(400);
++    check(await page.evaluate(() => Boolean(document.activeElement?.closest?.('[data-secure-answer-editor]'))), at('corrections step: Check my step puts the cursor in the box it opens'));
++    await stepBox.locator('[data-step-entry="run"]').focus();
++    await press('Control+A', 'Backspace');
++    await page.keyboard.type('12', { delay: 180 });
++    await page.waitForTimeout(400);
++    const again = await page.evaluate(() => ({
++      run: document.querySelector('[data-step-entry="run"]')?.value,
++      cursor: document.activeElement?.getAttribute('data-step-entry') || document.activeElement?.tagName,
++    }));
++    check(again.run === '12' && again.cursor === 'run', at('corrections step: an accepted step typed again as a longer number stays in its own box'), JSON.stringify(again));
++    await stepBox.getByRole('button', { name: 'Clear my points' }).click();
++    // Back to the origin, where the next points are counted from.
++    await stepBox.locator('svg[data-mm-plane]').focus();
++    await press('ArrowLeft', ...Array(7).fill('ArrowDown'));
+     // (0, 4) and (1, 5): the second is off y = 3x + 4.
+     await stepBox.locator('svg[data-mm-plane]').focus();
+     await press('ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Enter', 'ArrowRight', 'ArrowUp', 'Enter');
+diff --git a/tests/browser/showTheStep.mjs b/tests/browser/showTheStep.mjs
+index a25eeaf33..c54661b04 100644
+--- a/tests/browser/showTheStep.mjs
++++ b/tests/browser/showTheStep.mjs
+@@ -528,6 +528,32 @@ for (const device of [DESKTOP, PHONE]) {
+   check(opened, `${where}: and the box opens`);
+   await context.close();
+ }
++// A part answered in words has its own box (WordField), with its own line that
++// says whether it takes the cursor: the same two answers as the math editor.
++for (const device of [DESKTOP, PHONE]) {
++  const { page, context } = await openPath(device, 'kind=pickPoints&box=words');
++  const where = `${device.name} path, an answer in words`;
++  const inWordBox = () => page.evaluate(() => document.activeElement?.id === 'path-field-slope');
++  await step(page).locator('svg[data-mm-plane]').focus();
++  await pickFromOrigin(page, [0, 3]);
++  await pickFromOrigin(page, [1, 1], [0, 3]);
++  await step(page).locator('[data-step-entry="rise"]').fill('-2');
++  await step(page).locator('[data-step-entry="run"]').fill('1');
++  await step(page).locator('[data-step-check]').click();
++  await page.locator('#path-field-slope').waitFor({ timeout: 5000 });
++  await page.waitForTimeout(400);
++  check(await inWordBox(), `${where}: after Check my step the word box takes the cursor`);
++  await step(page).locator('[data-step-entry="run"]').click();
++  await page.keyboard.press('End');
++  await page.keyboard.type('2');
++  await page.locator('#path-field-slope').waitFor({ state: 'detached', timeout: 5000 });
++  await page.keyboard.press('Backspace');
++  await page.locator('#path-field-slope').waitFor({ timeout: 5000 });
++  await page.waitForTimeout(400);
++  const run = step(page).locator('[data-step-entry="run"]');
++  check(await run.evaluate((node) => document.activeElement === node) && await run.inputValue() === '1', `${where}: a digit typed and taken back leaves the cursor in the step`, await page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName));
++  await context.close();
++}
+ {
+   const { page, context } = await openPath(DESKTOP, 'kind=pickPoints&supports=everyPart');
+   const where = 'desktop path, See every part at once';
+diff --git a/tests/browser/showTheStepPathMain.jsx b/tests/browser/showTheStepPathMain.jsx
+index d4c8233e3..05375821c 100644
+--- a/tests/browser/showTheStepPathMain.jsx
++++ b/tests/browser/showTheStepPathMain.jsx
+@@ -6,6 +6,7 @@
+  * slope is -2, the y-intercept 3.
+  *
+  *   ?kind=pickPoints|stepMoves   the step (points on the plane, or moves)
++ *   ?box=words                  the first answer is a plain word box, not the math editor
+  *   ?supports=everyPart          the student's See every part at once support
+  *   ?run=…                       a fresh local draft
+  *
+@@ -41,6 +42,7 @@ const QUESTIONS = {
+   },
+ };
+ const authored = QUESTIONS[kind];
++if (params.get('box') === 'words') authored.responseFields[0].inputProfile = 'text';
+ const studentProfile = params.get('supports') === 'everyPart' ? { accommodations: ['every-part-at-once'] } : {};
+ 
+ function Path() {
