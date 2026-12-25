@@ -1,0 +1,79 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-test-not-taken.md b/docs/plans/switch-ledger/notes/walk-test-not-taken.md
+new file mode 100644
+index 000000000..2af933302
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-test-not-taken.md
+@@ -0,0 +1,7 @@
++# A Test not taken yet is not "no gradeable questions"
++
++Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
++
++Where: Grades and an assignment's page, any Test before it is taken, both student views. It said "Not counted — this assignment has no gradeable questions." It now says the sentence every other assignment not begun has: "Not counted yet — nothing has been recorded for this assignment." No grade, average or count changes: only the reason that is shown. Two expressions beside it are written shorter, with the same value, to keep the student Home's first load where it was.
++
++**Held by:** `tests/platform/testCycleGradeSurfaces.test.mjs`; it fails on `main`.
+diff --git a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
+new file mode 100644
+index 000000000..1b74ade96
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"3bce9773e1000930","at":"+694","box":"c","what":"the same value written shorter: cycleRecorded is null or a number (notes/walk-test-not-taken.md)"},
++{"key":"5138f946c33177e6","at":"+725,2","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken yet says it is not counted yet, not that it has no gradeable questions (notes/walk-test-not-taken.md)"},
++{"key":"9f7bcf13dc64ab8c","at":"+704","box":"c","what":"the same value written shorter: cycleRecorded is null or a number (notes/walk-test-not-taken.md)"}
++]
+diff --git a/src/platform/student/studentGradeCenterModel.js b/src/platform/student/studentGradeCenterModel.js
+index 57900dabc..a78035f63 100644
+--- a/src/platform/student/studentGradeCenterModel.js
++++ b/src/platform/student/studentGradeCenterModel.js
+@@ -691,7 +691,7 @@ export const buildStudentGradeCenter = ({
+         attempted: cycleAttempted ? 1 : 0,
+         total: 1,
+         unanswered: cycleRecorded === null ? 1 : 0,
+-        creditOnAttempted: cycleRecorded === null ? null : cycleRecorded,
++        creditOnAttempted: cycleRecorded,
+         shape: cycleRecorded === null ? (cycleAttempted ? 'incomplete' : 'notStarted') : 'complete',
+       }
+       : overall;
+@@ -701,7 +701,7 @@ export const buildStudentGradeCenter = ({
+     const cycleWeights = testCycle
+       ? {
+         possibleWeight: cycleRecorded === null ? 0 : 100,
+-        earnedWeight: cycleRecorded === null ? 0 : cycleRecorded,
++        earnedWeight: cycleRecorded ?? 0,
+         score: cycleRecorded,
+       }
+       : weights;
+@@ -722,7 +722,8 @@ export const buildStudentGradeCenter = ({
+       excused,
+       locked,
+     });
+-    const counted = gradeCountsTowardPeriod({ status, overall: effectiveOverall, weights: effectiveWeights });
++    // A Test weighs nothing until its grade is recorded: a grade still to come, not a Test with no questions.
++    const counted = gradeCountsTowardPeriod({ status, overall: effectiveOverall, weights: testCycle ? { possibleWeight: 1 } : weights });
+     const counts = counted.counts;
+     const reason = recoveryHeld && status === GRADE_STATUS.PENDING_GRADE && !feedbackHeld && !cycleFeedbackHeld
+       ? EXCLUSION_REASON.RECOVERY_HELD
+diff --git a/tests/platform/testCycleGradeSurfaces.test.mjs b/tests/platform/testCycleGradeSurfaces.test.mjs
+index 14fcc658c..1aed5dd33 100644
+--- a/tests/platform/testCycleGradeSurfaces.test.mjs
++++ b/tests/platform/testCycleGradeSurfaces.test.mjs
+@@ -2,7 +2,7 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ 
+-import { buildStudentGradeCenter } from '../../src/platform/student/studentGradeCenterModel.js';
++import { EXCLUSION_REASON, EXCLUSION_REASON_TEXT, buildStudentGradeCenter } from '../../src/platform/student/studentGradeCenterModel.js';
+ import { buildStudentAssignmentsCenter } from '../../src/platform/student/studentAssignmentsCenterModel.js';
+ import { buildTestCycleGradeState } from '../../functions/shared/testCycleGrade.mjs';
+ import { assertCapability, componentSource, executableSource, region } from './helpers/sourceContract.mjs';
+@@ -83,6 +83,9 @@ test('a Test Cycle nobody started is Not Started, and past its deadline is Pract
+   const notStarted = centerFor({ recordedGrade: null, stage: 'review' }).entriesByAssignmentId.A1;
+   assert.equal(notStarted.status, 'notStarted');
+   assert.equal(notStarted.displayGrade, null);
++  // Not in the average yet, and for that reason: a Test is made of questions, so never "no gradeable questions".
++  assert.equal(notStarted.countsTowardPeriodGrade, false);
++  assert.equal(notStarted.exclusionText, EXCLUSION_REASON_TEXT[EXCLUSION_REASON.NO_EVIDENCE]);
+ });
+ 
+ test('a Test Cycle carries one assessment grade worth of weight in the period average', () => {

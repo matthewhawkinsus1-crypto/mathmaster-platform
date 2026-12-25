@@ -1,0 +1,106 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-marks-stay-with-the-formula.md b/docs/plans/switch-ledger/notes/walk-marks-stay-with-the-formula.md
+new file mode 100644
+index 000000000..80baef03e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-marks-stay-with-the-formula.md
+@@ -0,0 +1,7 @@
++# The full stop after a formula stays on its line
++
++Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
++
++Where: any sentence with a formula in it, seen on a phone in a drop-down question ("the graph of f" with its full stop alone on the next line) and in a worked example (a line that starts with ":"). The formula and the marks after it now move to the next line together. No word changes. Every screen that draws sentences through `MathText` has it, the teacher's too.
++
++**Held by:** `tests/platform/mathTextKeepsItsMarks.test.mjs`; it fails on `main`.
+diff --git a/docs/plans/switch-ledger/src/components/common/MathText.jsx.json b/docs/plans/switch-ledger/src/components/common/MathText.jsx.json
+new file mode 100644
+index 000000000..114daa454
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/common/MathText.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"5143b187a42f4b9c","at":"+40","box":"a","what":"NEEDS THE OWNER'S YES: a full stop, comma or colon after a formula is no longer left alone at the start of the next line (notes/walk-marks-stay-with-the-formula.md)"},
++{"key":"8a848b70230cc856","at":"+50,2","box":"a","what":"NEEDS THE OWNER'S YES: a full stop, comma or colon after a formula is no longer left alone at the start of the next line (notes/walk-marks-stay-with-the-formula.md)"},
++{"key":"e51ed6f0876fb48e","at":"+23,6","box":"a","what":"NEEDS THE OWNER'S YES: a full stop, comma or colon after a formula is no longer left alone at the start of the next line (notes/walk-marks-stay-with-the-formula.md)"},
++{"key":"f775b68c4fcf923e","at":"+60","box":"a","what":"NEEDS THE OWNER'S YES: a full stop, comma or colon after a formula is no longer left alone at the start of the next line (notes/walk-marks-stay-with-the-formula.md)"}
++]
+diff --git a/src/components/common/MathText.jsx b/src/components/common/MathText.jsx
+index 2045c3dc2..11a8fc540 100644
+--- a/src/components/common/MathText.jsx
++++ b/src/components/common/MathText.jsx
+@@ -20,6 +20,12 @@ import {
+ // translation passes its own ("es"), so the formulas inside it are spoken in
+ // that language and not as English in the middle of a Spanish sentence (AX06).
+ 
++// Prose may break a line after a formula, so a full stop, comma or colon that closes it could start the next line alone.
++// The marks stay with their formula.
++const closingMarks = (formula, after) => (
++  isMathSegment(formula) && unwrapMathSegment(formula).inline && after && !isMathSegment(after) ? /^[.,;:!?)\]]*/.exec(after)[0] : ''
++);
++
+ export const MathText = ({ children, style = {}, as: Tag = 'span', language }) => {
+   const text = mathTextFromChildren(children);
+   if (!text) return null;
+@@ -31,7 +37,7 @@ export const MathText = ({ children, style = {}, as: Tag = 'span', language }) =
+           // A raw mathematical fraction can appear in plain prose the author
+           // never wrapped in $…$ ("Simplify 2/3."). Stack it the same as
+           // delimited math instead of leaving a slash on the screen.
+-          const fractionRuns = splitProseFractionRuns(segment);
++          const fractionRuns = splitProseFractionRuns(segment.slice(closingMarks(segments[index - 1], segment).length));
+           return (
+             <React.Fragment key={`t-${index}`}>
+               {fractionRuns.map((run, runIndex) => (run.isFraction
+@@ -41,7 +47,8 @@ export const MathText = ({ children, style = {}, as: Tag = 'span', language }) =
+           );
+         }
+         const math = unwrapMathSegment(segment);
+-        return (
++        const marks = closingMarks(segment, segments[index + 1]);
++        const formula = (
+           <MathDisplay
+             key={`m-${index}`}
+             value={math.value}
+@@ -50,6 +57,7 @@ export const MathText = ({ children, style = {}, as: Tag = 'span', language }) =
+             style={math.inline ? { margin: '0 0.15em' } : { margin: '10px 0' }}
+           />
+         );
++        return marks ? <span key={`m-${index}`} style={{ whiteSpace: 'nowrap' }}>{formula}{marks}</span> : formula;
+       })}
+     </Tag>
+   );
+diff --git a/tests/platform/mathTextKeepsItsMarks.test.mjs b/tests/platform/mathTextKeepsItsMarks.test.mjs
+new file mode 100644
+index 000000000..26c78f3ee
+--- /dev/null
++++ b/tests/platform/mathTextKeepsItsMarks.test.mjs
+@@ -0,0 +1,31 @@
++// THE FULL STOP AFTER A FORMULA STAYS WITH IT.
++//
++// On a phone "The graph of g [is parallel to] the graph of f." put the full stop on a line of its own, and "Graph the
++// inequality y > 3x + 2: the boundary line" started a line with the colon. The formula and the marks that close it
++// are drawn as one piece that cannot be broken; the words around it are as they were.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++
++test('marks that close a formula are kept on its line, once, and nothing else is', async () => {
++  const loader = await createServer({ configFile: false, root: path.resolve(here, '../..'), server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' }, resolve: { alias: [{ find: /^.*mathliveRuntime\.js$/, replacement: path.join(here, 'helpers/emptyModule.mjs') }] } });
++  try {
++    const { MathText } = await loader.ssrLoadModule('/src/components/common/MathText.jsx');
++    const draw = (text) => renderToStaticMarkup(React.createElement(MathText, null, text));
++    // What is kept together: each unbreakable piece's text after its formula. And what is left loose, in order.
++    const kept = (text) => [...draw(text).matchAll(/<span style="white-space:nowrap"><math-span.*?<\/math-span><span class="mm-math-spoken".*?<\/span>([^<]*)<\/span>/g)].map((match) => match[1]);
++    assert.deepEqual(kept('the graph of $f$.'), ['.']);
++    assert.deepEqual(kept('Graph $y > 3x + 2$: the boundary line ($m$), then $b$?'), [':', '),', '?']);
++    assert.deepEqual(kept('Solve $x$ for me. Then $y$ and $z$'), [], 'a word after a formula may go to the next line');
++    assert.match(draw('Graph $y$: the line'), />:<\/span> the line<\/span>$/, 'the mark is written once');
++    assert.deepEqual(kept('It costs $5. Then stop.'), []);
++  } finally {
++    await loader.close();
++  }
++});

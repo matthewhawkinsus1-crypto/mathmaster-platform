@@ -1,0 +1,68 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-test-review-go.md b/docs/plans/switch-ledger/notes/walk-test-review-go.md
+new file mode 100644
+index 000000000..7f82f287e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-test-review-go.md
+@@ -0,0 +1,7 @@
++# "Go →" in a Test's answer review stays on one line
++
++Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
++
++Where: a Test, "Review and submit", on a phone. Beside a row that takes two lines, "Go" stood over its arrow. The words do not change.
++
++**Held by:** `tests/platform/secureReviewGoOnOneLine.test.mjs`; it fails on `main`.
+diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamSubmitReview.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamSubmitReview.jsx.json
+new file mode 100644
+index 000000000..abd928736
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamSubmitReview.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"faf654078691af35","at":"+50","box":"a","what":"NEEDS THE OWNER'S YES: \"Go →\" is not broken over two lines on a phone (notes/walk-test-review-go.md)"}
++]
+diff --git a/src/components/assessment/SecureExamSubmitReview.jsx b/src/components/assessment/SecureExamSubmitReview.jsx
+index 6da8af7ca..2753e97cf 100644
+--- a/src/components/assessment/SecureExamSubmitReview.jsx
++++ b/src/components/assessment/SecureExamSubmitReview.jsx
+@@ -47,7 +47,7 @@ const QuestionList = ({ title, rows, empty, busy, onJump }) => (
+           <li key={`${row.position}-${row.detail}`}>
+             <button type="button" disabled={busy} onClick={() => onJump?.(row.position)} aria-label={`Go to question ${row.position + 1}: ${row.detail}`} style={rowButton}>
+               <span><strong>Question {row.position + 1}</strong> <span style={{ color: 'var(--mm-text-muted)' }}>· {row.detail}</span></span>
+-              <span aria-hidden="true" style={{ fontWeight: 900, color: 'var(--mm-primary-text)' }}>Go →</span>
++              <span aria-hidden="true" style={{ fontWeight: 900, color: 'var(--mm-primary-text)', whiteSpace: 'nowrap' }}>Go →</span>
+             </button>
+           </li>
+         ))}
+diff --git a/tests/platform/secureReviewGoOnOneLine.test.mjs b/tests/platform/secureReviewGoOnOneLine.test.mjs
+new file mode 100644
+index 000000000..30256f215
+--- /dev/null
++++ b/tests/platform/secureReviewGoOnOneLine.test.mjs
+@@ -0,0 +1,27 @@
++// A TEST'S ANSWER REVIEW, ON A PHONE: "Go →" STAYS ON ONE LINE.
++//
++// Beside a two-line row ("not opened yet (questions 3–4)") the words were squeezed to "Go" over "→".
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { readNavigation } from '../../src/platform/assessment/secureExamNavigationModel.js';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++
++test('every "Go →" in the review is kept whole', async () => {
++  const loader = await createServer({ configFile: false, root, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' } });
++  try {
++    const { default: Review } = await loader.ssrLoadModule('/src/components/assessment/SecureExamSubmitReview.jsx');
++    const html = renderToStaticMarkup(React.createElement(Review, { navigation: readNavigation({ navigation: { total: 4, issued: 2, items: [{ position: 0, status: 'answered', flagged: true }, { position: 1, status: 'unanswered' }] } }) }));
++    const words = html.match(/<span[^>]*>Go →<\/span>/g) || [];
++    assert.equal(words.length, 3, 'question 2, question 3 (the one row that takes two lines on a phone) and the marked question 1');
++    assert.match(html, /not opened yet \(questions 3–4\)/);
++    for (const word of words) assert.match(word, /white-space:nowrap/);
++  } finally {
++    await loader.close();
++  }
++});

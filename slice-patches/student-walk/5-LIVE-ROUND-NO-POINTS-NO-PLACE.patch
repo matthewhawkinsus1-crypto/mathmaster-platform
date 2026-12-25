@@ -1,0 +1,180 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-live-round-no-points.md b/docs/plans/switch-ledger/notes/walk-live-round-no-points.md
+new file mode 100644
+index 000000000..ab46b1cd5
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-live-round-no-points.md
+@@ -0,0 +1,9 @@
++# A Live Challenge round answered for no points is not dressed up as a place
++
++Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
++
++Where: Live Challenge, a player's own card between rounds, both student views. A player whose answer was wrong read "You placed 1st of 1" and a big "1st" beside "+0 points this round". It now reads "No points this round." with "+0" and no place. Grand Prix and the rush games, where the place is the score, still say every place. The points, the standings and the projector do not change.
++
++**An expectation of a check is changed:** `tests/browser/liveChallengeShellQa.mjs`, the line that works out the sentence each student's results card must say. It asked the model for the sentence, and still does, now with the round's "earned nothing" answer. Nothing is loosened: the card must say exactly that sentence.
++
++**Held by:** `tests/platform/liveChallengeNoPointsRound.test.mjs`, `tests/platform/liveChallengeStandingsModel.test.mjs`; it fails on `main`.
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
+new file mode 100644
+index 000000000..2968e85fa
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"b71565c87406c53a","at":"+161","box":"a","what":"NEEDS THE OWNER'S YES: \"No points this round.\" in place of \"You placed 1st of 1\" after an answer that earned nothing (notes/walk-live-round-no-points.md)"},
++{"key":"c8a586bfc74c7a19","at":"+175","box":"a","what":"NEEDS THE OWNER'S YES: \"No points this round.\" in place of \"You placed 1st of 1\" after an answer that earned nothing (notes/walk-live-round-no-points.md)"},
++{"key":"def27e61b14143b1","at":"+3","box":"a","what":"NEEDS THE OWNER'S YES: \"No points this round.\" in place of \"You placed 1st of 1\" after an answer that earned nothing (notes/walk-live-round-no-points.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json
+new file mode 100644
+index 000000000..035afa4d4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"004dafaf859a8578","at":"+414","box":"a","what":"NEEDS THE OWNER'S YES: \"No points this round.\" in place of \"You placed 1st of 1\" after an answer that earned nothing (notes/walk-live-round-no-points.md)"},
++{"key":"d32abca16851c402","at":"+404,8","box":"a","what":"NEEDS THE OWNER'S YES: \"No points this round.\" in place of \"You placed 1st of 1\" after an answer that earned nothing (notes/walk-live-round-no-points.md)"}
++]
+diff --git a/src/components/liveChallenge/ChallengeStudentShell.jsx b/src/components/liveChallenge/ChallengeStudentShell.jsx
+index d6e731f67..768bed4e8 100644
+--- a/src/components/liveChallenge/ChallengeStudentShell.jsx
++++ b/src/components/liveChallenge/ChallengeStudentShell.jsx
+@@ -1,6 +1,6 @@
+ import { LINE_GRAPH_FORMAT, lineGraphFormatOfMode } from '../../../functions/shared/lineGraphRules.mjs';
+ import { QUESTION_SET_GAME, arenaGameTitle, arenaTagline, isRushGame, questionSetGameOf, rushGameWords } from '../../platform/liveChallenge/challengeShellModel.js';
+-import { amountText, ordinal, rewardSummaryLines, roundMedalPlace, roundPlacementSentence } from '../../platform/liveChallenge/challengeStandingsModel.js';
++import { amountText, ordinal, rewardSummaryLines, roundEarnedNothing, roundMedalPlace, roundPlacementSentence } from '../../platform/liveChallenge/challengeStandingsModel.js';
+ import { finalPlaceIsPrivate, gameGradeSentence, recapHasContent, RESULT_TONE } from '../../platform/liveChallenge/challengeRecapModel.js';
+ import { publicStandingsRows } from '../../platform/liveChallenge/liveChallengeProjectorModel.js';
+ import { RoundResultsTable, StandingsBoard } from './ChallengeShellParts.jsx';
+@@ -158,7 +158,7 @@ export function StudentRoundResultsCard({ view, presentation, guidance, rushRoun
+   const completed = self ? (self.completed ?? 0) : null;
+   const headline = ownItems && self && !participated
+     ? `No ${units.many} completed this round.`
+-    : roundPlacementSentence(self, view.fieldSize);
++    : roundPlacementSentence(self, view.fieldSize, { earnedNothing: roundEarnedNothing(view) });
+   return (
+     <div style={{ display: 'grid', gap: 16 }}>
+       <section aria-live="polite" data-mm-student-results={participated ? 'played' : 'none'} className={CARD} style={card}>
+@@ -172,7 +172,7 @@ export function StudentRoundResultsCard({ view, presentation, guidance, rushRoun
+               ? <Stat value={completed} label={`${completed === 1 ? units.one : units.many} completed`} />
+               : <Stat value={presentation.strategyId === 'correctCount' ? (self.roundPoints > 0 ? '✓' : '✗') : `+${self.roundPoints.toLocaleString()}`} label={presentation.strategyId === 'correctCount' ? (self.roundPoints > 0 ? 'correct' : 'not correct') : 'points this round'} />}
+             {participated && self.accuracyPercent !== null && <Stat value={`${self.accuracyPercent}%`} label="accuracy" />}
+-            {participated && <Stat value={self.place.short === '—' ? '—' : self.place.ordinal} label={`of ${view.fieldSize} this round`} medal={roundMedalPlace(view)} />}
++            {participated && !roundEarnedNothing(view) && <Stat value={self.place.short === '—' ? '—' : self.place.ordinal} label={`of ${view.fieldSize} this round`} medal={roundMedalPlace(view)} />}
+           </div>
+         )}
+         {presentation.placementPoints && self && (
+diff --git a/src/platform/liveChallenge/challengeStandingsModel.js b/src/platform/liveChallenge/challengeStandingsModel.js
+index 910310559..4ec75e0af 100644
+--- a/src/platform/liveChallenge/challengeStandingsModel.js
++++ b/src/platform/liveChallenge/challengeStandingsModel.js
+@@ -401,10 +401,17 @@ export const roundMedalPlace = (view) => {
+   return rank;
+ };
+ 
+-/** "You placed 4th of 22" / "You tied for 2nd of 22" / "No answer this round". */
+-export const roundPlacementSentence = (row, fieldSize) => {
++/**
++ * An answered round that earned nothing, in a round ranked by points: its place is no news to give ("You placed 1st
++ * of 1" after a wrong answer). Where the place itself is the score (Grand Prix, a rush) every place is still said.
++ */
++export const roundEarnedNothing = (view) => view?.rankedBy === 'points' && view.self?.participated === true && view.self.roundPoints === 0;
++
++/** "You placed 4th of 22" / "You tied for 2nd of 22" / "No points this round." / "No answer this round". */
++export const roundPlacementSentence = (row, fieldSize, { earnedNothing = false } = {}) => {
+   if (!row) return 'You will play from the next round.';
+   if (!row.participated || row.rank === null) return 'No answer this round.';
++  if (earnedNothing) return 'No points this round.';
+   const of = Number(fieldSize) > 0 ? ` of ${fieldSize}` : '';
+   return row.tied ? `You tied for ${ordinal(row.rank)}${of}` : `You placed ${ordinal(row.rank)}${of}`;
+ };
+diff --git a/tests/browser/liveChallengeShellQa.mjs b/tests/browser/liveChallengeShellQa.mjs
+index cd5e20cee..8c196d0d4 100644
+--- a/tests/browser/liveChallengeShellQa.mjs
++++ b/tests/browser/liveChallengeShellQa.mjs
+@@ -163,7 +163,7 @@ const mathPath = require(path.join(repo, 'functions/lib/mathPath.js'));
+ const challenge = await import(path.join(repo, 'functions/shared/liveChallenge.mjs'));
+ const { PRESENCE_FRESH_MS } = await import(path.join(repo, 'functions/shared/liveChallengePresence.mjs'));
+ // What a results screen should say, from the same model the screens use.
+-const { roundPlacementSentence, roundResultsView } = await import(path.join(repo, 'src/platform/liveChallenge/challengeStandingsModel.js'));
++const { roundEarnedNothing, roundPlacementSentence, roundResultsView } = await import(path.join(repo, 'src/platform/liveChallenge/challengeStandingsModel.js'));
+ const { leaderboardOptionsFor } = await import(path.join(repo, 'functions/shared/liveChallengeScoring.mjs'));
+ const { generateRushQuestion } = await import(path.join(repo, 'functions/shared/graphFeatureGenerator.mjs'));
+ const { rushLockoutMs } = await import(path.join(repo, 'functions/shared/graphFeatureRushRules.mjs'));
+@@ -842,7 +842,7 @@ await run('classic', async (S) => {
+     check(S, await waitForStudentStage(student, 'roundResults', 10_000), `${student.studentId}: no results screen`);
+     const key = (await privatePlayer(roomId, student.studentId)).playerKey;
+     const view = roundResultsView({ summary: summary1, selfKey: key });
+-    const expected = roundPlacementSentence(view?.self, view?.fieldSize);
++    const expected = roundPlacementSentence(view?.self, view?.fieldSize, { earnedNothing: roundEarnedNothing(view) });
+     check(S, await waitForText(student, expected, 6_000), `${student.studentId}: the results do not say "${expected}"`);
+     const standing = summary1?.standingsAfterRound?.find((entry) => entry.playerKey === key);
+     if (standing) check(S, await waitForText(student, `Overall: ${standing.tied ? 'tied for ' : ''}${ordinal(standing.rank)}`, 4_000), `${student.studentId}: the overall place is not ${ordinal(standing.rank)}`);
+diff --git a/tests/platform/liveChallengeNoPointsRound.test.mjs b/tests/platform/liveChallengeNoPointsRound.test.mjs
+new file mode 100644
+index 000000000..b63637ed9
+--- /dev/null
++++ b/tests/platform/liveChallengeNoPointsRound.test.mjs
+@@ -0,0 +1,36 @@
++// A LIVE CHALLENGE ROUND ANSWERED FOR NO POINTS IS NOT DRESSED UP AS A PLACE.
++//
++// A student whose answer was wrong read "You placed 1st of 1", "+0 points this round" and a big "1st". The card, drawn
++// here as the app draws it, says "No points this round." and shows no place; the standings under it still do.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { roundResultsView, scorePresentation } from '../../src/platform/liveChallenge/challengeStandingsModel.js';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++
++test('the round results card of an answered round: no points, no place; points, the place', async () => {
++  const loader = await createServer({ configFile: false, root, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' } });
++  try {
++    const { StudentRoundResultsCard } = await loader.ssrLoadModule('/src/components/liveChallenge/ChallengeStudentShell.jsx');
++    const said = (roundPoints, scoringStrategyId = 'accuracyFirst') => {
++      const standings = [{ playerKey: 'owl', alias: 'Owl', rank: 1, position: 0, tied: false, participated: true, roundPoints, matchPointsAwarded: 0 }];
++      const view = roundResultsView({ summary: { roundIndex: 0, scoringStrategyId, fieldSize: 1, standings }, selfKey: 'owl' });
++      return renderToStaticMarkup(React.createElement(StudentRoundResultsCard, { view, presentation: scorePresentation({ scoringStrategyId }) })).replace(/<[^>]+>/g, '|');
++    };
++    const nothing = said(0);
++    assert.match(nothing, /No points this round\./);
++    assert.match(nothing, /\+0/);
++    assert.doesNotMatch(nothing, /You placed|You tied|of 1 this round/);
++    const earned = said(900);
++    assert.match(earned, /You placed 1st of 1/);
++    assert.match(earned, /of 1 this round/);
++    assert.doesNotMatch(earned, /No points this round/);
++  } finally {
++    await loader.close();
++  }
++});
+diff --git a/tests/platform/liveChallengeStandingsModel.test.mjs b/tests/platform/liveChallengeStandingsModel.test.mjs
+index caeb9332f..a041c5099 100644
+--- a/tests/platform/liveChallengeStandingsModel.test.mjs
++++ b/tests/platform/liveChallengeStandingsModel.test.mjs
+@@ -10,6 +10,7 @@ import {
+   placeLabel,
+   placementRewardsFor,
+   rewardSummaryLines,
++  roundEarnedNothing,
+   roundPlacementSentence,
+   roundResultRows,
+   roundResultsView,
+@@ -193,6 +194,13 @@ test('a per-response round lists what each player earned, so no place sits besid
+   const points = view.rows.filter((row) => row.participated).map((row) => row.roundPoints);
+   assert.deepEqual(points, [...points].sort((left, right) => right - left), 'never a smaller number above a bigger one');
+   assert.equal(roundPlacementSentence(view.self, view.fieldSize), 'You tied for 2nd of 4');
++  // A round answered for no points is not dressed up as a place, not even when nobody did better.
++  const alone = roundResultsView({ summary: { ...summary, fieldSize: 1, standings: [{ playerKey: 'owl', alias: 'Owl', rank: 1, position: 0, tied: false, participated: true, roundPoints: 0, matchPointsAwarded: 0 }] }, selfKey: 'owl' });
++  assert.equal(roundEarnedNothing(alone), true);
++  assert.equal(roundPlacementSentence(alone.self, alone.fieldSize, { earnedNothing: roundEarnedNothing(alone) }), 'No points this round.');
++  assert.equal(roundEarnedNothing(view), false, 'a player with points keeps the place');
++  assert.equal(roundEarnedNothing(roundResultsView({ summary, selfKey: 'vertex' })), false, 'no answer is said as no answer');
++  assert.equal(roundEarnedNothing({ ...alone, rankedBy: 'place' }), false, 'where the place is the score, every place is said');
+   // Correct Count: equal credit, equal place.
+   const counted = roundResultsView({ summary: { ...summary, scoringStrategyId: 'correctCount', standings: summary.standings.map((row) => ({ ...row, roundPoints: row.participated && row.playerKey !== 'eagle' ? 1 : 0 })) } });
+   assert.deepEqual(counted.rows.filter((row) => row.participated).map((row) => row.place.short), ['T-1', 'T-1', 'T-1', '4']);

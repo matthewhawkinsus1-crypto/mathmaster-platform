@@ -1,0 +1,58 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-crumb-says-this-assignment.md b/docs/plans/switch-ledger/notes/walk-crumb-says-this-assignment.md
+new file mode 100644
+index 000000000..f46b62542
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-crumb-says-this-assignment.md
+@@ -0,0 +1,7 @@
++# The breadcrumb does not call work not started a result
++
++Box **b**: loaded only by the new student view, whose switch (`NEW_STUDENT_VIEW`) is off. Nothing changes for any school today.
++
++Where: new student view, an assignment's page, on a laptop. "Home › Assignments › This result" stood over work nobody had begun. It now ends "This assignment", the words the same trail uses for an open assignment. The Back buttons of today's view keep their words.
++
++**Held by:** `tests/platform/newStudentViewFrameModels.test.mjs`; it fails on `main`.
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentFramePlaces.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentFramePlaces.js.json
+new file mode 100644
+index 000000000..97ab1bd94
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentFramePlaces.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"20ed2d9d54496363","at":"+80,3","box":"b","what":"only the new student view's later files load this, and its switch is off (notes/walk-crumb-says-this-assignment.md)"},
++{"key":"c601805fbb2baf7c","at":"+94","box":"b","what":"only the new student view's later files load this, and its switch is off (notes/walk-crumb-says-this-assignment.md)"}
++]
+diff --git a/src/platform/student/nextView/studentFramePlaces.js b/src/platform/student/nextView/studentFramePlaces.js
+index 835764576..eb8979ff4 100644
+--- a/src/platform/student/nextView/studentFramePlaces.js
++++ b/src/platform/student/nextView/studentFramePlaces.js
+@@ -77,6 +77,9 @@ export const studentUpPlace = (level, { origin = null, parentTitle = '' } = {})
+   return { kind: 'up', level: back.level, label: sentenceStart(words), name: `Up to ${words}` };
+ };
+ 
++// The trail ends in what is open. An assignment's page is there before any work is done on it, so it is no "result".
++const CRUMB_LABEL = Object.freeze({ ...LEVEL_LABEL, [LEVEL.ASSIGNMENT_RESULT]: LEVEL_LABEL[LEVEL.ASSIGNMENT] });
++
+ /**
+  * The breadcrumb's trail (laptop only; none for a student who declutters):
+  * Home down to the level, each a place's name or the level's own words, the
+@@ -88,6 +91,6 @@ export const studentFrameCrumbs = (level, { origin = null, titles = {} } = {}) =
+   const path = from && from !== level ? [...breadcrumb(from), level] : breadcrumb(level);
+   return path.map((step) => ({
+     level: step,
+-    label: PLACE_BY_ID.get(step)?.label || String(titles[step] || '').trim() || sentenceStart(LEVEL_LABEL[step] || step),
++    label: PLACE_BY_ID.get(step)?.label || String(titles[step] || '').trim() || sentenceStart(CRUMB_LABEL[step] || step),
+   }));
+ };
+diff --git a/tests/platform/newStudentViewFrameModels.test.mjs b/tests/platform/newStudentViewFrameModels.test.mjs
+index 7c8fd5b26..101be629c 100644
+--- a/tests/platform/newStudentViewFrameModels.test.mjs
++++ b/tests/platform/newStudentViewFrameModels.test.mjs
+@@ -163,6 +163,8 @@ test('the breadcrumb runs from Home to the level, by place names, under the plac
+   assert.deepEqual(studentFrameCrumbs(LEVEL.ASSIGNMENT_QUESTION, { titles: { [LEVEL.ASSIGNMENT]: 'Lesson 4' } }).map((crumb) => crumb.label), ['Home', 'Assignments', 'Lesson 4', 'This question']);
+   assert.deepEqual(studentFrameCrumbs(LEVEL.ASSIGNMENT_RESULT, { origin: LEVEL.GRADES }).map((crumb) => crumb.level), [LEVEL.HOME, LEVEL.GRADES, LEVEL.ASSIGNMENT_RESULT]);
+   assert.deepEqual(studentFrameCrumbs(LEVEL.PATH_QUESTION).map((crumb) => crumb.label), ['Home', 'My Path', 'This session', 'This question']);
++  // An assignment's page opens before any work is done on it: the trail never calls it a result.
++  for (const origin of [null, LEVEL.GRADES]) assert.equal(studentFrameCrumbs(LEVEL.ASSIGNMENT_RESULT, { origin }).at(-1).label, 'This assignment');
+   // Its last crumb but one is where the Up place goes.
+   for (const [level, origin] of [[LEVEL.ASSIGNMENT_RESULT, LEVEL.GRADES], [LEVEL.ASSIGNMENT_QUESTION, null], [LEVEL.TEST_CYCLE, LEVEL.SECURE_EXAMS]]) {
+     const crumbs = studentFrameCrumbs(level, { origin });
