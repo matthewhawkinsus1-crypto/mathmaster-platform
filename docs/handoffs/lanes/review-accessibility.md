@@ -2149,8 +2149,8 @@ Each at five spots on the button, both views, 1366 and 390.
 
 | Patch | sha256 | Tree on `bbd2fce5a9fd` | State |
 |---|---|---|---|
-| GRAPHING-CALCULATOR-NO-ROOM | `11b07af5167e` | `fa2197099a18` | audit three took this file on the old base; its browser jobs are running here |
-| GRAPHING-CALCULATOR-LINE-IN-SIGHT, on top (P66) | `58f5c0f75980` | `6db98c03d49a` | OWNER-GATED, O81; its jobs are running here |
+| GRAPHING-CALCULATOR-NO-ROOM | `11b07af5167e` | `fa2197099a18` | audit three: TAKE here, 15:50 UTC; its browser jobs are running |
+| GRAPHING-CALCULATOR-LINE-IN-SIGHT, on top (P66) | `58f5c0f75980` | `6db98c03d49a` | owner's yes in the lanes lead's chat, 25 December, 16:00 UTC, group 4 (O81); audit three: TAKE here; its jobs are running |
 
 Ledger over the two in one step 0; 699 and 701 related platform tests pass; lint and colours pass.
 
@@ -2167,7 +2167,7 @@ Tree of all four `5b55bb420995`. Ledger from main over the set 0 (22 owner-appro
 
 **Three fixes on top of the four,** nobody's yes needed, no new words: `05-TEKS-COURSE-CHOSEN-SAID` (F55) `1d1a5d8eac69`, `06-TEKS-PATHWAY-KEEPS-PLACE` (F56) `bce39120ecd1`, `07-REWARD-SUGGESTION-KEEPS-PLACE` (F61) `e56f2f25f2a6`. Only ledger records moved. Tree of all seven `7833f41a34b6`; ledger from main 0; 301 related platform tests, lint. No browser job yet.
 
-**The Discipline Tracker, its own stack on main, OWNER-GATED:**
+**The Discipline Tracker, its own stack on main.** File 1 has the owner's yes in the lanes lead's chat, 25 December, 16:08 UTC (O85: a held key is one violation, two separate presses still two). Files 2 and 3 are OWNER-GATED:
 
 | File | sha256 | One-line question |
 |---|---|---|
