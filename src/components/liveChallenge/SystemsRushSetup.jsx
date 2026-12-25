@@ -164,8 +164,8 @@ export default function SystemsRushSetup({ setup, onChange, classSize = 0, onPra
           <>
             <div style={{ fontWeight: 800 }}>
               {globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__
-                ? 'Each round ranks students by points — two points for every intercept or solution found, or answer pressed right, and one on the second try (an answer button has one try, and nothing is ever taken off) — then accuracy, then who finished first.'
-                : 'Each round ranks students by points — a point for every intercept or solution found, or answer pressed right (a wrong answer costs 1/20 of a system) — then accuracy, then who finished first.'}
+                ? 'Each round ranks students by points — two points for every intercept or solution found, or answer pressed right, and one on the second try (an answer button has one try, and nothing is ever taken off) — then accuracy. Equal on both is a tie.'
+                : 'Each round ranks students by points — a point for every intercept or solution found, or answer pressed right (a wrong answer costs 1/20 of a system) — then accuracy. Equal on both is a tie.'}
               {classSize ? ` With ${Math.max(2, classSize)} players:` : ' With 24 players:'}
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>

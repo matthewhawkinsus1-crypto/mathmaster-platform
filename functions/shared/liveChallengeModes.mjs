@@ -169,7 +169,8 @@ const ROUND_STRUCTURES = Object.freeze({
       performance: questionSetWorkScore(summary),
       workScore: questionSetWorkScore(summary),
       // Completed work (targets found count fractionally), then how cleanly it
-      // was done, then how early the last correct completion came.
+      // was done. Equal on both is a tie: time is kept for the record and never
+      // decides a place (docs/plans/2026-12-22-live-challenge-game-design.md, LC-6).
       scoreTotal: Number(summary.scoreTotal) || 0,
       accuracy: finiteOrNull(summary.accuracy),
       lastCorrectCompletionElapsedMs: summary.questionsCorrect > 0 || summary.scoreTotal > 0
@@ -184,7 +185,6 @@ const ROUND_STRUCTURES = Object.freeze({
       metrics: [
         { key: 'workScore', direction: RANK_DIRECTION.HIGHER_IS_BETTER },
         { key: 'accuracy', direction: RANK_DIRECTION.HIGHER_IS_BETTER },
-        { key: 'lastCorrectCompletionElapsedMs', direction: RANK_DIRECTION.LOWER_IS_BETTER },
       ],
     }),
   }),
@@ -475,7 +475,7 @@ export const systemsRushMode = defineChallengeMode({
  *
  * Every item is one target (its line), so the question-set machinery the
  * rush proved — per-player issue, allTargets receipts, ranking by work, then
- * accuracy, then time — applies unchanged. Offered to teachers since whole
+ * accuracy — applies unchanged. Offered to teachers since whole
  * classes were certified playing it (tests/integration/lineGraphLaunch); a
  * mode set back to `teacherSelectable: false` would launch for the platform
  * administrator only again, as a preview (createLiveChallenge), and the
@@ -531,7 +531,7 @@ export const lineGraphSprintMode = lineGraphMode({
   format: LINE_GRAPH_FORMAT.SPRINT,
   label: 'Graph the Line: Sprint',
   projectorLabel: 'Graph the Line Sprint',
-  description: 'A set of graphs in a row: most right, then fewest misses, then fastest finish.',
+  description: 'A set of graphs in a row: most right, then fewest misses.',
   questionsPerRound: LINE_SPRINT_MAX_POOL,
 });
 

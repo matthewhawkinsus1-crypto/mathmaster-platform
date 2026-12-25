@@ -140,8 +140,8 @@ export default function GraphFeatureRushSetup({ setup, onChange, classSize = 0, 
           <>
             <div style={{ fontWeight: 800 }}>
               {globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__
-                ? 'Each round ranks students by graphs completed (two tries, the second worth half, one try for an answer button, and nothing is ever taken off), then accuracy, then who finished first.'
-                : 'Each round ranks students by graphs completed (a wrong tap costs 1/20 of a graph), then accuracy, then who finished first.'}
+                ? 'Each round ranks students by graphs completed (two tries, the second worth half, one try for an answer button, and nothing is ever taken off), then accuracy. Equal on both is a tie.'
+                : 'Each round ranks students by graphs completed (a wrong tap costs 1/20 of a graph), then accuracy. Equal on both is a tie.'}
               {classSize ? ` With ${Math.max(2, classSize)} players:` : ' With 24 players:'}
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
