@@ -1,0 +1,107 @@
+From 61584fd5bfd1c740fd9103d10cbb394f92fd5a85 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:25:19 +0000
+Subject: [PATCH 02/29] Answers on the key are whole
+
+Where a question has several answers, the key gives each of them.
+
+Owner's yes: Q347.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
+---
+ docs/plans/switch-ledger/notes/worksheet-whole.md  |  2 ++
+ .../resources/assignmentAnswerKeyLines.js.json     |  6 +++++-
+ src/platform/resources/assignmentAnswerKeyLines.js | 13 +++++++++++++
+ .../answerKeyAnswersEveryQuestion.test.mjs         | 14 ++++++++++++++
+ 4 files changed, 34 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
+index 5cc40d350cf7e5e775d86c4523c8b51a2c530c66..6d7f3c31e2163b19c4c18e11e0be43eba8f7be40 100644
+--- a/docs/plans/switch-ledger/notes/worksheet-whole.md
++++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
+@@ -7,6 +7,8 @@
+ 
+ No server function is touched. Nothing loads these files until someone asks for a PDF or a Pre-Flight check.
+ 
++**Patch 2B, whole answers on the key** (on top of patch 2). Box (d); **waits for the owner's yes**. Audit two's own change, taken as written: seven models print the table they ask for, two graph questions print every attribute they ask for, and one question of each kind no grader reads back is pinned by a test.
++
+ **Patch 2, the teacher's answer key** (on top of patch 1). Every hunk is box (d) and **waits for the owner's yes**.
+ 
+ - `assignmentAnswerKeyLines.js` (new): the answers a teacher's key prints, taken from the platform's own closed-question reviews, and for a few kinds from the question's own grading.
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentAnswerKeyLines.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentAnswerKeyLines.js.json
+index 5294247a4f3b72ac858546722fb3f7a3bf729f5d..e24e931d1ed283a8e3a45c2b48efca963b585a41 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentAnswerKeyLines.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentAnswerKeyLines.js.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"ddf2e35030b77469","at":"+1,222 (added)","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews. Teacher copies only; the student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."}
++{"key":"4118dc09311dd7a7","at":"+179,7","box":"d","what":"Worksheet lane, patch 2B (audit two's change to patch 2): nine questions print their whole answer on the teacher's key, not part of it: the table a model asks for, and every attribute a graph question asks for. Teacher copies only. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
++{"key":"5c0816f77a30a38c","at":"+192","box":"d","what":"Worksheet lane, patch 2B (audit two's change to patch 2): nine questions print their whole answer on the teacher's key, not part of it: the table a model asks for, and every attribute a graph question asks for. Teacher copies only. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
++{"key":"aea5e08dbc175e70","at":"+171,3","box":"d","what":"Worksheet lane, patch 2B (audit two's change to patch 2): nine questions print their whole answer on the teacher's key, not part of it: the table a model asks for, and every attribute a graph question asks for. Teacher copies only. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
++{"key":"ddf2e35030b77469","at":"+1,222 (added)","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews. Teacher copies only; the student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
++{"key":"f4ff883ec192c452","at":"+214,2","box":"d","what":"Worksheet lane, patch 2B (audit two's change to patch 2): nine questions print their whole answer on the teacher's key, not part of it: the table a model asks for, and every attribute a graph question asks for. Teacher copies only. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."}
+ ]
+diff --git a/src/platform/resources/assignmentAnswerKeyLines.js b/src/platform/resources/assignmentAnswerKeyLines.js
+index 219106b42345227fe56ce3ea6d01ca6693aede16..7a4788682e383cd3c8ed2fdb1f474551f1dd0fe2 100644
+--- a/src/platform/resources/assignmentAnswerKeyLines.js
++++ b/src/platform/resources/assignmentAnswerKeyLines.js
+@@ -168,17 +168,28 @@ const functionLines = (question) => {
+     asks(question, 'xIntercept', 'xInterceptExists') && Array.isArray(question.xIntercepts) && `x-intercept: ${crossings.map((point) => `(${pointText(point)})`).join(', ') || 'none'}`,
+     asks(question, 'zeros', 'xInterceptValue') && Array.isArray(question.xIntercepts) && `Zeros: ${zeros.join(', ') || 'none'}`,
+     asks(question, 'yIntercept', 'yInterceptExists') && 'yIntercept' in question && `y-intercept: ${question.yIntercept ? `(${pointText(question.yIntercept)})` : 'none'}`,
++    asks(question, 'extremePoint', 'extremeKind') && question.extreme?.point && `${question.extreme.kind === 'maximum' ? 'Maximum' : 'Minimum'}: (${pointText(question.extreme.point)})`,
++    asks(question, 'axisOfSymmetry') && question.axisOfSymmetry && `Axis of symmetry: ${readable(question.axisOfSymmetry)}`,
++    asks(question, 'behavior') && question.behavior && `Behavior: ${readable(question.behavior)}`,
+     asks(question, 'domain') && question.correctDomain && `Domain: ${setText(question.correctDomain)}`,
+     asks(question, 'range') && question.correctRange && `Range: ${setText(question.correctRange)}`,
+   ].filter(Boolean);
+ };
+ 
++const relationshipTable = (question) => {
++  const [, variable, rule] = /^\s*\w+\s*\(\s*(\w)\s*\)\s*=\s*(.+)$/.exec(clean(list(question.correctEquation)[0] ?? question.correctEquation).replace(/−/g, '-')) || [];
++  const line = rule && asks(question, 'table') ? lineOf(rule, '0', variable) : null;
++  const rows = line ? list(question.tableXValues) : [];
++  return rows.length ? `Table: ${rows.map((x) => `(${x}, ${shown(line.a * x + line.b)})`).join(', ')}` : null;
++};
++
+ const relationshipLines = (question) => {
+   const named = (id) => clean(list(question.quantities).find((entry) => entry?.id === id)?.label) || clean(id);
+   return [
+     question.correctIndependentId && `Independent quantity: ${named(question.correctIndependentId)}`,
+     question.correctDependentId && `Dependent quantity: ${named(question.correctDependentId)}`,
+     question.correctEquation && `Equation: ${readable(question.correctEquation)}`,
++    relationshipTable(question),
+     question.continuity && `Discrete or continuous: ${clean(question.continuity)}`,
+     question.correctDomain && `Domain: ${setText(question.correctDomain)}`,
+     question.correctRange && `Range: ${setText(question.correctRange)}`,
+@@ -200,6 +211,8 @@ const OWN = {
+   openSortBoard: boardLines,
+   functionGraph: completedTableLines,
+   relationshipModel: relationshipLines,
++  // A lesson's own summary may name only some of what the question asks.
++  functionCharacteristics: (question) => (clean(question.solutionReview?.answerSummary) ? functionLines(question) : []),
+   contextInterpretation: pointMeaningLines,
+ };
+ const PRINTED_BY_FIELD = new Set(['multiAnswer', 'matrixLab']);
+diff --git a/tests/platform/answerKeyAnswersEveryQuestion.test.mjs b/tests/platform/answerKeyAnswersEveryQuestion.test.mjs
+index 2e346bfc712612438feb1a338677be05e45db1de..8e6c250d93e40f82d6a9d89528129930976384ad 100644
+--- a/tests/platform/answerKeyAnswersEveryQuestion.test.mjs
++++ b/tests/platform/answerKeyAnswersEveryQuestion.test.mjs
+@@ -180,3 +180,17 @@ test('only a teacher screen can ask for the answers', () => {
+   files.filter((file) => /\/student\//i.test(file)).forEach((file) => (
+     assert.doesNotMatch(code.get(file), /teacherKitLoader|buildTeacherAssignmentWorksheetModel|editorPreflightWorker/, file)));
+ });
++
++test('one question of each kind no grader reads back, pinned: read by hand against its question', () => {
++  const linesOf = (id) => {
++    const found = everyQuestion.find(({ where }) => where.includes(` question ${id} `));
++    assert.ok(found, id);
++    return found.lines.join(' | ');
++  };
++  assert.equal(linesOf('m3t2l5h-p-14'), 'A region above both lines: y > 2x + 1 and y > 2x − 3; −4x + 2y > 6 and y > 2x − 5 | A region below both lines: y < −x + 4 and y < −x − 2; 6x + 3y ≤ 9 and y < −2x + 8 | A region between the lines: y > x − 2 and y < x + 6; x + y ≥ 3 and x + y ≤ 7 | No solution: y > 3x + 5 and y < 3x − 1; 2x − y > 4 and 2x − y < −1');
++  assert.equal(linesOf('m3l3-cw-12'), 'Independent quantity: Time hiking | Dependent quantity: Troop’s elevation | Equation: h(m)=4800−20m | Table: (0, 4800), (60, 3600), (120, 2400), (180, 1200), (240, 0) | Discrete or continuous: continuous | Domain: 0 ≤ m ≤ 240 | Range: 0 ≤ h ≤ 4800');
++  assert.equal(linesOf('tg-u1-h1'), 'Domain: −4 < x ≤ 6 | Range: 0 ≤ y < 5');
++  assert.equal(linesOf('dol2r-cw-1'), 'x-intercept: (−3, 0), (1, 0) | Zeros: −3, 1 | y-intercept: (0, 2) | Maximum: (−1, 4) | Axis of symmetry: x = −1 | Behavior: Increasing on (−∞, −1) and decreasing on (−1, ∞) | Domain: (-∞, ∞) | Range: (-∞, 4]');
++  assert.equal(linesOf('m3t2l1-pr-13'), 'x-coordinate: Number of months = 4 months | y-coordinate: Total cost = 56 dollars');
++  assert.equal(linesOf('tgp-u3-6'), '(f ∘ g)(2): 17 | (g ∘ f)(2): 9');
++});

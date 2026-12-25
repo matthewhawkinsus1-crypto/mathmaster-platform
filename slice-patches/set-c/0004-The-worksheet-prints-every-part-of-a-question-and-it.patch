@@ -1,0 +1,613 @@
+From e446c5300d525c7a95b13524d0d918941701221a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:25:19 +0000
+Subject: [PATCH 04/29] The worksheet prints every part of a question and its
+ choices
+
+In the screen's words and order.
+
+Owner's yes: O61.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
+---
+ .../switch-ledger/notes/worksheet-whole.md    |  7 ++
+ .../assignmentWorksheetParts.js.json          |  3 +
+ .../resources/assignmentWorksheetPdf.js.json  |  7 +-
+ .../assignmentWorksheetPdfModel.js.json       |  8 +-
+ .../teacherAssignmentWorksheetExport.js.json  |  5 +
+ .../resources/assignmentWorksheetParts.js     | 54 +++++++++++
+ .../resources/assignmentWorksheetPdf.js       | 59 +++++++++++-
+ .../resources/assignmentWorksheetPdfModel.js  | 13 ++-
+ .../teacherAssignmentWorksheetExport.js       | 30 +++---
+ .../answerKeyAnswersEveryQuestion.test.mjs    |  4 +-
+ .../assignmentV5LifecycleSmoke.test.mjs       |  6 +-
+ .../platform/assignmentWorksheetPdf.test.mjs  | 13 +--
+ .../platform/worksheetPrintsNoAnswer.test.mjs |  7 +-
+ tests/platform/worksheetPrintsWhole.test.mjs  | 91 +++++++++++++++++++
+ 14 files changed, 270 insertions(+), 37 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetParts.js.json
+ create mode 100644 src/platform/resources/assignmentWorksheetParts.js
+ create mode 100644 tests/platform/worksheetPrintsWhole.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
+index 6620dd9f0452b96934f5f8b98c27938a68a86458..3bceea440c57126987145d9b072230d4e70bf799 100644
+--- a/docs/plans/switch-ledger/notes/worksheet-whole.md
++++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
+@@ -22,3 +22,10 @@ No server function is touched. Nothing loads these files until someone asks for
+ - `worksheetPageFlow.js` (new): lays the cards onto pages. A card taller than a page goes on over the next, block by block; a question that cannot be drawn or fitted leaves a notice. Held by `tests/platform/worksheetPageFlow.test.mjs`.
+ - `assignmentWorksheetPdf.js`: hands its cards to that flow, where it used to stop the whole export.
+ - `assignmentWorksheetVisuals.js`: says a set of graphs may be parted between graphs.
++
++**Patch 4, the parts of a question** (on top of patch 3). Every hunk is box (d) and **waits for the owner's yes**.
++
++- `assignmentWorksheetParts.js` (new): each part's label and choices, with the screen's own functions for the order of the choices and the wording of a part that builds on an earlier one.
++- `assignmentWorksheetPdfModel.js`: `buildAssignmentWorksheetModel` is the exports' way in and loads those parts with the sheet, so no file of the first load changes; `assignmentWorksheetModel` is the builder without them.
++- `teacherAssignmentWorksheetExport.js`: goes through the same way in.
++- `assignmentWorksheetPdf.js`: draws them, each a block of its own, so a long question parts between them.
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetParts.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetParts.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..06af2cbd70d1c2b454fbffdebaba3823ffef58d3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetParts.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9d74c1e3d7046a70","at":"+1,54 (added)","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's own order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+index 570d559d8af9138c2a83b2ae3adfe70dbdc6d6db..4a8e2346506a282e820d7b7b1099075b5252c862 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+@@ -1,14 +1,19 @@
+ [
+ {"key":"176ae6a137fec7d1","at":"+94","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"2612486154e1f6cd","at":"+100","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
++{"key":"26dc61ce23d43fe2","at":"+63,44","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"3d34a430c7cb6e7a","at":"+182","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
++{"key":"3f4d5e5574228de4","at":"+240,3","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
++{"key":"404214e2a6502639","at":"+213,4","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"46938551e2d25356","at":"+266,9","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"4e47c9d4cef9185f","at":"+88,2","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"751a7dcc49cd8f5f","at":"+172","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"7c45fa6cf6cb15fb","at":"+133","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"7debe7d45d50d251","at":"+144","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"93da4d3f8e75b8be","at":"+103,16","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
++{"key":"bccf6369f18618bb","at":"+2","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"df7dd9c337adb1cf","at":"+276,3","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"e43391c5e36ddf97","at":"+8","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+-{"key":"f44605b486a3a1cb","at":"+192","box":"a","what":"A page printed from the dark theme is dark ink on white, for the owner's yes (notes/print-from-dark-theme.md)"}
++{"key":"f44605b486a3a1cb","at":"+192","box":"a","what":"A page printed from the dark theme is dark ink on white, for the owner's yes (notes/print-from-dark-theme.md)"},
++{"key":"f4f7d04b5a2c9a2f","at":"+4,3","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+index 9a619e5c7962416e15f54e3aa1b6e22c72673b5e..ffc7ab3fd822e1f98c6b1e4019e68fa35984ca9f 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+@@ -1,9 +1,15 @@
+ [
++{"key":"0dbaea6e080312f8","at":"+485","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"39ee1c431cc10a3d","at":"+286,2","box":"d","what":"Worksheet lane: a number line question's inequality is its key in words; the student's screen never shows it and the sheet no longer prints it. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsNoAnswer.test.mjs (red on main)."},
+ {"key":"4904f9bfd8dcffc9","at":"+479,3","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews. Teacher copies only; the student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
+ {"key":"4a11e9db6a90d6b7","at":"+282,3","box":"d","what":"Worksheet lane: a number line question's inequality is its key in words; the student's screen never shows it and the sheet no longer prints it. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsNoAnswer.test.mjs (red on main)."},
++{"key":"4aa11e0e5050472c","at":"+476,2","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"516db52c7b252edf","at":"+470","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews. Teacher copies only; the student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
+ {"key":"63de2a04a148cdf6","at":"+506","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews. Teacher copies only; the student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
+ {"key":"793ea284517e1d96","at":"+456","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews. Teacher copies only; the student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
+-{"key":"794da92302f51bc4","at":"+259,2","box":"d","what":"Worksheet lane: a number line question's inequality is its key in words; the student's screen never shows it and the sheet no longer prints it. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsNoAnswer.test.mjs (red on main)."}
++{"key":"794da92302f51bc4","at":"+259,2","box":"d","what":"Worksheet lane: a number line question's inequality is its key in words; the student's screen never shows it and the sheet no longer prints it. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsNoAnswer.test.mjs (red on main)."},
++{"key":"a0029cb3a07aeb9b","at":"+457","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
++{"key":"a2454c6fb14f53f1","at":"+511","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
++{"key":"bc8060a727ab5dc5","at":"+470","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
++{"key":"ddbfab92b056021f","at":"+529,6","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/teacherAssignmentWorksheetExport.js.json b/docs/plans/switch-ledger/src/platform/resources/teacherAssignmentWorksheetExport.js.json
+index 44e7db2631d22201beb83399f2c2f84be96deea2..e47920ed294259ddd328d8671019614783ad7ab1 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/teacherAssignmentWorksheetExport.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/teacherAssignmentWorksheetExport.js.json
+@@ -1,9 +1,14 @@
+ [
+ {"key":"0ea4e11d44a9df7a","at":"+12","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews, worked out in Pre-Flight's worker, asked only for a copy that prints answers. The student's export asks for none and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
+ {"key":"4c8413af234ee906","at":"+138","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews, worked out in Pre-Flight's worker, asked only for a copy that prints answers. The student's export asks for none and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
++{"key":"65fb467d4d84ce24","at":"+11","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
++{"key":"82eb6aac53a543f7","at":"+148","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"8d94e63e0781986c","at":"+140,12","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews, worked out in Pre-Flight's worker, asked only for a copy that prints answers. The student's export asks for none and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
+ {"key":"b3aa9b513dadca0d","at":"+129","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews, worked out in Pre-Flight's worker, asked only for a copy that prints answers. The student's export asks for none and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
++{"key":"be0b1e0a3d45a116","at":"+129,9","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
++{"key":"c120ca3f73937004","at":"+139,2","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"c15157523c8b5284","at":"+41,2","box":"c","what":"Worksheet lane: teacherWorksheetEntries is split out of buildTeacherAssignmentWorksheetModel, statement for statement, so a test can read each question the sheet is made from. Same sheet. Test: teacherAssignmentWorksheetExport.test.mjs, unchanged."},
+ {"key":"c53eee063ea9223c","at":"+125,5","box":"c","what":"Worksheet lane: teacherWorksheetEntries is split out of buildTeacherAssignmentWorksheetModel, statement for statement, so a test can read each question the sheet is made from. Same sheet. Test: teacherAssignmentWorksheetExport.test.mjs, unchanged."},
++{"key":"d8b1bd40f9aa2d27","at":"+145","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"e1b1a2d3722f6132","at":"+46,0","box":"c","what":"Worksheet lane: teacherWorksheetEntries is split out of buildTeacherAssignmentWorksheetModel, statement for statement, so a test can read each question the sheet is made from. Same sheet. Test: teacherAssignmentWorksheetExport.test.mjs, unchanged."}
+ ]
+diff --git a/src/platform/resources/assignmentWorksheetParts.js b/src/platform/resources/assignmentWorksheetParts.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9fe5e3134e0cbe873e16d90e3f44590e5c32e4c
+--- /dev/null
++++ b/src/platform/resources/assignmentWorksheetParts.js
+@@ -0,0 +1,54 @@
++/*
++ * THE PARTS OF A QUESTION, ON PAPER.
++ *
++ * A question answered in parts asks most of what it asks in its parts: each
++ * box's label ("7(x − 1) = 7x − 7 has …") and the choices beside it. The sheet
++ * printed only the words above them. Here is what the screen shows for each
++ * part, in the screen's own order:
++ *   - a choice's options in the screen's order, from the screen's own function
++ *     (choiceOptions.js);
++ *   - a label that names an earlier answer ("your slope"), as the screen words
++ *     it before there is one (followThroughNames.mjs).
++ * Never a key, a hint, a rationale or an example of an answer.
++ *
++ * A text drawn whole as mathematics on the screen carries its `format`; any
++ * other is words, with its $…$ typeset (assignmentWorksheetPdf.js).
++ */
++import { choiceShowsMixedMath, labelHasDelimitedMath, resolveLabelFormat } from '../../labelFormat.js';
++import { choiceOptionsForField, multiAnswerChoiceSeed } from '../interaction/choiceOptions.js';
++import { withFollowThroughLabels } from '../../../functions/shared/followThroughNames.mjs';
++
++const asArray = (value) => (Array.isArray(value) ? value : []);
++const printed = (text, format) => (format ? { text, format } : { text });
++
++const labelText = (field) => {
++  const text = String(field.label || field.id).trim();
++  if (!field.labelLatex && !field.labelFormat && labelHasDelimitedMath(text)) return printed(text);
++  return printed(text, resolveLabelFormat(text, { latexFlag: field.labelLatex, explicitFormat: field.labelFormat }));
++};
++
++const choiceText = (option) => {
++  const text = String(option ?? '');
++  return printed(text, choiceShowsMixedMath(text) ? null : resolveLabelFormat(text));
++};
++
++// "a. Which inequality …", "(b) Which is larger?", "Part 2: …", "Step 3: …": its author marked the parts.
++const MARKED_BY_AUTHOR = /^(?:\(?[a-z0-9]\)|[a-z0-9]\.|(?:part|step)\s+[a-z0-9]+\b)\s*\S/i;
++
++const lettered = (options) => options.map((option, index) => ({ label: String.fromCharCode(65 + index), ...choiceText(option) }));
++
++const answerFieldParts = (question) => {
++  const fields = asArray(question.answerFields).filter((field) => field?.id);
++  const labelled = withFollowThroughLabels(fields, {}, { latexOf: (field) => field.labelLatex === true || field.labelFormat === 'latex' });
++  const marks = labelled.length > 1 && !labelled.some((field) => MARKED_BY_AUTHOR.test(String(field.label ?? '').trim()));
++  return labelled.map((field, index) => {
++    const options = choiceOptionsForField(fields[index], multiAnswerChoiceSeed(question, fields[index]));
++    return { ...(marks ? { mark: `${String.fromCharCode(97 + index)}.` } : {}), label: labelText(field), ...(options ? { choices: lettered(options) } : {}) };
++  });
++};
++
++/** `{ parts }`: each part as the student is asked it, `{ mark?, label: { text, format? }, choices? }`; `{}` for a question with none. */
++export const printedParts = (question = {}) => {
++  const parts = String(question?.type || question?.toolId || '') === 'multiAnswer' ? answerFieldParts(question) : [];
++  return parts.length ? { parts } : {};
++};
+diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
+index a173df57d030a20a9d88305929b0fb2e0e10052a..caa42db2de860df058aeebc33ae824015fc08a4a 100644
+--- a/src/platform/resources/assignmentWorksheetPdf.js
++++ b/src/platform/resources/assignmentWorksheetPdf.js
+@@ -1,8 +1,9 @@
+ import html2canvas from 'html2canvas';
+-import { convertLatexToMarkup } from 'mathlive';
++import { convertAsciiMathToLatex, convertLatexToMarkup } from 'mathlive';
+ import 'mathlive/static.css';
+-import { isMathSegment, splitMathSegments, splitProseFractionRuns, unwrapMathSegment } from '../../components/common/mathSegments.js';
+-import { braceScriptGroups, latexFunctionNames } from '../../mathDisplayFormat.js';
++import { isMathSegment, splitMathSegments, normalizePlainMathTypography, splitProseFractionRuns, unwrapMathSegment } from '../../components/common/mathSegments.js';
++import { braceScriptGroups, latexEllipsis, latexFunctionNames, resolveMathDisplayFormat, unicodeSubscriptsToMathMarkup, unicodeSuperscriptsToMathMarkup } from '../../mathDisplayFormat.js';
++import { stackDivisions } from '../../../functions/shared/stackDivisions.mjs';
+ import { PRINT_OUTPUT_MODES, worksheetFileName } from './assignmentWorksheetPdfModel.js';
+ import { renderWorksheetVisual } from './assignmentWorksheetVisuals.js';
+ import { flowQuestionsOntoPages } from './worksheetPageFlow.js';
+@@ -59,6 +60,50 @@ const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
+   return line;
+ };
+ 
++// A label or a choice the screen draws whole as mathematics ("x^2 + 3x",
++// "1/9^3"): made LaTeX by the steps MathDisplay takes, then set as any $…$ is.
++const appendPrinted = (parent, { text, format } = {}, style) => {
++  const words = normalizePlainMathTypography(text);
++  if (!format) return appendRichText(parent, words, style);
++  const source = stackDivisions(words.replace(/^\$+|\$+$/g, ''), { unicodeMath: true });
++  const kind = resolveMathDisplayFormat(source, format);
++  const markup = latexEllipsis(unicodeSuperscriptsToMathMarkup(unicodeSubscriptsToMathMarkup(source, kind), kind), kind);
++  return appendRichText(parent, `$${kind === 'latex' ? markup : convertAsciiMathToLatex(markup)}$`, style);
++};
++
++const choiceList = (list) => {
++  const short = list.every((choice) => String(choice.text).length <= 34);
++  const choices = el('div', { display: 'grid', gap: '7px 16px', marginTop: '9px', gridTemplateColumns: short && list.length > 1 ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)' });
++  list.forEach((choice) => {
++    const row = el('div', { display: 'flex', gap: '8px', alignItems: 'flex-start', fontSize: '14px' });
++    row.appendChild(el('div', {
++      width: '22px', height: '22px', border: '1.5px solid #5f6368', borderRadius: '50%', display: 'flex', boxSizing: 'border-box',
++      alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: '800', flex: '0 0 auto',
++    }, choice.label));
++    const body = el('div', { flex: '1 1 auto', minWidth: '0' });
++    appendPrinted(body, choice, { size: 14, weight: 400 });
++    row.appendChild(body);
++    choices.appendChild(row);
++  });
++  return choices;
++};
++
++// One part: its letter (none where its author marked the parts), what it asks, and its choices or a line to write on.
++const partNode = (part) => {
++  const node = el('div', { marginTop: '11px', display: 'flex', gap: '8px', alignItems: 'baseline' });
++  if (part.mark) node.appendChild(el('div', { flex: '0 0 20px', fontSize: '14px', fontWeight: '800', lineHeight: '1.45', color: '#174ea6' }, part.mark));
++  const body = el('div', { flex: '1 1 auto', minWidth: '0' });
++  const ask = el('div', { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '4px 10px' });
++  const label = el('div', { flex: '0 1 auto', minWidth: '0' });
++  appendPrinted(label, part.label, { size: 14, weight: 600 });
++  ask.appendChild(label);
++  if (!part.choices?.length) ask.appendChild(el('div', { flex: '1 1 200px', height: '26px', borderBottom: '1.5px solid #5f6368' }));
++  body.appendChild(ask);
++  if (part.choices?.length) body.appendChild(choiceList(part.choices));
++  node.appendChild(body);
++  return node;
++};
++
+ const graphWorkspace = () => {
+   const wrap = el('div', { marginTop: '12px', display: 'flex', justifyContent: 'center' });
+   const size = 220;
+@@ -162,6 +207,10 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+     if (node) card.appendChild(node);
+   });
+ 
++  // Each part is a block of its own, so a long question parts between them.
++  const parts = outputMode === PRINT_OUTPUT_MODES.ANSWER_KEY ? [] : question.parts || [];
++  parts.forEach((part) => card.appendChild(partNode(part)));
++
+   const answerLines = Array.isArray(question.answerLines) ? question.answerLines.filter(Boolean) : [];
+   const solutionLines = Array.isArray(question.solutionLines) ? question.solutionLines.filter(Boolean) : [];
+   if (answerLines.length) {
+@@ -185,7 +234,9 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+     card.appendChild(solutionBox);
+   }
+ 
+-  if (question.outputMode !== PRINT_OUTPUT_MODES.ANSWER_KEY) {
++  if (parts.length) {
++    card.appendChild(linedWorkspace(72));
++  } else if (question.outputMode !== PRINT_OUTPUT_MODES.ANSWER_KEY) {
+     const type = String(question.type || '').toLowerCase();
+     const visualKinds = new Set(visuals.map((visual) => visual?.kind).filter(Boolean));
+     const hasConstructionWorkspace = ['blankGraph', 'numberLine', 'mapping'].some((kind) => visualKinds.has(kind));
+diff --git a/src/platform/resources/assignmentWorksheetPdfModel.js b/src/platform/resources/assignmentWorksheetPdfModel.js
+index a234740b0cab224da5ae4e2fe44616e0fe30382c..a77ec81026280cf598517e265ef0431c11f5381c 100644
+--- a/src/platform/resources/assignmentWorksheetPdfModel.js
++++ b/src/platform/resources/assignmentWorksheetPdfModel.js
+@@ -454,6 +454,7 @@ export const printableQuestionFromResolved = (question = {}, {
+   includeAnswers = false,
+   includeSolutions = false,
+   answerLinesFor = answerLinesFromResolvedQuestion,
++  partsOf = () => ({}),
+ } = {}) => ({
+   sourceIndex,
+   number,
+@@ -466,12 +467,14 @@ export const printableQuestionFromResolved = (question = {}, {
+   givens: structuredGivenLinesFromResolvedQuestion(question),
+   choices: visibleChoices(question),
+   visuals: printableVisualsFromResolvedQuestion(question, { includeAnswers }),
++  ...partsOf(question),
+   workspace: clean(question.printWorkspace ?? question.workspaceHint ?? ''),
+   ...(includeAnswers ? { answerLines: answerLinesFor(question) } : {}),
+   ...(includeSolutions ? { solutionLines: solutionLinesFromResolvedQuestion(question) } : {}),
+ });
+ 
+-export const buildAssignmentWorksheetModel = ({
++/** The sheet's model. `partsOf` states a question's parts (assignmentWorksheetParts.js). */
++export const assignmentWorksheetModel = ({
+   assignment = {},
+   student = {},
+   entries = [],
+@@ -479,6 +482,7 @@ export const buildAssignmentWorksheetModel = ({
+   // The teacher's export hands in assignmentAnswerKeyLines.js. It is not
+   // imported here, because the student's own worksheet export loads this file.
+   answerLinesFor,
++  partsOf,
+ } = {}) => {
+   const mode = Object.values(PRINT_OUTPUT_MODES).includes(outputMode) ? outputMode : PRINT_OUTPUT_MODES.STUDENT;
+   const includeAnswers = mode !== PRINT_OUTPUT_MODES.STUDENT;
+@@ -504,6 +508,7 @@ export const buildAssignmentWorksheetModel = ({
+       includeAnswers,
+       includeSolutions,
+       answerLinesFor,
++      partsOf,
+     }));
+   });
+ 
+@@ -521,6 +526,12 @@ export const buildAssignmentWorksheetModel = ({
+   };
+ };
+ 
++/** The same, for the exports (pdfLoaders.js): the code of the parts loads with the sheet, not with the page. */
++export const buildAssignmentWorksheetModel = async (options = {}) => {
++  const { printedParts } = await import('./assignmentWorksheetParts.js');
++  return assignmentWorksheetModel({ ...options, partsOf: printedParts });
++};
++
+ const filePart = (value, fallback) => {
+   const cleaned = clean(value)
+     .normalize('NFKD')
+diff --git a/src/platform/resources/teacherAssignmentWorksheetExport.js b/src/platform/resources/teacherAssignmentWorksheetExport.js
+index f52d78e5741b150ee28c03a62dac7b23c461adda..1fc9c8da1be02384f198b96d5674db0c68f756b0 100644
+--- a/src/platform/resources/teacherAssignmentWorksheetExport.js
++++ b/src/platform/resources/teacherAssignmentWorksheetExport.js
+@@ -8,7 +8,7 @@ import {
+ import { resolveDeliveredQuestionMetadata } from '../assignments/assignmentAdaptation.js';
+ import { normalizeContextualQuestion } from '../context/wordProblemLayer.js';
+ import { projectCurrentAssignmentContent } from '../assignments/currentContentProjection.js';
+-import { buildAssignmentWorksheetModel, PRINT_OUTPUT_MODES } from './assignmentWorksheetPdfModel.js';
++import { assignmentWorksheetModel, buildAssignmentWorksheetModel, PRINT_OUTPUT_MODES } from './assignmentWorksheetPdfModel.js';
+ import { requestAnswerKeyLines } from './answerKeyRequest.js';
+ import { buildStudentFamilyContext } from '../generation/familyDelivery.js';
+ import { formatStudentLabel } from '../studentName.js';
+@@ -126,26 +126,24 @@ export const teacherWorksheetEntries = ({
+   return { runtimeAssignment, printableEntries };
+ };
+ 
+-const modelFrom = ({ runtimeAssignment, printableEntries }, { student = null, outputMode = PRINT_OUTPUT_MODES.STUDENT }, answerLinesFor) => {
+-  return buildAssignmentWorksheetModel({
+-    assignment: runtimeAssignment,
+-    student: student
+-      ? { displayName: displayNameFor(student), classPeriod: student.classPeriod || '' }
+-      : { displayName: '', classPeriod: '' },
+-    entries: printableEntries,
+-    outputMode,
+-    answerLinesFor,
+-  });
+-};
++const sheetOf = ({ runtimeAssignment, printableEntries }, { student = null, outputMode = PRINT_OUTPUT_MODES.STUDENT }, answerLinesFor) => ({
++  assignment: runtimeAssignment,
++  student: student
++    ? { displayName: displayNameFor(student), classPeriod: student.classPeriod || '' }
++    : { displayName: '', classPeriod: '' },
++  entries: printableEntries,
++  outputMode,
++  answerLinesFor,
++});
+ 
+-/** The sheet's model, with the answers the sheet model reads by itself. */
+-export const teacherAssignmentWorksheetModel = (options = {}) => modelFrom(teacherWorksheetEntries(options), options);
++/** The sheet's model with neither the parts nor the answers the export adds. */
++export const teacherAssignmentWorksheetModel = (options = {}) => assignmentWorksheetModel(sheetOf(teacherWorksheetEntries(options), options));
+ 
+ /** The export's model (pdfLoaders.js): the answers are worked out only for a copy that prints them. */
+ export const buildTeacherAssignmentWorksheetModel = async (options = {}, answersOf = requestAnswerKeyLines) => {
+   const resolved = teacherWorksheetEntries(options);
+-  if ((options.outputMode ?? PRINT_OUTPUT_MODES.STUDENT) === PRINT_OUTPUT_MODES.STUDENT) return modelFrom(resolved, options);
++  if ((options.outputMode ?? PRINT_OUTPUT_MODES.STUDENT) === PRINT_OUTPUT_MODES.STUDENT) return buildAssignmentWorksheetModel(sheetOf(resolved, options));
+   const questions = resolved.printableEntries.map(({ question }) => question);
+   const lines = await answersOf(questions);
+-  return modelFrom(resolved, options, (question) => lines[questions.indexOf(question)]);
++  return buildAssignmentWorksheetModel(sheetOf(resolved, options, (question) => lines[questions.indexOf(question)]));
+ };
+diff --git a/tests/platform/answerKeyAnswersEveryQuestion.test.mjs b/tests/platform/answerKeyAnswersEveryQuestion.test.mjs
+index 8e6c250d93e40f82d6a9d89528129930976384ad..26486ebd634f0a3ba230a4ccdfbb634172b1e7e4 100644
+--- a/tests/platform/answerKeyAnswersEveryQuestion.test.mjs
++++ b/tests/platform/answerKeyAnswersEveryQuestion.test.mjs
+@@ -10,7 +10,7 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync, readdirSync } from 'node:fs';
+ import { answerKeyLines } from '../../src/platform/resources/assignmentAnswerKeyLines.js';
+-import { buildAssignmentWorksheetModel, PRINT_OUTPUT_MODES } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
++import { assignmentWorksheetModel, PRINT_OUTPUT_MODES } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
+ import { buildTeacherAssignmentWorksheetModel } from '../../src/platform/resources/teacherAssignmentWorksheetExport.js';
+ import { gradeQuestionResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
+ import { gradeComposedWorkflowWork } from '../../functions/shared/serverGrading/questionGraders/composedWorkflow.mjs';
+@@ -109,7 +109,7 @@ test('a solved equation or inequality is true exactly where the key says, by the
+ 
+ test('the answers never reach a student sheet, and the student export never loads the key', () => {
+   const entries = [{ question: ofKind('stepAlgebra')[0].question, sectionRole: 'practice', sectionLabel: 'Practice' }];
+-  const sheet = (outputMode) => buildAssignmentWorksheetModel({ entries, outputMode, answerLinesFor: () => ['THE ANSWER'] });
++  const sheet = (outputMode) => assignmentWorksheetModel({ entries, outputMode, answerLinesFor: () => ['THE ANSWER'] });
+   assert.doesNotMatch(JSON.stringify(sheet(PRINT_OUTPUT_MODES.STUDENT)), /THE ANSWER|answerLines/);
+   assert.match(JSON.stringify(sheet(PRINT_OUTPUT_MODES.ANSWER_KEY)), /THE ANSWER/);
+   ['src/platform/resources/assignmentWorksheetPdfModel.js', 'src/platform/resources/assignmentWorksheetPdf.js', 'src/platform/resources/pdfLoaders.js', 'src/app/student/studentWorksheetExport.js']
+diff --git a/tests/platform/assignmentV5LifecycleSmoke.test.mjs b/tests/platform/assignmentV5LifecycleSmoke.test.mjs
+index b14bf544791109e799a3c794bf7dbcacdc959ae9..ccbb0f7f3c5e16353642e6fd4bdf0defc936b377 100644
+--- a/tests/platform/assignmentV5LifecycleSmoke.test.mjs
++++ b/tests/platform/assignmentV5LifecycleSmoke.test.mjs
+@@ -262,7 +262,7 @@ test('release lifecycle: mixed Standard/Honors assignment creates distinct desti
+   assert.ok(new Date(dates.dueAt) < new Date(dates.lateDueAt));
+ });
+ 
+-test('release lifecycle: student/teacher PDF models come from the same resolved questions without leaking answers', () => {
++test('release lifecycle: student/teacher PDF models come from the same resolved questions without leaking answers', async () => {
+   const entries = compiled.sections.flatMap((section) => section.questions.map((question, index) => ({
+     sourceIndex: index,
+     sectionRole: section.role,
+@@ -270,13 +270,13 @@ test('release lifecycle: student/teacher PDF models come from the same resolved
+     question,
+   })));
+ 
+-  const studentModel = buildAssignmentWorksheetModel({
++  const studentModel = await buildAssignmentWorksheetModel({
+     assignment: { id: 'pdf-smoke', title: compiled.assignment.title },
+     student: { displayName: 'Student Smoke', classPeriod: 'Period 1' },
+     entries,
+     outputMode: PRINT_OUTPUT_MODES.STUDENT,
+   });
+-  const teacherModel = buildAssignmentWorksheetModel({
++  const teacherModel = await buildAssignmentWorksheetModel({
+     assignment: { id: 'pdf-smoke', title: compiled.assignment.title },
+     student: { displayName: 'Student Smoke', classPeriod: 'Period 1' },
+     entries,
+diff --git a/tests/platform/assignmentWorksheetPdf.test.mjs b/tests/platform/assignmentWorksheetPdf.test.mjs
+index 44cf1b8b88a1fa0fc915a445d8150c2d3af32574..b6a0e586fb690fd99e06a08563bd5552e18bd281 100644
+--- a/tests/platform/assignmentWorksheetPdf.test.mjs
++++ b/tests/platform/assignmentWorksheetPdf.test.mjs
+@@ -57,8 +57,8 @@ test('accepted response arrays are never mistaken for visible multiple-choice op
+   assert.equal(JSON.stringify(printable).includes('SECRET_CORRECT_RESPONSE'), false);
+ });
+ 
+-test('worksheet model contains only entries the runtime declared printable and numbers them by section', () => {
+-  const model = buildAssignmentWorksheetModel({
++test('worksheet model contains only entries the runtime declared printable and numbers them by section', async () => {
++  const model = await buildAssignmentWorksheetModel({
+     assignment: { id: 'a1', title: 'Functions Practice', dueAt: '2026-08-28T20:00:00.000Z' },
+     student: { displayName: 'Student One', classPeriod: '3rd Period' },
+     entries: [
+@@ -69,6 +69,7 @@ test('worksheet model contains only entries the runtime declared printable and n
+     ],
+   });
+ 
++  assert.equal(model.title, 'Functions Practice');
+   assert.equal(model.sections.length, 2);
+   assert.equal(JSON.stringify(model).includes('Locked DOL must not print'), false);
+   assert.deepEqual(model.sections.map((section) => section.label), ['Warm-Up', 'Practice']);
+@@ -78,7 +79,7 @@ test('worksheet model contains only entries the runtime declared printable and n
+ });
+ 
+ 
+-test('teacher and answer-key models reveal only resolved answer data when explicitly requested', () => {
++test('teacher and answer-key models reveal only resolved answer data when explicitly requested', async () => {
+   const entry = {
+     sourceIndex: 0,
+     sectionRole: 'practice',
+@@ -93,17 +94,17 @@ test('teacher and answer-key models reveal only resolved answer data when explic
+     },
+   };
+ 
+-  const studentModel = buildAssignmentWorksheetModel({
++  const studentModel = await buildAssignmentWorksheetModel({
+     assignment: { id: 'a', title: 'Modes' },
+     entries: [entry],
+     outputMode: PRINT_OUTPUT_MODES.STUDENT,
+   });
+-  const teacherModel = buildAssignmentWorksheetModel({
++  const teacherModel = await buildAssignmentWorksheetModel({
+     assignment: { id: 'a', title: 'Modes' },
+     entries: [entry],
+     outputMode: PRINT_OUTPUT_MODES.TEACHER,
+   });
+-  const keyModel = buildAssignmentWorksheetModel({
++  const keyModel = await buildAssignmentWorksheetModel({
+     assignment: { id: 'a', title: 'Modes' },
+     entries: [entry],
+     outputMode: PRINT_OUTPUT_MODES.ANSWER_KEY,
+diff --git a/tests/platform/worksheetPrintsNoAnswer.test.mjs b/tests/platform/worksheetPrintsNoAnswer.test.mjs
+index 9cf55d22acd0a053a39e6402b3610f5543c15261..b6598c90a707c986bb9f6a9935be57a5d8a81014 100644
+--- a/tests/platform/worksheetPrintsNoAnswer.test.mjs
++++ b/tests/platform/worksheetPrintsNoAnswer.test.mjs
+@@ -17,7 +17,8 @@ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
+ import { teacherWorksheetEntries } from '../../src/platform/resources/teacherAssignmentWorksheetExport.js';
+-import { buildAssignmentWorksheetModel, printableQuestionFromResolved } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
++import { assignmentWorksheetModel, printableQuestionFromResolved } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
++import { printedParts } from '../../src/platform/resources/assignmentWorksheetParts.js';
+ import { executableSource } from './helpers/sourceContract.mjs';
+ import { auditWorksheetPrintQuestion } from '../../src/platform/preflight/worksheetPrintPreflight.js';
+ 
+@@ -66,7 +67,7 @@ test('a student sheet is the same with the whole key taken out of the question',
+     const blind = withoutKey(question, removed);
+     if (!removed.length && !KEY_IS_WORKED_OUT.has(question.type)) noKey.push(where);
+     try {
+-      assert.deepEqual(printableQuestionFromResolved(question), printableQuestionFromResolved(blind));
++      assert.deepEqual(printableQuestionFromResolved(question, { partsOf: printedParts }), printableQuestionFromResolved(blind, { partsOf: printedParts }));
+     } catch {
+       leaks.push(where);
+     }
+@@ -110,7 +111,7 @@ test('a number line question that leaves its inequality to the student still pas
+ 
+ test('a finished student sheet holds no answer and no solution line, whatever its questions hold', () => {
+   const question = { type: 'algebra', prompt: 'Solve.', expected: 'ANSWER', workedSolution: ['SOLUTION'], solutionReview: { answerSummary: 'ANSWER', reasoning: ['SOLUTION'] } };
+-  const sheet = (outputMode) => JSON.stringify(buildAssignmentWorksheetModel({ entries: [{ question }], outputMode }));
++  const sheet = (outputMode) => JSON.stringify(assignmentWorksheetModel({ entries: [{ question }], outputMode }));
+   assert.doesNotMatch(sheet('student'), /ANSWER|SOLUTION|answerLines|solutionLines/);
+   assert.match(sheet('teacher'), /ANSWER.*SOLUTION/);
+ });
+diff --git a/tests/platform/worksheetPrintsWhole.test.mjs b/tests/platform/worksheetPrintsWhole.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7951af69b5419d801a07a8858c23f4228784bfd7
+--- /dev/null
++++ b/tests/platform/worksheetPrintsWhole.test.mjs
+@@ -0,0 +1,91 @@
++/*
++ * A QUESTION PRINTS WHOLE.
++ *
++ * Over every question of every lesson in teacher-import-jsons/, for two made-up
++ * viewers: what the screen asks and offers is on the student sheet, in the
++ * screen's own order. What the sheet must never say is worksheetPrintsNoAnswer.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { buildAssignmentWorksheetModel, PRINT_OUTPUT_MODES, printableQuestionFromResolved } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
++import { printedParts } from '../../src/platform/resources/assignmentWorksheetParts.js';
++import { buildTeacherAssignmentWorksheetModel } from '../../src/platform/resources/teacherAssignmentWorksheetExport.js';
++import { choiceOptionsForField, choiceSeed } from '../../src/platform/interaction/choiceOptions.js';
++import { executableSource } from './helpers/sourceContract.mjs';
++import { fileURLToPath } from 'node:url';
++import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
++
++const everyQuestion = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url)));
++const ofKind = (type) => everyQuestion.filter(({ question }) => question.type === type);
++
++// What the student's screen shows for one part. MultiAnswerGrader.jsx cannot be
++// loaded outside a browser build, so its own line is written out here, and the
++// first test holds that it is still that line. When the screen's order changes,
++// that test goes red until the sheet is shown to follow it.
++const choicesOnScreen = (question, field) => choiceOptionsForField(field, choiceSeed(question.questionId || question.prompt, field.id));
++
++test('the screen still orders a part\'s choices by the line the sheet is compared with', () => {
++  const screen = executableSource(readFileSync(new URL('../../src/MultiAnswerGrader.jsx', import.meta.url), 'utf8'));
++  const orders = screen.match(/choiceOptionsForField\(field, [^\n]*/g);
++  assert.deepEqual(orders, ['choiceOptionsForField(field, choiceSeed(question.questionId || question.prompt, field.id));']);
++  assert.match(screen, /\{choiceOptions \? \(\s*<ChoiceFieldOptions[\s\S]*?options=\{choiceOptions\}/);
++});
++
++test('a question answered in parts prints every part: its label, and its choices as the same viewer\'s screen orders them', () => {
++  const asked = ofKind('multiAnswer');
++  assert.ok(asked.length >= 2 * 965, `${asked.length} questions in parts`);
++  let choices = 0;
++  asked.forEach(({ question, where }) => {
++    const { parts } = printableQuestionFromResolved(question, { partsOf: printedParts });
++    assert.equal(parts.length, question.answerFields.length, where);
++    question.answerFields.forEach((field, index) => {
++      const part = parts[index];
++      assert.ok(part.label.text, where);
++      assert.doesNotMatch(part.label.text, /\{[a-z]\w*\}(?![^$]*\$)/i, `${where}: a name in braces`);
++      if (!field.followThrough) assert.equal(part.label.text, String(field.label).trim(), where);
++      const onScreen = choicesOnScreen(question, field);
++      assert.deepEqual(part.choices?.map((choice) => choice.text), onScreen?.map(String), where);
++      assert.deepEqual(part.choices?.map((choice) => choice.label), onScreen?.map((_, place) => 'ABCDEFGH'[place]), where);
++      if (part.choices) choices += 1;
++    });
++  });
++  assert.ok(choices >= 2 * 812, `${choices} parts with choices`);
++});
++
++test('parts are lettered, but not over letters or steps their author wrote, nor a part alone', () => {
++  const marksOf = (...labels) => printedParts({ type: 'multiAnswer', prompt: 'P', answerFields: labels.map((label, index) => ({ id: `f${index}`, label, answer: '1' })) }).parts.map((part) => part.mark);
++  assert.deepEqual(marksOf('Slope', 'y-intercept', 'A point on it'), ['a.', 'b.', 'c.']);
++  for (const own of [['a. The inequality', 'b. The total'], ['(2^(1/2))^6 =', '(a) Which is larger?'], ['Step 1: divide', 'Step 2: check'], ['1. First', '2. Second'], ['Only one']]) {
++    assert.deepEqual(marksOf(...own), own.map(() => undefined), own[0]);
++  }
++  // Mathematics that only looks marked, and words that begin with the letter a.
++  assert.deepEqual(marksOf('a =', 'b ='), ['a.', 'b.']);
++  assert.deepEqual(marksOf('A line through (0, 0)', '(x + 1)(x − 2) ='), ['a.', 'b.']);
++});
++
++test('a part that builds on an earlier one says so in words, never as a name in braces', () => {
++  const { parts } = printedParts({ type: 'multiAnswer', prompt: 'A line.', answerFields: [
++    { id: 'm', label: 'Slope', answer: '3' },
++    { id: 'b', label: 'Using {m}, find the y-intercept', answer: '2', followThrough: { from: ['m'], rule: 'lineThroughPoint' } },
++  ] });
++  assert.deepEqual(parts.map((part) => part.label.text), ['Slope', 'Using your slope, find the y-intercept']);
++});
++
++test('the student\'s export and the teacher\'s both print the parts, and a question with none is as before', async () => {
++  const questions = [
++    { type: 'multiAnswer', prompt: 'Describe the line.', answerFields: [{ id: 'way', label: 'It…', type: 'choice', options: ['rises', 'falls', 'is flat'], answer: 'rises' }] },
++    { type: 'algebra', prompt: 'Solve x + 1 = 2.' },
++  ];
++  const assignment = { id: 'a', schemaVersion: 5, sections: [{ id: 's', role: 'practice', questions }] };
++  const models = [await buildAssignmentWorksheetModel({ entries: questions.map((question) => ({ question })) })];
++  for (const outputMode of Object.values(PRINT_OUTPUT_MODES)) {
++    models.push(await buildTeacherAssignmentWorksheetModel({ assignment, student: { id: 'made-up' }, outputMode }, async (asked) => asked.map(() => ['an answer'])));
++  }
++  assert.equal(models.length, 4);
++  models.forEach((model) => {
++    const [inParts, plain] = model.sections[0].questions;
++    assert.deepEqual(inParts.parts.map((part) => [part.label.text, part.choices.map((choice) => choice.text).sort()]), [['It…', ['falls', 'is flat', 'rises']]]);
++    assert.equal('parts' in plain, false);
++  });
++});

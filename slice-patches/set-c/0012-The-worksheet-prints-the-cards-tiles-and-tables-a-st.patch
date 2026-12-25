@@ -1,0 +1,913 @@
+From 4bbc8c18123cb6e860b0b4ff55bce9b06e82383f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:25:20 +0000
+Subject: [PATCH 12/29] The worksheet prints the cards, tiles and tables a
+ student fills in
+
+In the screen's order, and empty for a pencil.
+
+Owner's yes: O61.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
+---
+ .../switch-ledger/notes/worksheet-whole.md    |   7 +
+ .../assignmentWorksheetCards.js.json          |   3 +
+ .../resources/assignmentWorksheetPdf.js.json  |  12 +-
+ .../assignmentWorksheetPdfModel.js.json       |   2 +
+ .../assignmentWorksheetVisuals.js.json        |   1 +
+ .../openSortBoard/OpenSortBoard.jsx.json      |   6 +
+ .../tools/openSortBoard/sortCardGraph.js.json |   3 +
+ .../resources/assignmentWorksheetCards.js     | 159 +++++++++++++++
+ .../resources/assignmentWorksheetPdf.js       | 100 ++++++++--
+ .../resources/assignmentWorksheetPdfModel.js  |   8 +-
+ .../resources/assignmentWorksheetVisuals.js   |   2 +-
+ src/tools/openSortBoard/OpenSortBoard.jsx     |  37 +---
+ src/tools/openSortBoard/sortCardGraph.js      |  40 ++++
+ .../platform/openSortStudentClarity.test.mjs  |   6 +-
+ .../platform/worksheetDrawsEveryPart.test.mjs |  27 ++-
+ tests/platform/worksheetPrintsCards.test.mjs  | 186 ++++++++++++++++++
+ .../platform/worksheetPrintsNoAnswer.test.mjs |  15 +-
+ 17 files changed, 557 insertions(+), 57 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetCards.js.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/openSortBoard/OpenSortBoard.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/openSortBoard/sortCardGraph.js.json
+ create mode 100644 src/platform/resources/assignmentWorksheetCards.js
+ create mode 100644 src/tools/openSortBoard/sortCardGraph.js
+ create mode 100644 tests/platform/worksheetPrintsCards.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
+index 3a0445eeeae95d3ca903f9330bb59690ee517e81..77239c5462d18e155ee1e68bf2f092bf7f9a52ac 100644
+--- a/docs/plans/switch-ledger/notes/worksheet-whole.md
++++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
+@@ -51,3 +51,10 @@ No server function is touched. Nothing loads these files until someone asks for
+ **Patch 5B, a graph says what the screen's does** (on top of patch 5). Every hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetVisuals.js` draws the closed and open dots where a curve stops, an author's name for a line (the screen's own placer) and the axes' names with their units; it leaves off what a question has the student name or number. Held by `tests/platform/worksheetGivesRoomToDraw.test.mjs`.
+ 
+ A graph that goes on past its window has an arrowhead there, as on screen. The screen's code for the ends of a curve moves word for word from `src/GraphDisplay.jsx` to `src/platform/graph/staticGraphEnds.js`, and both draw from it. A graph-reading question takes its window, its curve and its ends from `graphWorkspaceModelFor`, the model its screen and its grader read. The line an exponential never meets is drawn. Two existing tests read the moved lines at their new address, every assertion kept: `assignmentToolFidelity.test.mjs` and `assignmentGraphAnalysisV5Repair.test.mjs`.
++
++**Patch 7, cards, tiles and tables to fill in** (on top of patch 5B). **Waits for the owner's yes.**
++
++- Box (d), `assignmentWorksheetCards.js` (new): the cards of a sort, the figures to match, the graph and choices of a question about a graph, and the four response formats, read by the screen's own code in the screen's order. `assignmentWorksheetPdfModel.js` loads it with the sheet; `assignmentWorksheetPdf.js` and `assignmentWorksheetVisuals.js` draw them, empty for a pencil.
++- Box (d), `assignmentWorksheetPdf.js`: a fraction in plain words with an exponent of two characters or more ("n²/n¹⁰", "1/x⁻⁴") printed as n^2 over n^1^0, on the teacher copy and the answer key. It is set as powers.
++- Box (c), `OpenSortBoard.jsx` and `sortCardGraph.js` (new): the lines a sort card's graph is drawn from move to a file of their own, word for word, so the board and the sheet draw from one place. The board is the same.
++- Held by `tests/platform/worksheetPrintsCards.test.mjs`, and that the paper, the screen and the answer key mean the same figure by "Figure 2". One test of `openSortStudentClarity.test.mjs` read those lines in the board's file; it reads them where they are now, says the same of them, and holds that the board uses them.
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetCards.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetCards.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a9e00fe008aba0e8254f9ada31441432449c5806
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetCards.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3b290261429c4c94","at":"+1,159 (added)","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+index 262b576ec63364db6aabffec05c282b55504c40b..a6f0a97b1512d944460b61387dd9d7e938c61bba 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+@@ -3,24 +3,34 @@
+ {"key":"205c6ed78f7ce9f4","at":"+310","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"2612486154e1f6cd","at":"+100","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"26dc61ce23d43fe2","at":"+63,44","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
++{"key":"2cb2872953276883","at":"+180","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"3d34a430c7cb6e7a","at":"+182","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
++{"key":"3d9d2b520d176855","at":"+47,2","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"3f4d5e5574228de4","at":"+240,3","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"404214e2a6502639","at":"+213,4","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"406e15fa387a6a9d","at":"+161,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"44578d39d4b0df1f","at":"+96,68","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"46938551e2d25356","at":"+266,9","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"4e47c9d4cef9185f","at":"+88,2","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
++{"key":"4ec93426524cfcbf","at":"+204","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"751a7dcc49cd8f5f","at":"+172","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"7606605daa99b9f1","at":"+68,2","box":"d","what":"Worksheet lane, patch 4E: an exponent to find, x^?, is raised on the sheet. A fix: no switch; the owner's yes. Test: tests/platform/worksheetOnWhitePaper.test.mjs."},
++{"key":"7a1cddc36ecd62e1","at":"+166,3","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"7c45fa6cf6cb15fb","at":"+133","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"7debe7d45d50d251","at":"+144","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"93da4d3f8e75b8be","at":"+103,16","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"9584150c1a16dccf","at":"+210,10","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"af7d62ed935dcbfd","at":"+9","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
++{"key":"b00f73f697917137","at":"+17,3","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
++{"key":"b4f1298992762f2b","at":"+327,2","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"bccf6369f18618bb","at":"+2","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"d9fae6b329e7a42c","at":"+328,2","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"df7dd9c337adb1cf","at":"+276,3","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
++{"key":"e3db24b1d9435ffd","at":"+172,7","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"e43391c5e36ddf97","at":"+8","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"f44605b486a3a1cb","at":"+192","box":"a","what":"A page printed from the dark theme is dark ink on white, for the owner's yes (notes/print-from-dark-theme.md)"},
+ {"key":"f4f7d04b5a2c9a2f","at":"+4,3","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+-{"key":"f717414db08dd669","at":"+261","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."}
++{"key":"f717414db08dd669","at":"+261","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"f9288429903e635a","at":"+85","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
++{"key":"fcc97debc628a57e","at":"+79","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+index 03f4b16376928c08e9aa839f028e3136483406e4..fa59ecd6bf3b214b01b7d977092c9119f2559f08 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+@@ -2,6 +2,7 @@
+ {"key":"02add630d2faae2a","at":"+360,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"0dbaea6e080312f8","at":"+485","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"0e89da9f8bba6f93","at":"+535,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"12eec9969890901f","at":"+485","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"14a6c8a3c065ba4d","at":"+515","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"151c72bf3d872fa8","at":"+459","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"15602344d4aa3d24","at":"+478","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+@@ -21,5 +22,6 @@
+ {"key":"bc8060a727ab5dc5","at":"+470","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"c845f25a7d13972d","at":"+488","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"ddbfab92b056021f","at":"+529,6","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
++{"key":"e784818949b86705","at":"+542,4","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"ff242ccdf561dd8d","at":"+478","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+index 37600d9741eabf44bb3c67e47060cecac6e2cb8a..6aed0b097878b30dc9e07f9b31468cfcede6d7d7 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+@@ -13,6 +13,7 @@
+ {"key":"8c5f0fc2ff864baf","at":"+216,9","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"9f5b55168833c89c","at":"+287,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"b3ad626ce62eb1c3","at":"+93,5","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"b3c0c83c136b5cc3","at":"+585","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"b68eb274fde3ea5a","at":"+102,12","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"bb453eaa6e2e1dee","at":"+358","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"bdfcac2d77d0c0db","at":"+135,6","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/tools/openSortBoard/OpenSortBoard.jsx.json b/docs/plans/switch-ledger/src/tools/openSortBoard/OpenSortBoard.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..5fc5262f7eacc1dc51417dea3ca2259998f083cb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/openSortBoard/OpenSortBoard.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"10c697fec3e90ba1","at":"+30","box":"c","what":"Worksheet lane, patch 7: the lines a sort card's graph is drawn from move, word for word, to sortCardGraph.js, so the board and the printed sheet draw from one place. The board is the same. Test: openSortStudentClarity.test.mjs."},
++{"key":"72713ca35531de41","at":"+5,0","box":"c","what":"Worksheet lane, patch 7: the lines a sort card's graph is drawn from move, word for word, to sortCardGraph.js, so the board and the printed sheet draw from one place. The board is the same. Test: openSortStudentClarity.test.mjs."},
++{"key":"956f4e893f6c1b66","at":"+34,0","box":"c","what":"Worksheet lane, patch 7: the lines a sort card's graph is drawn from move, word for word, to sortCardGraph.js, so the board and the printed sheet draw from one place. The board is the same. Test: openSortStudentClarity.test.mjs."},
++{"key":"e33c5d3efe825093","at":"+36,0","box":"c","what":"Worksheet lane, patch 7: the lines a sort card's graph is drawn from move, word for word, to sortCardGraph.js, so the board and the printed sheet draw from one place. The board is the same. Test: openSortStudentClarity.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/openSortBoard/sortCardGraph.js.json b/docs/plans/switch-ledger/src/tools/openSortBoard/sortCardGraph.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f09071117be804a4b63dad715cc261ab956a5c23
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/openSortBoard/sortCardGraph.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a2277f6cc032959a","at":"+1,40 (added)","box":"c","what":"Worksheet lane, patch 7: the lines a sort card's graph is drawn from move, word for word, to sortCardGraph.js, so the board and the printed sheet draw from one place. The board is the same. Test: openSortStudentClarity.test.mjs."}
++]
+diff --git a/src/platform/resources/assignmentWorksheetCards.js b/src/platform/resources/assignmentWorksheetCards.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..9c747c00aa5857782f2a7fad494050dbf80561fc
+--- /dev/null
++++ b/src/platform/resources/assignmentWorksheetCards.js
+@@ -0,0 +1,159 @@
++/*
++ * CARDS TO SORT, TILES, DROP-DOWNS AND TABLES TO FILL IN, ON PAPER.
++ *
++ * On screen the student moves these. The sheet printed only the words above
++ * them: "Sort each graph into the function family it belongs to", and no graph
++ * and no family. Each is read by the screen's own code, in the screen's order,
++ * and left empty for a pencil. Never a key.
++ */
++import { choiceShowsMixedMath, resolveLabelFormat } from '../../labelFormat.js';
++import { evaluateStaticGraphFunction } from '../../graphSpecUtils.js';
++import { choiceSeed, stableShuffleChoices, strengthenTwoChoiceSet } from '../interaction/choiceOptions.js';
++import { figureEquationLines, figureLabel, figureNoun, matchCategories, matchItems } from '../workflow/figureMatch.js';
++import { withShuffledSortCards } from '../workflow/sortCardOrder.js';
++import { evaluateModelAt } from '../workflow/modelExpression.js';
++import { workflowEndpointMarkers } from '../workflow/workflowGraphVisuals.js';
++import { previewLayers } from '../../tools/openSortBoard/sortCardGraph.js';
++import { openSortSettings, sortCardTable } from '../../../functions/shared/toolMath/openSortBoard/openSortMath.mjs';
++import { countWord, readResponseFormatsQuestion, responseFormatsDisplayOrder } from '../../../functions/shared/toolMath/responseFormats/responseFormatsModel.mjs';
++import { previewGivenEvaluators } from '../../../functions/shared/toolMath/workflow/choicePreview.mjs';
++
++const words = (text) => ({ text: String(text ?? '') });
++const math = (text) => ({ text: String(text ?? ''), format: resolveLabelFormat(text) });
++const option = (text) => (choiceShowsMixedMath(String(text ?? '')) ? words(text) : math(text));
++const lettered = (texts, print = option) => texts.map((text, index) => ({ label: String.fromCharCode(65 + index), ...print(text) }));
++const bound = (value, fallback) => (Number.isFinite(Number(value ?? Number.NaN)) ? Number(value) : fallback);
++
++const SAMPLES = 240;
++const windowOf = (graph, half) => ({ xMin: bound(graph?.xMin, -half), xMax: bound(graph?.xMax, half), yMin: bound(graph?.yMin, -half), yMax: bound(graph?.yMax, half), lockViewport: true });
++const curve = (evaluate, { xMin, xMax }, dashed = false) => ({
++  dashed,
++  points: Array.from({ length: SAMPLES + 1 }, (_, index) => xMin + ((xMax - xMin) * index) / SAMPLES).map((x) => [x, evaluate(x)]),
++});
++
++// Where a curve goes on past its window, by the screen's own rule for these graphs. (Its sort cards mark no ends.)
++const endsOf = (evaluate, viewWindow) => ({ ends: workflowEndpointMarkers({ evaluate, viewWindow }).map(({ x, y, marker, vector }) => ({ point: [x, y], marker, vector })) });
++
++/* ---- sort boards ---- */
++
++const sortCard = (item) => {
++  const table = sortCardTable(item.table);
++  const given = item.graph || item.graphBounds;
++  const view = windowOf(given, 6);
++  const layers = !table && item.graphSpec ? previewLayers(item.graphSpec, view) : null;
++  const graph = layers
++    // A circle in unequal units is an ellipse, so its card takes equal ones, as on screen.
++    ? { ...view, ...(item.graphSpec.type === 'circle' ? { equalUnits: true, lockViewport: false } : {}), curves: [...layers.functions.map((evaluate) => curve(evaluate, view)), ...(layers.polylines || [])], verticalLines: layers.verticalLines.map((x) => ({ x })) }
++    : !table && Array.isArray(item.points) ? { ...view, points: item.points } : null;
++  return { name: option(item.label || item.id), ...(item.text ? { text: option(item.text) } : {}), ...(table ? { table } : {}), ...(graph ? { graph } : {}) };
++};
++
++const openSort = (question) => {
++  const items = Array.isArray(question.items) ? question.items : [];
++  if (!items.length) return [];
++  const { controlled, categories, minGroups, maxGroups, requireRationale } = openSortSettings(question);
++  // The screen can add a group. Paper has as many as the question's own words list, else the fewest it takes, and says more may be used.
++  const listed = Math.max(minGroups, (question.categories || []).length);
++  const reason = requireRationale ? [{ label: words('Reason'), indent: true }] : [];
++  const groups = controlled
++    ? categories.flatMap(({ label }) => [{ label: words(label) }, ...reason])
++    : Array.from({ length: listed }, (_, index) => index + 1).flatMap((number) => [{ label: words(`Group ${number}, its name`) }, { label: words('Its cards'), indent: true }, ...reason]);
++  const more = !controlled && listed === minGroups && maxGroups > minGroups ? [{ label: words('Use more groups if you need them.'), told: true }] : [];
++  return [{ cards: items.map(sortCard) }, ...groups, ...more];
++};
++
++/* ---- figures to match ---- */
++
++const figureGraph = (graph) => {
++  const view = windowOf(graph, 10);
++  // Equal units may widen the window to the sheet's shape, so its lines run on past the author's edges.
++  const reach = graph.equalUnits === true ? { xMin: view.xMin - (view.xMax - view.xMin), xMax: view.xMax + (view.xMax - view.xMin) } : view;
++  const model = String(graph.model ?? '').trim();
++  const points = Array.isArray(graph.points) ? graph.points : [];
++  const { m, b } = graph.referenceLine || {};
++  const reference = Number.isFinite(Number(m ?? Number.NaN)) && Number.isFinite(Number(b ?? Number.NaN));
++  const pairs = points.map((point) => (Array.isArray(point) ? point : [point.x, point.y]).map(Number));
++  return {
++    ...view,
++    ...(graph.equalUnits === true ? { equalUnits: true, lockViewport: false } : {}),
++    ...(model ? endsOf((x) => evaluateModelAt(model, x) ?? Number.NaN, view) : {}),
++    curves: [
++      ...(model ? [curve((x) => evaluateModelAt(model, x) ?? Number.NaN, reach)] : []),
++      ...(!model && pairs.length > 1 && graph.connect !== false ? [{ points: pairs }] : []),
++      ...(reference ? [curve((x) => Number(m) * x + Number(b), reach, true)] : []),
++    ],
++    points,
++  };
++};
++
++// A figure is named by its place, so the order is the screen's: the answer key names them by it too.
++const figureMatch = (question) => {
++  const stage = (withShuffledSortCards(question).workflow || []).find(({ kind }) => kind === 'figureMatch') || {};
++  const items = matchItems(stage);
++  if (!items.length) return [];
++  const noun = figureNoun(stage);
++  const line = items.map(({ graph }) => graph?.referenceLine).find(Boolean);
++  const categories = matchCategories(stage);
++  return [
++    ...(line ? [{ label: words(`The dashed line on each graph is the reference line${line.label ? `, ${line.label}` : ''}.`), told: true }] : []),
++    { cards: items.map((item, index) => ({
++      name: words(figureLabel(index, noun)),
++      ...(item.graph ? { graph: figureGraph(item.graph) } : {}),
++      ...(item.math ? { math: figureEquationLines(item.math).map(math) } : {}),
++      ...(item.text ? { text: option(item.text) } : {}),
++    })) },
++    ...categories.map(({ label }) => ({ label: words(label) })),
++  ];
++};
++
++/* ---- one choice, about a graph ---- */
++
++const graphChoice = (question) => {
++  const [stage = {}] = question.workflow || [];
++  const authored = Array.isArray(stage.choices) ? stage.choices : [];
++  const choices = stableShuffleChoices(stage.kind === 'classification' ? authored : strengthenTwoChoiceSet(authored), choiceSeed(stage.id, stage.prompt, stage.label));
++  if (!choices.length) return [];
++  const given = stage.previewOnGraph?.graph || stage.previewOnGraph;
++  const view = windowOf(given, 10);
++  const evaluators = given ? previewGivenEvaluators({ graph: given, evaluateModel: evaluateModelAt, evaluateSpec: evaluateStaticGraphFunction }) : [];
++  const graph = given && { ...view, points: given.points || [], curves: evaluators.map((evaluate) => curve(evaluate, view)), ...(evaluators.length ? endsOf(evaluators[0], view) : {}) };
++  return [{ ...(graph ? { graph } : {}), choices: lettered(choices.map((choice) => choice?.label ?? choice)) }];
++};
++
++/* ---- response formats ---- */
++
++const inOrder = (list, ids = []) => ids.map((id) => list.find((entry) => entry.id === id));
++
++const responseFormats = (question) => {
++  const model = readResponseFormatsQuestion(question, { allowKeyless: true });
++  if (model.errors.length) return [];
++  const order = responseFormatsDisplayOrder(model, String(question.questionInstanceId || question.questionId || question.id || question.prompt || ''));
++  if (model.mode === 'multiselect') return [{ label: words(`Select ${countWord(model.selectCount)} answers.`), choices: lettered(inOrder(model.options, order.options).map(({ label }) => label), words), several: true }];
++  if (model.mode === 'matchTable') return [{ grid: { header: words(model.rowHeader), columns: model.columns.map(({ label }) => words(label)), rows: model.rows.map(({ label }) => words(label)) } }];
++  if (model.mode === 'tileBoxes') {
++    return [
++      { label: words(`Write one of these answers in each box. ${model.reuse ? 'Each answer may be used more than once.' : 'Not all answers will be used.'}`), told: true },
++      { tiles: inOrder(model.tiles, order.tiles).map(({ label }) => words(label)) },
++      ...model.lines.map((sentence) => ({ sentence })),
++    ];
++  }
++  const numbers = new Map(model.dropdowns.map(({ id }, index) => [id, index + 1]));
++  const several = numbers.size > 1;
++  return [
++    ...model.lines.map((segments) => ({ sentence: segments.map((segment) => (several && segment.kind === 'blank' ? { ...segment, number: numbers.get(segment.id) } : segment)) })),
++    ...model.dropdowns.map(({ id, options }) => ({ label: words(several ? `Blank ${numbers.get(id)}` : 'Choose one.'), choices: lettered(inOrder(options, order.dropdowns[id]).map(({ label }) => label), words) })),
++  ];
++};
++
++const READERS = { openSortBoard: openSort, figureMatch, graphChoicePreview: graphChoice, responseFormats };
++
++/**
++ * `{ parts }` as assignmentWorksheetParts.js gives them, with these as well:
++ * `cards` to sort, `tiles` to choose from, a `sentence` with boxes, a `grid`
++ * to mark, a `graph` a choice is about. `told` says it asks for nothing.
++ */
++export const printedCards = (question = {}) => {
++  const read = READERS[question?.type || question?.toolId];
++  const parts = typeof read === 'function' ? read(question) : [];
++  return parts.length ? { parts } : {};
++};
+diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
+index 987fda1a8c0e280271078d0544dbcf8d4d94faa5..4a08f890ad9af934397a173871c3aff9139d0567 100644
+--- a/src/platform/resources/assignmentWorksheetPdf.js
++++ b/src/platform/resources/assignmentWorksheetPdf.js
+@@ -14,6 +14,9 @@ const PAGE_PADDING = 50;
+ const CONTENT_WIDTH = PAGE_WIDTH - PAGE_PADDING * 2;
+ const CONTENT_BOTTOM = 995;
+ 
++// The thin line round a box or a cell.
++const LINED = { border: '1px solid #c7cdd4' };
++
+ const el = (tag, styles = {}, text = null) => {
+   const node = document.createElement(tag);
+   Object.assign(node.style, styles);
+@@ -41,7 +44,8 @@ const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
+       // the printable worksheet, teacher copy and answer key, so a student
+       // must never see a slash fraction that the on-screen version stacks.
+       splitProseFractionRuns(segment).forEach((run) => {
+-        if (run.isFraction) appendMath(run.text);
++        // "x¹²/x²": its raised digits are one exponent each, or it prints as x^1^2.
++        if (run.isFraction) appendMath(unicodeSuperscriptsToMathMarkup(run.text, 'latex'));
+         else line.appendChild(document.createTextNode(run.text));
+       });
+       return;
+@@ -72,13 +76,13 @@ const appendPrinted = (parent, { text, format } = {}, style) => {
+   return appendRichText(parent, `$${kind === 'latex' ? markup : convertAsciiMathToLatex(markup)}$`, style);
+ };
+ 
+-const choiceList = (list) => {
++const choiceList = (list, several = false) => {
+   const short = list.every((choice) => String(choice.text).length <= 34);
+   const choices = el('div', { display: 'grid', gap: '7px 16px', marginTop: '9px', gridTemplateColumns: short && list.length > 1 ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)' });
+   list.forEach((choice) => {
+     const row = el('div', { display: 'flex', gap: '8px', alignItems: 'flex-start', fontSize: '14px' });
+     row.appendChild(el('div', {
+-      width: '22px', height: '22px', border: '1.5px solid #5f6368', borderRadius: '50%', display: 'flex', boxSizing: 'border-box',
++      width: '22px', height: '22px', border: '1.5px solid #5f6368', borderRadius: several ? '4px' : '50%', display: 'flex', boxSizing: 'border-box',
+       alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: '800', flex: '0 0 auto',
+     }, choice.label));
+     const body = el('div', { flex: '1 1 auto', minWidth: '0' });
+@@ -89,18 +93,91 @@ const choiceList = (list) => {
+   return choices;
+ };
+ 
++// The things a student sorts, chooses from or fills in (assignmentWorksheetCards.js), empty for a pencil.
++const cardsNode = (cards) => {
++  const pictures = cards.some((card) => card.graph);
++  const across = pictures || cards.some((card) => String(card.text?.text ?? '').length > 60) ? 2 : 3;
++  const grid = el('div', { marginTop: '11px', display: 'grid', gridTemplateColumns: `repeat(${across}, minmax(0, 1fr))`, gap: '8px', alignItems: 'stretch' });
++  grid.dataset.flowLead = '0';
++  cards.forEach((card) => {
++    const node = el('div', { ...LINED, borderRadius: '7px', padding: '7px 9px', minWidth: '0' });
++    appendPrinted(node, card.name, { size: 13, weight: 700 });
++    if (card.text) appendPrinted(node, card.text, { size: 13, weight: 400 });
++    (card.math || []).forEach((line) => appendPrinted(node, line, { size: 14, weight: 400 }));
++    if (card.table) node.appendChild(tableNode([[{ text: 'x' }, ...card.table.x.map((text) => ({ text }))], [{ text: 'y' }, ...card.table.y.map((text) => ({ text }))]]));
++    if (card.graph) node.appendChild(renderWorksheetVisual({ kind: 'graph', compact: true, graph: card.graph }));
++    grid.appendChild(node);
++  });
++  return grid;
++};
++
++const tableNode = (rows, { first = 'auto', head = false } = {}) => {
++  const table = el('table', { borderCollapse: 'collapse', marginTop: '8px', fontSize: '13px' });
++  rows.forEach((row, rowIndex) => {
++    const line = el('tr');
++    row.forEach((cell, index) => {
++      const node = el('td', { ...LINED, padding: '5px 10px', textAlign: index && !cell.wide ? 'center' : 'left', width: index ? 'auto' : first });
++      if (cell.mark) node.appendChild(el('div', { width: '15px', height: '15px', border: '1.5px solid #5f6368', borderRadius: '50%', margin: '2px auto', boxSizing: 'border-box' }));
++      else appendPrinted(node, cell, { size: 13, weight: head && !rowIndex ? 700 : 400 });
++      line.appendChild(node);
++    });
++    table.appendChild(line);
++  });
++  return table;
++};
++
++const gridNode = ({ header, columns, rows }) => {
++  const table = tableNode([[header, ...columns], ...rows.map((row) => [row, ...columns.map(() => ({ mark: true }))])], { first: '52%', head: true });
++  table.style.width = '100%';
++  return table;
++};
++
++const tilesNode = (tiles) => {
++  const row = el('div', { marginTop: '9px', display: 'flex', flexWrap: 'wrap', gap: '8px' });
++  tiles.forEach((tile) => {
++    const node = el('div', { border: '1.5px solid #5f6368', borderRadius: '6px', padding: '5px 13px' });
++    appendPrinted(node, tile, { size: 14, weight: 600 });
++    row.appendChild(node);
++  });
++  return row;
++};
++
++const sentenceNode = (segments) => {
++  const box = () => el('span', { display: 'inline-block', width: '74px', height: '28px', border: '1.5px solid #5f6368', borderRadius: '5px', boxSizing: 'border-box' });
++  const row = el('div', { marginTop: '12px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' });
++  segments.forEach((segment) => {
++    if (segment.kind === 'text') { appendRichText(row, segment.text.trim(), { size: 14, weight: 600 }); return; }
++    if (segment.kind === 'fraction') {
++      const fraction = el('span', { display: 'inline-flex', flexDirection: 'column', gap: '4px' });
++      fraction.append(box(), el('span', { borderTop: '2px solid #202124' }), box());
++      row.appendChild(fraction);
++      return;
++    }
++    if (segment.number) row.appendChild(el('span', { fontSize: '11px', fontWeight: '800', color: '#174ea6' }, `(${segment.number})`));
++    row.appendChild(box());
++  });
++  return row;
++};
++
++const FILLED_IN = [['cards', cardsNode], ['grid', gridNode], ['tiles', tilesNode], ['sentence', sentenceNode]];
++
+ // One part: its letter (none where its author marked the parts), what it asks, and its choices or a line to write on.
+ const partNode = (part) => {
+-  const node = el('div', { marginTop: '11px', display: 'flex', gap: '8px', alignItems: 'baseline' });
++  const [kind, draw] = FILLED_IN.find(([name]) => part[name]) || [];
++  if (kind) return draw(part[kind]);
++  const node = el('div', { marginTop: '11px', display: 'flex', gap: '8px', alignItems: 'baseline', ...(part.indent ? { paddingLeft: '22px' } : {}) });
+   if (part.mark) node.appendChild(el('div', { flex: '0 0 20px', fontSize: '14px', fontWeight: '800', lineHeight: '1.45', color: '#174ea6' }, part.mark));
+   const body = el('div', { flex: '1 1 auto', minWidth: '0' });
+   const ask = el('div', { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '4px 10px' });
+-  const label = el('div', { flex: '0 1 auto', minWidth: '0' });
+-  appendPrinted(label, part.label, { size: 14, weight: 600 });
+-  ask.appendChild(label);
+-  if (!part.choices?.length) ask.appendChild(el('div', { flex: '1 1 200px', height: '26px', borderBottom: '1.5px solid #5f6368' }));
++  if (part.graph) body.appendChild(renderWorksheetVisual({ kind: 'graph', graph: part.graph }));
++  if (part.label) {
++    const label = el('div', { flex: '0 1 auto', minWidth: '0' });
++    appendPrinted(label, part.label, { size: 14, weight: 600 });
++    ask.appendChild(label);
++  }
++  if (!part.choices?.length && !part.told) ask.appendChild(el('div', { flex: '1 1 200px', height: '26px', borderBottom: '1.5px solid #5f6368' }));
+   body.appendChild(ask);
+-  if (part.choices?.length) body.appendChild(choiceList(part.choices));
++  if (part.choices?.length) body.appendChild(choiceList(part.choices, part.several));
+   node.appendChild(body);
+   return node;
+ };
+@@ -124,7 +201,7 @@ const graphWorkspace = () => {
+ 
+ const linedWorkspace = (height = 118) => {
+   const box = el('div', {
+-    height: `${height}px`, marginTop: '12px', border: '1px solid #c7cdd4', borderRadius: '8px',
++    height: `${height}px`, marginTop: '12px', ...LINED, borderRadius: '8px',
+     backgroundImage: 'repeating-linear-gradient(to bottom, transparent 0, transparent 27px, #e2e6ea 28px)',
+     backgroundColor: '#fff',
+   });
+@@ -247,7 +324,8 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+   }
+ 
+   if (parts.length) {
+-    card.appendChild(linedWorkspace(72));
++    // A sort is done on its own lines.
++    if (!parts.some((part) => part.cards)) card.appendChild(linedWorkspace(72));
+   } else if (question.outputMode !== PRINT_OUTPUT_MODES.ANSWER_KEY) {
+     const type = String(question.type || '').toLowerCase();
+     const visualKinds = new Set(visuals.map((visual) => visual?.kind).filter(Boolean));
+diff --git a/src/platform/resources/assignmentWorksheetPdfModel.js b/src/platform/resources/assignmentWorksheetPdfModel.js
+index b72baaabc44653b56256b3ac60baa994fdb1df30..13940ce4bdae34bb917e38291e5c175690471e20 100644
+--- a/src/platform/resources/assignmentWorksheetPdfModel.js
++++ b/src/platform/resources/assignmentWorksheetPdfModel.js
+@@ -482,7 +482,7 @@ export const printableQuestionFromResolved = (question = {}, {
+   ...(includeSolutions ? { solutionLines: solutionLinesFromResolvedQuestion(question) } : {}),
+ });
+ 
+-/** The sheet's model. `partsOf` states a question's parts (assignmentWorksheetParts.js), `workspacesOf` where the student draws (assignmentWorksheetWorkspaces.js). */
++/** The sheet's model. `partsOf` states a question's parts (assignmentWorksheetParts.js, assignmentWorksheetCards.js), `workspacesOf` where the student draws (assignmentWorksheetWorkspaces.js). */
+ export const assignmentWorksheetModel = ({
+   assignment = {},
+   student = {},
+@@ -539,8 +539,10 @@ export const assignmentWorksheetModel = ({
+ 
+ /** The same, for the exports (pdfLoaders.js): the code of the parts and workspaces loads with the sheet, not with the page. */
+ export const buildAssignmentWorksheetModel = async (options = {}) => {
+-  const [{ printedParts }, { printedWorkspaces }] = await Promise.all([import('./assignmentWorksheetParts.js'), import('./assignmentWorksheetWorkspaces.js')]);
+-  return assignmentWorksheetModel({ ...options, partsOf: printedParts, workspacesOf: printedWorkspaces });
++  const [{ printedParts }, { printedCards }, { printedWorkspaces }] = await Promise.all([
++    import('./assignmentWorksheetParts.js'), import('./assignmentWorksheetCards.js'), import('./assignmentWorksheetWorkspaces.js'),
++  ]);
++  return assignmentWorksheetModel({ ...options, partsOf: (...asked) => ({ ...printedParts(...asked), ...printedCards(...asked) }), workspacesOf: printedWorkspaces });
+ };
+ 
+ const filePart = (value, fallback) => {
+diff --git a/src/platform/resources/assignmentWorksheetVisuals.js b/src/platform/resources/assignmentWorksheetVisuals.js
+index b0892fb2fef0ee51993b5d13b11982bf7ee0f5d2..a6304485a5a2d6fc8ca65c0b72e2322eaeb8d31f 100644
+--- a/src/platform/resources/assignmentWorksheetVisuals.js
++++ b/src/platform/resources/assignmentWorksheetVisuals.js
+@@ -582,7 +582,7 @@ const figureVisual = (visual = {}) => {
+ export const renderWorksheetVisual = (visual = {}) => {
+   if (!visual || typeof visual !== 'object') return null;
+   if (visual.kind === 'figure') return figureVisual(visual);
+-  if (visual.kind === 'graph') return graphVisual(visual);
++  if (visual.kind === 'graph') return graphVisual(visual, { compact: visual.compact === true });
+   if (visual.kind === 'blankGraph') return graphVisual(visual, { blank: true });
+   if (visual.kind === 'table') return tableVisual(visual);
+   if (visual.kind === 'numberLine') return numberLineVisual(visual);
+diff --git a/src/tools/openSortBoard/OpenSortBoard.jsx b/src/tools/openSortBoard/OpenSortBoard.jsx
+index ea8703c6136debad6c149efaab86590516496650..7287316b19a4f0a48ef2bc49e2950e17b5f8d875 100644
+--- a/src/tools/openSortBoard/OpenSortBoard.jsx
++++ b/src/tools/openSortBoard/OpenSortBoard.jsx
+@@ -3,7 +3,6 @@ import usePersistentToolState from '../shared/usePersistentToolState.js';
+ import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
+ import ToolShell, { Panel, ResultPill, TaskCard, HintPanel } from '../shared/ToolShell';
+ import CoordinatePlane from '../shared/CoordinatePlane';
+-import { evaluateFunctionSpec } from '../shared/toolMath';
+ import useToolSubmission from '../shared/useToolSubmission';
+ import { gradeToolCheck } from '../shared/sharedToolGrading.js';
+ import useReportToolWork from '../shared/useReportToolWork.js';
+@@ -28,47 +27,13 @@ import {
+   rationaleInputLabel,
+   removeGroupName,
+ } from './openSortBoardA11y.js';
++import { previewLayers } from './sortCardGraph.js';
+ 
+ const button = { minHeight: 42, padding: '9px 13px', borderRadius: 9, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', fontWeight: 800, cursor: 'pointer' };
+ const input = { width: '100%', boxSizing: 'border-box', minHeight: 42, padding: 9, border: '1px solid var(--mm-tint-border)', borderRadius: 8, fontSize: 'calc(15 * var(--mm-px))' };
+ 
+-const functionFor = (spec) => (x) => evaluateFunctionSpec(spec || {}, x);
+ const pointPair = (point) => readGraphPointCoordinates(point) || [Number.NaN, Number.NaN];
+ 
+-// A circle or a sideways parabola is ONE relation, drawn as one curve in one
+-// style. Passed as two functions, the plane drew the upper branch solid blue and
+-// the lower dashed red — two relations, or a part left out — and gave away the
+-// "two outputs" idea the card is sorted on (walkthrough 2026-10-22, DOL #3 PR 12).
+-const SAME_CURVE = { stroke: '#1a73e8', strokeWidth: 3 };
+-const previewLayers = (spec = {}, bounds = {}) => {
+-  const type = spec.type || 'linear';
+-  if (type === 'verticalLine') return { functions: [], verticalLines: [Number(spec.x ?? spec.verticalX ?? 0)] };
+-  if (type === 'circle') {
+-    const h = Number(spec.h ?? 0);
+-    const k = Number(spec.k ?? 0);
+-    const radius = Math.max(0.1, Number(spec.radius ?? spec.r ?? 3));
+-    const points = Array.from({ length: 121 }, (_, index) => {
+-      const angle = (index / 120) * 2 * Math.PI;
+-      return [h + radius * Math.cos(angle), k + radius * Math.sin(angle)];
+-    });
+-    return { functions: [], verticalLines: [], polylines: [{ points, ...SAME_CURVE }] };
+-  }
+-  if (type === 'sidewaysParabola') {
+-    const a = Number(spec.a ?? 1);
+-    const h = Number(spec.h ?? 0);
+-    const k = Number(spec.k ?? 0);
+-    // x = a(y − k)² + h, traced along y across the visible window.
+-    const yMin = Number(bounds.yMin ?? -6);
+-    const yMax = Number(bounds.yMax ?? 6);
+-    const points = Array.from({ length: 121 }, (_, index) => {
+-      const y = yMin + ((yMax - yMin) * index) / 120;
+-      return [a * (y - k) ** 2 + h, y];
+-    });
+-    return { functions: [], verticalLines: [], polylines: [{ points, ...SAME_CURVE }] };
+-  }
+-  return { functions: [functionFor(spec)], verticalLines: [] };
+-};
+-
+ // A table of values, drawn with spans in a grid rather than a <table>: the
+ // card holding it is a button in an open sort, where only phrasing content is
+ // valid. It reads in order as "x, −2, 0, 3; y, 5, 1, 4".
+diff --git a/src/tools/openSortBoard/sortCardGraph.js b/src/tools/openSortBoard/sortCardGraph.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..987dfb354040f0ec0be58ff606d1b7996adb57e9
+--- /dev/null
++++ b/src/tools/openSortBoard/sortCardGraph.js
+@@ -0,0 +1,40 @@
++/*
++ * THE GRAPH ON A SORT CARD, as the lines a plane draws. The board and the
++ * printed worksheet (assignmentWorksheetCards.js) both draw from here.
++ */
++import { evaluateFunctionSpec } from '../shared/toolMath.js';
++const functionFor = (spec) => (x) => evaluateFunctionSpec(spec || {}, x);
++
++// A circle or a sideways parabola is ONE relation, drawn as one curve in one
++// style. Passed as two functions, the plane drew the upper branch solid blue and
++// the lower dashed red — two relations, or a part left out — and gave away the
++// "two outputs" idea the card is sorted on (walkthrough 2026-10-22, DOL #3 PR 12).
++const SAME_CURVE = { stroke: '#1a73e8', strokeWidth: 3 };
++export const previewLayers = (spec = {}, bounds = {}) => {
++  const type = spec.type || 'linear';
++  if (type === 'verticalLine') return { functions: [], verticalLines: [Number(spec.x ?? spec.verticalX ?? 0)] };
++  if (type === 'circle') {
++    const h = Number(spec.h ?? 0);
++    const k = Number(spec.k ?? 0);
++    const radius = Math.max(0.1, Number(spec.radius ?? spec.r ?? 3));
++    const points = Array.from({ length: 121 }, (_, index) => {
++      const angle = (index / 120) * 2 * Math.PI;
++      return [h + radius * Math.cos(angle), k + radius * Math.sin(angle)];
++    });
++    return { functions: [], verticalLines: [], polylines: [{ points, ...SAME_CURVE }] };
++  }
++  if (type === 'sidewaysParabola') {
++    const a = Number(spec.a ?? 1);
++    const h = Number(spec.h ?? 0);
++    const k = Number(spec.k ?? 0);
++    // x = a(y − k)² + h, traced along y across the visible window.
++    const yMin = Number(bounds.yMin ?? -6);
++    const yMax = Number(bounds.yMax ?? 6);
++    const points = Array.from({ length: 121 }, (_, index) => {
++      const y = yMin + ((yMax - yMin) * index) / 120;
++      return [a * (y - k) ** 2 + h, y];
++    });
++    return { functions: [], verticalLines: [], polylines: [{ points, ...SAME_CURVE }] };
++  }
++  return { functions: [functionFor(spec)], verticalLines: [] };
++};
+diff --git a/tests/platform/openSortStudentClarity.test.mjs b/tests/platform/openSortStudentClarity.test.mjs
+index 031de0a0398fe07a4d4f8cc3f3e9ae4dceb18f88..d3c35de553c94c2bb1d098f5d06e62c0c0c17831 100644
+--- a/tests/platform/openSortStudentClarity.test.mjs
++++ b/tests/platform/openSortStudentClarity.test.mjs
+@@ -35,7 +35,11 @@ test('"Multiple valid sorts" only where the item accepts more than one', () => {
+ });
+ 
+ test('a circle and a sideways parabola are each one curve in one style', () => {
+-  const layers = region(board, 'const previewLayers = (', '\n};', 'the preview layers');
++  // The board and the printed worksheet draw a card's graph from one file.
++  assert.match(board, /^import \{ previewLayers \} from '\.\/sortCardGraph\.js';$/m);
++  assert.match(board, /const layers = previewLayers\(item\.graphSpec, bounds\);/);
++  const cardGraph = executableSource(readFileSync(new URL('../../src/tools/openSortBoard/sortCardGraph.js', import.meta.url), 'utf8'));
++  const layers = region(cardGraph, 'const previewLayers = (', '\n};', 'the preview layers');
+   const circle = region(layers, "if (type === 'circle') {", '\n  }', 'the circle');
+   assert.match(circle, /return \{ functions: \[\], verticalLines: \[\], polylines: \[\{ points, \.\.\.SAME_CURVE \}\] \};/);
+   assert.doesNotMatch(circle, /branch\(-1\)/);
+diff --git a/tests/platform/worksheetDrawsEveryPart.test.mjs b/tests/platform/worksheetDrawsEveryPart.test.mjs
+index 1f9d064b986a4fc33db7943e8e37cf2dcff1cd58..610b43c31d59c1b6671c8842d8d70563aaae492d 100644
+--- a/tests/platform/worksheetDrawsEveryPart.test.mjs
++++ b/tests/platform/worksheetDrawsEveryPart.test.mjs
+@@ -14,8 +14,8 @@ import { buildAssignmentWorksheetModel, PRINT_OUTPUT_MODES } from '../../src/pla
+ import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
+ import { openPrinter } from './helpers/printedPages.mjs';
+ 
+-const inParts = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url)))
+-  .filter(({ question, where }) => question.type === 'multiAnswer' && where.endsWith('viewer-one'));
++const everyQuestion = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url))).filter(({ where }) => where.endsWith('viewer-one'));
++const inParts = everyQuestion.filter(({ question }) => question.type === 'multiAnswer');
+ let printer;
+ before(async () => { printer = await openPrinter(); });
+ after(async () => { await printer?.close(); });
+@@ -61,3 +61,26 @@ test('the answer key draws the answers and no part to fill in', async () => {
+   assert.ok(texts.includes('Answer'));
+   assert.equal(nodes.filter(({ style }) => style?.borderBottom === '1.5px solid #5f6368').length, 0);
+ });
++
++test('what a student sorts, matches, chooses from and fills in is drawn, every piece of it', async () => {
++  const kinds = { cards: 0, tiles: 0, grid: 0, sentence: 0, graphs: 0 };
++  const moved = everyQuestion.filter(({ question }) => ['openSortBoard', 'figureMatch', 'graphChoicePreview', 'responseFormats'].includes(question.type));
++  assert.ok(moved.length >= 91, `${moved.length} questions`);
++  const model = await modelOf(moved, PRINT_OUTPUT_MODES.STUDENT);
++  for (const question of model.sections[0].questions) {
++    const { texts, nodes } = await printer.print({ ...model, sections: [{ label: 'Practice', questions: [question] }] });
++    const page = plain(texts.join(''));
++    const { where } = moved[question.sourceIndex];
++    const drawn = (each) => { if (each && asWritten(each)) assert.ok(page.includes(plain(each.text)), `${where}: ${each.text}`); };
++    const plots = question.parts.flatMap((part) => [part.graph, ...(part.cards ?? []).map(({ graph }) => graph)]).filter(Boolean).length;
++    assert.ok(nodes.filter(({ localName }) => localName === 'svg').length >= plots, `${where}: ${plots} graphs`);
++    kinds.graphs += plots;
++    question.parts.forEach((part) => {
++      [part.label, ...(part.choices ?? []), ...(part.tiles ?? []), ...(part.cards ?? []).flatMap(({ name, text }) => [name, text])].forEach(drawn);
++      if (part.grid) [part.grid.header, ...part.grid.columns, ...part.grid.rows].forEach(drawn);
++      if (part.sentence) part.sentence.filter(({ kind }) => kind === 'text').forEach(({ text }) => drawn({ text }));
++      ['cards', 'tiles', 'grid', 'sentence'].forEach((kind) => { if (part[kind]) kinds[kind] += 1; });
++    });
++  }
++  Object.entries(kinds).forEach(([kind, count]) => assert.ok(count > 0, `${kind}: ${JSON.stringify(kinds)}`));
++});
+diff --git a/tests/platform/worksheetPrintsCards.test.mjs b/tests/platform/worksheetPrintsCards.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6e328009ac18de7ded44759ab0bcd25708ce8ec3
+--- /dev/null
++++ b/tests/platform/worksheetPrintsCards.test.mjs
+@@ -0,0 +1,186 @@
++/*
++ * CARDS TO SORT, TILES, DROP-DOWNS AND TABLES ARE ON THE PAPER.
++ *
++ * Over every question of every lesson in teacher-import-jsons/: what the
++ * student moves on screen is on the student sheet, every one of them, in the
++ * screen's order, with a place to put it. That none of it depends on the key is
++ * held by worksheetPrintsNoAnswer.test.mjs.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++import { printedCards } from '../../src/platform/resources/assignmentWorksheetCards.js';
++import { buildAssignmentWorksheetModel } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
++import { answerKeyLines } from '../../src/platform/resources/assignmentAnswerKeyLines.js';
++import { withShuffledSortCards } from '../../src/platform/workflow/sortCardOrder.js';
++import { choiceSeed, stableShuffleChoices, strengthenTwoChoiceSet } from '../../src/platform/interaction/choiceOptions.js';
++import { unicodeSuperscriptsToMathMarkup } from '../../src/mathDisplayFormat.js';
++import { readResponseFormatsQuestion, responseFormatsDisplayOrder } from '../../functions/shared/toolMath/responseFormats/responseFormatsModel.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
++
++const everyQuestion = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url)));
++const ofKind = (type) => everyQuestion.filter(({ question }) => question.type === type);
++const sourceOf = (file) => executableSource(readFileSync(new URL(`../../src/${file}`, import.meta.url), 'utf8'));
++const partsOf = (question) => printedCards(question).parts;
++const cardsOf = (question) => partsOf(question).find((part) => part.cards).cards;
++const labelsOf = (question) => partsOf(question).filter((part) => part.label).map((part) => part.label.text);
++const drawn = (graph) => (graph.points?.length || 0) + (graph.verticalLines?.length || 0) + (graph.curves || []).filter(({ points }) => points.filter(([, y]) => y >= graph.yMin && y <= graph.yMax).length > 1).length > 0;
++
++test('a sort board prints every card as its author wrote it, and a place for each group', () => {
++  const boards = ofKind('openSortBoard');
++  assert.ok(boards.length >= 2 * 32, `${boards.length} boards`);
++  boards.forEach(({ question, where }) => {
++    const cards = cardsOf(question);
++    assert.deepEqual(cards.map((card) => card.name.text), question.items.map((item) => String(item.label || item.id)), where);
++    question.items.forEach((item, index) => {
++      assert.equal(cards[index].text?.text, item.text, where);
++      if (item.table) assert.deepEqual(cards[index].table.y.map((value) => value.replace('−', '-')), item.table.y.map((value) => String(value).replace('−', '-')), where);
++      else if (item.graphSpec || item.points) assert.ok(drawn(cards[index].graph), `${where}: ${item.id} is a graph`);
++      else assert.ok(item.text || !/^Card/.test(cards[index].name.text), `${where}: ${item.id} shows nothing`);
++    });
++    const places = labelsOf(question);
++    if (question.mode === 'controlled') question.categories.forEach(({ label }) => assert.ok(places.includes(label), `${where}: ${label}`));
++    else assert.equal(places.filter((label) => /^Group \d/.test(label)).length, Math.max(question.minGroups || 2, (question.categories || []).length), where);
++    if (/reason|explain/i.test(question.prompt)) assert.ok(places.includes('Reason'), where);
++  });
++});
++
++test('a circle on a card is drawn round, and a table that is no table is not drawn', () => {
++  const [round, line] = cardsOf({ type: 'openSortBoard', items: [
++    { id: 'a', label: 'Card A', graphSpec: { type: 'circle', radius: 4 }, graph: { xMin: -6, xMax: 6, yMin: -6, yMax: 6 } },
++    { id: 'b', label: 'Card B', graphSpec: { type: 'verticalLine', x: 2 } },
++  ] });
++  assert.equal(round.graph.equalUnits, true);
++  round.graph.curves[0].points.forEach(([x, y]) => assert.ok(Math.abs(Math.hypot(x, y) - 4) < 1e-9));
++  assert.deepEqual(line.graph.verticalLines, [{ x: 2 }]);
++});
++
++test('figures to match print every figure, named by its place, and every category', () => {
++  const asked = ofKind('figureMatch');
++  assert.ok(asked.length >= 2 * 20, `${asked.length} questions`);
++  asked.forEach(({ question, where }) => {
++    // The question as QuestionEngine.jsx prepares it for the screen (the next test holds that it does).
++    const [stage] = withShuffledSortCards(question).workflow;
++    const cards = cardsOf(question);
++    assert.equal(cards.length, stage.items.length, where);
++    stage.items.forEach((item, index) => {
++      const card = cards[index];
++      // The author's own name for a figure can say its category, so the screen never shows it.
++      assert.match(card.name.text, new RegExp(`^(Figure|Card) ${index + 1}$`), where);
++      if (item.graph) assert.ok(drawn(card.graph), `${where}: ${card.name.text}`);
++      if (item.math) assert.equal(card.math.map(({ text }) => text).join(' ').replace(/\s/g, ''), item.math.replace(/\s/g, ''), where);
++      assert.equal(card.text?.text, item.text, where);
++      assert.ok(card.graph || card.math || card.text, where);
++      if (item.graph?.referenceLine) assert.equal(card.graph.curves.filter(({ dashed }) => dashed).length, 1, `${where}: the reference line`);
++    });
++    stage.categories.forEach(({ label }) => assert.ok(labelsOf(question).includes(label), `${where}: ${label}`));
++  });
++});
++
++test('the paper, the screen and the answer key mean the same figure by "Figure 2"', () => {
++  assert.match(sourceOf('QuestionEngine.jsx'), /\(\) => withShuffledSortCards\(normalizeContextualQuestion\(generateQuestion\(/);
++  let moved = 0;
++  ofKind('figureMatch').forEach(({ question, where }) => {
++    const [stage] = question.workflow;
++    const { match } = question.grading[stage.id];
++    const cards = cardsOf(question);
++    // What a printed card shows, looked up among the author's items.
++    const itemOf = (card) => stage.items.filter((item) => (item.math ? card.math?.map(({ text }) => text).join('').replace(/\s/g, '') === item.math.replace(/\s/g, '') : item.text ? card.text?.text === item.text
++      : card.graph && JSON.stringify(printedCards({ type: 'figureMatch', workflow: [{ kind: 'figureMatch', items: [item] }] }).parts.find((part) => part.cards).cards[0].graph) === JSON.stringify(card.graph)));
++    const placed = new Map(answerKeyLines(question).flatMap((line) => {
++      const category = stage.categories.find(({ label }) => line.startsWith(`${label}: `));
++      // "Neither: cards 2 (y = −2x + 1), 4, 5 (x − 2y = 6)": the numbers, without what is in the brackets.
++      let words = line.slice(category.label.length + 2);
++      for (let before = ''; before !== words;) { before = words; words = words.replace(/\([^()]*\)/g, ''); }
++      return (words.match(/\d+/g) || []).map((number) => [Number(number), category.id]);
++    }));
++    assert.equal(placed.size, cards.length, `${where}: the key places every figure`);
++    cards.forEach((card, index) => {
++      assert.ok(itemOf(card).some((item) => match[item.id] === placed.get(index + 1)), `${where}: ${card.name.text}`);
++      if (!itemOf(card).includes(stage.items[index])) moved += 1;
++    });
++  });
++  assert.ok(moved > 100, `${moved} figures stand elsewhere than their author wrote them`);
++});
++
++test('a choice about a graph prints the graph and its choices in the screen\'s order', () => {
++  // The screen's own lines (WorkflowRunner.jsx), so a change to them shows here.
++  assert.match(sourceOf('platform/workflow/WorkflowRunner.jsx'), /const choices = stableShuffleChoices\(\s*closedSet \? authored : strengthenTwoChoiceSet\(authored\),\s*choiceSeed\(stage\.id, stage\.prompt, stage\.label\),\s*\);/);
++  const asked = ofKind('graphChoicePreview');
++  assert.ok(asked.length >= 2 * 7, `${asked.length} questions`);
++  asked.forEach(({ question, where }) => {
++    const [stage] = question.workflow;
++    const [{ graph, choices }] = partsOf(question);
++    assert.ok(drawn(graph), where);
++    assert.deepEqual(choices.map(({ text }) => text), stableShuffleChoices(strengthenTwoChoiceSet(stage.choices), choiceSeed(stage.id, stage.prompt, stage.label)).map(({ label }) => label), where);
++  });
++});
++
++test('response formats print every option, tile, box, drop-down and row, in the screen\'s order', () => {
++  assert.match(sourceOf('tools/responseFormats/ResponseFormats.jsx'), /const seed = String\(questionData\?\.questionInstanceId \|\| questionData\?\.questionId \|\| questionData\?\.id \|\| questionData\?\.prompt \|\| ''\);\s*return useMemo\(\(\) => responseFormatsDisplayOrder\(model, seed\)/);
++  const asked = ofKind('responseFormats');
++  assert.ok(asked.length >= 2 * 32, `${asked.length} questions`);
++  const modes = new Set();
++  asked.forEach(({ question, where }) => {
++    const model = readResponseFormatsQuestion(question, { allowKeyless: true });
++    const order = responseFormatsDisplayOrder(model, question.questionInstanceId || question.questionId);
++    const labels = (list, ids) => ids.map((id) => list.find((entry) => entry.id === id).label);
++    const parts = partsOf(question);
++    modes.add(model.mode);
++    if (model.mode === 'multiselect') {
++      assert.deepEqual(parts[0].choices.map(({ text }) => text), labels(model.options, order.options), where);
++      assert.equal(parts[0].several, true, where);
++    } else if (model.mode === 'matchTable') {
++      assert.deepEqual(parts[0].grid.rows.map(({ text }) => text), model.rows.map(({ label }) => label), where);
++      assert.deepEqual(parts[0].grid.columns.map(({ text }) => text), model.columns.map(({ label }) => label), where);
++    } else {
++      const boxes = parts.filter((part) => part.sentence).flatMap((part) => part.sentence).flatMap((segment) => (segment.kind === 'fraction' ? [segment.numerator, segment.denominator] : segment.kind === 'blank' ? [segment.id] : []));
++      assert.deepEqual([...boxes].sort(), (model.boxes || model.dropdowns).map(({ id }) => id).sort(), `${where}: a box each`);
++      if (model.mode === 'tileBoxes') assert.deepEqual(parts.find((part) => part.tiles).tiles.map(({ text }) => text), labels(model.tiles, order.tiles), where);
++      else assert.deepEqual(parts.filter((part) => part.choices).map(({ choices }) => choices.map(({ text }) => text)), model.dropdowns.map(({ id, options }) => labels(options, order.dropdowns[id])), where);
++    }
++  });
++  assert.equal(modes.size, 4);
++});
++
++test('the exports carry them, and the drawing code draws each kind', async () => {
++  const { question } = ofKind('openSortBoard')[0];
++  const model = await buildAssignmentWorksheetModel({ entries: [{ question }] });
++  assert.equal(model.sections[0].questions[0].parts[0].cards.length, question.items.length);
++  const drawing = sourceOf('platform/resources/assignmentWorksheetPdf.js');
++  assert.match(drawing, /const FILLED_IN = \[\['cards', cardsNode\], \['grid', gridNode\], \['tiles', tilesNode\], \['sentence', sentenceNode\]\];/);
++  assert.match(drawing, /if \(kind\) return draw\(part\[kind\]\);/);
++});
++
++test('a fraction with raised numbers in plain words is set as powers', () => {
++  // "n²/n¹⁰" printed as n² over n^1^0 on the teacher copy and the answer key, and would on a card.
++  assert.equal(unicodeSuperscriptsToMathMarkup('\\frac{x¹²}{x⁻²}', 'latex'), '\\frac{x^{12}}{x^{-2}}');
++  assert.match(sourceOf('platform/resources/assignmentWorksheetPdf.js'), /if \(run\.isFraction\) appendMath\(unicodeSuperscriptsToMathMarkup\(run\.text, 'latex'\)\);/);
++});
++
++test('a figure to match and the graph of a choice have the screen\'s arrowheads, and a sort card none, as on screen', () => {
++  const seen = { figureMatch: 0, graphChoicePreview: 0 };
++  [...ofKind('figureMatch'), ...ofKind('graphChoicePreview')].forEach(({ question, where }) => {
++    const { parts = [] } = printedCards(question);
++    const graphs = parts.flatMap((part) => [part.graph, ...(part.cards ?? []).map(({ graph }) => graph)]).filter(Boolean);
++    graphs.forEach((graph) => {
++      // A curve by a rule goes on; one drawn through its author's points stops at them.
++      const [first] = graph.curves;
++      const goesOn = first && !first.dashed && first.points.length > 200;
++      if (!goesOn) { assert.equal(graph.ends, undefined, where); return; }
++      const arrows = graph.ends.filter(({ marker }) => marker === 'arrow');
++      assert.ok(arrows.length >= 1 && arrows.length <= 2, `${where}: ${arrows.length} arrowheads`);
++      arrows.forEach(({ point: [x, y], vector }) => {
++        assert.ok(x >= graph.xMin && x <= graph.xMax && y >= graph.yMin && y <= graph.yMax, where);
++        assert.ok(vector.some((step) => step !== 0), where);
++      });
++      seen[question.type] += 1;
++    });
++  });
++  assert.ok(seen.graphChoicePreview >= 6, JSON.stringify(seen));
++  ofKind('openSortBoard').forEach(({ question, where }) => printedCards(question).parts.flatMap(({ cards = [] }) => cards).forEach(({ graph }) => assert.equal(graph?.ends, undefined, where)));
++  // By the function the screens themselves call for these two.
++  for (const file of ['platform/workflow/FigureMatchStage.jsx', 'platform/workflow/WorkflowRunner.jsx']) assert.match(readFileSync(new URL(`../../src/${file}`, import.meta.url), 'utf8'), /workflowEndpointMarkers\(\{ evaluate: functions\[0\], viewWindow \}\)/);
++});
+diff --git a/tests/platform/worksheetPrintsNoAnswer.test.mjs b/tests/platform/worksheetPrintsNoAnswer.test.mjs
+index bd27310b0e82b9957e8bbb97ccd25a34c51497a7..d8e9cd53f1b94b59457a1a45333539d150349895 100644
+--- a/tests/platform/worksheetPrintsNoAnswer.test.mjs
++++ b/tests/platform/worksheetPrintsNoAnswer.test.mjs
+@@ -19,6 +19,8 @@ import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
+ import { teacherWorksheetEntries } from '../../src/platform/resources/teacherAssignmentWorksheetExport.js';
+ import { assignmentWorksheetModel, printableQuestionFromResolved } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
+ import { printedParts } from '../../src/platform/resources/assignmentWorksheetParts.js';
++import { printedCards } from '../../src/platform/resources/assignmentWorksheetCards.js';
++import { withShuffledSortCards } from '../../src/platform/workflow/sortCardOrder.js';
+ import { printedWorkspaces } from '../../src/platform/resources/assignmentWorksheetWorkspaces.js';
+ import { executableSource } from './helpers/sourceContract.mjs';
+ import { auditWorksheetPrintQuestion } from '../../src/platform/preflight/worksheetPrintPreflight.js';
+@@ -60,16 +62,25 @@ test('every built-in lesson is read', () => {
+   assert.ok(everyQuestion.length >= 2 * 1729, `${everyQuestion.length} questions`);
+ });
+ 
++// The screen settles the order of a sort's cards before anything is drawn. It
++// keeps the written order where any of the question's words, its worked
++// solution's too, name a card by number, so the order is settled first here.
++const asOnScreen = (question) => {
++  const { workflow, ...rest } = withShuffledSortCards(question);
++  return workflow ? { ...rest, workflow: workflow.map((stage) => ({ ...stage, cardOrder: 'shuffled' })) } : question;
++};
++
+ test('a student sheet is the same with the whole key taken out of the question', () => {
+   const leaks = [];
+   const noKey = [];
+-  everyQuestion.forEach(({ question, where }) => {
++  everyQuestion.forEach(({ question: written, where }) => {
++    const question = asOnScreen(written);
+     const removed = [];
+     const blind = withoutKey(question, removed);
+     if (!removed.length && !KEY_IS_WORKED_OUT.has(question.type)) noKey.push(where);
+     try {
+       // A transformation question's screen draws its function or target, so the sheet does (worksheetGivesRoomToDraw.test.mjs holds which).
+-      const whole = { partsOf: printedParts, ...(question.type === 'transformationsLab' ? {} : { workspacesOf: printedWorkspaces }) };
++      const whole = { partsOf: (asked) => ({ ...printedParts(asked), ...printedCards(asked) }), ...(question.type === 'transformationsLab' ? {} : { workspacesOf: printedWorkspaces }) };
+       assert.deepEqual(printableQuestionFromResolved(question, whole), printableQuestionFromResolved(blind, whole));
+     } catch {
+       leaks.push(where);

@@ -1,0 +1,516 @@
+From bb47878cab62a6f5681f39e32eefe176e0db4272 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:25:20 +0000
+Subject: [PATCH 13/29] A question's parts stay with the graph they ask about
+
+The graph stands beside its parts and comes again on every page they reach,
+and a question that goes on to another page says how it begins.
+
+Owner's yes: O61.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
+---
+ .../switch-ledger/notes/worksheet-whole.md    |   7 +
+ .../resources/assignmentWorksheetPdf.js.json  |  12 ++
+ .../assignmentWorksheetVisuals.js.json        |   2 +
+ .../resources/worksheetPageFlow.js.json       |   5 +-
+ .../resources/assignmentWorksheetPdf.js       |  84 +++++++--
+ .../resources/assignmentWorksheetVisuals.js   |   5 +-
+ src/platform/resources/worksheetPageFlow.js   |  40 ++--
+ tests/platform/worksheetPagesAsRead.test.mjs  | 171 ++++++++++++++++++
+ 8 files changed, 298 insertions(+), 28 deletions(-)
+ create mode 100644 tests/platform/worksheetPagesAsRead.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
+index 77239c5462d18e155ee1e68bf2f092bf7f9a52ac..c494d5a7de448277d4df78155759e9d6259a45cf 100644
+--- a/docs/plans/switch-ledger/notes/worksheet-whole.md
++++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
+@@ -58,3 +58,10 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
+ - Box (d), `assignmentWorksheetPdf.js`: a fraction in plain words with an exponent of two characters or more ("n²/n¹⁰", "1/x⁻⁴") printed as n^2 over n^1^0, on the teacher copy and the answer key. It is set as powers.
+ - Box (c), `OpenSortBoard.jsx` and `sortCardGraph.js` (new): the lines a sort card's graph is drawn from move to a file of their own, word for word, so the board and the sheet draw from one place. The board is the same.
+ - Held by `tests/platform/worksheetPrintsCards.test.mjs`, and that the paper, the screen and the answer key mean the same figure by "Figure 2". One test of `openSortStudentClarity.test.mjs` read those lines in the board's file; it reads them where they are now, says the same of them, and holds that the board uses them.
++
++**Patch 7G, a question's parts stay with their graph** (on top of patch 7, before patch 8). Every hunk is box (d) and **waits for the owner's yes**.
++
++- `assignmentWorksheetPdf.js` and `worksheetPageFlow.js`: a graph stands beside the parts asked about it, and any piece of the question on another page has it again; so has a small table, a matrix or one row of graphs. Never a table or plane the student fills in. On a teacher's copy the answer stays with the graph too.
++- `assignmentWorksheetPdf.js`: a question that goes on to another page says there how it begins, so nothing stands without its question.
++- `assignmentWorksheetVisuals.js`: three, five or six small graphs stand three to a row.
++- Held by `tests/platform/worksheetPagesAsRead.test.mjs` (new), which lays out all 171 sheets of the built-in lessons and reads their pages.
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+index a6f0a97b1512d944460b61387dd9d7e938c61bba..366e80361e46de9a35596830c69d6611a5d64ad6 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+@@ -1,9 +1,16 @@
+ [
++{"key":"01a009664ed95347","at":"+229,18","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
++{"key":"058eb507c981cc1e","at":"+257,38","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"176ae6a137fec7d1","at":"+94","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
++{"key":"1d4258ec21df79e1","at":"+340,8","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
++{"key":"1d6f27214114be29","at":"+363,0","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
++{"key":"1fa4bf94a8872b58","at":"+362","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"205c6ed78f7ce9f4","at":"+310","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
++{"key":"208b3f1488156764","at":"+99","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"2612486154e1f6cd","at":"+100","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"26dc61ce23d43fe2","at":"+63,44","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"2cb2872953276883","at":"+180","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
++{"key":"31c0b2c7dde1e65d","at":"+378","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"3d34a430c7cb6e7a","at":"+182","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"3d9d2b520d176855","at":"+47,2","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"3f4d5e5574228de4","at":"+240,3","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+@@ -13,17 +20,22 @@
+ {"key":"46938551e2d25356","at":"+266,9","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"4e47c9d4cef9185f","at":"+88,2","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"4ec93426524cfcbf","at":"+204","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
++{"key":"658c6c2e4961bf2b","at":"+373","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"751a7dcc49cd8f5f","at":"+172","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"7606605daa99b9f1","at":"+68,2","box":"d","what":"Worksheet lane, patch 4E: an exponent to find, x^?, is raised on the sheet. A fix: no switch; the owner's yes. Test: tests/platform/worksheetOnWhitePaper.test.mjs."},
++{"key":"78af77e007c33e9e","at":"+388","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
++{"key":"78e41b16d99b0e2b","at":"+383","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"7a1cddc36ecd62e1","at":"+166,3","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"7c45fa6cf6cb15fb","at":"+133","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"7debe7d45d50d251","at":"+144","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
++{"key":"868415eba2a287c0","at":"+368","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"93da4d3f8e75b8be","at":"+103,16","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"9584150c1a16dccf","at":"+210,10","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"af7d62ed935dcbfd","at":"+9","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"b00f73f697917137","at":"+17,3","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"b4f1298992762f2b","at":"+327,2","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"bccf6369f18618bb","at":"+2","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
++{"key":"d1ee7b511700b2c9","at":"+8","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"d9fae6b329e7a42c","at":"+328,2","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"df7dd9c337adb1cf","at":"+276,3","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"e3db24b1d9435ffd","at":"+172,7","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+index 6aed0b097878b30dc9e07f9b31468cfcede6d7d7..a0922243cce7a99aabdc5ba03b7031f7da6ec2d3 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+@@ -12,6 +12,7 @@
+ {"key":"5fcfb9699981d97f","at":"+251,9","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"8c5f0fc2ff864baf","at":"+216,9","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"9f5b55168833c89c","at":"+287,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"a3d4348cf9bb0125","at":"+553,3","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"b3ad626ce62eb1c3","at":"+93,5","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"b3c0c83c136b5cc3","at":"+585","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"b68eb274fde3ea5a","at":"+102,12","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+@@ -22,5 +23,6 @@
+ {"key":"dc991c32097ce1ab","at":"+116","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"f55da9ca5caf1606","at":"+177","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"f607565afb6622e1","at":"+9,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"f6f8f8a172ea0e0c","at":"+560","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"ff11ce4147c213f1","at":"+217,14","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/worksheetPageFlow.js.json b/docs/plans/switch-ledger/src/platform/resources/worksheetPageFlow.js.json
+index 1d50cc09d8e41390ea93fa719dec0afd24afa6dc..4d020e248e3d48ddf72dff806f16a533af7c2239 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/worksheetPageFlow.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/worksheetPageFlow.js.json
+@@ -1,4 +1,7 @@
+ [
+ {"key":"0478cd101ade50ea","at":"+96,18","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+-{"key":"5a48a8e2dc9df147","at":"+1,95 (added)","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."}
++{"key":"476dda2b7cd4d8eb","at":"+44,9","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
++{"key":"5a48a8e2dc9df147","at":"+1,95 (added)","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
++{"key":"8e955a6b576b4fa0","at":"+54","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
++{"key":"e6d601fe54095a36","at":"+26,16","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."}
+ ]
+diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
+index 4a08f890ad9af934397a173871c3aff9139d0567..922e26bcc64d0c3e008e1fe6592483fdec6b60ef 100644
+--- a/src/platform/resources/assignmentWorksheetPdf.js
++++ b/src/platform/resources/assignmentWorksheetPdf.js
+@@ -5,7 +5,7 @@ import { isMathSegment, splitMathSegments, normalizePlainMathTypography, splitPr
+ import { braceScriptGroups, latexEllipsis, latexFunctionNames, resolveMathDisplayFormat, unicodeSubscriptsToMathMarkup, unicodeSuperscriptsToMathMarkup } from '../../mathDisplayFormat.js';
+ import { stackDivisions } from '../../../functions/shared/stackDivisions.mjs';
+ import { PRINT_OUTPUT_MODES, worksheetFileName } from './assignmentWorksheetPdfModel.js';
+-import { renderWorksheetVisual } from './assignmentWorksheetVisuals.js';
++import { graphsAcross, renderWorksheetVisual } from './assignmentWorksheetVisuals.js';
+ import { flowQuestionsOntoPages, fontsArrived } from './worksheetPageFlow.js';
+ 
+ const PAGE_WIDTH = 816;
+@@ -96,7 +96,7 @@ const choiceList = (list, several = false) => {
+ // The things a student sorts, chooses from or fills in (assignmentWorksheetCards.js), empty for a pencil.
+ const cardsNode = (cards) => {
+   const pictures = cards.some((card) => card.graph);
+-  const across = pictures || cards.some((card) => String(card.text?.text ?? '').length > 60) ? 2 : 3;
++  const across = cards.every((card) => card.graph) ? graphsAcross(cards.length) : pictures || cards.some((card) => String(card.text?.text ?? '').length > 60) ? 2 : 3;
+   const grid = el('div', { marginTop: '11px', display: 'grid', gridTemplateColumns: `repeat(${across}, minmax(0, 1fr))`, gap: '8px', alignItems: 'stretch' });
+   grid.dataset.flowLead = '0';
+   cards.forEach((card) => {
+@@ -226,7 +226,24 @@ const cardShell = (question, title = 'Question') => {
+   return card;
+ };
+ 
+-const continuedCard = (question) => cardShell(question, 'Question · continued');
++// How the question begins, over each piece of it on a further page: whole words, whole formulas.
++const REMINDER = 90;
++const reminderOf = (prompt) => {
++  let words = '';
++  for (const segment of splitMathSegments(String(prompt ?? '').replace(/\s+/g, ' ').trim())) {
++    for (const piece of isMathSegment(segment) ? [segment] : segment.split(/(?<=\s)/)) {
++      if (words && words.length + piece.length > REMINDER) return `${words.trim()} …`;
++      words += piece;
++    }
++  }
++  return words;
++};
++const continuedCard = (question) => {
++  const card = cardShell(question, 'Question · continued');
++  const reminder = reminderOf(question.prompt);
++  if (reminder) Object.assign(appendRichText(card.lastElementChild.lastElementChild, reminder, { size: 11, weight: 400 }).style, { display: 'inline', marginLeft: '8px', textTransform: 'none', letterSpacing: 'normal' });
++  return card;
++};
+ 
+ // In place of a question that could not be drawn or fitted (worksheetPageFlow.js).
+ const noticeCard = (question) => {
+@@ -237,6 +254,44 @@ const noticeCard = (question) => {
+ 
+ const hasRoomBeside = (visual) => visual?.kind === 'blankGraph' && visual.givesRoom === true;
+ 
++// WHAT A QUESTION'S PARTS ARE ASKED ABOUT GOES WITH THEM. A graph stands beside its parts, and any piece of the question on
++// another page has it again (`flowLead`), so nothing is asked away from it. A small table, matrices or one row of graphs to
++// match stand over them, and come again the same way. Never a plane or table the student fills in: there would be two.
++const SHORT = 400;
++const isShort = ({ label, choices = [], graph, ...part }) => !graph && !FILLED_IN.some(([name]) => name !== 'tiles' && part[name])
++  && [label, ...choices].every((words) => String(words?.text ?? '').length <= SHORT) && choices.length <= 8;
++const comesAgain = (visual) => visual?.kind === 'matrices'
++  || (visual?.kind === 'graphChoices' && visual.graphs?.length <= 3)
++  || (visual?.kind === 'table' && visual.table?.rows?.length <= 8 && !visual.table.rows.some((row) => Object.values(row).some((cell) => String(cell?.text ?? cell ?? '').trim() === '')));
++/** `{ graph }` or `{ over }`, the pictures that go with the parts, and the parts that are asked about them. Null for any other question. */
++const askedAbout = (visuals, parts) => {
++  const [first, ...others] = parts;
++  // A graph its author gave as the first thing in the question, with no words of its own.
++  if (!visuals.length && first?.graph && first.told && !first.label && others.length && others.every(isShort)) return { graph: { kind: 'graph', graph: first.graph }, parts: others };
++  if (visuals.length !== 1 || !parts.length || !parts.every(isShort)) return null;
++  if (visuals[0].kind === 'graph') return { graph: visuals[0], parts };
++  return comesAgain(visuals[0]) ? { over: visuals[0], parts } : null;
++};
++// This few, and the room for the work fills the column under them; of more, those below the graph take the card's width.
++const FEW_PARTS = 4;
++const askedNode = ({ graph, over, parts }, room) => {
++  const wrap = el('div', room
++    ? { display: 'grid', gridTemplateColumns: '360px minmax(0, 1fr)', gridTemplateRows: `repeat(${parts.length}, auto) minmax(84px, 1fr)`, columnGap: '16px' }
++    : { display: 'flow-root' });
++  wrap.dataset.flowLead = '1';
++  wrap.dataset.flowStart = 'true';
++  const figure = renderWorksheetVisual(graph || over);
++  const nodes = parts.map(partNode);
++  if (room) {
++    Object.assign(figure.style, { gridColumn: '1', gridRow: `1 / span ${parts.length + 1}`, justifyContent: 'flex-start' });
++    [...nodes, room].forEach((node) => { node.style.gridColumn = '2'; });
++    room.style.height = 'auto';
++    nodes.push(room);
++  } else if (graph) Object.assign(figure.style, { float: 'left', width: '360px', margin: '11px 16px 6px 0' });
++  wrap.append(figure, ...nodes);
++  return wrap;
++};
++
+ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+   question = { ...question, outputMode };
+   const card = cardShell(question);
+@@ -282,7 +337,14 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+   }
+ 
+   const visuals = Array.isArray(question.visuals) ? question.visuals : [];
+-  visuals.forEach((visual) => {
++  const parts = outputMode === PRINT_OUTPUT_MODES.ANSWER_KEY ? [] : question.parts || [];
++  const asked = askedAbout(visuals, parts);
++  const answerLines = Array.isArray(question.answerLines) ? question.answerLines.filter(Boolean) : [];
++  const roomInColumn = Boolean(asked?.graph && !answerLines.length && asked.parts.length <= FEW_PARTS);
++  // On a teacher's copy the answer is one more thing that stays with the graph.
++  const withAnswer = asked && !roomInColumn ? askedNode(asked, null) : card;
++  if (asked) card.appendChild(roomInColumn ? askedNode(asked, linedWorkspace(0)) : withAnswer);
++  else visuals.forEach((visual) => {
+     const node = renderWorksheetVisual(visual);
+     if (!node) return;
+     if (!hasRoomBeside(visual)) { card.appendChild(node); return; }
+@@ -297,35 +359,33 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+   });
+ 
+   // Each part is a block of its own, so a long question parts between them.
+-  const parts = outputMode === PRINT_OUTPUT_MODES.ANSWER_KEY ? [] : question.parts || [];
+-  parts.forEach((part) => card.appendChild(partNode(part)));
++  if (!asked) parts.forEach((part) => card.appendChild(partNode(part)));
+ 
+-  const answerLines = Array.isArray(question.answerLines) ? question.answerLines.filter(Boolean) : [];
+   const solutionLines = Array.isArray(question.solutionLines) ? question.solutionLines.filter(Boolean) : [];
+   if (answerLines.length) {
+     const answerBox = el('div', {
+       marginTop: '12px', padding: '10px 12px', border: '1px solid #81c995', borderRadius: '8px',
+-      background: '#e6f4ea', color: '#137333',
++      background: '#e6f4ea', color: '#137333', display: 'flow-root',
+     });
+     answerBox.dataset.flowLead = '1';
+     answerBox.appendChild(el('div', { fontWeight: '900', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '5px' }, 'Answer'));
+     answerLines.forEach((line) => appendRichText(answerBox, line, { size: 13, weight: 700 }));
+-    card.appendChild(answerBox);
++    withAnswer.appendChild(answerBox);
+   }
+   if (solutionLines.length) {
+     const solutionBox = el('div', {
+       marginTop: '9px', padding: '10px 12px', border: '1px solid #c5d5ef', borderRadius: '8px',
+-      background: '#f8fbff', color: '#3c4043',
++      background: '#f8fbff', color: '#3c4043', display: 'flow-root',
+     });
+     solutionBox.dataset.flowLead = '1';
+     solutionBox.appendChild(el('div', { fontWeight: '900', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '5px', color: '#174ea6' }, 'Solution / explanation'));
+     solutionLines.forEach((line, index) => appendRichText(solutionBox, `${index + 1}. ${line}`, { size: 12, weight: 500 }));
+-    card.appendChild(solutionBox);
++    withAnswer.appendChild(solutionBox);
+   }
+ 
+   if (parts.length) {
+     // A sort is done on its own lines.
+-    if (!parts.some((part) => part.cards)) card.appendChild(linedWorkspace(72));
++    if (!roomInColumn && !parts.some((part) => part.cards)) card.appendChild(linedWorkspace(72));
+   } else if (question.outputMode !== PRINT_OUTPUT_MODES.ANSWER_KEY) {
+     const type = String(question.type || '').toLowerCase();
+     const visualKinds = new Set(visuals.map((visual) => visual?.kind).filter(Boolean));
+diff --git a/src/platform/resources/assignmentWorksheetVisuals.js b/src/platform/resources/assignmentWorksheetVisuals.js
+index a6304485a5a2d6fc8ca65c0b72e2322eaeb8d31f..844ffc7a2755fd666c6f435f1e28d727fbb650b8 100644
+--- a/src/platform/resources/assignmentWorksheetVisuals.js
++++ b/src/platform/resources/assignmentWorksheetVisuals.js
+@@ -550,11 +550,14 @@ const mappingVisual = (visual = {}) => {
+   return wrap;
+ };
+ 
++/** Small graphs side by side: three to a row where that fills the rows, else two. */
++export const graphsAcross = (count) => (count === 3 || count > 4 ? 3 : 2);
++
+ const graphChoicesVisual = (visual = {}) => {
+   const wrap = make('div', {
+     marginTop: '11px',
+     display: 'grid',
+-    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
++    gridTemplateColumns: `repeat(${graphsAcross(visual.graphs?.length)}, minmax(0, 1fr))`,
+     gap: '9px',
+     alignItems: 'start',
+   });
+diff --git a/src/platform/resources/worksheetPageFlow.js b/src/platform/resources/worksheetPageFlow.js
+index 52078ffee14c0ac58daf8a31f147fe7a843e7757..4b526839d4a11896513c57b8cef227582b1fdffb 100644
+--- a/src/platform/resources/worksheetPageFlow.js
++++ b/src/platform/resources/worksheetPageFlow.js
+@@ -23,23 +23,35 @@ const leadOf = (block) => (block.dataset?.flowLead === undefined ? null : Number
+ const carryOver = async (card, rest, overflows) => {
+   const after = rest.children.length;
+   const putBack = () => { while (rest.children.length > after) card.appendChild(rest.children[after]); };
++  // The last block, cut where it says it may be. False, with nothing moved, when even one piece of it is too tall.
++  const cutLast = async () => {
++    const block = card.lastElementChild;
++    const lead = leadOf(block);
++    if (lead === null) return false;
++    const more = block.cloneNode(false);
++    for (let index = 0; index < lead; index += 1) more.appendChild(block.children[index].cloneNode(true));
++    rest.insertBefore(more, rest.children[after] ?? null);
++    while (block.children.length > lead + 1) {
++      more.insertBefore(block.lastElementChild, more.children[lead] ?? null);
++      if (!(await overflows())) return true;
++    }
++    while (more.children.length > lead) block.appendChild(more.children[lead]);
++    more.remove();
++    return false;
++  };
+   // The first child is the question's own number and title.
+   while (card.children.length > 2) {
+-    rest.insertBefore(card.lastElementChild, rest.children[after] ?? null);
+-    if (!(await overflows())) return true;
+-  }
+-  const block = card.lastElementChild;
+-  const lead = leadOf(block);
+-  if (lead === null) { putBack(); return false; }
+-  const more = block.cloneNode(false);
+-  for (let index = 0; index < lead; index += 1) more.appendChild(block.children[index].cloneNode(true));
+-  rest.insertBefore(more, rest.children[after] ?? null);
+-  while (block.children.length > lead + 1) {
+-    more.insertBefore(block.lastElementChild, more.children[lead] ?? null);
+-    if (!(await overflows())) return true;
++    const moved = card.lastElementChild;
++    rest.insertBefore(moved, rest.children[after] ?? null);
++    if (await overflows()) continue;
++    // A graph with the parts asked about it (`data-flow-start`) starts under the question's words if a piece of it fits.
++    if (moved.dataset?.flowStart) {
++      card.appendChild(moved);
++      if (!(await cutLast())) rest.insertBefore(moved, rest.children[after] ?? null);
++    }
++    return true;
+   }
+-  while (more.children.length > lead) block.appendChild(more.children[lead]);
+-  more.remove();
++  if (await cutLast()) return true;
+   putBack();
+   return false;
+ };
+diff --git a/tests/platform/worksheetPagesAsRead.test.mjs b/tests/platform/worksheetPagesAsRead.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..22271a331207f69d1c7f2ede53c5c31f012f7c91
+--- /dev/null
++++ b/tests/platform/worksheetPagesAsRead.test.mjs
+@@ -0,0 +1,171 @@
++/*
++ * THE FINISHED PAGES, READ AS A TEACHER HOLDS THEM.
++ *
++ * worksheetPageFlow.test.mjs lays out made-up blocks. Here the product's own
++ * drawing lays out its own pages, each piece given a plain height (`heightOf`),
++ * and the pages are read: what a walk over the paper saw and no test did.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { fileURLToPath } from 'node:url';
++import { buildAssignmentWorksheetModel, PRINT_OUTPUT_MODES } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
++import { answerKeyLines } from '../../src/platform/resources/assignmentAnswerKeyLines.js';
++import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
++import { openPrinter } from './helpers/printedPages.mjs';
++
++const everyQuestion = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url))).filter(({ where }) => where.endsWith('viewer-one'));
++const PAGE = 1056;
++let printer;
++let footHeight = 20;
++const undo = [];
++
++const isElement = (node) => node.nodeType === 1;
++const px = (value) => (/^\d+(\.\d+)?px$/.test(value ?? '') ? parseFloat(value) : null);
++const heightOf = (node) => {
++  if (!isElement(node)) return node.nodeValue?.trim() ? 20 : 0;
++  if (node.dataset.worksheetFooter) return footHeight;
++  if (node.localName === 'svg') return Number(node.getAttribute('height'));
++  if (px(node.style.height)) return px(node.style.height);
++  const kids = node.childNodes.filter((kid) => !(isElement(kid) && kid.style.float === 'left'));
++  const floats = node.childNodes.filter((kid) => isElement(kid) && kid.style.float === 'left').map(heightOf);
++  const heights = kids.map(heightOf);
++  const across = Number(/repeat\((\d+), minmax/.exec(node.style.gridTemplateColumns ?? '')?.[1] ?? 1);
++  let sum = 0;
++  if (node.style.display === 'flex' && node.style.flexDirection !== 'column') sum = Math.max(0, ...heights);
++  else for (let at = 0; at < heights.length; at += across) sum += Math.max(...heights.slice(at, at + across));
++  if (/^360px /.test(node.style.gridTemplateColumns ?? '')) sum = Math.max(heights[0], sum - heights[0]);
++  if (node.localName === 'tr') sum = Math.max(0, ...heights);
++  return Math.max(sum, node.html ? 20 : 0, ...floats) + (px(node.style.marginTop) ?? 0);
++};
++
++before(async () => {
++  printer = await openPrinter();
++  const element = Object.getPrototypeOf(document.createElement('div'));
++  const give = (name, how) => { const old = Object.getOwnPropertyDescriptor(element, name); undo.push(() => (old ? Object.defineProperty(element, name, old) : delete element[name])); Object.defineProperty(element, name, { configurable: true, ...how }); };
++  give('getBoundingClientRect', { value() { const height = heightOf(this); return { top: 0, left: 0, right: 0, width: 0, height, bottom: 50 + height }; } });
++  give('offsetHeight', { get() { return heightOf(this); } });
++  give('lastElementChild', { get() { return this.children.at(-1) ?? null; } });
++  give('cloneNode', { value(deep) {
++    const copy = this.ownerDocument.createElementNS(this.namespaceURI, this.localName);
++    Object.assign(copy.style, this.style);
++    Object.assign(copy.dataset, this.dataset);
++    this.attributes.forEach(({ name, value }) => copy.setAttribute(name, value));
++    if (this.html) copy.innerHTML = this.html;
++    if (deep) this.childNodes.forEach((child) => copy.appendChild(isElement(child) ? child.cloneNode(true) : this.ownerDocument.createTextNode(child.nodeValue)));
++    return copy;
++  } });
++});
++after(async () => { undo.reverse().forEach((put) => put()); await printer?.close(); });
++
++const all = (node, found = []) => { node.childNodes.filter(isElement).forEach((child) => { found.push(child); all(child, found); }); return found; };
++const cardsOf = (page) => all(page).filter(({ dataset }) => dataset.worksheetCard);
++const words = (node) => (isElement(node) ? `${(node.html ?? '').replace(/<[^>]*>/g, '')}${node.childNodes.map(words).join('')}` : node.nodeValue ?? '');
++const isPlot = (node) => node.localName === 'svg' && node.getAttribute('role') === 'img';
++const modelOf = (questions, outputMode = PRINT_OUTPUT_MODES.STUDENT) => buildAssignmentWorksheetModel({
++  assignment: { title: 'Made up' }, outputMode, answerLinesFor: answerKeyLines, entries: questions.map((question, sourceIndex) => ({ question, sourceIndex, sectionRole: 'practice', sectionLabel: 'Practice' })),
++});
++// Each lesson's three sheets, as the app makes them.
++const everySheet = async () => {
++  const lessons = Map.groupBy(everyQuestion, ({ where }) => where.replace(/ question .*/, ''));
++  const sheets = [];
++  for (const [lesson, questions] of lessons) {
++    for (const outputMode of Object.values(PRINT_OUTPUT_MODES)) sheets.push({ name: `${lesson} ${outputMode}`, model: await modelOf(questions.map(({ question }) => question), outputMode) });
++  }
++  assert.ok(sheets.length >= 171, `${sheets.length} sheets`);
++  return sheets;
++};
++const plain = (text) => String(text).replace(/[^A-Za-z]/g, '');
++// Parts that ask about one graph, given above them or as the question's first part. A table to fill in takes the whole width, so there the graph stays above.
++const isAbout = ({ parts = [], visuals = [] }) => parts.length > 1 && !parts.some(({ table }) => table) && (visuals.length === 1 ? visuals[0].kind === 'graph' : !visuals.length && Boolean(parts[0].graph && parts[0].told && !parts[0].label));
++const print = async (model) => { const { nodes } = await printer.print(model); const pages = nodes.filter(({ style, parentNode }) => style?.minHeight === `${PAGE}px` && parentNode); return pages.length ? pages : nodes.filter(({ style }) => style?.minHeight === `${PAGE}px`); };
++const one = (model, question) => ({ ...model, sections: [{ label: 'Practice', questions: [question] }] });
++// The frame of the room for the work, whatever is drawn in it.
++const isEmptyBox = (node) => node.style.border === '1px solid #c7cdd4' && node.style.borderRadius === '8px' && !words(node).trim();
++
++test('a question\'s parts are never on a page without the graph they ask about', async () => {
++  const model = await modelOf(everyQuestion.map(({ question }) => question));
++  const about = model.sections.flatMap(({ questions }) => questions).filter(isAbout);
++  assert.ok(about.length >= 50, `${about.length} questions ask about one graph`);
++  // More parts than the built-in lessons have, so that every one of them needs a second page.
++  let further = 0;
++  for (const question of about) {
++    const asked = question.parts.filter(({ graph }) => !graph);
++    const long = { ...question, parts: [...question.parts, ...Array.from({ length: 30 }, () => asked[0])] };
++    for (const sheet of [question, long]) {
++      const pages = await print(one(model, sheet));
++      pages.forEach((page) => cardsOf(page).filter((card) => !card.children.slice(1).every(isEmptyBox)).forEach((card) => assert.equal(all(card).filter(isPlot).length, 1, `question ${question.number}: ${words(card).slice(0, 80)}`)));
++      if (sheet === long) { assert.ok(pages.length > 1); further += pages.length - 1; }
++    }
++    const lines = (sheet) => sheet.flatMap((page) => all(page)).filter(({ style }) => style.borderBottom === '1.5px solid #5f6368').length;
++    assert.equal(lines(await print(one(model, long))), long.parts.filter((part) => part.label && !part.choices?.length && !part.told).length, 'every part once');
++  }
++  assert.ok(further >= 50);
++});
++
++test('small tables, matrices and a row of graphs come again with the parts, and what a student fills in never does', async () => {
++  const text = (value) => ({ text: value });
++  const parts = Array.from({ length: 40 }, (_, index) => ({ mark: `${index + 1}.`, label: text(`Part ${index + 1}`) }));
++  const table = (cell) => ({ kind: 'table', table: { columns: [{ key: 'x', label: 'x' }, { key: 'y', label: 'y' }], rows: [{ x: '1', y: '2' }, { x: '3', y: cell }] } });
++  const graphs = (count) => ({ kind: 'graphChoices', graphs: Array.from({ length: count }, (_, index) => ({ label: `Graph ${index + 1}`, graph: { functions: [] } })) });
++  const model = await modelOf([]);
++  const times = async (visual, seen) => {
++    const pages = await print({ ...model, sections: [{ label: 'Practice', questions: [{ number: 1, type: 'multiAnswer', prompt: 'About it.', visuals: [visual], parts }] }] });
++    assert.ok(pages.length > 1);
++    return pages.filter((page) => all(page).some(seen)).length === pages.length;
++  };
++  const isTable = ({ localName }) => localName === 'table';
++  assert.equal(await times(table('4'), isTable), true);
++  assert.equal(await times(table(''), isTable), false, 'a table to fill in');
++  const matrices = (await modelOf(everyQuestion.filter(({ question }) => question.type === 'matrixLab').map(({ question }) => question))).sections[0].questions.flatMap(({ visuals }) => visuals).find(({ kind }) => kind === 'matrices');
++  assert.equal(await times(matrices, isTable), true);
++  assert.equal(await times(graphs(3), isPlot), true);
++  assert.equal(await times(graphs(4), isPlot), false, 'two rows of graphs would fill every page');
++  assert.equal(await times({ kind: 'blankGraph', bounds: {} }, isPlot), false, 'a plane to draw on');
++});
++
++test('the graph stays when it is the first part, when there are tiles to choose from, and with a teacher\'s answer', async () => {
++  const graph = { functions: [], xMin: -5, xMax: 5, yMin: -5, yMax: 5 };
++  const parts = Array.from({ length: 40 }, (_, index) => ({ mark: `${index + 1}.`, label: { text: `Part ${index + 1}` } }));
++  const model = await modelOf([]);
++  const pagesOf = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => print({ ...model, outputMode, sections: [{ label: 'Practice', questions: [{ number: 1, type: 'functionGraph', prompt: 'Read the graph.', ...question }] }] });
++  for (const pages of [
++    await pagesOf({ parts: [{ graph, told: true }, ...parts] }),
++    await pagesOf({ visuals: [{ kind: 'graph', graph }], parts: [{ tiles: [{ text: 'hours' }, { text: 'miles' }] }, ...parts] }),
++    await pagesOf({ visuals: [{ kind: 'graph', graph }], parts: parts.slice(0, 20), answerLines: Array.from({ length: 40 }, (_, index) => `Answer ${index + 1}`) }, PRINT_OUTPUT_MODES.TEACHER),
++  ]) {
++    assert.ok(pages.length > 1, `${pages.length} pages`);
++    pages.forEach((page, index) => assert.ok(cardsOf(page).every((card) => all(card).some(isPlot) || card.children.slice(1).every(isEmptyBox)), `page ${index + 1}`));
++  }
++});
++
++test('on all 171 sheets every page that holds a piece of such a question holds its graph, and says how the question begins', async () => {
++  let further = 0;
++  for (const { name, model } of await everySheet()) {
++    const questions = model.sections.flatMap((section) => section.questions);
++    let at = -1;
++    for (const page of await print(model)) {
++      for (const card of cardsOf(page)) {
++        const again = /continued/.test(words(card.children[0]));
++        if (!again) at += 1;
++        else {
++          further += 1;
++          const begins = plain(questions[at].prompt.split('$')[0]).slice(0, 12);
++          assert.ok(plain(words(card.children[0])).includes(begins), `${name}, question ${questions[at].number}: ${words(card.children[0])}`);
++        }
++        const only = card.children.slice(1).every(isEmptyBox);
++        if (isAbout(questions[at]) && model.outputMode !== PRINT_OUTPUT_MODES.ANSWER_KEY && !only) assert.equal(all(card).filter(isPlot).length, 1, `${name}, question ${questions[at].number}: ${words(card).slice(0, 80)}`);
++      }
++    }
++    assert.equal(at + 1, questions.length, name);
++  }
++  assert.ok(further > 50, `${further} further pages`);
++});
++
++test('small graphs share a row', async () => {
++  const model = await modelOf([]);
++  const graph = { functions: [{ type: 'linear', m: 1, b: 0 }], xMin: -5, xMax: 5, yMin: -5, yMax: 5 };
++  const cards = (count) => Array.from({ length: count }, (_, index) => ({ name: { text: `Figure ${index + 1}` }, graph }));
++  const rowOf = async (count) => (await print({ ...model, sections: [{ label: 'Practice', questions: [{ number: 1, type: 'openSortBoard', prompt: 'Sort.', parts: [{ cards: cards(count) }] }] }] }))
++    .flatMap((page) => all(page)).find(({ style }) => /^repeat\(/.test(style.gridTemplateColumns ?? '')).style.gridTemplateColumns;
++  assert.deepEqual([await rowOf(3), await rowOf(4), await rowOf(6)], ['repeat(3, minmax(0, 1fr))', 'repeat(2, minmax(0, 1fr))', 'repeat(3, minmax(0, 1fr))']);
++});

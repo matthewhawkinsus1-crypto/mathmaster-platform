@@ -1,0 +1,169 @@
+From 7f07a71f55d7ffeff8f602112e360127182abbfe Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:25:20 +0000
+Subject: [PATCH 06/29] A test that every part of a question is drawn, not only
+ listed
+
+The worksheet's own drawing code runs and its pages are read back. A test
+only: nothing of the product changes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
+---
+ .../switch-ledger/notes/worksheet-whole.md    |  2 +
+ tests/platform/helpers/printedPages.mjs       | 66 +++++++++++++++++++
+ .../platform/worksheetDrawsEveryPart.test.mjs | 63 ++++++++++++++++++
+ 3 files changed, 131 insertions(+)
+ create mode 100644 tests/platform/helpers/printedPages.mjs
+ create mode 100644 tests/platform/worksheetDrawsEveryPart.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
+index d6ad30997ae155fc25f459882c73b45cf91ae640..d1853ee7eb23bf1a782a23d5f650d2a7c4cc7274 100644
+--- a/docs/plans/switch-ledger/notes/worksheet-whole.md
++++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
+@@ -31,3 +31,5 @@ No server function is touched. Nothing loads these files until someone asks for
+ - `assignmentWorksheetPdf.js`: draws them, each a block of its own, so a long question parts between them.
+ 
+ **Patch 6, the first PDF's mathematics** (on top of patch 4). Every hunk is box (d) and **waits for the owner's yes**. The first PDF after a page opened drew every letter of its bold mathematics low, like a subscript ("20m" with a low m); the second drew it right. html2canvas stands letters on the regular weight of their family, and the page had not asked for it. `worksheetPageFlow.js` waits for it, 8 seconds at most; `assignmentWorksheetPdf.js` waits before it measures a page. Held by `tests/platform/worksheetPageFlow.test.mjs`.
++
++**Patch 4T, a test for patch 4** (on top of patch 6). A test only, so no hunk needs a box. The audit took out the line that draws the parts and every test stayed green. `tests/platform/worksheetDrawsEveryPart.test.mjs` runs the drawing itself, on `tests/platform/helpers/printedPages.mjs`, and reads its pages.
+diff --git a/tests/platform/helpers/printedPages.mjs b/tests/platform/helpers/printedPages.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..bf32721d2dafef85b0156eaf3c434d6d1e938fd1
+--- /dev/null
++++ b/tests/platform/helpers/printedPages.mjs
+@@ -0,0 +1,66 @@
++/*
++ * WHAT THE WORKSHEET'S OWN DRAWING CODE PUTS ON ITS PAGES, IN NODE.
++ *
++ * assignmentWorksheetPdf.js lays out a real document and hands each page to
++ * html2canvas, so a test that reads only the sheet's model stays green when
++ * the drawing leaves a part out. Here the drawing runs whole, through Vite, on
++ * helpers/minimalDom.mjs; html2canvas is replaced by a reader that keeps each
++ * page as it was handed over. Nothing has a size here: every question fits one
++ * page, and how pages part is worksheetPageFlow.test.mjs's to hold.
++ *
++ * `const printer = await openPrinter()`; `await printer.print(model)` gives the
++ * pages' `texts` (each piece of words, formulas as their letters) and `nodes`;
++ * `await printer.close()`.
++ */
++import { createServer } from 'vite';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { installMinimalDom } from './minimalDom.mjs';
++
++const PAGES = Symbol.for('mathmaster.printedPages');
++const reader = {
++  name: 'printed-pages-reader',
++  enforce: 'pre',
++  resolveId: (id) => (id === 'html2canvas' ? '\0printed-pages-reader' : null),
++  load: (id) => (id === '\0printed-pages-reader'
++    ? "export default async (page) => { globalThis[Symbol.for('mathmaster.printedPages')].push(page); return { width: 1, height: 1, toDataURL: () => 'data:image/jpeg;base64,AA==' }; };"
++    : null),
++};
++
++const letters = (html) => html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
++const walk = (node, seen) => {
++  seen(node);
++  node.childNodes.forEach((child) => walk(child, seen));
++};
++
++export const openPrinter = async () => {
++  const server = await createServer({
++    root: fileURLToPath(new URL('../../../', import.meta.url)),
++    configFile: false,
++    logLevel: 'error',
++    appType: 'custom',
++    cacheDir: join(tmpdir(), `mathmaster-printed-pages-${process.pid}`),
++    server: { middlewareMode: true, hmr: false, ws: false, watch: null },
++    optimizeDeps: { noDiscovery: true, include: [] },
++    ssr: { noExternal: ['mathlive', 'html2canvas'] },
++    plugins: [reader],
++  });
++  const store = { getItem: () => null, setItem() {}, removeItem() {} };
++  const restore = installMinimalDom({ localStorage: store, sessionStorage: store });
++  // The drawing puts several children in one call.
++  const element = Object.getPrototypeOf(document.createElement('div'));
++  element.append = function append(...children) { children.forEach((child) => this.appendChild(typeof child === 'string' ? document.createTextNode(child) : child)); };
++  const { generateAssignmentWorksheetPdfBlob } = await server.ssrLoadModule('/src/platform/resources/assignmentWorksheetPdf.js');
++  return {
++    print: async (model) => {
++      globalThis[PAGES] = [];
++      await generateAssignmentWorksheetPdfBlob(model);
++      const nodes = [];
++      globalThis[PAGES].forEach((page) => walk(page, (node) => nodes.push(node)));
++      const texts = nodes.flatMap((node) => (node.html ? [letters(node.html)] : node.nodeName === '#text' ? [node.nodeValue] : [])).map((text) => text.trim()).filter(Boolean);
++      return { nodes, texts, pages: globalThis[PAGES].length };
++    },
++    close: async () => { restore(); await server.close(); },
++  };
++};
+diff --git a/tests/platform/worksheetDrawsEveryPart.test.mjs b/tests/platform/worksheetDrawsEveryPart.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..1f9d064b986a4fc33db7943e8e37cf2dcff1cd58
+--- /dev/null
++++ b/tests/platform/worksheetDrawsEveryPart.test.mjs
+@@ -0,0 +1,63 @@
++/*
++ * EVERY PART REACHES THE PAPER, not only the sheet's model.
++ *
++ * worksheetPrintsWhole.test.mjs holds that the model names every part of a
++ * question and its choices. Leave the line that draws them out of
++ * assignmentWorksheetPdf.js, and it stays green with no part on the paper. So
++ * the sheet of every lesson with such questions is drawn here by the product's
++ * own code, and read back from its pages (helpers/printedPages.mjs).
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { fileURLToPath } from 'node:url';
++import { buildAssignmentWorksheetModel, PRINT_OUTPUT_MODES } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
++import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
++import { openPrinter } from './helpers/printedPages.mjs';
++
++const inParts = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url)))
++  .filter(({ question, where }) => question.type === 'multiAnswer' && where.endsWith('viewer-one'));
++let printer;
++before(async () => { printer = await openPrinter(); });
++after(async () => { await printer?.close(); });
++
++const modelOf = (questions, outputMode) => buildAssignmentWorksheetModel({
++  outputMode, entries: questions.map(({ question }, sourceIndex) => ({ question, sourceIndex, sectionRole: 'practice', sectionLabel: 'Practice' })),
++});
++const plain = (text) => String(text).replace(/\s+/g, '');
++// Words the drawing sets as they are: a formula, a power or a fraction is drawn in pieces.
++const asWritten = ({ text, format }) => !format && !/[$^/\\{}]/.test(text);
++
++test('the student sheet and the teacher copy draw every part, its letter and each of its choices', async () => {
++  assert.ok(inParts.length > 900, `${inParts.length} questions in parts`);
++  let choices = 0;
++  let labels = 0;
++  for (const mode of [PRINT_OUTPUT_MODES.STUDENT, PRINT_OUTPUT_MODES.TEACHER]) {
++    // Every third question: each is drawn whole.
++    const some = inParts.filter((_, index) => index % 3 === 0);
++    const model = await modelOf(some, mode);
++    for (const question of model.sections[0].questions) {
++      const { texts, nodes } = await printer.print({ ...model, sections: [{ label: 'Practice', questions: [question] }] });
++      const page = plain(texts.join(''));
++      const { where } = some[question.sourceIndex];
++      for (const part of question.parts) {
++        if (part.mark) assert.ok(texts.includes(part.mark), `${where}: ${part.mark}`);
++        if (asWritten(part.label)) { assert.ok(page.includes(plain(part.label.text)), `${where}: ${part.label.text}`); labels += 1; }
++        for (const choice of part.choices ?? []) {
++          if (asWritten(choice)) assert.ok(page.includes(`${choice.label}${plain(choice.text)}`), `${where}: ${choice.label} ${choice.text}`);
++          choices += 1;
++        }
++      }
++      // A line to write on for each part with nothing to choose.
++      const lines = nodes.filter(({ style }) => style?.borderBottom === '1.5px solid #5f6368').length;
++      assert.equal(lines, question.parts.filter((part) => !part.choices?.length).length, where);
++    }
++  }
++  assert.ok(labels > 400 && choices > 400, `${labels} labels, ${choices} choices`);
++});
++
++test('the answer key draws the answers and no part to fill in', async () => {
++  const model = await modelOf(inParts.slice(0, 3), PRINT_OUTPUT_MODES.ANSWER_KEY);
++  const { nodes, texts } = await printer.print(model);
++  assert.ok(texts.includes('Answer'));
++  assert.equal(nodes.filter(({ style }) => style?.borderBottom === '1.5px solid #5f6368').length, 0);
++});

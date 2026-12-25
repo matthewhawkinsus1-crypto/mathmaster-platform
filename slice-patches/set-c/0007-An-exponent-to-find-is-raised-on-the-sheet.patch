@@ -1,0 +1,120 @@
+From fb47f1852b2bdbf06176ef9e5eab72780d06be63 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:25:20 +0000
+Subject: [PATCH 07/29] An exponent to find is raised on the sheet
+
+And a test that every heading prints in ink in every theme.
+
+Owner's yes: O61.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
+---
+ .../switch-ledger/notes/worksheet-whole.md    |  2 +
+ .../resources/assignmentWorksheetPdf.js.json  |  1 +
+ .../resources/assignmentWorksheetPdf.js       |  3 +-
+ tests/platform/worksheetOnWhitePaper.test.mjs | 60 +++++++++++++++++++
+ 4 files changed, 65 insertions(+), 1 deletion(-)
+ create mode 100644 tests/platform/worksheetOnWhitePaper.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
+index d1853ee7eb23bf1a782a23d5f650d2a7c4cc7274..985deeacbe9f14770e6ed7c090ae20b86ff548e1 100644
+--- a/docs/plans/switch-ledger/notes/worksheet-whole.md
++++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
+@@ -33,3 +33,5 @@ No server function is touched. Nothing loads these files until someone asks for
+ **Patch 6, the first PDF's mathematics** (on top of patch 4). Every hunk is box (d) and **waits for the owner's yes**. The first PDF after a page opened drew every letter of its bold mathematics low, like a subscript ("20m" with a low m); the second drew it right. html2canvas stands letters on the regular weight of their family, and the page had not asked for it. `worksheetPageFlow.js` waits for it, 8 seconds at most; `assignmentWorksheetPdf.js` waits before it measures a page. Held by `tests/platform/worksheetPageFlow.test.mjs`.
+ 
+ **Patch 4T, a test for patch 4** (on top of patch 6). A test only, so no hunk needs a box. The audit took out the line that draws the parts and every test stayed green. `tests/platform/worksheetDrawsEveryPart.test.mjs` runs the drawing itself, on `tests/platform/helpers/printedPages.mjs`, and reads its pages.
++
++**Patch 4E, an exponent to find is raised** (on top of patch 4T). Every hunk is box (d). "x^?" on the sheet has its "?" raised. That the title keeps its ink in every theme came to `main` with polish set A; the test here holds that too, for every element the site's stylesheet colours. Held by `tests/platform/worksheetOnWhitePaper.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+index 127f1f83f350569e0a6911c9b94d3dbad15ad345..4d1d0dd82bbedeb3d5ba3a802c7326b0812c0ea0 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+@@ -9,6 +9,7 @@
+ {"key":"46938551e2d25356","at":"+266,9","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"4e47c9d4cef9185f","at":"+88,2","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"751a7dcc49cd8f5f","at":"+172","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
++{"key":"7606605daa99b9f1","at":"+68,2","box":"d","what":"Worksheet lane, patch 4E: an exponent to find, x^?, is raised on the sheet. A fix: no switch; the owner's yes. Test: tests/platform/worksheetOnWhitePaper.test.mjs."},
+ {"key":"7c45fa6cf6cb15fb","at":"+133","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"7debe7d45d50d251","at":"+144","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"93da4d3f8e75b8be","at":"+103,16","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
+index 7e7a4772d755914dd70ebebcc13eda47a666e33e..14b39ca6b083d59d066fa821dba1de7fcb21518b 100644
+--- a/src/platform/resources/assignmentWorksheetPdf.js
++++ b/src/platform/resources/assignmentWorksheetPdf.js
+@@ -65,7 +65,8 @@ const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
+ const appendPrinted = (parent, { text, format } = {}, style) => {
+   const words = normalizePlainMathTypography(text);
+   if (!format) return appendRichText(parent, words, style);
+-  const source = stackDivisions(words.replace(/^\$+|\$+$/g, ''), { unicodeMath: true });
++  // "x^?": the exponent to find is raised. MathLive raises a "?" only as a group.
++  const source = stackDivisions(words.replace(/^\$+|\$+$/g, '').replace(/\^\?/g, '^(?)'), { unicodeMath: true });
+   const kind = resolveMathDisplayFormat(source, format);
+   const markup = latexEllipsis(unicodeSuperscriptsToMathMarkup(unicodeSubscriptsToMathMarkup(source, kind), kind), kind);
+   return appendRichText(parent, `$${kind === 'latex' ? markup : convertAsciiMathToLatex(markup)}$`, style);
+diff --git a/tests/platform/worksheetOnWhitePaper.test.mjs b/tests/platform/worksheetOnWhitePaper.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..28dccfab37c83882eeef401a3b8d47845daa505f
+--- /dev/null
++++ b/tests/platform/worksheetOnWhitePaper.test.mjs
+@@ -0,0 +1,60 @@
++/*
++ * THE SHEET IS WHITE PAPER IN EVERY THEME. It is laid out inside the page, so
++ * the site's stylesheet reaches it: a heading took the theme's colour, and in
++ * the dark theme the title printed almost white on white.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { PRINT_OUTPUT_MODES } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
++import { openPrinter } from './helpers/printedPages.mjs';
++
++let printer;
++before(async () => { printer = await openPrinter(); });
++after(async () => { await printer?.close(); });
++
++const model = (outputMode, question = {}) => ({
++  title: 'A made-up lesson', outputMode, documentLabel: 'Printable Assignment', dueAt: '2027-01-05T15:00:00Z',
++  sections: [{ label: 'Practice', questions: [{ number: 1, type: 'multiAnswer', prompt: 'Find x.', directions: 'Show each step.', scenario: 'A story.', givens: ['Equation: x + 1 = 2'], choices: [{ label: 'A', text: 'one' }], parts: [{ mark: 'a.', label: { text: 'x' } }], visuals: [{ kind: 'table', table: { columns: [{ key: 'x', label: 'x' }], rows: [{ x: '1' }] } }], answerLines: ['x = 1'], solutionLines: ['Take 1 away.'], ...question }] }],
++});
++
++// The elements the site's stylesheet colours by their tag alone.
++const COLOURED = new Set(['index.css', 'App.css'].flatMap((file) => {
++  const css = readFileSync(new URL(`../../src/${file}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
++  return [...css.matchAll(/(?:^|\})\s*((?:[a-z][a-z0-9]*\s*,\s*)*[a-z][a-z0-9]*)\s*\{([^{}]*)/g)].filter(([, , rules]) => /(?:^|;)\s*color\s*:/.test(rules)).flatMap(([, tags]) => tags.split(',').map((tag) => tag.trim()));
++}));
++
++// Black on white is 21; 7 is the strictest rule for reading on a screen. The sheet's ink stands at 16.
++const contrastOnWhite = (hex) => {
++  const [red, green, blue] = (/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex ?? '')?.slice(1) ?? ['ff', 'ff', 'ff']).map((part) => parseInt(part, 16) / 255).map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));
++  return 1.05 / (0.2126 * red + 0.7152 * green + 0.0722 * blue + 0.05);
++};
++
++test('every element the theme would colour sets its own colour on the sheet, and the page itself does', async () => {
++  assert.ok(COLOURED.has('h1') && COLOURED.has('h2'), [...COLOURED].join());
++  for (const mode of Object.values(PRINT_OUTPUT_MODES)) {
++    const { nodes } = await printer.print(model(mode));
++    const themed = nodes.filter(({ localName }) => COLOURED.has(localName) && localName !== 'body');
++    assert.ok(themed.some(({ localName }) => localName === 'h1') && themed.some(({ localName }) => localName === 'h2'));
++    // The title by name the page's; any other its own, dark enough to read.
++    themed.forEach((node) => {
++      const what = `${mode}: ${node.localName} "${node.textContent}" ${node.style.color}`;
++      if (node.localName === 'h1') assert.equal(node.style.color, 'inherit', what);
++      else assert.ok(contrastOnWhite(node.style.color) >= 4.5, what);
++    });
++    // Everything else takes the page's own ink, and nothing on the sheet names a colour of the theme.
++    assert.ok(contrastOnWhite(nodes[0].style.color) >= 12, `${mode}: the page's ink is ${nodes[0].style.color}`);
++    assert.equal(nodes[0].style.background, '#fff');
++    nodes.forEach(({ style }) => Object.values(style ?? {}).forEach((value) => assert.doesNotMatch(String(value), /var\(--/)));
++  }
++});
++
++test('an exponent to find is raised', async () => {
++  const drawn = async (text) => {
++    const { nodes } = await printer.print(model(PRINT_OUTPUT_MODES.STUDENT, { parts: [{ label: { text, format: 'ascii-math' } }] }));
++    return nodes.map(({ html }) => html).filter(Boolean).join('');
++  };
++  // As the same power written with a group, which MathLive raises.
++  assert.equal(await drawn('x^5 · x^3 = x^?'), await drawn('x^5 · x^3 = x^(?)'));
++  assert.match(await drawn('x^5 · x^3 = x^?'), /class="ML__msubsup|vlist/);
++});

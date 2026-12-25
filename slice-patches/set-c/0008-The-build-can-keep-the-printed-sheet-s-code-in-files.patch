@@ -1,0 +1,148 @@
+From 8917101bf41253d6ba644e024b41b96aa255664f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:25:20 +0000
+Subject: [PATCH 08/29] The build can keep the printed sheet's code in files of
+ its own
+
+Two lines of vite.config.js and a small plugin. Alone it changes nothing: the
+built site is the same. The worksheet commits after it use it.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
+---
+ .../switch-ledger/notes/worksheet-whole.md    |  2 +
+ scripts/lib/printedOnItsOwn.mjs               | 42 ++++++++++++++++++
+ tests/platform/printedOnItsOwn.test.mjs       | 44 +++++++++++++++++++
+ vite.config.js                                |  3 +-
+ 4 files changed, 90 insertions(+), 1 deletion(-)
+ create mode 100644 scripts/lib/printedOnItsOwn.mjs
+ create mode 100644 tests/platform/printedOnItsOwn.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
+index 985deeacbe9f14770e6ed7c090ae20b86ff548e1..9c8860c502567fb5acefed2bec05a4b62d9a5524 100644
+--- a/docs/plans/switch-ledger/notes/worksheet-whole.md
++++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
+@@ -35,3 +35,5 @@ No server function is touched. Nothing loads these files until someone asks for
+ **Patch 4T, a test for patch 4** (on top of patch 6). A test only, so no hunk needs a box. The audit took out the line that draws the parts and every test stayed green. `tests/platform/worksheetDrawsEveryPart.test.mjs` runs the drawing itself, on `tests/platform/helpers/printedPages.mjs`, and reads its pages.
+ 
+ **Patch 4E, an exponent to find is raised** (on top of patch 4T). Every hunk is box (d). "x^?" on the sheet has its "?" raised. That the title keeps its ink in every theme came to `main` with polish set A; the test here holds that too, for every element the site's stylesheet colours. Held by `tests/platform/worksheetOnWhitePaper.test.mjs`.
++
++**Patch P, the print code in files of its own** (on top of patch 4E). No hunk under `src/` or `functions/`. `scripts/lib/printedOnItsOwn.mjs` (new) and one line of `vite.config.js`, **the integrator's file: waits for the integrator's word, and the owner's yes**. Alone it leaves the built site the same, byte for byte. Held by `tests/platform/printedOnItsOwn.test.mjs`.
+diff --git a/scripts/lib/printedOnItsOwn.mjs b/scripts/lib/printedOnItsOwn.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d113469843ce98c70a317045a0eca0bd73cce284
+--- /dev/null
++++ b/scripts/lib/printedOnItsOwn.mjs
+@@ -0,0 +1,42 @@
++/*
++ * THE PRINTED WORKSHEET'S CODE, KEPT OUT OF EVERY OTHER FILE.
++ *
++ * To print what a screen shows, the sheet reads the screen's own modules. The
++ * bundler then moves each module the two share into a file of its own, and
++ * every student's first load pays for the new files and their names, though
++ * the sheet is fetched only when someone prints.
++ *
++ * So the build gives the loads listed here a mark, and gives it to whatever
++ * they load in turn. A marked module is kept in the sheet's own files, a copy
++ * made from the same source: there is one source, and the first load does not
++ * move by a byte (scripts/check-first-load-budget.mjs). The mark is the
++ * build's alone. The source says a plain path, which Node, the tests and every
++ * reader of the repository follow as any other.
++ *
++ * Only our own modules are marked, never a package, nor the two that set up
++ * mathjs (600 KB): the sheet uses the site's own. A marked module must hold no
++ * state that a screen shares: these are readers and mathematics.
++ */
++// [the file that loads, what it loads for the sheet alone, the mark]. The drawing code loads by itself, so it has a mark of its own.
++const RESOURCES = '/src/platform/resources/';
++export const PRINT_LOADS = [
++  [`${RESOURCES}assignmentWorksheetPdfModel.js`, /^\.\/assignmentWorksheet(?:Parts|Cards|Models|Workspaces)\.js$/, '?printed'],
++  [`${RESOURCES}assignmentWorksheetVisuals.js`, /\/(?:curveLabels|graphScaleService|planePointLabels|staticGraphEnds)\.js$/, '?printed-drawing'],
++  [`${RESOURCES}assignmentWorksheetPdf.js`, /^\.\/answerLineWords\.js$/, '?printed-drawing'],
++];
++const MARK = /\?printed(?:-drawing)?$/;
++const SHARED = /\/(?:algebra\/safeMath\.mjs|platform\/math\/mathjs\.js)$/;
++
++const markOf = (source, importer) => MARK.exec(importer)?.[0]
++  ?? PRINT_LOADS.find(([file, loads]) => importer.endsWith(file) && loads.test(source))?.[2];
++
++export const printedOnItsOwn = () => ({
++  name: 'mathmaster-printed-on-its-own',
++  enforce: 'pre',
++  async resolveId(source, importer = '') {
++    const mark = /^\.{1,2}\//.test(source) && !source.includes('?') ? markOf(source, importer) : null;
++    if (!mark) return null;
++    const found = await this.resolve(source, importer.replace(MARK, ''), { skipSelf: true });
++    return found && !found.external && /\.m?js$/.test(found.id) && !SHARED.test(found.id) ? { ...found, id: `${found.id}${mark}` } : found;
++  },
++});
+diff --git a/tests/platform/printedOnItsOwn.test.mjs b/tests/platform/printedOnItsOwn.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2901ecb296d8daeebd776df52df41c67681e0685
+--- /dev/null
++++ b/tests/platform/printedOnItsOwn.test.mjs
+@@ -0,0 +1,44 @@
++/*
++ * THE PRINTED WORKSHEET ADDS NOTHING TO THE FIRST LOAD
++ * (scripts/lib/printedOnItsOwn.mjs). The bytes themselves are held by
++ * scripts/check-first-load-budget.mjs, on a build.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { PRINT_LOADS, printedOnItsOwn } from '../../scripts/lib/printedOnItsOwn.mjs';
++
++const plugin = printedOnItsOwn();
++const asked = async (source, importer, found = { id: `/site/src/${source.replace(/^[./]+/, '')}`, external: false }) => {
++  let from;
++  const answer = await plugin.resolveId.call({ resolve: async (_, path) => { from = path; return found; } }, source, importer);
++  return { answer, from };
++};
++const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++
++test('what the sheet loads for itself is marked, and so is what that loads in turn', async () => {
++  const [file] = PRINT_LOADS[0];
++  assert.equal((await asked('./assignmentWorksheetParts.js', `/site${file}`)).answer.id, '/site/src/assignmentWorksheetParts.js?printed');
++  for (const mark of ['?printed', '?printed-drawing']) {
++    const { answer, from } = await asked('../math/steps.mjs', `/site/src/sheet.js${mark}`);
++    assert.equal(answer.id, `/site/src/math/steps.mjs${mark}`);
++    assert.equal(from, '/site/src/sheet.js', 'resolved as if it had no mark');
++  }
++});
++
++test('no other load is marked: not a screen\'s, not the sheet\'s other loads, no package, not the site\'s mathjs', async () => {
++  assert.equal((await asked('./assignmentWorksheetParts.js', '/site/src/screen.js')).answer, null);
++  assert.equal((await asked('../math/displayMatrices.js', `/site${PRINT_LOADS[0][0]}`)).answer, null);
++  assert.equal((await asked('./steps.mjs', undefined)).answer, null);
++  assert.equal((await asked('mathlive', '/site/src/sheet.js?printed')).answer, null);
++  assert.equal((await asked('./steps.mjs?raw', '/site/src/sheet.js?printed')).answer, null);
++  for (const id of ['/site/functions/shared/algebra/safeMath.mjs', '/site/src/platform/math/mathjs.js', '/site/src/sheet.css']) {
++    assert.equal((await asked('./it', '/site/src/sheet.js?printed', { id, external: false })).answer.id, id);
++  }
++  assert.equal((await asked('./gone.js', '/site/src/sheet.js?printed', null)).answer, null);
++});
++
++test('the build uses it, and the mark is the build\'s alone: no source says it', () => {
++  assert.match(read('vite.config.js'), /plugins: \[printedOnItsOwn\(\), /);
++  PRINT_LOADS.forEach(([file]) => assert.doesNotMatch(read(file.slice(1)), /\?printed/, file));
++});
+diff --git a/vite.config.js b/vite.config.js
+index 288bcf57130258c6372fa1ba5c1e82e9e37f6461..d1d1f7286cab7ee4a9aa843e65fd7a28207dce66 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
+ import { defineConfig } from 'vite'
+ import react from '@vitejs/plugin-react'
+ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
++import { printedOnItsOwn } from './scripts/lib/printedOnItsOwn.mjs'
+ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
+ import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
+ import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
+@@ -44,7 +45,7 @@ export default defineConfig(() => {
+   // student's first load that told the browser nothing.
+   const preload = preloadOnlyWhatIsMissing()
+   return {
+-    plugins: [react(), preload.plugin],
++    plugins: [printedOnItsOwn(), react(), preload.plugin],
+     // THE BROWSER CARRIES ITS DISTRICT: its one switch, as a constant the build
+     // folds (src/platform/district/browserCarriesDistrict.js). Off, as shipped,
+     // every one of the 22 writes builds to exactly today's code: not one
