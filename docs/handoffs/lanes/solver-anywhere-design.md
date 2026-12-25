@@ -11,6 +11,14 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## BASE NOW, 25 Dec, 22:38 UTC: `1d0c8fcc1c88` (#1015, the third joined set), by the lead's word
+
+- **The lost-work fix is in it.** #1014 has merged; main is `e079f93ece87`.
+- **The fourteen:** `slice-patches/restack-1d0c8fcc/`, tree `342a6a70b987`, in one step `076f73e7622b`. Ten files the same; 3B, 4, 5C, 5D and the ALTERNATIVE records cut again, records and one import's place only. To audit three.
+- **Start over:** the same file, `0affa8e6c125` (`slice-patches/on-92c7fee4/`), tree there `153bb1e078f2`, ledger 0. Waits for the owner's word X1.
+- **Row 711:** `slice-patches/path-unread/`, `b652f1bdfbf7`, tree `90798162e8e2`. OWNER-GATED. To audit three.
+- **End tree of all:** `d073071e0a78`. Queue `$S/ci/chain26.sh`, log `chain26.progress` (row 711's page checks in both views, three browser jobs, near tests, tool job, first load, ten emulator suites). Trees: `$S/r2` (end), `$S/r0` (base), `$S/r1` (711), `$S/qN` (the fourteen on `a76f6c2ec6d0`, in use until `rig-14` ends).
+
 ## CLAIM, 25 Dec, 22:20 UTC: polish row 711, "0 of 48 skills mastered" under "Can't reach MathMaster right now"
 
 - **CLAIM: row 711,** My Math Path when the student's record cannot be read. Files: `src/components/student/MyMathPathApp.jsx`, `StudentLearningPath.jsx`, and the Mastery Overview and Progress tabs if they say the same. Shared by both student views and by the teacher's read-only view. The polish fixes lane's `PRACTICE-NOT-CHECKED` changes other lines of the first file; this is built to sit beside it.

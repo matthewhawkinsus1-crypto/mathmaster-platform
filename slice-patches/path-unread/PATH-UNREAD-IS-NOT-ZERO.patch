@@ -1,0 +1,664 @@
+From 0eb7f64c8b10577236ad4037ab541f7a61518199 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 22:25:43 +0000
+Subject: [PATCH] My Math Path does not say "none mastered" when it could not
+ read the record
+
+Polish row 711. Under "Can't reach MathMaster right now" the page said "0 of 48
+skills mastered", drew every skill as having no evidence, and told the student
+they had not practised. Until the record has been read, those counts, words and
+the empty wheel are left out. No sentence is new.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../notes/path-unread-is-not-zero.md          | 13 +++
+ .../components/student/MyMathPathApp.jsx.json |  6 ++
+ .../student/MyMathPathDashboard.jsx.json      |  8 +-
+ .../student/MyMathPathTopicBrowser.jsx.json   |  8 ++
+ .../student/StudentLearningPath.jsx.json      | 14 +++
+ .../src/platform/path/unreadMastery.js.json   |  3 +
+ src/components/student/MyMathPathApp.jsx      |  9 +-
+ .../student/MyMathPathDashboard.jsx           | 15 +--
+ .../student/MyMathPathTopicBrowser.jsx        | 15 +--
+ .../student/StudentLearningPath.jsx           | 19 +++-
+ src/platform/path/unreadMastery.js            | 25 +++++
+ .../noDatabaseTextJourneys.mjs                | 27 +++++-
+ tests/platform/pathUnreadMastery.test.mjs     | 92 +++++++++++++++++++
+ 13 files changed, 233 insertions(+), 21 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/path-unread-is-not-zero.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/path/unreadMastery.js.json
+ create mode 100644 src/platform/path/unreadMastery.js
+ create mode 100644 tests/platform/pathUnreadMastery.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/path-unread-is-not-zero.md b/docs/plans/switch-ledger/notes/path-unread-is-not-zero.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..7c3037ae7793e43c9c15f19abcc9e548287eba36
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-unread-is-not-zero.md
+@@ -0,0 +1,13 @@
++# My Math Path does not say "none mastered" when it could not read (lane: solver)
++
++Polish row 711. Box **a**, a visible change with no switch. It waits for the owner's yes. No sentence is new.
++
++**What was wrong:** when a student's mastery record could not be read, as with no internet, My Math Path said "0 of 48 skills mastered" under "Can't reach MathMaster right now". The list of topics said "0 mastered", every skill was "Not Enough Evidence" on the wheel and in the list, and a card said "You haven't practised this yet." It told a student that finished work was gone.
++
++**What changes, only while the record has never been read:** those counts and words are left out. The Mastery Overview leaves out the wheel and its colour key. The page's own sentence, "Can't reach MathMaster right now. Check the Wi-Fi and try again.", already stands above every tab and says why.
++
++**What does not:** the weekly box, the skills offered, every Start button, and what the class calendar or the teacher says. When the record is read, every word is as it was. A later read that fails keeps what was read before.
++
++**Both student views** use these screens, and so does the teacher's read-only view.
++
++Held by `tests/platform/pathUnreadMastery.test.mjs` and `tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+index 2a257f4f34a26a53534698bf8629163f71b05f61..e81707717461b1398c916c1d11a7ed71c7404042 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -27,19 +27,25 @@
+ {"key":"6fbe81081b54cd05","at":"+488,3","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"72104e8f0519bfca","at":"+329","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"723cdfd6dd1c27ea","at":"+16","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
++{"key":"78ea8841db661eee","at":"+900","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
+ {"key":"85b1c8d8852481a3","at":"+961","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): waiting records are left out of what the Path beside it reads"},
+ {"key":"85d8c09361ed23b0","at":"+557","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
++{"key":"8bf3551415f47180","at":"+1020","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
+ {"key":"8efce85dd2b13e2e","at":"+12","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
+ {"key":"a3a9a7e5a419bf6d","at":"+477,4","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"a7b86aef38bb6275","at":"+936","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"aee9f1ea7fe51c73","at":"+554","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
++{"key":"aeebeb9d21f2dee6","at":"+1154","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
+ {"key":"b437b35cca57fa52","at":"+965,5","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
+ {"key":"bbab31c85be1cbd4","at":"+1021,6","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): waiting records are left out of what the Path beside it reads"},
++{"key":"bc811e3bed1ea07f","at":"+998,2","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
+ {"key":"c42d90aa52cc3204","at":"+971,4","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
+ {"key":"c50707f01f029f59","at":"+912","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."},
+ {"key":"cc0b649e4b22db33","at":"+514","box":"a","what":"A weekly session with no published practice says so and offers no Start, for the owner's yes (notes/weekly-path-ready-skills.md)"},
+ {"key":"e872680a1a5517fb","at":"+24","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
++{"key":"ea86c357864a080f","at":"+130,2","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
+ {"key":"ee339bf31a7264c2","at":"+943","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: one line on the Path tab says only the student can start practice, with a link to the Path Simulator"},
+ {"key":"f150ea6871fb06bb","at":"+912","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
++{"key":"fac1f648f4cb7bd8","at":"+944","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
+ {"key":"fc848b6fd65e6c1f","at":"+28,2","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json
+index 1e5d6c53d61a2b58ae41bf815789b50eb7530a2d..f84b9e2b0de53b0b73398841fae0e3b45adc0b12 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json
+@@ -1,15 +1,21 @@
+ [
++{"key":"0817b36904e85a63","at":"+178","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
+ {"key":"0d2c641c1f54376f","at":"+95","box":"a","what":"NEEDS THE OWNER'S YES. The overview tells the week's box that a teacher is reading, and its map heading and Path button say it plainly to a teacher. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"246fd5582dc91c34","at":"+114","box":"a","what":"NEEDS THE OWNER'S YES. The overview tells the week's box that a teacher is reading, and its map heading and Path button say it plainly to a teacher. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"2585d3e7b05e33af","at":"+130,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the overview draws no Start; its focus reason is labelled as the student's; the note says to choose a part of the wheel to see its skills"},
+ {"key":"3cdbceda1c7fb529","at":"+116","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the overview draws no Start; its focus reason is labelled as the student's; the note says to choose a part of the wheel to see its skills"},
++{"key":"3edd806d8a13cb59","at":"+117","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
+ {"key":"6b8d9fee2c81a75c","at":"+187","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the overview draws no Start; its focus reason is labelled as the student's; the note says to choose a part of the wheel to see its skills"},
+ {"key":"705b3c2ae47bf36c","at":"+104","box":"a","what":"NEEDS THE OWNER'S YES. The overview tells the week's box that a teacher is reading, and its map heading and Path button say it plainly to a teacher. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"78d88c50dccd2992","at":"+84","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"7a3a9ed85f97781f","at":"+76,2","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."},
+ {"key":"87239dcf9fd433e3","at":"+138,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the overview draws no Start; its focus reason is labelled as the student's; the note says to choose a part of the wheel to see its skills"},
+ {"key":"8c2fb6d4bbd3a6e3","at":"+5","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the overview draws no Start; its focus reason is labelled as the student's; the note says to choose a part of the wheel to see its skills"},
++{"key":"92c617ed17197512","at":"+120","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
++{"key":"95415624bc719749","at":"+123","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
+ {"key":"9572244c7eabb6fb","at":"+143,3","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the overview draws no Start; its focus reason is labelled as the student's; the note says to choose a part of the wheel to see its skills"},
+ {"key":"c76ae9cf5e9b3203","at":"+81","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the overview draws no Start; its focus reason is labelled as the student's; the note says to choose a part of the wheel to see its skills"},
+-{"key":"d730ef503631526e","at":"+35,4","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."}
++{"key":"c895bcad1ebe3c5c","at":"+19,3","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
++{"key":"d730ef503631526e","at":"+35,4","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."},
++{"key":"f360c2af9de01be1","at":"+151,2","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathTopicBrowser.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathTopicBrowser.jsx.json
+index 4e445e7670cf6d73a7f275db9e30494c2e001580..b521b9e4f621eff190c70047e7fb0c4e14edd6d0 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathTopicBrowser.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathTopicBrowser.jsx.json
+@@ -1,14 +1,22 @@
+ [
++{"key":"02d2f179392c5648","at":"+3","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
+ {"key":"100db47ee8e12d62","at":"+89,4","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
+ {"key":"1771ec477102d525","at":"+252","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
++{"key":"2771cba7dc693e4b","at":"+67","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
+ {"key":"27e507142b9b8d57","at":"+133","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
+ {"key":"2b5433d3be3c3a7b","at":"+73","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
++{"key":"3e34b792a27c8966","at":"+43","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
+ {"key":"85d391ade709663b","at":"+51","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
+ {"key":"87c141f4aa268d13","at":"+53,2","box":"a","what":"NEEDS THE OWNER'S YES. F20: a skill's name is an h3 that looks the same (WCAG 1.3.1)"},
++{"key":"8960126526876b46","at":"+246","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
++{"key":"a6348d3ca19f47b7","at":"+62","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
+ {"key":"a6e5d0d1b97e324b","at":"+42","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
++{"key":"b10ad8df306ea1d5","at":"+128,2","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
+ {"key":"ba8f7f5eb8a2e7df","at":"+147,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
+ {"key":"c0e2dad6dc51f19c","at":"+5","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
++{"key":"d653bd295669874a","at":"+256","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
+ {"key":"ddd3ce157fe68c33","at":"+49","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
++{"key":"e1b811b62d000792","at":"+219","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
+ {"key":"ebe0f6295340a450","at":"+167","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
+ {"key":"ef1d7d6f062cdc63","at":"+174","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentLearningPath.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentLearningPath.jsx.json
+index 197dfd29e07aeb79e3acd8b9466e61adad69011f..d9609e1ffe83bc7f4c44d38fe30820f863c3d252 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentLearningPath.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/StudentLearningPath.jsx.json
+@@ -1,7 +1,11 @@
+ [
+ {"key":"17f71866abae73d6","at":"+515","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"25584f234ccff1ea","at":"+245","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
++{"key":"36ecd246ebd0381b","at":"+12","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
+ {"key":"38472550fd13c42d","at":"+428,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's. And, the owner's yes (Q191, Q476), a decluttered screen hides the skill counts under the heading; nobody else sees a change"},
+ {"key":"544b7b9632a10210","at":"+244","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"698463fea0e306a8","at":"+436","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
++{"key":"6a3dbc66d282949e","at":"+434","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
+ {"key":"6e7f2fea5c28b37d","at":"+434","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
+ {"key":"7252b06dd0e78f61","at":"+318,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
+ {"key":"75d40836e1ef35dc","at":"+363","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
+@@ -17,10 +21,20 @@
+ {"key":"7ffa68ddfaebd452#8","at":"+521","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
+ {"key":"84cbebffde821bbe","at":"+492","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
+ {"key":"8c78864bd2a76f2a","at":"+365,3","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"961f2b854686c1bf","at":"+392","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
++{"key":"961f2b854686c1bf#2","at":"+459","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
++{"key":"961f2b854686c1bf#3","at":"+470","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
++{"key":"961f2b854686c1bf#4","at":"+481","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
++{"key":"961f2b854686c1bf#5","at":"+491","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
++{"key":"961f2b854686c1bf#6","at":"+502","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
++{"key":"961f2b854686c1bf#7","at":"+516","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
++{"key":"961f2b854686c1bf#8","at":"+527","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
+ {"key":"987a9459bfe9f500","at":"+142","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"9b8eb436277bebc3","at":"+319,2","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
+ {"key":"9faca682a4d3c96f","at":"+462,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
+ {"key":"a15fcd7b761cc217","at":"+122,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
+ {"key":"b1098d3ba0ea33c0","at":"+188,11","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
++{"key":"bf77f0edeab15bbe","at":"+255","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"},
+ {"key":"c047fa083e4d6e72","at":"+233","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"e3fe84109310715e","at":"+63,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
+ {"key":"ea4240a4f5156443","at":"+61","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
+diff --git a/docs/plans/switch-ledger/src/platform/path/unreadMastery.js.json b/docs/plans/switch-ledger/src/platform/path/unreadMastery.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..df9233384b94fe0f9ce0ffb60744d1acbff75ca2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/unreadMastery.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f1a66d92d8d91c9e","at":"+1,25 (added)","box":"a","what":"My Math Path does not say none are mastered when the record could not be read (notes/path-unread-is-not-zero.md)"}
++]
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index 48bd43d3e3aa12fcffa7070da2a7876fb124f073..d61d3ec11beabc9df461f3afd55e1479c10db2d8 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -127,6 +127,8 @@ export const MyMathPathExperience = ({
+   // point — a simulator that renders a copy of the student experience is
+   // simulating the copy.
+   masteryData = { masteryProfilesByTEKS: {}, retentionSchedulesByTEKS: {} },
++  // The record could not be read, so nothing below may say what is not in it (platform/path/unreadMastery.js).
++  masteryUnread = false,
+   // The live server mastery document (App.jsx's subscription). The session end
+   // screen reads it to show the skills a session moved once the trigger lands.
+   serverMasteryProfiles = null,
+@@ -907,6 +909,7 @@ export const MyMathPathExperience = ({
+             pathOptions={pathOptions}
+             skillProgressByTEKS={skillProgressByTEKS}
+             masteryProfilesByTEKS={masteryData.masteryProfilesByTEKS}
++            masteryUnread={masteryUnread}
+             // Availability is checked BEFORE the card is drawn, not after the
+             // student clicks it. `startSession` still fails closed on top of
+             // this; a student should simply never reach that path.
+@@ -951,7 +954,7 @@ export const MyMathPathExperience = ({
+           />
+         </div>
+       )}
+-      {activeTab === 'dashboard' && <MyMathPathDashboard studentName={studentName || 'Student'} masteryProfilesByTEKS={masteryData.masteryProfilesByTEKS} retentionSchedulesByTEKS={masteryData.retentionSchedulesByTEKS} retentionReport={retentionReport} skillProgressByTEKS={skillProgressByTEKS} recommendedTeks={recommendedTeks} courseId={courseId} pathOptions={pathOptions} assessmentContext={assessmentContextWithCoverage} weeklyGoal={weeklyGoalWithChoices} weeklyCountUnknown={countUnknown} teacherView={readOnly} weeklyProgress={weeklyProgress} weeklyCompletions={weeklyCompletions} completedSlots={completedSlots} weeklyInProgress={weeklyInProgress} onPracticeAs={({ skillId, framework }) => { const code = teksCodeFromSkillId(skillId); if (code) startSession(code, { framework }); }} onStartSession={startSession} onStartWeeklySession={startWeeklySession} onOpenPath={() => setActiveTab('path')} />}
++      {activeTab === 'dashboard' && <MyMathPathDashboard studentName={studentName || 'Student'} masteryUnread={masteryUnread} masteryProfilesByTEKS={masteryData.masteryProfilesByTEKS} retentionSchedulesByTEKS={masteryData.retentionSchedulesByTEKS} retentionReport={retentionReport} skillProgressByTEKS={skillProgressByTEKS} recommendedTeks={recommendedTeks} courseId={courseId} pathOptions={pathOptions} assessmentContext={assessmentContextWithCoverage} weeklyGoal={weeklyGoalWithChoices} weeklyCountUnknown={countUnknown} teacherView={readOnly} weeklyProgress={weeklyProgress} weeklyCompletions={weeklyCompletions} completedSlots={completedSlots} weeklyInProgress={weeklyInProgress} onPracticeAs={({ skillId, framework }) => { const code = teksCodeFromSkillId(skillId); if (code) startSession(code, { framework }); }} onStartSession={startSession} onStartWeeklySession={startWeeklySession} onOpenPath={() => setActiveTab('path')} />}
+       {activeTab === 'progress' && (
+         <MyMathPathProgress
+           loadMasteryHistory={loadMasteryHistory}
+@@ -1006,6 +1009,8 @@ export const MyMathPathApp = (props) => {
+   // The student whose Path has loaded: only their first load says "Loading …".
+   const [loadedStudentId, setLoadedStudentId] = useState(null);
+   const [error, setError] = useState(null);
++  // The student whose mastery record a read has answered. Until one has, "none mastered" is not known, so no screen says it.
++  const [masteryReadFor, setMasteryReadFor] = useState(null);
+   const [historyError, setHistoryError] = useState(null);
+ 
+   const loadState = useCallback(async () => {
+@@ -1029,6 +1034,7 @@ export const MyMathPathApp = (props) => {
+       console.error('Could not load the mastery state:', masteryResult.reason);
+       setError(studentErrorSentence(masteryResult.reason, 'Mastery data is unavailable.'));
+     }
++    if (masteryResult.status === 'fulfilled') setMasteryReadFor(studentId);
+     if (historyResult.status === 'fulfilled') {
+       // The waiting ones are for Practice History alone: the Path here is the student's own, which they have not reached.
+       setEvidenceEvents(globalThis.__HELD_RESULTS_WAIT__ ? historyResult.value.filter((event) => !event.waitsForRelease) : historyResult.value);
+@@ -1168,6 +1174,7 @@ export const MyMathPathApp = (props) => {
+       loading={loading}
+       firstLoad={loadedStudentId !== studentId}
+       error={error}
++      masteryUnread={Boolean(error) && masteryReadFor !== studentId}
+       historyError={historyError}
+       onReload={loadState}
+       ccmrPlan={ccmrView.plan}
+diff --git a/src/components/student/MyMathPathDashboard.jsx b/src/components/student/MyMathPathDashboard.jsx
+index c35f49c6c1602fe9f33aa0e639cc732c94dd66b6..7db7e3134ea3379221a5b4db1ee496a8d2d7f303 100644
+--- a/src/components/student/MyMathPathDashboard.jsx
++++ b/src/components/student/MyMathPathDashboard.jsx
+@@ -16,6 +16,9 @@ import WeeklyPathGoalPanel from './WeeklyPathGoalPanel.jsx';
+ export const MyMathPathDashboard = ({
+   studentName = 'Student',
+   masteryProfilesByTEKS = {},
++  // Those profiles could not be read: no wheel of empty wedges, and no key to it. The page's own alert,
++  // above every tab, says why (platform/path/unreadMastery.js).
++  masteryUnread = false,
+   retentionSchedulesByTEKS = {},
+   // The one retention evaluation My Math Path made for every screen. Computed
+   // here from the same inputs when a caller does not supply it.
+@@ -111,13 +114,13 @@ export const MyMathPathDashboard = ({
+       {/* Top-aligned: the wheel's topic list can open long, and a centred
+           focus card would drift down the page with it. */}
+       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '22px', alignItems: 'start' }}>
+-        <div style={{ minWidth: 0, padding: '18px', border: '1px solid var(--mm-border)', borderRadius: '12px', background: 'var(--mm-surface)' }}>
++        {!masteryUnread && <div style={{ minWidth: 0, padding: '18px', border: '1px solid var(--mm-border)', borderRadius: '12px', background: 'var(--mm-surface)' }}>
+           <h2 style={{ margin: '0 0 10px', fontSize: 'calc(18 * var(--mm-px))', color: 'var(--mm-text)', textAlign: 'left' }}>{teacherView ? 'Skills map' : 'Your skills map'}</h2>
+           <MyMathPathWheel masteryProfilesByTEKS={masteryProfilesByTEKS} skillProgressByTEKS={skillProgressByTEKS} onSelectTEKS={setSelectedTeks} courseId={courseId} teacherView={teacherView} />
+-        </div>
++        </div>}
+ 
+         <div style={{ display: 'grid', gap: '13px' }}>
+-          <div style={{ padding: '22px', border: '1px solid var(--mm-tint-border)', borderRadius: '12px', background: 'var(--mm-surface-tint)', textAlign: 'left' }}>
++          {(focus || !masteryUnread) && <div style={{ padding: '22px', border: '1px solid var(--mm-tint-border)', borderRadius: '12px', background: 'var(--mm-surface-tint)', textAlign: 'left' }}>
+             <div style={{ color: 'var(--mm-primary-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>{focus?.isRetentionCheck ? 'Priority verification focus' : 'Recommended next focus'}</div>
+             {focus ? (
+               <>
+@@ -145,8 +148,8 @@ export const MyMathPathDashboard = ({
+                   : 'Choose any part of the wheel to practise. Your Path will suggest a focus once your class position is set.'}
+               </p>
+             )}
+-          </div>
+-          <div style={{ padding: '15px', border: '1px solid var(--mm-border)', borderRadius: '9px', background: 'var(--mm-surface)', textAlign: 'left', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.7 }}>
++          </div>}
++          {!masteryUnread && <div style={{ padding: '15px', border: '1px solid var(--mm-border)', borderRadius: '9px', background: 'var(--mm-surface)', textAlign: 'left', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.7 }}>
+             {/* The legend used the same green glyph for two different states
+                 and named a fourth state ("Needs work") that never appears —
+                 the wheel says "Needs Attention". It then drew Secure as a blue
+@@ -172,7 +175,7 @@ export const MyMathPathDashboard = ({
+               ))}
+             </ul>
+             <span data-mm-swatch="ring" style={{ color: 'var(--mm-success-text)', fontWeight: 900 }}>○</span> practice round done · <span data-mm-swatch="point" style={{ color: 'var(--mm-accent-text)', fontWeight: 900 }}>●</span> Level 3 (stretch) round done · <span data-mm-swatch="point" style={{ color: 'var(--mm-error-text)', fontWeight: 900 }}>●</span> {RETENTION_CHECK_RECOMMENDED.toLowerCase()} · numbers around the wheel are the topics listed under it
+-          </div>
++          </div>}
+         </div>
+       </div>
+ 
+diff --git a/src/components/student/MyMathPathTopicBrowser.jsx b/src/components/student/MyMathPathTopicBrowser.jsx
+index abec82a56ccb3db0eab94e0aad158ad16795cf5e..43d1ae91913e3e1f72560bbd8e581d2cb0c4c42c 100644
+--- a/src/components/student/MyMathPathTopicBrowser.jsx
++++ b/src/components/student/MyMathPathTopicBrowser.jsx
+@@ -1,5 +1,6 @@
+ import React, { useEffect, useMemo, useRef, useState } from 'react';
+ import { buildTopicBrowser, TOPIC_GROUPING } from '../../platform/path/topicBrowser.js';
++import { cardWithoutUnread } from '../../platform/path/unreadMastery.js';
+ import { MASTERY_STATUS_FILLS } from '../../platform/mastery/strandConfig.js';
+ import { toneTextColor } from '../../theme/themeColorRoles.js';
+ import StudentReads from './StudentReads.jsx';
+@@ -39,7 +40,7 @@ const badge = {
+   fontSize: 'calc(13 * var(--mm-px))', fontWeight: 900,
+ };
+ 
+-function TopicSkill({ skill, grouping, onChooseSkill, disabled, teacherView = false }) {
++function TopicSkill({ skill, grouping, onChooseSkill, disabled, masteryUnread = false, teacherView = false }) {
+   // The grouping not chosen, as a line under the name — unless the evidence
+   // below already names the unit, which would say it twice.
+   const unitInEvidence = Boolean(skill.unitTitle) && skill.evidence.some((item) => item.text.includes(skill.unitTitle));
+@@ -58,12 +59,12 @@ function TopicSkill({ skill, grouping, onChooseSkill, disabled, teacherView = fa
+           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+             {/* Two different facts, two chips: how the evidence stands (the
+                 shared mastery rule's word) and whether the Path is open. */}
+-            <span data-mastery-status style={chip}>
++            {!masteryUnread && <span data-mastery-status style={chip}>
+               {/* The wheel's own colour for this status; under a contrast
+                   theme, the wheel's fill for it (theme/forcedColors.css). */}
+               <span aria-hidden="true" data-mm-swatch={MASTERY_STATUS_FILLS[skill.masteryStatus] || 'open'} style={{ width: 10, height: 10, borderRadius: 999, background: skill.masteryColor, border: '1px solid var(--mm-border-strong)' }} />
+               <span><span style={VISUALLY_HIDDEN}>Mastery: </span>{skill.masteryStatus}</span>
+-            </span>
++            </span>}
+             <span data-path-status style={{ ...chip, color: toneTextColor(skill.tone) }}>
+               <span aria-hidden="true">{skill.symbol}</span>
+               <span><span style={VISUALLY_HIDDEN}>Path: </span>{skill.statusLabel}</span>
+@@ -124,6 +125,8 @@ export function MyMathPathTopicBrowser({
+   pathOptions = null,
+   courseId = null,
+   masteryProfilesByTEKS = {},
++  // Those profiles could not be read: no count and no mastery word (platform/path/unreadMastery.js).
++  masteryUnread = false,
+   skillProgressByTEKS = {},
+   // The map's coverage gate. Null while coverage is still loading, which
+   // closes no door here — the launcher fails closed on its own.
+@@ -213,7 +216,7 @@ export function MyMathPathTopicBrowser({
+       <p role="status" aria-live="polite" style={{ margin: '12px 0', fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)', fontWeight: 750 }}>
+         {browser.searching
+           ? `${browser.matchedSkills} of ${browser.totalSkills} skills match.`
+-          : `${browser.totalSkills} skills · ${browser.masteredSkills} mastered · ${browser.openSkills} open to practise now.`}
++          : `${browser.totalSkills} skills · ${masteryUnread ? '' : `${browser.masteredSkills} mastered · `}${browser.openSkills} open to practise now.`}
+       </p>
+ 
+       {browser.searching && !browser.groups.length && (
+@@ -240,7 +243,7 @@ export function MyMathPathTopicBrowser({
+                   <span style={{ flex: '1 1 auto', minWidth: 0 }}>
+                     <span style={{ display: 'block', fontSize: 'calc(15.5 * var(--mm-px))', fontWeight: 900, lineHeight: 1.35 }}>{group.title}</span>
+                     <span style={{ display: 'block', marginTop: 2, fontSize: 'calc(12 * var(--mm-px))', fontWeight: 750, color: group.classHere ? 'var(--mm-primary-text)' : 'var(--mm-text-muted)' }}>
+-                      {group.standing ? `${group.standing} · ` : ''}{group.masteredCount} of {group.total} mastered
++                      {group.standing ? `${group.standing} · ` : ''}{masteryUnread ? `${group.total} ${group.total === 1 ? 'skill' : 'skills'}` : `${group.masteredCount} of ${group.total} mastered`}
+                       {browser.searching ? ` · ${group.skills.length} ${group.skills.length === 1 ? 'match' : 'matches'}` : ''}
+                     </span>
+                   </span>
+@@ -250,7 +253,7 @@ export function MyMathPathTopicBrowser({
+               {open && (
+                 <ul id={panelId} style={{ margin: 0, padding: 0 }}>
+                   {group.skills.map((skill) => (
+-                    <TopicSkill key={skill.skillId} skill={skill} grouping={browser.grouping} onChooseSkill={teacherView ? null : onChooseSkill} disabled={disabled} teacherView={teacherView} />
++                    <TopicSkill key={skill.skillId} skill={masteryUnread ? cardWithoutUnread(skill) : skill} masteryUnread={masteryUnread} grouping={browser.grouping} onChooseSkill={teacherView ? null : onChooseSkill} disabled={disabled} teacherView={teacherView} />
+                   ))}
+                 </ul>
+               )}
+diff --git a/src/components/student/StudentLearningPath.jsx b/src/components/student/StudentLearningPath.jsx
+index 4fed3ae3f1d1b2d5869aec4e308c80e95e07a3d4..727e82100dffa958ee82a7f0d5f015ba53652154 100644
+--- a/src/components/student/StudentLearningPath.jsx
++++ b/src/components/student/StudentLearningPath.jsx
+@@ -9,6 +9,7 @@ import {
+ } from '../../platform/path/pathPassPresentation.js';
+ import { toneTextColor } from '../../theme/themeColorRoles.js';
+ import { masteredSectionView } from '../../platform/path/masteredSection.js';
++import { cardWithoutUnread } from '../../platform/path/unreadMastery.js';
+ 
+ // The student's actual learning path.
+ //
+@@ -241,7 +242,7 @@ function PathNode({ node, onChoose, practiceAs, disabled = false, passProgress =
+   );
+ }
+ 
+-function PathSection({ title, note, nodes, onChoose, practiceAs, disabled = false, skillProgressByTEKS = {}, footer = null, teacherView = false }) {
++function PathSection({ title, note, nodes, onChoose, practiceAs, disabled = false, skillProgressByTEKS = {}, footer = null, masteryUnread = false, teacherView = false }) {
+   if (!nodes.length) return null;
+   return (
+     <section data-clutter="hide" style={section}>
+@@ -251,7 +252,7 @@ function PathSection({ title, note, nodes, onChoose, practiceAs, disabled = fals
+         {nodes.map((node) => (
+           <PathNode
+             key={node.skillId}
+-            node={node}
++            node={masteryUnread ? cardWithoutUnread(node) : node}
+             onChoose={onChoose}
+             practiceAs={practiceAs}
+             disabled={disabled}
+@@ -315,6 +316,8 @@ export const StudentLearningPath = ({
+   // their evidence from these ("58% from 6 questions"), and the topic browser
+   // shows each skill's mastery status from them.
+   masteryProfilesByTEKS = null,
++  // Those profiles could not be read: say nothing that only they can say.
++  masteryUnread = false,
+   // A teacher is looking at this student's Path: it speaks to them, and offers no Start (Q459).
+   teacherView = false,
+ }) => {
+@@ -386,6 +389,7 @@ export const StudentLearningPath = ({
+       <MyMathPathTopicBrowser
+         pathOptions={pathOptions}
+         masteryProfilesByTEKS={masteryProfilesByTEKS || {}}
++        masteryUnread={masteryUnread}
+         skillProgressByTEKS={skillProgressByTEKS}
+         isCovered={isCovered}
+         onChooseSkill={choose}
+@@ -427,9 +431,9 @@ export const StudentLearningPath = ({
+         <div style={{ flex: '1 1 260px', minWidth: 0 }}>
+           <h2 style={{ margin: 0, fontSize: 'calc(24 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{teacherView ? <>The student&apos;s path</> : 'Your path'}</h2>
+           <p data-clutter="hide" style={{ margin: '4px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
+-            <strong>{map.masteredCount} of {map.totalSkills}</strong> skills mastered.
++            {!masteryUnread && <><strong>{map.masteredCount} of {map.totalSkills}</strong> skills mastered.</>}
+             {passSummary.totalCompletedPasses > 0 && (
+-              <> · <strong>{passSummary.totalCompletedPasses}</strong> practice {passSummary.totalCompletedPasses === 1 ? 'round' : 'rounds'} done across <strong>{passSummary.completedSkillCount}</strong> {passSummary.completedSkillCount === 1 ? 'skill' : 'skills'}.</>
++              <>{masteryUnread ? '' : ' · '}<strong>{passSummary.totalCompletedPasses}</strong> practice {passSummary.totalCompletedPasses === 1 ? 'round' : 'rounds'} done across <strong>{passSummary.completedSkillCount}</strong> {passSummary.completedSkillCount === 1 ? 'skill' : 'skills'}.</>
+             )}
+             {map.pacingIsProvisional ? ` ${teacherView ? 'The' : 'Your'} class position is provisional, so timing may shift.` : ''}
+           </p>
+@@ -452,6 +456,7 @@ export const StudentLearningPath = ({
+       <PathSection
+         title="Current learning"
+         nodes={map.focus}
++        masteryUnread={masteryUnread}
+         onChoose={choose}
+         practiceAs={practiceAs}
+         disabled={freeChoiceLocked}
+@@ -462,6 +467,7 @@ export const StudentLearningPath = ({
+         title={teacherView ? 'Also open to the student' : 'Also open to you'}
+         note={teacherView ? 'The student can pick any of these, even when something else needs work first.' : 'Pick any of these. They stay open even when something else needs work first.'}
+         nodes={map.branches}
++        masteryUnread={masteryUnread}
+         onChoose={choose}
+         practiceAs={practiceAs}
+         disabled={freeChoiceLocked}
+@@ -472,6 +478,7 @@ export const StudentLearningPath = ({
+         title="Needs support"
+         note="These build on something else. Strengthening that first is the way in."
+         nodes={map.needsSupport}
++        masteryUnread={masteryUnread}
+         onChoose={choose}
+         practiceAs={practiceAs}
+         disabled={freeChoiceLocked}
+@@ -481,6 +488,7 @@ export const StudentLearningPath = ({
+       <PathSection
+         title="Coming up next"
+         nodes={map.comingUp}
++        masteryUnread={masteryUnread}
+         onChoose={choose}
+         practiceAs={practiceAs}
+         disabled={freeChoiceLocked}
+@@ -491,6 +499,7 @@ export const StudentLearningPath = ({
+         title="Challenge"
+         note={`Ahead of ${teacherView ? 'the' : 'your'} class, and earned.`}
+         nodes={map.challenge}
++        masteryUnread={masteryUnread}
+         onChoose={choose}
+         practiceAs={practiceAs}
+         disabled={freeChoiceLocked}
+@@ -504,6 +513,7 @@ export const StudentLearningPath = ({
+         title="Quick retention check"
+         note={`${teacherView ? 'The student has' : 'You have'} already shown these. A couple of questions is enough to keep them counted.`}
+         nodes={map.retentionDue}
++        masteryUnread={masteryUnread}
+         onChoose={choose}
+         practiceAs={practiceAs}
+         disabled={freeChoiceLocked}
+@@ -514,6 +524,7 @@ export const StudentLearningPath = ({
+         title="Mastered"
+         note={teacherView ? 'Mastered already. The student can practise any of them again.' : 'Yours already. You can practise any of them again whenever you want to.'}
+         nodes={masteredView.visible}
++        masteryUnread={masteryUnread}
+         onChoose={choose}
+         practiceAs={practiceAs}
+         disabled={freeChoiceLocked}
+diff --git a/src/platform/path/unreadMastery.js b/src/platform/path/unreadMastery.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..9e5fc2c8a45758b3e7fa18723e2d1d5bb3d4c3c8
+--- /dev/null
++++ b/src/platform/path/unreadMastery.js
+@@ -0,0 +1,25 @@
++// WHEN THE STUDENT'S MASTERY RECORD COULD NOT BE READ.
++//
++// My Math Path draws a student with no record as a student with no evidence:
++// "0 of 48 skills mastered", a wheel of empty wedges, "You haven't practised
++// this yet." For a new student that is true. When the read failed, as with no
++// internet, it told a student who had mastered twenty skills that the work was
++// gone, right under "Can't reach MathMaster right now".
++//
++// Not read is not zero. Until a read has answered, these screens leave out what
++// only the record can say; what the class calendar and the teacher say stays. The
++// page's own sentence about the read that failed is above every tab, so none is
++// added here.
++//
++// Pure: MyMathPathApp.jsx decides whether the record has been read.
++
++// The recommendation engine's words for a skill with no evidence
++// (recommendationEngine.js, explainRecommendationEvidence). The engine is on
++// every student's Home, so the words are matched here and not exported there;
++// tests/platform/pathUnreadMastery.test.mjs holds the two together.
++export const NOT_PRACTISED_YET = "You haven't practised this yet.";
++
++/** A skill's card, as the Path map (pathMap.js) or the topic browser (topicBrowser.js) made it, without those words. */
++export const cardWithoutUnread = (card) => (Array.isArray(card?.evidence)
++  ? { ...card, evidence: card.evidence.filter((item) => item?.text !== NOT_PRACTISED_YET) }
++  : card);
+diff --git a/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs b/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
+index 77136f9fe15a73b863112354711aa3a425714cbb..983e2dd55948d71f149b9fd1aa5a09c9c7de720c 100644
+--- a/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
++++ b/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
+@@ -4,7 +4,8 @@
+ //   node tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
+ //
+ //   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
+-//   SHOTS=<dir> keeps the pictures.)
++//   SHOTS=<dir> keeps the pictures; STUDENT_VIEW=new, on the harness that builds it,
++//   newStudentView.vite.config.mjs, opens the student's page in the new view.)
+ //
+ // When the server refused to give a student's mastery record, My Math Path showed
+ // the database's own words in a red box ("evaluation error at L1204:26"). Here:
+@@ -35,6 +36,7 @@ const open = async (page, name) => {
+   await item.click();
+ };
+ 
++const NEW_VIEW = process.env.STUDENT_VIEW === 'new';
+ const SENTENCE = 'Mastery data is unavailable.';
+ // Once the sentence is on the page, a refused read takes this long to answer, as a real one takes time: answered
+ // at once, the page's two updates can land in one frame, and a sentence that leaves and returns is seen only now
+@@ -75,8 +77,9 @@ for (const who of ['teacher', 'student']) {
+     await page.locator('table tbody tr').filter({ hasText: 'Harper' }).first().getByRole('button', { name: 'Open', exact: true }).click({ timeout: 30000 });
+     await page.getByRole('tab', { name: 'My Math Path', exact: true }).click({ timeout: 30000 });
+   } else {
+-    await page.goto(`${PAGE}?reset=1&as=student&studentId=910001&questions=real`, { waitUntil: 'domcontentloaded', timeout: 180000 });
+-    await page.getByText(/Welcome, /).first().waitFor({ timeout: 60000 });
++    await page.goto(`${PAGE}?reset=1&as=student&studentId=910001&questions=real${NEW_VIEW ? '&studentView=new' : ''}`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++    await page.getByText(/Welcome, /).or(page.locator('[data-student-frame-places]')).first().waitFor({ timeout: 60000 });
++    if (NEW_VIEW) check(await page.locator('html[data-student-view="new"]').count() === 1, 'student: this is the new view');
+     await page.getByRole('link', { name: /My Math Path/ }).or(page.getByRole('button', { name: /My Math Path/ })).first().click();
+   }
+   const alert = page.getByRole('alert').filter({ hasText: /\S/ }).first();
+@@ -101,6 +104,24 @@ for (const who of ['teacher', 'student']) {
+   check(/Mastery data is unavailable\./.test(words), `${who}: the screen's own sentence is there`);
+   await alert.scrollIntoViewIfNeeded().catch(() => {});
+   await shot(page, `path-refused-${who}`);
++  // NOT READ IS NOT ZERO (src/platform/path/unreadMastery.js): under that sentence no tab says the student has mastered
++  // nothing or has not practised.
++  const zero = /\d+ of \d+\s+(?:skills )?mastered|\b\d+ mastered|Not Enough Evidence|haven.t practised this yet/i;
++  const says = async () => (await page.locator('main').last().innerText());
++  const noZero = async (where) => { const now = await says(); check(!zero.test(now), `${who}: ${where} does not say none are mastered`, (now.match(zero) || [''])[0]); };
++  await noZero('the Path tab');
++  await page.getByRole('button', { name: 'Browse all topics', exact: true }).click();
++  await page.getByRole('heading', { name: /topics/i }).first().waitFor({ timeout: 15000 });
++  await noZero('the list of topics');
++  await page.getByRole('button', { name: 'Mastery Overview', exact: true }).click();
++  await page.getByRole('heading', { name: who === 'teacher' ? /Harper/ : /Welcome back/ }).first().waitFor({ timeout: 15000 });
++  check((await says()).includes(SENTENCE), `${who}: the Mastery Overview says why, in the same sentence`);
++  check(await page.getByText(/What the colours mean|skills map/i).count() === 0, `${who}: the Mastery Overview draws no empty wheel and no key to one`);
++  await noZero('the Mastery Overview');
++  await shot(page, `overview-refused-${who}`);
++  await page.setViewportSize({ width: 390, height: 844 });
++  await page.waitForTimeout(400);
++  await shot(page, `overview-refused-phone-${who}`);
+   await context.close();
+ }
+ await browser.close();
+diff --git a/tests/platform/pathUnreadMastery.test.mjs b/tests/platform/pathUnreadMastery.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a0d14e307215bbcbb0f42bd18b7e9138722196fc
+--- /dev/null
++++ b/tests/platform/pathUnreadMastery.test.mjs
+@@ -0,0 +1,92 @@
++// NOT READ IS NOT ZERO (src/platform/path/unreadMastery.js).
++//
++// When a student's mastery record could not be read, My Math Path said "0 of 48
++// skills mastered" under "Can't reach MathMaster right now", drew every skill as
++// "Not Enough Evidence", and told the student they had not practised. Each tab is
++// drawn here read and unread, for the student and for a teacher looking on. The
++// browser half is tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { createElement } from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { buildStudentPathOptions } from '../../src/platform/path/studentPathOptions.js';
++import { STATUS, explainRecommendationEvidence } from '../../src/platform/path/recommendationEngine.js';
++import { NOT_PRACTISED_YET, cardWithoutUnread } from '../../src/platform/path/unreadMastery.js';
++
++const c = {};
++let server;
++before(async () => {
++  server = await createServer({ configFile: false, appType: 'custom', logLevel: 'silent', server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' } });
++  for (const [name, file] of Object.entries({ Path: 'StudentLearningPath', Topics: 'MyMathPathTopicBrowser', Overview: 'MyMathPathDashboard' })) {
++    c[name] = (await server.ssrLoadModule(`/src/components/student/${file}.jsx`)).default;
++  }
++});
++after(() => server?.close());
++
++const COURSE = 'algebra2';
++const pathOptions = buildStudentPathOptions({ student: { id: 'student-1', classId: 'class-1', profile: { course: COURSE } }, courseId: COURSE, nowValue: Date.parse('2026-10-12T15:00:00Z') });
++const props = { pathOptions, courseId: COURSE, studentName: 'Sample Student', onChooseSkill: () => {}, onStartSession: () => {}, isCovered: () => true };
++const words = (component, over) => renderToStaticMarkup(createElement(component, { ...props, ...over }))
++  .replace(/<[^>]*\saria-label="([^"]*)"[^>]*>/g, ' $1 ').replace(/<[^>]+>/g, ' ')
++  .replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
++// What only the record can say.
++const CLAIMS = /\d+ of \d+\s+(?:skills )?mastered|\b\d+ mastered|Not Enough Evidence|haven't practised this yet/i;
++
++test('read, each tab says it: a new student really has none (so the checks below look at something)', () => {
++  assert.match(words(c.Path), /0 of \d+ skills mastered\./);
++  assert.match(words(c.Path), /You haven't practised this yet\./);
++  assert.match(words(c.Topics), /\d+ skills · 0 mastered · \d+ open to practise now\./);
++  assert.match(words(c.Topics), /0 of \d+ mastered/);
++  assert.match(words(c.Topics), /Mastery: Not Enough Evidence/);
++  assert.match(words(c.Overview), /0 of \d+ mastered/);
++});
++
++for (const teacherView of [false, true]) {
++  const who = teacherView ? 'a teacher' : 'the student';
++  test(`unread, no tab tells ${who} what only the record can say`, () => {
++    for (const [name, component] of Object.entries(c)) {
++      const said = words(component, { masteryUnread: true, teacherView });
++      assert.doesNotMatch(said, CLAIMS, name);
++      assert.ok(said.includes(name === 'Overview' ? 'Sample Student' : 'Browse all topics') || name === 'Topics', `${name} still draws its page: ${said}`);
++    }
++  });
++  test(`unread, ${who} is shown no wheel, no key to one, and no word about one`, () => {
++    const said = words(c.Overview, { masteryUnread: true, teacherView });
++    assert.doesNotMatch(said, /What the colours mean|the wheel|skills map/i);
++    assert.match(words(c.Overview, { teacherView }), /skills map .*What the colours mean/i);
++  });
++}
++
++test('unread, the way in stays: the same skills, the same Start buttons, and what the calendar and the teacher say', () => {
++  const starts = (said) => (said.match(/\bStart\b/g) || []).length;
++  for (const name of ['Path', 'Topics']) assert.equal(starts(words(c[name], { masteryUnread: true })), starts(words(c[name])), name);
++  assert.ok(starts(words(c.Path)) > 0);
++  assert.match(words(c.Topics, { masteryUnread: true }), /\d+ skills · \d+ open to practise now\./);
++  const rounds = { 'A2.2A': { completedPasses: 2, highestCompletedPass: 2, completedPassNumbers: [1, 2] } };
++  assert.equal(/practice rounds? done across/.test(words(c.Path, { skillProgressByTEKS: rounds, masteryUnread: true })), /practice rounds? done across/.test(words(c.Path, { skillProgressByTEKS: rounds })));
++});
++
++test('the sentence taken away is the engine\'s own, word for word, and nothing else goes with it', () => {
++  const evidence = explainRecommendationEvidence({ skillId: 'teks:A2.2A', status: STATUS.AVAILABLE, reasons: [], teacherPriority: true });
++  assert.ok(evidence.some((item) => item.text === NOT_PRACTISED_YET), JSON.stringify(evidence));
++  const kept = evidence.filter((item) => item.text !== NOT_PRACTISED_YET);
++  assert.ok(kept.length > 0);
++  assert.deepEqual(cardWithoutUnread({ skillId: 'a', title: 'A', evidence }), { skillId: 'a', title: 'A', evidence: kept });
++  assert.deepEqual(cardWithoutUnread({ skillId: 'b' }), { skillId: 'b' });
++});
++
++test('the page says why above every tab, in the words it already had', () => {
++  const app = readFileSync(new URL('../../src/components/student/MyMathPathApp.jsx', import.meta.url), 'utf8');
++  const alert = app.indexOf('{error && <div role="alert"');
++  assert.ok(alert > 0 && alert < app.indexOf("{activeTab === 'path' && ("), 'before the first tab, and inside none');
++});
++
++test('unread means refused and never answered for THIS student: a later refusal keeps what was read', () => {
++  const app = readFileSync(new URL('../../src/components/student/MyMathPathApp.jsx', import.meta.url), 'utf8');
++  assert.match(app, /if \(masteryResult\.status === 'fulfilled'\) setMasteryReadFor\(studentId\);/);
++  assert.equal((app.match(/setMasteryReadFor\(/g) || []).length, 1, 'only an answer sets it');
++  assert.match(app, /masteryUnread=\{Boolean\(error\) && masteryReadFor !== studentId\}/);
++  assert.equal((app.match(/masteryUnread=\{masteryUnread\}/g) || []).length, 2, 'the Path tab and the Mastery Overview are told');
++});
+-- 
+2.43.0
+

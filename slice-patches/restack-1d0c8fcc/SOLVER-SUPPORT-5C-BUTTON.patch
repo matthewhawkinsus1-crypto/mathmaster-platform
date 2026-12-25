@@ -1,0 +1,380 @@
+From 5e494777201d29b67347acfdd197d884089e60bb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:09:38 +0000
+Subject: [PATCH] Solver as a support, slice 5c: the button in the question
+ screen, in no built site while its switch is off
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ ...2-11-what-changes-with-every-switch-off.md |  1 +
+ .../notes/solver-support-slice5.md            |  8 ++
+ .../switch-ledger/src/QuestionEngine.jsx.json |  7 ++
+ .../policies/solverSupportSwitch.js.json      |  3 +
+ src/QuestionEngine.jsx                        | 37 ++++++-
+ src/platform/policies/solverSupportSwitch.js  | 17 ++++
+ .../browser/solverSupportOn.build.config.mjs  | 11 +++
+ .../assignmentCalculatorSetting.test.mjs      |  3 +-
+ .../platform/solverSupportButtonGate.test.mjs | 99 +++++++++++++++++++
+ vite.config.js                                |  4 +
+ 10 files changed, 184 insertions(+), 6 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/platform/policies/solverSupportSwitch.js.json
+ create mode 100644 src/platform/policies/solverSupportSwitch.js
+ create mode 100644 tests/browser/solverSupportOn.build.config.mjs
+ create mode 100644 tests/platform/solverSupportButtonGate.test.mjs
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 56cb212bcb0b4dd199c38bf0b5fb75f458002249..c48122e139e18203da8621f72846eb9f499b563d 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -199,6 +199,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `GOAL_WRITES_UNLOCKED` | `functions/shared/studentGoals.mjs` (the goal-setting build: S1 shipped it off, S1b turned it on) | on | let `setMyGoal` write a goal once the district checks pass. It was off until account merges and the pre-production reset handled the three goal collections; S1b made them (a merge ends the retired account's running goals as switched and deletes its typed words in its own transaction; the reset lists all three) and turned it on. Every goal function is still behind `DISTRICT_FEATURES.studentGoals`, off for every district, so on changes nothing a district can reach | `studentGoalsMergeReset.test.mjs` ("goals may be set only once merges and resets handle the three goal collections, and must be then"), `studentGoalsCallables.test.mjs` ("setMyGoal goes past the write lock …": off, refused before anything is read) |
+ | `LIVE_CHALLENGE_HOST_EFFECTS` | `src/platform/liveChallenge/liveChallengeAudio.js` (the owner, 22 December 2026, Q157: music and the announcer from the teacher's computer, effects from students') | off | have the teacher's Live Challenge screen and projector play the sound effects and every announcer line again (its repeating "tie" sound would need fixing first) | off is the change asked for, not today's behaviour: music and two announcer lines only (`liveChallengeSoundScreens.test.mjs`) |
+ | `DISTRICT_FEATURES.solverSupport` | same (no district profile sets it) | off | the step solver as a support on solving questions (`docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md` on `claude/lane-solver-anywhere-design`; the owner's Q44 and Q65: built switched off, one audited slice at a time): in Classwork and Independent Practice only, on a teacher's per-assignment setting, the student writes the equation and makes every move and the solver refuses a wrong one; an attempt made with it counts as supported. As of slice 0 it guards no function and draws nothing: the later-loaded screens `student.solverSupport` and `teacher.solverSupport` follow it, and nothing asks them yet | `districtProfile.test.mjs` (pinned off), `districtLaterScreens.test.mjs` (both screens off), `districtFeatureGate.test.mjs` (its list, empty), `districtRecord.test.mjs` and `districtReadiness.test.mjs` (a record without it reads it off, stays valid, and line 1 notes it) |
++| `SOLVER_SUPPORT_BUTTON` | `src/platform/policies/solverSupportSwitch.js` (the solver as a support, slice 5c; the owner's Q218, 22 December 2026: for his preview only) | off | put the student's "Solve it step by step" into the build, still behind `DISTRICT_FEATURES.solverSupport`. Off, the built site is byte for byte the one without it: the button, its panel and all they fetch are in no file. The owner's preview is a branch that is never merged or deployed and defines the constant in a config under `tests/` | `solverSupportButtonGate.test.mjs` (builds the shipped site and finds nothing of it; builds it switched on and finds all of it), `solverSupportButton.test.mjs` |
+ 
+ ## Outside functions/ and src/
+ 
+diff --git a/docs/plans/switch-ledger/notes/solver-support-slice5.md b/docs/plans/switch-ledger/notes/solver-support-slice5.md
+index b5e06a18daa61bedcb5353667cbcb1d2e099fe49..87764094c8ace85a0dacdf7afbcab4a826f50df6 100644
+--- a/docs/plans/switch-ledger/notes/solver-support-slice5.md
++++ b/docs/plans/switch-ledger/notes/solver-support-slice5.md
+@@ -25,3 +25,11 @@ Every hunk is **(b)**: nothing loads these files until 5c, and 5c only in a buil
+ - **Look:** the platform's round buttons, one solid "Start", a plain equation box, left-aligned text. On opening, the caret goes to the equation and Start is brought into view.
+ - **`2f(x)`** is refused as function notation in the set-up check, as `f(x)` is.
+ - Handed in by the entry, not named in the two module lists: the course list and the parser. Named there, each left an import in the question screen's file even with the switch off.
++
++## 5c: the button in the question screen, folded out of the site
++
++Every hunk is **(b)**: `SOLVER_SUPPORT_BUTTON` is off, and the build with it off is byte for byte the build without this slice (`diff -r` of the two, with the commit and time held still).
++
++**"For his preview only" is three locks, held by `solverSupportButtonGate.test.mjs`:** the built site holds nothing of the button; the district switch is off for every district; the server drops the mark. The teacher's checkbox (slice 4) has lock 2 alone: its code is in the site, drawn for no district.
++
++The student's assignment screen hands the settings through the prop it already has (`assignmentCalculatorMode`), in a build with the button only (slice 5d); `calculatorModeOf` reads the calculator out of them. A prop of its own left its name in the built file.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 155e0e4899e1032a4ef56f141ea0e53c0281fbef..91815afe5c627f5b08a2ff868ccbec6aa7a21a1e 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -1,9 +1,11 @@
+ [
++{"key":"02d75adc9fb7ce7c","at":"+1370","box":"b","what":"slice 5c: the solver's button in the question screen, each use in the consequent of globalThis.__SOLVER_SUPPORT_BUTTON__ (SOLVER_SUPPORT_BUTTON, off as shipped); the build folds it all away, byte for byte the build without it; solverSupportButtonGate.test.mjs"},
+ {"key":"05eab18ef1c8e382","at":"+747","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
+ {"key":"0853b4e6eae8d2d0","at":"+3267,9","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"0c8bf20423f336ca","at":"+2085","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
+ {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
++{"key":"181d28a69c1427c2","at":"+1374,10","box":"b","what":"slice 5c: which hook the build has, chosen once by globalThis.__SOLVER_SUPPORT_BUTTON__ (SOLVER_SUPPORT_BUTTON, off as shipped), and its one call, dropped from the build when off because nothing reads its answer; byte for byte the build without it; solverSupportButtonGate.test.mjs"},
+ {"key":"19be1ece0cc775e4","at":"+4069","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"1df9e3ed4f1f5ddd","at":"+4238,3","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"1e2ab30ab30a9b5a","at":"+3616,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+@@ -24,21 +26,25 @@
+ {"key":"7d7608bc180ae222","at":"+2797,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"806aed80925c7bc3","at":"+131,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"83d15f5a9ad28d42","at":"+1789,14","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
++{"key":"8a2206f5f40250d8","at":"+4184,12","box":"b","what":"slice 5c: the solver's button in the question screen, each use in the consequent of globalThis.__SOLVER_SUPPORT_BUTTON__ (SOLVER_SUPPORT_BUTTON, off as shipped); the build folds it all away, byte for byte the build without it; solverSupportButtonGate.test.mjs"},
+ {"key":"90adfb0958e59633","at":"+3625","box":"a","what":"NEEDS THE OWNER'S YES. F29: the words after a miss use the error text colour (WCAG 1.4.3)"},
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
+ {"key":"948c4dada222b89b","at":"+3334","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"9505a5930edf3c97","at":"+3378","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"9827975ac498851a","at":"+4041,4","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"9f332d67cfc56a69","at":"+2152","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
++{"key":"9f5b7ecb6b7785ca","at":"+88","box":"b","what":"slice 5c: the solver's button in the question screen, each use in the consequent of globalThis.__SOLVER_SUPPORT_BUTTON__ (SOLVER_SUPPORT_BUTTON, off as shipped); the build folds it all away, byte for byte the build without it; solverSupportButtonGate.test.mjs"},
+ {"key":"ad64ce1607928c5b","at":"+1853","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"b22eb6ee5b5b6b38","at":"+3105,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"b522509b7b0367c4","at":"+4072","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"bb039a7c7dc03513","at":"+111,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
++{"key":"c0c1f7a46963e2a0","at":"+104,2","box":"b","what":"slice 5c: which hook the build has, chosen once by globalThis.__SOLVER_SUPPORT_BUTTON__ (SOLVER_SUPPORT_BUTTON, off as shipped), and its one call, dropped from the build when off because nothing reads its answer; byte for byte the build without it; solverSupportButtonGate.test.mjs"},
+ {"key":"c46347f56f433397","at":"+2128,5","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"ccc2aa304f756847","at":"+3842","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"d56131cb1ecc600c","at":"+3320","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"d780d06c7d9183f7","at":"+2018,8","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
++{"key":"da1c130019f11364","at":"+364,3","box":"b","what":"slice 5c: the solver's button in the question screen, each use in the consequent of globalThis.__SOLVER_SUPPORT_BUTTON__ (SOLVER_SUPPORT_BUTTON, off as shipped); the build folds it all away, byte for byte the build without it; solverSupportButtonGate.test.mjs"},
+ {"key":"dad7366c6c20e4e8","at":"+385,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"db41f903e2c57a05","at":"+3628,2","box":"a","what":"no tilted Correct over the student's answer, for the owner's yes (notes/no-stamp-over-answer.md)"},
+ {"key":"dddf9a1eea63bb5d","at":"+2969","box":"a","what":"visible wording, the owner's yes to O79, 25 December, 16:00 UTC, group 4, in the lanes lead's chat. In a Recovery turned in as a whole, the review of a question's parts says to save the answer, as its button does. No marking line changes (tests/platform/recoveryReviewHeading.test.mjs)"},
+@@ -48,5 +54,6 @@
+ {"key":"e5a0a66d2eeb8d69","at":"+4248","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
++{"key":"f0909c5ac0b8ecb0","at":"+1611,3","box":"b","what":"slice 5c: the solver's button in the question screen, each use in the consequent of globalThis.__SOLVER_SUPPORT_BUTTON__ (SOLVER_SUPPORT_BUTTON, off as shipped); the build folds it all away, byte for byte the build without it; solverSupportButtonGate.test.mjs"},
+ {"key":"ff118695e73cb989","at":"+2107","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/policies/solverSupportSwitch.js.json b/docs/plans/switch-ledger/src/platform/policies/solverSupportSwitch.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..5472b40c0316a9a27a77daa3455b3d4596137597
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/policies/solverSupportSwitch.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"308e943e15699506","at":"+1,17 (added)","box":"b","what":"slice 5c: the solver's button in the question screen, each use in the consequent of globalThis.__SOLVER_SUPPORT_BUTTON__ (SOLVER_SUPPORT_BUTTON, off as shipped); the build folds it all away, byte for byte the build without it; solverSupportButtonGate.test.mjs"}
++]
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 508b7bc8885f745e832e4b2da0282e23d261fb6c..3d37a98255a83f93099ebfd8c5ef63238c7024ee 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -85,6 +85,7 @@ import { normalizeContextualQuestion } from './platform/context/wordProblemLayer
+ import { getEffectiveActivityPolicy, isActivityRole } from './platform/policies/activityPolicies';
+ import { CALCULATOR_MODES, calculatorKeyPointsShown, calculatorSolutionHintsShown, resolveCalculatorPolicy } from './platform/policies/calculatorPolicy';
+ import { useRuleCourse } from './platform/policies/courseRuleContext.js';
++import { calculatorModeOf, useSolverSupport } from './platform/algebra/solverSupport/useSolverSupport.jsx';
+ import { getToolDefinition } from './tools/toolRegistry';
+ import { buildRawPathResponse } from './platform/path/pathToolResponses';
+ import { ToolRuntimeProvider } from './tools/shared/ToolRuntimeContext';
+@@ -102,6 +103,8 @@ import InteractiveModelingLabPlayer from './components/labs/InteractiveModelingL
+ import { useToast } from './ui/Toast';
+ import Dialog from './ui/Dialog.jsx';
+ 
++// The solver as a support's button: which hook the BUILD has (solverSupportSwitch.js), so one component always calls the same one.
++const useSolverSupportOfBuild = globalThis.__SOLVER_SUPPORT_BUTTON__ ? useSolverSupport : () => null;
+ // The "values have not changed" confirm can open from Work View's own Submit,
+ // so it must sit above Work View (2147483000, WorkViewShell.css) and its
+ // floating calculator (2147483400): at 12000 it opened BEHIND Work View and
+@@ -370,6 +373,9 @@ function QuestionEngineBody({
+   teacherCalculatorChoice = null,
+   // The assignment's calculator setting (toolPolicy.calculator), above the
+   // question's own (calculatorPolicy.js resolveCalculatorPolicy).
++  //
++  // In a build with the solver's button (solverSupportSwitch.js, off as shipped) the student's assignment screen
++  // hands the assignment's whole toolPolicy here instead; its calculator setting is read out of it below.
+   assignmentCalculatorMode = null,
+   // The host already has this question's calculator in its own toolbar (a
+   // Digital SAT or ACT item's graphing calculator, SecureExamContainer): the
+@@ -1378,10 +1384,20 @@ function QuestionEngineBody({
+     activityPolicy: resolvedActivityPolicy,
+     studentSupportProfile: studentProfile,
+     teacherCalculatorChoice,
+-    assignmentCalculatorMode,
++    assignmentCalculatorMode: globalThis.__SOLVER_SUPPORT_BUTTON__ ? calculatorModeOf(assignmentCalculatorMode) : assignmentCalculatorMode,
+     assessmentContext,
+     course: ruleCourse,
+   }), [processedQuestion, resolvedActivityPolicy, studentProfile, teacherCalculatorChoice, assignmentCalculatorMode, assessmentContext, ruleCourse]);
++  // THE SOLVER AS A SUPPORT (slice 5): "Solve it step by step" under the answer
++  // box. The build switch is off as shipped (solverSupportSwitch.js): the build
++  // drops this call, whose answer nothing then reads (hence the mark in front of
++  // it), and folds the slot and the mark away, with every file they fetch.
++  const solverSupport = /* @__PURE__ */ useSolverSupportOfBuild({
++    assignmentToolPolicy: assignmentCalculatorMode, executionScope, assessmentContext, activityRole, activityPolicy: resolvedActivityPolicy, course: ruleCourse,
++    outcomesShown: showOutcomeFeedback, question: processedQuestion,
++    calculator: { questionSpec: processedQuestion || {}, activityPolicy: resolvedActivityPolicy, studentSupportProfile: studentProfile, teacherCalculatorChoice, assessmentContext },
++    questionKey: supplementResetKey, draftKey, record, locked, StepByStepAlgebraCore,
++  });
+   // A graphing calculator is a real one (enter f(x), trace, zeros, min, max),
+   // opened by the same control. Not inside an assessment context: a secure
+   // test brings its own (SecureExamContainer), and must not get a second.
+@@ -1609,7 +1625,9 @@ function QuestionEngineBody({
+         answerState.isCorrect,
+         answerState.questionDetails,
+         answerState.parts || [],
+-        attemptSupportUsage(),
++        // A move in the solver as a support marks this attempt. Marked here alone: the button is offered on
++        // "multiAnswer" questions only, and this is where one is submitted.
++        globalThis.__SOLVER_SUPPORT_BUTTON__ ? solverSupport.mark(attemptSupportUsage()) : attemptSupportUsage(),
+         answerState.responseKey ?? '',
+         // Extensible metadata bag rather than a positional argument, so future
+         // attempt facts can be added without re-threading every caller.
+@@ -4225,9 +4243,18 @@ function QuestionEngineBody({
+             >
+               {/* The figures publish what they say to Read aloud, and write their
+                   screen-reader descriptions in the reading's language (AX05). */}
+-              <FigureReadingPortProvider publish={publishFigureReading}>
+-                <FigureWordsProvider pack={figurePack}>{renderModule()}</FigureWordsProvider>
+-              </FigureReadingPortProvider>
++              {globalThis.__SOLVER_SUPPORT_BUTTON__ ? (
++                <FigureReadingPortProvider publish={publishFigureReading}>
++                  <FigureWordsProvider pack={figurePack}>
++                    {renderModule()}
++                    <QuestionSupplementBoundary stage="solver-support" context={failureContext} draftKey={draftKey} resetKey={supplementResetKey}>{solverSupport.slot}</QuestionSupplementBoundary>
++                  </FigureWordsProvider>
++                </FigureReadingPortProvider>
++              ) : (
++                <FigureReadingPortProvider publish={publishFigureReading}>
++                  <FigureWordsProvider pack={figurePack}>{renderModule()}</FigureWordsProvider>
++                </FigureReadingPortProvider>
++              )}
+             </QuestionModuleBoundary>
+           </div>
+         </fieldset>
+diff --git a/src/platform/policies/solverSupportSwitch.js b/src/platform/policies/solverSupportSwitch.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..b2bf583489234df21e009736c6f939309be5a63d
+--- /dev/null
++++ b/src/platform/policies/solverSupportSwitch.js
+@@ -0,0 +1,17 @@
++/*
++ * THE SOLVER AS A SUPPORT: IS THE STUDENT'S BUTTON IN THE BUILD?
++ *
++ * OFF as shipped. The build turns it into the constant
++ * globalThis.__SOLVER_SUPPORT_BUTTON__ (vite.config.js), and the question
++ * screen asks that constant, so set to false the built site holds nothing of
++ * the button or its panel: no address, saved setting or account can bring up
++ * code that is not there. In node, where nothing defines it, it reads
++ * undefined: off as well.
++ *
++ * The owner's Q218 (2026-12-22): finished for his preview only. His preview is
++ * a branch that is never merged or deployed; only a config under tests/ defines
++ * the constant true. Setting this to true puts the button in every student's
++ * build, still behind each district's own switch, and is his decision.
++ * tests/platform/solverSupportButtonGate.test.mjs holds it false.
++ */
++export const SOLVER_SUPPORT_BUTTON = false;
+diff --git a/tests/browser/solverSupportOn.build.config.mjs b/tests/browser/solverSupportOn.build.config.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..43d378a0c2970a5d5e82026925e3781e660677a7
+--- /dev/null
++++ b/tests/browser/solverSupportOn.build.config.mjs
+@@ -0,0 +1,11 @@
++/*
++ * The app's own build with the solver's button switched on. Test only: tests/platform/solverSupportButtonGate.test.mjs
++ * builds it to show that its search for the button in the shipped build can find one. It is never deployed
++ * (scripts/build-firebase-hosting.mjs builds vite.config.js), and the district's switch is still off in it.
++ */
++import base from '../../vite.config.js';
++
++export default (env) => {
++  const config = base(env);
++  return { ...config, define: { ...config.define, 'globalThis.__SOLVER_SUPPORT_BUTTON__': 'true' } };
++};
+diff --git a/tests/platform/assignmentCalculatorSetting.test.mjs b/tests/platform/assignmentCalculatorSetting.test.mjs
+index c7a5caa6e858e2385de175c98574c0c37c51e267..639900dde283351416dde3fc6fbe56209f16e412 100644
+--- a/tests/platform/assignmentCalculatorSetting.test.mjs
++++ b/tests/platform/assignmentCalculatorSetting.test.mjs
+@@ -253,7 +253,8 @@ test('the student assignment screen forwards the assignment\'s calculator settin
+   const engine = source('src/QuestionEngine.jsx');
+   assert.match(engine, /^\s*assignmentCalculatorMode = null,$/m, 'QuestionEngine takes the prop');
+   const policyMemo = region(engine, 'const calculatorPolicy = useMemo(() => resolveCalculatorPolicy({', ']);', 'calculator policy memo');
+-  assert.match(policyMemo, /\n\s*assignmentCalculatorMode,\n/);
++  // As the host sent it; in a build with the solver's button (off as shipped), read out of the settings it sends.
++  assert.match(policyMemo, /\n\s*assignmentCalculatorMode: globalThis\.__SOLVER_SUPPORT_BUTTON__ \? calculatorModeOf\(assignmentCalculatorMode\) : assignmentCalculatorMode,\n/);
+   assert.match(policyMemo, /\}\), \[[^\]]*\bassignmentCalculatorMode\b[^\]]*$/, 'and re-resolves when it changes');
+ });
+ 
+diff --git a/tests/platform/solverSupportButtonGate.test.mjs b/tests/platform/solverSupportButtonGate.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..fb10b09fc0638133ad841cc77a7ad390447818c6
+--- /dev/null
++++ b/tests/platform/solverSupportButtonGate.test.mjs
+@@ -0,0 +1,99 @@
++// "FOR HIS PREVIEW ONLY" AS A GATE, NOT A HIDDEN LINK (slice 5c; the owner's Q218, 2026-12-22).
++//
++// Three locks keep "Solve it step by step" from every student and teacher of every district:
++//   1. the built site does not hold it: the build switch is off, so no address, saved setting or account can bring
++//      up code that is not there. Proven by building the site as it is shipped, and by building it with the switch
++//      on, where the same search finds it;
++//   2. the district's own switch is off for every district the program has, so with lock 1 open it still is not drawn;
++//   3. the server drops the mark of an attempt from a district whose switch is off.
++// Only a config under tests/ opens locks 1 and 2: the owner's preview runs from one, with made-up people.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { execFileSync, spawnSync } from 'node:child_process';
++import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { ASSIGNMENT_RUNTIME_REPAIR_VERSION } from '../../src/platform/assignments/assignmentRuntimeRepair.js';
++import { SOLVER_SUPPORT_BUTTON } from '../../src/platform/policies/solverSupportSwitch.js';
++import { LATER_DISTRICT_SWITCHES, laterScreenOn } from '../../src/platform/district/districtLaterScreens.js';
++import { programDistrictIds, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { admitSolverSupportFlag } from '../../functions/shared/solverSupportRecord.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const ROOT = fileURLToPath(new URL('../../', import.meta.url));
++const read = (file) => readFileSync(path.join(ROOT, file), 'utf8');
++const CONSTANT = '__SOLVER_SUPPORT_BUTTON__';
++// What a build that holds the button must hold: its mark, its panel's mark, its sentence, its memory, the file it fetches.
++const TRACES = ['data-solver-support-button', 'data-solver-support-panel', 'The solver checks your moves, not your equation', 'mathmaster:solver-support:', 'solverSupportEntry'];
++// The settings the release builds with (scripts/build-firebase-hosting.mjs; the next test holds the two to the same names).
++const RELEASE_ENV = {
++  VITE_MATHMASTER_EXECUTION_MODE: 'firebaseProduction',
++  VITE_MATHMASTER_GIT_SHA: '000000000000',
++  VITE_MATHMASTER_BUILT_AT: '2026-01-01T00:00:00.000Z',
++  VITE_MATHMASTER_RUNTIME_REPAIR_VERSION: String(ASSIGNMENT_RUNTIME_REPAIR_VERSION),
++};
++
++const tracesIn = (args) => {
++  const out = mkdtempSync(path.join(os.tmpdir(), 'solver-support-gate-'));
++  try {
++    const built = spawnSync(process.execPath, [path.join(ROOT, 'node_modules/vite/bin/vite.js'), 'build', '--outDir', out, '--emptyOutDir', ...args], {
++      cwd: ROOT, encoding: 'utf8', env: { ...process.env, ...RELEASE_ENV },
++    });
++    assert.equal(built.status, 0, built.stderr);
++    // Every file of the build, whatever its folder or kind: pages, styles, every script fetched later, any source map. Names too.
++    const files = readdirSync(out, { recursive: true }).map(String).filter((file) => statSync(path.join(out, file)).isFile());
++    const texts = files.map((file) => `${file}\n${readFileSync(path.join(out, file), 'latin1')}`);
++    return {
++      question: files.some((file) => /(^|\/)QuestionEngine-/.test(file)),
++      found: TRACES.filter((trace) => texts.some((text) => text.includes(trace))),
++    };
++  } finally {
++    rmSync(out, { recursive: true, force: true });
++  }
++};
++
++test('lock 1: the site as it is built holds nothing of the button; built with the switch on, the same search finds all of it', () => {
++  assert.deepEqual(tracesIn([]), { question: true, found: [] });
++  assert.deepEqual(tracesIn(['--config', 'tests/browser/solverSupportOn.build.config.mjs']), { question: true, found: TRACES });
++});
++
++test('lock 1: the switch is one word in one file, off; nothing a visitor has can set it, and nothing outside tests/ defines the constant but vite.config.js', () => {
++  assert.equal(SOLVER_SUPPORT_BUTTON, false, 'putting the button in the site is the owner\'s decision');
++  assert.equal(executableSource(read('src/platform/policies/solverSupportSwitch.js')).trim(), 'export const SOLVER_SUPPORT_BUTTON = false;', 'no address, storage, account or environment is read');
++  assert.match(read('vite.config.js'), /^\s*'globalThis\.__SOLVER_SUPPORT_BUTTON__': JSON\.stringify\(SOLVER_SUPPORT_BUTTON\),$/m);
++  const naming = execFileSync('git', ['grep', '-l', '--untracked', CONSTANT, '--', 'src', 'functions', 'scripts', 'public', 'index.html', 'vite.config.js', 'package.json'], { cwd: ROOT, encoding: 'utf8' }).trim().split('\n').sort();
++  assert.deepEqual(naming.filter((file) => !['src/app/student/assignmentWorkspaceView.jsx', 'src/app/student/gradingControls.js'].includes(file)), ['src/QuestionEngine.jsx', 'src/platform/policies/solverSupportSwitch.js', 'vite.config.js']);
++  for (const file of naming.filter((name) => name.startsWith('src/'))) assert.doesNotMatch(read(file), new RegExp(`${CONSTANT}\\s*=[^=]`), `${file} only asks`);
++  // The site is built by scripts/build-firebase-hosting.mjs, from vite.config.js alone, with the settings this test builds with.
++  const release = read('scripts/build-firebase-hosting.mjs');
++  assert.match(release, /spawnSync\(process\.execPath, \[viteBin, 'build'\], \{/);
++  assert.doesNotMatch(release, /--config|configFile|tests\//);
++  assert.deepEqual([...release.matchAll(/^ {2}(VITE_\w+):/gm)].map(([, name]) => name).sort(), Object.keys(RELEASE_ENV).sort());
++});
++
++test('with the button off the question screen never reads the hook\'s answer, which is then null: both readings are behind the constant', () => {
++  const source = executableSource(read('src/QuestionEngine.jsx'));
++  assert.equal(source.match(/\bsolverSupport\./g)?.length, 2);
++  assert.match(source, /\n\s*globalThis\.__SOLVER_SUPPORT_BUTTON__ \? solverSupport\.mark\(attemptSupportUsage\(\)\) : attemptSupportUsage\(\),/);
++  assert.match(source, /\{globalThis\.__SOLVER_SUPPORT_BUTTON__ \? \([^?:]*\{solverSupport\.slot\}/);
++});
++
++test('lock 2: the district switch is off for every district the program has, so the open build draws nothing either', () => {
++  const ids = programDistrictIds();
++  assert.ok(ids.length >= 1);
++  for (const id of ids) {
++    const profile = resolveDistrictProfile({ districtId: id });
++    assert.equal(profile.features.solverSupport, false, id);
++    for (const screen of ['student.solverSupport', 'teacher.solverSupport']) assert.equal(laterScreenOn(screen, profile), false, `${id} ${screen}`);
++  }
++  assert.equal(LATER_DISTRICT_SWITCHES.solverSupport, false, 'the browser\'s copy');
++});
++
++test('lock 3: the server drops the mark for a district whose switch is off, and keeps it only when every condition holds', () => {
++  const sent = { supportUsage: { solverSupportUsed: true }, assignment: { toolPolicy: { solverSupport: true } }, activityRole: 'practice' };
++  assert.equal(admitSolverSupportFlag({ ...sent, districtFeatureOn: false }).admitted, false);
++  assert.equal(admitSolverSupportFlag(sent).admitted, false, 'not said: off');
++  assert.equal(admitSolverSupportFlag({ ...sent, districtFeatureOn: true }).admitted, true);
++  assert.equal(admitSolverSupportFlag({ ...sent, districtFeatureOn: true, activityRole: 'dol' }).admitted, false);
++});
+diff --git a/vite.config.js b/vite.config.js
+index 02e63cab3b3306d70c543017cef1cc3deb1aa9dd..fb4d5d6cfebddf68ea27bb9007db8ce0d65b909f 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -15,6 +15,7 @@ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js
+ import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
+ import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
+ import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLENGE_PACE_SHOWN } from './functions/shared/liveChallengeSwitches.mjs'
++import { SOLVER_SUPPORT_BUTTON } from './src/platform/policies/solverSupportSwitch.js'
+ import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+ import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
+ import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/shared/learningDesignSwitches.mjs'
+@@ -72,6 +73,9 @@ export default defineConfig(() => {
+       'globalThis.__PATH_DATA_DISPLAYS__': JSON.stringify(PATH_DATA_DISPLAYS),
+       // Points placed on a number line (functions/shared/placePointSwitch.mjs).
+       'globalThis.__PLACE_A_POINT__': JSON.stringify(PLACE_A_POINT),
++      // The solver as a support: the student's button (src/platform/policies/solverSupportSwitch.js),
++      // OFF as shipped: the button, its panel and all they fetch are in no built file.
++      'globalThis.__SOLVER_SUPPORT_BUTTON__': JSON.stringify(SOLVER_SUPPORT_BUTTON),
+       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
+       // as shipped: the tool and every technique branch fold out of the build.
+       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
+-- 
+2.43.0
+
