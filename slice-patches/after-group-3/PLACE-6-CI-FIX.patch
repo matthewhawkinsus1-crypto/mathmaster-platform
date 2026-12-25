@@ -11,17 +11,16 @@ index 2891b189a4e78b213db4597ef21e9e1522b12e91..85fd4d93cb536f29e4348a56a7875c74
  {"key":"fafb936cfcef66fc","at":"+534,2","box":"a","what":"Waits for the owner: a box with the number keypad keeps the words typed in it (row 335)."}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
-index 2d0ff221b16b3839cd04c3f5e1f2df2af45140cd..ee5f42f13f376106ff07edd5a9f8d80a4b0c17b2 100644
+index 2d0ff221b16b3839cd04c3f5e1f2df2af45140cd..51eb4ae6ff2755613d37b80da63552c40f33be5b 100644
 --- a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
-@@ -9,6 +9,7 @@
- {"key":"988adedf91e97250","at":"+750","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
- {"key":"ababd8299398401d","at":"+140","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+@@ -11,5 +11,6 @@
  {"key":"b248fac96f5563be","at":"+767,3","box":"a","what":"NEEDS THE OWNER'S YES. F3: room below the result when it is scrolled to, the height of the button bar over it"},
-+{"key":"b294a01c88e3262c","at":"+522,4","box":"a","what":"THE OWNER'S YES IS Q476. F3: the result is scrolled clear of the button in an older Chrome too, which left the room for it out when it moved the keyboard there"},
  {"key":"caedffcd1b3bde0a","at":"+436,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: on My Math Path the server's list asks for the same root size"},
  {"key":"cb5d933ea08403cb","at":"+88,2","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
++{"key":"d1e8b928902493a9","at":"+522,4","box":"a","what":"THE OWNER'S YES IS Q476. F3: the result is scrolled clear of the button in an older Chrome too, which leaves out the room for it when the keyboard moves there"},
  {"key":"fa9e92b42166098f","at":"+640,7","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"}
+ ]
 diff --git a/src/MathInput.jsx b/src/MathInput.jsx
 index 6ba2fc041366dc4d76225f28e8680ff17244e418..cbcb263870f3cbc4846f75514b292ce735f4a1bc 100644
 --- a/src/MathInput.jsx
@@ -44,7 +43,7 @@ index 6ba2fc041366dc4d76225f28e8680ff17244e418..cbcb263870f3cbc4846f75514b292ce7
          maxWidth: '100%',
          minWidth: 0,
 diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
-index 3811add407d2e4883bf92d8b546d6f8cb568fd78..c1dee4f2de408d74ea594df87b0f93ba43890104 100644
+index 3811add407d2e4883bf92d8b546d6f8cb568fd78..9432698c5edc1d8c81ad94d0d0adb5472754ef04 100644
 --- a/src/components/student/PathSessionPlayer.jsx
 +++ b/src/components/student/PathSessionPlayer.jsx
 @@ -519,7 +519,10 @@ export const PathSessionPlayer = ({
@@ -53,8 +52,8 @@ index 3811add407d2e4883bf92d8b546d6f8cb568fd78..c1dee4f2de408d74ea594df87b0f93ba
    useEffect(() => {
 -    if (lastFeedback || lastGradingResult) feedbackRef.current?.focus?.();
 +    if (!lastFeedback && !lastGradingResult) return;
++    feedbackRef.current?.focus?.();
 +    // An older Chrome's own scroll on focus leaves out the room kept for the button when the words are already in the window.
-+    feedbackRef.current?.focus?.({ preventScroll: true });
 +    feedbackRef.current?.scrollIntoView?.({ block: 'nearest' });
    }, [lastFeedback, lastGradingResult]);
  

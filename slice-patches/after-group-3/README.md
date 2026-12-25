@@ -26,11 +26,11 @@
 
 ## The CI fix for pull request #1005
 
-`PLACE-6-CI-FIX.patch`, sha256 `deb80628f8d80834b465b848faa0c2c9963793c7ba1eb5c4a6dec4c39d05314d`, on #1005's head `99e1cc2f1e27` (tree `296e466caef2`): tree `64b0c426bb423ee9e8ce64ba4e42f217c275f6b2`. Merged with main `ceeb0f8ac388`, no conflict: `f33090a2ba120c087dd28808e79368d2522a58de`. Ledger 0 on both.
+`PLACE-6-CI-FIX.patch`, sha256 `dd1330cc29cfa90198af1faf10c220eee593e6dead295453b334c58a87365062`, on #1005's head `99e1cc2f1e27` (tree `296e466caef2`): tree `1e240998fee4d03bc6a9f3cacd4112402e8a5e31`. Merged with main `bbd2fce5a` (with #961), no conflict: `82836429c21b7a0a83b7b8adefe2e0007b7d0add`. Ledger 0 on both.
 
 | Red in CI | Whose | Cause and cure |
 | --- | --- | --- |
-| F3, 78% hidden at 633 | ours, patch C (group 2) | An older Chrome (CI has 140) does not scroll on focus when the words are in the window already, even with the button over them. The scroll is now asked for by itself. The case also runs with that older rule imitated: without the cure it gives CI's own figures, 0, 0, 78, 0, 0 |
+| F3, 78% hidden at 633 | ours, patch C (group 2) | An older Chrome (CI has 140) does not scroll on focus when the words are in the window already, even with the button over them. The scroll is now asked for by itself, after the focus. The case also runs with that older rule imitated: without the cure it gives CI's own figures, 0, 0, 78, 0, 0 |
 | `certify:dark-mode`, `--mm-math-edge` undefined | ours, patch O (group 3) | The answer box's edge was a name with a fallback, set only with high contrast. The box now sets the name to the same blue. No colour changes |
 | `familyListReloadJourneys.mjs`, "spent" | ours, patch Q (group 3) | Its student, 910005, is marked for inclusion, so their screen is now decluttered and has no number buttons, as the owner chose (Q191). The journey takes 910004, who has no supports. No check is changed |
 | `noDatabaseTextJourneys.mjs` | not ours | fails at random on plain main, 1 of 14 |
