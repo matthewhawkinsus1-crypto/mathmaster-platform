@@ -9,7 +9,7 @@ It deletes every current student's records and sign-in accounts from the live si
 - **Nothing here was run against Google, and the purge commands were not run.** The tool was read at the live commit `2bd2bc82a`. The commands are the practice's, which passed on the scratch copy on 25 December (plan 47 minutes, run 61, check 2), with the scratch copy's flag taken out.
 - **The way back for the sign-in accounts has never been run for real.** The export and the import of accounts cannot be tried on the test emulators. They were rehearsed only with a stand-in. A database import over a live site that is already in use has not been tried either: the practice imported into an empty project. Nobody has checked whether the site's background jobs wake up during such an import.
 - **This backup itself is not restored anywhere first.** The practice restored one made the same way and counted it: the same. This one is checked by Google's own word, its size and its files.
-- **The practice had no sign-in accounts, no background jobs and nobody using it.** Steps 4 to 7 say what is different for each. The two small read-only programs below (`compare.mjs`, `accounts.mjs`) were tried on the emulators with eight made-up accounts, where `accounts.mjs` gave the same answer as the deletion rule. They were not tried on a real project.
+- **The practice had no sign-in accounts, no background jobs and nobody using it.** Steps 4 to 7 say what is different for each. The small read-only programs below (`compare.mjs`, `accounts.mjs`) and the look at the night (`tonight.mjs`) were tried on the emulators with made-up data, by the fourth audit too, with the rest of the page's small files. `accounts.mjs` gave the same answer as the deletion rule. None was tried on a real project.
 - **Whether a teacher's address stands only in the setting `INITIAL_TEACHER_EMAILS`** could not be seen from here. Step 1 looks.
 
 What was confirmed from the code: the plan counts under `rewritten`, for `adminAuditLog`, the entries that name a student (they are kept, without the student) PLUS one new entry for each student deleted. So the practice's 272 was 72 of the 127 entries that were there, and 200 new ones, and the log ended at 327. No entry is ever deleted.
@@ -30,7 +30,7 @@ You are helping me, the owner of MathMaster, in my own terminal. Do the live pur
 - No deploy, no release, no change of any setting, no role for any account, no virtual machine. No commit, no push, no edit of any file in a checkout.
 - **From step 1 until step 8 is done, nobody releases anything to LIVE.** Ask me to confirm that now.
 - **Nobody uses the site during steps 2 to 7.** Ask me to confirm that no class, teacher or student is expected, and that teachers know.
-- **When.** Step 1 can be done at any time. Step 2 starts after 22:05 Central, and the run of step 6 starts between 22:05 and 01:45 Central. From 06:00 to 22:00 a job of the site writes the TEAMS grades again every half hour, from the students' records: it could put back what the run has just taken out. Other jobs run at 03:17, 03:41 and 04:23. If it gets later than 01:45, STOP. Another night starts again at step 2, with a new backup and a new plan, in a new folder.
+- **When.** Step 1 can be done at any time. Step 2 starts after 22:05 Central, and the run of step 6 starts between 22:05 and 01:45 Central. From 06:00 to 22:00 a job of the site writes the TEAMS grades again every half hour, from the students' records: it could put back what the run has just taken out. Other jobs run at 03:17, 03:41 and 04:23. If it gets later than 01:45, STOP. Another night starts again at step 2, with a new backup and a new plan, in a new folder: `~/mathmaster-live-purge` gets another name, in step 1a AND in `live.sh`.
 - Work from LIVEWORK all the time, the private folder of step 1, never from inside a checkout. Never start Claude in the checkout and never `cd` into it: a `.claude` folder there makes the tool refuse.
 - LIVEWORK holds files that name students and accounts. Never print or open `student-purge-plan.json`, `student-purge-search-values.json`, `student-purge-names-to-review.json`, `student-purge-leftover-accounts.json`, `student-purge-journal.json`, `student-accounts.json`, `accounts-all.json` or `accounts-before.json`, and copy nothing out of LIVEWORK but what step 2 says. Never put a student's name or id, a project's id, a bucket's name or an address in a public place.
 - My computer stays on, awake and online.
@@ -56,6 +56,7 @@ The last command says whether a teacher's address stands only in a setting. `0`,
 **b. The names.** Write `live.sh` in LIVEWORK. Take DISTRICT from the practice's `purge.sh` and BUCKET from its `names.sh` (the live bucket, NOT the scratch bucket) by reading those files, not by running them. GCLOUD_DIR is the folder `command -v gcloud` printed, without `/gcloud` at the end. In the practice, scripts could not find `gcloud`; this line is why they will now.
 
 ```
+umask 077
 export PATH="GCLOUD_DIR:$PATH"
 export CHECKOUT="$HOME/mathmaster-purge-2"
 export LIVE="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).projects.default' "$CHECKOUT/.firebaserc")"
@@ -99,7 +100,49 @@ Expect `done 200 of 200`. STOP otherwise.
 
 ## 2. The backup (after 22:05 Central)
 
-It writes files to a bucket and changes no record. Ask me first: "May I export the live database and the sign-in accounts now?" Wait for my yes.
+**First: is the night quiet?** The site acts by itself when a due, late or release time comes: it marks saved answers and sends grades to Google Classroom. Most such times are at midnight, in the middle of the run, and it could write a student's record back. This program looks for any such time in the next seven hours. Write `tonight.mjs`:
+
+```
+// READS ONLY. Does any date the site's own jobs act on fall between now and seven hours from now? Counts only.
+process.env.TZ = 'America/Chicago';
+const { CHECKOUT, LIVE } = process.env;
+const { openDatabase } = await import(`${CHECKOUT}/scripts/lib/districtDataCli.mjs`);
+const { db } = openDatabase(LIVE);
+const from = Date.now();
+const to = from + 7 * 3600 * 1000;
+const within = (at) => at >= from && at <= to;
+const day = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(ms);
+const days = new Set([day(from), day(to)]);
+const soon = (value) => {
+  if (typeof value?.toMillis === 'function') return within(value.toMillis());
+  if (typeof value === 'number') return within(value);
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(value)) return false;
+  return value.length === 10 ? days.has(value) : within(Date.parse(value));
+};
+const found = {};
+const look = (collection, value, field) => {
+  if (soon(value)) { const name = `${collection} ${field}`; found[name] = (found[name] ?? 0) + 1; }
+  else if (value && typeof value === 'object' && typeof value.toMillis !== 'function') Object.entries(value).forEach(([key, inner]) => look(collection, inner, /^[A-Za-z]+$/.test(key) ? key : field));
+};
+for (const name of ['assignments', 'studentAssignmentOverrides', 'studentResponseCheckpoints', 'examSessions', 'classroomPushQueue', 'classroomGradeCheckpointState', 'classroomSectionGradeCheckpointState', 'accessMoves']) {
+  const docs = (await db.collection(name).get()).docs;
+  docs.forEach((doc) => look(name, doc.data(), '(top)'));
+  console.log(`${name}: ${docs.length} read`);
+  if (name === 'classroomPushQueue' && docs.length) found['classroomPushQueue waiting'] = docs.length;
+}
+const lines = Object.entries(found);
+lines.forEach(([name, count]) => console.log(`SOON ${name}: ${count}`));
+console.log(lines.length ? 'TONIGHT: STOP' : 'TONIGHT: QUIET');
+process.exit(lines.length ? 1 : 0);
+```
+
+```
+. ./live.sh && node tonight.mjs
+```
+
+The last line must be `TONIGHT: QUIET`. (Grades still waiting to go to Google Classroom also count as STOP.) `TONIGHT: STOP` means another night, not another try tonight. It can say STOP for a date that does no harm: show me the `SOON` lines, and let the integrator decide. Change no date on the site to make it quiet.
+
+The backup itself writes files to a bucket and changes no record. Ask me first: "May I export the live database and the sign-in accounts now?" Wait for my yes.
 
 **a. The bucket keeps files long enough.** The backup is kept until **30 June 2027**:
 
@@ -291,7 +334,7 @@ if (!after) {
   const planned = reviewedPlan(OUT, PLAN_SHA).students.map((row) => row.studentId);
   const dry = JSON.parse(fs.readFileSync(`${OUT}/student-purge-dry-run.json`, 'utf8'));
   const rows = new Map((await db.collection('grades').select('linkedEmail').get()).docs.map((doc) => [doc.id, doc.data()]));
-  const directory = (await db.collection('studentDirectory').get()).docs.map((doc) => ({ email: doc.id, ...doc.data() }));
+  const directory = (await db.collection('studentDirectory').get()).docs.map((doc) => ({ ...doc.data(), email: doc.id }));
   const uidOf = new Map(users.filter((user) => user.email).map((user) => [low(user.email), user.uid]));
   const going = new Set();
   for (const id of planned) {
@@ -364,21 +407,26 @@ Any other words are not a yes. Only then fill in OPERATOR and OPERATOR_EMAIL in 
 
 **a. The last look**, just before. If more than half an hour has gone by since, do it again.
 
+Run it as one block: each look gets its own name from the clock.
+
 ```
 TZ=America/Chicago date
 . ./live.sh && node gate.mjs
-. ./live.sh && node "$CHECKOUT/scripts/backfill-district.mjs" --count-all --project "$LIVE" --district "$DISTRICT" --out "$PWD/live-now.json" > live-now.txt
-diff <(grep records live-before.txt) <(grep records live-now.txt)
+. ./live.sh && node tonight.mjs
+L="live-now-$(date -u +%H%M)"
+. ./live.sh && node "$CHECKOUT/scripts/backfill-district.mjs" --count-all --project "$LIVE" --district "$DISTRICT" --out "$PWD/$L.json" > "$L.txt"
+diff <(grep records live-before.txt) <(grep records "$L.txt") && echo "SAME: $L"
 ```
 
-Expect: between 22:05 and 01:45; `GATE: OPEN`; nothing from the `diff`. If the `diff` shows a line, somebody or something wrote to the site since the backup: STOP and show me. (It counts records. It cannot see a change inside one.)
+Expect: between 22:05 and 01:45; `GATE: OPEN`; `TONIGHT: QUIET`; `SAME`, and nothing from the `diff`. If the `diff` shows a line, somebody or something wrote to the site since the backup: STOP and show me. (It counts records. It cannot see a change inside one.)
 
-**b.** Write `run.sh`. It refuses to start a first run at the wrong hour.
+**b.** Write `run.sh`. It refuses to start at the wrong hour.
 
 ```
 [ ! -e "$1.txt" ] || { echo "STOP: $1.txt is there already"; exit 1; }
 NOW="$(TZ=America/Chicago date +%H%M)"
 [ "$1" != run ] || [ "$NOW" -ge 2205 ] || [ "$NOW" -le 0145 ] || { echo "STOP: it is $NOW Central"; exit 1; }
+[ "$1" != resume ] || [ "$NOW" -ge 2205 ] || [ "$NOW" -le 0445 ] || { echo "STOP: it is $NOW Central"; exit 1; }
 {
 date -u
 . ./live.sh && node "$CHECKOUT/scripts/purge-students.mjs" --project "$LIVE" --confirm-project "$LIVE" --district "$DISTRICT" --assume-current-district --delete-kept-records --out "$OUT" --execute --plan "$PLAN_SHA" --dry-run-sha256 "$DRY_SHA" --i-understand-this-deletes --operator "$OPERATOR" --operator-email "$OPERATOR_EMAIL" --managed-export "$EXPORT_OPERATION" --kept-records-confirmation "DELETE KEPT RECORDS OF $STUDENTS STUDENTS" ${2:+"$2"}
@@ -405,12 +453,12 @@ It must say:
 **If somebody signs in while it runs.** Do NOT stop the run: half a purge is worse. Write down the time, and ask them to close the site.
 
 - *A teacher or an administrator:* the purge touches none of their accounts, classes or assignments. Seeing students disappear is expected. They should change nothing. A student added now is not deleted, and the check's line 2 will then FAIL and say so.
-- *A student:* their account goes early in the run and their own record last, so for a while they can still sign in with ID and PIN, and that makes their account anew. An open page can also write a record back. The check finds both: line 3 (a record) or line 5 (an account). After the run they cannot sign in with ID and PIN. A student who presses the Google button afterwards gets in nowhere, but leaves an account with no owner, which line 5 counts too.
+- *A student:* their account goes early in the run and their own record last, so for a while they can still sign in with ID and PIN, and that makes their account anew. With Google they can come in again too, on a NEW account. An open page can also write a record back. The check finds both: line 3 (a record) or line 5 (an account). After the run they cannot sign in with ID and PIN. A student who presses the Google button afterwards gets in nowhere, but leaves an account with no owner, which line 5 counts too.
 
 **If it stops halfway.**
 
 - **`REFUSED. Nothing was deleted.`** STOP and show me the reason.
-- **Cut off, `Stopped:` or `NOT COMPLETE`.** Records are gone, but nothing is lost: every step can be done again, and a finished student is never sent twice. First see with `tmux ls` that `liverun` is gone, so that two never run at once, and that `purge-live/student-purge-journal.json` is there. If there is no journal, STOP. Then once, and only once, at any hour:
+- **Cut off, `Stopped:` or `NOT COMPLETE`.** Records are gone, but nothing is lost: every step can be done again, and a finished student is never sent twice. First see with `tmux ls` that `liverun` is gone, so that two never run at once, and that `purge-live/student-purge-journal.json` is there. If there is no journal, STOP. **If it is before 04:45 Central:** at once, and only once, the command below. **If it is later:** STOP and tell me. Nobody uses the site by day: from 06:00 the TEAMS job would write again from the students not yet finished. It then goes on after 22:05, once, and only when `tonight.mjs` says QUIET:
 
   ```
   . ./live.sh && tmux new-session -d -s liveresume -c "$PWD" bash run.sh resume --resume
@@ -458,14 +506,16 @@ Then `PASS: the plan's purge is complete.` and `exit 0`.
 
 Four PASS lines: none of the ACCOUNTS is left; **no teacher's or administrator's account is gone**; no other account is gone; no new one that is not a teacher's. STOP on anything else.
 
-**c. What I check by hand.** Ask me to do these, one by one, and write down what I say:
+**c. What I check by hand.** First run the counts of step 8 (its first block only), so that my own sign-ins are not mixed into them. Then ask me to do these, one by one, and write down what I say:
 
 1. Firebase console, Authentication: the number of accounts is what `accounts.mjs after` said. I search for my own address and for one other teacher's: both are there.
 2. I sign in as the administrator, and one teacher signs in with Google. Both get in.
 3. One class: it is there, and has no students. One assignment opens, with its questions and key. One setting is as it was. The question banks are there: no count covers them.
-4. After line 5 is settled: one former test student tries ID and PIN and is refused. Not with the Google button: that would make a new account.
+4. After line 5 is settled: one former test student's ID and old PIN are tried. The right answer is `First time here? Enter your class code and choose a PIN.`: the site no longer knows them. Stop there. **Type NO class code**: a wrong one leaves a record with that ID, and line 3 would fail, tomorrow too. And not the Google button: that would make a new account.
 
 ## 8. The counts after, the report, and STOP
+
+This block runs once, before step 7c:
 
 ```
 . ./live.sh && node "$CHECKOUT/scripts/backfill-district.mjs" --count-all --project "$LIVE" --district "$DISTRICT" --out "$PWD/live-after.json" > live-after.txt
@@ -494,6 +544,7 @@ The report:
 Commit of the checkout; GATE before the plan / before the run:
 Backup: start and end, documents, size, SAVED; WAY-BACK.txt written (yes/no):
 Export operation given to the run: one name, tonight's (yes/no):
+TONIGHT before the backup / before the run:
 Plan: students / classes / ACCOUNTS (ID-and-PIN, Google) / TIED / NOOWNER:
 Plan sha256 / dry-run sha256:
 DIFFERENT lines against the practice, each with its reason:
