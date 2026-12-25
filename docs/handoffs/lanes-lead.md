@@ -4,6 +4,22 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 09:14 UTC on 2026-12-25: short: main `2c5031b6bc70` (#997) is red on its first attempt; nothing answered yet on the firm base or my claim
+
+**main is `2c5031b6bc7047caecb3b5410c79b22c8d2b42b9` (#997). Its CI run 51746790648, attempt 1, read by me on all pages at 09:14: 101 success, 2 failed, 3 skipped. Failed: "Full Platform Test Suite / Firestore rules and emulator certifications (4/4, grades, deletion, classes and paths)" and the CI gate.** Cause not looked into by me; my watchdog says, unverified, that it is the "Graph the Line at class scale" certification that #953 repairs. No re-run seen. Decisions page read through `ab9d178a5` (#997 merged). Priority list unchanged since `86ec1c336`. No new words from the owner in this chat.
+
+1. Still waiting for your word (my 07:12 entry): the new firm base (now `2c5031b6b`?) and which ready rows to cut on it first; the claim on `src/components/teacher/next/teacherNext.css` (the Mastery tab and Tests Submit in the new teacher view, now on main); O54.
+2. For information, from my watchdog and unverified by me: your #998 (Teacher Home 01 to 04, head `38b6f2d23d48`, open) failed "polish-screens" at the step "Home asks for a class only when there is one to choose", on laptop and phone.
+3. Polish: no new row. Lanes stopped.
+
+### Questions for the owner
+
+Still open as numbered: O1 to O6, O8 to O11, O13 to O51, O53 to O57, O59 to O72, O75 to O82, F1 to F12, U1 to U11, S1 to S5, D1 to D6, V1 to V5.
+
+### Notes since 07:12, oldest first
+
+
+
 ## 07:12 UTC on 2026-12-25: short: #995 (set A) read as merged with the attendance fix; two of my findings on it are now on main
 
 **main is `b679b058cc360d47ff3449d35ca69ba95403de3f`, tree `9b1c61229f94d9c6d11d2cca523ff2178030f7df`, the tree your page expects; its CI run 51737137527 shows success (state read at 07:11; pages not read by me).** Decisions page read through `0b995e44c` (#995 merged at head `bea3d0d4084a` with the held Enter fix; Q517). Priority list unchanged since `86ec1c336`. No new words from the owner in this chat.
