@@ -470,7 +470,10 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
             </table>
           </div>
 
-          <aside style={{ flex: '0 1 280px', minWidth: 'min(100%, 280px)', boxSizing: 'border-box', padding: '14px', border: '1px solid var(--mm-tint-border)', borderRadius: '10px', background: 'var(--mm-surface)' }}>
+          {/* The card stays on the screen beside whichever name is pressed: in a long class it sat beside the top
+              of the list, screens above the name, and pressing a name seemed to do nothing. Taller than the
+              screen, it scrolls inside itself. Under the matrix on a narrow screen it is where it was. */}
+          <aside data-selected-student-card style={{ position: 'sticky', top: '12px', maxHeight: 'calc(100vh - 24px)', overflowY: 'auto', flex: '0 1 280px', minWidth: 'min(100%, 280px)', boxSizing: 'border-box', padding: '14px', border: '1px solid var(--mm-tint-border)', borderRadius: '10px', background: 'var(--mm-surface)' }}>
             {selectedStudent ? (
               <>
                 <h3 style={{ margin: 0 }}>{formatStudentName(selectedStudent)}</h3>

@@ -106,6 +106,8 @@ const DRIVERS = [
   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/publishedComesFirstJourneys']],
   // Polish walk: Too few questions reads as too few questions.
   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/matrixTooFewQuestionsJourneys']],
+  // Polish walk: The pressed student's card stays beside a long Student Matrix (row 665).
+  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['matrixStudentPanel']],
   // Polish walk: Home before a teacher's first class.
   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/homeBeforeFirstClassJourneys']],
   // Polish walk: The Math Tools list is never under the tool.
