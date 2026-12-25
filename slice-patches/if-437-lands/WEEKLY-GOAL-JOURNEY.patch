@@ -1,0 +1,38 @@
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 9acd80814..95332c20f 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -55,6 +55,33 @@ const JOURNEYS = [
+     await page.getByRole('main').getByText(/Quill Unplaced|Unplaced, Quill/).first().waitFor({ timeout: WAIT });
+     await done('students');
+   }],
++  ['weeklyGoalOfItsClass', 'Weekly Path shows and saves the chosen class\'s own goal', async (page, done) => {
++    const goal = (id) => page.evaluate((classId) => window.__mmHarnessStore.get('settings/weeklyPathGoals')?.byClass?.[classId] || null, id);
++    const saved = (id) => page.waitForFunction((classId) => window.__mmHarnessStore.get('settings/weeklyPathGoals')?.byClass?.[classId], id, { timeout: WAIT });
++    const chooser = page.locator('.tn-class__select');
++    await place(page, 'plan');
++    await tab(page, 'Weekly Path');
++    const due = page.locator('select').filter({ hasText: 'Tuesday' }).first();
++    const sessions = page.getByRole('button', { name: '6', exact: true });
++    await due.waitFor({ timeout: WAIT });
++    const first = await chooser.inputValue();
++    const second = await chooser.locator('option').evaluateAll((options, not) => options.map((option) => option.value).find((value) => !['__all__', not].includes(value)), first);
++    const before = await due.inputValue();
++    await due.selectOption({ index: 4 });
++    await sessions.click();
++    await page.waitForFunction((id) => window.__mmHarnessStore.get('settings/weeklyPathGoals')?.byClass?.[id]?.sessions === 6, first, { timeout: WAIT });
++    const changed = await goal(first);
++    await chooser.selectOption(second);
++    if (await due.inputValue() !== before) throw new Error('the goal on screen is not the chosen class\'s');
++    await done('weekly-goal-second-class');
++    await page.getByRole('checkbox', { name: /Intervention mode/ }).click();
++    await saved(second);
++    const own = await goal(second);
++    if (own.sessions === 6 || String(own.dueDayOfWeek) === String(changed.dueDayOfWeek)) throw new Error('the goal saved is not the chosen class\'s');
++    if (JSON.stringify(await goal(first)) !== JSON.stringify(changed)) throw new Error('the first class\'s goal changed');
++    await chooser.selectOption(first);
++    if (await due.inputValue() !== String(changed.dueDayOfWeek)) throw new Error('the first class\'s own goal is not shown again');
++  }],
+   ['build', 'the account menu says which build this browser runs', async (page, done) => {
+     await page.locator('.tn-menu > summary').click();
+     await page.locator('.tn-menu [data-mathmaster-build]').filter({ hasText: /^Build \w+/ }).waitFor({ timeout: WAIT });
