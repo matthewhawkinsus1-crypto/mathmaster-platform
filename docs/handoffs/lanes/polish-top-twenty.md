@@ -4,7 +4,18 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 ## READY ON MAIN
 
-Nothing yet. Next, on #1015's head `1d0c8fcc1c88`: `slice-patches/polish-top-twenty/on-third-set/`, two commits, end tree `46e151464815`. Three groups of CI's jobs are running there.
+Base: #1015's head `07714767a9ef`. Folder `slice-patches/polish-top-twenty/on-third-set/`, in this order. No server function, rule or index in either.
+
+| Patch | sha256 | Tree | Owner's yes | Audit | CI's jobs |
+| --- | --- | --- | --- | --- | --- |
+| **READY:** `1-contacts-and-follow-ups.patch` | `acd0b7073d8a1a189f4cf7e5ce5eb9294c7aae967c05904528c2654ff05703c9` | `7f0996f14d38` | to build: 25 December, 16:00 UTC, group 3 (O62, O63, O65, O76, O82); to merge: to be asked | two: CONFIRMED, TAKE | green |
+| Waits for its audit's word: `2-rows-34-35-36-projector-and-medal.patch` | `c384ed976a263ea7fcba03dd57dab86b821b681e1f5165ff7086c207c60f51e0` | `b3028163ced8` | 23 December, group 8 | three: asked | green |
+
+What ran, on which tree: `on-third-set/README.md`.
+
+## 2026-12-25, 23:57 UTC: the contacts set is READY
+
+CLAIM: row 330, the Student Progress Brief says nowhere that it is the teacher's own and not for the family (privacy). Files: `ParentContactCenter.jsx`, `parentContactCenter.js`, their tests.
 
 ## 2026-12-25, 22:43 UTC: on the third set
 
