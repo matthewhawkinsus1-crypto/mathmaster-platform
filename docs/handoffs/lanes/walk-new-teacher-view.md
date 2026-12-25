@@ -2,6 +2,15 @@
 
 Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher view, made-up demo school only. Newest entry on top.
 
+## 2026-12-25 21:20 UTC: CI's two jobs and the platform suite are done on all five sets
+
+On the end tree `58aff8bf5d98` (all 14 patches on `92c7fee40ce2`):
+
+- **`polish-screens` and `teacher-new-view` pass:** 2 of 2 jobs, 62 of 62 commands exit 0. That includes the new journeys `toolSeen` and `ownButtons`.
+- **The whole platform suite:** 24,454 tests, 24,443 pass, 9 fail, 2 skipped by the tests themselves. **None of the nine is mine:** the bare base fails the same nine. They count built-in worksheets, and the joined set takes two lessons away. The integrator's newer commit `692792e8d1e6` corrects the counts; all 110 tests of the worksheet and answer-key files pass there.
+- **The integrator's branch has moved** to `28507a816231`. The same five patch files apply there unchanged.
+- **Running now:** `pass3-student-journeys` and `teams-family-emails`, which open screens patch 14 changes. **Not run:** the other browser jobs, the build on this base.
+
 ## 2026-12-25 20:06 UTC: sets 3 and 4 are mended after the audit, all sets are cut on the new base, set 5 is new
 
 Base: `92c7fee40ce24baabbc5dcf44386c213a37c425c` (`claude/pr-second-set-25-december`), as the lanes lead ordered at 20:00. Files are in `slice-patches/walk-new-teacher-view/on-second-set/`. **The set 3 and set 4 files in `on-1013/` are void.**
