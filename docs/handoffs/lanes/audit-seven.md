@@ -409,6 +409,7 @@ Raised only; none of these holds a patch.
 | LATE-ANSWERS-ON-LISTS, third cut | `f3089eb0178f` | `6523f5d8a6ef` on the firm base | TAKE. |
 | PRACTICE-WHILE-LATE-ANSWERS-WAIT | `7477af866fc3` | `e7ccc596b76e` on the row above | TAKE. Isolation 5 of 5 on this tree; the sign-in suite passed 152 of 152 on the cut before, which differs by three small changes. |
 | LATE-ANSWERS-KEEP-PLACE | `84751ef6960f` | `c53791334af1` on main `beb802c0ca0a` | TAKE. 144 of 144 click cases of my own, on both teacher views, laptop and phone. |
+| LATE-ANSWERS-ON-LISTS and PRACTICE-WHILE-LATE-ANSWERS-WAIT, recut for place 7 | `e32cf74fb915`, `3f82ed27308c` | `6d79e16a2858`, `155c9526a419` on `91fc4cd254de` | TAKE both. One ledger record differs from the cuts taken before; an empty late answer is never counted as waiting. |
 
 **Tests lost in #988** (`45f9341d7` to `8397800f1`, everything under `tests/`): the two above, and one check left without a test,
 now FT-11. I had approved the patch that dropped them. Every other test or assertion removed there has an equal or stronger one in its place.
