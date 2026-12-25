@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| MASTERY-PAGE-ON-MAIN: rows 665 and 609 in one file (new courses lane, at `610b8be96`) | `ce3df96c7406…` | main `bbd2fce5a9fd` | `cd683db0cd1a` (matches) | **TAKE; the owner's Q500 and Q502.** Both program files are byte for byte those of the join I took (`8ace17da3158`). What is new: the row 665 check is a step in the CI job polish-screens (26 jobs to 26, 246 steps to 247), with its rows in the check list and `ciAreas.mjs`, and one ledger file. On the teacher harness the check is 33 of 33, and red with main's own page. Ledger 0, lint 0, test names removed 0 (hundred-and-sixth round) |
 | Teacher view lane's `slice-patches/landing-after-1003/` at `fc564b531`: row 688, row 22, row 46, then owner-gated 4-new-view-names-and-buttons | `4535b530f3f30011…`, `3f9ce90ed1584572…`, `9898904652b8804c…`, `2a9b3b46a7971a13…` | main `bbd2fce5a9fd`; and #1003's head merged with #1006's head (`53169f18b45c`) | on main `9dc25f6fcd65`, `ed15c8b4b53d`, `01a6dd6993f2`, `e30057c641a3`; after both `82d5b0b5ce5b`, `6952e719ca65`, `f69d5ba9bb9d`, `8e48b1079843` (all eight match) | **Trees confirmed; my TAKEs stand.** The first three are the files I took, by checksum. The fourth has every line of the cut I took, in 18 files; only where a ledger record sits has moved; it still waits for the owner to see the pictures. Ledger 0 in one step over three and over four, on both bases. Lint 0. The merge of #1003 with #1006 gives `53169f18b45c`, as the lane expects (hundred-and-fifth round) |
 | pr-1003-join: #1003's head `92e4b3f32242` merged with main `bbd2fce5a9fd` (teacher view lane, at `961579769`) | bundle `d2680299ff41fa89…`, commit `79ad369848b9` | parents `92e4b3f32242` and `bbd2fce5a9fd` | `714ff446d76d` (matches; my own merge gives the same) | **TAKE.** No conflict; no file changed on both sides. #1003's head has the tree I took, `21a2ca9f2010`. Ledger from main 0 |
 | ROW-688 line-above-the-list (teacher view lane) | `4535b530f3f30011…` | main `bbd2fce5a9fd` (tree `6af0a9685736`), and the join above | `9dc25f6fcd65` on main, `e998879c29c6` on the join (both match) | **TAKE; the owner's Q519, choice A, and his words match.** One file of program, three lines. 3 faults put back, 3 red. Teacher Home +15 bytes with names normalised (+31 as built); sign-in and student Home 0. Ledger 0, lint 0. The new line with students in the list was seen in the unit test only, not in my browser (hundred-and-fourth round) |
@@ -6913,6 +6914,32 @@ Main is `bbd2fce5a9fd`. Lane at `fc564b531`, `slice-patches/landing-after-1003/`
 
 **Not checked:** anything in a browser on these bases; bytes on these bases; #1006 itself, which I was not
 asked to read; a full suite.
+
+## Hundred-and-sixth round, 25 December: rows 665 and 609 on main, one file
+
+New courses lane at `610b8be96`, `slice-patches/MASTERY-PAGE-ON-MAIN.patch`, `ce3df96c7406…`. On main
+`bbd2fce5a9fd` it gives `cd683db0cd1a`, as stated. Ledger from main 0. Lint 0.
+
+- **Program.** `src/TexasStandardsDashboard.jsx` and `src/platform/mastery/serverMasteryRecord.js` are the
+  same blobs as in the join I took (tree `8ace17da3158`), and the patch's program lines are that join's,
+  line for line.
+- **Of the other thirteen files, nine are the same blobs.** Four differ: the workflow, `ciAreas.mjs`, the
+  check list `pass3BrowserDriversInCi.test.mjs`, and the ledger file of `TexasStandardsDashboard.jsx`.
+- **The CI step** "The pressed student's card stays beside a long Student Matrix" is now in the job
+  polish-screens, served by the teacher harness that job already has up. The workflow parses; 26 jobs to 26,
+  none with fewer steps, 246 steps to 247. The check list and `ciAreas.mjs` name the same job.
+- **The check, run that way here** (teacher harness, its own page): 33 of 33, twice. With main's own
+  `TexasStandardsDashboard.jsx` put back: red, "by keyboard the panel's heading is off the screen".
+- **Platform tests:** 287 of 288 in 19 files. The one failure, "over past pull requests, the affected set
+  includes every test changed alongside the code", fails the same way on main here: my copy has no pull
+  request history. Not this patch's.
+- **Test names removed and not put back: 0.**
+
+**TAKE.** The owner's yes: Q500 (row 665) and Q502 (row 609), read on the spine in the ninety-third and
+ninety-fifth rounds.
+
+**Not checked:** the other 54 polish-screens walks (the lane reports all 55 pass); bytes on this base (the
+program files are the ones measured before: 0 for row 665); a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
