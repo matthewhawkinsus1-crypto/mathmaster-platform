@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Live Challenge lane's recut on main `ec2d0ec5700a`, `slice-patches/ready/` at `0db812610`: files 1 to 7 and 10 (8 and 9 are audit nine's) | `b749ee942c9e…`, `dcaccf312ef4…`, `1e69f9f0ecf7…`, `45e257297a42…`, `5108cb4612db…`, `740f555167d4…`, `38b0264d02bd…`, 10: `b990179b6d0a…` | main `ec2d0ec5700a` | `990b3adf1673`, `d0941243e12c`, `ef85328da2fb`, `46860fe21264`, `5a1bf001d262`, `05267f3bd6d6`, `18b751981060`; after 8, 9, 10: `76f605ac17ce` (all match) | **Files 1 to 7: the lane's comparison is right; my TAKEs stand, with the owner's yes where the lane's table names it. File 10: TAKE once the owner says yes to the words.** No program line differs from the cuts I took. Ledger from main in one step 0. Lint 0. One test title reworded, none lost. Five browser checks pass on the end tree (hundred-and-tenth round) |
 | Public pages lane's four, in order, at `d76bded13`: ROW-665-CARD-STAYS-IN-VIEW, ROW-655-PROGRESS-TAB-EMPTY, ROW-659-TIMELINE-CLOSED-DAY-WORDS, ROW-669-TEACHER-OFFLINE-NOTICE | `cf6e4985e811…`, `22eda15c77b9…`, `96d810c098fc…`, `9b7317f3a79a…` | main `bbd2fce5a9fd` as stated; also today's main `ec2d0ec5700a` | stated base: `e1955287b75b`, `3f28cbc8c574`, `31cdf6cadafe`, `f6da30b65cf8` (all match); today's main: `997656c72ac8`, `22f97f052ccb`, `af99ee6c318d`, `83fbbd252f98` | **665: TAKE, but it CLASHES with the new courses lane's MASTERY-PAGE-ON-MAIN, which carries the same fix; one of the two must be cut again after the other. 655: TAKE once the owner says yes to the words. 659: TAKE once the owner says yes. 669: TAKE WITH ONE CHANGE: the bytes are not stated; measured teacher Home +462, student Home +18.** Seven faults put back, seven red. Ledger 0, lint 0, test names removed 0 (hundred-and-ninth round) |
 | WEEKLY-PATH-NAMES-LAST-FIRST, polish row 651 (screens lane, at `50a23a5a6`); REPORT-PAGES-SAY-IT-PLAINLY was withdrawn by the lane before I read it | `c53d636779753045…` | main `ec2d0ec5700a` | `f7c1c8de1ba9` (matches) | **TAKE once the owner says yes** (the lane marks it owner-gated; I found no number for it). One program line: the weekly path grade rows write "Exampleton, Rowan". Screen only: the name is not in what goes to Classroom and nothing stored changes. The old order put back turns the test red. Bytes 0, 0, 0. Ledger 0, lint 0 (hundred-and-eighth round) |
 | ROW-641-NOT-STARTED-ONE-LINE (grades 6 to 8 lane, at `203d413ad`) | `a66e29e124f17017…` | main `bbd2fce5a9fd` as stated; also today's main `ec2d0ec5700a` | `bf2097b9d654` on the stated base (matches); `20ecc60ab7c4` on today's main | **TAKE WITH ONE CHANGE; the owner's Q504.** The change: the bytes are not stated exactly and have no yes by number. Measured: teacher Home **+640**, student Home **+65**, sign-in 0. The student's 65 are a teacher-only rule placed in `src/livePresence.js`, which students load; in a teacher file it would be 0. The rest is sound: 6 of 7 faults red, four journeys pass, ledger 0, lint 0 (hundred-and-seventh round) |
@@ -7093,6 +7094,43 @@ nothing after it.
 **Not checked:** 669 with students' presence ageing (the lane says the same); 669 on a real dropped
 connection rather than the browser's offline switch; the pictures by eye; the other polish-screens walks; a
 full suite.
+
+## Hundred-and-tenth round, 25 December: the Live Challenge lane's recut on main `ec2d0ec5700a`
+
+Lane at `0db812610`, `slice-patches/ready/`. I read files 1 to 7 and 10; 8 and 9 are audit nine's, and I
+applied them only to reach file 10's stated tree.
+
+- **Trees:** after files 1 to 7, `990b3adf1673`, `d0941243e12c`, `ef85328da2fb`, `46860fe21264`,
+  `5a1bf001d262`, `05267f3bd6d6`, `18b751981060`; after 8 and 9, `7762095046af` and `de63a864a9e9`; after
+  10, `76f605ac17ce`. All as the README states. Ledger 0 for each against its parent; from main in one step,
+  0 over all ten and 0 over 1 to 7 with 10. Lint 0.
+- **The lane's comparison, checked against the cuts I took** (fetched again from its branch by checksum:
+  demo `0dd66df3dbab…`, clocks `492162a692b5…`, upkeep `aeb9eb9de170…`, row 600 `d778ae8626f7…`; Q490,
+  Q489, rows 638 and 639 from my own copies). Under `src` and `functions`, the net lines added and removed
+  are the same in every file. Files 5, 6 and 7 match line for line; 1, 2 and 4 match once lines that an
+  older many-commit file added and then took away are cancelled; 3 has no program line.
+- **Joins with main's newer code.** Each file goes on with `git am` and no conflict, and the lines are the
+  ones I took, so only the surroundings moved. The 26 platform test files the set changes: 328 of 328.
+- **Test names.** One removed and put back reworded, by file 5: "Preflight previews AI prepared Classroom
+  and PDF plan…" is now "Preflight previews the Classroom and PDF plan…". None lost.
+- **Workflows parse:** 26 jobs to 26, none with fewer steps, 246 steps to 250. Three checks are in the job
+  `question-editor`, which starts the teacher harness. The check list test passes, 111 of 111.
+- **In a browser, on the tree after 1 to 7 and 10:** countdown in its box 25 of 25; projector equation
+  passes; final standings names 72 of 72; leaving an unsaved lesson 26 of 26; morning after 56 of 56.
+
+### File 10, new: one status line
+
+`src/ClassroomManagerV2.jsx`, one line. When a lesson is chosen, the status reads "Ready: (notes title)
+(1 or 2 page target) and the Google Classroom post." in place of "AI prepared (notes title) (… page target)
+and Classroom publishing information." This is the line I named in the ninety-ninth round as the one left
+after Q490. Its test is changed to match. **TAKE once the owner says yes** to the words (the lane's
+question 3).
+
+**Verdict.** Files 1 to 7: my TAKEs stand on this base. File 10: TAKE with the owner's yes.
+
+**Not checked:** bytes on this base (before: file 6, +26 on the teacher's workspace; file 7, +211 and +29
+on teacher Home); files 8 and 9; faults put back again (done on the cuts I took); the emulator tests; the
+lane's own browser jobs, still running; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
