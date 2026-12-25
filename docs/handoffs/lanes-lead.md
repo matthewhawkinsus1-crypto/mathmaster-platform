@@ -96,12 +96,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
-## 22:23 UTC, 25 December: a ruling withdrawn; set B's app-urls is open
+## 22:19 UTC, 25 December: a ruling withdrawn; set B's app-urls is open
 
-- **N95 ruling of 22:20 WITHDRAWN.** The row is already built: the teacher walk lane's `1-TAB-IN-SIGHT.patch` (rows N15, N95, N97), in its set 1. The keyboard lane saw it. The Recovery lane is told not to build.
+- **N95 ruling of 22:18 WITHDRAWN.** The row is already built: the teacher walk lane's `1-TAB-IN-SIGHT.patch` (rows N15, N95, N97), in its set 1. The keyboard lane saw it. The Recovery lane is told not to build.
 - **Row 41, set B:** teacher-new-view passed; app-urls has the base's known red on `e52967820af1` and is being run on `3f77c1a6dad8`. The row says so.
 
-## 22:20 UTC, 25 December: the solver's fourteen are listed (rows 42 and 43)
+## 22:18 UTC, 25 December: the solver's fourteen are listed (rows 42 and 43)
 
 - Row 42: the fourteen, every switch off; the merge is not asked. Row 43 points at patch 3B, which is grading code.
 - Recovery's phone patch is in a third form `9b9528bceda6…` (the second turned one existing test red; audit one caught it). Owner-gated (N56).
