@@ -17,7 +17,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
 import { teacherWorksheetEntries } from '../../src/platform/resources/teacherAssignmentWorksheetExport.js';
-import { printableQuestionFromResolved } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
+import { buildAssignmentWorksheetModel, printableQuestionFromResolved } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
+import { executableSource } from './helpers/sourceContract.mjs';
 import { auditWorksheetPrintQuestion } from '../../src/platform/preflight/worksheetPrintPreflight.js';
 
 const LESSONS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../teacher-import-jsons');
@@ -101,4 +102,15 @@ test('a number line question that leaves its inequality to the student still pas
   // An inequality to solve is still printed, and still required by the check.
   const solve = { type: 'stepAlgebra', prompt: 'Solve the inequality.', inequalityText: '2x + 1 < 7' };
   assert.deepEqual(printableQuestionFromResolved(solve).givens, ['Inequality: $2x + 1 < 7$']);
+  // The sheet always prints that line, so no question can show the check still
+  // asks for it: only its own words can.
+  const check = executableSource(readFileSync(new URL('../../src/platform/preflight/worksheetPrintPreflight.js', import.meta.url), 'utf8'));
+  assert.match(check, /\|\| \(clean\(question\.inequalityText \|\| question\.inequality\) && !isNumberLineType\(/);
+});
+
+test('a finished student sheet holds no answer and no solution line, whatever its questions hold', () => {
+  const question = { type: 'algebra', prompt: 'Solve.', expected: 'ANSWER', workedSolution: ['SOLUTION'], solutionReview: { answerSummary: 'ANSWER', reasoning: ['SOLUTION'] } };
+  const sheet = (outputMode) => JSON.stringify(buildAssignmentWorksheetModel({ entries: [{ question }], outputMode }));
+  assert.doesNotMatch(sheet('student'), /ANSWER|SOLUTION|answerLines|solutionLines/);
+  assert.match(sheet('teacher'), /ANSWER.*SOLUTION/);
 });

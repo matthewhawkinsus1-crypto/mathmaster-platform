@@ -16,3 +16,9 @@ No server function is touched. Nothing loads these files until someone asks for 
 - `teacherAssignmentWorksheetExport.js`: `buildTeacherAssignmentWorksheetModel` waits for those answers; `teacherAssignmentWorksheetModel` is the builder without them.
 - `assignmentWorksheetPdfModel.js`: takes the builder as an argument, so the student's export, which loads that file, never loads the key.
 - Held by `tests/platform/answerKeyAnswersEveryQuestion.test.mjs`.
+
+**Patch 3, a question taller than a page** (on top of patch 2). Every hunk is box (d) and **waits for the owner's yes**.
+
+- `worksheetPageFlow.js` (new): lays the cards onto pages. A card taller than a page goes on over the next, block by block; a question that cannot be drawn or fitted leaves a notice. Held by `tests/platform/worksheetPageFlow.test.mjs`.
+- `assignmentWorksheetPdf.js`: hands its cards to that flow, where it used to stop the whole export.
+- `assignmentWorksheetVisuals.js`: says a set of graphs may be parted between graphs.

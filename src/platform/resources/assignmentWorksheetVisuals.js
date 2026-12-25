@@ -437,6 +437,8 @@ const graphChoicesVisual = (visual = {}) => {
     gap: '9px',
     alignItems: 'start',
   });
+  // Taller than a page, the graphs may be parted, never one graph (worksheetPageFlow.js).
+  wrap.dataset.flowLead = '0';
   (visual.graphs || []).forEach((entry) => {
     const card = make('div', { border: '1px solid #d7dce2', borderRadius: '7px', padding: '6px' });
     card.appendChild(graphVisual({ kind: 'graph', graph: entry.graph, label: entry.label }, { compact: true }));

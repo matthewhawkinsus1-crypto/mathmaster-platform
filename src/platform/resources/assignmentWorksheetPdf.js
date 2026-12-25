@@ -5,6 +5,7 @@ import { isMathSegment, splitMathSegments, splitProseFractionRuns, unwrapMathSeg
 import { braceScriptGroups, latexFunctionNames } from '../../mathDisplayFormat.js';
 import { PRINT_OUTPUT_MODES, worksheetFileName } from './assignmentWorksheetPdfModel.js';
 import { renderWorksheetVisual } from './assignmentWorksheetVisuals.js';
+import { flowQuestionsOntoPages } from './worksheetPageFlow.js';
 
 const PAGE_WIDTH = 816;
 const PAGE_HEIGHT = 1056;
@@ -84,19 +85,36 @@ const linedWorkspace = (height = 118) => {
   return box;
 };
 
-const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
-  question = { ...question, outputMode };
+// A question's card: its border and its number. `title` says which piece it is.
+const cardShell = (question, title = 'Question') => {
   const card = el('article', {
     border: '1px solid #d7dce2', borderRadius: '10px', padding: '14px 16px', margin: '0 0 14px',
     breakInside: 'avoid', background: '#fff', color: '#202124', boxSizing: 'border-box',
   });
+  card.dataset.worksheetCard = 'true';
   const header = el('div', { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' });
   header.appendChild(el('div', {
     width: '28px', height: '28px', borderRadius: '50%', background: '#e8f0fe', color: '#174ea6',
     display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800', fontSize: '13px', flex: '0 0 auto',
   }, String(question.number)));
-  header.appendChild(el('div', { fontSize: '11px', fontWeight: '800', color: '#5f6368', textTransform: 'uppercase', letterSpacing: '.06em' }, 'Question'));
+  header.appendChild(el('div', { fontSize: '11px', fontWeight: '800', color: '#5f6368', textTransform: 'uppercase', letterSpacing: '.06em' }, title));
   card.appendChild(header);
+
+  return card;
+};
+
+const continuedCard = (question) => cardShell(question, 'Question · continued');
+
+// In place of a question that could not be drawn or fitted (worksheetPageFlow.js).
+const noticeCard = (question) => {
+  const card = cardShell(question);
+  appendRichText(card, 'This question could not be printed whole. Open it in MathMaster to see all of it.', { size: 14, weight: 650 });
+  return card;
+};
+
+const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
+  question = { ...question, outputMode };
+  const card = cardShell(question);
 
   if (question.directions) appendRichText(card, question.directions, { size: 12, weight: 650 });
   if (question.scenario) {
@@ -112,6 +130,7 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
       marginTop: '10px', padding: '9px 11px', border: '1px solid #d7dce2', borderRadius: '8px',
       background: '#fbfcfe',
     });
+    givenBox.dataset.flowLead = '1';
     givenBox.appendChild(el('div', {
       fontSize: '10.5px', fontWeight: '900', color: '#5f6368',
       textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '4px',
@@ -122,6 +141,7 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
 
   if (question.choices?.length) {
     const choices = el('div', { display: 'grid', gap: '7px', marginTop: '11px' });
+    choices.dataset.flowLead = '0';
     question.choices.forEach((choice) => {
       const row = el('div', { display: 'flex', gap: '8px', alignItems: 'flex-start', fontSize: '14px' });
       row.appendChild(el('div', {
@@ -149,6 +169,7 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
       marginTop: '12px', padding: '10px 12px', border: '1px solid #81c995', borderRadius: '8px',
       background: '#e6f4ea', color: '#137333',
     });
+    answerBox.dataset.flowLead = '1';
     answerBox.appendChild(el('div', { fontWeight: '900', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '5px' }, 'Answer'));
     answerLines.forEach((line) => appendRichText(answerBox, line, { size: 13, weight: 700 }));
     card.appendChild(answerBox);
@@ -158,6 +179,7 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
       marginTop: '9px', padding: '10px 12px', border: '1px solid #c5d5ef', borderRadius: '8px',
       background: '#f8fbff', color: '#3c4043',
     });
+    solutionBox.dataset.flowLead = '1';
     solutionBox.appendChild(el('div', { fontWeight: '900', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: '5px', color: '#174ea6' }, 'Solution / explanation'));
     solutionLines.forEach((line, index) => appendRichText(solutionBox, `${index + 1}. ${line}`, { size: 12, weight: 500 }));
     card.appendChild(solutionBox);
@@ -241,37 +263,19 @@ const buildPages = async (model) => {
   };
 
   try {
-    for (const section of model.sections || []) {
-      let heading = el('h2', { fontSize: '17px', color: '#174ea6', margin: '10px 0 9px', lineHeight: '1.2' }, section.label);
-      current.content.appendChild(heading);
-      await waitForPaint();
-      if (current.content.getBoundingClientRect().bottom > current.page.getBoundingClientRect().top + CONTENT_BOTTOM) {
-        heading.remove();
-        newPage();
-        heading = el('h2', { fontSize: '17px', color: '#174ea6', margin: '10px 0 9px', lineHeight: '1.2' }, section.label);
-        current.content.appendChild(heading);
-      }
-
-      for (const question of section.questions || []) {
-        const node = questionNode(question, model.outputMode);
-        current.content.appendChild(node);
+    await flowQuestionsOntoPages({
+      sections: (model.sections || []).map((section) => ({ label: section.label, questions: section.questions || [] })),
+      card: (question) => questionNode(question, model.outputMode),
+      continuedCard,
+      notice: noticeCard,
+      heading: (text) => el('h2', { fontSize: '17px', color: '#174ea6', margin: '10px 0 9px', lineHeight: '1.2' }, text),
+      content: () => current.content,
+      newPage,
+      overflows: async () => {
         await waitForPaint();
-        const overflow = current.content.getBoundingClientRect().bottom > current.page.getBoundingClientRect().top + CONTENT_BOTTOM;
-        if (overflow && current.content.children.length > 2) {
-          node.remove();
-          newPage();
-          current.content.appendChild(el('h2', { fontSize: '17px', color: '#174ea6', margin: '10px 0 9px', lineHeight: '1.2' }, `${section.label} · continued`));
-          current.content.appendChild(node);
-          await waitForPaint();
-          const stillOverflows = current.content.getBoundingClientRect().bottom > current.page.getBoundingClientRect().top + CONTENT_BOTTOM;
-          if (stillOverflows) {
-            throw new Error(
-              `Question ${question.number || '?'} in "${section.label}" is taller than one printable page. Shorten the prompt/solution or reduce the visual/table size before exporting.`,
-            );
-          }
-        }
-      }
-    }
+        return current.content.getBoundingClientRect().bottom > current.page.getBoundingClientRect().top + CONTENT_BOTTOM;
+      },
+    });
     pages.forEach((page, index) => {
       const footer = page.querySelector('[data-worksheet-footer="true"]');
       if (footer?.lastChild) footer.lastChild.textContent = `Page ${index + 1} of ${pages.length}`;

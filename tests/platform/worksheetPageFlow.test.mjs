@@ -1,0 +1,129 @@
+/*
+ * A QUESTION TALLER THAN A PAGE FLOWS ONTO THE NEXT, and no question stops the
+ * sheet (src/platform/resources/worksheetPageFlow.js). On main, one question a
+ * little too tall stopped the whole Answer Key of two built-in lessons.
+ *
+ * The flow asks only "is this page over its foot?", so it runs here on small
+ * stand-ins for page elements, each a height, at any page size.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { flowQuestionsOntoPages } from '../../src/platform/resources/worksheetPageFlow.js';
+import { executableSource } from './helpers/sourceContract.mjs';
+
+class Piece {
+  constructor(name, height = 0, { lead, children = [], card = false } = {}) {
+    Object.assign(this, { name, own: height, children: [], parent: null, dataset: {} });
+    if (lead !== undefined) this.dataset.flowLead = String(lead);
+    if (card) this.dataset.worksheetCard = 'true';
+    children.forEach((child) => this.appendChild(child));
+  }
+  get height() { return this.own + this.children.reduce((sum, child) => sum + child.height, 0); }
+  get lastElementChild() { return this.children.at(-1) ?? null; }
+  remove() { if (this.parent) this.parent.children.splice(this.parent.children.indexOf(this), 1); this.parent = null; }
+  insertBefore(node, next) {
+    node.remove();
+    this.children.splice(next ? this.children.indexOf(next) : this.children.length, 0, node);
+    node.parent = this;
+  }
+  appendChild(node) { this.insertBefore(node, null); }
+  cloneNode(deep) {
+    const copy = new Piece(this.name, this.own, { children: deep ? this.children.map((child) => child.cloneNode(true)) : [] });
+    copy.dataset = { ...this.dataset };
+    return copy;
+  }
+  leaves() { return this.children.length ? this.children.flatMap((child) => child.leaves()) : [this.name]; }
+}
+
+const TITLE_ROOM = 60;
+const layOut = async (sections, pageHeight) => {
+  const pages = [];
+  const newPage = () => pages.push(new Piece('page', 0, { children: pages.length ? [] : [new Piece('sheet title', TITLE_ROOM)] }));
+  newPage();
+  const shell = (question, title) => new Piece('card', 4, { card: true, children: [new Piece(`${title} ${question.number}`, 10)] });
+  await flowQuestionsOntoPages({
+    sections,
+    card: (question) => {
+      if (question.breaks) throw new Error('cannot be drawn');
+      const card = shell(question, '#question');
+      question.blocks().forEach((block) => card.appendChild(block));
+      return card;
+    },
+    continuedCard: (question) => shell(question, '#continued'),
+    notice: (question) => { const card = shell(question, '#question'); card.appendChild(new Piece(`notice ${question.number}`, 10)); return card; },
+    heading: (text) => new Piece(`=${text}`, 12),
+    content: () => pages.at(-1),
+    newPage,
+    overflows: async () => pages.at(-1).height > pageHeight,
+  });
+  return pages;
+};
+const printed = (pages) => pages.flatMap((page) => page.leaves()).filter((name) => !/^[#=]|title/.test(name));
+
+// The same numbers every run.
+const dice = (seed) => { let state = seed; return (sides) => { state = (state * 48271) % 2147483647; return state % sides; }; };
+
+test('every piece of every question is printed once, in order, and no page runs over its foot', async () => {
+  let flowed = 0;
+  let noticed = 0;
+  for (let seed = 1; seed <= 400; seed += 1) {
+    const roll = dice(seed);
+    const pageHeight = 200 + roll(300);
+    let number = 0;
+    const sections = ['Warm-Up', 'Practice'].map((label) => ({
+      label,
+      questions: Array.from({ length: 1 + roll(5) }, () => {
+        number += 1;
+        const id = number;
+        const shapes = Array.from({ length: 1 + roll(5) }, (_, block) => ({ block, height: 10 + roll(160), lines: roll(3) ? 0 : 1 + roll(25), lead: roll(2) }));
+        const blocks = () => shapes.map(({ block, height, lines, lead }) => (lines
+          ? new Piece(`q${id}b${block}`, 6, { lead, children: [...Array(lead)].map(() => new Piece('box title', 8)).concat(Array.from({ length: lines }, (_, line) => new Piece(`q${id}b${block}l${line}`, 12 + roll(6)))) })
+          : new Piece(`q${id}b${block}`, height)));
+        const [first] = [blocks()];
+        return { number: id, blocks, wanted: first.flatMap((block) => block.leaves()).filter((name) => name !== 'box title') };
+      }),
+    }));
+    const pages = await layOut(sections, pageHeight);
+    const where = `seed ${seed}`;
+    pages.forEach((page, index) => assert.ok(page.height <= pageHeight, `${where}: page ${index + 1} is ${page.height} of ${pageHeight}`));
+    const out = printed(pages);
+    const wanted = sections.flatMap(({ questions }) => questions).flatMap((question) => (
+      out.includes(`notice ${question.number}`) ? [`notice ${question.number}`] : question.wanted));
+    assert.deepEqual(out, wanted, where);
+    pages.forEach((page) => assert.doesNotMatch(page.lastElementChild.name, /^=/, `${where}: a heading alone at the foot of a page`));
+    flowed += pages.flatMap((page) => page.leaves()).filter((name) => name.startsWith('#continued')).length;
+    noticed += out.filter((name) => name.startsWith('notice')).length;
+  }
+  assert.ok(flowed > 200, `${flowed} continued cards`);
+  assert.equal(noticed, 0, 'every piece here fits a page of its own, so none needs a notice');
+});
+
+const block = (name, height, options) => new Piece(name, height, options);
+
+test('a question that fits a page is never cut, and a heading says when it is continued', async () => {
+  const question = (number, first, second) => ({ number, blocks: () => [block(`a${number}`, first), block(`b${number}`, second)] });
+  // The start of question 2 would fit under question 1, and it still moves whole.
+  const pages = await layOut([{ label: 'Practice', questions: [question(1, 20, 20), question(2, 20, 120), question(3, 75, 75)] }], 200);
+  assert.deepEqual(pages.map((page) => page.leaves()), [
+    ['sheet title', '=Practice', '#question 1', 'a1', 'b1'],
+    ['=Practice · continued', '#question 2', 'a2', 'b2'],
+    ['=Practice · continued', '#question 3', 'a3', 'b3'],
+  ]);
+});
+
+test('a question that cannot be drawn or fitted leaves a notice, and the rest of the sheet prints', async () => {
+  const good = (number) => ({ number, blocks: () => [block(`q${number}`, 40)] });
+  const pages = await layOut([{ label: 'Practice', questions: [
+    good(1), { number: 2, breaks: true }, good(3), { number: 4, blocks: () => [block('words', 20), block('one tall picture', 900)] }, good(5),
+  ] }], 200);
+  // What fits of question 4 is printed, and the notice after it says there is more.
+  assert.deepEqual(printed(pages), ['q1', 'notice 2', 'q3', 'words', 'notice 4', 'q5']);
+  pages.forEach((page) => assert.ok(page.height <= 200));
+});
+
+test('the PDF lays its questions with this flow, and no question throws the sheet away', () => {
+  const source = executableSource(readFileSync(new URL('../../src/platform/resources/assignmentWorksheetPdf.js', import.meta.url), 'utf8'));
+  assert.match(source, /await flowQuestionsOntoPages\(\{/);
+  assert.doesNotMatch(source, /taller than one printable page/);
+});
