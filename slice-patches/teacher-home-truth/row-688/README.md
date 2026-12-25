@@ -6,3 +6,5 @@ When the list has students in it, the line reads "Grades and skills are not chec
 
 The test was seen red first. Ledger 0, lint 0, 147 related tests passed, no test removed.
 First load, as written / as downloaded: sign-in 0 / 0, student Home 0 / 0, teacher Home **+23 / +15 bytes**: the new sentence.
+
+Audit eleven: TAKE (its hundred-and-fourth round). Seen on a real screen with six students in the list, new view: `after.png` (made-up class).
