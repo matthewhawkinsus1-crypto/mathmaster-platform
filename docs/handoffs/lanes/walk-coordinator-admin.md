@@ -2,6 +2,14 @@
 
 Branch `claude/lane-walk-coordinator-admin`. A walk of `main` as an instructional coordinator and as a school administrator from another district, at 1366 x 768 and 390 x 844. Audit: audit one.
 
+## 25 December 2026, 22:20 UTC: the eighth patch's browser jobs pass
+
+`ADMINISTRATION-SAYS-WHAT-HAPPENED` `11afe234df54`, on the joined tree `fb86c61acadd`: 8 jobs asked, 8 ran, 8 passed, `polish-screens` among them; 101 commands, none failed. **Still not READY:** audit one's reading of this cut, and the owner's C10.
+
+All eight patches, in landing order, apply one after the other on `a76f6c2ec6d0077456cf62fa17ce3e9b77d5cd36`, where the second joined set stands now: tree `3fb3dc9f0b75`, switch ledger over the eight in one step exit 0. No test and no browser job has run on that tree.
+
+The owner's C1 to C10 are in his batch 3, not answered.
+
 ## 25 December 2026, 21:28 UTC: audit one's word on all eight; the eighth mended and joined
 
 By the lanes lead's message of 21:29 UTC, audit one: TAKE on `STUDENT-RECORDS-IN-WORDS` as recut, nothing owed on the ledger records of the other three, and the seven together (tree `8c90a630e0bd`). So REPORT-EMPTY-WORDS, STUDENT-RECORDS, ADMINISTRATION-READS-LEFT, CASE-REVIEW and MASTERY wait for the owner's C1 to C9 alone.
