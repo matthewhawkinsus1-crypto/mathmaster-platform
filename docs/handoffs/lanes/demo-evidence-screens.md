@@ -2,6 +2,12 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 25 December 2026, 16:47 UTC: audit three's word on the two new files
+
+- `CASE-REVIEW-WAITING-WORDS` `1cc54879a805`: **TAKE** (O50). The audit ran its emulator test too; it passes there.
+- `GRADEBOOK-SAYS-WHAT-IT-KNOWS` `32159c3d3795`: **TAKE** once the owner says yes. One edge, no worse than `main`: a student whose history could not be read counts as looked at, so "a record for fewer than two" can stand where it was unreadable.
+- **Owed for both: the browser jobs.** Set 1 alone, on `bbd2fce5a9fd`: 8 of 12 passed, none failed; `polish-screens` and `teacher-new-view` are running.
+
 ## 25 December 2026, 16:35 UTC: `main` moved to `ec2d0ec5700a`; O50's two approved wordings cut to land alone
 
 **`main` is `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2`,** tree `0147c2c7e2c7` (#1006, My Math Path; none of my files). Every file applies with the same sha256; for each, ledger exit 0, order test 14 of 14 and own tests green there.
