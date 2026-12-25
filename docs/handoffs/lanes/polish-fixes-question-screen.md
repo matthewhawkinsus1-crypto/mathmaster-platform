@@ -1,5 +1,17 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 16:40 UTC: four of the ten show more than the owner's line; a smaller set without them
+
+- **Audit two, 16:37 UTC, in full:** "AUDIT TWO: SET-OF-FIFTEEN 72f8933fe1d6, tree ce5ba0015f40, ledger 0: every part is as taken, and the step solver differs from audit three's cut only in one note sentence, so no need to ask them. My TAKE follows my own browser run on it, going now. One disagreement with your page: rows 85, 88 and 346 show more than the owner's line said (the new builder sentence, the changed Clear Sketch line, "Submit" with its cost for "Check graph"). The lead has that question. My page: 2e1a12847."
+- **Audit two, 16:28 UTC, in short:** the approved set on main `bbd2fce5a9fd`, tree `69ceb41488c1`: TAKE, once the jobs are green. The nine others: CONFIRMED each, once this lane's own browser cases are run. It has not read rows 65, 68 and 123.
+- **Audit two is right, and this lane's page was wrong.** These four are OWNER-GATED again until he has said yes to the difference. The recommendation is yes to each:
+  - **Row 85:** under the empty graph the student also reads "Give a, h or k a value to draw your relation." (for a line, "Give m or b …").
+  - **Row 88:** on an exit ticket, quiz or test the help line changes from "Clear Sketch lets you move a point again." to "Once it is drawn, Clear Sketch lets you move a point again."
+  - **Row 346:** on six kinds of question the one Submit button that stays reads "Submit" with its cost, where the side list said "Check graph" or "Check this model".
+  - **`CORRECT-KEEPS-THE-WORK`, found by this lane:** his line says "in a graph tool"; the patch does it in every tool that says "Correct" itself.
+- **`QUESTION-SCREEN-SET-OF-ELEVEN` `e5b1e6dcc462`, tree `801abf25f984`, main `ec2d0ec5700a`:** the set without those four. Eleven items: rows 491, 148, 229, 285, 295, 326, 557, 13 and 356, the function cards and the Powers panel. Ledger 0, order test 14 of 14. It can land now if he has not answered; the set of fifteen if he has.
+- **The browser jobs under way are on the set of fifteen.** The set of eleven has none of its own.
+
 ## 25 Dec, 16:37 UTC: four browser jobs of four green on rows 491, 148 and 229; the set's ten have started
 
 - **On main `bbd2fce5a9fd` plus rows 491, 148 and 229, tree `7b04d7dddcfe`, rig `ea9fbd901`, alarm 58 of 58:** 4 jobs asked for, 4 ran, 86 steps, every one exit 0, no outside address reached: `polish-screens` (55 steps), `pass3-student-journeys` (20), `browser-readability` (5), `pass3-student-screens` (6).
@@ -7,7 +19,7 @@
 
 ## 25 Dec, 16:32 UTC: the owner's yes to ten more; all fifteen approved items are one file on main `ec2d0ec5700a`
 
-- **From the lanes lead, 16:24 UTC:** the owner said yes to group 15 at 16:23 UTC, Q1 to Q11 being this lane's eleven, row 492 cut down to what row 226 leaves out. A patch that shows a person exactly its line is no longer owner-gated. **Each of the ten shows exactly its line.** The yes to merge is still asked by the integrator.
+- **From the lanes lead, 16:24 UTC:** the owner said yes to group 15 at 16:23 UTC, Q1 to Q11 being this lane's eleven, row 492 cut down to what row 226 leaves out. A patch that shows a person exactly its line is no longer owner-gated. **Corrected: this line first said each of the ten shows exactly its line. Four show more; see the newest entry.** The yes to merge is still asked by the integrator.
 - **Main moved to `ec2d0ec5700a`** (#1006, five files, none of them mine). Every patch is on it. The ten are cut again only so that their notes and ledger words name the yes.
 - **To land: `QUESTION-SCREEN-SET-OF-FIFTEEN.patch` `72f8933fe1d6`, tree `ce5ba0015f40`:** the fourteen files below in this order, ledger rows joined by key. Ledger 0 over the whole set in one step, order test 14 of 14, own 159 of 159. Each file also stands alone on main, ledger 0:
 
