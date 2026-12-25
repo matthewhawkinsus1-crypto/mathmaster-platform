@@ -295,6 +295,10 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### #961 and its step check on main `2c5031b6b`
+
+Both **TAKE**s stand. I rebuilt both trees with the frame lane's steps and got what it stated: #961 with `JOIN-961-after-set-A.patch` (`b4270192d265`, read here for the first time: three ledger entries and nothing else), tree `42987e660e8a`; then `CORRECTIONS-STEP-CHECK` (`d17b47ad33e8`, the file I took), tree `9d21a04da739`. Every line outside the ledger's records is #961's own. Ledger 0 at each step, lint 0, the same 98 jobs, `showTheStep` passes, 21 step tests pass. `secureExamNavigation` and `secureResults` are the lane's to run on this tree: main changed `SecureMathAnswerField.jsx` and `SecureExamContainer.jsx` since my own runs.
+
 ### New student view: the Tools sheet closes first, and the way on is whole (question frame lane, switch off)
 
 On the firm base with the places lane's files 21 to 45 (tree `1a39e4fe77a2`, rebuilt here). **TAKE both.**
