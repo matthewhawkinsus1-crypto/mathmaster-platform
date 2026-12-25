@@ -1,6 +1,6 @@
-From e955164652798b1c7c42f273c36fb1cd35f6f762 Mon Sep 17 00:00:00 2001
+From 494f9a6bb87d02c8fb8b9f434a8f9bfe64aabe9a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 23:01:53 +0000
+Date: Fri, 25 Dec 2026 18:41:29 +0000
 Subject: [PATCH 1/2] The Students page introduces itself to a teacher
 
 Words only. It waits for the owner's yes.
@@ -32,10 +32,10 @@ index 000000000..c67cd2970
 +
 +Nothing but the words on the screen changes. Held by `tests/platform/studentsIntroWords.test.mjs`.
 diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
-index e24758b24..4324bcc89 100644
+index e3ace463f..fb7f82121 100644
 --- a/src/components/teacher/StudentsRoster.jsx
 +++ b/src/components/teacher/StudentsRoster.jsx
-@@ -337,7 +337,7 @@ export default function StudentsRoster({
+@@ -369,7 +369,7 @@ export default function StudentsRoster({
  
    return (
      <div style={{ textAlign: 'left' }}>
@@ -78,26 +78,28 @@ index 000000000..1128d2eb0
 2.43.0
 
 
-From 499291aa414c4cb01406de10be54815c5cf8ecde Mon Sep 17 00:00:00 2001
+From 1cf5e6ad287085197969eb7c9434954d5ae900d3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 23:01:54 +0000
+Date: Fri, 25 Dec 2026 18:41:34 +0000
 Subject: [PATCH 2/2] Ledger: The Students page introduces itself to a teacher
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
- .../src/components/teacher/StudentsRoster.jsx.json             | 3 +++
- 1 file changed, 3 insertions(+)
- create mode 100644 docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+ .../switch-ledger/src/components/teacher/StudentsRoster.jsx.json | 1 +
+ 1 file changed, 1 insertion(+)
 
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
-new file mode 100644
-index 000000000..e3f704984
---- /dev/null
+index 0867c3998..dd2daf828 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"747f7021e4986168","at":"+340","box":"a","what":"The Students page introduces itself to a teacher, words for the owner's yes (notes/students-intro-words.md)"}
-+]
+@@ -5,6 +5,7 @@
+ {"key":"5f44d1a5e9545e1e","at":"+300","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"649dbebcbb079986","at":"+106,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"6983da5a5ac05e09","at":"+136,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
++{"key":"747f7021e4986168","at":"+372","box":"a","what":"The Students page introduces itself to a teacher, words for the owner's yes (notes/students-intro-words.md)"},
+ {"key":"801a0c7f3d66891b","at":"+1","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"850b1fc6e919a1ed","at":"+336","box":"a","what":"A student's empty Progress tab says what fills it and opens Assignments, for the owner's yes (notes/progress-tab-empty.md)"},
+ {"key":"8cef76c0a37453fe","at":"+110,0","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
 -- 
 2.43.0
 

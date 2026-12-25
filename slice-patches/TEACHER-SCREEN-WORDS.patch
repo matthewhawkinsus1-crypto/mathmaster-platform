@@ -1,6 +1,6 @@
-From 88dc0d368dffbb9170861be59ea35e908f5bc4f9 Mon Sep 17 00:00:00 2001
+From bc824fe1fb79513ee906010acf77d9fc65d617a7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 15:42:47 +0000
+Date: Fri, 25 Dec 2026 18:40:44 +0000
 Subject: [PATCH 1/2] Six teacher screens speak a teacher's words: Mastery,
  Gradebook details, a student's profile, Readiness, Parent Contacts and the
  practice test
@@ -185,7 +185,7 @@ index 000000000..c9b0f1ca6
 +
 +**Every kind of question has its words** in `src/platform/question/questionKindWords.js`, most of them the name the app already gives it. `tests/platform/questionKindWords.test.mjs` reads the app's own lists of kinds and fails when one has no words or shows its code name.
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index 536d38f58..72091c644 100644
+index af7b1ca61..61df1adfa 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
 @@ -25,9 +25,13 @@ import {
@@ -222,7 +222,7 @@ index 536d38f58..72091c644 100644
          {selectedCourseId === 'algebra1' && (
            <label style={{ display: 'flex', gap: '5px', alignItems: 'center' }}>
              <input type="checkbox" checked={readinessOnly} onChange={(event) => setReadinessOnly(event.target.checked)} /> Readiness only
-@@ -540,11 +544,11 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -544,11 +548,11 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
                {courseItemAnalytics.map((row) => (
                  <tr key={`${row.assignmentId}-${row.questionIndex}`} style={{ borderTop: '1px solid var(--mm-border-soft)' }}>
                    <td style={{ padding: '10px' }}>{row.primaryCourse || selectedCourse?.label}</td>
@@ -278,7 +278,7 @@ index 74a77f8ff..f332c0794 100644
  
  export default DistrictAnalyticsView;
 diff --git a/src/components/assessment/TeacherSecureExamDashboard.jsx b/src/components/assessment/TeacherSecureExamDashboard.jsx
-index 916f02b67..cf68652aa 100644
+index ccba77cb7..3d8000943 100644
 --- a/src/components/assessment/TeacherSecureExamDashboard.jsx
 +++ b/src/components/assessment/TeacherSecureExamDashboard.jsx
 @@ -67,7 +67,7 @@ export const TeacherSecureExamDashboard = ({ students = [], classes = [], teache
@@ -309,7 +309,7 @@ index 916f02b67..cf68652aa 100644
        <ProctorLiveMonitor key={monitorKey} students={students} />
      </div>
 diff --git a/src/components/teacher/ParentContactCenter.jsx b/src/components/teacher/ParentContactCenter.jsx
-index dd1aeb3a6..9204467de 100644
+index 92cc7d32c..2a461dc6d 100644
 --- a/src/components/teacher/ParentContactCenter.jsx
 +++ b/src/components/teacher/ParentContactCenter.jsx
 @@ -155,7 +155,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
@@ -539,10 +539,10 @@ index 1251affb4..0cab2f8d6 100644
        await opener.click();
        const dialog = await openedInspector(page);
 diff --git a/tests/browser/teacherWorkflow/standardsPageJourneys.mjs b/tests/browser/teacherWorkflow/standardsPageJourneys.mjs
-index 6a1f0e31e..bd7088269 100644
+index 5cf15b499..39dc9f625 100644
 --- a/tests/browser/teacherWorkflow/standardsPageJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/standardsPageJourneys.mjs
-@@ -87,13 +87,13 @@ const mine = await lessons();
+@@ -91,13 +91,13 @@ const mine = await lessons();
  const count = await items.count();
  check(!mine.some((name) => OTHERS.test(name)), 'Item Analysis lists no other class\'s lesson', mine.filter((name) => OTHERS.test(name)).slice(0, 4).join(', '));
  check(mine.some((name) => /Matrices \(M1 T2 L1\)/.test(name)) && mine.some((name) => /Lesson 3: Elimination/.test(name)), 'and lists the class\'s own', mine.join(', ').slice(0, 300));
@@ -960,10 +960,10 @@ index 000000000..d7a6c6ac9
 +  assert.equal(questionKindWords(''), 'Question');
 +});
 diff --git a/vite.config.js b/vite.config.js
-index 63274fbab..427ae2952 100644
+index 288bcf571..06d819661 100644
 --- a/vite.config.js
 +++ b/vite.config.js
-@@ -74,6 +74,18 @@ export default defineConfig(() => {
+@@ -77,6 +77,18 @@ export default defineConfig(() => {
        // first-load budget (scripts/check-first-load-budget.mjs). Hosting ignores
        // dot-directories, so it is never deployed.
        manifest: true,
@@ -986,9 +986,9 @@ index 63274fbab..427ae2952 100644
 2.43.0
 
 
-From d731ea2e595ad1cac2ce135d76fba7199b7e6c19 Mon Sep 17 00:00:00 2001
+From 156b0e65edeafa29d19f14f4001930a8f371b20b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 15:42:51 +0000
+Date: Fri, 25 Dec 2026 18:40:49 +0000
 Subject: [PATCH 2/2] Ledger: six teacher screens speak a teacher's words
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
@@ -1005,7 +1005,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
  create mode 100644 docs/plans/switch-ledger/src/platform/question/questionKindWords.js.json
 
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-index c5877f081..f789398a1 100644
+index 0cedb2ca3..29fc7d7c5 100644
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 @@ -3,11 +3,13 @@
@@ -1018,15 +1018,16 @@ index c5877f081..f789398a1 100644
  {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
  {"key":"4b93550456f4aeff","at":"+519,4","box":"a","what":"Item Analysis shows a dash where nobody has answered, for the owner's yes (notes/teks-item-analysis-no-false-zero.md)"},
  {"key":"4cc603818c52a5cc","at":"+227,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
-+{"key":"4eddd9adf1c1c9d7","at":"+547","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
++{"key":"4eddd9adf1c1c9d7","at":"+551","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
+ {"key":"5b4d1224001dd0a0","at":"+420","box":"a","what":"TEKS & Mastery says unanswered questions are left out; words Q463 (notes/mastery-leaves-out-unanswered.md)"},
+ {"key":"65b2bd94d9c214d5","at":"+345","box":"a","what":"Q503, new teacher view only (classic is unchanged): Mastery is titled as its tab; notes/new-view-names-and-buttons.md"},
  {"key":"66845018766a8833","at":"+156,2","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
- {"key":"6718472ff69b01c6","at":"+178,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
- {"key":"6a4dedb7e0a38418","at":"+158,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
-@@ -18,14 +20,18 @@
+@@ -21,15 +23,19 @@
  {"key":"995cc06426bd4cf1","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
  {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
-+{"key":"bbd6a2607637696f","at":"+550,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
++{"key":"bbd6a2607637696f","at":"+554,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
+ {"key":"c019688245dd8127","at":"+446","box":"a","what":"The Mastery box says With My Path and tests in place of Record (row 609); the owner's yes is Q502; notes/mastery-record-words.md"},
  {"key":"c50c88b95e91020e","at":"+508","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"c68f9a30ff8a65ac","at":"+137","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"c7cfdabd511960d3","at":"+184,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
@@ -1035,11 +1036,11 @@ index c5877f081..f789398a1 100644
 +{"key":"d989099e5fe64213","at":"+375","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
  {"key":"e3f62f8b93dee77c","at":"+150","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
  {"key":"e5757e1696c45b1a","at":"+175,11","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
- {"key":"ec2177a4a35850c9","at":"+455","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"f187fa17a182b3a3","at":"+367","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
  {"key":"f57f6e0e9d08e98f","at":"+316","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
 +{"key":"f6a2e681bc5e2082","at":"+28,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
- {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
+ {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"ff337f86f7928e8a","at":"+473,4","box":"a","what":"The student's card stays on the screen beside the pressed name (row 665); the owner's yes is Q500; notes/matrix-card-stays-in-view.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
 index baf129ab9..85f5d3917 100644
@@ -1070,23 +1071,24 @@ index dbdb24bc4..6073d3128 100644
 +{"key":"7d1332b755b37aec","at":"+5,2","box":"a","what":"Analytics says how many students a number is about, words for the owner's yes (notes/analytics-words.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json b/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json
-index 0d7af69fa..e8a12fbbf 100644
+index aaff52b3a..58f4f7cc1 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json
-@@ -1,8 +1,11 @@
+@@ -1,9 +1,12 @@
  [
  {"key":"100615df90e7b33c","at":"+11","box":"a","what":"Secure Exams wears the product's own boxes and buttons, for the owner's yes (notes/secure-exams-buttons.md)"},
 +{"key":"103ae08ed6c6e7e1","at":"+78","box":"a","what":"A new practice test is announced without its code, words for the owner's yes (notes/practice-test-message-words.md)"},
+ {"key":"11d567bd08086670","at":"+20","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
  {"key":"772c66eaf00a6af0","at":"+64","box":"a","what":"PROPOSED, needs the owner's yes (N51), Classic too: with a class chosen, the practice test's Student box lists and starts on that class's students. All classes is unchanged"},
  {"key":"b57b110899e1998e","at":"+8","box":"a","what":"PROPOSED, needs the owner's yes (N51), Classic too: with a class chosen, the practice test's Student box lists and starts on that class's students. All classes is unchanged"},
  {"key":"ba0ce675522ea3e4","at":"+79","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
 +{"key":"bc7b9e7d8ded5d83","at":"+70","box":"a","what":"A new practice test is announced without its code, words for the owner's yes (notes/practice-test-message-words.md)"},
 +{"key":"bebfab9c04a981c0","at":"+108","box":"a","what":"A new practice test is announced without its code, words for the owner's yes (notes/practice-test-message-words.md)"},
  {"key":"e51c9284bce45665","at":"+84","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
- {"key":"ed8820f2339f6cf2","at":"+41,5","box":"a","what":"PROPOSED, needs the owner's yes (N51), Classic too: with a class chosen, the practice test's Student box lists and starts on that class's students. All classes is unchanged"}
- ]
+ {"key":"ed8820f2339f6cf2","at":"+41,5","box":"a","what":"PROPOSED, needs the owner's yes (N51), Classic too: with a class chosen, the practice test's Student box lists and starts on that class's students. All classes is unchanged"},
+ {"key":"ffcccc63ef1e8cf1","at":"+88","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"}
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
-index 440bf6d76..e2047c582 100644
+index 37e9aa380..7a7a1d050 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
 @@ -1,4 +1,5 @@

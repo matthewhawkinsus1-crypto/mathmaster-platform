@@ -2,6 +2,47 @@
 
 Newest first.
 
+## 2026-12-25, 18:50 UTC: row 21 is cut again on the head of #1013, now twelve patches; the audit and the browser jobs are still to come
+
+**NOT READY YET.** Base `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, tree `5093e2820604` (the lanes lead, 18:40 UTC: "NEW BASE FOR EVERY CUT FROM NOW ON: the head of pull request #1013 ... until I write that it has merged"). By `git am`, in this order. **End tree `d4c40b32c0820ea8250b78d29b11b25db4a140ea`.** The bytes of the 18:16 table are for main `6542e0864870` and are replaced by these.
+
+| # | Patch (`slice-patches/`) | sha256 | Tree after it | Owner's yes | To know |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `TEST-CHECKS-TEN-LINES.patch` | `3806584ef64c9999de447dde646a9f31885c9d5d1eac190a9984d45e89b74dbe` | `c614687c9f7c` | Q389; O28's word | functions release, seven functions |
+| 2 | `landing-looks/02-WHAT-SET-A-LEAVES.patch` | `f7133bfe51b7488ee294ba32d417d355b3a1c2d4fb01d560459ea70a67fd0249` | `b0faa0d5a36d` | polish group 4; Q347, row 401 |  |
+| 3 | `TEST-CHECKS-HEADINGS.patch` | `0d4c75d9712395f36bfbb5f071eec7d1c9c427367ff1dbc245468f2a3a5ffd63` | `dff71cca7527` | O28; Q356 item 8 | only after 02; its records are keyed for the whole set, so its ledger is read from the base, not from the patch before |
+| 4 | `landing-looks/03-HOME-CARD-OWN-RETESTS.patch` | `841462363ded76d50138fcb5ea11adc297226ec04b456e533578c3998a252be1` | `3ae74ccb4be2` | T12 | only after 02 |
+| 5 | `STUDENT-ASSIGNMENTS-OPENS.patch` | `8e86b2601fce8178ed9a5ef834964424e79d9ddb58fba4ed649834bcef1e9482` | `2825e7d689b0` | Q347, row 407 |  |
+| 6 | `FAILURE-NOTICES-NOT-READ.patch` | `095d1e32e6aff54958364ff89e266084d2be9ef747de201dbd99ba36c76414cb` | `fed5833ef3ea` | Q347, row 468 |  |
+| 7 | `CASE-REVIEW-WORDS.patch` | `631e8b8000510eb100152cf1f31803d93d82e1eec8ee2c94b5669c069b4fc008` | `4f3fb1c6c571` | Q347, row 227 |  |
+| 8 | `TEACHER-SCREEN-WORDS.patch` | `f6b9856681e4ee807a385b1c5737eddc032d042189e380d13d43a0823c216271` | `191e56af9f3e` | Q347, rows 4, 38, 319, 10, 42, 41, 151, 154, 158 | renames "Full JSON" |
+| 9 | `NOT-ENOUGH-WORK-YET-WORDS.patch` | `56032660d91dcf2edc0ed0a18a695f5cd6954ddaf9dd3c35e6ef270ba6f6adbf` | `117f06546b08` | Q347, row 47; O25 |  |
+| 10 | `GRADE-EXPORT-REASON-WORDS.patch` | `250579aa6363a02896f2ff7ac1d30989e00ea43b28b2e0993476604f517353cb` | `724148ba9ae2` | T13 |  |
+| 11 | `PROCTOR-MONITOR-WORDS.patch` | `89d418f837d6ecac25e0e558bc602bc718c48ff222ef10803fc4e8515a174bf1` | `7432eb5a11cd` | T14 |  |
+| 12 | `STUDENTS-INTRO-WORDS.patch` | `cf50b948af1831130cebdf577e82132322e1d71325ff3d1a2d0f4c3832fa3faf` | `d4c40b32c082` | Q347, row 155 | NEW in the set: it waited for #1003, which the base holds |
+
+**What changed in the cut:** outside the ledger records, every added and removed line is the same as in the audited cut. Five of the base's files had moved beside ours (`TestCycleControls.jsx`, `LessonPreflightModal.jsx`, `TexasStandardsDashboard.jsx`, `TeacherSecureExamDashboard.jsx`, `ParentContactCenter.jsx`), and two tests (`standardsPageJourneys.mjs`, `teacherHomePathLine.test.mjs`); both sides are kept. Every record has its own reason, matched by key. Ten patches also apply alone on the base; 3 and 4 need 2.
+
+| Check, on `d4c40b32c082` | Result |
+| --- | --- |
+| Ledger from the base over the set in one step; `switchLedger.test.mjs` | 0; 14 of 14 |
+| Own tests, 33 files | 328 of 328; `studentsIntroWords` is red with the base's screen |
+| Tests of every platform file that reads a changed file, 254 files | 2,814 of 2,814 |
+| Lint, theme colours; builds and first-load budget, both trees | 0, 0; 0, 0 |
+| First load by content, names held still, against the base | sign-in 0, student Home -4, teacher Home -1,881 bytes |
+| Browser jobs (12) and two emulator suites | running |
+
+**Server:** patch 1 only, `functions/shared/testCyclePreflight.mjs`, the seven functions named at 18:16. Functions first, then the site.
+
+**It shares a file with these rows:** row 19 and row 7 (`StudentLearningProfileView.jsx`), row 18 (`TexasStandardsDashboard.jsx`, `studentCaseReview.js`). In the rehearsal the clash was in ledger records only, never in code.
+
+### The landing rehearsal, on main `6542e0864870`: replaced by the five joined sets before its last checks
+
+- **Order run:** 15, 2, 4, 11, 5, 6, 10, 1, 17, 12, 19, 20 (alone form), 21, 7, 8, 18, 9, 13, 14. No code conflict; after each row the ledger was 0 and the order test 14 of 14.
+- **Ledger records clash, code does not:** row 20 (`AssignmentLibraryBase.jsx`, `teacherNext.css`), row 21 and row 7 (`StudentLearningProfileView.jsx`), row 18 (`TexasStandardsDashboard.jsx`, `studentCaseReview.js`), row 13 (`assignmentAnswerKeyLines.js`; and seven more worksheet records had to be keyed for the whole set).
+- **CONFLICT, row 16, Gate Rider, with main's #1007, not with a row:** its patches 1, 2 and 3 do not apply. Reported to the lanes lead at once, with files and lines; nothing resolved here.
+- **Not run:** the build, the first load and the browsers on the rehearsal's end tree. The join patches were cut for that main and are not delivered.
+
 ## 2026-12-25, 18:19 UTC: rows 376 and 569 are WITHDRAWN: other lanes hold them; the eleven are on the lead's READY ON MAIN list
 
 **Lanes lead, 18:17 UTC:** the eleven are READY ON MAIN, row 21 of its board. "DROP BOTH NEW CLAIMS, they repeat held work": row 376 is the evidence lane's `TEKS-FILES-NAME-THE-CLASS-ON-SET-2` (`361a8cb4263b`), which adds the class's name; the student's name is put to the owner as NOT added, since the file leaves MathMaster. Row 569 is the coordinator walk lane's `STUDENT-RECORDS-IN-WORDS` (`7acdeef33bf1`).

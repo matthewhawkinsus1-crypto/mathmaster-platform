@@ -1,6 +1,6 @@
-From 881f918555c7cfbf6c5ce7b4223cc439f7901de2 Mon Sep 17 00:00:00 2001
+From 23f60eb21d4555d78979f0df6e4b53c474e95b97 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 04:18:41 +0000
+Date: Fri, 25 Dec 2026 18:40:12 +0000
 Subject: [PATCH 1/2] A scheduled lesson on a student's page says when it opens
 
 It waits for the owner's yes.
@@ -110,9 +110,9 @@ index 000000000..63141a9c5
 2.43.0
 
 
-From cafea127f930688e54c0cba02d6c4e5cf8fc614c Mon Sep 17 00:00:00 2001
+From 78e1fc0050f1cb271bf91225d47550a82c33e2c8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 04:18:42 +0000
+Date: Fri, 25 Dec 2026 18:40:17 +0000
 Subject: [PATCH 2/2] Ledger: A scheduled lesson on a student's page says when
  it opens
 

@@ -1,15 +1,16 @@
-From 8e35bf48b4520c9fbb47c0c7914a48e753bfcc3c Mon Sep 17 00:00:00 2001
+From 8d7bd18fb92438ccbaef700d40ff0deeb6c51349 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 15:40:40 +0000
+Date: Fri, 25 Dec 2026 18:40:03 +0000
 Subject: [PATCH 1/2] Home's Grading card counts a teacher's own retests when
  another teacher's Test is refused
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
  .../notes/home-card-own-retests.md            | 11 +++++++
+ .../notes/to-review-own-retests.md            |  2 +-
  src/platform/teacher/nextView/retestRead.js   |  8 +++--
  tests/platform/homeCardOwnRetests.test.mjs    | 31 +++++++++++++++++++
- 3 files changed, 47 insertions(+), 3 deletions(-)
+ 4 files changed, 48 insertions(+), 4 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/home-card-own-retests.md
  create mode 100644 tests/platform/homeCardOwnRetests.test.mjs
 
@@ -30,6 +31,18 @@ index 000000000..e2a4d4e43
 +**What does not:** what the server allows, every word, and every other error, which the card still reports.
 +
 +Held by `tests/platform/homeCardOwnRetests.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/to-review-own-retests.md b/docs/plans/switch-ledger/notes/to-review-own-retests.md
+index 4aa9a41ff..2038d351e 100644
+--- a/docs/plans/switch-ledger/notes/to-review-own-retests.md
++++ b/docs/plans/switch-ledger/notes/to-review-own-retests.md
+@@ -8,6 +8,6 @@ Box **a**, a visible change with no switch. It is part of polish walk row 401, a
+ 
+ **What does not:** what the server allows, every word, and every other error, which is still an error.
+ 
+-**Not mended here:** Home's Grading card, in the new view, makes the same request in `src/platform/teacher/nextView/retestRead.js`, and one refusal still makes it say that its follow-ups could not be read.
++**Home's Grading card,** in the new view, makes the same request; its half is `notes/home-card-own-retests.md`.
+ 
+ Held by `tests/platform/toReviewOwnRetests.test.mjs`.
 diff --git a/src/platform/teacher/nextView/retestRead.js b/src/platform/teacher/nextView/retestRead.js
 index d7b5ffa53..982ea11c6 100644
 --- a/src/platform/teacher/nextView/retestRead.js
@@ -101,31 +114,18 @@ index 000000000..b1e20657d
 2.43.0
 
 
-From d4684835b93f4f13a976b5539879511e8cecfe1d Mon Sep 17 00:00:00 2001
+From 662ff5186cb2fe24b99469cc60d161fad2bcc917 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 15:40:44 +0000
+Date: Fri, 25 Dec 2026 18:40:07 +0000
 Subject: [PATCH 2/2] Ledger: Home's Grading card counts a teacher's own
  retests
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
 ---
- docs/plans/switch-ledger/notes/to-review-own-retests.md     | 2 +-
  .../src/platform/teacher/nextView/retestRead.js.json        | 6 ++++++
- 2 files changed, 7 insertions(+), 1 deletion(-)
+ 1 file changed, 6 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/retestRead.js.json
 
-diff --git a/docs/plans/switch-ledger/notes/to-review-own-retests.md b/docs/plans/switch-ledger/notes/to-review-own-retests.md
-index 4aa9a41ff..2038d351e 100644
---- a/docs/plans/switch-ledger/notes/to-review-own-retests.md
-+++ b/docs/plans/switch-ledger/notes/to-review-own-retests.md
-@@ -8,6 +8,6 @@ Box **a**, a visible change with no switch. It is part of polish walk row 401, a
- 
- **What does not:** what the server allows, every word, and every other error, which is still an error.
- 
--**Not mended here:** Home's Grading card, in the new view, makes the same request in `src/platform/teacher/nextView/retestRead.js`, and one refusal still makes it say that its follow-ups could not be read.
-+**Home's Grading card,** in the new view, makes the same request; its half is `notes/home-card-own-retests.md`.
- 
- Held by `tests/platform/toReviewOwnRetests.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/retestRead.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/retestRead.js.json
 new file mode 100644
 index 000000000..018fe5d41

@@ -1,6 +1,6 @@
-From 3e314597cbfdf8682020c3626ff4ec5a29cd0037 Mon Sep 17 00:00:00 2001
+From e4d9b994cf5684e820940a84ee697db774e4907c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 15:36:00 +0000
+Date: Fri, 25 Dec 2026 18:39:41 +0000
 Subject: [PATCH 1/2] A Test's passed checks are one line; To review keeps a
  teacher's own retests
 
@@ -73,7 +73,7 @@ index 159dbb1d3..35747333f 100644
    fetchAttendanceForClassDateRange,
    fetchStudentSupportHistory,
 diff --git a/src/components/teacher/TestCycleControls.jsx b/src/components/teacher/TestCycleControls.jsx
-index 76e962a99..6c9054524 100644
+index 147a9e8b4..9c2d2cb41 100644
 --- a/src/components/teacher/TestCycleControls.jsx
 +++ b/src/components/teacher/TestCycleControls.jsx
 @@ -550,9 +550,11 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
@@ -287,9 +287,9 @@ index 000000000..7745d46a1
 2.43.0
 
 
-From abba6f0c68490bbc9d28d212e5329e0058592e87 Mon Sep 17 00:00:00 2001
+From 1b2019fa7896c8fbe12746ae3820dc553a02e1f3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 15:36:04 +0000
+Date: Fri, 25 Dec 2026 18:39:46 +0000
 Subject: [PATCH 2/2] Ledger: a Test's passed checks fold; To review keeps a
  teacher's own retests
 
@@ -314,18 +314,19 @@ index 1710873b4..4a33fb126 100644
 +{"key":"a2d82fe123fe589c","at":"+48,2","box":"a","what":"To review keeps a teacher's own retests when the server refuses another teacher's Test; part of row 401, for the owner's yes (notes/to-review-own-retests.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
-index 0475b2c6f..0dbbae49a 100644
+index 52192672e..34a1c0b43 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
-@@ -2,12 +2,15 @@
+@@ -2,6 +2,8 @@
  {"key":"0c5b136eaf9833b6","at":"+674","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
  {"key":"3346b327868c3f54","at":"+19","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
  {"key":"392ed59f2564ebe0","at":"+42","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
 +{"key":"3a5194baf63b91c8","at":"+553,3","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"},
 +{"key":"3b51e2335d8c9e63","at":"+557","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"},
+ {"key":"4a2db871be55ec84","at":"+173","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
  {"key":"4eed49546f05d7c0","at":"+672","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
- {"key":"53192ada78cd7bf9","at":"+553","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
- {"key":"642b5548010cff8f","at":"+844","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
+ {"key":"520ac8de196a62b2","at":"+776","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+@@ -10,6 +12,7 @@
  {"key":"8dda66743e29b54c","at":"+473,7","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
  {"key":"abda79e80d2541ae","at":"+659","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
  {"key":"b69b42ec9c23666e","at":"+563","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},

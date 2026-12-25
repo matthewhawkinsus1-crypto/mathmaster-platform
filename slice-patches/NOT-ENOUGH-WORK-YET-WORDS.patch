@@ -1,6 +1,6 @@
-From bda811035fd4d94c026845111ee5270212a2c68f Mon Sep 17 00:00:00 2001
+From 55fb55225e23b93844a79673b68cb7275c5c7178 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 15:43:35 +0000
+Date: Fri, 25 Dec 2026 18:40:57 +0000
 Subject: [PATCH] "Establishing Baseline" reads "Not enough work yet"
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
@@ -285,10 +285,10 @@ index 3356411aa..d29e45afb 100644
  
  test('baseline needs breadth, not just volume', () => {
 diff --git a/tests/platform/teacherHomePathLine.test.mjs b/tests/platform/teacherHomePathLine.test.mjs
-index ddddbd061..03d841b7c 100644
+index e3efe6e47..84c667a35 100644
 --- a/tests/platform/teacherHomePathLine.test.mjs
 +++ b/tests/platform/teacherHomePathLine.test.mjs
-@@ -129,7 +129,8 @@ test('no profile, no badge; a profile with too little work still says so', async
+@@ -139,7 +139,8 @@ test('no profile, no badge; a profile with too little work still says so', async
    const { buildStudentLearningProfile } = await load('/src/platform/profile/studentLearningProfile.js');
    assert.equal(mount(Badge, { profile: null }).output, null);
    const profile = buildStudentLearningProfile({ courseId: 'algebra1', evidenceEvents: [], masteryProfilesByTeks: {} });

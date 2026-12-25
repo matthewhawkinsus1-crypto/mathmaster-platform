@@ -1,6 +1,6 @@
-From 9d9e1597d79670993bd09158582af9dc92c76bb0 Mon Sep 17 00:00:00 2001
+From 6b8bd2005b7fff66b19d61aa8769536972b69ff0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 16:12:45 +0000
+Date: Fri, 25 Dec 2026 18:41:19 +0000
 Subject: [PATCH 1/2] The live test monitor says what a teacher can do there
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
@@ -71,9 +71,9 @@ index 000000000..515bcd63e
 2.43.0
 
 
-From ad9a9636555185794e99bf84c055a6bef5238966 Mon Sep 17 00:00:00 2001
+From 99cf5e0e229ce7e9a87bc5e536ca44b83c2455fd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 16:12:48 +0000
+Date: Fri, 25 Dec 2026 18:41:24 +0000
 Subject: [PATCH 2/2] Ledger: the live test monitor says what a teacher can do
  there
 
