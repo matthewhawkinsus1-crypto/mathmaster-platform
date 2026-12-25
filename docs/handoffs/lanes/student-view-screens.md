@@ -17,6 +17,10 @@ Branch `claude/lane-student-view-screens`, from `main` `c874fbe1d87f`. Everythin
 
 **25 December, 15:50 UTC: all ten waiting patches are on main** (#999 nine, #1002 Test tiles). Main is `bbd2fce5a9fd`.
 
+**REPORT-PAGES-SAY-IT-PLAINLY is built** on main `ec2d0ec5700a` ([page and pictures](../../../slice-patches/report-pages/README.md)): sha256 `e5f1b4ebbec0`, tree `9e31392e8cee`. With audit eleven; the full suite is running.
+
+**For the owner (no number yet):** may six small wording and layout fixes on the grades and case review pages go in: plain dates, last name first, the right tab name, two sentences that were untrue, and one long list folded when there is nothing to report? *Recommended: yes.*
+
 **CLAIM, 25 December, 15:50 UTC: REPORT-PAGES-SAY-IT-PLAINLY, rows 651, 652, 656, 657, 658 and 666** (all BOTH views, all "NOBODY" on the polish walk page). Priority list line 2: what a coordinator sees first.
 Files: `WeeklyPathGradePanel.jsx`, `MarkingPeriodSettings.jsx`, `caseReview/CasePrintView.jsx`, `caseReview/StudentCaseReviewView.jsx`, `caseReview/CaseDolTab.jsx`, `caseReview/CaseSignalsTab.jsx`, `platform/teacher/ccmrReadiness.js`, and their tests.
 Checked for the same fault: the files of the open pull requests that are not on hold for the district or rostering, the patches on the 40 newest lane branches, and the polish walk page. None holds these rows or has an unlanded change to these files. Not taken: 662 (a layout change), 648 and 650 (`gradebookTabView.jsx`, where rows 644 and 645 are being built).
