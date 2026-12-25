@@ -1,5 +1,20 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 18:57 UTC: the red is main's own: the base alone shows it too
+
+- **`newStudentViewSecureTest.mjs`, its step alone with nothing beside it, rig `ea9fbd901`, on #1013's head `3ddc815015ae` (tree `5093e2820604`) and with the eleven (tree `4030d2a2fabd`), turn about. Four runs asked for, four ran, each exit 1:**
+
+  | Run | Red of 192 | "the saved words are today's" | "as many integrity events as today" |
+  | --- | --- | --- | --- |
+  | Base alone, 1 | 3 | 1 (practice 390, by the teacher: only today's view has the notice) | 2 |
+  | With the eleven, 1 | 9 | 5 (course 390 and 1366 by the teacher, 1366 by events: only the new view; practice 390 and 1366 by the teacher: only today's) | 4 |
+  | Base alone, 2 | 5 | 2 (course 390: only the new view; course 1366: only today's; both by the teacher) | 3 |
+  | With the eleven, 2 | 3 | 1 (course 390, by the teacher: only the new view) | 2 |
+  | Last cut, in the whole job | 7 | 4 (course 390 and 1366, by the teacher and by events: only the new view) | 3 |
+
+- **What it is:** no other check fails. The notice "Use Submit test when you are finished. Your answers are saved as you type." passes after a few seconds, and the check compares the two views at one moment. Which view still shows it goes both ways, on the base alone too. **So it is a chance failure of the check, not the set's.** The eleven had more in one of its two runs and fewer in the other; two runs each cannot say the rate is the same.
+- **For whoever holds the chance failures:** both reds are red every time here (5 runs of 5) and green on GitHub for main `ec2d0ec5700a`. This lane does not touch the check.
+
 ## 25 Dec, 18:43 UTC: audit two confirms both cuts; the secure Test step runs now, base against eleven
 
 - **Audit two, 18:43 UTC, in full:** "AUDIT TWO: on #1013's head, ELEVEN eb9784258a54 (tree 4030d2a2fabd) and FIFTEEN dcc2ee5ef3c2 (tree 12ea298910dc): CONFIRMED as cuts, records only, ledger 0, own tests green. My TAKE on the eleven waits for your base-against-eleven runs of newStudentViewSecureTest: send me both outputs. If the four "saved words" checks are red only with the eleven, it is a fault of the set, not chance. The fifteen also waits for the owner's word on the four."
