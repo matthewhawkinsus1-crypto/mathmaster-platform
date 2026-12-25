@@ -211,10 +211,12 @@ In this order, all in #978:
 
 On main already: #961 with `CORRECTIONS-STEP-CHECK`. In #1005: `TOOLS-CLEAR-OF-FRACTION`.
 
-## 48: the strip's status is whole, and larger text is checked (25 December; NOT READY: full runs on)
+## 48: the strip's status is whole, and larger text is checked (25 December; at audit eight)
 
 `48-05-J-strip-status-whole.patch`, sha256 `a7d476b460c70aba6a477ce0f2f9a6ade03693a3d238fd93ca04c744eaf9e6c3`, straight after the places lane's file 68
 (their set at `211d1858c`, main `c87620a6588f`, tree `a2f216469837`); tree `8effa3f4d90af97a3fe791be90dcef0905e5c64c`. New student view only, behind NEW_STUDENT_VIEW.
 
 - For a student with larger text the strip said "Warm-Up o…", and in the narrowest columns "More" was cut too. One CSS line.
 - A check that a tool's button is 1.2 times the size for that student, once. Red without 68 (20.4 px for 16); the label's check is red without the line.
+- On its tree: `newStudentViewQuestion` 295 of 295, `newStudentViewFrame` 128, ledger from 68 0, lint 0. Switched off, the build is main c87620a6588f's, byte for byte
+  (813 files), so the first load is the same. The rest of the places lane's set applies on top (tree `0fff762917b8`). No full suite.
