@@ -677,6 +677,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/newStudentViewSecureTest.mjs
+      - name: Grab the Graph by mouse and by keyboard alone (the build switch forced on for this test only)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/grabTheGraph.mjs
 
   # The secure screens (results, navigation, access parity, the tools' Tab
   # round) against stubbed services. secureResults and secureExamNavigation

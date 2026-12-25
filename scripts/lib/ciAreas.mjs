@@ -320,6 +320,8 @@ export const CI_AREAS = {
     // Its Assignments list and assignment page (slice 3), on the same harness.
     'tests/browser/newStudentViewScreens.mjs',
     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
+    // Grab the Graph (pass3-student-screens-2): the driver, its page and its two configs, the switch forced on.
+    'tests/browser/grabTheGraph*',
     'functions/shared/**',
     'tests/browser/mathEntryContract*',
     // mathEntryContract grades typed radicals on these lessons' own keys,

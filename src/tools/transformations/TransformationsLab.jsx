@@ -26,6 +26,8 @@ import { SubmitText, useSubmitActionName } from '../shared/ToolRuntimeContext';
 import FocusSafeButton from '../../components/common/FocusSafeButton.jsx';
 import { labGuidanceFor, labTaskFor, parameterKeysFor, parameterMissMessage } from './transformationsGuidance.js';
 import { START_OVER } from '../../platform/student/studentWords.js';
+import GrabTheGraph from './grab/GrabTheGraph.jsx';
+import { canGrab } from './grabTheGraphModel.js';
 
 const inputStyle = { width: '100%', padding: 9, marginTop: 5, border: '1px solid var(--mm-tint-border)', borderRadius: 8 };
 const buttonStyle = { padding: '11px 18px', background: '#1a73e8', color: '#fff', border: 0, borderRadius: 9, fontWeight: 800, cursor: 'pointer', minHeight: 44 };
@@ -335,7 +337,20 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
         capabilities={workspaceCapabilities}
       >
     <ToolSplit>
-      <Panel title={familyLabel + ' transformation'}>
+      {globalThis.__GRAB_THE_GRAPH__ && canGrab(questionData) ? <Panel title={familyLabel + ' transformation'}>
+        <GrabTheGraph
+          key={questionUndoResetKey(questionData)}
+          values={{ a, h, k }}
+          setters={{ a: setA, h: setH, k: setK }}
+          target={targetSpec}
+          bounds={graphBounds}
+          onCheck={check}
+          buttonStyle={buttonStyle}
+          feedback={feedbackBlock}
+          hints={HINTS[mode] || HINTS.match}
+          onHintUsed={() => onAction?.('HINT_USED')}
+        />
+      </Panel> : <Panel title={familyLabel + ' transformation'}>
         {mode === 'match' ? <>
           <p style={{ marginTop: 0 }}>Adjust <strong>{parameterKeys.join(', ')}</strong> until your solid blue graph lands exactly on the dashed red target.</p>
           {parameterFields(parameterValues, parameterSetters, parameterKeys)}
@@ -439,7 +454,7 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
         </> : null}
         {feedbackBlock}
         <HintPanel hints={HINTS[mode] || HINTS.match} onHintUsed={() => onAction?.('HINT_USED')} />
-      </Panel>
+      </Panel>}
 
       {methodWithheld || BRIDGE_IN_HELP_ONLY.includes(mode) ? null : (
         <div className="mathmaster-work-view-secondary">
