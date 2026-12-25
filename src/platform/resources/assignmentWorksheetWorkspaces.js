@@ -11,10 +11,13 @@
  * answer: the line for "x > 80" would be drawn around 80.
  */
 import { inequalitySolutionRepresentationStages } from '../../../functions/shared/toolMath/algebra-relations/inequalityRepresentationPolicy.mjs';
+import { parseLinearEquation, toNumber } from '../../../functions/shared/toolMath/matrixLab/matrixMath.mjs';
 import { resolveSystemsWorkspaceMode } from '../../../functions/shared/toolMath/systemsWorkspace/systemsWorkspaceMode.mjs';
+import { studentBuildInequalityEnabled, studentBuildInequalityTask } from '../../../functions/shared/toolMath/systemsWorkspace/inequalityBuilderAdapter.mjs';
 import { evaluateParentFunction, evaluateTransformedFunction, resolveTransformationsQuestion, studentTransformationSpec } from '../../../functions/shared/toolMath/transformations/transformationsMath.mjs';
 import { graphWorkspaceModelFor } from '../../../functions/shared/toolMath/graphWorkspace/graphWorkspaceModel.mjs';
 import { readComposedQuestion } from '../../../functions/shared/toolMath/workflow/questionWorkflow.mjs';
+import { readShadingBoundary } from '../graph/halfPlaneShading.js';
 import { choiceSeed, stableShuffleChoices } from '../interaction/choiceOptions.js';
 import { picturesNotPrinted } from './worksheetLongContent.js';
 import { systemAxisNames } from '../../tools/systemsWorkspace/systemAxisNames.js';
@@ -32,8 +35,36 @@ const blankPlane = (authored, axisNames) => (isWindow(authored)
   ? { kind: 'blankGraph', label: 'Graphing workspace', givesRoom: true, bounds: { ...authored, lockViewport: true }, axisNames }
   : { kind: 'blankGraph', label: 'Graphing workspace', givesRoom: true, note: NUMBER_THE_AXES, unnumbered: true, bounds: UNNUMBERED, axisNames });
 
+// "6.9x + 10.4y >= 400" as Ax + By + C >= 0. Null for anything else.
+const statedInequality = (text) => {
+  const [, left, relation, right] = /^([^<>=≤≥]+)(<=|>=|[<>≤≥])([^<>=≤≥]+)$/.exec(String(text ?? '')) || [];
+  const line = relation && parseLinearEquation(`${left}=${right}`, ['x', 'y']);
+  return line ? { A: toNumber(line.row[0]), B: toNumber(line.row[1]), C: -toNumber(line.constant), relation: { '≤': '<=', '≥': '>=' }[relation] ?? relation } : null;
+};
+
+// A system of inequalities its screen has already graphed, with no step of the graph left to the student: each boundary,
+// each shaded side and the marked point, as on screen. Null where the student builds any of it, or a piece cannot be drawn.
+const graphedSystem = (question) => {
+  if (resolveSystemsWorkspaceMode(question) !== 'inequalities' || !studentBuildInequalityEnabled(question)) return null;
+  const { hasBuildSteps, modeling, teacherTestPoint } = studentBuildInequalityTask(question);
+  // From the inequalities the question states, never from its key.
+  const stated = hasBuildSteps || modeling || !isWindow(question.graph) ? [] : (question.sourceConstraints || []).map(statedInequality);
+  const boundaries = stated.map((inequality) => inequality && readShadingBoundary(inequality));
+  if (!boundaries.length || boundaries.some((boundary) => !boundary)) return null;
+  return {
+    kind: 'graph', label: 'Graph', axisNames: systemAxisNames(question),
+    graph: {
+      ...question.graph, lockViewport: true,
+      functions: boundaries.filter(({ vertical }) => !vertical).map(({ m, b, strict }) => ({ type: 'line', m, b, dashed: strict })),
+      verticalLines: boundaries.filter(({ vertical }) => vertical).map(({ x: at, strict }) => ({ x: at, dashed: strict })),
+      shading: stated.map((inequality) => ({ inequalities: [inequality] })),
+      points: teacherTestPoint ? [teacherTestPoint] : [],
+    },
+  };
+};
+
 const systemPlane = (question) => (['linear', 'inequalities', 'linearQuadratic'].includes(resolveSystemsWorkspaceMode(question))
-  ? [blankPlane(question.graph, systemAxisNames(question))]
+  ? [graphedSystem(question) ?? blankPlane(question.graph, systemAxisNames(question))]
   : []);
 
 const INEQUALITY = /[<>≤≥]|\\(?:l|g)(?:e|eq|t)(?![a-zA-Z])/;

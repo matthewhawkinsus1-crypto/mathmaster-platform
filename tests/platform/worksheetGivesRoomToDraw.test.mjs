@@ -39,10 +39,14 @@ const nodesOf = (visual) => withDocument(() => {
 });
 const textsOf = (visual) => nodesOf(visual).map((node) => String(node.textContent)).filter(Boolean);
 
+const isGraphed = ({ studentBuild }) => Boolean(studentBuild) && ['rewrite', 'boundary', 'lineStyle', 'shading'].every((step) => studentBuild[step] === false);
+
 test('every question the student graphs has a plane or a line to draw on', () => {
   const planes = ofKind('systemsWorkspace').filter(({ question }) => ['linear', 'inequalities'].includes(resolveSystemsWorkspaceMode(question)));
   assert.ok(planes.length >= 2 * 105, `${planes.length} systems to graph`);
-  planes.forEach(({ question, where }) => {
+  // Two lessons give one system already graphed, with no step of the graph left to the student: the next test's.
+  assert.equal(planes.filter(({ question }) => isGraphed(question)).length, 2 * 2);
+  planes.filter(({ question }) => !isGraphed(question)).forEach(({ question, where }) => {
     const visual = last(question);
     assert.equal(visual?.kind, 'blankGraph', where);
     for (const edge of ['xMin', 'xMax', 'yMin', 'yMax']) assert.equal(visual.bounds[edge], question.graph[edge], `${where}: the author's window`);
@@ -53,6 +57,35 @@ test('every question the student graphs has a plane or a line to draw on', () =>
   assert.deepEqual(lines.map(({ where }) => where), asked.map(({ where }) => where), 'a line where the solution is to be graphed, and nowhere else');
   ofKind('sequenceExplorer').filter(({ question }) => /\bplot\b/i.test(question.prompt)).forEach(({ question, where }) => assert.equal(last(question)?.kind, 'blankGraph', where));
   ofKind('representationBridge').filter(({ question }) => /graph it/i.test(question.prompt)).forEach(({ question, where }) => assert.equal(last(question)?.kind, 'blankGraph', where));
+});
+
+test('a system the screen has already graphed is graphed on the sheet: its lines, both shaded sides and the marked point', () => {
+  const given = ofKind('systemsWorkspace').filter(({ question }) => isGraphed(question));
+  given.forEach(({ question, where }) => {
+    const visual = last(question);
+    assert.equal(visual?.kind, 'graph', where);
+    for (const edge of ['xMin', 'xMax', 'yMin', 'yMax']) assert.equal(visual.graph[edge], question.graph[edge], `${where}: the author's window`);
+    assert.ok(visual.graph.lockViewport && !visual.graph.xAxisLabel, `${where}: as wide as written, its letters once`);
+    // The key is read here only to check the graph; the sheet reads the inequalities the question states.
+    question.expectedConstraints.forEach(({ A, B, C, relation }, index) => {
+      const line = visual.graph.functions[index];
+      assert.ok(Math.abs(line.m + A / B) < 1e-9 && Math.abs(line.b + C / B) < 1e-9, where);
+      assert.equal(line.dashed, !relation.includes('='), where);
+      assert.deepEqual(visual.graph.shading[index], { inequalities: [{ A, B, C, relation }] }, where);
+    });
+    assert.deepEqual(visual.graph.points, [question.testPoint], where);
+    const nodes = nodesOf(visual);
+    assert.equal(nodes.filter((each) => each.attributes?.['data-shaded-region'] !== undefined).length, 2, where);
+  });
+  const { question } = given[0];
+  const drawn = (changes) => last({ ...question, ...changes });
+  // Any step left to the student, or an inequality that cannot be read, and the plane is theirs to draw on.
+  assert.equal(drawn({ studentBuild: { ...question.studentBuild, shading: true } }).kind, 'blankGraph');
+  assert.equal(drawn({ sourceConstraints: ['x + y <= 45', 'y >= x^2'] }).kind, 'blankGraph');
+  assert.equal(drawn({ sourceConstraints: undefined }).kind, 'blankGraph');
+  assert.deepEqual(drawn({ sourceConstraints: ['y < x + 1', 'y > -x'] }).graph.functions.map(({ dashed }) => dashed), [true, true], 'a strict boundary is dashed');
+  const upright = drawn({ sourceConstraints: ['x < 3', '2y ≥ 4 - x'] }).graph;
+  assert.deepEqual([upright.verticalLines, upright.functions], [[{ x: 3, dashed: true }], [{ type: 'line', m: -0.5, b: 2, dashed: false }]]);
 });
 
 test('a plane or line the screen fits to the answer is left for the student to number', () => {
