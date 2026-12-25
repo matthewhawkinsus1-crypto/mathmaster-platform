@@ -30,6 +30,14 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Question repair, the four on the joined set, #1013: TAKE WITH CHANGES
+
+On #1013's `6a770f227557`. From last three switches. Built again from the lane's recipe: all four trees match, the last `b917107d1c88`.
+
+**Owed, one line in one test:** `repairCollapsedQuestions.test.mjs` still takes the administrator's address from the server code, where #1013 no longer keeps it, so one of its 17 tests fails. With the made-up address that #1013's other tests use, 17 of 17, twice. No product line changes, and no new audit is needed if that is the only change.
+
+**Ran:** the ledger over #1013 in one step, 0; lint, build, first load, 0; 531 related unit tests; all 489 rules tests; callable isolation and student deletion, both clean. **Not run:** the full suite and polish-screens. The owner's yes to the new words is still needed.
+
 ## Two from polish fixes on the joined set, #1013: TAKE both
 
 On #1013's head `6a770f227557`, which holds that lane's other four. They take the place of the two cuts below.
