@@ -16,7 +16,8 @@ Audit two said TAKE on both cuts of the entry below, with two remarks. This cut 
 - **Changed in the second:** only the lines around it in the shared browser check. Its code is the same.
 - **Ledger:** 0 at each step, and 0 in one step from the set with the records file last.
 - **Ran again on the final code:** the upright, warm-up, left-box and tab journeys, 22 of 22; near platform tests 858 of 858; first load 34 to 41 bytes less.
-- **Running, not finished:** the five CI browser jobs named below, on tree `6639a19673b9`. The run on the cut before was stopped before any job finished.
+- **On #1014's newer head `a76f6c2ec6d0`** (one browser test's lines more) all six files apply unchanged, in the same order: trees `275d397d93be`, `6f04aef51144`, `7add16824793`, `cdd5bc29f71c`, `fd05cff0f26e`, `773b70548a06`. Ledger 0 in one step.
+- **Running, not finished:** the five CI browser jobs named below, on that head, tree `773b70548a06`. The two runs before it were stopped before any job finished.
 
 ## 25 December 2026, 21:52 UTC: second walk, two faults, two small patches (these cuts are dead: see above)
 
