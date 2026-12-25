@@ -1,0 +1,195 @@
+diff --git a/docs/plans/switch-ledger/notes/ci-repair.md b/docs/plans/switch-ledger/notes/ci-repair.md
+new file mode 100644
+index 000000000..42e090e0d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/ci-repair.md
+@@ -0,0 +1,27 @@
++# CI repair lane: its boxes
++
++## The Path's refusal sentence stays (25 December 2026)
++
++File: `src/components/student/MyMathPathApp.jsx`, two hunks, both box (d), a fix.
++
++What was wrong: when the server refuses a student's mastery record, My Math
++Path says "Mastery data is unavailable." in an alert. The page reads the record
++again whenever its inputs change. Each re-read began by clearing the sentence
++and ended by setting it again, so the alert left the page for as long as the
++read took and came back. A person saw the red box go and return; a screen
++reader heard the alert a second time. In CI the read takes about 25 ms, and a
++check that read the page inside that gap failed 1 run in 14
++(`tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs`, job polish-screens).
++
++The fix: the sentence is cleared only when a read is answered. Nothing is
++shown that was not shown before, and nothing is shown for longer than the fault
++lasts: the next good read clears it as before.
++
++One case to know: a teacher who moves from one student's Path to another's
++without the page being closed keeps the first student's sentence until the
++second student's read answers (it used to go at once). The sentence names no
++student and says only that mastery data is unavailable.
++
++Why (d) and not (a): no new words, no new control, no new state a person can
++reach; the same sentence, shown without a gap. Approved for cutting by the
++integrator on 25 December 2026; the merge is the owner's, asked by number.
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+index 36c137b67..8996fa88b 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"0a76de6d92eff7b3","at":"+348","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
++{"key":"0c98a45530cf3100","at":"+987,0","box":"d","what":"My Math Path keeps its sentence about a refused mastery read on the page until a read is answered, instead of taking it away for as long as each re-read lasts and putting it back; nothing else about the page changes (notes/ci-repair.md)"},
+ {"key":"0ffb0fa4132e2bdc","at":"+519,11","box":"a","what":"A weekly session with no published practice says so and offers no Start, for the owner's yes (notes/weekly-path-ready-skills.md)"},
++{"key":"203c950507ac8d00","at":"+996,3","box":"d","what":"My Math Path keeps its sentence about a refused mastery read on the page until a read is answered, instead of taking it away for as long as each re-read lasts and putting it back; nothing else about the page changes (notes/ci-repair.md)"},
+ {"key":"20bc8625e63c32a0","at":"+774,3","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"24f184c81e679bf9","at":"+1064,15","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"26eab9ead194d53f","at":"+384,2","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index 3256447ee..fee6d0cb7 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -985,7 +985,6 @@ export const MyMathPathApp = (props) => {
+ 
+   const loadState = useCallback(async () => {
+     setLoading(true);
+-    setError(null);
+     const [masteryResult, historyResult, passProgressResult] = await Promise.allSettled([
+       fetchStudentMasteryState(studentId, { assignments }),
+       // The same limit Practice History states ("your 300 most recent answers").
+@@ -994,7 +993,9 @@ export const MyMathPathApp = (props) => {
+       // (the callable refuses a teacher), and shows no pass badges, as before.
+       readOnly ? null : fetchMyMathPathSkillProgress(),
+     ]);
+-    if (masteryResult.status === 'fulfilled') setMasteryData(masteryResult.value);
++    // The sentence about a refused read stays until a read is answered: cleared at the start of each re-read, the
++    // alert left the page for as long as the read took and came back, and a screen reader heard it again.
++    if (masteryResult.status === 'fulfilled') { setMasteryData(masteryResult.value); setError(null); }
+     else {
+       // The database's own words ("evaluation error at L1204") are for support, not for the page.
+       console.error('Could not load the mastery state:', masteryResult.reason);
+diff --git a/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs b/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
+index d6c92af30..77136f9fe 100644
+--- a/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
++++ b/tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
+@@ -35,10 +35,31 @@ const open = async (page, name) => {
+   await item.click();
+ };
+ 
++const SENTENCE = 'Mastery data is unavailable.';
++// Once the sentence is on the page, a refused read takes this long to answer, as a real one takes time: answered
++// at once, the page's two updates can land in one frame, and a sentence that leaves and returns is seen only now
++// and then (1 CI run in 14). The reads before it shows answer at once, so the first load is over before the next.
++const READ_TAKES_MS = 150;
++// In the page, from before it loads: when an alert first holds the sentence, note the reads made by then; after
++// that, note each moment no alert holds it. (Set up after the sentence is seen, this starts too late: the page
++// reads again within a tenth of a second.)
++const watchTheSentence = (sentence) => {
++  window.__sentence = { firstReads: null, left: [] };
++  let began = 0;
++  let there = false;
++  const look = () => {
++    const now = [...document.querySelectorAll('[role="alert"]')].some((box) => (box.textContent || '').includes(sentence));
++    if (now && window.__sentence.firstReads === null) { window.__sentence.firstReads = window.__masteryReads || 0; began = performance.now(); }
++    if (there && !now) window.__sentence.left.push(Math.round(performance.now() - began));
++    there = now;
++  };
++  new MutationObserver(look).observe(document, { childList: true, subtree: true, characterData: true });
++};
++
+ const RAW = "evaluation error at L1204:26 for 'get' @ L1204, false for 'get' @ L1311";
+ const refuse = async (page) => page.route(/teacherWorkflow\/fakeFirestore\.js/, async (route) => {
+   const response = await route.fetch();
+-  const body = (await response.text()).replace(/traceCall\(['"]getDoc['"], ref\.path\);/, `$& if (/mastery/i.test(ref.path)) { const refused = new Error(${JSON.stringify(RAW)}); refused.name = 'FirebaseError'; refused.code = 'permission-denied'; throw refused; }`);
++  const body = (await response.text()).replace(/traceCall\(['"]getDoc['"], ref\.path\);/, `$& if (/mastery/i.test(ref.path)) { window.__masteryReads = (window.__masteryReads || 0) + 1; if (window.__sentence && window.__sentence.firstReads !== null) await new Promise((answered) => { setTimeout(answered, ${READ_TAKES_MS}); }); const refused = new Error(${JSON.stringify(RAW)}); refused.name = 'FirebaseError'; refused.code = 'permission-denied'; throw refused; }`);
+   await route.fulfill({ response, body });
+ });
+ for (const who of ['teacher', 'student']) {
+@@ -46,6 +67,7 @@ for (const who of ['teacher', 'student']) {
+   const page = await context.newPage();
+   page.on('pageerror', (error) => failures.push(`${who}: page error ${error.message}`));
+   await refuse(page);
++  await page.addInitScript(watchTheSentence, SENTENCE);
+   if (who === 'teacher') {
+     await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
+     await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
+@@ -59,6 +81,21 @@ for (const who of ['teacher', 'student']) {
+   }
+   const alert = page.getByRole('alert').filter({ hasText: /\S/ }).first();
+   await alert.waitFor({ timeout: 45000 }).catch(() => {});
++  // THE SENTENCE STAYS. The page reads the record again a moment later; the alert used to leave the page for as long
++  // as that read took and come back (25 ms here, a whole read on a real connection, and a screen reader hears it
++  // twice). Every moment without it after its first showing is on record, until the reads have been quiet for 1.5 s.
++  let reads = -1;
++  for (let quietSince = Date.now(), until = Date.now() + 20000; Date.now() - quietSince < 1500 && Date.now() < until;) {
++    // eslint-disable-next-line no-await-in-loop
++    await page.waitForTimeout(100);
++    // eslint-disable-next-line no-await-in-loop
++    const now = await page.evaluate(() => window.__masteryReads || 0);
++    if (now !== reads) { reads = now; quietSince = Date.now(); }
++  }
++  const seen = await page.evaluate(() => window.__sentence);
++  check(seen.firstReads !== null && seen.left.length === 0, `${who}: the sentence never leaves the page once shown`, seen.firstReads === null ? 'it never showed' : `gone at ${seen.left.join(', ')} ms after it first showed`);
++  // Not an empty promise: on the student's page a re-read does happen after the first showing.
++  if (who === 'student') check(reads > seen.firstReads, `${who}: the record was read again after the sentence showed (${seen.firstReads} then ${reads} reads)`, 'no re-read happened, so the check above watched nothing: find what re-reads the Path now');
+   const words = (await page.locator('main').last().innerText());
+   check(!/evaluation error|@ L\d/.test(words), `${who}: no database text`, (words.match(/.*evaluation error.*/) || [''])[0]);
+   check(/Mastery data is unavailable\./.test(words), `${who}: the screen's own sentence is there`);
+diff --git a/tests/platform/pathRefusalSentenceStays.test.mjs b/tests/platform/pathRefusalSentenceStays.test.mjs
+new file mode 100644
+index 000000000..65d254dbf
+--- /dev/null
++++ b/tests/platform/pathRefusalSentenceStays.test.mjs
+@@ -0,0 +1,53 @@
++// My Math Path's sentence about a refused mastery read stays on the page until
++// a read is answered (src/components/student/MyMathPathApp.jsx), and the
++// browser driver holds it to that (tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs).
++//
++// Each re-read used to clear the sentence at its start and set it again at its
++// end: the alert left the page for as long as the read took. In CI that was
++// 25 ms, and the driver read the page inside it 1 run in 14.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++const read = (relative) => readFileSync(new URL(`../../${relative}`, import.meta.url), 'utf8');
++const app = read('src/components/student/MyMathPathApp.jsx');
++const driver = read('tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs');
++const loadState = app.slice(app.indexOf('const loadState = useCallback(async () => {'), app.indexOf('}, [studentId, assignments, readOnly]);'));
++
++test('a re-read does not begin by taking the sentence away', () => {
++  assert.ok(loadState.length > 500, 'loadState found');
++  const beforeTheRead = loadState.slice(0, loadState.indexOf('await Promise.allSettled(['));
++  assert.doesNotMatch(beforeTheRead, /setError\(/);
++  assert.match(beforeTheRead, /setLoading\(true\);/);
++});
++
++test('the sentence is cleared when the mastery read is answered, and set in its own words when it is refused', () => {
++  assert.match(loadState, /if \(masteryResult\.status === 'fulfilled'\) \{ setMasteryData\(masteryResult\.value\); setError\(null\); \}\n\s+else \{/);
++  assert.match(loadState, /setError\(studentErrorSentence\(masteryResult\.reason, 'Mastery data is unavailable\.'\)\);/);
++  assert.equal((loadState.match(/setError\(/g) || []).length, 2);
++  assert.equal((app.match(/setError\(/g) || []).length, 2, 'nowhere else sets or clears it');
++  // The database's own words still go to the console, not the page.
++  assert.match(loadState, /console\.error\('Could not load the mastery state:', masteryResult\.reason\);/);
++});
++
++test('the driver watches from before the page loads, and fails on any moment without the sentence', () => {
++  assert.match(driver, /await refuse\(page\);\n {2}await page\.addInitScript\(watchTheSentence, SENTENCE\);/);
++  assert.match(driver, /const SENTENCE = 'Mastery data is unavailable\.';/);
++  assert.match(driver, /if \(there && !now\) window\.__sentence\.left\.push\(/);
++  assert.match(driver, /check\(seen\.firstReads !== null && seen\.left\.length === 0, `\$\{who\}: the sentence never leaves the page once shown`/);
++  assert.match(driver, /for \(const who of \['teacher', 'student'\]\)/);
++});
++
++test('the watch is not empty: a read after the sentence shows takes real time, and the student\'s page must make one', () => {
++  assert.match(driver, /const READ_TAKES_MS = 150;/);
++  assert.match(driver, /if \(window\.__sentence && window\.__sentence\.firstReads !== null\) await new Promise\(\(answered\) => \{ setTimeout\(answered, \$\{READ_TAKES_MS\}\); \}\);/);
++  assert.match(driver, /if \(who === 'student'\) check\(reads > seen\.firstReads, /);
++  assert.match(driver, /Date\.now\(\) - quietSince < 1500/);
++});
++
++test('what the driver checked before, it still checks', () => {
++  assert.match(driver, /check\(!\/evaluation error\|@ L\\d\/\.test\(words\), `\$\{who\}: no database text`/);
++  assert.match(driver, /check\(\/Mastery data is unavailable\\\.\/\.test\(words\), `\$\{who\}: the screen's own sentence is there`\);/);
++  assert.match(driver, /page\.on\('pageerror', \(error\) => failures\.push\(/);
++  assert.match(driver, /if \(failures\.length\) \{ console\.log\(`\\n\$\{failures\.length\} finding\(s\)`\); process\.exit\(1\); \}/);
++});
