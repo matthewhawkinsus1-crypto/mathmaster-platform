@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On main:** solver lane, START-OVER-ASKS-IN-OUR-DIALOG `860ebfbd5648…` (row 433, first half), tree `8f3b83d7c131` | **TAKE WITH CHANGES**, two, both tried: nothing is cleared once the question has left the page; and the button's words are the ones the owner said yes to |
 | **On main:** chance failures, private-controls-says-what-a-page-that-never-opened-showed `566ca184d98d…`, tests only, tree `db7450367d05` | **TAKE.** It does not cure the chance failure and says so: it makes the next one readable. Nothing is retried or loosened |
 | **On main `ec2d0ec5700a`:** question screen, SET-OF-FIFTEEN, second cut `154b03351d92…`, tree `11ef363d140e`, and ONE-SUBMIT-IN-WORK-VIEW `4db7ac52c47f…` | **TAKE**, once the lane's browser jobs are green on that tree **and the owner has answered on the four that show more than their lines** |
 | **On main `ec2d0ec5700a`:** question screen, SET-OF-ELEVEN `e5b1e6dcc462…`, tree `801abf25f984` | **TAKE**, once the lane's browser jobs are green on that tree. All eleven have the owner's yes, and none shows more than its line |
@@ -168,6 +169,28 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## "Start over" asks in the app's own dialog: TAKE WITH CHANGES
+
+**Covers:** branch `claude/lane-solver-anywhere-design` at `d46062087`, `slice-patches/START-OVER-ASKS-IN-OUR-DIALOG.patch`, sha256 `860ebfbd56482a9adf84d63bfafd2c6da47beb8132fe2f895d598da39eefc73e`, on main `bbd2fce5a9fd`. My tree `8f3b83d7c131`, the lane's; `293474d82930` on `ec2d0ec5700a`. Ledger 0.
+
+What it does is right: the same sentence, in the dialog the app uses for "Start this question over?". What is cleared, tries and grades are as before.
+
+**Change 1, `src/StepByStepAlgebraCore.jsx`, after the line that sets `startOverNowRef.current` (line 1601).** The dialog stands outside the question, so it stays open when the question leaves the page. The patch then still thinks the work is open, and "Start over" writes the reset over the student's saved work. I drew the board, pressed Start over, took the board off the page and answered yes: the saved copy was written again. With the board closed but still on the page, nothing is written, as the patch says. The change:
+
+```js
+const onPageRef = useRef(false);
+useEffect(() => { onPageRef.current = true; return () => { onPageRef.current = false; }; }, []);
+```
+
+and `const confirmed = yes && onPageRef.current && now.open && now.problemKey === problemKey;`. It is set in the effect, not only at the start, because React's development check runs the clean-up once at the start. With it, all three of my cases are right. The lane adds a test that takes the board off the page.
+
+**Change 2, the same file, in the call that asks:** `cancelLabel: 'Keep my work'`. The owner said yes (Q12) to the buttons "Start over" and "Keep my work". The patch has "Cancel". The note, the unit test and the browser check change with it. If the owner says that "Cancel" will do, this change falls away.
+
+- **In a browser,** outside addresses refused, made-up school: the patch as sent, in today's student view and the new one, laptop and phone, all green; and the new view again with both my changes, all green. "Keep my work" fits on a phone, where the dialog is 54 pixels taller.
+- **Seen, on main, not this patch's:** the question's own "Start this question over?" has the same gap as change 1. `src/QuestionEngine.jsx`, `handleResetQuestion`: after the answer it does not look again at whether the question is still open. Read in the code, not driven.
+
+Not run: the lane's polish-screens and step-algebra jobs, first load.
 
 ## A private-controls page that never opens says what it showed: TAKE
 
