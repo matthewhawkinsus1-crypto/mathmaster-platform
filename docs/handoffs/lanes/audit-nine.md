@@ -30,9 +30,9 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
-## A teacher's lesson and another teacher's class, on the joined set, #1013: TAKE WITH CHANGES
+## A teacher's lesson and another teacher's class, on the joined set, #1013: TAKE
 
-One line is owed, in a test. The detail is with the lane by message.
+The one line owed, in a test, is mended. End tree `29415b99c132`. The detail is with the lane by message.
 
 ## Two from polish fixes on the joined set, #1013: TAKE both
 
