@@ -2,6 +2,28 @@
 
 Newest first.
 
+## 2026-12-25, 18:27 UTC: SET B, screens and words: this lane is its finisher
+
+**The integrator, 18:35 UTC, and the lead, in short:** every new cut goes on the head of #1013, `3ddc815015ae` (tree `5093e2820604`), until it has merged. The twenty ready rows land as five joined sets. **This lane finishes set B: rows 19 (the fourteen), 20, 18 with its part c, 7 with a workflow line for its browser check, and 8, in that order; audit one reads the whole.** A finisher changes no code line of another lane's patch: ledger records are joined, a code clash goes to the lane that owns the patch. **The owner said yes to merging set B** (Q541, decisions page, about 18:40 UTC) once its audit and checks are green.
+
+**The integrator's go-ahead by file,** in its section of 18:35: the workflow line for `tests/browser/learningProfileFitsPhone.mjs` ("its browser check gets its workflow line here"), and row 18 part c ("the file is yours for that patch": `functions/shared/caseReviewEvidence.mjs`).
+
+| Row, in order | On the base |
+| --- | --- |
+| 19, the fourteen | joins; one ledger record joined |
+| 20, the teacher view walk, the alone form | joins; one ledger record joined |
+| 18a, row 37 and the Export button | **CODE CLASH** with #1013, one import line of `TexasStandardsDashboard.jsx`; the evidence lane mends it |
+| 18b, the Action Center's sentence | waits for 18a: it changes a note that 18a adds |
+| 18c, answers waiting | joins |
+| 7, the Learning Profile, two patches | joins; one ledger record joined |
+| 8, student screens, eight patches | joins |
+
+Without 18a and 18b the joined tree is `3d3cbc949514`, 42 commits, ledger 0 in one step. Every sha256 was checked against the lead's rows. **Running on that tree, to find faults early:** 553 test files. The end tree gets its own full run.
+
+**Delivery:** one file per commit under `slice-patches/set-b/` on this branch; this lane pushes to no other branch.
+
+**The review page patch** (`0e114b97c210`): its runs on main were stopped to make room. It is cut again on this base after set B. **O49,** the Library opening its lesson, can be cut now too: #1005 is in the base.
+
 ## 2026-12-25, 18:24 UTC: main is `6542e086487e` now; both pieces are checked on it
 
 **Main moved** (#1007, Plane Space, a new tool, switched off).
