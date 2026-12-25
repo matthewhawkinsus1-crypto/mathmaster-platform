@@ -2,7 +2,7 @@
 
 ## READY ON MAIN `ec2d0ec5700a`: NOT YET, the audits are reading the recut
 
-Ten files in `slice-patches/ready/`, in this order. Each goes on with `git am`. They take the place of every older file below. Files 7 and 8 must each land whole: a later commit rewrites lines of an earlier one.
+Eleven files in `slice-patches/ready/`, in this order. Each goes on with `git am`. They take the place of every older file below. Files 7 and 8 must each land whole: a later commit rewrites lines of an earlier one.
 
 | File | What | Owner's yes | sha256 | Tree after it | Audit |
 | --- | --- | --- | --- | --- | --- |
@@ -13,9 +13,10 @@ Ten files in `slice-patches/ready/`, in this order. Each goes on with `git am`. 
 | `5-Q490-WHO-WROTE-IT` | No screen says who wrote a lesson | Q490 | `5108cb4612db08edc9e1a7a49cf832765282941a61f11ba8efb4f752835a1d42` | `5a1bf001d2624d87d42486718e1d1ccf7ff49f5f` | eleven: the same |
 | `6-Q489-LEAVE-UNSAVED-LESSON` | Leaving a lesson that is not saved asks first | Q489; **question 1 below** | `740f555167d423e4f34a5ea7f54c917359db131dc4486c5be18825491765ca34` | `05267f3bd6d63d6e85fc3732485b10da904d22d0` | eleven: the same |
 | `7-ROWS-638-639-ONE-ROOM-COUNT` | One count of the room, and "1 on another lesson". Two commits, one merge | Q507 for the words; **question 2 below** | `38b0264d02bd42fc9dcfbea8170b442abeff419b1f10bccf72af718ff0a2c5d5` | `18b751981060bd87d74c1651447200a7b9ef9f6d` | eleven: the same |
-| `8-MASTERED` | What counts as a harder question for Mastered: two switches, off. Three commits, one merge | Q165, Q167, Q483 | `26f9d33ae07bb63cdd332a42a2485d7784cb430db671efe3854bd79ec5c8590f` | `7762095046af4d52b8e33d8c25b55c6ad31d1243` | nine: the same |
-| `9-HELD-RESULTS-WAIT` | Held Quiz and Test results and the skill record: one switch, off | Q482 | `6369d0732f38616c76a0d278d8db3a0fac72ada2610a01788d7c9ab5532a19d6` | `de63a864a9e9200b38254c61a754de9f6de10452` | nine: the same |
+| `8-MASTERED` | What counts as a harder question for Mastered: two switches, off. Three commits, one merge | Q165, Q167, Q483 | `26f9d33ae07bb63cdd332a42a2485d7784cb430db671efe3854bd79ec5c8590f` | `7762095046af4d52b8e33d8c25b55c6ad31d1243` | nine: **TAKE**, nothing owed |
+| `9-HELD-RESULTS-WAIT` | Held Quiz and Test results and the skill record: one switch, off | Q482 | `6369d0732f38616c76a0d278d8db3a0fac72ada2610a01788d7c9ab5532a19d6` | `de63a864a9e9200b38254c61a754de9f6de10452` | nine: **TAKE**; one test asked for before both switches are on together: file 11 |
 | `10-STATUS-LINE-WORDS` | One status line in the Google Classroom manager | **question 3 below** | `b990179b6d0aa3e7753b02e634fc6dd6c8fbeb097ec74fdb18db01a47aa5579c` | `76f605ac17ce7010c0964cfa719866960b04949d` | eleven: asked |
+| `11-BOTH-ON-TEST` | The test audit nine asked for: files 8 and 9 both switched on. A test only | none needed: a test (Q288) | `e9864b271cbb6ff95d89612827f38ec21693924ab765d1233b2295bdfb98ab66` | `0be1a52e6ba0bfe10f6ac464c1faca5dce65dc70` | nine: asked |
 
 **What the recut changed.** Compared line by line with the audited files, no line of the product differs in files 1 to 8. What differs:
 
@@ -31,7 +32,8 @@ Ten files in `slice-patches/ready/`, in this order. Each goes on with `git am`. 
 - The 57 browser walks of `polish-screens`, with my three then among them: all pass, nothing asked of any other machine.
 - Switch ledger from main over the whole set in one step: 0. Lint: 0.
 - First load: sign-in 0, student Home 0.
-- **Still running:** `teacher-new-view`; then `polish-screens` and `question-editor` again on the end tree on `ec2d0ec5700a`.
+- On the end tree on `ec2d0ec5700a` (files 1 to 10; file 11 is a test only): the CI jobs `polish-screens` (54 checks) and `question-editor` (5), all 59 pass, 650,190 addresses asked, all on this machine.
+- `teacher-new-view`, on the tree of files 1 to 9: 116 journeys, no findings, nothing asked of any other machine.
 
 **Questions for the owner, each with my recommendation**
 
@@ -39,7 +41,26 @@ Ten files in `slice-patches/ready/`, in this order. Each goes on with `git am`. 
 2. File 7: Live Class counts a stuck student under "need a look" and no longer also under "working", and for the first five minutes "not started" is not in "need a look". It adds 0.2 KB to the classic teacher Home. Recommended: yes.
 3. File 10: when a lesson is chosen, the Google Classroom manager says "Ready: Notes (2 page target) and the Google Classroom post." in place of "AI prepared Notes (2 page target) and Classroom publishing information." Recommended: yes.
 
-**Before a switch goes on, not before a merge:** a browser look at a student's My Math Path with a held Quiz, before and after its release (file 9).
+**Before a switch goes on, not before a merge**
+
+- File 9's browser look at a student's own pages, on a laptop (1366) and a phone (390), with made-up work: done. A held Quiz: both pages read exactly as if there were no Quiz. After the release: they read exactly as with the switch off, and Mastery Overview shows the Quiz's skill as Secure. The marks stay stored throughout. Nothing was asked of any other machine.
+- File 9 and the last three switches lane's question repair: whichever lands second joins four places, `data-map.md`, `studentAccountMerge.mjs.json`, `studentDeletionSeed.json` and `districtRequestCoverage.test.mjs`.
+
+## Next: one more file, for after file 2 is on main
+
+**CLAIM, row 348** of the polish walk page: two students with the same work and the same share right get different places. No open pull request, lane page or patch holds it (looked 25 December, 17:28 UTC). Files: `functions/shared/liveChallengeModes.mjs`, `functions/shared/lineGraphConfig.mjs`, the four set-up panels `GraphFeatureRushSetup`, `InequalityRushSetup`, `SystemsRushSetup` and `LineGraphSetup`, three pages in `docs/architecture/`, two tests.
+
+| File | What | Owner's yes | sha256 | Tree after it, on top of file 11 | Audit |
+| --- | --- | --- | --- | --- | --- |
+| `ready/LATER-ROW-348-TIES` | In the Rush games and Graph the Line, time never breaks a tie | **question 4 below** | `e99e0bd707c93826ec1933eb8f81d0ff6ce86bbb12fe89608b8186e71e4ec64f` | `43f5653850949f5f1729f98121ed5b87621d6da6` | eleven: asked |
+
+It rewrites sentences that file 2 also rewrites, so its switch record is right only once file 2 is on main. It is not one of the files above.
+
+4. **Question for the owner.** You accepted "Time never breaks a tie" for the design (LC-6). In the Rush games and Graph the Line, the faster of two equal students still gets the better place. May they share the place and its points? A teacher setting up those games would read "then accuracy. Equal on both is a tie." in place of "then accuracy, then who finished first.", and the Sprint would read "Most right, then fewest misses." A round is ranked once, as it closes, so no finished game changes. Recommended: yes.
+
+Checks: both tests fail on the old rule and pass on the new one; 3,088 related tests, 0 fail; 129 emulator tests of these games, 0 fail; lint 0; switch ledger from the file before, 0. Two test titles are reworded to say the new rule, none is lost.
+
+Not in it: Standard Challenge and Solver Race with championship points, where time still decides between two equal scores (row 79). Without it everybody who is right in a round would share first place there, so it belongs with the one points model (LC-1).
 
 ## Older files
 

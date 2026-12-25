@@ -1,0 +1,366 @@
+From 90d40599c3bf34f7353c3395113f1f32fa8a52e0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 17:44:01 +0000
+Subject: [PATCH] Live Challenge: time never breaks a tie in the Rush games and
+ Graph the Line
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ docs/architecture/graph-feature-rush.md       |  9 ++++----
+ docs/architecture/graph-the-line.md           |  2 +-
+ docs/architecture/live-challenge-engine.md    |  2 +-
+ .../functions/shared/lineGraphConfig.mjs.json |  3 +++
+ .../shared/liveChallengeModes.mjs.json        |  6 +++++-
+ .../live-challenge-time-never-breaks-a-tie.md |  9 ++++++++
+ .../GraphFeatureRushSetup.jsx.json            |  3 ++-
+ .../InequalityRushSetup.jsx.json              |  1 +
+ .../liveChallenge/LineGraphSetup.jsx.json     |  1 +
+ .../liveChallenge/SystemsRushSetup.jsx.json   |  1 +
+ functions/shared/lineGraphConfig.mjs          |  2 +-
+ functions/shared/liveChallengeModes.mjs       |  8 +++----
+ .../liveChallenge/GraphFeatureRushSetup.jsx   |  4 ++--
+ .../liveChallenge/InequalityRushSetup.jsx     |  4 ++--
+ .../liveChallenge/LineGraphSetup.jsx          |  4 ++--
+ .../liveChallenge/SystemsRushSetup.jsx        |  4 ++--
+ .../platform/graphFeatureRushEngine.test.mjs  |  9 ++++----
+ tests/platform/lineGraphEngine.test.mjs       | 21 +++++++++++++++++--
+ 18 files changed, 65 insertions(+), 28 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/lineGraphConfig.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/live-challenge-time-never-breaks-a-tie.md
+
+diff --git a/docs/architecture/graph-feature-rush.md b/docs/architecture/graph-feature-rush.md
+index fd71d014b..cd6201793 100644
+--- a/docs/architecture/graph-feature-rush.md
++++ b/docs/architecture/graph-feature-rush.md
+@@ -87,7 +87,7 @@ The mode is a declaration in `liveChallengeModes.mjs`:
+ 
+ | Contract | Graph Feature Rush |
+ | --- | --- |
+-| round structure | `questionSet`: many questions per round against the clock; ranked by work score, then accuracy, then the time of the last correct completion |
++| round structure | `questionSet`: many questions per round against the clock; ranked by work score, then accuracy; equal on both is a tie |
+ | question source | `graphFeatureGenerator` — the planner stores a private seed and generator version, contributes public room fields (`graphFeatureRush.config`), and opens each round with a card ("find the features on your own graphs"), never a graph |
+ | question issue | `perPlayer` — each student's questions are their own; a round's question specs are read from that student's receipts (`questionSpecsFromReceipts`) |
+ | question spec | `allTargets`; each question records its own `targetCount` on its receipts |
+@@ -480,8 +480,7 @@ rounds ranks first).
+ 
+ ### Grand Prix
+ 
+-Each round ranks the field by work score, then accuracy, then the earliest
+-last correct completion. Placement earns championship points on a curve sized
++Each round ranks the field by work score, then accuracy. Placement earns championship points on a curve sized
+ to the class: a straight line from 11 at the top of the field down to 3 for
+ last (rounded half up), with a one-point winner's bonus that makes 1st worth
+ 12. Ties share the place's points, and a player with no credit earns nothing:
+@@ -507,8 +506,8 @@ include a five-player match where raw totals would crown one student and the
+ championship goes to another. The match ranks by championship points, then
+ round wins, then raw work.
+ 
+-**Final ranking rule.** Round: work score ↓, accuracy ↓, last correct
+-completion time ↑; equal on all three is a tie (shared rank). Match (Grand
++**Final ranking rule.** Round: work score ↓, accuracy ↓; equal on both
++is a tie (shared rank), however fast either was. Match (Grand
+ Prix): championship points ↓, round wins ↓, raw score ↓. Match (Correct
+ Count): graphs ↓, accuracy ↓, rounds played ↑. Never by name, device or
+ arrival order. (↓: higher first; ↑: lower first.)
+diff --git a/docs/architecture/graph-the-line.md b/docs/architecture/graph-the-line.md
+index 1885aff09..8b17cfa29 100644
+--- a/docs/architecture/graph-the-line.md
++++ b/docs/architecture/graph-the-line.md
+@@ -37,7 +37,7 @@ Settled with the product owner (2026-10-16):
+ | The "x- and y-intercept" format | **Standard form**, `Ax + By = C`: students find both intercepts and connect them. Challenge adds intercepts between grid lines and lines through the origin. |
+ | A wrong line | **Hint, fix, 3 tries** by default: a specific hint; drag a point to fix it; after the third miss the line is shown and the student moves on. Teachers may choose 1, 2, 3 or "until right" (auto-skip after 8, the rush's rule). |
+ | Answering "Name it" | **Teacher picks per game**: choose one of four (one try; the wrong options are common mistakes) or build it in the boxes of the form (checked on Enter). |
+-| Winning a Sprint | **The rush's ranking**: work completed, then accuracy, then the time of the last correct completion. Careful beats sloppy-fast. |
++| Winning a Sprint | **The rush's ranking**: work completed, then accuracy. Equal on both is a tie. Careful beats sloppy-fast. |
+ 
+ ---
+ 
+diff --git a/docs/architecture/live-challenge-engine.md b/docs/architecture/live-challenge-engine.md
+index e572d0379..aef207a19 100644
+--- a/docs/architecture/live-challenge-engine.md
++++ b/docs/architecture/live-challenge-engine.md
+@@ -204,7 +204,7 @@ Round structures:
+   completion time. Standard and Solver Race.
+ - **questionSet** — several questions per round against the round clock; a
+   player may not finish them all. Ranked by completed work (targets found count
+-  fractionally), then accuracy, then the time of the last correct completion.
++  fractionally), then accuracy. Equal on both is a tie: time never breaks one.
+   Built for multi-target modes such as Graph Feature Rush.
+ 
+ `getChallengeMode(id)` resolves an unknown or missing id to Standard, so rooms
+diff --git a/docs/plans/switch-ledger/functions/shared/lineGraphConfig.mjs.json b/docs/plans/switch-ledger/functions/shared/lineGraphConfig.mjs.json
+new file mode 100644
+index 000000000..7b1762f5f
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/lineGraphConfig.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b1d7024d7cb87f64","at":"+80","box":"a","what":"Live Challenge row 348: equal work and equal accuracy share a place in the Rush games and Graph the Line; note live-challenge-time-never-breaks-a-tie.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/liveChallengeModes.mjs.json b/docs/plans/switch-ledger/functions/shared/liveChallengeModes.mjs.json
+index a8ffa743d..18bd1ca33 100644
+--- a/docs/plans/switch-ledger/functions/shared/liveChallengeModes.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/liveChallengeModes.mjs.json
+@@ -1,6 +1,10 @@
+ [
++{"key":"09af5c20a3d332c3","at":"+187,0","box":"a","what":"Live Challenge row 348: equal work and equal accuracy share a place in the Rush games and Graph the Line; note live-challenge-time-never-breaks-a-tie.md"},
+ {"key":"1d0a73d5dc675f10","at":"+139,2","box":"c","what":"follows the rule a room was made with, which only LIVE_CHALLENGE_FAIR_GUESSING (off) writes; no room made on main has it, so nothing changes. A stamped round takes nothing off for a miss. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+ {"key":"2ba63ff93f4109b4","at":"+55","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"6617c604e75e8c37","at":"+238,2","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+-{"key":"f20188f709c6988a","at":"+231,4","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: off, the setup offers main's five times; on, 45, 60 and 90. Test: tests/platform/liveChallengeCarefulClock.test.mjs."}
++{"key":"7c05cb5217ed6d14","at":"+172,2","box":"a","what":"Live Challenge row 348: equal work and equal accuracy share a place in the Rush games and Graph the Line; note live-challenge-time-never-breaks-a-tie.md"},
++{"key":"93fb5d63c33f484a","at":"+534","box":"a","what":"Live Challenge row 348: equal work and equal accuracy share a place in the Rush games and Graph the Line; note live-challenge-time-never-breaks-a-tie.md"},
++{"key":"f20188f709c6988a","at":"+231,4","box":"b","what":"LIVE_CHALLENGE_CAREFUL_CLOCK (LC-2, the clock repair), off as shipped: off, the setup offers main's five times; on, 45, 60 and 90. Test: tests/platform/liveChallengeCarefulClock.test.mjs."},
++{"key":"f2db10bb4c4b029f","at":"+478","box":"a","what":"Live Challenge row 348: equal work and equal accuracy share a place in the Rush games and Graph the Line; note live-challenge-time-never-breaks-a-tie.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/live-challenge-time-never-breaks-a-tie.md b/docs/plans/switch-ledger/notes/live-challenge-time-never-breaks-a-tie.md
+new file mode 100644
+index 000000000..72172fd17
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/live-challenge-time-never-breaks-a-tie.md
+@@ -0,0 +1,9 @@
++# Live Challenge: time never breaks a tie (row 348, lane: Live Challenge)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What changes:** in the Rush games and Graph the Line, two students with the same points and the same share of right answers in a round share the place, the medal and the points for it. The time of the last right answer no longer decides. This is the accepted rule in `docs/plans/2026-12-22-live-challenge-game-design.md` (LC-6): "Time never breaks a tie."
++
++**Words a teacher reads:** the set-up of those games ends "then accuracy. Equal on both is a tie." in place of "then accuracy, then who finished first." The Sprint reads "Most right, then fewest misses."
++
++**What does not:** a round is ranked once, as it closes, so a finished game keeps its places and points. Points, accuracy, the clock and extra time are untouched. Standard Challenge and Solver Race are untouched: with championship points, time still decides between equal scores there.
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushSetup.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushSetup.jsx.json
+index 0242ae9f3..52dc7228f 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushSetup.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/GraphFeatureRushSetup.jsx.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"4126eecb06235b80","at":"+142,3","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
+-{"key":"4763d7190e75db85","at":"+157","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."}
++{"key":"4763d7190e75db85","at":"+157","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
++{"key":"5a6837be0e5a05b2","at":"+143,2","box":"a","what":"Live Challenge row 348: equal work and equal accuracy share a place in the Rush games and Graph the Line; note live-challenge-time-never-breaks-a-tie.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/InequalityRushSetup.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/InequalityRushSetup.jsx.json
+index a51cb1dad..204613040 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/InequalityRushSetup.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/InequalityRushSetup.jsx.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"af5ee2229139929b","at":"+114,3","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
++{"key":"e5af082b5584c1cc","at":"+115,2","box":"a","what":"Live Challenge row 348: equal work and equal accuracy share a place in the Rush games and Graph the Line; note live-challenge-time-never-breaks-a-tie.md"},
+ {"key":"eac37c6a65a78160","at":"+129","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphSetup.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphSetup.jsx.json
+index 9567b5bff..79625b72b 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphSetup.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LineGraphSetup.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"3cd55cdec0bfc9ab","at":"+161,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
++{"key":"4bdbed78eecd9953","at":"+223,2","box":"a","what":"Live Challenge row 348: equal work and equal accuracy share a place in the Rush games and Graph the Line; note live-challenge-time-never-breaks-a-tie.md"},
+ {"key":"79d129b614542fa1","at":"+121,3","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
+ {"key":"8839cc147cb4dc42","at":"+164","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
+ {"key":"cac70bee655db510","at":"+236","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/SystemsRushSetup.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/SystemsRushSetup.jsx.json
+index 4a2aefed7..3ef000912 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/SystemsRushSetup.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/SystemsRushSetup.jsx.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"7a8a65e001ce7060","at":"+181","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
++{"key":"9093b62b221235fe","at":"+167,2","box":"a","what":"Live Challenge row 348: equal work and equal accuracy share a place in the Rush games and Graph the Line; note live-challenge-time-never-breaks-a-tie.md"},
+ {"key":"e5bdb844673a9996","at":"+166,3","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, the setup's words and choices are main's; on, they say the new rule. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."}
+ ]
+diff --git a/functions/shared/lineGraphConfig.mjs b/functions/shared/lineGraphConfig.mjs
+index be89379b8..4fb281884 100644
+--- a/functions/shared/lineGraphConfig.mjs
++++ b/functions/shared/lineGraphConfig.mjs
+@@ -77,7 +77,7 @@ export const LINE_FORMAT_OPTIONS = Object.freeze([
+   Object.freeze({
+     id: LINE_GRAPH_FORMAT.SPRINT,
+     label: 'Sprint',
+-    description: 'A set of graphs in a row. Most right, then fewest misses, then fastest finish.',
++    description: 'A set of graphs in a row. Most right, then fewest misses.',
+   }),
+   Object.freeze({
+     id: LINE_GRAPH_FORMAT.RUSH,
+diff --git a/functions/shared/liveChallengeModes.mjs b/functions/shared/liveChallengeModes.mjs
+index 1b5d91734..e28a732e8 100644
+--- a/functions/shared/liveChallengeModes.mjs
++++ b/functions/shared/liveChallengeModes.mjs
+@@ -169,7 +169,8 @@ const ROUND_STRUCTURES = Object.freeze({
+       performance: questionSetWorkScore(summary),
+       workScore: questionSetWorkScore(summary),
+       // Completed work (targets found count fractionally), then how cleanly it
+-      // was done, then how early the last correct completion came.
++      // was done. Equal on both is a tie: time is kept for the record and never
++      // decides a place (docs/plans/2026-12-22-live-challenge-game-design.md, LC-6).
+       scoreTotal: Number(summary.scoreTotal) || 0,
+       accuracy: finiteOrNull(summary.accuracy),
+       lastCorrectCompletionElapsedMs: summary.questionsCorrect > 0 || summary.scoreTotal > 0
+@@ -184,7 +185,6 @@ const ROUND_STRUCTURES = Object.freeze({
+       metrics: [
+         { key: 'workScore', direction: RANK_DIRECTION.HIGHER_IS_BETTER },
+         { key: 'accuracy', direction: RANK_DIRECTION.HIGHER_IS_BETTER },
+-        { key: 'lastCorrectCompletionElapsedMs', direction: RANK_DIRECTION.LOWER_IS_BETTER },
+       ],
+     }),
+   }),
+@@ -475,7 +475,7 @@ export const systemsRushMode = defineChallengeMode({
+  *
+  * Every item is one target (its line), so the question-set machinery the
+  * rush proved — per-player issue, allTargets receipts, ranking by work, then
+- * accuracy, then time — applies unchanged. Offered to teachers since whole
++ * accuracy — applies unchanged. Offered to teachers since whole
+  * classes were certified playing it (tests/integration/lineGraphLaunch); a
+  * mode set back to `teacherSelectable: false` would launch for the platform
+  * administrator only again, as a preview (createLiveChallenge), and the
+@@ -531,7 +531,7 @@ export const lineGraphSprintMode = lineGraphMode({
+   format: LINE_GRAPH_FORMAT.SPRINT,
+   label: 'Graph the Line: Sprint',
+   projectorLabel: 'Graph the Line Sprint',
+-  description: 'A set of graphs in a row: most right, then fewest misses, then fastest finish.',
++  description: 'A set of graphs in a row: most right, then fewest misses.',
+   questionsPerRound: LINE_SPRINT_MAX_POOL,
+ });
+ 
+diff --git a/src/components/liveChallenge/GraphFeatureRushSetup.jsx b/src/components/liveChallenge/GraphFeatureRushSetup.jsx
+index 17b9a808c..205cf99d5 100644
+--- a/src/components/liveChallenge/GraphFeatureRushSetup.jsx
++++ b/src/components/liveChallenge/GraphFeatureRushSetup.jsx
+@@ -140,8 +140,8 @@ export default function GraphFeatureRushSetup({ setup, onChange, classSize = 0,
+           <>
+             <div style={{ fontWeight: 800 }}>
+               {globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__
+-                ? 'Each round ranks students by graphs completed (two tries, the second worth half, one try for an answer button, and nothing is ever taken off), then accuracy, then who finished first.'
+-                : 'Each round ranks students by graphs completed (a wrong tap costs 1/20 of a graph), then accuracy, then who finished first.'}
++                ? 'Each round ranks students by graphs completed (two tries, the second worth half, one try for an answer button, and nothing is ever taken off), then accuracy. Equal on both is a tie.'
++                : 'Each round ranks students by graphs completed (a wrong tap costs 1/20 of a graph), then accuracy. Equal on both is a tie.'}
+               {classSize ? ` With ${Math.max(2, classSize)} players:` : ' With 24 players:'}
+             </div>
+             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+diff --git a/src/components/liveChallenge/InequalityRushSetup.jsx b/src/components/liveChallenge/InequalityRushSetup.jsx
+index 8cdf2e8b4..e8081985f 100644
+--- a/src/components/liveChallenge/InequalityRushSetup.jsx
++++ b/src/components/liveChallenge/InequalityRushSetup.jsx
+@@ -112,8 +112,8 @@ export default function InequalityRushSetup({ setup, onChange, classSize = 0, on
+           <>
+             <div style={{ fontWeight: 800 }}>
+               {globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__
+-                ? 'Each round ranks students by inequalities graphed (two tries, the second worth half, one try for an answer button, and nothing is ever taken off), then accuracy, then who finished first.'
+-                : 'Each round ranks students by inequalities graphed (a wrong answer costs 1/20 of one), then accuracy, then who finished first.'}
++                ? 'Each round ranks students by inequalities graphed (two tries, the second worth half, one try for an answer button, and nothing is ever taken off), then accuracy. Equal on both is a tie.'
++                : 'Each round ranks students by inequalities graphed (a wrong answer costs 1/20 of one), then accuracy. Equal on both is a tie.'}
+               {classSize ? ` With ${Math.max(2, classSize)} players:` : ' With 24 players:'}
+             </div>
+             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+diff --git a/src/components/liveChallenge/LineGraphSetup.jsx b/src/components/liveChallenge/LineGraphSetup.jsx
+index 0b83376f1..8741f13e4 100644
+--- a/src/components/liveChallenge/LineGraphSetup.jsx
++++ b/src/components/liveChallenge/LineGraphSetup.jsx
+@@ -220,8 +220,8 @@ export default function LineGraphSetup({ setup, onChange, classSize = 0, onPract
+           <>
+             <div style={{ fontWeight: 800 }}>
+               {globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__
+-                ? 'Each round ranks students by lines right (the second try is worth half, and nothing is ever taken off), then accuracy, then who finished first.'
+-                : 'Each round ranks students by lines right (a wrong check costs 1/20 of a line), then accuracy, then who finished first.'}
++                ? 'Each round ranks students by lines right (the second try is worth half, and nothing is ever taken off), then accuracy. Equal on both is a tie.'
++                : 'Each round ranks students by lines right (a wrong check costs 1/20 of a line), then accuracy. Equal on both is a tie.'}
+               {classSize ? ` With ${Math.max(2, classSize)} players:` : ' With 24 players:'}
+             </div>
+             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+diff --git a/src/components/liveChallenge/SystemsRushSetup.jsx b/src/components/liveChallenge/SystemsRushSetup.jsx
+index b217d6f8d..bb37ed32e 100644
+--- a/src/components/liveChallenge/SystemsRushSetup.jsx
++++ b/src/components/liveChallenge/SystemsRushSetup.jsx
+@@ -164,8 +164,8 @@ export default function SystemsRushSetup({ setup, onChange, classSize = 0, onPra
+           <>
+             <div style={{ fontWeight: 800 }}>
+               {globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__
+-                ? 'Each round ranks students by points — two points for every intercept or solution found, or answer pressed right, and one on the second try (an answer button has one try, and nothing is ever taken off) — then accuracy, then who finished first.'
+-                : 'Each round ranks students by points — a point for every intercept or solution found, or answer pressed right (a wrong answer costs 1/20 of a system) — then accuracy, then who finished first.'}
++                ? 'Each round ranks students by points — two points for every intercept or solution found, or answer pressed right, and one on the second try (an answer button has one try, and nothing is ever taken off) — then accuracy. Equal on both is a tie.'
++                : 'Each round ranks students by points — a point for every intercept or solution found, or answer pressed right (a wrong answer costs 1/20 of a system) — then accuracy. Equal on both is a tie.'}
+               {classSize ? ` With ${Math.max(2, classSize)} players:` : ' With 24 players:'}
+             </div>
+             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+diff --git a/tests/platform/graphFeatureRushEngine.test.mjs b/tests/platform/graphFeatureRushEngine.test.mjs
+index fba96aa3d..ad1d1ae3d 100644
+--- a/tests/platform/graphFeatureRushEngine.test.mjs
++++ b/tests/platform/graphFeatureRushEngine.test.mjs
+@@ -154,7 +154,7 @@ test('a rush round reads each player\'s own question specs from their receipts',
+   assert.equal(roundQuestionSpecsFor(standard, { receipts, roundIndex: 0 }), standard.questionSpecs);
+ });
+ 
+-test('a round ranks work done (less 1/20 per miss), then accuracy, then the earlier finish — never chance', () => {
++test('a round ranks work done (less 1/20 per miss), then accuracy — never the clock, never chance', () => {
+   const round = closeRound([
+     rushPlayer('nine', receiptsFor({ completed: 9, misses: 1 })),
+     rushPlayer('nine-clean', receiptsFor({ completed: 9, misses: 0 })),
+@@ -165,13 +165,14 @@ test('a round ranks work done (less 1/20 per miss), then accuracy, then the earl
+     rushPlayer('absent', {}),
+   ], 0);
+   assert.deepEqual(round.standings.map((row) => [row.studentId, row.rank]), [
+-    ['nine-clean-early', 1], ['nine-clean', 2], ['nine', 3], ['eight', 4], ['sprayer', 5], ['nothing-right', 6], ['absent', 7],
++    ['nine-clean', 1], ['nine-clean-early', 1], ['nine', 3], ['eight', 4], ['sprayer', 5], ['nothing-right', 6], ['absent', 7],
+   ]);
+   assert.equal(round.fieldSize, 6, 'the field is the players who raced');
+-  // Six raced: 12, then 3 + round(8 × (6 − rank) / 5) = 9, 8, 6 — and the
++  // The two clean nines did the same work: the earlier finish wins nothing.
++  // Six raced: 12 for both, then 3 + round(8 × (6 − rank) / 5) = 8, 6 — and the
+   // sprayer's one lucky graph is cancelled by 25 misses (1 − 25/20 < 0): no
+   // credit, so no points, like the player who found nothing.
+-  assert.deepEqual(round.standings.map((row) => row.matchPointsAwarded), [12, 9, 8, 6, 0, 0, 0], 'scaled to six racers; no credit, no points');
++  assert.deepEqual(round.standings.map((row) => row.matchPointsAwarded), [12, 12, 8, 6, 0, 0, 0], 'scaled to six racers; no credit, no points');
+   assert.equal(round.standings.find((row) => row.studentId === 'nine').metrics.workScore, 8.95, 'one miss costs a twentieth of a graph');
+   assert.equal(round.standings.find((row) => row.studentId === 'sprayer').metrics.workScore, 0);
+   const summary = publicRoundSummary(round);
+diff --git a/tests/platform/lineGraphEngine.test.mjs b/tests/platform/lineGraphEngine.test.mjs
+index 49c90f587..b535376a1 100644
+--- a/tests/platform/lineGraphEngine.test.mjs
++++ b/tests/platform/lineGraphEngine.test.mjs
+@@ -1,5 +1,6 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
+ 
+ import {
+   CHALLENGE_MODE_ID,
+@@ -16,7 +17,7 @@ import {
+ } from '../../functions/shared/liveChallengeModes.mjs';
+ import { MAX_QUESTIONS_PER_ROUND } from '../../functions/shared/liveChallengeResponses.mjs';
+ import { buildRoundResult } from '../../functions/shared/liveChallengeResults.mjs';
+-import { LINE_ROUND_LIMITS, LINE_SPRINT_MAX_POOL, LineGraphConfigError, lineRoundQuestionCount } from '../../functions/shared/lineGraphConfig.mjs';
++import { LINE_FORMAT_OPTIONS, LINE_ROUND_LIMITS, LINE_SPRINT_MAX_POOL, LineGraphConfigError, lineRoundQuestionCount } from '../../functions/shared/lineGraphConfig.mjs';
+ import { generateLineQuestion } from '../../functions/shared/lineGraphGenerator.mjs';
+ import { applyLineGraphAttempts } from '../../functions/shared/lineGraphAttempts.mjs';
+ import { latticePointsInView } from '../../functions/shared/lineGraphMath.mjs';
+@@ -124,7 +125,7 @@ const playSprint = (studentId, { finish = 5, misses = 0, seconds = 4 } = {}) =>
+   return player;
+ };
+ 
+-test('a Sprint round is ranked by the engine: work, then accuracy, then time; finishing is readiness', () => {
++test('a Sprint round is ranked by the engine: work, then accuracy, never time; finishing is readiness', () => {
+   const clean = playSprint('clean', { seconds: 6 });
+   const slip = playSprint('slip', { misses: 1, seconds: 3 });
+   const short = playSprint('short', { finish: 4, seconds: 2 });
+@@ -145,4 +146,20 @@ test('a Sprint round is ranked by the engine: work, then accuracy, then time; fi
+   assert.deepEqual(finished, { clean: true, slip: true, short: false });
+   assert.equal(result.fieldSize, 3);
+   assert.ok(result.standings[0].matchPointsAwarded > result.standings[2].matchPointsAwarded);
++
++  // In every game of this kind, two students with the same clean work share
++  // the place and its points, however fast one of them was.
++  const slow = playSprint('a-slow', { seconds: 9 });
++  const quick = playSprint('b-quick', { seconds: 1 });
++  const elapsed = (player) => Math.max(...Object.values(player.submissionReceipts).map((receipt) => receipt.elapsedMs));
++  assert.ok(elapsed(slow) > elapsed(quick), 'one really was slower');
++  const tied = buildRoundResult({
++    roomId: 'engine-room', roundIndex: 0, modeId: sprintMode.id, scoringStrategyId: 'grandPrix',
++    scoringConfig: modeScoringConfig(sprintMode, 'grandPrix'), players: [quick, slow],
++  });
++  assert.deepEqual(tied.standings.map((standing) => [standing.studentId, standing.rank, standing.matchPointsAwarded]), [['a-slow', 1, 12], ['b-quick', 1, 12]]);
++  // And no screen promises otherwise.
++  const words = [sprintMode.description, ...['GraphFeatureRushSetup', 'InequalityRushSetup', 'SystemsRushSetup', 'LineGraphSetup']
++    .map((name) => readFileSync(new URL(`../../src/components/liveChallenge/${name}.jsx`, import.meta.url), 'utf8')), ...LINE_FORMAT_OPTIONS.map((format) => format.description)].join('\n');
++  assert.doesNotMatch(words, /who finished first|fastest finish/);
+ });
