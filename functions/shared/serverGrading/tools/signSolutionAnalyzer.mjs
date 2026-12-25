@@ -27,8 +27,8 @@
 import declaration from '../declarations/signSolutionAnalyzer.mjs';
 import { bindToolGrader } from '../toolGraderDefinition.mjs';
 import { gradedResult, ungradedResult } from '../gradingResult.mjs';
-import { parsePolynomial, samePolynomial } from '../../algebraicForm.mjs';
-import { matchesNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
+import { parsePolynomial } from '../../algebraicForm.mjs';
+import { decimalTolerance, matchesNumericAnswer, nearlyEqual } from '../../toolMath/shared/toolMath.mjs';
 import {
   RADICAL_SOLVE_DEFAULT,
   buildSignIntervals,
@@ -139,7 +139,8 @@ const radicalCheck = (question, work) => withKey(
  *   final       the solutions of the original equation, or no real solution
  *
  * Expressions are read as polynomials in the equation's variable
- * (algebraicForm.mjs), values as numbers or fractions within 0.01.
+ * (algebraicForm.mjs), values as numbers or fractions within 0.01, or a
+ * twentieth of the value where that is less.
  */
 const entry = (value) => (typeof value === 'string' || typeof value === 'number' ? String(value) : '');
 const filled = (value) => entry(value).trim() !== '';
@@ -152,13 +153,17 @@ const polynomialIn = (coefficients, variable) => new Map(coefficients
   })
   .filter(([, value]) => Math.abs(value) > 1e-12));
 
+// Two polynomials coefficient by coefficient, each within decimalTolerance of the key's.
+const sameTypedPolynomial = (typed, expected) => [...new Set([...typed.keys(), ...expected.keys()])]
+  .every((key) => nearlyEqual(typed.get(key) || 0, expected.get(key) || 0, decimalTolerance(expected.get(key) || 0)));
+
 const expressionPart = (id, label, value, expected, variable) => {
   const parsed = filled(value) ? parsePolynomial(entry(value)) : null;
   return {
     id,
     label,
     isComplete: filled(value),
-    isCorrect: Boolean(parsed) && samePolynomial(parsed, polynomialIn(expected, variable), 0.01),
+    isCorrect: Boolean(parsed) && sameTypedPolynomial(parsed, polynomialIn(expected, variable)),
     response: entry(value),
   };
 };
@@ -174,11 +179,17 @@ const radicalSolve = (question, work) => withKey(
     const checked = candidates.kind === 'values' ? candidates.values.map((value, index) => {
       const row = rows[index] && typeof rows[index] === 'object' && !Array.isArray(rows[index]) ? rows[index] : {};
       const sides = radicalSolveSides(key.equation, value);
-      const leftRight = sides.left === null ? isNotRealEntry(entry(row.left)) : matchesNumericAnswer(entry(row.left), sides.left, 0.01);
+      // A rounded candidate (0.667 for 2/3) moves a side off 0; the 0 the exact
+      // candidate gives is still right there.
+      const exact = key.candidates.find((candidate) => sameRadicalValueSet([value], [candidate]));
+      const exactSides = exact === undefined ? sides : radicalSolveSides(key.equation, exact);
+      const sideMatches = (typed, side) => matchesNumericAnswer(entry(typed), sides[side], 0.01)
+        && [sides, exactSides].some((at) => at[side] !== null && matchesNumericAnswer(entry(typed), at[side], decimalTolerance(at[side])));
+      const leftRight = sides.left === null ? isNotRealEntry(entry(row.left)) : sideMatches(row.left, 'left');
       const decided = typeof row.decision === 'string' && DECISIONS.includes(row.decision) ? row.decision : '';
       return {
         complete: filled(row.left) && filled(row.right) && decided !== '',
-        correct: leftRight && matchesNumericAnswer(entry(row.right), sides.right, 0.01) && decided === (sides.holds ? 'solution' : 'extraneous'),
+        correct: leftRight && sideMatches(row.right, 'right') && decided === (sides.holds ? 'solution' : 'extraneous'),
         response: `${variable} = ${value}: ${entry(row.left) || '?'} vs ${entry(row.right) || '?'}, ${decided || '?'}`,
       };
     }) : [];
