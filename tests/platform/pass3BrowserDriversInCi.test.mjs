@@ -222,6 +222,8 @@ const DRIVERS = [
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/aiNotSetUpJourneys']],
   // The database's own sentence under "Could not close Classwork".
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/refusedControlsInWordsJourneys']],
+  // A live tile and the inspector show no code for maths.
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/liveTileMathJourneys']],
   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
   // A saved scratchpad drawing is there when it is opened again (polish walk row 494).

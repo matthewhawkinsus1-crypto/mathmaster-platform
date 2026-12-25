@@ -53,6 +53,8 @@ export const SupportEvidenceReportView = closedPanel(() => import('../../compone
 export const promptMath = onDemandCode(() => import('../../components/common/MathText.jsx'));
 // The Spotlight's projector view (components/teacher/LiveClassMonitor.jsx).
 export const StudentSpotlightView = drawnPanel(() => import('../../components/teacher/StudentSpotlightView.jsx'), "This device is offline. The Spotlight shows when it is back online.");
+// A Live tile's line of the question's prompt, its formulas read as signs (components/teacher/LiveClassMonitor.jsx). A line that cannot load is left out: it is no reason to lose Home.
+export const PromptLine = drawnPanel(() => import('../../components/teacher/PromptLine.jsx').catch(() => ({ default: () => null })), "");
 // "Worth a conversation" on a Live tile (components/teacher/LiveClassMonitor.jsx), drawn only for a student whose attempts raised a fact.
 export const WorthAConversationTile = drawnPanel(() => import('../../components/teacher/WorthAConversation.jsx'), "This device is offline. Worth a conversation shows when it is back online.");
 // A student's signals beside each question of an assignment's results (app/teacher/TeacherWorkspace.jsx, the gradebook's student view).

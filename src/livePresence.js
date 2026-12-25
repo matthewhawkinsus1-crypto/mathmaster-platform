@@ -324,15 +324,17 @@ const formatMinutes = (milliseconds) => {
 };
 
 export const describeLiveStudent = ({ isOnline, idleMs, flags, counts, live, activityState }) => {
+  // Its place in its section, as the line below it on the tile says ("CLASSWORK Q1").
+  const question = clampInt(live?.sectionQuestionIndex ?? live?.questionIndex) + 1;
   if (!isOnline || activityState === LIVE_ACTIVITY.DISCONNECTED) return 'Disconnected';
   if (flags.includes(LIVE_FLAGS.HELP_REQUESTED)) return 'Asked for help';
   if (activityState === LIVE_ACTIVITY.AWAY) return `Away ${formatMinutes(idleMs)}`;
-  if (flags.includes(LIVE_FLAGS.STUCK)) return `Stuck on Q${clampInt(live?.questionIndex) + 1}`;
+  if (flags.includes(LIVE_FLAGS.STUCK)) return `Stuck on Q${question}`;
   if (flags.includes(LIVE_FLAGS.BEHIND_PACE)) return `Behind — ${counts.answered} answered`;
   if (flags.includes(LIVE_FLAGS.STRUGGLING)) return `${counts.accuracy}% correct`;
-  if (activityState === LIVE_ACTIVITY.WORKING) return `Working · Q${clampInt(live?.questionIndex) + 1}`;
-  if (activityState === LIVE_ACTIVITY.RECENT) return `Recently active · Q${clampInt(live?.questionIndex) + 1}`;
-  return `Viewing · Q${clampInt(live?.questionIndex) + 1}`;
+  if (activityState === LIVE_ACTIVITY.WORKING) return `Working · Q${question}`;
+  if (activityState === LIVE_ACTIVITY.RECENT) return `Recently active · Q${question}`;
+  return `Viewing · Q${question}`;
 };
 
 /**

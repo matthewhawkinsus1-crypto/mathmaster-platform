@@ -90,7 +90,7 @@ test('one quiet visible student remains viewing when the rest of the room is wor
 
 test('repeated attempts on one question flag as stuck', () => {
   const row = classifyLiveStudent(
-    student('s1', live({ questionStates: 'cc........', currentAttempts: 3, questionIndex: 2 })),
+    student('s1', live({ questionStates: 'cc........', currentAttempts: 3, questionIndex: 5, sectionQuestionIndex: 2 })),
     { nowValue: NOW },
   );
   assert.ok(row.flags.includes(LIVE_FLAGS.STUCK));

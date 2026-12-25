@@ -8,7 +8,9 @@ const read = (path) => readFileSync(`src/components/teacher/${path}`, 'utf8');
 // number, a table ran off the screen, and the review's foot took a fifth of it.
 test('a live tile shows the whole name of the lesson', () => {
   const monitor = read('LiveClassMonitor.jsx');
-  const line = monitor.slice(0, monitor.indexOf("|| live.assignmentTitle || 'Working'}")).split('<div style=').at(-1);
+  const at = monitor.indexOf('<PromptLine live={live} />');
+  assert.ok(at > 0, 'the line that ends in the question, or the lesson, is there');
+  const line = monitor.slice(0, at).split('<div style=').at(-1);
   assert.doesNotMatch(line, /ellipsis|nowrap/);
   assert.match(line, /overflowWrap: 'anywhere'/);
 });
