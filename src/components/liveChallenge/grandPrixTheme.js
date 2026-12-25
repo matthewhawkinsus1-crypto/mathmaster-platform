@@ -220,6 +220,9 @@ export const GP_RACE_CSS = `
 .mm-gp-light { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3a3f55, #15182a 70%); }
 .mm-gp-light[data-on="red"] { background: radial-gradient(circle at 35% 30%, #ffe3e7 0%, #ff3d5a 42%, #b3122c 78%); box-shadow: 0 0 0 3px rgba(255,61,90,.4); }
 .mm-gp-light[data-on="green"] { background: radial-gradient(circle at 35% 30%, #e6fff0 0%, #45ff8a 42%, #12a148 78%); box-shadow: 0 0 0 3px rgba(69,255,138,.4); }
+/* The countdown card and the empty box under it share one cell: the taller one sets the height. */
+.mm-gp-count-stack { display: grid; }
+.mm-gp-count-stack > * { grid-area: 1 / 1; min-width: 0; }
 .mm-gp-go { font-style: italic; font-weight: 1000; text-transform: uppercase; display: inline-block; transform: skewX(-8deg); color: ${GP.green}; text-shadow: 3px 3px 0 rgba(53,227,255,.55), 0 6px 0 #06301a; }
 /* As big as what it shows, centred on the screen it covers: a small layer.
    It ends at opacity 0 and stays (the compositor draws nothing for it). */

@@ -92,11 +92,15 @@ const DRIVERS = [
   ['student-teacher-journeys.yml', 'teacher-case-review', 'teacher', ['teacherWorkflow/createAndAssignWordsJourneys']],
   // The Google Classroom page counts its steps in order.
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/classroomStepsJourneys']],
+  // A Solver Race round's equation, on the projector.
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/liveChallengeProjectorEquation']],
   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
   // The calculator's number keys, read where they are on the screen, in every mode.
   ['student-teacher-journeys.yml', 'pass3-student-journeys', 'teacher', ['teacherWorkflow/calculatorKeypadJourneys']],
   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-rich-tools', 'self', ['testCycleRichToolQa']],
+  // The 3-2-1 before a Live Challenge round, inside its box.
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/countdownInItsBoxJourneys']],
   // CI16: a whole Test Cycle, ran by hand until it was run twice in a row green.
   ['student-pass3-emulator-journeys.yml', 'pass3-test-cycle-lifecycle', 'self', ['testCycleLifecycleQa']],
   ['student-pass3-emulator-journeys.yml', 'pass3-live-challenge-shell', 'self', ['liveChallengeShellQa']],
