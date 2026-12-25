@@ -1,0 +1,125 @@
+diff --git a/docs/plans/switch-ledger/notes/mastery-band-needs-work.md b/docs/plans/switch-ledger/notes/mastery-band-needs-work.md
+new file mode 100644
+index 000000000..9a5c10036
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/mastery-band-needs-work.md
+@@ -0,0 +1,7 @@
++# Mastery gives no band without work (lane: walk-coordinator-admin)
++
++Box **a**, a visible change with no switch. Row 587 of the polish walk. For the owner's yes.
++
++A student with no work in the course read "Insufficient", "Band 3" and "0%". The 3 and the 0 are where the engine starts, not findings. The matrix, the student's card and the matrix file now show a dash for them. A student with any work in the course reads as before. The headings over the centered columns are centered too.
++
++What My Math Path gives a student does not change. Held by `tests/platform/masteryBandNeedsWork.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index c5877f081..8cfc00f33 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"0624d14236e9323d","at":"+365","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"08fcb6ad2a2c33b0","at":"+429,4","box":"a","what":"Mastery shows a dash, not Band 3 and 0%, for a student with no work in the course; headings centered; for the owner's yes (notes/mastery-band-needs-work.md)"},
+ {"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"224d389a5adde336","at":"+324,10","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"24587d3bb1ed317e","at":"+369,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+@@ -15,12 +16,17 @@
+ {"key":"6f861e41e5f79bdc","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"7769dcea33095a71","at":"+344,3","box":"a","what":"The class grid and TEKS & Mastery say what a blank question does (polish walk row N69); waits for the owner's yes; notes/blank-questions-said.md"},
+ {"key":"90ff439ee8e4d2fd","at":"+229","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"98c5ba5fdd9cb764","at":"+485","box":"a","what":"Mastery shows a dash, not Band 3 and 0%, for a student with no work in the course; headings centered; for the owner's yes (notes/mastery-band-needs-work.md)"},
+ {"key":"995cc06426bd4cf1","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"a3026127b4ad64bf","at":"+483","box":"a","what":"Mastery shows a dash, not Band 3 and 0%, for a student with no work in the course; headings centered; for the owner's yes (notes/mastery-band-needs-work.md)"},
+ {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
++{"key":"a8b21d6dac78ee02","at":"+454","box":"a","what":"Mastery shows a dash, not Band 3 and 0%, for a student with no work in the course; headings centered; for the owner's yes (notes/mastery-band-needs-work.md)"},
++{"key":"afe3d23a5091b056","at":"+290","box":"a","what":"Mastery shows a dash, not Band 3 and 0%, for a student with no work in the course; headings centered; for the owner's yes (notes/mastery-band-needs-work.md)"},
+ {"key":"c50c88b95e91020e","at":"+508","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"c68f9a30ff8a65ac","at":"+137","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"c7cfdabd511960d3","at":"+184,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
++{"key":"cf0d4cd9c1143d13","at":"+32,3","box":"a","what":"Mastery shows a dash, not Band 3 and 0%, for a student with no work in the course; headings centered; for the owner's yes (notes/mastery-band-needs-work.md)"},
+ {"key":"d1f75982194fa5c1","at":"+168,2","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"e3f62f8b93dee77c","at":"+150","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"e5757e1696c45b1a","at":"+175,11","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 536d38f58..665c7d79d 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -29,6 +29,9 @@ import CognitiveDemandView from './components/teacher/CognitiveDemandView.jsx';
+ import CcmrDashboard from './components/teacher/CcmrDashboard.jsx';
+ 
+ const pct = (value) => `${Math.round(Number(value) || 0)}%`;
++// With no work in the course there is no band and no score yet: the engine's starting values (Band 3, 0%) are not findings.
++const hasCourseEvidence = (courseProfile) => Number(courseProfile?.overall?.itemCount) > 0 || Object.keys(courseProfile?.teks || {}).length > 0;
++const bandText = (courseProfile) => (hasCourseEvidence(courseProfile) ? courseProfile?.overall?.recommendedGeneratorBand || 3 : '—');
+ const escapeCsv = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+ const csv = (rows) => rows.map((row) => row.map(escapeCsv).join(',')).join('\n');
+ 
+@@ -284,7 +287,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+         selectedCourse?.label || selectedCourseId,
+         courseProfile?.overall?.performance?.label || 'Insufficient Evidence',
+         courseProfile?.overall?.confidence || 'Low',
+-        courseProfile?.overall?.recommendedGeneratorBand || 3,
++        bandText(courseProfile),
+         ...codes.map((code) => courseProfile?.teks?.[code]?.performance?.shortLabel || '—'),
+         ...recordCodes.map((code) => serverRecordCellText(serverRecordFor(serverRecords, student.id, code)) || '—'),
+       ]);
+@@ -423,10 +426,10 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+               <thead>
+                 <tr style={{ background: 'var(--mm-surface-sunken)' }}>
+                   <th style={{ textAlign: 'left', padding: '10px' }}>Student</th>
+-                  <th style={{ padding: '10px' }}>{selectedCourse?.label} estimate</th>
+-                  <th style={{ padding: '10px' }}>Confidence</th>
+-                  <th style={{ padding: '10px' }}>Band</th>
+-                  {visibleCodes.map((code) => <th key={code} title={getTexasStandard(code)?.description} style={{ padding: '10px' }}>{code}</th>)}
++                  <th style={{ padding: '10px', textAlign: 'center' }}>{selectedCourse?.label} estimate</th>
++                  <th style={{ padding: '10px', textAlign: 'center' }}>Confidence</th>
++                  <th style={{ padding: '10px', textAlign: 'center' }}>Band</th>
++                  {visibleCodes.map((code) => <th key={code} title={getTexasStandard(code)?.description} style={{ padding: '10px', textAlign: 'center' }}>{code}</th>)}
+                 </tr>
+               </thead>
+               <tbody>
+@@ -448,7 +451,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+                       })()}</td>
+                       <td style={{ padding: '10px', textAlign: 'center' }}><PerformanceBadge performance={courseProfile?.overall?.performance} /></td>
+                       <td style={{ padding: '10px', textAlign: 'center' }}>{courseProfile?.overall?.confidence || 'Low'}</td>
+-                      <td style={{ padding: '10px', textAlign: 'center', fontWeight: 900 }}>{courseProfile?.overall?.recommendedGeneratorBand || 3}</td>
++                      <td style={{ padding: '10px', textAlign: 'center', fontWeight: 900 }}>{bandText(courseProfile)}</td>
+                       {visibleCodes.map((code) => (
+                         <td key={code} style={{ padding: '10px', textAlign: 'center' }}>
+                           {courseProfile?.teks?.[code] ? courseProfile.teks[code].performance?.key === 'insufficient'
+@@ -477,9 +480,9 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+                 <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', margin: '4px 0 10px' }}>{studentIdLabel(selectedStudent)} · {selectedStudent.classPeriod || 'Unassigned'} · {selectedCourse?.label}</div>
+                 <PerformanceBadge performance={selectedCourseProfile?.overall?.performance} />
+                 <div style={{ marginTop: '11px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', overflowWrap: 'anywhere', gap: '7px', fontSize: 'calc(12 * var(--mm-px))' }}>
+-                  <div><strong>{pct(selectedCourseProfile?.overall?.score)}</strong><br />weighted score</div>
++                  <div><strong>{hasCourseEvidence(selectedCourseProfile) ? pct(selectedCourseProfile?.overall?.score) : '—'}</strong><br />weighted score</div>
+                   <div><strong>{selectedCourseProfile?.overall?.confidence || 'Low'}</strong><br />confidence</div>
+-                  <div><strong>Band {selectedCourseProfile?.overall?.recommendedGeneratorBand || 3}</strong><br />next recommendation</div>
++                  <div><strong>{hasCourseEvidence(selectedCourseProfile) ? `Band ${bandText(selectedCourseProfile)}` : '—'}</strong><br />next recommendation</div>
+                   <div><strong>{selectedCourseProfile?.overall?.itemCount || 0}</strong><br />grade-level items</div>
+                 </div>
+                 <h4 style={{ marginBottom: '7px' }}>{selectedCourse?.label} TEKS evidence</h4>
+diff --git a/tests/platform/masteryBandNeedsWork.test.mjs b/tests/platform/masteryBandNeedsWork.test.mjs
+new file mode 100644
+index 000000000..0b5a188af
+--- /dev/null
++++ b/tests/platform/masteryBandNeedsWork.test.mjs
+@@ -0,0 +1,18 @@
++// MASTERY GIVES NO BAND WITHOUT WORK (docs/plans/switch-ledger/notes/mastery-band-needs-work.md).
++// For .jsx, which node cannot import, the statement that does the work is read.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++const source = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++
++test('Mastery: a student with no work in the course has no band and no score, on the screen and in the file', () => {
++  const text = source('src/TexasStandardsDashboard.jsx');
++  const { bandText, hasCourseEvidence } = new Function(`${text.slice(text.indexOf('const hasCourseEvidence'), text.indexOf('const escapeCsv'))} return { bandText, hasCourseEvidence };`)();
++  assert.equal(bandText({ overall: { itemCount: 0, recommendedGeneratorBand: 3 }, teks: {} }), '—');
++  assert.equal(bandText(undefined), '—');
++  assert.equal(bandText({ overall: { itemCount: 2, recommendedGeneratorBand: 3 }, teks: {} }), 3);
++  assert.equal(hasCourseEvidence({ overall: { itemCount: 0 }, teks: { 'A.5A': {} } }), true);
++  assert.equal(text.match(/bandText\((courseProfile|selectedCourseProfile)\)/g).length, 3, 'the matrix, the student\'s card and the file');
++  assert.doesNotMatch(text.slice(text.indexOf('const escapeCsv')), /overall\?\.recommendedGeneratorBand \|\| 3/);
++});

@@ -1,0 +1,245 @@
+diff --git a/docs/plans/switch-ledger/notes/teacher-accounts-first.md b/docs/plans/switch-ledger/notes/teacher-accounts-first.md
+new file mode 100644
+index 000000000..d99d2a062
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-accounts-first.md
+@@ -0,0 +1,7 @@
++# Teacher accounts first (lane: walk-coordinator-admin)
++
++Box **a**, a visible change with no switch. Part of row 205 of the polish walk. For the owner's yes.
++
++In Administration, Accounts & sign-in, Teacher accounts came after every student: about 10,000 pixels down with 51 students. A new school adds its teachers first. The section now stands above Student accounts. It is moved whole; no word, button or permission changes.
++
++Held by `tests/platform/teacherAccountsFirst.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+index 3d916d18d..55bea19c9 100644
+--- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -12,9 +12,11 @@
+ {"key":"6f828e4a7a90df9c","at":"+419,2","box":"a","what":"An empty roster is not called a failed search, for the owner's yes (notes/no-search-no-match.md)"},
+ {"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"86810f083a417b6b","at":"+287","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
++{"key":"9755453a4b73f925","at":"+397,90","box":"a","what":"Administration, Accounts & sign-in: teacher accounts stand above the student list; for the owner's yes (notes/teacher-accounts-first.md)"},
+ {"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
+ {"key":"af7996c1445ee2fb","at":"+454,2","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+ {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
++{"key":"dc3bfd1f478f932c","at":"+683,0","box":"a","what":"Administration, Accounts & sign-in: teacher accounts stand above the student list; for the owner's yes (notes/teacher-accounts-first.md)"},
+ {"key":"e7253a25a6f437f4","at":"+406","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
+ {"key":"f21c74c94e190f51","at":"+210","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."}
+ ]
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index ecf5479cb..47c26271e 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -394,6 +394,96 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+         </div>
+       </section>}
+ 
++      {/* Before the students: a new school adds its teachers first, and the student list is as long as the school. */}
++      {adminMode && isRootAdmin && <section style={card}>
++        <h3 style={{ margin: '0 0 6px' }}>Teacher accounts</h3>
++        <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>
++          Each teacher listed here can sign in, unless marked Revoked. A teacher sees the roster, grades and work of
++          their own students, and the lessons other teachers have made. Only the root administrator sees every student.
++        </p>
++
++        <form
++          onSubmit={(event) => {
++            event.preventDefault();
++            if (!teacherEmail.trim()) return;
++            runAction(
++              'teacher:add',
++              () => teacherAdmin.setTeacherAccess(teacherEmail.trim(), true),
++              (result) => `${result.email} can now sign in as a teacher.`,
++            ).then((result) => {
++              if (result) setTeacherEmail('');
++            });
++          }}
++          style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '16px' }}
++        >
++          <input
++            type="email"
++            value={teacherEmail}
++            onChange={(event) => setTeacherEmail(event.target.value)}
++            placeholder="colleague@school.org"
++            aria-label="Teacher email to grant access"
++            style={{ ...inputStyle, flex: '1 1 260px' }}
++          />
++          <button type="submit" style={{ ...primaryButton, opacity: pendingAction === 'teacher:add' ? 0.6 : 1 }} disabled={pendingAction === 'teacher:add'}>
++            {pendingAction === 'teacher:add' ? 'Adding…' : 'Grant teacher access'}
++          </button>
++        </form>
++
++        <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
++          {access.teachers.length === 0 && !loading && (
++            <p style={{ color: 'var(--mm-text-muted)', margin: 0 }}>No teachers have been added in-app yet.</p>
++          )}
++          {access.teachers.map((teacher) => {
++            const isSelf = signedInEmail && teacher.email === signedInEmail.toLowerCase();
++            const busy = pendingAction === `teacher:${teacher.email}`;
++            return (
++              <div
++                key={teacher.email}
++                style={{
++                  display: 'flex',
++                  justifyContent: 'space-between',
++                  alignItems: 'center',
++                  gap: '12px',
++                  flexWrap: 'wrap',
++                  padding: '11px 15px',
++                  border: '1px solid var(--mm-border-soft)',
++                  borderRadius: '10px',
++                }}
++              >
++                <div style={{ minWidth: 0, wordBreak: 'break-word' }}><div><strong>{teacher.email}</strong>{teacher.accessLevel === 'rootAdmin' && <span style={{ ...pill('#202124', '#fff'), marginLeft: 9 }}>Root admin</span>}{isSelf && <span style={{ ...pill('var(--mm-primary-soft)', 'var(--mm-primary-text)'), marginLeft: '9px' }}>You</span>}{!teacher.active && <span style={{ ...pill('var(--mm-surface-control)', 'var(--mm-text)'), marginLeft: '9px' }}>Revoked</span>}</div><div style={{ marginTop: 4, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{teacher.hasSignedIn ? `Last sign-in: ${teacher.lastSignInAt ? new Date(teacher.lastSignInAt).toLocaleString() : 'recorded account'}` : 'Has not signed in yet'}</div></div>
++                {teacher.accessLevel !== 'rootAdmin' && <label style={{ display: 'flex', gap: 7, alignItems: 'center', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>
++                  <input type="checkbox" checked={teacher.assignmentRepairer === true} disabled={busy || !teacher.active || isSelf} onChange={(event) => runAction(`teacher:${teacher.email}`, () => teacherAdmin.setAssignmentRepairerAccess(teacher.email, event.target.checked), `${teacher.email}'s Assignment Repairer capability was updated. Sign-in tokens will refresh on the next session.`)} />
++                  Assignment Repairer · Can run Full Assignment Audit
++                </label>}
++                <button
++                  type="button"
++                  style={{ ...quietButton, opacity: busy ? 0.6 : 1 }}
++                  // Revoking your own access would lock you out of this page.
++                  disabled={busy || isSelf}
++                  title={isSelf ? 'You cannot change your own access here' : undefined}
++                  onClick={() =>
++                    runAction(
++                      `teacher:${teacher.email}`,
++                      () => teacherAdmin.setTeacherAccess(teacher.email, !teacher.active),
++                      teacher.active ? `${teacher.email} can no longer sign in as a teacher.` : `${teacher.email} can sign in as a teacher again.`,
++                    )
++                  }
++                >
++                  {busy ? 'Working…' : teacher.active ? 'Revoke' : 'Restore'}
++                </button>
++              </div>
++            );
++          })}
++        </div>
++
++        {access.bootstrapTeachers.length > 0 && (
++          <p style={{ margin: '16px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
++            Always authorized from deployment configuration (<code>INITIAL_TEACHER_EMAILS</code>):{' '}
++            <strong>{access.bootstrapTeachers.join(', ')}</strong>. Remove them there once real teacher accounts exist.
++          </p>
++        )}
++      </section>}
++
+       <section style={card}>
+         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px', flexWrap: 'wrap', marginBottom: '6px' }}>
+           <h3 style={{ margin: 0 }}>{adminMode ? 'Student accounts' : 'Student sign-in'}</h3>
+@@ -591,95 +681,6 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+         </div>
+       </section>
+ 
+-      {adminMode && isRootAdmin && <section style={card}>
+-        <h3 style={{ margin: '0 0 6px' }}>Teacher accounts</h3>
+-        <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>
+-          Each teacher listed here can sign in, unless marked Revoked. A teacher sees the roster, grades and work of
+-          their own students, and the lessons other teachers have made. Only the root administrator sees every student.
+-        </p>
+-
+-        <form
+-          onSubmit={(event) => {
+-            event.preventDefault();
+-            if (!teacherEmail.trim()) return;
+-            runAction(
+-              'teacher:add',
+-              () => teacherAdmin.setTeacherAccess(teacherEmail.trim(), true),
+-              (result) => `${result.email} can now sign in as a teacher.`,
+-            ).then((result) => {
+-              if (result) setTeacherEmail('');
+-            });
+-          }}
+-          style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '16px' }}
+-        >
+-          <input
+-            type="email"
+-            value={teacherEmail}
+-            onChange={(event) => setTeacherEmail(event.target.value)}
+-            placeholder="colleague@school.org"
+-            aria-label="Teacher email to grant access"
+-            style={{ ...inputStyle, flex: '1 1 260px' }}
+-          />
+-          <button type="submit" style={{ ...primaryButton, opacity: pendingAction === 'teacher:add' ? 0.6 : 1 }} disabled={pendingAction === 'teacher:add'}>
+-            {pendingAction === 'teacher:add' ? 'Adding…' : 'Grant teacher access'}
+-          </button>
+-        </form>
+-
+-        <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
+-          {access.teachers.length === 0 && !loading && (
+-            <p style={{ color: 'var(--mm-text-muted)', margin: 0 }}>No teachers have been added in-app yet.</p>
+-          )}
+-          {access.teachers.map((teacher) => {
+-            const isSelf = signedInEmail && teacher.email === signedInEmail.toLowerCase();
+-            const busy = pendingAction === `teacher:${teacher.email}`;
+-            return (
+-              <div
+-                key={teacher.email}
+-                style={{
+-                  display: 'flex',
+-                  justifyContent: 'space-between',
+-                  alignItems: 'center',
+-                  gap: '12px',
+-                  flexWrap: 'wrap',
+-                  padding: '11px 15px',
+-                  border: '1px solid var(--mm-border-soft)',
+-                  borderRadius: '10px',
+-                }}
+-              >
+-                <div style={{ minWidth: 0, wordBreak: 'break-word' }}><div><strong>{teacher.email}</strong>{teacher.accessLevel === 'rootAdmin' && <span style={{ ...pill('#202124', '#fff'), marginLeft: 9 }}>Root admin</span>}{isSelf && <span style={{ ...pill('var(--mm-primary-soft)', 'var(--mm-primary-text)'), marginLeft: '9px' }}>You</span>}{!teacher.active && <span style={{ ...pill('var(--mm-surface-control)', 'var(--mm-text)'), marginLeft: '9px' }}>Revoked</span>}</div><div style={{ marginTop: 4, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{teacher.hasSignedIn ? `Last sign-in: ${teacher.lastSignInAt ? new Date(teacher.lastSignInAt).toLocaleString() : 'recorded account'}` : 'Has not signed in yet'}</div></div>
+-                {teacher.accessLevel !== 'rootAdmin' && <label style={{ display: 'flex', gap: 7, alignItems: 'center', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>
+-                  <input type="checkbox" checked={teacher.assignmentRepairer === true} disabled={busy || !teacher.active || isSelf} onChange={(event) => runAction(`teacher:${teacher.email}`, () => teacherAdmin.setAssignmentRepairerAccess(teacher.email, event.target.checked), `${teacher.email}'s Assignment Repairer capability was updated. Sign-in tokens will refresh on the next session.`)} />
+-                  Assignment Repairer · Can run Full Assignment Audit
+-                </label>}
+-                <button
+-                  type="button"
+-                  style={{ ...quietButton, opacity: busy ? 0.6 : 1 }}
+-                  // Revoking your own access would lock you out of this page.
+-                  disabled={busy || isSelf}
+-                  title={isSelf ? 'You cannot change your own access here' : undefined}
+-                  onClick={() =>
+-                    runAction(
+-                      `teacher:${teacher.email}`,
+-                      () => teacherAdmin.setTeacherAccess(teacher.email, !teacher.active),
+-                      teacher.active ? `${teacher.email} can no longer sign in as a teacher.` : `${teacher.email} can sign in as a teacher again.`,
+-                    )
+-                  }
+-                >
+-                  {busy ? 'Working…' : teacher.active ? 'Revoke' : 'Restore'}
+-                </button>
+-              </div>
+-            );
+-          })}
+-        </div>
+-
+-        {access.bootstrapTeachers.length > 0 && (
+-          <p style={{ margin: '16px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
+-            Always authorized from deployment configuration (<code>INITIAL_TEACHER_EMAILS</code>):{' '}
+-            <strong>{access.bootstrapTeachers.join(', ')}</strong>. Remove them there once real teacher accounts exist.
+-          </p>
+-        )}
+-      </section>}
+-
+       {adminMode && isRootAdmin && <section style={card}>
+         <h3 style={{ margin: '0 0 6px' }}>Administrative audit log</h3>
+         <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>Recent privileged account-management actions. Student erasure receipts do not retain deleted instructional data.</p>
+diff --git a/tests/platform/teacherAccountsFirst.test.mjs b/tests/platform/teacherAccountsFirst.test.mjs
+new file mode 100644
+index 000000000..556e01668
+--- /dev/null
++++ b/tests/platform/teacherAccountsFirst.test.mjs
+@@ -0,0 +1,13 @@
++// TEACHER ACCOUNTS FIRST (docs/plans/switch-ledger/notes/teacher-accounts-first.md).
++// For .jsx, which node cannot import, the statement that does the work is read.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++const source = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++
++test('Administration, Accounts & sign-in: teacher accounts stand before the student list, which is as long as the school', () => {
++  const text = source('src/SignInAccess.jsx');
++  const teachers = text.indexOf('>Teacher accounts</h3>');
++  assert.ok(teachers > 0 && teachers < text.indexOf("{adminMode ? 'Student accounts' : 'Student sign-in'}</h3>"));
++});

@@ -1,0 +1,64 @@
+# Lane: walk-coordinator-admin
+
+Branch `claude/lane-walk-coordinator-admin`. A walk of `main` as an instructional coordinator and as a school administrator from another district, at 1366 x 768 and 390 x 844. Audit: audit one.
+
+## 25 December 2026, 15:50 UTC: four patches cut, waiting for the audit; CI's browser jobs are running
+
+All four are cut on `main` `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`. No file is in two of them, so they land in any order. **All are OWNER-GATED**: each changes what a person sees. Not ready yet: the audit has not read them, and the browser jobs have not finished.
+
+| Patch, in `slice-patches/` | sha256 | Tree after, alone on that main | Rows |
+| --- | --- | --- | --- |
+| `CASE-REVIEW-READS-CLEAR.patch` | `8d1a5702df5fe65c44e326128ed5306d888bbc8bc783d2939cf8b09557ab7576` | `4fd985b3e06f` | 589, 591, 656, 657, 658, 662, and 3 below |
+| `READINESS-BASELINE-SAID-ONCE.patch` | `51fed26fa808407ed29a904ad050f50b0fa3e1cc0de31e673c577b906c549037` | `e2eb5d3691e6` | 1 below |
+| `MASTERY-BAND-NEEDS-WORK.patch` | `49c952b8167b1d401378b60c127c96e06f7c8bdff1984d5cc5a1354fb47bc21a` | `06296db9e1cb` | 587 |
+| `TEACHER-ACCOUNTS-FIRST.patch` | `10546a471db6033736c35d6229727cde8ad33b7a46b4ff3b48e707b73890af0b` | `a49949adc12b` | 205, in part |
+
+The four together: tree `1a99d144151d`. Server functions touched: none.
+
+| What ran | Result |
+| --- | --- |
+| Each patch's own test, alone on `main` | with the fix 5, 1, 1 and 1 pass; without it 5, 1, 1 and 1 fail |
+| Platform tests that name a changed screen or file, on the four together | 888 pass, 0 fail. Run before the new tests were written; no product line has changed since |
+| Switch ledger from `main` over the four, one step | exit 0; `switchLedger.test.mjs` 14 of 14 |
+| `npm run lint`; `npm run audit:theme-colors` | exit 0; passed |
+| CI's browser jobs on the four together (rig at `308fa23a5`, CI's fonts): `polish-screens`, `teacher-case-review`, `district-id`, `teacher-new-view`, and the teacher accessibility jobs | **running** |
+| The other browser jobs CI would run; first-load bytes; the full platform suite; `tests/tools` | **not run** |
+
+No existing test or check was edited.
+
+### Questions for the owner
+
+1. **Case review: may it read more plainly?** A trend needs a week of work, dates are in words, and on a phone the tabs are one row that slides. I recommend yes. ([a table](walk-coordinator-admin/02-case-dol-before-after.jpg), [a phone](walk-coordinator-admin/04-case-phone-before-after.jpg))
+2. **Readiness: may the reason nobody is grouped yet be said once, not under every student?** I recommend yes. ([picture](walk-coordinator-admin/01-readiness-before-after.jpg))
+3. **Mastery: may a student with no work in a course show a dash, not "Band 3" and "0%"?** The downloaded matrix changes too. I recommend yes. ([picture](walk-coordinator-admin/05-mastery-before-after.jpg))
+4. **Administration: may Teacher accounts stand above the student list?** I recommend yes. ([picture](walk-coordinator-admin/06-accounts-before-after.jpg))
+
+### How the walk was made
+
+- **Build:** `main` `bbd2fce5a`, with the made-up demo school's files from `claude/preview-new-student-view` `728cd6e16` merged over `tests/browser/teacherWorkflow/`, served by `demo-school.mjs --production`. The preview's own command does not build on `main`: it needs student code that is not there. No product line of the teacher or administrator screens differs from `main`.
+- **Rig:** `308fa23a5`, proved before any page opened. Two lines were changed in my own copy: it starts the school with `--production`, and the proof opens the school's page where the preview has a page of links. The seal and its checks are untouched.
+- **Fonts:** CI's.
+- **Limit:** no role between teacher and root administrator was walked. "Administrator" here is the root administrator, and "coordinator" is a teacher's own view with every class.
+- The brief names `claude/lane-review-coordinator-reports`. No such branch exists on the remote, so I read `claude/lane-coordinator-reports-design`.
+
+## Polish notes
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| 1. Grading, Readiness, All classes, "Establishing baseline" | One sentence printed 51 times, once per student, in a narrow column; the page is 6,518 pixels long. [Picture](walk-coordinator-admin/01-readiness-before-after.jpg). **Fixed in `READINESS-BASELINE-SAID-ONCE`** | yes | teacher, administrator, visitor | `src/components/analytics/TeacherAnalyticsDashboard.jsx:95` | demo school, 51 students |
+| 2. Grading, Mastery, Student Matrix (row 587) | "Insufficient", "Band 3" and "0%" for students with no work in the course. [Picture](walk-coordinator-admin/05-mastery-before-after.jpg). **Fixed in `MASTERY-BAND-NEEDS-WORK`** | yes | teacher, administrator, visitor | `src/TexasStandardsDashboard.jsx:451` | demo school |
+| 3. Case review, every table of numbers | Headings stand at the left of a wide column and the numbers at the right. [Picture](walk-coordinator-admin/02-case-dol-before-after.jpg). **Fixed in `CASE-REVIEW-READS-CLEAR`** | no | teacher, administrator, visitor | `src/components/teacher/caseReview/caseReview.css:69` | Morgan Garza |
+| 4. Case review, Work-pattern signals, none recorded (row 658) | "(0) · Not conclusive", then six dense points. [Picture](walk-coordinator-admin/03-case-signals-before-after.jpg). **Fixed, the same patch** | no | teacher, visitor | `src/components/teacher/caseReview/CaseSignalsTab.jsx:31` | Morgan Garza |
+| 5. Case review, Skills beside Summary (row 589) | A trend from two days of one lesson, where Summary says two weeks are needed. [Picture](walk-coordinator-admin/07-case-skills-before-after.jpg). **Fixed, the same patch** | yes | teacher, visitor | `src/platform/caseReview/skillAnalysis.js:80` | Morgan Garza |
+| 6. Case review, Completion beside Summary (row 591) | The same 51 minutes are a "Direct platform record" on one tab and a "Legacy record with limitation" on the other. **Fixed, the same patch** | yes | teacher, visitor | `src/platform/caseReview/completionAnalysis.js:267` | Morgan Garza |
+| 7. Case review, on a phone (row 662) | Fourteen tabs in five rows push the evidence to the lower half. [Picture](walk-coordinator-admin/04-case-phone-before-after.jpg). **Fixed, the same patch** | yes | teacher, visitor | `src/components/teacher/caseReview/caseReview.css:39` | Morgan Garza |
+| 8. Case review, heading and paper; and DOL vs instruction (rows 656, 657) | "2026-11-26 to 2026-12-16"; a tab called by a name it does not have. **Fixed, the same patch** | no | teacher, visitor | `src/components/teacher/caseReview/StudentCaseReviewView.jsx:437`; `CaseDolTab.jsx:49` | Morgan Garza |
+| 9. Administration, Accounts & sign-in (row 205) | Teacher accounts come after every student, about 10,000 pixels down; 27,399 pixels in all on a phone. [Picture](walk-coordinator-admin/06-accounts-before-after.jpg). **Order fixed in `TEACHER-ACCOUNTS-FIRST`.** The list is still as long; it has a search box | yes | administrator, visitor | `src/SignInAccess.jsx:596` | demo school, as root administrator |
+| 10. Administration, the dark heading | "ROOT ADMINISTRATOR" and the address are centered over a title that starts at the left | no | administrator, visitor | `src/app/teacher/administrationView.jsx` | the same |
+| 11. Administration, Classes & rosters, on a phone | The teacher's address breaks inside a word: "mathmasterlearning.or / g" | no | administrator, visitor | `src/components/admin/ClassesAdmin.jsx` | the same |
+| 12. Administration, Path content coverage | "the canonical Texas standards registry → the secure pathQuestionBank" | yes | administrator, visitor | `src/components/teacher/PathCoverageAudit.jsx` | the same |
+| 13. Families, Contact | "records stay connected by canonical student ID" | no | teacher, administrator, visitor | not looked up | demo school |
+| 14. Plan, Library | Each lesson says "onTime", a program word | yes | teacher, administrator, visitor | not looked up | demo school |
+| 15. Case review, Supports, a student with no support | "No support profile is recorded in MathMaster for this period." twice, one under the other. The file is in open pull request #1005, so it waits | no | teacher, visitor | `src/components/teacher/caseReview/CaseSupportTab.jsx` | Morgan Garza |
+| 16. Setup, Schedule | The page title and the bell schedule are centered over tables that start at the left; "Period 1" is centered under a heading at the left | no | teacher, administrator, visitor | not looked up | demo school |
+| 17. Grading, Readiness, the cards | "n=0 evidence-qualified" (row 154, held in part by another lane) | yes | teacher, administrator, visitor | `src/components/analytics/DistrictAnalyticsView.jsx` | demo school |

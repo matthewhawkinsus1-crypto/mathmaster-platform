@@ -1,0 +1,422 @@
+diff --git a/docs/plans/switch-ledger/notes/case-review-reads-clear.md b/docs/plans/switch-ledger/notes/case-review-reads-clear.md
+new file mode 100644
+index 000000000..2dbcad93b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/case-review-reads-clear.md
+@@ -0,0 +1,13 @@
++# Case review reads clear (lane: walk-coordinator-admin)
++
++Box **a**, a visible change with no switch. Rows 589, 591, 656, 657, 658 and 662 of the polish walk, and one new. For the owner's yes.
++
++- **A trend needs a week.** Skills showed "75% → 91%" from two days of one lesson, while Summary said a trend needs two weeks. Skills now needs four dated questions, the first and last at least a week apart.
++- **One name for the same minutes.** Minutes the student's browser counted said "Direct platform record" on Completion and "Legacy record with limitation" on Summary. Both now say the second.
++- **Dates in words.** "2026-11-26 to 2026-12-16" is "Nov 26 to Dec 16, 2026", on the screen and on paper. File names and data files keep the old form.
++- **The right tab name.** "Support evidence tab" is "Supports tab".
++- **Nothing to weigh, less to read.** With no work-pattern signal, "(0) · Not conclusive" is gone and the six points on what the records cannot show wait closed. With a signal, nothing changes.
++- **Number headings stand over their numbers.** They stood at the left of the column and the numbers at the right.
++- **On an upright phone the fourteen tabs are one row that slides,** and the chosen one is brought into sight. They took five rows.
++
++No grade, count or stored record changes. Held by `tests/platform/caseReviewReadsClear.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseDolTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseDolTab.jsx.json
+new file mode 100644
+index 000000000..1688b341e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseDolTab.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"72269b68a2829af7","at":"+49","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json
+index cc407be61..14c5cfe0e 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CasePrintView.jsx.json
+@@ -1,4 +1,6 @@
+ [
+ {"key":"164ebc9d603b051e","at":"+51","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
++{"key":"6ff90c04c5efa6d1","at":"+54","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"},
++{"key":"9c51d9b1072de6e1","at":"+5","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"},
+ {"key":"b28fb0211cbff2e8","at":"+16","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseReviewParts.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseReviewParts.jsx.json
+new file mode 100644
+index 000000000..eab03d808
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseReviewParts.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"da393a9410f93226","at":"+17,10","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSignalsTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSignalsTab.jsx.json
+new file mode 100644
+index 000000000..47ddfbed1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSignalsTab.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"2ef8262fee35520b","at":"+154,12","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"},
++{"key":"81dad472d5e13ab1","at":"+31","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
+index 9029862d2..ad7b77293 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
+@@ -2,5 +2,8 @@
+ {"key":"459e61f5bdaeb0aa","at":"+199","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
+ {"key":"653040a1d3e93328","at":"+188,4","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
+ {"key":"6adfcfd5d54ab6f1","at":"+7","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
+-{"key":"9fe36ca0785fb3ca","at":"+30","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"}
++{"key":"777677db2be5e6ad","at":"+251,9","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"},
++{"key":"9fe36ca0785fb3ca","at":"+30","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
++{"key":"c388ef54eb914595","at":"+31","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"},
++{"key":"d0de8db7b10225ba","at":"+446","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
+index 5da88d6c8..63236e2fc 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/caseReview.css.json
+@@ -1,4 +1,7 @@
+ [
++{"key":"06ed394c27532fc4","at":"+156,4","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"},
+ {"key":"373c62e7b24408ed","at":"+213","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
+-{"key":"916f841d0c66c1dd","at":"+62,2","box":"a","what":"Batch twelve, for the owner's yes (notes/grades-table-fits.md)"}
++{"key":"64999e363adbf10f","at":"+28","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"},
++{"key":"916f841d0c66c1dd","at":"+62,2","box":"a","what":"Batch twelve, for the owner's yes (notes/grades-table-fits.md)"},
++{"key":"a64201e152eeb6d4","at":"+61","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/tableCellLabels.js.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/tableCellLabels.js.json
+new file mode 100644
+index 000000000..e82c29f6d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/tableCellLabels.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"ae60afeb4dd0df35","at":"+54","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"},
++{"key":"f52266a099b719c7","at":"+24,10","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json b/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json
+new file mode 100644
+index 000000000..c841b2950
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e29362f59875b177","at":"+267,2","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/skillAnalysis.js.json b/docs/plans/switch-ledger/src/platform/caseReview/skillAnalysis.js.json
+new file mode 100644
+index 000000000..01db148ef
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/caseReview/skillAnalysis.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"53af15052fd1aa6c","at":"+84,4","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"},
++{"key":"d846ac914e17a58a","at":"+44","box":"a","what":"Case review: a trend needs a week, dates in words, headings over their numbers, tabs in one row on a phone; for the owner's yes (notes/case-review-reads-clear.md)"}
++]
+diff --git a/src/components/teacher/caseReview/CaseDolTab.jsx b/src/components/teacher/caseReview/CaseDolTab.jsx
+index fe306bf36..86a31794b 100644
+--- a/src/components/teacher/caseReview/CaseDolTab.jsx
++++ b/src/components/teacher/caseReview/CaseDolTab.jsx
+@@ -46,7 +46,7 @@ export default function CaseDolTab({ model }) {
+         <h2 id="cr-dol-tables">By section</h2>
+         <Comparison sections={comparison.byCondition.standard} title="Standard (grade-level)" />
+         {comparison.byCondition.modified.length > 0 ? <Comparison sections={comparison.byCondition.modified} title="Modified" /> : null}
+-        <p className="cr-note">Calculator counts are questions whose attempt record shows the calculator was opened. Supports recorded by the Student Support Evidence system are on the Support evidence tab.</p>
++        <p className="cr-note">Calculator counts are questions whose attempt record shows the calculator was opened. Supports recorded by the Student Support Evidence system are on the Supports tab.</p>
+       </section>
+       <section className="cr-section" aria-labelledby="cr-dol-assignments">
+         <h2 id="cr-dol-assignments">Where DOL sits well below the same lesson&apos;s instruction</h2>
+diff --git a/src/components/teacher/caseReview/CasePrintView.jsx b/src/components/teacher/caseReview/CasePrintView.jsx
+index 041a9ede3..be21aeee5 100644
+--- a/src/components/teacher/caseReview/CasePrintView.jsx
++++ b/src/components/teacher/caseReview/CasePrintView.jsx
+@@ -2,7 +2,7 @@ import { absenceDatesText, extensionAmountText } from '../../../../functions/sha
+ import { extensionRowsFor } from '../../../platform/caseReview/completionAnalysis.js';
+ import { PRINT_SECTIONS, TEACHER_AUTHORED_LABEL, gradeItemLabel } from '../../../platform/caseReview/caseReviewExport.js';
+ import { CASE_PROVENANCE_LABEL } from '../../../platform/caseReview/caseProvenance.js';
+-import { day, pct, when } from './CaseReviewParts.jsx';
++import { day, dayRange, pct, when } from './CaseReviewParts.jsx';
+ 
+ /*
+  * PRINT CASE REVIEW — every section of PRINT_SECTIONS, each one expanded,
+@@ -51,7 +51,7 @@ export default function CasePrintView({ model, nextSteps = '' }) {
+         <h1>{CASE_PRINT_TITLE}</h1>
+         <h2>{title('overview')}</h2>
+         <p>
+-          <strong>{meta.studentName}</strong> (ID {meta.studentId}) · {meta.className || 'No class'} · {meta.gradingPeriodLabel} · {meta.fromDateKey} to {meta.toDateKey}
++          <strong>{meta.studentName}</strong> (ID {meta.studentId}) · {meta.className || 'No class'} · {meta.gradingPeriodLabel} · {dayRange(meta.fromDateKey, meta.toDateKey)}
+           {meta.assignmentFilter ? ` · ${meta.assignmentFilter.length} selected assignment${meta.assignmentFilter.length === 1 ? '' : 's'}` : ''}
+         </p>
+         <p>Generated {when(model.generatedAtMs)}{meta.generatedByEmail ? ` by ${meta.generatedByEmail}` : ''}. A factual summary of MathMaster records — not a compliance determination, not a diagnosis, and not the official gradebook.</p>
+diff --git a/src/components/teacher/caseReview/CaseReviewParts.jsx b/src/components/teacher/caseReview/CaseReviewParts.jsx
+index 321f91ff5..60746b6b6 100644
+--- a/src/components/teacher/caseReview/CaseReviewParts.jsx
++++ b/src/components/teacher/caseReview/CaseReviewParts.jsx
+@@ -14,6 +14,16 @@ export const when = (ms) => (Number.isFinite(ms)
+ export const day = (ms) => (Number.isFinite(ms)
+   ? new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: SCHOOL_TIME_ZONE })
+   : '—');
++/** The case's window, as a person writes it: "Nov 26 to Dec 16, 2026". The keys are calendar days ('2026-11-26'), not instants. */
++export const dayRange = (fromKey, toKey) => {
++  const words = (key, withYear) => {
++    const [year, month, date] = String(key || '').split('-').map(Number);
++    if (!year || !month || !date) return String(key || '—');
++    return new Date(Date.UTC(year, month - 1, date)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(withYear ? { year: 'numeric' } : {}), timeZone: 'UTC' });
++  };
++  if (fromKey === toKey) return words(toKey, true);
++  return `${words(fromKey, String(fromKey).slice(0, 4) !== String(toKey).slice(0, 4))} to ${words(toKey, true)}`;
++};
+ export const pct = (value) => (Number.isFinite(value) ? `${value}%` : '—');
+ 
+ const legendMeaning = (level) => CASE_PROVENANCE_LEGEND.find((entry) => entry.level === level)?.meaning || '';
+diff --git a/src/components/teacher/caseReview/CaseSignalsTab.jsx b/src/components/teacher/caseReview/CaseSignalsTab.jsx
+index 92503fc3b..c52684934 100644
+--- a/src/components/teacher/caseReview/CaseSignalsTab.jsx
++++ b/src/components/teacher/caseReview/CaseSignalsTab.jsx
+@@ -28,7 +28,7 @@ export default function CaseSignalsTab({ model, onOpenQuestion = null }) {
+   return (
+     <>
+       <section className="cr-section" aria-labelledby="cr-signals" data-case-work-patterns>
+-        <h2 id="cr-signals">Work-pattern signals ({section.total}) <span className="cr-note" data-not-conclusive="">· {section.notConclusive}</span></h2>
++        <h2 id="cr-signals">Work-pattern signals{section.total > 0 && <> ({section.total}) <span className="cr-note" data-not-conclusive="">· {section.notConclusive}</span></>}</h2>
+         <p className="cr-note">{section.note}</p>
+         {section.total ? (
+           <ul className="cr-lines" data-case-signal-lines>{section.lines.map((line) => <li key={line}>{line}</li>)}</ul>
+@@ -151,10 +151,18 @@ export default function CaseSignalsTab({ model, onOpenQuestion = null }) {
+         </>
+       )}
+ 
+-      <section className="cr-section" aria-labelledby="cr-signals-limits">
+-        <h2 id="cr-signals-limits">What these records cannot show</h2>
+-        <ul className="cr-lines">{section.limitations.map((line) => <li key={line}>{line}</li>)}</ul>
+-      </section>
++      {/* With no signal there is nothing to weigh, so the limits wait closed. */}
++      {section.total > 0 ? (
++        <section className="cr-section" aria-labelledby="cr-signals-limits">
++          <h2 id="cr-signals-limits">What these records cannot show</h2>
++          <ul className="cr-lines">{section.limitations.map((line) => <li key={line}>{line}</li>)}</ul>
++        </section>
++      ) : (
++        <details className="tw-disclosure">
++          <summary>What these records cannot show</summary>
++          <ul className="cr-lines">{section.limitations.map((line) => <li key={line}>{line}</li>)}</ul>
++        </details>
++      )}
+     </>
+   );
+ }
+diff --git a/src/components/teacher/caseReview/StudentCaseReviewView.jsx b/src/components/teacher/caseReview/StudentCaseReviewView.jsx
+index 09bec7efd..1a762cce0 100644
+--- a/src/components/teacher/caseReview/StudentCaseReviewView.jsx
++++ b/src/components/teacher/caseReview/StudentCaseReviewView.jsx
+@@ -28,7 +28,7 @@ import CaseGradebookTab from './CaseGradebookTab.jsx';
+ import CaseNarrativeTab from './CaseNarrativeTab.jsx';
+ import CaseAttentionTab from './CaseAttentionTab.jsx';
+ import CasePrintView, { CASE_PRINT_TITLE } from './CasePrintView.jsx';
+-import { day, when } from './CaseReviewParts.jsx';
++import { day, dayRange, when } from './CaseReviewParts.jsx';
+ import { keepTableCellsLabelled } from './tableCellLabels.js';
+ import { acceptStudentName, formatStudentName } from '../../../platform/studentName.js';
+ import '../teacherWorkspace.css';
+@@ -248,6 +248,15 @@ export default function StudentCaseReviewView({
+   // tabs in view when a tab is chosen, and shows a drilled-into question
+   // rather than the header above it).
+   const locationKey = `${location.tab}|${location.drill.assignmentId || ''}|${Number.isInteger(location.drill.storageIndex) ? location.drill.storageIndex : ''}`;
++  // On a phone the tabs are one sliding row (caseReview.css): the chosen one, and a part of its neighbour, in sight.
++  useLayoutEffect(() => {
++    const tab = document.getElementById(`cr-tab-${location.tab}`);
++    const row = tab?.parentElement;
++    if (!row || row.scrollWidth <= row.clientWidth) return;
++    const left = tab.offsetLeft - row.offsetLeft;
++    if (left < row.scrollLeft || left + tab.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollLeft = left - 40;
++  }, [location.tab, load.records]);
++
+   useLayoutEffect(() => {
+     const scroller = scrollerOf(bodyRef.current, shellRef.current);
+     if (!scroller) return;
+@@ -434,7 +443,7 @@ export default function StudentCaseReviewView({
+               <h1 id="case-review-title">Student Case Review — Academic Evidence</h1>
+               <div className="cr-header__meta">
+                 {resolvedStudentName} · ID {student.id} · {classRecord?.name || classRecord?.period || 'No class'}{course ? ` · ${course}` : ''}
+-                {model ? ` · ${model.meta.gradingPeriodLabel} · ${model.meta.fromDateKey} to ${model.meta.toDateKey}` : ''}
++                {model ? ` · ${model.meta.gradingPeriodLabel} · ${dayRange(model.meta.fromDateKey, model.meta.toDateKey)}` : ''}
+               </div>
+               {model && <div className="cr-header__meta">Built {when(model.generatedAtMs)} · a factual summary of MathMaster records — not a compliance determination and not a diagnosis.</div>}
+             </div>
+diff --git a/src/components/teacher/caseReview/caseReview.css b/src/components/teacher/caseReview/caseReview.css
+index 5174f209b..71a9cf1d7 100644
+--- a/src/components/teacher/caseReview/caseReview.css
++++ b/src/components/teacher/caseReview/caseReview.css
+@@ -25,7 +25,7 @@
+ .cr-assignment-picker { max-height: 180px; overflow: auto; display: grid; gap: 4px; padding: 6px 8px; border: 1px solid var(--mm-border); border-radius: 8px; background: var(--mm-surface-raised, var(--mm-surface)); }
+ .cr-assignment-picker label { display: flex; gap: 6px; align-items: center; font-size: calc(12.5 * var(--mm-px)); }
+ 
+-/* Every section stays in view: the tabs wrap rather than hide behind a scroll. */
++/* Every section stays in view: the tabs wrap rather than hide behind a scroll (on a phone upright they are one row, below). */
+ .cr-tabs { display: flex; flex-wrap: wrap; gap: 0 2px; padding: 0 12px; border-bottom: 1px solid var(--mm-divider, var(--mm-border)); }
+ .cr-tab {
+   flex: 0 0 auto; padding: 8px 10px; border: 0; border-bottom: 3px solid transparent; background: transparent;
+@@ -58,7 +58,7 @@
+ .cr-table { width: 100%; border-collapse: collapse; font-size: calc(12.5 * var(--mm-px)); }
+ .cr-table th, .cr-table td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--mm-divider, var(--mm-border)); }
+ .cr-table th { font-size: calc(10.5 * var(--mm-px)); font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mm-text-muted); white-space: nowrap; }
+-.cr-table td.cr-num { text-align: right; white-space: nowrap; }
++.cr-table td.cr-num, .cr-table th.cr-num { text-align: right; white-space: nowrap; }
+ /* Thirteen columns: the three date headings may take two lines, so that the last column is not cut on a laptop. */
+ .cr-table[data-case-grades] th:nth-child(n + 4):nth-child(-n + 6) { white-space: normal; }
+ .cr-table td:first-child { min-width: 140px; }
+@@ -153,6 +153,10 @@
+ @media (max-width: 600px) {
+   .cr-header h1 { font-size: calc(18 * var(--mm-px)); }
+ 
++  /* Fourteen wrapped tabs took five rows, half the screen, above every tab's evidence. One row that slides, as
++     Administration's tabs do; StudentCaseReviewView brings the chosen one into sight. */
++  .cr-tabs { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
++
+   .cr-controls .cr-field { flex: 1 1 140px; }
+   .cr-controls .tw-select, .cr-controls .tw-input { width: 100%; box-sizing: border-box; }
+   .cr-controls [data-case-assignment-filter], .cr-controls [data-case-build] { flex: 1 1 100%; }
+diff --git a/src/components/teacher/caseReview/tableCellLabels.js b/src/components/teacher/caseReview/tableCellLabels.js
+index b115dc178..df2e459fe 100644
+--- a/src/components/teacher/caseReview/tableCellLabels.js
++++ b/src/components/teacher/caseReview/tableCellLabels.js
+@@ -21,6 +21,16 @@ const headerLabels = (table) => {
+   return labels;
+ };
+ 
++/** A heading over a column of numbers (`cr-num`, set to the right) stands to the right too, over its numbers. */
++const alignNumberHeadings = (table) => {
++  const heads = [...table.tHead.rows[0].cells];
++  const rows = [...(table.tBodies || [])].flatMap((body) => [...body.rows]).filter((row) => row.cells.length === heads.length);
++  if (!rows.length) return;
++  heads.forEach((head, index) => {
++    head.classList?.toggle('cr-num', rows.every((row) => row.cells[index].classList?.contains('cr-num')));
++  });
++};
++
+ /** Label every body cell under `root` with its column's header. Idempotent; returns how many cells changed. */
+ export const labelTableCells = (root) => {
+   if (!root?.querySelectorAll) return 0;
+@@ -41,6 +51,7 @@ export const labelTableCells = (root) => {
+         });
+       });
+     });
++    alignNumberHeadings(table);
+   });
+   return changed;
+ };
+diff --git a/src/platform/caseReview/completionAnalysis.js b/src/platform/caseReview/completionAnalysis.js
+index 1e0ded87c..c511b2028 100644
+--- a/src/platform/caseReview/completionAnalysis.js
++++ b/src/platform/caseReview/completionAnalysis.js
+@@ -264,7 +264,8 @@ export const analyzeAssignmentCompletion = ({
+     time: {
+       activeMinutes: finite(engagement.activeMinutes),
+       activeSource: engagement.source || 'none',
+-      activeProvenance: fromSupportProvenance(engagement.provenance),
++      // Minutes the student's browser counted are the legacy kind on every tab, as the Summary says of the same minutes.
++      activeProvenance: engagement.source === 'legacy-browser' ? CASE_PROVENANCE.LEGACY : fromSupportProvenance(engagement.provenance),
+       activeNote: engagement.note || '',
+       elapsedMinutes: engagement.source === 'ledger' ? finite(engagement.elapsedMinutes) : null,
+       windowDays: releaseAtMs !== null && finalAtMs !== null && finalAtMs > releaseAtMs ? Math.round(((finalAtMs - releaseAtMs) / DAY_MS) * 10) / 10 : null,
+diff --git a/src/platform/caseReview/skillAnalysis.js b/src/platform/caseReview/skillAnalysis.js
+index 738e29742..c64ba99da 100644
+--- a/src/platform/caseReview/skillAnalysis.js
++++ b/src/platform/caseReview/skillAnalysis.js
+@@ -41,7 +41,7 @@ export const TREND_MIN_QUESTIONS = 4;
+ const list = (value) => (Array.isArray(value) ? value : []);
+ const clean = (value) => String(value ?? '').trim();
+ const percent = (part, whole) => (whole > 0 ? Math.round((part / whole) * 100) : null);
+-const DAY_MS = 86400000;
++const TREND_MIN_SPAN_MS = 7 * 86400000;
+ 
+ const UNSCORED = new Set([QUESTION_OUTCOME.NOT_ATTEMPTED, QUESTION_OUTCOME.SKIPPED]);
+ const NOT_CORRECT_AT_END = new Set([QUESTION_OUTCOME.EXHAUSTED, QUESTION_OUTCOME.LEFT_WITH_ATTEMPTS]);
+@@ -81,9 +81,10 @@ const trendOf = (rows) => {
+   const dated = list(rows)
+     .filter((row) => !UNSCORED.has(row.outcome) && Number.isFinite(row.lastAttemptAtMs))
+     .sort((a, b) => a.lastAttemptAtMs - b.lastAttemptAtMs);
+-  const days = new Set(dated.map((row) => Math.floor(row.lastAttemptAtMs / DAY_MS)));
+-  if (dated.length < TREND_MIN_QUESTIONS || days.size < 2) {
+-    return { determinable: false, note: `A trend needs at least ${TREND_MIN_QUESTIONS} dated questions on two or more days.` };
++  // The Summary's trends need two weeks; two days of one lesson are not a trend here either.
++  const spanMs = dated.length ? dated[dated.length - 1].lastAttemptAtMs - dated[0].lastAttemptAtMs : 0;
++  if (dated.length < TREND_MIN_QUESTIONS || spanMs < TREND_MIN_SPAN_MS) {
++    return { determinable: false, note: `A trend needs at least ${TREND_MIN_QUESTIONS} dated questions, the first and last at least a week apart.` };
+   }
+   const half = Math.ceil(dated.length / 2);
+   const earlier = accuracyOf(dated.slice(0, half));
+diff --git a/tests/platform/caseReviewReadsClear.test.mjs b/tests/platform/caseReviewReadsClear.test.mjs
+new file mode 100644
+index 000000000..dcbef270e
+--- /dev/null
++++ b/tests/platform/caseReviewReadsClear.test.mjs
+@@ -0,0 +1,69 @@
++// CASE REVIEW READS CLEAR (docs/plans/switch-ledger/notes/case-review-reads-clear.md).
++// For .jsx, which node cannot import, the statement that does the work is read.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { analyzeSkills } from '../../src/platform/caseReview/skillAnalysis.js';
++import { analyzeAssignmentCompletion } from '../../src/platform/caseReview/completionAnalysis.js';
++import { CASE_PROVENANCE } from '../../src/platform/caseReview/caseProvenance.js';
++import { PROVENANCE } from '../../functions/shared/supportEvidenceModel.mjs';
++import { labelTableCells } from '../../src/components/teacher/caseReview/tableCellLabels.js';
++
++const source = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++const DAY = 86400000;
++const START = Date.UTC(2026, 11, 7, 16);
++
++const skillRows = (days) => days.map((day, index) => ({
++  assignmentId: 'a', storageIndex: index, section: 'classwork', condition: 'standard', standards: { primary: ['A2.7D'] },
++  outcome: 'correct-first-attempt', finalResult: 'correct', finalCredit: 100, firstAttemptCorrect: true, lastAttemptAtMs: START + day * DAY,
++}));
++const trend = (days) => analyzeSkills({ questions: skillRows(days) }).skills.find((entry) => entry.code === 'A2.7D').trend;
++
++
++test('Case review, Skills: two days of one lesson are not a trend; the same questions a week apart are', () => {
++  assert.equal(trend([0, 0, 1, 1]).determinable, false);
++  assert.match(trend([0, 0, 1, 1]).note, /at least a week apart/);
++  assert.equal(trend([0, 0, 6.9, 6.9]).determinable, false);
++  assert.equal(trend([0, 0, 7, 7]).determinable, true);
++});
++
++test('Case review, Completion: minutes the browser counted are the legacy kind, as on Summary; the server\'s are a direct record', () => {
++  const level = (engagement) => analyzeAssignmentCompletion({ row: { engagement }, now: START }).time.activeProvenance;
++  assert.equal(level({ source: 'legacy-browser', activeMinutes: 46, provenance: PROVENANCE.RECORDED }), CASE_PROVENANCE.LEGACY);
++  assert.equal(level({ source: 'ledger', activeMinutes: 46, provenance: PROVENANCE.RECORDED }), CASE_PROVENANCE.DIRECT);
++});
++
++test('Case review tables: the heading over a column of numbers stands to the right with them, and no other heading does', () => {
++  const cell = (text, ...names) => {
++    const classes = new Set(names); const attributes = {};
++    return { textContent: text, colSpan: 1, getAttribute: (key) => attributes[key] ?? null, setAttribute: (key, value) => { attributes[key] = value; },
++      classList: { contains: (name) => classes.has(name), toggle: (name, on) => { if (on) classes.add(name); else classes.delete(name); } } };
++  };
++  const heads = [cell('Section'), cell('Answered'), cell('Mixed')];
++  const rows = [{ cells: [cell('DOL'), cell('2', 'cr-num'), cell('3', 'cr-num')] }, { cells: [cell('Practice'), cell('9', 'cr-num'), cell('none')] }];
++  labelTableCells({ querySelectorAll: () => [{ tHead: { rows: [{ cells: heads }] }, tBodies: [{ rows }] }] });
++  assert.deepEqual(heads.map((head) => head.classList.contains('cr-num')), [false, true, false]);
++  assert.match(source('src/components/teacher/caseReview/caseReview.css'), /\.cr-table th\.cr-num \{ text-align: right;/);
++});
++
++test('Case review says its dates in words, on the screen and on paper, and names its own tabs', () => {
++  ['StudentCaseReviewView.jsx', 'CasePrintView.jsx'].forEach((file) => {
++    const text = source(`src/components/teacher/caseReview/${file}`);
++    assert.match(text, /dayRange\((model\.)?meta\.fromDateKey, (model\.)?meta\.toDateKey\)/, file);
++    assert.doesNotMatch(text, /fromDateKey\}+ to /, file);
++  });
++  const parts = source('src/components/teacher/caseReview/CaseReviewParts.jsx');
++  const dayRange = new Function(`${parts.slice(parts.indexOf('export const dayRange'), parts.indexOf('export const pct')).replace('export ', '')} return dayRange;`)();
++  assert.equal(dayRange('2026-11-26', '2026-12-16'), 'Nov 26 to Dec 16, 2026');
++  assert.equal(dayRange('2026-12-01', '2027-01-08'), 'Dec 1, 2026 to Jan 8, 2027');
++  assert.equal(dayRange('2026-12-16', '2026-12-16'), 'Dec 16, 2026');
++  const labels = [...source('src/components/teacher/caseReview/StudentCaseReviewView.jsx').matchAll(/\{ key: '\w+', label: '([^']+)' \}/g)].map(([, label]) => label);
++  const named = /are on the ([\w ]+) tab\./.exec(source('src/components/teacher/caseReview/CaseDolTab.jsx'))[1];
++  assert.ok(labels.includes(named), `"${named}" is not a tab`);
++});
++
++test('Case review on a phone: its fourteen tabs are one row that slides, and the chosen one is brought into sight', () => {
++  const css = source('src/components/teacher/caseReview/caseReview.css');
++  assert.match(css.slice(css.lastIndexOf('@media (max-width: 600px) {')), /\.cr-tabs \{ flex-wrap: nowrap; overflow-x: auto;/);
++  assert.match(source('src/components/teacher/caseReview/StudentCaseReviewView.jsx'), /row\.scrollLeft = left - 40;\n\s*\}, \[location\.tab, load\.records\]\);/);
++});
