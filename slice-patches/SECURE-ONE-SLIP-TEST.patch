@@ -1,0 +1,14 @@
+diff --git a/tests/browser/newStudentViewSecureTest.mjs b/tests/browser/newStudentViewSecureTest.mjs
+index 59d357840..0c5fc3a2b 100644
+--- a/tests/browser/newStudentViewSecureTest.mjs
++++ b/tests/browser/newStudentViewSecureTest.mjs
+@@ -174,7 +174,8 @@ const play = async ({ view, width, kind }) => {
+   await exam(page, 'proctorExamAction', { examSessionId: id, action: 'unlock' });
+   await waitFor(page, async () => !(await page.locator('[data-secure-exam-surface][inert]').count()));
+   const lockAt = await events();
+-  for (let count = lockAt; count < 3; count += 1) { await page.evaluate(() => window.dispatchEvent(new Event('blur'))); await page.waitForTimeout(300); }
++  // Each a slip of its own: leaving events within 750 ms of one another are one slip (examIntegrityLogger.js).
++  for (let count = lockAt; count < 3; count += 1) { await page.evaluate(() => window.dispatchEvent(new Event('blur'))); await page.waitForTimeout(900); }
+   seen.integrityPaused = await waitFor(page, async () => await page.locator('[data-secure-exam-surface][inert]').count() > 0);
+   await look('paused by integrity events');
+   await exam(page, 'proctorExamAction', { examSessionId: id, action: 'unlock' });

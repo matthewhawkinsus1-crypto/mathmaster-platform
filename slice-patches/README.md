@@ -190,3 +190,23 @@ Base: the firm base `0ebb7031917e`, then the places lane's files 21 to 45 at its
   exactly. No full suite (the lead). No test name removed.
 - Audit eight, raised only, there before 46: Enter held down on Calculator can go on into the Scratchpad.
 - The join with the accessibility groups clashes in `newStudentViewBarText.mjs` and two ledger records: whichever lands second is cut again.
+
+## READY WHEN AUDITED: one slip in a secure Test, on main `ec2d0ec5700a` (25 December)
+
+In this order, all in #978:
+
+| Step | sha256 | Tree after it | Yes, audit |
+| --- | --- | --- | --- |
+| #978 (`0bbef6a25`) merged with main, no clash | - | `1f8016102b5eeee49d6bc784d51fbc55bb9ac282` | Q403; audit eight TAKE |
+| `SECURE-ONE-SLIP-TEST.patch`, one browser test's timing | `f86399c5007008ddac73cc59ad3a40e00b07552c620c41d3ff35e982def524a3` | `802b647c421d627ad5d42fc87b4c8794e3cab2ff` | tests only (Q288); at audit eight |
+| `SECURE-ONE-SLIP-2.patch` | `0fedc7699972744c2bd3d06e13db0bf11c9d14cf5ef75d2c844450c8918080b2` | `e7bb9f158f44ce0f6c543e1bf03b7df93d06d299` | Q447; audit eight TAKE |
+
+- #978's CI was red in `newStudentViewSecureTest.mjs`, and this lane had not run that script on it: the check sends "window lost focus" 300 ms apart and expects
+  the pause at three. Under Q403 those are one slip. They are now 900 ms apart; three slips and the pause are still required.
+- That script: 192 of 192, four times on the end tree; three times on main as it was. The new timing on main's own logger failed once of one, in two lines before
+  the changed step (one integrity event more in one view); not seen again, and not looked into.
+- On the same patches over main bbd2fce5a (main has since gained only #1006): CI's `polish-screens`, 54 of 54 scripts; `secureExamNavigation` 691,
+  `secureResults` 390, `secureAccessParity` 26, `secureExamToolFocus` 79, `secureTestSavesWhatIsShown` and `secureTimeWarningAddedTime`, all pass; 227 related tests.
+- On ec2d0ec5700a: ledger from main in one step 0, lint 0. No test name removed. No full suite.
+
+On main already: #961 with `CORRECTIONS-STEP-CHECK`. In #1005: `TOOLS-CLEAR-OF-FRACTION`.
