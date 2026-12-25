@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-25, 23:56 UTC: THE FOURTH SET: the whole unit suite is through
+
+- **Whole platform suite on `1b5c06bf98b3`: 24,836 tests, 24,833 pass, 2 skipped, 1 red.** The red is `testsAffected.test.mjs`, "over past pull requests": it reads the history of 80 past merges, and this container's clone is shortened ("a real sample was checked (0)"). Seen red the same way on the bare base `3ddc815015ae` earlier today. With a full history, or with none of it, as in CI, it runs or is skipped.
+- **`tests/tools`: 2,201 of 2,201.**
+- **Browser jobs, all on `442ccc9a7ae1`** (the lead, 23:43 UTC), start now, in this order: `polish-screens`; `browser-teacher-a11y-sweep` 1 to 3 and `pass3-live-challenge-shell`; 17 more; then the two suites that open a browser under the real rules.
+- **The lead, 23:43 UTC, in short:** audit one has 21 of 39 emulator groups green and has checked commit 59's digest itself. Before the next claim, every lane reads the survey of the walk page's rows that say NOBODY (`answer-checker-survey-walk-rows.md` on `claude/lane-answer-checker-survey`).
+
 ## 2026-12-25, 23:38 UTC: THE FOURTH SET on #1015's newest head; the runs so far
 
 - **#1015's head is `07714767a9ef`** (tree `8ef84cfa0259`): `1d0c8fcc1c88` and two browser test files. **The 82 files apply there unchanged: end tree `442ccc9a7ae16339287f13b2d4e6866b5c5bc235`, ledger 0 in one step.** One of the two files, `teacherScreensA11ySweep.mjs`, is also changed by commit 58; the changes are in different places, and I read them together.
