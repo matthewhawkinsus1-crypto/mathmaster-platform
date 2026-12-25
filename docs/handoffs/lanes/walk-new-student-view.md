@@ -5,7 +5,7 @@ Lane of the lanes lead. Branch `claude/lane-walk-new-student-view`. Audit: the s
 ## Now (25 December 2026, 22:41 UTC): on the THIRD JOINED SET. NOT READY YET
 
 - **Base:** `07714767a9efbe4c4228b389490c7c531bb4f1bf`, tree `8ef84cfa0259`, the head of pull request #1015 since 23:38 UTC. It is `1d0c8fcc1c88`, on which these were cut, and two commits of browser tests; no line of the app. **Every patch applies there byte for byte.**
-- **The seven together:** tree `2280bfe855508ed02cce39c804d6334168820762` (on `1d0c8fcc1c88`: `f0050c0fb498`). **With 10 to 13:** tree `9812b07fbfe8`. They apply in any order, but for one: patch 9 needs patch 6 first. Server functions touched: none.
+- **The seven together:** tree `2280bfe855508ed02cce39c804d6334168820762` (on `1d0c8fcc1c88`: `f0050c0fb498`). **With 10 to 15:** tree `4a57016a7746`. They apply in any order, but for one: patch 9 needs patch 6 first. Server functions touched: none.
 - **Folder:** `slice-patches/student-walk/`.
 
 | Patch | Full sha256 | Tree, alone | Owner |
@@ -33,7 +33,7 @@ The other five, and 10, 11 and 12, apply here byte for byte.
 
 **Two platform tests were red on `92c7fee40ce2` alone, and pass on its head,** with no patch of this lane: `answerKeyAnswersEveryQuestion.test.mjs` (asks for 3,458 questions, there are 3,328) and `choiceBoxKeysAreOptions.test.mjs` (pins 85 and 99 choice boxes, there are 88 and 104). Told to the lanes lead.
 
-## Five more. Each waits for the owner's yes
+## Six more. Each waits for the owner's yes
 
 | Patch | Full sha256 | Tree, alone | Owner's question |
 | --- | --- | --- | --- |
@@ -41,9 +41,14 @@ The other five, and 10, 11 and 12, apply here byte for byte.
 | `11-ENDPOINT-EXAMPLE-FITS` | `1359e0b5453a46521d9cbb2f374d8fe08cdbeb568878a93b8d32d2fdfcc7ca4c` | `70afa037aef3` | N45, asked |
 | `12-KEYPAD-LABELS-WHOLE` | `35532248eafe614384f6b7f5295b1d8902f8bd1fb2aaefea92abb3be3eb872ce` | `c44cbf9ae72a` | N46, asked |
 | `13-ALONE-IN-A-ROUND-ON-5` | `ce36b42b0e65e305f79a6c317f81096afb881eedda896051dd50ef1e7fd906be` | `2493c4edc382`, on 5 | N66, asked |
-| `14-TEST-CALCULATOR-OFF-THE-CARD` | `b6df64592b0aea912ecf8e517ef2e71c8f51fd7cb9e3c65c25bdad476a089cab` | `f89f8959fd52` | question 9 below |
+| `14-TEST-CALCULATOR-OFF-THE-CARD` | `b6df64592b0aea912ecf8e517ef2e71c8f51fd7cb9e3c65c25bdad476a089cab` | `f89f8959fd52` | N76, asked |
+| `15-TEST-ONE-WAY-TO-REVIEW` | `7ebaebce8f69c4339c5e41471ddf444678ed801fab150f6f931cfc83b43beebe` | `d9d1a0654e87` | question 10 below |
 
-**Patch 14** is the polish walk's row 735: in a Test the Calculator button touched the question's card, and now stands 14 pixels clear. Cut on `07714767a9ef`, ledger exit 0, its own test red without it. Not yet opened in a browser, first load not yet measured, not audited. With all the others: tree `7fe07be4bec3`.
+**Patch 14** is the polish walk's row 735: in a Test the Calculator button touched the question's card, and now stands 14 pixels clear. Cut on `07714767a9ef`, ledger exit 0, its own test red without it. Not yet opened in a browser, first load not yet measured, not audited. **After the secure Test lane's `TEST-SCRATCHPAD-KEEPS-DRAWING`** (`2d6b9f928f42`; only a ledger row collides): `14-TEST-CALCULATOR-OFF-THE-CARD-AFTER-SCRATCHPAD`, `8df0f0ce6d7011c7746130aa99461fafcbe01de47ac6e361852754435c09842f`, tree `93e8b18ea46c` with it.
+
+**Patch 15** is row 184: a Test's last question had two buttons to the same review. Cut on `07714767a9ef`, ledger exit 0, its own test red without it, main's 144 platform tests of the Test screens pass unedited. **It changes one expectation of main's,** `tests/browser/secureExamNavigation.mjs` line 520, named in its note with old and new. Not yet run in a browser, not audited. With `TEST-SCRATCHPAD-KEEPS-DRAWING` only ledger rows collide.
+
+**All thirteen together:** tree `4a57016a7746`. The CI jobs that open the changed screens are queued on it.
 
 **Patch 13** goes on patch 5 (the same function). The third set's new words read "You placed 1st of the 1 who answered" to a player who alone answered. With it: "You were the only one to answer." Pull request #986 does not touch the sentence, nor does any lane's patch. Ledger exit 0; Live Challenge screen tests and `switchLedger.test.mjs`, 152 of 152. **Opened in the sealed rig, proved first,** all eleven patches on this base, at 1366x768 and 390x844, in a Grand Prix game: alone, "You were the only one to answer."; with two players, "You tied for 1st of the 2 who answered", unchanged. [Picture](walk-new-student-view/16-alone-in-a-round.jpg). In that game a wrong answer is given a place too, so this was seen after a wrong answer; a right answer in the usual scoring is held by the card's own test, not seen in the browser. Not audited. All eleven: tree `41985af3ac7f`.
 
@@ -103,6 +108,7 @@ Nearby platform tests on the base before this one: patch 10, 2,986 of 2,986; pat
 7. **On an answer box's keypad, "f⁻¹(x)" is cut for every student, and "logₐ" and "move out →" for a student with larger text.** May the long labels have slightly smaller letters, so that every key shows its whole label? No key moves, and the keypad stays as tall. Recommended: yes. (Patch 12)
 8. **In a Live Challenge, a player who alone answered a round reads "You placed 1st of the 1 who answered".** May it say "You were the only one to answer."? Points and standings stay. Recommended: yes. (Patch 13)
 9. **In a Test, the Calculator button touches the bottom edge of the question's card.** May there be a small space between them? Recommended: yes. (Patch 14)
+10. **On a Test's last question, "Review answers →" and "Review and submit" open the same page.** May there be one button, "Review and submit"? Recommended: yes. (Patch 15)
 
 ## How it was walked
 
@@ -144,6 +150,6 @@ Nearby platform tests on the base before this one: patch 10, 2,986 of 2,986; pat
 | The same panel, under it | "Grade so far: 0%" before anything is answered, and "This question counts 1.5 times a standard-weight question" over a page of notes | no | student | `assignmentWorkspaceView.jsx:768` | same |
 | A question that graphs an interval, phone | The box's example is cut: "Exact endpoint, e.g. -13", where it says "-13/8". [Picture](walk-new-student-view/14-endpoint-example.jpg). **Fixed, patch 11** | yes | student | `IntervalNumberLine.jsx:670` | Unit 4 Test, question 2 |
 | A Test, any typed or multiple-choice question | The Calculator button touches the bottom edge of the question's card. Row 735. **Fixed, patch 14** | no | student | `RichQuestionRuntime.jsx:529` | Unit 4 Test |
-| A Test, the last question | "Review answers →" and "Review and submit" stand together. Row 184. **Waits:** the lines are those of `RETRY-A-FAILED-TEST-SAVE`, set F | no | student | | Unit 4 Test |
+| A Test, the last question | "Review answers →" and "Review and submit" stand together. Row 184. **Fixed, patch 15** | no | student | | Unit 4 Test |
 | Any answer box with the full keypad (a Live Challenge round, Algebra II) | "f⁻¹(x)" is cut for every student; "logₐ" and "move out →" too with larger text on. [Picture](walk-new-student-view/15-keypad-labels.jpg). **Fixed, patch 12** | yes | student | `MathInput.jsx:1088` | Kai Price |
 | Question tools, More | It opens to one button, "Start question over", laid over the other tools | no | student | | Classwork 3 |
