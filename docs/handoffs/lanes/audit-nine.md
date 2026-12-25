@@ -30,6 +30,18 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## My Math Path says when it could not check which practice is ready, PRACTICE-NOT-CHECKED `6f2b3abb8fef`: TAKE
+
+From polish fixes, on #1003's head `4aef67535806`; tree after it `39766ec746af`. On main `6542e086487e` with #1003 merged and that lane's five others: `6e00f116080a`. I did not audit #1003 itself.
+
+**What a student sees, only when the check fails:** "We could not check which practice is ready. Open this page again." Before, it said the practice was being prepared. Nothing can be started until the check works, as before.
+
+**It must land after #1003 has merged.** From main without #1003 the switch ledger over the whole set exits 1, because both change one line; with #1003 merged it exits 0.
+
+**For the owner:** a skill's short label on the map says "Not checked" in place of "Coming soon" when the check failed. I recommend yes.
+
+**Ran, on the tree of all six:** lint, build, first load, 0; 3,228 related unit tests; the lane's journey twice; six faults of mine, all caught; leaving the page and coming back does check again. **Not run:** the full suite and polish-screens, which are the lane's to end.
+
 ## A change that waits for the internet says so, NOT-SENT-YET `25f47045f8a0`: code TAKE
 
 From polish fixes, on main `6542e086487e` with that lane's four below; tree after it `2b73d4b0d292`. The lane says the owner approved the words (Q531); the merge waits for the owner's yes.
