@@ -1,0 +1,122 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-keypad-labels-whole.md b/docs/plans/switch-ledger/notes/walk-keypad-labels-whole.md
+new file mode 100644
+index 000000000..2386237b9
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-keypad-labels-whole.md
+@@ -0,0 +1,18 @@
++# Every key of an answer box's keypad shows its whole label (lane: walk of the new student view, patch 12)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** the math keys under an answer box, in an assignment, a Test and a Live Challenge.
++
++| | Today | Proposed |
++| --- | --- | --- |
++| Every student | "f⁻¹(x)" loses its end; on a 360-pixel phone the small letter of "logₐ" too | whole, in slightly smaller letters |
++| A student with larger text | "logₐ" and "move out →" are cut too | whole; "move out →" in letters a little smaller than the other keys', and still larger than without larger text |
++
++**How:** a key has no space of its own beside its label (the browser's default was 6 pixels a side), and the two long labels are sized to fit their keys.
++
++**What does not change:** which keys show, their order, what they type, where each one stands, their size, and the keypad's height, at both text sizes.
++
++**Measured** in a Live Challenge round at 1366, 390, 360 and 320 pixels wide, with and without larger text: one to four keys cut before, none after, and the keypad exactly as tall in all eight.
++
++Held by `tests/platform/keypadLabelsWhole.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/MathInput.jsx.json b/docs/plans/switch-ledger/src/MathInput.jsx.json
+index d634d565a..8d9074d31 100644
+--- a/docs/plans/switch-ledger/src/MathInput.jsx.json
++++ b/docs/plans/switch-ledger/src/MathInput.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"103a1e6f34e6ced2","at":"+1083","box":"a","what":"NEEDS THE OWNER'S YES: every key of the keypad shows its whole label (notes/walk-keypad-labels-whole.md)"},
+ {"key":"875fc77c0bfb6edf","at":"+1100","box":"a","what":"NEEDS THE OWNER'S YES: on a phone the keypad's digits are a number pad (notes/student-screens-phone-digit-pad.md)"},
+ {"key":"96a4e8006cb9a553","at":"+878","box":"a","what":"THE OWNER'S YES IS Q476. F39: the answer box's edge is a name high contrast can change"},
+ {"key":"af2779162b6c5b2b","at":"+7","box":"a","what":"NEEDS THE OWNER'S YES: on a phone the keypad's digits are a number pad (notes/student-screens-phone-digit-pad.md)"},
+@@ -7,5 +8,6 @@
+ {"key":"d33951c0c57e1246","at":"+30","box":"a","what":"Waits for the owner: a box with the number keypad keeps the words typed in it (row 335)."},
+ {"key":"daf42f4f76399955","at":"+243","box":"a","what":"NEEDS THE OWNER'S YES: on a phone the keypad's digits are a number pad (notes/student-screens-phone-digit-pad.md)"},
+ {"key":"e84a771ad5cf9575","at":"+333,2","box":"a","what":"NEEDS THE OWNER'S YES: on a phone the keypad's digits are a number pad (notes/student-screens-phone-digit-pad.md)"},
++{"key":"f40e0a6514810f62","at":"+1088","box":"a","what":"NEEDS THE OWNER'S YES: every key of the keypad shows its whole label (notes/walk-keypad-labels-whole.md)"},
+ {"key":"fafb936cfcef66fc","at":"+534,2","box":"a","what":"Waits for the owner: a box with the number keypad keeps the words typed in it (row 335)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
+index fc7de7a6b..1221a1cfe 100644
+--- a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
++++ b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"33ce9a0c2dffc005","at":"+1112,8","box":"a","what":"PROPOSED, needs the owner's yes: on a phone the Language tools sit 6 px below a task that has mathematics in it, not hard against its fraction (notes/tools-clear-of-a-fraction.md)"},
++{"key":"7c927857a0cc671e","at":"+269,7","box":"a","what":"NEEDS THE OWNER'S YES: every key of the keypad shows its whole label (notes/walk-keypad-labels-whole.md)"},
+ {"key":"8b3f544a8f512be2","at":"+505,8","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"d459e2e2e964d3af","at":"+931,4","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"}
+ ]
+diff --git a/src/MathInput.jsx b/src/MathInput.jsx
+index b992f633c..ce7a138bb 100644
+--- a/src/MathInput.jsx
++++ b/src/MathInput.jsx
+@@ -1084,11 +1084,12 @@ export default function MathInput({
+                 minWidth: 0,
+                 maxWidth: '100%',
+                 overflow: 'hidden',
++                padding: 0,
+                 border: '1px solid var(--mm-primary-border)',
+                 borderRadius: '7px',
+                 background: 'var(--mm-surface)',
+                 color: 'var(--mm-text-strong)',
+-                fontSize: 'calc(18 * var(--mm-px))',
++                fontSize: tool.label.length > 5 ? 'calc(14 * var(--mm-px))' : 'calc(18 * var(--mm-px))',
+                 fontWeight: 'bold',
+                 cursor: 'pointer',
+                 ...(isMobile && tool.action === 'deleteBackward' ? {
+diff --git a/src/components/student/MathToolMobileLayout.css b/src/components/student/MathToolMobileLayout.css
+index ef458c855..6b4ef4fd7 100644
+--- a/src/components/student/MathToolMobileLayout.css
++++ b/src/components/student/MathToolMobileLayout.css
+@@ -266,6 +266,13 @@
+   box-shadow: 0 8px 24px rgba(32, 33, 36, 0.14);
+ }
+ 
++/* "move out →" is two keys wide. With larger text on (layout/largerText.js) its
++   letters outgrew them: 13 of the larger units is still more than the 15 it has
++   without. The columns stay, so the keypad is no taller. */
++[data-mm-larger-text="true"] .mathmaster-math-input-tools > button[aria-label^="Move the cursor out"] {
++  font-size: calc(13 * var(--mm-px)) !important;
++}
++
+ @media (max-width: 768px) and (orientation: portrait) {
+   .mathmaster-question-container.mode-portrait {
+     display: flex;
+diff --git a/tests/platform/keypadLabelsWhole.test.mjs b/tests/platform/keypadLabelsWhole.test.mjs
+new file mode 100644
+index 000000000..043356b14
+--- /dev/null
++++ b/tests/platform/keypadLabelsWhole.test.mjs
+@@ -0,0 +1,28 @@
++// "f⁻¹(x)" was cut on the keypad; with larger text on, "logₐ" and
++// "move out →" too (walk of the new student view, patch 12). The labels are
++// made to fit their keys: the columns, and so the keypad's height, stay.
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { test } from 'node:test';
++
++const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++const source = read('src/MathInput.jsx');
++const css = read('src/components/student/MathToolMobileLayout.css');
++const from = source.indexOf('aria-label="Math tools"');
++const key = source.slice(source.indexOf('<button', from), source.indexOf('{tool.label}', from));
++
++test('a key keeps no space beside its label, and its height', () => {
++  assert.match(key, /\n +padding: 0,\n/);
++  assert.match(key, /\n +minHeight: '44px',\n/);
++});
++
++test('a long label has smaller letters, and still grows with the student\'s text size', () => {
++  assert.match(key, /fontSize: tool\.label\.length > 5 \? 'calc\(14 \* var\(--mm-px\)\)' : 'calc\(18 \* var\(--mm-px\)\)',/);
++  const larger = css.match(/\[data-mm-larger-text="true"\] \.mathmaster-math-input-tools > button\[aria-label\^="([^"]+)"\] \{\s*font-size: calc\(13 \* var\(--mm-px\)\) !important;/);
++  assert.ok(larger, '"move out →" fits its two keys with larger text on');
++  assert.match(source, new RegExp(`label: 'move out →',[\\s\\S]{0,200}ariaLabel: '${larger[1]}`), 'the rule finds the key by the name the key has');
++});
++
++test('the columns are not touched, so the keypad is no taller', () => {
++  assert.match(css, /\.mathmaster-question-container \.mathmaster-math-input-tools \{[^}]*grid-template-columns: repeat\(auto-fit, minmax\(44px, 1fr\)\) !important;/);
++});

@@ -5,7 +5,7 @@ Lane of the lanes lead. Branch `claude/lane-walk-new-student-view`. Audit: the s
 ## Now (25 December 2026, 20:05 UTC): cut again on the SECOND JOINED SET. NOT READY YET
 
 - **Base:** `92c7fee40ce24baabbc5dcf44386c213a37c425c`, tree `4332f4695177`, the head of `claude/pr-second-set-25-december`, by the lanes lead's order of 20:00.
-- **The seven together:** tree `fbe36d0a78279d549faa37cd0b7b8faf7cb4b498`. **With 10, 11 and 12:** tree `e46bd309c822`. They apply in any order, but for one: patch 9 needs patch 6 first. Server functions touched: none.
+- **The seven together:** tree `fbe36d0a78279d549faa37cd0b7b8faf7cb4b498`. **With 10, 11 and 12:** tree ``. They apply in any order, but for one: patch 9 needs patch 6 first. Server functions touched: none.
 - **Folder:** `slice-patches/student-walk/`.
 
 | Patch | Full sha256 | Tree, alone | Owner |
@@ -24,19 +24,21 @@ The owner's yes is to group 14, 16:23 UTC. **Where a patch does less than its li
 
 **Ran on this tree:** ledger exit 0 in one step, 8 files, 23 hunks; the patches' own tests, `switchLedger.test.mjs` and `promptLineBreaks.test.mjs`, 64 of 64. **Running or owed, so nothing is ready:** the platform tests that read a changed file; all 17 CI jobs, `pass3-live-challenge-shell` first and alone; the first load on this base; the audit's word on this base.
 
+**Two platform tests are red on this base alone,** with no patch of this lane: `answerKeyAnswersEveryQuestion.test.mjs` (asks for 3,458 questions, there are 3,328) and `choiceBoxKeysAreOptions.test.mjs` (pins 85 and 99 choice boxes, there are 88 and 104). Told to the lanes lead.
+
 ## Three more, from the second part of the walk. Each waits for the owner's yes
 
 | Patch | Full sha256 | Tree, alone | Owner's question |
 | --- | --- | --- | --- |
 | `10-EXIT-TICKET-NOT-ALL-1` | `ec9cc858a5540576a2ef8843fe5b965c4ba81f5ebc241af5dcfe25c0227523fe` | `94d571f3d515` | N44, asked |
 | `11-ENDPOINT-EXAMPLE-FITS` | `1359e0b5453a46521d9cbb2f374d8fe08cdbeb568878a93b8d32d2fdfcc7ca4c` | `201c9a2e2cba` | N45, asked |
-| `12-KEYPAD-LABELS-WHOLE` | `6aed2accd15f1a6ddc99e3c1ed73bf4863fd4c98891d6bfaed41a7f4bb9e31d8` | `690f064e027b` | N46, asked |
+| `12-KEYPAD-LABELS-WHOLE` | `35532248eafe614384f6b7f5295b1d8902f8bd1fb2aaefea92abb3be3eb872ce` | `3cf7c2badc6b` | N46, asked |
 
 **The student polish audit, 25 December, 19:40 UTC, on the base before this one: TAKE for 10 and 11 once the owner says yes.** It asked for one line in 11's note: the example is whole on phones 390 and 360 pixels wide, and about 11 pixels are still cut at 320. The line is in. On this base 10 is byte for byte the same; in 11 only the ledger records were joined.
 
-**Patch 12 is cut again.** The first cut (`3a795f7d8e92`, and `0a1fcdd020c5` for after row 261) turned two of main's tests red: `inverseFunctionEquationAnswer.test.mjs` and `pxFontSizeRatchet.test.mjs`. Do not take either. This cut leaves the pinned line alone and writes the text size the way the second test reads it; both pass unedited. Not audited yet.
+**Patch 12 is a new cut; use no earlier one** (`3a795f7d8e92`, `0a1fcdd020c5`, `6aed2accd15f`). The first turned two of main's tests red, `inverseFunctionEquationAnswer.test.mjs` and `pxFontSizeRatchet.test.mjs`; it also made the keypad a row taller with larger text, as the audit measured, so that the backspace was reached by scrolling. This cut touches no column: only the two long labels have smaller letters, and a key has no space beside its label. Both tests pass unedited. Measured in a Live Challenge round at 1366, 390, 360 and 320 pixels wide, with and without larger text: one to four keys cut before, none after, and the keypad exactly as tall in all eight. Keypad, text-size and ledger tests: 121 of 121. Not audited yet.
 
-**Patch 12 and the student screens lane's row 261** (waiting for the owner) change the same style block of `MathInput.jsx`. Only their ledger rows collide: whichever goes second keeps both sides' rows in key order.
+**After the student screens lane's row 261** (`8317c03542f3`, waiting for the owner; same style block, only ledger rows collide): use `12-KEYPAD-LABELS-WHOLE-ON-ROW-261`, sha256 `cdbe115b66a06f1496ce011f15df880177c634e2753404dd86ccafd945f9d857`, tree `66bb102870be` with row 261 on this base. The same lines of code and tests. Ledger exit 0. The two were not opened in a browser together.
 
 Nearby platform tests on the base before this one: patch 10, 2,986 of 2,986; patch 11, 3,087 of 3,087. First load by content with patch 10: sign-in 0, student Home and teacher Home 2 bytes fewer. Patch 11's file is not in the first load. **Patch 11 changes one expectation of main's:** `tests/platform/intervalNumberLineAdaptiveV6.test.mjs` asked for "Exact endpoint, e.g. -13/8" and asks for "Endpoint, e.g. -13/8". Main's own copy, run on the patch, is red at that one test and passes the other seven. Pictures, before and after: [10](walk-new-student-view/13-exit-ticket-one.jpg), [11](walk-new-student-view/14-endpoint-example.jpg), [12](walk-new-student-view/15-keypad-labels.jpg) (before above, after below, larger text on).
 
@@ -83,7 +85,7 @@ Nearby platform tests on the base before this one: patch 10, 2,986 of 2,986; pat
 
 5. **On a phone, the panel for an open exit ticket of one question says "Finish all 1 question before time runs out."** May it leave out the word "all"? Recommended: yes. (Patch 10)
 6. **On a phone, the number line's endpoint box shows its example cut to "Exact endpoint, e.g. -13".** May it read "Endpoint, e.g. -13/8", which fits? Recommended: yes. (Patch 11)
-7. **On an answer box's keypad, "f⁻¹(x)" is cut for every student, and "logₐ" and "move out →" for a student with larger text.** May the keys be laid out so that every label shows whole? No key, order or action changes. Recommended: yes. (Patch 12)
+7. **On an answer box's keypad, "f⁻¹(x)" is cut for every student, and "logₐ" and "move out →" for a student with larger text.** May the long labels have slightly smaller letters, so that every key shows its whole label? No key moves, and the keypad stays as tall. Recommended: yes. (Patch 12)
 
 ## How it was walked
 
@@ -126,5 +128,5 @@ Nearby platform tests on the base before this one: patch 10, 2,986 of 2,986; pat
 | A question that graphs an interval, phone | The box's example is cut: "Exact endpoint, e.g. -13", where it says "-13/8". [Picture](walk-new-student-view/14-endpoint-example.jpg). **Fixed, patch 11** | yes | student | `IntervalNumberLine.jsx:670` | Unit 4 Test, question 2 |
 | A Test, any typed or multiple-choice question | The Calculator button touches the bottom edge of the question's card | no | student | `CalculatorPanel.jsx:522` | Unit 4 Test |
 | A Test, the last question | "Review answers →" and "Review and submit" stand together | no | student | | Unit 4 Test |
-| Any answer box with the full keypad (a Live Challenge round, Algebra II) | "f⁻¹(x)" is cut for every student; "logₐ" and "move out →" too with larger text on. [Picture](walk-new-student-view/15-keypad-labels.jpg). **Fixed, patch 12** | yes | student | `MathInput.jsx:1059`, `MathToolMobileLayout.css:265` | Kai Price |
+| Any answer box with the full keypad (a Live Challenge round, Algebra II) | "f⁻¹(x)" is cut for every student; "logₐ" and "move out →" too with larger text on. [Picture](walk-new-student-view/15-keypad-labels.jpg). **Fixed, patch 12** | yes | student | `MathInput.jsx:1088` | Kai Price |
 | Question tools, More | It opens to one button, "Start question over", laid over the other tools | no | student | | Classwork 3 |
