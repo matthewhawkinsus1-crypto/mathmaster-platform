@@ -186,7 +186,7 @@ export const version = ({ prompt, fields, hints, feedback, misconceptions = [], 
  * its base (the platform merges a version over the base), and every version is
  * kept distinct.
  */
-export const family = ({ id, standard, secondary = [], label, dok = 2, band = 3, versions, limit = 96 }) => {
+export const family = ({ id, familyVersion = 1, standard, secondary = [], label, dok = 2, band = 3, versions, limit = 96 }) => {
   const seen = new Set();
   const distinct = versions.filter((entry) => {
     if (seen.has(entry.prompt)) return false;
@@ -201,7 +201,7 @@ export const family = ({ id, standard, secondary = [], label, dok = 2, band = 3,
   return {
     id,
     familyId: `mathmaster:a2h-polynomials-radicals-test:${id}`,
-    familyVersion: 1,
+    familyVersion,
     courseId: 'algebra2',
     active: true,
     validated: true,
