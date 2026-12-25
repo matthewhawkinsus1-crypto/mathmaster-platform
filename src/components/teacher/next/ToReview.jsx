@@ -17,6 +17,9 @@
  *   Questions           what students left outside class ("Ask my teacher"):
  *                       the same panel as Home, with the same rule (a count
  *                       only while a class is in session).
+ *   Not finishing       students who finished under half of the lessons
+ *                       already due (useUnfinishedDueWork.js). Not drawn when
+ *                       there is nobody to name and nothing was left unread.
  *   Productivity, notes the classic Student Support panel for one class,
  *                       folded: its own review and note tools, unchanged.
  *                       Opening it reads that class's session summaries
@@ -40,23 +43,26 @@ import { rosterStudentNameForStorage } from '../../../platform/teacher/teacherRo
 import { buildHomeDay, classInSession, gradingWaiting } from '../../../platform/teacher/nextView/homeModel.js';
 import { actionQueue, closeReviewRecord, completedActions, heldRecoveries, integrityQueue, markedOn } from '../../../platform/teacher/nextView/toReviewModel.js';
 import { districtSwitchOn, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
+import { dueWorkLine } from '../../../platform/teacher/nextView/unfinishedDueWork.js';
 import useClassSessionSummaries from './useClassSessionSummaries.js';
+import useUnfinishedDueWork from './useUnfinishedDueWork.js';
 import useWaitingRead from './useWaitingRead.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
 const COMPLETED_SHOWN = 25;
 
-export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [], actionItemsLoading = false, onOpenAction, onOpenTab }) {
+export default function ToReview({ homeProps, studentControls = null, onOpenStudentWork, actionItems = [], actionItemsLoading = false, onOpenAction, onOpenTab }) {
   const {
     allStudents = [], assignments = [], classes = [], classSchedule, nowValue = Date.now(), activeClassId = null,
-    studentSupportEvents = [], needsAttention = [], learningProfilesByStudentId = {},
+    studentSupportEvents = [], needsAttention = [], needsAttentionAcademicCoverage = false, learningProfilesByStudentId = {},
     teacherEmail = '', isRootAdmin = false, onOpenStudent, onRecordStudentSupportEvent,
   } = homeProps;
   const [reported, setQuestions] = useState(null);
   const [closing, setClosing] = useState('');
   const [toolsOpen, setToolsOpen] = useState(false);
   const [allCompleted, setAllCompleted] = useState(false);
+  const [allUnfinished, setAllUnfinished] = useState(false);
   const [recoveryClassId, setRecoveryClassId] = useState(activeClassId || '');
   const [recoveryAssignmentId, setRecoveryAssignmentId] = useState('');
 
@@ -107,6 +113,9 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
   const recoveryClasses = classes.filter((entry) => entry?.classId && entry.status !== 'archived' && (isRootAdmin || ownClassIds.has(entry.classId)));
   // Late answers: the class in the top bar, or every class of this teacher's own and, for the administrator, the students in none.
   const lateClassIds = classRecord ? [classRecord.classId] : recoveryClasses.filter((entry) => ownClassIds.has(entry.classId)).map((entry) => entry.classId).slice(0, 30);
+  const { rows: unfinished, unread: excusedUnread } = useUnfinishedDueWork({
+    ready: needsAttentionAcademicCoverage, students: allStudents, classes, classIds: lateClassIds, assignments, nowValue, studentControls,
+  });
   const recoveryClass = recoveryClasses.find((entry) => entry.classId === recoveryClassId) || null;
   const recoveryAssignments = recoveryClass
     ? assignments.filter((assignment) => assignmentIsForStudent(assignment, { classId: recoveryClass.classId }))
@@ -210,6 +219,29 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
         </section>
       )}
 
+      {(unfinished.length > 0 || excusedUnread) && (
+        <section aria-labelledby="tn-review-unfinished" className="tn-needs">
+          <h3 id="tn-review-unfinished" className="tn-needs__title">Not finishing enough work {unfinished.length > 0 && <span className="tw-muted">({unfinished.length}{excusedUnread ? '+' : ''})</span>}</h3>
+          {excusedUnread && <p role="status" className="tn-empty">Not checked: excused work could not be read.</p>}
+          {unfinished.length > 0 && <p className="tw-small tw-muted" style={{ margin: 0 }}>Counts only lessons already due.</p>}
+          {unfinished.length > 0 && <ul className="tn-needs__list">
+            {(allUnfinished ? unfinished : unfinished.slice(0, COMPLETED_SHOWN)).map((row) => (
+              <li key={row.studentId} className="tn-needs__row">
+                <span className="tn-needs__what">
+                  <button type="button" className="tw-link" onClick={() => onOpenStudent && onOpenStudent(row.studentId)}><strong>{nameOf(row.studentId)}</strong></button>
+                  <span> · {dueWorkLine(row)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>}
+          {unfinished.length > COMPLETED_SHOWN && (
+            <button type="button" className="tw-link" onClick={() => setAllUnfinished((value) => !value)}>
+              {allUnfinished ? 'Show fewer' : `Show all ${unfinished.length}`}
+            </button>
+          )}
+        </section>
+      )}
+
       {(actions.elsewhere.length > 0 || actions.bookkeeping > 0) && (
         <section aria-labelledby="tn-review-elsewhere" className="tn-needs">
           <h3 id="tn-review-elsewhere" className="tn-needs__title">Waiting in other places</h3>
@@ -243,6 +275,7 @@ export default function ToReview({ homeProps, onOpenStudentWork, actionItems = [
             needsAttention={needsAttention}
             supportEvents={studentSupportEvents}
             sessionSummaries={sessions.summaries}
+            sessionsRead={sessions.status === 'ready'}
             classId={classRecord.classId}
             classPeriod={classRecord.period || null}
             nowValue={nowValue}

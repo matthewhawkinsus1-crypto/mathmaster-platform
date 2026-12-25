@@ -15,6 +15,7 @@
  * the Assignments list take from ./teacherAuthoringKit.js (./authoringKitLoader
  * .js) instead of importing them, so they are not downloaded before Home.
  */
+import { weeklyPathLine } from '../../platform/teacher/needsAttention.js';
 import { Suspense, use, useEffect, useState } from 'react';
 // Shared with App so the sheets form their own chunk that links before App.css.
 import '../shell/leadingStyles.js';
@@ -275,6 +276,7 @@ export default function TeacherWorkspace({
   teacherActionItems,
   teacherActionOpenCount,
   teacherAnalyticsStudents,
+  teacherClassControls,
   teacherLearningProfiles,
   teacherMasteryProfilesByStudentId,
   teacherStudentDataMode,
@@ -720,6 +722,11 @@ export default function TeacherWorkspace({
       onSelectPeriod={handleGoToClassFromHome}
       needsAttention={needsAttentionQueue}
       needsAttentionCompletionCoverage={Boolean(activeClass.classId) && weeklyPathProgressLoadedFor === activeClass.classId}
+      needsAttentionWeeklyLine={weeklyPathLine({
+        hasClasses: classes.length > 0, classChosen: Boolean(activeClass.classId), now,
+        weekKey: weeklyPathWeekKey,
+        loaded: weeklyPathProgressLoadedFor === activeClass.classId, loading: weeklyPathProgressLoading,
+      })}
       needsAttentionAcademicCoverage={teacherStudentDataMode === 'full'}
       learningProfilesByStudentId={teacherLearningProfiles}
       activeClassId={activeClass.classId}
@@ -768,7 +775,7 @@ export default function TeacherWorkspace({
   // screen is drawn, and what each is given, is ./newViewScreens.jsx's, fetched with the switch.
   const nv = newView.on ? {
     view: newView.viewOf(teacherTab), teacherTab, home: classicHome?.props, handOff, selectTeacherTab: openTeacherTab, setActiveClass, activeClass,
-    classes, allStudents, assignments, user, now, studentsInActiveClass, gradingPeriodSettings, teacherStudentDataMode,
+    classes, allStudents, assignments, user, now, studentsInActiveClass, gradingPeriodSettings, teacherStudentDataMode, teacherClassControls,
     gradebookHasPracticePass, setProfileDrawerStudentId, openAssignmentHub, beginEditAssignmentSetup, teacherActionItems,
     actionGradeScope, openActionWorkflow, studentSupportEvents, parentContacts, setParentContactSourceAction, completeParentFollowUp,
     profileDrawerStudent, profileDrawerSupportEvents, setGradeExportScope, libraryNavigation, setLibraryNavigation,

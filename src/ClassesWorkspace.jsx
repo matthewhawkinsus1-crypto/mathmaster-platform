@@ -30,7 +30,8 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
   onLoadDeliveredRigor = null, rigorLoading = false, academicDataLoaded = true }) {
   const classOptions = classes.length
     ? classes.filter((entry) => entry?.status !== 'archived').map((entry) => ({ ...entry, key: entry.classId }))
-    : CLASS_PERIODS.map((period) => ({ key: period, classId: '', name: period, period }));
+    // No class records: only the periods students are in. An empty one is a class that does not exist.
+    : CLASS_PERIODS.filter((period) => allStudents.some((student) => student?.classPeriod === period)).map((period) => ({ key: period, classId: '', name: period, period }));
   const initialKey = initialClassId
     || classOptions.find((entry) => entry.period === initialPeriod)?.key
     || null;
@@ -58,6 +59,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
     return (
       <div style={{ textAlign: 'left' }}>
         <h2 style={{ marginTop: 0 }}>Classes</h2>
+        {classOptions.length === 0 && <p><strong>No classes yet.</strong> Rosters, pacing, grades and weekly goals all belong to a class. Only an administrator can create one.</p>}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 190px), 1fr))', gap: '14px' }}>
           {classOptions.map((classRecord) => {
             const period = classRecord.period;

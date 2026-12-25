@@ -22,8 +22,15 @@ export function createDolClassControls(
     // One release opens worked solutions in EVERY class this is assigned to:
     // name everyone who has not finished, by class, before it goes
     // (app/teacher/feedbackReleaseHold.js; coordinator QA M3). Only a teacher
-    // releases feedback, so all three come from the teacher kit.
-    const { describeFeedbackRelease, readReleaseControls, releaseHoldReport } = requireTeacherKit();
+    // releases feedback, so all three come from the teacher kit, two of them
+    // loaded on this press.
+    // Not loaded, nobody was named: nothing is released, and the teacher is told.
+    const { loadFeedbackRelease, readReleaseControls } = requireTeacherKit();
+    const hold = await loadFeedbackRelease().catch((error) => {
+      toastError('Could not release assessment feedback', error.message);
+    });
+    if (!hold) return;
+    const { describeFeedbackRelease, releaseHoldReport } = hold;
     // Every assigned class's extensions, not only the classes on screen.
     const privateRecords = await readReleaseControls({
       db, assignment, email: user?.email || '', isRootAdmin: user?.isRootAdmin === true,

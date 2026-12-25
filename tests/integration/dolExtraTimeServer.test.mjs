@@ -38,6 +38,7 @@ import {
 import { zonedDateKey } from '../../functions/shared/instructionalCalendar.mjs';
 import { withinOneSchoolDay } from './support/schoolDay.mjs';
 import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
+import { idIsOurs } from './support/ownDocuments.mjs';
 import {
   STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION,
   studentAssignmentOverrideId,
@@ -180,7 +181,8 @@ const teardown = async () => {
     const snapshot = await db.collection(name).get();
     // eslint-disable-next-line no-await-in-loop
     await Promise.all(snapshot.docs
-      .filter((doc) => doc.id.startsWith(P) || doc.id.includes(P) || String(doc.data()?.studentId || '').startsWith(P) || String(doc.data()?.assignmentId || '').startsWith(P))
+      // Its own ids only: the prefix at the start or after a separator, never inside another file's random id.
+      .filter((doc) => idIsOurs(P)(doc.id) || String(doc.data()?.studentId || '').startsWith(P) || String(doc.data()?.assignmentId || '').startsWith(P))
       .map((doc) => doc.ref.delete()));
   }
   for (const student of Object.values(STUDENTS)) {

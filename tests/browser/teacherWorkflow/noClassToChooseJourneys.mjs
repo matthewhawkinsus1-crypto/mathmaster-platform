@@ -6,10 +6,9 @@
 //   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
 //   SHOTS=<dir> keeps the pictures.)
 //
-// Home's attention card ended "Choose a class above to include this week's
-// learning-path completion" for a teacher whose class bar says "No classes
-// yet." On a laptop and a phone: a teacher with classes still reads it; a
-// teacher who teaches none of the school's classes does not, and the card itself
+// Home's attention card ended by asking a teacher to choose a class for this
+// week's learning path, also when the class bar says "No classes yet." On a laptop
+// and a phone: a teacher with classes still reads it; a teacher who teaches none of the school's classes does not, and the card itself
 // stays. In a school with no class at all the card lists that as an alert and
 // never asked; it is held here so that it never does.
 //
@@ -32,7 +31,8 @@ const check = (ok, label) => {
   if (!ok) failures.push(label);
 };
 const STORE = 'mm-teacher-workflow-harness-db-v1';
-const ASKED = 'Choose a class above to include this week’s learning-path completion.';
+const ASKED = 'This week’s learning path is checked once you choose a class.';
+const asks = (said) => /choose a class/i.test(said);
 
 for (const [width, height] of [[1366, 768], [390, 844]]) {
   const label = width > 640 ? 'laptop' : 'phone';
@@ -62,12 +62,12 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
   }, STORE);
   await school.page.goto(PAGE, { waitUntil: 'domcontentloaded' });
   await school.page.getByText('No classes yet.').waitFor({ timeout: 60000 });
-  check(!(await read(school.page, 'no-class-at-all')).includes('Choose a class'), `${label}: with no class in the school, nobody is asked to choose one`);
+  check(!asks(await read(school.page, 'no-class-at-all')), `${label}: with no class in the school, nobody is asked to choose one`);
   await school.context.close();
 
   const theirs = await open('&colleague=all');
   await theirs.page.getByText('No classes yet.').waitFor({ timeout: 60000 });
-  check(!(await read(theirs.page, 'none-of-theirs')).includes('Choose a class'), `${label}: a teacher who teaches none of the classes is not asked to choose one`);
+  check(!asks(await read(theirs.page, 'none-of-theirs')), `${label}: a teacher who teaches none of the classes is not asked to choose one`);
   await theirs.context.close();
 }
 await browser.close();
