@@ -1,5 +1,14 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 21:13 UTC: the base moved to `28507a816231`; what is left of the one-Submit patch there
+
+- **The lanes lead, 21:08 UTC, in short:** the integrator added "The Work View rail's Submit is off while nothing is entered, as the tool's own is". Does this lane's one-Submit patch still apply, does it do twice what the base does, is the grey button the base's own? The eleven: check once that it applies; its jobs go on.
+- **The eleven `7a7205889ec4` applies unchanged:** tree `c3348112db7b`, ledger 0, order test 14 of 14, own 84 of 84.
+- **The one-Submit patch applied too, but was not enough, so it is cut again:** `ONE-SUBMIT-IN-WORK-VIEW` **`23c42c90662f`**, tree `799963663d83`, own 60 of 60 (void `ed6c5a32388f`); `QUESTION-SCREEN-SET-OF-FIFTEEN` **`35d47925a1e7`**, tree `e9c13e6a8ef2`, own 159 of 159 (void `9367ddfbaed7`). Ledger 0, order test 14 of 14 on both.
+- **What the base does now, and this patch does not do again:** the words "Submit — enter an answer first", the grey, and turning the side list's button off.
+- **What is left in this patch:** (1) one Submit in Work View, its first purpose; (2) that one button is reached by Tab and a press is answered aloud while nothing is entered. The base turns it off with `disabled`, which is right while the tool's own button stands beside it and can be reached. With that one hidden, nothing would say why Submit is closed. The first cut did this for the kinds whose side list writes its own Submit; with the base's change the kinds that copy the tool's button need it too (`toolCheckMirror.js`). A question that is closed or waiting keeps its Submit off.
+- The new checks in `submitAndFinish.test.mjs` are red with each of the three product files put back to the base's. **Not run in a browser yet.**
+
 ## 25 Dec, 20:32 UTC: the eleven's first job is clean on the new base; a favour for the chance-failures lane is next in the queue
 
 - **`polish-screens` on the eleven, on `92c7fee40ce2`:** 60 steps of 60 exit 0. The journeys are under way.

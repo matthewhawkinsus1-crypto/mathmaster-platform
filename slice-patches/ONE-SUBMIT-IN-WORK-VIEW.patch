@@ -1,4 +1,4 @@
-From bf94710d4e220aa5562416255f52424e08c6b40f Mon Sep 17 00:00:00 2001
+From 3b0bfbaf2f8f17db7f5c3b48e3e96ac32ab6e570 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:39:03 +0000
 Subject: [PATCH] Work View has one Submit
@@ -11,6 +11,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../interaction/answerEntryUx.js.json         |  4 +
  .../src/tools/graphing2/Graphing2.jsx.json    |  1 +
  .../tools/shared/ToolRuntimeContext.jsx.json  |  2 +
+ .../src/tools/shared/toolCheckMirror.js.json  |  5 +-
  .../stepAlgebra2/RewriteLinearForm.jsx.json   |  3 +
  .../tools/stepAlgebra2/StepAlgebra2.jsx.json  |  3 +
  .../AlgebraicSystemMode.jsx.json              |  3 +-
@@ -25,6 +26,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  src/platform/interaction/answerEntryUx.js     | 11 ++-
  src/tools/graphing2/Graphing2.jsx             |  2 +-
  src/tools/shared/ToolRuntimeContext.jsx       |  8 +-
+ src/tools/shared/toolCheckMirror.js           |  7 +-
  src/tools/stepAlgebra2/RewriteLinearForm.jsx  |  2 +-
  src/tools/stepAlgebra2/StepAlgebra2.jsx       |  2 +-
  .../systemsWorkspace/AlgebraicSystemMode.jsx  |  2 +-
@@ -37,9 +39,9 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../assignmentChromeJourneys.mjs              | 78 ++++++++++++++++++-
  tests/platform/enterContract.test.mjs         | 19 +++++
  .../questionEngineUniversalWorkView.test.mjs  |  3 +-
- tests/platform/submitAndFinish.test.mjs       |  8 ++
+ tests/platform/submitAndFinish.test.mjs       | 14 ++++
  .../platform/systemsWorkspace3x3Mode.test.mjs |  3 +-
- 34 files changed, 246 insertions(+), 32 deletions(-)
+ 36 files changed, 261 insertions(+), 35 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/one-submit-in-work-view.md
  create mode 100644 docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json
  create mode 100644 docs/plans/switch-ledger/src/tools/stepAlgebra2/RewriteLinearForm.jsx.json
@@ -51,7 +53,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 
 diff --git a/docs/plans/switch-ledger/notes/one-submit-in-work-view.md b/docs/plans/switch-ledger/notes/one-submit-in-work-view.md
 new file mode 100644
-index 0000000000..e4ba88b083
+index 0000000000..ffda694500
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/one-submit-in-work-view.md
 @@ -0,0 +1,31 @@
@@ -75,7 +77,7 @@ index 0000000000..e4ba88b083
 +
 +Also held by `enterContract.test.mjs` and `submitAndFinish.test.mjs`.
 +
-+**With nothing entered yet (cut again on 25 December, beside GREYED-SUBMIT-IS-REACHABLE).** A tool's own Submit is then closed, still reached by Tab, and a press is answered aloud. In Work View that button steps aside, and on the kinds whose side list writes its own Submit the one left was skipped by Tab and silent. It now does what the tool's own does, through the same few lines (`useClosedWhileBlank` in `src/tools/shared/ToolRuntimeContext.jsx`). No try is spent, as before.
++**With nothing entered yet (cut again on 25 December, beside GREYED-SUBMIT-IS-REACHABLE).** A tool's own Submit is then closed, still reached by Tab, and a press is answered aloud. In Work View that button steps aside, and on the kinds whose side list writes its own Submit the one left was skipped by Tab and silent. The other kinds copy the tool's own button, and since the base turns that copy off as well, it too was skipped and silent. Both now do what the tool's own does, through the same few lines (`useClosedWhileBlank` in `src/tools/shared/ToolRuntimeContext.jsx`). No try is spent, as before.
 +
 +**Expectations edited, old and new. "Main's copy" is main's own check run against this patch, by audit two.**
 +
@@ -148,6 +150,18 @@ index ca669098a3..53f33a990c 100644
  {"key":"6b24d0eacb79640c","at":"+169,66","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY and GREYED-SUBMIT-IS-REACHABLE, the owner's yes (Q522): while nothing is entered the button says to enter an answer first and does nothing, and Tab still reaches it"},
  {"key":"6be35b0729db65ae","at":"+198,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
  {"key":"6ec26a2e0e3e82dc","at":"+1,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+diff --git a/docs/plans/switch-ledger/src/tools/shared/toolCheckMirror.js.json b/docs/plans/switch-ledger/src/tools/shared/toolCheckMirror.js.json
+index 614e30e301..8c4e3ae6e5 100644
+--- a/docs/plans/switch-ledger/src/tools/shared/toolCheckMirror.js.json
++++ b/docs/plans/switch-ledger/src/tools/shared/toolCheckMirror.js.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"042dd9c9a0f5cb74","at":"+36,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): the Work View rail's copy of a Submit that waits for an answer is off too"}
++{"key":"042dd9c9a0f5cb74","at":"+36,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): the Work View rail's copy of a Submit that waits for an answer is off too"},
++{"key":"9c81cb893f839fa7","at":"+55,3","box":"a","what":"Work View has one Submit, and with nothing entered it is reached by Tab and says why it is closed (the owner's yes, Q6, for one Submit; its words wait for him) (notes/one-submit-in-work-view.md)"},
++{"key":"d5159048725141cd","at":"+67","box":"a","what":"Work View has one Submit, and with nothing entered it is reached by Tab and says why it is closed (the owner's yes, Q6, for one Submit; its words wait for him) (notes/one-submit-in-work-view.md)"},
++{"key":"db1eed05b8ae065a","at":"+60","box":"a","what":"Work View has one Submit, and with nothing entered it is reached by Tab and says why it is closed (the owner's yes, Q6, for one Submit; its words wait for him) (notes/one-submit-in-work-view.md)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/tools/stepAlgebra2/RewriteLinearForm.jsx.json b/docs/plans/switch-ledger/src/tools/stepAlgebra2/RewriteLinearForm.jsx.json
 new file mode 100644
 index 0000000000..88db6746d7
@@ -409,6 +423,32 @@ index 019dc3fd52..00ac4df4a8 100644
    const relabel = (action) => (action && typeof action === 'object' && action.spendsTry !== false ? { ...action, label, ...closed } : action);
    return { ...capabilities, primaryActions: Array.isArray(actions) ? actions.map(relabel) : relabel(actions) };
  };
+diff --git a/src/tools/shared/toolCheckMirror.js b/src/tools/shared/toolCheckMirror.js
+index 091057ad5e..3bacfc88ef 100644
+--- a/src/tools/shared/toolCheckMirror.js
++++ b/src/tools/shared/toolCheckMirror.js
+@@ -52,16 +52,19 @@ export const readToolCheck = (root) => {
+   if (!button) return null;
+   const label = String(button.textContent || '').replace(/\s+/g, ' ').trim();
+   if (!label) return null;
+-  return { label, disabled: toolCheckButtonDisabled(button) };
++  // `blank`: closed only because nothing is entered yet, so the side list's button says why, as this one does.
++  const blank = button.getAttribute?.('data-mm-blank-submit') != null && !button.disabled && !button.closest?.('fieldset:disabled, [inert]');
++  return { label, disabled: toolCheckButtonDisabled(button), ...(blank ? { blank } : {}) };
+ };
+ 
+-export const sameToolCheck = (a, b) => (a === b) || Boolean(a && b && a.label === b.label && a.disabled === b.disabled);
++export const sameToolCheck = (a, b) => (a === b) || Boolean(a && b && a.label === b.label && a.disabled === b.disabled && a.blank === b.blank);
+ 
+ /** The rail action for it: pressing it presses the tool's own button. */
+ export const toolCheckRailAction = (check, root) => (check ? {
+   id: 'tool-check',
+   label: check.label,
+   disabled: check.disabled,
++  ...(check.blank ? { blank: true } : {}),
+   // Already in the host's words (SubmitText): never relabelled again.
+   spendsTry: false,
+   onAction: () => {
 diff --git a/src/tools/stepAlgebra2/RewriteLinearForm.jsx b/src/tools/stepAlgebra2/RewriteLinearForm.jsx
 index fd5160d1c6..f85e821725 100644
 --- a/src/tools/stepAlgebra2/RewriteLinearForm.jsx
@@ -699,10 +739,18 @@ index 42346154dd..5cfe3d5dfd 100644
    assert.match(source, /shouldForceClose = forceClosed \|\| questionTerminal \|\| nestedWorkView/);
  });
 diff --git a/tests/platform/submitAndFinish.test.mjs b/tests/platform/submitAndFinish.test.mjs
-index e82cb872f0..873d8041e7 100644
+index e82cb872f0..714853d561 100644
 --- a/tests/platform/submitAndFinish.test.mjs
 +++ b/tests/platform/submitAndFinish.test.mjs
-@@ -134,6 +134,14 @@ test('a registry tool\'s final action says Submit and its cost where it spends a
+@@ -20,6 +20,7 @@
+  */
+ import test, { after } from 'node:test';
+ import assert from 'node:assert/strict';
++import { readToolCheck, toolCheckRailAction } from '../../src/tools/shared/toolCheckMirror.js';
+ import { readFileSync } from 'node:fs';
+ import React from 'react';
+ import { renderToStaticMarkup } from 'react-dom/server';
+@@ -134,6 +135,19 @@ test('a registry tool\'s final action says Submit and its cost where it spends a
    assert.deepEqual(relabelToolPrimaryActions(actions, { submitCost: 'last try', blankSubmit: true }).primaryActions.map((action) => [action.label, action.disabled === true]),
      [[blankWords, true], ['Check x-intercept', false]], 'nothing entered: the rail closes the action that spends a try, and only it');
    assert.match(code('src/components/common/EnlargeableFigure.jsx'), /const toolCapabilities = useMemo\(\s*\(\) => relabelToolPrimaryActions\(capabilities, \{ submitLabel: hostSubmitLabel, submitCost, blankSubmit \}\)/);
@@ -711,6 +759,11 @@ index e82cb872f0..873d8041e7 100644
 +  assert.equal(relabelToolPrimaryActions(actions, { submitCost: 'last try', blankSubmit: true }).primaryActions[0].blank, true);
 +  assert.equal(relabelToolPrimaryActions(actions, { submitCost: 'last try' }).primaryActions[0].blank, undefined);
 +  assert.match(code('src/components/common/EnlargeableFigure.jsx'), /const blankRef = useClosedWhileBlank\(action\.blank === true\);\s*const availability = action\.blank === true \? \{\} : focusSafe;/);
++  // The kinds whose side list copies the tool's own button: the same, only while it is closed for having nothing entered.
++  const own = ({ inside = null, ...attributes }) => ({ closest: () => inside, textContent: 'Submit — enter an answer first', disabled: false, getClientRects: () => [{}], getAttribute: (name) => attributes[name] ?? null });
++  const copied = (attributes) => toolCheckRailAction(readToolCheck({ querySelectorAll: () => [own(attributes)] }), null);
++  assert.deepEqual([copied({ 'aria-disabled': 'true', 'data-mm-blank-submit': '' }).blank, copied({ 'aria-disabled': 'true' }).blank, copied({}).blank,
++    copied({ inside: {}, 'aria-disabled': 'true', 'data-mm-blank-submit': '' }).blank], [true, undefined, undefined, undefined], 'a closed or waiting question keeps its Submit off');
 +  // A tool inside a question hands its actions to the question's own Work View: those are the relabelled ones too, or its
 +  // rail read "Check graph" on a press that spends a try.
 +  assert.match(code('src/components/common/EnlargeableFigure.jsx'), /nestedWorkView \? toolCapabilities : null,/);
