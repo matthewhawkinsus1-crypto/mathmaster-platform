@@ -14,6 +14,12 @@ Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed 
 
 **First load, by content, against the third set:** SAFARI-KEEPS-THE-DOWNLOAD with SAFARI-DRAG-SELECTS-NO-WORDS: sign-in 0, student Home 0, teacher Home 0, no file changed. All four patches: 0, 12, 12 bytes more, the 12 from NO-COUNTDOWN-IS-KEPT, as before.
 
+## 2026-12-25, 23:17 UTC: the audit has read all four; BREAK-IT-DOWN-IN-SIGHT is NOT to be taken as cut
+
+- **BREAK-IT-DOWN-IN-SIGHT `71355b85b17a`: a fault I missed, found and measured by the student polish audit.** With the steps left open, a student who taps the answer box loses keys of the on-screen keypad: in today's view, keys in sight go from 18 of 25 to 6 at 360x740, and from 12 to 0 at 375x667; in the new view at 390x844, from 25 to 18. The audit is measuring a form that gives the room back while the keypad is open. I cut again when its result is in. The owner's N58 should wait for that form.
+- SAFARI-KEEPS-THE-DOWNLOAD `42eb71fdec0b` and SAFARI-DRAG-SELECTS-NO-WORDS `1e4860baa07a` on the third set: TAKE. NO-COUNTDOWN-IS-KEPT `bbc020ed2e0a`: TAKE once the owner says yes; he has not yet. LIVE-CHALLENGE-WALK-READS-THE-NEW-WORDS `2ffbbc01e466`: TAKE once its job and two planted faults are in.
+- `student-runtime` on all four together (`4cbec8781c62`): pass.
+
 ## 2026-12-25, 22:41 UTC: THE BASE IS THE THIRD SET, `1d0c8fcc1c88`; the four open patches there
 
 | Patch | File | sha256 | Tree, alone | State |
