@@ -13,15 +13,15 @@ index 000000000..14d336787
 +**Held by:** `tests/platform/mathTextKeepsItsMarks.test.mjs`; it fails without the change.
 diff --git a/docs/plans/switch-ledger/src/QuestionPrompt.jsx.json b/docs/plans/switch-ledger/src/QuestionPrompt.jsx.json
 new file mode 100644
-index 000000000..52bde1c8c
+index 000000000..568eb7495
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/QuestionPrompt.jsx.json
 @@ -0,0 +1,6 @@
 +[
 +{"key":"031b04e052596fac","at":"+5","box":"a","what":"owner's yes, 25 December 2026, group 14, S14: a full stop, comma or colon stays on the line of the formula before it (notes/walk-marks-stay-in-the-question.md)"},
-+{"key":"430858464874b4e9","at":"+100,3","box":"a","what":"owner's yes, 25 December 2026, group 14, S14: a full stop, comma or colon stays on the line of the formula before it (notes/walk-marks-stay-in-the-question.md)"},
-+{"key":"5ba3a4c89758a1b8","at":"+91","box":"a","what":"owner's yes, 25 December 2026, group 14, S14: a full stop, comma or colon stays on the line of the formula before it (notes/walk-marks-stay-in-the-question.md)"},
-+{"key":"f0506bc03f293f43","at":"+69","box":"a","what":"owner's yes, 25 December 2026, group 14, S14: a full stop, comma or colon stays on the line of the formula before it (notes/walk-marks-stay-in-the-question.md)"}
++{"key":"3356720debe19714","at":"+64,3","box":"a","what":"owner's yes, 25 December 2026, group 14, S14: a full stop, comma or colon stays on the line of the formula before it (notes/walk-marks-stay-in-the-question.md)"},
++{"key":"50fc8e65b9b8d2c7","at":"+102,2","box":"a","what":"owner's yes, 25 December 2026, group 14, S14: a full stop, comma or colon stays on the line of the formula before it (notes/walk-marks-stay-in-the-question.md)"},
++{"key":"5ba3a4c89758a1b8","at":"+91","box":"a","what":"owner's yes, 25 December 2026, group 14, S14: a full stop, comma or colon stays on the line of the formula before it (notes/walk-marks-stay-in-the-question.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/common/MathText.jsx.json b/docs/plans/switch-ledger/src/components/common/MathText.jsx.json
 index 114daa454..89925b932 100644
@@ -36,7 +36,7 @@ index 114daa454..89925b932 100644
  {"key":"f775b68c4fcf923e","at":"+60","box":"a","what":"NEEDS THE OWNER'S YES: a full stop, comma or colon after a formula is no longer left alone at the start of the next line (notes/walk-marks-stay-with-the-formula.md)"}
  ]
 diff --git a/src/QuestionPrompt.jsx b/src/QuestionPrompt.jsx
-index 5b7627d76..4a87a94c4 100644
+index 5b7627d76..58afb13d5 100644
 --- a/src/QuestionPrompt.jsx
 +++ b/src/QuestionPrompt.jsx
 @@ -2,6 +2,7 @@ import MathDisplay from './MathDisplay';
@@ -47,16 +47,18 @@ index 5b7627d76..4a87a94c4 100644
  import { studentSafePromptText } from './platform/content/studentFacingTextSafety.js';
  import { proseLines, withoutOuterLineBreaks } from './components/common/promptLines.js';
  
-@@ -65,7 +66,7 @@ export default function QuestionPrompt({
+@@ -60,7 +61,9 @@ export default function QuestionPrompt({
+           {isTask ? 'Your task' : 'Your question'}
+         </div>
+       )}
+-      {segments.map((segment, index) => {
++      {segments.map((written, index) => {
++        // The full stop, comma or colon after a formula is drawn with it, on its line, as in MathText.
++        const segment = isMathSegment(written) ? written : written.slice(closingMarks(segments[index - 1], written).length);
+         if (!isMathSegment(segment)) {
            // A raw mathematical fraction can appear in plain prose the author
            // never wrapped in $…$ ("Simplify 2/3."). Stack it the same as
-           // delimited math instead of leaving a slash on the screen.
--          const fractionRuns = splitProseFractionRuns(segment);
-+          const fractionRuns = splitProseFractionRuns(segment.slice(closingMarks(segments[index - 1], segment).length));
-           return (
-             <span key={`${index}-${segment}`}>
-               {fractionRuns.map((run, runIndex) => (run.isFraction
-@@ -87,7 +88,7 @@ export default function QuestionPrompt({
+@@ -87,7 +90,7 @@ export default function QuestionPrompt({
            );
          }
  
@@ -65,12 +67,11 @@ index 5b7627d76..4a87a94c4 100644
            <MathDisplay
              key={`${index}-${segment}`}
              value={math.value}
-@@ -96,6 +97,9 @@ export default function QuestionPrompt({
+@@ -96,6 +99,8 @@ export default function QuestionPrompt({
              style={{ margin: '0 0.16em' }}
            />
          );
-+        // The full stop, comma or colon after a formula stays on its line, as in MathText.
-+        const marks = closingMarks(segment, segments[index + 1]);
++        const marks = closingMarks(written, segments[index + 1]);
 +        return marks ? <span key={`${index}-${segment}`} style={{ whiteSpace: 'nowrap' }}>{formula}{marks}</span> : formula;
        })}
        {footer}

@@ -1,14 +1,16 @@
 diff --git a/docs/plans/switch-ledger/notes/walk-marks-stay-with-the-formula.md b/docs/plans/switch-ledger/notes/walk-marks-stay-with-the-formula.md
 new file mode 100644
-index 000000000..80baef03e
+index 000000000..d0e8083e6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/walk-marks-stay-with-the-formula.md
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,9 @@
 +# The full stop after a formula stays on its line
 +
 +Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
 +
 +Where: any sentence with a formula in it, seen on a phone in a drop-down question ("the graph of f" with its full stop alone on the next line) and in a worked example (a line that starts with ":"). The formula and the marks after it now move to the next line together. No word changes. Every screen that draws sentences through `MathText` has it, the teacher's too.
++
++**Left out here:** the question's own text, which `QuestionPrompt` draws (the patch after this one adds it), and printed worksheets, which other code draws.
 +
 +**Held by:** `tests/platform/mathTextKeepsItsMarks.test.mjs`; it fails on `main`.
 diff --git a/docs/plans/switch-ledger/src/components/common/MathText.jsx.json b/docs/plans/switch-ledger/src/components/common/MathText.jsx.json

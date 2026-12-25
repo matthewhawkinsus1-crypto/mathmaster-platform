@@ -2,24 +2,24 @@
 
 Lane of the lanes lead. Branch `claude/lane-walk-new-student-view`. Audit: the student polish audit. Rules: `lane-rules.md` and `brief-2026-12-25.md` on `claude/lanes-lead`.
 
-## Now (25 December 2026, 16:27 UTC): eight fixes cut, with the audit next. NONE IS READY YET
+## Now (25 December 2026, 16:34 UTC): eight fixes cut, with the audit next. NONE IS READY YET
 
 **Patch 3 is WITHDRAWN.** The student screens lane's ROW-266 (`claude/lane-polish-student-screens`, `slice-patches/student-screens/on-bbd2fce5/05-ROW-266-TEST-NOT-TAKEN.patch`, sha256 `74e09b6e5537…`) is the same change to the same line, audited, and adds nothing to the first load. This lane found the fault again and missed that it was held. The others keep their numbers and hashes. Patches 1, 2, 4, 5, 6 and 7 were each seen to apply on top of ROW-266; 8 touches none of its files.
 
-- **Base:** main `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`. They touch different files and apply alone or together, in any order, but for one: patch 9 needs patch 6 first.
-- **All eight together:** tree `a6521ab678923fd26db1f59ab86e5019083c0f61`. Without patch 9: `143e95bacc39d7733741e5483685eac14ae4492b`. Without patch 8: `84e1650806028ab7d6e30934acf316209add9645`. Server functions touched: none.
+- **Base:** main `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2` (moved at 16:26; the walk and the pictures are from `bbd2fce5a`, and #1006 changes no file of these). They touch different files and apply alone or together, in any order, but for one: patch 9 needs patch 6 first.
+- **All eight together:** tree `0cf5fe98b98c388c35e8593c82526e3775a76409`. With the student screens lane's ROW-109 (`713566990a65`) first, as the lanes lead orders: `0be3629ca74d54629613cb2b90c240a9d45ea51b`. ROW-109 and patch 5 share no file, so patch 5 needed no new cut. Without patch 8: `84e1650806028ab7d6e30934acf316209add9645`. Server functions touched: none.
 - **Folder:** `slice-patches/student-walk/`.
 
 | Patch | Full sha256 | Tree, alone | Owner |
 | --- | --- | --- | --- |
-| `1-PHONE-ROW-SAYS-WHEN-DUE` | `09fecf1f5c236291ab8f00a47899cc3214640f844e0b799539844e01f327c73b` | `0f8b76ab9db9` | switch off: nothing changes today |
-| `2-CRUMB-SAYS-THIS-ASSIGNMENT` | `1d3ac150d3b2944ab21f85cad7f90ee885e23f9153c7ce6c95bf5c78ea5220ce` | `676e44251c82` | switch off: nothing changes today |
-| `4-TEST-REVIEW-GO-ON-ONE-LINE` | `8cfdbe3d084f304b7ba23df796076c7bffc2985d32070a671eecdd42c20a384c` | `624563c88ee1` | owner's yes, 16:23 UTC, group 14, S12: the patch is exactly the line |
-| `5-LIVE-ROUND-NO-POINTS-NO-PLACE` | `fae6647e4a5741b7beeb40906dbc401cfbea2a35bbd3972bdb7046b5be32803a` | `278a50739dc6` | owner's yes, 16:23 UTC, group 14, S13, but the patch does LESS than the line (below): **OWNER-GATED** until the lanes lead rules |
-| `6-MARKS-STAY-WITH-THE-FORMULA` | `d5bf9cac29eec04f5d1b7654acf87e1261a2c4f503f9f154ac84bfc8a32e6977` | `7338d4f9e069` | owner's yes, 16:23 UTC, group 14, S14, but the patch does LESS than the line (below): **OWNER-GATED** until the lanes lead rules |
-| `7-SCRATCHPAD-SHOWS-THE-QUESTION` | `ab80a1260384e0b913eab4ee88fe91ac8f36cbacb1f0087c8725a4f19caec246` | `01a8443d2bde` | owner's yes, 16:23 UTC, group 14, S15, but the patch does LESS than the line (below): **OWNER-GATED** until the lanes lead rules |
-| `8-SIDE-MENU-AT-LARGER-TEXT` | `d53a713f7e4e2615f51f48a2cf75fa87c86a8e31993342c47fe47343b7328db1` | `eeedcbfb1d7c` | switch off: nothing changes today |
-| `9-MARKS-STAY-IN-THE-QUESTION-ON-6` | `ee4eebf09b509933eca53eaedfcbe88ce13943baee6a2620d8567ff591f5c8be` | `2d44b906d552`, on 6 | goes with 6, S14 |
+| `1-PHONE-ROW-SAYS-WHEN-DUE` | `09fecf1f5c236291ab8f00a47899cc3214640f844e0b799539844e01f327c73b` | `022157c521f8` | switch off: nothing changes today |
+| `2-CRUMB-SAYS-THIS-ASSIGNMENT` | `1d3ac150d3b2944ab21f85cad7f90ee885e23f9153c7ce6c95bf5c78ea5220ce` | `66fd675e9478` | switch off: nothing changes today |
+| `4-TEST-REVIEW-GO-ON-ONE-LINE` | `8cfdbe3d084f304b7ba23df796076c7bffc2985d32070a671eecdd42c20a384c` | `b98b24bb93b8` | owner's yes, 16:23 UTC, group 14, S12: the patch is exactly the line |
+| `5-LIVE-ROUND-NO-POINTS-NO-PLACE` | `fae6647e4a5741b7beeb40906dbc401cfbea2a35bbd3972bdb7046b5be32803a` | `5c27a9aaa103` | owner's yes, 16:23 UTC, group 14, S13; does less than the line (below), ruled inside the yes by the lanes lead, 16:26 |
+| `6-MARKS-STAY-WITH-THE-FORMULA` | `cc13d114968f675d9dd64f1a08d4fa8091ce4009f5d9730729828447a57b7745` | `8c8235494cc3` | owner's yes, 16:23 UTC, group 14, S14; does less than the line (below), ruled inside the yes by the lanes lead, 16:26 |
+| `7-SCRATCHPAD-SHOWS-THE-QUESTION` | `ab80a1260384e0b913eab4ee88fe91ac8f36cbacb1f0087c8725a4f19caec246` | `8c626dc5b538` | owner's yes, 16:23 UTC, group 14, S15; does less than the line (below), ruled inside the yes by the lanes lead, 16:26 |
+| `8-SIDE-MENU-AT-LARGER-TEXT` | `d53a713f7e4e2615f51f48a2cf75fa87c86a8e31993342c47fe47343b7328db1` | `2649b8697294` | switch off: nothing changes today |
+| `9-MARKS-STAY-IN-THE-QUESTION-ON-6` | `c18077c2cdea4aa0c5365436d0680dacae167bc287f5547b6cf1905940133932` | `cef528616039`, on 6 | goes with 6, S14 |
 
 **Where a patch does less than the line the owner said yes to:**
 
@@ -27,7 +27,7 @@ Lane of the lanes lead. Branch `claude/lane-walk-new-student-view`. Audit: the s
 - **S14, patches 6 and 9.** "On every screen": with 9, sentences and the question's own text have it. Printed worksheets are drawn by other code and do not.
 - **S15, patch 7.** "Response:", "Responses:" and "Matches:" come off the card. A few tools end another way ("Points:" on a graph, for one) and still show it, as today.
 
-**The audit's word (student polish audit, its page at `c12f303bb`): TAKE for 1 and 2; TAKE for 4, 5, 6 and 7 once the owner says yes.** Patches 8 and 9 have not been read yet. Patch 7's note was corrected afterwards, as the audit asked, so its hash is new: no line of code or test changed. It takes "Response:", "Responses:" and "Matches:" off the Scratchpad's card; a tool whose details end another way ("Points:", for one) still shows them, as today.
+**The audit's word (student polish audit, its page at `c12f303bb`): TAKE for 1 and 2; TAKE for 4, 5, 6 and 7 once the owner says yes.** Patches 8 and 9 have not been read yet. Patch 6's note was corrected too, so its hash is new; its code is not. Patch 7's note was corrected afterwards, as the audit asked, so its hash is new: no line of code or test changed. It takes "Response:", "Responses:" and "Matches:" off the Scratchpad's card; a tool whose details end another way ("Points:", for one) still shows them, as today.
 
 **Pictures, before and after**, in CI's fonts, made-up students only: [1](walk-new-student-view/1-phone-row-due.jpg), [2](walk-new-student-view/2-crumb.jpg), [4](walk-new-student-view/4-review-go.jpg), 5 [before](walk-new-student-view/5-live-before.jpg) and [after](walk-new-student-view/5-live-after.jpg), [6](walk-new-student-view/6-marks.jpg), [7](walk-new-student-view/11-scratchpad.jpg), [8](walk-new-student-view/12-side-menu-larger-text.jpg). In picture 2 the two sides are two different made-up assignments; in pictures 6 and 7 the "before" is the preview build, where these parts are drawn by the same code as main's.
 
@@ -39,7 +39,9 @@ Lane of the lanes lead. Branch `claude/lane-walk-new-student-view`. Audit: the s
 - `oxlint`: no error. `npm run build`: passes. First-load budget: within baseline.
 - First load by content, against main: sign-in 0, student Home 7 bytes fewer, teacher Home 7 bytes fewer (on all eight).
 
-**Not finished, so nothing is ready:** CI's `polish-screens` (running without patches 8 and 9, queued again on all eight), 16 CI jobs that open the changed screens (queued on all eight), the platform tests that read patch 9's files (running), and the audit's word on patches 8 and 9 and on 7's new hash. The full platform suite is not run, by the brief.
+**A red, found and cured before anything rested on it:** the first cut of patch 9 (`ee4eebf09b50`) turned one of main's own platform tests red (`promptLineBreaks.test.mjs`, 804 of 805): it had rewritten the line of source that test looks for. The new cut keeps that line; the test passes unedited.
+
+**Not finished, so nothing is ready:** CI's `polish-screens` (running on all eight, on the new main), 16 CI jobs that open the changed screens (queued on all eight), the platform tests that read patch 9's files (running), and the audit's word on patches 8 and 9 and on the new hashes of 6 and 7. The full platform suite is not run, by the brief.
 
 **One expectation of main's own check is changed, in patch 5.** `tests/browser/liveChallengeShellQa.mjs`, the line that works out the sentence each results card must say. Old: the model's place sentence. New: the model's sentence, told whether the round earned nothing. It still asks for that exact sentence. Main's own copy against the patched app is queued. It must be red at that one place.
 
