@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Screens lane's ten for main `2c5031b6bc70` (tree `a1bfe0eb6799`), `slice-patches/after-997/` at `6a64e88d3`, new order | as the lane's README; four recut: `366f2f101755…` (row 459), `66bed292a4c7…` (question bench), `ab3217921bc5…` (rows 663/664), `c84db499a7b7…` (Test tiles) | main `2c5031b6bc70` | all ten match the README, ending `d93cc15ec228` after nine and `c0005b0172b5` after ten | **Eight TAKE as they stood. ROWS-663-664: NOT YET, one line.** Its recut adds the Test-tiles walk's row to `pass3BrowserDriversInCi.test.mjs`, but that walk's CI step arrives only with Test tiles, which lands later as its own pull request. After the first nine that test is red (107 pass, 1 fail). Move the row to the Test tiles patch. No program line differs from the cuts I read (hundredth round) |
 | LC-Q489-LEAVE-UNSAVED-LESSON, polish row 623 (Live Challenge lane, at `78fac2420`) | `9db2395e9a54f7009208be76f41d67576be6bc33857a215f7e2b8f40de35b5ab` | Q490's tree | `2d47dac0f2e4` (matches) | **TAKE.** The owner's Q489 words, letter for letter. Escape asks too, which the owner's answer does not name: for the owner to know. Five faults red; the walk passes at laptop and phone and has 4 findings without the fix. Teacher Home first load **+26 bytes**, for the owner by number. One workflow step added, no job lost. Test names removed: 0 (ninety-ninth round) |
 | LC-Q490-WHO-WROTE-IT, polish row 612 | `1061aa9af91bc420ee2f66a71807eaee14e37df2b3af96d26e4c3324a0863fd9` | the firm base `0ebb7031917e` | `85a9e448e0ac` (matches) | **TAKE.** The review box reads as the owner's Q490, letter for letter. First load 0, 0, 0. One test name reworded, none lost. **One line still says "AI prepared":** the Google Classroom manager's status line. It is outside the three places Q490 names, and the new test does not see it |
 | Polish 48-settling-in, cut after row 639 (teacher view lane, at `91497fb77`) | `d8c6e687226f0980…` | `3fb9e92f5e11`: the firm base, the screens ten, LIVE-TILE-MATH, rows 638 and 639, then polish 22 and 46 (rebuilt here) | `62e141cce964` (matches) | **TAKE, with the owner's yes** for what a teacher sees with no switch. Both reasons for my NOT YET are gone: it applies in the landing order and has no clock of its own. Eight of nine faults red, the two that were green before among them. First load smaller: student Home -342 bytes, teacher Home -138. No full suite by anyone. Replaces `cd1049222b12045c`. Test names removed: 0 (ninety-eighth round) |
@@ -6699,6 +6700,38 @@ Budget within baseline.
 
 **Not checked:** the question at 390 by my own hand (the walk does it); a failed save to Incomplete
 Assignments, which the lane says leaves without a question, as today; a full suite.
+
+## Hundredth round, 25 December: the screens lane's ten on main `2c5031b6bc70`
+
+Main is `2c5031b6bc70`, tree `a1bfe0eb6799` (read here). Lane at `6a64e88d3`, `slice-patches/after-997/`.
+New order: row 459, then seven, then rows 663/664; Test tiles last, as its own pull request.
+
+- **Trees:** all ten match the README, in order. Ledger 0 for each against its parent, and 0 over the first
+  nine together. Over all ten together it is not 0 (five hunks), which is why Test tiles goes separately.
+  Lint 0 on the last tree.
+- **Six files are the ones I read,** by checksum.
+- **Four recut.** Compared with the cuts I read, file by file, every added and removed line: in all four no
+  line under `src` or `functions` differs. Row 459 and the question bench differ in no line at all, only in
+  where the lines sit.
+- **Workflows parse;** no job lost (26 to 26 and 10 to 10; steps 240 to 246 and 105 to 106).
+- **Test names removed and not put back, all ten: 0.**
+
+### One fault, in the join of rows 663/664 with Test tiles
+
+The row `['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/testInClassJourneys']]`
+in `tests/platform/pass3BrowserDriversInCi.test.mjs` used to be added by the Test tiles patch. In the recut
+it is added by rows 663/664, the ninth. The workflow step it names is still added by Test tiles, the tenth.
+
+| After | That test |
+| --- | --- |
+| eight | 106 pass, 0 fail |
+| nine | 107 pass, **1 fail**: "app-urls runs tests/browser/teacherWorkflow/testInClassJourneys.mjs" |
+| ten | 108 pass, 0 fail |
+
+A pull request of the first nine would be red. The row belongs in the Test tiles patch.
+
+**Not checked:** the six walks on this base (the lane reports they pass); builds and bytes on this base; a
+full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
