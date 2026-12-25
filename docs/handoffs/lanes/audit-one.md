@@ -2,6 +2,16 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-25 20:56 UTC: A lesson two teachers share: TAKE on the owner's yes
+
+Gate Rider lane, slice-patches/co-teacher/A-LESSON-TWO-TEACHERS-SHARE.patch, sha256 9550c4615dd43b531143e40bd1efdcc2c53332dac67f82e9e7fac8bcbe0e0459, rebuilt by me on 92c7fee40ce2: tree 00ced8629a38, ledger 0.
+
+- C1 to C15 of its journeys pass on that tree; C13, C14 and C15 are red without it. 1,479 of 1,479 near tests, 17 of 17 plain checks. No existing check is loosened.
+- The server changes one sentence, in functions/functionsCommon.js. Who is refused is the same.
+- Two small things, not a stop: a class with no teacher of record is said to be taught by another teacher; and Grades can open a teacher's own archived class before the active one, as on main.
+
+Waiting: set D, in its new form on this base.
+
 ## 2026-12-25 20:37 UTC: ON THE SECOND JOINED SET 92c7fee40ce2: SET B TAKE as a whole; the settings guard TAKE; two small patches of the coordinator reports lane
 
 Bases: 3ddc815015ae and 6a770f227557 (#1013), then 92c7fee40ce2 (tree 4332f4695177). Every tree below was rebuilt by me. Ledger 0 in one step from the base, unless said. Browser runs were sealed. "The yes" is the owner's, as the lanes lead's page records it.
