@@ -1,5 +1,8 @@
 "use strict";
 
+const { isDeepStrictEqual } = require("node:util");
+const { compilePathRecordForStorage } = require("./pathFirestoreShape");
+
 /*
  * SECURE TEST QUESTIONS STAY OUT OF PRACTICE AND LIVE GAMES.
  *
@@ -51,4 +54,18 @@ async function practiceBankWindow(query, size) {
 /** The collection a question belongs in. */
 const collectionForQuestion = (question) => (isTestOnlyQuestion(question) ? SECURE_TEST_QUESTIONS : "pathQuestionBank");
 
-module.exports = { PRACTICE_BANK_WINDOW, SECURE_TEST_QUESTIONS, collectionForQuestion, isTestOnlyQuestion, practiceBankWindow };
+/** What an import adds to a question. Everything else in a stored document is the question. */
+const ADDED_BY_IMPORT = Object.freeze(["seededAt", "seededBy"]);
+
+/**
+ * Is this stored document the bundled question, whole? Any difference (its
+ * marking, its hints, a withdrawal) means the bank has the only copy of it.
+ */
+const isBundledCopy = (stored, bundled) => {
+  const { document } = compilePathRecordForStorage(bundled);
+  if (!document) return false;
+  const content = ({ id: _id, ...fields }) => Object.fromEntries(Object.entries(fields).filter(([key]) => !ADDED_BY_IMPORT.includes(key)));
+  return isDeepStrictEqual(content(stored), content({ ...document, active: document.active !== false }));
+};
+
+module.exports = { PRACTICE_BANK_WINDOW, SECURE_TEST_QUESTIONS, collectionForQuestion, isBundledCopy, isTestOnlyQuestion, practiceBankWindow };

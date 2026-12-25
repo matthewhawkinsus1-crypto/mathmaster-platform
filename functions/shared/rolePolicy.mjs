@@ -118,6 +118,7 @@ export const ADMIN_ONLY_OPERATIONS = /* @__PURE__ */ Object.freeze([
   // Withdrawing a question from the shared Math Path bank: was open to any
   // teacher; the administrator's since the owner's approval (2026-12-11).
   'withdrawQuestionFromPathBank',
+  'removeTestQuestionsFromPathBank',
   'listAdminAuditLog',
   'assignmentAiSelfTest',
   // Crash reporting: the mode, and deleting what was collected (lib/platformHealth.js).

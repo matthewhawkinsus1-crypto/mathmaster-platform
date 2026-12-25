@@ -77,7 +77,7 @@ async function findKeptRecords(db, studentId, others = []) {
  * Entries whose target is a class, a school, a teacher, a setting or a bank, never a student: a class may have the very id
  * a student has. A test holds every action the code writes against this (tests/platform/studentAuditTargets.test.mjs).
  */
-const TARGET_IS_NO_STUDENT = /^(class_|classes_|school|teacher_|assignment_|record_authorization_|student_assignment_overrides_|student_data_capture_|preproduction_|crash_reporting_|path_|course_path_|asvab_path_|ccmr_path_|district_messaging_)/;
+const TARGET_IS_NO_STUDENT = /^(class_|classes_|school|teacher_|assignment_|record_authorization_|student_assignment_overrides_|student_data_capture_|preproduction_|crash_reporting_|path_|course_path_|asvab_path_|ccmr_path_|district_messaging_|test_questions_)/;
 /** Whether an entry's target is this student: their id, or `<studentId>__...` (an assignment, a teacher). */
 const targetIs = (data, id, others = []) => {
   const target = String(data.target ?? "");

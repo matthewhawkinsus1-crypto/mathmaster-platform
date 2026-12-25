@@ -292,6 +292,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     refreshReleasedAsvabPathBank: 'Refreshes the shared question bank.',
     refreshReleasedCcmrPathBanks: 'Refreshes the shared question bank.',
     reportClientCrashes: 'Counts crashes into the platform health counters.',
+    removeTestQuestionsFromPathBank: 'Takes secure Test questions out of the shared question bank.',
     seedPathQuestionBank: 'Fills the shared question bank.',
     setStudentDataCaptureSwitch: 'The student data capture switches: a platform setting, and its admin audit entry.',
   }),

@@ -1481,6 +1481,7 @@ module.exports = {
   liveChallengeRules,
   loadBuiltInCoursePathSeed,
   loadBuiltInStarterPathSeed,
+  publishedSecureSeeds,
   loadClasses,
   loadTestCycleAssignment,
   lookupJoinCode,

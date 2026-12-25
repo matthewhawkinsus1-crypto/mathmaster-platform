@@ -41,7 +41,7 @@ const pathSessionLock = require("./lib/pathSessionLock");
 const favourableMastery = require("./lib/favourableMastery");
 const weeklyPathSync = require("./lib/weeklyPathSync");
 const ccmrAssignmentBank = require("./lib/ccmrAssignmentBank");
-const { PRACTICE_BANK_WINDOW, SECURE_TEST_QUESTIONS, collectionForQuestion, isTestOnlyQuestion, practiceBankWindow } = require("./lib/testOnlyQuestions");
+const { PRACTICE_BANK_WINDOW, SECURE_TEST_QUESTIONS, collectionForQuestion, isBundledCopy, isTestOnlyQuestion, practiceBankWindow } = require("./lib/testOnlyQuestions");
 const {
   ASVAB_PATH_SEED_FILE,
   CLASS_COLLECTION,
@@ -51,6 +51,7 @@ const {
   loadBuiltInCoursePathSeed,
   loadBuiltInStarterPathSeed,
   pathDiagnosticId,
+  publishedSecureSeeds,
   requireClassTeacher,
   requireRootAdmin,
   requireDistrictFeature,
@@ -1049,6 +1050,58 @@ exports.withdrawQuestionFromPathBank = onCall(withCallerDistrict("withdrawQuesti
   });
   await rebuildStoredPathCoverage(db);
   return { bankId, active: false, leftShort };
+}));
+
+/**
+ * Take the secure Tests' questions out of the practice bank, which every
+ * teacher's browser can read.
+ *
+ * It looks first and says how many there are; it deletes only when it is sent
+ * back the number it gave (`removeCount`), so nothing goes that the
+ * administrator has not been shown. It takes a question only when nothing is
+ * lost: the Tests' own collection has it, or it is, field for field, the one in
+ * the bundled seeds. Any other stays, and is named. Tests already given keep
+ * their own copies of what they issued.
+ */
+exports.removeTestQuestionsFromPathBank = onCall(withCallerDistrict("removeTestQuestionsFromPathBank", async (request) => {
+  const actor = await requireRootAdmin(request);
+  const db = getFirestore();
+  // Every mark is read, so that one spelled another way is found by the same check practice uses.
+  const marks = (await db.collection("pathQuestionBank").select("activityRole").get()).docs.filter((snapshot) => isTestOnlyQuestion(snapshot.data()));
+  const inBank = marks.length ? (await db.getAll(...marks.map(({ ref }) => ref))).filter((snapshot) => snapshot.exists) : [];
+  const heldElsewhere = new Set();
+  if (inBank.length) {
+    const published = new Map(publishedSecureSeeds().map((family) => [family.id, family]));
+    inBank.forEach((snapshot) => {
+      const family = published.get(snapshot.id);
+      if (family && isBundledCopy(snapshot.data(), family)) heldElsewhere.add(snapshot.id);
+    });
+    const moved = await db.getAll(...inBank.map(({ id }) => db.collection(SECURE_TEST_QUESTIONS).doc(id)));
+    moved.forEach((snapshot) => { if (snapshot.exists) heldElsewhere.add(snapshot.id); });
+  }
+  const removable = inBank.filter(({ id }) => heldElsewhere.has(id));
+  const onlyHere = inBank.filter(({ id }) => !heldElsewhere.has(id)).map(({ id }) => id);
+  const answer = { found: inBank.length, removable: removable.length, onlyHere, removed: 0 };
+  const removeCount = request.data?.removeCount;
+  if (removeCount === undefined || removeCount === null) return answer;
+  if (removeCount !== removable.length || !removable.length) {
+    throw new HttpsError("failed-precondition", "The practice bank has changed since you looked. Nothing was removed. Please look again.");
+  }
+  // Written first: an entry with no delete is better than a delete with no entry.
+  await writeAdminAudit(db, actor, "test_questions_removal_started", "pathQuestionBank", { removing: removable.length, staying: onlyHere.length });
+  for (let index = 0; index < removable.length; index += 400) {
+    const batch = db.batch();
+    // Only as it was read: a question imported again since is not deleted.
+    removable.slice(index, index + 400).forEach((snapshot) => batch.delete(snapshot.ref, { lastUpdateTime: snapshot.updateTime }));
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      await batch.commit();
+    } catch (error) {
+      logger.error("Removing secure Test questions from the practice bank stopped", error);
+      throw new HttpsError("aborted", `The practice bank changed while this ran. ${index} removed. Please look again.`);
+    }
+  }
+  return { ...answer, removed: removable.length };
 }));
 
 /**

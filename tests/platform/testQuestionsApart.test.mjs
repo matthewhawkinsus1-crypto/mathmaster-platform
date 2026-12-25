@@ -74,3 +74,12 @@ test('every secure Test family in this repository says so, and no practice quest
   assert.ok(secure.every(isTestOnlyQuestion));
   assert.equal(['algebra1', 'algebra2'].flatMap((name) => documents(`pathQuestionBank/${name}_pathQuestionBank_seed.json`)).some(isTestOnlyQuestion), false);
 });
+
+test('the administrator\'s screen looks first, and removes only the number it was given', () => {
+  const service = executableSource(readFileSync(new URL('../../src/platform/path/pathCoverageService.js', import.meta.url), 'utf8'));
+  assert.match(service, /'removeTestQuestionsFromPathBank'\);\s*return \(await call\(removeCount === null \? \{\} : \{ removeCount \}\)\)/);
+  const screen = executableSource(readFileSync(new URL('../../src/components/teacher/PathCoverageAudit.jsx', import.meta.url), 'utf8'));
+  assert.match(screen, /onClick=\{\(\) => testQuestionsInBank\(\)\}[^>]*>Look for Test questions</);
+  assert.match(screen, /testQuestions\?\.removable > 0 && !testQuestions\.removed && \(\s*<button[\s\S]{0,120}onClick=\{\(\) => testQuestionsInBank\(testQuestions\.removable\)\}/);
+  assert.equal(screen.match(/testQuestionsInBank\(/g).length, 2, 'nothing else on the screen removes');
+});
