@@ -800,12 +800,12 @@ jobs:
           THROTTLE: "4,6"
         run: node tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
 
-  # Its own runner: the teacher job is near its time limit. A few minutes:
-  # every student screen reloaded, on a Chromebook and a phone.
-  app-urls:
-    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',app-urls,') }}
+  # Teacher and student screens the polish walk mended, on their own runner:
+  # with these in app-urls, its 25 minutes ran out with nineteen checks unrun.
+  polish-screens:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',polish-screens,') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
@@ -815,33 +815,6 @@ jobs:
           npx vite --config tests/browser/teacherWorkflow/vite.config.mjs >/tmp/teacher-harness.log 2>&1 &
           for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
           cat /tmp/teacher-harness.log; exit 1
-      - name: Real URLs — refresh, Back/Forward, deep links, and what an address may reach
-        env:
-          PLAYWRIGHT_MODULE: playwright
-          VIEWPORTS: "1366x768,390x844"
-        run: node tests/browser/teacherWorkflow/appUrlJourneys.mjs
-      # Student pass 3 (NAV-3, NAV-9, NAV-13, NAV-15): focus and the spoken
-      # name on every screen change, one main per screen, Back by origin,
-      # the one-row phone nav, Assignments' filters kept for Back.
-      - name: Screen changes, landmarks and the phone nav
-        if: ${{ !cancelled() }}
-        env:
-          PLAYWRIGHT_MODULE: playwright
-          VIEWPORTS: "1366x768,390x844"
-        run: node tests/browser/teacherWorkflow/studentScreenChange.mjs
-      # NV14: a Recovery, Corrections, a Test review and a practice test each
-      # keep the student's place through Back, Forward and a reload.
-      - name: Back and a reload inside Recovery, Corrections, a Test review and Tests & Exams
-        if: ${{ !cancelled() }}
-        env:
-          PLAYWRIGHT_MODULE: playwright
-          VIEWPORTS: "1366x768,390x844"
-        run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
-      - name: A class control that is refused says so in words
-        if: ${{ !cancelled() }}
-        env:
-          PLAYWRIGHT_MODULE: playwright
-        run: node tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs
       - name: The Google Classroom page counts its steps in order
         if: ${{ !cancelled() }}
         env:
@@ -1112,6 +1085,49 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/plainHomeWordsJourneys.mjs
+
+  # Its own runner: the teacher job is near its time limit. A few minutes:
+  # every student screen reloaded, on a Chromebook and a phone.
+  app-urls:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',app-urls,') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with: { browser: "true" }
+      - name: Start the teacher harness
+        run: |
+          npx vite --config tests/browser/teacherWorkflow/vite.config.mjs >/tmp/teacher-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/teacher-harness.log; exit 1
+      - name: Real URLs — refresh, Back/Forward, deep links, and what an address may reach
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          VIEWPORTS: "1366x768,390x844"
+        run: node tests/browser/teacherWorkflow/appUrlJourneys.mjs
+      # Student pass 3 (NAV-3, NAV-9, NAV-13, NAV-15): focus and the spoken
+      # name on every screen change, one main per screen, Back by origin,
+      # the one-row phone nav, Assignments' filters kept for Back.
+      - name: Screen changes, landmarks and the phone nav
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          VIEWPORTS: "1366x768,390x844"
+        run: node tests/browser/teacherWorkflow/studentScreenChange.mjs
+      # NV14: a Recovery, Corrections, a Test review and a practice test each
+      # keep the student's place through Back, Forward and a reload.
+      - name: Back and a reload inside Recovery, Corrections, a Test review and Tests & Exams
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+          VIEWPORTS: "1366x768,390x844"
+        run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
+      - name: A class control that is refused says so in words
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs
       - name: Grades opens on a lesson the class has begun
         if: ${{ !cancelled() }}
         env:
