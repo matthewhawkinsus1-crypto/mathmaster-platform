@@ -23,11 +23,14 @@ Raised only; none of these holds a patch unless its row says so.
 
 ## OWN-LESSON-QUESTIONS and OWN-LESSON-EXAMPLES, cut again for place 7
 
-**`bb55369ad31c` then `4bc2d2db1da8`: TAKE both, nothing owed.** The lane reports the owner's yes for both (Q528).
+**`d3f4f83aea38` then `4bc2d2db1da8`: TAKE both, nothing owed.** The lane reports the owner's yes for both (Q528).
 
-- **Trees all match:** base `155c9526a419` (main `ec2d0ec5700a`, both place-7-second sets, 1-late-answers), then `4a1b7bc720f9`, then `1cff755c1c7b`.
-- **What differs from the cuts I took:** the first adds and removes the same lines. The second differs only in one switch-ledger file, where its records join the small-decimal ones. The ledger over both in one step is clean.
-- **Ran on the end tree:** 612 tests in the files they change and the ones beside them, 0 fail. The writing check is clean.
+- **Corrected:** I first gave TAKE on `bb55369ad31c`. It turned `worksheetPrintsNoAnswer.test.mjs` red, a test that came to main after the first cut. The lane found that; I had not run the test. The new cut changes only that file: the sweep reads our own test lessons too, and its minimum of 57 lessons is the same. With that change taken back out, the test is red (55 lessons).
+- **Ran on the new end tree:** all 262 test files that read a lesson file or use a shared lesson fixture: 3,160 tests, 0 fail.
+
+- **Trees all match:** base `155c9526a419` (main `ec2d0ec5700a`, both place-7-second sets, 1-late-answers), then `f6cb3f097c8c`, then `a64176621abf`.
+- **What differs from the cuts I took:** the first adds and removes the same lines, but for the test file above. The second differs only in one switch-ledger file, where its records join the small-decimal ones. The ledger over both in one step is clean.
+- **Writing check:** clean.
 - **Not run:** the full platform suite, the browser drivers and the CI job `polish-screens`.
 - **Test names:** 18 reworded and 1 added, as before. None lost.
 
