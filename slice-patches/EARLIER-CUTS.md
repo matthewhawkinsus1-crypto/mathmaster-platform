@@ -2,6 +2,10 @@
 
 Nothing here is to be used: the files and trees are in `README.md`. What was found, run and measured on the way stays written down.
 
+## 25 December 2026 (UTC): 3 is cut again on `main` `bbd2fce5a9fd`
+
+Its ledger file for `assignmentWorksheetPdf.js` came to `main` with polish set A. Withdrawn: `WORKSHEET-3-PAGE-FLOW.patch` (`a9c934d1`), and the joins 1 to 2B and 1 to 3 (`b60855a5`), as 1 is on `main`.
+
 ## 24 December 2026 (UTC): 22 is cut again on 4C
 
 R5 took a value in the words, "find y when x = 2", for an equation to graph, and gave no line. R6 asks for an equation with a number and two letters. Withdrawn: `22.ON-4C.R5` (`7a230501`).

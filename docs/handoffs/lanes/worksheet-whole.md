@@ -2,6 +2,10 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-25, 16:05 UTC: 2, 2B and 3 on `main` `bbd2fce5a9fd`
+
+1 is on `main` already. 2 and 2B are the same files; **3 is cut again (R2), ledger records only.** Hashes and trees are at the top of `slice-patches/README.md`. Ledger 0 for each on its parent, and 0 from `main` over the set with the new one-record join (1 without it); the ledger-order test passes after each. On the tree after 3, every platform test that reads these files or scans the source: 264 files, 2,598 tests, 0 fail, 0 skipped. **Not ready yet:** the audit's word on the new cut, and CI's browser jobs, which are running.
+
 ## 2026-12-24, 15:15 UTC: the firm base, checked for 1, 2, 2B and 3
 
 Commit `0ebb7031917e`, tree `62ee00308b54`. The cheap check only; nothing was cut.

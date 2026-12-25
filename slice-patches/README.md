@@ -1,5 +1,18 @@
 # Worksheet lane: patches
 
+## 2, 2B and 3 on `main` `bbd2fce5a9fd` (tree `6af0a9685736`), 25 December 2026
+
+**1 is on `main`,** whole, with polish set A: do not apply it. Lay these in order.
+
+| | File | Tree after | sha256 |
+| --- | --- | --- | --- |
+| 2 | `WORKSHEET-2-ANSWER-KEY.R2.patch`, the same file | `ffa720c19787edcfac4bc92d747e91e6d8cb2b79` | `3acdf64ebbfb18f9dadc3d5f42d42e2437ad70e08406d3e9c86977dd74401260` |
+| 2B | `WORKSHEET-2B-WHOLE-ANSWERS.patch`, the same file | `b5efa4f0580e0c80bc6e57aa22971d16dcc57c3e` | `c347263321c688aea1080e75c47f0cb54247dac1903b96b3450058e92f53f17f` |
+| 3 | `WORKSHEET-3-PAGE-FLOW.R2.HELD.patch`, **new cut**: one ledger file, which set A also brings; no line of code or test differs | `aee0cde3f1db04f8fc1e8aa06f1c8c1384242bfa` | `b9b85142aa0faa8c6467be41ffbc52dd719a356fee88f8b8b61b0edc2551d65e` |
+| join | `WORKSHEET-JOIN-2-TO-2B-OR-3.RECORDS-ONLY.patch`, **new**: one record. On 2B, or on 3, where they land as one pull request | on 2B `9738d60c1d7f`, on 3 `cbe3443ab18d` | `aad290cdd9aa0d220e8a664f8ac8365bbba85ff03924d3fdbb11052afed72a15` |
+
+The table below is the whole order as it stood on `8397800f19fe`. **4 and all after it are not yet laid on this `main`;** their joins count patch 1 and are to be made again.
+
 **The owner's yes (Q347, 24 December 2026) covers 1, 2, 2B and 3, and nothing else here.** Each may merge once its checks are clean. Every other patch **waits for the owner's yes**, and 4 and all after it wait for 20 as well.
 
 **The worksheet audit's word is TAKE on every patch and join but 22, which it is reading.** **Still owed:** CI's own run on each pull request; CI's browser list on the tree after 13 (the audit's machine); P's word from the integrator.
@@ -13,7 +26,7 @@ Laid in this order on `main` `8397800f19fe`; each tree was made again from these
 | 1 | `WORKSHEET-1-NUMBER-LINE.patch` | No answer printed under "Given" on number-line questions | `41048e01e8cfb9edbd2532bfdade6e39b22e2692` | `2852ebe6b9d3aa278e772b0aca752aeb66c26d1af344f603cf18517fa15dafae` |
 | 2 | `WORKSHEET-2-ANSWER-KEY.R2.patch` | A key for every question | `9f0317e19c179a60a2d646941fa4276180e62d0a` | `3acdf64ebbfb18f9dadc3d5f42d42e2437ad70e08406d3e9c86977dd74401260` |
 | 2B | `WORKSHEET-2B-WHOLE-ANSWERS.patch` | Whole answers on the key | `8d698ddaba0372e17acda07a9de30d778d5b8051` | `c347263321c688aea1080e75c47f0cb54247dac1903b96b3450058e92f53f17f` |
-| 3 | `WORKSHEET-3-PAGE-FLOW.patch` | A long question goes over pages; one question never stops a sheet | `bd31d3b7d5ab5299af65527fa9b6b8bcaac94b8c` | `a9c934d1bdd8a6b1337f0caace7275580e4c65f8c5331454e8e164e0e11df5e2` |
+| 3 | `WORKSHEET-3-PAGE-FLOW.patch` (replaced by R2, above) | A long question goes over pages; one question never stops a sheet | `bd31d3b7d5ab5299af65527fa9b6b8bcaac94b8c` | `a9c934d1bdd8a6b1337f0caace7275580e4c65f8c5331454e8e164e0e11df5e2` |
 | 4 | `WORKSHEET-4-PARTS-AND-CHOICES.R2.patch` | Every part and every choice | `37ffe4cb6b48145de5090d93430764ebde293562` | `5a23ca6356e2bf3cc30000809ecd565dc88ded07f783730f67ed1ae1e8a6e2f3` |
 | 6 | `WORKSHEET-6-FIRST-PDF.ON-4.patch` | The first PDF draws as the second does | `d82da69b631ddb1f4416453bd94340cfdecf2442` | `7543fcfa955cdfc043714f198321ebdc016d8eadb222bdd627c4b73edb7c4db4` |
 | 4T | `WORKSHEET-4T-DRAWN-PARTS.patch` | A test only | `3b1b31726d5ad7e4da54b4d63b61d70ce8f64431` | `d7c0523f28e4bed92ec3a526dd2c0afda8cbfb9e34154255717f98c86e069ae6` |
@@ -66,8 +79,6 @@ The order proposed: **1 to 21, then 17, 13, 4D, 4B, 4C, 22, one on another.** 4 
 
 | | File | For | Tree after | sha256 |
 | --- | --- | --- | --- | --- |
-| join | `WORKSHEET-JOIN-1-TO-2B.RECORDS-ONLY.patch` | 1, 2 and 2B as one pull request, on 2B. The same bytes as the next: 3 adds no row to join | `31c6a94a8e52bb9a89d7bb6aa97cee693e033451` | `b60855a5a62e406ad61c6a0adf4441d59cce4e47f9ff844425159e05d41db69e` |
-| join | `WORKSHEET-JOIN-1-TO-3.RECORDS-ONLY.patch` | 1, 2, 2B and 3 as one pull request, on 3: what the yes covers | `89ba0f6ee9e139085b3802e435ade9c4d6b20bf7` | `b60855a5a62e406ad61c6a0adf4441d59cce4e47f9ff844425159e05d41db69e` |
 | join | `WORKSHEET-JOIN-1-TO-4E.RECORDS-ONLY.patch` | 1 to 4E as one pull request, on 4E | `0d6ed520f71a191ddba46baa5f002812447a1ccc` | `877518b9fe9fa76f41b2b7d290562b83906e00db4f6c5d0d6b4395fe3b115c5d` |
 | join | `WORKSHEET-JOIN-1-TO-15.RECORDS-ONLY.patch` | 1 to 15 as one pull request, on 15 | `e89554714ae6ebb25661e188c07f3634ea89d2dc` | `38e3201d33528865a77238c2a1cd9027b214df554711c8e47f1dabad2977dca7` |
 | join | `WORKSHEET-JOIN-1-TO-16.RECORDS-ONLY.patch` | 1 to 16 as one pull request, on 16 | `3ffd02ee0c433f2438453878174e25257c2bf2f0` | `b532ed72f90b0ea14eba700c48443007fb66c55e9c848af0fb4f35e1a618cc3b` |

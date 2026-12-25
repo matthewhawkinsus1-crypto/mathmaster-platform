@@ -1,8 +1,8 @@
 diff --git a/docs/plans/switch-ledger/notes/worksheet-whole.md b/docs/plans/switch-ledger/notes/worksheet-whole.md
-index 5cc40d350..031ab1167 100644
+index 6d7f3c31e2163b19c4c18e11e0be43eba8f7be40..6620dd9f0452b96934f5f8b98c27938a68a86458 100644
 --- a/docs/plans/switch-ledger/notes/worksheet-whole.md
 +++ b/docs/plans/switch-ledger/notes/worksheet-whole.md
-@@ -14,3 +14,9 @@ No server function is touched. Nothing loads these files until someone asks for
+@@ -16,3 +16,9 @@ No server function is touched. Nothing loads these files until someone asks for
  - `teacherAssignmentWorksheetExport.js`: `buildTeacherAssignmentWorksheetModel` waits for those answers; `teacherAssignmentWorksheetModel` is the builder without them.
  - `assignmentWorksheetPdfModel.js`: takes the builder as an argument, so the student's export, which loads that file, never loads the key.
  - Held by `tests/platform/answerKeyAnswersEveryQuestion.test.mjs`.
@@ -13,12 +13,11 @@ index 5cc40d350..031ab1167 100644
 +- `assignmentWorksheetPdf.js`: hands its cards to that flow, where it used to stop the whole export.
 +- `assignmentWorksheetVisuals.js`: says a set of graphs may be parted between graphs.
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-new file mode 100644
-index 000000000..d2ec866bb
---- /dev/null
+index c70f4ab43473c404a030b00a975680207fc26959..570d559d8af9138c2a83b2ae3adfe70dbdc6d6db 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
-@@ -0,0 +1,13 @@
-+[
+@@ -1,3 +1,14 @@
+ [
 +{"key":"176ae6a137fec7d1","at":"+94","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
 +{"key":"2612486154e1f6cd","at":"+100","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
 +{"key":"3d34a430c7cb6e7a","at":"+182","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
@@ -29,11 +28,12 @@ index 000000000..d2ec866bb
 +{"key":"7debe7d45d50d251","at":"+144","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
 +{"key":"93da4d3f8e75b8be","at":"+103,16","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
 +{"key":"df7dd9c337adb1cf","at":"+276,3","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
-+{"key":"e43391c5e36ddf97","at":"+8","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."}
-+]
++{"key":"e43391c5e36ddf97","at":"+8","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"f44605b486a3a1cb","at":"+192","box":"a","what":"A page printed from the dark theme is dark ink on white, for the owner's yes (notes/print-from-dark-theme.md)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
 new file mode 100644
-index 000000000..0385f6344
+index 0000000000000000000000000000000000000000..0385f6344f3cae01d5e2eb9c424096932a3e34f1
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
 @@ -0,0 +1,3 @@
@@ -42,7 +42,7 @@ index 000000000..0385f6344
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/resources/worksheetPageFlow.js.json b/docs/plans/switch-ledger/src/platform/resources/worksheetPageFlow.js.json
 new file mode 100644
-index 000000000..c190ba411
+index 0000000000000000000000000000000000000000..c190ba4117fb27ed516e93aff7427e08e2a58834
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/resources/worksheetPageFlow.js.json
 @@ -0,0 +1,3 @@
@@ -50,7 +50,7 @@ index 000000000..c190ba411
 +{"key":"5a48a8e2dc9df147","at":"+1,95 (added)","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."}
 +]
 diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
-index b5ec77a40..14452f66b 100644
+index 5fd2af1c133b3e2c5fd480e516cf7ae065d6dbba..a173df57d030a20a9d88305929b0fb2e0e10052a 100644
 --- a/src/platform/resources/assignmentWorksheetPdf.js
 +++ b/src/platform/resources/assignmentWorksheetPdf.js
 @@ -5,6 +5,7 @@ import { isMathSegment, splitMathSegments, splitProseFractionRuns, unwrapMathSeg
@@ -185,7 +185,7 @@ index b5ec77a40..14452f66b 100644
        const footer = page.querySelector('[data-worksheet-footer="true"]');
        if (footer?.lastChild) footer.lastChild.textContent = `Page ${index + 1} of ${pages.length}`;
 diff --git a/src/platform/resources/assignmentWorksheetVisuals.js b/src/platform/resources/assignmentWorksheetVisuals.js
-index 2560458cd..05760b69e 100644
+index 2560458cd106b5d6c6ea605891429036afbea1ca..05760b69ef75994cef4487781fd7aa805debf6e4 100644
 --- a/src/platform/resources/assignmentWorksheetVisuals.js
 +++ b/src/platform/resources/assignmentWorksheetVisuals.js
 @@ -437,6 +437,8 @@ const graphChoicesVisual = (visual = {}) => {
@@ -199,7 +199,7 @@ index 2560458cd..05760b69e 100644
      card.appendChild(graphVisual({ kind: 'graph', graph: entry.graph, label: entry.label }, { compact: true }));
 diff --git a/src/platform/resources/worksheetPageFlow.js b/src/platform/resources/worksheetPageFlow.js
 new file mode 100644
-index 000000000..1d2b8095e
+index 0000000000000000000000000000000000000000..1d2b8095ef0fb004db8ca82e62a444bf5eb488da
 --- /dev/null
 +++ b/src/platform/resources/worksheetPageFlow.js
 @@ -0,0 +1,95 @@
@@ -300,7 +300,7 @@ index 000000000..1d2b8095e
 +};
 diff --git a/tests/platform/worksheetPageFlow.test.mjs b/tests/platform/worksheetPageFlow.test.mjs
 new file mode 100644
-index 000000000..cc01fd527
+index 0000000000000000000000000000000000000000..cc01fd52742b8ac0b88baf365b5b5acd13e299e6
 --- /dev/null
 +++ b/tests/platform/worksheetPageFlow.test.mjs
 @@ -0,0 +1,129 @@
@@ -434,7 +434,7 @@ index 000000000..cc01fd527
 +  assert.doesNotMatch(source, /taller than one printable page/);
 +});
 diff --git a/tests/platform/worksheetPrintsNoAnswer.test.mjs b/tests/platform/worksheetPrintsNoAnswer.test.mjs
-index 48c84145e..9cf55d22a 100644
+index 48c84145ea7f042a81e2479867cc8810baf0814c..9cf55d22acd0a053a39e6402b3610f5543c15261 100644
 --- a/tests/platform/worksheetPrintsNoAnswer.test.mjs
 +++ b/tests/platform/worksheetPrintsNoAnswer.test.mjs
 @@ -17,7 +17,8 @@ import path from 'node:path';
