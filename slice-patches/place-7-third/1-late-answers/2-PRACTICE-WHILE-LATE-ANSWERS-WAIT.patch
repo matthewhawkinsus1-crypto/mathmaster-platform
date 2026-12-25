@@ -1,0 +1,495 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/reviewMyWork.js.json b/docs/plans/switch-ledger/functions/lib/reviewMyWork.js.json
+index 753eb719e..a2d6fcaa7 100644
+--- a/docs/plans/switch-ledger/functions/lib/reviewMyWork.js.json
++++ b/docs/plans/switch-ledger/functions/lib/reviewMyWork.js.json
+@@ -5,7 +5,9 @@
+ {"key":"23feeac500436c5c","at":"+828","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"3cb3ceb343711361","at":"+549,34","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"4b8c95fa4e6460ac","at":"+751,9","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
++{"key":"6dece3ea9dbd2780","at":"+581,14","box":"a","what":"The practice copy of closed work asks first while a student's late answer waits for the teacher (Q494)"},
+ {"key":"826b5f77d9bb1aaf","at":"+819","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
++{"key":"86c5e07f8a8a143a","at":"+853","box":"a","what":"The practice copy of closed work asks first while a student's late answer waits for the teacher (Q494)"},
+ {"key":"bbc43fc8bfb4e09c","at":"+585,10","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"d4866b99f9e300f5","at":"+780","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+ {"key":"e0776a6acd465c86","at":"+368","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"}
+diff --git a/docs/plans/switch-ledger/functions/rewardsFunctions.js.json b/docs/plans/switch-ledger/functions/rewardsFunctions.js.json
+index 658540e98..99c4a32ef 100644
+--- a/docs/plans/switch-ledger/functions/rewardsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/rewardsFunctions.js.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"24b357f4923e4fe6","at":"+135","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
+-{"key":"8b71e52310eb501f","at":"+289","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"}
++{"key":"8b71e52310eb501f","at":"+289","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
++{"key":"b8ce16a52485df9f","at":"+567,21","box":"a","what":"The practice copy of closed work asks first while a student's late answer waits for the teacher (Q494)"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/practice-while-late-answers-wait.md b/docs/plans/switch-ledger/notes/practice-while-late-answers-wait.md
+new file mode 100644
+index 000000000..ff0d2bf2c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/practice-while-late-answers-wait.md
+@@ -0,0 +1,13 @@
++# The practice copy of closed work while a late answer waits: why the hunks have their boxes
++
++The closed assignment's own screen shows a practice copy with its answers. The
++results page already asks before the solutions while a late answer waits
++(`late-answers-on-results.md`); this screen did not.
++
++All box (a). The owner accepted the words (Q494) on 24 December 2026.
++
++- The Late Pass check, which that screen already makes, also says how many
++  late answers wait. It writes nothing. If they cannot be read, the check
++  answers as before.
++- While nothing waits, or the solutions were opened already, the screen does
++  as before.
+diff --git a/docs/plans/switch-ledger/src/components/student/ClosedWorkLatePass.jsx.json b/docs/plans/switch-ledger/src/components/student/ClosedWorkLatePass.jsx.json
+index 846ffe736..6e41cbe41 100644
+--- a/docs/plans/switch-ledger/src/components/student/ClosedWorkLatePass.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/ClosedWorkLatePass.jsx.json
+@@ -1,4 +1,13 @@
+ [
++{"key":"10f7f0896957e332","at":"+183,2","box":"a","what":"The practice copy of closed work asks first while a student's late answer waits for the teacher (Q494)"},
++{"key":"17a2ff6e23c9b8b9","at":"+115,6","box":"a","what":"The practice copy of closed work asks first while a student's late answer waits for the teacher (Q494)"},
++{"key":"52544b436dd7add0","at":"+148,5","box":"a","what":"The practice copy of closed work asks first while a student's late answer waits for the teacher (Q494)"},
+ {"key":"857f2dc45b2da897","at":"+15,6","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
+-{"key":"b4861fb9ed1187a1","at":"+151,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"}
++{"key":"8c41997523276ba6","at":"+10","box":"a","what":"The practice copy of closed work asks first while a student's late answer waits for the teacher (Q494)"},
++{"key":"aa18e9cee39ac316","at":"+195","box":"a","what":"The practice copy of closed work asks first while a student's late answer waits for the teacher (Q494)"},
++{"key":"b180cc3bc19df14f","at":"+173,8","box":"a","what":"The practice copy of closed work asks first while a student's late answer waits for the teacher (Q494)"},
++{"key":"b4861fb9ed1187a1","at":"+151,2","box":"a","what":"ANSWERS-AFTER-SOLUTIONS: an answer that arrives after the student opened the solutions is not counted; the owner's yes to Q278"},
++{"key":"c547d4be18350245","at":"+186,7","box":"a","what":"The practice copy of closed work asks first while a student's late answer waits for the teacher (Q494)"},
++{"key":"e5392e71cd5215bf","at":"+44,4","box":"a","what":"The practice copy of closed work asks first while a student's late answer waits for the teacher (Q494)"},
++{"key":"ed097148104fb7d8","at":"+199","box":"a","what":"The practice copy of closed work asks first while a student's late answer waits for the teacher (Q494)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/lateAnswerReviewWords.js.json b/docs/plans/switch-ledger/src/platform/student/lateAnswerReviewWords.js.json
+index 292a18922..612028908 100644
+--- a/docs/plans/switch-ledger/src/platform/student/lateAnswerReviewWords.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/lateAnswerReviewWords.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"83fca07e750fd373","at":"+1,20 (added)","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
++{"key":"f4c9c3832d2c0ac0","at":"+1,27 (added)","box":"a","what":"the words a student reads while a late answer waits have a file of their own, so Home does not load them (Q471, Q472), and the practice copy of closed work asks first (Q494); lateAnswersOnResults.test.mjs"}
+ ]
+diff --git a/functions/lib/reviewMyWork.js b/functions/lib/reviewMyWork.js
+index 81613970d..7c67d5b47 100644
+--- a/functions/lib/reviewMyWork.js
++++ b/functions/lib/reviewMyWork.js
+@@ -579,6 +579,20 @@ async function lateAnswersOn({ db, studentId, assignmentId }) {
+   };
+ }
+ 
++/**
++ * How many late answers wait on one assignment whose solutions the student has
++ * not opened: what the closed assignment's screen asks about before it draws
++ * the practice copy. Zero once they were opened. It writes nothing.
++ */
++async function lateAnswersBeforePractice({ db, studentId, assignmentId }) {
++  if (!studentId || !assignmentId || assignmentId.includes("/")) return 0;
++  const [opened, { waiting }] = await Promise.all([
++    db.collection("grades").doc(studentId).collection(REVIEW_MY_WORK_OPENS_COLLECTION).doc(assignmentId).get(),
++    lateAnswersOn({ db, studentId, assignmentId }),
++  ]);
++  return opened?.exists ? 0 : waiting;
++}
++
+ async function choiceBeforeSolutions({ gradeRef, assignmentId, assignment, data, waiting, ...rest }) {
+   if (clean(data?.latePass, 20) === LATE_PASS_CHOICE.SEE_SOLUTIONS) return null;
+   const opened = await gradeRef.collection(REVIEW_MY_WORK_OPENS_COLLECTION).doc(assignmentId).get();
+@@ -838,4 +852,5 @@ module.exports = {
+   projectReviewMyWork,
+   loadMyReviewWorkHandler,
+   recordClosedPracticeHandler,
++  lateAnswersBeforePractice,
+ };
+diff --git a/functions/rewardsFunctions.js b/functions/rewardsFunctions.js
+index 65dabb1b6..57f549d6e 100644
+--- a/functions/rewardsFunctions.js
++++ b/functions/rewardsFunctions.js
+@@ -568,8 +568,27 @@ async function runLatePass(request, { check }) {
+   }
+ }
+ 
+-/** What a Late Pass would do on one assignment, for the confirm step. Writes nothing. */
+-exports.checkLatePassUse = onCall(withCallerDistrict("checkLatePassUse", (request) => runLatePass(request, { check: true })));
++/**
++ * What a Late Pass would do on one assignment, for the confirm step. Writes
++ * nothing. With it, for the closed assignment's own screen: how many late
++ * answers wait for the teacher (`lateAnswersWaiting`, only when some do), so
++ * that screen can ask before it shows answers. If they cannot be read, the
++ * pass's answer stands alone.
++ */
++async function checkLatePass(request) {
++  const { studentId } = requireStudent(request);
++  const [answer, lateAnswersWaiting] = await Promise.all([
++    runLatePass(request, { check: true }),
++    require("./lib/reviewMyWork").lateAnswersBeforePractice({
++      db: getFirestore(), studentId, assignmentId: String(request.data?.assignmentId || "").trim().slice(0, 200),
++    }).catch((error) => {
++      console.warn("checkLatePassUse: the late answers that wait could not be counted", { code: error?.code || error?.name || "unknown" });
++      return 0;
++    }),
++  ]);
++  return lateAnswersWaiting > 0 ? { ...answer, lateAnswersWaiting } : answer;
++}
++exports.checkLatePassUse = onCall(withCallerDistrict("checkLatePassUse", checkLatePass));
+ 
+ /** A student uses a Late Pass: one transaction spends the pass and opens the 24 hours. */
+ exports.useLatePass = onCall(withCallerDistrict("useLatePass", (request) => runLatePass(request, { check: false })));
+diff --git a/src/components/student/ClosedWorkLatePass.jsx b/src/components/student/ClosedWorkLatePass.jsx
+index 3d370708e..c1ac14b74 100644
+--- a/src/components/student/ClosedWorkLatePass.jsx
++++ b/src/components/student/ClosedWorkLatePass.jsx
+@@ -7,6 +7,7 @@ import {
+   latePassHeldWords,
+   latePassOfferFrom,
+ } from '../../platform/rewards/latePassCandidates.js';
++import { LATE_ANSWER_PRACTICE } from '../../platform/student/lateAnswerReviewWords.js';
+ 
+ // "Practice anyway": the server records it, as it does when Review My Work
+ // shows the solutions, and the pass is refused on that work from then on
+@@ -40,6 +41,10 @@ const UseLatePassDialog = lazy(() => import('./rewards/UseLatePassDialog.jsx'));
+  *                          credit)", which first has the server record it
+  *                          (`onRecordPractice`), so the pass is refused on
+  *                          this work from then on, as it says.
++ *   it cannot, but a late  the same choice, without the pass: "Practice anyway
++ *   answer waits for the   (no credit)" or "Not now" (owner, 2026-12-24). An
++ *   teacher                answer that has not arrived yet will not count once
++ *                          the student has seen the answers here.
+  *   it cannot, and the     one line above the questions
+  *   reason helps           (latePassCandidates.js REASONS_SHOWN)
+  *   anything else          the questions, exactly as before
+@@ -107,6 +112,12 @@ export default function ClosedWorkLatePass({
+   const [reopened, setReopened] = useState(false);
+   const [busy, setBusy] = useState(false);
+   const [error, setError] = useState('');
++  const [notNow, setNotNow] = useState(false);
++  // "Not now" and back: the pressed button is gone, so the focus goes to what replaced it.
++  const asked = useRef(null);
++  const pressed = useRef(false);
++  const answerNotNow = (value) => { pressed.current = true; setNotNow(value); };
++  useEffect(() => { if (pressed.current) asked.current?.focus(); }, [notNow]);
+   const used = useRef(false);
+   const inFlight = useRef(false);
+ 
+@@ -134,7 +145,11 @@ export default function ClosedWorkLatePass({
+   }
+   const offer = state.status === 'ready' ? latePassOfferFrom(state.answer) : null;
+ 
+-  if (offer?.kind === 'offer' && !acknowledged) {
++  // Late answers wait for the teacher, and the answers here were not seen yet.
++  const lateAnswersWait = state.status === 'ready' && Number(state.answer?.lateAnswersWaiting) > 0;
++  const passOffered = offer?.kind === 'offer';
++
++  if ((passOffered || lateAnswersWait) && !acknowledged) {
+     const practiceAnyway = async () => {
+       if (inFlight.current) return;
+       inFlight.current = true;
+@@ -155,22 +170,33 @@ export default function ClosedWorkLatePass({
+         setBusy(false);
+       }
+     };
++    // "Not now": nothing is shown or recorded, and the way back asks again.
++    if (notNow && !passOffered) {
++      return (
++        <div data-late-pass-gate="not-now" style={{ padding: 16 }}>
++          <button ref={asked} type="button" style={button(false)} onClick={() => answerNotNow(false)}>{LATE_PASS_OFFER.practiceAnywayLabel}</button>
++        </div>
++      );
++    }
+     return (
+       <section data-late-pass-gate="choice" aria-labelledby="closed-work-late-pass-title" style={panel}>
+-        <h2 id="closed-work-late-pass-title" style={{ margin: 0, fontSize: 'calc(19 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>
+-          <span aria-hidden="true">⏰ </span>{LATE_PASS_OFFER.practiceTitle}
++        <h2 id="closed-work-late-pass-title" ref={asked} tabIndex={-1} style={{ margin: 0, fontSize: 'calc(19 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>
++          {passOffered ? <><span aria-hidden="true">⏰ </span>{LATE_PASS_OFFER.practiceTitle}</> : LATE_ANSWER_PRACTICE.title}
+         </h2>
+-        <p style={{ margin: '8px 0 0', lineHeight: 1.5 }}>
+-          {offer.windowEndsWords ? `Use a Late Pass and you can finish it for full credit until ${offer.windowEndsWords}. ` : ''}
+-          {offer.sentence} {latePassHeldWords(offer.passesHeld)}
+-        </p>
+-        <p data-late-pass-warning="" style={{ margin: '8px 0 0', lineHeight: 1.5, fontWeight: 800 }}>{LATE_PASS_OFFER.practiceWarning}</p>
++        {passOffered && (
++          <p style={{ margin: '8px 0 0', lineHeight: 1.5 }}>
++            {offer.windowEndsWords ? `Use a Late Pass and you can finish it for full credit until ${offer.windowEndsWords}. ` : ''}
++            {offer.sentence} {latePassHeldWords(offer.passesHeld)}
++          </p>
++        )}
++        <p data-late-pass-warning="" style={{ margin: '8px 0 0', lineHeight: 1.5, fontWeight: 800 }}>{lateAnswersWait ? LATE_ANSWER_PRACTICE.sentence : LATE_PASS_OFFER.practiceWarning}</p>
+         {error && <p role="alert" style={{ margin: '8px 0 0', color: 'var(--mm-error-text)', fontWeight: 800 }}>{error}</p>}
+         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
+-          <button type="button" data-late-pass-use="" style={button(true)} disabled={busy} onClick={() => setDialogOpen(true)}>{LATE_PASS_OFFER.useLabel}</button>
++          {passOffered && <button type="button" data-late-pass-use="" style={button(true)} disabled={busy} onClick={() => setDialogOpen(true)}>{LATE_PASS_OFFER.useLabel}</button>}
+           <button type="button" data-late-pass-practice-anyway="" style={button(false)} disabled={busy} onClick={practiceAnyway}>
+             {busy ? 'One moment…' : LATE_PASS_OFFER.practiceAnywayLabel}
+           </button>
++          {!passOffered && <button type="button" style={button(false)} disabled={busy} onClick={() => answerNotNow(true)}>{LATE_ANSWER_PRACTICE.notNowLabel}</button>}
+         </div>
+         {dialogOpen && (
+           <Suspense fallback={null}>
+diff --git a/src/platform/student/lateAnswerReviewWords.js b/src/platform/student/lateAnswerReviewWords.js
+index daab3e848..926aa5a45 100644
+--- a/src/platform/student/lateAnswerReviewWords.js
++++ b/src/platform/student/lateAnswerReviewWords.js
+@@ -1,6 +1,6 @@
+ /*
+- * What the review of a student's answers says while a late answer waits for
+- * their teacher. The pages' own words are in lateAnswerWords.js, apart, so
++ * What the review of a student's answers, and the practice copy of closed
++ * work, say while a late answer waits for their teacher. The pages' own words are in lateAnswerWords.js, apart, so
+  * Home does not load these.
+  */
+ /** What a question with no recorded answer says instead, by the server's word for it. */
+@@ -18,3 +18,10 @@ export const LATE_ANSWER_CHOICE = Object.freeze({
+   seeLabel: 'See the solutions',
+   notNowLabel: 'Not now',
+ });
++
++/** Before the practice copy shows answers. Its button is "Practice anyway" (LATE_PASS_OFFER). */
++export const LATE_ANSWER_PRACTICE = Object.freeze({
++  title: 'Practice now?',
++  sentence: `${STILL_COUNT} If you practice here now, you will see answers. Any answer that has not reached MathMaster yet will not count, and you cannot use a Late Pass on this assignment.`,
++  notNowLabel: 'Not now',
++});
+diff --git a/tests/browser/reviewMyWork.mjs b/tests/browser/reviewMyWork.mjs
+index b5653cd15..9d5053638 100644
+--- a/tests/browser/reviewMyWork.mjs
++++ b/tests/browser/reviewMyWork.mjs
+@@ -59,6 +59,8 @@ const SCENES = [
+   },
+   { name: 'latePassAndLate', mustContain: ['A Late Pass can reopen this assignment', 'Those answers can still count.'], mustNotContain: ['Look at the solutions now?'], mustReach: ['Use a Late Pass instead', 'See the solutions anyway'], maxSolutions: 0 },
+   { name: 'lateRows', mustContain: ['Waiting for your teacher', 'Your teacher will decide if it counts.', 'Your teacher did not count it.'], minSolutions: 4 },
++  { name: 'practiceLate', mustContain: ['Practice now?', 'Those answers can still count. If you practice here now, you will see answers. Any answer that has not reached MathMaster yet will not count, and you cannot use a Late Pass on this assignment.'], mustNotContain: ['The practice question', 'A Late Pass can reopen'], mustReach: ['Practice anyway (no credit)', 'Not now'], maxSolutions: 0 },
++  { name: 'practiceLateWithPass', mustContain: ['A Late Pass can reopen this assignment', 'Those answers can still count. If you practice here now, you will see answers. Any answer that has not reached MathMaster yet will not count, and you cannot use a Late Pass on this assignment.'], mustNotContain: ['The practice question', 'Practice now?'], mustReach: ['Use a Late Pass', 'Practice anyway (no credit)'], mustNotReach: ['Not now'], maxSolutions: 0 },
+   { name: 'loading', mustContain: ['Loading your answers'], maxSolutions: 0 },
+ ];
+ 
+@@ -168,6 +170,23 @@ for (const viewport of VIEWPORTS) {
+   const kept = focused[0] === 'See the solutions' && focused[1] === 'Look at the solutions now?' && focused[2] === 'Your answers and solutions' && opened > 0;
+   console.log(`${kept ? 'ok  ' : 'FAIL'} ${viewport.name}/lateAnswers by keyboard: ${focused.join(' | ')}, solutions ${opened > 0}`);
+   if (!kept) failures.push(`${viewport.name}/lateAnswers by keyboard`);
++  // The practice copy's question, the same way.
++  // eslint-disable-next-line no-await-in-loop
++  await page.evaluate(() => window.__mmReviewScene('practiceLate'));
++  const practised = [];
++  for (const press of ['Not now', 'Practice anyway (no credit)', 'Practice anyway (no credit)']) {
++    // eslint-disable-next-line no-await-in-loop
++    await page.getByRole('button', { name: press, exact: true }).focus();
++    // eslint-disable-next-line no-await-in-loop
++    await page.keyboard.press('Enter');
++    // eslint-disable-next-line no-await-in-loop
++    await page.waitForTimeout(300);
++    // eslint-disable-next-line no-await-in-loop
++    practised.push(await page.evaluate(() => `${document.activeElement === document.body ? 'nothing' : document.activeElement.innerText}${document.body.innerText.includes('The practice question') ? ', open' : ''}`));
++  }
++  const asksAgain = practised[0] === 'Practice anyway (no credit)' && practised[1] === 'Practice now?' && practised[2].endsWith(', open');
++  console.log(`${asksAgain ? 'ok  ' : 'FAIL'} ${viewport.name}/practiceLate by keyboard: ${practised.join(' | ')}`);
++  if (!asksAgain) failures.push(`${viewport.name}/practiceLate by keyboard`);
+   // eslint-disable-next-line no-await-in-loop
+   await context.close();
+ }
+diff --git a/tests/browser/reviewMyWorkMain.jsx b/tests/browser/reviewMyWorkMain.jsx
+index c0ec69130..33af3b488 100644
+--- a/tests/browser/reviewMyWorkMain.jsx
++++ b/tests/browser/reviewMyWorkMain.jsx
+@@ -8,6 +8,7 @@
+ import React from 'react';
+ import { createRoot } from 'react-dom/client';
+ import ReviewMyWork from '../../src/components/student/ReviewMyWork.jsx';
++import ClosedWorkLatePass, { forgetClosedWorkLatePassAnswers } from '../../src/components/student/ClosedWorkLatePass.jsx';
+ import '../../src/index.css';
+ import '../../src/App.css';
+ 
+@@ -72,15 +73,21 @@ const SCENES = {
+   latePassAndLate: { load: async () => ({ latePassChoice: { windowEndsWords: 'Thu 12:00 pm', passesHeld: 1 }, lateAnswersWaiting: 2 }) },
+   lateRows: { load: async () => ({ ...result, questions: result.questions.map((entry, at) => (at === 4 ? { ...entry, lateAnswer: 'waiting' } : at === 2 ? row(2, algebraTemplate, { deliveredQuestion: algebraDelivered, solutionSource: 'delivered', lateAnswer: 'declined' }) : entry)) }) },
+   loading: { load: () => new Promise(() => {}) },
++  // The closed assignment's practice copy, asked first while late answers wait: without a pass, and with one.
++  practiceLate: { check: { allowed: false, reason: 'no-pass', lateAnswersWaiting: 2 } },
++  practiceLateWithPass: { check: { allowed: true, sentence: 'Classwork and Practice open for 24 hours.', windowEndsWords: 'Thu 12:00 pm', passesHeld: 1, lateAnswersWaiting: 2 } },
+ };
+ 
+ const root = createRoot(document.getElementById('root'));
+ window.__mmReviewScene = (name) => {
+   const scene = SCENES[name] || SCENES.ready;
++  forgetClosedWorkLatePassAnswers();
+   root.render(
+     <main data-mm-scene={name} style={{ minHeight: '100vh', background: 'var(--mm-page-bg, #f1f3f4)', padding: '16px', boxSizing: 'border-box', fontFamily: '"Segoe UI", sans-serif' }}>
+       <section style={{ maxWidth: 860, margin: '0 auto', minWidth: 0 }}>
+-        <ReviewMyWork key={name + Date.now()} assignment={assignment} load={scene.load} onClose={() => {}} />
++        {scene.check
++          ? <ClosedWorkLatePass key={name + Date.now()} assignmentId="asg-review" onCheck={async () => scene.check} onRecordPractice={async () => {}}><p>The practice question</p></ClosedWorkLatePass>
++          : <ReviewMyWork key={name + Date.now()} assignment={assignment} load={scene.load} onClose={() => {}} />}
+       </section>
+     </main>,
+   );
+diff --git a/tests/integration/callableBoundaries/lateArrivals.test.mjs b/tests/integration/callableBoundaries/lateArrivals.test.mjs
+index 4c722ecb2..274231fda 100644
+--- a/tests/integration/callableBoundaries/lateArrivals.test.mjs
++++ b/tests/integration/callableBoundaries/lateArrivals.test.mjs
+@@ -501,10 +501,15 @@ test('an answer that arrived before the student opened the solutions can still b
+   assert.deepEqual(await send('opens', answer('opens')), HELD);
+   // As a class saved in the app leaves it: whose roster the Late Pass check reads.
+   for (const name of ['opens', 'declined']) await db.collection('grades').doc(idOf(name)).update({ assignedTeacherEmail: 'late.arrivals.teacher@district-one.test' });
++  // The closed assignment's own screen asks before its practice copy shows answers, with no pass held.
++  const check = () => people.opens.call('checkLatePassUse', { assignmentId: CLOSED });
++  const asked = await check();
++  assert.deepEqual([asked.allowed, asked.lateAnswersWaiting], [false, 1]);
+   const review = (extra) => people.opens.call('loadMyReviewWork', { assignmentId: CLOSED, latePass: 'ask', lateAnswers: 'ask', ...extra });
+   assert.deepEqual(await review(), { assignmentId: CLOSED, title: CLOSED, lateAnswersWaiting: 1 }, 'asked first, with no solutions');
+   await refused(review({ lateAnswers: null }), 'failed-precondition');
+   assert.deepEqual((await review({ latePass: 'seeSolutions' })).questions.map((row) => row.lateAnswer), ['waiting', null, null, null]);
++  assert.equal(Object.hasOwn(await check(), 'lateAnswersWaiting'), false, 'the solutions were opened: nothing more to ask');
+   assert.deepEqual(await send('opens', answer('opens', { n: 1 })), [['permanently-invalid', 'solutions-already-opened']]);
+   assert.deepEqual(await send('opens', answer('opens')), HELD, 'sent again: it still waits');
+   const rows = await waiting('opens');
+diff --git a/tests/platform/lateAnswersOnResults.test.mjs b/tests/platform/lateAnswersOnResults.test.mjs
+index 79c4b3434..5f9e3f6fe 100644
+--- a/tests/platform/lateAnswersOnResults.test.mjs
++++ b/tests/platform/lateAnswersOnResults.test.mjs
+@@ -15,7 +15,7 @@ import { installMinimalDom } from './helpers/minimalDom.mjs';
+ import { ASSIGNMENTS, CLASS_ID, NOW as WEEK_NOW, STUDENT_ID } from './fixtures/studentTodayScreens.mjs';
+ import { buildStudentGradeCenter } from '../../src/platform/student/studentGradeCenterModel.js';
+ import { buildReviewMyWorkModel } from '../../src/platform/student/reviewMyWorkModel.js';
+-import { LATE_ANSWER_CHOICE } from '../../src/platform/student/lateAnswerReviewWords.js';
++import { LATE_ANSWER_CHOICE, LATE_ANSWER_PRACTICE } from '../../src/platform/student/lateAnswerReviewWords.js';
+ import { homeLateAnswerWords } from '../../src/platform/student/homeLateAnswers.js';
+ import { lateAnswerWords, waitingByAssignment } from '../../src/platform/student/lateAnswerWords.js';
+ 
+@@ -477,3 +477,100 @@ test("the new view's Assignments list says it in the row's chip, in place of Mis
+     assert.doesNotMatch(row(), /Missing/);
+   });
+ });
++
++/* ---------------------------------- "Practice anyway" on the closed copy */
++
++const PRACTICE = 'Some of your answers arrived after this assignment closed, and your teacher has not decided yet. Those answers can still count. If you practice here now, you will see answers. Any answer that has not reached MathMaster yet will not count, and you cannot use a Late Pass on this assignment.';
++const ANYWAY = 'Practice anyway (no credit)';
++const ONLY_THE_PASS = 'If you practice here now, you will see answers. Then you cannot use a Late Pass to reopen this assignment.';
++
++test('the server counts what waits only until the solutions were opened, for the caller and this assignment, and writes nothing', async () => {
++  const count = (db, studentId = 's1', assignmentId = 'a1') => reviewMyWork.lateAnswersBeforePractice({ db, studentId, assignmentId });
++  const seed = { r1: receipt(1), r2: receipt(2), other: receipt(1, { studentId: 's2' }), elsewhere: receipt(1, { assignmentId: 'a2' }), decided: declined(0), counted: receipt(0, { disposition: 'accepted', reason: null }) };
++  const db = world(seed);
++  const before = db.store.size;
++  assert.equal(await count(db), 2);
++  assert.equal(db.store.size, before);
++  assert.equal(await count(world({ decided: declined(0) })), 0);
++  db.store.set(OPENED, { assignmentId: 'a1' });
++  assert.equal(await count(db), 0, 'the solutions were opened: nothing more to ask');
++  assert.deepEqual([await count(db, ''), await count(db, 's1', ''), await count(db, 's1', 'a1/b/c')], [0, 0, 0]);
++});
++
++test('the Late Pass check carries that count, only when something waits, and stands alone when it cannot be read', () => {
++  const source = readFileSync(path.join(root, 'functions/rewardsFunctions.js'), 'utf8');
++  const start = source.indexOf('async function checkLatePass(request) {');
++  const body = source.slice(start, source.indexOf('\n}\n', start));
++  assert.match(body, /runLatePass\(request, \{ check: true \}\)/);
++  assert.match(body, /lateAnswersBeforePractice\(\{/);
++  // Who asks is the token's student, settled before either read starts.
++  assert.match(body, /^async function checkLatePass\(request\) \{\s*const \{ studentId \} = requireStudent\(request\);/);
++  // A failed count is logged, by its code only, and the pass's answer stands alone.
++  assert.match(body, /\.catch\(\(error\) => \{\s*console\.warn\("[^"]+", \{ code: error\?\.code \|\| error\?\.name \|\| "unknown" \}\);\s*return 0;\s*\}\)/);
++  assert.match(body, /return lateAnswersWaiting > 0 \? \{ \.\.\.answer, lateAnswersWaiting \} : answer;/);
++  assert.match(source, /exports\.checkLatePassUse = onCall\(withCallerDistrict\("checkLatePassUse", checkLatePass\)\);/);
++});
++
++const closedCopy = async (answer, run) => {
++  const { forgetClosedWorkLatePassAnswers } = await server.ssrLoadModule('/src/components/student/ClosedWorkLatePass.jsx');
++  forgetClosedWorkLatePassAnswers();
++  const calls = [];
++  const props = {
++    assignmentId: 'a1', children: React.createElement('p', null, 'THE QUESTIONS'),
++    onCheck: async () => { calls.push('check'); return typeof answer === 'function' ? answer() : answer; },
++    onRecordPractice: async () => { calls.push('record'); },
++  };
++  await mounted('ClosedWorkLatePass', props, (screen) => run({ ...screen, calls, text: () => screen.container.textContent }));
++};
++
++test('without a usable pass, the practice copy asks first while a late answer waits', async () => {
++  assert.equal(LATE_ANSWER_PRACTICE.sentence, PRACTICE);
++  await closedCopy({ allowed: false, reason: 'no-pass', lateAnswersWaiting: 2 }, async ({ container, press, calls, text }) => {
++    assert.equal(text(), `Practice now?${PRACTICE}${ANYWAY}Not now`);
++    await press('Not now');
++    assert.equal(text(), ANYWAY, 'nothing shown, and the way back');
++    await press(ANYWAY);
++    assert.ok(text().includes(PRACTICE), 'asked again, not opened');
++    assert.deepEqual(calls, ['check'], 'nothing recorded yet');
++    await press(ANYWAY);
++    assert.deepEqual(calls, ['check', 'record']);
++    assert.equal(text(), 'THE QUESTIONS');
++    assert.deepEqual(buttons(container), []);
++  });
++});
++
++test('with a usable pass, the same words stand in its question', async () => {
++  const pass = { allowed: true, sentence: 'Classwork opens.', windowEndsWords: 'Thu 12:00 pm', passesHeld: 1 };
++  await closedCopy({ ...pass, lateAnswersWaiting: 1 }, async ({ container, text }) => {
++    assert.ok(text().includes('A Late Pass can reopen this assignment') && text().includes(PRACTICE));
++    assert.equal(text().includes(ONLY_THE_PASS), false);
++    assert.deepEqual(buttons(container), ['Use a Late Pass', ANYWAY]);
++  });
++  await closedCopy(pass, async ({ text }) => {
++    assert.ok(text().includes(ONLY_THE_PASS));
++    assert.equal(text().includes(PRACTICE), false);
++  });
++});
++
++test('nothing waits, or the check cannot be made: the practice copy opens as before', async () => {
++  for (const answer of [{ allowed: false, reason: 'no-pass' }, () => { throw new Error('offline'); }]) {
++    await closedCopy(answer, async ({ calls, text }) => {
++      assert.equal(text(), 'THE QUESTIONS');
++      assert.deepEqual(calls, ['check']);
++    });
++  }
++});
++
++test('when the server cannot record it, no question is shown', async () => {
++  const { forgetClosedWorkLatePassAnswers } = await server.ssrLoadModule('/src/components/student/ClosedWorkLatePass.jsx');
++  forgetClosedWorkLatePassAnswers();
++  await mounted('ClosedWorkLatePass', {
++    assignmentId: 'a1', children: React.createElement('p', null, 'THE QUESTIONS'),
++    onCheck: async () => ({ allowed: false, reason: 'no-pass', lateAnswersWaiting: 1 }),
++    onRecordPractice: async () => { throw new Error('offline'); },
++  }, async ({ container, press }) => {
++    await press(ANYWAY);
++    assert.equal(container.textContent.includes('THE QUESTIONS'), false);
++    assert.ok(container.textContent.includes('That did not work. Check your connection and try again.'));
++  });
++});
+diff --git a/tests/platform/latePassStore.test.mjs b/tests/platform/latePassStore.test.mjs
+index a1c4543b8..79433fab7 100644
+--- a/tests/platform/latePassStore.test.mjs
++++ b/tests/platform/latePassStore.test.mjs
+@@ -411,7 +411,8 @@ test('Review My Work records the first open, and re-checks the cutoff in the sam
+ test('the callables are wired to the store, the student\'s callable takes the student from the token, and undo needs a teacher', () => {
+   const source = executableSource(readFileSync(new URL('../../functions/rewardsFunctions.js', import.meta.url), 'utf8'));
+   // Each handler runs under the district request wrapper (functions/lib/districtRequest.js), given its own name.
+-  assert.match(source, /exports\.checkLatePassUse = onCall\(withCallerDistrict\("checkLatePassUse", \(request\) => runLatePass\(request, \{ check: true \}\)\)\)/);
++  assert.match(source, /exports\.checkLatePassUse = onCall\(withCallerDistrict\("checkLatePassUse", checkLatePass\)\)/);
++  assert.match(source, /async function checkLatePass\(request\) \{\s*const \{ studentId \} = requireStudent\(request\);\s*const \[answer, lateAnswersWaiting\] = await Promise\.all\(\[\s*runLatePass\(request, \{ check: true \}\),/);
+   assert.match(source, /exports\.useLatePass = onCall\(withCallerDistrict\("useLatePass", \(request\) => runLatePass\(request, \{ check: false \}\)\)\)/);
+   assert.match(source, /async function runLatePass\(request, \{ check \}\) \{\s*const \{ studentId \} = requireStudent\(request\);/);
+   assert.match(source, /exports\.undoLatePassUse = onCall\(withCallerDistrict\("undoLatePassUse", async \(request\) => \{\s*const teacher = await rewardTeacher\(request\);/);
+diff --git a/tests/platform/latePassWoven.test.mjs b/tests/platform/latePassWoven.test.mjs
+index de287db27..e13c597f6 100644
+--- a/tests/platform/latePassWoven.test.mjs
++++ b/tests/platform/latePassWoven.test.mjs
+@@ -489,7 +489,7 @@ test('the closed workspace: the questions wait behind the Late Pass choice, and
+   // Until the server has answered for this assignment, only the checking line is returned.
+   assert.match(component, /if \(state\.id !== assignmentId \|\| state\.status === 'checking'\) \{\s*return <p role="status" data-late-pass-gate="checking"/);
+   // While the server has not answered, and while the choice stands, no child is returned.
+-  const choice = region(component, "if (offer?.kind === 'offer' && !acknowledged) {", '\n  return (\n    <>', 'the choice');
++  const choice = region(component, 'if ((passOffered || lateAnswersWait) && !acknowledged) {', '\n  return (\n    <>', 'the choice');
+   assert.doesNotMatch(choice, /\{children\}/);
+   // The record is awaited before the acknowledgement that draws the questions.
+   assert.match(choice, /await onRecordPractice\(\{ assignmentId \}\);\s*practiced\.add\(assignmentId\);\s*answers\.delete\(assignmentId\);\s*setAcknowledged\(true\);/);
+@@ -498,7 +498,8 @@ test('the closed workspace: the questions wait behind the Late Pass choice, and
+   // and practising again is recorded again (review of #771).
+   assert.match(component, /const \[acknowledged, setAcknowledged\] = useState\(false\);/);
+   assert.doesNotMatch(component, /sessionStorage|closedPracticeAcknowledged/);
+-  assert.match(choice, /LATE_PASS_OFFER\.practiceWarning/);
++  assert.match(component, /const passOffered = offer\?\.kind === 'offer';/);
++  assert.match(choice, /lateAnswersWait \? LATE_ANSWER_PRACTICE\.sentence : LATE_PASS_OFFER\.practiceWarning/);
+   // "Use a Late Pass" only opens the confirm step.
+   assert.match(choice, /data-late-pass-use="" [^>]*onClick=\{\(\) => setDialogOpen\(true\)\}/);
+   assert.match(choice, /<UseLatePassDialog/);

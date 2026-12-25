@@ -1,0 +1,1542 @@
+diff --git a/docs/handoffs/NOVEMBER_BUILD_2026-11.md b/docs/handoffs/NOVEMBER_BUILD_2026-11.md
+index 60c320ea7..8ba5a34f2 100644
+--- a/docs/handoffs/NOVEMBER_BUILD_2026-11.md
++++ b/docs/handoffs/NOVEMBER_BUILD_2026-11.md
+@@ -111,7 +111,7 @@ Nothing here has been deployed, and no operator script has been run.
+ | Dark theme: colours that reached a style indirectly, and CI reads dark | 54 colours that reached a style through a helper, a map or a variable were fixed light-theme values, which the theme audit could not see (the proctor monitor's was one); they are tokens now. In dark, the workflow focus mode's step headings and chips read 9.4 to 11.9:1 (they were 1.7 to 2.5:1), and TEKS & Mastery, the question editor's standards badges, Demand & Complexity and the Path Simulator read 7.4 to 11.9:1. Light keeps its colours, but for four shades that moved to the nearest token, each at least 5.9:1. The theme audit follows a colour through a helper, a map, a variable, a prop, a custom property or script-written CSS, a third ratchet, so a new light-only one fails CI. A new CI job runs the contrast review in dark over every scene, and the review's pixel step leaves a node's own border out, so the lobby's name plate reads 4.80:1 (it failed at 1.30:1 locally). The point builder's input caret, fixed at light theme's #202124, is the strong text token, so it shows on the dark input, and the VPAT's methods say the review reads dark. | `764a0a66`…`9c817ef8`, `e01973ac`, `6395ccb0` |
+ | Student accessibility, third pass | Step Algebra's side boxes took a click at rest that did nothing (the Tab walk counted two pointer-only controls a walk). A side now takes a click only while an operation is in hand, when it is also a named Tab stop, and Left, Right, Home and End choose where on the side the operation goes (before, under or after a term; in front of or after a factor), the side's name saying the place; Enter with no arrow pressed places as before. A matrix wider than its box (the matrices lesson's 4×5 on a phone) is a Tab stop and a region named for it ("Matrix A, 4 by 5, scrolls sideways") that the arrow keys scroll; a matrix that fits adds no stop. Tab from the student navigation into a running secure exam lands on its first control (it landed on the last, or on an open drawer's last), and Shift+Tab from below on its last. On My Math Path, focus leaving a submitted question closes the number keypad, which covered "Next question" (2.4.11). The keyboard sweep's stand-in shell is the App's own phone layout (a legacy question had a 16 px work area under the work bar), and walked again the 21 legacy types hide no stop; all 24 Math Tools Lab tools and the 16 Work Views they open were walked at both sizes with nothing to fix. The 2.4.11 walk in CI gains Step Algebra's board, at rest and with an operation in hand and judged by the walk's keyboard rules too, My Math Path after a submit, and the Matrix Lab on the page and in its Work View. | `a730efcd`…`43ebf2fc` |
+ | Student platform bugs, second pass | A Question Family slot's tries are counted on the question it dealt wherever a count is made. After a reload the question list read a closed Warm-Up 2 as "75% so far · 2 tries left"; it reads "Closed · 75% credit" on any device. The teacher's case review changes only for Algebra I M3 T1 L3 Warm-Up 2 and its Honors twin, the 2 of 322 family slots whose dealt question has fewer tries than the stored slot: after a miss it shows 1 attempt allowed (was 3) and "Not correct after all available attempts", counts the question as exhausted, and writes maxAttempts 1 to its CSV. A live correction's repair retry is counted under the section's policy and a teacher's extra exit-ticket tries, so on an exit ticket it leaves "1 try left" where the screen had said "0 tries left" while the server still took an answer (the same one retry as before). A phone on its side no longer forces Step Algebra's sides to 18 px: the board's fit sizes them, capped at 18, so at 200% text the 7 sides on 6 boards that were cut off fit, and 100% text, the upright phone and the laptop measure as before. The Work View button's room is published in the frame after its ResizeObserver reports, never inside it: a phone at 200% text had met a ResizeObserver loop error when turned or when its text size changed (12 of 44 runs, 0 of 48 now). | `c291f104`…`24cccc12` |
+-| Math box focus | Focus that leaves a math box inside MathLive's 60 ms hand-over stays where it went. In real MathInput boxes a quick Tab, a held Tab and the page's own focus moves already did; two cases were still pulled back into the box, 3 times in 3: a blur in that time (Escape in a row with no keypad button, a closing question blurring the page) and a Tab on a box React had moved. The guard every app math box goes through now counts a real blur as focus going nowhere and follows a rebuilt keyboard sink. Click, tap, Tab, the app's own focus(), keypad keys, the hidden virtual keyboard and IME typing are unchanged, and a new CI driver (`mathBoxFocus.mjs`, in student-runtime-3; in student-runtime-4 since 2026-12-19) checks each at both sizes. An answer summary writes "√k", not "1√k" (four summaries change: Radicals L2 PR 3 and exit ticket 2, and two Path items; display only). A closed review's answer list draws each box's label and key through MathText, as its "Correct:" rows already did ("n²-2n-63", not "n^2-2n-63"): of 2,121 lesson keys, 260 powers, 65 relations and 246 fractions are now set as mathematics, and the rest draw as written. | `be6e1203`…`19c2be2b` |
++| Math box focus | Focus that leaves a math box inside MathLive's 60 ms hand-over stays where it went. In real MathInput boxes a quick Tab, a held Tab and the page's own focus moves already did; two cases were still pulled back into the box, 3 times in 3: a blur in that time (Escape in a row with no keypad button, a closing question blurring the page) and a Tab on a box React had moved. The guard every app math box goes through now counts a real blur as focus going nowhere and follows a rebuilt keyboard sink. Click, tap, Tab, the app's own focus(), keypad keys, the hidden virtual keyboard and IME typing are unchanged, and a new CI driver (`mathBoxFocus.mjs`, in student-runtime-3; in student-runtime-4 since 2026-12-19) checks each at both sizes. An answer summary writes "√k", not "1√k" (four summaries change: Radicals L2 PR 3 and exit ticket 2, and two Path items; display only). A closed review's answer list draws each box's label and key through MathText, as its "Correct:" rows already did ("15x²+14x-8", not "15x^2+14x-8"): of 2,121 lesson keys, 260 powers, 65 relations and 246 fractions are now set as mathematics, and the rest draw as written. | `be6e1203`…`19c2be2b` |
+ | Support guards | The hint guard reads a number joined to letters, a power or a bracket as part of its term, so a hint that names a term the student can read ("What is the degree of 5xy?" beside the box "Degree of 5xy") is no longer hidden because another box's answer is 5; a hint that states a box's answer is still hidden in every form it was. Over 45,628 text–box pairs in 48 lesson files, 20 pairs are now shown (each read: none states its box's answer) and one choice reason is now hidden, which the guard at run time never reads; no authored or family hint changed verdict. The Polynomial Workshop's Add & Subtract hints are written from the item on screen (hint 1 asks, and only the last gives a box's answer), where all three had spoken of a³ and given CW 3's opposites before the last hint. Under a Spanish translation, a figure name's English axis titles are marked `lang="en"` (the name points at a hidden element), so a screen reader can speak them in English. | `afbd5404`…`f7b6be2c` |
+ | Read aloud, fifth pass | A letter before a bracket is read as a function only where the text makes it one (it is defined or named as one, written applied to one letter, or is f, g, h or j): "3p(p − 4)" is "3p times the quantity p minus 4", not "3 p of the quantity p minus 4", and t(t + 2), A = P(1 + rt), w(x + 5) and (u + v)(u − v) read as products, while the reverse slips ("a times 2 equals 11") now read as functions. A slash between words is read as the words mean ("Left or right", "kcal per day", "rise over run"); an aside in brackets gets its pauses, a list's ellipsis is "and so on", a blank is "blank" and empty brackets are named; and the banks' "3 \%", "( ? )²", "$\$m$", "p | 4" and an augmented row's bar read "3 percent", "blank squared", "m dollars", "p divides 4" and "bar". Of 58,275 lesson and bank texts, 1,363 read differently, each traced to its rule (237, 167, 935 and 48 by item). The three Path drafts lose 17 doubled `\times`, 15 `\text` and document 405's lost backslash, and their builders no longer double the escape; no release reads the drafts until they are rebuilt. | `321b284a`…`a8dd312f` |
+ | Live Challenge CI hardening | Test and harness code only; no product file changed. The projector privacy driver reads each board once it holds the round's answers (it had read "0 rows" while the round was still tallying) and checks the game a reload reopens before it reads the remembered choice. The four Live Challenge drivers CI runs re-run a transaction the emulator closes under contention, as production re-runs it, and a test keeps every such driver on that retry: the shell walk's 400 was this (1 of 120 concurrent Next Round presses failed that way), not a refused press, since a second Start or Next Round is answered "already applied". The class rewards driver uses the emulator already running, and the Graph Feature Rush driver waits for each game to finish before closing its pages (a game left open had been reopened by the next scenario's console). | `b4eb9312`…`34944525` |
+diff --git a/docs/honors/DETERMINISTIC_HONORS_COVERAGE.md b/docs/honors/DETERMINISTIC_HONORS_COVERAGE.md
+index 5ce30f026..85a95c0b9 100644
+--- a/docs/honors/DETERMINISTIC_HONORS_COVERAGE.md
++++ b/docs/honors/DETERMINISTIC_HONORS_COVERAGE.md
+@@ -174,7 +174,7 @@ The rich tool and its server grader already exist; only a generator (a registere
+ | `polynomials.oppositeAndLikeTerms` | BLOCKED | It is the lesson's Warm-Up review: the opposite of one polynomial and two pairs of like terms. Wider coefficients are its only remaining lever, which is not rigor. | A `scaled` knob that subtracts multiples, k·P − m·Q, so the opposite is a distribution as well as a sign change. |
+ | `polynomials.profitModel` | BLOCKED | It writes profit = revenue − cost, simplifies it and evaluates it once. The Honors question — how many sales make the most profit, or break even — needs the vertex or zeros of the profit, which this family does not ask. | A `question: maximize \| breakEven` knob that asks for the vertex or the zeros of the profit polynomial, answered by value. |
+ | `polynomials.subtractForDivision` | BLOCKED | It is the lesson's Warm-Up review: one two-letter difference with a missing term and one long-division subtraction whose leading terms cancel. Wider coefficients are its only remaining lever, which is not rigor. | A `lines: three` knob writing the subtraction of a quadratic divisor's product (three terms, a placeholder brought down), as dividing by a degree-2 polynomial needs. |
+-| `polynomials.subtractMissingTerm` | BLOCKED | Every version is two cubics in one letter, one with a missing term. The Polynomial Workshop's add & subtract mode lines up terms in several letters, but this family does not write them. | A `letters: two` knob writing both polynomials in two letters (3a²b − 2ab² + …), which the Workshop's add & subtract mode already lines up by kind of term. |
++| `polynomials.subtractMissingTerm` | BLOCKED | Every version is two cubics in one letter, one with a missing term. The Polynomial Workshop's add & subtract mode lines up terms in several letters, but this family does not write them. | A `letters: two` knob writing both polynomials in two letters (4c²d − 3cd² + …), which the Workshop's add & subtract mode already lines up by kind of term. |
+ | `polynomials.syntheticDivision` | BLOCKED | Every version divides a quartic with one missing term by x − r. The Honors depth — a divisor ax + b, divided through by a first — is a knob this family does not have, though the Polynomial Workshop's synthetic division already draws it. | A `leading` knob writing the divisor as ax + b (a = 2 or 3), answered in the Workshop's synthetic division with its remainder-over-ax + b box. |
+ | `quadratics.identifyVertex` | BLOCKED | Algebra II vertex work (A2.4B, A2.4D) rewrites ax² + bx + c in vertex form or writes a parabola from its focus and directrix; this family only asks for the vertex point. | A `form: "completeTheSquare"` mode answered with the vertex-form equation, or a Question Family for parabolaGeometryLab (modes features, equidistance, fromGeometry, equation — the lab and its server grader exist). |
+ | `quadratics.vertexChoiceFromGraph` | NOT APPROPRIATE | Reading the vertex of a graphed parabola is Algebra I content. A built-in Algebra II Honors extension anchored on it would teach Algebra I mathematics under an Algebra II label, so an Algebra II lesson that reviews it is given none. | — |
+diff --git a/docs/honors/deterministic-honors-coverage.json b/docs/honors/deterministic-honors-coverage.json
+index 7c69f6807..7fc0cecef 100644
+--- a/docs/honors/deterministic-honors-coverage.json
++++ b/docs/honors/deterministic-honors-coverage.json
+@@ -2006,7 +2006,7 @@
+           "status": "BLOCKED",
+           "recipes": [],
+           "reason": "Every version is two cubics in one letter, one with a missing term. The Polynomial Workshop's add & subtract mode lines up terms in several letters, but this family does not write them.",
+-          "missingCapability": "A `letters: two` knob writing both polynomials in two letters (3a²b − 2ab² + …), which the Workshop's add & subtract mode already lines up by kind of term.",
++          "missingCapability": "A `letters: two` knob writing both polynomials in two letters (4c²d − 3cd² + …), which the Workshop's add & subtract mode already lines up by kind of term.",
+           "teacherReason": "MathMaster's subtraction generator uses one letter, so it cannot yet build the several-letter work a built-in Honors extension needs."
+         },
+         {
+diff --git a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
+index c01a2f72c..ff5c9c84f 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"4629b6ef1d73b203","at":"+24","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"4db0e24974453bdf","at":"+294","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"596b4438a8dff9d1","at":"+366","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
+ {"key":"6deb16be6d2ceebd","at":"+297","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"84ee72b37c782f72","at":"+391","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"c790eccfaf1c4fab","at":"+30","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+diff --git a/docs/plans/switch-ledger/functions/shared/questionFamiliesPolynomialDivision.mjs.json b/docs/plans/switch-ledger/functions/shared/questionFamiliesPolynomialDivision.mjs.json
+new file mode 100644
+index 000000000..4828c45e8
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/questionFamiliesPolynomialDivision.mjs.json
+@@ -0,0 +1,5 @@
++[
++{"key":"7a3b5b7435370eac","at":"+111","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"7b143dd86ce0df2f","at":"+308","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"cf35ecaa877b38a4","at":"+404","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/questionFamiliesPolynomials.mjs.json b/docs/plans/switch-ledger/functions/shared/questionFamiliesPolynomials.mjs.json
+new file mode 100644
+index 000000000..518e86ed3
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/questionFamiliesPolynomials.mjs.json
+@@ -0,0 +1,6 @@
++[
++{"key":"2670df87d908031d","at":"+148","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"688a9a098d5a2d1d","at":"+115","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"6fe87ea7aaca73f7","at":"+816","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"b3bdc0114e22440e","at":"+363","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/questionValue.mjs.json b/docs/plans/switch-ledger/functions/shared/questionValue.mjs.json
+new file mode 100644
+index 000000000..9261ad04b
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/questionValue.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"2de5615f23d5ce46","at":"+132","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"f1bd249c28174f01","at":"+136","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/simplifiedPolynomialForm.mjs.json b/docs/plans/switch-ledger/functions/shared/simplifiedPolynomialForm.mjs.json
+new file mode 100644
+index 000000000..b753b000e
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/simplifiedPolynomialForm.mjs.json
+@@ -0,0 +1,6 @@
++[
++{"key":"32d8e92830a12844","at":"+4,3","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"b188f3a085b1846b","at":"+26","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"b6c700eed00b9579","at":"+396","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"c380018c1e8bb6c0","at":"+431","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs.json
+index f44d204c1..3b8b5ae16 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs.json
+@@ -1,4 +1,12 @@
+ [
++{"key":"0224dec2c0558803","at":"+472","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"0cdc40c4d1a6c128","at":"+756","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"49b80d9a6f1c2b05","at":"+760","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"4e9feeca0125352b","at":"+508","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"50ce08565c58b8ab","at":"+489","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"5d86bbec01d98d8d","at":"+758","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
+ {"key":"7ad4c860d741d652","at":"+293","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; polynomialWorkshopSmallValues.test.mjs"},
+-{"key":"ae0178ad1ba92984","at":"+1","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; polynomialWorkshopSmallValues.test.mjs"}
++{"key":"a5471ac35e531cd5","at":"+317","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"ae0178ad1ba92984","at":"+1","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; polynomialWorkshopSmallValues.test.mjs"},
++{"key":"b71342caf0cf8bcd","at":"+762","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/own-lesson-examples.md b/docs/plans/switch-ledger/notes/own-lesson-examples.md
+new file mode 100644
+index 000000000..62c792d51
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/own-lesson-examples.md
+@@ -0,0 +1,6 @@
++# The examples elsewhere replaced with our own: why the hunks have their boxes
++
++Box (c): comments, and one `missingCapability` maintainer's note behind `docs/honors/`.
++
++Box (a): three messages in `src/tools/toolSchemas.js`. A teacher reads them when an imported Polynomial Workshop
++question cannot be used, and each ends in an example. The examples are now our own. What is refused is the same.
+diff --git a/docs/plans/switch-ledger/src/SolutionReview.jsx.json b/docs/plans/switch-ledger/src/SolutionReview.jsx.json
+new file mode 100644
+index 000000000..f80e9d1fb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/SolutionReview.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f663a6402db75e8a","at":"+523","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/language/speechText.js.json b/docs/plans/switch-ledger/src/platform/language/speechText.js.json
+new file mode 100644
+index 000000000..46b4a505a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/language/speechText.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"87bd197ffb598b91","at":"+326,2","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/rigor/honorsRecipeBacklog.js.json b/docs/plans/switch-ledger/src/platform/rigor/honorsRecipeBacklog.js.json
+index 5ce69815e..cf6c79320 100644
+--- a/docs/plans/switch-ledger/src/platform/rigor/honorsRecipeBacklog.js.json
++++ b/docs/plans/switch-ledger/src/platform/rigor/honorsRecipeBacklog.js.json
+@@ -3,6 +3,7 @@
+ {"key":"1e625378fa269418","at":"+489","box":"c","what":"Wording only: a comment and maintainer notes (reason, missingCapability) that no screen reads. No behaviour change."},
+ {"key":"5df2d1acfe37bde2","at":"+449","box":"c","what":"Wording only: a comment and maintainer notes (reason, missingCapability) that no screen reads. No behaviour change."},
+ {"key":"7f39caae15eb3dce","at":"+432","box":"c","what":"Wording only: a comment and maintainer notes (reason, missingCapability) that no screen reads. No behaviour change."},
++{"key":"aa143516a1d56809","at":"+507","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
+ {"key":"cc274243c9bbf3b6","at":"+516","box":"c","what":"Wording only: a comment and maintainer notes (reason, missingCapability) that no screen reads. No behaviour change."},
+ {"key":"db0b0c6f0f100d6d","at":"+458","box":"c","what":"Wording only: a comment and maintainer notes (reason, missingCapability) that no screen reads. No behaviour change."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/hints/hintLeakGuard.js.json b/docs/plans/switch-ledger/src/platform/supports/hints/hintLeakGuard.js.json
+new file mode 100644
+index 000000000..519312e60
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/hints/hintLeakGuard.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3852559021374056","at":"+116","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/factoringVariant.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/factoringVariant.js.json
+new file mode 100644
+index 000000000..87a681645
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/factoringVariant.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3ea92e120e0fe4bb","at":"+205","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/polynomialVariant.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/polynomialVariant.js.json
+new file mode 100644
+index 000000000..cc3e19027
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/polynomialVariant.js.json
+@@ -0,0 +1,16 @@
++[
++{"key":"05617fb9c139c108","at":"+462","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"14ade030af8f0b1a","at":"+288","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"548d65481333c915","at":"+354","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"6eb1c0ae38f48e60","at":"+168","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"7f2e475ad291825b","at":"+455","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"88b0d54c955f5cf2","at":"+22,2","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"9941675caba9a2de","at":"+13,5","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"a2ce7c8af3f91746","at":"+46,2","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"a474e70616a92556","at":"+172","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"b63c15da73a6f04d","at":"+176","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"c9fdc8b40c2481a7","at":"+183","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"ce42d7167f6a0686","at":"+50","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"cf8b2b0574c74362","at":"+41,2","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"da08a5b7d30bcc0f","at":"+162","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/polynomialWorkshop/addSubtractHints.js.json b/docs/plans/switch-ledger/src/tools/polynomialWorkshop/addSubtractHints.js.json
+new file mode 100644
+index 000000000..1b04f76e8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/polynomialWorkshop/addSubtractHints.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"1895d8c85a1fd9a6","at":"+8,3","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
++{"key":"977639ed17b9152c","at":"+29","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/polynomialWorkshop/areaModelHints.js.json b/docs/plans/switch-ledger/src/tools/polynomialWorkshop/areaModelHints.js.json
+new file mode 100644
+index 000000000..aca6a1e9e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/polynomialWorkshop/areaModelHints.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"da18790c430add45","at":"+8,3","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/toolSchemas.js.json b/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
+new file mode 100644
+index 000000000..c42a79eec
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"721d42d0a42275a9","at":"+427","box":"a","what":"The example in the message a teacher reads when an imported Polynomial Workshop question cannot be used is replaced with our own. What is refused is unchanged."},
++{"key":"7700ee50ae60be0a","at":"+436,2","box":"a","what":"The example in the message a teacher reads when an imported Polynomial Workshop question cannot be used is replaced with our own. What is refused is unchanged."}
++]
+diff --git a/docs/qa/2026-10-22-walkthroughs/algebra2-dividing-polynomials.md b/docs/qa/2026-10-22-walkthroughs/algebra2-dividing-polynomials.md
+index c6036eef8..ccc32f5b3 100644
+--- a/docs/qa/2026-10-22-walkthroughs/algebra2-dividing-polynomials.md
++++ b/docs/qa/2026-10-22-walkthroughs/algebra2-dividing-polynomials.md
+@@ -7,23 +7,23 @@
+ Environment: same harness, 1366×768 and 390×844. 33 questions: WU 3 · CW 11 · PR 16 · DOL 3. Branch sits on top of Operations on Polynomials.
+ Baseline: check-teacher-import valid, 0 errors, 0 warnings; algebra2DividingPolynomialsLesson.test.mjs 15/15. Screen of all 33: clean (no unresolved templates, raw LaTeX, bad values or page errors). F-WEIGHT-BANNER / F-FIRST-SCREEN apply.
+ 
+-## CW 3 — polynomialWorkshop/longDivision ((x² − 2x − 15) ÷ (x − 5))
++## CW 3 — polynomialWorkshop/longDivision
+ - OK (strong): the division bracket fills in vertically as the student types (quotient on top, product under the dividend, difference below) — the paper layout, built from the Round cards. A Round 1 subtraction slip → wrong boxes marked red + "The boxes marked in red are not right yet. Start with the first one: every later step depends on it."; fixed on try 2 ("✓ Every round, the quotient and the remainder are right.").
+ - F-PLACEHOLDER-CLIP (P3): "next quotient ter…" — placeholders cut off in the round boxes.
+-- F-SPEECH-HYPHEN repeats: "Your answer: x-7 minus the fraction 50 over x minus 5".
++- F-SPEECH-HYPHEN repeats: a "-" between two terms is not said as "minus".
+ 
+ ## CW 5 / DOL 2 — missing terms
+-- F-PLACEHOLDER-GIVEN (P2, assessment): the bracket inserts the 0-coefficient placeholder automatically ("A 0 holds the place of each missing power, as on paper.") — CW 5 shows "+0x²", and the DOL 2 exit ticket shows "+0x" for (2x³ − 5x² + 7) ÷ (x − 3). Fine as Classwork support, but the exit ticket then cannot show whether a student knows to hold the place of a missing power (a classic A2.7C error). CW 5's task text also tells the student to write it.
++- F-PLACEHOLDER-GIVEN (P2, assessment): the bracket inserts the 0-coefficient placeholder automatically ("A 0 holds the place of each missing power, as on paper.") — CW 5 shows "+0x²", and the DOL 2 exit ticket shows "+0x". Fine as Classwork support, but the exit ticket then cannot show whether a student knows to hold the place of a missing power (a classic A2.7C error). CW 5's task text also tells the student to write it.
+ 
+-## CW 9 — polynomialWorkshop/syntheticDivision ((x² + 8x + 7) ÷ (x + 1))
+-- OK: r = 1 (sign error) → r box flagged first, later columns red, "Start with the first one: every later column depends on it."; the r box is labelled "r: the divisor is x minus r"; correct on try 2.
+-- F-R-SIGN-MSG (P3): nothing says "x + 1 = x − (−1), so r = −1" — the most common synthetic-division error gets only the generic red-boxes message.
++## CW 9 — polynomialWorkshop/syntheticDivision
++- OK: r with the wrong sign → r box flagged first, later columns red, "Start with the first one: every later column depends on it."; the r box is labelled "r: the divisor is x minus r"; correct on try 2.
++- F-R-SIGN-MSG (P3): nothing says that x plus a number is x minus its opposite, so r is negative — the most common synthetic-division error gets only the generic red-boxes message.
+ 
+-## CW 10 — synthetic division with divisor 2y − 1
+-- F-ALT-METHOD (P2, grading): the item accepts only "divide numerator and divisor by 2 first". Another common method — synthetic division with the original coefficients and r = ½, then divide the bottom row by 2 — reaches the right quotient (2y² − 2y + 1) but scores 29% with "Not quite" and a red grid. The task text does prescribe dividing first, but the feedback never says so; the student loses tries without being told the method is the issue.
++## CW 10 — synthetic division with a divisor that does not lead with 1
++- F-ALT-METHOD (P2, grading): the item accepts only "divide numerator and divisor by 2 first". Another common method — synthetic division with the original coefficients, then divide the bottom row by 2 — reaches the right quotient but scores 29% with "Not quite" and a red grid. The task text does prescribe dividing first, but the feedback never says so; the student loses tries without being told the method is the issue.
+ 
+ ## Phone 390×844 (all 33)
+ - No page-level overflow on any item; Submit reachable on all.
+-- F-SYNTH-PHONE-SCROLL (P2): the synthetic-division grid with five coefficients (DOL 3, the one-try exit ticket; also PR 4, PR 15) is wider than the phone and scrolls sideways inside its own box; the last column — including the boxed remainder — and the end of the expression ("÷ (x +") are off-screen until the student finds that inner scroll.
+-- F-BRACKET-PHONE-GARBLED (P2): PR 14 (Honors, divisor y² + y − 5): on a phone the divisor overlaps the dividend inside the bracket ("y² ⟌ + y −y⁴5 −3y³…"); at 1366 it renders correctly.
++- F-SYNTH-PHONE-SCROLL (P2): the synthetic-division grid with five coefficients (DOL 3, the one-try exit ticket; also PR 4, PR 15) is wider than the phone and scrolls sideways inside its own box; the last column — including the boxed remainder — and the end of the expression (the divisor) are off-screen until the student finds that inner scroll.
++- F-BRACKET-PHONE-GARBLED (P2): PR 14 (Honors, a divisor of three terms): on a phone the divisor overlaps the dividend inside the bracket; at 1366 it renders correctly.
+ - Placeholders cut ("next quotier…") as at 1366.
+diff --git a/docs/qa/2026-10-22-walkthroughs/algebra2-operations-on-polynomials.md b/docs/qa/2026-10-22-walkthroughs/algebra2-operations-on-polynomials.md
+index 3142a5db0..23d6067c1 100644
+--- a/docs/qa/2026-10-22-walkthroughs/algebra2-operations-on-polynomials.md
++++ b/docs/qa/2026-10-22-walkthroughs/algebra2-operations-on-polynomials.md
+@@ -1,5 +1,7 @@
+ # Algebra II Honors — Operations on Polynomials (claude/a2h-operations-on-polynomials-20261022 @ 2589df75, PR #514)
+ 
++*Shortened on 24 December 2026. The lesson it describes was replaced with our own.*
++
+ **Fix status, 2026-11-06:** each finding below has a row in the main log's [table of findings](../2026-10-22-student-walkthroughs.md#every-p1p3-finding-in-the-detail-files): fixed in which commit, kept by which decision, or still open.
+ 
+ Environment: same harness, 1366×768 and 390×844. 32 questions: WU 3 · CW 11 · PR 15 · DOL 3.
+@@ -8,20 +10,20 @@ Screen of all 32: no unresolved templates, raw LaTeX, undefined/NaN or page erro
+ - Note: PR 14's task begins with a literal "[College-Readiness — SAT style]" tag.
+ 
+ 
+-## CW 3 — polynomialWorkshop/addSubtract ((2a³ + 5a − 7) − (a³ − 3a + 2))
+-- OK (strong): negating only the first term → "Check the sign of EVERY opposite, then combine each column." with the exact cells named; first column kept; the right result written as 8a + a³ − 9 (not descending) accepted as simplest form; "✓ Every step and the result are correct."
+-- F-CELLS-NOT-MARKED (P3): the wrong cells (Opposite of −3a, Opposite of 2, two Combined cells) are not marked on the board; every cell keeps its blue border, so the student maps names from the "Focus on" text.
+-- F-SPEECH-HYPHEN (P3): the spoken equation reads "plus 5a-7" (hyphen) instead of "5a minus 7".
++## CW 3 — polynomialWorkshop/addSubtract
++- OK (strong): negating only the first term → "Check the sign of EVERY opposite, then combine each column." with the exact cells named; first column kept; the right result written out of descending order accepted as simplest form; "✓ Every step and the result are correct."
++- F-CELLS-NOT-MARKED (P3): the wrong cells are not marked on the board; every cell keeps its blue border, so the student maps names from the "Focus on" text.
++- F-SPEECH-HYPHEN (P3): the spoken equation reads a hyphen where "minus" belongs.
+ 
+ 
+ ## CW 5 / PR 1 — typed "simplest form" differences
+-- OK: an uncombined answer (3x² + 2x − 3 − 4x² − x + 5) → "Equal, but not simplified: multiply out every product and combine like terms."; the other part kept (50% partial credit shown). Term order does not matter: 3 − 6x − 2x², 6b + 3b² − 5 and (Workshop) 8a + a³ − 9 are all accepted.
+-- F-ONE-COEFF (P1, grading/feedback): −1x² + x + 2 is refused with "Equal, but not simplified: multiply out every product and combine like terms." The student did combine like terms; the only issue is the written coefficient 1. The reason is wrong, and it costs a try (here the second of three). Either accept a written 1, or say "Don't write a coefficient of 1: write −x²".
++- OK: an uncombined answer → "Equal, but not simplified: multiply out every product and combine like terms."; the other part kept (50% partial credit shown). Term order does not matter, in a typed box or in the Workshop.
++- F-ONE-COEFF (P1, grading/feedback): an answer that begins with −1x² is refused with "Equal, but not simplified: multiply out every product and combine like terms." The student did combine like terms; the only issue is the written coefficient 1. The reason is wrong, and it costs a try (here the second of three). Either accept a written 1, or say "Don't write a coefficient of 1: write −x²".
+ - Note: the "multiply out every product" part of that message appears on subtraction items with no products.
+ 
+-## CW 10 — polynomialWorkshop/multiplyArea ((a² + 3a − 4)(a + 2))
+-- OK (strong): cell labels speak the product ("Row 3, column 1: −4 times a"); a sign slip in one cell → "Focus on: Row 3 × column 1 (−4 · a), Product in simplest form" with the other five cells kept; fixed on try 2.
+-- F-CELLS-NOT-MARKED repeats: the wrong cell (4a) is not marked on the grid.
++## CW 10 — polynomialWorkshop/multiplyArea
++- OK (strong): cell labels speak the product; a sign slip in one cell → "Focus on: the cell, Product in simplest form" with the other five cells kept; fixed on try 2.
++- F-CELLS-NOT-MARKED repeats: the wrong cell is not marked on the grid.
+ - F-CELL-MSG (P3): the cell message is "multiply the numbers, add the exponents of the same letter. Then combine like terms." — nothing about signs, which was the error.
+ - F-DUP-FEEDBACK (P3): the same message shows twice (red bullet box, then "Not quite… Focus on…").
+ 
+diff --git a/docs/qa/2026-11-06-a2h-module2-matrices-walkthrough/findings.md b/docs/qa/2026-11-06-a2h-module2-matrices-walkthrough/findings.md
+index 45bc143c9..c02d9d29e 100644
+--- a/docs/qa/2026-11-06-a2h-module2-matrices-walkthrough/findings.md
++++ b/docs/qa/2026-11-06-a2h-module2-matrices-walkthrough/findings.md
+@@ -104,7 +104,7 @@ The choices rewritten on this branch are each wrong in one way, as intended.
+ |---|---|---|---|
+ | CW 2, common error | It names one choice by a letter a student never saw. | P3 | Drop the letter. |
+ | PR 7, common error | It names three choices by letter. Choices are shuffled and carry no letters, so the letters point at nothing. One value it quotes also comes from a different slip than the one it names. | P3 | Name each choice by its text, and say which slip gives it. |
+-| PR 10, back-up step | "Let's back up. 7x + (x + 40) is… 8x + 40": the back-up step's answer is the first box's key. | P3 | Ask about the step instead: "7x + (x + 40) has how many x's?" (8). |
++| PR 10, back-up step | The back-up step's answer is the first box's key. | P3 | Ask about the step instead: how many x's are there? |
+ | PR 13, back-up step | "5/x² can be written as… 5x⁻²": the second box asks for that exponent (n = −2). | P3 | "5/x² = 5 ÷ x². Is a variable in a denominator allowed in a polynomial?" |
+ | CW 8, Guided Notes | The five steps are titled "Step 1" to "Step 5", so the collapsed bar reads "Step 1 of 5 · Step 1". | P3 | Title them by their move: "Coefficients", "r and the first number", "Multiply and add", … |
+ | PR 13, Read aloud | The second box's label "5/x² = 5xⁿ. n =" is read "5x ⁿ" (the superscript n is left raw). | P3 | Platform, speech (below). |
+@@ -124,8 +124,8 @@ a whole polynomial, the brackets are the content:
+ 
+ | Written | Read aloud |
+ |---|---|
+-| `(0.002x² + 4x + 350) − 12x` (exit ticket 3's choice; CW 9's twin) | "the quantity 0.002x squared plus 4x plus 350 minus 12x": the same words as (0.002x² + 4x + 350 − 12x) |
+-| `(5y² − 2y²) + (−2y + 6y) + (4 − 1)` (CW 6's worked step) | "the quantity 5y squared minus 2y squared plus the quantity negative 2y plus 6y plus the quantity 4 minus 1" |
++| exit ticket 3's choice, a cost in parentheses minus a term (CW 9's twin) | the same words as with the last term inside the parentheses |
++| CW 6's worked step, three groups of like terms | where each group ends is not said |
+ 
+ **Suggested fix:** say "end quantity" (or a pause) at a closing bracket that more of the expression follows, as the
+ module 1 walk asked for a bracketed exponent ("end power").
+@@ -174,7 +174,7 @@ In the harness the same rule also caught CW 2's 5×4 matrix; in the App its cell
+ ### P-5 (P3, the closed review)
+ - A choice's review keeps the ✓ selection mark on the option the student picked, beside "✗ Check this" when the
+   pick was wrong (Operations on Polynomials exit ticket 3, once released).
+-- "Correct:" shows a typed box's key as stored: `-0.002x²+8x-350`, not typeset as −0.002x² + 8x − 350.
++- "Correct:" shows a typed box's key as stored: with a typed "-" and no spaces, not typeset.
+ 
+ ## Pacing, scaffolding and pedagogy (log only)
+ 
+@@ -184,7 +184,7 @@ In the harness the same rule also caught CW 2's 5×4 matrix; in the App its cell
+   The radicals lessons were changed to "hint 1 is a question, only the last hint shows the step" on
+   this branch; this lesson was not.
+ - **A miss names no slip in Operations on Polynomials.** WU 1 typed as −12x¹⁰ (the exponents multiplied) is told
+-  "50% partial credit… still to fix: Multiply (3x²)(−4x⁵)" and "Focus on: Multiply (3x²)(−4x⁵)". The radicals and
++  "50% partial credit… still to fix: Multiply …" and "Focus on: Multiply …". The radicals and
+   Algebra I M3 lessons now name predictable slips on a miss (handoff section 2); this lesson's common errors (the
+   exponents multiplied, one sign changed) would be the first to name.
+ - **No "Practise one like this" in Operations on Polynomials or the matrices lesson.** None of their 48 Classwork and
+@@ -245,7 +245,7 @@ The review's templated items were dealt a known version (`v=0`), so the right an
+ 
+ | Item | Tool / mode | Wrong try | What the student was told | Then |
+ |---|---|---|---|---|
+-| Operations WU 1 | typed products, simplest form | −12x¹⁰ (exponents multiplied) | "50% partial credit… still to fix: Multiply (3x²)(−4x⁵)"; "Focus on: …" | right on try 2 |
++| Operations WU 1 | typed products, simplest form | the exponents multiplied | "50% partial credit… still to fix: Multiply …"; "Focus on: …" | right on try 2 |
+ | Operations CW 1 | vocabulary sort, 11 cards | 5xy as a binomial | 90%, the card marked, "The red steps above are the specific responses that need revision…" | right |
+ | Operations CW 3 | Add & Subtract, subtracting | the opposite of −3a left as −3a | 57%, "Check the sign of EVERY opposite, then combine each column.", the three boxes named | right: "✓ Every step and the result are correct." |
+ | Operations CW 6 | rewritten reason choice + typed | "He added the two polynomials…" | 50%, "still to fix: What did Jordan do wrong?" | right |
+diff --git a/functions/shared/answerUtils.mjs b/functions/shared/answerUtils.mjs
+index 1d91a7623..5630eeaf5 100644
+--- a/functions/shared/answerUtils.mjs
++++ b/functions/shared/answerUtils.mjs
+@@ -364,7 +364,7 @@ export const matchesFieldAnswer = (typedAnswer, field = {}) => {
+ 
+   // A field that asks for a polynomial in simplest form (answerForm:
+   // 'simplifiedPolynomial') takes only an answer with nothing left to do:
+-  // 2a^3+5a-7-a^3+3a-2 has a^3+8a-9's value, and is still not simplified.
++  // 7k^2-3k+4-2k^2+9k-10 has 5k^2+6k-6's value, and is still not simplified.
+   // The value is then compared as for any other field.
+   if (fieldRequiresSimplifiedPolynomial(field) && !isSimplifiedPolynomial(studentAnswer)) return false;
+ 
+diff --git a/functions/shared/questionFamiliesPolynomialDivision.mjs b/functions/shared/questionFamiliesPolynomialDivision.mjs
+index 53c991fa7..8f68a7daa 100644
+--- a/functions/shared/questionFamiliesPolynomialDivision.mjs
++++ b/functions/shared/questionFamiliesPolynomialDivision.mjs
+@@ -108,7 +108,7 @@ const descending = (letter, coefficients) => coefficients.map((coefficient, inde
+  * Reading a lesson's terms back, through the simplest-form reader.
+  * ------------------------------------------------------------------------- */
+ 
+-// A label is plain Unicode ("−20m⁴n³"); the reader takes ASCII powers.
++// A label is plain Unicode ("−35x⁴y⁵"); the reader takes ASCII powers.
+ const asciiPowers = (text) => String(text ?? '').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (digits) => `^${digits.split('').map((digit) => SUPERSCRIPTS.indexOf(digit)).join('')}`);
+ 
+ /** One simplified term: { coefficient, powers }, or null. */
+@@ -305,7 +305,7 @@ export const divideMonomialsFamily = defineQuestionFamily({
+  * polynomials.distributeMonomial — Warm-Up
+  * ======================================================================== */
+ 
+-// "Multiply 7w(2w² + 8w − 5)" → ['7w', '2w² + 8w − 5'].
++// "Multiply −3a²(a − 6)" → ['−3a²', 'a − 6'].
+ const multiplyLabelParts = (label) => {
+   const match = /^Multiply ([^()]+)\(([^()]+)\)$/.exec(clean(label));
+   return match ? [match[1], match[2]] : null;
+@@ -401,7 +401,7 @@ export const distributeMonomialFamily = defineQuestionFamily({
+  * polynomials.subtractForDivision — Warm-Up
+  * ======================================================================== */
+ 
+-// "Subtract (10a² − 6ab + b²) − (5a² − 2b²)" → ['10a² − 6ab + b²', '5a² − 2b²'].
++// "Subtract (6a² + 8ab + 2b²) − (7a² − 6b²)" → ['6a² + 8ab + 2b²', '7a² − 6b²'].
+ const subtractLabelParts = (label) => {
+   const match = /^Subtract \(([^()]+)\) [−-] \(([^()]+)\)$/.exec(clean(label));
+   return match ? [match[1], match[2]] : null;
+diff --git a/functions/shared/questionFamiliesPolynomials.mjs b/functions/shared/questionFamiliesPolynomials.mjs
+index 0f85de394..74198eaca 100644
+--- a/functions/shared/questionFamiliesPolynomials.mjs
++++ b/functions/shared/questionFamiliesPolynomials.mjs
+@@ -112,7 +112,7 @@ const descending = (letter, coefficients) => coefficients.map((coefficient, inde
+  * reader, so a recognized question is one whose polynomials are simplified.
+  * ------------------------------------------------------------------------- */
+ 
+-// A label is plain Unicode ("(3x²)(−4x⁵)"); the reader takes ASCII powers.
++// A label is plain Unicode ("(−3m³)(−4m²)"); the reader takes ASCII powers.
+ const asciiPowers = (text) => String(text ?? '').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (digits) => `^${digits.split('').map((digit) => SUPERSCRIPTS.indexOf(digit)).join('')}`);
+ 
+ /** One simplified term: { coefficient, powers }, or null. */
+@@ -145,7 +145,7 @@ const onlyLetter = (terms) => {
+   return letters.length === 1 ? letters[0] : null;
+ };
+ 
+-// "Multiply (3x²)(−4x⁵)" → ['3x²', '−4x⁵'].
++// "Multiply (−3m³)(−4m²)" → ['−3m³', '−4m²'].
+ const productLabelParts = (label) => {
+   const match = /^Multiply \(([^()]+)\)\(([^()]+)\)$/.exec(clean(label));
+   return match ? [match[1], match[2]] : null;
+@@ -360,7 +360,7 @@ export const oppositeAndLikeTermsFamily = defineQuestionFamily({
+     if (clean(question?.type) !== 'multiAnswer') return null;
+     const fields = list(question?.answerFields);
+     if (fields.length !== 2) return null;
+-    // "The opposite: −(a³ − 3a + 2)" and "Combine like terms: 4a² + 3a − a² − 5a"
++    // "The opposite: −(4x³ + 2x − 9)" and "Combine like terms: 5x² + 9x − 4x² − 7x"
+     const opposite = /^The opposite: [−-]\(([^()]+)\)$/.exec(clean(fields[0]?.label));
+     const combine = /^Combine like terms: ([^()=]+)$/.exec(clean(fields[1]?.label));
+     if (!opposite || !combine) return null;
+@@ -813,7 +813,7 @@ export const profitModelFamily = defineQuestionFamily({
+     const profit = fields.find((field) => /^The profit P\(x\) in simplest form$/i.test(clean(field?.label)));
+     const value = fields.find((field) => /^The profit, in dollars, when \d+ .+ are sold$/i.test(clean(field?.label)));
+     if (fields.length !== 3 || !setup || !profit || !value) return null;
+-    // "12x − (0.002x² + 4x + 350)"
++    // "15x − (0.004x² + 7x + 300)"
+     const match = /^(\d+)x [−-] \((0\.00[1-9])x² \+ (\d+)x \+ (\d+)\)$/.exec(clean(setup.answer));
+     const sold = /when (\d+) (.+) are sold$/i.exec(clean(value.label));
+     if (!match || !sold) return null;
+diff --git a/functions/shared/questionValue.mjs b/functions/shared/questionValue.mjs
+index fd2feaa6d..40582d312 100644
+--- a/functions/shared/questionValue.mjs
++++ b/functions/shared/questionValue.mjs
+@@ -129,11 +129,11 @@ const work = (kind, label, count = 1) => {
+   const times = Math.max(0, Math.floor(Number(count) || 0));
+   return Array.from({ length: times }, () => Object.freeze({ kind, label }));
+ };
+-// The terms in a polynomial written as text ("a^2+3a-4" has 3): a sign that
++// The terms in a polynomial written as text ("n^2+3n-5" has 3): a sign that
+ // opens a term, not one in an exponent or after a bracket. A count for the
+ // workload, never a reading of the mathematics.
+ const writtenTermCount = (value) => String(value ?? '').trim().replace(/^[+-]/, '').split(/(?<=[^^(*/])[+-]/).length;
+-// The degree of a one-letter polynomial written as text ("x^3-4x+2" is 3): its
++// The degree of a one-letter polynomial written as text ("n^3-6n+5" is 3): its
+ // largest exponent, 1 for a bare letter, 0 for a number. A count for the
+ // workload, never a reading of the mathematics.
+ // Capped: the workload lays out an item per round, and x^100000000 from a
+diff --git a/functions/shared/simplifiedPolynomialForm.mjs b/functions/shared/simplifiedPolynomialForm.mjs
+index 322058766..d244f1610 100644
+--- a/functions/shared/simplifiedPolynomialForm.mjs
++++ b/functions/shared/simplifiedPolynomialForm.mjs
+@@ -1,9 +1,9 @@
+ // Is a typed polynomial written in SIMPLEST FORM?
+ //
+ // THE GAP THIS CLOSES. A typed answer is graded by its value
+-// (answerEquivalence.mjs sameValue), so on "Simplify (2a³ + 5a − 7) −
+-// (a³ − 3a + 2)" a student who distributed and stopped —
+-// `2a^3+5a-7-a^3+3a-2` — was marked right for `a^3+8a-9`, and a student who
++// (answerEquivalence.mjs sameValue), so on "Simplify (7k² − 3k + 4) −
++// (2k² − 9k + 10)" a student who distributed and stopped —
++// `7k^2-3k+4-2k^2+9k-10` — was marked right for `5k^2+6k-6`, and a student who
+ // retyped the factors `(2a^2b)(4a^3b)` was marked right for `8a^5b^2`. When
+ // the question is ABOUT simplifying, that is declining to assess the skill.
+ //
+@@ -23,7 +23,7 @@
+ //   zeroTerm     no 0x terms
+ //   likeTerms    no two terms with the same letters and powers
+ //
+-// The term ORDER is not checked: `8a + a^3 - 9` is simplified. A question that
++// The term ORDER is not checked: `6k + 5k^2 - 6` is simplified. A question that
+ // needs descending order has to say so and grade it another way.
+ //
+ // The rules mirror the platform's Simplify control (src/platform/algebra/
+@@ -393,7 +393,7 @@ const splitTerms = (tokens) => {
+ /*
+  * THE SAME POLYNOMIAL, SPELLED AS PLAIN TEXT (live classwork, 2026-11-02).
+  *
+- * The value grader reads `3y²+4y+3` as the editor's `3y^{2}+4y+3`
++ * The value grader reads `4w²-12w+9` as the editor's `4w^{2}-12w+9`
+  * (answerEquivalence.mjs asEditorSpelling, GR35c), and so does the math box
+  * when a superscript is TYPED. Text PASTED into the box is kept as written:
+  * superscript digits, `·` and `×`, and the zero-width characters copied text
+@@ -428,7 +428,7 @@ export const monomialSignature = (powers = {}) => Object.entries(powers)
+  * order written. `problem` is null when it is in simplest form.
+  *
+  * `allowZeroTerms`: a 0x² written to hold a power's place is not a problem.
+- * A line of long division is written that way on paper (x³ + 0x² − 4x + 2,
++ * A line of long division is written that way on paper (n³ + 4n² + 0n − 10,
+  * 2x² + 0x); everything else about the line must still be simplified. Off by
+  * default: an ANSWER with a zero term is not in simplest form.
+  */
+diff --git a/functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs b/functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs
+index 47f30f603..ce9ec9726 100644
+--- a/functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs
++++ b/functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs
+@@ -314,7 +314,7 @@ export const rationalFeatureTypeAt = (features = [], targetValue) => (
+  * POLYNOMIALS WRITTEN AS TEXT — the any-size area model and add & subtract.
+  *
+  * The coefficient-list views above are one letter, x. These read a polynomial
+- * the way a teacher writes it — `a^2+3a-4`, `-y`, `4y^2+2y-3`, `x-y` — in any
++ * the way a teacher writes it — `n^2+3n-5`, `-r^2`, `2a^2-ab+3b^2`, `x-y` — in any
+  * letters, term by term in the order written, through the same simplest-form
+  * reader the typed-answer grader uses (../../simplifiedPolynomialForm.mjs).
+  * A term is { coefficient, powers: { letter: exponent }, signature }.
+@@ -469,7 +469,7 @@ const writeTerm = (term, power, minus) => {
+   return `${term.coefficient < 0 ? minus : ''}${unit ? '' : magnitudeText(term.coefficient)}${letters}`;
+ };
+ 
+-/** "−4y³": one term as plain text, for labels a screen reader also reads. */
++/** "−6r³": one term as plain text, for labels a screen reader also reads. */
+ export const termPlainText = (term) => (term ? writeTerm(term, (exponent) => String(exponent).split('').map((digit) => SUPERSCRIPTS[Number(digit)]).join(''), MINUS_SIGN) : '0');
+ 
+ /** "-4y^{3}": one term as LaTeX. */
+@@ -486,7 +486,7 @@ export const polynomialTermsLatex = (terms = []) => {
+   }).join('');
+ };
+ 
+-/** "a³ + 8a − 9": a list of terms as plain text. */
++/** "5k² + 6k − 6": a list of terms as plain text. */
+ export const polynomialTermsPlainText = (terms = []) => {
+   const shown = terms.filter((term) => term && term.coefficient !== 0);
+   if (!shown.length) return '0';
+@@ -505,7 +505,7 @@ export const columnPlainText = (column) => (column.signature ? lettersText(colum
+  * (Algebra II Honors, "Dividing Polynomials", A2.7C).
+  *
+  * Both modes read `dividend` and `divisor` written as text in ONE letter
+- * ("x^3-4x+2", "x+3", "-a+2", "y^2+y-5"): whole-number coefficients, simplest
++ * ("n^3+4n^2-10", "n+3", "-r+4", "y^2-y+2"): whole-number coefficients, simplest
+  * form, any term order. (The `division` view above reads coefficient lists in
+  * x and asks only for the quotient and the remainder; it is unchanged.) The
+  * arithmetic is exact — fractions, never floats — so a quotient term of
+@@ -753,13 +753,13 @@ const writeExactPolynomial = (entries, letter, style) => {
+   }).join(style === 'plain' ? ' ' : '');
+ };
+ 
+-/** "x² − 3x + 5": exact terms as plain text (zero terms left out; "0" for none). */
++/** "x² − 3x − 28": exact terms as plain text (zero terms left out; "0" for none). */
+ export const exactPolynomialPlainText = (entries, letter) => writeExactPolynomial(entries, letter, 'plain');
+-/** "x^{2}-3x+5": exact terms as LaTeX. */
++/** "x^{2}-3x-28": exact terms as LaTeX. */
+ export const exactPolynomialLatex = (entries, letter) => writeExactPolynomial(entries, letter, 'latex');
+-/** "x^2-3x+5": exact terms as a student types them. */
++/** "x^2-3x-28": exact terms as a student types them. */
+ export const exactPolynomialTyped = (entries, letter) => writeExactPolynomial(entries, letter, 'typed');
+-/** "x³ + 0x² − 4x + 2": every power shown, a 0 holding each missing one (plain text). */
++/** "n³ + 4n² + 0n − 10": every power shown, a 0 holding each missing one (plain text). */
+ export const placeholderPolynomialPlainText = (coefficients, letter) => {
+   const degree = coefficients.length - 1;
+   return coefficients.map((coefficient, index) => {
+diff --git a/src/SolutionReview.jsx b/src/SolutionReview.jsx
+index 98c8ce6a5..38769d9ef 100644
+--- a/src/SolutionReview.jsx
++++ b/src/SolutionReview.jsx
+@@ -520,7 +520,7 @@ export default function SolutionReview({ question, incorrectParts = [], embedded
+       {/* `hideAnswerDetails`: the panel already lists each part, with what
+           the student wrote beside it (SolutionReviewPanel, HELP-11).
+           Each line is a box's label and its key as the author wrote them
+-          ("n^2-2n-63"), so each is drawn as every other key on the platform
++          ("15x^2+14x-8"), so each is drawn as every other key on the platform
+           is (the panel's "Correct:", My Math Path's recap, a Test's results):
+           through MathText, which sets the powers, the relations, a slash
+           fraction and a $…$ label. As bare text it showed the caret. */}
+diff --git a/src/platform/language/speechText.js b/src/platform/language/speechText.js
+index 33c31b525..fca48a1b6 100644
+--- a/src/platform/language/speechText.js
++++ b/src/platform/language/speechText.js
+@@ -323,8 +323,8 @@ const moreMathFollows = (offset, whole, match) => typeof whole === 'string'
+   && /[^\s.,;:?!)\]]/.test(whole.slice(offset + match.length));
+ 
+ /*
+- * WHERE A QUANTITY ENDS (math-speech-2, item 10). "(0.002x\u00B2 + 4x + 350) \u2212 12x"
+- * sounded the same as "(0.002x\u00B2 + 4x + 350 \u2212 12x)": where the bracket closed
++ * WHERE A QUANTITY ENDS (math-speech-2, item 10). "(0.4t\u00B2 + 1.5t + 12) \u2212 9t"
++ * sounded the same as "(0.4t\u00B2 + 1.5t + 12 \u2212 9t)": where the bracket closed
+  * was never said. A bracket of more than one term that more of the expression
+  * follows (a sign, "times", "over") now ends with "end quantity", as a
+  * fraction, a root and the bars already end. One that ends the expression, or
+diff --git a/src/platform/rigor/honorsRecipeBacklog.js b/src/platform/rigor/honorsRecipeBacklog.js
+index b81c74bb8..99b8da354 100644
+--- a/src/platform/rigor/honorsRecipeBacklog.js
++++ b/src/platform/rigor/honorsRecipeBacklog.js
+@@ -504,7 +504,7 @@ export const HONORS_FAMILY_AUDIT = Object.freeze({
+     algebra2: Object.freeze({
+       status: BLOCKED,
+       reason: 'Every version is two cubics in one letter, one with a missing term. The Polynomial Workshop\'s add & subtract mode lines up terms in several letters, but this family does not write them.',
+-      missingCapability: 'A `letters: two` knob writing both polynomials in two letters (3a²b − 2ab² + …), which the Workshop\'s add & subtract mode already lines up by kind of term.',
++      missingCapability: 'A `letters: two` knob writing both polynomials in two letters (4c²d − 3cd² + …), which the Workshop\'s add & subtract mode already lines up by kind of term.',
+       teacherReason: 'MathMaster\'s subtraction generator uses one letter, so it cannot yet build the several-letter work a built-in Honors extension needs.',
+     }),
+   }),
+diff --git a/src/platform/supports/hints/hintLeakGuard.js b/src/platform/supports/hints/hintLeakGuard.js
+index b4dcc103f..a6366e290 100644
+--- a/src/platform/supports/hints/hintLeakGuard.js
++++ b/src/platform/supports/hints/hintLeakGuard.js
+@@ -113,7 +113,7 @@ const POINT = /\(\s*-?[\d./]+\s*,\s*-?[\d./]+\s*\)/g;
+  * module 2 walk, 2026-11-06). "5xy" is the term 5xy, not the number 5 and the
+  * word "xy": letters glued to a number, to a power or to a closing bracket are
+  * variables multiplied ("5xy", "2ab³", "(x + 1)yz"), and a power written as a
+- * superscript belongs to the term ("−4x²y³" was read as "−4x"). So a hint
++ * superscript belongs to the term ("−5x²y³" was read as "−5x"). So a hint
+  * that names a term the student reads ("What is the degree of 5xy?" beside the
+  * box "Degree of 5xy") quotes it, as "solve 0 = 3x − 8" quotes g(x) = 3x − 8,
+  * and is not hidden when another box's answer is 5. The rule for what counts
+diff --git a/src/platform/supports/workedExample/factoringVariant.js b/src/platform/supports/workedExample/factoringVariant.js
+index ba49e3ef7..d9398608d 100644
+--- a/src/platform/supports/workedExample/factoringVariant.js
++++ b/src/platform/supports/workedExample/factoringVariant.js
+@@ -202,7 +202,7 @@ const sizeLatex = (value, letters = lettersLatex) => {
+ const termLatex = (value) => `${value.c < 0 ? '-' : ''}${sizeLatex(value)}`;
+ /** A term as a factor after another: a negative one in brackets. */
+ const factorLatex = (value) => (value.c < 0 ? `(${termLatex(value)})` : termLatex(value));
+-/** Terms in the order given, "4y^2 + 2y - 3". */
++/** Terms in the order given, "3y^2 + 5y - 8". */
+ const polyLatex = (terms) => (terms.length ? terms.map((entry, index) => (index === 0
+   ? termLatex(entry)
+   : `${entry.c < 0 ? ' - ' : ' + '}${sizeLatex(entry)}`)).join('') : '0');
+diff --git a/src/platform/supports/workedExample/polynomialVariant.js b/src/platform/supports/workedExample/polynomialVariant.js
+index 565ac5454..976f6bf4c 100644
+--- a/src/platform/supports/workedExample/polynomialVariant.js
++++ b/src/platform/supports/workedExample/polynomialVariant.js
+@@ -10,17 +10,17 @@
+  * student who missed an item's last try got the worked solution and nothing
+  * to try again. Its arithmetic items have a shape a variant can keep exactly:
+  *
+- *   a sum or a difference            (2a³ + 5a − 7) − (a³ − 3a + 2)
+- *   a monomial times a polynomial    −y(4y² + 2y − 3), 3p(np − z)
+- *   a product of polynomials         (n − 9)(n + 7), (x − y)(x² + 2xy + y²)
+- *   a square or a cube               (4n − 5)², (4n − 5)³
+- *   distributed, then combined       4(a² + 5a − 6) − 3(2a³ + 4a − 5)
++ *   a sum or a difference            (7k² − 3k + 4) − (2k² − 9k + 10)
++ *   a monomial times a polynomial    −r²(r² − 6r + 3), 4g²(3g² − 2g + 5)
++ *   a product of polynomials         (5x − 2)(3x + 4), (2a² − ab + 3b²)(a + 4b)
++ *   a square or a cube               (2w − 3)², (2w − 3)³
++ *   distributed, then combined       3(2b² − b + 4) − 5(b³ + b² − 2)
+  *
+  * WHERE THE WORK IS READ. A Polynomial Workshop item (add and subtract, or the
+  * area model) names its polynomials in its own fields, and its prompt must
+  * write the whole operation as mathematics. A multi-answer item's box names
+- * its expression in its label ("Simplify (3x² + 2x − 3) − (4x² + x − 5)",
+- * "Step 1: (4n − 5)², in simplest form"), or, when it is the item's one box
++ * its expression in its label ("Simplify (8x³ + 3x² − 6) − (x³ + 6x² − 4)",
++ * "Step 1: (2w − 3)², in simplest form"), or, when it is the item's one box
+  * and its label is only words ("Simplified expression"), in the prompt's one
+  * piece of mathematics. A box is read only when it asks for a polynomial in
+  * simplest form and the expression read has exactly its key's value, with
+@@ -38,17 +38,16 @@
+  *
+  * THE SAME SHAPE, NEVER EASIER. Every polynomial keeps its terms, letters and
+  * exponents in its order, and every coefficient its sign. A coefficient 1
+- * that leads a polynomial or multiplies one (the x² of x² − 5x + 2, the −y of
+- * −y(…)) stays 1; a later 1 may become 1 to 4; any other coefficient moves at
++ * that leads a polynomial or multiplies one (the r² of r² − 6r + 3, the −r² of
++ * −r²(…)) stays 1; a later 1 may become 1 to 4; any other coefficient moves at
+  * most one down or two up, never below 2. Their sizes add up to at least the
+  * item's, and a polynomial whose coefficients share a factor appears only
+  * where the item's does. Each answer has exactly the item's terms, with the
+- * item's signs: what cancels in the item cancels in the variant (PR 7's
+- * (m² − m + 1)(m + 1) = m³ + 1 becomes (m² − 2m + 4)(m + 2) = m³ + 8), and
++ * item's signs: what cancels in the item cancels in the variant (a
++ * product that leaves a sum of two cubes becomes another that does), and
+  * nothing else does. Its coefficients stay within twice the item's largest, or
+  * 20 more. A polynomial the item writes twice is one polynomial in the variant
+- * too: both of CW 5's differences subtract 4x² + x − 5, and PR 12 squares and
+- * then cubes 4n − 5.
++ * too: PR 9 squares and then cubes 2w − 3.
+  *
+  * NEVER A GIVE-AWAY. No answer of the variant equals a key of the item, and no
+  * piece of mathematics it writes (prompt, steps, answer) has a key's value,
+@@ -160,28 +159,28 @@ const lettersLatex = (powers) => Object.keys(powers).filter((letter) => powers[l
+ const lettersTyped = (powers) => Object.keys(powers).filter((letter) => powers[letter] > 0).sort()
+   .map((letter) => (powers[letter] === 1 ? letter : `${letter}^${powers[letter]}`)).join('');
+ 
+-/** A term without its sign: "4y^2", "y", "3". */
++/** A term without its sign: "6r^3", "r", "3". */
+ const sizeLatex = (term, letters = lettersLatex) => {
+   const shown = letters(term.powers);
+   const size = Math.abs(term.c);
+   return shown ? `${size === 1 ? '' : size}${shown}` : String(size);
+ };
+-/** One term on its own, sign and all: "-4y^3". */
++/** One term on its own, sign and all: "-6r^3". */
+ const termLatex = (term) => `${term.c < 0 ? '-' : ''}${sizeLatex(term)}`;
+ /** A term as a factor after "\cdot": a negative one in brackets. */
+ const factorLatex = (term) => (term.c < 0 ? `(${termLatex(term)})` : termLatex(term));
+-/** Terms in the order given, "4y^2 + 2y - 3". */
++/** Terms in the order given, "r^2 - 6r + 3". */
+ const polyLatex = (terms) => (terms.length ? terms.map((term, index) => (index === 0
+   ? termLatex(term)
+   : `${term.c < 0 ? ' - ' : ' + '}${sizeLatex(term)}`)).join('') : '0');
+-/** As a student types it into a box: "-4y^3-2y^2+3y". */
++/** As a student types it into a box: "-r^4+6r^3-3r^2". */
+ const polyTyped = (terms) => (terms.length ? terms.map((term, index) => `${term.c < 0 ? '-' : index === 0 ? '' : '+'}${sizeLatex(term, lettersTyped)}`).join('') : '0');
+ 
+ /* ------------------------------------------------- reading the item's math */
+ 
+ const SUPERSCRIPT_DIGITS = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9' };
+ 
+-/** Math as written (Unicode, LaTeX or typed) → "(3x^2+2x-3)-(4x^2+x-5)", or null for anything else. */
++/** Math as written (Unicode, LaTeX or typed) → "(8x^3+3x^2-6)-(x^3+6x^2-4)", or null for anything else. */
+ const normalizeMath = (raw) => {
+   const value = text(raw)
+     .replace(/\\left|\\right/g, '')
+@@ -286,7 +285,7 @@ const parseExpressionText = (raw) => {
+   return products.length ? products : null;
+ };
+ 
+-/** A Workshop polynomial ("2a^3+5a-7", "-y"): its terms in order, or null. */
++/** A Workshop polynomial ("7k^2-3k+4", "-r^2"): its terms in order, or null. */
+ const parseLiteralText = (raw) => {
+   const products = parseExpressionText(`(${text(raw)})`);
+   return products?.length === 1 && !products[0].multiplier && products[0].factors.length === 1 && products[0].factors[0].power === 1
+@@ -352,7 +351,7 @@ const confirmedBy = (products, key) => {
+   return sameLetters(lettersOfMap(value), keyLetters) && samePolynomial(mapAsPlatform(value), expected, 1e-9);
+ };
+ 
+-// "Simplify (…) − (…)", "Multiply (n − 9)(n + 7)", "Step 1: (4n − 5)², in simplest form".
++// "Simplify (…) − (…)", "Multiply (5x − 2)(3x + 4)", "Step 1: (2w − 3)², in simplest form".
+ const LABEL_LEAD = /^(?:(?:simplify|multiply|find|expand|add|subtract)\s*:?\s+|step\s+\d+\s*:\s*)/i;
+ const LABEL_TAIL = /\s*(?:,\s*)?(?:in\s+simplest\s+form)?\s*[.:]?\s*$/i;
+ const labelMath = (label) => text(label).replace(LABEL_LEAD, '').replace(LABEL_TAIL, '');
+@@ -453,14 +452,14 @@ const frontLatex = (multiplier, index) => {
+   const sign = multiplier.c < 0 ? (index === 0 ? '-' : ' - ') : (index === 0 ? '' : ' + ');
+   return isUnit(multiplier) ? sign : `${sign}${sizeLatex(multiplier)}`;
+ };
+-/** The expression as LaTeX: "(3x^2 + 2x - 3) - (4x^2 + x - 5)", "4(a^2 + 5a - 6) - 3(2a^3 + 4a - 5)". */
++/** The expression as LaTeX: "(8x^3 + 3x^2 - 6) - (x^3 + 6x^2 - 4)", "3(2b^2 - b + 4) - 5(b^3 + b^2 - 2)". */
+ const expressionLatex = (products) => products.map(({ multiplier, factors }, index) => (
+   `${frontLatex(multiplier, index)}${factors.map(({ terms, power }) => `(${polyLatex(terms)})${power > 1 ? `^${power}` : ''}`).join('')}`
+ )).join('');
+ 
+ const productsList = (left, right) => left.flatMap((a) => right.map((b) => `${termLatex(a)} \\cdot ${factorLatex(b)} = ${termLatex(termTimes(a, b))}`)).join(', \\; ');
+ 
+-/** "(5y^2 - 2y^2) + (-2y + 6y) + (4 - 1)": the terms of each like kind together, in the answer's order. */
++/** "(4t^2 - 2t^2) + (-3t + 8t) + (6 - 1)": the terms of each like kind together, in the answer's order. */
+ const groupedLatex = (terms) => {
+   const groups = new Map();
+   terms.forEach((term) => {
+diff --git a/src/tools/polynomialWorkshop/addSubtractHints.js b/src/tools/polynomialWorkshop/addSubtractHints.js
+index 428f4db5e..29c13a4b1 100644
+--- a/src/tools/polynomialWorkshop/addSubtractHints.js
++++ b/src/tools/polynomialWorkshop/addSubtractHints.js
+@@ -5,10 +5,9 @@
+  *   addSubtractHints(model) → [first, second, last]     model: addSubtractKey(question)
+  *
+  * The Workshop's own hint panel showed the same fixed hints on every add and
+- * subtract item. "The opposite of a³ is −a³, the opposite of −3a is +3a, and
+- * the opposite of 2 is −2." filled in all three of Operations on Polynomials
+- * CW 3's "Its opposite" boxes before the last hint, and spoke of a³ on every
+- * other item, whatever its letters. The hints are now built from the item's
++ * subtract item. They gave the opposites of three terms in a, which could be an
++ * item's own "Its opposite" boxes, before the last hint, and spoke of a³ on
++ * every other item, whatever its letters. The hints are now built from the item's
+  * own polynomials, the way the platform's other help is written:
+  *
+  *   - the first hint asks a question about the step;
+@@ -27,7 +26,7 @@ import { columnPlainText, polynomialTermsPlainText, termPlainText } from './poly
+ const negate = (term) => ({ ...term, coefficient: -term.coefficient });
+ // "−a³, 3a and −2".
+ const listed = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
+-// One term added to another: "−9x + (−5x)", "4x² + 2x²".
++// One term added to another: "−3t + (−8t)", "4x² + 2x²".
+ const sumText = (left, right) => `${termPlainText(left)} + ${right.coefficient < 0 ? `(${termPlainText(right)})` : termPlainText(right)}`;
+ 
+ /*
+diff --git a/src/tools/polynomialWorkshop/areaModelHints.js b/src/tools/polynomialWorkshop/areaModelHints.js
+index 199094439..1653d2b5b 100644
+--- a/src/tools/polynomialWorkshop/areaModelHints.js
++++ b/src/tools/polynomialWorkshop/areaModelHints.js
+@@ -5,10 +5,9 @@
+  *   areaModelHints(model)            → [first, second, last]   model: areaModelKey(question)
+  *   coefficientAreaHints(left, right) → [first, second, last]  two binomials in x, as coefficient lists
+  *
+- * The area model showed the same fixed hints on every item. The second, "a² ·
+- * 3a = 3a³, because a² · a = a³", filled in Operations on Polynomials CW 10's
+- * first cell, (a² + 3a − 4)(a + 2), before the last hint, and spoke of a on
+- * items in x, y and m; the binomial view opened with "An area model is just
++ * The area model showed the same fixed hints on every item. The second worked
++ * one product of two terms in a, which could be an item's own first cell,
++ * given before the last hint, and spoke of a on items in other letters; the binomial view opened with "An area model is just
+  * organised distribution" on Algebra II Honors L4 CW 3, which has no hints of
+  * its own. The hints are now built from the item's own factors, as the Add &
+  * Subtract hints are:
+diff --git a/src/tools/toolSchemas.js b/src/tools/toolSchemas.js
+index 0fd6c6413..056b67acf 100644
+--- a/src/tools/toolSchemas.js
++++ b/src/tools/toolSchemas.js
+@@ -424,7 +424,7 @@ export const validateToolQuestion = (question = {}) => {
+     // The area model takes two binomial coefficient lists (x only, 2 × 2), or
+     // two factors written as polynomials in any letters (any size).
+     const writesFactors = question.leftFactor !== undefined || question.rightFactor !== undefined;
+-    if (question.mode === 'multiplyArea' && writesFactors && !areaModelKey(question)) errors.push(`multiplyArea mode requires leftFactor and rightFactor written as polynomials in simplest form with no zero term, at most ${POLYNOMIAL_TEXT_LIMITS.terms} terms each and at most ${POLYNOMIAL_TEXT_LIMITS.cells} cells (for example leftFactor "a^2+3a-4", rightFactor "a+2").`);
++    if (question.mode === 'multiplyArea' && writesFactors && !areaModelKey(question)) errors.push(`multiplyArea mode requires leftFactor and rightFactor written as polynomials in simplest form with no zero term, at most ${POLYNOMIAL_TEXT_LIMITS.terms} terms each and at most ${POLYNOMIAL_TEXT_LIMITS.cells} cells (for example leftFactor "n^2+3n-5", rightFactor "n-4").`);
+     if (question.mode === 'multiplyArea' && !writesFactors && (!Array.isArray(question.leftBinomial) || question.leftBinomial.length !== 2 || !Array.isArray(question.rightBinomial) || question.rightBinomial.length !== 2)) errors.push('multiplyArea mode requires two binomial coefficient arrays of length 2.');
+     if (question.mode === 'addSubtract' && !addSubtractKey(question)) errors.push(`addSubtract mode requires operation "add" or "subtract" and firstPolynomial and secondPolynomial written as polynomials in simplest form with no zero term (at most ${POLYNOMIAL_TEXT_LIMITS.terms} terms each, ${POLYNOMIAL_TEXT_LIMITS.columns} kinds of term in all).`);
+     if (question.mode === 'division') {
+@@ -433,8 +433,8 @@ export const validateToolQuestion = (question = {}) => {
+     }
+     // Long and synthetic division read the dividend and divisor written as
+     // polynomials in one letter with whole-number coefficients.
+-    if (question.mode === 'longDivision' && !longDivisionKey(question)) errors.push(`longDivision mode requires dividend and divisor written as polynomials in one letter, in simplest form with whole-number coefficients: a divisor of degree 1 to ${DIVISION_LIMITS.divisorDegree} and a dividend of at least its degree and at most degree ${DIVISION_LIMITS.degree} (for example dividend "x^3-4x+2", divisor "x+3").`);
+-    if (question.mode === 'syntheticDivision' && !syntheticDivisionKey(question)) errors.push(`syntheticDivision mode requires a linear divisor (ax + b) and a dividend of degree 1 to ${DIVISION_LIMITS.degree}, written as polynomials in one letter in simplest form with whole-number coefficients (for example dividend "x^3-4x^2+6x-4", divisor "x-2").`);
++    if (question.mode === 'longDivision' && !longDivisionKey(question)) errors.push(`longDivision mode requires dividend and divisor written as polynomials in one letter, in simplest form with whole-number coefficients: a divisor of degree 1 to ${DIVISION_LIMITS.divisorDegree} and a dividend of at least its degree and at most degree ${DIVISION_LIMITS.degree} (for example dividend "n^3+4n^2-10", divisor "n+3").`);
++    if (question.mode === 'syntheticDivision' && !syntheticDivisionKey(question)) errors.push(`syntheticDivision mode requires a linear divisor (ax + b) and a dividend of degree 1 to ${DIVISION_LIMITS.degree}, written as polynomials in one letter in simplest form with whole-number coefficients (for example dividend "2x^3-7x^2-10x+24", divisor "x-4").`);
+     if (question.mode === 'graphConnection' && (!Array.isArray(question.roots) || question.roots.length < 1)) errors.push('graphConnection mode requires at least one root/multiplicity entry.');
+     if (question.mode === 'synthetic') {
+       // Synthetic division divides by x − r: the dividend's full coefficient
+diff --git a/tests/fixtures/lessons/Polynomial_Division.json b/tests/fixtures/lessons/Polynomial_Division.json
+index ae1de513d..6182e5a34 100644
+--- a/tests/fixtures/lessons/Polynomial_Division.json
++++ b/tests/fixtures/lessons/Polynomial_Division.json
+@@ -1140,12 +1140,12 @@
+           ],
+           "dok": 3,
+           "difficultyBand": 4,
+-          "prompt": "First divide $a^4-b^4$ by $a-b$. Then divide $a^4+3$ by $a-1$. Neither divisor is zero.",
++          "prompt": "First divide $a^4-3a^2b^2-4b^4$ by $a-2b$. Then divide $a^4+3$ by $a-1$. Neither divisor is zero.",
+           "responses": [
+             {
+               "id": "powers",
+-              "label": "(a⁴ − b⁴) ÷ (a − b)",
+-              "answer": "a^3+a^2b+ab^2+b^3",
++              "label": "(a⁴ − 3a²b² − 4b⁴) ÷ (a − 2b)",
++              "answer": "a^3+2a^2b+ab^2+2b^3",
+               "answerForm": "simplifiedPolynomial"
+             },
+             {
+@@ -1161,28 +1161,28 @@
+             }
+           ],
+           "hints": [
+-            "Which powers of a are missing from a⁴ − b⁴?",
++            "Which powers of a are missing from a⁴ − 3a²b² − 4b⁴?",
+             "Write 0 for each missing power of a. Treat b like a number.",
+-            "In the first division, a³ comes first. Subtracting a⁴ − a³b leaves a³b − b⁴."
++            "In the first division, a³ comes first. Subtracting a⁴ − 2a³b leaves 2a³b − 3a²b² − 4b⁴."
+           ],
+           "scaffold": {
+-            "prompt": "Let’s back up. How many zero terms does k⁴ − 1 need as a dividend?",
++            "prompt": "Let’s back up. How many zero terms does k⁴ − 6k² + 5 need as a dividend?",
+             "options": [
+-              "3",
+-              "1"
++              "1",
++              "2"
+             ],
+-            "correct": "3"
++            "correct": "2"
+           },
+           "solutionReview": {
+             "headline": "Fill in the missing powers. Then divide as usual.",
+             "reasoning": [
+-              "Subtract the first product: a⁴ − b⁴ − a³(a − b) = a³b − b⁴.",
+-              "Each round repeats: a³b ÷ a = a²b; a²b² ÷ a = ab²; ab³ ÷ a = b³.",
+-              "Check: (a − b)(a³ + a²b + ab² + b³) = a⁴ − b⁴.",
++              "Subtract the first product: a⁴ − 3a²b² − 4b⁴ − a³(a − 2b) = 2a³b − 3a²b² − 4b⁴.",
++              "Later rounds: 2a³b ÷ a = 2a²b; a²b² ÷ a = ab²; 2ab³ ÷ a = 2b³.",
++              "Check: (a − 2b)(a³ + 2a²b + ab² + 2b³) = a⁴ − 3a²b² − 4b⁴.",
+               "Next, r is 1. The bottom row is 1, 1, 1, 1, 4.",
+               "Check: (a − 1)(a³ + a² + a + 1) + 4 = a⁴ + 3."
+             ],
+-            "commonError": "Writing only a³ and b³. The middle terms come from the missing powers."
++            "commonError": "Leaving no space for a³ and a. Terms land in the wrong columns, and the quotient comes out wrong."
+           }
+         },
+         {
+diff --git a/tests/fixtures/lessons/Polynomial_Operations.json b/tests/fixtures/lessons/Polynomial_Operations.json
+index 1db07784f..1c7a26b45 100644
+--- a/tests/fixtures/lessons/Polynomial_Operations.json
++++ b/tests/fixtures/lessons/Polynomial_Operations.json
+@@ -1791,24 +1791,24 @@
+           ],
+           "dok": 3,
+           "difficultyBand": 3,
+-          "prompt": "A small company sells $x$ phone stands. It takes in $R(x)=19x$ dollars. Its costs are $C(x)=0.002x^2+8x+550$ dollars.",
++          "prompt": "A small company sells $x$ phone stands. It takes in $R(x)=19x$ dollars. Its costs are $C(x)=0.005x^2+7x+640$ dollars.",
+           "responses": [
+             {
+               "id": "setup",
+               "label": "Which expression is the profit P(x) = R(x) − C(x)?",
+               "type": "choice",
+               "options": [
+-                "(0.002x² + 8x + 550) − 19x",
+-                "19x + (0.002x² + 8x + 550)",
+-                "19x − (0.002x² + 8x + 550)",
+-                "19x − 0.002x² + 8x + 550"
++                "(0.005x² + 7x + 640) − 19x",
++                "19x + (0.005x² + 7x + 640)",
++                "19x − (0.005x² + 7x + 640)",
++                "19x − 0.005x² + 7x + 640"
+               ],
+-              "answer": "19x − (0.002x² + 8x + 550)"
++              "answer": "19x − (0.005x² + 7x + 640)"
+             },
+             {
+               "id": "profit",
+               "label": "The profit P(x) in simplest form",
+-              "answer": "-0.002x^2+11x-550",
++              "answer": "-0.005x^2+12x-640",
+               "answerForm": "simplifiedPolynomial",
+               "inputProfile": "expression",
+               "requiredSymbols": [
+@@ -1818,18 +1818,18 @@
+             },
+             {
+               "id": "value",
+-              "label": "The profit, in dollars, when 700 units are sold",
+-              "answer": "6170"
++              "label": "The profit, in dollars, when 600 units are sold",
++              "answer": "4760"
+             }
+           ],
+           "solutionReview": {
+             "headline": "Profit is money in minus the whole cost.",
+-            "answerSummary": "P(x) = 19x − (0.002x² + 8x + 550), which simplifies to −0.002x² + 11x − 550. At 700 units the profit is $6,170.",
++            "answerSummary": "P(x) = 19x − (0.005x² + 7x + 640), which simplifies to −0.005x² + 12x − 640. At 600 units the profit is $4,760.",
+             "reasoning": [
+               "Put the whole cost in parentheses, because every part is subtracted.",
+-              "Subtract: 19x − (0.002x² + 8x + 550) = −0.002x² + 11x − 550.",
+-              "With x = 700, 0.002x² = 980; 11x = 7700.",
+-              "So the profit in dollars is −980 + 7700 − 550 = 6170."
++              "Subtract: 19x − (0.005x² + 7x + 640) = −0.005x² + 12x − 640.",
++              "With x = 600, 0.005x² = 1800; 12x = 7200.",
++              "So the profit in dollars is −1800 + 7200 − 640 = 4760."
+             ],
+             "commonError": "Leaving out the parentheses. Then only the first part of the cost is subtracted."
+           }
+diff --git a/tests/platform/algebra2DividingPolynomialsLesson.test.mjs b/tests/platform/algebra2DividingPolynomialsLesson.test.mjs
+index 2a4d3839d..cd1c004fc 100644
+--- a/tests/platform/algebra2DividingPolynomialsLesson.test.mjs
++++ b/tests/platform/algebra2DividingPolynomialsLesson.test.mjs
+@@ -216,7 +216,7 @@ const ORIGINALS = {
+   'polydiv-cw-2.quotient': '(24m^5-40m^3+8m^2)/(8m^2)',
+   'polydiv-pr-1.first': '(18a^3b^2-27a^2b^3)/(9a^2b)',
+   'polydiv-pr-1.second': '(-14x^4y+7x^3y^2-21x^2y^2)/(-7x^2y)',
+-  'polydiv-pr-10.powers': '(a^4-b^4)/(a-b)',
++  'polydiv-pr-10.powers': '(a^4-3a^2b^2-4b^4)/(a-2b)',
+   'polydiv-pr-10.quotient': '(a^4+3-4)/(a-1)',
+   'polydiv-pr-11.polynomialPart': '(4t^2+30t+120)/t-120/t',
+   'polydiv-pr-12.total': '(5p^2+13p)+(3p^2-p)',
+diff --git a/tests/platform/algebra2OperationsOnPolynomialsLesson.test.mjs b/tests/platform/algebra2OperationsOnPolynomialsLesson.test.mjs
+index 21b75c491..3638f6736 100644
+--- a/tests/platform/algebra2OperationsOnPolynomialsLesson.test.mjs
++++ b/tests/platform/algebra2OperationsOnPolynomialsLesson.test.mjs
+@@ -146,7 +146,7 @@ const ORIGINALS = {
+   'polyops-pr-11.fresh': '7(90-n)+4n',
+   'polyops-pr-12.used': '3.25x+1.5(16-x)',
+   'polyops-pr-13.net': '(18n-0.05n^2)-(6n+0.01n^2+90)',
+-  'polyops-dol-3.profit': '19x-(0.002x^2+8x+550)',
++  'polyops-dol-3.profit': '19x-(0.005x^2+7x+640)',
+ };
+ 
+ test('every typed polynomial key has the value of the expression it simplifies, and asks for simplest form', () => {
+@@ -164,7 +164,7 @@ test('the numbers: degrees, values in context and the SAT-style item', () => {
+   assert.deepEqual(['d1', 'd2', 'd3', 'd4'].map((id) => field('polyops-cw-2', id).answer), ['5', '7', '4', '0']);
+   const near = (id, fieldId, original, point) => assert.ok(Math.abs(Number(field(id, fieldId).answer) - evaluate(original, point)) < 1e-9, `${id}.${fieldId}`);
+   near('polyops-cw-9', 'test', '(2m^2-5m+3)-4(m^2-2m-1)', { m: 1 });
+-  near('polyops-dol-3', 'value', '19x-(0.002x^2+8x+550)', { x: 700 });
++  near('polyops-dol-3', 'value', '19x-(0.005x^2+7x+640)', { x: 600 });
+   near('polyops-pr-12', 'six', '3.25x+1.5(16-x)', { x: 6 });
+   near('polyops-pr-13', 'fifty', '(18n-0.05n^2)-(6n+0.01n^2+90)', { n: 50 });
+   near('polyops-pr-14', 'three', 'x(x+2)(2x-1)', { x: 3 });
+@@ -207,7 +207,7 @@ test('simplest form is required: the right value, distributed and left uncombine
+     'polyops-cw-6.correct': '4t^2-3t+6-2t^2+8t-1',
+     'polyops-cw-11.product': '2y^3+6y^2-y^2-3y+6y+18',
+     'polyops-wu-1.double': '(6x^2y^2)(-2x^3y)',
+-    'polyops-dol-3.profit': '19x-0.002x^2-8x-550',
++    'polyops-dol-3.profit': '19x-0.005x^2-7x-640',
+   };
+   for (const [id, typed] of Object.entries(unsimplified)) {
+     const [questionId, fieldId] = id.split('.');
+diff --git a/tests/platform/fixtures/module2SupportSurfaces.json b/tests/platform/fixtures/module2SupportSurfaces.json
+index c7fd19c77..307a113ec 100644
+--- a/tests/platform/fixtures/module2SupportSurfaces.json
++++ b/tests/platform/fixtures/module2SupportSurfaces.json
+@@ -31,7 +31,7 @@
+   {"section":"practice","questionId":"polyops-pr-15","instance":"template","hints":["authored: Which two terms on the left multiply to make the x² term on the right?","authored: For the second part, simplify first. A plain number counts as d.","authored: Match the x² terms: kx · 2x must equal 8x²."],"dropped":[],"backUp":{"prompt":"Let’s back up. In (3x + 1)(px + 2), which product makes the x² term?","options":["3x · px","1 · 2"],"correct":"3x · px","source":"authored"},"review":{"headline":"Match the x² terms. Then subtract and add the coefficients.","reasoning":["On the left, one product makes the x² term: kx · 2x = 2kx².","With k = 4, 2kx² = 8x². So k is 4.","Check: (4x + 5)(2x − 3) = 8x² − 12x + 10x − 15 = 8x² − 2x − 15.","Subtract: (6x³ − x + 2) − (2x³ − 7x² + 5x) = 4x³ + 7x² − 6x + 2.","Add the coefficients: 4 + 7 − 6 + 2 = 7."],"commonError":"Leaving out the number at the end. It is one of the four values to add.","connection":null,"answerSummary":null,"tool":null,"fromFamily":false,"fromBuilder":false,"hasSteps":true,"intro":"Compare each step of your work with the worked solution."}},
+   {"section":"dol","questionId":"polyops-dol-1","instance":"template","hints":["generic: Underline what the question asks you to find, and list the numbers it gives you. Which of them do you need first?","generic: Write the first step of your work on the scratchpad, then check it before going on: does each step keep the two sides (or the quantities) equal?"],"dropped":[],"backUp":{"prompt":"Before continuing, should you revise the specific parts identified in the feedback?","options":["Yes","No"],"correct":"Yes","source":"platform"},"review":{"headline":null,"reasoning":[],"commonError":null,"connection":null,"answerSummary":null,"tool":{"steps":["Subtracting $(8n^{3}+6n^{2}-6n-8)$ is adding its opposite, so the sign of EVERY term changes: $8n^{3}$ becomes $-8n^{3}$, $6n^{2}$ becomes $-6n^{2}$, $-6n$ becomes $6n$, $-8$ becomes $8$.","Line up like terms — same letters, same exponents — in columns: n³, n², n, constant.","Combine each column: $4n^{3} + (-8n^{3}) = -4n^{3}$; $-n^{2} + (-6n^{2}) = -7n^{2}$; $6n = 6n$; $-2 + 8 = 6$.","So $(4n^{3}-n^{2}-2) - (8n^{3}+6n^{2}-6n-8) = -4n^{3}-7n^{2}+6n+6$."],"items":["Opposite of 8n³: −8n³","Opposite of 6n²: −6n²","Opposite of −6n: 6n","Opposite of −8: 8","Combined n³ column: −4n³","Combined n² column: −7n²","Combined n column: 6n","Combined constant column: 6","Result in simplest form: −4n³ − 7n² + 6n + 6"],"why":"A minus sign in front of parentheses multiplies every term inside by −1. Changing the sign of only the first term is the most common mistake."},"fromFamily":false,"fromBuilder":false,"hasSteps":true,"intro":"Compare each step of your work with the worked solution."}},
+   {"section":"dol","questionId":"polyops-dol-2","instance":"template","hints":["generic: Underline what the question asks you to find, and list the numbers it gives you. Which of them do you need first?","generic: Write the first step of your work on the scratchpad, then check it before going on: does each step keep the two sides (or the quantities) equal?"],"dropped":[],"backUp":{"prompt":"Before continuing, should you revise the specific parts identified in the feedback?","options":["Yes","No"],"correct":"Yes","source":"platform"},"review":{"headline":null,"reasoning":[],"commonError":null,"connection":null,"answerSummary":null,"tool":{"steps":["Draw a 3-by-2 area model for $(t^{2}-9t+4)(3t+2)$: one row for each term of $t^{2}-9t+4$ and one column for each term of $3t+2$.","Row 1: $t^{2} \\cdot 3t = 3t^{3}$, $t^{2} \\cdot 2 = 2t^{2}$. Multiply the numbers and add the exponents of the same letter.","Row 2: $(-9t) \\cdot 3t = -27t^{2}$, $(-9t) \\cdot 2 = -18t$. Multiply the numbers and add the exponents of the same letter.","Row 3: $4 \\cdot 3t = 12t$, $4 \\cdot 2 = 8$. Multiply the numbers and add the exponents of the same letter.","Combine the like terms in the cells: $2t^{2}-27t^{2} = -25t^{2}$; $-18t+12t = -6t$.","Add up the cells: $(t^{2}-9t+4)(3t+2) = 3t^{3}-25t^{2}-6t+8$."],"items":["Row 1 × column 1: 3t³","Row 1 × column 2: 2t²","Row 2 × column 1: −27t²","Row 2 × column 2: −18t","Row 3 × column 1: 12t","Row 3 × column 2: 8","Product in simplest form: 3t³ − 25t² − 6t + 8"],"why":"Check with $t = 2$: $(t^{2}-9t+4)(3t+2)$ is $(-10) \\cdot 8 = -80$, and $3t^{3}-25t^{2}-6t+8$ is $-80$. Equal polynomials give equal values."},"fromFamily":false,"fromBuilder":false,"hasSteps":true,"intro":"Compare each step of your work with the worked solution."}},
+-  {"section":"dol","questionId":"polyops-dol-3","instance":"template","hints":["generic: Underline what the question asks you to find, and list the numbers it gives you. Which of them do you need first?","generic: Write the first step of your work on the scratchpad, then check it before going on: does each step keep the two sides (or the quantities) equal?"],"dropped":[],"backUp":{"prompt":"Before continuing, should you revise the specific parts identified in the feedback?","options":["Yes","No"],"correct":"Yes","source":"platform"},"review":{"headline":"Profit is money in minus the whole cost.","reasoning":["Put the whole cost in parentheses, because every part is subtracted.","Subtract: 19x − (0.002x² + 8x + 550) = −0.002x² + 11x − 550.","With x = 700, 0.002x² = 980; 11x = 7700.","So the profit in dollars is −980 + 7700 − 550 = 6170."],"commonError":"Leaving out the parentheses. Then only the first part of the cost is subtracted.","connection":null,"answerSummary":"P(x) = 19x − (0.002x² + 8x + 550), which simplifies to −0.002x² + 11x − 550. At 700 units the profit is $6,170.","tool":null,"fromFamily":false,"fromBuilder":false,"hasSteps":true,"intro":"Compare each step of your work with the worked solution."}}
++  {"section":"dol","questionId":"polyops-dol-3","instance":"template","hints":["generic: Underline what the question asks you to find, and list the numbers it gives you. Which of them do you need first?","generic: Write the first step of your work on the scratchpad, then check it before going on: does each step keep the two sides (or the quantities) equal?"],"dropped":[],"backUp":{"prompt":"Before continuing, should you revise the specific parts identified in the feedback?","options":["Yes","No"],"correct":"Yes","source":"platform"},"review":{"headline":"Profit is money in minus the whole cost.","reasoning":["Put the whole cost in parentheses, because every part is subtracted.","Subtract: 19x − (0.005x² + 7x + 640) = −0.005x² + 12x − 640.","With x = 600, 0.005x² = 1800; 12x = 7200.","So the profit in dollars is −1800 + 7200 − 640 = 4760."],"commonError":"Leaving out the parentheses. Then only the first part of the cost is subtracted.","connection":null,"answerSummary":"P(x) = 19x − (0.005x² + 7x + 640), which simplifies to −0.005x² + 12x − 640. At 600 units the profit is $4,760.","tool":null,"fromFamily":false,"fromBuilder":false,"hasSteps":true,"intro":"Compare each step of your work with the worked solution."}}
+  ],
+  "tests/fixtures/lessons/Polynomial_Division.json": [
+   {"section":"warmup","questionId":"polydiv-wu-1","instance":"template","hints":["authored: What do you do with the numbers, and what with the exponents?","authored: Divide the numbers with their signs. Then subtract exponents, one letter at a time.","authored: For the first box, −9 ÷ 3 is −3, and n⁴ ÷ n = n³."],"dropped":[],"backUp":{"prompt":"Let’s back up. What is k⁸ ÷ k²?","options":["k⁶","k⁴"],"correct":"k⁶","source":"authored"},"review":{"headline":"Divide the numbers. Subtract the exponents of each letter.","reasoning":["First box: −9 ÷ 3 = −3; n⁴ ÷ n = n³.","So −9n⁴ ÷ (3n) = −3n³.","Second box: −35 ÷ 7 = −5; x⁴ ÷ x³ = x; y⁵ ÷ y² = y³.","So −35x⁴y⁵ ÷ (7x³y²) = −5xy³."],"commonError":"Dividing the exponents. When you divide powers, the exponents subtract.","connection":null,"answerSummary":null,"tool":null,"fromFamily":false,"fromBuilder":false,"hasSteps":true,"intro":"Compare each step of your work with the worked solution."}},
+@@ -57,7 +57,7 @@
+   {"section":"practice","questionId":"polydiv-pr-7","instance":"template","hints":["authored: What number makes the divisor x + 3 equal to zero?","authored: Test both values of r in x + 3. Then redo the table with the right one.","authored: With the right r, the bottom row starts 1, then 2 − 3 = −1."],"dropped":[],"backUp":{"prompt":"Let’s back up. Which divisor goes with r = 5?","options":["k + 5","k − 5"],"correct":"k − 5","source":"authored"},"review":{"headline":"The value r must make the divisor zero.","reasoning":["Test the friend’s value: −3 + 3 = 0. Omar’s value fails: 3 + 3 = 6.","So r is −3. Bring down 1.","Next columns: 2 + (−3) · 1 = −1; −5 + (−3) · (−1) = −2.","Last column: 4 + (−3) · (−2) = 10. The remainder is 10.","Check: (x + 3)(x² − x − 2) + 10 = x³ + 2x² − 5x + 4."],"commonError":"Copying the number from the divisor with its sign. For a plus sign, r is negative.","connection":null,"answerSummary":null,"tool":null,"fromFamily":false,"fromBuilder":false,"hasSteps":true,"intro":"Compare each step of your work with the worked solution."}},
+   {"section":"practice","questionId":"polydiv-pr-8","instance":"template","hints":["authored: What value of w makes 3w + 2 equal to zero?","authored: Divide all four coefficients to get the top row. This does not change the quotient.","authored: The table’s last number goes over one third of the divisor. Triple both to finish."],"dropped":[],"backUp":{"prompt":"Let’s back up. Which fraction equals 4/(k + 1/3)?","options":["4/(3k + 1)","12/(3k + 1)"],"correct":"12/(3k + 1)","source":"authored"},"review":{"headline":"Divide everything by 3 first. Triple the last number at the end.","reasoning":["The divisor 3w + 2 is zero when w is −2/3, so r is −2/3.","The top row is 3, −1, 4, 9. Bring down 3.","Add: −1 + (−2/3) · 3 = −3; 4 + (−2/3) · (−3) = 6; 9 + (−2/3) · 6 = 5.","Triple top and bottom: 5/(w + 2/3) = 15/(3w + 2).","Check: (3w + 2)(3w² − 3w + 6) + 15 = 9w³ − 3w² + 12w + 27."],"commonError":"Writing the table’s last number over 3w + 2. It was made with the smaller divisor.","connection":null,"answerSummary":null,"tool":null,"fromFamily":false,"fromBuilder":false,"hasSteps":true,"intro":"Compare each step of your work with the worked solution."}},
+   {"section":"practice","questionId":"polydiv-pr-9","instance":"template","hints":["authored: How low must the degree go before you can stop?","authored: Divide by y² each time. Multiply back with all three terms of the divisor.","authored: The first term is y². Its product with the divisor is y⁴ − y³ + 2y²."],"dropped":[],"backUp":{"prompt":"Before continuing, should you revise the specific parts identified in the feedback?","options":["Yes","No"],"correct":"Yes","source":"platform"},"review":{"headline":null,"reasoning":[],"commonError":null,"connection":null,"answerSummary":null,"tool":{"steps":["Divide $y^{4}-3y^{3}+8y^{2}-5y+7$ by $y^{2}-y+2$ from the highest power down: each round divides the leading terms, multiplies back, subtracts and brings down the next term.","Round 1: $y^{4} \\div y^{2} = y^{2}$. Multiply back: $y^{2}(y^{2}-y+2) = y^{4}-y^{3}+2y^{2}$. Subtract: $(y^{4}-3y^{3}+8y^{2}) - (y^{4}-y^{3}+2y^{2}) = -2y^{3}+6y^{2}$. Bring down $-5y$: $-2y^{3}+6y^{2}-5y$.","Round 2: $-2y^{3} \\div y^{2} = -2y$. Multiply back: $(-2y)(y^{2}-y+2) = -2y^{3}+2y^{2}-4y$. Subtract: $(-2y^{3}+6y^{2}-5y) - (-2y^{3}+2y^{2}-4y) = 4y^{2}-y$. Bring down $+7$: $4y^{2}-y+7$.","Round 3: $4y^{2} \\div y^{2} = 4$. Multiply back: $4(y^{2}-y+2) = 4y^{2}-4y+8$. Subtract: $(4y^{2}-y+7) - (4y^{2}-4y+8) = 3y-1$.","What is left, $3y-1$, has a lower degree than the divisor, so it is the remainder: $\\frac{y^{4}-3y^{3}+8y^{2}-5y+7}{y^{2}-y+2} = y^{2}-2y+4 + \\frac{3y-1}{y^{2}-y+2}$."],"items":["Round 1: divide: y²","Round 1: multiply back: y⁴ − y³ + 2y²","Round 1: subtract and bring down: −2y³ + 6y² − 5y","Round 2: divide: −2y","Round 2: multiply back: −2y³ + 2y² − 4y","Round 2: subtract and bring down: 4y² − y + 7","Round 3: divide: 4","Round 3: multiply back: 4y² − 4y + 8","Round 3: subtract and bring down: 3y − 1","Quotient: y² − 2y + 4","Remainder: 3y − 1"],"why":"Check: divisor × quotient + remainder gives back the dividend, $(y^{2}-y+2)(y^{2}-2y+4) + (3y-1) = y^{4}-3y^{3}+8y^{2}-5y+7$."},"fromFamily":false,"fromBuilder":false,"hasSteps":true,"intro":"Compare each step of your work with the worked solution."}},
+-  {"section":"practice","questionId":"polydiv-pr-10","instance":"template","hints":["authored: Which powers of a are missing from a⁴ − b⁴?","authored: Write 0 for each missing power of a. Treat b like a number.","authored: In the first division, a³ comes first. Subtracting a⁴ − a³b leaves a³b − b⁴."],"dropped":[],"backUp":{"prompt":"Let’s back up. How many zero terms does k⁴ − 1 need as a dividend?","options":["3","1"],"correct":"3","source":"authored"},"review":{"headline":"Fill in the missing powers. Then divide as usual.","reasoning":["Subtract the first product: a⁴ − b⁴ − a³(a − b) = a³b − b⁴.","Each round repeats: a³b ÷ a = a²b; a²b² ÷ a = ab²; ab³ ÷ a = b³.","Check: (a − b)(a³ + a²b + ab² + b³) = a⁴ − b⁴.","Next, r is 1. The bottom row is 1, 1, 1, 1, 4.","Check: (a − 1)(a³ + a² + a + 1) + 4 = a⁴ + 3."],"commonError":"Writing only a³ and b³. The middle terms come from the missing powers.","connection":null,"answerSummary":null,"tool":null,"fromFamily":false,"fromBuilder":false,"hasSteps":true,"intro":"Compare each step of your work with the worked solution."}},
++  {"section":"practice","questionId":"polydiv-pr-10","instance":"template","hints":["authored: Which powers of a are missing from a⁴ − 3a²b² − 4b⁴?","authored: Write 0 for each missing power of a. Treat b like a number.","authored: In the first division, a³ comes first. Subtracting a⁴ − 2a³b leaves 2a³b − 3a²b² − 4b⁴."],"dropped":[],"backUp":{"prompt":"Let’s back up. How many zero terms does k⁴ − 6k² + 5 need as a dividend?","options":["1","2"],"correct":"2","source":"authored"},"review":{"headline":"Fill in the missing powers. Then divide as usual.","reasoning":["Subtract the first product: a⁴ − 3a²b² − 4b⁴ − a³(a − 2b) = 2a³b − 3a²b² − 4b⁴.","Later rounds: 2a³b ÷ a = 2a²b; a²b² ÷ a = ab²; 2ab³ ÷ a = 2b³.","Check: (a − 2b)(a³ + 2a²b + ab² + 2b³) = a⁴ − 3a²b² − 4b⁴.","Next, r is 1. The bottom row is 1, 1, 1, 1, 4.","Check: (a − 1)(a³ + a² + a + 1) + 4 = a⁴ + 3."],"commonError":"Leaving no space for a³ and a. Terms land in the wrong columns, and the quotient comes out wrong.","connection":null,"answerSummary":null,"tool":null,"fromFamily":false,"fromBuilder":false,"hasSteps":true,"intro":"Compare each step of your work with the worked solution."}},
+   {"section":"practice","questionId":"polydiv-pr-11","instance":"template","hints":["authored: Which term of the bill has no t to divide out?","authored: Divide each of the three terms by t. One of them keeps t below.","authored: The first two terms give 4t + 30. The number 120 has no t to divide out."],"dropped":[],"backUp":{"prompt":"Let’s back up. Is 9/w a polynomial in w?","options":["Yes","No"],"correct":"No","source":"authored"},"review":{"headline":"Divide each term by t. The last one stays a fraction.","reasoning":["First two terms: 4t² ÷ t = 4t; 30t ÷ t = 30.","The last term is 120/t. Its letter is in the denominator.","With t = 10, 4t + 30 + 120/t = 40 + 30 + 12 = 82."],"commonError":"Leaving 120 as it is. The set part of the bill is shared by the songs too.","connection":null,"answerSummary":null,"tool":null,"fromFamily":false,"fromBuilder":false,"hasSteps":true,"intro":"Compare each step of your work with the worked solution."}},
+   {"section":"practice","questionId":"polydiv-pr-12","instance":"template","hints":["authored: What must you find before you can share the bags?","authored: Add the like terms from both crews. Then divide each term by 4p.","authored: The p² terms add to 8p². The p terms are 13p − p."],"dropped":[],"backUp":{"prompt":"Let’s back up. What is 10k² ÷ (5k)?","options":["2k","2k²"],"correct":"2k","source":"authored"},"review":{"headline":"Add first. Then divide each term by 4p.","reasoning":["Add: 5p² + 3p² = 8p²; 13p − p = 12p.","Divide the first term: 8p² ÷ (4p) = 2p.","Divide the second term: 12p ÷ (4p) = 3.","Each van carries 2p + 3 bags."],"commonError":"Dividing only one crew’s bags. The vans carry the bags from both.","connection":null,"answerSummary":null,"tool":null,"fromFamily":false,"fromBuilder":false,"hasSteps":true,"intro":"Compare each step of your work with the worked solution."}},
+   {"section":"practice","questionId":"polydiv-pr-13","instance":"template","hints":["authored: How do you undo a multiplication by the length?","authored: Divide the volume by x + 4 first. Then use the width on your answer.","authored: For the first division, r is −4. The bottom row starts 2, then 9 − 8 = 1."],"dropped":[],"backUp":{"prompt":"Let’s back up. An area is 12 and the width is c. What is the length?","options":["12 · c","12 ÷ c"],"correct":"12 ÷ c","source":"authored"},"review":{"headline":"Divide by the length. Then divide by the width.","reasoning":["For x + 4, r is −4. Bring down 2.","Add: 9 + (−4) · 2 = 1; −2 + (−4) · 1 = −6; −24 + (−4) · (−6) = 0.","The end has area 2x² + x − 6, with nothing left over.","Divide by the width: (2x² + x − 6)/(x + 2) = 2x − 3.","Check: (x + 4)(x + 2)(2x − 3) = 2x³ + 9x² − 2x − 24."],"commonError":"Stopping after one division. That gives an area, not a height.","connection":null,"answerSummary":null,"tool":null,"fromFamily":false,"fromBuilder":false,"hasSteps":true,"intro":"Compare each step of your work with the worked solution."}},
+diff --git a/tests/platform/fixtures/simplifySweepCorpus.json b/tests/platform/fixtures/simplifySweepCorpus.json
+index ceef3de95..3b35a4134 100644
+--- a/tests/platform/fixtures/simplifySweepCorpus.json
++++ b/tests/platform/fixtures/simplifySweepCorpus.json
+@@ -1,5 +1,5 @@
+ {
+- "note": "Expressions the platform simplifies, for tests/platform/simplifyRulesSweep.test.mjs: `recorded` is what the platform's own code passed to simplify while the tests that name safeMath, simplify, answerEquivalence, a grader or Step Algebra ran (a text, or a node built in code that its text would not give back); `answerKeys` is every answer key and accepted answer in the lesson banks, the Path banks (generators drawn), the demo bank and the question families (dealt), as simplify reads them. Collected 2026-11-16 at 9ef639a4.",
++ "note": "Expressions the platform simplifies, for tests/platform/simplifyRulesSweep.test.mjs: `recorded` is what the platform's own code passed to simplify while the tests that name safeMath, simplify, answerEquivalence, a grader or Step Algebra ran (a text, or a node built in code that its text would not give back); `answerKeys` is every answer key and accepted answer in the lesson banks, the Path banks (generators drawn), the demo bank and the question families (dealt), as simplify reads them. Collected 2026-11-16 at 9ef639a4. 2026-12-24: 54 of the texts were replaced with our own, each of the same shape.",
+  "recorded": [
+   "-(-3)",
+   "-((1) / (2)) x + 3",
+@@ -5571,7 +5571,7 @@
+   "2 * (x - 10) + 2",
+   "2 * (x - 10) + 20",
+   "2 * (x - 10)",
+-  "2 * (x - 3)",
++  "3 * (x - 4)",
+   "2 * (x - 8)",
+   "2 * (x + 1)",
+   "2 * (x + 12) - 24",
+@@ -7978,9 +7978,9 @@
+   "-(x + 15) + 6 * x = 8 * x - 14",
+   "-(x + 15) + 6 * x",
+   "-0.001x^2+4x-750",
+-  "-0.001x^2+5x-500",
++  "-0.002x^2+6x-501",
+   "-0.001x^2+5x-850",
+-  "-0.002x^2+8x-350",
++  "-0.003x^2+9x-351",
+   "-0.003x^2+11x-150",
+   "-0.003x^2+9x-850",
+   "-0.004x^2+11x-850",
+@@ -8060,7 +8060,7 @@
+   "-10+ 2√6",
+   "-10+(9)*i",
+   "-105",
+-  "-10a^4b^3",
++  "-11a^4b^3",
+   "-10i",
+   "-10x^3",
+   "-10x^4",
+@@ -8089,7 +8089,7 @@
+   "-12x - 6y + 12z",
+   "-12x^4y^4",
+   "-12x^6",
+-  "-12x^7",
++  "-13x^7",
+   "-133",
+   "-135",
+   "-13i",
+@@ -8280,7 +8280,7 @@
+   "-2x^2- 2x+ 3",
+   "-2x^2- 4x+ 3",
+   "-2x^2- 6x+ 5",
+-  "-2x^2-6x+3",
++  "-3x^2-7x+4",
+   "-2x^2+ 1x+ 1",
+   "-2x^2+ 2x- 0.5",
+   "-2x^2+ 2x+ 1.5",
+@@ -8423,11 +8423,11 @@
+   "-3x- 7",
+   "-3x- 8",
+   "-3x",
+-  "-3x^2-9x",
++  "-4x^2-10x",
+   "-3x^2+ 2x+ 1",
+   "-3x^2+ 6x- 3",
+   "-3x^4",
+-  "-3x^4+2x^2-5x",
++  "-4x^4+3x^2-6x",
+   "-3x^5",
+   "-3x+ 1",
+   "-3x+ 3",
+@@ -8530,7 +8530,7 @@
+   "-4ay^3",
+   "-4ay^5",
+   "-4i",
+-  "-4m^2n^2",
++  "-5m^2n^2",
+   "-4n + 4",
+   "-4n",
+   "-4n^3",
+@@ -8678,7 +8678,7 @@
+   "-64",
+   "-67",
+   "-6a^2b^3",
+-  "-6a^3+4a^2+8a-9",
++  "-7a^3+5a^2+9a-10",
+   "-6a^3y^2",
+   "-6a^4b^2",
+   "-6ay^3",
+@@ -8732,7 +8732,7 @@
+   "-75",
+   "-79",
+   "-7x",
+-  "-7x^2-5x+6",
++  "-8x^2-6x+7",
+   "-7x^2y^3",
+   "-7x<=-35",
+   "-7x<=56",
+@@ -8775,8 +8775,8 @@
+   "-9x^2",
+   "-9x^4",
+   "-9y^3+45y^2",
+-  "-a^3+3a-2",
+-  "-b-600",
++  "-a^3+4a-3",
++  "-b-601",
+   "-m*h",
+   "-p*t",
+   "-sqrt(x-(-1))- 2",
+@@ -8818,7 +8818,7 @@
+   "-x + 7",
+   "-x + 8",
+   "-x = 5y - 3z",
+-  "-x^2+x+2",
++  "-x^2+x+3",
+   "-x+ 1",
+   "-x+4",
+   "-x+4y+2z",
+@@ -12756,14 +12756,14 @@
+   "−2 times −3x is +6x, not −6x",
+   "−2, −1, 2 and 3",
+   "−2",
+-  "−2y³ − 16y² + 3y − 9",
++  "−3y³ − 17y² + 4y − 10",
+   "−4",
+   "−6",
+   "−8",
+-  "−a + 3 − 3/(2 − a)",
++  "−a + 4 − 4/(3 − a)",
+   "−a/b",
+   "−x + 5",
+-  "−x − 7 + 19/(4 − x)",
++  "−x − 8 + 20/(5 − x)",
+   "−x²+2x+6",
+   "√(2xy^3)",
+   "√(ab) = √a · √b",
+@@ -12931,17 +12931,17 @@
+   "0.00018751171948228063",
+   "0.0005293806246697841",
+   "0.0015552099533442387",
+-  "0.003x+24.7",
++  "0.004x+24.8",
+   "0.039599999999999635",
+   "0.03960000000000008",
+   "0.05",
+-  "0.061x^2-10.57x+112.4",
++  "0.062x^2-10.58x+112.5",
+   "0.0625",
+   "0.08",
+   "0.1",
+   "0.1111111111111111",
+   "0.125",
+-  "0.155x^2+8.818x+835.8",
++  "0.156x^2+8.819x+835.9",
+   "0.16",
+   "0.17",
+   "0.2",
+@@ -13181,7 +13181,7 @@
+   "1+ 5√5",
+   "1+√3",
+   "1+2√x+x",
+-  "1+2x^3y-3x^5y^2",
++  "2+3x^3y-4x^5y^2",
+   "1+x",
+   "1<x<4",
+   "1$",
+@@ -13271,7 +13271,7 @@
+   "10a + 6s",
+   "10a+8s+5c",
+   "10a+8s+5c=1776",
+-  "10c^3-c^2+4c",
++  "11c^3-c^2+5c",
+   "10i",
+   "10log_{10}(I/2)",
+   "10log_{10}(I/30)",
+@@ -13289,7 +13289,7 @@
+   "10x + 40",
+   "10x + 5y >= 786",
+   "10x + 5y",
+-  "10x − (0.001x² + 5x + 500)",
++  "11x − (0.002x² + 6x + 501)",
+   "10x- 12",
+   "10x- 12=6x- 40",
+   "10x",
+@@ -13451,7 +13451,7 @@
+   "12x + 9y >= 170",
+   "12x + 9y",
+   "12x − (0.001x² + 8x + 750)",
+-  "12x − (0.002x² + 4x + 350)",
++  "13x − (0.003x² + 5x + 351)",
+   "12x − (0.004x² + 7x + 850)",
+   "12x",
+   "12x^3- 30x^2+ 6x",
+@@ -13544,7 +13544,7 @@
+   "14h^2",
+   "14h^6",
+   "14i",
+-  "14w^3+56w^2-35w",
++  "15w^3+57w^2-36w",
+   "14x + 5y >= 683",
+   "14x + 5y",
+   "14x + 6y >= 160",
+@@ -13676,7 +13676,7 @@
+   "168",
+   "169",
+   "16a",
+-  "16n^2-40n+25",
++  "17n^2-41n+26",
+   "16sqrt(3)",
+   "16x^2",
+   "16x^3+ 24x^2+ 16x",
+@@ -14266,9 +14266,9 @@
+   "2970",
+   "2a_(n-1)",
+   "2a",
+-  "2a^2-3+b",
++  "3a^2-4+b",
+   "2a^2√(2a)",
+-  "2a^2b^3",
++  "4a^2b^3",
+   "2a^2cbrt(9a)",
+   "2a^3cbrt(6a)",
+   "2a^4√(3a)",
+@@ -14488,7 +14488,7 @@
+   "2x^2+ 7x+ 3",
+   "2x^2+(0)x+(4)",
+   "2x^2+3x-2",
+-  "2x^2y-3x+1",
++  "3x^2y-4x+2",
+   "2x^2y",
+   "2x^3",
+   "2x+ 0",
+@@ -14851,8 +14851,8 @@
+   "394",
+   "398",
+   "3a(5-b)",
+-  "3a^2-2a",
+-  "3a^2b-2ab^2",
++  "4a^2-3a",
++  "4a^2b-3ab^2",
+   "3a^2b^3",
+   "3a^2cbrt(3a)",
+   "3a^3√(7a)",
+@@ -14867,7 +14867,7 @@
+   "3ab^2-2b+1",
+   "3ab^2",
+   "3ab^2(1+5a+9b)",
+-  "3b^2+6b-5",
++  "4b^2+7b-6",
+   "3c",
+   "3cbrt(2)",
+   "3f(x) − 2",
+@@ -14883,7 +14883,7 @@
+   "3mn-4n+1",
+   "3mn",
+   "3n + 6",
+-  "3np^2-3pz",
++  "4np^2-4pz",
+   "3s + a = 40",
+   "3s + a",
+   "3sqrt(3x+ 15)",
+@@ -15099,13 +15099,13 @@
+   "3y - z = -15 - x",
+   "3y - z",
+   "3y",
+-  "3y^2+4y+3",
++  "4y^2+5y+4",
+   "3y^4",
+   "3z - 25",
+   "3z = -y + 9",
+   "3z = 2y + 8",
+   "3z",
+-  "3z^4-z^3+2z^2-4z+9",
++  "4z^4-z^3+3z^2-5z+10",
+   "4 - 3z",
+   "4 * (x - 10) <= -32",
+   "4 * (x - 8) - 1 = 8 * x - 65",
+@@ -15286,7 +15286,7 @@
+   "422",
+   "425",
+   "4288",
+-  "42p⁴ − 56p³",
++  "43p⁴ − 57p³",
+   "43.2",
+   "43.96",
+   "430",
+@@ -15379,7 +15379,7 @@
+   "4m",
+   "4m^2∛(4m)",
+   "4m∛(6m^2)",
+-  "4m²n⁶ + 9m⁶n³ + 2m⁴n⁹",
++  "5m²n⁶ + 10m⁶n³ + 3m⁴n⁹",
+   "4mn^2-3n+1",
+   "4mn^2",
+   "4P",
+@@ -15519,7 +15519,7 @@
+   "4xnthRoot(x^2, 3)",
+   "4y^2",
+   "4y^5",
+-  "4y² − 8y + 6 + 4/(2y + 1)",
++  "5y² − 9y + 7 + 5/(3y + 2)",
+   "4z - 4",
+   "5 - (1/2)x",
+   "5 - 2z",
+@@ -15664,7 +15664,7 @@
+   "596.8",
+   "598.75",
+   "59t",
+-  "5a^2-6ab+3b^2",
++  "6a^2-7ab+4b^2",
+   "5a^2-a",
+   "5a^2b^2√(3b)",
+   "5a^2b^4√b",
+@@ -15961,7 +15961,7 @@
+   "645",
+   "647",
+   "64a^3",
+-  "64n^3-240n^2+300n-125",
++  "65n^3-241n^2+301n-126",
+   "64x^2",
+   "64x^4y^6",
+   "64x^8y^6",
+@@ -16060,13 +16060,13 @@
+   "6x^2+ 1x+ 5",
+   "6x^2+ 3x+ 2",
+   "6x^2+ 3x+ 5",
+-  "6x^2+19x+15",
++  "7x^2+20x+16",
+   "6x^2nthRoot(x^2, 3)",
+   "6x^3- 15x^2- 18x",
+   "6x^3",
+   "6x^3\\sqrt[3]{x^2}",
+   "6x^3nthRoot(x^2, 3)",
+-  "6x^3y-9x^3y^2+12x^4y^3",
++  "7x^3y-10x^3y^2+13x^4y^3",
+   "6x^4y^2√(3y)",
+   "6x+ 10",
+   "6x+ 18",
+@@ -16244,7 +16244,7 @@
+   "8(x-(2))",
+   "8(x-(3))",
+   "8(x-(4))",
+-  "8(x+5)",
++  "9(x+6)",
+   "8(y-(1))",
+   "8*|x|*y^2",
+   "8*4*x",
+@@ -16363,7 +16363,7 @@
+   "8a√(5a)",
+   "8a√(6a)",
+   "8ab(5a+6b)",
+-  "8ab+10a",
++  "9ab+11a",
+   "8h",
+   "8m-21",
+   "8m-9",
+@@ -16553,7 +16553,7 @@
+   "a_n=15(2)^n",
+   "a_n=2a_(n-1)",
+   "a_n=7(2)^n",
+-  "a-3b^2+2a^2b^3",
++  "a-4b^2+3a^2b^3",
+   "a-b",
+   "a-b+c",
+   "a",
+@@ -17194,7 +17194,7 @@
+   "log_8(64)",
+   "log_8(64)=2",
+   "low",
+-  "m + 2 + 17/(m − 5)",
++  "m + 3 + 18/(m − 6)",
+   "m < 80",
+   "m < 90",
+   "m = b + 10",
+@@ -17259,7 +17259,7 @@
+   "n*t",
+   "n*t*j",
+   "n*x1+b",
+-  "n^2-2n-63",
++  "n^2-3n-64",
+   "n^2",
+   "n+m-r",
+   "n100",
+@@ -17619,7 +17619,7 @@
+   "x - y = 7",
+   "x - y > 4",
+   "x - y",
+-  "x + 2 − 1/(x − 3)",
++  "x + 3 − 2/(x − 4)",
+   "x + 2(x - 2)",
+   "x + 2y - 3z = 0",
+   "x + 2y - 3z",
+@@ -17797,7 +17797,7 @@
+   "x!=4",
+   "x!=7",
+   "x(12 − 2x)(8 − 2x) = x · 2(6 − x) · 2(4 − x) = 4x(x − 6)(x − 4)",
+-  "x(x-3)",
++  "x(x-4)",
+   "x(x-3)=0",
+   "x(x-6)",
+   "x(x-6)=0",
+@@ -17812,7 +17812,7 @@
+   "x(x+9)",
+   "x(x+9)=0",
+   "x*(m-n)",
+-  "x*(x-3)",
++  "x*(x-4)",
+   "x*(x+17)",
+   "x*(x+17)=30*(x-1)",
+   "x*(x+23)",
+@@ -17937,7 +17937,7 @@
+   "x^2+ 4x+ 4",
+   "x^2+ 4x+ 4=0",
+   "x^2+ 4x+4",
+-  "x^2+ 5x+ 6",
++  "x^2+ 6x+ 7",
+   "x^2+ 6x- 16",
+   "x^2+ 6x+ 12",
+   "x^2+ 6x+ 12=0",
+@@ -17989,9 +17989,9 @@
+   "x^3+(-8)*x^2+(17)*x+(-10)",
+   "x^3+512",
+   "x^3+64",
+-  "x^3+7x^2+10x-8",
++  "x^3+8x^2+11x-9",
+   "x^3+8",
+-  "x^3+x^2y+xy^2+y^3",
++  "u^3+u^2v+uv^2+v^3",
+   "x^3√x",
+   "x^4",
+   "x^5",
+@@ -18205,7 +18205,7 @@
+   "x²−4",
+   "x²−49",
+   "x²−64",
+-  "x³ + √2x² − 4x − 4√2",
++  "x³ + √3x² − 5x − 5√3",
+   "y - z = 3x - 9",
+   "y - z",
+   "y + 14",
+diff --git a/tests/platform/hintGuardTerms.test.mjs b/tests/platform/hintGuardTerms.test.mjs
+index 31b9b9118..52e8807cb 100644
+--- a/tests/platform/hintGuardTerms.test.mjs
++++ b/tests/platform/hintGuardTerms.test.mjs
+@@ -3,7 +3,7 @@
+  *
+  * The leak guard (hintLeakGuard.js) read "5xy" as the number 5 and the word
+  * "xy", so a hint that named the term 5xy was hidden whenever a box's answer
+- * was 5. A question may ask the degree of 5xy (2) beside the degree of −4x²y³
++ * was 5. A question may ask the degree of 5xy (2) beside the degree of −6x²y³
+  * (5), and its first hint had to call the term "xy". A number
+  * joined to letters, a power or a bracket is now read as part of its term, and
+  * a term the student reads, quoted whole, is a quotation like "solve
+@@ -55,8 +55,8 @@ test('letters, a power and a bracket joined to a number are all part of its term
+   // reading stopped at the superscript and quoted "5x" from either.
+   assert.deepEqual(stated('Name the term 5x² in the problem.', '5', 'Simplify 5x² + 2.'), []);
+   assert.deepEqual(stated('Name the term 5x² in the problem.', '5', 'Simplify 5x³ + 2.'), ['5']);
+-  assert.deepEqual(stated('Look at −4x²y³ first.', '-4', 'Degree of −4x²y³'), []);
+-  assert.deepEqual(stated('Look at −4x²y first.', '-4', 'Degree of −4x²y³'), ['-4']);
++  assert.deepEqual(stated('Look at −6x²y³ first.', '-6', 'Degree of −6x²y³'), []);
++  assert.deepEqual(stated('Look at −6x²y first.', '-6', 'Degree of −6x²y³'), ['-6']);
+   // A bracket.
+   assert.deepEqual(stated('Distribute 5(x + 1) first.', '5', 'Expand 5(x + 1) − 2x.'), []);
+   assert.deepEqual(stated('Distribute 5(x + 2) first.', '5', 'Expand 5(x + 1) − 2x.'), ['5']);
+diff --git a/tests/platform/kSteps_lessonWorkedSteps.test.mjs b/tests/platform/kSteps_lessonWorkedSteps.test.mjs
+index f3f04e113..87438d351 100644
+--- a/tests/platform/kSteps_lessonWorkedSteps.test.mjs
++++ b/tests/platform/kSteps_lessonWorkedSteps.test.mjs
+@@ -967,21 +967,21 @@ const ITEMS = Object.freeze([
+     questionId: 'polyops-dol-3',
+     commonError: true,
+     // Only the first term of the cost taken away, carried through: the slip its common error names.
+-    slips: { profit: ['−0.002x² + 27x + 550'], value: ['18470'] },
+-    parts: { setup: [1, '19x − (0.002x² + 8x + 550)'], profit: [1, '−0.002x² + 11x − 550'], value: [3, '6170'] },
+-    define: ['C(x) = 0.002x^2 + 8x + 550', 'R(x) = 19x', 'P(x) = R(x) - C(x)'],
++    slips: { profit: ['−0.005x² + 26x + 640'], value: ['14440'] },
++    parts: { setup: [1, '19x − (0.005x² + 7x + 640)'], profit: [1, '−0.005x² + 12x − 640'], value: [3, '4760'] },
++    define: ['C(x) = 0.005x^2 + 7x + 640', 'R(x) = 19x', 'P(x) = R(x) - C(x)'],
+     claims: [
+-      [1, '19x − (0.002x² + 8x + 550) = −0.002x² + 11x − 550'],
+-      [2, 'x = 700', [{ x: '700' }]], [2, '0.002x² = 980', [{ x: '700' }]], [2, '11x = 7700', [{ x: '700' }]],
+-      [3, '−980 + 7700 − 550 = 6170'],
+-      ['summary', 'P(x) = 19x − (0.002x² + 8x + 550)'],
++      [1, '19x − (0.005x² + 7x + 640) = −0.005x² + 12x − 640'],
++      [2, 'x = 600', [{ x: '600' }]], [2, '0.005x² = 1800', [{ x: '600' }]], [2, '12x = 7200', [{ x: '600' }]],
++      [3, '−1800 + 7200 − 640 = 4760'],
++      ['summary', 'P(x) = 19x − (0.005x² + 7x + 640)'],
+     ],
+-    summary: [['19x − (0.002x² + 8x + 550)', ['setup']], ['−0.002x² + 11x − 550', ['profit']], ['the profit is $6,170', ['value']]],
+-    // The cost, the revenue and the 700 units are the item's, and the last line is P at 700.
++    summary: [['19x − (0.005x² + 7x + 640)', ['setup']], ['−0.005x² + 12x − 640', ['profit']], ['the profit is $4,760', ['value']]],
++    // The cost, the revenue and the 600 units are the item's, and the last line is P at 600.
+     check: ({ item, question, review }) => {
+-      assert.ok(question.prompt.includes('C(x)=0.002x^2+8x+550') && question.prompt.includes('R(x)=19x'), question.prompt);
+-      assert.match(question.answerFields.find((field) => field.id === 'value').label, /when 700 units are sold/);
+-      assert.ok(claimHolds('P(x) = −0.002x² + 11x − 550 = −980 + 7700 − 550', { define: item.define, at: [{ x: '700' }] }), review.reasoning[3]);
++      assert.ok(question.prompt.includes('C(x)=0.005x^2+7x+640') && question.prompt.includes('R(x)=19x'), question.prompt);
++      assert.match(question.answerFields.find((field) => field.id === 'value').label, /when 600 units are sold/);
++      assert.ok(claimHolds('P(x) = −0.005x² + 12x − 640 = −1800 + 7200 − 640', { define: item.define, at: [{ x: '600' }] }), review.reasoning[3]);
+     },
+   },
+   {
+diff --git a/tests/platform/numberBoxOwnUnit.test.mjs b/tests/platform/numberBoxOwnUnit.test.mjs
+index 6302d2aa9..79e55d003 100644
+--- a/tests/platform/numberBoxOwnUnit.test.mjs
++++ b/tests/platform/numberBoxOwnUnit.test.mjs
+@@ -34,7 +34,7 @@ const OWN = [
+   ['Second trip: money ($)', 375, 'dollars', '375dollars'],
+   ['How much has Daniel earned after 90 minutes, in dollars?', 10.5, 'dollars', '10.5dollars'],
+   ['Total sales, in dollars, for that many boxes', 1101.25, 'dollars', '1101.25dollars'],
+-  ['The interest, in dollars, if she invests $800 in the bond', 27.1, 'dollars', '27.1dollars'],
++  ['The interest, in dollars, if she keeps $650 in the account', 27.1, 'dollars', '27.1dollars'],
+   ['About how many dollars (y)?', 35, 'dollars', '35dollars'],
+   ['How many boxes would Elijah have to sell to earn exactly $700?', 180, 'boxes', '180boxes'],
+   ['b. The least whole number of boxes', 394, 'boxes', '394boxes'],
+@@ -81,7 +81,7 @@ test('a label with two unit words has one unit: the cost box never takes hours',
+     ['c, the total cost at that number of months, in dollars', 170, 'dollars', ['months', 'month']],
+     ['The charge at that number of hours (dollars)', 245, 'dollars', ['hours', 'hour', 'h']],
+     ['(a) Speed, in miles per hour', 60, 'miles per hour', ['miles', 'hours', 'mi']],
+-    ['The profit, in dollars, when 500 items are sold', 3150, 'dollars', ['items']],
++    ['The profit, in dollars, when 420 lamps are sold', 3150, 'dollars', ['lamps']],
+     ['4 hours tutoring and 15 hours lifeguarding: earnings ($)', 210, 'dollars', ['hours']],
+     ['The least whole number of minutes after which the troop is below 2500 feet', 116, 'minutes', ['feet', 'ft']],
+     ['How many minutes is that, in hours?', 2, 'hours', ['minutes', 'min']],
+diff --git a/tests/platform/readAloudThirdPass.test.mjs b/tests/platform/readAloudThirdPass.test.mjs
+index ae4f4c0df..3e9b2a8aa 100644
+--- a/tests/platform/readAloudThirdPass.test.mjs
++++ b/tests/platform/readAloudThirdPass.test.mjs
+@@ -196,7 +196,7 @@ test('a point\'s primes and a mean\'s bar are said with their letter', () => {
+ test('two letters side by side in a bracket with a sign are two variables', () => {
+   assert.equal(speechTextFor('a³ + b³ = (a + b)(a² − ab + b²)'),
+     'a cubed plus b cubed equals the quantity a plus b end quantity times the quantity a squared minus a b plus b squared');
+-  assert.equal(speechTextFor('Multiply (−2a³b)(5ab²)'), 'Multiply the quantity negative 2a cubed b times the quantity 5ab squared');
++  assert.equal(speechTextFor('Multiply (−3c²d)(4cd³)'), 'Multiply the quantity negative 3c squared d times the quantity 4cd cubed');
+   // Words in a bracket are prose, as before, two letters with no sign too;
+   // as an aside they are said between pauses (math-speech-4).
+   assert.equal(speechTextFor('Multiply (my answer) by 2'), 'Multiply, my answer, by 2');
