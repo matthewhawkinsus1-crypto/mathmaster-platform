@@ -894,6 +894,8 @@ The answer box asks the step whether it may take the cursor. Yes as a part opens
 
 "Ledger records only": every line outside `docs/` compared by program, the same.
 
+**Audit three, 16:40 UTC: the set CONFIRMED,** same tree, own tests 42 of 42; `new-view-keeps-shared-button-look` TAKE. Its own first-load figures: -805, -820, -751. **Browser jobs, rig `ea9fbd901`:** on the first two patches alone (`d713b37b2aac`), `polish-screens` and `browser-accessibility-new-teacher-view` pass; the other two of the four asked for were stopped, to run once on the whole set instead. Ten jobs are being run on `2147b52cb4ba`.
+
 **Held back, because pull requests about to land change the same files:** `student-record-opens-on-lessons-2` (O66), `new-view-no-class-says-why-BAR` and `open-administration-form-f` wait for #1003 and #1005; `assign-to-class-focus` (O30) and `grades-caught-up` wait for #1005.
 
 ## The cheap check on the firm base `0ebb7031917e`, 15:14 UTC, 24 December
