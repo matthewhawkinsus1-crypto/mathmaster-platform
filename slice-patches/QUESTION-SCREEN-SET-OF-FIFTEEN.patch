@@ -1,4 +1,4 @@
-From 2f16de94a36feae7dd2f66107df6d538d742d42a Mon Sep 17 00:00:00 2001
+From f953dd7038c43a1e2d5cf4dfdb229c1a5eeb2205 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 11:01:32 +0000
 Subject: [PATCH 01/30] STAAR view: an answer box takes the student's colour
@@ -165,7 +165,7 @@ index 1ca0989463..393b9785ec 100644
 2.43.0
 
 
-From a8e4629bcd199d5c8b787a30f3c793728504eb66 Mon Sep 17 00:00:00 2001
+From 739558a303090f898b224e2b552b73965e297b57 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 02:44:07 +0000
 Subject: [PATCH 02/30] Ledger: STAAR view: an answer box takes the student's
@@ -191,7 +191,7 @@ index b3cc908f1b..3a5136a506 100644
 2.43.0
 
 
-From 2b47dcc8e7904e39d098bdf71c421dc2d2d08cd4 Mon Sep 17 00:00:00 2001
+From 4ae0b29690caa6874853f2544ad4cfbd416434d7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:34 +0000
 Subject: [PATCH 03/30] The regression table has the page's own boxes and
@@ -299,7 +299,7 @@ index 9020988705..6c6bce4705 100644
 2.43.0
 
 
-From 3e0e57a81909930cc81d723376682bb323c700a6 Mon Sep 17 00:00:00 2001
+From a51cffac21cab386d2b18d93813acbe3af1611ee Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:34 +0000
 Subject: [PATCH 04/30] Ledger: The regression table has the page's own boxes
@@ -327,7 +327,7 @@ index 0000000000..ed52c1cf10
 2.43.0
 
 
-From 6f06806c56f008c5994d3241361e459ca2810b4b Mon Sep 17 00:00:00 2001
+From ff55c0688b9cf80a50ab373c49a2f41cd8c433b1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:36 +0000
 Subject: [PATCH 05/30] In dark mode the sample in a math box is paler than an
@@ -414,7 +414,7 @@ index 6c6bce4705..e710f0476f 100644
 2.43.0
 
 
-From 371ac4f67d5280e5e699c1afa93d4996a5f2b9d3 Mon Sep 17 00:00:00 2001
+From 498f296eaa68fc2b6d94ae20bb241a39448b678c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:36 +0000
 Subject: [PATCH 06/30] Ledger: In dark mode the sample in a math box is paler
@@ -439,7 +439,7 @@ index 1d13a21037..252f5019b3 100644
 2.43.0
 
 
-From b50ea1e9366aca0d138b2702d9602c9fd13aa932 Mon Sep 17 00:00:00 2001
+From c86d9c71774b73cba5611ee49eed3ee0a256a8b2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:39:06 +0000
 Subject: [PATCH 07/30] A STAAR question's task card is pinned right under the
@@ -547,7 +547,7 @@ index e710f0476f..072a446e80 100644
 2.43.0
 
 
-From 2a0037f805fefb22199d7b74cb36b3642ddbb0d2 Mon Sep 17 00:00:00 2001
+From bba3086d4d5f7a7be4eee639bcbcc9cdcbf4b13b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:39:07 +0000
 Subject: [PATCH 08/30] Ledger: A STAAR question's task card is pinned right
@@ -574,7 +574,7 @@ index 3a5136a506..7c85652035 100644
 2.43.0
 
 
-From a9152eaac350f52df420715021c4a58a393ebac7 Mon Sep 17 00:00:00 2001
+From c97cf3d220b24f5e24bfad62af2c4b96267cfb0f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 02:05:28 +0000
 Subject: [PATCH 09/30] Function Operations: two by two in the new teacher
@@ -671,7 +671,7 @@ index 072a446e80..25dafd4853 100644
 2.43.0
 
 
-From 8ed895d5b5b61fa5e68c16e17c57e2cc56b1e03a Mon Sep 17 00:00:00 2001
+From e2214a417ac99467573f682a54936788f10145ea Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 02:05:31 +0000
 Subject: [PATCH 10/30] Ledger: Function Operations: two by two in the new
@@ -696,7 +696,7 @@ index 85162a0b24..b8126f57ce 100644
 2.43.0
 
 
-From 5b3eda9e3386ba5ff2ffc45d09ddfd2d86ffb306 Mon Sep 17 00:00:00 2001
+From 8d006574dc36d350442c568bf3ea6052595dacf6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:52 +0000
 Subject: [PATCH 11/30] After a correct answer the page stops at the tool's own
@@ -881,7 +881,7 @@ index 5dda1ee213..3009bebaba 100644
 2.43.0
 
 
-From 8c8c02be0fb093e32f8d153dd35a7945c97ca7cf Mon Sep 17 00:00:00 2001
+From 9bb0877e2d2b84ee90660d866f6efdf15731c836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:52 +0000
 Subject: [PATCH 12/30] Ledger: After a correct answer the page stops at the
@@ -908,7 +908,7 @@ index 0000000000..d437acfe4f
 2.43.0
 
 
-From f94713fc50a540bef980cc54bcbd1d9ef11d6b27 Mon Sep 17 00:00:00 2001
+From 5ac36d37755cd436af5f12599e757359df24cb14 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:54 +0000
 Subject: [PATCH 13/30] Mapping diagram: the circles sit in the middle of the
@@ -990,7 +990,7 @@ index 8a48ce65b4..8a2e992c23 100644
 2.43.0
 
 
-From d8fd25eebd4d0a1bf37eff9a8b4a6641221d3726 Mon Sep 17 00:00:00 2001
+From 8a94ae2b88d25ea17dba1aac7168cb1e9b6564ba Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:54 +0000
 Subject: [PATCH 14/30] Ledger: Mapping diagram: the circles sit in the middle
@@ -1016,7 +1016,7 @@ index 7ae8ef96ef..7a744e180d 100644
 2.43.0
 
 
-From af4776fb93c69ce671730900aeae533d3a1ce3bd Mon Sep 17 00:00:00 2001
+From eb43d0729312be1c306097d6c118df3df4edbcf6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:39:01 +0000
 Subject: [PATCH 15/30] The function builder opens on an empty plane
@@ -1141,7 +1141,7 @@ index 8a2e992c23..27c508993e 100644
 2.43.0
 
 
-From 235fedb6551fc81404bb9a1456e358b9f281e008 Mon Sep 17 00:00:00 2001
+From 6ec6e2605113cfe2508d5bdf411d105c2efe1252 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:39:01 +0000
 Subject: [PATCH 16/30] Ledger: The function builder opens on an empty plane,
@@ -1171,7 +1171,7 @@ index 9c983a8283..56a9dd7a02 100644
 2.43.0
 
 
-From ef8cae43607fb27d124b6429c03edbe2acef44d7 Mon Sep 17 00:00:00 2001
+From 67039650f64bbc644c9428eeabf28232279aeaa8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:57 +0000
 Subject: [PATCH 17/30] A point card says its x once
@@ -1312,7 +1312,7 @@ index 4b3172d623..95ed1b94b8 100644
 2.43.0
 
 
-From d03d6848fa4725102f3c31bc92c3b10b14f4ce45 Mon Sep 17 00:00:00 2001
+From d42650f652693744ce6a64f18a4995e8f5dee72e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:57 +0000
 Subject: [PATCH 18/30] Ledger: A point card says its x once, box a
@@ -1339,7 +1339,7 @@ index 52b34d6b0d..3e3bbe455b 100644
 2.43.0
 
 
-From eef65298995078e52ab5ed196b10e73aa9d9b517 Mon Sep 17 00:00:00 2001
+From 64a5c38edb74db226d6787b3581615c7a5bd2e8d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:44:45 +0000
 Subject: [PATCH 19/30] The calculator says "Tap a point", not "a gray point"
@@ -1458,7 +1458,7 @@ index beb5b23d0c..d805f63323 100644
 2.43.0
 
 
-From 05928e9e2cf05971fe06782482c09ea1afaea96e Mon Sep 17 00:00:00 2001
+From d4714c448511619ec582014d36eaa3bc1b8c455c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:44:45 +0000
 Subject: [PATCH 20/30] Ledger: The calculator says "Tap a point", not "a gray
@@ -1483,7 +1483,7 @@ index 0000000000..ae7f9673ce
 2.43.0
 
 
-From c2f9671e657397ab36eae85523e6de14d09090e7 Mon Sep 17 00:00:00 2001
+From 03074b117039fae78c2aa1853f0a1a802e2886d6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 19:19:00 +0000
 Subject: [PATCH 21/30] The step solver keeps the keyboard's place after a move
@@ -1712,7 +1712,7 @@ index ab69557ffe..1a65deef31 100644
 2.43.0
 
 
-From 82bed82c5207c4f774a5fc35022e3053a7a4003f Mon Sep 17 00:00:00 2001
+From 64b4bab857725774ef8b724586e5b43de3b602f2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 19:19:01 +0000
 Subject: [PATCH 22/30] Ledger: The step solver keeps the keyboard's place
@@ -1760,7 +1760,7 @@ index 0000000000..528b5b4c2f
 2.43.0
 
 
-From be69308b77f797f663820a9f54db1294c7a02cb3 Mon Sep 17 00:00:00 2001
+From f49f8516130e163fdad5cad013c0ea7184e61843 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 00:34:03 +0000
 Subject: [PATCH 23/30] =?UTF-8?q?Complex=20Plane's=20Powers=20panel=20writ?=
@@ -1873,7 +1873,7 @@ index 0950519b90..cd92220c74 100644
 2.43.0
 
 
-From 84467800efdf7b63d1d6504365e298bc75da92ad Mon Sep 17 00:00:00 2001
+From 5357ec867dc36efcb396eb8404bfbbd9855349bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 00:34:04 +0000
 Subject: [PATCH 24/30] =?UTF-8?q?Ledger:=20Complex=20Plane's=20Powers=20pa?=
@@ -1908,15 +1908,15 @@ index 71def1d613..b075c5cefd 100644
 2.43.0
 
 
-From 5b1e27ccefab5ac66f6186218696efe9a9937f48 Mon Sep 17 00:00:00 2001
+From 7f86a20799990ddb2c394de30a559f31b302cca5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:39:03 +0000
 Subject: [PATCH 25/30] Work View has one Submit
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../notes/one-submit-in-work-view.md          | 31 ++++++++
- .../common/EnlargeableFigure.jsx.json         |  9 ++-
+ .../notes/one-submit-in-work-view.md          | 31 +++++++
+ .../common/EnlargeableFigure.jsx.json         |  9 +-
  .../components/common/WorkViewShell.css.json  |  1 +
  .../interaction/answerEntryUx.js.json         |  4 +
  .../src/tools/graphing2/Graphing2.jsx.json    |  1 +
@@ -1931,7 +1931,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../SystemsWorkspace.jsx.json                 |  3 +
  .../ThreePlaneWorkspace.jsx.json              |  3 +
  .../TransformationsLab.jsx.json               |  2 +
- src/components/common/EnlargeableFigure.jsx   | 27 ++++---
+ src/components/common/EnlargeableFigure.jsx   | 27 +++---
  src/components/common/WorkViewShell.css       | 20 +++++
  src/platform/interaction/answerEntryUx.js     | 11 ++-
  src/tools/graphing2/Graphing2.jsx             |  2 +-
@@ -1946,12 +1946,12 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../systemsWorkspace/SystemsWorkspace.jsx     |  5 +-
  .../systemsWorkspace/ThreePlaneWorkspace.jsx  |  2 +-
  .../transformations/TransformationsLab.jsx    |  4 +-
- .../assignmentChromeJourneys.mjs              | 78 ++++++++++++++++++-
- tests/platform/enterContract.test.mjs         | 19 +++++
+ .../assignmentChromeJourneys.mjs              | 87 ++++++++++++++++++-
+ tests/platform/enterContract.test.mjs         | 19 ++++
  .../questionEngineUniversalWorkView.test.mjs  |  3 +-
- tests/platform/submitAndFinish.test.mjs       | 14 ++++
+ tests/platform/submitAndFinish.test.mjs       | 15 ++++
  .../platform/systemsWorkspace3x3Mode.test.mjs |  3 +-
- 36 files changed, 260 insertions(+), 34 deletions(-)
+ 36 files changed, 270 insertions(+), 34 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/one-submit-in-work-view.md
  create mode 100644 docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json
  create mode 100644 docs/plans/switch-ledger/src/tools/stepAlgebra2/RewriteLinearForm.jsx.json
@@ -2502,7 +2502,7 @@ index 9146d57806..930dce9b43 100644
          </> : null}
  
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index cd92220c74..9299846c98 100644
+index cd92220c74..86fa0878c1 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 @@ -63,6 +63,7 @@
@@ -2513,7 +2513,7 @@ index cd92220c74..9299846c98 100644
  import { newSchoolContext } from './schoolClock.mjs';
  
  const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
-@@ -260,6 +261,74 @@ if (wanted('graphFits')) {
+@@ -260,6 +261,83 @@ if (wanted('graphFits')) {
    await context.close();
  }
  
@@ -2569,10 +2569,19 @@ index cd92220c74..9299846c98 100644
 +    await page.waitForTimeout(700);
 +    const after = await read(page);
 +    check(after.own === before.own && after.side === 0, `${tool}: closed again, the tool has its own Submit as before`, JSON.stringify({ before, after }));
-+    if (open.live) {
-+      const words = () => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
-+      await page.getByRole('button', { name: /Open Work View/ }).first().click();
-+      await page.waitForTimeout(700);
++    // With nothing entered Submit is closed, so one thing is entered first, as a student would; then it is pressed.
++    const words = () => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
++    await page.getByRole('button', { name: /Open Work View/ }).first().click();
++    await page.waitForTimeout(700);
++    if (!open.live) {
++      const box = page.locator('.mathmaster-work-view-host[data-open="true"] input:visible, .mathmaster-work-view-host[data-open="true"] select:visible').first();
++      if (await box.count()) {
++        if (await box.evaluate((element) => element.tagName === 'SELECT')) await box.selectOption({ index: 1 });
++        else await box.fill('3').catch(() => {}); // a tick box or a slider takes no number
++      }
++      await page.waitForTimeout(600);
++    }
++    if ((await read(page)).live) {
 +      const was = await words();
 +      await page.locator('.mathmaster-work-view-actions [data-action-emphasis="primary"]').first().click();
 +      await page.waitForTimeout(900);
@@ -2582,13 +2591,13 @@ index cd92220c74..9299846c98 100644
 +    }
 +    await context.close();
 +  }
-+  check(pressed >= 10, `Submit could be pressed as the question opens on ${pressed} kinds`);
++  check(pressed >= 10, `Submit could be pressed, with one thing entered, on ${pressed} kinds`);
 +}
 +
  /* ------------------------------------------------------------ phoneRow */
  if (wanted('phoneRow')) {
    const { context, page } = await openLesson(PHONE);
-@@ -828,7 +897,14 @@ if (wanted('comparisonInView')) {
+@@ -828,7 +906,14 @@ if (wanted('comparisonInView')) {
    await setHeight(page, 768);
    await page.getByRole('button', { name: /Open Work View/ }).first().click();
    await page.waitForTimeout(700);
@@ -2649,18 +2658,18 @@ index 42346154dd..5cfe3d5dfd 100644
    assert.match(source, /shouldForceClose = forceClosed \|\| questionTerminal \|\| nestedWorkView/);
  });
 diff --git a/tests/platform/submitAndFinish.test.mjs b/tests/platform/submitAndFinish.test.mjs
-index e82cb872f0..714853d561 100644
+index e82cb872f0..9075434df1 100644
 --- a/tests/platform/submitAndFinish.test.mjs
 +++ b/tests/platform/submitAndFinish.test.mjs
 @@ -20,6 +20,7 @@
   */
  import test, { after } from 'node:test';
  import assert from 'node:assert/strict';
-+import { readToolCheck, toolCheckRailAction } from '../../src/tools/shared/toolCheckMirror.js';
++import { readToolCheck, sameToolCheck, toolCheckRailAction } from '../../src/tools/shared/toolCheckMirror.js';
  import { readFileSync } from 'node:fs';
  import React from 'react';
  import { renderToStaticMarkup } from 'react-dom/server';
-@@ -134,6 +135,19 @@ test('a registry tool\'s final action says Submit and its cost where it spends a
+@@ -134,6 +135,20 @@ test('a registry tool\'s final action says Submit and its cost where it spends a
    assert.deepEqual(relabelToolPrimaryActions(actions, { submitCost: 'last try', blankSubmit: true }).primaryActions.map((action) => [action.label, action.disabled === true]),
      [[blankWords, true], ['Check x-intercept', false]], 'nothing entered: the rail closes the action that spends a try, and only it');
    assert.match(code('src/components/common/EnlargeableFigure.jsx'), /const toolCapabilities = useMemo\(\s*\(\) => relabelToolPrimaryActions\(capabilities, \{ submitLabel: hostSubmitLabel, submitCost, blankSubmit \}\)/);
@@ -2674,6 +2683,7 @@ index e82cb872f0..714853d561 100644
 +  const copied = (attributes) => toolCheckRailAction(readToolCheck({ querySelectorAll: () => [own(attributes)] }), null);
 +  assert.deepEqual([copied({ 'aria-disabled': 'true', 'data-mm-blank-submit': '' }).blank, copied({ 'aria-disabled': 'true' }).blank, copied({}).blank,
 +    copied({ inside: {}, 'aria-disabled': 'true', 'data-mm-blank-submit': '' }).blank], [true, undefined, undefined, undefined], 'a closed or waiting question keeps its Submit off');
++  assert.equal(sameToolCheck({ label: 'S', disabled: true, blank: true }, { label: 'S', disabled: true }), false, 'a question that locks while nothing is entered is seen');
 +  // A tool inside a question hands its actions to the question's own Work View: those are the relabelled ones too, or its
 +  // rail read "Check graph" on a press that spends a try.
 +  assert.match(code('src/components/common/EnlargeableFigure.jsx'), /nestedWorkView \? toolCapabilities : null,/);
@@ -2698,7 +2708,7 @@ index a6317c2bc6..f4b77a4d0f 100644
 2.43.0
 
 
-From 748137451a0cb21786e5cb545de33a6d94a797a0 Mon Sep 17 00:00:00 2001
+From 404ca6c3fa12fe90153a49ebafa94471b2a8d466 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:11:54 +0000
 Subject: [PATCH 26/30] The example above an empty answer box is heard
@@ -2926,10 +2936,10 @@ index c8730a3b0f..af85c2cbd3 100644
  
  const runMathBoxes = async (page, viewport) => {
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 9299846c98..27843c302f 100644
+index 86fa0878c1..4a800d4277 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -1133,6 +1133,69 @@ if (wanted('sections')) {
+@@ -1142,6 +1142,69 @@ if (wanted('sections')) {
    await context.close();
  }
  
@@ -3098,7 +3108,7 @@ index 24b0a6b5d5..5e73a48d0f 100644
 2.43.0
 
 
-From db0c915cd41ae1ca3a98badefaef173599a67d53 Mon Sep 17 00:00:00 2001
+From 9ea804d429819aa54c1235e120c7aaf595d960e5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:11:54 +0000
 Subject: [PATCH 27/30] Ledger: The example above an empty answer box is heard,
@@ -3171,7 +3181,7 @@ index 0000000000..60d160ada9
 2.43.0
 
 
-From 09bf95615bdb5831351cb61287783b30661b9802 Mon Sep 17 00:00:00 2001
+From 0135124725b6e5a726a0203e4b11253db5fb4dc4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:31:37 +0000
 Subject: [PATCH 28/30] =?UTF-8?q?A=20tool=20that=20is=20loading=20says=20"?=
@@ -3296,10 +3306,10 @@ index e162678e72..511ddec9d7 100644
  };
  const uncaught = async (page) => (await api(page, (pins) => pins.errors())).filter((entry) => entry.source === 'react.uncaught' || entry.source === 'window.error');
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 27843c302f..b757633365 100644
+index 4a800d4277..0fa8100c1a 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -1100,6 +1100,28 @@ if (wanted('labTeksLine')) {
+@@ -1109,6 +1109,28 @@ if (wanted('labTeksLine')) {
    }
  }
  
@@ -3457,7 +3467,7 @@ index 525718d75e..af1af265bf 100644
 2.43.0
 
 
-From a609dc2f9784513ebfcfb74a3557b8e5ce4e1138 Mon Sep 17 00:00:00 2001
+From c7e711abb10b1af8509a99be4ff8fd0bf8e83c56 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:31:37 +0000
 Subject: [PATCH 29/30] =?UTF-8?q?Ledger:=20A=20tool=20that=20is=20loading?=
@@ -3487,9 +3497,9 @@ index 25ca870034..6a72d972c5 100644
 2.43.0
 
 
-From 21762218cff3ab2e82af4bc2f3d26424b8661c13 Mon Sep 17 00:00:00 2001
+From 90305d3c5b64480233f1a7127e355a7b138dee18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 21:11:10 +0000
+Date: Fri, 25 Dec 2026 21:29:36 +0000
 Subject: [PATCH 30/30] Ledger: one row of main's is as main has it
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG

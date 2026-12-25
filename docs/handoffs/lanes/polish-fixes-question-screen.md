@@ -1,5 +1,19 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 21:31 UTC: THE SET OF ELEVEN IS READY; the one-Submit patch has the audit's two test changes
+
+- **READY: `slice-patches/QUESTION-SCREEN-SET-OF-ELEVEN.patch`**, sha256 `7a7205889ec48f6fa05d3674ec21b657f69943b16a43df0a1b8d5feaa6f96b36`. On `28507a816231`: tree `c3348112db7b`. On `92c7fee40ce2`: tree `3170fd420d62`.
+  - **Rows and the owner's yes:** 491 (Q356, item 4); 148 and 229 (Q347); the function cards (O75); 13, the example heard (O72); 285, 295, 326, 356, 557 and the Powers panel (group 15: Q3, Q4, Q5, Q7, Q8, Q10). The yes to merge is still asked by number.
+  - **Audit two:** CONFIRMED on `28507a816231`, its TAKE standing once the browser jobs are green.
+  - **Browser jobs, on `92c7fee40ce2`: 5 asked for, 5 ran, 99 steps, every one exit 0:** `polish-screens` 60, `pass3-student-journeys` 20, `student` 4, `teacher-drafts` 5, `student-runtime-3` 10. Alarm proved first, no outside address reached.
+  - **On earlier bases, same product lines:** `work-view-opener-cover` clean (`3ddc815015ae`); `keyboard-and-names`, `every-question-renders` and `work-view-matrix` clean, `pass3-student-screens-2` 20 of 21 steps, its one red shown on the base alone too (`ec2d0ec5700a`).
+  - **Not run on `28507a816231` itself.** It changes two app files since `92c7fee40ce2`, `RegisteredToolWorkView.jsx` and `toolCheckMirror.js`; the eleven changes neither.
+  - **First load by content against `92c7fee40ce2`: 0 bytes** at sign-in, student Home and teacher Home; no file differs.
+  - Ledger 0 in one step, order test 14 of 14, own 84 of 84, lint 0. No server function, rule or index to deploy. No whole platform suite was run: no product line changed since the last cut.
+- **Audit two, 21:28 UTC, on the fifteen and the one-Submit patch: TAKE WITH CHANGES, two, tests only.** "Your app code is right, driven on every kind." (1) `oneSubmitInWorkView` was red, as nothing-entered now rightly closes Submit on every kind: enter one thing first, then press, and keep the count of 10. (2) No test held `a.blank === b.blank` in `sameToolCheck`. The exact text is in `docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two` at `15fa91ccd`.
+- **Both are in, letter for letter:** `ONE-SUBMIT-IN-WORK-VIEW` **`7f7c1913cb9e`**, tree `b12f4cda2cb9`, own 60 (void `23c42c90662f`); `QUESTION-SCREEN-SET-OF-FIFTEEN` **`83136ce69e2b`**, tree `2c1041b7286d`, own 159 (void `35d47925a1e7`). The new line is red with the comparison taken out.
+- **Running now:** the chance-failures lane's test twice on the bare base; then every held patch together in the browser, tree `e4a7e1d834d2`.
+
 ## 25 Dec, 21:13 UTC: the base moved to `28507a816231`; what is left of the one-Submit patch there
 
 - **The lanes lead, 21:08 UTC, in short:** the integrator added "The Work View rail's Submit is off while nothing is entered, as the tool's own is". Does this lane's one-Submit patch still apply, does it do twice what the base does, is the grey button the base's own? The eleven: check once that it applies; its jobs go on.

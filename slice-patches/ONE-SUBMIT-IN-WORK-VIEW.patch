@@ -1,12 +1,12 @@
-From 3b0bfbaf2f8f17db7f5c3b48e3e96ac32ab6e570 Mon Sep 17 00:00:00 2001
+From ab814368d2e4cafe30b1d0c9d4cece0193a6e114 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:39:03 +0000
 Subject: [PATCH] Work View has one Submit
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../notes/one-submit-in-work-view.md          | 31 ++++++++
- .../common/EnlargeableFigure.jsx.json         |  9 ++-
+ .../notes/one-submit-in-work-view.md          | 31 +++++++
+ .../common/EnlargeableFigure.jsx.json         |  9 +-
  .../components/common/WorkViewShell.css.json  |  3 +-
  .../interaction/answerEntryUx.js.json         |  4 +
  .../src/tools/graphing2/Graphing2.jsx.json    |  1 +
@@ -21,7 +21,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../SystemsWorkspace.jsx.json                 |  3 +
  .../ThreePlaneWorkspace.jsx.json              |  3 +
  .../TransformationsLab.jsx.json               |  2 +
- src/components/common/EnlargeableFigure.jsx   | 27 ++++---
+ src/components/common/EnlargeableFigure.jsx   | 27 +++---
  src/components/common/WorkViewShell.css       | 20 +++++
  src/platform/interaction/answerEntryUx.js     | 11 ++-
  src/tools/graphing2/Graphing2.jsx             |  2 +-
@@ -36,12 +36,12 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../systemsWorkspace/SystemsWorkspace.jsx     |  5 +-
  .../systemsWorkspace/ThreePlaneWorkspace.jsx  |  2 +-
  .../transformations/TransformationsLab.jsx    |  4 +-
- .../assignmentChromeJourneys.mjs              | 78 ++++++++++++++++++-
- tests/platform/enterContract.test.mjs         | 19 +++++
+ .../assignmentChromeJourneys.mjs              | 87 ++++++++++++++++++-
+ tests/platform/enterContract.test.mjs         | 19 ++++
  .../questionEngineUniversalWorkView.test.mjs  |  3 +-
- tests/platform/submitAndFinish.test.mjs       | 14 ++++
+ tests/platform/submitAndFinish.test.mjs       | 15 ++++
  .../platform/systemsWorkspace3x3Mode.test.mjs |  3 +-
- 36 files changed, 261 insertions(+), 35 deletions(-)
+ 36 files changed, 271 insertions(+), 35 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/one-submit-in-work-view.md
  create mode 100644 docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json
  create mode 100644 docs/plans/switch-ledger/src/tools/stepAlgebra2/RewriteLinearForm.jsx.json
@@ -592,7 +592,7 @@ index 9146d57806..930dce9b43 100644
          </> : null}
  
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index ed739854ed..533b5da0e3 100644
+index ed739854ed..ae01b7a5be 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 @@ -63,6 +63,7 @@
@@ -603,7 +603,7 @@ index ed739854ed..533b5da0e3 100644
  import { newSchoolContext } from './schoolClock.mjs';
  
  const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
-@@ -236,6 +237,74 @@ if (wanted('graphFits')) {
+@@ -236,6 +237,83 @@ if (wanted('graphFits')) {
    await context.close();
  }
  
@@ -659,10 +659,19 @@ index ed739854ed..533b5da0e3 100644
 +    await page.waitForTimeout(700);
 +    const after = await read(page);
 +    check(after.own === before.own && after.side === 0, `${tool}: closed again, the tool has its own Submit as before`, JSON.stringify({ before, after }));
-+    if (open.live) {
-+      const words = () => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
-+      await page.getByRole('button', { name: /Open Work View/ }).first().click();
-+      await page.waitForTimeout(700);
++    // With nothing entered Submit is closed, so one thing is entered first, as a student would; then it is pressed.
++    const words = () => page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
++    await page.getByRole('button', { name: /Open Work View/ }).first().click();
++    await page.waitForTimeout(700);
++    if (!open.live) {
++      const box = page.locator('.mathmaster-work-view-host[data-open="true"] input:visible, .mathmaster-work-view-host[data-open="true"] select:visible').first();
++      if (await box.count()) {
++        if (await box.evaluate((element) => element.tagName === 'SELECT')) await box.selectOption({ index: 1 });
++        else await box.fill('3').catch(() => {}); // a tick box or a slider takes no number
++      }
++      await page.waitForTimeout(600);
++    }
++    if ((await read(page)).live) {
 +      const was = await words();
 +      await page.locator('.mathmaster-work-view-actions [data-action-emphasis="primary"]').first().click();
 +      await page.waitForTimeout(900);
@@ -672,13 +681,13 @@ index ed739854ed..533b5da0e3 100644
 +    }
 +    await context.close();
 +  }
-+  check(pressed >= 10, `Submit could be pressed as the question opens on ${pressed} kinds`);
++  check(pressed >= 10, `Submit could be pressed, with one thing entered, on ${pressed} kinds`);
 +}
 +
  /* ------------------------------------------------------------ phoneRow */
  if (wanted('phoneRow')) {
    const { context, page } = await openLesson(PHONE);
-@@ -621,7 +690,14 @@ if (wanted('comparisonInView')) {
+@@ -621,7 +699,14 @@ if (wanted('comparisonInView')) {
    await setHeight(page, 768);
    await page.getByRole('button', { name: /Open Work View/ }).first().click();
    await page.waitForTimeout(700);
@@ -739,18 +748,18 @@ index 42346154dd..5cfe3d5dfd 100644
    assert.match(source, /shouldForceClose = forceClosed \|\| questionTerminal \|\| nestedWorkView/);
  });
 diff --git a/tests/platform/submitAndFinish.test.mjs b/tests/platform/submitAndFinish.test.mjs
-index e82cb872f0..714853d561 100644
+index e82cb872f0..9075434df1 100644
 --- a/tests/platform/submitAndFinish.test.mjs
 +++ b/tests/platform/submitAndFinish.test.mjs
 @@ -20,6 +20,7 @@
   */
  import test, { after } from 'node:test';
  import assert from 'node:assert/strict';
-+import { readToolCheck, toolCheckRailAction } from '../../src/tools/shared/toolCheckMirror.js';
++import { readToolCheck, sameToolCheck, toolCheckRailAction } from '../../src/tools/shared/toolCheckMirror.js';
  import { readFileSync } from 'node:fs';
  import React from 'react';
  import { renderToStaticMarkup } from 'react-dom/server';
-@@ -134,6 +135,19 @@ test('a registry tool\'s final action says Submit and its cost where it spends a
+@@ -134,6 +135,20 @@ test('a registry tool\'s final action says Submit and its cost where it spends a
    assert.deepEqual(relabelToolPrimaryActions(actions, { submitCost: 'last try', blankSubmit: true }).primaryActions.map((action) => [action.label, action.disabled === true]),
      [[blankWords, true], ['Check x-intercept', false]], 'nothing entered: the rail closes the action that spends a try, and only it');
    assert.match(code('src/components/common/EnlargeableFigure.jsx'), /const toolCapabilities = useMemo\(\s*\(\) => relabelToolPrimaryActions\(capabilities, \{ submitLabel: hostSubmitLabel, submitCost, blankSubmit \}\)/);
@@ -764,6 +773,7 @@ index e82cb872f0..714853d561 100644
 +  const copied = (attributes) => toolCheckRailAction(readToolCheck({ querySelectorAll: () => [own(attributes)] }), null);
 +  assert.deepEqual([copied({ 'aria-disabled': 'true', 'data-mm-blank-submit': '' }).blank, copied({ 'aria-disabled': 'true' }).blank, copied({}).blank,
 +    copied({ inside: {}, 'aria-disabled': 'true', 'data-mm-blank-submit': '' }).blank], [true, undefined, undefined, undefined], 'a closed or waiting question keeps its Submit off');
++  assert.equal(sameToolCheck({ label: 'S', disabled: true, blank: true }, { label: 'S', disabled: true }), false, 'a question that locks while nothing is entered is seen');
 +  // A tool inside a question hands its actions to the question's own Work View: those are the relabelled ones too, or its
 +  // rail read "Check graph" on a press that spends a try.
 +  assert.match(code('src/components/common/EnlargeableFigure.jsx'), /nestedWorkView \? toolCapabilities : null,/);
