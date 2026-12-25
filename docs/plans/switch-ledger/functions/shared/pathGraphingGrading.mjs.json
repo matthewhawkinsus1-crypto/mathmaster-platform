@@ -1,0 +1,3 @@
+[
+{"key":"c601ed146a24e1f3","at":"+181,2","box":"a","what":"Q29 (the first batch of grade 6 to 8 questions; owner 2026-12-20, accepted): storyHints, a field only the seven new graph questions carry. With it the Graphing tool's three hints speak of the story and do not state the slope the question asks for. Every other question keeps the hints it had. Marking does not change. Proof: tests/platform/gradesSixToEightFirstBatch.test.mjs."}
+]
