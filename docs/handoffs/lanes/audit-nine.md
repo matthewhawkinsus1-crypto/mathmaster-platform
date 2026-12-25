@@ -30,18 +30,20 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
-## Four from polish fixes on main `bbd2fce5a9fd`: math signs, unanswered questions, refused settings, bell schedule
+## Four from polish fixes on main `bbd2fce5a9fd`, second cut: math signs, unanswered questions, refused settings, bell schedule
 
-Applied in order; the trees match, end tree `eb93dc0414fb`. Each waits for the owner's own yes.
+Applied in order; the trees match, end tree `5ae56da32b00`. Each waits for the owner's own yes.
 
 | Patch | Verdict | Owed |
 | --- | --- | --- |
-| MATH-SIGNS-IN-WORDS `9a93e21a2e31` | **TAKE WITH ONE CHANGE** | `\%` still shows as code: 20 of 3,583 bank prompts read "Write 45\% as a decimal." on a Live tile (203 showed code on main). One more replacement makes it 0. Correct the count in the note |
+| MATH-SIGNS-IN-WORDS `cda053e95450` | **TAKE** | Nothing. The first cut, `9a93e21a2e31`, left `\%` as code on 20 of 3,583 bank prompts; now none |
 | MASTERY-LEAVES-OUT-UNANSWERED `d2a62e52a7bf` | **TAKE** | Nothing. The sentence is true of both numbers in the matrix |
-| REFUSED-SETTINGS-IN-WORDS `dc4b0c4b2fa2` | **TAKE WITH ONE CHANGE** | Archiving several assignments at once still shows the raw error text, and the new test does not see it |
-| BELL-SCHEDULE-SAYS-NOT-SAVED `a8f547c1f626` | **TAKE WITH ONE CHANGE** (the note only) | The note, and the one of the patch above, says that with no internet the pop-up says "Can't reach MathMaster". A setting's write then waits and does not fail, so nothing is said. The code is right for a refused save |
+| REFUSED-SETTINGS-IN-WORDS `7adcd4fed4b2` | Code **TAKE** | One correction in its note, below. The first cut, `dc4b0c4b2fa2`, left the raw error text when several assignments are archived at once; mended |
+| BELL-SCHEDULE-SAYS-NOT-SAVED `a8f547c1f626` | Code **TAKE** | The same correction in its note |
 
-**Ran:** the ledger from main over the four in one step, 0; lint, build, first load, four plain checks, 0; 610 related unit tests; the three browser journeys twice each; nine faults of mine, seven caught (a wrong φ and a wrong ⟨ are not). For the fourth: 37 related tests, its journey 3 of 3, red with the pop-up taken out. **Not run:** the full suite, the emulator suites, polish-screens (the lane's own run is still to end).
+**The correction:** both notes say that with no internet the pop-up says "Can't reach MathMaster". Where the screen writes to the database directly (course settings, marking periods, attendance marks, support notes, the bell schedule), the write waits and does not fail, so nothing is said. If only the two notes change, all four are TAKE with no new audit.
+
+**Ran:** the ledger from main over the four in one step, 0; lint, build, first load, 0; 637 related unit tests; three browser journeys; seven faults of mine, all caught. **Not run:** the full suite, the emulator suites, polish-screens (the lane's own run is still to end).
 
 ## Two accessibility patches cut again for main `d2dd8fd1da66`: TAKE both
 
