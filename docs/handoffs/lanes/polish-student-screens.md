@@ -884,6 +884,17 @@ Ledger from the base in one step: 0 after 20, 0 after 24; order test 14 of 14 at
 - **Browser, on `0259d51a73b3`** (all twenty-four on #1013's head): 5 asked, 5 ran, 5 passed, 118 commands, `polish-screens` among them; no alarm. On `f200398b0e99` (approved with 20b on `692792e8d1e6`; `ea20effda395` is the same but for 20b's note): 2 asked, 2 ran, 2 passed, 60 commands: `polish-screens` 59, `submit-and-finish` 1; no alarm.
 - **The audit (20:02 UTC): TAKE on 24 (row 261) as `8317c03542f3`, once the owner says yes.**
 
+### 25, new, rows 514 and 481: Submit with nothing changed asks before it uses a try. OWNER-GATED
+
+`on-second-set/waits-for-the-owner/25-ROW-514-UNCHANGED-ANSWER-ASKS.patch`, sha256 `7145e25c4f3f9fea7b1bbf1248eb51a55c9ee0ed6fb7b02b12e5e0974c3c12e8`. Cut on #1014's head `28507a816231` with approved 01 to 20 and 20b on it (tree `224a7a40b1cf`); tree after it `0b8745268534`. It stands on 11 and 16, not on 21 to 24.
+
+- **Today,** on a question with one answer box: a second press of Submit with nothing changed uses another try, and nothing asks. "This is the same answer as your last try" stands there from the moment a miss is marked.
+- **Proposed:** the small window that questions with several answers already have: "Your answer has not changed. This is the same answer as your last try. Submitting it again uses another try. Submit anyway?", with "Go Back" and "Submit the same answer". The line shows only once an answer was changed and the old one typed back.
+- **Not covered:** a tool with its own Submit button. The accessibility lane holds that path (a held Enter there).
+- `submitAndFinishJourneys.mjs` exit 0, laptop and phone; with the old product lines it is red at the new checks. `unchangedConfirmWorkView.mjs` exit 0. Ledger 0. **Test edited:** the last line of `submitNotQueued.test.mjs`, which held that only a question with several answers asks.
+- Running: every student-screen browser gate, because a driver that submits one wrong answer twice would now meet the question.
+- Pictures: `on-second-set/pictures/row-514-today-second-press-used-a-try.jpg` (a laptop, after the second press) and `row-514-proposed-it-asks.jpg` (a phone).
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
