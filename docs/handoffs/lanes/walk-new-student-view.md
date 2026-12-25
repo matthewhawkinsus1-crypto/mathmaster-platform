@@ -22,6 +22,15 @@ The owner's yes is to group 14, 16:23 UTC. **Where a patch does less than its li
 
 **Only patch 5's hash is new:** its ledger record joins #1005's for the same file. No line of its code or tests changed. The other six are byte for byte what the audit took.
 
+## Two more, from the second part of the walk. Not audited, each waits for the owner's yes
+
+| Patch | Full sha256 | Tree, alone on the same base |
+| --- | --- | --- |
+| `10-EXIT-TICKET-NOT-ALL-1` | `ec9cc858a5540576a2ef8843fe5b965c4ba81f5ebc241af5dcfe25c0227523fe` | `4885dc0c79f8` |
+| `11-ENDPOINT-EXAMPLE-FITS` | `ef00e3b6f737dc8431d701e151d9495a789f499efa71eb84e40e0486e85fc2f0` | `f543e4d174c6` |
+
+With the seven: tree `ec9db60f166d`. Ledger exit 0 for each. First load by content with patch 10: sign-in 0, student Home and teacher Home 2 bytes fewer. Patch 11's file is not in the first load. **Patch 11 changes one expectation of main's:** `tests/platform/intervalNumberLineAdaptiveV6.test.mjs` asked for "Exact endpoint, e.g. -13/8" and asks for "Endpoint, e.g. -13/8". Main's own copy, run on the patch, is red at that one test and passes the other seven. Pictures, before and after: [10](walk-new-student-view/13-exit-ticket-one.jpg), [11](walk-new-student-view/14-endpoint-example.jpg).
+
 **WITHDRAWN: 3 and 8.**
 
 - **3** is the student screens lane's ROW-266.
@@ -33,7 +42,9 @@ The owner's yes is to group 14, 16:23 UTC. **Where a patch does less than its li
 
 **`polish-screens` on this tree: PASS (read at 19:00 UTC), 58 of 58 commands exit 0.**
 
-**Not finished here, so nothing is ready:** the 16 other CI jobs that open the changed screens (asked 17 in all, finished 1, passed 1), and the platform tests that read a changed file (their first run lacked #1013's new server package, so five tests of `anthropicProvider.test.mjs` were red, as on the base alone; with the package that file is 13 of 13; the whole run is owed again).
+**The platform tests that read a changed file, on this tree, with #1013's new server package installed: 3,501 of 3,501.** The first run, without that package, had six reds, all in the built-in AI's tests. All six pass with it.
+
+**Not finished here, so nothing is ready:** the 16 other CI jobs that open the changed screens (asked 17 in all; at 19:20 UTC finished 3, passed 3).
 
 **The audit's word on this base (student polish audit, 25 December, 18:37 UTC, by message): its TAKE stands for all seven,** patch 5 as `cacc4c27eff6` among them. It gets the same tree, ledger 0, and 1,344 of 1,344 platform tests that name a changed file.
 
@@ -59,6 +70,11 @@ The owner's yes is to group 14, 16:23 UTC. **Where a patch does less than its li
 3. **A full stop or colon after a formula can stand alone at the start of the next line.** May the two stay together, on every screen? Recommended: yes. No word changes.
 4. **The Scratchpad shows the question as "… y-intercept. Responses: Slope=, y-intercept=".** May it show the question alone, and may its card stay on the paper on a phone? Recommended: yes. Polish walk row 247.
 
+**New, 25 December, not answered yet:**
+
+5. **On a phone, the panel for an open exit ticket of one question says "Finish all 1 question before time runs out."** May it leave out the word "all"? Recommended: yes. (Patch 10)
+6. **On a phone, the number line's endpoint box shows its example cut to "Exact endpoint, e.g. -13".** May it read "Endpoint, e.g. -13/8", which fits? Recommended: yes. (Patch 11)
+
 ## How it was walked
 
 - **Two builds, side by side, both sealed in the shared rig** (`308fa23a5`, proved before any page opened): main's tip, and the unmerged preview (`728cd6e16`). Main has only part of the new view: its Home, Grades and question frame are in student view groups 2 to 9, not landed. A fault those groups already cure is written down and left.
@@ -67,7 +83,8 @@ The owner's yes is to group 14, 16:23 UTC. **Where a patch does less than its li
 - **Walked:** Home, Assignments, an assignment's page, the Warm-Up from a wrong answer to "complete", eleven Classwork questions opened and four answered, a Quiz taken start to finish, a three-question assignment from first answer to its results page, a course Test start to hand-in, My Math Path's first page, a Live Challenge from lobby to final screen.
 - **Opened in the preview:** Notes, References, the graphing calculator and the Scratchpad; Work View on a laptop only.
 - **As a student with supports turned on** (Kai Price, all six supports): Assignments on both sizes, a question on both, Hint and More on a laptop.
-- **Not walked yet:** a My Math Path session (the stand-ins hold no practice questions), Hint and Work View on a phone, the exit ticket, drawing on the Scratchpad, a Test and a Live Challenge with supports on.
+- **Second part, on #1013's head with the seven on top, the same stand-ins:** the exit ticket start to finish at both sizes, Hint and "Try a similar one" on a phone, drawing on the Scratchpad and saving, and a Test with supports on (extra time, read aloud, translation, vocabulary, every part at once) at both sizes. A phone has no Work View button in the exit ticket or in Classwork question 3, the two looked at.
+- **Not walked yet:** a My Math Path session (the stand-ins hold no practice questions), a Live Challenge with supports on.
 
 ## Polish notes
 
@@ -92,4 +109,10 @@ The owner's yes is to group 14, 16:23 UTC. **Where a patch does less than its li
 | My Math Path, first page (NOT this lane's to fix while #1003 and #1006 are open) | All four weekly sessions say "Practice for this skill is being prepared", yet the page says "0 / 100" and "Finish 4 more sessions to earn at least 80." Below, "Pick any of these" stands over tiles that all say "Coming soon". [Picture](walk-new-student-view/10-path-coming-soon.jpg). The stand-ins hold no practice questions, so check it on real ones first | yes | student | | Devon Hale |
 | New student view, laptop, a student with larger text | "Assignments" in the side menu is cut at the edge of the window and runs past the menu. [Picture](walk-new-student-view/12-side-menu-larger-text.jpg). **Held:** SV-2e, student view frame lane (patch 8 withdrawn) | yes | student | `studentNext.css`, `.sv-place` | Kai Price |
 | Any question, a student with larger text | Sizes do not agree: the hint card and "Start question over" are very large, the task and the answer's label stay small. **Left:** open pull request #1005 changes how larger text is sized | yes | student | | Kai Price, Solving for a Variable |
+| The exit ticket is open, phone: press "Exit ticket (DOL) open" | "Finish all 1 question before time runs out." [Picture](walk-new-student-view/13-exit-ticket-one.jpg). **Fixed, patch 10** | yes | student | `assignmentWorkspaceView.jsx:671` | Everything in One Lesson |
+| The gold card after it | "You completed all 1 Exit ticket (DOL) question." **Held:** the student screens lane's ROW-23, approved | yes | student | `QuestionEngine.jsx:3876` | same |
+| The same panel, under it | "Grade so far: 0%" before anything is answered, and "This question counts 1.5 times a standard-weight question" over a page of notes | no | student | `assignmentWorkspaceView.jsx:768` | same |
+| A question that graphs an interval, phone | The box's example is cut: "Exact endpoint, e.g. -13", where it says "-13/8". [Picture](walk-new-student-view/14-endpoint-example.jpg). **Fixed, patch 11** | yes | student | `IntervalNumberLine.jsx:670` | Unit 4 Test, question 2 |
+| A Test, any typed or multiple-choice question | The Calculator button touches the bottom edge of the question's card | no | student | `CalculatorPanel.jsx:522` | Unit 4 Test |
+| A Test, the last question | "Review answers →" and "Review and submit" stand together | no | student | | Unit 4 Test |
 | Question tools, More | It opens to one button, "Start question over", laid over the other tools | no | student | | Classwork 3 |

@@ -1,0 +1,66 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-exit-ticket-one-question.md b/docs/plans/switch-ledger/notes/walk-exit-ticket-one-question.md
+new file mode 100644
+index 000000000..2c7aa1ae1
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-exit-ticket-one-question.md
+@@ -0,0 +1,14 @@
++# An open exit ticket does not say "all 1 question" (lane: walk of the new student view, patch 10)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** a student's assignment on a phone, while today's exit ticket is open and not started. The student presses "Exit ticket (DOL) open" and reads the panel.
++
++| | Today | Proposed |
++| --- | --- | --- |
++| The exit ticket has one question | Finish all 1 question before time runs out. | Finish 1 question before time runs out. |
++| It has two or more | Finish all 4 questions before time runs out. | Finish 4 questions before time runs out. |
++
++**What does not change:** when the panel shows, its button, the timer and how the exit ticket is graded.
++
++Held by `tests/platform/exitTicketOneQuestion.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+index 81d41a7ad..a30582dbe 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -6,6 +6,7 @@
+ {"key":"6246aae001f8d646","at":"+1253","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
+ {"key":"66bffff8de4fc5c9","at":"+1017","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"6ae53f2b5d4ab0b6","at":"+1634","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
++{"key":"6ef36ec6e0edd3fc","at":"+671","box":"a","what":"NEEDS THE OWNER'S YES: the panel for an open exit ticket says \"Finish 1 question\", not \"Finish all 1 question\" (notes/walk-exit-ticket-one-question.md)"},
+ {"key":"702dc8fb5bebf97a","at":"+1226","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index 26c4e36a1..91e72bd2a 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -668,7 +668,7 @@ export function createAssignmentWorkspaceView(
+         tone: 'dol',
+         chip: `${EXIT_TICKET_SPELLED_OUT} open`,
+         title: `The ${exitTicketInSentence} is open`,
+-        text: `Finish all ${dolSectionIndices.length} question${dolSectionIndices.length === 1 ? '' : 's'} before time runs out.`,
++        text: `Finish ${dolSectionIndices.length} question${dolSectionIndices.length === 1 ? '' : 's'} before time runs out.`,
+         action: { label: `Go to the ${exitTicketInSentence}`, onClick: () => { setAssignmentStatusOpenFor(null); changeQuestion(dolSectionIndices[0]); } },
+       },
+       // Timed windows mean nothing in post-deadline practice.
+diff --git a/tests/platform/exitTicketOneQuestion.test.mjs b/tests/platform/exitTicketOneQuestion.test.mjs
+new file mode 100644
+index 000000000..8eaa51a71
+--- /dev/null
++++ b/tests/platform/exitTicketOneQuestion.test.mjs
+@@ -0,0 +1,15 @@
++// The phone's panel for an open exit ticket said "Finish all 1 question" (walk of the new student view, patch 10).
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { test } from 'node:test';
++
++const view = readFileSync(new URL('../../src/app/student/assignmentWorkspaceView.jsx', import.meta.url), 'utf8');
++
++test('the open exit ticket\'s panel counts one question as one', () => {
++  const lines = view.match(/^ *text: `Finish .*before time runs out\.`,$/gm) || [];
++  assert.equal(lines.length, 1, 'one sentence says it');
++  const sentence = new Function('dolSectionIndices', `return ${lines[0].trim().replace(/^text: /, '').replace(/,$/, '')};`);
++  assert.equal(sentence([7]), 'Finish 1 question before time runs out.');
++  assert.equal(sentence([7, 8]), 'Finish 2 questions before time runs out.');
++  assert.equal(sentence([7, 8, 9, 10]), 'Finish 4 questions before time runs out.');
++});

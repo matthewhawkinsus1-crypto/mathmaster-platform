@@ -1,0 +1,59 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-number-line-endpoint-example.md b/docs/plans/switch-ledger/notes/walk-number-line-endpoint-example.md
+new file mode 100644
+index 000000000..0ce81300c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-number-line-endpoint-example.md
+@@ -0,0 +1,14 @@
++# The number line's endpoint box shows its whole example on a phone (lane: walk of the new student view, patch 11)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** any question that asks a student to graph an interval on a number line, the box above the line.
++
++| | Today | Proposed |
++| --- | --- | --- |
++| The grey example in the empty box | Exact endpoint, e.g. -13/8 | Endpoint, e.g. -13/8 |
++| What a 390-pixel phone shows of it | Exact endpoint, e.g. -13 | all of it |
++
++**What does not change:** the name a screen reader says ("Exact endpoint value"), what the box accepts, how it is graded, the button and the help line.
++
++**An expectation of main's is changed:** `tests/platform/intervalNumberLineAdaptiveV6.test.mjs` asked for the old words and asks for the new ones, as the box's example. Nothing is loosened.
+diff --git a/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json b/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json
+index 637faa38f..83329cd1c 100644
+--- a/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json
+@@ -3,6 +3,7 @@
+ {"key":"3746033c9c64d270","at":"+1015","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"99acbae902c6da8c","at":"+508,9","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"9f1049a4a48a85cd","at":"+1026","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
++{"key":"c8a03994566e57f1","at":"+670","box":"a","what":"NEEDS THE OWNER'S YES: the endpoint box's example is short enough for a phone (notes/walk-number-line-endpoint-example.md)"},
+ {"key":"c9fed0cc01f6c93c","at":"+14,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"d9b0910ddf932819","at":"+1008","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."}
+ ]
+diff --git a/src/tools/intervalNumberLine/IntervalNumberLine.jsx b/src/tools/intervalNumberLine/IntervalNumberLine.jsx
+index 2dae84148..024f89cd6 100644
+--- a/src/tools/intervalNumberLine/IntervalNumberLine.jsx
++++ b/src/tools/intervalNumberLine/IntervalNumberLine.jsx
+@@ -667,7 +667,7 @@ export default function IntervalNumberLine({ questionData = {}, onAction }) {
+                     clearFeedback();
+                   }}
+                   onSubmit={placeTypedEndpoint}
+-                  placeholder="Exact endpoint, e.g. -13/8"
++                  placeholder="Endpoint, e.g. -13/8"
+                   ariaLabel="Exact endpoint value"
+                   // The error (or the hint) under the box is its description, and
+                   // a typed value it cannot read marks the box invalid (A11Y-8).
+diff --git a/tests/platform/intervalNumberLineAdaptiveV6.test.mjs b/tests/platform/intervalNumberLineAdaptiveV6.test.mjs
+index 43da8ad98..35c0baaba 100644
+--- a/tests/platform/intervalNumberLineAdaptiveV6.test.mjs
++++ b/tests/platform/intervalNumberLineAdaptiveV6.test.mjs
+@@ -21,7 +21,8 @@ test('number line separates readable major ticks from fine snapping', () => {
+ });
+ 
+ test('students can type an exact endpoint instead of precision clicking', () => {
+-  assert.match(src, /Exact endpoint, e\.g\. -13\/8/);
++  // Short, so a phone's box shows the whole example: "Exact endpoint, e.g. -13/8" was cut there to "-13".
++  assert.match(src, /placeholder="Endpoint, e\.g\. -13\/8"/);
+   assert.match(src, /Place endpoint/);
+   assert.match(src, /parseExactNumberLineValue/);
+ });
