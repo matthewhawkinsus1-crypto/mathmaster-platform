@@ -2,6 +2,22 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-25, 17:29 UTC: READY ON MAIN: O78, O79 and O2 as one pull request
+
+| | |
+|---|---|
+| Patch | `slice-patches/on-bbd2fce5a/O78-O79-AND-O2-ONE-PULL-REQUEST.patch` |
+| sha256 | `0165d2fe8c65f9a7c9c3a015fad9bca6adb0b06732275afaa56f7916d68cbff1` |
+| Base, tree after | main `ec2d0ec5700a`, tree `eccd6e2d41fd`, ledger from main in one step 0 |
+| The owner's yes | O78, O79, O2: group 4, the lanes lead's chat, 25 December, 16:00 UTC. His yes to merge is still to be asked |
+| Audit one | TAKE, 17:29 UTC, 25 December |
+| Checks | the entry below (run on main `bbd2fce5a9fd`; #1006 touches none of these files) |
+| Release | server functions before the website, `finalizeStudentResponseCheckpoints` first |
+
+**Audit one also says TAKE to:**
+- **O80** (`O80-recovery-unsaved-answer-ALONE.patch`, `7a851a7230c0`; on top of the three, `2f2f40c8c23d`). It waits for #1005, then is cut again. In its own pull request the ledger is 0; all four in one give 1. Not tried on a screen by anyone: a newer answer from a second Chromebook, and a held Recovery with a replacement question.
+- **Cut 10** `5b36523844b6`, **gradebook words** `7a4d494c2446`, **Recovery in plain words** `72b82d986ec0`. Still owner-gated: three questions are with the lead.
+
 ## 2026-12-25, 17:20 UTC: O78, O79 and O2 are PROVED; they wait only for audit one
 
 On the three together, tree `dfc04353ce47` on main `bbd2fce5a9fd`. No red in the product.
