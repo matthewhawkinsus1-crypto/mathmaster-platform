@@ -96,6 +96,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:42 UTC, 25 December: the worksheet audit's verdicts, recorded here because it may not push its own page
+
+All on `1d0c8fcc1c88`, worksheet lane (`claude/lane-worksheet-whole`), new student view. **With the switch off the built site is identical: the audit built the base, each patch and all three together; 825 files each, 0 differ.** Not listed: polish-screens on their end tree is owed, and (1) waits for the owner.
+- (1) `CAN-REOPEN-NEEDS-A-PASS` `582bdfe7555cb71887dd013ee1c783aba3b149a7add44f42f2633c18fcde0bcb` (walk row N82): TAKE on the owner's yes to its sentence (asked as N72). Tree `11f8363dc38b`; `50aa5a16988b` on `07714767a9ef`. One expectation changed in `studentNextWork.test.mjs` (with no pass the row's button is "Try again (no credit)", no longer "See results"): what the patch means, and as strict; 4 of 5 planted faults red, the fifth changes nothing a student sees.
+- (2) `GRADE-CARD-SAYS-IT-ONCE` `5dbf8648affb` (N42, N115): TAKE. Tree `88d1411aafd1`; `98a662438093` on `07714767a9ef`; its form for the fourth set `c88e6fcc0a6b`, tree `4737c306d08b` there.
+- (3) `HEADING-WEARS-OUR-RING` `9b25433b5100` (N29): TAKE. Tree `411504c10731`; `b83d523e28e7` on `07714767a9ef`.
+- All three together: `6fbbfbbd38ea` (`eadfbabac224` on `07714767a9ef`), ledger 0; 925 near tests, 0 fail; newStudentViewScreens 50 of 50.
+- `WHY-THIS-STEP-INSIDE-ITS-BOX`: its job student-teaching has passed whole; unchanged on `07714767a9ef`, tree `06010855bfce`. Row 45's file unchanged there, tree `a4ad34f19c2e`.
+- Teacher walk sets 2 to 6 on the fourth set (`a6adaf3e2c67`): near tests 4,763 and tools 2,201, 0 fail; first load within budget; 2 of 6 browser jobs passed, two running. Its verdict on sets 5 and 6 follows.
+
 ## 23:40 UTC, 25 December: FOR THE WALK PAGE: which open rows are truly free (a read-only survey)
 
 - **Page:** `docs/handoffs/lanes/answer-checker-survey-walk-rows.md` on `claude/lane-answer-checker-survey`, commit `375f30f99`; walk page read at `e49656119`, base `1d0c8fcc1c88`. The survey lane searched 2,701 patch files on 771 branches, every lane page and the code of the open pull requests. "Built" is what a patch's own note says; none was run.
