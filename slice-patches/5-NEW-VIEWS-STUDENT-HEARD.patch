@@ -1,35 +1,39 @@
 diff --git a/docs/plans/switch-ledger/notes/student-heard.md b/docs/plans/switch-ledger/notes/student-heard.md
 new file mode 100644
-index 000000000..ac2ac3b60
+index 000000000..344e01730
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/student-heard.md
-@@ -0,0 +1,8 @@
+@@ -0,0 +1,9 @@
 +# The new student view, heard: which view, which test, which question
 +
 +Box (a) for every hunk: a spoken change, or a move of the keyboard, and it needs the owner's own yes. Shared screens, so both student views.
 +
 +- `src/components/assessment/SecureExamContainer.jsx`: a test's start screen is the page's main area and takes the keyboard to the test's name; "Question 2 of 4" is said when the question changes. Nothing graded, timed, saved or sent changes.
++- `src/components/student/TestCycleCard.jsx`: says the page around the test is already its main area, so there is one.
 +- `src/components/student/MyMathPathApp.jsx`: the button of the view that is open says so.
 +
-+Held by the keyboard steps at the end of `tests/browser/newStudentViewBarText.mjs`, each red on the code before it.
++Held by the keyboard steps at the end of `tests/browser/newStudentViewBarText.mjs`, each red on the code before it, and by the start screen step of `newStudentViewSecureTest.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
-index 0e042aa7d..5dd5f38f0 100644
+index 0e042aa7d..1e1f59dcc 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
-@@ -1,10 +1,13 @@
+@@ -1,11 +1,16 @@
  [
++{"key":"01c36942bcdb69e9","at":"+1111","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
 +{"key":"19ae2b8ea51b1df3","at":"+1263,2","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
  {"key":"1f9240cc70e92730","at":"+1092","box":"a","what":"NEEDS THE OWNER'S YES. F13: the \"Test submitted\" heading takes focus (WCAG 2.4.3)"},
++{"key":"63a1f1f50c398dd0","at":"+1128","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
  {"key":"7afaa410b9eb9efe","at":"+198,3","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
  {"key":"99c9128250db3037","at":"+1096,2","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
  {"key":"a03b97e85eac966e","at":"+722","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
  {"key":"a87d192cd4941f65","at":"+744","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
-+{"key":"a9e3692b40b9eb6c","at":"+1125","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
  {"key":"b01cf0f550f81b83","at":"+1067","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
-+{"key":"c1329d44efc4109a","at":"+1110,2","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
++{"key":"bfe27e6a288230b4","at":"+1113,2","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
  {"key":"c31a3ec157d73d9d","at":"+227,8","box":"a","what":"NEEDS THE OWNER'S YES. F13: the \"Test submitted\" heading takes focus (WCAG 2.4.3)"},
++{"key":"da59642baab9a59d","at":"+309,2","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
  {"key":"debedc67a8e5ce79","at":"+657,34","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
  {"key":"dfeadd31ae57c365","at":"+1111","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
+ {"key":"f37c097be8b1ae0e","at":"+701","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
 diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
 index d52f1c797..0faafde7e 100644
 --- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
@@ -42,30 +46,52 @@ index d52f1c797..0faafde7e 100644
  {"key":"203c950507ac8d00","at":"+996,3","box":"d","what":"My Math Path keeps its sentence about a refused mastery read on the page until a read is answered, instead of taking it away for as long as each re-read lasts and putting it back; nothing else about the page changes (notes/ci-repair.md)"},
  {"key":"20bc8625e63c32a0","at":"+774,3","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
  {"key":"24f184c81e679bf9","at":"+1064,15","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json b/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
+index d5c1b280a..572b63e2a 100644
+--- a/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"1c9a15c417cbaac4","at":"+610","box":"a","what":"Start Test wears the primary colour, and Secure is a plain label, for the owner's yes (notes/start-test-calm.md)"},
++{"key":"2b9358b420c4ef98","at":"+386","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
+ {"key":"946b4887512bca22","at":"+138","box":"a","what":"Start Test wears the primary colour, and Secure is a plain label, for the owner's yes (notes/start-test-calm.md)"},
+ {"key":"c69bfabdb02235d7","at":"+500,10","box":"a","what":"Start Test wears the primary colour, and Secure is a plain label, for the owner's yes (notes/start-test-calm.md)"},
+ {"key":"d515743975589348","at":"+129","box":"a","what":"Start Test wears the primary colour, and Secure is a plain label, for the owner's yes (notes/start-test-calm.md)"}
 diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
-index 492a965f0..ef7cef680 100644
+index 492a965f0..66a61565c 100644
 --- a/src/components/assessment/SecureExamContainer.jsx
 +++ b/src/components/assessment/SecureExamContainer.jsx
-@@ -1107,7 +1107,8 @@ export const SecureExamContainer = ({
+@@ -306,6 +306,8 @@ export const SecureExamContainer = ({
+   startLabel = null,
+   delivery = null,
+   exitLabel = null,
++  // True where the screen around it is already the page's main area (a Test Cycle card's).
++  insideMain = false,
+   // What the student's list already knew about this session before it was
+   // opened (question count, time, how results are released): start screen only.
+   sessionPreview = null,
+@@ -1106,8 +1108,10 @@ export const SecureExamContainer = ({
+     const resuming = Boolean(startPreview?.status) && startPreview.status !== EXAM_RUNTIME_STATES.NOT_STARTED;
      // Nothing resumes until the teacher continues it: the open test shows the pause, and goes on by itself when they do.
      const startPaused = Boolean(pauseKind(startPreview?.status, startPreview?.clockPaused === true));
++    const Landmark = insideMain ? 'div' : 'main';
      return (
 -      <div style={{ minHeight: '70vh', display: 'grid', placeItems: 'center', padding: '20px 16px', boxSizing: 'border-box' }}>
 +      // The button on the list is gone with the list: the keyboard goes to the test's name, inside the page's main area.
-+      <main ref={focusHeadingOnArrival} style={{ minHeight: '70vh', display: 'grid', placeItems: 'center', padding: '20px 16px', boxSizing: 'border-box' }}>
++      <Landmark ref={focusHeadingOnArrival} style={{ minHeight: '70vh', display: 'grid', placeItems: 'center', padding: '20px 16px', boxSizing: 'border-box' }}>
          <section style={{ width: 'min(600px,100%)', textAlign: 'left', padding: 'clamp(18px, 5vw, 30px)', border: '1px solid var(--mm-border)', borderRadius: 14, background: 'var(--mm-surface)', boxSizing: 'border-box' }}>
            <h1 style={{ marginTop: 0, fontSize: 'clamp(calc(20 * var(--mm-px)), calc(5vw * var(--mm-text-scale, 1)), calc(26 * var(--mm-px)))', lineHeight: 1.25, color: 'var(--mm-text-strong)' }}>{examTitle}</h1>
            <h2 style={{ margin: '0 0 8px', fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>How this test works</h2>
-@@ -1121,7 +1122,7 @@ export const SecureExamContainer = ({
+@@ -1121,7 +1125,7 @@ export const SecureExamContainer = ({
            {error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}
            <button type="button" disabled={busy || (previewPending && !loadedPreview)} onClick={start} style={primaryButton(!busy && !(previewPending && !loadedPreview))}>{busy ? 'Opening…' : (startPaused ? 'Open paused test' : startLabel || (resuming ? 'Resume test' : 'Start test'))}</button>
          </section>
 -      </div>
-+      </main>
++      </Landmark>
      );
    }
  
-@@ -1259,6 +1260,8 @@ export const SecureExamContainer = ({
+@@ -1259,6 +1263,8 @@ export const SecureExamContainer = ({
          />
        )}
        {session.watermarkEnabled !== false && <div aria-hidden="true" style={{ position: 'fixed', inset: 0, pointerEvents: 'none', display: 'grid', placeItems: 'center', opacity: .025, fontSize: 'clamp(calc(36 * var(--mm-px)),calc(10vw * var(--mm-text-scale, 1)),calc(100 * var(--mm-px)))', fontWeight: 900, transform: 'rotate(-20deg)' }}>MATHMASTER SECURE</div>}
@@ -87,6 +113,18 @@ index 79d6b83f3..b08b63b8f 100644
                {ownExitLabel && <button type="button" onClick={onExit} style={{ marginLeft: '6px', minHeight: 44, padding: '8px 11px', border: '1px solid var(--mm-border)', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-text)', fontWeight: 800, cursor: 'pointer' }}>{ownExitLabel}</button>}
              </nav>
            </div>
+diff --git a/src/components/student/TestCycleCard.jsx b/src/components/student/TestCycleCard.jsx
+index 0b92a4410..4d32dd528 100644
+--- a/src/components/student/TestCycleCard.jsx
++++ b/src/components/student/TestCycleCard.jsx
+@@ -383,6 +383,7 @@ export const TestCycleCard = ({ assignmentId, studentId = null, studentProfile =
+   if (mode === 'secure' && card.examSessionId) {
+     return (
+       <SecureExamContainer
++        insideMain
+         examSessionId={card.examSessionId}
+         examType="courseTest"
+         studentSupportProfile={studentProfile}
 diff --git a/tests/browser/newStudentViewBarText.mjs b/tests/browser/newStudentViewBarText.mjs
 index 608a8efd8..642d1564c 100644
 --- a/tests/browser/newStudentViewBarText.mjs
@@ -123,3 +161,40 @@ index 608a8efd8..642d1564c 100644
    await context.close();
  }
  
+diff --git a/tests/browser/newStudentViewSecureTest.mjs b/tests/browser/newStudentViewSecureTest.mjs
+index 0c5fc3a2b..7a298c25d 100644
+--- a/tests/browser/newStudentViewSecureTest.mjs
++++ b/tests/browser/newStudentViewSecureTest.mjs
+@@ -96,6 +96,15 @@ const play = async ({ view, width, kind }) => {
+     if (!await link.isVisible()) await page.locator('.mm-student-nav button').first().click();
+     await link.click();
+   };
++  // The start screen, from the card and from Tests: one main area on the page, and the keyboard on the test's name in it.
++  const startScreen = async () => {
++    await page.locator('[data-secure-start-rules]').waitFor({ timeout: 30000 });
++    const found = await page.evaluate(() => ({
++      mains: [...document.querySelectorAll('main, [role="main"]')].filter((node) => node.getClientRects().length).length,
++      name: document.activeElement?.localName === 'h1' && Boolean(document.activeElement.closest('main')) && Boolean(document.activeElement.parentElement.querySelector('[data-secure-start-rules]')),
++    }));
++    check(found.mains === 1 && found.name, `${view}, ${width}, ${kind}: the start screen has one main area, and the keyboard is on the test's name`, JSON.stringify(found));
++  };
+   const places = today ? [] : await page.evaluate(() => [...document.querySelectorAll('.sv-place')].map((node) => { const r = node.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }));
+   if (kind === 'course') {
+     await page.evaluate((examSessionId) => window.__mmHarnessStore.set('harness/openTest', { examSessionId }), id);
+@@ -109,7 +118,7 @@ const play = async ({ view, width, kind }) => {
+     if (!await start.count()) await onPage.first().click();
+     // The card's own button, then the start screen's.
+     await page.getByRole('button', { name: 'Start Test' }).first().click();
+-    await page.locator('[data-secure-start-rules]').waitFor({ timeout: 30000 });
++    await startScreen();
+     
+     await page.getByRole('button', { name: 'Start Test' }).first().click();
+   } else {
+@@ -117,6 +126,7 @@ const play = async ({ view, width, kind }) => {
+     await page.evaluate(() => window.__mmHarnessStore.remove('assignments/a-unit4-test-cycle'));
+     await go('secureExams', /^Tests/);
+     await page.locator('[data-secure-session-status="not_started"]').getByRole('button', { name: 'Start' }).click();
++    await startScreen();
+     await page.getByRole('button', { name: /^Start/ }).last().click();
+   }
+   seen.started = await waitFor(page, () => inTest(page));

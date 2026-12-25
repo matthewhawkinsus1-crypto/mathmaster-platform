@@ -2,6 +2,24 @@
 
 Branch `claude/lane-keyboard-names-new-views`. Audit: audit three. Newest entry on top.
 
+## 25 December 2026, 21:57 UTC: patch 5 with audit three's change. NOT READY: back with the audit, its browser jobs are running
+
+`slice-patches/5-NEW-VIEWS-STUDENT-HEARD.patch`, sha256 `b9f1d0c363de23cf71f727f26958738fbce28173f482f9e496e529f30bdb1b99`, on top of the four on `92c7fee40ce2`; tree after it `1b0888452445`. `2d291370400e` is VOID. Owner-gated (KN6).
+
+- **Audit three, 21:27 UTC: TAKE WITH CHANGES.** A Test opened from its Test Cycle card stood in two main areas, one inside the other. Its cure is taken: the card says the page around the test is already the main area (`insideMain`, one line in `TestCycleCard.jsx`).
+- **The step it asked for** is in `newStudentViewSecureTest.mjs`: from the card and from Tests, in both views, the start screen has one main area and the keyboard is on the test's name. It passes, and is red from the card without the cure.
+- **1,635 of 1,635** platform tests that name these files; ledger 0; lint 0. **First load by content, all five on `92c7fee40ce2`:** sign-in 0, student Home 0, teacher Home +16 bytes (patch 2's).
+- **Running:** `pass3-secure-screens`, `pass3-student-screens-2`, `pass3-test-cycle-lifecycle`, `pass3-test-cycle-rich-tools`, `polish-screens`, `student`. tests/tools with patch 5 is owed. On its first cut only `pass3-test-cycle-lifecycle` had finished (pass); that run was stopped.
+
+**`newStudentViewSecureTest.mjs` fails by chance on the base alone.** `--only=1366,course`, `92c7fee40ce2` with none of this lane's work: three runs, one clean, two red. With patch 5: four runs, one clean, three red. The same two steps each time, in either direction (today's view or the new one has more):
+
+| Step | Seen red on the base alone | Known before |
+| --- | --- | --- |
+| "trying every way out is as many integrity events as today" | yes, 2 of 3 runs | yes, on the rules page |
+| "paused by the teacher: the saved words are today's" | yes, 1 of 3 runs | **no.** The pop-up "Your test is still open", shown after Back, is still there in one view and gone in the other when the words are read |
+
+For the lane that mends tests that fail by chance. Nothing was changed for it here.
+
 ## 25 December 2026, 21:19 UTC: a second walk, and a fifth patch for it. NOT READY: the audit has not read it, its browser jobs are running
 
 `slice-patches/5-NEW-VIEWS-STUDENT-HEARD.patch`, sha256 `2d291370400e50fe2f83d6a480f8c9fa862b0ef4cc8ebef574253796c78e48c3`, on top of the four on `92c7fee40ce2`; tree after it `222ae8825554`. It needs patch 1 under it (its browser steps stand in the same file). OWNER-GATED (KN6).
@@ -20,6 +38,7 @@ It mends K18 to K20 below. Shared screens, so today's student view changes too. 
 | Scratchpad, Calculator, Work View on a question | Each takes the keyboard, closes with Escape and gives it back. This replaces "Escape from Work View (one press left it open)" below: there the first Escape had closed the math keys |
 | A practice test: start, move, mark, calculator, review page | K18, K19. The rest holds |
 | My Math Path: its five views, all topics | K20. "Browse all topics" holds |
+| K21. A question of a Test opened from its Test Cycle card | Two main areas, one inside the other, on main today (found by audit three; not opened by this lane). A list of the page's areas names both. **Left:** older than patch 5 | no | student | src/components/assessment/SecureExamContainer.jsx | test school |
 
 **Still not covered:** handing a test in; a test a teacher has paused; Live Challenge as a player; a My Math Path session; TEAMS with a class linked; Administration; the fifth and later tabs of a place on a phone.
 
