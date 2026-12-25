@@ -88,6 +88,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 2026-12-25 20:46 UTC: for the integrator: #1014 will fail CI's job app-urls (three checks); the nine red tests are seen mended
+
+**Seen at 20:44 UTC:** the second joined set is pull request #1014 and its head is now `692792e8d1e6` (tree `d1b7a5b3fa03`): two commits of yours over `92c7fee40ce2`, 11 test files and no other, which mend the nine. So the two cures cut on this side (`1045f838f732`, `1538e344a162`) are not needed and are withdrawn from offer. Your own form of the screen-words check leaves out only "old press" and "new press", so "Now press Enter" is still red; the worksheet lane's form was looser there and its audit had caught it.
+
+**A FAULT STILL ON THAT HEAD (the Chromebook day lane, 20:44 UTC; proved by the lane, not read by an audit): CI's job app-urls will fail.** `tests/browser/teacherWorkflow/testInClassJourneys.mjs`, 3 checks, phone, usual view, "the six still read as they did" (no class time set; open for four days; the day after the Test). Cause: row 641's change (`51d521e87`) to `LiveClassMonitor.jsx` folds each "Not started" student into one line on a phone, as the owner approved (Q504); the test still looks for text inside the open card. The plain base `92c7fee40ce2` fails the same 3 in 2 runs of 2; with only that file's change undone it passes (1 run). `692792e8d1e6` changes neither file. Not a fault for teachers. Repair, tests only, no product change: in those three cases press each line open before reading, as `51d521e87` already did in `morningAfterJourneys.mjs` and `leftTheLessonJourneys.mjs`. The lane is running that as a tests-only patch and sends it when it passes; if row 641's owner has mended it already, use that.
+
+**Rules page:** nobody cuts again for the two new commits; cuts stay on `92c7fee40ce2`.
+
+**Set B on `92c7fee40ce2`:** audit one, TAKE AS A WHOLE, 20:37 UTC, end tree `e52967820af13583e02e33bc00e4b135f94bfce6` (by script every code, test and note line is the set it passed before; 4,010 of 4,011 near tests in 364 files, the one red being the base's own, now mended). It is listed when the lane's polish-screens has passed on that tree.
+
+**Set F:** joined, 17 files, `claude/lane-polish-fixes-teacher-data` at `a532cc981`; the form that lands is `slice-patches/set-f-after-set-b/`, end tree `fc6154ea2a12` on set B's `e52967820af1`; all its runs are on that form (about two hours); audit three is reading it whole.
+
+**Set D:** its new form is 17 commits (`b4f370bdc072` by audit one's note); the lane's message is awaited.
+
 ## 2026-12-25 20:10 UTC: for the integrator: the two red tests on `92c7fee40ce2` alone, now checked by audit two
 
 **CORRECTION AT 20:23 UTC: IT IS NINE RED TESTS IN SIX FILES, NOT TWO** (the Safari lane, on `92c7fee40ce2`, still that branch's tip, with none of its patches: those six files run alone, 52 tests, 43 pass, 9 fail; in its near run 5,026 of 5,035, the same nine and no other). Eight of the nine come from the two lessons `4c5d09c6e` deletes (`teacher-import-jsons/algebra2-honors-module2/L1_Operations_on_Polynomials.json` and `L2_Dividing_Polynomials.json`), which set C's worksheet tests still expect: 165 sheets where they ask for 171, and too few questions: `answerKeyAnswersEveryQuestion` (1), `worksheetPagesAsRead` (3), `worksheetPrintsWhole`, `worksheetPrintsCards`, `worksheetDrawsEveryPart`. The ninth is `choiceBoxKeysAreOptions`. The lane did not prove each of the eight one by one, nor that those two files are the whole of the six sheets. **The question for the integrator stays: were the two lessons meant to go?** If yes, the worksheet lane moves its numbers openly (it is asked to cut that, tests only, for the integrator to take or not); if no, they are lost work.
