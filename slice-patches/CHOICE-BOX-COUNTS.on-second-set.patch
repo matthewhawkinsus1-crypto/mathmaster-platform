@@ -1,0 +1,16 @@
+diff --git a/tests/platform/choiceBoxKeysAreOptions.test.mjs b/tests/platform/choiceBoxKeysAreOptions.test.mjs
+index 5b715db20..fe0b1e5fb 100644
+--- a/tests/platform/choiceBoxKeysAreOptions.test.mjs
++++ b/tests/platform/choiceBoxKeysAreOptions.test.mjs
+@@ -56,9 +56,9 @@ const CHOICE_BOXES = {
+   'algebra2_pathQuestionBank_seed.json': 209,
+   'asvab_pathQuestionBank_seed.json': 1176,
+   'digitalSAT_pathQuestionBank_seed.json': 497,
+-  'grade6_pathQuestionBank_seed.json': 85,
++  'grade6_pathQuestionBank_seed.json': 88,
+   'grade7_pathQuestionBank_seed.json': 80,
+-  'grade8_pathQuestionBank_seed.json': 99,
++  'grade8_pathQuestionBank_seed.json': 104,
+   'tsia2_pathQuestionBank_seed.json': 200,
+ };
+ 

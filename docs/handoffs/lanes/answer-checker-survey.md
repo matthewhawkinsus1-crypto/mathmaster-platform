@@ -101,6 +101,13 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-25 20:11 UTC: audit two CONFIRMED regression `f08f0574…`, TAKE once its run is green. And a tests-only cure for a red in the second set.**
+  - `tests/platform/choiceBoxKeysAreOptions.test.mjs` came with the secure Test pair and pins how many choice boxes each bank holds. It is red on `92c7fee40ce2` without any patch of mine: the set's new grade 6 and grade 8 questions bring eight more boxes.
+  - **The cure:** `slice-patches/CHOICE-BOX-COUNTS.on-second-set.patch`, `1538e344a162370e00fd43a379e3cfb7e20fbb316259599e6e1fae3e10e956cd`, tree `aade9c09eedda32d115c6581d2640808e6cab7b1`. Two numbers: grade 6 from 85 to 88, grade 8 from 99 to 104. Still exact. 3 of 3 pass, ledger 0.
+  - **Why the new numbers are right:** no box is gone and these eight are new: `6_7A_equivalent-expression-value`, `6_7A_prime-factors-only`, `6_7A_power-is-not-times`, `8_3C_write-image-x`, `8_3C_context-vertex`, `8_4B_slope-means-rate`, `8_4B_compare-graph-and-words`, `8_12D_which-account-wins`. The test presses every option of each before it counts, and finds one right option in every box.
+  - Regression's run on the second set: 1,762 tests of the files that read the bank, 1 red, this one.
+  - `answerKeyAnswersEveryQuestion.test.mjs` is red on the set too. It is not this lane's.
+
 - **2026-12-25 20:02 UTC: the new base is the integrator's second joined set,** `92c7fee40ce24baabbc5dcf44386c213a37c425c`, tree `4332f4695177`. #1013 is merged.
   - **In it, checked by taking each out again:** set E, all five files, and the secure Test pair, whole. **Delivered: similar-problem, labels, Live Challenge, the secure Test pair. Typed words is on main.**
   - **Regression (O10) is cut again;** only the bank's release identity clashed. `slice-patches/PATH-BANK-REGRESSION-TOLERANCE.on-second-set.patch`, `f08f0574a3c7b8bcd5bb09c1d3074eff9acd797f3a4af78f394b53f3eeb746c2`, tree `4315e3f118bca173185d9f1a2cff78ef86885020`. Ledger in one step 0, so it needs no join file; the two older cuts and both joins are not to be used. The settings lines are the ones audit two took. Order test and near tests 55 of 55.
