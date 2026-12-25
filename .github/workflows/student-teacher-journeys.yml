@@ -59,6 +59,8 @@ name: Student and Teacher Journeys
 #                          (D7: a student with extra time keeps working after
 #                          the class's DOL closed and reads their own close;
 #                          a classmate's is closed; Live view lists who)
+#   exit ticket timing    tests/browser/teacherWorkflow/exitTicketTimingNeverSet.mjs
+#                          (a timing nobody set stays unset through Review)
 #   teacher signals        tests/browser/teacherWorkflow/teacherSignalsJourneys.mjs
 #                          (in the teacher job, SP-2 and SP-2b: a paste,
 #                          leaving the page then a burst of right parts, and
@@ -352,6 +354,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/dolExtraTimeJourneys.mjs
+      - name: Exit ticket timing nobody set stays unset through Assignment Review
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/exitTicketTimingNeverSet.mjs
       - name: Recovery answers saved on one Chromebook, submitted from another
         if: ${{ !cancelled() }}
         env:
@@ -844,6 +851,13 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/findWorkJourneys.mjs
+      # My Math Path, Corrections and Recovery: a drawing saved with Save & Close
+      # is there when the scratchpad is opened again, for that question only.
+      - name: A saved scratchpad drawing is kept, for its own question only
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/scratchpadKept.mjs
 
   # The student journeys on the plain dev server, in three jobs (one runner took
   # 17 minutes for them all, then 28): this one, student-teaching and

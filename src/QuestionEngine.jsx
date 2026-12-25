@@ -749,6 +749,7 @@ function QuestionEngineBody({
   }, [sectionComplete]);
   const [scratchpadDataUrl, setScratchpadDataUrl] = useState('');
   const [scratchpadPages, setScratchpadPages] = useState(null);
+  const scratchpadSavedForRef = useRef(undefined);
   const [unchangedConfirmOpen, setUnchangedConfirmOpen] = useState(false);
   // The "values have not changed" confirm: named by its heading, opens on
   // Go Back (the safe choice), Escape = Go Back, focus returns to Submit.
@@ -2129,7 +2130,11 @@ function QuestionEngineBody({
     if (scratchpadLoading) return;
     setScratchpadLoading(true);
     try {
-      const saved = await onLoadScratchpad?.();
+      // My Math Path and Corrections keep no pages of their own: what was saved
+      // here for this question is what opens again. The draft key names it: the
+      // same question dealt again is another one, with a clean page.
+      const saved = await onLoadScratchpad?.()
+        || (scratchpadSavedForRef.current === draftKey ? { pages: scratchpadPages } : null);
       setScratchpadDataUrl(saved?.dataUrl || '');
       // A record saved before pages existed carries only dataUrl, and the
       // overlay falls back to it. Nothing already saved needs migrating.
@@ -2149,6 +2154,7 @@ function QuestionEngineBody({
     await onSaveScratchpad?.(list, metadata);
     // Work on the scratchpad is work the teacher can open.
     if (list.length) attemptSignals.noteToolWork();
+    scratchpadSavedForRef.current = draftKey;
     setScratchpadPages(list);
     setScratchpadDataUrl(list[0] || '');
   };

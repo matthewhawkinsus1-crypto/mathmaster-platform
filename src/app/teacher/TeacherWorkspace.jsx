@@ -31,6 +31,7 @@ import { matchesSmartView } from '../../assignmentSmartViews';
 import { assignmentFolderMatches, titleOrFolderMatches } from '../../assignmentFolders';
 import { isLibraryAssignment } from '../../assignmentDestinations';
 import { getStoredSectionVariantModes, storedAssignmentToV5 } from '../../platform/contract/storedAssignmentV5.js';
+import { exitTicketTimingShown } from '../../platform/assessment/exitTicketTimingSetting.js';
 import { rigorComparability } from '../../platform/teacher/gradeEvidence.js';
 import { toDateTimeLocalInputValue } from '../student/assignmentRuntimeHelpers.js';
 import { CLASS_SCOPED_TABS } from '../screenScopes.js';
@@ -471,10 +472,9 @@ export default function TeacherWorkspace({
         warmupMinutesBeforeStart: assignment.warmup?.minutesBeforeStart ?? 7,
         warmupInstructionDate: assignment.warmup?.instructionDate || '',
         warmupInstructionDatesByClassPeriod: assignment.warmup?.instructionDatesByClassPeriod || {},
-        dolEnabled: assignment.dol?.enabled === true,
+        ...exitTicketTimingShown(assignment, canonicalV5.sections.some((section) => section.role === 'dol')),
         dolMinutesBeforeEnd: assignment.dol?.minutesBeforeEnd ?? 10,
         dolCloseMinutesBeforeEnd: assignment.dol?.closeMinutesBeforeEnd ?? 5,
-        dolInstructionDate: assignment.dol?.instructionDate || '',
         dolInstructionDatesByClassPeriod: assignment.dol?.instructionDatesByClassPeriod || {},
         dolQuestionIndex: Number.isInteger(assignment.dol?.questionIndex) ? assignment.dol.questionIndex : null,
         publicationStrategy: assignment.publicationSettings?.strategy || 'hybrid',
