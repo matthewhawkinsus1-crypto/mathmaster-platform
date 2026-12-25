@@ -7,15 +7,16 @@ owner's own yes before it merges: Submit is closed until something is entered
 
 **LATE-ANSWER-MOVES and HOME-SAYS-LATE-ANSWERS-WAIT are pull request #991.** The owner said yes to its merge (Q479, Q484).
 
-**The firm base for waiting cuts** is commit `0ebb7031917e`: [how to use it](../../../slice-patches/after-992/README.md).
+**Place 7 of the landing order is ready:** [eight patches for main `d2dd8fd1da66`](../../../slice-patches/place-7/README.md),
+audited, each with the owner's yes. The four empty-answer patches are not in it: their merge has no yes by number yet.
 
-[LATE-ANSWERS-ON-RESULTS](../../../slice-patches/LATE-ANSWERS-ON-RESULTS.md) (Q471, Q472, Q486) is pull request #994: audited, full run clean.
+[LATE-ANSWERS-ON-RESULTS](../../../slice-patches/LATE-ANSWERS-ON-RESULTS.md) is merged (#994).
 
-All three are audited, none released. The first two have had no full run:
+Audited and not merged. The first two have had no full run:
 
 - [LATE-ANSWERS-ON-LISTS](../../../slice-patches/LATE-ANSWERS-ON-LISTS.md), the same words on Home and the Assignments lists.
 - [PRACTICE-WHILE-LATE-ANSWERS-WAIT](../../../slice-patches/PRACTICE-WHILE-LATE-ANSWERS-WAIT.md) (Q494), on top of it.
-- [OWN-LESSON-EXAMPLES](../../../slice-patches/OWN-LESSON-EXAMPLES.md), on top of OWN-LESSON-QUESTIONS. Audited; both wait for the owner's yes.
+- [OWN-LESSON-EXAMPLES](../../../slice-patches/OWN-LESSON-EXAMPLES.md), on top of OWN-LESSON-QUESTIONS; both wait for the owner's yes.
 
 **The four patches are cut for the end of the landing order**, after polish set A:
 [base, trees, hashes and checks](../../../slice-patches/after-polish-set-a/README.md). The owner said the first goes first
