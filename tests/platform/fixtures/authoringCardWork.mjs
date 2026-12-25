@@ -103,7 +103,8 @@ export const CARD_WORK = Object.freeze({
   // Mean point (3, 12.6), slope 38 ÷ 10.
   analyzeData: tool({ m: '3.8', b: '1.2', direction: 'positive', strength: 'strong', causation: 'association', modelChoice: 'linear', predictionX: 6, predictionY: '24', predictionType: 'extrapolation' }, { m: '-3.8' }),
   fitDataModel: tool({ m: '3.8', b: '1.2' }, { b: '3.8' }),
-  predictFromModel: tool({ predictionX: 8, predictionY: '31.6', predictionType: 'extrapolation' }, { predictionType: 'interpolation' }),
+  // The means are 3 and 7.8, and the slope is 29 ÷ 10. 7.8 + 2.9 × 5 = 22.3.
+  predictFromModel: tool({ predictionX: 8, predictionY: '22.3', predictionType: 'extrapolation' }, { predictionType: 'interpolation' }),
   // Slope −11 ÷ 5, r = −11 ÷ √(5 · 26).
   calculateCorrelation: tool({
     table: [[1, 9], [2, 7], [3, 6], [4, 2]],

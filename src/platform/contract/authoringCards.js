@@ -402,7 +402,7 @@ export const ACTION_CARDS = Object.freeze([
     actions: ['predictFromModel'],
     does: 'Uses a line of best fit to predict a value, and says whether the value is inside the data.',
     supply: '`data.points`, at least three; `data.predictionX`; and `expectedModel`, "linear" for a line. Without it Pre-Flight stops the lesson.',
-    example: { prompt: 'Predict y when x = 8. Is x = 8 inside the data?', data: { points: [[1, 5], [2, 9], [3, 12], [4, 17], [5, 20]], predictionX: 8 }, expectedModel: 'linear' },
+    example: { prompt: 'Predict y when x = 8. Is x = 8 inside the data?', data: { points: [[1, 3], [2, 4], [3, 8], [4, 9], [5, 15]], predictionX: 8 }, expectedModel: 'linear' },
     courses: ['grade8', ...HIGH_SCHOOL],
   },
   {
