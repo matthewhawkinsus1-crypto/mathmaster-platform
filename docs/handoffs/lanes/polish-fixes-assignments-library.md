@@ -2,11 +2,21 @@
 
 Newest first.
 
+## 2026-12-25, 18:24 UTC: main is `6542e086487e` now; both pieces are checked on it
+
+**Main moved** (#1007, Plane Space, a new tool, switched off).
+
+- **`APPROVED-FOURTEEN-TOGETHER.patch`, the same file** (`1407cd49327b`): applies plain, end tree `a2aa07ec8f9bb793c378dee79d107cd8f67e1263`, ledger 0 in one step, its own 93 tests pass. Its browser jobs ran on `ec2d0ec5700a` and are not run again.
+- **`AFTER-THE-FOURTEEN-PLANE-SPACE-NAMED.patch`,** sha256 `79508610f3b894d47902786faf7052f03bcc399ebf130e56de6978f2901214af`, on top of the fourteen, tree `555bb13a3170b6ea2b2050895e566830915c926c`, ledger 0. One line and its test: the case review calls the new tool "Plane space". Nobody sees it while the tool is off. Without it, the case review's test goes red on the day the tool is switched on, and the page would say "Other kind". Its base is the main that has the fourteen; land it after them.
+- **`HELD-REVIEW-SAYS-WHAT-THE-LESSON-HAS.patch`, cut again:** sha256 `0e114b97c21045802d6c453dc8af5a96935b34dbaf85f49b6e7167ff1e79c4fb`, base `6542e086487e`, tree `80d7a677a886f37811bd10fcdc6bc1146f0c4fa8`, ledger 0. The page is the same, line for line; its test has audit three's two cases more, and each goes red when what it guards is broken. 8 of 8. **OWNER-GATED.** The cut before it (`dd83d6dd57b9`) passed 3,341 of 3,341 tests, first load 0 bytes, and one browser job (`teacher`); **all of these run again on this cut now.**
+
+**Audit three, 18:21 UTC, in full:** "Audit three. HELD-REVIEW-SAYS-WHAT-THE-LESSON-HAS dd83d6dd57b9, tree 47597ab5b941 on ec2d0ec5700a: TAKE once the owner says yes. Your two questions: (1) the four moved expectations are as strict as before; (2) no setting is lost: a stored Practice date stays stored and does nothing without a Practice section. For your next cut, not a reason to cut now: two of my breaks stayed green. In reviewSaysWhatTheLessonHas.test.mjs, after the loop over ACTIVITY_POLICIES, add assert.equal(feedbackWords(ACTIVITY_POLICIES.dol.feedback), 'students see how they did as each question is finished'); assert.equal(feedbackWords(ACTIVITY_POLICIES.practice.feedback), 'students see right away how they did'); And the student preview's "Feedback:" line has no case: with currentPolicy.feedback put back raw, all tests pass. Full entry on my page, claude/lane-audit-three."
+
 ## 2026-12-25, 17:54 UTC: the fourteen are READY; one point is with the owner
 
 **The lead, 17:54 UTC, in full:** "Audit one answered me at 17:40: APPROVED-FOURTEEN 1407cd49327b, its commits 5 to 10 (O69, O70, O71): CONFIRMED, every added and removed line is the one it took; O47's Repair Center import and the reason under Paste are within the owner's line; "a pasted reply cannot mark a question as an exit ticket" is not in his line and is with him now (X6 in his batch 3). So I list the fourteen READY ON MAIN now (row 19), saying that one point waits for him. Go on with "Review before assigning"."
 
-**If the owner says no to X6,** the pasted question part needs a new cut: the one field `isDOL` comes out of the list in `questionReplacementPlacement.js`, with its tests and note. Nothing else in the fourteen depends on it.
+**If the owner says no to X6,** the pasted question part needs a new cut: the field `isDOL` comes out of the list in `questionReplacementPlacement.js` and out of two lines of `questionRepairImport.js`, with its tests and note. Nothing else in the fourteen depends on it.
 
 ## 2026-12-25, 17:53 UTC: the fourteen wait for one audit word; the review page has been seen in a browser
 

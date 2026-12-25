@@ -1,6 +1,6 @@
-From 8d04cd8483343367bd9bc19913b22c8349b62529 Mon Sep 17 00:00:00 2001
+From ab94749665ca221b796041c501dcdc31dae42098 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 17:01:08 +0000
+Date: Fri, 25 Dec 2026 18:23:19 +0000
 Subject: [PATCH 1/2] The review before assigning speaks of the lesson in front
  of it
 
@@ -8,16 +8,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
  .../notes/review-says-what-the-lesson-has.md  |  23 +++
  src/components/teacher/AdaptivePreview.jsx    |   7 +-
- .../teacher/LessonPreflightModal.jsx          | 122 ++++++++--------
+ .../teacher/LessonPreflightModal.jsx          | 122 ++++++++-------
  src/components/teacher/preflightSteps.js      |  14 ++
  .../preflight/solutionReviewPreflight.js      |   4 +-
  .../preflight/spanishVersionPreflight.js      |   6 +-
  tests/platform/afterLastMiss.test.mjs         |   9 +-
  tests/platform/answerFormLoading.test.mjs     |  10 +-
  .../questionEditorPreflightFindings.test.mjs  |   9 +-
- .../reviewSaysWhatTheLessonHas.test.mjs       | 134 ++++++++++++++++++
+ .../reviewSaysWhatTheLessonHas.test.mjs       | 144 ++++++++++++++++++
  .../teacherSpanishHintsAndSolutions.test.mjs  |   9 +-
- 11 files changed, 264 insertions(+), 83 deletions(-)
+ 11 files changed, 274 insertions(+), 83 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/review-says-what-the-lesson-has.md
  create mode 100644 tests/platform/reviewSaysWhatTheLessonHas.test.mjs
 
@@ -466,10 +466,10 @@ index 35e1f12c33..1d3a9ce7b1 100644
    assert.equal(found.noteCount, 8);
 diff --git a/tests/platform/reviewSaysWhatTheLessonHas.test.mjs b/tests/platform/reviewSaysWhatTheLessonHas.test.mjs
 new file mode 100644
-index 0000000000..9857eeddbd
+index 0000000000..cfebaf6e6f
 --- /dev/null
 +++ b/tests/platform/reviewSaysWhatTheLessonHas.test.mjs
-@@ -0,0 +1,134 @@
+@@ -0,0 +1,144 @@
 +/*
 + * THE REVIEW BEFORE ASSIGNING SPEAKS OF THE LESSON IN FRONT OF IT (polish walk,
 + * rows 60, 61, 62, 73 and 117).
@@ -517,7 +517,7 @@ index 0000000000..9857eeddbd
 +const DATES = { title: 'Lines', dueAt: '2027-01-20T15:00', lateDueAt: '2027-01-22T15:00' };
 +const CLASS = { classId: 'c1', id: 'c1', name: 'Period 1', period: '1', courseId: 'algebra1', status: 'active' };
 +
-+const review = (assignmentV5, draft = {}) => mount(Review, {
++const reviewProps = (assignmentV5, draft = {}) => ({
 +  assignmentV5,
 +  initialDraft: { ...DATES, ...draft },
 +  classes: [CLASS],
@@ -525,7 +525,8 @@ index 0000000000..9857eeddbd
 +  hasLms: true,
 +  onClose() {},
 +  onConfirmPublish() {},
-+}).output;
++});
++const review = (...given) => mount(Review, reviewProps(...given)).output;
 +const legends = (output) => {
 +  const found = [];
 +  const walk = (node) => {
@@ -582,9 +583,18 @@ index 0000000000..9857eeddbd
 +
 +test('every feedback rule a section can have is said in words, never by its name in the program', () => {
 +  for (const policy of Object.values(ACTIVITY_POLICIES)) assert.match(feedbackWords(policy.feedback), /^students see /, policy.role);
++  assert.equal(feedbackWords(ACTIVITY_POLICIES.dol.feedback), 'students see how they did as each question is finished');
++  assert.equal(feedbackWords(ACTIVITY_POLICIES.practice.feedback), 'students see right away how they did');
 +  const text = textOf(review(lesson(section('quiz'))));
 +  assert.match(text, /1 question · 1 attempt · students see how they did when you share the results/);
 +  assert.doesNotMatch(text, /teacherRelease/);
++});
++
++test('the student preview says when a section shows its results in the same words', () => {
++  const view = mount(Review, reviewProps(lesson(section('quiz'))));
++  findElement(view.output, (node) => node.type === 'button' && /Open the student preview/.test(textOf(node))).props.onClick();
++  const line = findElement(view.output, (node) => node.type === 'div' && /^Feedback: /.test(textOf(node)));
++  assert.equal(textOf(line), 'Feedback: students see how they did when you share the results');
 +});
 +
 +test('the notes ask for a part of the question by what it is, not by its name in the file', () => {
@@ -643,9 +653,9 @@ index c34702d04a..0662893082 100644
 2.43.0
 
 
-From b3b4c96b9ad0472ca82127390ddb1ded3c0a3e3b Mon Sep 17 00:00:00 2001
+From f893ab85cd70a640615a09893eb0f95d82466163 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 17:01:13 +0000
+Date: Fri, 25 Dec 2026 18:23:22 +0000
 Subject: [PATCH 2/2] Switch ledger: The review before assigning speaks of the
  lesson in front of it
 
