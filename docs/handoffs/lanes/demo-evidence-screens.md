@@ -2,6 +2,12 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 25 December 2026, 19:03 UTC: one small patch, `TEKS-FILES-TEXT-COLUMNS`
+
+`slice-patches/TEKS-FILES-TEXT-COLUMNS.patch`, sha256 `4c6ae39ee4dd7d36c89da5ec531274f314294262f2a0dcd1926e291865fec30f`, alone on pull request 1013 (`3ddc815015ae`), tree `14e435798384233600af95df0c585b4aabc1a3bf`. **The file's text columns are written safely.** File: `src/TexasStandardsDashboard.jsx`. No server function. Asked for by the lanes lead; with audit three.
+
+Ran: its 2 tests pass, three planted faults red; 147 of 147 near platform tests; ledger, order test and lint clean; first load 0 by content. Not run: any browser. On top of row 18 its code applies; its one ledger record is joined by whoever lands second.
+
 ## 25 December 2026, 19:00 UTC: audit three TAKES the other two files on pull request 1013
 
 - `CASE-REVIEW-SUPPORT-LINE` `47bddc72e3cb`, tree `b0f9a33ac702`: **TAKE** (O51).

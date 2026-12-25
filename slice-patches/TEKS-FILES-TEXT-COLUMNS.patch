@@ -1,0 +1,126 @@
+From 39242af2c8aee49e5d373492501337dac793ced3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 19:02:16 +0000
+Subject: [PATCH 1/2] The text columns of TEKS & Mastery's files are written
+ safely
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../notes/teks-files-text-columns.md          |  7 +++
+ src/TexasStandardsDashboard.jsx               |  4 +-
+ tests/platform/teksFilesTextColumns.test.mjs  | 47 +++++++++++++++++++
+ 3 files changed, 57 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/teks-files-text-columns.md
+ create mode 100644 tests/platform/teksFilesTextColumns.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teks-files-text-columns.md b/docs/plans/switch-ledger/notes/teks-files-text-columns.md
+new file mode 100644
+index 0000000000..418298ada2
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teks-files-text-columns.md
+@@ -0,0 +1,7 @@
++# TEKS & Mastery's files (lane: demo evidence screens)
++
++Box **a**, no switch. The file's text columns are written safely.
++
++**Not changed:** which columns there are, their order, every number, and what the screen shows.
++
++Held by `tests/platform/teksFilesTextColumns.test.mjs`.
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index af7b1ca61e..560ff9b3bf 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -29,7 +29,9 @@ import CognitiveDemandView from './components/teacher/CognitiveDemandView.jsx';
+ import CcmrDashboard from './components/teacher/CcmrDashboard.jsx';
+ 
+ const pct = (value) => `${Math.round(Number(value) || 0)}%`;
+-const escapeCsv = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
++// A text column is written as text, as in the case review's files; a number stays a number.
++const asText = (value) => (typeof value === 'string' && /^[=+\-@\t\r]/.test(value) ? `'${value}` : value);
++const escapeCsv = (value) => `"${String(asText(value) ?? '').replace(/"/g, '""')}"`;
+ const csv = (rows) => rows.map((row) => row.map(escapeCsv).join(',')).join('\n');
+ 
+ const download = (filename, content, type = 'text/plain;charset=utf-8') => {
+diff --git a/tests/platform/teksFilesTextColumns.test.mjs b/tests/platform/teksFilesTextColumns.test.mjs
+new file mode 100644
+index 0000000000..a5a320dd05
+--- /dev/null
++++ b/tests/platform/teksFilesTextColumns.test.mjs
+@@ -0,0 +1,47 @@
++// THE TEXT COLUMNS OF TEKS & MASTERY'S FILES ARE WRITTEN SAFELY.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Dashboard;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  Dashboard = (await loader.ssrLoadModule('/src/TexasStandardsDashboard.jsx')).default;
++});
++after(async () => { await loader?.close(); });
++
++const right = { status: 'correct', totalAttempts: 1, attemptCount: 1 };
++const lesson = (title) => ({ id: 'lesson', title, schemaVersion: 5, sections: [{ id: 'cw', role: 'classwork', questions: [{ questionId: 'q1', type: 'literal', prompt: 'Solve.', dok: 2, alignments: [{ framework: 'teks', code: 'A.5A', role: 'primary' }] }] }] });
++const fileFrom = async (button, { title = 'Lesson', classPeriod = 'Period 3' } = {}) => {
++  let saved = null;
++  const { createObjectURL, revokeObjectURL } = URL;
++  Object.assign(URL, { createObjectURL: (blob) => { saved = blob; return 'blob:made-up'; }, revokeObjectURL: () => {} });
++  globalThis.document = { createElement: () => ({ click() {}, remove() {} }), body: { appendChild() {} }, documentElement: { dataset: {} } };
++  try {
++    const screen = mount(Dashboard, { classes: [], loadServerMastery: async () => [], assignments: [lesson(title)], allStudents: [{ id: 's1', classId: 'c1', classPeriod, gradesByAssignment: { lesson: { 0: right } } }] });
++    findElement(screen.output, (node) => node.type === 'button' && node.props.children === button).props.onClick();
++  } finally {
++    Object.assign(URL, { createObjectURL, revokeObjectURL });
++    delete globalThis.document;
++  }
++  return (await saved.text()).split('\n').map((line) => line.slice(1, -1).split('","'));
++};
++
++test('an entry comes out as plain text, whatever it begins with', async () => {
++  for (const start of ['=', '+', '-', '@', '\t']) {
++    const typed = `${start}1+1`;
++    assert.equal((await fileFrom('Export Items', { title: typed }))[1][1], `'${typed}`, JSON.stringify(typed));
++    for (const button of ['Export TEKS CSV', 'Export Matrix']) assert.equal((await fileFrom(button, { classPeriod: typed }))[1][1], `'${typed}`, `${button} ${JSON.stringify(typed)}`);
++  }
++});
++
++test('every other entry is written as it was, and a quotation mark still stays inside its cell', async () => {
++  const [heads, row] = await fileFrom('Export Items', { title: 'Lines "y = mx + b", part 2' });
++  assert.equal(row[1], 'Lines ""y = mx + b"", part 2');
++  assert.equal(row.length, heads.length);
++  assert.deepEqual([row[2], row[9]], ['1', '1'], 'numbers');
++  assert.ok(![...heads, ...row, ...(await fileFrom('Export TEKS CSV')).flat(), ...(await fileFrom('Export Matrix')).flat()].some((cell) => cell.startsWith("'")));
++});
+-- 
+2.43.0
+
+
+From f6ce70f58aad110477bc0ccb210b2568189d6864 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 19:02:21 +0000
+Subject: [PATCH 2/2] Ledger: The text columns of TEKS & Mastery's files are
+ written safely
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index 0cedb2ca36..e63246f9b6 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -17,6 +17,7 @@
+ {"key":"6f59c4a6d28dba36","at":"+348,4","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"6f861e41e5f79bdc","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"7769dcea33095a71","at":"+344,3","box":"a","what":"The class grid and TEKS & Mastery say what a blank question does (polish walk row N69); waits for the owner's yes; notes/blank-questions-said.md"},
++{"key":"79519a727fb54874","at":"+32,3","box":"a","what":"The file's text columns are written safely (notes/teks-files-text-columns.md)"},
+ {"key":"90ff439ee8e4d2fd","at":"+229","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"995cc06426bd4cf1","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+-- 
+2.43.0
+
