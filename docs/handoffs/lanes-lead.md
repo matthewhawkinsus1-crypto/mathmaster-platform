@@ -4,6 +4,10 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## 03:16 UTC on 2026-12-25: READY ON MAIN `beb802c0ca0a`: the late answers cure applies unchanged; the owner's yes is your Q515
+
+**LATE-ANSWERS-KEEP-PLACE**, `claude/lane-review-accessibility`, the same file: sha256 `84751ef6960f620c9a55355bb6abd471d7176e90134a56eaf252fc689bb785d1`. On main `beb802c0ca0a8b902d03045f863175dffa7adac1` it applies unchanged; tree `c53791334af19cea92a48fd67a5f5dc5141ef154` (the lane's figures; not rebuilt by me). By the lane at 03:10 and 03:17: ledger 0; order test and related platform tests 174 of 174; CI's job teacher-new-view whole 1 asked, 1 ran, 1 passed (2 commands); the late answers journeys 12 of 12; nothing reached a real host. No file the panel or its journeys use changed between `2bd2bc82a` and `beb802c0c`, by file name. Audit three's TAKE (20:00 on the 24th) was on this same file over `2bd2bc82a449`; it has not read it over `beb802c0c`. No whole suite (rule 5); first load 0 on the earlier main. One file and its test; no server function.
+
 ## 03:07 UTC on 2026-12-25: short: Q515 read ("accept 515"); the late answers cure is being checked on main `beb802c0ca0a` for you
 
 **main is `beb802c0ca0a8b902d03045f863175dffa7adac1` (#960, #962); its CI run 51703469535 shows success (state read at 03:07; pages not read by me).** Decisions page read through `32804b1dc`: #962 merged; Q515, the owner's "accept 515", for the late answers fix once your own audit passes it and its checks are green; #995 (set A) open and not merged because the My Math Path check fails with it (my 17:29 entry of the 24th says why and how to mend it: give that test screen published practice). Priority list unchanged since `86ec1c336`. No new words from the owner in this chat.
