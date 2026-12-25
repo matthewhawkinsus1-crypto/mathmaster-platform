@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Places lane's landing set, new student view groups 2 to 9, 29 patches, `slice-patches/landing/` at `a4b7a9b41`; and `950-join.diff` `2ac88a0d4138…` | as the lane's README; all 29 checksums match | main `ec2d0ec5700a` | group ends `69857d6a945e`, `cd71da43a4bb`, `1613481cf9b6`, `2ca932ae01d4`, `006607c6bfbb`, `d9a7e397f470`; all 29 trees match | **Groups 2 to 4: TAKE** (46 and 47 on audit eight's word). **Groups 5 to 8: the trees and records are confirmed and the lines are the ones I took; file 71's new driver lines TAKE. Group 9: trees and records confirmed; I held no copy of 91 and 92 to compare.** Switch off, the build is identical to main's, 812 files, after group 4 and after group 9. Ledger 0 for every group against the one before. The #950 join gives `9a4d1f84d2a5` (hundred-and-eleventh round) |
 | ROW-641-NOT-STARTED-ONE-LINE, second cut (grades 6 to 8 lane, at `21f277109`) | `585b6dc61e6e05f8…` | main `ec2d0ec5700a` | `02dbd91abc9f` (matches) | **TAKE; the owner's Q504, and his yes to the bytes: teacher Home +596, student Home +11, sign-in 0 (my measure; the lane's is +593 and +10).** My change is made: the rule is in a teacher file. The press-height check now asks for 44 px. The Home badge check that failed in the lane's run fails four at a time on main's own code here too, 12 of 12, and passes alone: load, not this patch. Ledger 0, lint 0 |
 | Public pages lane's second cuts of rows 655, 659 and 669, over ROW-665 (`cf6e4985e811…`, unchanged), at `353734f89` | `5aa87d4edc1e…`, `19039e2a0590…`, `00f45b66c52a…` | main `ec2d0ec5700a` then row 665 (`997656c72ac8`); also main alone | `822c968d4fd3`, `7cbbae9a5552`, `95dd836b1dc1`; without 665 `90b09986e890`, `9c3e7898157f`, `bdbac79df091` (all match) | **655: TAKE once the owner says yes. 659: TAKE once the owner says yes; the dangling colon is gone and a test holds it. 669: TAKE once the owner says yes to the line and its bytes, now stated (+462 teacher Home, +18 student Home).** One program line differs from the cut I read. Ledger from main 0, lint 0 |
 | ROW-609-ON-MAIN, row 609 alone (new courses lane, at `253b82004`); MASTERY-PAGE-ON-MAIN is withdrawn and the public pages lane keeps row 665 | `434ef7a624d8…` | main `ec2d0ec5700a` | `732e37d1beb2` (matches); with ROW-665 (`cf6e4985e811…`) in either order `0b2e16927e4b` | **TAKE; the owner's Q502. The clash is settled.** Its program lines are those of the join I took, and with row 665 the two program files are the same blobs as before. Ledger 0 alone and with row 665; lint 0 |
@@ -7212,6 +7213,52 @@ the check under load, not the patch. My machine is slower under four than the la
 
 **Not checked again:** the six faults of the first cut (the rule is word for word the same); the three
 changed journeys; the join with row 48; a full suite.
+
+## Hundred-and-eleventh round, 25 December: the places lane's landing set on main `ec2d0ec5700a`
+
+Lane `claude/lane-student-view-places` at `a4b7a9b41`, `slice-patches/landing/`: 29 patches in six groups,
+plain `git apply --index`, the switch `NEW_STUDENT_VIEW` off.
+
+- **Checksums and trees.** All 29 files have the README's sha256, and applied in order each gives the
+  README's tree. Group ends: `69857d6a945e` (2 to 4), `cd71da43a4bb` (5), `1613481cf9b6` (6),
+  `2ca932ae01d4` (7), `006607c6bfbb` (8), `d9a7e397f470` (9).
+- **Ledger.** 0 for every group measured from the group before, which is how each pull request will be
+  measured. (From main over the whole set in one step it is not 0, as the README says: the records are cut
+  group by group.)
+- **The lines, against the set I took on 23 December** (my own copies, compared outside the ledger's
+  records, net lines added and removed). The same in 21, 22, 23, 31, 32, 41, 42, 43, 44, 45, 51, 52, 53, 61
+  to 66, 72, 81, 82, 83 and 84. File 71 differs in one file, `tests/browser/newStudentViewPlaces.mjs`.
+  I hold no copy named 46, 47, 91 or 92: 46 and 47 are audit eight's; 91 and 92 I did not compare.
+- **Switch off, the build** (fixed stamps), compared with main's by content with hash names evened out:
+  after group 4, 812 files and none differs; after group 9, 812 files and none differs. First-load bytes
+  the same to the byte, as built.
+
+### Groups 2 to 4
+
+Lint 0. Records added: 91, every one in box (b); two of main's records are moved within their files, none
+is lost. The 8 platform test files these groups change: 96 of 96. Workflows parse, no job lost, 106 steps
+to 108. Test names: two reworded by file 41 (the top bar, slice 1c), none lost.
+
+**`950-join.diff`.** #950's head is `30b66369cfe4`. Merging main into it, git stops at the two record files
+the README names. With main's copies of both and the diff applied, the tree is `9a4d1f84d2a5`, the tree
+after file 23, as stated. The diff touches only those two record files.
+
+**TAKE for groups 2 to 4,** 46 and 47 on audit eight's word.
+
+### File 71, the Places driver
+
+Two changes, both in the driver. Run on the tree after group 7, parts path, recovery and reads: all pass,
+43 checks. The refused Start check: with the sticky rule in `studentPlaces.css` made static it is red, the
+notice 1,374 px above the screen. **TAKE.**
+
+### Groups 5 to 9
+
+Trees, records and build as above; the lines are the ones I took, but for 91 and 92.
+
+**Not checked:** the student-view browser checks for any group but the three parts above (the lane ran them
+for groups 2 to 4 on the main before #1006 and is running 7 to 9); polish-screens; lint and tests after
+groups 5 to 9; files 91 and 92 against an audited copy; the clash the README names with #1005; a full
+suite, which the lane says it will run once.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
