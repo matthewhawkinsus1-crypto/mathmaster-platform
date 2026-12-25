@@ -19,3 +19,5 @@ First load, as written / as downloaded: sign-in 0 / 0, student Home -950 / -123,
 ## Not cut here
 
 Row 48 (settling in) is built on Live Challenge rows 638 and 639, which are not on main. It follows them.
+
+polish-screens on `01a6dd6993f2` (the three): 54 of 54. Audit eleven: TAKE on all three; TAKE on the page names once the owner has seen the pictures (its hundred-and-fifth round).
