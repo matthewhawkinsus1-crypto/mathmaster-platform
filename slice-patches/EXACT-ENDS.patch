@@ -1,0 +1,112 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
+index b610e5377..142abd89c 100644
+--- a/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/lessonAnswerCheck.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"b1800a5da008bf34","at":"+1,929 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
++{"key":"41af6afc0f537d9b","at":"+1,932 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet. A fraction end is written exactly"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/lesson-answer-check.md b/docs/plans/switch-ledger/notes/lesson-answer-check.md
+index c9d3b7302..478ce6536 100644
+--- a/docs/plans/switch-ledger/notes/lesson-answer-check.md
++++ b/docs/plans/switch-ledger/notes/lesson-answer-check.md
+@@ -78,3 +78,15 @@
+ **Box c.** Nothing loads these files yet, so no teacher or student sees a change.
+ 
+ **The proof.** The same three test files. 23 more faults were put in one at a time, and each turned a test red.
++
++## EXACT-ENDS (25 December): an end such as 11/3 is written exactly
++
++**The fault.** The check solved the inequality rightly and then wrote its end to four places: [3.6667, ∞) for x ≥ 11/3. The marking rightly refuses that. So a good question was reported as "the marking did not take the answer". Of 2,000 made-up one-sided inequalities, 674 were refused. An absolute value equation had a like fault: its answer −23/5 was held as -4.6000000000000005, and the screen says -4.6.
++
++**What it does.** The interval and the inequality are written with `typedNumber`, as the rest of the file does. A candidate is named by the value of the student's own last line, as the screen names it. Students were always marked rightly, and no bad question got through.
++
++**The other files.** `lessonHalfPlanes`, `lessonPolynomials`, `lessonSecondWay`, `lessonBoxes` and `lessonRadicals` do not round this way. Made-up questions through them, and through the systems, gave no wrong refusal.
++
++**Box c.** Nothing loads these files yet.
++
++**The proof.** A test over 563 made-up questions, and one that a key of 3.6667 is still refused. The low end, the high end and the candidate were each put back as they were, one at a time, and each turned a test red. The inequality in words did not: the marking takes a rounded one there.
+diff --git a/functions/shared/lessonAnswerCheck.mjs b/functions/shared/lessonAnswerCheck.mjs
+index 4653d5323..f5a2f8576 100644
+--- a/functions/shared/lessonAnswerCheck.mjs
++++ b/functions/shared/lessonAnswerCheck.mjs
+@@ -41,7 +41,7 @@ import { relationSourceFromQuestion, resolveStepAlgebraMode } from './serverGrad
+ import { buildToolResponse } from './serverGrading/toolResponseContract.mjs';
+ import { withPromptRelationSource } from './runtime/stepAlgebraRelationRouting.mjs';
+ import { studentBuildInequalityEnabled, studentBuildInequalityTask } from './toolMath/systemsWorkspace/inequalityBuilderAdapter.mjs';
+-import { intervalsToInequality, intervalsToNotation, parseFlexibleIntervalNotation, sameIntervals } from './toolMath/intervalNumberLine/intervalMath.mjs';
++import { parseFlexibleIntervalNotation, sameIntervals } from './toolMath/intervalNumberLine/intervalMath.mjs';
+ 
+ const list = (value) => (Array.isArray(value) ? value : []);
+ const text = (value) => String(value ?? '').trim();
+@@ -707,7 +707,6 @@ const oneThingWrong = (pieces) => {
+   if (first.max !== null) return [{ ...first, maxClosed: !first.maxClosed }, ...rest];
+   return [];
+ };
+-const numberLineWork = (unknown, pieces) => ({ intervals: pieces, notation: intervalsToNotation(pieces), inequality: intervalsToInequality(pieces, unknown) });
+ const setText = (unknown, pieces) => {
+   if (!pieces.length) return 'no solution';
+   if (pieces[0].min === null && pieces[0].max === null) return 'all real numbers';
+@@ -718,6 +717,9 @@ const setText = (unknown, pieces) => {
+     return `${sideText(piece.min)} ${piece.minClosed ? '≤' : '<'} ${unknown} ${piece.maxClosed ? '≤' : '<'} ${sideText(piece.max)}`;
+   }).join(' or ');
+ };
++const setNotation = (pieces) => (pieces.length ? pieces.map(({ min, max, minClosed, maxClosed }) => `${minClosed ? '[' : '('}${sideText(min) ?? '−∞'}, ${sideText(max) ?? '∞'}${maxClosed ? ']' : ')'}`).join(' ∪ ') : '∅');
++/** What a student types beside the graph. Each end is exact, 11/3: the marking rightly refuses 3.6667. */
++const numberLineWork = (unknown, pieces) => ({ intervals: pieces, notation: setNotation(pieces), inequality: setText(unknown, pieces) });
+ 
+ /*
+  * AN EQUATION WITH ONE ROOT, in the step solver or in the sign-and-solution tool. How the words tell the student to work must fit
+@@ -824,7 +826,8 @@ const solveRelationQuestion = (question) => {
+   const work = (set) => ({
+     relation: finishedRelation(unknown, set),
+     awaitingSymbolDecision: false,
+-    candidateChecks: equation ? set.filter(isPoint).map(({ min }) => ({ candidate: String(min), choice: 'valid' })) : [],
++    // The screen names a candidate by its value in the student's own last line: −23/5 is "-4.6", not "-4.6000000000000005".
++    candidateChecks: equation ? set.filter(isPoint).map(({ min }) => ({ candidate: String(evaluate(typedNumber(min), {})), choice: 'valid' })) : [],
+     representation: equation ? null : numberLineWork(unknown, set),
+   });
+   return solveAndMark({ question, toolId: 'stepAlgebra', right: work(pieces), wrong: work(oneThingWrong(pieces)), answer });
+diff --git a/tests/platform/lessonAnswerCheck.test.mjs b/tests/platform/lessonAnswerCheck.test.mjs
+index ea2cab0ab..12f3fd2a6 100644
+--- a/tests/platform/lessonAnswerCheck.test.mjs
++++ b/tests/platform/lessonAnswerCheck.test.mjs
+@@ -296,6 +296,37 @@ test('an inequality, and an absolute value, in the step solver', () => {
+   says(relation('x - 4 < 3', { algebraPrompts: [{ id: 'a' }] }), 'needsYourLook', '', /more than the solution/);
+ });
+ 
++// The check once wrote 11/3 as 3.6667. The marking rightly refuses that, so a good question was called unusable.
++test('an end that is a fraction with an endless decimal is exact: over many made-up ends, no good question is refused', () => {
++  const [rows, ends] = [[], new Set()];
++  const add = (question) => { const { status, answer } = checkQuestionAnswer(question); rows.push(status); if (status !== 'checked') assert.fail(`${JSON.stringify(question)} ${status} ${answer}`); ends.add(answer); };
++  const signed = (number) => (number < 0 ? `- ${-number}` : `+ ${number}`);
++  for (const times of [-9, -7, -6, -3, 2, 3, 6, 7, 9, 11, 13]) {
++    for (const more of [-5, 1, 4]) {
++      const inside = `${times}x ${signed(more)}`;
++      for (const sign of ['<', '<=', '>', '>=']) for (const other of [-8, 6]) add(relation(`${inside} ${sign} ${other}`));
++      for (const sign of ['<', '>=', '=']) for (const size of [5, 17]) add(relation(`|${inside}| ${sign} ${size}`));
++      if (times > 0) add(relation(`-6 < ${inside} <= 17`));
++    }
++  }
++  for (const below of [3, 6, 7, 9, 11]) for (const above of [-20, -8, 5, 16]) for (const ask of [['graph'], ['graph', 'interval'], ['graph', 'inequality'], ['graph', 'interval', 'inequality']]) {
++    add({ type: 'intervalNumberLine', ask, prompt: `Graph x > ${above}/${below} on the number line.`, intervals: [{ min: above / below, max: null, minClosed: false, maxClosed: false }] });
++  }
++  assert.equal(rows.length, 563); // 462 one-sided and absolute values, 21 between two ends, 80 graphs.
++  assert.ok(ends.size > 250, `only ${ends.size} different answers`);
++  assert.ok([...ends].filter((one) => /\/(?:3|6|7|9|11|13)\b/.test(one)).length > 200, 'most ends must have an endless decimal');
++  // More than 1000 below the line: every digit is kept, not four.
++  const small = checkQuestionAnswer(relation('1237x > 100'));
++  assert.equal(small.status, 'checked');
++  assert.ok(Math.abs(Number(small.answer.replace('x > ', '')) - 100 / 1237) < 1e-12, small.answer);
++});
++
++test('a key that holds the rounded end is still refused', () => {
++  const line = (min) => ({ type: 'intervalNumberLine', ask: ['graph', 'interval'], prompt: 'Graph x ≥ 11/3 on the number line.', intervals: [{ min, max: null, minClosed: true, maxClosed: false }] });
++  says(line(11 / 3), 'checked', 'x ≥ 11/3');
++  says(line(3.6667), 'couldNotBeUsed', 'x ≥ 11/3', /did not take the answer/);
++});
++
+ test('an inequality to graph: the words are solved, and the key must be that graph', () => {
+   const line = (prompt, intervals, rest = {}) => ({ type: 'intervalNumberLine', ask: ['graph', 'interval'], prompt, intervals, ...rest });
+   const from = (min, minClosed, max = null, maxClosed = false) => ({ min, max, minClosed, maxClosed });

@@ -2,6 +2,20 @@
 
 Cut on `main` `ec2d0ec5700a` (tree `0147c2c7e2c7`), 25 December. The files are the ones the audits took; they apply unchanged.
 
+## One mend on top of #1013: EXACT-ENDS
+
+The lesson answer check wrote an end such as 11/3 as 3.6667. The marking rightly refuses that, so a good question was reported as unusable. Students were always marked rightly, and no bad question got through. Nothing loads the check yet.
+
+| File | sha256 | Base | Tree after it |
+| --- | --- | --- | --- |
+| `slice-patches/EXACT-ENDS.patch` | `9f9ef8081877742838ff610a600b8e312211cd3398228f182f2bf59eca75b2a8` | `6a770f227557` on `claude/pr-approved-set-25-december` (#1013) | `50d2cb61c73f` |
+
+- **Reproduced first:** 674 of 2,000 made-up one-sided inequalities were refused. So were 283 of 600 with two ends or an absolute value, and 306 of 600 absolute value **equations**. The equations are a second fault of the same kind, in how a candidate is named. After the mend: none of 7,400.
+- **The other five files:** `lessonHalfPlanes`, `lessonPolynomials`, `lessonSecondWay`, `lessonBoxes` and `lessonRadicals` do not round this way. They needed no change. About 5,000 made-up questions through the systems, half planes, roots and polynomial divisions gave no wrong refusal. `lessonBoxes` was read, not run over made-up questions.
+- **Tests:** 563 made-up questions, and one that a key of 3.6667 is still refused. Putting back the low end, the high end or the candidate, one at a time, turns a test red. Putting back the rounded inequality in words does not, because the marking takes a rounded one there.
+- Switch ledger from `main` in one step: exit 0. Lint 0. Build 0. The document and ledger tests: 2,345 of 2,345. The CI job `polish-screens`: running now. Lint, build, the document tests and `polish-screens` ran on the commit before the base (`3ddc815015ae`); the base differs from it by one line of one emulator test. The ledger and the answer check tests ran on the end tree itself.
+- **The owner's yes: to be asked by number. Audit ten: reading.**
+
 ## Set 1: secure Test questions stay out of practice and live games
 
 One pull request, three commits, in this order. **The owner's yes: Q326** (merge only; release, import and the button are each their own yes). **Audits four and ten: TAKE.**
@@ -53,4 +67,4 @@ The ledger is measured on the end tree `24a90f937eb4` (both sets). The other che
 
 - `AUTHORING_CARDS` stays off until the small-value marking fixes (bridge, sequence and the eight more tools) are released. The cards need no line for those eight tools: the marking itself is mended.
 - Nothing has ever been sent to Anthropic from these patches.
-- **Claims: none.**
+- **Claims: none beyond EXACT-ENDS above.**
