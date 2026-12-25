@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-25, 22:18 UTC: SET B is row 41 on the lead's ready list; one browser job was red and runs again on the newest tree
+
+- **The lead, 22:06 UTC, in short:** set B is listed READY ON MAIN as row 41. Open with the owner: the 3 bytes a page (N51) and X6.
+- **On `e52967820af1`, 6 asked, 6 ran, 5 pass, 1 red.** `teacher-new-view` passes.
+- **`app-urls`: 18 of its 19 checks pass; `testInClassJourneys.mjs` has 3 findings,** all in the usual view on a phone. It looks like the base's: the newest commit of #1014, `a76f6c2ec6d0`, mends this very check in that very place, and set B changes no live-class file. The bare base was not run. **`app-urls` runs again now on `3f77c1a6dad8`,** set B over that commit.
+
 ## 2026-12-25, 22:04 UTC: SET B IS READY
 
 **Audit one, 20:37 UTC, told by the lead at 22:01:** it took set B AS A WHOLE on `e52967820af1`: by script every line is the set it passed; 4,010 of 4,011 tests, the one red the base's own.
