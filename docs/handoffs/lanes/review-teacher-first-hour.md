@@ -880,7 +880,9 @@ Base tree `5093e2820604`. End tree `5ad5b4fbde36`. Every approved patch of this 
 | 15 | `student-record-opens-on-lessons-3-over-1013` | `e369050a85f2` | O66 | New cut, code the same |
 | 16 | `grades-caught-up-over-1013` | `3ac335cfe6ea` | Q347 | New cut, code the same |
 
-Ledger over the whole set in one step 0; `switchLedger.test.mjs` 0 after each; lint 0. **1,924 tests pass, 0 fail,** in the 172 platform files that name a changed file. No test of main's is removed. First load by content, before the last correction to one test: sign-in -800, student Home -818, teacher Home -755 bytes. No rule, index or function changes. Browser jobs on this tree are owed.
+Ledger over the whole set in one step 0; `switchLedger.test.mjs` 0 after each; lint 0. **1,924 tests pass, 0 fail,** in the 172 platform files that name a changed file. No test of main's is removed. First load by content, before the last correction to one test: sign-in -800, student Home -818, teacher Home -755 bytes. No rule, index or function changes. Browser jobs on this tree are running, on the rig at `308fa23a5` with the audited fix for this base, proved first.
+
+**Audit three, 19:06 UTC: the set CONFIRMED,** same end tree; TAKE on `bell-times-not-in-use` and `open-administration-form-f-rest`. It ran journey N, C1 to C12 and the Grades check on the end tree: all pass. **Ruled by the lead, 19:01 UTC:** set B carries row 1, the button look; it is cut out of this set when set B lands. The other fifteen apply without it, unchanged: tree `33e06211c7af`. O30 is with the owner as N37.
 
 **The set of twelve on `bbd2fce5a9fd`** (tree `2147b52cb4ba`) has 9 of its 10 browser jobs done, 9 pass: `teacher`, `teacher-new-view`, `teacher-case-review`, `polish-screens`, `app-urls`, `browser-accessibility-ratchet`, `browser-accessibility-new-teacher-view`, `pass3-secure-screens`, `district-id`.
 
