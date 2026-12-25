@@ -24,6 +24,9 @@ const labels = { failingGrade: 'Failing grade', missingWork: 'Missing work', aca
 const label = (value) => labels[value] || value.charAt(0).toUpperCase() + value.slice(1);
 const localNow = () => { const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
 const button = { padding: '9px 12px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', fontWeight: 800, cursor: 'pointer' };
+// The form: each name over its box, and each box as wide as its card and no wider.
+const field = { display: 'block', marginBottom: 12, fontWeight: 700, fontSize: 'calc(13 * var(--mm-px))' };
+const box = { display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 4, padding: 8, border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-input-bg)', color: 'var(--mm-input-text)', fontFamily: 'inherit', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 400 };
 
 export default function ParentContactCenter({ students = [], classes = [], assignments = [], contacts = [], supportEvents = [], sessionSummaries = [], masteryProfilesByStudentId = {}, classSchedule = null, nonInstructionalKeys = null, nowValue = Date.now(), sourceAction = null, teamsNoticeApi = null, familyOutreachApi = null, onRecordContact, onCompleteFollowUp, onExportContacts }) {
   const [view, setView] = useState('contacts');
@@ -136,7 +139,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
     {VIEWS.map(([value, text]) => <button key={value} type="button" aria-pressed={view === value} onClick={() => setView(value)} style={{ ...button, ...(view === value ? { background: 'var(--mm-primary)', borderColor: 'var(--mm-primary)', color: 'var(--mm-on-primary)' } : {}) }}>{text}</button>)}
   </div>;
   if (view === 'message') {
-    return <section aria-labelledby="contact-center-heading" style={{ padding: 22 }}>
+    return <section aria-labelledby="contact-center-heading" style={{ padding: 22, textAlign: 'left' }}>
       <h2 id="contact-center-heading" style={{ margin: '0 0 12px' }}>Parent Contact Center</h2>
       {viewTabs}
       {/* Keyed by the student it was opened for, so a new "Message this family" starts fresh. */}
@@ -144,26 +147,26 @@ export default function ParentContactCenter({ students = [], classes = [], assig
     </section>;
   }
   if (view === 'failureNotices' && districtScreenOn('teacher.parentContacts.failureNotices')) {
-    return <section aria-labelledby="contact-center-heading" style={{ padding: 22 }}>
+    return <section aria-labelledby="contact-center-heading" style={{ padding: 22, textAlign: 'left' }}>
       <h2 id="contact-center-heading" style={{ margin: '0 0 12px' }}>Parent Contact Center</h2>
       {viewTabs}
       <Suspense fallback={<p>Loading…</p>}><TeamsFailureNotices classes={classes} contacts={contacts} nowValue={nowValue} api={teamsNoticeApi} /></Suspense>
     </section>;
   }
 
-  return <section aria-labelledby="contact-center-heading" style={{ padding: 22 }}>
+  return <section aria-labelledby="contact-center-heading" style={{ padding: 22, textAlign: 'left' }}>
     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}><div><h2 id="contact-center-heading" style={{ margin: 0 }}>Parent Contact Center</h2><p style={{ color: 'var(--mm-text-muted)' }}>All classes · records stay connected by canonical student ID.</p></div><button type="button" style={button} onClick={exportAll}>Export all contact history (CSV)</button></div>
     {viewTabs}
     {returnCheckIns.length > 0 && <aside style={{ padding: 12, marginBottom: 16, borderRadius: 9, background: 'var(--mm-warning-bg)' }}><strong>Return-from-absence follow-up</strong><div>{returnCheckIns.map((item) => `${nameLabel(item.studentId, item.studentName)} (${item.classPeriod})`).join(', ')}</div></aside>}
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: 18 }}>
       <form onSubmit={save} style={{ padding: 16, border: '1px solid var(--mm-border)', borderRadius: 12 }}><h3 style={{ marginTop: 0 }}>Record contact</h3>
-        <label>Student<select required value={studentId} onChange={(e) => setStudentId(e.target.value)} style={{ display: 'block', width: '100%', padding: 8 }}><option value="">Choose student</option>{pickerStudents.map((entry) => <option key={entry.id} value={entry.id}>{formatStudentLabel(entry)} — {entry.classPeriod || entry.classId}</option>)}</select></label>
-        <label>Date and time<input required type="datetime-local" value={draft.occurredAt} onChange={(e) => setDraft({ ...draft, occurredAt: e.target.value })} style={{ display: 'block', width: '100%', padding: 8 }} /></label>
-        <label>Method<select value={draft.method} onChange={(e) => setDraft({ ...draft, method: e.target.value })} style={{ display: 'block', width: '100%', padding: 8 }}>{CONTACT_METHODS.map((item) => <option key={item} value={item}>{label(item)}</option>)}</select></label>
-        <label>Reason<select value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} style={{ display: 'block', width: '100%', padding: 8 }}>{CONTACT_CATEGORIES.map((item) => <option key={item} value={item}>{label(item)}</option>)}</select></label>
-        <label>Notes (do not include student answer content)<textarea value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} maxLength={2000} style={{ display: 'block', width: '100%', minHeight: 70 }} /></label>
-        <label>Outcome<textarea required value={draft.outcome} onChange={(e) => setDraft({ ...draft, outcome: e.target.value })} maxLength={1000} style={{ display: 'block', width: '100%', minHeight: 55 }} /></label>
-        <label>Optional follow-up date<input type="date" value={draft.followUpDate} onChange={(e) => setDraft({ ...draft, followUpDate: e.target.value })} style={{ display: 'block', width: '100%', padding: 8 }} /></label>
+        <label style={field}>Student<select required value={studentId} onChange={(e) => setStudentId(e.target.value)} style={box}><option value="">Choose student</option>{pickerStudents.map((entry) => <option key={entry.id} value={entry.id}>{formatStudentLabel(entry)} — {entry.classPeriod || entry.classId}</option>)}</select></label>
+        <label style={field}>Date and time<input required type="datetime-local" value={draft.occurredAt} onChange={(e) => setDraft({ ...draft, occurredAt: e.target.value })} style={box} /></label>
+        <label style={field}>Method<select value={draft.method} onChange={(e) => setDraft({ ...draft, method: e.target.value })} style={box}>{CONTACT_METHODS.map((item) => <option key={item} value={item}>{label(item)}</option>)}</select></label>
+        <label style={field}>Reason<select value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} style={box}>{CONTACT_CATEGORIES.map((item) => <option key={item} value={item}>{label(item)}</option>)}</select></label>
+        <label style={field}>Notes (do not include student answer content)<textarea value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} maxLength={2000} style={{ ...box, minHeight: 70 }} /></label>
+        <label style={field}>Outcome<textarea required value={draft.outcome} onChange={(e) => setDraft({ ...draft, outcome: e.target.value })} maxLength={1000} style={{ ...box, minHeight: 55 }} /></label>
+        <label style={field}>Optional follow-up date<input type="date" value={draft.followUpDate} onChange={(e) => setDraft({ ...draft, followUpDate: e.target.value })} style={box} /></label>
         {error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}
         {owed && !asking && <p data-contact-hand-off style={{ margin: '10px 0 0' }}>For the follow-up due {owed.followUpDate}. <button type="button" style={button} onClick={() => sourceAction.done?.()}>Not for this follow-up</button></p>}
         {asking && <div role="group" aria-label="Complete the follow-up?" data-contact-completes style={{ marginTop: 12, padding: 10, borderRadius: 9, background: 'var(--mm-warning-bg)' }}>
@@ -175,7 +178,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
           </div>
         </div>}
         <div style={{ display: 'flex', gap: 8, marginTop: 12 }}><button disabled={Boolean(asking)} style={{ ...button, background: '#1a73e8', color: '#fff' }}>Save contact</button><button type="button" style={button} onClick={buildBrief}>Generate progress brief</button></div>
-        <p style={{ color: 'var(--mm-text-muted)', marginBottom: 0 }}>To text or email a family now, with the student's plan, use <button type="button" style={{ ...button, padding: '4px 8px' }} onClick={() => setView('message')}>Message a family</button>. It records the contact for you.</p>
+        <p style={{ color: 'var(--mm-text-muted)', marginBottom: 0 }}>To text or email a family now, with the student's plan, use <button type="button" className="tw-link" onClick={() => setView('message')}>Message a family</button>. It records the contact for you.</p>
       </form>
       <div><h3 style={{ marginTop: 0 }}>History by student</h3>{!groups.length && <p>No contacts recorded yet.</p>}{groups.map((group) => <details key={group.studentId} open={group.studentId === studentId} style={{ borderBottom: '1px solid var(--mm-border-soft)', padding: 10 }}><summary><strong>{group.nameMissing ? formatStudentLabel(group.studentId) : group.studentName}</strong> · {group.contacts.length} contact{group.contacts.length === 1 ? '' : 's'}</summary>{group.contacts.map((entry) => <article key={entry.id || `${entry.occurredAt}:${entry.method}`} style={{ margin: '10px 0', paddingLeft: 12, borderLeft: '3px solid var(--mm-tint-border)' }}><strong>{new Date(entry.occurredAt).toLocaleString()} · {label(entry.method)} · {label(entry.category)}</strong><div>{entry.outcome}</div>{entry.notes && <div>{entry.notes}</div>}{entry.followUpDate && <div>Follow up: {entry.followUpDate} {entry.followUpCompleted ? '· Completed' : <button type="button" style={button} onClick={() => onCompleteFollowUp(entry)}>Mark complete</button>}</div>}</article>)}</details>)}</div>
     </div>

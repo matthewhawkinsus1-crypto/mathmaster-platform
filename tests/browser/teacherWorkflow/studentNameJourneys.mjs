@@ -325,7 +325,7 @@ const expectStoredNameIsNotAnId = (journey, where, record, studentId) => {
 const journeys = {
   async N1(page) {
     const J = 'N1';
-    expect(J, /lightweight live roster/.test(await text(page.locator('body'))), 'Home runs on the lightweight (summary) roster');
+    expect(J, /not checked on Home: open Students/.test(await text(page.locator('body'))), 'Home runs on the lightweight (summary) roster');
     await chooseLab(page);
     const live = page.locator('#home-live-class');
     await live.waitFor();

@@ -85,6 +85,8 @@ const DECISION_TONE = {
 
 /** The skill a student is working on, named the way a student names it. */
 const skillNameFor = (questionInstance, session) => {
+  // The demo school's skills are named, not standards with a code to look up.
+  if (session?.skillName) return session.skillName;
   const code = toDisplayCode(
     questionInstance?.teksCode
     || questionInstance?.alignmentKey
@@ -105,7 +107,7 @@ const skillNameFor = (questionInstance, session) => {
  * on a practice session turns every question into a grade, which is the
  * opposite of what practice is for.
  */
-function SessionHeader({ session, questionInstance, attemptsLeft, attemptsAllowed, assessmentFramework = null, weeklyGoalRequired = null, onExit = null, reviewing = false }) {
+function SessionHeader({ session, questionInstance, attemptsLeft, attemptsAllowed, assessmentFramework = null, weeklyGoalRequired = null, weeklyLabel = null, onExit = null, reviewing = false }) {
   const total = Number(session?.requiredQuestions) || 5;
   const done = Number(session?.summary?.completedQuestions) || 0;
   // While a closed question and its review are on screen, the server has
@@ -135,7 +137,7 @@ function SessionHeader({ session, questionInstance, attemptsLeft, attemptsAllowe
   const challenge = describeChallengeTier(challengeTier, directFramework);
   const experience = directFramework ? frameworkExperience(directFramework) : null;
   const weeklyPurposeLabel = session?.weeklySlotKey
-    ? (PURPOSE_LABEL[session?.weeklyPurpose] || String(session?.weeklyPurpose || 'Weekly Path'))
+    ? (weeklyLabel || PURPOSE_LABEL[session?.weeklyPurpose] || String(session?.weeklyPurpose || 'Weekly Path'))
     : null;
   const courseChallengeIntent = !weeklyPurposeLabel
     && !directFramework
@@ -323,6 +325,7 @@ export const PathSessionPlayer = ({
   continueLabel = 'Next question',
   assessmentFramework = null,
   weeklyGoalRequired = null,
+  weeklyLabel = null,
   studentProfile,
   onSubmitAnswer,
   onContinue = null,
@@ -351,6 +354,13 @@ export const PathSessionPlayer = ({
   useActionBarFocusReveal(workspaceRef);
 
   const instanceId = questionInstance?.questionInstanceId || '';
+  // The responses the last result is about: a choice changed since then has not been checked.
+  const [checked, setChecked] = useState(null);
+  const responsesRef = useRef(responsesByQuestion);
+  responsesRef.current = responsesByQuestion;
+  useEffect(() => {
+    setChecked(lastGradingResult ? { grading: lastGradingResult, values: responsesRef.current[instanceId] || {} } : null);
+  }, [lastGradingResult, instanceId]);
   // The form a box asks for (answerForm, Q51/Q52), loaded only when such a box
   // is on screen; until it is in, those boxes hold their entry and Check waits (useAnswerFormRules.js).
   useAnswerFormRules(questionInstance?.responseFields);
@@ -555,6 +565,7 @@ export const PathSessionPlayer = ({
           attemptsAllowed={attemptsAllowed}
           assessmentFramework={assessmentFramework}
           weeklyGoalRequired={weeklyGoalRequired}
+          weeklyLabel={weeklyLabel}
           onExit={onExit}
           reviewing={reviewing}
         />
@@ -630,6 +641,13 @@ export const PathSessionPlayer = ({
   const stepsReady = stepsOptional || !pathFieldsHaveSteps(fields) || (stepsOpen.instanceId === instanceId && stepsOpen.open);
   const complete = pathResponseComplete(fields, values) && stepsReady;
 
+  // The server's word on a field, while it still holds what the server read.
+  const wasRight = (fieldId) => {
+    if (!checked || checked.grading !== lastGradingResult || checked.values[fieldId] !== values[fieldId]) return null;
+    const verdict = checked.grading.parts?.find((part) => part.id === fieldId) || (fields.length === 1 ? checked.grading : null);
+    return typeof verdict?.isCorrect === 'boolean' ? verdict.isCorrect : null;
+  };
+
   const setFieldValue = (fieldId, value) => {
     setResponsesByQuestion((current) => ({
       ...current,
@@ -679,6 +697,7 @@ export const PathSessionPlayer = ({
         attemptsAllowed={attemptsAllowed}
         assessmentFramework={assessmentFramework}
         weeklyGoalRequired={weeklyGoalRequired}
+        weeklyLabel={weeklyLabel}
         onExit={onExit}
         reviewing={reviewing}
       />
@@ -733,6 +752,7 @@ export const PathSessionPlayer = ({
           onSubmit={submit}
           disabled={isSubmitting || finalized}
           stepsClosed={finalized}
+          wasRight={wasRight}
           stepsOptional={stepsOptional}
           draftKey={`path-${instanceId}`}
           onStepsOpenChange={(open) => setStepsOpen((current) => (current.instanceId === instanceId && current.open === open ? current : { instanceId, open }))}

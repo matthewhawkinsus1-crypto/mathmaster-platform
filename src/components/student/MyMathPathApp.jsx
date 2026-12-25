@@ -9,6 +9,7 @@ import MyMathPathProgress from './MyMathPathProgress.jsx';
 import StudentGlobalNav, { STUDENT_DESTINATION } from './StudentGlobalNav.jsx';
 import { fetchStudentMasteryState } from '../../services/masteryStateService.js';
 import { buildUnifiedMasteryProfiles } from '../../platform/mastery/unifiedMastery.js';
+import { studentErrorSentence } from '../../platform/student/studentErrorWords.js';
 import { fetchMyMathPathSkillProgress, fetchPathSessionRecap } from '../../services/pathSessionService.js';
 import { fetchStudentEvidenceEvents } from '../../platform/history/evidencePersistence.js';
 import { toCanonicalKey, toDisplayCode } from '../../utils/teksUtils.js';
@@ -25,7 +26,8 @@ import { buildStudentLearningProfile } from '../../platform/profile/studentLearn
 import { buildWeeklyPathPlan } from '../../platform/path/weeklyPathPlan.js';
 import { createWeeklyFreezeAttempts } from '../../platform/path/weeklyFreezeAttempts.js';
 import { buildWeeklyGoal, evaluateWeeklyGoalProgress, matchWeeklyGoalCompletions, weeklyPlanClassInputs } from '../../platform/path/weeklyPathGoal.js';
-import { fetchMyWeeklyPathCompletions, fetchMyWeeklyPathHistory, fetchTeacherWeeklyPathCompletions, resolveWeeklyPathGoalSnapshot } from '../../platform/path/pathStore.js';
+import { weekShapeByClass } from '../../platform/path/weekShapeByClass.js';
+import { fetchMyWeeklyPathCompletions, fetchMyWeeklyPathHistory, fetchTeacherWeeklyPathCompletions, fetchWeeklyGoalSettings, resolveWeeklyPathGoalSnapshot } from '../../platform/path/pathStore.js';
 import { collectWeeklyPathSessions } from '../../../functions/shared/weeklyPathCompletion.mjs';
 import { describeWeeklySessionEnd, sessionLaunchKey } from '../../platform/path/pathSessionEnd.js';
 import { buildWeeklyPathHistory } from '../../../functions/shared/weeklyPathHistory.mjs';
@@ -145,6 +147,8 @@ export const MyMathPathExperience = ({
   ccmrPlan = null,
   ccmrPlanLoaded = true,
   ccmrPlanSettled = true,
+  // The class's sessions per week has been read, or plainly cannot be: the week waits for it too.
+  weekShapeSettled = true,
   ccmrPlanError = null,
   onSaveCcmrPlan = null,
   // Injected by the Teacher Path Simulator so a practice session runs against
@@ -342,9 +346,9 @@ export const MyMathPathExperience = ({
     ccmrPlan,
   }) : null), [pathOptions, ccmrPlanSettled, courseId, learningProfile, masteryData, evidenceEvents, honors, weeklyGoalConfig, coverage, ccmrPlan]);
 
-  const proposedWeeklyGoal = useMemo(() => (weeklyPlan ? buildWeeklyGoal({
+  const proposedWeeklyGoal = useMemo(() => (weeklyPlan && weekShapeSettled ? buildWeeklyGoal({
     plan: weeklyPlan, config: weeklyGoalConfig || {}, honors, studentId, courseId,
-  }) : null), [weeklyPlan, weeklyGoalConfig, honors, studentId, courseId]);
+  }) : null), [weeklyPlan, weekShapeSettled, weeklyGoalConfig, honors, studentId, courseId]);
   const [assignedWeeklyGoal, setAssignedWeeklyGoal] = useState(null);
   const frozenWeeklySnapshotRef = useRef(null);
   // One try at a time to freeze the week, none for a minute after one fails
@@ -526,11 +530,22 @@ export const MyMathPathExperience = ({
       inProgress: weeklyInProgress,
       completions: weeklyCompletions,
     });
-    return applyWeeklySlotChoices({
+    const goal = applyWeeklySlotChoices({
       goal: weeklyGoal,
       choices,
       isLaunchable: coverageLoaded ? weeklyAlternativeLaunchable : null,
     });
+    if (!coverageLoaded) return goal;
+    // Checked before a card is drawn, as on the Path map below it: a slot
+    // whose practice is not published says so instead of offering a Start
+    // that `startSession` would refuse.
+    return {
+      ...goal,
+      sessions: goal.sessions.map((session) => ({
+        ...session,
+        practiceReady: weeklyAlternativeLaunchable(session.teksCode || teksCodeFromSkillId(session.skillId), session.context),
+      })),
+    };
   }, [weeklyGoal, weeklyChoices, weeklyInProgress, weeklyCompletions, coverageLoaded, weeklyAlternativeLaunchable]);
 
   // The session that just finished, so its end screen can offer the next
@@ -703,6 +718,7 @@ export const MyMathPathExperience = ({
       intendedDok: options.intendedDok ?? null,
       intendedDifficultyBand: options.intendedDifficultyBand ?? null,
       weeklyPurpose: options.weeklyPurpose || null,
+      weeklyLabel: options.weeklyLabel || null,
       weeklyGoalRequired: options.weeklySlotKey
         ? (weeklyProgress?.required ?? weeklyGoal?.goalSessions ?? null)
         : null,
@@ -979,9 +995,16 @@ export const MyMathPathApp = (props) => {
       readOnly ? null : fetchMyMathPathSkillProgress(),
     ]);
     if (masteryResult.status === 'fulfilled') setMasteryData(masteryResult.value);
-    else setError(masteryResult.reason?.message || 'Mastery data is unavailable.');
+    else {
+      // The database's own words ("evaluation error at L1204") are for support, not for the page.
+      console.error('Could not load the mastery state:', masteryResult.reason);
+      setError(studentErrorSentence(masteryResult.reason, 'Mastery data is unavailable.'));
+    }
     if (historyResult.status === 'fulfilled') { setEvidenceEvents(historyResult.value); setHistoryError(null); }
-    else setHistoryError(historyResult.reason?.message || 'Practice history is temporarily unavailable.');
+    else {
+      console.error('Could not load the practice history:', historyResult.reason);
+      setHistoryError(studentErrorSentence(historyResult.reason, 'Practice history is temporarily unavailable.'));
+    }
     if (passProgressResult.status === 'fulfilled') {
       setSkillProgressByTEKS(passProgressResult.value?.byTeksCode || {});
     } else {
@@ -1076,6 +1099,21 @@ export const MyMathPathApp = (props) => {
   // one — so the week waits for the server. It stops waiting after a few
   // seconds, so an offline Chromebook still shows its week.
   const [ccmrPlanWaitExpired, setCcmrPlanWaitExpired] = useState(false);
+  // THE CLASS'S SESSIONS PER WEEK. The server sets the week the teacher asked
+  // for, so a week proposed before the setting is read is refused, and not
+  // tried again for a minute. The week waits for it as it waits for the plan
+  // above, and for no longer.
+  const { onWeeklyGoals } = props;
+  const [weekShapeKnown, setWeekShapeKnown] = useState(!onWeeklyGoals);
+  useEffect(() => {
+    if (!onWeeklyGoals) return undefined;
+    let cancelled = false;
+    fetchWeeklyGoalSettings()
+      .then((goals) => { if (!cancelled) onWeeklyGoals(weekShapeByClass(goals)); })
+      .catch((caught) => console.error('Could not load the weekly Path settings:', caught))
+      .then(() => { if (!cancelled) setWeekShapeKnown(true); });
+    return () => { cancelled = true; };
+  }, [studentId, onWeeklyGoals]);
   useEffect(() => {
     setCcmrPlanWaitExpired(false);
     const timer = setTimeout(() => setCcmrPlanWaitExpired(true), 8000);
@@ -1100,6 +1138,7 @@ export const MyMathPathApp = (props) => {
       ccmrPlan={ccmrView.plan}
       ccmrPlanLoaded={ccmrView.editable}
       ccmrPlanSettled={ccmrView.settled}
+      weekShapeSettled={weekShapeKnown || ccmrPlanWaitExpired}
       ccmrPlanError={ccmrView.error}
       onSaveCcmrPlan={readOnly ? null : saveCcmrPlan}
     />

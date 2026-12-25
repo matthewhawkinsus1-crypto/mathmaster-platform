@@ -22,7 +22,7 @@
  *     The copy used to keep its source's section, so Save put it inside that
  *     section and moved every later stored question one index on.
  */
-import { V5_SECTION_TITLES } from '../contract/assignmentSchemaV5.js';
+import { V5_SECTION_TITLES, rebuildV5SectionsFromQuestions } from '../contract/assignmentSchemaV5.js';
 import { withAppendedQuestionSections } from '../rigor/honorsExtensionSwap.js';
 
 const clean = (value) => String(value ?? '').trim();
@@ -59,3 +59,14 @@ export const placeQuestionCopy = ({ questions = [], index, copy, assignment = {}
     appendedSections: [...appended, section],
   };
 };
+
+/**
+ * Which section Save stores each question in: a Map from the question (the
+ * same object) to its section's place. A question can change places only with
+ * one of its own section: Save puts any other move back, so the editor does
+ * not offer it.
+ */
+export const savedSectionOf = ({ assignment = {}, questions = [] } = {}) => new Map(
+  rebuildV5SectionsFromQuestions(assignment, questions)
+    .flatMap((section, place) => section.questions.map((question) => [question, place])),
+);

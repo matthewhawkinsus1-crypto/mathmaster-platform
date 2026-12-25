@@ -35,7 +35,7 @@ test('question layout is selected by viewport size, not touchscreen hardware', (
   assert.doesNotMatch(detectMobileBlock, /pointer:\s*coarse|matchMedia/);
 
   const anchorRuleStart = css.indexOf('Compact viewports already have the dedicated QUESTION panel');
-  const anchorRuleEnd = css.indexOf('.mathmaster-success-next-question', anchorRuleStart);
+  const anchorRuleEnd = css.indexOf('/* Reference hierarchy:', anchorRuleStart);
   const anchorRule = css.slice(anchorRuleStart, anchorRuleEnd);
   assert.doesNotMatch(anchorRule, /pointer:\s*coarse/);
   assert.match(anchorRule, /max-width:\s*768px/);

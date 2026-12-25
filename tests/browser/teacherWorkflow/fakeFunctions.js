@@ -126,6 +126,7 @@ import {
 } from '../../../functions/shared/studentDistrictId.mjs';
 import { runSectionRecoveryAction } from '../../../functions/shared/sectionRecoveryActions.mjs';
 import { collectWeeklyPathSessions, weeklyCompletionWindow } from '../../../functions/shared/weeklyPathCompletion.mjs';
+import { freezeWeeklyPathGoalProposal, weeklySessionsForClass } from '../../../functions/shared/weeklyPathSlotAuthority.mjs';
 import { buildWeeklyPathHistory } from '../../../functions/shared/weeklyPathHistory.mjs';
 import {
   HELD_RECOVERY_ACTION, applyHeldRecoveryResolution, heldRecoveryActionsFor, heldRecoveryItemIds, isHeldRecoveryAction,
@@ -342,6 +343,14 @@ const MIGRATION_COUNTERS = [
 ];
 
 const handlers = {
+  // The content upgrade (contentUpgradeSaidOnceJourneys.mjs): a plan with one clearer question, then its save.
+  // Only what the dialog reads; the server's own planner has its tests.
+  previewAssignmentContentUpgrade: () => ({
+    fromVersion: 1, toVersion: 2, liveAssignmentRevision: 1, targetAssignmentRevision: 1, planHash: 'harness', affectedStudentCount: 6,
+    counts: { clarificationOnly: 1 }, recovery: [],
+    changes: [{ questionId: 'q-1', classification: 'clarificationOnly', beforePrompt: 'Solve the system.', afterPrompt: 'Solve the system x + y = 5, x − y = 1.' }],
+  }),
+  commitAssignmentContentUpgrade: () => ({ contentVersion: 2, alreadyUpgraded: false }),
   // Assignment Review's Honors version (tests/browser/honorsCcmrPreflight.mjs).
   // The audited bank ships with the Functions, so the driver runs the REAL
   // server selection (functions/lib/ccmrAssignmentBank.js) in node on exactly
@@ -710,9 +719,32 @@ const handlers = {
       students,
       classes,
       authority: { accessLevel: isRootAdmin ? 'rootAdmin' : 'teacher', isRootAdmin, email: TEACHER_EMAIL },
-      teachers: [],
+      // Every record, a revoked one too; none unless a check puts one there.
+      teachers: isRootAdmin ? collectionDocs('teacherDirectory').map(({ id, data }) => ({
+        email: id, active: data.active !== false, assignmentRepairer: data.assignmentRepairer === true,
+        accessLevel: 'teacher', hasSignedIn: Boolean(data.uid), lastSignInAt: null,
+      })) : [],
       bootstrapTeachers: [],
     };
+  },
+  // setClassStatus (functions/accountsFunctions.js): a root admin archives or
+  // restores a class, or deletes an empty one; one with students is refused in
+  // the real function's words.
+  setClassStatus: ({ classId: rawId, action = 'archive' } = {}) => {
+    if (harness.rootAdmin !== true) throw callableError('permission-denied', 'Root administrator access is required.');
+    const classId = String(rawId || '').trim();
+    if (!classId) throw callableError('invalid-argument', 'classId is required.');
+    const path = `classes/${classId}`;
+    if (!harnessStore.get(path)) throw callableError('not-found', 'That class no longer exists.');
+    const memberCount = rosterPaths().filter((where) => harnessStore.get(where).classId === classId).length;
+    if (action === 'delete') {
+      if (memberCount) throw callableError('failed-precondition', `${memberCount} student${memberCount === 1 ? ' is' : 's are'} still in this class. Move them to another class first, or archive this one instead — archiving keeps the record and the history.`);
+      harnessStore.remove(path);
+      return { classId, deleted: true, memberCount: 0 };
+    }
+    const status = action === 'restore' ? 'active' : 'archived';
+    harnessStore.update(path, { status, updatedAt: Timestamp.now() });
+    return { classId, status, memberCount };
   },
   // setStudentName (functions/index.js): the same authorization (root admin,
   // the roster teacher, or the class's teacher of record), the same field-mask
@@ -743,6 +775,17 @@ const handlers = {
       details: { previous, next }, createdAt: Timestamp.now(),
     });
     return { studentId, ...next };
+  },
+  // permanentlyDeleteStudent (functions/accountsFunctions.js): the root
+  // administrator, the typed words, and the student's row gone afterwards.
+  // Only the row is erased here; what else a deletion takes is the server's own tests'.
+  permanentlyDeleteStudent: ({ studentId: rawId, confirmation } = {}) => {
+    if (harness.rootAdmin !== true) throw callableError('permission-denied', 'Root administrator access is required.');
+    const studentId = String(rawId || '').trim();
+    if (!harnessStore.get(`grades/${studentId}`)) throw callableError('not-found', 'That student account is not present in MathMaster.');
+    if (confirmation !== `DELETE ${studentId}`) throw callableError('failed-precondition', `Permanent deletion requires the exact confirmation DELETE ${studentId}.`);
+    harnessStore.remove(`grades/${studentId}`);
+    return { success: true, studentId, auditTexts: 0 };
   },
   // The Discipline Tracker (functions/disciplineFunctions.js). The harness has
   // no Google Form: Send now marks taps sent, and nothing leaves the browser.
@@ -1525,6 +1568,30 @@ const handlers = {
     }
     return { success: true, goal: harnessStore.get(`weeklyPathGoalSnapshots/${studentId}__${key}`) || null };
   },
+  // Setting a student's week (functions/mathPathFunctions.js), only for a
+  // journey that asks for it with `weekFreeze=1`: every other journey's week
+  // stays unset, as before. The refusal and the count are the server's own
+  // (functions/shared/weeklyPathSlotAuthority.mjs).
+  ...(new URLSearchParams(window.location.search).get('weekFreeze') === '1' ? {
+    resolveWeeklyPathGoalSnapshot: ({ goal } = {}) => {
+      const studentId = requireStudent();
+      const path = `weeklyPathGoalSnapshots/${studentId}__${goal?.weekKey}`;
+      if (harnessStore.get(path)) return { success: true, goal: harnessStore.get(path) };
+      const student = harnessStore.get(`grades/${studentId}`);
+      const classRecord = harnessStore.get(`classes/${student.classId}`);
+      const config = harnessStore.get('settings/weeklyPathGoals')?.byClass?.[student.classId] || null;
+      const honors = String(classRecord?.courseLevel || '').toLowerCase() === 'honors';
+      let frozen;
+      try {
+        frozen = freezeWeeklyPathGoalProposal(goal, {
+          studentId, classId: student.classId, courseId: goal?.courseId, now: Date.now(),
+          requestedSessions: weeklySessionsForClass({ config, honors }), weekStartsOn: config?.weekStartsOn ?? 1,
+        });
+      } catch (error) { throw rejection(error.code || 'internal', error.message); }
+      harnessStore.set(path, { ...frozen, assignmentState: 'assigned' });
+      return { success: true, goal: harnessStore.get(path) };
+    },
+  } : {}),
   // A student entering a Live Challenge they were invited to (functions/index.js
   // joinLiveChallenge), as far as a lobby needs it: only the room on their own
   // invite; their row is marked joined and the invite says joined (running

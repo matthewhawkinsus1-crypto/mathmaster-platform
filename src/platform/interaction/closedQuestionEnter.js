@@ -14,7 +14,6 @@
  */
 export const CLOSED_QUESTION_WAY_ON_SELECTOR = [
   '.mathmaster-bar-continue',
-  '.mathmaster-success-next-question',
   '.mathmaster-section-completion-continue',
   '.mathmaster-go-back-question',
 ].join(', ');

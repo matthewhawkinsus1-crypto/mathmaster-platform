@@ -41,7 +41,7 @@ export const summarizeRepresentations = (questions = []) => {
   return { counts, total, visualCount, textOnly, visualShare: total ? visualCount / total : 0 };
 };
 
-export default function RepresentationAudit({ questions = [], warnings = [] }) {
+export default function RepresentationAudit({ questions = [], warnings = [], headingLevel = 3 }) {
   const summary = useMemo(() => summarizeRepresentations(questions), [questions]);
   if (!summary.total) return null;
 
@@ -50,17 +50,19 @@ export default function RepresentationAudit({ questions = [], warnings = [] }) {
   const mostlyText = summary.total >= 4 && summary.visualShare < 0.25;
   const noVisuals = summary.total >= 4 && summary.visualCount === 0;
 
-  const tone = noVisuals ? 'alert' : mostlyText || warnings.length ? 'warn' : 'ok';
+  // What a lesson is made of is news, not a fault: practice with equations is meant to be symbols. So it is said
+  // quietly, whether few of its questions have a picture or none has. Notes from the import keep their colour.
+  const tone = warnings.length ? 'warn' : noVisuals || mostlyText ? 'note' : 'ok';
   const palette = {
     ok: { bg: 'var(--mm-success-bg)', border: 'var(--mm-success-border)', text: 'var(--mm-success-text)' },
     warn: { bg: 'var(--mm-warning-bg)', border: '#f0c761', text: 'var(--mm-warning-text)' },
-    alert: { bg: 'var(--mm-error-bg)', border: 'var(--mm-error-border-soft)', text: 'var(--mm-error-text)' },
+    note: { bg: 'var(--mm-surface-sunken)', border: 'var(--mm-border)', text: 'var(--mm-text)' },
   }[tone];
 
   return (
     <section style={{ padding: '13px 15px', marginBottom: 16, borderRadius: 9, background: palette.bg, border: `1px solid ${palette.border}`, textAlign: 'left' }}>
-      {/* Level 3 for a screen reader: a part of the lesson review's Details step (LessonPreflightModal.jsx). */}
-      <h4 aria-level={3} style={{ margin: '0 0 8px', fontSize: 'calc(14 * var(--mm-px))', color: palette.text }}>
+      {/* For a screen reader, one below the lesson review's Check step, which has a heading on a laptop and none on a phone (LessonPreflightModal.jsx). */}
+      <h4 aria-level={headingLevel} style={{ margin: '0 0 8px', fontSize: 'calc(14 * var(--mm-px))', color: palette.text }}>
         What students will actually do
       </h4>
 
@@ -74,9 +76,8 @@ export default function RepresentationAudit({ questions = [], warnings = [] }) {
 
       {noVisuals && (
         <p style={{ margin: '0 0 6px', fontSize: 'calc(13 * var(--mm-px))', color: palette.text, lineHeight: 1.55 }}>
-          <strong>No visual questions.</strong> Every question in this assignment is text or symbols.
-          If the source material teaches with graphs, tables or number lines, this assignment has
-          flattened them into prose — ask the AI to rebuild those questions with real graphs.
+          Every question here is words or symbols. That suits practice with equations. If your
+          lesson teaches with graphs, tables or number lines, check that they are here.
         </p>
       )}
 

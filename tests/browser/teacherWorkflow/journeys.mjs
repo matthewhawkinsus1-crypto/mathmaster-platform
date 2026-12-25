@@ -25,6 +25,7 @@
 //   I  the file is lost: download the exact file again
 //   J  export selected classes, not every class
 //   K  an assignment's "Export grades" arrives pre-scoped
+//   L  every action of an assignment's ⋮ menu is on the screen
 //   +  a partial save failure stops the download and retries safely
 //
 // Exit code 1 on any finding. Screenshots in
@@ -399,6 +400,39 @@ const journeys = {
     if (!(await classBox.isVisible().catch(() => false))) return;
     await classBox.check();
     expect('L', await classBox.isChecked() && await card.getByRole('button', { name: 'Save Dates' }).isEnabled(), 'a class can be chosen and saved');
+  },
+
+  // The ⋮ menu opened wherever 260 px were free, so on a laptop it ran past the bottom of the window, or
+  // cut its own last actions off (Delete among them). Its place is worked out in cardMenuPlacement.js.
+  async M(page) {
+    const { width } = page.viewportSize();
+    await page.setViewportSize({ width, height: 768 });
+    await sidebar(page, 'Assignments');
+    const buttons = page.getByRole('button', { name: /^More actions for/ });
+    await buttons.first().waitFor();
+    const count = await buttons.count();
+    expect('M', count >= 3, `there are assignments to open the menu on (${count})`);
+    for (let index = 0; index < count; index += 1) {
+      for (const block of ['start', 'center', 'end']) {
+        await buttons.nth(index).evaluate((element, place) => element.scrollIntoView({ block: place }), block);
+        await buttons.nth(index).click();
+        const menu = page.locator('[data-assignment-menu]');
+        await menu.waitFor();
+        const cut = () => menu.evaluate((element) => {
+          const box = element.getBoundingClientRect();
+          return [...element.querySelectorAll('[role="menuitem"]')].filter((item) => {
+            const { top, bottom } = item.getBoundingClientRect();
+            return top < Math.max(0, box.top) || bottom > Math.min(window.innerHeight, box.bottom);
+          }).map((item) => item.innerText.trim());
+        });
+        await settle(async () => (await cut()).length === 0);
+        const missing = await cut();
+        // One is enough to fail on: each more would wait its ten seconds.
+        if (!expect('M', missing.length === 0, `lesson ${index + 1}, button at the ${block}: every action is on the screen (not: ${missing.join(', ')})`)) return;
+        await page.keyboard.press('Escape');
+        await settle(async () => await menu.count() === 0);
+      }
+    }
   },
 
   async retry(page) {

@@ -110,6 +110,23 @@ const friendlyPathError = (caught, fallback) => {
   }
   return `${detail || fallback}${suffix}`;
 };
+// The table's words for an administrator (toolSupportMatrix.js keeps the states and its own labels).
+const SUPPORT_WORDS = Object.freeze({
+  [COMPAT.TOOL]: 'Yes, in the question',
+  [COMPAT.ENGINE]: 'Yes, beside the question',
+  [COMPAT.NOT_APPLICABLE]: 'Not needed',
+  [COMPAT.NEEDS_WORK]: 'Not available yet',
+  [COMPAT.UNSAFE]: 'Left out on purpose',
+});
+// The interactive tools' names are the catalogue's (tools/toolCatalog.js), written out: importing it here added to
+// every first load's list of files. tests/platform/pathCoveragePlainWords.test.mjs holds them the same.
+const KINDS_OF_QUESTION = Object.freeze({
+  algebra: 'Equation answer', system: 'System of equations answer', multiAnswer: 'Several answer boxes',
+  stepAlgebra: 'Solving step by step on the balance', functionInvestigation: 'Function investigation, first version',
+  systemsWorkspace: 'Systems Workspace', dataModelingLab: 'Data Modeling Lab', regressionCalculator: 'Regression Calculator', graphing2: 'Graphing', relationMapping: 'Mapping Diagram', intervalNumberLine: 'Number Line and Intervals',
+});
+const questionKind = (toolId) => KINDS_OF_QUESTION[toolId] || toolId;
+
 export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS }) {
   const [indexes, setIndexes] = useState({});
   const [courseId, setCourseId] = useState(courseIds[0]);
@@ -354,19 +371,18 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
       </section>
 
       <section style={card}>
-        <h3 aria-level={2} style={{ margin: 0 }}>Accommodation delivery by tool</h3>
+        <h3 aria-level={2} style={{ margin: 0 }}>Supports each kind of question offers</h3>
         <p style={{ margin: '6px 0 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, maxWidth: 760 }}>
-          Which authorized supports each Path interaction can actually deliver. This is worked out from the tool
-          contracts and the solution-review builder, not from a per-tool setting — a support a tool cannot honour
-          should be findable here, before a student meets the question.
+          What a student with each support gets on each kind of My Math Path question. Where it says “Not available
+          yet”, a student who should have that support would not get it from MathMaster on that question.
         </p>
 
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
           {[
-            ['Issuable tools', supportMatrix.summary.tools, '#174ea6'],
-            ['Keyboard operable', `${supportMatrix.summary.keyboardOperable} of ${supportMatrix.summary.tools}`,
+            ['Kinds of question', supportMatrix.summary.tools, '#174ea6'],
+            ['Work with a keyboard', `${supportMatrix.summary.keyboardOperable} of ${supportMatrix.summary.tools}`,
               supportMatrix.blockers.length ? '#a50e0e' : '#137333'],
-            ['Support gaps', supportMatrix.gaps.length, supportMatrix.gaps.length ? '#7a4f00' : '#137333'],
+            ['Supports not available yet', supportMatrix.gaps.length, supportMatrix.gaps.length ? '#7a4f00' : '#137333'],
           ].map(([label, value, tone]) => (
             <div key={label} style={{ flex: '1 1 150px', padding: '11px 13px', border: '1px solid var(--mm-border)', borderRadius: 9, background: 'var(--mm-surface)' }}>
               <div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-muted)', textTransform: 'uppercase' }}>{label}</div>
@@ -378,16 +394,16 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
         {supportMatrix.blockers.length > 0 && (
           <p role="alert" style={{ margin: '0 0 12px', padding: '10px 12px', borderRadius: 8, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
             <strong>These interactions need a mouse.</strong>{' '}
-            {supportMatrix.blockers.map((row) => row.toolId).join(', ')} — a student who cannot use a trackpad
+            {supportMatrix.blockers.map((row) => questionKind(row.toolId)).join(', ')} — a student who cannot use a trackpad
             accurately cannot answer these questions at all.
           </p>
         )}
 
-        <div role="region" aria-label="Accommodation delivery by tool" tabIndex={0} style={{ overflowX: 'auto' }}>
+        <div role="region" aria-label="Supports each kind of question offers" tabIndex={0} style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(12 * var(--mm-px))', minWidth: 640 }}>
             <thead>
               <tr>
-                {['Interaction', 'Keyboard', 'Read aloud', 'Contrast / large text', 'Calculator', 'Solution review'].map((heading) => (
+                {['Kind of question', 'Keyboard', 'Read aloud', 'Contrast and large text', 'Calculator', 'Worked solution'].map((heading) => (
                   <th key={heading} style={{ textAlign: 'left', padding: '7px 8px', borderBottom: '2px solid var(--mm-border)', color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))', textTransform: 'uppercase' }}>{heading}</th>
                 ))}
               </tr>
@@ -398,17 +414,17 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
                   const tone = state === COMPAT.NEEDS_WORK ? '#a50e0e'
                     : state === COMPAT.UNSAFE ? '#7a4f00'
                       : state === COMPAT.NOT_APPLICABLE ? '#5f6368' : '#137333';
-                  return <td style={{ padding: '7px 8px', borderBottom: '1px solid var(--mm-border-soft)', color: toneTextColor(tone), fontWeight: state === COMPAT.NEEDS_WORK ? 800 : 600 }}>{COMPAT_LABEL[state]}</td>;
+                  return <td style={{ padding: '7px 8px', borderBottom: '1px solid var(--mm-border-soft)', color: toneTextColor(tone), fontWeight: state === COMPAT.NEEDS_WORK ? 800 : 600 }}>{SUPPORT_WORDS[state] || COMPAT_LABEL[state]}</td>;
                 };
                 return (
                   <tr key={row.toolId}>
-                    <td style={{ padding: '7px 8px', borderBottom: '1px solid var(--mm-border-soft)', fontWeight: 800 }}>{row.toolId}</td>
+                    <td style={{ padding: '7px 8px', borderBottom: '1px solid var(--mm-border-soft)', fontWeight: 800 }}>{questionKind(row.toolId)}</td>
                     {cell(row.keyboard)}
                     {cell(row.supports[SUPPORT.TEXT_TO_SPEECH])}
                     {cell(row.supports[SUPPORT.HIGH_CONTRAST])}
                     {cell(row.supports[SUPPORT.CALCULATOR])}
                     <td style={{ padding: '7px 8px', borderBottom: '1px solid var(--mm-border-soft)', color: row.hasSolutionReview ? 'var(--mm-success-text)' : 'var(--mm-warning-text)', fontWeight: 600 }}>
-                      {row.hasSolutionReview ? 'Tool-generated' : 'From authored content'}
+                      {row.hasSolutionReview ? 'Made for each answer' : 'Written with the question'}
                     </td>
                   </tr>
                 );
@@ -418,8 +434,8 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
         </div>
 
         <p style={{ margin: '10px 0 0', fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.55 }}>
-          <strong>Unsafe here</strong> is not a defect. A calculator on the balance workspace would perform the
-          operation the question exists to assess — that is a construct decision, not a missing feature.
+          <strong>Left out on purpose</strong>: on that question a calculator would do the very step the student is
+          being asked to show.
         </p>
       </section>
 
@@ -557,7 +573,7 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
         </p>
         <details style={{ marginBottom: 14 }}>
           <summary style={{ cursor: 'pointer', fontWeight: 800, color: 'var(--mm-warning-text)' }}>
-            Deprecated: one-shot course refresh
+            Older way: refresh one course at once
           </summary>
           <p style={{ margin: '8px 0 10px', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5, maxWidth: 760 }}>
             <strong>Superseded by the certified course Path release above.</strong> This is the old one-shot refresh:

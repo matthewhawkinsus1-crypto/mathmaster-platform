@@ -1,4 +1,5 @@
 [
+{"key":"0a61ce4edb4d27c6","at":"+54,2","box":"a","what":"The approved proctor monitor buttons, joined with #954's rules for which button shows"},
 {"key":"2a7bbe057c86b58d","at":"+54","box":"a","what":"owner's yes to Q280, 23 December: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"},
 {"key":"637a1634c869e35e","at":"+50,3","box":"a","what":"owner's yes to Q280, 23 December: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"},
 {"key":"856c7294c75e3d29","at":"+4","box":"a","what":"The proctor monitor offers only what the server accepts (polish walk row 509); waits for the owner's yes; notes/proctor-buttons.md"},

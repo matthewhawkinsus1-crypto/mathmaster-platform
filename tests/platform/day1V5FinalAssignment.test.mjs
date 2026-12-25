@@ -7,7 +7,10 @@
  * must not hand a student the numeric answer to the solve it follows.
  *   - CW3 no longer prints CW2's (3, 1, 5) and cannot reveal the point.
  *   - PR4 stands alone and cannot reveal PR3's point.
- *   - DOL2 asks what a common point means, never naming DOL1's (1, −2, 4).
+ *   - DOL2 asks where a given point is, never naming DOL1's (1, −2, 4).
+ * Since 2026-12-22 (content review V13, V19, V32): the right choice is not first,
+ * the elimination questions have hints and a worked example of the lesson's own,
+ * and no prompt carries a note to the author.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,6 +18,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildAssignmentV5PreflightModel } from '../../src/platform/preflight/assignmentV5PreflightModel.js';
+import { gradeToolWork } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
+import { WRITING_KIND, writingFaults } from '../../scripts/lib/writingStandard.mjs';
+import { authoredExampleVerdict } from '../../src/platform/supports/workedExample/examplePlayer.js';
 import { classifyLinearSystem, linearEquationForm } from '../../src/tools/systemsWorkspace/algebraicSystemsEngine.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -26,6 +32,7 @@ const solutionOf = (question) => classifyLinearSystem(
   question.variables,
 );
 // The triple as a student could read it: "(3, 1, 5)", "3,1,5", "(1, −2, 4)".
+const plainMath = (text) => text.replace(/\$/g, '').replace(/−/g, '-');
 const signed = (n) => (n < 0 ? `[-−]\\s*${-n}` : `${n}`);
 const tripleText = ({ x, y, z }) => new RegExp(`${signed(x)}\\s*,\\s*${signed(y)}\\s*,\\s*${signed(z)}`);
 
@@ -66,12 +73,73 @@ for (const [spatialId, solveId] of [['3x3-d1-cw-3', '3x3-d1-cw-2'], ['3x3-d1-pr-
   });
 }
 
-test('PR4 stands alone and DOL2 asks the generic meaning of a common point', () => {
+test('PR4 stands alone; DOL2 tests a point that is on planes 1 and 2 only', () => {
   assert.doesNotMatch(byId('3x3-d1-pr-4').prompt, /just solved|previous|PR ?3/i);
   const dol2 = byId('3x3-d1-dol-2');
+  const [, x, y, z] = /\((\d), −(\d), (\d)\)/.exec(dol2.prompt);
+  const point = { x: Number(x), y: -Number(y), z: Number(z) };
+  const on = dol2.equations.map((equation) => {
+    const form = linearEquationForm(equation, dol2.variables);
+    return dol2.variables.reduce((sum, name) => sum + form.coefficients[name] * point[name], 0) === form.constant;
+  });
+  assert.deepEqual(on, [true, true, false]);
   const [field] = dol2.answerFields;
-  assert.ok(field.options.includes(field.answer));
-  assert.match(field.answer, /all three equations true/);
+  assert.equal(field.answer, 'On planes 1 and 2 only, so it is not a solution.');
+  // Something new: no Classwork question asks it.
+  lesson.sections[1].questions.forEach((question) => assert.doesNotMatch(JSON.stringify(question.answerFields || []), /planes 1 and 2 only/));
+});
+
+const PLANE_ITEMS = ['3x3-d1-cw-1', '3x3-d1-cw-3', '3x3-d1-pr-4', '3x3-d1-dol-2'];
+test('the plane questions: the right choice is never the first, and the server marks it right and the others wrong', () => {
+  PLANE_ITEMS.forEach((id) => {
+    const question = byId(id);
+    const [field] = question.answerFields;
+    assert.equal(new Set(field.options).size, 4, id);
+    assert.ok(field.options.indexOf(field.answer) > 0, `${id}: the key is not the first choice`);
+    field.options.forEach((option) => assert.equal(gradeToolWork({ toolId: 'systemsWorkspace', question, work: { responses: [{ id: field.id, value: option }] } }).isCorrect, option === field.answer, `${id}: ${option}`));
+  });
+  assert.ok(new Set(PLANE_ITEMS.map((id) => byId(id).answerFields[0].options.indexOf(byId(id).answerFields[0].answer))).size >= 3, 'no one place is always right');
+});
+
+test('each elimination question on Classwork and Practice has a hint and an example that plays, and neither gives its answer', () => {
+  const solving = [...lesson.sections[1].questions, ...lesson.sections[2].questions].filter((question) => question.mode === 'algebraic');
+  assert.equal(solving.length, 6);
+  solving.forEach((question) => {
+    const [hint] = question.supportHints;
+    assert.ok(hint.length > 20, question.questionId);
+    const { solution } = solutionOf(question);
+    Object.entries(solution).forEach(([name, value]) => assert.doesNotMatch(hint.replace(/−/g, '-'), new RegExp(`${name} ?= ?${value}\\b`), question.questionId));
+    const verdict = authoredExampleVerdict(question, { lessonSupports: lesson.lessonSupports, sectionRole: 'practice', coveringExample: 'ex-elimination-3x3' });
+    assert.equal(verdict.shown, true, `${question.questionId}: ${JSON.stringify(verdict.refusal)}`);
+  });
+  lesson.sections[3].questions.forEach((question) => assert.deepEqual([question.example, question.supportHints], [undefined, undefined]));
+});
+
+test('the worked examples are right, line by line, and are no question of this lesson', () => {
+  const three = ['x + y + z = 19', '2x + y - z = 7', 'x + 3y + z = 33'];
+  const two = ['x + y = 9', '3x - y = 19'];
+  const solve = (equations, variables) => classifyLinearSystem(equations.map((equation) => linearEquationForm(equation, variables)), variables).solution;
+  assert.deepEqual(solve(three, ['x', 'y', 'z']), { x: 4, y: 7, z: 8 });
+  assert.deepEqual(solve(two, ['x', 'y']), { x: 7, y: 2 });
+  const [big, small] = lesson.lessonSupports.examples;
+  [[big, three], [small, two]].forEach(([example, equations]) => {
+    equations.forEach((equation) => assert.ok(plainMath(example.problem).includes(equation), equation));
+    questions.forEach((question) => assert.notDeepEqual(question.equations, equations));
+  });
+  // Each combined line holds at the solution.
+  assert.deepEqual(solve(['3x + 2y = 26', '3x + 4y = 40'], ['x', 'y']), { x: 4, y: 7 });
+  ['3x + 2y = 26', '3x + 4y = 40', '2y = 14'].forEach((line) => assert.ok(big.steps.some((step) => plainMath(step.show).includes(line)), line));
+  // Both keep the writing standard.
+  lesson.lessonSupports.examples.forEach((example) => assert.deepEqual(writingFaults(WRITING_KIND.EXAMPLE, '', { screens: example.steps.length }), [], example.id));
+  lesson.lessonSupports.examples.flatMap((example) => example.steps).forEach((step) => {
+    assert.deepEqual(writingFaults(WRITING_KIND.STEP, step.show), [], step.show);
+    assert.deepEqual(writingFaults(WRITING_KIND.WHY, step.why), [], step.why);
+  });
+  questions.flatMap((question) => question.supportHints || []).forEach((hint) => assert.deepEqual(writingFaults(WRITING_KIND.HINT, hint), [], hint));
+});
+
+test('no prompt carries a note to the author', () => {
+  questions.forEach((question) => assert.doesNotMatch(question.prompt, /college-readiness|transfer:|thoughtful scaling|prescribed pair|elimination path instead/i, question.questionId));
 });
 
 test('the no-leak check can fail: a printed triple is caught', () => {

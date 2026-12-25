@@ -256,6 +256,8 @@ export const functionSpecToMath = (spec = {}, functionName = 'f') => {
   return '';
 };
 
+export const isNumberLineType = (type) => clean(type).toLowerCase().includes('numberline');
+
 const mathLine = (label, value) => {
   const text = clean(value);
   return text ? `${label}: $${text}$` : '';
@@ -277,9 +279,12 @@ export const structuredGivenLinesFromResolvedQuestion = (question = {}) => {
   // A Matrix Lab modeling question hides its system (showEquations: false):
   // writing it from the words is the task, so the paper never prints it.
   if (question.showEquations !== false) asArray(question.equations).forEach((equation, index) => add(mathLine(`Equation ${index + 1}`, equation)));
-  if (question.inequalityText || question.inequality) add(mathLine('Inequality', question.inequalityText || question.inequality));
-
+  // A number line question's `inequalityText` is the author's check of its key
+  // (semanticValidation.js). The screen never shows it, and writing it is often
+  // the task ("Graph the numbers of boxes that give ... more than $1,600").
   const type = clean(question.type || question.toolId).toLowerCase();
+  if ((question.inequalityText || question.inequality) && !isNumberLineType(type)) add(mathLine('Inequality', question.inequalityText || question.inequality));
+
   const constructionNeedsRule = ['functiongraph','graphing2','functioninvestigation2','constraintfunctionbuilder'].includes(type);
   if (constructionNeedsRule && isObject(question.functionSpec)) {
     add(mathLine('Function', functionSpecToMath(question.functionSpec)));

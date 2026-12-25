@@ -8,7 +8,7 @@ import { describePracticeTestTime } from '../../platform/assessment/secureExamRe
 import { compareStudentsByName, formatStudentLabel } from '../../platform/studentName.js';
 
 const fieldLabel = { fontWeight: 800, fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text)' };
-const fieldControl = { display: 'block', width: '100%', minHeight: 44, marginTop: 5, boxSizing: 'border-box' };
+const fieldControl = { display: 'block', width: '100%', minHeight: 44, marginTop: 5, boxSizing: 'border-box', padding: '0 9px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-input-bg)', color: 'var(--mm-input-text)' };
 
 /*
  * The teacher side of "Tests & Exams" holds the same two things the student

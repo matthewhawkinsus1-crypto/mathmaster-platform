@@ -11,8 +11,13 @@ import { groupAssignmentsByGradingPeriod } from '../student/gradingPeriods.js';
  * When nothing is chosen, open the most relevant CURRENT assignment: the open
  * one due soonest, else the one that closed most recently. Earlier marking
  * periods are only considered when the current one has nothing.
+ *
+ * `hasWork(assignment)` says whether anyone in the class has begun it; null
+ * while the grades are not known. The first in that order with work is opened,
+ * so Grades does not open on thirty "not started" with a finished lesson
+ * further down (polish walk, row 439). With none begun, the first is.
  */
-export const suggestGradebookAssignmentId = (assignments = [], gradingPeriodSettings = null, nowValue = Date.now()) => {
+export const suggestGradebookAssignmentId = (assignments = [], gradingPeriodSettings = null, nowValue = Date.now(), hasWork = null) => {
   const groups = groupAssignmentsByGradingPeriod(assignments, gradingPeriodSettings || {});
   const current = groups.find((group) => group.period.isCurrent)?.assignments || [];
   const pool = current.length ? current : assignments;
@@ -20,10 +25,10 @@ export const suggestGradebookAssignmentId = (assignments = [], gradingPeriodSett
   const withLifecycle = pool.map((assignment) => ({ assignment, lifecycle: getAssignmentLifecycle(assignment, nowValue) }));
   const open = withLifecycle.filter((entry) => entry.lifecycle.isOpen)
     .sort((left, right) => (left.lifecycle.dueAt?.getTime() || Infinity) - (right.lifecycle.dueAt?.getTime() || Infinity));
-  if (open.length) return open[0].assignment.id;
   const recent = withLifecycle.filter((entry) => !entry.lifecycle.isScheduled)
     .sort((left, right) => (right.lifecycle.lateDueAt?.getTime() || 0) - (left.lifecycle.lateDueAt?.getTime() || 0));
-  return (recent[0] || withLifecycle[0]).assignment.id;
+  const ordered = [...open, ...recent.filter((entry) => !entry.lifecycle.isOpen)];
+  return ((hasWork && ordered.find((entry) => hasWork(entry.assignment))) || ordered[0] || withLifecycle[0]).assignment.id;
 };
 
 /*
