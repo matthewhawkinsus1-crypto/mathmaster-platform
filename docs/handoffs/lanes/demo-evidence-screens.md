@@ -2,7 +2,21 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
-## READY ON MAIN (25 December 2026, 17:48 UTC)
+## FOR SET B, ROW 18 (25 December 2026, 18:30 UTC): one of the three files is cut again
+
+**New base: pull request 1013, `3ddc815015ae15e78e2d525cc786ba8148faa0cb`,** tree `5093e2820604`. In this order:
+
+| File in `slice-patches/` | sha256 | Tree after |
+| --- | --- | --- |
+| `SET-1-ROW-37-AND-EXPORT-BUTTON.patch`, **NEW CUT** | `ff2571ef8708c5b089c70779e2a54c77af72c9fad73123d7eab39761675761ff` | `50b92649de40` |
+| `SET-1B-ACTION-CENTER-SENTENCE.patch`, same file | `f72d06e5f02204b62f617c3ab84895fdbaa1131d37e9e22c7f9f2ae89dcb6058` | `9aa123a36c05` |
+| `CASE-REVIEW-WAITING-WORDS.patch`, same file | `1cc54879a805357bbd6e43003313333b6afc9b49c8e3e261c125ddf8b36d6fdc` | `d53738780066c4255f832db96dc550bb27a4582e` |
+
+- **`23cc225cf6d8` is VOID on this base.** It met 1013 on one line of `src/TexasStandardsDashboard.jsx`, an import: 1013 adds `SERVER_RECORD_CELL_NAME`, mine adds `MATRIX_SCORE_NOTE`. The new cut has both. No other product line moved. To audit three.
+- **They do not repeat each other.** 1013 puts "Questions a student has not answered are left out." above the matrix; my sentence says how the percentages are weighted. Both show, mine first.
+- **Ran on the end tree:** ledger from the base in one step, exit 0; order test and the 56 platform test files that name a changed file, 568 of 568. **Not run on this base:** any browser, lint, first load. `polish-screens` is the joined set's.
+
+## READY ON MAIN, before 1013 (25 December 2026, 17:48 UTC)
 
 Three files, in this order, on `main` `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2`. End tree `2bc6c356ea702caf116fc11906ff90ba3bef9d67`. The owner's yes to merge is still the integrator's to ask.
 
