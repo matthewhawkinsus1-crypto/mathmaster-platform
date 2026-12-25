@@ -111,26 +111,28 @@ index 52a79d491..51cf6ceee 100644
  {"key":"be85bc3edd9cf4f4","at":"+611,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
  {"key":"c965fc614a7a385a","at":"+1316","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
-index 68c7be62c..ecfeea548 100644
+index 68c7be62c..c2cd3868b 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
-@@ -1,8 +1,16 @@
+@@ -1,10 +1,18 @@
  [
  {"key":"0850beec72d927a2","at":"+218","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
  {"key":"191ff0c21561ad0e","at":"+16","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 +{"key":"40833becca356fb5","at":"+67","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
 +{"key":"4300a19bed508b75","at":"+218","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
-+{"key":"4f29bc4cd1a56ab3","at":"+15","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"56d20d0804d3793e","at":"+145","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
 +{"key":"6bd3948424d15718","at":"+65","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
 +{"key":"6bd3948424d15718#2","at":"+70","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
-+{"key":"75c9f2828d7fa79e","at":"+47,9","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"853d16b856dc507e","at":"+88","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
-+{"key":"9b517bef10ad98c5","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"85c258c90b0bfc65","at":"+15","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
 +{"key":"ba73fae8d0324529","at":"+58,5","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"c73c7caac06abed4","at":"+14","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
  {"key":"c8c772f9d0d39894","at":"+107","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
  {"key":"e05f5a0979d12647","at":"+173","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
++{"key":"ef19668237140dbc","at":"+47,9","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"f0e042d7a8705698","at":"+23","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
+ {"key":"f2a500ef9fd0e20e","at":"+286","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
+ ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json
 index 823275219..c6b5b236d 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/controls/classSettingsControls.js.json
@@ -160,12 +162,12 @@ index 3489c934e..1791aed20 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/unreadSetting.js.json b/docs/plans/switch-ledger/src/app/teacher/unreadSetting.js.json
 new file mode 100644
-index 000000000..6a3558269
+index 000000000..5714ee2ea
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/teacher/unreadSetting.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"36716d15cf29f2e5","at":"+1,16 (added)","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"}
++{"key":"6bb29c1163014ff4","at":"+1,19 (added)","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/SettingUnread.jsx.json b/docs/plans/switch-ledger/src/components/teacher/SettingUnread.jsx.json
 new file mode 100644
@@ -364,14 +366,14 @@ index 0ec4d8530..815b1c725 100644
            )}
  
 diff --git a/src/app/teacher/controls/assignmentLibraryControls.js b/src/app/teacher/controls/assignmentLibraryControls.js
-index 3b28ab04f..c217086c4 100644
+index 3b28ab04f..836c71891 100644
 --- a/src/app/teacher/controls/assignmentLibraryControls.js
 +++ b/src/app/teacher/controls/assignmentLibraryControls.js
 @@ -12,6 +12,7 @@ import { GRADING_PERIOD_SETTINGS_DOC, gradingPeriodAssignmentPatch, normalizeGra
  import { defaultAssignmentDateInputs } from '../../../platform/assignments/assignmentDateDefaults.js';
  import { writeSharedSetting } from '../../../platform/district/districtSettings.js';
  import { refusedInWords } from '../refusedInWords.js';
-+import { UNREAD_SETTING, refusedAsUnread } from '../unreadSetting.js';
++import { NOT_READ, refusedAsUnread } from '../unreadSetting.js';
  
  export function createAssignmentLibraryControls(
    confirmAction, toastError, toastSuccess, allClasses, assignments, setEditingAssignmentId, setEditingAssignmentDates,
@@ -379,7 +381,7 @@ index 3b28ab04f..c217086c4 100644
    setGradingPeriodBusy, selectedAssignmentIds, setSelectedAssignmentIds, setBulkBusy, fetchAssignments,
  ) {
    const saveAssignmentFolderPaths = async (paths) => {
-+    if (refusedAsUnread('folders', toastError)) throw new Error(UNREAD_SETTING);
++    if (refusedAsUnread('folders', toastError)) throw NOT_READ;
      const normalized = normalizeFolderPaths(paths);
      await writeSharedSetting(db, 'assignmentFolders', { paths: normalized });
      setAssignmentFolderPaths(normalized);
@@ -396,7 +398,7 @@ index 3b28ab04f..c217086c4 100644
 +    } catch (error) {
 +      console.error(error);
 +      // Said already, with its reason.
-+      if (error?.message !== UNREAD_SETTING) toastError(title, refusedInWords(error));
++      if (error !== NOT_READ) toastError(title, refusedInWords(error));
 +    }
    };
  
@@ -495,10 +497,10 @@ index bc9e3e48c..4313a601d 100644
      try {
 diff --git a/src/app/teacher/unreadSetting.js b/src/app/teacher/unreadSetting.js
 new file mode 100644
-index 000000000..6cfd5b6b2
+index 000000000..16877402b
 --- /dev/null
 +++ b/src/app/teacher/unreadSetting.js
-@@ -0,0 +1,16 @@
+@@ -0,0 +1,19 @@
 +/*
 + * THE SETTINGS GUARD: a setting that was not read is shown as not read and is
 + * never saved over. A save of one is refused, and it is asked for again.
@@ -506,6 +508,9 @@ index 000000000..6cfd5b6b2
 +import { failedRead } from '../../platform/teacher/failedReads.js';
 +
 +export const UNREAD_SETTING = 'The saved settings could not be read, so nothing was changed. They are being read again: check them, then save.';
++
++/** Thrown where a save is made of steps, once the reason has been said: known by itself, not by its words. */
++export const NOT_READ = new Error(UNREAD_SETTING);
 +
 +/** True, with the reason said and the setting asked for again, when `name` was not read. */
 +export const refusedAsUnread = (name, toastError) => {
