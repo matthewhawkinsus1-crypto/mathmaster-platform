@@ -1,6 +1,6 @@
 # Lane: blank submit
 
-**The owner said yes to the two empty-answer patches a student sees (Q522).** They are in the second pull request below.
+**The owner said yes to the two empty-answer patches a student sees (Q522).** They are the first two patches of the series below.
 
 **LATE-ANSWER-MOVES and HOME-SAYS-LATE-ANSWERS-WAIT are pull request #991.** The owner said yes to its merge (Q479, Q484).
 
