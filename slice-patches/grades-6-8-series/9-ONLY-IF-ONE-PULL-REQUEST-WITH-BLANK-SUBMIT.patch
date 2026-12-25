@@ -1,0 +1,25 @@
+From 45f697e65dca55ee92bc635682edaca96c4d464b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 19:28:28 +0000
+Subject: [PATCH] Switch ledger: one record where the blank-submit and
+ place-a-point imports meet
+
+Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
+---
+ .../shared/serverGrading/tools/intervalNumberLine.mjs.json     | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/intervalNumberLine.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/intervalNumberLine.mjs.json
+index 511530947..8afb9af3e 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/intervalNumberLine.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/intervalNumberLine.mjs.json
+@@ -1,5 +1,4 @@
+ [
+ {"key":"3df15610dabbfb0d","at":"+91,11","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+-{"key":"48064596d2427a3b","at":"+26","box":"c","what":"BLANK-SUBMIT: the code that binds a tool's graders moves to its own file, which loads with a question and not with Home"},
+-{"key":"ea78f8254d3c4797","at":"+27,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
++{"key":"ed1c8a07baceec51","at":"+26,3","box":"b","what":"Two changes side by side. The place-a-point imports are behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false. The other line is BLANK-SUBMIT: the code that binds a tool's graders moves to its own file, with no change in behaviour."}
+ ]
+-- 
+2.43.0
+

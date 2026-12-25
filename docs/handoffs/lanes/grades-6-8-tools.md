@@ -6,7 +6,7 @@ The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; de
 
 ## Where each piece stands
 
-**Now one series with row 641:** `slice-patches/grades-6-8-series/README.md`, on the approved set (#1013) and the blank-submit series. That page holds the patches to land. The paragraph below is the cut before it.
+**Now one series with row 641:** `slice-patches/grades-6-8-series/README.md`, on the approved set (#1013) and the blank-submit series. That page holds the patches to land. **READY:** every check there passes, the audits take it, the owner said yes to the merge (Q548, Q549), and it is in the integrator's second joined set. The paragraph below is the cut before it.
 
 **Recut on 25 December** on `main` `6542e0864`: patches 1, 2, 3, 5, 6, 7 and 8, in that order. **READY ON MAIN `6542e0864`: audits eight and ten both take all seven.** End tree `6d63752b1b67`. First load, against `main`: 0 bytes for sign-in, student Home and teacher Home. Patch 1 needs only the owner's yes (Q29). The rest stay off or inactive. Patch 8 also needs a person's check of its facts before any question is switched on.
 
@@ -24,8 +24,7 @@ The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; de
 
 ## Polish row 641: the live room on a phone (built 25 December, with audit eleven)
 
-- **READY ON MAIN `6542e0864`, owner-gated on one point.** Audit eleven: TAKE.
-- **Question for the owner:** may the live room's page grow by 593 bytes for teachers and 10 for students, for the one-line view he approved in Q504? Recommendation: yes; it is well inside the budget.
+- **READY, in the series.** Audit eleven: TAKE. The owner said yes to its bytes and its merge (Q548).
 - **Claim:** row 641, `src/components/teacher/LiveClassMonitor.jsx`, `src/platform/teacher/onlyNotStarted.js`. Checked first: the open pull requests, the polish walk page and the priority list. Nobody else holds it.
 - **Owner's yes:** Q504. On a phone, a student whose only flag is "Not started" is one line, and a press opens the card.
 - **Measured:** the new view's Live room goes from 16.6 phone screens to 7.6.
