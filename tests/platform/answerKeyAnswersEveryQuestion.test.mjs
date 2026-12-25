@@ -10,7 +10,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { answerKeyLines } from '../../src/platform/resources/assignmentAnswerKeyLines.js';
-import { buildAssignmentWorksheetModel, PRINT_OUTPUT_MODES } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
+import { assignmentWorksheetModel, PRINT_OUTPUT_MODES } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
 import { buildTeacherAssignmentWorksheetModel } from '../../src/platform/resources/teacherAssignmentWorksheetExport.js';
 import { gradeQuestionResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
 import { gradeComposedWorkflowWork } from '../../functions/shared/serverGrading/questionGraders/composedWorkflow.mjs';
@@ -109,7 +109,7 @@ test('a solved equation or inequality is true exactly where the key says, by the
 
 test('the answers never reach a student sheet, and the student export never loads the key', () => {
   const entries = [{ question: ofKind('stepAlgebra')[0].question, sectionRole: 'practice', sectionLabel: 'Practice' }];
-  const sheet = (outputMode) => buildAssignmentWorksheetModel({ entries, outputMode, answerLinesFor: () => ['THE ANSWER'] });
+  const sheet = (outputMode) => assignmentWorksheetModel({ entries, outputMode, answerLinesFor: () => ['THE ANSWER'] });
   assert.doesNotMatch(JSON.stringify(sheet(PRINT_OUTPUT_MODES.STUDENT)), /THE ANSWER|answerLines/);
   assert.match(JSON.stringify(sheet(PRINT_OUTPUT_MODES.ANSWER_KEY)), /THE ANSWER/);
   ['src/platform/resources/assignmentWorksheetPdfModel.js', 'src/platform/resources/assignmentWorksheetPdf.js', 'src/platform/resources/pdfLoaders.js', 'src/app/student/studentWorksheetExport.js']

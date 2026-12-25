@@ -22,3 +22,10 @@ No server function is touched. Nothing loads these files until someone asks for 
 - `worksheetPageFlow.js` (new): lays the cards onto pages. A card taller than a page goes on over the next, block by block; a question that cannot be drawn or fitted leaves a notice. Held by `tests/platform/worksheetPageFlow.test.mjs`.
 - `assignmentWorksheetPdf.js`: hands its cards to that flow, where it used to stop the whole export.
 - `assignmentWorksheetVisuals.js`: says a set of graphs may be parted between graphs.
+
+**Patch 4, the parts of a question** (on top of patch 3). Every hunk is box (d) and **waits for the owner's yes**.
+
+- `assignmentWorksheetParts.js` (new): each part's label and choices, with the screen's own functions for the order of the choices and the wording of a part that builds on an earlier one.
+- `assignmentWorksheetPdfModel.js`: `buildAssignmentWorksheetModel` is the exports' way in and loads those parts with the sheet, so no file of the first load changes; `assignmentWorksheetModel` is the builder without them.
+- `teacherAssignmentWorksheetExport.js`: goes through the same way in.
+- `assignmentWorksheetPdf.js`: draws them, each a block of its own, so a long question parts between them.

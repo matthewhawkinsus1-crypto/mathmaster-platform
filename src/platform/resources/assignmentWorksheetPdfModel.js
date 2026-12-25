@@ -454,6 +454,7 @@ export const printableQuestionFromResolved = (question = {}, {
   includeAnswers = false,
   includeSolutions = false,
   answerLinesFor = answerLinesFromResolvedQuestion,
+  partsOf = () => ({}),
 } = {}) => ({
   sourceIndex,
   number,
@@ -466,12 +467,14 @@ export const printableQuestionFromResolved = (question = {}, {
   givens: structuredGivenLinesFromResolvedQuestion(question),
   choices: visibleChoices(question),
   visuals: printableVisualsFromResolvedQuestion(question, { includeAnswers }),
+  ...partsOf(question),
   workspace: clean(question.printWorkspace ?? question.workspaceHint ?? ''),
   ...(includeAnswers ? { answerLines: answerLinesFor(question) } : {}),
   ...(includeSolutions ? { solutionLines: solutionLinesFromResolvedQuestion(question) } : {}),
 });
 
-export const buildAssignmentWorksheetModel = ({
+/** The sheet's model. `partsOf` states a question's parts (assignmentWorksheetParts.js). */
+export const assignmentWorksheetModel = ({
   assignment = {},
   student = {},
   entries = [],
@@ -479,6 +482,7 @@ export const buildAssignmentWorksheetModel = ({
   // The teacher's export hands in assignmentAnswerKeyLines.js. It is not
   // imported here, because the student's own worksheet export loads this file.
   answerLinesFor,
+  partsOf,
 } = {}) => {
   const mode = Object.values(PRINT_OUTPUT_MODES).includes(outputMode) ? outputMode : PRINT_OUTPUT_MODES.STUDENT;
   const includeAnswers = mode !== PRINT_OUTPUT_MODES.STUDENT;
@@ -504,6 +508,7 @@ export const buildAssignmentWorksheetModel = ({
       includeAnswers,
       includeSolutions,
       answerLinesFor,
+      partsOf,
     }));
   });
 
@@ -519,6 +524,12 @@ export const buildAssignmentWorksheetModel = ({
     includeSolutions,
     sections,
   };
+};
+
+/** The same, for the exports (pdfLoaders.js): the code of the parts loads with the sheet, not with the page. */
+export const buildAssignmentWorksheetModel = async (options = {}) => {
+  const { printedParts } = await import('./assignmentWorksheetParts.js');
+  return assignmentWorksheetModel({ ...options, partsOf: printedParts });
 };
 
 const filePart = (value, fallback) => {

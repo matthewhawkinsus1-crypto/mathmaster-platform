@@ -1,8 +1,9 @@
 import html2canvas from 'html2canvas';
-import { convertLatexToMarkup } from 'mathlive';
+import { convertAsciiMathToLatex, convertLatexToMarkup } from 'mathlive';
 import 'mathlive/static.css';
-import { isMathSegment, splitMathSegments, splitProseFractionRuns, unwrapMathSegment } from '../../components/common/mathSegments.js';
-import { braceScriptGroups, latexFunctionNames } from '../../mathDisplayFormat.js';
+import { isMathSegment, splitMathSegments, normalizePlainMathTypography, splitProseFractionRuns, unwrapMathSegment } from '../../components/common/mathSegments.js';
+import { braceScriptGroups, latexEllipsis, latexFunctionNames, resolveMathDisplayFormat, unicodeSubscriptsToMathMarkup, unicodeSuperscriptsToMathMarkup } from '../../mathDisplayFormat.js';
+import { stackDivisions } from '../../../functions/shared/stackDivisions.mjs';
 import { PRINT_OUTPUT_MODES, worksheetFileName } from './assignmentWorksheetPdfModel.js';
 import { renderWorksheetVisual } from './assignmentWorksheetVisuals.js';
 import { flowQuestionsOntoPages } from './worksheetPageFlow.js';
@@ -57,6 +58,50 @@ const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
   });
   parent.appendChild(line);
   return line;
+};
+
+// A label or a choice the screen draws whole as mathematics ("x^2 + 3x",
+// "1/9^3"): made LaTeX by the steps MathDisplay takes, then set as any $…$ is.
+const appendPrinted = (parent, { text, format } = {}, style) => {
+  const words = normalizePlainMathTypography(text);
+  if (!format) return appendRichText(parent, words, style);
+  const source = stackDivisions(words.replace(/^\$+|\$+$/g, ''), { unicodeMath: true });
+  const kind = resolveMathDisplayFormat(source, format);
+  const markup = latexEllipsis(unicodeSuperscriptsToMathMarkup(unicodeSubscriptsToMathMarkup(source, kind), kind), kind);
+  return appendRichText(parent, `$${kind === 'latex' ? markup : convertAsciiMathToLatex(markup)}$`, style);
+};
+
+const choiceList = (list) => {
+  const short = list.every((choice) => String(choice.text).length <= 34);
+  const choices = el('div', { display: 'grid', gap: '7px 16px', marginTop: '9px', gridTemplateColumns: short && list.length > 1 ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)' });
+  list.forEach((choice) => {
+    const row = el('div', { display: 'flex', gap: '8px', alignItems: 'flex-start', fontSize: '14px' });
+    row.appendChild(el('div', {
+      width: '22px', height: '22px', border: '1.5px solid #5f6368', borderRadius: '50%', display: 'flex', boxSizing: 'border-box',
+      alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: '800', flex: '0 0 auto',
+    }, choice.label));
+    const body = el('div', { flex: '1 1 auto', minWidth: '0' });
+    appendPrinted(body, choice, { size: 14, weight: 400 });
+    row.appendChild(body);
+    choices.appendChild(row);
+  });
+  return choices;
+};
+
+// One part: its letter (none where its author marked the parts), what it asks, and its choices or a line to write on.
+const partNode = (part) => {
+  const node = el('div', { marginTop: '11px', display: 'flex', gap: '8px', alignItems: 'baseline' });
+  if (part.mark) node.appendChild(el('div', { flex: '0 0 20px', fontSize: '14px', fontWeight: '800', lineHeight: '1.45', color: '#174ea6' }, part.mark));
+  const body = el('div', { flex: '1 1 auto', minWidth: '0' });
+  const ask = el('div', { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '4px 10px' });
+  const label = el('div', { flex: '0 1 auto', minWidth: '0' });
+  appendPrinted(label, part.label, { size: 14, weight: 600 });
+  ask.appendChild(label);
+  if (!part.choices?.length) ask.appendChild(el('div', { flex: '1 1 200px', height: '26px', borderBottom: '1.5px solid #5f6368' }));
+  body.appendChild(ask);
+  if (part.choices?.length) body.appendChild(choiceList(part.choices));
+  node.appendChild(body);
+  return node;
 };
 
 const graphWorkspace = () => {
@@ -162,6 +207,10 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
     if (node) card.appendChild(node);
   });
 
+  // Each part is a block of its own, so a long question parts between them.
+  const parts = outputMode === PRINT_OUTPUT_MODES.ANSWER_KEY ? [] : question.parts || [];
+  parts.forEach((part) => card.appendChild(partNode(part)));
+
   const answerLines = Array.isArray(question.answerLines) ? question.answerLines.filter(Boolean) : [];
   const solutionLines = Array.isArray(question.solutionLines) ? question.solutionLines.filter(Boolean) : [];
   if (answerLines.length) {
@@ -185,7 +234,9 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
     card.appendChild(solutionBox);
   }
 
-  if (question.outputMode !== PRINT_OUTPUT_MODES.ANSWER_KEY) {
+  if (parts.length) {
+    card.appendChild(linedWorkspace(72));
+  } else if (question.outputMode !== PRINT_OUTPUT_MODES.ANSWER_KEY) {
     const type = String(question.type || '').toLowerCase();
     const visualKinds = new Set(visuals.map((visual) => visual?.kind).filter(Boolean));
     const hasConstructionWorkspace = ['blankGraph', 'numberLine', 'mapping'].some((kind) => visualKinds.has(kind));
