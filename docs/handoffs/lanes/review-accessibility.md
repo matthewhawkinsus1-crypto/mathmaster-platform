@@ -2216,6 +2216,7 @@ Each has ledger 0 from main, the order test and every Discipline platform test. 
 - **Driven, rig `308fa23a5` with its repair for #1013, no alarm:** the ten buttons above that change or ask something save or ask once, held for 12 repeats and for 13, and end where one press ends. The journey `heldEnter`, 1366 and 390, light and dark: 4 of 4; without the guard 0 of 4.
 - **Three forms before this one are VOID.** `4a7b37ad0655` missed the "Are you sure?" box (audit three). The next, never pushed, sat in a file drawn only once Find is opened: **it stopped nothing, and the platform test passed all the same**; only the browser showed it. `3f89da27816e`, never pushed, worked, cost 93 bytes and broke two of main's checks, which were not edited.
 - **Checks:** 1,493 related platform tests, ledger, order test, lint. The CI jobs were starting when this was written.
+- **Audit three: TAKE, 19:50 UTC,** driven in both views with the guard on and off.
 
 # Part 43: SET A, faults (Q540), joined by this lane (25 December)
 
@@ -2223,7 +2224,7 @@ Delivered as 14 commits in `slice-patches/set-a/`, one file each; what it holds,
 
 ## This lane's seven, on the head of #1013 (`6a770f227557`), 25 December, 19:46 UTC
 
-`slice-patches/on-1013/`, one stack in number order; it replaces 01 to 07 in `on-main-bbd2fce5/`. Only ledger records moved: code and tests are the same by patch-id. End tree `f3f5c8f647ab`; ledger 0 after each; 424 related platform tests, order test, lint. All seven and ONE-HOLD-IS-ONE-PRESS-TEACHER apply together on Set A (`0b76e3b1b1d0`). DISCIPLINE 2 and 3 (`on-main-bbd2fce5/`) apply on Set A as they are. No browser job on this base yet.
+`slice-patches/on-1013/`, one stack in number order; it replaces 01 to 07 in `on-main-bbd2fce5/`. Only ledger records moved: code and tests are the same by patch-id. End tree `f3f5c8f647ab`; ledger 0 after each; 424 related platform tests, order test, lint. All seven and ONE-HOLD-IS-ONE-PRESS-TEACHER apply together on Set A (`0b76e3b1b1d0`). DISCIPLINE 2 and 3 (`on-main-bbd2fce5/`) apply on Set A as they are. **Audit three: CONFIRMED, 19:50 UTC. 01 to 04 land together:** 04 rewrites a ledger line of 01's, so 04 alone against its own parent shows 1. No browser job on this base yet.
 
 | File | sha256 |
 |---|---|
