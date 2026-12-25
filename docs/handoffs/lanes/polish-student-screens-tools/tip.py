@@ -65,7 +65,7 @@ for n in sys.argv[2:]:
         subj=re.search(r'^Subject: (?:\[PATCH[^\]]*\] )?((?:.|\n )*)',open(p).read(),re.M).group(1).split('\n\n')[0].replace('\n','')
         g('commit','-q','-m',f"{subj}\n\nCut again on main {M[:12]}; its ledger records joined with main's.\n\nClaude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv")
         if True:
-            _,x=ledger(M,n);G=re.findall(r'^GONE: (\S+) (\S+) \[(\w+)\]',x,re.M);N=re.findall(r'^NO BOX: (\S+) (\S+) \[(\w+)\]',x,re.M)
+            _,x=ledger(M,n);G=re.findall(r'^GONE: (\S+) (.+?) \[(\w+)\]',x,re.M);N=re.findall(r'^NO BOX: (\S+) (.+?) \[(\w+)\]',x,re.M)
             if G or N:
                 for fl in {q[0] for q in G+N}:
                     lf=T+'/'+L+fl[4:]+'.json';cur=json.load(open(lf));gk={q[2] for q in G if q[0]==fl};old=[q for q in cur if q['key'] in gk];whats={(q['box'],q['what']) for q in old}

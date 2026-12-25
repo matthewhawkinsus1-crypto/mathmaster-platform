@@ -793,7 +793,7 @@ Folder `slice-patches/student-screens/rehearsed/`. Each is cut again on main's t
 
 ### Set three, claimed 17:43 UTC, 25 December: on main `ec2d0ec5700a`. 01 AND 02 READY (18:29 UTC); 03 waits for the owner
 
-The audit: TAKE on 01 and 02; TAKE on 03 once the owner says yes. `polish-screens` on `3d1769bced0a` (01 and 02): 1 asked, 1 ran, 1 passed, 54 commands. On main `6542e0864871` (#1007) all three apply with the same sha256 (trees `accf038aafad`, `90cd77fec2af`, `2217088669fe`, ledger 0), and so do the eight READY patches (end tree `30cb710b501f`); no browser job was run again there.
+The audit: TAKE on 01 and 02; TAKE on 03 once the owner says yes. `polish-screens` on `3d1769bced0a` (01 and 02): 1 asked, 1 ran, 1 passed, 54 commands. On main `6542e086487e` (#1007) all three apply with the same sha256 (trees `accf038aafad`, `90cd77fec2af`, `2217088669fe`, ledger 0), and so do the eight READY patches (end tree `30cb710b501f`); no browser job was run again there.
 
 Folder `slice-patches/student-screens/set-three-ec2d0ec5/`, applied in number order.
 
@@ -808,6 +808,32 @@ Folder `slice-patches/student-screens/set-three-ec2d0ec5/`, applied in number or
 - `feedbackTeaches.mjs`: exit 0 with the patches; with main's product lines red at the four new checks (laptop and phone, a miss and a right answer) and nowhere else.
 - **Tests edited (01):** four expected sentences, "practise other skills" to "practice other skills": `sectionRecoveryDoor.test.mjs` line 183; `studentRecoveryDiscovery.test.mjs` lines 267, 484, 495.
 - **Left, with the reason:** rows 256 (exit ticket part) and 531 share files with #1005; row 325 is in code every page loads first.
+
+### On #1013's head, `3ddc815015ae` (25 December, 18:50 UTC): all that was left of this lane is cut. NOT READY YET
+
+Base by the lanes lead's note of 18:40 UTC: pull request #1013, commit `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, tree `5093e2820604`. It holds #1003 and #1005. **Order: the eight READY (`ready-ec2d0ec5/`), 01 and 02 of `set-three-ec2d0ec5/` (all ten with the same sha256; trees `8a5539e23fd2`, `e5b00751a1b6`), then `on-1013/approved/`, then `on-1013/waits-for-the-owner/`.** Ledger from the base over the ten and the ten approved, in one step: 0; over all twenty-four: 0; order test 14 of 14 after each.
+
+| File | sha256 | Tree after it | The owner |
+| --- | --- | --- | --- |
+| 01-FOCUS-ON-ONE-BOX | `d11c0a62840b07f4a453cd874da6069dc6008d7b5ce72c4d0925894f07691fc6` | `5a86cf1de796` | group 14, S5 |
+| 02-ROW-180-WAITING-BUTTONS | `e0b99c894ab872add592b83b45ef5d540fe7a18ec9d13439b7222c9ee3953e32` | `2c1749503e2a` | group 14, S1 |
+| 03-PHONE-TASK-FRACTION | `43249d140afb2d30b00b8288d809162c8e82e14015b278e01b0ae60e870a84e2` | `412b4b30dd04` | group 14, S7 |
+| 04-ROW-109-LIVE-NOT-CORRECT | `83ce39787d514496d63b29448239f4897fd0f9cb83d1dfb6cb69a470428671b9` | `ebb3713ef1d2` | group 14, S2 |
+| 05-ROW-368-PATH-SAYS-NOT-CORRECT | `4cb1b6e0fec8e8a4c2ef1b4f521e9b1390c8d51beed3b68c14ecd2040f68fbd2` | `c94f3b007a4b` | Q347 |
+| 06-ROW-23-ONE-CONTINUE | `62f63f0b4d80c418068a95637a448e09a94fb9b608189c6773c156f43f33314d` | `1566bdb24a28` | Q347, Q356 item 3 |
+| 07-PATH-MENU-AT-THE-LEFT | `82a77afdff0e793caae3d42fe5a29430d760bff706935f18ad2911c7fa015aa1` | `2436740e301a` | Q347 |
+| 08-ROW-416-PATH-TABS-ONE-ROW | `1bcb14168a33dacc2b24c161f09a0aaef032755675cc32d1a6ab66ff3ce154f8` | `30d03eafd05d` | group 4, O59 |
+| 09-HISTORY-NO-ANSWERS-YET | `4850dd54b8a3dea85547b0154b9241d9ee46cf943919905168bcab84dee13406` | `d30569b2c024` | group 14, S9 |
+| 10-ROW-212-PRACTICE-SPELLING | `f3a492d3d4af4642e082aa6577180db1dc0e6d57954514d6ef3021d100709862` | `b87ba8ea9715` | group 14, S6 |
+| 11-WORDS-START-AT-THE-LEFT | `4d723cd3c82748f06bf84d5081cf78b6988d3c45cdd4ee66f503d66e704c8c69` | `22b9150d3a13` | group 14, S8, but for 18px of space |
+| 12-ROW-210-ROUND-NOT-DRAWN | `c687f43bd5c39967aacb82b7ade691bc8699bb48b3e915beaa008f2a65429eab` | `891dafbc97f5` | group 14, S4, but for the red label |
+| 13-ROW-286-NO-GRAPH-PRAISED | `20400fba0d105b988325651f0e1214b10374053a077ef54436063ec70b98a09e` | `c2fc090f6367` | OWNER-GATED |
+| 14-ROW-261-PHONE-DIGIT-PAD | `fc69cdbfaf5ec0667e2810860548a3b5591ba5f4682426af44623229ccf959ed` | `7dbaf65239a8` | OWNER-GATED |
+
+- **Joined by hand:** 04 (the words are also what a screen reader is told now), 05 (its browser check only), 06 (one line of the Enter list, one test line), 10 (#1003's own sentences spelled the American way too). In 08 two ledger records became one. The rest: ledger records only.
+- **11, 12:** the owner said yes to S8 and S4; the lanes lead asks him about the one thing each does beyond its line. **13:** asked at 17:56 UTC.
+- **14, new, row 261:** on a phone held upright the keypad's digits run "7 8 9 4 5 6" on one row and "1 2 3 0" on the next. They become a number pad, three to a row, the other keys beside and under it. No key, name, size or order of keys changes. Question: "On a phone, may the number keys under an answer box stand as on a calculator: 7 8 9, 4 5 6, 1 2 3, 0? Yes or no." Pictures follow with its browser check.
+- Running: the platform tests that name a changed file; `polish-screens` and the jobs that open the changed screens on `b87ba8ea9715`.
 
 ## Polish notes
 
