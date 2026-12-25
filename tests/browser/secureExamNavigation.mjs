@@ -894,6 +894,18 @@ const toolGoneJourney = async (context, device) => {
     seen = await graph();
     check(seen.timer && seen.height > 0 && seen.lines === 1 && seen.typed === 'y=x', flatLabel('turned upright, the line is drawn'), JSON.stringify(seen));
     check(seen.off < 1 && Math.abs(seen.steep - 1) < 0.05, flatLabel('turned upright, the graph is drawn for its own size, y=x as steep as it is'), JSON.stringify(seen));
+    // Upright on a small phone the keys and the graph left the list no room: the line being typed was out of sight.
+    for (const [width, height] of [[360, 740], [375, 667], [360, 640]]) {
+      await flat.page.setViewportSize({ width, height });
+      await flat.page.waitForTimeout(700);
+      const line = await flat.page.evaluate(() => {
+        const row = document.querySelector('.gc-row');
+        const { left, top, bottom, width: wide } = row.getBoundingClientRect();
+        const spots = Array.from({ length: 9 }, (_, at) => top + 2 + (at * (bottom - top - 4)) / 8);
+        return { seen: spots.filter((y) => row.contains(document.elementFromPoint(left + wide / 2, y))).length, of: spots.length, keys: Boolean(document.querySelector('.gc-keys')), graph: document.querySelector('.gc-graph').clientHeight };
+      });
+      check(line.keys && line.seen === line.of && line.graph > 0, `${device.id} toolGone ${width} x ${height} the line being typed is in sight above the keys, and some of the graph`, JSON.stringify(line));
+    }
     check(!flat.errors.length, flatLabel('no console errors'), flat.errors.slice(0, 3).join(' | '));
     await flat.page.close();
   }
