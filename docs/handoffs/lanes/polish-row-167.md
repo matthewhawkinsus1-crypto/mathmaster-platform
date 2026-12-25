@@ -2,6 +2,21 @@
 
 **The owner said yes to four rows here on 24 December, 00:37 UTC (Q347):** 167, 446 for the Bell Schedule, 475, and 476 as option A. I read it in `docs/commercial/owner-decisions.md` at `24cc8422e` and on the page answered, `docs/commercial/owner-polish-eight-groups.md` at `dd806fbbd`, with the long list it links to. **It is a yes to merge once checks are clean. It is not a release.** The integrator merges.
 
+## The third joined set, `1d0c8fcc1c88` (tree `8ef06aa10ad9`, pull request #1015), told 22:38 UTC on 25 December
+
+**A and L are cut again, for the ledger record of `QuestionEngine.jsx` only; the other four apply unchanged.** Ledger 0 at each step and over the six. Own tests, `touchSurvivesScreenshots`, `pass3BrowserDriversInCi` and `switchLedger`: 205 of 205.
+
+| # | Patch in `slice-patches/` | sha256 | Tree after it |
+| --- | --- | --- | --- |
+| 1 | A, `VERDICT-READABLE-IN-DARK-ON-1d0c8fcc1`, **cut again** | `fd29aef5e669bffe59e57421a1bfc6c955e15b7587a092da68d3b49f61a32d65` | `c57458d78b81` |
+| 2 | B, `VERDICT-IN-SIGHT-ON-A-PHONE` | `185975bf8859f507db1720bf8a6db9e20f1dc683e265a6485d605c1d0bdf2655` | `17a74ead06eb` |
+| 3 | `BELL-SCHEDULE-PHONE-ON-bbd2fce5a` | `bf81076676f3199b35bd2fb7bd7244af9884724587e2db15e6346cefb4974761` | `4dec13feaa85` |
+| 4 | L, `VERDICT-IN-THE-LAST-TRY-LINE-ON-1d0c8fcc1-AFTER-A`, **cut again** | `fbef39a8718f5a540312f41e9d2982626bbef9041ac410405f1fad043b15175f` | `edb809abc976` |
+| 5 | Bar, `BAR-CLEAR-OF-THE-LAST-TRY-LINE-AFTER-B` | `039301c24a2dea9e5f5e3a0bb9b8cfd328d9935a4cd2f2aea30f4b87fe7a3686` | `afcec8ee50b1086951cb1d357f35495ffe7b355f` |
+| 6 | `NEW-VIEW-SAYS-WHERE-ON-A-QUESTION-2` | `dc63cf64e4c1620a5949deabe45821cccb1c21caf8a56e8d9aa00319efd646b7` | **`36fb8d6b8ba95b15c48e493ab223d821103de9a1`** |
+
+The browser runs below stay on their own trees, by the lead's note. The only change to `QuestionEngine.jsx` since then: its question dialogs check that the student is still on that question.
+
 ## Where the six stand on the second joined set's newest head, `28507a816231` (tree `5510b7af0109`), 25 December, 21:50 UTC
 
 **All six apply unchanged,** the same files as in the table below; ledger 0 at each step. Trees in order: `1dc65cf9ca04`, `7ae121299537`, `4b6a0e9f596a`, `653776681e7a`, `8a72a07457f15b791d0757337bb3c594f788a639` (the five), **`b8bbcc271c84dc93bcaca4f1e42315bc81942b26` (the six).**
@@ -14,7 +29,7 @@
 | The platform tests those commits changed, and my own, `touchSurvivesScreenshots` among them | `b8bbcc271c84` | 180 of 180 |
 | Ten browser jobs, `polish-screens` among them | `e0787f437bfe`, on `3ddc815015ae` | 10 of 10 pass, no alarm |
 
-**Running on `b8bbcc271c84` since 21:50 UTC:** my own checks in both student views, then six browser jobs: `polish-screens`, `submit-and-finish`, `student`, `student-runtime-2`, `pass3-student-screens-2`, `keyboard-and-names`. The Submit rule on the question screen is new on this base. The full suite is not repeated.
+**My own checks on `b8bbcc271c84`, rig proved, no alarm:** `closedVerdictChip` 142 of 142; `bellSchedulePhone` passes in all 7 settings; `newStudentViewBarText` 54 of 54; `closedVerdictInSight` 148 of 148 in today's student view and 148 of 148 in the new one. **Then, still running at 22:40 UTC,** six browser jobs: `polish-screens`, `submit-and-finish`, `student`, `student-runtime-2`, `pass3-student-screens-2`, `keyboard-and-names`. The Submit rule on the question screen is new on this base. The full suite is not repeated.
 
 ## The base before it: the integrator's second joined set, `92c7fee40ce2` (tree `4332f4695177`), told 20:00 UTC on 25 December
 
