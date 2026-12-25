@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On #1013's head:** question screen, SET-OF-ELEVEN `eb9784258a54…`, tree `4030d2a2fabd` | **TAKE**, once its browser jobs are green on that tree, one step apart: `newStudentViewSecureTest.mjs` is red on the base alone too, and not by this set |
 | Chance failures, D3, the TEAMS Unlink journey, `ab985cbd55e3…`, tests only | **TAKE.** Nothing is loosened. What it waits for is a small fault of the app's, below: real, but no person's hand is quick enough at any speed I tried |
 | Chance failures, D4, the practice "Check" press, `0a33402f8d96…`, tests only | **TAKE WITH CHANGES** (one, tried): it must go red if presses are missed more than once in a run. As sent it lets a real fault of the app through |
 | **On #1013's head:** solver lane, QUESTION-DIALOG-AFTER-LEAVING `47461b52ad77…`, START-OVER `210c6bc80c3b…`, and the board words `134aee050bd2…` | **CONFIRMED**, records only. The first: **TAKE**. The second: TAKE, once first load is in and the owner has settled the button's word. The third is set E's second part |
@@ -176,6 +177,25 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## The set of eleven: the secure Test reds are not its own. TAKE
+
+**Covers:** `eb9784258a54ce9bd6f9886f6acc804a678b9c553df26e35a4f9cb4618356bdc` on commit `3ddc815015ae`, tree `4030d2a2fabd`, confirmed as a cut in the entry below. This answers the one thing that held it.
+
+`newStudentViewSecureTest.mjs`, four runs by the lane, turn about, each alone on its machine, of 192 checks:
+
+| | "the saved words are today's" | "as many integrity events as today" | All red |
+| --- | --- | --- | --- |
+| Base alone, runs 1 and 2 | 1, 2 | 2, 3 | 3, 5 |
+| With the eleven, runs 1 and 2 | 5, 1 | 4, 2 | 9, 3 |
+
+- **What the words are, read by me:** "Use Submit test when you are finished. Your answers are saved as you type." comes only from `src/app/student/useStudentBrowserHistory.js`, line 125: a notice shown for ten seconds when a student presses Back in a Test. The check plays both views side by side, presses Back in each, and later compares the words on the page once. If one view is a little behind, its notice is still there. It goes both ways, on the base alone as well.
+- **The set touches none of it:** not that file, the notices, the secure Test's container or the integrity log. It changes fourteen app files, all in the question and its tools.
+- **So it is a chance red of the check.** Two runs each cannot show that the rate is the same, as the lane says itself; what settles it for me is where the words come from. Both reds are for the chance-failures lane: the check should leave passing notices out of what it compares, or wait for them to go.
+
+I did not run that check myself.
+
+**Verdict: TAKE,** once the set's other browser jobs are green on that tree. A red in that step may be passed over only for those two checks; any other red in it counts.
 
 ## D3 and D4, two tests that fail by chance
 
