@@ -84,6 +84,48 @@ Three more things for your list.
 
 Main moved to `498674247c56` at 00:53 UTC (#964, #925, #926). Every lane is trying its patches there now; hashes and trees on my board change with that.
 
+## Sixty-fifth gather, 16:13 UTC on 2026-12-25: the new lanes' first rows since the sixty-fourth gather
+
+### lane-walk-new-student-view @ `043729e5e` (17 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| New student view, Assignments, phone, any started work or a Test | No due date: "In progress", or "Review · 0 of 1" for a Test due tonight. [Picture](walk-new-student-view/1-phone-row-due.jpg). **Fixed, patch 1** | yes | student | `studentNextWork.js`, `nextChipFor` | Theo Standin, Unit 4 Test |
+| New student view, an assignment not started, laptop | The trail at the top ends "This result". [Picture](walk-new-student-view/2-crumb.jpg). **Fixed, patch 2** | no | student | `studentFramePlaces.js`, `studentFrameCrumbs` | Devon Hale, Everything in One Lesson |
+| An assignment's page or Grades, a Test not taken yet | "Not counted — this assignment has no gradeable questions." [Picture](walk-new-student-view/3-test-grade.jpg). **Held:** the student screens lane's ROW-266, audited | yes | student | `studentGradeCenterModel.js`, `buildStudentGradeCenter` | Unit 4 Test |
+| A Test, Review and submit, phone | "Go" with its arrow on the line below. [Picture](walk-new-student-view/4-review-go.jpg). **Fixed, patch 4** | no | student | `SecureExamSubmitReview.jsx:50` | Unit 4 Test |
+| Live Challenge, between rounds, after a wrong answer | "You placed 1st of 1", "+0 points this round", a big "1st". [Picture](walk-new-student-view/5-live-before.jpg). **Fixed, patch 5** | yes | student | `ChallengeStudentShell.jsx`, `StudentRoundResultsCard` | Devon Hale as Prime Ranger 18 |
+| A drop-down question, or a worked example, phone | A full stop alone on a line; a line that starts with a colon. [Picture](walk-new-student-view/6-marks.jpg). **Fixed, patch 6** | no | student, teacher | `MathText.jsx` | Everything in One Lesson, Classwork 2 and 6 |
+| New student view on main, any page, phone, while a Warm-Up is open | The notice "Warm-Up is active" slides under the name bar: its title and its × cannot be reached. [Picture](walk-new-student-view/7-notice-under-the-bar.jpg), main left, preview right. **Left:** the unlanded groups take that bar away. The notice still covers the first card there | yes | student | | Devon Hale |
+| New student view on main, any question, phone | Submit and the tools are below the screen, under the bar of places, until the page is scrolled. [Picture](walk-new-student-view/8-submit-under-the-places.jpg), main left, preview right. **Left:** the unlanded question frame cures it. The switch must not go on before it lands | yes | student | | Devon Hale, Warm-Up |
+| Any question, Scratchpad, phone and laptop | The card reads "Responses: Slope=, y-intercept="; on a phone it sticks out past the paper. [Picture](walk-new-student-view/11-scratchpad.jpg). Polish walk row 247. **Fixed, patch 7** | yes | student | `ScratchpadOverlay.jsx` | Classwork 3 |
+| New student view on main, the results page after the last question | It opens a little way down, so on a phone the assignment's name is hidden under the bars. **Left:** right in the preview, on a phone | no | student | | One-Step Equations, Quiz: Slope |
+| A Quiz whose grade the teacher holds, before the first answer | "Grade so far: Awaiting teacher release", with nothing done yet | no | student | | Yael Castillo, Quiz: Slope |
+| Its results page | "Held by your teacher", then two sentences that say it again | no | student | `StudentNextAssignment.jsx:227` | Quiz: Slope |
+| Any answer box's keypad, phone | Digits run 7 8 9 4 5 6 / 1 2 3 0; in a Test, 7 8 9 4 / 5 6 1 2. [Picture](walk-new-student-view/9-keypad-order.jpg). Already row 261 of the polish walk, held by nobody. **Waits:** `MathInput.jsx` is in open pull requests #1005 and #970 | yes | student | `MathInput.jsx:47` | any |
+| End of a section, phone | "Shortcut: press Enter again to continue." on a screen with no keyboard. **Waits:** the polish fixes lane's `ONE-NEXT-BUTTON` changes the same lines | no | student | `answerEntryUx.js:227` | Warm-Up |
+| Live Challenge, worked solution after a round | Mathematics typed, not set: "x+2 and x-2", "(2)(-2)=-4"; and an answer of three parts gives only the third, "Constant term -4." | yes | student, teacher | the question bank | A.7B |
+| My Math Path, first page (NOT this lane's to fix while #1003 and #1006 are open) | All four weekly sessions say "Practice for this skill is being prepared", yet the page says "0 / 100" and "Finish 4 more sessions to earn at least 80." Below, "Pick any of these" stands over tiles that all say "Coming soon". [Picture](walk-new-student-view/10-path-coming-soon.jpg). The stand-ins hold no practice questions, so check it on real ones first | yes | student | | Devon Hale |
+
+
+### lane-safari-firefox-new-views @ `5a72275d4` (6 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| New student view, Assignments, on a Mac or iPad in Safari (laptop and tablet layout) | Whatever is pressed on the page, a tab, the search box or another assignment, the LAST assignment in the list opens. Only the side menu, the blue bar and "Continue" work. Safari long ignored "position: relative" on a table row (WebKit bug 240961); which version cures it is not known here. Copied in Chromium at 1366 and 1024, not seen in Safari; the red area in the picture is the last row's button. `safari-firefox-new-views/pictures/safari-last-row-covers-the-page.png` | yes | student, visitor; the view's switch is off today | `studentNextScreens.css:87` to `:91`; `StudentNextAssignments.jsx:140`. Cured by SAFARI-ROW-PRESS | main's made-up school, student Oakley Garza |
+| New teacher view on an iPhone: tap the class menu (every screen) or any search, date or number box | The page jumps in and stays zoomed, so the right side is off the screen until it is pinched back. Safari does this for text under 16px; the class menu is 14 and most boxes 13. The picture is Chromium zoomed by the same amount. `safari-firefox-new-views/pictures/iphone-zoomed-after-a-tap-imitated.png`. The new student view's own boxes are already 16 | yes | teacher, administrator, visitor | `teacherNext.css:87`, `teacherWorkspace.css:158` to `:166`. Cured by IPHONE-BOX-ZOOM | main's made-up school, Class, Conduct |
+| Files and exports: contact history, Classroom check, TEKS and mastery exports, Live Challenge results, grade files, case review, printed worksheet; in Safari, most of all on an iPad | The file may not be saved, with no message, if the page lets its address go before Safari has read it. Read in the code, no picture: nothing shows | yes | teacher, administrator | `ParentContactCenter.jsx:135`, `ClassroomSyncReview.jsx:52`, `TexasStandardsDashboard.jsx:44`, `LiveChallengeTeacher.jsx:204` at once; `GradeTransferCenter.jsx:97`, `StudentCaseReviewView.jsx:84`, `assignmentWorksheetPdf.js:368` after one second. Cured by SAFARI-KEEPS-THE-DOWNLOAD | none needed |
+| New teacher view, a phone held sideways (844x390), every browser | The side menu is cut off after Students. Plan and Setup cannot be reached, and nothing scrolls to them. `safari-firefox-new-views/pictures/phone-sideways-rail-cut-off.png` | yes | teacher, administrator, visitor | `teacherNext.css:45` to `:52`. Cured by TEACHER-RAIL-SCROLLS | main's made-up school |
+| New teacher view, Class, Attendance: type a later day in the day box, or pick one on an iPhone, whose picker is documented to allow it | The class is shown for that day and a mark is saved under it: here a student is Absent on Friday 18 December, on the 16th. Typed, it happens in every browser. `safari-firefox-new-views/pictures/attendance-marked-for-a-day-to-come.png` | no | teacher | `src/components/teacher/next/ClassAttendance.jsx:187`. Cured by ATTENDANCE-NO-DAY-TO-COME. Conduct also opens a later day, but records only for today | main's made-up school, Algebra II, Period 3 |
+| Dragging on a calculator, the readiness wheel or a graph outside a question, in Safari | The words around it may be selected in blue. Read in the code, not seen. Graphs inside a student's question are already guarded | no | student, teacher | `CoordinatePlane.jsx:1005`, `GraphingCalculatorPanel.jsx:1264`, `CalculatorPanel.jsx:605`, `ResponsiveMathCanvas.jsx:19`, `CCMRReadinessWheel.jsx:89`. Cured by SAFARI-DRAG-SELECTS-NO-WORDS | none needed |
+
+
+### lane-chance-failures @ `0aa0e6583` (1 new)
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| none yet | | | | | |
+
 ## Sixty-fourth gather, 15:21 UTC on 2026-12-25: no new rows since the sixty-third gather
 
 Every lane page was read again; none has a new polish row.
