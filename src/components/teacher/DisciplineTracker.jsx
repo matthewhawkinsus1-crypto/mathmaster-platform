@@ -394,7 +394,7 @@ export default function DisciplineTracker({
       <p className="tw-muted" style={{ margin: '4px 0 0', fontSize: 'calc(14 * var(--mm-px))' }}>
         {hasForm
           ? <>Tap a violation as it happens. MathMaster saves the time and sends each student&apos;s violations to the district&apos;s
-        Campus Violation Tracker form after the class period ends.</>
+        conduct form after the class period ends.</>
           : <>Tap a violation as it happens. MathMaster saves the time.</>}
       </p>
     </div>

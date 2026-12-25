@@ -101,7 +101,9 @@ const DEFAULT_HINT = {
 // arrow keys move AND choose, Home and End go to the ends, and the chosen card
 // carries a ✓ besides its colour. Each card used to be a tab stop with no arrow
 // keys. Choosing is never answering: no key here checks the answer.
-function ChoiceGroup({ field, choices, value, onChange, disabled }) {
+// A choice marked wrong carries a ✗: the ✓ of a chosen card stayed beside the
+// words "Not quite", and read as "right" (polish walk, row 498).
+function ChoiceGroup({ field, choices, value, onChange, disabled, wasRight = null }) {
   const legendId = useId();
   const optionProps = useChoiceGroup({
     ids: choices.map((choice) => String(choice.id)),
@@ -115,9 +117,10 @@ function ChoiceGroup({ field, choices, value, onChange, disabled }) {
       <legend id={legendId} style={{ ...LABEL, padding: 0 }}><MathText>{field.label || 'Choose one'}</MathText></legend>
       {/* Named by the legend, which is read as mathematics: the raw label of a
           question with a formula in it is `$…$`. */}
-      <div role="radiogroup" aria-labelledby={legendId} style={{ display: 'grid', gap: 9 }}>
+      <div role="radiogroup" aria-labelledby={legendId} aria-invalid={wasRight === false || undefined} style={{ display: 'grid', gap: 9 }}>
         {choices.map((choice, index) => {
           const selected = String(value ?? '') === String(choice.id);
+          const wrong = selected && wasRight === false;
           return (
             <button
               key={choice.id}
@@ -133,7 +136,7 @@ function ChoiceGroup({ field, choices, value, onChange, disabled }) {
                 minHeight: 52,
                 padding: '11px 14px',
                 textAlign: 'left',
-                border: `2px solid ${selected ? '#1a73e8' : 'var(--mm-border)'}`,
+                border: `2px solid ${wrong ? 'var(--mm-error-text)' : selected ? '#1a73e8' : 'var(--mm-border)'}`,
                 borderRadius: 11,
                 background: selected ? 'var(--mm-primary-soft)' : 'var(--mm-surface)',
                 color: 'var(--mm-text-strong)',
@@ -162,7 +165,9 @@ function ChoiceGroup({ field, choices, value, onChange, disabled }) {
               >
                 {String.fromCharCode(65 + index)}
               </span>
-              <ChoiceMark selected={selected} />
+              {wrong
+                ? <span aria-hidden="true" data-choice-mark="wrong" style={{ flex: '0 0 auto', marginRight: 6, fontWeight: 900, color: 'var(--mm-error-text)' }}>✗</span>
+                : <ChoiceMark selected={selected} />}
               <MathText style={{ flex: 1, minWidth: 0 }}>{choice.label}</MathText>
             </button>
           );
@@ -279,6 +284,8 @@ export const PathResponseFields = ({
   stepsClosed = false,
   stepsOptional = false,
   draftKey = null,
+  // The verdict on what stands in a field now: true, false, or null when it has not been checked.
+  wasRight = () => null,
   // Told whether every field's step lets its box open (true with no step).
   onStepsOpenChange = null,
 }) => {
@@ -315,6 +322,7 @@ export const PathResponseFields = ({
           value={values[field.id]}
           onChange={(next) => onChangeField(field.id, next)}
           disabled={disabled}
+          wasRight={wasRight(field.id)}
         />
       );
     }

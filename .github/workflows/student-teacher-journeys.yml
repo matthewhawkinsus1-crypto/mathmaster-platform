@@ -800,6 +800,292 @@ jobs:
           THROTTLE: "4,6"
         run: node tests/browser/teacherWorkflow/stepAlgebraOperandDraftJourneys.mjs
 
+  # Teacher and student screens the polish walk mended, on their own runner:
+  # with these in app-urls, its 25 minutes ran out with nineteen checks unrun.
+  polish-screens:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',polish-screens,') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with: { browser: "true" }
+      - name: Start the teacher harness
+        run: |
+          npx vite --config tests/browser/teacherWorkflow/vite.config.mjs >/tmp/teacher-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/teacher-harness.log; exit 1
+      - name: The Google Classroom page counts its steps in order
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/classroomStepsJourneys.mjs
+      - name: A content upgrade says it saved once
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/contentUpgradeSaidOnceJourneys.mjs
+      - name: A notice never covers a dialog's buttons
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/noticesAboveFooterJourneys.mjs
+      - name: Published comes first after Create & Assign
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/publishedComesFirstJourneys.mjs
+      - name: Too few questions reads as too few questions
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/matrixTooFewQuestionsJourneys.mjs
+      - name: Home before a teacher's first class
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/homeBeforeFirstClassJourneys.mjs
+      - name: The Math Tools list is never under the tool
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/mathToolsListStaysPutJourneys.mjs
+      - name: Demo school, a student's My Math Path
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs
+      - name: Upgrade to Content V2 names and shows its questions
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/upgradeNamesTheQuestionJourneys.mjs
+      - name: Classes & rosters names a tab that is there
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/accountsTabNamedJourneys.mjs
+      - name: Teacher review never covers Submit
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/teacherReviewClearsSubmitJourneys.mjs
+      - name: My Math Path claims no recent work a student has not done
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/reviewClaimsNoRecentWorkJourneys.mjs
+      - name: A skill the class has not reached is not called Review
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/notReachedIsNotReviewJourneys.mjs
+      - name: My Math Path, when the server refuses
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/noDatabaseTextJourneys.mjs
+      - name: A finished Recovery says its limit
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/recoverySaysTheCapJourneys.mjs
+      - name: A TEAMS tab is never a blank page
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/teamsTabWithoutClassesJourneys.mjs
+      - name: A closed lesson does not offer a Recovery
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/closedRecoveryNotReadyJourneys.mjs
+      - name: A class starts the week its teacher set
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/weeklyCountAsSetJourneys.mjs
+      - name: Worked and left is not "Not started"
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/leftTheLessonJourneys.mjs
+      - name: An administration answer is on the screen
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/adminAnswerInSightJourneys.mjs
+      - name: The student menu has one look
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/oneColourMenuJourneys.mjs
+      - name: An answer label stands beside its box
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/labelBesideItsBoxJourneys.mjs
+      - name: Grade Export does not contradict itself
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/needsReviewAgreesJourneys.mjs
+      - name: A student's Math Path says their name in reading order
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/pathGreetsByNameJourneys.mjs
+      - name: The Classes page shows the class chosen above it
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/classPageFollowsTheBarJourneys.mjs
+      - name: Student Access speaks of a search only after one
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/noSearchNoMatchJourneys.mjs
+      - name: Find finds a page with "&" in its name
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/findWithAndJourneys.mjs
+      - name: Marking attendance keeps your place
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/attendanceKeepsPlaceJourneys.mjs
+      - name: Attendance goes by last name
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/attendanceByLastNameJourneys.mjs
+      - name: The Classes page says a period once
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/classesSaidOnceJourneys.mjs
+      - name: A line that does nothing is not a button
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/classMembershipIsTextJourneys.mjs
+      - name: Find names the keys this computer has
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/findKeyForThisComputerJourneys.mjs
+      - name: Choosing classes for a lesson says a period once
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/periodOnceInChoicesJourneys.mjs
+      - name: Sessions per week, each button says its own number
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/sessionsPerWeekNamedJourneys.mjs
+      - name: The bell times follow the day just chosen
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/bellTimesFollowTheDayJourneys.mjs
+      - name: The award button says what it does
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/awardButtonSaysAwardJourneys.mjs
+      - name: Worth a conversation names the student as a person would
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/conversationNamesTheStudentJourneys.mjs
+      - name: The Google Classroom status stands under its heading
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/statusUnderItsHeadingJourneys.mjs
+      - name: The Section menu of the student preview has a name
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/previewSectionNamedJourneys.mjs
+      - name: The question arrows stay inside their section
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/reorderWithinTheSectionJourneys.mjs
+      - name: The pacing preview has no program words
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/pacingPreviewInWordsJourneys.mjs
+      - name: Failure notices has one title
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/failureNoticesTitledOnceJourneys.mjs
+      - name: The case review's grades table fits its window
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/gradesTableFitsJourneys.mjs
+      - name: Combining accounts, a number that stays is not said to change
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/combineSameNumberJourneys.mjs
+      - name: The answer to a pasted repair is by its button
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/repairAnswerBesideButtonJourneys.mjs
+      - name: Home asks for a class only when there is one to choose
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/noClassToChooseJourneys.mjs
+      - name: A closed question has one way on
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/oneNextButtonJourneys.mjs
+      - name: A wrong choice on My Math Path has no tick
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/pathMarkedChoiceJourneys.mjs
+      - name: Home shows a student's level only when it knows one
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/homeBadgeSaysOnlyWhatIsKnownJourneys.mjs
+      - name: The reference sheet's Close fits its button
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/referenceCloseFitsJourneys.mjs
+      - name: One student is student on Analytics
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/oneUniqueStudentJourneys.mjs
+      - name: The inspector names a teacher's result only when there is one
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/inspectorSaysWhoGradedJourneys.mjs
+      - name: The Discipline Tracker's words
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/conductFormWordsJourneys.mjs
+      - name: Home and the class page speak to a teacher
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/plainHomeWordsJourneys.mjs
+
   # Its own runner: the teacher job is near its time limit. A few minutes:
   # every student screen reloaded, on a Chromebook and a phone.
   app-urls:
@@ -837,11 +1123,61 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           VIEWPORTS: "1366x768,390x844"
         run: node tests/browser/teacherWorkflow/innerScreenBackJourneys.mjs
-      - name: The Google Classroom page counts its steps in order
+      - name: A class control that is refused says so in words
         if: ${{ !cancelled() }}
         env:
           PLAYWRIGHT_MODULE: playwright
-        run: node tests/browser/teacherWorkflow/classroomStepsJourneys.mjs
+        run: node tests/browser/teacherWorkflow/refusedControlsInWordsJourneys.mjs
+      - name: Grades opens on a lesson the class has begun
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/gradesOpensOnWorkJourneys.mjs
+      - name: Student Access reads as a list
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/studentAccessReadsLeftJourneys.mjs
+      - name: Grade Export's words
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/gradeExportWordsJourneys.mjs
+      - name: Paper is dark ink on white from either theme
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/printFromDarkTheme.mjs
+      - name: The weekly Path recommends only what it can start
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs
+      - name: Start Challenge can be reached at large text
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs
+      - name: Review shows each question with its numbers in
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/reviewFilledExampleJourneys.mjs
+      - name: A teacher whose email is not added yet is told what to do
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/teacherNotAddedJourneys.mjs
+      - name: The gradebook's table can be read
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/gradebookTableJourneys.mjs
+      - name: A teacher whose AI cannot run is told what to do
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/aiNotSetUpJourneys.mjs
       # Finding the work: Home's counts (late or missing, due today, second
       # chances) each open Assignments on exactly the rows counted; a row
       # says what it can still earn and until when ("Reopened: earn up to 50
@@ -1268,6 +1604,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/setupGuardJourneys.mjs
+      - name: Edit Setup says the lesson's title once
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/setupTitleOnceJourneys.mjs
       # The matrices lesson on a 390×844 phone in the real App (PH10, PH03, P-4): the first screen's room, Check above
       # the work bar, a matrix wider than its box scrolled by keyboard at 100% and 200% text, and no matrix scrolling
       # on a 344 or 320 px phone. It ran by hand only (student-keyboard-ci).

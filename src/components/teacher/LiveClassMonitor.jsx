@@ -246,9 +246,10 @@ function StudentTile({
         <div data-student-id-label="true" style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{row.idLabel}</div>
       )}
 
-      <div style={{ marginTop: 5 }}>
+      {/* Home does not load the levels: with none, nothing is said, not "Establishing Baseline" (polish walk, row 477). */}
+      {profile && <div style={{ marginTop: 5 }}>
         <StudentPerformanceBadge profile={profile} size="small" showEngagement={false} studentName={row.name} />
-      </div>
+      </div>}
 
       {classPoints && (
         <ClassPointsMiniControl
@@ -289,7 +290,7 @@ function StudentTile({
           )}
         </>
       ) : (
-        <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>No assignment open</div>
+        <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{row.leftLesson ? [row.leftLesson.assignmentTitle, `${row.leftLesson.answered} answered`].filter(Boolean).join(' · ') : 'No assignment open'}</div>
       )}
 
       {suggestion && (

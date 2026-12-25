@@ -97,7 +97,14 @@ export default function ClassScheduleSettings({
 
   const push = (next) => onChange?.(normalizeSchedule(next));
 
-  const setTodayDayType = (dayType) => push(setScheduleDayTypeOverride(schedule, today, dayType));
+  // The times below follow the day today now is, so they are not typed into the other day. Clear goes back to the
+  // week's pattern; a day with none (a Friday) leaves them where they are.
+  const setTodayDayType = (dayType) => {
+    const next = setScheduleDayTypeOverride(schedule, today, dayType);
+    push(next);
+    const now = getScheduleDayType(next, today).dayType;
+    if (now) setEditingDayType(now);
+  };
 
   const updateDayPeriod = (period, field, value) => {
     push({

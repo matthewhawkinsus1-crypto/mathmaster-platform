@@ -64,7 +64,7 @@ export const assignmentAiFailureMessage = (error) => {
   if (code === 'deadline-exceeded') return 'MathMaster AI timed out before it finished. Use the outside-AI import option or try again.';
   if (code === 'resource-exhausted') return 'MathMaster AI is temporarily rate-limited. Use the outside-AI import option or try again shortly.';
   if (code === 'unavailable') return 'MathMaster AI could not reach its server provider. Use the outside-AI import option while the connection is checked.';
-  if (code === 'failed-precondition') return 'MathMaster AI is not fully configured on this deployment. The outside-AI import option will still work.';
+  if (code === 'failed-precondition') return 'MathMaster AI is not set up yet. Ask your MathMaster administrator. The outside-AI import option will still work.';
   return 'MathMaster AI returned a server error. The outside-AI import option will still work while the server configuration is checked.';
 };
 

@@ -13,7 +13,15 @@ const STATUS = Object.freeze({
   liveChallenge: { text: 'Live Challenge — the result is the Warm-Up grade', tone: 'info' },
   secure: { text: 'Uses its own retest process', tone: null },
   notPresent: { text: 'No questions in this section', tone: null },
+  closed: { text: 'Closed', tone: null },
 });
+
+/** What a lesson past its final submission date says. Not "the original stands": a student may have finished a Recovery in time. */
+export const RECOVERY_CLOSED = 'The final submission date has passed, so Recovery is closed.';
+
+/** The sections as they stand once the lesson has closed: a prepared Recovery is not one a student can still take. */
+export const closedRecoverySections = (sections = {}) => Object.fromEntries(Object.entries(sections)
+  .map(([key, entry]) => [key, entry?.status === 'ready' ? { ...entry, status: 'closed', message: null } : entry]));
 
 export const recoveryReadinessLabel = (status) => STATUS[status] || STATUS.unavailable;
 
@@ -60,6 +68,7 @@ const EXCEPTION_STATUSES = new Set(['off', 'liveChallenge', 'secure', 'notPresen
 export const recoveryVerdict = (sections = {}, fullyReady = false) => {
   const present = ['warmup', 'dol'].filter((section) => sections?.[section] && sections[section].status !== 'notPresent');
   if (!fullyReady) return 'Not fully Recovery-ready yet: the questions marked "not ready" below are why.';
+  if (present.some((section) => sections[section].status === 'closed')) return RECOVERY_CLOSED;
   if (present.length && present.every((section) => sections[section].status === 'ready')) {
     return 'Ready: a student who needs it can recover the Warm-Up and the DOL with fresh questions.';
   }

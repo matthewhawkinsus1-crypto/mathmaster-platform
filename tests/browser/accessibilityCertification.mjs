@@ -101,6 +101,13 @@ const openStudentApp = async (page, origins) => {
   await page.locator('nav[aria-label="Student navigation"]').first().waitFor({ timeout: 180_000 });
 };
 
+// My Math Path's week offers a Start only for a skill with published practice, so its screen opens with it published
+// (fixture.js `&practice=published`): the scene reads the Start buttons, not only the cards that say it is on its way.
+const openStudentAppWithPractice = async (page, origins) => {
+  await page.goto(`${appUrl(origins)}&practice=published`, { timeout: 180_000 });
+  await page.locator('nav[aria-label="Student navigation"]').first().waitFor({ timeout: 180_000 });
+};
+
 // The student nav, clicked programmatically as darkModeCertification does
 // (on a phone the nav can sit under a sticky bar).
 const studentTab = (name, ready) => async (page) => {
@@ -241,7 +248,7 @@ export const SCREENS = [
       { id: 'math-box-placeholder', run: openMathBoxPlaceholder },
     ],
   },
-  studentAppScreen('my-math-path', 'My Math Path', 'Your Weekly Math Path'),
+  { ...studentAppScreen('my-math-path', 'My Math Path', 'Your Weekly Math Path'), open: openStudentAppWithPractice },
   {
     id: 'secure-exam',
     harness: 'audit',

@@ -4412,6 +4412,7 @@ function App() {
           initialSessionConfig={mathPathArrival?.sessionConfig || null}
           pathOptions={studentPathOptionsNow()}
           weeklyGoalConfig={studentWeeklyGoalConfig}
+          onWeeklyGoals={setWeeklyGoalsByClass}
           weeklyPathFacts={studentWeeklyPathFacts}
           courseId={studentCourseId}
           studentRecord={studentRecord}

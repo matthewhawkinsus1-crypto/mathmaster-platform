@@ -10,6 +10,7 @@ import {
   earlySectionAccessState, getWarmupState, getSectionAccessState as getSectionAccessStateForAnyone, localDateKey,
   opensEarlyByPrerequisite,
 } from '../../../assignmentLifecycle';
+import { refusedInWords } from '../refusedInWords.js';
 
 export function createWarmupSectionControls(
   confirmAction, toastError, toastInfo, toastSuccess, toastWarning, user, classSchedule, setWarmupControlBusyKey,
@@ -149,7 +150,7 @@ export function createWarmupSectionControls(
       console.error(error);
       toastError(
         action === 'timer' ? 'Could not set Warm-Up timer' : `Could not ${action} Warm-Up`,
-        error.message,
+        refusedInWords(error),
       );
     } finally {
       setWarmupControlBusyKey(null);
@@ -210,7 +211,7 @@ export function createWarmupSectionControls(
       toastSuccess(`${label} ${nextState}`, `${assignment.title} · ${classLabel}`);
     } catch (error) {
       console.error(error);
-      toastError(`Could not ${nextState === 'open' ? 'open' : 'close'} ${label}`, error.message);
+      toastError(`Could not ${nextState === 'open' ? 'open' : 'close'} ${label}`, refusedInWords(error));
     } finally {
       setSectionAccessBusyKey(null);
     }

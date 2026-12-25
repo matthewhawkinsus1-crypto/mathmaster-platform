@@ -111,12 +111,13 @@ export const buildHomeRoom = ({
     const asked = row.flags.includes(LIVE_FLAGS.HELP_REQUESTED);
     const stuck = row.flags.includes(LIVE_FLAGS.STUCK);
     const needsYou = asked || stuck || (row.severity === LIVE_SEVERITY.ALERT && !(notStarted && inGrace));
-    const group = needsYou ? ROOM_FILTER.NEEDS_YOU : notStarted ? ROOM_FILTER.NOT_STARTED : ROOM_FILTER.WORKING;
+    // Worked in this class and left the lesson: neither working nor not started, so only "all" lists them.
+    const group = needsYou ? ROOM_FILTER.NEEDS_YOU : notStarted ? ROOM_FILTER.NOT_STARTED : row.leftLesson ? ROOM_FILTER.ALL : ROOM_FILTER.WORKING;
     return {
       id: row.id,
       name: row.name,
       nameMissing: row.nameMissing,
-      status: row.headline,
+      status: row.leftLesson ? `${row.headline} · ${row.leftLesson.answered} answered` : row.headline,
       tone: asked || (needsYou && !stuck) ? 'danger' : needsYou || row.severity === LIVE_SEVERITY.WATCH ? 'warning' : 'ok',
       group,
       notStarted,

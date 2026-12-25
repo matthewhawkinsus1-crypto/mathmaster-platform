@@ -619,7 +619,15 @@ export const auditAssignmentQuestionGeneration = (assignment = {}, questions = [
 
   const familySlots = slots.filter((slot) => slot.familyBacked && !slot.error);
   if (familySlots.length) {
-    notes.unshift(`${familySlots.length} question${familySlots.length === 1 ? ' generates' : 's generate'} a different version for each student from a Question Family${knownClassSize ? ` (checked against a class of ${knownClassSize})` : ''}.`);
+    // A section set to "Same questions for all students" shows everyone one
+    // version, so its questions are not counted among those that differ.
+    const own = familySlots.filter((slot) => slot.mode !== 'shared').length;
+    const shared = familySlots.length - own;
+    const checked = knownClassSize ? ` (checked against a class of ${knownClassSize})` : '';
+    const sentences = [];
+    if (own) sentences.push(`${own} question${own === 1 ? ' generates' : 's generate'} a different version for each student from a Question Family${checked}.`);
+    if (shared) sentences.push(`${shared} ${own ? 'more could' : `question${shared === 1 ? ' comes' : 's come'} from a Question Family`}, but ${shared === 1 ? 'is' : 'are'} in a section set to the same questions for all students, so everyone sees one version.`);
+    notes.unshift(sentences.join(' '));
   }
 
   // "Fully recovery-ready": every Warm-Up and DOL section this assignment has

@@ -28,6 +28,7 @@ import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../../platform/s
 import {
   ROOM_FILTER, attentionRows, buildHomeDay, buildHomeJobs, buildHomeRoom, buildNeedsYou, classInSession, classesWithoutBells, gradingWaiting, needsYouEmptyLine, roomRowsFor,
 } from '../../../platform/teacher/nextView/homeModel.js';
+import { withLeftLessons } from '../../../platform/teacher/leftTheLesson.js';
 import { teamsHomeSummary } from '../../../platform/teacher/nextView/teamsHomeModel.js';
 import { DISTRICT_WORDS } from '../../../platform/teacher/nextView/districtWords.js';
 import { districtSwitchOn, isTestClass } from '../../../platform/teacher/nextView/teacherPlaces.js';
@@ -63,7 +64,7 @@ const StudentQuestionsPanel = drawnPanel(() => classicHome().then((module) => ({
 export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork }) {
   const {
     allStudents = [], assignments = [], classes = [], allClasses = classes, classSchedule, nowValue = Date.now(), presenceById = {},
-    needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], activeClassId = null, teacherEmail = '', isRootAdmin = false, liveFocus = null,
+    needsAttention = [], needsAttentionAcademicCoverage = false, studentSupportEvents = [], studentSessionSummaries = [], activeClassId = null, teacherEmail = '', isRootAdmin = false, liveFocus = null,
     onOpenStudent, onOpenAssignment, onSelectClass, onOpenAdministration, onOpenWeeklyPath, needsAttentionCompletionCoverage,
     onToggleWarmup, onToggleSectionAccess, onUnlockDOL, onGrantDOLAttempt, onDolControl,
     warmupControlBusyKey, sectionAccessBusyKey, dolUnlockBusyKey, dolAttemptGrantBusyKey, dolControlBusyKey,
@@ -83,8 +84,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
   );
   const current = classInSession(day, activeClassId);
   const monitored = useMemo(
-    () => allStudents.map((student) => ({ ...student, liveStatus: presenceById[student.id] || null })),
-    [allStudents, presenceById],
+    () => withLeftLessons(allStudents.map((student) => ({ ...student, liveStatus: presenceById[student.id] || null })), studentSessionSummaries, current?.startMs),
+    [allStudents, presenceById, studentSessionSummaries, current?.startMs],
   );
   const roomModel = useMemo(
     () => buildHomeRoom({ students: monitored, classes, classEntry: current, supportEvents: studentSupportEvents, nowValue }),

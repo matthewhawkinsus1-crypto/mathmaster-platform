@@ -498,10 +498,14 @@ function LobbyView({ room, leaderboard, joinedCount, busy, onStart }) {
   const lines = rewardSummaryLines(room?.rewardSummary);
   return (
     <div className="mm-arena-lobby-grid" style={{ height: '100%', minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(min(100%, 320px),1.15fr)', gap: 'clamp(12px, 1.6vw, 22px)' }}>
-      <section style={{ ...glassPanel, padding: 'clamp(18px, 3vw, 44px)', display: 'grid', alignContent: 'center', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
+      <section style={{ ...glassPanel, padding: 'clamp(18px, 3vw, 44px)', display: 'flex', flexDirection: 'column', justifyContent: 'center', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
         <div className="mm-arena-orb mm-arena-orb-a" />
         <div className="mm-arena-orb mm-arena-orb-b" />
-        <div style={{ position: 'relative', zIndex: 1 }}>
+        {/* Taller than the card at large text: these words scroll and Start Challenge stays under them. All in one, both
+            ends were cut and the button could not be reached. A named stop, as the question's box is: the browser makes
+            words that scroll a stop of its own, and the projector's Tab order skipped the button after one it did not
+            know. */}
+        <div role="region" aria-label="Arena Lobby" tabIndex={0} style={{ position: 'relative', zIndex: 1, minHeight: 0, overflowY: 'auto' }}>
           <div style={labelStyle}>Arena Lobby</div>
           <div data-mm-lobby-count={joinedCount} style={{ marginTop: 8, fontSize: 'clamp(calc(76 * var(--mm-px)), calc(17vh * var(--mm-text-scale, 1)), calc(150 * var(--mm-px)))', lineHeight: 0.85, fontWeight: 1000, letterSpacing: '-.06em' }}>{joinedCount}</div>
           <div style={{ marginTop: 10, fontSize: 'clamp(calc(20 * var(--mm-px)), calc(2.2vw * var(--mm-text-scale, 1)), calc(28 * var(--mm-px)))', fontWeight: 900 }}>{joinedCount === 1 ? 'student ready' : 'students ready'}</div>
@@ -513,12 +517,12 @@ function LobbyView({ room, leaderboard, joinedCount, busy, onStart }) {
           <div style={{ marginTop: 18, display: 'inline-flex', alignItems: 'center', gap: 9, padding: '10px 14px', borderRadius: 999, background: 'rgba(99,226,255,.1)', border: '1px solid rgba(99,226,255,.28)', color: '#c8f6ff', fontWeight: 900 }}>
             <span className="mm-arena-pulse" data-mm-status-dot="" /> Waiting for teacher to start
           </div>
-          {typeof onStart === 'function' && <div style={{ marginTop: 18 }}>
-            <button type="button" disabled={joinedCount < 1 || busy === 'start'} onClick={onStart} style={{ ...bigButton, opacity: joinedCount < 1 || busy === 'start' ? 0.5 : 1 }}>
-              {busy === 'start' ? 'Starting Challenge…' : 'Start Challenge'}
-            </button>
-          </div>}
         </div>
+        {typeof onStart === 'function' && <div style={{ marginTop: 18, position: 'relative', zIndex: 1, flexShrink: 0 }}>
+          <button type="button" disabled={joinedCount < 1 || busy === 'start'} onClick={onStart} style={{ ...bigButton, opacity: joinedCount < 1 || busy === 'start' ? 0.5 : 1 }}>
+            {busy === 'start' ? 'Starting Challenge…' : 'Start Challenge'}
+          </button>
+        </div>}
       </section>
 
       <section style={{ ...glassPanel, padding: 'clamp(14px, 1.6vw, 22px)', overflow: 'hidden', display: 'grid', gridTemplateRows: 'auto minmax(0,1fr)', gap: 12 }}>
@@ -1126,6 +1130,7 @@ export default function LiveChallengeArenaProjector({
              controls took the whole height, squeezing the round to nothing and cutting the controls' last line. */
           .mm-arena-shell { overflow-y: auto !important; grid-template-rows: auto auto auto !important; }
           .mm-arena-running-grid { grid-auto-rows: max-content; }
+          .mm-arena-lobby-grid { grid-auto-rows: max-content; }
           .mm-arena-running-grid > * { min-width: 0; }
           .mm-arena-header-row { flex-wrap: wrap; min-width: 0; }
           .mm-arena-header-row h1 { white-space: normal !important; overflow-wrap: anywhere; }

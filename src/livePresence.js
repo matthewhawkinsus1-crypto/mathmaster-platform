@@ -246,6 +246,8 @@ export const classifyLiveStudent = (student, { classStats = null, nowValue = Dat
       flags: [LIVE_FLAGS.NOT_STARTED],
       severity: LIVE_SEVERITY.ALERT,
       headline: 'Not started',
+      // Worked in this class and left the lesson (platform/teacher/leftTheLesson.js).
+      ...student?.leftRow,
     };
   }
 

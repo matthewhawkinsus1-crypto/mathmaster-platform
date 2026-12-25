@@ -59,7 +59,7 @@ export const PURPOSE_LABEL = Object.freeze({
  */
 export const STUDENT_EXPLANATION = Object.freeze({
   [PURPOSE.CURRENT_LEARNING]: 'This supports what you are learning right now.',
-  [PURPOSE.RESPONSIVE_REVIEW]: 'Review, after how your recent work on this went.',
+  [PURPOSE.RESPONSIVE_REVIEW]: 'Extra practice with a skill from your course.',
   [PURPOSE.FOUNDATION_BRIDGE]: 'This supports the skill you are working toward. Strengthen it here, then you will go back.',
   [PURPOSE.RETENTION]: 'A quick check that this one has stuck.',
   [PURPOSE.TRANSFER]: 'You know this well in class — now try it the way the exam asks it.',
@@ -609,7 +609,8 @@ export const buildWeeklyRecommendations = ({
       lifecycle,
       eligibility,
       purpose,
-      purposeLabel: PURPOSE_LABEL[purpose],
+      // A skill the class has not reached is not a review of anything (Q451).
+      purposeLabel: purpose === PURPOSE.RESPONSIVE_REVIEW && row.curriculumTiming === 'ahead' ? 'Extra practice' : PURPOSE_LABEL[purpose],
       studentExplanation: transferExplanationFor(transferChoice) || STUDENT_EXPLANATION[purpose],
       context: purpose === PURPOSE.TRANSFER ? (transferChoice?.framework || transferGapFramework || 'course') : 'course',
       // Why this transfer slot uses this test's format (teacher, test date,

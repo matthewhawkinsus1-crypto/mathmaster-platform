@@ -4,7 +4,7 @@
  * arrives then, or before with the workspace's idle prefetch
  * (app/teacher/teacherPanels.js, teacher's first load).
  */
-import { STUDENT_NAME_UNAVAILABLE, formatStudentName } from '../../platform/studentName';
+import { STUDENT_NAME_UNAVAILABLE, compareStudentsByName, formatStudentName } from '../../platform/studentName';
 import { LIVE_ATTENDANCE_MARK, attendanceIsAbsent, normalizeLiveAttendance } from '../../platform/teacher/liveAttendance.js';
 
 const ATTENDANCE_LABEL = {
@@ -15,8 +15,11 @@ const ATTENDANCE_LABEL = {
   unexcused: 'Absent',
 };
 
+// The buttons keep the keyboard while a mark saves, and a held Enter presses again and again: one hold is one mark.
+const ignoreHeldEnter = (event) => { if (event.repeat && event.key === 'Enter') event.preventDefault(); };
+
 export default function AttendancePanel({ roster, attendanceByStudentId, onMark, busyStudentId = null, buttonStyle = null }) {
-  // Named students by name, then any with no name on file (by id). The id is
+  // Named students by last name, as on Students, then any with no name on file (by id). The id is
   // always the secondary line here, never the name.
   const sorted = roster
     .map((student) => ({
@@ -24,7 +27,7 @@ export default function AttendancePanel({ roster, attendanceByStudentId, onMark,
       id: String(student?.id || student?.studentId || ''),
       name: formatStudentName(student, { lastFirst: false, fallbackToNeutral: false }),
     }))
-    .sort((a, b) => Number(!a.name) - Number(!b.name) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+    .sort((a, b) => compareStudentsByName(a.student, b.student));
   return (
     <div style={{ margin: '-4px 0 14px', padding: '12px 14px', borderRadius: 12, border: '1px solid var(--mm-border)', background: 'var(--mm-surface-sunken)' }}>
       <div style={{ fontWeight: 900, color: 'var(--mm-text-strong)' }}>Today&apos;s Live Attendance</div>
@@ -52,8 +55,10 @@ export default function AttendancePanel({ roster, attendanceByStudentId, onMark,
                   <button
                     key={value}
                     type="button"
-                    disabled={busy}
-                    onClick={() => onMark(student, value)}
+                    // Not `disabled`: that drops the keyboard's focus after every mark.
+                    aria-disabled={busy || undefined}
+                    onKeyDown={ignoreHeldEnter}
+                    onClick={() => { if (!busy) onMark(student, value); }}
                     aria-pressed={mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark))}
                     style={{ ...buttonStyle, padding: '4px 6px', background: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', borderColor: mark === value || (value === LIVE_ATTENDANCE_MARK.ABSENT && attendanceIsAbsent(mark)) ? '#1a73e8' : 'var(--mm-border)', opacity: busy ? 0.55 : 1 }}
                   >

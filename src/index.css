@@ -338,10 +338,6 @@ body :is(
 :root[data-theme='dark'] #root :is(.mm-button-neutral, [data-mm-button-variant='neutral']) :is(span, strong, small) {
   color: inherit !important;
 }
-:root[data-theme='dark'] .mathmaster-success-next-question {
-  background: var(--mm-primary) !important;
-  color: var(--mm-on-primary) !important;
-}
 :root[data-theme='dark'] #root :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']), select, textarea, math-field) {
   background: var(--mm-input-bg) !important;
   color: var(--mm-input-text) !important;
@@ -384,20 +380,6 @@ body :is(
   .mathmaster-desktop-task-meta {
     display: none;
   }
-}
-
-.mathmaster-success-next-question {
-  transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
-}
-
-.mathmaster-success-next-question:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 11px 26px rgba(26,115,232,0.34) !important;
-}
-
-.mathmaster-success-next-question:focus-visible {
-  outline: 4px solid rgba(26,115,232,0.28);
-  outline-offset: 3px;
 }
 
 /* Reference hierarchy: the task stays compact, while scenario/data the student
@@ -525,6 +507,8 @@ body :is(
   text-decoration: underline;
 }
 .mm-skip-link:focus { top: 8px; }
+/* On paper, above the top of a page is the foot of the sheet before it. */
+@media print { .mm-skip-link { display: none; } }
 #mm-main-content:focus { outline: none; }
 /* The student navigation on a phone (StudentGlobalNav.jsx, NAV-13): Home,
    Assignments and Grades (and the current screen) in the row; the rest fold

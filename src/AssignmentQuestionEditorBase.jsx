@@ -3,6 +3,7 @@ import QuestionStandardsEditor from './QuestionStandardsEditor';
 import { getQuestionMetadataSummary } from './questionMetadata.js';
 import { useToast } from './ui/Toast';
 import Dialog from './ui/Dialog.jsx';
+import { noticesAboveFooter } from './ui/noticesAboveFooter.js';
 import { buildQuestionRepairRequest, parseQuestionRepairResponse } from './platform/contract/questionRepairRequest.js';
 import { buildSafeLiveRepairPackRequest } from './platform/contract/safeLiveRepairPackContract.js';
 import {
@@ -28,7 +29,7 @@ import {
   supersessionCardSummary,
   withoutSupersessionLink,
 } from './platform/assignments/questionSupersession.js';
-import { placeQuestionCopy } from './platform/assignments/questionCopyPlacement.js';
+import { placeQuestionCopy, savedSectionOf } from './platform/assignments/questionCopyPlacement.js';
 import { buildAssignmentV5PreflightModel } from './platform/preflight/assignmentV5PreflightModel.js';
 import { preflightClassSizeFor } from './platform/preflight/questionPreflightFindings.js';
 import useQuestionPreflightFindings from './components/teacher/useQuestionPreflightFindings.js';
@@ -98,6 +99,12 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
     () => withAppendedQuestionSections(assignment, appendedSections),
     [assignment, appendedSections],
   );
+  // The arrows move a question inside its section only: Save puts any other move back.
+  const sectionOf = useMemo(() => savedSectionOf({ assignment: candidateSource, questions }), [candidateSource, questions]);
+  const canMove = (index, direction) => {
+    const target = questions[index + direction];
+    return Boolean(target) && sectionOf.get(target) === sectionOf.get(questions[index]);
+  };
   const [repairIndex, setRepairIndex] = useState(null);
   const [metadataEditingIndex, setMetadataEditingIndex] = useState(null);
   const [repairInstruction, setRepairInstruction] = useState('');
@@ -320,7 +327,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
   const moveQuestion = (index, direction) => {
     if (hasLiveProtection) return;
     const target = index + direction;
-    if (target < 0 || target >= questions.length) return;
+    if (!canMove(index, direction)) return;
     setQuestions((current) => {
       const next = [...current];
       [next[index], next[target]] = [next[target], next[index]];
@@ -788,8 +795,8 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
                           Suggest ×{suggestedQuestionWeight(question)}
                         </button>
                       )}
-                      <button type="button" onClick={() => moveQuestion(index, -1)} disabled={hasLiveProtection || index === 0} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move up'}>↑</button>
-                      <button type="button" onClick={() => moveQuestion(index, 1)} disabled={hasLiveProtection || index === questions.length - 1} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move down'}>↓</button>
+                      <button type="button" onClick={() => moveQuestion(index, -1)} disabled={hasLiveProtection || !canMove(index, -1)} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move up'}>↑</button>
+                      <button type="button" onClick={() => moveQuestion(index, 1)} disabled={hasLiveProtection || !canMove(index, 1)} title={hasLiveProtection ? 'Reordering is disabled because student data exists.' : 'Move down'}>↓</button>
                       <button type="button" onClick={() => duplicateQuestion(index)}>Duplicate</button>
                       <button
                         type="button"
@@ -903,7 +910,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
           </div>
           {error && <div style={{ marginTop: '15px', padding: '12px', borderRadius: '8px', background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', fontWeight: 800 }}>{error}</div>}
         </div>
-        <footer style={{ padding: '16px 24px', borderTop: '1px solid var(--mm-border-soft)', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}><button type="button" onClick={onClose} style={{ padding: '10px 16px', border: '1px solid var(--mm-border)', borderRadius: '8px', background: 'var(--mm-surface)', fontWeight: 800 }}>Cancel</button><button type="button" onClick={save} disabled={saving} style={{ padding: '10px 18px', border: 0, borderRadius: '8px', background: saving ? '#9aa0a6' : '#1a73e8', color: '#fff', fontWeight: 900 }}>{saving ? 'Saving…' : 'Save Assignment Questions'}</button></footer>
+        <footer ref={noticesAboveFooter} style={{ padding: '16px 24px', borderTop: '1px solid var(--mm-border-soft)', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}><button type="button" onClick={onClose} style={{ padding: '10px 16px', border: '1px solid var(--mm-border)', borderRadius: '8px', background: 'var(--mm-surface)', fontWeight: 800 }}>Cancel</button><button type="button" onClick={save} disabled={saving} style={{ padding: '10px 18px', border: 0, borderRadius: '8px', background: saving ? '#9aa0a6' : '#1a73e8', color: '#fff', fontWeight: 900 }}>{saving ? 'Saving…' : 'Save Assignment Questions'}</button></footer>
       </Dialog>
     </div>
   );

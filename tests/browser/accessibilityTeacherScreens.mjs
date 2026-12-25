@@ -100,8 +100,8 @@ const repo = path.resolve(here, '../..');
 
 // The smallest importable lesson in the repository (10 KB). Importing it opens
 // the Pre-Flight review in about two seconds; the fixture's own assignments
-// cannot ("This saved assignment does not contain enough course/TEKS
-// information to reconstruct Assignment V5 safely").
+// cannot ("This older lesson has no course saved with it, so it cannot be
+// edited, copied or exported here").
 const LESSON_NAME = 'L1_Day1_Interval_Domain_Range.json';
 const LESSON_PATH = path.join(repo, 'teacher-import-jsons/algebra2-honors-module1', LESSON_NAME);
 

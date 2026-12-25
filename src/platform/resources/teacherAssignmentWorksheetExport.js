@@ -38,12 +38,12 @@ const displayNameFor = (student) => {
   return formatStudentLabel(student, { lastFirst: false });
 };
 
-export const buildTeacherAssignmentWorksheetModel = ({
+/** The assignment as it runs, and each question it prints, resolved, before the sheet is made. */
+export const teacherWorksheetEntries = ({
   assignment = {},
   student = null,
   learningProfile = null,
   studentProfile = null,
-  outputMode = PRINT_OUTPUT_MODES.STUDENT,
 } = {}) => {
   const runtimeRepair = prepareAssignmentForRuntime(assignment, { source: 'teacherWorksheet' });
   const runtimeAssignment = runtimeRepair.assignment;
@@ -122,6 +122,11 @@ export const buildTeacherAssignmentWorksheetModel = ({
     });
   }
 
+  return { runtimeAssignment, printableEntries };
+};
+
+export const buildTeacherAssignmentWorksheetModel = ({ student = null, outputMode = PRINT_OUTPUT_MODES.STUDENT, ...rest } = {}) => {
+  const { runtimeAssignment, printableEntries } = teacherWorksheetEntries({ student, ...rest });
   return buildAssignmentWorksheetModel({
     assignment: runtimeAssignment,
     student: student

@@ -7,7 +7,7 @@
     "instructionalPurpose": "review",
     "gradingPurpose": "classwork",
     "essentialQuestion": "How do I show that I can analyze and transform absolute value functions, write and solve absolute value equations and inequalities, and write and solve systems of three linear equations?",
-    "teacherNotes": "Built from the DeSoto ISD Algebra II Honors DOL #2 blueprint (SY26-27, 20 items): A2.2A (3), A2.3A (2), A2.3B (2), A2.6C (3), A2.6D (3), A2.6E (3), A2.6F (3). Every standard appears in Classwork, Practice and the DOL. Struck from this DOL and therefore left out: √x, 1/x, x³, ∛x, bˣ and log_b(x) parent functions, asymptotic behavior, and linear-quadratic systems. Warm-Up and Classwork are shared for whole-class discussion; Practice and the DOL readiness check give each student their own version, and every Practice item offers a fresh version on “Request New Question.” Practice 11–13 are Digital SAT-style items from MathMaster’s audited CCMR bank (A2.2A, A2.6E, A2.6F), so an Honors class meets its 15% CCMR share with on-blueprint items. The DOL readiness check mixes DOL-format items (choices built from common misconceptions, griddable numbers) with the solving workspace, so a low score can be recovered after practice before the district DOL."
+    "teacherNotes": "Built from the district’s Algebra II Honors DOL #2 blueprint (SY26-27, 20 items): A2.2A (3), A2.3A (2), A2.3B (2), A2.6C (3), A2.6D (3), A2.6E (3), A2.6F (3). Every standard appears in Classwork, Practice and the DOL. Struck from this DOL and therefore left out: √x, 1/x, x³, ∛x, bˣ and log_b(x) parent functions, asymptotic behavior, and linear-quadratic systems. Warm-Up and Classwork are shared for whole-class discussion; Practice and the DOL readiness check give each student their own version, and every Practice item offers a fresh version on “Request New Question.” Practice 11–13 are Digital SAT-style items from MathMaster’s audited CCMR bank (A2.2A, A2.6E, A2.6F), so an Honors class meets its 15% CCMR share with on-blueprint items. The DOL readiness check mixes DOL-format items (choices built from common misconceptions, griddable numbers) with the solving workspace, so a low score can be recovered after practice before the district DOL."
   },
   "variantPolicy": {
     "mode": "personalized",
@@ -146,7 +146,7 @@
       {
         "name": "Algebra_II_Honors_DOL_2_Blueprint_SY26-27.docx.pdf",
         "role": "district assessment blueprint",
-        "notes": "DeSoto ISD Algebra II Honors DOL #2 (Grade 9/10), DRAFT: 20 questions, types TBD. A2.2A 3 (15%), A2.3A 2 (10%), A2.3B 2 (10%), A2.6C 3 (15%), A2.6D 3 (15%), A2.6E 3 (15%), A2.6F 3 (15%)."
+        "notes": "District Algebra II Honors DOL #2 (Grade 9/10), DRAFT: 20 questions, types TBD. A2.2A 3 (15%), A2.3A 2 (10%), A2.3B 2 (10%), A2.6C 3 (15%), A2.6D 3 (15%), A2.6E 3 (15%), A2.6F 3 (15%)."
       }
     ]
   },
@@ -1162,7 +1162,7 @@
           ],
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "In a playoff game, the DeSoto Eagles made 34 shots for a total of 70 points: free throws (1 point each), two-point field goals (2 points each), and three-point field goals (3 points each). They made 6 more two-point field goals than free throws and three-pointers combined. Let x, y, and z be the numbers of free throws, two-point field goals, and three-point field goals. Write a matrix equation A · X = B for the situation, solve it with technology, and report how many of each shot they made.",
+          "prompt": "In a playoff game, a basketball team made 34 shots for a total of 70 points: free throws (1 point each), two-point field goals (2 points each), and three-point field goals (3 points each). They made 6 more two-point field goals than free throws and three-pointers combined. Let x, y, and z be the numbers of free throws, two-point field goals, and three-point field goals. Write a matrix equation A · X = B for the situation, solve it with technology, and report how many of each shot they made.",
           "studentActions": [
             "solveMatrixEquation"
           ],

@@ -593,8 +593,10 @@ export default function GraphDisplay({ graph, title = 'Coordinate graph', enlarg
         aria-labelledby={named.parts ? nameId : undefined}
         aria-describedby={descriptionId}
         lang={named.lang}
-        style={{ display: 'block', width: '100%', height: 'auto', maxWidth: '100%', maxHeight: '100%' }}
+        // Whole between the pinned bars on a laptop, and as tall as its box everywhere else (WorkViewShell.css).
+        style={{ display: 'block', width: '100%', height: 'auto', maxWidth: '100%', maxHeight: 'var(--mm-question-graph-cap, 100%)' }}
         data-mm-plane=""
+        data-mm-question-graph=""
       >
         <title>{named.text}</title>
         <rect x={plotLeft} y={PADDING} width={innerWidth} height={innerHeight} fill="var(--mm-graph-bg)" stroke="#cfd4da" data-mm-plane-part="paper" />

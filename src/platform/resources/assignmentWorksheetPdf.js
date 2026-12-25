@@ -189,7 +189,7 @@ const pageNode = ({ model, firstPage }) => {
   const content = el('div', { width: `${CONTENT_WIDTH}px` });
   if (firstPage) {
     content.appendChild(el('div', { fontSize: '11px', fontWeight: '800', color: '#5f6368', letterSpacing: '.09em', textTransform: 'uppercase' }, `MathMaster ${model.documentLabel || 'Printable Assignment'}`));
-    content.appendChild(el('h1', { fontSize: '26px', margin: '5px 0 8px', lineHeight: '1.15' }, model.title));
+    content.appendChild(el('h1', { fontSize: '26px', margin: '5px 0 8px', lineHeight: '1.15', color: 'inherit' }, model.title));
     const meta = el('div', { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 18px', fontSize: '12.5px', color: '#3c4043', paddingBottom: '12px', marginBottom: '14px', borderBottom: '2px solid #1a73e8' });
     if (model.outputMode === PRINT_OUTPUT_MODES.STUDENT) {
       meta.appendChild(el('div', {}, `Student: ${model.studentName || '____________________________'}`));

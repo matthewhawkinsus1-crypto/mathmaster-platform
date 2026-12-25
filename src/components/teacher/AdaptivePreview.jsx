@@ -1,5 +1,6 @@
 import { Fragment, useMemo, useState } from 'react';
 import { buildAdaptivePreview } from '../../platform/assignments/adaptivePreview.js';
+import MathText from '../common/MathText.jsx';
 import './adaptivePreview.css';
 
 /*
@@ -89,7 +90,7 @@ export default function AdaptivePreview({
                       <div style={{ fontWeight: 800 }}>
                         Q{row.index + 1} · {row.activityRole}
                       </div>
-                      <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.4 }}>{row.prompt || '—'}</div>
+                      <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))', lineHeight: 1.4 }}>{row.example && 'For example: '}<MathText>{row.prompt || '—'}</MathText></div>
                       <span style={{ display: 'inline-block', marginTop: 4, padding: '2px 7px', borderRadius: 999, background: tone.bg, color: tone.fg, border: `1px solid ${tone.border}`, fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>
                         {row.varies ? 'VARIES' : row.ownVersion ? 'DIFFERENT VERSIONS' : 'SAME FOR ALL'}
                       </span>
