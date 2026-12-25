@@ -2,6 +2,22 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## READY, AFTER ROW 18: `CASE-REVIEW-SUPPORT-LINE` (25 December 2026, 19:27 UTC)
+
+| What | Value |
+| --- | --- |
+| File | `slice-patches/CASE-REVIEW-SUPPORT-LINE.patch`, sha256 `47bddc72e3cb94f18da9b01c60edfdb3c6b78688cf28793c4c6b12f1eab517e5` |
+| Base | row 18's three files on pull request 1013. Cut on `3ddc815015ae`: tree `b0f9a33ac702e6ffe2edc09f6ffd154b32289dac`. On 1013's new head `6a770f227557`: same file, tree `2b6441742d67` |
+| The owner's yes | **O51**, lanes lead's chat, 25 December, 16:00 UTC, group 2 |
+| Audit three | **TAKE**, on `3ddc815015ae` |
+| Browser jobs, row 18 and this together, on `3ddc815015ae` | 5 asked, 5 ran, 5 passed: `polish-screens` (58 commands), `teacher-new-view`, `teacher-case-review`, `district-id`, `private-controls`; 75 commands, each exit 0, no alarm |
+| Also | Ledger exit 0 from 1013 in one step; order test 14 of 14; its 4 tests, three planted faults red; first load 0 by content. No server function |
+| Not run | The accessibility and forced-colours jobs, the full platform suite, `tests/tools`, CI's other browser jobs |
+
+**1013 moved to `6a770f227557ea267ca523c3c31ac6e0cc39773e`,** tree `cb866d289f51`: one line of one emulator test. All three files of row 18, this one and `TEKS-FILES-TEXT-COLUMNS` apply there with the same sha256, ledger exit 0, own tests green. No browser job was run again for it.
+
+**`TEKS-FILES-TEXT-COLUMNS` `4c6ae39ee4dd`: audit three TAKE.** It lands alone, after set B, and is cut again there. `polish-screens` and `teacher-new-view` are running on it.
+
 ## 25 December 2026, 19:03 UTC: one small patch, `TEKS-FILES-TEXT-COLUMNS`
 
 `slice-patches/TEKS-FILES-TEXT-COLUMNS.patch`, sha256 `4c6ae39ee4dd7d36c89da5ec531274f314294262f2a0dcd1926e291865fec30f`, alone on pull request 1013 (`3ddc815015ae`), tree `14e435798384233600af95df0c585b4aabc1a3bf`. **The file's text columns are written safely.** File: `src/TexasStandardsDashboard.jsx`. No server function. Asked for by the lanes lead; with audit three.
