@@ -257,6 +257,8 @@ name: Student and Teacher Journeys
 #                          layout the save line and the problem notice are
 #                          seen), askMyTeacherJourneys.mjs
 #                          (Ask my teacher answers back),
+#                          connectionLostLine.mjs (classwork says to check
+#                          the connection, with no code word);
 #                          practicePassSwitchJourneys.mjs (LC23: Review's
 #                          Practice Passes switch saved, reopened and changed,
 #                          desktop and phone; the review never scrolls
@@ -1603,6 +1605,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/phoneSaveLineJourneys.mjs
+      - name: The line under a question when MathMaster cannot be reached
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/connectionLostLine.mjs
       - name: Ask my teacher answers back, and a raised hand is seen
         if: ${{ !cancelled() }}
         env:

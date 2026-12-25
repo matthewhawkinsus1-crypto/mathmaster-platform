@@ -70,6 +70,8 @@
 //     (no Check my step, no Answer without this step); a reopened Test brings
 //     the step back; the released record keeps it beside the answer, and the
 //     score is the answers' alone. See every part at once opens the box at once;
+//   - with the connection gone, Start and Submit say so in plain words, never
+//     the bare code word "internal"; back online, Submit turns the test in;
 //   - no sideways scroll, and every control in these screens at least 44px.
 
 import { spawn } from 'node:child_process';
@@ -1455,6 +1457,50 @@ const stepJourney = async (context, device) => {
   await supportedPage.close();
 };
 
+/* ------------------------------ no connection ----------------------------- */
+
+// Polish walk row 236. The sandbox never loses its connection, so the service
+// module is served with one line added: while `__offline` is set, Start and
+// Submit fail as the Firebase SDK fails with no connection (code and message
+// "internal"; tests/platform/connectionLostWords.test.mjs reads it from the SDK).
+const offlineJourney = async (context, device) => {
+  await context.route(/\/src\/services\/secureExamService\.js/, async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(/(export const (?:startSecureExamSession|finalizeSecureExam) = async \(.*\) => \{)/g,
+      '$1 if (window.__offline) throw Object.assign(new Error("internal"), { code: "functions/internal" });');
+    await route.fulfill({ response, body });
+  });
+  const { page } = await openPage(context, 'course', device);
+  const label = (name) => `${device.id} offline ${name}`;
+  const offline = (value) => page.evaluate((next_) => { window.__offline = next_; }, value);
+  const alert = async () => {
+    await page.waitForFunction(() => /Check your connection|\binternal\b/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => {});
+    return (await page.locator('[role="alert"]').allInnerTexts()).filter((text) => text.trim()).join(' | ').trim();
+  };
+  await page.waitForSelector('[data-secure-start-rules]');
+  await offline(true);
+  await page.getByRole('button', { name: 'Start Test' }).click();
+  let said = await alert();
+  check(said === 'Your test couldn\'t start. Check your connection, then try again.', label('Start says to check the connection'), said);
+  await offline(false);
+  await page.getByRole('button', { name: 'Start Test' }).click();
+  await page.waitForSelector('[data-secure-navigator-toggle]');
+  for (let step = 0; step < 12 && !(await page.locator('[data-secure-review="submit"]').count()); step += 1) {
+    await next(page);
+    await wait(500);
+  }
+  await offline(true);
+  await page.getByRole('button', { name: 'Submit test' }).click();
+  said = await alert();
+  check(said === 'Your test isn\'t turned in yet. Your saved answers are kept. Check your connection, then submit again.', label('Submit says the test is not turned in, and what to do'), said);
+  await shot(page, device, 'offline-01-submit');
+  await offline(false);
+  await page.getByRole('button', { name: 'Submit test' }).click();
+  await page.waitForSelector('[data-secure-finished]');
+  check(true, label('back online, Submit turns it in'));
+  await page.close();
+};
+
 /* ------------------------------ status list ------------------------------- */
 
 const dashboardJourney = async (context, device) => {
@@ -1504,7 +1550,7 @@ for (const device of DEVICES) {
     return route.abort();
   });
   const only = (process.env.SECURE_NAV_JOURNEYS || '').split(',').map((name) => name.trim()).filter(Boolean);
-  const journeys = [practiceJourney, courseJourney, toolTriesJourney, supportsJourney, backtrackJourney, stepJourney, darkJourney, timeoutJourney, brokenItemJourney, toolThrowsJourney, toolGoneJourney, legacyJourney, dashboardJourney]
+  const journeys = [practiceJourney, courseJourney, toolTriesJourney, supportsJourney, backtrackJourney, stepJourney, darkJourney, timeoutJourney, brokenItemJourney, toolThrowsJourney, toolGoneJourney, legacyJourney, dashboardJourney, offlineJourney]
     .filter((journey) => !only.length || only.includes(journey.name.replace(/Journey$/, '')));
   for (const journey of journeys) {
     try {

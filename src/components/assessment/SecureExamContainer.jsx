@@ -195,6 +195,9 @@ const unsavedMessage = (problem) => (
 );
 // The answer WAS saved; it is the next question that did not arrive.
 const OPEN_FAILED = 'That question couldn\'t open. Your answers are saved — check your connection, then try again.';
+// The server was not reached: the test did not start, or is not turned in.
+const START_OFFLINE = 'Your test couldn\'t start. Check your connection, then try again.';
+const SUBMIT_OFFLINE = 'Your test isn\'t turned in yet. Your saved answers are kept. Check your connection, then submit again.';
 // Time ran out and the test could not be turned in: the server was not reached.
 const TIME_UP_OFFLINE = 'Time is up. Reconnect to the internet so your test can be turned in — your saved answers are kept.';
 // Time ran out on this device's clock, and the server's clock is a moment behind it.
@@ -738,7 +741,7 @@ export const SecureExamContainer = ({
       // Before a session exists the start screen shows the reason; after, a
       // pause or the end of time changes the screen like any other call.
       const problem = classifySecureExamError(startError, { expiresAt: started?.expiresAt });
-      if (!started || !handleProblem(problem)) setError(problem.message || 'The test could not be started.');
+      if (!started || !handleProblem(problem)) setError(problem.kind === 'network' ? START_OFFLINE : (problem.message || 'The test could not be started.'));
     } finally { setBusyState(false); }
   };
 
@@ -835,7 +838,7 @@ export const SecureExamContainer = ({
       if (integrityWarningDue(active)) setIntegrityNotice(INTEGRITY_WARNING_TEXT);
     } catch (resumeError) {
       const problem = classifySecureExamError(resumeError, { expiresAt: active.expiresAt });
-      if (!handleProblem(problem)) setError(problem.message || 'Your question did not reopen. Try again.');
+      if (!handleProblem(problem)) setError(problem.kind === 'network' ? OPEN_FAILED : (problem.message || 'Your question did not reopen. Try again.'));
     } finally { setBusyState(false); }
   }, [handleProblem, openPosition, saveDraftNow, setBusyState]);
 
@@ -1061,7 +1064,7 @@ export const SecureExamContainer = ({
         }
       } else {
         const problem = classifySecureExamError(finishError, { expiresAt: active.expiresAt });
-        if (!handleProblem(problem)) setError(problem.message || 'The test could not be submitted yet. Try again.');
+        if (!handleProblem(problem)) setError(problem.kind === 'network' ? SUBMIT_OFFLINE : (problem.message || 'The test could not be submitted yet. Try again.'));
       }
     } finally {
       finishingRef.current = false;
