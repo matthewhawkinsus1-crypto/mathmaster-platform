@@ -1,5 +1,25 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 23:15 UTC: what the side-list button says today and with the one-Submit patch, kind by kind
+
+- **How it was read:** a made-up student's Classwork question, Work View open, 1366 by 768, rig `ea9fbd901`, no outside address reached. 32 questions asked, 32 read, first on `1d0c8fcc1c88`, then with the eleven and `ONE-SUBMIT-AFTER-THE-ELEVEN` (tree `927d3321fad1`); each with nothing entered and again with one thing entered.
+- **It changes on 8 of the 32. On all 8 it becomes the words the tool's own button has today:** "Submit — enter an answer first" with nothing entered, "Submit — uses 1 of 3 tries" (or the tries left) once something is.
+
+  | Question | The side list today |
+  | --- | --- |
+  | Transformations | "Check graph", "Check transformation", "Check parameters" (three questions) |
+  | Function builder | "Check this model" |
+  | Compare the Sequences | "Check comparison" |
+  | Analyze the Function | "Check domain and range" |
+  | Solving Equations Step by Step | "Check solution" |
+  | Three planes | "Check my answer" |
+
+- **More words in the code of the same tools, not opened here:** Transformations "Check mapped point", "Check description", "Check defining feature"; functions "Check features", "Check intercepts", "Check behavior", "Check comparison"; sequences "Check complete model" and the other sequence questions' own; rewriting an equation "Check equation"; systems by algebra "Check my work". They go through the same line and change the same way.
+- **On the other 24 the side list says "Submit …" already and its words do not change.** The Modeling Lab keeps "Submit Modeling Lab".
+- **What else changes to see:** in Work View the tool's own second button is not shown. Smaller checks that use no try ("Check this stage", "Check boundary") stay as they are.
+- **The Tab and spoken part:** while nothing is entered, today the side list's button is off and passed over by Tab on most kinds, and the tool's own is the one Tab reaches, which says aloud "Nothing is entered yet. Enter an answer first." With the patch the one button left does that.
+- **The patch's note is not exact:** it names only "Check graph" and "Check this model". This table is the right one; the note is mended if the patch is cut again.
+
 ## 25 Dec, 23:06 UTC: `polish-screens` is clean on the eleven's tree on the third set: READY
 
 - **`QUESTION-SCREEN-SET-OF-ELEVEN` `ffce9dddcbb5c4b4d685577eb8549e9597073495e474128837e834d5160f4af6`, on `1d0c8fcc1c88`, tree `5df24bbbb7d5`:** `polish-screens`, 1 job asked, 1 ran, 60 steps of 60 exit 0, 21.6 minutes, no outside address reached. Audit two CONFIRMED this cut at 22:45, and its TAKE waited only for this job. The yes to merge is asked by number.
