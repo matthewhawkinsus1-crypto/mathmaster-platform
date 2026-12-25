@@ -2,6 +2,22 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## READY ON MAIN: row 508 with `DOK-NUMBER-ON-ONE-LINE` (25 December 2026, 16:52 UTC)
+
+Two patches, in this order. Owner's yes to build: O35, group 2, 25 December, 16:00 UTC. Audit one: CONFIRMED, 15:45 UTC, "TAKE on O35 when your 11 CI jobs are in". They are in.
+
+| Patch in `slice-patches/` | sha256 | Tree on `bbd2fce5a9fd`, where it was cut | Tree on `main`'s tip `ec2d0ec5700a`, same bytes |
+|---|---|---|---|
+| `LEARNING-PROFILE-FITS-A-PHONE.patch` | `361d9b948e39b307378ddf03ab71a982eb447f630114d0a89b2c809b2b0acfce` | `c037108f20e1` | `b771217ce8a7` |
+| `DOK-NUMBER-ON-ONE-LINE.patch`, on it | `33c8543595dd74d19ad82a85bf1bbae6cd99173a3adab1ed787a687e057647d9` | `42d3eac38db1` | `4723a0324e6f` |
+
+- **CI's browser jobs on the end tree `42d3eac38db1`, rig `308fa23a5`:** 11 asked, 11 ran, 11 pass, no alarm: `polish-screens`, `teacher`, `teacher-new-view`, `accessibility-new-teacher-view`, `focus-not-obscured`, `teacher-large-text` 1 to 3, `teacher-a11y-sweep` 1 to 3.
+- **Own browser check:** 188 of 188. **First load:** 0 bytes on sign-in, Student Home and Teacher Home.
+- **On `ec2d0ec5700a`:** ledger over the set in one step exit 0; its order test and the patches' own tests pass. #1006, the one merge between, changes only `MyMathPathApp.jsx` in the app, which neither patch touches.
+- **Server functions to deploy:** none. **No switch:** a teacher sees it when it is merged.
+- **For the integrator:** a line in `.github/` for `tests/browser/learningProfileFitsPhone.mjs`. No CI job runs it yet.
+- **Not run:** the full platform suite on this cut (no product line changed since the cuts it passed on); Safari and Firefox.
+
 ## 25 December 2026, 16:12 UTC: the owner's yes to O35 and to EV-1's words (O23)
 
 **From the lanes lead's page, "OWNER'S ANSWERS" (`docs/handoffs/lanes-lead.md` on `claude/lanes-lead`):** group 2, 16:00 UTC on 25 December, his words by button, "Yes to group 2 (Recommended)". It covers two of mine:
