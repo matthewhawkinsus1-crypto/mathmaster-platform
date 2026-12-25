@@ -18,13 +18,14 @@
  *
  * Plays back: answer boxes, tables, ordered pairs, and systems and formulas with a typed answer. Solves (lessonSecondWay.mjs):
  * straight-line equations and inequalities in the step solver, with absolute values if there are any; systems of two or three
- * linear equations; and an inequality to graph on a number line. Everything else says plainly that it is not read yet.
+ * linear equations; an inequality to graph on a number line; and one, two or three inequalities to graph in x and y. Everything else says plainly that it is not read yet.
  *
  * Nothing calls this yet. The result screen (AI_DRAFT_CHECKS) will. Pure: no network, no clock, and it changes no question.
  */
 import { answerCandidatesForField, choiceFieldOptions, isChoiceAnswerField, matchesFieldAnswer } from './answerUtils.mjs';
 import { latexToExpression } from './algebra/latexToExpression.mjs';
 import { evaluate } from './algebra/safeMath.mjs';
+import { halfPlane, holdsAt, pointsIn, regionOf, sameHalfPlane, wrongAbout } from './lessonHalfPlanes.mjs';
 import { linearSolutionOf, readNumber } from './lessonKeyChecks.mjs';
 import { plainRelation, sameEquations, sameSolutionSet, solveLinearSystem, solveRelation } from './lessonSecondWay.mjs';
 import { isFamilyBackedQuestion, resolveFamilyQuestionInstance } from './questionFamilyInstance.mjs';
@@ -34,6 +35,7 @@ import { gradeServerResponse } from './serverGrading/serverResponseGrading.mjs';
 import { relationSourceFromQuestion, resolveStepAlgebraMode } from './serverGrading/stepAlgebraRouting.mjs';
 import { buildToolResponse } from './serverGrading/toolResponseContract.mjs';
 import { withPromptRelationSource } from './runtime/stepAlgebraRelationRouting.mjs';
+import { studentBuildInequalityEnabled, studentBuildInequalityTask } from './toolMath/systemsWorkspace/inequalityBuilderAdapter.mjs';
 import { intervalsToInequality, intervalsToNotation, parseFlexibleIntervalNotation, sameIntervals } from './toolMath/intervalNumberLine/intervalMath.mjs';
 
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -143,7 +145,7 @@ const solveAndMark = ({ question, toolId, right, wrong, answer }) => {
   if (!keyed.marked) return LOOK('MathMaster solved this, and could not try its answer. Please solve it yourself.', answer);
   if (!keyed.right) return REFUSED('MathMaster solved this, and the marking did not take the answer.', answer);
   // No question found so far reaches this line, so no test proves it. It stays: if a marker ever did, "checked" would be a lie.
-  if (mark(wrong).right) return REFUSED('The marking takes a wrong answer.', answer);
+  if ([wrong].flat().some((work) => mark(work).right)) return REFUSED('The marking takes a wrong answer.', answer);
   return CHECKED(answer);
 };
 
@@ -218,7 +220,7 @@ const readWords = (prompt, unknowns) => {
   // "No solution" is one of the outcomes to choose from, or it is an answer. Only a sentence that says which is plain.
   if (read.toLowerCase().replace(/\s+/g, ' ').split(/[.!]/).some((one) => AN_OUTCOME.test(one) && !NAMES_THE_CHOICE.test(one))) readable = false;
   const parts = read.toLowerCase().split(/[.,;:!—–]/).map((part) => part.replace(/\s+/g, ' ').trim().replace(/^(?:and then|and|then|or) /, '')).filter(Boolean);
-  return { relations, plainWords: readable && parts.every(isPlainPart), asks: (phrases) => parts.some((part) => part.split(/ and then | and /).some((one) => fits(phrases, one)) || fits(phrases, part)) };
+  return { relations, parts: readable ? parts : ['?'], plainWords: readable && parts.every(isPlainPart), asks: (phrases) => parts.some((part) => part.split(/ and then | and /).some((one) => fits(phrases, one)) || fits(phrases, part)) };
 };
 /** "x = 7" or "x > 0" by itself: what someone claims, or a limit. It is not the question to solve. */
 const isClaim = (relation, unknown) => {
@@ -366,7 +368,7 @@ const saysHowMany = (words) => {
  * is about this question: "Subtract 3: 2x = 10, so x = 5" is a wrong step, whatever it is called.
  */
 const EXAMPLE_OPENS = /^\s*(?:solve|graph)\b(?: the (?:system|equation|inequality))?:?\s*(.*?)(?:[.:](?=\s|$)|$)/i;
-const factsOfExample = ({ instruction = '' }, unknowns) => {
+const factsOfExample = ({ instruction = '' }, unknowns, ofRelations) => {
   const opening = EXAMPLE_OPENS.exec(instruction)?.[1];
   if (!opening) return null;
   const { relations } = readWords(opening, unknowns);
@@ -374,18 +376,23 @@ const factsOfExample = ({ instruction = '' }, unknowns) => {
     const { unknown, pieces } = relations.length === 1 ? solveRelation(relations[0]) : {};
     return pieces ? { unknowns: [unknown], ...factsOfSet(unknown, pieces) } : null;
   }
+  if (ofRelations) return ofRelations(relations);
   const solved = solveLinearSystem(relations);
   return solved.kind ? { unknowns: solved.unknowns, ...factsOfSystem(solved) } : null;
 };
 /** What a line of work says that is not so, in words for the teacher; or null. */
-const wrongLine = (lines, unknowns, { isRightValue, kind }) => {
+const wrongLine = (lines, unknowns, { isRightValue, kind, wrongIn }) => {
+  if (wrongIn) {
+    const wrong = lines.map(wrongIn).find(Boolean);
+    return wrong ? `says ${wrong}. MathMaster could not match that to the graph, so please read it.` : null;
+  }
   const claim = lines.flatMap((words) => claimsIn(words, unknowns)).find(({ name, sign, value }) => !isRightValue(name, value, sign));
   if (claim) return `says ${claim.name} ${claim.sign} ${typedNumber(claim.value)}. That is not the solution, so please read it.`;
   const count = lines.find((words) => ![null, kind].includes(saysHowMany(words)));
   return count ? `says "${count}". Please read it.` : null;
 };
-const otherPartsProblem = (question, unknowns, facts, answer) => {
-  const unread = Object.keys(question).filter((key) => !READ_OR_HARMLESS.has(key) && !isEmpty(question[key]));
+const otherPartsProblem = (question, unknowns, facts, answer, readToo = []) => {
+  const unread = Object.keys(question).filter((key) => !READ_OR_HARMLESS.has(key) && !readToo.includes(key) && !isEmpty(question[key]));
   if (unread.length) return LOOK(`MathMaster solved this. The question also has "${unread[0]}", which MathMaster does not read here. Please read it.`, answer);
   if (OTHER_WORDS.some((key) => textsIn(question[key]).some((words) => { const read = readWords(words, unknowns); return !read.plainWords || read.relations.length; }))) return LOOK(READ_THE_WORDS, answer);
   const { commonError: _aWrongValueOnPurpose, answerSummary: _read, finalAnswer: _readToo, ...review } = question.solutionReview || {};
@@ -393,7 +400,7 @@ const otherPartsProblem = (question, unknowns, facts, answer) => {
   const guided = [...list(steps), ...list(question.guidedSteps)];
   const examples = guided.filter((step) => /\bexample\b/i.test(step?.title || ''));
   for (const step of examples) {
-    const example = factsOfExample(step, unknowns);
+    const example = factsOfExample(step, unknowns, facts.ofRelations);
     const wrong = wrongLine(textsIn(step), example?.unknowns || unknowns, example || facts);
     if (wrong) return LOOK(example ? `A worked example ${wrong}` : `A worked example ${wrong.split('. ')[0]}. MathMaster could not tell which problem it solves, so please read it.`, answer);
   }
@@ -493,6 +500,115 @@ const solveGraphedSystem = (question) => {
   return solveAndMark({ question, toolId: 'systemsWorkspace', answer, right: work(x), wrong: work(x + 1) });
 };
 
+/*
+ * INEQUALITIES TO GRAPH IN X AND Y. Solved from what the student reads: the inequalities in the words, or the ones the tool shows
+ * when the words hold none. What the marking was told to expect is only compared.
+ */
+const ASKS_TO_GRAPH_REGION = phrase(
+  `graph (?:${RELATIONS}|(?:the|this) (?:inequality|system)(?: of (?:two )?(?:linear )?inequalities)?(?: ¤(?:(?: and|,) ¤)*)?|a system of two inequalities)(?: in the coordinate plane)?`, 'solve the system by graphing', 'graph it',
+);
+const ASKS_ABOUT_REGION = phrase(
+  RELATIONS, 'honors', 'one inequality first', 'build (?:the|each|both|all three)(?: vertical| horizontal)? boundary lines?', 'build both boundaries', 'choose solid or dashed(?: for each)?', 'decide whether it is solid or dashed',
+  'shade(?: (?:each half-plane|the (?:correct )?half-plane(?: of solutions)?))?', 'find the overlap', 'the (?:overlap is the solution set|solutions are where the shading overlaps)', 'watch what happens to the symbol',
+  '(?:first )?rewrite (?:it|(?:each|the|the first) inequality) with u alone(?: in the tool)?(?: first)?',
+);
+/** What else the words may ask, and the part of the tool that asks it. The tool must ask it too, or no student can answer. */
+const REGION_PARTS = [
+  [phrase('test the point(?: samplepoint)?', 'test the marked point'), 'teacherTestPoint'], [phrase('classify (?:the|its) (?:solution )?region'), 'askClassification'],
+  [phrase('find (?:its corners?|the corner(?: of the solution region)?)', 'decide whether it is (?:a solution|included)'), 'askVertices'],
+  [phrase('(?:choose )?a (?:point|solution) of your own(?: in the overlap| that is a solution)?'), 'allowStudentTestPoint'],
+];
+const REGION_KEYS = ['sourceConstraints', 'expectedConstraints', 'inequalities', 'studentBuild', 'reasoning', 'testPoint', 'askClassification', 'askVertices', 'allowStudentTestPoint', 'directionSteps'];
+
+const regionWords = (prompt, task) => {
+  // A point's comma and brackets would cut the sentence.
+  const { relations, parts } = readWords(text(prompt).replace(/\$?\(\s*[-−]?[\d./]+\s*,\s*[-−]?[\d./]+\s*\)\$?/g, ' samplepoint '), ['x', 'y']);
+  const isRead = (part) => fits([...ASKS_TO_GRAPH_REGION, ...ASKS_ABOUT_REGION], part) || REGION_PARTS.some(([phrases, key]) => fits(phrases, part) && Boolean(task[key]))
+    || [...part.matchAll(/ and then | and | then /g)].some(({ index, 0: joint }) => isRead(part.slice(0, index)) && isRead(part.slice(index + joint.length)));
+  const asks = parts.some((part) => [part, ...part.split(/ and then | and | then /)].some((one) => fits(ASKS_TO_GRAPH_REGION, one)));
+  const isPlain = parts.every(isRead);
+  return { relations, isPlain, plainWords: isPlain && asks };
+};
+const planeText = (plane, relation) => `${relation}: ${plane.style} line, shaded ${['left', 'right'].includes(plane.side) ? `to the ${plane.side}` : plane.side}`;
+const shown = (relation) => plainRelation(relation).replace(/\\d?frac\s*\{\s*([^{}]*?)\s*\}\s*\{\s*([^{}]*?)\s*\}/g, '($1/$2)').replace(/<=/g, '≤').replace(/>=/g, '≥').trim();
+
+/** The student's work for one inequality: two points of its line, the style, and a point on the side to shade. */
+const buildWork = (plane) => {
+  const { a, b, c } = plane;
+  const upright = Math.abs(b) < 1e-9;
+  const [p, q] = upright ? [[c / a, 0], [c / a, 1]] : [0, 1].map((x) => [x, (c - a * x) / b]);
+  return { method: 'points', x1: typedNumber(p[0]), y1: typedNumber(p[1]), x2: typedNumber(q[0]), y2: typedNumber(q[1]), point1Plotted: true, point2Plotted: true, boundaryAttempts: 1,
+    style: plane.style, styleAttempts: 1, shadePoint: [p[0] - a, p[1] - b], shadeAttempts: 1, visible: true };
+};
+const graphingForm = ({ a, b, c, strict }) => ({ A: a / b, B: 1, C: -c / b, relation: `${b > 0 ? '<' : '>'}${strict ? '' : '='}` });
+
+const solveInequalityGraph = (question) => {
+  if (question.modeling) return LOOK('The student writes the inequalities from a story, and MathMaster cannot check that yet.');
+  // With none of its own, the tool would show its sample.
+  const written = list(question.expectedConstraints || question.inequalities);
+  if (!studentBuildInequalityEnabled(question) || !written.length) return LOOK('MathMaster cannot check this kind of question yet. Please solve it yourself.');
+  const task = studentBuildInequalityTask(question);
+  if (!(task.buildConfig.boundary && task.buildConfig.lineStyle && task.buildConfig.shading)) return LOOK('Part of the graph is drawn for the student, and MathMaster cannot check that yet.');
+  const { relations, plainWords } = regionWords(question.prompt, task);
+  const steps = list(question.directionSteps).map((step) => regionWords(step, task));
+  const onScreen = list(question.sourceConstraints).map(text);
+  const source = relations.length ? relations : onScreen;
+  const planes = source.map(halfPlane);
+  if (!planes.length || planes.length > 3 || planes.some((plane) => !plane || plane.line)) return LOOK('MathMaster could not read the inequalities in the words of the question. Please solve it yourself.');
+  const region = regionOf(planes);
+  if (region.reason) return LOOK(`MathMaster could not solve it: ${region.reason}.`);
+  const corners = region.corners.map(({ x, y }) => `(${typedNumber(x)}, ${typedNumber(y)})`);
+  const answer = [...planes.map((plane, index) => planeText(plane, shown(source[index]))), ...(planes.length === 1 ? [] : [region.kind === 'empty' ? 'no solution' : `${region.kind} region`]), ...(task.askVertices && corners.length ? [`corners ${corners.join(', ')}`] : [])].join('; ');
+
+  const sameList = (others) => others.length === planes.length && others.every(Boolean) && planes.every((plane) => others.some((other) => sameHalfPlane(plane, other))) && others.every((other) => planes.some((plane) => sameHalfPlane(plane, other)));
+  const expected = task.expectedConstraints.map(({ A, B, C, relation }) => halfPlane(`(${A})*x + (${B})*y + (${C}) ${relation} 0`));
+  if (!sameList(expected) || (relations.length && onScreen.length && !sameList(onScreen.map(halfPlane)))) return plainWords ? REFUSED(THE_WORDS_DISAGREE, answer) : LOOK(READ_THE_WORDS, answer);
+
+  const point = task.teacherTestPoint ? [Number(task.teacherTestPoint.x), Number(task.teacherTestPoint.y)] : null;
+  const compare = (stated) => {
+    if (typeof stated === 'object') return null;
+    const { wrong, sure, whole } = wrongAbout(stated, planes, region, point);
+    return wrong ? (sure ? 'different' : null) : whole ? 'same' : null;
+  };
+  const factsOf = (mine, itsRegion, itsPoint) => ({ unknowns: ['x', 'y'], wrongIn: (words) => wrongAbout(words, mine, itsRegion, itsPoint).wrong });
+  const ofRelations = (its) => { const mine = its.map(halfPlane); return mine.length && mine.every((plane) => plane && !plane.line) ? factsOf(mine, regionOf(mine), null) : null; };
+  const named = pointsIn(question.prompt);
+  const problem = writtenAnswerProblem(question, compare, answer)
+    || (plainWords && named.every((one) => point && one.every((value, at) => value === point[at])) ? null : LOOK(READ_THE_WORDS, answer))
+    || (steps.every((step) => step.isPlain && !step.relations.length) ? null : LOOK('MathMaster solved this. It could not read every step the student is given, so please read them.', answer))
+    || otherPartsProblem(question, ['x', 'y'], { ...factsOf(planes, region, point), ofRelations }, answer, REGION_KEYS);
+  if (problem) return problem;
+
+  const { xMin = -10, xMax = 10, yMin = -10, yMax = 10 } = task.bounds || {};
+  const fitsWindow = ([x, y]) => x >= xMin && x <= xMax && y >= yMin && y <= yMax;
+  const windowCorners = [[xMin, yMin], [xMin, yMax], [xMax, yMin], [xMax, yMax]];
+  const isSeen = ({ a, b, c }) => { const offsets = windowCorners.map(([x, y]) => a * x + b * y - c); return Math.min(...offsets) < 0 && Math.max(...offsets) > 0; };
+  if (!planes.every(isSeen) || !region.corners.every(({ x, y }) => fitsWindow([x, y])) || (point && !fitsWindow(point))) return LOOK('A line, a corner or the point to test is outside the graph the student sees.', answer);
+
+  // The tool lists the inequalities in its own order.
+  const ordered = expected.map((one) => planes.find((plane) => sameHalfPlane(plane, one)));
+  const yes = (holds) => (holds ? 'yes' : 'no');
+  const about = (one) => ({ overall: yes(ordered.every((plane) => holdsAt(plane, one))), perInequality: ordered.map((plane) => yes(holdsAt(plane, one))) });
+  const own = region.inside || [0, 0];
+  const right = {
+    build: ordered.map(buildWork),
+    rewrite: ordered.map((plane) => ({ graphingForm: Math.abs(plane.b) < 1e-9 ? null : graphingForm(plane) })),
+    regionClassification: region.kind,
+    ...(point ? { teacherPointResponse: { ...about(point), onBoundary: 'yes', boundaryIncluded: about(point).overall } } : {}),
+    ...(task.allowStudentTestPoint ? { studentTestPoint: own, studentPointResponse: about(own) } : {}),
+    vertices: region.corners.map(({ x, y, included }) => ({ x, y, includedAnswer: yes(included) })),
+  };
+  const firstBuilt = (change) => ({ ...right, build: right.build.map((row, index) => (index ? row : { ...row, ...change(row) })) });
+  const [{ a, b }] = ordered;
+  const wrong = [
+    firstBuilt((row) => ({ style: row.style === 'solid' ? 'dashed' : 'solid' })),
+    firstBuilt((row) => ({ shadePoint: [row.shadePoint[0] + 2 * a, row.shadePoint[1] + 2 * b] })),
+    ...(point && task.testPointReasoningEnabled ? [{ ...right, teacherPointResponse: { ...right.teacherPointResponse, overall: yes(right.teacherPointResponse.overall === 'no') } }] : []),
+    ...(task.askClassification ? [{ ...right, regionClassification: region.kind === 'bounded' ? 'unbounded' : 'bounded' }] : []),
+    ...(task.askVertices && region.corners.length ? [{ ...right, vertices: right.vertices.slice(1) }] : []),
+  ];
+  return solveAndMark({ question, toolId: 'systemsWorkspace', answer, right, wrong });
+};
 const sideText = (value) => (value === null ? null : typedNumber(value));
 /** A solution set as the step solver holds it when the work is done: x < 4; −1 < x < 9; x = −6 OR x = 4. */
 const finishedRelation = (unknown, pieces) => {
@@ -605,6 +721,7 @@ const check = (question) => {
   if (question.type === 'intervalNumberLine') return solveNumberLine(question);
   if (question.type === 'systemsWorkspace' && question.mode === 'algebraic') return solveAlgebraicSystem(question);
   if (question.type === 'systemsWorkspace' && question.mode === 'linear') return solveGraphedSystem(question);
+  if (question.type === 'systemsWorkspace' && question.mode === 'inequalities') return solveInequalityGraph(question);
   return LOOK('MathMaster cannot check this kind of question yet. Please solve it yourself.');
 };
 

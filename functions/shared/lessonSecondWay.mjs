@@ -5,6 +5,7 @@
  *   solveRelation       one unknown; straight-line expressions, with absolute values if there are any; =, <, >, ≤, ≥; chains
  *                       (−3 ≤ x < 5), "and", "or". The answer is the whole solution set, as intervals of the number line.
  *   solveLinearSystem   as many straight-line equations as unknowns, two or three.
+ *   linearRow           two sides of a relation as numbers beside the unknowns, for lessonHalfPlanes.mjs.
  *
  * Neither guesses: what cannot be read or is not made of straight lines gives { reason }. Pure; mathjs only.
  */
@@ -166,6 +167,13 @@ const rowOf = ([left, right], unknowns) => {
     return value !== null && close(value, slopes.reduce((sum, slope, index) => sum + slope * point[index], start));
   });
   return straight ? [...slopes, -start] : null;
+};
+
+/** [2, 3, 7] for 2x + 3y and 7, or null when a side is not a straight-line expression in these unknowns only. */
+export const linearRow = (left, right, unknowns) => {
+  const sides = [left, right].map(readSide);
+  if (sides.some((side) => !side || side.insides.length || [...side.names].some((name) => !unknowns.includes(name)))) return null;
+  return rowOf(sides, unknowns);
 };
 
 /** Are the two lists the same equations, in any order and in any form (2x + 2y = 4 is x + y = 2)? null when one cannot be read. */
