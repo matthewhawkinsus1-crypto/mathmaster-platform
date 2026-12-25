@@ -1,0 +1,302 @@
+diff --git a/docs/plans/switch-ledger/notes/sign-in-asks-first.md b/docs/plans/switch-ledger/notes/sign-in-asks-first.md
+new file mode 100644
+index 000000000..cb624310d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/sign-in-asks-first.md
+@@ -0,0 +1,11 @@
++# "Reset PIN" and "Unlink Google" ask first
++
++Polish row 177, on top of the top twenty lane's `reset-pin-looks-off` (row 471), which fades the button for a student with no PIN. In Setup, Accounts, "Reset PIN" acted at once: the student's PIN stopped working with one press. "Unlink Google", beside it, did the same to their Google account.
++
++- Each now asks, by name. "Reset the PIN for <student>? The PIN they use now stops working at once. They choose a new one with the class code." [Keep the PIN] [Reset PIN]. "Unlink Google for <student>? This Google account will no longer open their MathMaster account. Their work stays, and they can connect a Google account again." [Keep it linked] [Unlink Google].
++- The question opens on the button that keeps things as they are, as every such question does.
++- The guide "Reset a student's PIN" (its switch is off) says so, and its walk presses the button twice.
++- No server change.
++- **Box (a): the words of the two questions need the owner's yes, which is not given yet.**
++- Tests: `tests/platform/signInAsksFirst.test.mjs`; N7 in `tests/browser/teacherWorkflow/studentNameJourneys.mjs`.
++- `resetPinLooksOff.test.mjs` finds the button by `'Reset PIN'}`, because the question now says "Reset PIN" too. What it asks for is unchanged.
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+index 3a170f448..612158757 100644
+--- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -3,18 +3,22 @@
+ {"key":"164e5be934793a54","at":"+354,4","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+ {"key":"192a340aa3f90145","at":"+20","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."},
+ {"key":"2779dfa281c83089","at":"+322","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"3996256e324c14a9","at":"+548","box":"a","what":"visible change: the owner's yes to the words is asked for and not given yet. Reset PIN and Unlink Google ask first (tests/platform/signInAsksFirst.test.mjs; studentNameJourneys.mjs N7)"},
+ {"key":"3bb8820e583ebe4d","at":"+296","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
++{"key":"3c27cda28992ea81","at":"+559","box":"a","what":"visible change: the owner's yes to the words is asked for and not given yet. Reset PIN and Unlink Google ask first (tests/platform/signInAsksFirst.test.mjs; studentNameJourneys.mjs N7)"},
+ {"key":"42573bf5e308dd05","at":"+317","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"46775b090642cd8c","at":"+596,2","box":"a","what":"Teacher accounts says what a listed teacher sees, in the owner's words (Q421, Q425)"},
+ {"key":"477bb28a2889dd44","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"4f7e5de7384c1383","at":"+21","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"51fcb76dfba61666","at":"+349","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
++{"key":"65f2a8d354bba430","at":"+180,20","box":"a","what":"visible change: the owner's yes to the words is asked for and not given yet. Reset PIN and Unlink Google ask first (tests/platform/signInAsksFirst.test.mjs; studentNameJourneys.mjs N7)"},
+ {"key":"6f828e4a7a90df9c","at":"+419,2","box":"a","what":"An empty roster is not called a failed search, for the owner's yes (notes/no-search-no-match.md)"},
+ {"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"86810f083a417b6b","at":"+287","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+ {"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
+ {"key":"af7996c1445ee2fb","at":"+454,2","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+ {"key":"b113d07a93a426f0","at":"+525","box":"a","what":"NEEDS THE OWNER'S YES: Reset PIN looks switched off when it is (AD-8)"},
++{"key":"c088fdd5e515bba6","at":"+106","box":"a","what":"visible change: the owner's yes to the words is asked for and not given yet. Reset PIN and Unlink Google ask first (tests/platform/signInAsksFirst.test.mjs; studentNameJourneys.mjs N7)"},
+ {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"e7253a25a6f437f4","at":"+406","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
+ {"key":"f21c74c94e190f51","at":"+210","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."}
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/guides/guides.js.json b/docs/plans/switch-ledger/src/platform/teacher/guides/guides.js.json
+index 34d28e4e8..0ff599b82 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/guides/guides.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/guides/guides.js.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"0a68667fd039c3c8","at":"+56","box":"a","what":"visible change: the owner's yes to the words is asked for and not given yet. Reset PIN and Unlink Google ask first (tests/platform/signInAsksFirst.test.mjs; studentNameJourneys.mjs N7)"},
+ {"key":"17b030c03144a9bf","at":"+1,243 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"},
+ {"key":"8679f89aaa8646c5","at":"+105","box":"a","what":"owner's yes to Q322, 23 December: the notice for a class with no Google Classroom link says the lesson is assigned (notes/classroom-not-linked-notice.md)"}
+ ]
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index 78c73ef8c..4efce9b40 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -103,7 +103,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+   // When it is out of sight the same words also come in the corner notice; in
+   // sight, nothing more is said. (ClassesAdmin.jsx does the same.)
+   const answerRef = useRef(null);
+-  const { showToast } = useToast();
++  const { showToast, confirm } = useToast();
+   const answer = error || status;
+   const answerTone = error ? 'error' : 'success';
+   useEffect(() => {
+@@ -177,6 +177,26 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+     }
+   };
+ 
++  // Both act on the student's sign-in at once, so both ask first.
++  const resetPin = async (studentId, studentLabel) => {
++    const sure = await confirm({
++      title: `Reset the PIN for ${studentLabel}?`,
++      message: 'The PIN they use now stops working at once. They choose a new one with the class code.',
++      confirmLabel: 'Reset PIN',
++      cancelLabel: 'Keep the PIN',
++    });
++    if (sure) await runAction(`reset:${studentId}`, () => teacherAdmin.resetStudentPasscode(studentId), `${studentLabel} can now set a new PIN with the class code.`);
++  };
++  const unlinkGoogle = async (studentId, studentLabel) => {
++    const sure = await confirm({
++      title: `Unlink Google for ${studentLabel}?`,
++      message: 'This Google account will no longer open their MathMaster account. Their work stays, and they can connect a Google account again.',
++      confirmLabel: 'Unlink Google',
++      cancelLabel: 'Keep it linked',
++    });
++    if (sure) await runAction(`unlink:${studentId}`, () => teacherAdmin.unlinkStudentAccount(studentId), `${studentLabel} is no longer linked to a Google account.`);
++  };
++
+   const codeByClassId = useMemo(() => {
+     const map = {};
+     codes.forEach((entry) => {
+@@ -525,13 +545,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+                     style={{ ...quietButton, opacity: resetting || !student.hasPasscode ? 0.6 : 1 }}
+                     disabled={resetting || !student.hasPasscode}
+                     title={student.hasPasscode ? 'Clear this PIN so the student chooses a new one' : 'This student has no PIN to reset'}
+-                    onClick={() =>
+-                      runAction(
+-                        `reset:${student.studentId}`,
+-                        () => teacherAdmin.resetStudentPasscode(student.studentId),
+-                        `${studentLabel} can now set a new PIN with the class code.`,
+-                      )
+-                    }
++                    onClick={() => resetPin(student.studentId, studentLabel)}
+                   >
+                     {resetting ? 'Resetting…' : 'Reset PIN'}
+                   </button>
+@@ -542,13 +556,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+                       style={{ ...quietButton, opacity: unlinking ? 0.6 : 1 }}
+                       disabled={unlinking}
+                       title="Disconnect the Google account from this student"
+-                      onClick={() =>
+-                        runAction(
+-                          `unlink:${student.studentId}`,
+-                          () => teacherAdmin.unlinkStudentAccount(student.studentId),
+-                          `${studentLabel} is no longer linked to a Google account.`,
+-                        )
+-                      }
++                      onClick={() => unlinkGoogle(student.studentId, studentLabel)}
+                     >
+                       {unlinking ? 'Unlinking…' : 'Unlink Google'}
+                     </button>
+diff --git a/src/platform/teacher/guides/guides.js b/src/platform/teacher/guides/guides.js
+index 18fa18c4d..4660e0dd4 100644
+--- a/src/platform/teacher/guides/guides.js
++++ b/src/platform/teacher/guides/guides.js
+@@ -53,7 +53,7 @@ export const GUIDES = Object.freeze([
+     steps: [
+       { text: 'Open {place.setup}, then {screen.access}.', shows: 'The Accounts screen.' },
+       { text: 'Go down to {access.students}. Type the student\'s name in the box that says {access.search}.', shows: 'The search box with one student found.' },
+-      { text: 'Press {access.reset}. It happens at once.', shows: 'The student\'s row, with the button on the right.' },
++      { text: 'Press {access.reset}. MathMaster asks first. Press {access.reset} again.', shows: 'The student\'s row, with the button on the right.' },
+       { text: 'The student now says {access.pending}. Give them your class code. It is higher up, under {access.codes}.', shows: 'The same row after the reset.' },
+       { text: 'On the sign-in page the student chooses {login.student} and presses {login.first}. They make up a new PIN and type it twice.', shows: 'The boxes a student fills in.' },
+     ],
+diff --git a/tests/browser/teacherGuides/walks.mjs b/tests/browser/teacherGuides/walks.mjs
+index 771c1d229..8bc712d61 100644
+--- a/tests/browser/teacherGuides/walks.mjs
++++ b/tests/browser/teacherGuides/walks.mjs
+@@ -30,7 +30,7 @@ export const WALKS = {
+   'reset-pin': [
+     async ({ go, ring, page }) => { await go('setup', 'access'); await ring(page.locator('nav.tn-tabs, nav').getByRole('button', { name: /Accounts|Student Access/ }).first()); },
+     async ({ page, fill, ring }) => { await fill('access.search', 'Castillo'); await ring(page.getByLabel('Search students')); },
+-    async ({ press, ring, button }) => { await ring(button('access.reset')); await press('access.reset'); },
++    async ({ press, ring, button }) => { await ring(button('access.reset')); await press('access.reset'); await press('access.reset'); },
+     async ({ page, ring }) => { await ring(student(page, 'Castillo').getByText('PIN reset pending')); },
+     async ({ scene, press, ring, page }) => { await scene('&signedOut=1&as=student'); await press('login.student'); await press('login.first'); await ring(page.getByText('Choose a PIN', { exact: true }).first().locator('xpath=ancestor::label[1]')); },
+   ],
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 1755f3143..fa057d263 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -776,6 +776,19 @@ const handlers = {
+     });
+     return { studentId, ...next };
+   },
++  // resetStudentPasscode and unlinkStudentAccount (functions/accountsFunctions.js):
++  // the PIN is gone and the row waits for a new one; the Google link is gone.
++  // Who may do it is the server's own tests'.
++  resetStudentPasscode: ({ studentId } = {}) => {
++    harnessStore.set(`studentCredentials/${studentId}`, { studentIdKey: studentId, resetRequired: true });
++    return { studentIdKey: studentId, resetRequired: true };
++  },
++  unlinkStudentAccount: ({ studentId } = {}) => {
++    const links = collectionDocs('studentDirectory').filter(({ data }) => data.studentId === studentId);
++    links.forEach(({ id }) => harnessStore.remove(`studentDirectory/${id}`));
++    if (harnessStore.get(`grades/${studentId}`)) harnessStore.update(`grades/${studentId}`, { linkedEmail: deleteField() });
++    return { studentId, unlinked: links.length };
++  },
+   // permanentlyDeleteStudent (functions/accountsFunctions.js): the root
+   // administrator, the typed words, and the student's row gone afterwards.
+   // Only the row is erased here; what else a deletion takes is the server's own tests'.
+diff --git a/tests/browser/teacherWorkflow/studentNameJourneys.mjs b/tests/browser/teacherWorkflow/studentNameJourneys.mjs
+index a0e31a336..a2aaf057f 100644
+--- a/tests/browser/teacherWorkflow/studentNameJourneys.mjs
++++ b/tests/browser/teacherWorkflow/studentNameJourneys.mjs
+@@ -40,6 +40,8 @@
+ //   N6  an account with no student record: the page that says so, laptop and
+ //       phone. Its title's lines do not run into each other, nor anything
+ //       after it
++//   N7  Sign-in Access: "Reset PIN" and "Unlink Google" ask before they act, on
++//       a laptop and a phone; a student with no PIN has a button that looks off
+ //
+ // Every screen is swept for a bare roster id used as text or as an accessible
+ // name: a text node or aria-label/title equal to a roster id, starting with
+@@ -54,7 +56,7 @@ import { mkdirSync, rmSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+-import { IDENTITY_EDGE_IDS, IDENTITY_NAME_TO_ADD, TEACHER_EMAIL } from './fixture.js';
++import { DISTRICT_ID_CORRECTION, IDENTITY_EDGE_IDS, IDENTITY_NAME_TO_ADD, TEACHER_EMAIL } from './fixture.js';
+ import { newSchoolContext } from './schoolClock.mjs';
+ 
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+@@ -741,6 +743,58 @@ if (!ONLY || ONLY.includes('N6')) {
+     await context.close();
+   }
+ }
++
++// N7 — a PIN that works and a Google account that is linked, each one slip away.
++if (!ONLY || ONLY.includes('N7')) {
++  const who = `${DISTRICT_ID_CORRECTION.firstName} ${DISTRICT_ID_CORRECTION.lastName}`;
++  const id = DISTRICT_ID_CORRECTION.accountId;
++  for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
++    const context = await newSchoolContext(browser, { viewport });
++    const page = await context.newPage();
++    const label = `N7 ${viewport.width}x${viewport.height}`;
++    const before = findings.length;
++    try {
++      await page.goto(`${PAGE}&district=wrong`, { waitUntil: 'domcontentloaded', timeout: 120000 });
++      await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++      await settle(page, 1500);
++      await sidebar(page, 'Student Access');
++      const search = page.getByLabel('Search students');
++      await search.waitFor({ timeout: 30000 });
++      await search.fill(who);
++      const calls = async (name) => (await harnessStats(page)).callables?.[name] || 0;
++      for (const [button, keep, callable, title, gone] of [
++        ['Reset PIN', 'Keep the PIN', 'resetStudentPasscode', /^Reset the PIN for /, async () => (await store(page))[`studentCredentials/${id}`]?.resetRequired === true],
++        ['Unlink Google', 'Keep it linked', 'unlinkStudentAccount', /^Unlink Google for /, async () => !(await store(page))[`studentDirectory/${DISTRICT_ID_CORRECTION.email}`]],
++      ]) {
++        const press = page.getByRole('main').getByRole('button', { name: new RegExp(`^${button}( for |$)`) });
++        const asks = page.getByRole('alertdialog');
++        await press.click();
++        const asked = await asks.waitFor({ timeout: 5000 }).then(() => true, () => false);
++        if (!expect(label, asked && await calls(callable) === 0, `${button} asks before it does anything`)) continue;
++        const words = await text(asks);
++        expect(label, title.test(words) && words.includes(who), `the question names the student (${words})`);
++        await shot(page, `N7-${callable}`);
++        await page.keyboard.press('Enter'); // on the button that keeps things as they are
++        await asks.waitFor({ state: 'detached' });
++        expect(label, await calls(callable) === 0 && !(await gone()), `Enter alone keeps it (${keep})`);
++        await press.click();
++        await asks.getByRole('button', { name: button, exact: true }).click();
++        await asks.waitFor({ state: 'detached' });
++        await settle(page, 1000);
++        expect(label, await calls(callable) === 1 && await gone(), `${button}, pressed again in the question, does it once`);
++      }
++      const off = await page.getByRole('main').getByRole('button', { name: /^Reset PIN( for |$)/ }).evaluate((element) => ({ disabled: element.disabled, opacity: Number(getComputedStyle(element).opacity) }));
++      expect(label, off.disabled && off.opacity < 1, `with no PIN the button is off and looks it (${JSON.stringify(off)})`);
++      await shot(page, 'N7-no-pin');
++    } catch (error) {
++      findings.push({ journey: label, detail: `stopped: ${String(error.message || error).split('\n')[0]}` });
++      await page.screenshot({ path: path.join(ARTIFACTS, `error-N7-${viewport.width}.png`) }).catch(() => {});
++    }
++    if (findings.length === before) passed.push(label);
++    console.log(`${findings.length === before ? 'ok  ' : 'FAIL'} ${label}`);
++    await context.close();
++  }
++}
+ await browser.close();
+ 
+ console.log(`\n${passed.length} journey run(s) passed: ${passed.join(', ') || 'none'}`);
+diff --git a/tests/platform/resetPinLooksOff.test.mjs b/tests/platform/resetPinLooksOff.test.mjs
+index 4da19f219..58e1d3b9c 100644
+--- a/tests/platform/resetPinLooksOff.test.mjs
++++ b/tests/platform/resetPinLooksOff.test.mjs
+@@ -6,7 +6,7 @@ import { executableSource, region } from './helpers/sourceContract.mjs';
+ 
+ test('the Reset PIN button fades for the same reasons it is switched off', () => {
+   const source = executableSource(readFileSync(new URL('../../src/SignInAccess.jsx', import.meta.url), 'utf8'));
+-  const start = source.lastIndexOf('<button', source.indexOf("'Reset PIN'"));
++  const start = source.lastIndexOf('<button', source.indexOf("'Reset PIN'}"));
+   const button = region(source.slice(start), '<button', '</button>', 'the Reset PIN button');
+   const off = button.match(/disabled=\{([^}]+)\}/)?.[1];
+   const faded = button.match(/opacity: (.+?) \? 0\.6 : 1/)?.[1];
+diff --git a/tests/platform/signInAsksFirst.test.mjs b/tests/platform/signInAsksFirst.test.mjs
+new file mode 100644
+index 000000000..8725ccfb8
+--- /dev/null
++++ b/tests/platform/signInAsksFirst.test.mjs
+@@ -0,0 +1,28 @@
++// "Reset PIN" and "Unlink Google" change a student's sign-in at once, so each
++// asks first (polish row 177). Pressed on the real screen, on a laptop and a
++// phone: studentNameJourneys.mjs N7.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++import { GUIDES } from '../../src/platform/teacher/guides/guides.js';
++
++const screen = executableSource(readFileSync(new URL('../../src/SignInAccess.jsx', import.meta.url), 'utf8'));
++
++test('neither is called without a yes to a question that names the student', () => {
++  for (const [start, end, callable] of [
++    ['const resetPin = async', 'const unlinkGoogle = async', 'resetStudentPasscode'],
++    ['const unlinkGoogle = async', 'const codeByClassId', 'unlinkStudentAccount'],
++  ]) {
++    const asks = region(screen, start, end);
++    assert.match(asks, /const sure = await confirm\(\{\s*title: `[^`]*\$\{studentLabel\}\?`/, callable);
++    assert.match(asks, new RegExp(`if \\(sure\\) await runAction\\([^;]*teacherAdmin\\.${callable}\\(`), callable);
++    assert.equal(screen.match(new RegExp(`teacherAdmin\\.${callable}\\(`, 'g')).length, 1, `${callable}: only from there`);
++  }
++});
++
++test('the guide to resetting a PIN tells a teacher about the question', () => {
++  const steps = GUIDES.find((guide) => guide.id === 'reset-pin').steps.map((step) => step.text);
++  assert.ok(steps.some((text) => /MathMaster asks first\. Press \{access\.reset\} again\./.test(text)));
++  assert.ok(!steps.some((text) => /at once/.test(text)));
++});

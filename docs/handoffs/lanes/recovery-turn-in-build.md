@@ -2,6 +2,15 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-25, 17:34 UTC: polish row 177: "Reset PIN" and "Unlink Google" ask first (built, not proved)
+
+`slice-patches/held/OWNER-GATED-SIGN-IN-ASKS-FIRST-ON-TOP-OF-reset-pin-looks-off-ON-ec2d0ec57.patch`, sha256 `731d8e384773ed057b46529338f312f4e997f8309a97db4315475b07f216e326`. Base: main `ec2d0ec5700a` with the top twenty lane's `reset-pin-looks-off` (`6a3e619d6f07`); tree after `5093cb586ac1`. Ledger 0. No server change.
+
+- **Waits for the owner's yes** to the words of the two questions (sent to the lead).
+- Own tests pass, and go red when either question is skipped or the guide is put back. **Not run yet:** the related tests, and the new journey N7 on a screen (`studentNameJourneys.mjs`). Not with the auditor yet.
+- The guide's own walk (`teacherGuides/walk.mjs`) is changed to press twice and has not been walked; the guides are switched off.
+- Joins the coordinator lane's TEACHER-ACCOUNTS-FIRST and the keyboard lane's patch 2 in code; both need the ledger record joined.
+
 ## 2026-12-25, 17:29 UTC: READY ON MAIN: O78, O79 and O2 as one pull request
 
 | | |
