@@ -2,6 +2,10 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-25, 23:38 UTC: the third set is at `07714767a9ef`; the Live Challenge line is in it
+
+Two commits on `1d0c8fcc1c88`, two browser test files, no app line. One is the offered line, letter for letter; that patch is spent. The open patches apply unchanged, same files and sha256. Trees, each alone: SAFARI-KEEPS-THE-DOWNLOAD `a7417e76d118`, SAFARI-DRAG-SELECTS-NO-WORDS `8b2cf64ebe6b` (both READY), NO-COUNTDOWN-IS-KEPT `09b66f973ba5` (owner-gated, N59); these three together `f9f08aadf535`. Nothing was run again there. BREAK-IT-DOWN-IN-SIGHT is not to be taken as cut.
+
 ## 2026-12-25, 23:28 UTC: the Live Challenge job passes with the one line; SAFARI-KEEPS-THE-DOWNLOAD is READY on the third set
 
 `pass3-live-challenge-shell` with LIVE-CHALLENGE-WALK-READS-THE-NEW-WORDS `2ffbbc01e466`: asked 1, ran 1, passed 1, all eleven scenarios, 601 s, no alarm, on my four patches and this line together (tree `633ecb67490f`).
