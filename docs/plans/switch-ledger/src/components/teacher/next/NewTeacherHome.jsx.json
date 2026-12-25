@@ -1,9 +1,11 @@
 [
+{"key":"04562f27f8a89c84","at":"+75","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
 {"key":"12a493f0768f0415","at":"+37,4","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
 {"key":"1f52dc29aeba56ee","at":"+100,5","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
 {"key":"243a2e7a4468f500","at":"+75,2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
 {"key":"28ef73876f391819","at":"+120,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
 {"key":"2dcd4e07c7df5389","at":"+321","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+{"key":"316c2b4c55fc551b","at":"+30,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
 {"key":"320606c761935be9","at":"+306,14","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
 {"key":"320b5d7dd8802cb5","at":"+258","box":"d","what":"A fix: \"+ Points\" in the new teacher view (off until a teacher presses \"Try the new teacher view\") names the student instead of \"Name unavailable\". Tests: newViewAwardNames.test.mjs, studentNameJourneys.mjs N5"},
 {"key":"34ab9b2aefba41ec","at":"+122","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
@@ -23,6 +25,7 @@
 {"key":"b8337566c35b5fe4","at":"+18,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
 {"key":"b86e57c5a31b41af","at":"+23","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
 {"key":"b9c9e91801546e4e","at":"+187,10","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+{"key":"ba8b72e43604e712","at":"+88,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
 {"key":"c26d87e45afd9e72","at":"+218,20","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
 {"key":"dac5edb6e548178f","at":"+63","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
 {"key":"dacf0e3aa7f8e9b2","at":"+341","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
@@ -31,5 +34,7 @@
 {"key":"ea87e0cb1434e17b","at":"+334","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
 {"key":"eaee85d90e674693","at":"+103,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
 {"key":"eb4fb4697fee6bb9","at":"+161,4","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
-{"key":"ef8dd04d4b5d27af","at":"+34,2","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"}
+{"key":"ef8dd04d4b5d27af","at":"+34,2","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+{"key":"f466ffaab7f70b84","at":"+69","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+{"key":"ff74caba2ecf9523","at":"+90,9","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"}
 ]

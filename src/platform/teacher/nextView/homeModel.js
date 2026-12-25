@@ -21,7 +21,7 @@
 import { LIVE_FLAGS, LIVE_SEVERITY, summarizeLiveClass } from '../../../livePresence.js';
 import { getPeriodWindow } from '../../../assignmentLifecycle.js';
 import { studentsInClass, unplaceableStudents } from '../../../../functions/shared/classModel.mjs';
-import { attendanceByStudentForDay, attendanceIsAbsent } from '../liveAttendance.js';
+import { attendanceByStudentForDay, attendanceIsAbsent, calmWhenNothingOpen } from '../liveAttendance.js';
 // The two halves of openIntegrityReviewList.js: that file is the classic Home's, which this Home does not fetch.
 import { openIntegrityReviews } from '../../../../functions/shared/integrityReviewHolds.mjs';
 import { integrityReviewRows } from '../studentSupportSignals.js';
@@ -93,7 +93,7 @@ export const ROOM_FILTER = Object.freeze({ NEEDS_YOU: 'needsYou', WORKING: 'work
  * presence document), as the classic Live Class is given them.
  */
 export const buildHomeRoom = ({
-  students = [], classes = [], classEntry = null, supportEvents = [], nowValue = Date.now(), dateKey = null,
+  students = [], classes = [], classEntry = null, supportEvents = [], nowValue = Date.now(), dateKey = null, nothingOpen = false,
 } = {}) => {
   if (!classEntry) return null;
   const now = ms(nowValue);
@@ -103,7 +103,7 @@ export const buildHomeRoom = ({
   });
   const absentIds = new Set(roster.filter((student) => attendanceIsAbsent(attendance?.[student.id])).map((student) => student.id));
   const present = roster.filter((student) => !absentIds.has(student.id));
-  const summary = summarizeLiveClass(present, { nowValue: now });
+  const summary = calmWhenNothingOpen(summarizeLiveClass(present, { nowValue: now }), nothingOpen);
   const inGrace = now - classEntry.startMs < NOT_STARTED_GRACE_MS;
 
   const rows = summary.rows.map((row) => {
@@ -111,8 +111,8 @@ export const buildHomeRoom = ({
     const asked = row.flags.includes(LIVE_FLAGS.HELP_REQUESTED);
     const stuck = row.flags.includes(LIVE_FLAGS.STUCK);
     const needsYou = asked || stuck || (row.severity === LIVE_SEVERITY.ALERT && !(notStarted && inGrace));
-    // Worked in this class and left the lesson: neither working nor not started, so only "all" lists them.
-    const group = needsYou ? ROOM_FILTER.NEEDS_YOU : notStarted ? ROOM_FILTER.NOT_STARTED : row.leftLesson ? ROOM_FILTER.ALL : ROOM_FILTER.WORKING;
+    // Worked in this class and left the lesson, or nothing for the class to open: neither working nor not started, so only "all" lists them.
+    const group = needsYou ? ROOM_FILTER.NEEDS_YOU : notStarted ? ROOM_FILTER.NOT_STARTED : row.leftLesson || row.nothingOpen ? ROOM_FILTER.ALL : ROOM_FILTER.WORKING;
     return {
       id: row.id,
       name: row.name,

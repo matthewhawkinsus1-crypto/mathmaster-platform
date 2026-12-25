@@ -226,6 +226,8 @@ const DRIVERS = [
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/liveTileMathJourneys']],
   // NV14: Back and a reload inside Recovery, Corrections and a Test review.
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/innerScreenBackJourneys']],
+  // Home called every student late for a lesson that had closed the day before.
+  ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/morningAfterJourneys']],
   // A saved scratchpad drawing is there when it is opened again (polish walk row 494).
   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['scratchpadKept']],
   // The calculator's number keys, read where they are on the screen, in every mode.
