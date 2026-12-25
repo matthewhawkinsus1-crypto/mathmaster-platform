@@ -5,7 +5,7 @@ Lane of the lanes lead. Branch `claude/lane-walk-new-student-view`. Audit: the s
 ## Now (25 December 2026, 20:05 UTC): cut again on the SECOND JOINED SET. NOT READY YET
 
 - **Base:** `92c7fee40ce24baabbc5dcf44386c213a37c425c`, tree `4332f4695177`, the head of `claude/pr-second-set-25-december`, by the lanes lead's order of 20:00.
-- **The seven together:** tree `fbe36d0a78279d549faa37cd0b7b8faf7cb4b498`. **With 10, 11 and 12:** tree ``. They apply in any order, but for one: patch 9 needs patch 6 first. Server functions touched: none.
+- **The seven together:** tree `fbe36d0a78279d549faa37cd0b7b8faf7cb4b498`. **With 10, 11 and 12:** tree `356a189222de`. They apply in any order, but for one: patch 9 needs patch 6 first. Server functions touched: none.
 - **Folder:** `slice-patches/student-walk/`.
 
 | Patch | Full sha256 | Tree, alone | Owner |
