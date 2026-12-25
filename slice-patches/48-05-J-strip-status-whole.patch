@@ -1,0 +1,52 @@
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+index a27a96adf..5d3646bcb 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"98de1a4a8111f46c","at":"+28","box":"b","what":"Changed by 05-J-strip-status-whole, inside what is boxed as slice 5's new file of the new student view's question frame: the strip's status label is never squeezed under its own words (larger text read \"Warm-Up o…\"). NEW_STUDENT_VIEW is false: it is not in the build. tests/browser/newStudentViewQuestion.mjs, larger text is larger once."},
+ {"key":"a2a42966801f91ca","at":"+1,236 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+ {"key":"bb0db827c9736c5d","at":"+188,0","box":"b","what":"Changed by 05-G-larger-text-once, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+ {"key":"eab923852aece405","at":"+115,0","box":"b","what":"Changed by 05-G-larger-text-once, inside what is boxed as: Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
+index 2cbcf990c..0489a3b5f 100644
+--- a/src/components/student/next/studentQuestion.css
++++ b/src/components/student/next/studentQuestion.css
+@@ -25,7 +25,7 @@
+ /* What the lesson's header and banners say is in the strip's status button ("More", or the most urgent line), as
+    today's phone has it. */
+ html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen :is(.mathmaster-assignment-header, .mathmaster-assignment-banner, .mathmaster-warmup-banner) { display: none !important; }
+-html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-assignment-status-chip { display: block; min-height: 40px; }
++html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-assignment-status-chip { display: block; flex-shrink: 0; min-height: 40px; }
+ html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-assignment-status-panel { display: grid; max-height: 60dvh; overflow-y: auto; }
+ /* Where the frame's own bars are not drawn, Log Out is in the strip's More (a phone, a short window, full screen). */
+ .sv-q-account { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
+index 475a70f41..5dafaf58d 100644
+--- a/tests/browser/newStudentViewQuestion.mjs
++++ b/tests/browser/newStudentViewQuestion.mjs
+@@ -781,6 +781,24 @@ const frame = () => [
+       await close();
+     }));
+   }],
++  ['frame: larger text is larger once', async () => {
++    // The page's root is 120% for this student (platform/layout/largerText.js): the frame's own buttons are 1.2 times
++    // another student's, not 1.44, and the strip's status keeps its last word.
++    await Promise.all([['a laptop', LAPTOP], ['the narrowest columns', { viewport: { width: 1200, height: 700 } }], ['a phone', PHONE]].map(async ([name, device]) => {
++      const [plain, large] = await Promise.all(['910004', '910005'].map(async (student) => {
++        const { page, close } = await openQuestion('classwork/1', { device, student });
++        const seen = await page.evaluate(() => {
++          const button = [...document.querySelectorAll('.mathmaster-desktop-action-bar-tools > button, .sv-q-dock')].find((entry) => entry.checkVisibility());
++          const chip = document.querySelector('.mathmaster-assignment-status-chip');
++          return { size: parseFloat(getComputedStyle(button).fontSize), words: chip.innerText, cut: chip.scrollWidth - chip.clientWidth };
++        });
++        await close();
++        return seen;
++      }));
++      check(Math.abs(large.size / plain.size - 1.2) < 0.02, `frame: on ${name}, larger text makes a tool's button 1.2 times the size`, JSON.stringify([plain.size, large.size]));
++      check(large.words && large.cut <= 1 && plain.cut <= 1, `frame: on ${name}, the strip's status is whole`, JSON.stringify([plain, large]));
++    }));
++  }],
+   ['frame: Hide task beside an open calculator', async () => {
+     // With a tool beside the page the task is above the work: its button is on it, seen and pressed, and not under the tools.
+     await Promise.all([[/^\|?\|?.*Graphing calculator/, 'the graphing calculator'], [/References/, 'References']].map(async ([tool, name]) => {

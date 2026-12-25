@@ -210,3 +210,11 @@ In this order, all in #978:
 - On ec2d0ec5700a: ledger from main in one step 0, lint 0. No test name removed. No full suite.
 
 On main already: #961 with `CORRECTIONS-STEP-CHECK`. In #1005: `TOOLS-CLEAR-OF-FRACTION`.
+
+## 48: the strip's status is whole, and larger text is checked (25 December; NOT READY: full runs on)
+
+`48-05-J-strip-status-whole.patch`, sha256 `f2c25a9e27946301da2caff326eadad871a36e896ba79473d0a26bb8e83f14a2`, straight after the places lane's file 68
+(their set at `30b5ff738`, main `c87620a6588f`); tree `09bf90e6cb0d3042d45200414630fb8cbc30e3d3`. New student view only, behind NEW_STUDENT_VIEW.
+
+- For a student with larger text the strip said "Warm-Up o…", and in the narrowest columns "More" was cut too. One CSS line.
+- A check that a tool's button is 1.2 times the size for that student, once. Red without 68 (20.4 px for 16); the label's check is red without the line.
