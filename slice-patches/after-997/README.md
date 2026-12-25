@@ -27,7 +27,7 @@ Apply in this order with `git am`. Files 1 to 3 also apply to main by themselves
 - Tests that name the files touched, on the end tree: 3,067, all pass. The browser checks fail on the old code for each patch. The made-up school refuses archiving before it is sent, so `refusedLifecycleInWords.test.mjs` holds that part by running the controls.
 - Patch 1 compared old and new over 142,294 texts in our files: 1,562 read differently, and every one of them showed code before.
 - The CI job `polish-screens` on tree `a39be5b1bf30`, which differs from the end tree by that one test file: 54 of 54. The three journeys of these patches, and the one #1006 changed: clean.
-- The whole unit suite on the end tree: running. Not run here: the emulator suites.
+- The whole unit suite on the end tree `74ecfbd78bc0`: 25,552 tests, 0 fail, 2 skipped as on main. Not run here: the emulator suites.
 
 **With row 37** (`MASTERY-MATRIX-SAYS-WEIGHTED`, another lane): it applies on top of patch 2 with `git am -3`, and the ledger stays at 0.
 
@@ -51,5 +51,6 @@ On the head of #1003, `4aef67535806`, whose lines it changes. It needs #1003, no
 - **Not approved yet:** the label "Not checked" on the map, where a failed check said "Coming soon".
 - First load, gzip, over the others: sign-in -5 bytes, student Home +8, teacher Home +2.
 - With #1005 one line conflicts, in `WeeklyPathGoalPanel.jsx`: keep #1005's `data-clutter` and this file's sentence.
+- Audit nine: TAKE, nothing owed, if the runs below end clean. **It lands only after #1003 has merged**, not inside it or beside it: both change one line, and the ledger fails until #1003 is on main.
 - Ledger 0. Lint 0, theme colors pass, build and first-load budget pass, 701 related tests pass. `weeklyPathReadySkills.mjs` clean; its three new checks fail on the old code, on a laptop and a phone.
 - Running: the whole unit suite and `polish-screens` on `9311a0bee370`, all six together.

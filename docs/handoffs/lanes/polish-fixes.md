@@ -296,7 +296,7 @@ Main `df50a21a8` with the made-up school's files from the preview branch (`9e240
 
 ## READY ON MAIN
 
-On main `ec2d0ec5700a`, in this order, from `slice-patches/after-997/` on this branch. **File 3 was cut again on 25 December, after the ready message:** the first broke one test, `feedbackReleaseHold.test.mjs`. `polish-screens`: 54 of 54 on `a39be5b1bf30`, the same but for that test file. The ledger from main over the four in one step: 0. The whole unit suite: running. Not run: the emulator suites.
+On main `ec2d0ec5700a`, in this order, from `slice-patches/after-997/` on this branch. **File 3 was cut again on 25 December, after the ready message:** the first broke one test, `feedbackReleaseHold.test.mjs`. `polish-screens`: 54 of 54 on `a39be5b1bf30`, the same but for that test file. The ledger from main over the four in one step: 0. The whole unit suite on the end tree `74ecfbd78bc0`: 25,552 tests, 0 fail, 2 skipped as on main. Not run: the emulator suites.
 
 | Path | sha256 | Tree after it | Owner's yes | Audit nine |
 | --- | --- | --- | --- | --- |
@@ -314,7 +314,7 @@ Set A, files 5 to 11, the held screen line and the live tile maths are on main (
 3. **Row 241, REFUSED-SETTINGS-IN-WORDS, built, audited, ready.** Owner-gated. The files are in `src/app/teacher/controls/`; no open pull request has them, and the top twenty lane's held patch for contacts does not touch them.
 4. **BELL-SCHEDULE-SAYS-NOT-SAVED, built, audited, ready.** A refused "Save A/B Schedule" said nothing, so the new times looked saved. Owner-gated, its title included.
 5. **A save that waits for the internet says so (Q531, words approved), built, audit nine TAKE for the code: `after-997/NOT-SENT-YET.patch`.** On `after-997`, whose lines it shares. One line each in `src/App.jsx` for three controls: #1005 has that file, but not those lines.
-6. **My Math Path, when the check of what is published fails (Q532, sentence approved), built, with audit nine: `after-997/PRACTICE-NOT-CHECKED.patch`.** On #1003, which rewrites the line the weekly card says this on.
+6. **My Math Path, when the check of what is published fails (Q532, sentence approved), built, audit nine TAKE: `after-997/PRACTICE-NOT-CHECKED.patch`.** On #1003, which rewrites the line the weekly card says this on.
 ## For the owner
 
 Q530, Q531 and Q532 were answered on 25 December. The merges of the last two are each a later yes. One new question, for the same yes as Q532's merge:
