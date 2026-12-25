@@ -291,11 +291,11 @@ function SessionCard({ session, done, active = null, onStart, onChoose, disabled
           {session.studentLabel || session.teksCode}
         </div>
 
-        {!(notReady && !choice.chose) && <div style={{ fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 800, color: choice.chose ? 'var(--mm-success-text)' : 'var(--mm-text-muted)' }}>
+        {!(notReady && !choice.chose) && <div data-clutter="hide" style={{ fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 800, color: choice.chose ? 'var(--mm-success-text)' : 'var(--mm-text-muted)' }}>
           {choice.chose ? `${teacherView ? 'The student' : 'You'} chose this instead of ${choice.recommendedLabel}` : teacherView ? 'Recommended' : 'Recommended for you'}
         </div>}
 
-        <div style={MUTED}>{notReady ? PRACTICE_BEING_PREPARED : session.studentExplanation}</div>
+        <div data-clutter={notReady ? undefined : 'hide'} style={MUTED}>{notReady ? PRACTICE_BEING_PREPARED : session.studentExplanation}</div>
 
         {done ? (
           <div style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 800 }}>
@@ -450,9 +450,14 @@ export default function WeeklyPathGoalPanel({
               <p style={{ ...MUTED, margin: '5px 0 0', fontSize: 'calc(13 * var(--mm-px))' }}>
                 {teacherView
                   ? 'MathMaster picked these for the student and says why. They can be done in any order.'
-                  : swapOffered
-                  ? 'MathMaster picked these for you and says why. Do them in any order — and if a different skill would help you more, swap it on a card that offers other options.'
-                  : 'MathMaster picked these for you and says why. Do them in any order.'}
+                  : (
+                    <>
+                      MathMaster picked these for you<span data-clutter="hide"> and says why</span>.{' '}
+                      {swapOffered
+                        ? 'Do them in any order — and if a different skill would help you more, swap it on a card that offers other options.'
+                        : 'Do them in any order.'}
+                    </>
+                  )}
               </p>
             )}
           </div>

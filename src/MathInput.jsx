@@ -875,7 +875,7 @@ export default function MathInput({
     ? '#d93025'
     : inputStatus === 'correct'
       ? '#188038'
-      : '#1a73e8';
+      : 'var(--mm-math-edge, #1a73e8)';
 
   return (
     <div

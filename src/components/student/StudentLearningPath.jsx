@@ -230,7 +230,7 @@ function PathNode({ node, onChoose, practiceAs, disabled = false, passProgress =
 function PathSection({ title, note, nodes, onChoose, practiceAs, disabled = false, skillProgressByTEKS = {}, footer = null }) {
   if (!nodes.length) return null;
   return (
-    <section style={section}>
+    <section data-clutter="hide" style={section}>
       <h3 style={sectionHeading}>{title}</h3>
       {note && <p style={{ margin: '0 0 12px', fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{note}</p>}
       <div style={nodeRow}>
@@ -406,7 +406,7 @@ export const StudentLearningPath = ({
       <header style={{ textAlign: 'left', marginBottom: 14, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'flex-start', justifyContent: 'space-between' }}>
         <div style={{ flex: '1 1 260px', minWidth: 0 }}>
           <h2 style={{ margin: 0, fontSize: 'calc(24 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>Your path</h2>
-          <p style={{ margin: '4px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
+          <p data-clutter="hide" style={{ margin: '4px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
             <strong>{map.masteredCount} of {map.totalSkills}</strong> skills mastered.
             {passSummary.totalCompletedPasses > 0 && (
               <> · <strong>{passSummary.totalCompletedPasses}</strong> practice {passSummary.totalCompletedPasses === 1 ? 'round' : 'rounds'} done across <strong>{passSummary.completedSkillCount}</strong> {passSummary.completedSkillCount === 1 ? 'skill' : 'skills'}.</>

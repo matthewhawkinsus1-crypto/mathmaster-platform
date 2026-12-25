@@ -899,7 +899,6 @@ export function createAssignmentWorkspaceView(
           backgroundColor: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)',
           minHeight: '100vh',
           padding: '20px',
-          fontSize: supportPresentation.largeText ? '120%' : undefined,
         }}
       >
         {/*
@@ -1042,9 +1041,9 @@ export function createAssignmentWorkspaceView(
                 )}
               </div>
               <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-                <h1 style={{ margin: 0, color: 'var(--mm-text-strong)', fontSize: 'calc(23 * var(--mm-px))' }}>{assignment.title}</h1>
+                <h1 data-clutter="name" style={{ margin: 0, color: 'var(--mm-text-strong)', fontSize: 'calc(23 * var(--mm-px))' }}>{assignment.title}</h1>
                 {lifecycleBadge.label && <span style={{ padding: '4px 9px', borderRadius: '999px', background: lifecycleBadge.background, color: lifecycleBadge.color, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase' }}>{lifecycleBadge.label}</span>}
-                {assignmentHasClasswork && assignment?.guidedNotesBySection?.classwork !== 'off' && <span style={{ padding: '4px 9px', borderRadius: '999px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>GUIDED NOTES · CLASSWORK</span>}
+                {assignmentHasClasswork && assignment?.guidedNotesBySection?.classwork !== 'off' && <span data-clutter="hide" style={{ padding: '4px 9px', borderRadius: '999px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>GUIDED NOTES · CLASSWORK</span>}
                 {/* Which version a section hands out is the teacher's setting,
                     not something a student acts on (pass 3, RUN-16). */}
                 {preview && <span style={{ padding: '4px 9px', borderRadius: '999px', background: currentSectionVariantMode === 'shared' ? 'var(--mm-success-bg)' : 'var(--mm-accent-soft)', color: currentSectionVariantMode === 'shared' ? 'var(--mm-success-text)' : 'var(--mm-accent-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>{currentSectionVariantMode === 'shared' ? `${currentSectionMeta.label.toUpperCase()} · SAME VERSION` : `${currentSectionMeta.label.toUpperCase()} · PERSONALIZED VERSIONS`}</span>}
@@ -1077,7 +1076,7 @@ export function createAssignmentWorkspaceView(
               )}
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '22px' }}>
+            <div data-clutter="hide" style={{ display: 'flex', alignItems: 'center', gap: '22px' }}>
               <div style={{ textAlign: 'right', minWidth: 190 }}>
                 <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', textTransform: 'uppercase', fontWeight: 900 }}>
                   {preview
@@ -1251,7 +1250,7 @@ export function createAssignmentWorkspaceView(
                   </span>
                   <small>Question {currentSectionQuestionNumber} of {currentSectionQuestionCount}</small>
                 </div>
-                <div className="mathmaster-question-number-strip" role="group" aria-label={`${compactSectionLabel(currentNavigationSection || { role: activeQuestionRole })} questions`}>
+                <div className="mathmaster-question-number-strip" data-clutter="hide" role="group" aria-label={`${compactSectionLabel(currentNavigationSection || { role: activeQuestionRole })} questions`}>
                   {(currentNavigationSection?.entries || []).map((entry) => {
                     const shown = navigatorQuestionFor(entry);
                     const current = entry.index === currentQuestionIndex;

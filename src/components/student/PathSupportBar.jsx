@@ -35,15 +35,14 @@ const BUTTON = {
 /**
  * Presentation styles a support turns on.
  *
- * Returned rather than applied globally so the Path card can carry them: a
- * student with large text needs the MATHEMATICS to grow, not just the page
- * chrome around it.
+ * Returned rather than applied globally so the Path card can carry them.
  */
 export const supportPresentationStyle = (active = []) => {
   const on = new Set(active);
   const style = {};
   if (on.has(SUPPORT.LARGE_TEXT)) {
-    style.fontSize = '1.18em';
+    // The words themselves grow from the page's root (useLargerText, called
+    // by the session): this is only their room.
     style.lineHeight = 1.7;
   }
   if (on.has(SUPPORT.HIGH_CONTRAST)) {

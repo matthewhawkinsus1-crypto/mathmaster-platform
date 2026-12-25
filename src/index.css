@@ -47,6 +47,38 @@
   }
 }
 
+/* "Larger text", the accommodation (platform/layout/largerText.js): the root is
+   1.2 times its own size, so every size written with --mm-px grows, once. A
+   root percentage is of the browser's text size: 1.2 x the 112.5% above is
+   135%, and 1.2 x the 100% of a window of 1024px or less is 120%. */
+:root[data-mm-larger-text='true'] {
+  font-size: 135%;
+
+  @media (max-width: 1024px) {
+    font-size: 120%;
+  }
+}
+
+/* A button or box that names no size gets the browser's own 13.33px, which the
+   root does not move. No specificity: any size the app does name still wins. */
+:where(:root[data-mm-larger-text='true'] :is(button, input, select, textarea)) {
+  font-size: calc(13.3333 * var(--mm-px));
+}
+
+/* "Decluttered interface" (platform/layout/declutter.js says what is marked). */
+:root[data-mm-declutter='true'] [data-clutter='hide'] {
+  display: none !important;
+}
+
+:root[data-mm-declutter='true'] [data-clutter='name'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 :root[data-theme='dark'] {
   --code-bg: #1f2028;
   --accent: #c084fc;

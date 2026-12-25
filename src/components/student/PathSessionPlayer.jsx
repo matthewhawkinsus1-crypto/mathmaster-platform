@@ -15,6 +15,8 @@ import PathSolutionReview from './PathSolutionReview.jsx';
 import { getEffectiveActivityPolicy, isActivityRole } from '../../platform/policies/activityPolicies.js';
 import { resolveCalculatorPolicy } from '../../platform/policies/calculatorPolicy.js';
 import { useRuleCourse } from '../../platform/policies/courseRuleContext.js';
+import { SUPPORT } from '../../../functions/shared/supportEntitlements.mjs';
+import { useLargerText } from '../../platform/layout/largerText.js';
 import PathSupportBar, { speechTextFor, supportPresentationStyle } from './PathSupportBar.jsx';
 import { questionFromToolPayload } from '../../platform/path/pathToolResponses.js';
 import { foldPathDelivery, pathUniversalDesignRole, toolsEntitlementFromPath } from '../../platform/language/supportToolsEntitlement.js';
@@ -443,6 +445,8 @@ export const PathSessionPlayer = ({
     return speechTextFor(parts.filter(Boolean).join('. '));
   }, [questionInstance]);
 
+  // Larger text grows the page's root, as it does on an assignment: from the server's list, like every support here.
+  useLargerText((questionInstance?.applicableSupports || []).includes(SUPPORT.LARGE_TEXT));
   const presentationStyle = useMemo(
     () => supportPresentationStyle(supportDelivery.presented),
     [supportDelivery.presented],

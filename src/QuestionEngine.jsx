@@ -130,6 +130,8 @@ const VISUALLY_HIDDEN = Object.freeze({ position: 'absolute', width: 1, height: 
 // Asks exampleOpensByItself every condition but the example's own fade, which
 // only the played example knows (a Step Algebra example played when wanted).
 const EXAMPLE_THAT_HANDS_OVER = Object.freeze({ handOverAfter: 1 });
+// A tool of the bar, drawn in its More menu (declutter).
+const FOLDED_TOOL_STYLE = { padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' };
 const HINT_OFFER_BUTTON_STYLE = Object.freeze({ marginLeft: 6, minHeight: 36, padding: '6px 12px', borderRadius: 999, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' });
 import QuestionModuleBoundary from './QuestionModuleBoundary';
 import QuestionResolutionBoundary, { QuestionResolutionFailure, questionFailureContext, recordQuestionResolutionDiagnostic } from './QuestionResolutionBoundary';
@@ -3290,6 +3292,15 @@ function QuestionEngineBody({
   // graph questions — the student was several screens away from the control that
   // takes back the arrow they just drew. The work bar keeps them beside the
   // submit button at the bottom of the viewport instead.
+  // "Decluttered interface": the bar keeps Calculator, Hint, a support of the
+  // student's own (Read aloud, graph paper) and More, and More holds the rest.
+  const foldTools = supportPresentation.declutter === true;
+  const foldedAway = foldTools ? { display: 'none' } : null;
+  const foldedTools = [
+    !hostToolbar && !supportPresentation.graphPaper && { icon: '✎', label: 'Scratchpad', open: openScratchpad },
+    referenceSheet && !hostToolbar && { icon: '📐', label: referenceSheet.buttonLabel || 'Reference sheet', open: () => setReferenceSheetOpen(true) },
+    notesAvailable && { icon: '📓', label: NOTES_BUTTON_LABEL, open: openNotes },
+  ].filter(Boolean);
   const questionWorkBar = (
     <>
       {/* Every tool in this bar is an icon plus a word in its own span, so a
@@ -3297,9 +3308,9 @@ function QuestionEngineBody({
           and keep ONE row (MathToolMobileLayout.css). The word stays in the
           accessible name. */}
       {/* No Undo for work that has no history (pass 3, TOOL-2): a greyed ↶ Undo that can never work is hidden, not shown. */}
-      {!scratchpadOpen && undoController ? <UniversalUndoButton className="mm-button-neutral mathmaster-work-bar-tool" controller={undoController} disabled={undoUnavailable} style={{ minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: undoController?.canUndo && !undoUnavailable ? 'pointer' : 'not-allowed', opacity: undoController?.canUndo && !undoUnavailable ? 1 : 0.45 }} /> : null}
+      {!scratchpadOpen && undoController ? <UniversalUndoButton className="mm-button-neutral mathmaster-work-bar-tool" controller={undoController} disabled={undoUnavailable} style={{ ...foldedAway, minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: undoController?.canUndo && !undoUnavailable ? 'pointer' : 'not-allowed', opacity: undoController?.canUndo && !undoUnavailable ? 1 : 0.45 }} /> : null}
       {/* STAAR mode: the toolbar's Graph/Draw opens this scratchpad. */}
-      {!hostToolbar && <button className="mm-button-neutral mathmaster-work-bar-tool" type="button" onClick={openScratchpad} disabled={scratchpadLoading} aria-label={scratchpadLoading ? 'Opening scratchpad…' : 'Scratchpad'} style={{ minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}>
+      {!hostToolbar && <button className="mm-button-neutral mathmaster-work-bar-tool" type="button" onClick={openScratchpad} disabled={scratchpadLoading} aria-label={scratchpadLoading ? 'Opening scratchpad…' : 'Scratchpad'} style={{ ...(supportPresentation.graphPaper ? null : foldedAway), minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}>
         {scratchpadLoading ? 'Opening…' : <><span aria-hidden="true">✎</span><span className="mathmaster-action-label"> Scratchpad</span></>}
       </button>}
       {!calculatorInToolbar && !hostToolbar && <button
@@ -3334,7 +3345,7 @@ function QuestionEngineBody({
           aria-haspopup="dialog"
           aria-expanded={referenceSheetOpen}
           onClick={() => setReferenceSheetOpen((open) => !open)}
-          style={{ minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: referenceSheetOpen ? 'var(--mm-primary-subtle)' : 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}
+          style={{ ...foldedAway, minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: referenceSheetOpen ? 'var(--mm-primary-subtle)' : 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}
         >
           <span aria-hidden="true">📐</span><span className="mathmaster-action-label"> {referenceSheet.buttonLabel || 'Reference sheet'}</span>
         </button>
@@ -3350,7 +3361,7 @@ function QuestionEngineBody({
           aria-label={notesNudge ? `${notesLabel}. ${NOTES_NUDGE_TEXT}` : notesLabel}
           title={notesNudge ? NOTES_NUDGE_TEXT : directionsOnly ? undefined : NOTES_BUTTON_TITLE}
           onClick={openNotes}
-          style={{ minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: `${notesNudge ? 2 : 1}px solid ${notesNudge ? 'var(--mm-accent-text)' : 'var(--mm-tint-border)'}`, background: notesNudge ? 'var(--mm-accent-soft)' : 'var(--mm-surface)', color: notesNudge ? 'var(--mm-accent-text)' : 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}
+          style={{ ...foldedAway, minHeight: '44px', padding: '9px 14px', borderRadius: '999px', border: `${notesNudge ? 2 : 1}px solid ${notesNudge ? 'var(--mm-accent-text)' : 'var(--mm-tint-border)'}`, background: notesNudge ? 'var(--mm-accent-soft)' : 'var(--mm-surface)', color: notesNudge ? 'var(--mm-accent-text)' : 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' }}
         >
           <span aria-hidden="true">{directionsOnly ? '📖' : '📓'}</span><span className="mathmaster-action-label"> {notesLabel}</span>
           {notesNudge ? <span className="mm-notes-nudge-dot" aria-hidden="true" /> : null}
@@ -3392,7 +3403,7 @@ function QuestionEngineBody({
           anywhere else close it, and the action inside keeps its own name. 
           The button is a tool of the bar like the others (a direct child, so
           the phone bar sizes it as one); its menu is fixed to the screen. */}
-      {!scratchpadOpen ? (
+      {!scratchpadOpen || foldTools ? (
         <>
           <button
             type="button"
@@ -3415,6 +3426,27 @@ function QuestionEngineBody({
           {moreActionsOpen ? (
             // Fixed to the screen, above the button: the bar clips what is drawn inside it on a phone.
             <span ref={moreMenuRef} data-work-bar-more-menu="" onKeyDown={closeMoreOnEscape} style={{ position: 'fixed', bottom: moreActionsPlace.bottom, right: moreActionsPlace.right, width: 'max-content', maxWidth: 'calc(100vw - 16px)', zIndex: 2147482000, display: 'grid', gap: 6, padding: 8, borderRadius: 14, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', boxShadow: '0 10px 30px rgba(0,0,0,0.22)', whiteSpace: 'nowrap' }}>
+              {foldTools ? (
+                <span data-folded-tools="" style={{ display: 'grid', gap: 8, marginBottom: 8 }}>
+                  {undoController ? <UniversalUndoButton className="mm-button-neutral" controller={undoController} disabled={undoUnavailable} style={{ minHeight: '44px', ...FOLDED_TOOL_STYLE }} /> : null}
+                  {foldedTools.map(({ icon, label, open }) => (
+                    <button
+                      key={label}
+                      type="button"
+                      className="mm-button-neutral"
+                      style={{ minHeight: '44px', ...FOLDED_TOOL_STYLE }}
+                      onClick={() => {
+                        // What opens gives the keyboard back to More when it closes, so More stays on the page for it.
+                        moreActionsRef.current?.focus();
+                        setMoreActionsOpen(false);
+                        open();
+                      }}
+                    >
+                      <span aria-hidden="true">{icon} </span>{label}
+                    </button>
+                  ))}
+                </span>
+              ) : null}
               <button
                 className="mm-button-neutral"
                 type="button"
@@ -3607,6 +3639,13 @@ function QuestionEngineBody({
             </span>
           )}
         </div>
+      )}
+
+      {/* Decluttered: the tries left, and nothing else of the strip above. */}
+      {supportPresentation.declutter && showTriesCount && triesStripHasNews && !stripNamesState && (
+        <p data-tries-left="" style={{ margin: '0 0 8px', color: 'var(--mm-text)', fontWeight: 700 }}>
+          {triesLeftText({ maximumAttempts: resolvedMaximumAttempts, remainingAttempts })}
+        </p>
       )}
 
       {/* One quiet line in the student's words. It was a full-weight banner in

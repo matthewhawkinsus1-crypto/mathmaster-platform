@@ -205,7 +205,6 @@ export default function StudentAssignmentResult({
       style={{
         minHeight: '100vh', background: supportPresentation.highContrast ? 'var(--mm-surface)' : 'var(--mm-surface-control)',
         padding: '20px 14px 48px', fontFamily: '"Segoe UI", sans-serif',
-        fontSize: supportPresentation.largeText ? '120%' : undefined,
       }}
     >
       <section

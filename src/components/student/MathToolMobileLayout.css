@@ -502,6 +502,14 @@
     }
   }
 
+  /* A tool folded into More (declutter) keeps its word: the menu has the room. */
+  .mathmaster-question-container.mode-portrait .portrait-action-bar [data-folded-tools] .mathmaster-universal-undo .mathmaster-action-label {
+    position: static;
+    width: auto;
+    height: auto;
+    clip: auto;
+  }
+
   /* UNDO AND RESET KEEP A WORD UNDER THEIR ICON (student pass 3, A11Y-10).
      Icon-only, ↶ and ↺ are two near-identical arrows side by side, and one
      of them throws the question's work away. Wherever the rules above hide
