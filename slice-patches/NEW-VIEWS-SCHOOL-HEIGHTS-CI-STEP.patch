@@ -15,15 +15,15 @@ index 96a5b268d9300fab3d50724df38acf0fbb470f4e..1e0be5329b322f09c6e82cbc8002c8a0
          if: ${{ !cancelled() }}
          env:
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index dabf287f057b0d5176d827488e21049b165ef318..69aa9a14c2785f466169b207d370d67cce518b86 100644
+index dabf287f057b0d5176d827488e21049b165ef318..9653abe6eb3ae41cab741b3c84b5f687730ecef1 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
-@@ -321,6 +321,8 @@ export const CI_AREAS = {
-     // Submit on an untouched tool, both student views and the teacher's preview, on the same harness.
-     'tests/browser/blankSubmit.mjs',
-     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
-+    // Both new views at a school Chromebook's heights, on the same harness (pass3-student-screens).
+@@ -329,6 +329,8 @@ export const CI_AREAS = {
+     'scripts/check-teacher-import.mjs',
+     'tests/browser/renderStability*',
+     'tests/browser/errorRecovery*',
++    // Both new views at a school Chromebook's heights, on the new student view's harness (pass3-student-screens).
 +    'tests/browser/newViewsSchoolHeights.mjs',
-     'functions/shared/**',
-     'tests/browser/mathEntryContract*',
-     // mathEntryContract grades typed radicals on these lessons' own keys,
+     'tests/browser/duplicateTabs.mjs',
+     'tests/browser/graphPointCheck*',
+     'tests/browser/phoneToolPanelReach*',

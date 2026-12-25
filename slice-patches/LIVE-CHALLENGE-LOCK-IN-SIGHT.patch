@@ -56,7 +56,7 @@ index ba6eb81d458c2ff23efb4ba692d7064fb584d476..279a6b787c6b2d256055a67285f7526a
  .mm-shell-pulse { animation: mmShellPulse 1.4s ease-in-out 3; }
  @keyframes mmShellCountPop { from { transform: scale(.55); opacity: .2; } to { transform: scale(1); opacity: 1; } }
 diff --git a/tests/browser/liveChallengeChoiceKeyboard.mjs b/tests/browser/liveChallengeChoiceKeyboard.mjs
-index 7628f6e0b69253243e67db581f4f440a788fbee1..f8ec700b76567be55dc2e129ceeb73e2de59326d 100644
+index 7628f6e0b69253243e67db581f4f440a788fbee1..fe6f211cbd8558c14c5d592f7ef62921e10e6d64 100644
 --- a/tests/browser/liveChallengeChoiceKeyboard.mjs
 +++ b/tests/browser/liveChallengeChoiceKeyboard.mjs
 @@ -15,7 +15,10 @@
@@ -71,10 +71,10 @@ index 7628f6e0b69253243e67db581f4f440a788fbee1..f8ec700b76567be55dc2e129ceeb73e2
   *
   *   TEACHER_HARNESS_PORT=5541 npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs &
   *   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5541 node tests/browser/liveChallengeChoiceKeyboard.mjs
-@@ -110,6 +113,28 @@ for (const viewport of VIEWPORTS) {
-     check(vp, 'nothing is checked or pending at the start', state.checked.every((value) => value === 'false') && state.pendingKeys.length === 0, JSON.stringify(state));
-     check(vp, 'one tab stop, on the first option', state.tabIndexes.filter((value) => value === 0).length === 1 && state.tabIndexes[0] === 0, JSON.stringify(state.tabIndexes));
- 
+@@ -107,6 +110,27 @@ for (const viewport of VIEWPORTS) {
+     let state = await snapshot(page, PENDING_KEY);
+     check(vp, 'the round shows at least three choices', state.ids.length >= 3, JSON.stringify(state.ids));
+     check(vp, 'the radiogroup has an accessible name', state.groupName.length > 0, 'empty name');
 +    if (!viewport.isMobile) {
 +      for (const height of [633, 600, 560]) {
 +        await page.setViewportSize({ width: viewport.width, height });
@@ -96,10 +96,9 @@ index 7628f6e0b69253243e67db581f4f440a788fbee1..f8ec700b76567be55dc2e129ceeb73e2
 +      }
 +      await page.setViewportSize({ width: viewport.width, height: viewport.height });
 +    }
-+
-     const radios = page.locator('[role="radiogroup"] [role="radio"]');
-     await radios.first().focus();
-     const last = state.ids.length - 1;
+     check(vp, 'nothing is checked or pending at the start', state.checked.every((value) => value === 'false') && state.pendingKeys.length === 0, JSON.stringify(state));
+     check(vp, 'one tab stop, on the first option', state.tabIndexes.filter((value) => value === 0).length === 1 && state.tabIndexes[0] === 0, JSON.stringify(state.tabIndexes));
+ 
 diff --git a/tests/platform/liveChallengeLockInSight.test.mjs b/tests/platform/liveChallengeLockInSight.test.mjs
 new file mode 100644
 index 0000000000000000000000000000000000000000..2b7d75affe290b827578b0f6f1527c5ced139fb8

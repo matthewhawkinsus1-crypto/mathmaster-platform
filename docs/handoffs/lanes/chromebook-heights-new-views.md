@@ -2,6 +2,25 @@
 
 Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-views`. Newest entry on top.
 
+## 25 December 2026, 23:49 UTC: two files cut again, so that they fit before or after the other lanes'
+
+Two clashes, found on the fourth set's end tree `1b5c06bf98b3`. In both, my lines and another lane's stood at the same spot; mine moved. No product line changed.
+
+| File | sha256 | What moved |
+| --- | --- | --- |
+| `LIVE-CHALLENGE-LOCK-IN-SIGHT` (OWNER-GATED) | `3096c9610c50eec49ca979224383a0843f916cfbfcc681b0908937a4acffd1f6` | its check in `liveChallengeChoiceKeyboard.mjs` stands two checks earlier, clear of student screens 12 and 14 |
+| `NEW-VIEWS-SCHOOL-HEIGHTS-CI-STEP` (WORKFLOW) | `d0784914aeffc18dfc90d3cea8f7a0ea274062acfefde4c6701bf12d28270b1e` | its line in `ciAreas.mjs` stands lower, clear of Gate Rider and of the worksheet lane's `6bbeeda570dc` |
+
+`c18df4f7d70e` and `e06c99ea34fd` are dead. The other four files are unchanged.
+
+**On #1015's head `07714767a9ef`,** plain `git apply`, in this order: heights `393de2d29ac9`, CI step `3973d15f0df0`, Live Challenge `c730aac22a38`, Warm-Up banner `e09bba3ba239`, left box `b72a40911543`, records last `f7ef0b762e79`. With `6bbeeda570dc` before all six or after: `ddd2f8158ce9` both ways.
+
+**On the fourth set (`1b5c06bf98b3`):** both new files apply plainly, with student screens 11 to 20b before (tree `1cc39cffe1f9`) or, for the Live Challenge file, after. All six on that tree need `git apply --3way`: every meeting joins by itself, no conflict. End tree **`d57a266a077693514bea6c960d53b20cc79142ad`**; ledger 0 in one step; 1,521 near platform tests pass.
+
+**CI's browser jobs on `1d0c8fcc1c88` with all six (tree `5c7d57d1ccff`): 4 of 4 pass.** `polish-screens`, `pass3-student-screens-2`, `teacher-new-view`, `live-challenge-option-b/browser`. **Running or queued:** `pass3-student-screens` with the worksheet lane's file (tree `597233a295e7`), then `browser-accessibility-keyboard-and-names`, which holds the moved Live Challenge check, on `d57a266a0776`.
+
+**Next row:** 122, 245 and 355 of the walk page, by the lanes lead's word of 23:46.
+
 ## 25 December 2026, 23:09 UTC: the CI step fits beside the worksheet lane's, in either order
 
 `NEW-VIEWS-SCHOOL-HEIGHTS-CI-STEP` (WORKFLOW) is now sha256 `e06c99ea34fde785feba3f018cd72869d91e4bc003b97b24ee12777d8b233aba`; `a41064b233fc` is dead. That one clashed with the worksheet lane's `WORKFLOW-CI-RUNS-THE-NEW-VIEWS-SCREENS.patch` (`6bbeeda570dc`): both added at the end of `pass3-student-screens`. The step now stands before the Day 2 step, and its line in `ciAreas.mjs` one lower.
