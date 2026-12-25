@@ -1,0 +1,19 @@
+diff --git a/tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs b/tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs
+index ebfc02d40..3ef1b4913 100644
+--- a/tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs
++++ b/tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs
+@@ -177,6 +177,14 @@ const run = async (page, viewport) => {
+   await page.keyboard.press('Enter');
+   await unlinkQuestion.waitFor({ state: 'detached', timeout: 5000 });
+   expect('T1', await linkedTo() === SECTION && await box.inputValue() === SECTION, `a no keeps the link and puts the section back (${await linkedTo()}, box "${await box.inputValue()}")`);
++  // The app gives focus back to "Save sections" twice: as the question closes
++  // (ui/Dialog.jsx), and again on the next frame (ui/Toast.jsx closeConfirm).
++  // Emptying a box is "select it all, then press Delete". With the second one
++  // landing between the two, Delete went to the button, the box kept its
++  // section, and Save linked it again, so the second question never came (this
++  // journey stopped here twice on CI, 24 December 2026). The app asked for its
++  // frame before these two, so it has had it when they are done.
++  await page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
+   await saveWith('');
+   await unlinkQuestion.getByRole('button', { name: 'Unlink', exact: true }).click();
+   await card(page).getByText('Unlinked from TEAMS. Nothing more is synced for this class.').waitFor({ timeout: 10000 });

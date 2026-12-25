@@ -1,0 +1,148 @@
+diff --git a/tests/browser/afterLastMiss.mjs b/tests/browser/afterLastMiss.mjs
+index b97a73fd8..9c46b71e5 100644
+--- a/tests/browser/afterLastMiss.mjs
++++ b/tests/browser/afterLastMiss.mjs
+@@ -40,6 +40,7 @@
+ import { mkdirSync } from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
++import { pressThatLands } from './support/pressThatLands.mjs';
+ import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
+ 
+ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5199';
+@@ -148,7 +149,7 @@ for (const device of DEVICES) {
+ 
+     const expected = practice.parts.find((part) => part.checkable);
+     await setField(box, expected.expected.replace(/−/g, '-'));
+-    await section.getByRole('button', { name: 'Check my practice answer' }).click();
++    await pressThatLands(section.getByRole('button', { name: 'Check my practice answer' }));
+     await page.waitForTimeout(300);
+     const right = await section.locator('[data-practice-message]').textContent();
+     check(/That matches|Your checked answers match/.test(right), `${device.name}: the right practice answer matches`, right);
+@@ -200,7 +201,7 @@ for (const device of DEVICES) {
+           await page.waitForTimeout(300);
+           await page.keyboard.type(pick(checkable[index]), { delay: 8 });
+         }
+-        await section.getByRole('button', { name: 'Check my practice answer' }).click();
++        await pressThatLands(section.getByRole('button', { name: 'Check my practice answer' }));
+         await page.waitForTimeout(300);
+         return {
+           marks: await section.locator('[data-practice-part]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-practice-verdict'))),
+@@ -259,7 +260,7 @@ for (const device of DEVICES) {
+         await page.keyboard.type(pick(practice.parts[index]), { delay: 8 });
+       }
+       if (device.name === 'desktop') await page.keyboard.press('Enter');
+-      else await section.getByRole('button', { name: 'Check my practice answer' }).click();
++      else await pressThatLands(section.getByRole('button', { name: 'Check my practice answer' }));
+       await page.waitForTimeout(400);
+       return {
+         marks: await section.locator('[data-practice-part]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-practice-verdict'))),
+@@ -337,7 +338,7 @@ for (const device of DEVICES) {
+         await page.waitForTimeout(300);
+         await typeMath(page, pick(practice.parts[index]));
+       }
+-      await section.getByRole('button', { name: 'Check my practice answer' }).click();
++      await pressThatLands(section.getByRole('button', { name: 'Check my practice answer' }));
+       await page.waitForTimeout(400);
+       return {
+         marks: await section.locator('[data-practice-part]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-practice-verdict'))),
+diff --git a/tests/browser/support/pressThatLands.mjs b/tests/browser/support/pressThatLands.mjs
+new file mode 100644
+index 000000000..904e16779
+--- /dev/null
++++ b/tests/browser/support/pressThatLands.mjs
+@@ -0,0 +1,35 @@
++/**
++ * Press a button, and press again only if the press never reached it.
++ *
++ * A press is the pointer going down and coming up. If the page moves between
++ * the two, by a scroll or a line that grows, the pointer comes up on something
++ * else and the browser sends the click to the box around both. The button hears
++ * nothing. Playwright calls that a click done.
++ *
++ * On afterLastMiss.mjs's phone page "Check my practice answer" was pressed that
++ * way once in 100 tries with the CPU slowed: no mark came however long the driver waited, and
++ * it reported "wrong answers are marked ✗" as failed with nothing between the
++ * commas. Moving the page between the two on purpose gives it every time, by
++ * mouse and by tap.
++ *
++ * What was heard is asked of the button itself. A press it heard is never
++ * repeated, whatever the page did with it: a button that hears the press and
++ * does nothing still fails the check after it. A button missed `tries` times
++ * running is an error. Returns how many presses it took.
++ */
++export const pressThatLands = async (button, { tries = 3, log = console.log } = {}) => {
++  for (let press = 1; press <= tries; press += 1) {
++    const heard = await button.evaluateHandle((node) => {
++      const state = { heard: false };
++      node.addEventListener('click', () => { state.heard = true; }, { capture: true, once: true });
++      return state;
++    });
++    await button.click();
++    // The pointer's events have all been sent when click() returns.
++    const landed = await heard.evaluate((state) => state.heard);
++    await heard.dispose();
++    if (landed) return press;
++    log(`     press ${press} did not reach the button: the page moved under it`);
++  }
++  throw new Error(`${tries} presses running did not reach the button`);
++};
+diff --git a/tests/platform/pressThatLands.test.mjs b/tests/platform/pressThatLands.test.mjs
+new file mode 100644
+index 000000000..4ec15074b
+--- /dev/null
++++ b/tests/platform/pressThatLands.test.mjs
+@@ -0,0 +1,53 @@
++// A browser driver presses again only when the button never heard the press
++// (tests/browser/support/pressThatLands.mjs).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { pressThatLands } from '../browser/support/pressThatLands.mjs';
++
++// A button whose presses land or miss as listed. The listener is the real one.
++const button = (lands) => {
++  const node = new EventTarget();
++  const left = [...lands];
++  const calls = { clicks: 0, disposed: 0 };
++  return {
++    calls,
++    evaluateHandle: async (fn) => { const state = fn(node); return { evaluate: async (read) => read(state), dispose: async () => { calls.disposed += 1; } }; },
++    click: async () => { calls.clicks += 1; const next = left.shift(); if (next instanceof Error) throw next; if (next) node.dispatchEvent(new Event('click')); },
++  };
++};
++const quiet = { log: () => {} };
++
++test('a press the button hears is pressed once, whatever the page does with it', async () => {
++  const check = button([true, true]);
++  assert.equal(await pressThatLands(check, quiet), 1);
++  assert.equal(check.calls.clicks, 1);
++});
++
++test('a press that missed is made again, and says so', async () => {
++  const said = [];
++  const check = button([false, true, true]);
++  assert.equal(await pressThatLands(check, { log: (line) => said.push(line) }), 2);
++  assert.equal(check.calls.clicks, 2);
++  assert.equal(said.length, 1);
++  assert.match(said[0], /press 1 did not reach the button/);
++});
++
++test('a button missed every time is an error, not a pass', async () => {
++  const check = button([false, false, false, true]);
++  await assert.rejects(pressThatLands(check, quiet), /3 presses running did not reach the button/);
++  assert.equal(check.calls.clicks, 3);
++});
++
++test('a press Playwright could not make is thrown as it is, not tried again', async () => {
++  const check = button([new Error('locator.click: Timeout 8000ms exceeded.'), true]);
++  await assert.rejects(pressThatLands(check, quiet), /Timeout 8000ms exceeded/);
++  assert.equal(check.calls.clicks, 1);
++});
++
++test('afterLastMiss presses "Check my practice answer" this way, and its checks of the marks are unchanged', () => {
++  const driver = readFileSync(new URL('../browser/afterLastMiss.mjs', import.meta.url), 'utf8');
++  assert.equal(driver.match(/await pressThatLands\(section\.getByRole\('button', \{ name: 'Check my practice answer' \}\)\);/g)?.length, 4);
++  assert.doesNotMatch(driver, /'Check my practice answer' \}\)\.click\(/);
++  assert.match(driver, /check\(wrong\.marks\.every\(\(mark\) => mark === 'incorrect'\) && wrong\.message\.startsWith\('Not quite'\), `\$\{device\.name\} \$\{name\}: wrong answers are marked ✗`/);
++});

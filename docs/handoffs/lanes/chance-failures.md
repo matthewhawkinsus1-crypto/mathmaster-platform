@@ -4,6 +4,38 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 
 ## Deliveries
 
+**All four patches on main `6542e086487e132ddb910dacb32ac95466f08306` (25 December, 18:10):** each applies alone and all four together (tree `eec57e25be84cbf8f071c4dda4c302f0d23b5f16`). On the four together: the platform and tools tests that name a browser driver or the fuzz tool, 3,567 pass, 0 fail; `npm run lint` and `npm run ledger:switches`, exit 0. Trees alone on that main: D1 `778a719de2a5`, D2 `e367c05a4b60`, D3 `0e209e636731`, D4 `4e4e69f6a5aa`. **Still running there:** CI's jobs `district-id`, `pass3-student-screens-2`, `private-controls` and `polish-screens`, with all four in.
+
+### D4, 25 December 2026, 18:10: a practice "Check" press that missed the button is made again (tests only)
+
+- **Patch:** `slice-patches/practice-check-press-that-missed-is-made-again.patch`, sha256 `0a33402f8d966c891d2e9ddebbb9fe4549ebb5942b116a52a99bfd05d3138f02`. Base: main `6542e086487e132ddb910dacb32ac95466f08306`. Tree after: `4e4e69f6a5aa68ff1eff451362d8267e7dbea1f0`.
+- **Files:** `tests/browser/support/pressThatLands.mjs` (new), `tests/browser/afterLastMiss.mjs`, `tests/platform/pressThatLands.test.mjs` (new).
+- **The failure:** `afterLastMiss.mjs`, "phone factorings: wrong answers are marked ✗", with nothing between the commas.
+- **Why:** not the 400 ms wait. The marks come 4 to 150 ms after a press that lands, even with the CPU slowed 16 times. The page had moved between the mouse going down and coming up, so the button heard nothing and no mark ever came.
+- **How often:** 1 of 100 presses here with the CPU slowed. 0 of 115 on main's CI.
+- **The cure:** the driver asks the button whether it heard the press, and presses again only if it did not, three times at most. A press the button heard is never repeated. The checks of the marks are unchanged.
+- **Proof in a real browser** (whole driver, on main `bbd2fce5a`, through the rig):
+
+| Run | Exit | Checks |
+|---|---|---|
+| With the patch, as it is | 0 | 328 ok |
+| With the patch, the page made to move under the first press | 0 | 328 ok, 14 misses caught |
+| Main's plain press, the page made to move | 1 | 16 red |
+| With the patch, the button hears and marks nothing (planted fault) | 1 | red; one press missed by itself in this run and was caught |
+
+- **For the product, not a claim:** a tap on a phone is lost the same way if the page moves within the few milliseconds of the tap. Seen only on this test page and only when forced, so nothing is proposed.
+- **Audit two:** not read yet. **Owner:** Q288.
+
+### D3, 25 December 2026, 18:10: the TEAMS "Unlink" journey waits for focus to settle (tests only)
+
+- **Patch:** `slice-patches/teams-unlink-journey-waits-for-focus-to-settle.patch`, sha256 `ab985cbd55e3320d8c574831e1424906efe5cabc1f705fe92f09f560f3987541`. Base: main `6542e086487e132ddb910dacb32ac95466f08306`. Tree after: `0e209e63673191756f87a71b5c7374404c2f8879`.
+- **File:** `tests/browser/teacherWorkflow/teamsRemovalJourneys.mjs`, one step.
+- **The failure:** job `district-id`, phone, step T1: 30 s waiting for "Unlink". Red twice on pull requests on 24 December, 0 of 115 on main.
+- **Why:** when a question closes, the app gives focus back to "Save sections" twice: at once, and again on the next frame. The test empties the box as "select all, then Delete". When the second return falls between the two, Delete goes to the button, the box keeps its section, and Save links it again, so the question never comes. CI's own text shows it: "Linked to TEAMS 15001/01."
+- **The cure:** the test lets two frames pass first, so the app's frame has come. No check or limit is changed.
+- **Proof:** with that moment forced, main is red 4 of 4 with CI's exact words, and the patch is green 4 of 4. The whole journey with the patch, laptop and phone: green 2 of 2. Two planted faults, each red: an emptied box that unlinks without asking, and a "yes" that does not unlink. My first repair waited for the first return only; the same trial was red 4 of 4, so it was thrown away.
+- **Audit two:** not read yet. **Owner:** Q288.
+
 ### D2, 25 December 2026, 16:59: a private-controls page that never opens says what it showed (tests only)
 
 - **Patch:** `slice-patches/private-controls-says-what-a-page-that-never-opened-showed.patch`, sha256 `566ca184d98d9dd68473d8e20934309de7131f63a67a9c6ca6433bd832f3d4ce`. Base: main `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`. Tree after: `db7450367d0531ce25a39070d42029790ab79e03`.
@@ -36,14 +68,14 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 | Test | CI on main | Here | Why | State |
 |---|---|---|---|---|
 | Grader Fuzz Nightly | 4 of the last 10 scheduled runs (16 to 24 December) | the five findings of 22 to 24 December: red 5 of 5 when replayed | The tool's copy of the student screen left out the rule for a box that asks for a form (a fraction, a complex number in standard form). Real screens hold such an entry back and mark it as the server does. Not a grading fault. It is red on nights whose seed draws such an entry | Delivered (D1), waits for audit two |
-| `teamsRemovalJourneys.mjs`, phone, step T1 | 0 of 115 (red twice on pull requests, 24 December) | being measured | Not proved. The likely cause: the app gives focus back to "Save sections" one frame after a question closes, as the test empties the box. Ten tries that only delayed the focus did not fail | A sharper trial is running |
-| `privateControlsJourneys.mjs`, `P2 retired 820` ("the teacher walk that timed out after 828 checks" is this same run) | 1 of 115 (24 December) | 0 of 240 openings; the whole job green 1 of 1 | Not found. The page never showed "Log Out" in 120 s on its first opening, and the test kept nothing that says what it showed | D2 makes the next one readable; the cause stays open |
-| `newStudentViewSecureTest.mjs`, "as many integrity events as today" | 0 of 115 | 0 of 24 pairs: no event on either side in 48 plays | Not found yet | Being repeated with the CPU slowed |
-| `workViewCertification.mjs`, android-landscape, `dataModelingLab` | 1 of 115 (23 December) | 0 of 24 | Not found yet | Being looked into |
-| `afterLastMiss.mjs`, `phone factorings: wrong answers are marked ✗` | 0 of 115 (seen once by the rig's lane) | 1 of 40 with the CPU slowed | The press missed: the page moved between the mouse going down and coming up, so the click fell beside the button. When it lands, the marks come in 4 to 150 ms | Repair being tried |
-| `graphFeatureRushGame.mjs`, "Finish & Show Final Standings did not finish the game" | 1 of 115 (18 December) | not run yet | | To be run |
+| `teamsRemovalJourneys.mjs`, phone, step T1 | 0 of 115 (red twice on pull requests, 24 December) | red 4 of 4 when the moment is forced | The app gives focus back twice after a question closes; the second time took the test's Delete key | D3 |
+| `privateControlsJourneys.mjs`, `P2 retired 820` ("the teacher walk that timed out after 828 checks" is this same run) | 1 of 115 (24 December) | 0 of 240 openings; the whole job green 2 of 2 | Not found. The page never showed "Log Out" in 120 s on its first opening, and the test kept nothing that says what it showed | D2 makes the next one readable; the cause stays open |
+| `newStudentViewSecureTest.mjs`, "as many integrity events as today" | 0 of 115 | 0 of 48 pairs, half with the CPU slowed 6 times; whole job green 2 of 2 | Not found: no event on either side in 96 plays | Not reproduced |
+| `workViewCertification.mjs`, android-landscape, `dataModelingLab` | 1 of 115 (23 December) | 0 of 24 | Likely: after turning the screen back the check looks once, after 180 ms, and a slow machine may still have the upright screen drawn | Trial running |
+| `afterLastMiss.mjs`, `phone factorings: wrong answers are marked ✗` | 0 of 115 (seen once by the rig's lane) | 1 of 100 presses with the CPU slowed | The page moved during the press, so the button never heard it | D4 |
+| `graphFeatureRushGame.mjs`, "Finish & Show Final Standings did not finish the game" | 1 of 115 (18 December) | 0 of 20 presses, the CPU slowed up to 20 times | Not found. That run's report shows the server never got the command, so the press did nothing. It may be a missed press, as in D4: not shown | Open |
 | `secureExamNavigation.mjs`, "the record keeps the points beside the answers" | 0 of 115 | | The answer box took the cursor while the test typed | Mended on main by #961 |
-| `testCycleLifecycleQa.mjs`, "Try a fresh question" | 1 of 115 (24 December) | round 1: green | The page takes the button away by itself | Mended on main by #1000 |
+| `testCycleLifecycleQa.mjs`, "Try a fresh question" | 1 of 115 (24 December) | green 2 of 2 | The page takes the button away by itself | Mended on main by #1000 |
 | "Graph the Line at class scale" | 1 of 115, and 6 pull request runs | | | Held by #953, open |
 | Every question renders; keyboard sweep | keyboard sweep 1 of 115 | | | Held by #953, open |
 | `afterLastMiss.mjs`, a formula not typeset | 3 of 115, none since 19 December | | | Mended on main on 19 December |
