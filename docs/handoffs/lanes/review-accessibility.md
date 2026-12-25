@@ -2236,6 +2236,20 @@ Delivered as 14 commits in `slice-patches/set-a/`, one file each; what it holds,
 | `06-TEKS-PATHWAY-KEEPS-PLACE` | `26be613021e9` |
 | `07-REWARD-SUGGESTION-KEEPS-PLACE` | `1503d33237b3` |
 
+## The base of 25 December, 20:00 UTC: the integrator's second joined set (`92c7fee40ce2`, tree `4332f4695177`)
+
+It holds main (with #1013), Set A and more. Every open patch of this lane applies there unchanged, ledger 0:
+
+| Patch | Tree there |
+|---|---|
+| ONE-HOLD-IS-ONE-PRESS-TEACHER | `0a95d3c049c8` |
+| `on-1013/` 01 to 07 | `5f51928f6269` |
+| both of these together | `b545db4d40b7`: 1,349 related platform tests, lint |
+| DISCIPLINE 2 and 3 (`on-main-bbd2fce5/`), OWNER-GATED | `56015b0abdf8` |
+| all of them | `e8f39e4407a2` |
+
+The browser jobs for the first two run once, on the tree with both.
+
 # Comparison, all parts
 
 ## Against the conformance report draft
