@@ -4227,6 +4227,7 @@ function App() {
         teacherActionItems={teacherActionItems}
         teacherActionOpenCount={teacherActionOpenCount}
         teacherAnalyticsStudents={teacherAnalyticsStudents}
+        teacherClassControls={teacherClassControls}
         teacherLearningProfiles={teacherLearningProfiles}
         teacherMasteryProfilesByStudentId={teacherMasteryProfilesByStudentId}
         teacherStudentDataMode={teacherStudentDataMode}
