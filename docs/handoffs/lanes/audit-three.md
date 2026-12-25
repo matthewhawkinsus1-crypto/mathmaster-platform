@@ -2,7 +2,7 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
-## 25 December 2026, 16:21 UTC: seven lanes' new cuts on main's tip: 32 files read, 31 good, one needs a line changed
+## 25 December 2026, 16:21 UTC: seven lanes' new cuts on main's tip: 38 files read; 37 stand, one needs a line changed
 
 **Base for all:** main `bbd2fce5a9fd`, tree `6af0a9685736`. I rebuilt every tree from scratch and each is the lane's. For each: the ledger is 0 (from main over the whole stack where it stands on others), the order test and its own tests pass, none skipped, but for the one named below. "Same lines" means that every added and removed line of code, tests and notes is that of the cut I took before, and each record's file, key, box and reason was compared.
 
