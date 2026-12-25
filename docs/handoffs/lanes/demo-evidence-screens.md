@@ -2,6 +2,23 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## READY ON MAIN (25 December 2026, 17:48 UTC)
+
+Three files, in this order, on `main` `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2`. End tree `2bc6c356ea702caf116fc11906ff90ba3bef9d67`. The owner's yes to merge is still the integrator's to ask.
+
+| File in `slice-patches/` | sha256 | The owner's yes | Audit three |
+| --- | --- | --- | --- |
+| `SET-1-ROW-37-AND-EXPORT-BUTTON.patch` | `23cc225cf6d870eb5a78a802fb8ed9f30ce4570b15c3ab8f465d185658ad4882` | Q347 | CONFIRMED, read on `bbd2fce5a9fd` |
+| `SET-1B-ACTION-CENTER-SENTENCE.patch` | `f72d06e5f02204b62f617c3ab84895fdbaa1131d37e9e22c7f9f2ae89dcb6058` | O64, lanes lead's chat, 16:00 UTC, group 2 | TAKE, read on `bbd2fce5a9fd` |
+| `CASE-REVIEW-WAITING-WORDS.patch` | `1cc54879a805357bbd6e43003313333b6afc9b49c8e3e261c125ddf8b36d6fdc` | O50, the same | TAKE, read on `ec2d0ec5700a` |
+
+- **CI's browser jobs on the end tree:** 5 asked, 5 ran, 5 passed: `polish-screens`, `teacher-new-view`, `teacher-case-review`, `district-id`, `private-controls`; 71 commands, every one exit 0, no alarm. `polish-screens` ran in two parts, because my run was cut at its two-hour limit: all 54 of its commands ran and passed.
+- **On set 1 alone, on `bbd2fce5a9fd`:** 12 asked, 12 ran, 10 passed; the forced-colours pair is red by the known self-test fault only. The accessibility and forced-colours jobs were not run on the end tree.
+- **Ledger** from `main` over all three in one step: exit 0; order test 14 of 14. **First load** by content: 0.
+- **Emulator:** callable-boundaries 153 of 153, for the third file. **Near platform tests** passed for each. **Not run:** the full platform suite, `tests/tools`, CI's other browser jobs.
+- **Release:** `loadStudentCaseEvidence` before Hosting, for the third file. `functions/shared/caseReviewEvidence.mjs` changes; the lead has been asked whether that needs the integrator's word.
+- **To tell the owner with the third file:** alone, it leaves a contradiction. The lesson reads "Answers waiting for a decision" while Summary still counts it as "missing (no answers, past final cutoff)". Question (a) cures it.
+
 ## 25 December 2026, 17:47 UTC: set 1's browser jobs are done; the approved three have one job to go
 
 | Tree | Jobs asked, ran | Result |
