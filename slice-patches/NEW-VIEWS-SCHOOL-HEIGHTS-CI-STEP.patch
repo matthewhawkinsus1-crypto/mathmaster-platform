@@ -15,7 +15,7 @@ index 52e1c51cf43d8fb02c1c5d806bd734237462672a..efac8d9c57e7ba9b5301b2fa6eb43ae4
    # The secure screens (results, navigation, access parity, the tools' Tab
    # round) against stubbed services. secureResults and secureExamNavigation
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 7fb8579a1317638c1697d7f15ba9d101a89abd26..eeb17056feff4ce673d81979536bb136460f6322 100644
+index 9a44df905b552856482b49d5ed678c8eb8cde796..d17d7d3a9fb903c6b6cb5e8003d2b170b4456f14 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
 @@ -319,6 +319,8 @@ export const CI_AREAS = {

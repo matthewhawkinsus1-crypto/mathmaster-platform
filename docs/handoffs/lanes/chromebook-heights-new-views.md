@@ -2,6 +2,21 @@
 
 Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-views`. Newest entry on top.
 
+## 25 December 2026, 18:33 UTC: cut again on pull request #1013's head
+
+| | |
+| --- | --- |
+| Patch | `slice-patches/NEW-VIEWS-SCHOOL-HEIGHTS.patch`, sha256 `8007ad2559e096a421e0f3083703c878cb28f11ecf8f4a4342004e622efdb78f`, **OWNER-GATED** (question 1 below) |
+| Base | #1013's head `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, as the lanes lead asked at 18:26 |
+| Tree after | `30a32f5e80c453da8b16ed6e4a9aa9451e273463` |
+| WORKFLOW patch, on top | `slice-patches/NEW-VIEWS-SCHOOL-HEIGHTS-CI-STEP.patch`, sha256 `e6f8ed5dc936dc795bd2ed378e88793383660f76c757919c65fb951acb4b094c`, tree after both `0e52e7b48d51e20f58d4d03d2fdff84dd1371aa9` |
+| Audit's word | none seen yet |
+| Switch ledger | exit 0 from the new base; 19 hunks, 18 in box (a), 1 in box (b) |
+
+**No code line differs from the cut before it.** Only two ledger records clashed (`MathToolMobileLayout.css.json`, `teacherNext.css.json`); both sides' entries are kept. With #1013's larger text the calculator still fits at all five heights (measured with student 910005).
+
+**On the cut before this one (`defc0d4e1638`, main `ec2d0ec5700a`)** CI's browser jobs so far: every one that has finished passes, `polish-screens` among them. **On this cut:** the 1,145 platform tests that read a changed file pass (six needed the server package #1013 adds, and passed once it was installed). **Owed on this cut:** `polish-screens`, `teacher-new-view`, `pass3-student-journeys` and `pass3-student-screens-2` (which now runs the new check), queued.
+
 ## 25 December 2026, 16:30 UTC: cut again on main's new tip, three rulings of the lanes lead met
 
 | | |
