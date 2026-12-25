@@ -260,7 +260,7 @@ export function createAssignmentActions(scope) {
       }
       return { ...salvageResult, previewOpened: true, ccmrAudit };
     }
-    const opened = openAssignmentPreflight({ ...result.parsed, authoringWarnings: warnings }, sourceName, {}, { incompleteDraftId, authoredNow: true });
+    const opened = openAssignmentPreflight({ ...result.parsed, authoringWarnings: warnings }, sourceName, {}, { incompleteDraftId, authoredNow: true, keptNowhere: !incompleteDraftId });
     if (opened !== true) {
       return { ok: false, errors: [opened?.error || 'Could not build Assignment Review from this assignment.'], warnings, sourceSchemaVersion: result.sourceSchemaVersion, compilerDefect: false };
     }

@@ -1692,6 +1692,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/setupGuardJourneys.mjs
+      - name: Leaving a lesson that is not saved asks first
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/leaveUnsavedLessonJourneys.mjs
       - name: Edit Setup says the lesson's title once
         if: ${{ !cancelled() }}
         env:

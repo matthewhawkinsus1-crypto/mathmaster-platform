@@ -87,6 +87,9 @@ export function createAssignmentPreflightControls(requireTeacherKit, setAssignme
         // stored Library assignment opened for reuse does not. Only then does
         // Review give SP-5's two authoring warnings (newAssignmentRulesApply).
         authoredNow: reviewOptions.authoredNow === true,
+        // A new lesson that passed the checks is kept nowhere until it is saved. One that did not is kept in
+        // Incomplete Assignments (AssignmentIntake.jsx), and so is one opened from there.
+        keptNowhere: reviewOptions.keptNowhere === true,
         // When this review started from an Incomplete draft, remember which one.
         // Publishing has to close that draft, or the same assignment sits in the
         // Library and in Incomplete Assignments at once, and the stale copy is

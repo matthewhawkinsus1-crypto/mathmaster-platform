@@ -1131,6 +1131,7 @@ export default function TeacherWorkspace({
             reviewMode={assignmentPreflight.mode || 'create'}
             // Imported or authored now, not a stored Library assignment reused (SP-5).
             authoredNow={assignmentPreflight.authoredNow === true}
+            keptNowhere={assignmentPreflight.keptNowhere}
             allowQuestionRepair={assignmentPreflight.allowQuestionRepair !== false}
             questionLock={assignmentPreflight.questionLock}
             saveProblem={assignmentPreflight.saveProblem}
