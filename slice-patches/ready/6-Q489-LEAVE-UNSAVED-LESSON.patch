@@ -1,0 +1,474 @@
+From 1e7529d2362b75fb72deda50268ac35e7bd1880e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:43:24 +0000
+Subject: [PATCH] Leaving a lesson that is not saved asks first
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../workflows/student-teacher-journeys.yml    |   5 +
+ .../notes/leaving-an-unsaved-lesson.md        |  16 +++
+ .../src/app/teacher/TeacherWorkspace.jsx.json |   1 +
+ .../assignmentPreflightControls.js.json       |   3 +-
+ .../workspaceAssignmentActions.js.json        |   1 +
+ .../teacher/LessonPreflightModal.jsx.json     |   6 +
+ .../src/ui/escapeAsksFirst.js.json            |   6 +
+ src/app/teacher/TeacherWorkspace.jsx          |   1 +
+ .../controls/assignmentPreflightControls.js   |   3 +
+ src/app/teacher/workspaceAssignmentActions.js |   2 +-
+ .../teacher/LessonPreflightModal.jsx          |  13 +-
+ src/ui/escapeAsksFirst.js                     |  16 ++-
+ .../leaveUnsavedLessonJourneys.mjs            | 130 ++++++++++++++++++
+ tests/platform/accessibleDialog.test.mjs      |  16 ++-
+ .../newAssignmentRulesPreflight.test.mjs      |   8 +-
+ 15 files changed, 213 insertions(+), 14 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/leaving-an-unsaved-lesson.md
+ create mode 100644 docs/plans/switch-ledger/src/ui/escapeAsksFirst.js.json
+ create mode 100644 tests/browser/teacherWorkflow/leaveUnsavedLessonJourneys.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 11ea5d082..252dd5816 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -1661,6 +1661,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/setupGuardJourneys.mjs
++      - name: Leaving a lesson that is not saved asks first
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/leaveUnsavedLessonJourneys.mjs
+       - name: Edit Setup says the lesson's title once
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/switch-ledger/notes/leaving-an-unsaved-lesson.md b/docs/plans/switch-ledger/notes/leaving-an-unsaved-lesson.md
+new file mode 100644
+index 000000000..3e526bd0d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/leaving-an-unsaved-lesson.md
+@@ -0,0 +1,16 @@
++# Leaving a lesson that is not saved (polish walk, row 623; the owner's Q489)
++
++A new lesson that passed the import checks is kept nowhere until it is saved: not in the Library, and not in
++Incomplete Assignments. "Back to Creator", a phone's "Cancel" and the X closed its review and lost it without a word.
++Each now asks, in the owner's words: "This lesson is not saved yet. Leave it?", with "Stay" and "Leave without saving".
++
++**Escape asks the same.** It asked before only when something had been typed, and otherwise lost the lesson too. The
++owner's words named the button and the X; this is the same loss by another key.
++
++**No question** where nothing is lost: a lesson with something to fix (kept in Incomplete Assignments), one opened from
++there, a saved lesson given to a class, and a saved lesson's setup. In those, Escape asks as it did, in its old words,
++when something has been typed.
++
++If keeping a lesson in Incomplete Assignments fails, a message says so, as before, and leaving asks nothing.
++
++Tests: `accessibleDialog.test.mjs`, `newAssignmentRulesPreflight.test.mjs`, and the walk `leaveUnsavedLessonJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index d5368c88e..4a22a5398 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -17,6 +17,7 @@
+ {"key":"3308c301df591cd9","at":"+377","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"341a0cb4443885b8","at":"+1660","box":"a","what":"Both views, every teacher: the Math Tools Lab line names no other product. The owner's yes"},
+ {"key":"359d1cfb0230dbd5","at":"+1531","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
++{"key":"366680614c42f5bc","at":"+1128","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+ {"key":"39ade014fa5382c6","at":"+1006","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
+ {"key":"3a2fe65de03a72eb","at":"+1170","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"3a691883d6f46644","at":"+541,2","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/assignmentPreflightControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/assignmentPreflightControls.js.json
+index 8df186916..d05618ca3 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/controls/assignmentPreflightControls.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/assignmentPreflightControls.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"a0d6992bb9cf0890","at":"+79,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"}
++{"key":"a0d6992bb9cf0890","at":"+79,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"e6f3c4a30387a225","at":"+90,3","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+index 7031f56c8..037e9c8b8 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+@@ -21,6 +21,7 @@
+ {"key":"519834f391b7009c","at":"+659","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"},
+ {"key":"57c5b57a8c897732","at":"+665","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"5c57ab464363787e","at":"+263","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+ {"key":"68ee130bc6f46ccc","at":"+655","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"6e49d08464f13e66","at":"+994,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
+ {"key":"7083b160f2f2b60f","at":"+264,3","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index ddd85032d..514b3289b 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -1,13 +1,18 @@
+ [
++{"key":"03bcb853db205d52","at":"+286,2","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+ {"key":"067ad54b4ba590cd","at":"+2783,2","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
+ {"key":"0abb86c3d0447a05","at":"+2455","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"0f02bdf778945bc9","at":"+2846","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+ {"key":"1b066663b8a0645f","at":"+2038","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+ {"key":"1e002c15f65fb516","at":"+865","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"1e8f33e95a3c5f7d","at":"+72","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+ {"key":"1f0d5567bc507b44","at":"+100,2","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
+ {"key":"2276205b714ca510","at":"+2122,3","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
++{"key":"245ba472b6f4942b","at":"+339,2","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+ {"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
+ {"key":"35905732354578b5","at":"+253","box":"a","what":"NEEDS THE OWNER'S YES. F15b: each problem has an id its box points to"},
+ {"key":"3752c7af000c21d3","at":"+2124,15","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
++{"key":"378cb5b6cdf3914c","at":"+2761","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+ {"key":"39112a225d7e474e","at":"+1988,2","box":"a","what":"The Section menu is tied to its word, for the owner's yes (notes/preview-section-named.md)"},
+ {"key":"3fba6a4d365c4c23","at":"+534,3","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"406abfcfe95e92df","at":"+940","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+@@ -17,6 +22,7 @@
+ {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
+ {"key":"5592a7db23f78766","at":"+240,7","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the ids and the box's attributes (WCAG 3.3.1)"},
+ {"key":"589b9b7c9a25e6d3","at":"+1418,3","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the three date boxes are marked"},
++{"key":"60ea1257529a49be","at":"+2843","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+ {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
+ {"key":"67ffa0fa18a154ce","at":"+1639,10","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
+ {"key":"6a113312d3e479ba","at":"+980","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+diff --git a/docs/plans/switch-ledger/src/ui/escapeAsksFirst.js.json b/docs/plans/switch-ledger/src/ui/escapeAsksFirst.js.json
+new file mode 100644
+index 000000000..15b0f8308
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/ui/escapeAsksFirst.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"1de9ec6a08879922","at":"+25,8","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
++{"key":"480ce52ca1421a7a","at":"+35","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
++{"key":"93749cd339702ed1","at":"+37","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
++{"key":"a934e9342f430200","at":"+12,2","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"}
++]
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index a662b1a9d..8d90355f2 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -1125,6 +1125,7 @@ export default function TeacherWorkspace({
+             reviewMode={assignmentPreflight.mode || 'create'}
+             // Imported or authored now, not a stored Library assignment reused (SP-5).
+             authoredNow={assignmentPreflight.authoredNow === true}
++            keptNowhere={assignmentPreflight.keptNowhere}
+             allowQuestionRepair={assignmentPreflight.allowQuestionRepair !== false}
+             questionLock={assignmentPreflight.questionLock}
+             saveProblem={assignmentPreflight.saveProblem}
+diff --git a/src/app/teacher/controls/assignmentPreflightControls.js b/src/app/teacher/controls/assignmentPreflightControls.js
+index 3007c7292..3b5e342d2 100644
+--- a/src/app/teacher/controls/assignmentPreflightControls.js
++++ b/src/app/teacher/controls/assignmentPreflightControls.js
+@@ -87,6 +87,9 @@ export function createAssignmentPreflightControls(requireTeacherKit, setAssignme
+         // stored Library assignment opened for reuse does not. Only then does
+         // Review give SP-5's two authoring warnings (newAssignmentRulesApply).
+         authoredNow: reviewOptions.authoredNow === true,
++        // A new lesson that passed the checks is kept nowhere until it is saved. One that did not is kept in
++        // Incomplete Assignments (AssignmentIntake.jsx), and so is one opened from there.
++        keptNowhere: reviewOptions.keptNowhere === true,
+         // When this review started from an Incomplete draft, remember which one.
+         // Publishing has to close that draft, or the same assignment sits in the
+         // Library and in Incomplete Assignments at once, and the stale copy is
+diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
+index f0f9fcc87..f54212c6a 100644
+--- a/src/app/teacher/workspaceAssignmentActions.js
++++ b/src/app/teacher/workspaceAssignmentActions.js
+@@ -260,7 +260,7 @@ export function createAssignmentActions(scope) {
+       }
+       return { ...salvageResult, previewOpened: true, ccmrAudit };
+     }
+-    const opened = openAssignmentPreflight({ ...result.parsed, authoringWarnings: warnings }, sourceName, {}, { incompleteDraftId, authoredNow: true });
++    const opened = openAssignmentPreflight({ ...result.parsed, authoringWarnings: warnings }, sourceName, {}, { incompleteDraftId, authoredNow: true, keptNowhere: !incompleteDraftId });
+     if (opened !== true) {
+       return { ok: false, errors: [opened?.error || 'Could not build Assignment Review from this assignment.'], warnings, sourceSchemaVersion: result.sourceSchemaVersion, compilerDefect: false };
+     }
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 29f109a24..90248a766 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -69,7 +69,7 @@ import {
+ } from '../../platform/teacher/testCycleFamilyRegistration.js';
+ import Dialog from '../../ui/Dialog.jsx';
+ import { noticesAboveFooter } from '../../ui/noticesAboveFooter.js';
+-import { useEscapeThatAsks } from '../../ui/escapeAsksFirst.js';
++import { ESCAPE_ASK, LEAVE_LESSON_ASK, useEscapeThatAsks } from '../../ui/escapeAsksFirst.js';
+ import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
+ import RepresentationAudit from './RepresentationAudit';
+ import RecoveryReadinessPanel from './RecoveryReadinessPanel.jsx';
+@@ -283,6 +283,8 @@ export const LessonPreflightModal = ({
+   busy = false,
+   reviewMode = 'create',
+   authoredNow = false,
++  // A new lesson that is kept nowhere yet, neither in the Library nor in Incomplete Assignments: leaving loses it.
++  keptNowhere = false,
+   allowQuestionRepair = true,
+   // Why repairs are locked, while they are: 'work' (students have some), or the
+   // answer is not in yet ('checking') or could not be had ('unknown').
+@@ -334,7 +336,8 @@ export const LessonPreflightModal = ({
+   const openedDraftRef = useRef(null);
+   if (openedDraftRef.current === null) openedDraftRef.current = JSON.stringify(draft);
+   const reviewTyped = JSON.stringify(draft) !== openedDraftRef.current || workingAssignmentV5 !== assignmentV5 || repairInstruction.trim() !== '';
+-  const onReviewEscape = useEscapeThatAsks(reviewTyped, onClose);
++  const onReviewEscape = useEscapeThatAsks(keptNowhere || reviewTyped, onClose, keptNowhere ? LEAVE_LESSON_ASK : ESCAPE_ASK);
++  const leaveReview = useEscapeThatAsks(keptNowhere, onClose, LEAVE_LESSON_ASK);
+   const [repairBusy, setRepairBusy] = useState(false);
+   const [repairMessage, setRepairMessage] = useState('');
+   // THE HONORS VERSION (canonicalCcmrHydration.js): the server's ranked plan of
+@@ -2755,7 +2758,7 @@ export const LessonPreflightModal = ({
+               {draft.title || 'Untitled assignment'}{sourceLabel ? ` · ${sourceLabel}` : ''}
+             </span>
+           </div>
+-          <button type="button" aria-label="Close pre-flight" onClick={onClose} disabled={busy} style={{ '--mm-focus': '#fff', background: 'transparent', border: 'none', color: '#fff', fontSize: 'calc(24 * var(--mm-px))', cursor: 'pointer', minHeight: 44, minWidth: 44, flexShrink: 0 }}>✕</button>
++          <button type="button" aria-label="Close pre-flight" onClick={leaveReview} disabled={busy} style={{ '--mm-focus': '#fff', background: 'transparent', border: 'none', color: '#fff', fontSize: 'calc(24 * var(--mm-px))', cursor: 'pointer', minHeight: 44, minWidth: 44, flexShrink: 0 }}>✕</button>
+         </header>
+ 
+         {/* The step rail doubles as the blocker summary: a step with an unresolved
+@@ -2837,10 +2840,10 @@ export const LessonPreflightModal = ({
+               <button type="button" onClick={() => goToStep(PREFLIGHT_STEPS[currentIndex - 1].id)} disabled={busy} style={{ flex: 1, minHeight: 48, padding: '10px 16px', fontWeight: 700 }}>Back</button>
+             )}
+             {isNarrow && currentIndex === 0 && (
+-              <button type="button" onClick={onClose} disabled={busy} style={{ flex: 1, minHeight: 48, padding: '10px 16px', fontWeight: 700 }}>Cancel</button>
++              <button type="button" onClick={leaveReview} disabled={busy} style={{ flex: 1, minHeight: 48, padding: '10px 16px', fontWeight: 700 }}>Cancel</button>
+             )}
+             {!isNarrow && (
+-              <button type="button" onClick={onClose} disabled={busy} style={{ minHeight: 44, padding: '9px 16px' }}>{isUpdateMode ? 'Cancel' : 'Back to Creator'}</button>
++              <button type="button" onClick={leaveReview} disabled={busy} style={{ minHeight: 44, padding: '9px 16px' }}>{isUpdateMode ? 'Cancel' : 'Back to Creator'}</button>
+             )}
+ 
+             {isNarrow && !isLastStep ? (
+diff --git a/src/ui/escapeAsksFirst.js b/src/ui/escapeAsksFirst.js
+index cb01986c1..c77ecf326 100644
+--- a/src/ui/escapeAsksFirst.js
++++ b/src/ui/escapeAsksFirst.js
+@@ -9,7 +9,8 @@
+  *   const onEscape = useEscapeThatAsks(typed, close);
+  *   <Dialog onClose={onEscape} closeOnEscape={!busy} …>
+  *
+- * Dialog calls onClose only for Escape (ui/Dialog.jsx), so this is Escape's path alone.
++ * Dialog calls onClose only for Escape (ui/Dialog.jsx), so this is Escape's path alone. The lesson review's buttons use
++ * it too, while its lesson is not saved.
+  */
+ import { useCallback } from 'react';
+ import { useToast } from './Toast.jsx';
+@@ -21,10 +22,17 @@ export const ESCAPE_ASK = Object.freeze({
+   cancelLabel: 'Keep editing',
+ });
+ 
+-export function useEscapeThatAsks(typed, close) {
++// The lesson review, over a lesson that is kept nowhere yet: its Close and Back buttons ask this too (owner's Q489).
++export const LEAVE_LESSON_ASK = Object.freeze({
++  title: 'This lesson is not saved yet. Leave it?',
++  confirmLabel: 'Leave without saving',
++  cancelLabel: 'Stay',
++});
++
++export function useEscapeThatAsks(typed, close, ask = ESCAPE_ASK) {
+   const { confirm } = useToast();
+   return useCallback(async () => {
+-    if (typed && !(await confirm(ESCAPE_ASK))) return;
++    if (typed && !(await confirm(ask))) return;
+     close?.();
+-  }, [typed, close, confirm]);
++  }, [typed, close, ask, confirm]);
+ }
+diff --git a/tests/browser/teacherWorkflow/leaveUnsavedLessonJourneys.mjs b/tests/browser/teacherWorkflow/leaveUnsavedLessonJourneys.mjs
+new file mode 100644
+index 000000000..8ea4e2ac2
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/leaveUnsavedLessonJourneys.mjs
+@@ -0,0 +1,130 @@
++// LEAVING A LESSON THAT IS NOT SAVED ASKS FIRST (polish walk row 623; the owner's Q489).
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/leaveUnsavedLessonJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH and SHOTS.)
++//
++//   1  A new lesson, just imported: the X, Escape and "Back to Creator" (a
++//      phone's "Cancel") each ask. "Stay" is ready to press and keeps the
++//      review; "Leave without saving" closes it, and nothing was stored.
++//   2  A lesson with a question to fix is kept in Incomplete Assignments, so
++//      leaving its review asks nothing.
++//   3  A saved lesson, opened to edit its setup: leaving asks nothing.
++//
++// Exit code 1 on any finding.
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++const SLOW = 300_000; // The whole Pre-Flight runs on the page's main thread.
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const NAME = 'L1_Day1_Interval_Domain_Range.json';
++const LESSON = readFileSync(path.join(repo, 'teacher-import-jsons/algebra2-honors-module1', NAME), 'utf8');
++const TITLE = JSON.parse(LESSON).assignment.title;
++const BROKEN = (() => {
++  const lesson = JSON.parse(LESSON);
++  const [question] = lesson.sections.flatMap((section) => section.questions || []);
++  question.alignments = [{ framework: 'none such', code: 'x' }];
++  return JSON.stringify(lesson);
++})();
++const failures = [];
++const check = (holds, what, seen = '') => {
++  console.log(`${holds ? 'ok  ' : 'FAIL'} ${what}${holds || !seen ? '' : `: ${seen}`}`);
++  if (!holds) failures.push(what);
++};
++
++for (const [device, options] of [['laptop', { viewport: { width: 1366, height: 768 } }], ['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]]) {
++  const context = await newSchoolContext(browser, options);
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${device}: page error ${error.message}`));
++  const review = page.locator('[aria-label="Lesson pre-flight review"]');
++  const question = page.getByRole('alertdialog', { name: 'This lesson is not saved yet. Leave it?' });
++  const lessons = () => page.evaluate(() => window.__mmHarnessStore.paths('assignments/').length);
++  const bringIn = async (text) => {
++    await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 120_000 });
++    await page.getByText('IN SESSION NOW').waitFor({ timeout: 60_000 });
++    await page.waitForTimeout(600);
++    await page.locator('nav, aside').getByRole('button', { name: /Assignments$/ }).first().click();
++    const creator = page.locator('summary', { hasText: 'Create and Assign' }).first();
++    await creator.waitFor({ timeout: 30_000 });
++    if (!(await creator.evaluate((summary) => summary.parentElement.open))) await creator.click();
++    const before = await lessons();
++    await page.locator('input[type="file"][accept="application/json,.json"]').setInputFiles({ name: NAME, mimeType: 'application/json', buffer: Buffer.from(text) });
++    await review.waitFor({ timeout: SLOW });
++    return before;
++  };
++  const back = () => review.locator('footer').getByRole('button', { name: /^(Back to Creator|Cancel)$/ }).click({ timeout: SLOW });
++  const close = () => review.getByRole('button', { name: 'Close pre-flight' }).click({ timeout: SLOW });
++
++  const before = await bringIn(LESSON);
++  const said = (await review.innerText()).replace(/\s+/g, ' ');
++  check(/Google Classroom post and student notes\. MathMaster saves the topic, post, grade settings and notes plan with this lesson\./.test(said) && !/AI-prepared|AI-written/.test(said), `${device}: the review does not say who wrote the lesson`);
++  for (const [way, leave] of [['the X', close], ['Escape', () => page.keyboard.press('Escape')], [device === 'phone' ? 'Cancel' : 'Back to Creator', back]]) {
++    await leave();
++    await question.waitFor({ timeout: 10_000 }).catch(() => {});
++    check(await question.count() === 1, `${device}: ${way} asks before a new lesson is lost`);
++    if (!(await question.count())) break;
++    const stay = question.getByRole('button', { name: 'Stay', exact: true });
++    check(await stay.evaluate((node) => node === document.activeElement), `${device}: ${way}: "Stay" is ready to press`);
++    if (SHOTS && way === 'the X') await page.screenshot({ path: path.join(SHOTS, `leave-${device}.png`) });
++    await stay.click();
++    await question.waitFor({ state: 'detached' });
++    check(await review.isVisible() && (await review.innerText()).includes(TITLE), `${device}: ${way}: "Stay" keeps the lesson in review`);
++  }
++  if (await review.count()) {
++    await back();
++    if (await question.count()) await question.getByRole('button', { name: 'Leave without saving', exact: true }).click();
++    await review.waitFor({ state: 'detached', timeout: 10_000 }).catch(() => {});
++  }
++  check(await review.count() === 0 && await lessons() === before, `${device}: "Leave without saving" closes the review, and nothing was stored`);
++
++  await bringIn(BROKEN);
++  await page.getByText('Saved to Incomplete Assignments').first().waitFor({ timeout: SLOW });
++  await back();
++  await page.waitForTimeout(500);
++  check(await question.count() === 0 && await review.count() === 0, `${device}: a lesson kept in Incomplete Assignments is left without a question`);
++
++  const had = (await bringIn(LESSON), await page.evaluate(() => window.__mmHarnessStore.paths('assignments/')));
++  if (device === 'phone') await review.getByRole('navigation', { name: 'Review steps' }).getByRole('button', { name: /Check/ }).click({ timeout: SLOW });
++  await review.locator('footer').getByRole('button', { name: /^(Save to Library|Save)$/ }).click({ timeout: SLOW });
++  await review.waitFor({ state: 'detached', timeout: SLOW });
++  // Given to a class, as an assigned lesson is stored, and opened again from the Assignments tab.
++  await page.evaluate((before) => {
++    const db = window.__mmHarnessStore;
++    const lesson = db.paths('assignments/').find((entry) => !before.includes(entry));
++    db.set(lesson, { ...db.get(lesson), assignedClassIds: ['c-alg2-p3'], assignedClassPeriods: ['Period 3'], dueAt: '2026-12-18T23:59:00.000Z', dueDate: '2026-12-18', libraryOnly: false });
++  }, had);
++  await page.goto(PAGE, { waitUntil: 'domcontentloaded', timeout: 120_000 });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60_000 });
++  await page.waitForTimeout(600);
++  await page.locator('nav, aside').getByRole('button', { name: /Assignments$/ }).first().click();
++  const menu = page.getByRole('button', { name: `More actions for ${TITLE}`, exact: true }).first();
++  await menu.waitFor({ state: 'attached', timeout: 30_000 });
++  if (!(await menu.isVisible())) {
++    const folded = page.locator('details:not([open])').filter({ has: menu });
++    for (let index = await folded.count() - 1; index >= 0; index -= 1) await folded.nth(index).evaluate((details) => { details.open = true; });
++  }
++  await menu.scrollIntoViewIfNeeded();
++  await menu.click();
++  await page.getByRole('menuitem', { name: 'Review / Edit Setup' }).first().click();
++  await review.waitFor({ timeout: SLOW });
++  await close();
++  await page.waitForTimeout(500);
++  check(await question.count() === 0 && await review.count() === 0, `${device}: a saved lesson's setup is left without a question`);
++  await context.close();
++}
++
++await browser.close();
++if (failures.length) { console.error(`\n${failures.length} finding(s).`); process.exit(1); }
++console.log('\nA lesson that is not saved is not lost without a word.');
+diff --git a/tests/platform/accessibleDialog.test.mjs b/tests/platform/accessibleDialog.test.mjs
+index 47ef65e5e..bc56fc138 100644
+--- a/tests/platform/accessibleDialog.test.mjs
++++ b/tests/platform/accessibleDialog.test.mjs
+@@ -177,8 +177,9 @@ test('a dialog holding a typed draft does not close on Escape', () => {
+ test('three teacher dialogs close on Escape, and ask first when something has been typed', () => {
+   const hook = executableSource(read('src/ui/escapeAsksFirst.js'));
+   const ask = region(hook, 'export function useEscapeThatAsks(', '\n}\n', 'the hook');
+-  assert.match(ask, /if \(typed && !\(await confirm\(ESCAPE_ASK\)\)\) return;\s*close\?\.\(\);/, 'typed: ask, and close only on yes; nothing typed: close');
++  assert.match(ask, /if \(typed && !\(await confirm\(ask\)\)\) return;\s*close\?\.\(\);/, 'typed: ask, and close only on yes; nothing typed: close');
+   assert.match(hook, /import \{ useToast \} from '\.\/Toast\.jsx';/, 'the app\'s own confirm');
++  assert.match(hook, /export function useEscapeThatAsks\(typed, close, ask = ESCAPE_ASK\)/, 'in those words, unless a dialog has its own');
+   assert.match(hook, /cancelLabel: 'Keep editing'/, 'and "Keep editing" leaves the dialog as it was');
+   const DIALOGS = [
+     ['src/components/teacher/StudentResponseInspector.jsx', 'aria-label="Student Response Inspector"', 'onEscape',
+@@ -186,7 +187,7 @@ test('three teacher dialogs close on Escape, and ask first when something has be
+     ['src/AssignmentLibraryBase.jsx', 'aria-labelledby={folderDialogTitleId}', 'onFolderEscape',
+       /const onFolderEscape = useEscapeThatAsks\(folderTyped, closeDialog\);/, null],
+     ['src/components/teacher/LessonPreflightModal.jsx', 'aria-label="Lesson pre-flight review"', 'onReviewEscape',
+-      /const onReviewEscape = useEscapeThatAsks\(reviewTyped, onClose\);/, /closeOnEscape=\{!busy\}/],
++      /const onReviewEscape = useEscapeThatAsks\(keptNowhere \|\| reviewTyped, onClose, keptNowhere \? LEAVE_LESSON_ASK : ESCAPE_ASK\);/, /closeOnEscape=\{!busy\}/],
+   ];
+   for (const [file, marker, handler, wiring, whileBusy] of DIALOGS) {
+     const code = executableSource(read(file));
+@@ -208,6 +209,17 @@ test('three teacher dialogs close on Escape, and ask first when something has be
+   assert.match(review, /if \(openedDraftRef\.current === null\) openedDraftRef\.current = JSON\.stringify\(draft\);/, 'the draft as it opened, kept once');
+ });
+ 
++// The owner's Q489 (24 December 2026): "Back to Creator" and the X lost a new lesson without a word.
++test('leaving the lesson review asks first while its lesson is kept nowhere, by every way out', () => {
++  const hook = executableSource(read('src/ui/escapeAsksFirst.js'));
++  const words = region(hook, 'export const LEAVE_LESSON_ASK', '});', 'the question');
++  assert.match(words, /title: 'This lesson is not saved yet\. Leave it\?',\s*confirmLabel: 'Leave without saving',\s*cancelLabel: 'Stay',/);
++  const review = executableSource(read('src/components/teacher/LessonPreflightModal.jsx'));
++  assert.match(review, /const leaveReview = useEscapeThatAsks\(keptNowhere, onClose, LEAVE_LESSON_ASK\);/);
++  assert.equal(review.match(/onClick=\{leaveReview\}/g).length, 3, 'the X, a phone\'s Cancel, and Back to Creator');
++  assert.doesNotMatch(review, /onClick=\{onClose\}/, 'no button closes it unasked');
++});
++
+ // TL15 (owner decision; reverses PR #454 review S1 for math fields only):
+ // Escape in a math field, or on one of its keys, closes the keypad and moves
+ // focus out of the field — onto its √x button, else the field blurs — and is
+diff --git a/tests/platform/newAssignmentRulesPreflight.test.mjs b/tests/platform/newAssignmentRulesPreflight.test.mjs
+index 748ac3e6d..229473626 100644
+--- a/tests/platform/newAssignmentRulesPreflight.test.mjs
++++ b/tests/platform/newAssignmentRulesPreflight.test.mjs
+@@ -308,7 +308,11 @@ test('the intake says it is authored now; the Library and setup-edit paths do no
+   const intake = region(workspace, 'const handleAssignmentJsonReady = async', '\n  };\n', 'the intake');
+   const intakeOpens = intake.match(/openAssignmentPreflight\([\s\S]*?\);/g) || [];
+   assert.equal(intakeOpens.length, 2, 'the salvage preview and the clean open');
+-  for (const call of intakeOpens) assert.match(call, /\{ incompleteDraftId, authoredNow: true \}\s*,?\s*\)/, call);
++  for (const call of intakeOpens) assert.match(call, /\{ incompleteDraftId, authoredNow: true(?:, keptNowhere: !incompleteDraftId)? \}\s*,?\s*\)/, call);
++  // Leaving Review loses a lesson that passed the checks and came from no draft; the salvaged one is kept (AssignmentIntake.jsx).
++  assert.doesNotMatch(intakeOpens[0], /keptNowhere/, 'the salvage preview');
++  assert.match(intakeOpens[1], /keptNowhere: !incompleteDraftId/, 'the clean open');
++  assert.equal((workspace.match(/keptNowhere:/g) || []).length, 1, 'and no other opener says so');
+   // Library reuse (a class given a Library assignment, or another class added) never does.
+   const reuse = region(workspace, 'const openStoredAssignmentForPreflight = async', '\n  };\n', 'Library reuse');
+   assert.match(reuse, /openAssignmentPreflight\(/);
+@@ -319,6 +323,8 @@ test('the intake says it is authored now; the Library and setup-edit paths do no
+   assert.match(workspace, /reviewMode=\{assignmentPreflight\.mode \|\| 'create'\}\s*authoredNow=\{assignmentPreflight\.authoredNow === true\}/);
+   const controls = executableSource(readFileSync(path.join(repo, 'src/app/teacher/controls/assignmentPreflightControls.js'), 'utf8'));
+   assert.match(controls, /authoredNow: reviewOptions\.authoredNow === true,/);
++  assert.match(controls, /keptNowhere: reviewOptions\.keptNowhere === true,/);
++  assert.match(workspace, /keptNowhere=\{assignmentPreflight\.keptNowhere\}/);
+ });
+ 
+ const LESSON_FILE = 'teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json';

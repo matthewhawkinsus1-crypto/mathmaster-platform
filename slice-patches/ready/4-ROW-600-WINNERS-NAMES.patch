@@ -1,0 +1,354 @@
+From ae60d89bd2af38cedf43cd765981b00702531a13 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:42:12 +0000
+Subject: [PATCH] Live Challenge: every winner's name shows in the final
+ standings
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../workflows/student-teacher-journeys.yml    |  5 +
+ .../ChallengeShellParts.jsx.json              |  9 ++
+ .../liveChallenge/ChallengeShellParts.jsx     | 43 +++++----
+ .../teacherWorkflow/finalStandings.html       |  3 +
+ .../teacherWorkflow/finalStandingsMain.jsx    | 31 +++++++
+ .../teacherWorkflow/finalStandingsNames.mjs   | 92 +++++++++++++++++++
+ .../liveChallengeStandingsNames.test.mjs      | 53 +++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  2 +
+ 8 files changed, 220 insertions(+), 18 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json
+ create mode 100644 tests/browser/teacherWorkflow/finalStandings.html
+ create mode 100644 tests/browser/teacherWorkflow/finalStandingsMain.jsx
+ create mode 100644 tests/browser/teacherWorkflow/finalStandingsNames.mjs
+ create mode 100644 tests/platform/liveChallengeStandingsNames.test.mjs
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 925397f55..11ea5d082 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -514,6 +514,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs
++      - name: A teacher's phone shows every name in the final standings
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/finalStandingsNames.mjs
+ 
+   # Failure notices through TEAMS (docs/plans/2026-12-04-teams-failure-notices.md):
+   # the TEAMS Sync extension's Email Parents page steps against fake HTML of
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json
+new file mode 100644
+index 000000000..7a010283c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json
+@@ -0,0 +1,9 @@
++[
++{"key":"0472c2d97199c04d","at":"+243,2","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
++{"key":"13ce850231aa9e1a","at":"+161","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
++{"key":"43d15c540cf628e6","at":"+268,0","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
++{"key":"62582a86d77ef6aa","at":"+230","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
++{"key":"9394a2c94ebeb00a","at":"+255,13","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
++{"key":"db4c902ad5811633","at":"+216,7","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
++{"key":"e0ec04d774adab40","at":"+246","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"}
++]
+diff --git a/src/components/liveChallenge/ChallengeShellParts.jsx b/src/components/liveChallenge/ChallengeShellParts.jsx
+index b31644f5b..bdc06365f 100644
+--- a/src/components/liveChallenge/ChallengeShellParts.jsx
++++ b/src/components/liveChallenge/ChallengeShellParts.jsx
+@@ -158,7 +158,7 @@ export function ChallengeCountdown({ clock, look = 'projector', title = '', deta
+ function RankCell({ row, style, look }) {
+   const medal = look !== 'console' && row.rank === 1 ? style.gold : null;
+   return (
+-    <strong style={{ textAlign: 'center', color: medal || style.text, fontVariantNumeric: 'tabular-nums' }}>
++    <strong style={{ textAlign: 'center', color: medal || style.text, fontVariantNumeric: 'tabular-nums', ...(look === 'console' ? { flex: 'none', minWidth: 42 } : null) }}>
+       <span aria-hidden="true">{row.place.short}</span>
+       <span style={SR_ONLY_STYLE}>{row.place.spoken}</span>
+     </strong>
+@@ -213,6 +213,13 @@ export function StandingsBoard({
+   const unseen = visible.hiddenCount - (visible.self ? 1 : 0);
+   if (!visible.total) return <p style={{ margin: 0, color: style.muted }}>{emptyText}</p>;
+   const unit = presentation?.total?.short || 'pts';
++  // The teacher's own list, also read on a phone: a name is never cut. A long
++  // one takes a second line, the reward goes under it, and where a usual name
++  // (9em) does not fit beside the numbers, they go under both. (Beside a reward that would not give way, the
++  // winners' names had no width left at all.) The projector's rows keep their
++  // height: its list is counted in rows.
++  const whole = look === 'console';
++  const nameText = whole ? { overflowWrap: 'anywhere', lineHeight: 1.25 } : { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
+   const renderRow = (row) => {
+     const rewards = rewardsByKey?.get(row.playerKey) || null;
+     return (
+@@ -220,9 +227,7 @@ export function StandingsBoard({
+         key={row.playerKey || `${row.rank}-${row.alias}`}
+         data-mm-standing={row.playerKey || ''}
+         style={{
+-          display: 'grid',
+-          gridTemplateColumns: `${look === 'projector' ? '3.2em' : '42px'} minmax(0,1fr) auto auto`,
+-          gap: 10,
++          ...(whole ? { display: 'flex', flexWrap: 'wrap', gap: '2px 10px' } : { display: 'grid', gridTemplateColumns: `${look === 'projector' ? '3.2em' : '42px'} minmax(0,1fr) auto auto`, gap: 10 }),
+           alignItems: 'center',
+           minHeight: rowHeight,
+           padding: compact ? '3px 12px' : '6px 12px',
+@@ -235,10 +240,10 @@ export function StandingsBoard({
+         }}
+       >
+         <RankCell row={row} style={style} look={look} />
+-        <span style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+-          <span style={{ fontWeight: 900, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.alias}</span>
++        <span style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 8, ...(whole ? { flex: '1 1 9em', flexWrap: 'wrap', rowGap: 2 } : null) }}>
++          <span style={{ fontWeight: 900, ...nameText }}>{row.alias}</span>
+           {namesByKey?.get(row.playerKey) && (
+-            <span data-mm-standing-name="1" style={{ fontSize: '.85em', fontWeight: 700, color: style.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{namesByKey.get(row.playerKey)}</span>
++            <span data-mm-standing-name="1" style={{ fontSize: '.85em', fontWeight: 700, color: style.muted, ...nameText }}>{namesByKey.get(row.playerKey)}</span>
+           )}
+           {row.isSelf && <span style={{ fontSize: '.75em', fontWeight: 900, color: style.accent }}>you</span>}
+           {rewards && rewards.map((reward) => (
+@@ -247,18 +252,20 @@ export function StandingsBoard({
+             </span>
+           ))}
+         </span>
+-        <span style={{ display: 'flex', alignItems: 'center', gap: 10, color: style.muted, fontSize: '.85em', whiteSpace: 'nowrap' }}>
+-          {showCorrect && <span>{row.correctCount} ✓</span>}
+-          {showMovement && row.movement && row.movement.direction !== 'same' && (
+-            <span style={{ fontWeight: 900, color: row.movement.direction === 'up' ? style.up : style.down }}>
+-              <span aria-hidden="true">{row.movement.text}</span>
+-              <span style={SR_ONLY_STYLE}>{row.movement.spoken}</span>
+-            </span>
+-          )}
++        <span style={whole ? { display: 'flex', alignItems: 'center', gap: 10, marginLeft: 'auto', lineHeight: 1.25 } : { display: 'contents' }}>
++          <span style={{ display: 'flex', alignItems: 'center', gap: 10, color: style.muted, fontSize: '.85em', whiteSpace: 'nowrap' }}>
++            {showCorrect && <span>{row.correctCount} ✓</span>}
++            {showMovement && row.movement && row.movement.direction !== 'same' && (
++              <span style={{ fontWeight: 900, color: row.movement.direction === 'up' ? style.up : style.down }}>
++                <span aria-hidden="true">{row.movement.text}</span>
++                <span style={SR_ONLY_STYLE}>{row.movement.spoken}</span>
++              </span>
++            )}
++          </span>
++          <strong key={row.score} className="mm-shell-bump" style={{ fontVariantNumeric: 'tabular-nums', padding: '0 4px', textAlign: 'right' }}>
++            {formatPoints(row.score)}{look !== 'projector' && <span style={{ fontSize: '.75em', fontWeight: 800, color: style.muted }}> {unit}</span>}
++          </strong>
+         </span>
+-        <strong key={row.score} className="mm-shell-bump" style={{ fontVariantNumeric: 'tabular-nums', padding: '0 4px', textAlign: 'right' }}>
+-          {formatPoints(row.score)}{look !== 'projector' && <span style={{ fontSize: '.75em', fontWeight: 800, color: style.muted }}> {unit}</span>}
+-        </strong>
+       </li>
+     );
+   };
+diff --git a/tests/browser/teacherWorkflow/finalStandings.html b/tests/browser/teacherWorkflow/finalStandings.html
+new file mode 100644
+index 000000000..084b13f0a
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/finalStandings.html
+@@ -0,0 +1,3 @@
++<!doctype html>
++<html><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>The teacher's final standings</title></head>
++<body><div id="root"></div><script type="module" src="/tests/browser/teacherWorkflow/finalStandingsMain.jsx"></script></body></html>
+diff --git a/tests/browser/teacherWorkflow/finalStandingsMain.jsx b/tests/browser/teacherWorkflow/finalStandingsMain.jsx
+new file mode 100644
+index 000000000..4d3067ccc
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/finalStandingsMain.jsx
+@@ -0,0 +1,31 @@
++/*
++ * THE TEACHER'S FINAL STANDINGS, with made-up players.
++ *
++ * The real StandingsBoard as the finished console draws it: a Practice Pass
++ * for the top three, and (?names=1) each student's name beside the game name.
++ * ?look=projector or student draws the list as those screens do.
++ * Driven by finalStandingsNames.mjs beside it.
++ */
++import { createRoot } from 'react-dom/client';
++import { ChallengeShellStyles, StandingsBoard } from '../../../src/components/liveChallenge/ChallengeShellParts.jsx';
++import { placementRewardsFor, scorePresentation, standingsRows } from '../../../src/platform/liveChallenge/challengeStandingsModel.js';
++import '../../../src/index.css';
++import '../../../src/App.css';
++
++const PLAYERS = [
++  ['Graph Fox 40', 'Dev Chen', 12444], ['Algebra Wolf 41', 'Ana Kim', 12345, 2, true], ['Bartholomew the Quadratic 7', 'Maria-Fernanda Villanueva Castellanos', 12345, 2, true],
++  ['Sigma Orbit 39', 'Ben Ortiz', 1336], ['Nimble Solver 37', 'Fay Rivera', 1200], ['Bright Eagle 36', 'Cara Sato', 0],
++];
++const rows = standingsRows(PLAYERS.map(([alias, , score, rank, tied], index) => ({ playerKey: `p${index}`, alias, score, rank: rank || index + 1, tied: tied === true, position: index, correctCount: 12 - index, roundsAnswered: 10 })));
++const rewards = placementRewardsFor(rows, { placement: [{ maxRank: 3, minRoundsAnswered: 1, rewardCode: 'practicePass', label: 'Practice Pass' }] });
++const params = new URLSearchParams(window.location.search);
++const look = params.get('look') || 'console';
++const names = params.get('names') === '1' ? new Map(PLAYERS.map(([, name], index) => [`p${index}`, name])) : null;
++
++createRoot(document.getElementById('root')).render(
++  // The page's own side room on a phone: 42 pixels each side of a row.
++  <main style={{ padding: '20px 42px', textAlign: 'left' }}>
++    <ChallengeShellStyles />
++    <StandingsBoard rows={rows} presentation={scorePresentation({})} look={look} limit={40} showCorrect rewardsByKey={rewards} namesByKey={names} label="Final standings" />
++  </main>,
++);
+diff --git a/tests/browser/teacherWorkflow/finalStandingsNames.mjs b/tests/browser/teacherWorkflow/finalStandingsNames.mjs
+new file mode 100644
+index 000000000..b8ec2383a
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/finalStandingsNames.mjs
+@@ -0,0 +1,92 @@
++// THE WINNERS HAVE NAMES ON A TEACHER'S PHONE (polish walk, row 600): the real
++// final standings on a page of its own (finalStandings.html).
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/finalStandingsNames.mjs
++//
++// At each size, with and without the students' names, and with text at 200%:
++// every name is shown whole, the winners have their reward, and nothing in a
++// row covers anything else or leaves the row. On a laptop a row stays one line,
++// and a usual game name does at every size but 200% text.
++// The projector's and a student's rows keep their four columns, on one line.
++// Exits non-zero on any failure. Pictures: SHOTS.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/finalStandings.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? ` — ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++
++const SIZES = [['small phone', 320], ['phone', 360], ['phone', 390], ['phone, 200% text', 390, true], ['large phone', 430], ['tablet', 820], ['laptop', 1366]];
++const LARGE = ':root { --mm-text-scale: 2; --mm-px: 2px; }';
++
++for (const [device, width, large] of SIZES) for (const names of [false, true]) {
++  const name = `${device} ${width}${names ? ', with names' : ''}`;
++  const context = await browser.newContext({ viewport: { width, height: 844 } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => check(false, `${name}: page error`, error.message));
++  await page.goto(`${PAGE}${names ? '?names=1' : ''}`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  if (large) await page.addStyleTag({ content: LARGE });
++  await page.locator('ol[aria-label="Final standings"] li').first().waitFor({ timeout: 90000 });
++  await page.waitForTimeout(300);
++  const seen = await page.locator('ol[aria-label="Final standings"] li').evaluateAll((list) => list.map((row) => {
++    const box = row.getBoundingClientRect();
++    // Each piece of text a person sees: where its letters are, and whether its own box cuts them.
++    const pieces = [];
++    const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
++    while (walker.nextNode()) {
++      const node = walker.currentNode;
++      const holder = node.parentElement;
++      if (!node.textContent.trim() || holder.getBoundingClientRect().width <= 1 && getComputedStyle(holder).position === 'absolute') continue;
++      const range = document.createRange();
++      range.selectNodeContents(node);
++      const { left, right, top, bottom } = range.getBoundingClientRect();
++      pieces.push({ text: node.textContent.trim(), left, right, top, bottom, cut: holder.scrollWidth > holder.clientWidth + 1 && getComputedStyle(holder).overflowX !== 'visible' });
++    }
++    const out = pieces.filter((piece) => piece.left < box.left - 1 || piece.right > box.right + 1 || piece.top < box.top - 1 || piece.bottom > box.bottom + 1);
++    const over = pieces.flatMap((a, i) => pieces.slice(i + 1).filter((b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 4 && b.top < a.bottom - 4).map((b) => `${a.text} / ${b.text}`));
++    return { words: pieces.map((piece) => piece.text), cut: pieces.filter((piece) => piece.cut).map((piece) => piece.text), out: out.map((piece) => piece.text), over, height: box.height, lines: Math.round((pieces[1].bottom - pieces[1].top) / parseFloat(getComputedStyle(row).fontSize) / 1.25) };
++  }));
++  const cut = seen.flatMap((row) => row.cut);
++  check(seen.length === 6 && cut.length === 0, `${name}: every name is shown whole`, JSON.stringify(cut));
++  check(seen.slice(0, 3).every((row) => row.words.some((word) => /Practice Pass/.test(word))), `${name}: the winners have their reward`, JSON.stringify(seen.map((row) => row.words)));
++  check(seen.every((row) => !row.out.length && !row.over.length), `${name}: nothing covers anything or leaves its row`, JSON.stringify(seen.map((row) => [row.out, row.over])));
++  if (!large) check(seen.filter((row) => row.words.includes('Bright Eagle 36') || row.words.includes('Sigma Orbit 39')).every((row) => row.lines === 1), `${name}: a usual game name is on one line`, JSON.stringify(seen.map((row) => row.lines)));
++  check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${name}: the page does not scroll sideways`);
++  if (width === 1366) check(seen.every((row) => row.height <= 46), `${name}: a row is one line`, JSON.stringify(seen.map((row) => row.height)));
++  if (SHOTS) await page.locator('ol[aria-label="Final standings"]').screenshot({ path: path.join(SHOTS, `standings-${width}${large ? '-large' : ''}${names ? '-names' : ''}.png`) });
++  await context.close();
++}
++
++for (const look of ['projector', 'student']) {
++  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
++  await page.goto(`${PAGE}?look=${look}`, { waitUntil: 'domcontentloaded' });
++  await page.locator('ol[aria-label="Final standings"] li').first().waitFor({ timeout: 90000 });
++  const rowsSeen = await page.locator('ol[aria-label="Final standings"] li').evaluateAll((list) => list.map((row) => {
++    const points = row.querySelector('.mm-shell-bump').getBoundingClientRect();
++    const count = [...row.querySelectorAll('span')].find((span) => /^\d+ ✓$/.test(span.textContent)).getBoundingClientRect();
++    const tracks = getComputedStyle(row).gridTemplateColumns.split(' ').map(parseFloat);
++    const inner = row.getBoundingClientRect();
++    return { columns: tracks.length, last: Math.abs(tracks[3] - points.width) <= 1, end: Math.abs(inner.right - 13 - points.right) <= 1, between: points.left - count.right };
++  }));
++  check(rowsSeen.length === 6 && rowsSeen.every((row) => row.columns === 4 && row.last && row.end && Math.abs(row.between - 10) <= 1), `${look}: place, name, count and points are four columns`, JSON.stringify(rowsSeen));
++  await page.close();
++}
++
++await browser.close();
++if (failures.length) {
++  console.error(`\n${failures.length} failure(s):\n- ${failures.join('\n- ')}`);
++  process.exit(1);
++}
++console.log('\nThe final standings show every name: all checks pass.');
+diff --git a/tests/platform/liveChallengeStandingsNames.test.mjs b/tests/platform/liveChallengeStandingsNames.test.mjs
+new file mode 100644
+index 000000000..ab9c703a8
+--- /dev/null
++++ b/tests/platform/liveChallengeStandingsNames.test.mjs
+@@ -0,0 +1,53 @@
++// THE TEACHER'S STANDINGS NEVER CUT A NAME (polish walk, row 600).
++//
++// On a phone the "Practice Pass" tag would not give way, so each winner's name
++// had no width left. tests/browser/teacherWorkflow/finalStandingsNames.mjs
++// measures the rows; this holds the rule, and that it is the teacher's list only.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { placementRewardsFor, scorePresentation, standingsRows } from '../../src/platform/liveChallenge/challengeStandingsModel.js';
++
++let vite;
++let StandingsBoard;
++before(async () => {
++  const { createServer } = await import('vite');
++  vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  ({ StandingsBoard } = await vite.ssrLoadModule('/src/components/liveChallenge/ChallengeShellParts.jsx'));
++});
++after(async () => { await vite?.close(); });
++
++const rows = standingsRows([{ playerKey: 'a', alias: 'Graph Fox 40', rank: 1, score: 2444, correctCount: 2, roundsAnswered: 3 }, { playerKey: 'b', alias: 'Sigma Orbit 39', rank: 2, score: 1336, correctCount: 1, roundsAnswered: 3 }]);
++const rewardsByKey = placementRewardsFor(rows, { placement: [{ maxRank: 1, minRoundsAnswered: 1, rewardCode: 'practicePass', label: 'Practice Pass' }] });
++const draw = (look) => {
++  const html = renderToStaticMarkup(React.createElement(StandingsBoard, { rows, presentation: scorePresentation({}), look, showCorrect: true, rewardsByKey, namesByKey: look === 'console' ? new Map([['a', 'Dev Chen']]) : null, label: 'Final standings' }));
++  const styleOf = (text) => html.match(new RegExp(`style="([^"]*)">${text}<`))?.[1] || '';
++  return { html, styleOf, row: html.match(/<li [^>]*style="([^"]*)"/)[1], cell: html.match(/<span style="([^"]*)"><span style="[^"]*">Graph Fox 40</)[1] };
++};
++
++// The style of the element holding both the count ("2 ✓") and the points.
++const numbersWrapper = (look) => draw(look).html.match(/<span style="([^"]*)"><span style="[^"]*"><span>2 ✓<\/span>/)?.[1];
++
++test("the teacher's list shows a name whole, and the reward goes under it when there is no room", () => {
++  const { html, styleOf, row, cell } = draw('console');
++  for (const name of ['Graph Fox 40', 'Dev Chen', 'Sigma Orbit 39']) {
++    assert.match(styleOf(name), /overflow-wrap:anywhere/, name);
++    assert.doesNotMatch(styleOf(name), /nowrap|ellipsis|overflow:hidden/, `${name} is cut`);
++  }
++  assert.match(cell, /flex-wrap:wrap/, 'the reward may take the next line');
++  assert.match(row, /flex-wrap:wrap/, 'the numbers may take the next line');
++  assert.match(numbersWrapper('console'), /^display:flex/, 'the count and the points stay together');
++  assert.match(html, /Practice Pass/);
++});
++
++test("the projector's rows and a student's stay one line high", () => {
++  for (const look of ['projector', 'student']) {
++    const { styleOf, row, cell } = draw(look);
++    assert.match(row, /display:grid/, look);
++    assert.match(styleOf('Graph Fox 40'), /white-space:nowrap/, look);
++    assert.doesNotMatch(cell, /flex-wrap/, look);
++    // The count and the points share a wrapper that only the teacher's list draws: here each is its own column.
++    assert.equal(numbersWrapper(look), 'display:contents', look);
++  }
++});
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 773854610..f6f6d7d76 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -208,6 +208,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'question-editor', 'teacher', ['teacherWorkflow/countdownInItsBoxJourneys']],
+   // A Solver Race round's equation, on the projector.
+   ['student-teacher-journeys.yml', 'question-editor', 'teacher', ['teacherWorkflow/liveChallengeProjectorEquation']],
++  // The winners' names on a teacher's phone.
++  ['student-teacher-journeys.yml', 'question-editor', 'teacher', ['teacherWorkflow/finalStandingsNames']],
+   // Polish walk, row 439: with nothing chosen, Grades opens on the first lesson that anyone in the class has begun.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/gradesOpensOnWorkJourneys']],
+   // Polish walk, row 157: opening words at the left, no code in ordinary letters, a period once, and no repeat of the teacher's own email.

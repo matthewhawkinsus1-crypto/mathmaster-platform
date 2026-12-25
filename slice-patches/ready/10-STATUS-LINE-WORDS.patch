@@ -1,0 +1,66 @@
+From 24b61f91a0fa5c43630c70443799f5ed4ad2569c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 17:11:59 +0000
+Subject: [PATCH] The Classroom manager's status line does not say who wrote
+ the notes (needs the owner's yes)
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ docs/plans/switch-ledger/notes/who-wrote-the-lesson.md   | 4 ++++
+ docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json | 1 +
+ src/ClassroomManagerV2.jsx                               | 2 +-
+ tests/platform/aiLessonPublishingPackageWiring.test.mjs  | 3 ++-
+ 4 files changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/who-wrote-the-lesson.md b/docs/plans/switch-ledger/notes/who-wrote-the-lesson.md
+index 070c60d99..58114b944 100644
+--- a/docs/plans/switch-ledger/notes/who-wrote-the-lesson.md
++++ b/docs/plans/switch-ledger/notes/who-wrote-the-lesson.md
+@@ -4,4 +4,8 @@ Every lesson's review said "AI-prepared Classroom and notes package", whoever wr
+ said the same in two places. MathMaster cannot tell who wrote a lesson. The three places now say what the thing is:
+ "Google Classroom post and student notes", "Google Classroom post and notes", and "with its resources". Words only.
+ 
++**A fourth place, a patch of its own. For the owner's yes.** On choosing a lesson, the manager's status line said "AI
++prepared Notes (2 page target) and Classroom publishing information." It now says "Ready: Notes (2 page target) and the
++Google Classroom post."
++
+ Test: `aiLessonPublishingPackageWiring.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json b/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
+index d8636972a..a84ac817f 100644
+--- a/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
++++ b/docs/plans/switch-ledger/src/ClassroomManagerV2.jsx.json
+@@ -3,6 +3,7 @@
+ {"key":"14db6ad01333570c","at":"+981","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
+ {"key":"202b6daf619de043","at":"+718","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
+ {"key":"2a0785dfe2862780","at":"+1130","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
++{"key":"3a41b3912002e563","at":"+303","box":"a","what":"NEEDS THE OWNER'S YES (new words): the manager's status line says the notes and the post are ready, not that AI prepared them (notes/who-wrote-the-lesson.md)"},
+ {"key":"4ca90308ab5194c3","at":"+524","box":"a","what":"No screen says who wrote a lesson; the owner's Q490 (notes/who-wrote-the-lesson.md)"},
+ {"key":"51553083ff70487c","at":"+1140","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
+ {"key":"5224bfdad72c3e81","at":"+1127,2","box":"a","what":"The Google Classroom page counts its steps in order, for the owner's yes (notes/classroom-steps-in-order.md)"},
+diff --git a/src/ClassroomManagerV2.jsx b/src/ClassroomManagerV2.jsx
+index d5cb2cb5b..8b85d6788 100644
+--- a/src/ClassroomManagerV2.jsx
++++ b/src/ClassroomManagerV2.jsx
+@@ -300,7 +300,7 @@ export default function ClassroomManagerV2({
+     setMaterials(authoredLinks.length ? authoredLinks.map((item) => ({ title: item.title || '', url: item.url || '' })) : [{ title: '', url: '' }]);
+     setSelectedCourseIds(matchingCoursesForAssignment(selectedAssignment, mappings, classes));
+     if (notes?.enabled) {
+-      setStatus(`AI prepared ${notes.title || 'student notes'} (${Number(notes.targetPages) === 1 ? 1 : 2} page target) and Classroom publishing information.`);
++      setStatus(`Ready: ${notes.title || 'student notes'} (${Number(notes.targetPages) === 1 ? 1 : 2} page target) and the Google Classroom post.`);
+     }
+   }, [selectedAssignment?.id, mappings, classes]);
+ 
+diff --git a/tests/platform/aiLessonPublishingPackageWiring.test.mjs b/tests/platform/aiLessonPublishingPackageWiring.test.mjs
+index 1ccf3f779..7e4487d73 100644
+--- a/tests/platform/aiLessonPublishingPackageWiring.test.mjs
++++ b/tests/platform/aiLessonPublishingPackageWiring.test.mjs
+@@ -67,7 +67,8 @@ test('Classroom manager automatically generates, uploads and publishes the V5 no
+   assert.match(src, /storeLessonNotesPdf/);
+   assert.match(src, /Google Classroom post and notes</);
+   assert.match(src, /' with its resources'/);
+-  assert.doesNotMatch(src, /AI-prepared|AI-written/);
++  assert.match(src, /`Ready: \$\{notes\.title [^`]+ page target\) and the Google Classroom post\.`/);
++  assert.doesNotMatch(src, /AI[- ]prepared|AI-written/);
+   assert.match(src, /classroomTitle:/);
+   assert.match(src, /gradePassbackEnabled:/);
+ });
