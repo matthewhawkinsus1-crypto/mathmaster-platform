@@ -59,3 +59,7 @@ test('the matrix view and the substitution and elimination views read it the sam
   }
   assert.deepEqual(seen, [{ solution: true }, { 'value-x': true, 'value-y': true }, { solution: false }, { 'value-x': false, 'value-y': true }]);
 });
+
+test('0 is right only as far as the reduced matrix prints 0', () => {
+  assert.deepEqual([0.00004, -0.00004, 0.00006, 0.0004].map((x) => solution(x, '0')), [true, true, false, false]);
+});
