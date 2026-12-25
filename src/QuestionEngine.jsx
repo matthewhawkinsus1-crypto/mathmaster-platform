@@ -4164,7 +4164,7 @@ function QuestionEngineBody({
               continue). Finished work is read-only instead (AX01): the guard
               bound here stops the keys, a screen reader's click and the
               pastes that pointer-events, which only stops the mouse, cannot. */}
-          <div aria-disabled={workAreaClosed ? 'true' : undefined} inert={workAreaInert ? true : undefined} data-work-read-only={workAreaReadOnly ? 'true' : undefined} ref={bindReadOnlyWorkArea} onPasteCapture={attemptSignals.onPasteCapture} style={{ pointerEvents: workAreaClosed ? 'none' : 'auto', opacity: moduleFailed ? 1 : locked ? 0.72 : scaffoldRequired || contextScaffoldRequired || pausedByAnotherTab ? 0.5 : 1 }}>
+          <div aria-disabled={workAreaClosed ? 'true' : undefined} inert={workAreaInert ? true : undefined} data-work-read-only={workAreaReadOnly ? 'true' : undefined} data-work-closed={assignmentLocked && !isCorrect ? 'true' : undefined} ref={bindReadOnlyWorkArea} onPasteCapture={attemptSignals.onPasteCapture} style={{ pointerEvents: workAreaClosed ? 'none' : 'auto', opacity: moduleFailed ? 1 : locked ? 0.72 : scaffoldRequired || contextScaffoldRequired || pausedByAnotherTab ? 0.5 : 1 }}>
             <QuestionModuleBoundary
               key={moduleBoundaryKey}
               questionType={processedQuestion?.type}

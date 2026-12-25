@@ -1093,6 +1093,8 @@ export const SecureExamContainer = ({
       lockThreshold: startPreview?.integrityLockThreshold,
     });
     const resuming = Boolean(startPreview?.status) && startPreview.status !== EXAM_RUNTIME_STATES.NOT_STARTED;
+    // Nothing resumes until the teacher continues it: the open test shows the pause, and goes on by itself when they do.
+    const startPaused = Boolean(pauseKind(startPreview?.status, startPreview?.clockPaused === true));
     return (
       <div style={{ minHeight: '70vh', display: 'grid', placeItems: 'center', padding: '20px 16px', boxSizing: 'border-box' }}>
         <section style={{ width: 'min(600px,100%)', textAlign: 'left', padding: 'clamp(18px, 5vw, 30px)', border: '1px solid var(--mm-border)', borderRadius: 14, background: 'var(--mm-surface)', boxSizing: 'border-box' }}>
@@ -1106,7 +1108,7 @@ export const SecureExamContainer = ({
             </ul>
           )}
           {error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}
-          <button type="button" disabled={busy || (previewPending && !loadedPreview)} onClick={start} style={primaryButton(!busy && !(previewPending && !loadedPreview))}>{busy ? 'Opening…' : (startLabel || (resuming ? 'Resume test' : 'Start test'))}</button>
+          <button type="button" disabled={busy || (previewPending && !loadedPreview)} onClick={start} style={primaryButton(!busy && !(previewPending && !loadedPreview))}>{busy ? 'Opening…' : (startPaused ? 'Open paused test' : startLabel || (resuming ? 'Resume test' : 'Start test'))}</button>
         </section>
       </div>
     );

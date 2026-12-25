@@ -289,7 +289,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
       <h2 style={{ marginTop: 0 }}>{adminMode ? 'Administration' : typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Accounts' : 'Student Access'}</h2>
       <p style={{ color: 'var(--mm-text-muted)', maxWidth: '80ch', lineHeight: 1.6 }}>
         {adminMode
-          ? 'Root administration is server-authorized. Manage teacher access, student accounts, permanent erasure, and the administrative audit trail here.'
+          ? 'Give teachers access, look after student accounts, permanently delete a student’s records, and see who changed what.'
           : 'Students sign in with a school Google account, or with their MathMaster ID and a PIN they choose once using the class code below.'}
       </p>
       <p style={{ color: 'var(--mm-text-muted)', maxWidth: '80ch', lineHeight: 1.6, marginTop: 0 }}>

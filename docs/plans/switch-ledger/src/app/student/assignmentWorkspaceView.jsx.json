@@ -1,7 +1,15 @@
 [
+{"key":"233415955119fd27","at":"+190","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
+{"key":"56f596ede5940363","at":"+1615","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
 {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
 {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+{"key":"86fcc4a779a508c9","at":"+185,2","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+{"key":"9beba456857f2a3f","at":"+1524","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
 {"key":"af863de14e6cd7be","at":"+13,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): -import { buildQuestionDraftKey } from '../../questionDraftStorage';"},
 {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
-{"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"}
+{"key":"b9342d27cd91c6ef","at":"+1529","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
+{"key":"bf1d29290f1cd4c2","at":"+194","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
+{"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
+{"key":"e99d4a5d7b8c365a","at":"+196,4","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
+{"key":"fdf4ba6aef7e1667","at":"+56","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"}
 ]

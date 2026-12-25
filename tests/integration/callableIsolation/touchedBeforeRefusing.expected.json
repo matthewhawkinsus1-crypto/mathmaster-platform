@@ -16,12 +16,14 @@
         "teacher": {
           "outcome": "refused: permission-denied",
           "kind": "relationship",
-          "reads": 2,
+          "reads": 6,
           "writes": 0,
           "auth": 0,
           "touched": [
             "get assignments/{id}",
-            "get classes/{id}"
+            "get classes/{id}",
+            "get grades/{id}",
+            "get testCycleRecords/{id}"
           ]
         },
         "student": {
@@ -2026,12 +2028,14 @@
         "teacher": {
           "outcome": "refused: permission-denied",
           "kind": "relationship",
-          "reads": 2,
+          "reads": 6,
           "writes": 0,
           "auth": 0,
           "touched": [
             "get assignments/{id}",
-            "get classes/{id}"
+            "get classes/{id}",
+            "get grades/{id}",
+            "get testCycleRecords/{id}"
           ]
         },
         "student": {
@@ -3704,9 +3708,9 @@
           "writes": 0,
           "auth": 0,
           "touched": [
+            "get classes/{id}",
             "get examSessions/{id}",
-            "get grades/{id}",
-            "query classes where teacherOfRecord EQUAL {caller}"
+            "get grades/{id}"
           ]
         },
         "student": {
@@ -4583,7 +4587,7 @@
         "teacher": {
           "outcome": "refused: permission-denied",
           "kind": "relationship",
-          "reads": 3,
+          "reads": 5,
           "writes": 0,
           "auth": 0,
           "touched": [
@@ -6193,12 +6197,14 @@
         "teacher": {
           "outcome": "refused: permission-denied",
           "kind": "relationship",
-          "reads": 2,
+          "reads": 6,
           "writes": 0,
           "auth": 0,
           "touched": [
             "get assignments/{id}",
-            "get classes/{id}"
+            "get classes/{id}",
+            "get grades/{id}",
+            "get testCycleRecords/{id}"
           ]
         },
         "student": {
@@ -6793,12 +6799,14 @@
         "teacher": {
           "outcome": "refused: permission-denied",
           "kind": "relationship",
-          "reads": 2,
+          "reads": 6,
           "writes": 0,
           "auth": 0,
           "touched": [
             "get assignments/{id}",
-            "get classes/{id}"
+            "get classes/{id}",
+            "get grades/{id}",
+            "get testCycleRecords/{id}"
           ]
         },
         "student": {

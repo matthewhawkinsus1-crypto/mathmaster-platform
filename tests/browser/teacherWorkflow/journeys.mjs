@@ -387,6 +387,16 @@ const journeys = {
     await settle(async () => await libraryGroup.count() === 0);
     expect('L', await libraryGroup.count() === 0 && await card.count() === 0, 'after Cancel the class view leaves the unassigned lesson out again');
     await begin();
+    // Saved with no class ticked (polish walk row 517): the teacher is told, the boxes stay, and nothing is stored.
+    const libraryCopy = () => page.evaluate(() => JSON.stringify(window.__mmHarnessStore.get('assignments/a-library')));
+    const untouched = await libraryCopy();
+    await card.getByRole('button', { name: 'Save Dates' }).click();
+    const told = page.getByText('Choose a class', { exact: true });
+    await settle(async () => await told.isVisible().catch(() => false));
+    expect('L', await told.isVisible().catch(() => false), 'Save Dates with no class ticked says to choose a class');
+    expect('L', await classBox.isVisible().catch(() => false), 'and the class and date boxes stay open');
+    expect('L', await libraryCopy() === untouched, 'and the Library copy is not changed');
+    if (!(await classBox.isVisible().catch(() => false))) return;
     await classBox.check();
     expect('L', await classBox.isChecked() && await card.getByRole('button', { name: 'Save Dates' }).isEnabled(), 'a class can be chosen and saved');
   },

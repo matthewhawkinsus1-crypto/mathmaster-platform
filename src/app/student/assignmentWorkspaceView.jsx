@@ -18,6 +18,7 @@ import { ASK_MODE, questionFor } from '../../platform/supports/askTeacher.js';
 import { TeacherAnswersList } from '../../components/student/TeacherAnswersList.jsx';
 import { getStudentSupportPresentation } from '../../studentSupport';
 import QuestionAnnouncer from '../../components/common/QuestionAnnouncer.jsx';
+import { saveLineWhenClosed } from '../../platform/student/saveStatusModel.js';
 import DOLCountdown from '../../components/student/DOLCountdown.jsx';
 import AssignmentNotice from '../../components/student/AssignmentNotice.jsx';
 import { normalizeQuestionWeight } from '../../platform/grading/questionWeights.js';
@@ -181,17 +182,24 @@ export function createAssignmentWorkspaceView(
       && !lifecycle.isPracticeOnly
       && currentManualSectionState.enabled
       && !currentManualSectionState.isOpen;
+    // No answer is taken here now.
+    const currentSectionClosed = !preview && ((currentIsDOL && dolState.status === 'ended') || (currentIsWarmup && warmupState.status !== 'active') || currentSectionManuallyLocked);
     const assignmentFeedbackHeld = !preview && !lifecycle.isPracticeOnly && renderMemo('heldTeacherFeedback', [assignment], () => assignmentHasHeldTeacherFeedback(assignment));
     const currentFeedbackReleased = lifecycle.isPracticeOnly || assignmentFeedbackWasReleased(assignment)
       || (activeActivityPolicy.feedback === 'afterAssignmentSubmit' && ['correct', 'expired'].includes(currentRecord.status));
     const runtimeActivityRole = !preview && lifecycle.isPracticeOnly ? 'practice' : activeQuestionRole;
     const runtimeActivityPolicy = getEffectiveActivityPolicy(runtimeActivityRole, assignment);
     const currentCheckpointOutcome = preview ? null : checkpointOutcomes[currentQuestionIndex] || null;
+    const currentAnswered = questionRecordView(workingTracker?.[currentQuestionIndex]).totalAttempts > 0;
     // The DOL's lock message, open notice and close receipt: a teacher's
     // "Close now" never reads as the timer, and "when time ends" only while it is open.
     const currentDolCopy = currentIsDOL && !preview
-      ? describeDolClose({ status: dolState.status, teacherClosed: dolState.teacherClosed, outcome: currentCheckpointOutcome, extendedTime: dolState.extendedTime, endsAt: dolState.endsAt })
+      ? describeDolClose({ status: dolState.status, teacherClosed: dolState.teacherClosed, outcome: currentCheckpointOutcome, extendedTime: dolState.extendedTime, endsAt: dolState.endsAt, answered: currentAnswered })
       : null;
+    // A closed Warm-Up with no answer in it has no saved work to look over.
+    const closedUnansweredWarmup = !preview && currentIsWarmup && warmupState.status === 'closed' && !currentAnswered
+      ? 'The Warm-Up is closed for this class. No answer can be turned in now.'
+      : '';
     const currentQuestionBlueprint = questions[currentQuestionIndex];
     const currentReplacementAllowed = resolveQuestionReplacementAllowed({
       question: currentQuestionBlueprint,
@@ -1517,9 +1525,10 @@ export function createAssignmentWorkspaceView(
               guidedMode={['classwork', 'practice'].includes(runtimeActivityRole) && currentGuidedNotesMode !== 'off'}
               guidedNotesMode={currentGuidedNotesMode}
               classworkNotes={classworkNotes}
-              assignmentLocked={!preview && ((currentIsDOL && dolState.status === 'ended') || (currentIsWarmup && warmupState.status !== 'active') || currentSectionManuallyLocked)}
+              assignmentLocked={currentSectionClosed}
               assignmentLockedMessage={!preview && currentIsDOL && dolState.status === 'ended'
                 ? currentDolCopy.lockMessage
+                : closedUnansweredWarmup ? closedUnansweredWarmup
                 : !preview && currentIsWarmup && warmupState.status === 'closed'
                   ? 'Your teacher closed the Warm-Up for this class. Your saved work is available for review, but no new submission is allowed.'
                   : !preview && currentIsWarmup && warmupState.status === 'ended'
@@ -1608,7 +1617,7 @@ export function createAssignmentWorkspaceView(
                       is ever "Answer recorded", and only once the server has it
                       (RUN-11, saveStatusModel.describeRuntimeSaveLine). */}
                   {studentSaveLine
-                    ? studentSaveLine
+                    ? (currentSectionClosed ? saveLineWhenClosed(studentSaveLine) : studentSaveLine)
                             : studentPersistenceStatus === 'rejected'
                               ? 'This change was not accepted because the assignment is no longer available.'
                               // The device queue could not be written: the last

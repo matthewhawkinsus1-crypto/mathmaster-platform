@@ -86,7 +86,7 @@ test('preflight names the unregistered family and the import that fixes it, inst
   assert.match(error, /^Target systems-q08 \(texas:A2\.3F\) names no approved, validated generator family\./);
   // …and now which family, and where it is fixed.
   assert.match(error, /Not in the secure question bank: fam_v2_q08_rich/);
-  assert.match(error, /secure-families file \(Administration → Path content coverage → Import a different seed package\)/);
+  assert.match(error, /secure-families file \(Administration → Path content coverage → Import question files instead\)/);
   assert.deepEqual(result.unavailableFamilies, [{
     familyId: 'fam_v2_q08_rich', targetId: 'systems-q08', alignmentKey: 'texas:A2.3F', label: 'Question 8', status: 'unregistered',
   }]);

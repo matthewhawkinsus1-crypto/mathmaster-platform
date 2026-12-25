@@ -34,7 +34,7 @@ import { validateQuestionsSemantics } from '../src/platform/contract/semanticVal
 
 export const compileTeacherImport = (text) => {
   const parsed = parseAssignmentBlueprintText(text);
-  const model = buildAssignmentV5PreflightModel(buildPreflightReviewedAssignmentV5(parsed.assignmentV5, {}));
+  const model = buildAssignmentV5PreflightModel(buildPreflightReviewedAssignmentV5(parsed.assignmentV5, {}), { modelNamesRequired: true });
   const questions = model.isValid ? validateAssignmentQuestions(flattenV5Sections(model.assignmentV5), {}) : [];
   const semantic = questions.length ? validateQuestionsSemantics(questions) : { errors: [], warnings: [] };
   return { parsed, model, questions, semantic };

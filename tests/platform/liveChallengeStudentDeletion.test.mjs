@@ -14,7 +14,7 @@
 // running match, a finished one and classmates who must keep everything.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 
 import { FakeFirestore, topLevelFunction } from './helpers/serverCallableHarness.mjs';
 import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
@@ -28,10 +28,18 @@ const constant = (name) => {
 const NAMES = ['LIVE_CHALLENGE_ROOMS', 'LIVE_CHALLENGE_PRIVATE', 'LIVE_CHALLENGE_INVITES', 'LIVE_CHALLENGE_MATCH_RESULTS', 'LIVE_CHALLENGE_REPORTS'];
 const C = Object.fromEntries(NAMES.map((name) => [name, constant(name)]));
 
+// Documents of one kind go several at a time: the real helper, at the numbers the server uses.
+const { severalAtOnce } = createRequire(import.meta.url)('../../functions/lib/severalAtOnce.js');
+const LIMITS = ['DELETIONS_AT_ONCE', 'COLLECTIONS_AT_ONCE'];
+const limit = (name) => {
+  const match = SERVER.match(new RegExp(`^const ${name} = (\\d+);`, 'm'));
+  assert.ok(match, `functions/index.js no longer defines const ${name}`);
+  return Number(match[1]);
+};
 const deleteFootprint = new Function(
-  ...NAMES, 'liveChallengeReportRules',
+  ...NAMES, 'liveChallengeReportRules', 'severalAtOnce', ...LIMITS,
   `"use strict";\n${topLevelFunction('deleteStudentLiveChallengeFootprint')}\nreturn deleteStudentLiveChallengeFootprint;`,
-)(...NAMES.map((name) => C[name]), async () => import('../../functions/shared/liveChallengeReport.mjs'));
+)(...NAMES.map((name) => C[name]), async () => import('../../functions/shared/liveChallengeReport.mjs'), severalAtOnce, ...LIMITS.map(limit));
 
 const ROOM = C.LIVE_CHALLENGE_ROOMS;
 const PRIVATE = C.LIVE_CHALLENGE_PRIVATE;

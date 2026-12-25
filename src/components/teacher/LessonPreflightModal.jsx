@@ -243,13 +243,20 @@ const HONORS_TONE_MARKS = Object.freeze({ done: '✓', busy: '↻', note: 'i', a
 
 // A blocker list scoped to one step, shown at the top of that step so the
 // reason is next to the control that fixes it rather than eight screens down.
+// The line about one box, where its reasons are listed (here on a phone, under Check on a laptop), and what that box
+// says for itself: that it is wrong, and that line.
+const problemId = (field) => (field ? `preflight-problem-${field}` : undefined);
+const boxProblem = (readiness, field) => (readiness.all.some((entry) => entry.field === field)
+  ? { 'aria-invalid': true, 'aria-describedby': problemId(field) }
+  : {});
+
 const StepBlockers = ({ blockers }) => {
   if (!blockers.length) return null;
   return (
     <div role="alert" style={{ padding: 13, marginBottom: 16, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', border: '1px solid var(--mm-error-border-soft)', borderRadius: 9 }}>
       <strong>{blockers.length === 1 ? 'One thing to fix here' : `${blockers.length} things to fix here`}</strong>
       <ul style={{ margin: '8px 0 0', paddingLeft: 20, lineHeight: 1.55 }}>
-        {blockers.map((entry, index) => <li key={`${index}-${entry.message}`}>{entry.message}</li>)}
+        {blockers.map((entry, index) => <li key={`${index}-${entry.message}`} id={problemId(entry.field)}>{entry.message}</li>)}
       </ul>
     </div>
   );
@@ -809,7 +816,7 @@ export const LessonPreflightModal = ({
       repairTargetIndex,
       replacement,
     );
-    const candidateModel = buildAssignmentV5PreflightModel(candidate);
+    const candidateModel = buildAssignmentV5PreflightModel(candidate, { modelNamesRequired: newAssignmentRules });
     const afterGroups = groupQuestionPreflightIssues(candidateModel.errors, candidateModel.questions);
     const afterTarget = afterGroups.find((entry) => entry.questionIndex === repairTargetIndex);
     if (afterTarget?.errors?.length) {
@@ -1441,11 +1448,11 @@ export const LessonPreflightModal = ({
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 14 }}>
-        <label style={labelStyle}>Assignment title<input value={draft.title} onChange={(event) => setField('title', event.target.value)} style={inputStyle} /></label>
+        <label style={labelStyle}>Assignment title<input value={draft.title} onChange={(event) => setField('title', event.target.value)} {...boxProblem(readiness, 'title')} style={inputStyle} /></label>
         <label style={labelStyle}>Library folder<input value={draft.folder || ''} onChange={(event) => setField('folder', event.target.value)} placeholder="Algebra I/Module 1/Topic 1" style={inputStyle} /></label>
-        <label style={labelStyle}>Regular due date<input type="datetime-local" value={draft.dueAt || ''} onChange={(event) => setField('dueAt', event.target.value)} style={inputStyle} /></label>
-        <label style={labelStyle}>Final late due date<input type="datetime-local" value={draft.lateDueAt || ''} onChange={(event) => setField('lateDueAt', event.target.value)} style={inputStyle} /></label>
-        <label style={labelStyle}>Automatic release (optional)<input type="datetime-local" value={draft.releaseAt || ''} onChange={(event) => setField('releaseAt', event.target.value)} style={inputStyle} /></label>
+        <label style={labelStyle}>Regular due date<input type="datetime-local" value={draft.dueAt || ''} onChange={(event) => setField('dueAt', event.target.value)} {...boxProblem(readiness, 'dueAt')} style={inputStyle} /></label>
+        <label style={labelStyle}>Final late due date<input type="datetime-local" value={draft.lateDueAt || ''} onChange={(event) => setField('lateDueAt', event.target.value)} {...boxProblem(readiness, 'lateDueAt')} style={inputStyle} /></label>
+        <label style={labelStyle}>Automatic release (optional)<input type="datetime-local" value={draft.releaseAt || ''} onChange={(event) => setField('releaseAt', event.target.value)} {...boxProblem(readiness, 'releaseAt')} style={inputStyle} /></label>
       </div>
     </section>
   );
@@ -1646,26 +1653,28 @@ export const LessonPreflightModal = ({
           <div style={{ marginTop: 12, display: 'grid', gap: 10 }}>
             {honorsReport.checks.coreTeks && (
               <div style={{ padding: '10px 11px', borderRadius: 9, background: 'var(--mm-surface-tint)', border: '1px solid var(--mm-tint-border)' }}>
-                <strong style={{ color: 'var(--mm-primary-text)' }}>Fastest option — no AI required</strong>
+                <strong style={{ color: 'var(--mm-primary-text)' }}>{localHonorsRecipe.status === 'ready' ? 'Fastest option — no AI required' : 'No ready-made Honors question'}</strong>
                 <div style={{ marginTop: 4, color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
                   {localHonorsRecipe.status === 'ready'
                     ? describeHonorsRecipeForTeacher(localHonorsRecipe)
                     : localHonorsRecipe.teacherMessage}
                 </div>
-                <button
-                  type="button"
-                  disabled={!allowQuestionRepair || honorsAiBusy || localHonorsRecipe.status !== 'ready'}
-                  onClick={addLocalHonorsDepth}
-                  style={{ marginTop: 8, minHeight: 44, padding: '8px 13px', border: '1px solid #6f2da8', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900, cursor: !allowQuestionRepair || honorsAiBusy || localHonorsRecipe.status !== 'ready' ? 'not-allowed' : 'pointer' }}
-                >
-                  Add built-in Honors extension (no AI)
-                </button>
+                {localHonorsRecipe.status === 'ready' && (
+                  <button
+                    type="button"
+                    disabled={!allowQuestionRepair || honorsAiBusy}
+                    onClick={addLocalHonorsDepth}
+                    style={{ marginTop: 8, minHeight: 44, padding: '8px 13px', border: '1px solid #6f2da8', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900, cursor: !allowQuestionRepair || honorsAiBusy ? 'not-allowed' : 'pointer' }}
+                  >
+                    Add built-in Honors extension (no AI)
+                  </button>
+                )}
               </div>
             )}
 
             {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && (
               <div data-honors-ai-builder="off" style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
-                <strong>Building Honors depth with MathMaster AI is turned off.</strong> You can still write the Honors questions yourself. You can also copy the request below into an AI tool you use, then paste or upload what it gives you.
+                You can write the Honors questions yourself. Or copy the request below into an AI tool you use, then paste or upload what it gives you.
               </div>
             )}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -2706,7 +2715,7 @@ export const LessonPreflightModal = ({
       {!isNarrow && readiness.total > 0 && (
         <div role="alert" style={{ padding: 14, marginTop: 18, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', border: '1px solid var(--mm-error-border-soft)', borderRadius: 8 }}>
           <strong>Fix before creating:</strong>
-          <ul style={{ margin: '8px 0 0', paddingLeft: 20 }}>{readiness.all.map((entry, index) => <li key={`${index}-${entry.message}`}>{entry.message}</li>)}</ul>
+          <ul style={{ margin: '8px 0 0', paddingLeft: 20 }}>{readiness.all.map((entry, index) => <li key={`${index}-${entry.message}`} id={problemId(entry.field)}>{entry.message}</li>)}</ul>
         </div>
       )}
     </section>
@@ -2745,7 +2754,7 @@ export const LessonPreflightModal = ({
               {draft.title || 'Untitled assignment'}{sourceLabel ? ` · ${sourceLabel}` : ''}
             </span>
           </div>
-          <button type="button" aria-label="Close pre-flight" onClick={onClose} disabled={busy} style={{ background: 'transparent', border: 'none', color: '#fff', fontSize: 'calc(24 * var(--mm-px))', cursor: 'pointer', minHeight: 44, minWidth: 44, flexShrink: 0 }}>✕</button>
+          <button type="button" aria-label="Close pre-flight" onClick={onClose} disabled={busy} style={{ '--mm-focus': '#fff', background: 'transparent', border: 'none', color: '#fff', fontSize: 'calc(24 * var(--mm-px))', cursor: 'pointer', minHeight: 44, minWidth: 44, flexShrink: 0 }}>✕</button>
         </header>
 
         {/* The step rail doubles as the blocker summary: a step with an unresolved
@@ -2811,7 +2820,8 @@ export const LessonPreflightModal = ({
           </div>
         )}
         <footer style={{ padding: isNarrow ? '10px 14px calc(10px + env(safe-area-inset-bottom))' : '13px 18px', borderTop: '1px solid var(--mm-border)', background: 'var(--mm-surface-sunken)', display: 'flex', flexDirection: isNarrow ? 'column' : 'row', justifyContent: 'space-between', alignItems: isNarrow ? 'stretch' : 'center', gap: 10 }}>
-          <span role={readiness.total === 0 && answerFormGate.blocked ? (answerFormGate.retry ? 'alert' : 'status') : undefined} style={{ fontSize: 'calc(12 * var(--mm-px))', color: readiness.total === 0 && !answerFormGate.retry ? 'var(--mm-text-muted)' : 'var(--mm-error-text)', textAlign: isNarrow ? 'center' : 'left' }}>
+          {/* On a phone "Ready to create" waits for the step that creates: on every step it made the bar a fifth of the screen. */}
+          {(!isNarrow || isLastStep || readiness.total > 0 || answerFormGate.blocked) && <span role={readiness.total === 0 && answerFormGate.blocked ? (answerFormGate.retry ? 'alert' : 'status') : undefined} style={{ fontSize: 'calc(12 * var(--mm-px))', color: readiness.total === 0 && !answerFormGate.retry ? 'var(--mm-text-muted)' : 'var(--mm-error-text)', textAlign: isNarrow ? 'center' : 'left' }}>
             {readiness.total === 0
               // While the form gate holds Create back, its line, never "Ready to create".
               ? preflightReadyLine({ isUpdateMode, gate: answerFormGate })
@@ -2819,7 +2829,7 @@ export const LessonPreflightModal = ({
             {readiness.total === 0 && answerFormGate.retry && (
               <button type="button" onClick={retryAnswerForms} style={{ marginLeft: 8, minHeight: 44, padding: '6px 14px' }}>Retry</button>
             )}
-          </span>
+          </span>}
 
           <div style={{ display: 'flex', gap: 10 }}>
             {isNarrow && currentIndex > 0 && (

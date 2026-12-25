@@ -92,7 +92,6 @@ const PINNED_FILES = Object.freeze([
   'functions/shared/sectionRecoveryEligibility.mjs',
   'functions/shared/sectionRecoveryService.mjs',
   'functions/shared/studentAccountMerge.mjs',
-  'functions/shared/studentAssignmentOverrides.mjs',
   'functions/shared/studentDistrictId.mjs',
   'functions/shared/studentIdentity.mjs',
   'functions/shared/supportEvidenceModel.mjs',

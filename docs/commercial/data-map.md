@@ -6,8 +6,8 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 
 ## Summary
 
-- **170 collections** in all: **156 belong to a district** and **14 belong to the platform**.
-- **109 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 106; student work or activity in 34; grades, scores or points in 52; messages or free-text notes in 19.
+- **171 collections** in all: **157 belong to a district** and **14 belong to the platform**.
+- **110 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 107; student work or activity in 34; grades, scores or points in 52; messages or free-text notes in 19.
 - **No platform collection holds a student's personal data.** A test fails if that stops being true.
 - A district's collections are what a district export contains and what a district deletion removes. The platform's are in neither. See [data-export-and-deletion.md](data-export-and-deletion.md).
 
@@ -18,10 +18,11 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 - **(to confirm)** after a name means the description was read from the security rules or a code comment, not from the code that writes the record. It errs on the side of saying data is present.
 - **Kept how long** says what the software does today. It is not a promise to a district; the agreement with the district is.
 
-## A district's collections (156)
+## A district's collections (157)
 
 | Collection | What one record is | Student data | Other personal or sensitive data | Kept how long |
 | --- | --- | --- | --- | --- |
+| `accessMoves` | A job, written when a student's teacher changes, to make their records readable by the new teacher only. Record id: student id. | ID | teacher email | Deleted automatically once every record names the student's current teacher, usually within 15 minutes (finishAccessMoves). |
 | `activePathLocks` | A lock that marks one student as having an open My Math Path practice session for one skill and one week slot or retention check, pointing at that session. Record id: hash of student id + target skill + framework + week slot. | ID | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `adminAuditLog` | One administrative action (create/rename/delete student, reset PIN, change teacher access): who did it, what it was done to, and details. Record id: random id. | name, ID | admin/teacher uid and email; target is often a student id; details may include student names (a deleted student is taken out of both) | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `aiLessonImports` | One teacher's lesson import, made with Create from my lesson: the uploaded PDF's record, its status, the course and kind chosen, a short note, and where the file is kept; later the draft. Kept 30 days, then the file and the record are deleted. Record id: generated import id. | none | teacher uid; the teacher's note (up to 500 characters); the file itself is in Cloud Storage under lessonImports/{district}/{import id}/. A teacher may upload a file with student information in it; the screen says not to. | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |

@@ -265,9 +265,9 @@ test('permanent student deletion erases the complete Class Points footprint, gat
 
   const planCall = helperBlock.indexOf('planStudentClassPointsDeletion(');
   const announcementDelete = helperBlock.indexOf('match.ref.delete()');
-  const idempotencyDelete = helperBlock.indexOf('CLASS_POINT_IDEMPOTENCY_COLLECTION).doc(key).delete()');
-  const transactionDelete = helperBlock.indexOf('CLASS_POINT_TRANSACTIONS_COLLECTION).doc(id).delete()');
-  const accountDelete = helperBlock.indexOf('CLASS_POINT_ACCOUNTS_COLLECTION).doc(id).delete()');
+  const idempotencyDelete = helperBlock.indexOf('[plan.idempotencyKeys, CLASS_POINT_IDEMPOTENCY_COLLECTION,');
+  const transactionDelete = helperBlock.indexOf('[plan.transactionIds, CLASS_POINT_TRANSACTIONS_COLLECTION,');
+  const accountDelete = helperBlock.indexOf('[plan.accountIds, CLASS_POINT_ACCOUNTS_COLLECTION,');
 
   assert.ok(planCall >= 0, 'must gather the deletion plan from planStudentClassPointsDeletion');
   assert.ok(
@@ -286,6 +286,10 @@ test('permanent student deletion erases the complete Class Points footprint, gat
     transactionDelete < accountDelete,
     'transactions are deleted before accounts, so a mid-flight failure always leaves the ledger (not just the projection) as the source of truth for a retry',
   );
+
+  // Documents of one kind go several at a time, and each kind is waited for before the next one starts.
+  assert.match(helperBlock, /await severalAtOnce\(matches\.docs, DELETIONS_AT_ONCE, \(match\) => match\.ref\.delete\(\)\);/);
+  assert.match(helperBlock, /await severalAtOnce\(named, DELETIONS_AT_ONCE, \(id\) => db\.collection\(collectionName\)\.doc\(id\)\.delete\(\)\);/);
 
   // The callable itself must actually invoke the helper while the student's
   // ordinary identity records still exist. If Class Points cleanup fails,

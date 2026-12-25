@@ -1214,6 +1214,11 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           LIVE_CHALLENGE_HARNESS_ORIGIN: "http://127.0.0.1:5189"
         run: node tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+      - name: A Warm-Up and an exit ticket that closed unanswered, and an answered one
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/closedUnansweredJourneys.mjs
       - name: Every surface names every student the same way
         if: ${{ !cancelled() }}
         env:

@@ -136,6 +136,7 @@ export const JOB_WALKED_COLLECTIONS = Object.freeze([
   'classroomLinks', 'liveChallengeMatchResults', 'liveChallengeRooms', 'liveChallengeAchievementJobs',
   'disciplineIncidents', 'weeklyPathClassroomConfig', 'teamsSyncClasses', 'studentResponseCheckpoints',
   'classroomPushQueue', 'examSessions', 'liveChallengePrivate', 'presence', 'liveSpotlightFrames', 'askTeacherQuestions',
+  'accessMoves',
 ]);
 
 /**

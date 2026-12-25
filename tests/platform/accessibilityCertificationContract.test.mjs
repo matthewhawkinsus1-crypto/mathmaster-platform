@@ -75,6 +75,9 @@ test('an empty math box with its placeholder showing is among the audited scenes
   const scene = region(source, 'const openMathBoxPlaceholder', '\n};', 'the placeholder scene');
   assert.match(scene, /uxQuestion\('ux-simple'/, 'a question whose answer box is empty');
   assert.match(scene, /\[part="placeholder"\]/, 'and waits until the placeholder is drawn, so it audits what it names');
+  // An example is drawn above an empty box, never in it: only an author's own hint is still inside.
+  const fixture = readFileSync(new URL('../browser/studentUxPlatformMain.jsx', import.meta.url), 'utf8');
+  assert.match(region(fixture, "questionId: 'ux-simple'", '\n        },', 'the scene\u2019s question'), /placeholder: '[^']+'/, 'the box has an author\u2019s hint to draw');
 });
 
 // TT27: the teacher's screens, written out. The ratchet counts per screen id, so a
@@ -102,7 +105,7 @@ const REQUIRED_TEACHER_SCREENS = {
   'teacher-weekly-path': [null],
   'teacher-action-center': [null],
   'teacher-grade-export': [null, 'review', 'selection', 'district-ids'],
-  'teacher-secure-exams': [null, 'session', 'delete', 'preview'],
+  'teacher-secure-exams': [null, 'session', 'session-started', 'delete', 'preview'],
   'teacher-pacing': [null],
   'teacher-attendance': [null],
   'teacher-parent-contacts': [null],
@@ -277,7 +280,7 @@ test('the fifth slice audits each layer as itself, and its other states as the w
   assert.match(read('src/components/liveChallenge/LiveChallengeArenaProjector.jsx'), /className="mm-arena-shell"/, 'the projector carries the class the scene names');
   const whole = [
     ['teacher-assignments', 'create'], ['teacher-preflight', 'classes'], ['teacher-live-challenge', 'round'], ['teacher-live-challenge', 'results'],
-    ['teacher-live-challenge', 'final'], ['teacher-grade-export', 'selection'], ['teacher-grade-export', 'district-ids'], ['teacher-secure-exams', 'session'],
+    ['teacher-live-challenge', 'final'], ['teacher-grade-export', 'selection'], ['teacher-grade-export', 'district-ids'], ['teacher-secure-exams', 'session'], ['teacher-secure-exams', 'session-started'],
     ['teacher-secure-exams', 'delete'], ...TEACHER_SCREENS.find((entry) => entry.id === 'teacher-student-detail').scenes.map((scene) => ['teacher-student-detail', scene.id]),
   ];
   for (const [screenId, sceneId] of whole) {

@@ -68,6 +68,8 @@ const {
 } = require("./lib/publication");
 const authLib = require("./lib/auth");
 const { ownedMappings } = require("./lib/classroomMappingOwnership");
+const { classroomMappingDocumentId, publicationsForStudent } = require("./lib/classroomGradeAudience");
+const { studentsTaughtNow } = require("./lib/currentTeacher");
 const {
   assignmentUsesTeacherReleasePolicy,
   assignmentFeedbackWasReleased,
@@ -646,14 +648,6 @@ exports.listClassroomStudents = onCall({ secrets: GOOGLE_API_SECRETS }, withCall
   return { students: await classroomLib().listStudents(classroom, String(courseId)) };
 }));
 
-function classroomMappingDocumentId(teacherUid, courseId) {
-  return crypto
-    .createHash("sha256")
-    .update(`${teacherUid}|${courseId}`)
-    .digest("hex")
-    .slice(0, 32);
-}
-
 function classroomMaterialDocumentId(teacherUid, courseId, materialKey) {
   return crypto
     .createHash("sha256")
@@ -820,10 +814,18 @@ exports.listClassroomRosterLinks = onCall(withCallerDistrict("listClassroomRoste
     .limit(1000)
     .get();
 
+  const inCourse = snapshot.docs
+    .map((doc) => ({ id: doc.id, ...(doc.data() || {}) }))
+    .filter((entry) => String(entry.courseId || "") === courseId);
+  // A link keeps a student's name and address after they leave: listed only
+  // for a student this teacher teaches now.
+  const email = callerEmail(request);
+  const isRootAdmin = request.auth?.token?.rootAdmin === true && authLib.isRootAdminEmail(email);
+  const taught = isRootAdmin ? null : await studentsTaughtNow(getFirestore(), email, inCourse.map((entry) => entry.studentId));
+
   return {
-    links: snapshot.docs
-      .map((doc) => ({ id: doc.id, ...(doc.data() || {}) }))
-      .filter((entry) => String(entry.courseId || "") === courseId)
+    links: inCourse
+      .filter((entry) => !taught || !entry.studentId || taught.has(String(entry.studentId)))
       .map((entry) => ({
         rosterLinkId: entry.rosterLinkId || entry.id,
         courseId,
@@ -3570,10 +3572,16 @@ exports.syncGradeToClassroom = onDocumentWritten(
       const reconcileScope = signalOnlyAssignmentIds.has(assignmentId)
         ? classroomReconcileRuns.reconcileScopeOfSignal(releaseSignal)
         : null;
-      const publications = publicationsSnap.docs.filter(
-        (doc) => doc.data().status === "published" && doc.data().courseworkId
-          && classroomReconcileRuns.publicationInReconcileScope(reconcileScope, doc.data())
-      );
+      // Only to a course of the student's teacher now (lib/classroomGradeAudience.js).
+      // eslint-disable-next-line no-await-in-loop
+      const publications = await publicationsForStudent(db, {
+        studentId: event.params.studentId,
+        isRootAdminEmail: authLib.isRootAdminEmail,
+        publications: publicationsSnap.docs.filter(
+          (doc) => doc.data().status === "published" && doc.data().courseworkId
+            && classroomReconcileRuns.publicationInReconcileScope(reconcileScope, doc.data())
+        ),
+      });
       if (publications.length === 0) continue;
 
       // A HELD Practice-based Recovery: MathMaster could not grade enough of
