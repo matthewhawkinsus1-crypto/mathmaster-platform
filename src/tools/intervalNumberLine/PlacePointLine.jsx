@@ -5,7 +5,7 @@ import useViewportWidth from '../../platform/mobile/useViewportWidth.js';
 import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workView/useMathUndoHistory.js';
 import { clientPointToViewBox } from '../../utils/responsiveCoordinates.js';
 import ToolShell, { HintPanel, Panel, ResultPill, TaskCard, ToolSplit } from '../shared/ToolShell';
-import { useSubmitLabel } from '../shared/ToolRuntimeContext';
+import { SubmitText } from '../shared/ToolRuntimeContext';
 import { gradeToolCheck } from '../shared/sharedToolGrading.js';
 import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
 import usePersistentToolState from '../shared/usePersistentToolState.js';
@@ -49,7 +49,6 @@ export default function PlacePointLine({ questionData = {}, onAction }) {
   const [marker, setMarker] = useState(min);
   const [spoken, setSpoken] = useState('');
   const { feedback, submit, clearFeedback } = useToolSubmission(onAction);
-  const submitLabel = useSubmitLabel('Check');
   const viewportWidth = useViewportWidth();
   const descriptionId = useId();
   const restore = useCallback((state) => setPlaced(state.placed), []);
@@ -176,7 +175,7 @@ export default function PlacePointLine({ questionData = {}, onAction }) {
           <p style={{ margin: '0 0 12px', fontSize: 'calc(14 * var(--mm-px))', color: 'var(--mm-text)' }}>
             {missing.length ? `Still to place: ${missing.map((label) => `point ${label}`).join(', ')}.` : 'Every point is on the line.'}
           </p>
-          <button data-mm-enter-action="submit" type="button" onClick={check} style={{ ...button(true), width: '100%' }}>{submitLabel}</button>
+          <button data-mm-enter-action="submit" type="button" onClick={check} style={{ ...button(true), width: '100%' }}><SubmitText>Check</SubmitText></button>
           {feedback ? (
             <div style={{ marginTop: 14 }}>
               <ResultPill ok={feedback.isCorrect} message={feedback.isCorrect ? 'Every point is in the right place.' : missing.length ? 'Place every point first.' : 'Count the equal spaces again. Check each point.'}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill>
