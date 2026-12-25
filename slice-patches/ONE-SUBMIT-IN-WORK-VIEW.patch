@@ -1,14 +1,14 @@
-From 93339ecbb5e61a335862f88e41a03ac674241d6b Mon Sep 17 00:00:00 2001
+From a0751711563f6f34046f52bb3e73a784f56458cd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:39:03 +0000
 Subject: [PATCH] Work View has one Submit
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../notes/one-submit-in-work-view.md          | 29 ++++++++
+ .../notes/one-submit-in-work-view.md          | 29 +++++++
  .../common/EnlargeableFigure.jsx.json         |  6 ++
  .../components/common/WorkViewShell.css.json  |  3 +-
- .../interaction/answerEntryUx.js.json         |  4 ++
+ .../interaction/answerEntryUx.js.json         |  4 +
  .../src/tools/graphing2/Graphing2.jsx.json    |  3 +
  .../stepAlgebra2/RewriteLinearForm.jsx.json   |  3 +
  .../tools/stepAlgebra2/StepAlgebra2.jsx.json  |  3 +
@@ -19,8 +19,8 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../SystemsWorkspace.jsx.json                 |  5 +-
  .../ThreePlaneWorkspace.jsx.json              |  3 +
  .../TransformationsLab.jsx.json               |  2 +
- src/components/common/EnlargeableFigure.jsx   | 17 ++---
- src/components/common/WorkViewShell.css       | 20 ++++++
+ src/components/common/EnlargeableFigure.jsx   | 17 ++--
+ src/components/common/WorkViewShell.css       | 20 +++++
  src/platform/interaction/answerEntryUx.js     | 11 ++-
  src/tools/graphing2/Graphing2.jsx             |  2 +-
  src/tools/stepAlgebra2/RewriteLinearForm.jsx  |  2 +-
@@ -32,12 +32,12 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../systemsWorkspace/SystemsWorkspace.jsx     |  5 +-
  .../systemsWorkspace/ThreePlaneWorkspace.jsx  |  2 +-
  .../transformations/TransformationsLab.jsx    |  4 +-
- .../assignmentChromeJourneys.mjs              | 69 +++++++++++++++++++
+ .../assignmentChromeJourneys.mjs              | 78 ++++++++++++++++++-
  tests/platform/enterContract.test.mjs         | 19 +++++
  .../questionEngineUniversalWorkView.test.mjs  |  3 +-
  tests/platform/submitAndFinish.test.mjs       |  3 +
  .../platform/systemsWorkspace3x3Mode.test.mjs |  3 +-
- 32 files changed, 218 insertions(+), 25 deletions(-)
+ 32 files changed, 226 insertions(+), 26 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/one-submit-in-work-view.md
  create mode 100644 docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json
@@ -52,7 +52,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 
 diff --git a/docs/plans/switch-ledger/notes/one-submit-in-work-view.md b/docs/plans/switch-ledger/notes/one-submit-in-work-view.md
 new file mode 100644
-index 000000000..5d5d70b09
+index 000000000..9a5b211b4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/one-submit-in-work-view.md
 @@ -0,0 +1,29 @@
@@ -82,7 +82,7 @@ index 000000000..5d5d70b09
 +| --- | --- | --- | --- |
 +| `questionEngineUniversalWorkView.test.mjs` | a nested figure hands on `capabilities` | it hands on the same, with Submit in its button's words | exit 1, that one red |
 +| `systemsWorkspace3x3Mode.test.mjs` | the button's attributes | the same and `data-submit-in-side-list` | exit 1, that one red |
-+| `comparisonInView`, in the combined patch only, because the check comes with `SEQUENCE-COMPARISON-IN-VIEW` | the comparison's Submit can be pressed in Work View | the comparison is within 4 px of the top of its column and can be pressed | not main's: that check is not on main |
++| `comparisonInView` in `assignmentChromeJourneys.mjs` | the comparison's Submit can be pressed in Work View | the comparison is within 4 px of the top of its column and can be pressed | exit 1, that one red of the whole file, run by this lane and by audit two on 25 December |
 +
 +Held by `oneSubmitInWorkView` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json b/docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json
@@ -471,7 +471,7 @@ index 389d6b8c6..9ca112041 100644
          </> : null}
  
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index ed739854e..b03ecf63c 100644
+index ed739854e..533b5da0e 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 @@ -63,6 +63,7 @@
@@ -557,6 +557,22 @@ index ed739854e..b03ecf63c 100644
  /* ------------------------------------------------------------ phoneRow */
  if (wanted('phoneRow')) {
    const { context, page } = await openLesson(PHONE);
+@@ -621,7 +690,14 @@ if (wanted('comparisonInView')) {
+   await setHeight(page, 768);
+   await page.getByRole('button', { name: /Open Work View/ }).first().click();
+   await page.waitForTimeout(700);
+-  check(await reached(), '1366×768: in Work View the comparison starts at the top of its column');
++  // It asked for the comparison's own Submit, which steps aside in Work View now (oneSubmitInWorkView): the comparison
++  // itself is what starts at the top of its column.
++  check(await page.evaluate(() => {
++    const box = document.querySelector('.mm-sequence-compare').getBoundingClientRect();
++    const hit = document.elementFromPoint(box.left + box.width / 2, box.top + 20);
++    const column = document.querySelector('.mm-sequence-compare').parentElement.getBoundingClientRect();
++    return Boolean(hit?.closest('.mm-sequence-compare')) && Math.abs(box.top - column.top) <= 4;
++  }), '1366×768: in Work View the comparison starts at the top of its column');
+   await context.close();
+ }
+ 
 diff --git a/tests/platform/enterContract.test.mjs b/tests/platform/enterContract.test.mjs
 index 886c5ffeb..f3703922a 100644
 --- a/tests/platform/enterContract.test.mjs
