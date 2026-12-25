@@ -19,7 +19,9 @@ Base `28507a816231`, the second joined set. Rig `308fa23a5` with the audited cur
 - **First load: 28 bytes more** on student Home and teacher Home, sign-in 0. It cannot be nothing: the strip is in the file that is loaded first.
 - **Not changed, a question for the owner (5):** a timed test's header shows its clock to that student too.
 
-**Looked at and sound so far, every support on at once and four mixes:** Home, Assignments, an assignment's page, eight questions, Vocabulary, Read a part, the hint card, the Scratchpad on graph paper, the calculator, a wrong answer, a similar problem worked out, Grades, My Math Path's pages, the exit ticket at both sizes, Recovery and its practice on a laptop. No page error, nothing scrolls sideways.
+**Looked at and sound so far, every support on at once and four mixes:** Home, Assignments, an assignment's page, eight questions, Vocabulary, Read a part, the hint card, the Scratchpad on graph paper, the calculator, a wrong answer, a similar problem worked out, Grades, My Math Path's pages, the exit ticket at both sizes, Recovery and its practice at both sizes; on the phone, four questions with each of eight supports by itself (larger text, high contrast, visual chunking, less clutter, keyboard access, graph read out, every part at once, Help me say it). No page error, nothing scrolls sideways.
+
+**Not walked:** a My Math Path session (the stand-ins hold no practice questions); read aloud by ear, since the rig has no sound; Rewards and Tests' own pages; each support by itself on a laptop; the calculator, graph paper, extra time and idle supports by themselves.
 
 ## 2026-12-25, 21:29 UTC: THE LAST TWO ARE READY
 
