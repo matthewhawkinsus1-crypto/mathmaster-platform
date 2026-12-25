@@ -295,6 +295,26 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### New student view: the strip's status is whole (`48-05-J`, question frame lane, switch off)
+
+sha256 `a7d476b460c7`, on main `c87620a6588f` with the places lane's landing files up to 68 (tree `a2f216469837`): tree `8effa3f4d90a`. **TAKE WITH CHANGES: one thing is owed, in full screen.**
+
+- **The fault:** in full screen the strip is one row that does not wrap. The status can no longer shrink, so a long one pushes "Exit full screen" out of the window. A reopened lesson has such a status, in the app's own words: "Reopened: earn up to 85 until Fri, Jan 16, 11:59 PM".
+
+| Window, student | Exit button, before | With the patch |
+| --- | --- | --- |
+| 1366, larger text | 1178 to 1343 | 1225 to 1390, cut |
+| 1280, larger text | 1092 to 1257 | 1225 to 1390, cut |
+| 1200, larger text | 1012 to 1177 | 1225 to 1390, **wholly outside** |
+| 1200, no supports | 1033 to 1177 | 1123 to 1267, cut |
+
+  With " +1" after it, 1280 without supports is cut too (1141 to 1286). "Challenge lobby open +2" does it at 1200 with larger text. The page does not scroll sideways, so the button cannot be reached by scrolling. The question's place, "Question 1 of 9", is also covered by Previous.
+- **A cure I tried:** let the strip's row wrap in full screen (`flex-wrap: wrap` on `.mathmaster-assignment-unified-top` under `[data-question-full][data-question-layout='columns']`). Then the button is in the window and the status whole in every case above. The row grows from 52 to 84 px, or from 64 to 87 (111 once).
+- **Owed:** that or as good, and a check in full screen with the reopened words, at 1200 and 1366, with larger text.
+- **Good:** out of full screen the strip wraps, and nothing leaves the window at 1366, 1280 or 1200. At 1024, 768, 390 and 320 the patch changes nothing I measured. The new check passes on this machine's Chromium and on CI's 140, 6 of 6, and is red at 1200 without the line.
+- **How:** I wrote the words into the status on the page; the lesson itself was not reopened. The browser's own full screen was refused, so the frame gave the question the whole window.
+- **Run:** ledger from file 68 0; lint 0. From main it is 1, with 23 hunks without a box: the same 23 without this patch, so they belong to the landing set. **Not run:** the rest of `newStudentViewQuestion` and `newStudentViewFrame`, and the switched-off build.
+
 ### Grades 6 to 8, the set recut on main `6542e0864` (25 December)
 
 From `claude/lane-grades-6-8-tools` at `3a10995f5`. **TAKE for all seven,** with one condition before the drafts of patches 3 and 7 are switched on. The earlier cuts are void. Patch 8 still waits for a person's fact check (Q363).
