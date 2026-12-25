@@ -1,0 +1,82 @@
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
+index f86ba12bc..c26d1a3c3 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
+@@ -4,9 +4,11 @@
+ {"key":"487fe7c2ae325b09","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES. F17: the import"},
+ {"key":"4880ebf79165813b","at":"+77,4","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"4eb40c5b1535392c","at":"+83,7","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
++{"key":"57c31e1037ed545a","at":"+119,4","box":"a","what":"The Gradebook of a class with no lessons says so and where to make one. Needs the owner's yes"},
+ {"key":"5ccf37628c387eab","at":"+87,8","box":"a","what":"NEEDS THE OWNER'S YES. F17: the sentence a filter says (WCAG 4.1.3)"},
+ {"key":"9f3ff797f569c2db","at":"+141","box":"a","what":"NEEDS THE OWNER'S YES. F17: Clear says it too"},
+ {"key":"b43ae05f98f63c41","at":"+68,3","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"bc1334a3e2d7527f","at":"+97","box":"a","what":"NEEDS THE OWNER'S YES. F17: the hidden status region"},
++{"key":"dec8cede9016795b","at":"+96","box":"a","what":"The Gradebook of a class with no lessons says so and where to make one. Needs the owner's yes"},
+ {"key":"e4540ba71f478da5","at":"+132","box":"a","what":"NEEDS THE OWNER'S YES. F17: each filter button says it"}
+ ]
+diff --git a/src/components/teacher/GradebookAssignmentBar.jsx b/src/components/teacher/GradebookAssignmentBar.jsx
+index 9cec2604b..75ac429f5 100644
+--- a/src/components/teacher/GradebookAssignmentBar.jsx
++++ b/src/components/teacher/GradebookAssignmentBar.jsx
+@@ -115,7 +115,7 @@ export default function GradebookAssignmentBar({
+             className="tw-select"
+             aria-label="Gradebook assignment"
+             value={selectedExists ? selectedAssignmentId : ''}
+-            disabled={disabled}
++            disabled={disabled || !assignments.length}
+             onChange={(event) => onSelectAssignment?.(event.target.value || null)}
+           >
+             <option value="">Choose an assignment…</option>
+@@ -138,6 +138,10 @@ export default function GradebookAssignmentBar({
+           </div>
+         )}
+       </div>
++      {/* "to show": the list is also empty for a moment while the lessons load. */}
++      {!disabled && !assignments.length && (
++        <p data-no-lessons style={{ margin: 0, color: 'var(--mm-text)' }}>No lessons to show for this class yet. Make or assign one in Assignments, and its grades appear here.</p>
++      )}
+       {selected && progress && (
+         <div className="tw-stack" style={{ gap: 6 }}>
+           <div className="tw-stats" role="group" aria-label="Filter students by progress">
+diff --git a/tests/platform/gradebookWithNoLessons.test.mjs b/tests/platform/gradebookWithNoLessons.test.mjs
+new file mode 100644
+index 000000000..5dafc8a68
+--- /dev/null
++++ b/tests/platform/gradebookWithNoLessons.test.mjs
+@@ -0,0 +1,36 @@
++// THE GRADEBOOK OF A CLASS WITH NO LESSONS SAYS SO, AND WHERE TO MAKE ONE.
++//
++// "Choose an assignment…" opened to nothing and no sentence said why: the gradebook every new teacher sees first.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++
++let vite; let Bar;
++before(async () => {
++  const { createServer } = await import('vite');
++  vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  Bar = (await vite.ssrLoadModule('/src/components/teacher/GradebookAssignmentBar.jsx')).default;
++});
++after(async () => { await vite?.close(); });
++
++const draw = (props) => renderToStaticMarkup(React.createElement(Bar, { classLabel: 'Algebra I — Period 1', ...props }));
++const SAYS = 'No lessons to show for this class yet. Make or assign one in Assignments, and its grades appear here.';
++const lesson = { id: 'a1', title: 'Slope', dueAt: '2026-12-10T12:00:00.000Z' };
++
++test('a class with no lessons: the sentence, and a list that does not open to nothing', () => {
++  const html = draw({ assignments: [] });
++  assert.ok(html.includes(SAYS));
++  assert.match(html, /<select[^>]*disabled/);
++});
++
++test('a class with a lesson: no sentence, and the list opens', () => {
++  const html = draw({ assignments: [lesson] });
++  assert.ok(!html.includes('No lessons to show'));
++  assert.doesNotMatch(html, /<select[^>]*disabled/);
++  assert.match(html, /Slope — due/);
++});
++
++test('before a class is chosen nothing is said about lessons', () => {
++  assert.ok(!draw({ assignments: [], disabled: true }).includes('No lessons to show'));
++});

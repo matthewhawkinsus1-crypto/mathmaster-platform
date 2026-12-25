@@ -871,6 +871,31 @@ The answer box asks the step whether it may take the cursor. Yes as a part opens
 
 **Both together, in that order:** tree `d713b37b2aac`. Ledger over the set 0, `switchLedger.test.mjs` 0, first load by content 0 bytes on all three pages, 1,418 tests in the 106 platform files that read these screens pass. Four browser jobs are running. No full suite.
 
+### The approved patches on main `bbd2fce5a9fd`, 25 December, 16:25 UTC
+
+**The owner's yes, in the lanes lead's chat, 16:00 UTC, 25 December (yes to build; the merge is asked by number):** group 2: O77 (Grade Export), O66 (student record), O67 (gradebook), O68 (Case review skills). Group 3: O30 (typing starts in "Regular due"). The digest's words for each are the words in the patch.
+
+**A set of twelve, in this order,** tree `2147b52cb4ba`. Ledger over the whole set in one step 0, `switchLedger.test.mjs` 0 after each. First load by content: sign-in -798, student Home -813, teacher Home -742 bytes.
+
+| # | Patch | sha256 | Yes | Against the audited cut |
+|---|---|---|---|---|
+| 1 | `new-view-keeps-shared-button-look` | `806312391fd9` | Not gated | New |
+| 2 | `export-says-late-answers-wait-3-over-0ebb70319` | `fd78087eea1c` | O77 | Same file |
+| 3 | `gradebook-with-no-lessons-over-1004` | `bb3c03f9e486` | O67 | Ledger records only |
+| 4 | `case-skills-plain-words-2` | `61d8e3f971b5` | O68 | Same file |
+| 5 | `sign-in-no-firebase-text` | `21b79b2b11f3` | Q347 | Same file |
+| 6 | `sign-in-numeric-error-code` | `4f27de66ba39` | Q347 | Same file |
+| 7 | `teacher-form-after-failed-sign-in-over-966` | `7e5fa3c950f3` | Q347 | Same file |
+| 8 | `slow-sign-in-way-on-over-925` | `81031426f5a4` | Q347 | Same file |
+| 9 | `password-reset-no-connection-over-1004` | `b63964745b5a` | Q347 | Ledger records only |
+| 10 | `sign-in-storage-refused-over-1004` | `785b50b41058` | Q347, Q356 | Ledger records only |
+| 11 | `weekly-path-no-class-words-over-1004` | `6a351deb1af2` | Q222 | Ledger records only |
+| 12 | `bell-schedule-save-words` | `908cc0bfa406` | Q347 | Same file |
+
+"Ledger records only": every line outside `docs/` compared by program, the same.
+
+**Held back, because pull requests about to land change the same files:** `student-record-opens-on-lessons-2` (O66), `new-view-no-class-says-why-BAR` and `open-administration-form-f` wait for #1003 and #1005; `assign-to-class-focus` (O30) and `grades-caught-up` wait for #1005.
+
 ## The cheap check on the firm base `0ebb7031917e`, 15:14 UTC, 24 December
 
 Tree `62ee00308b54`: main `0949942742b6` with #994, #955, #960, #962 and polish set A. Nothing was cut; no suite or browser job was run. Trees are each patch alone.

@@ -1,0 +1,86 @@
+diff --git a/docs/plans/switch-ledger/notes/weekly-path-no-class-words.md b/docs/plans/switch-ledger/notes/weekly-path-no-class-words.md
+new file mode 100644
+index 000000000..18f5a7b7b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/weekly-path-no-class-words.md
+@@ -0,0 +1,15 @@
++# Weekly Path with no class: the sentence stops asking for what a teacher cannot do (review of a new teacher's first hour, finding 52)
++
++**One hunk, box a. The owner said yes to these exact words: Q222, 2026-12-22.**
++
++**Who sees it.** Someone on Weekly Path in a school with no classes, in the usual view and in the new teacher view.
++
++**Before.** "Create a class first. Weekly goals are set per class, because one section's week is not another's." Only an administrator can create a class.
++
++**After.** "Weekly goals are set per class, because one section's week is not another's. They appear here once you have a class."
++
++**What does not change.** The screen of a teacher who has a class. No setting, no data, no switch.
++
++**First load.** 0 bytes for everyone: the screen's file is fetched when Weekly Path is opened.
++
++**Test.** `tests/platform/weeklyPathNoClassWords.test.mjs` renders the screen: with no class it is the heading and this sentence and nothing else; with a class it is the goal screen. Red without the change.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+index 669b53148..9912fcf5e 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+@@ -2,5 +2,6 @@
+ {"key":"63ca2f7349a74852","at":"+62","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
+ {"key":"7d8f97e84fc4c138","at":"+54,3","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
+ {"key":"8b9884083a3fa35c","at":"+58","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
++{"key":"8c53a7b313bb48d3","at":"+112","box":"a","what":"Q222, approved by the owner: Weekly Path, for a teacher with no class, says \"Weekly goals are set per class, because one section's week is not another's. They appear here once you have a class.\" It asked for a class first, which only an administrator can create. Both teacher views. Test: weeklyPathNoClassWords.test.mjs."},
+ {"key":"f20dad21878fa5ab","at":"+140","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"}
+ ]
+diff --git a/src/components/teacher/WeeklyPathControls.jsx b/src/components/teacher/WeeklyPathControls.jsx
+index c5dcd03ff..ee238fd4d 100644
+--- a/src/components/teacher/WeeklyPathControls.jsx
++++ b/src/components/teacher/WeeklyPathControls.jsx
+@@ -111,7 +111,7 @@ export default function WeeklyPathControls({
+     return (
+       <section style={panel}>
+         <h3 aria-level={2} style={heading}>Weekly Path</h3>
+-        <p style={note}>Create a class first. Weekly goals are set per class, because one section&apos;s week is not another&apos;s.</p>
++        <p style={note}>Weekly goals are set per class, because one section&apos;s week is not another&apos;s. They appear here once you have a class.</p>
+       </section>
+     );
+   }
+diff --git a/tests/platform/weeklyPathNoClassWords.test.mjs b/tests/platform/weeklyPathNoClassWords.test.mjs
+new file mode 100644
+index 000000000..2fc6915b4
+--- /dev/null
++++ b/tests/platform/weeklyPathNoClassWords.test.mjs
+@@ -0,0 +1,35 @@
++/*
++ * WEEKLY PATH BEFORE THERE IS A CLASS (review of a new teacher's first hour, finding 52).
++ *
++ * The screen opened with "Create a class first.", which a teacher cannot do: only an administrator
++ * makes a class. The owner's words (Q222) say what the screen holds and when it will hold it.
++ * Rendered here through Vite's SSR loader, so the test reads what a teacher reads.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++const WORDS = "Weekly goals are set per class, because one section's week is not another's. They appear here once you have a class.";
++
++let server = null;
++let WeeklyPathControls = null;
++before(async () => {
++  server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  ({ default: WeeklyPathControls } = await server.ssrLoadModule('/src/components/teacher/WeeklyPathControls.jsx'));
++});
++after(async () => { await server?.close(); });
++
++const seen = (props) => renderToStaticMarkup(React.createElement(WeeklyPathControls, props))
++  .replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
++
++test('with no class, Weekly Path says what will appear, and asks for nothing a teacher cannot do', () => {
++  assert.equal(seen({ classes: [], selectedClassId: null }), `Weekly Path ${WORDS}`);
++});
++
++test('with a class, Weekly Path is the goal screen and not that sentence', () => {
++  const screen = seen({ classes: [{ classId: 'p1', name: 'Period 1' }], selectedClassId: 'p1' });
++  assert.match(screen, /^Weekly Path goal /);
++  assert.ok(!screen.includes('once you have a class'));
++});
