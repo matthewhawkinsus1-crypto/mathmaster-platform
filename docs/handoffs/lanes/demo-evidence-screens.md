@@ -2,6 +2,32 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 25 December 2026, 16:35 UTC: `main` moved to `ec2d0ec5700a`; O50's two approved wordings cut to land alone
+
+**`main` is `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2`,** tree `0147c2c7e2c7` (#1006, My Math Path; none of my files). Every file applies with the same sha256; for each, ledger exit 0, order test 14 of 14 and own tests green there.
+
+| File in `slice-patches/` | sha256 | Tree on this `main` | For the owner | Audit three |
+| --- | --- | --- | --- | --- |
+| `SET-1-ROW-37-AND-EXPORT-BUTTON` | `23cc225cf6d8` | `2d91b3da202a` | Yes: Q347 | CONFIRMED on `bbd2fce5a9fd` |
+| `SET-1B-ACTION-CENTER-SENTENCE`, on set 1 | `f72d06e5f022` | `fb5b9a670196` | Yes: O64 | TAKE, on `bbd2fce5a9fd` |
+| `CASE-REVIEW-WAITING-WORDS`, alone, **new** | `1cc54879a805357bbd6e43003313333b6afc9b49c8e3e261c125ddf8b36d6fdc` | `14d3cc5ee4b5` | Yes: O50 | not read yet |
+| `SET-2-OWNER-GATED-ON-SET-1`, on 1 and 1B | `9abf23668c93` | `3b082ad727e9` | OWNER-GATED, six | TAKE once he says yes to each |
+| `TEKS-FILES-NAME-THE-CLASS-ON-SET-2`, on set 2 | `361a8cb4263b` | `18b43b06b46d` | OWNER-GATED | none named yet |
+| `GRADEBOOK-SAYS-WHAT-IT-KNOWS`, alone | `32159c3d3795` | `fec1f0668b29` | OWNER-GATED | not read yet |
+
+**Joined, each measured from `main` in one step: ledger exit 0, order test 14 of 14, first load 0 by content.**
+- The three approved: tree `2bc6c356ea702caf116fc11906ff90ba3bef9d67`.
+- All six: tree `ff346f16fa52364bd6a32dedabf2d9e22b9cd6e6`.
+
+**`CASE-REVIEW-WAITING-WORDS`** changes two things and no more: the lesson reads "Answers waiting for a decision", not "Missing"; a question in it reads "No answer counted".
+- **By itself it leaves a contradiction on the page.** Summary and Completion still count that lesson under "missing (no answers, past final cutoff)", and the written facts still say MathMaster has no answers on it. Those words were not in what the owner approved. They change in `CASE-REVIEW-ANSWERS-WAITING`, his question (a). I recommend that the two land together if he says yes.
+- **Server function touched: `loadStudentCaseEvidence`,** through `functions/shared/caseReviewEvidence.mjs`; released before Hosting. No rule and no index.
+- **Ran:** its 5 tests pass and six planted faults are red; callable-boundaries emulator suite 153 of 153, with a real student submission and a real teacher decision; 670 of 670 near platform tests; lint exit 0.
+
+**Browser jobs.** Set 1 alone, on `bbd2fce5a9fd`: 4 of 12 passed, none failed, still running. Then, on this `main`: the approved three joined, 5 jobs (`polish-screens`, `district-id`, `private-controls`, `teacher-new-view`, `teacher-case-review`); then all six joined, 19 jobs. **Nothing is READY until its jobs end.**
+
+**`CASE-REVIEW-ANSWERS-WAITING` (`09ee7b8ad8bd`) needs a new cut** on top of the words, after #1005.
+
 ## 25 December 2026, 16:24 UTC: audit three's word on the three files; row 376 cut
 
 **Audit three, 16:22 UTC, on `main` `bbd2fce5a9fd`:** `SET-1` `23cc225cf6d8` **CONFIRMED**; `SET-1B` `f72d06e5f022` **TAKE**; `SET-2` `9abf23668c93` **TAKE** once the owner says yes to each of its six. It drove CCMR Readiness: a slow load shows "Loading…" and no figure; a refused load shows the app's own "MathMaster was just updated" page. **No test holds the refused load.** Still owed for all three: the browser jobs. Of set 1's 12, 3 have passed and none has failed.

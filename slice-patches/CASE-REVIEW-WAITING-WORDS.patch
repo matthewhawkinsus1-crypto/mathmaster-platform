@@ -1,0 +1,371 @@
+From 1b5d1e92d553ad044142eb4169e00c1161a1f5f1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:25:54 +0000
+Subject: [PATCH 1/2] Case review does not call a lesson Missing while its late
+ answers wait
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../notes/case-review-waiting-words.md        | 16 ++++
+ functions/shared/caseReviewEvidence.mjs       |  8 +-
+ .../teacher/caseReview/CaseGradesTab.jsx      |  2 +-
+ src/platform/caseReview/completionAnalysis.js |  5 +-
+ src/platform/caseReview/studentCaseReview.js  |  6 +-
+ .../caseReviewLateAnswers.test.mjs            | 72 ++++++++++++++++++
+ .../platform/caseReviewWaitingWords.test.mjs  | 74 +++++++++++++++++++
+ 7 files changed, 178 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/case-review-waiting-words.md
+ create mode 100644 tests/integration/callableBoundaries/caseReviewLateAnswers.test.mjs
+ create mode 100644 tests/platform/caseReviewWaitingWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/case-review-waiting-words.md b/docs/plans/switch-ledger/notes/case-review-waiting-words.md
+new file mode 100644
+index 0000000000..ddc21d78ff
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/case-review-waiting-words.md
+@@ -0,0 +1,16 @@
++# Case review does not call a lesson "Missing" while its late answers wait (lane: demo evidence screens)
++
++Box **a**, a visible change with no switch. The owner's yes: **O50**, 25 December 2026, 16:00 UTC, in the lanes lead's chat (group 2).
++
++| Where, only while a closed lesson's answers wait for the teacher | Today | With this patch |
++| --- | --- | --- |
++| The lesson's status, on every tab, in print and in the CSV | Missing | Answers waiting for a decision |
++| A question in that lesson with no graded answer | Skipped…, or Not attempted | No answer counted |
++
++**Not changed, and it shows:** Summary and Completion still count the lesson under "missing (no answers, past final cutoff)", and the written facts still say that MathMaster has no answers on it. Those words were not in the question he answered. They change in `CASE-REVIEW-ANSWERS-WAITING`, on top of this, if he says yes to it.
++
++**Server function changed: one, `loadStudentCaseEvidence`** (`functions/shared/caseReviewEvidence.mjs`). For each lesson it sends one more number, how many questions wait. No answer and no time; the same teacher as today may ask. **Release it before Hosting.** Neither order breaks anything: today's page ignores the number, and the new page without it reads as today. To undo, Hosting alone is enough.
++
++**The limit.** The server reads at most 500 of a student's receipts for each group of 30 lessons, so a student with more can still read "Missing" while an answer waits.
++
++Held by `tests/platform/caseReviewWaitingWords.test.mjs`, and on the emulator by `tests/integration/callableBoundaries/caseReviewLateAnswers.test.mjs`.
+diff --git a/functions/shared/caseReviewEvidence.mjs b/functions/shared/caseReviewEvidence.mjs
+index b09fc91ead..87537a7df3 100644
+--- a/functions/shared/caseReviewEvidence.mjs
++++ b/functions/shared/caseReviewEvidence.mjs
+@@ -183,17 +183,23 @@ export const projectMisconceptionEvidenceRecord = (record = {}, id = '') => {
+ export const summarizeReceipts = (receipts = [], { assignmentIds = [] } = {}) => {
+   const wanted = new Set(list(assignmentIds).map(clean));
+   const byAssignment = {};
++  const waiting = {};
+   list(receipts).forEach((receipt) => {
+     const assignmentId = clean(receipt?.assignmentId);
+     if (!wanted.has(assignmentId)) return;
+     const entry = byAssignment[assignmentId] || {
+-      total: 0, accepted: 0, notCountedAfterClose: 0, notCountedSectionClosed: 0, practicePassExcused: 0, other: 0, firstAtMs: null, lastAtMs: null, lastNotCountedAtMs: null,
++      total: 0, accepted: 0, notCountedAfterClose: 0, notCountedSectionClosed: 0, practicePassExcused: 0, waitingForTeacher: 0, other: 0, firstAtMs: null, lastAtMs: null, lastNotCountedAtMs: null,
+     };
+     const disposition = clean(receipt?.disposition);
+     const reason = clean(receipt?.reason);
+     const at = millisOf(receipt?.academicOccurredAt) ?? millisOf(receipt?.issuedAt);
+     entry.total += 1;
+     if (disposition === 'accepted') entry.accepted += 1;
++    // Arrived after the close and not decided yet: questions, as the teacher's list counts them, not tries.
++    else if (disposition === 'held-for-teacher') {
++      waiting[assignmentId] = (waiting[assignmentId] || new Set()).add(receipt?.questionIndex);
++      entry.waitingForTeacher = waiting[assignmentId].size;
++    }
+     else if (reason === 'assignment-closed-at-capture') {
+       entry.notCountedAfterClose += 1;
+       if (Number.isFinite(at)) entry.lastNotCountedAtMs = entry.lastNotCountedAtMs === null ? at : Math.max(entry.lastNotCountedAtMs, at);
+diff --git a/src/components/teacher/caseReview/CaseGradesTab.jsx b/src/components/teacher/caseReview/CaseGradesTab.jsx
+index 78b0481288..aecec11dea 100644
+--- a/src/components/teacher/caseReview/CaseGradesTab.jsx
++++ b/src/components/teacher/caseReview/CaseGradesTab.jsx
+@@ -10,7 +10,7 @@ import { gradeItemLabel } from '../../../platform/caseReview/caseReviewExport.js
+  */
+ 
+ const statusTag = (row) => {
+-  if (row.status === 'missing') return <span className="cr-tag" data-kind="bad">Missing</span>;
++  if (row.status === 'missing' && !row.completion?.afterDeadline.answersWaiting) return <span className="cr-tag" data-kind="bad">Missing</span>;
+   if (row.status === 'closed-incomplete') return <span className="cr-tag" data-kind="bad">Closed incomplete</span>;
+   if (row.status === 'in-progress') return <span className="cr-tag" data-kind="warn">In progress</span>;
+   if (row.status === 'completed') return <span className="cr-tag" data-kind="good">{row.completedLate ? 'Completed late' : 'Completed'}</span>;
+diff --git a/src/platform/caseReview/completionAnalysis.js b/src/platform/caseReview/completionAnalysis.js
+index 1e0ded87c5..58cbeb74af 100644
+--- a/src/platform/caseReview/completionAnalysis.js
++++ b/src/platform/caseReview/completionAnalysis.js
+@@ -94,6 +94,8 @@ export const analyzeAssignmentCompletion = ({
+ } = {}) => {
+   const now = Number(nowValue);
+   const status = row?.status;
++  // A closed assignment whose only answers wait for the teacher: they came, after the close.
++  const answersWaiting = finite(receipts?.waitingForTeacher) ?? 0;
+   // The student's own required questions: one their reduced-item-count
+   // accommodation omitted was never theirs to start or finish.
+   const required = list(questions).filter(isRequiredQuestion);
+@@ -223,7 +225,7 @@ export const analyzeAssignmentCompletion = ({
+     assignmentId: clean(row?.assignmentId),
+     title: clean(row?.title),
+     status,
+-    statusLabel: row?.statusLabel || status,
++    statusLabel: status === 'missing' && answersWaiting > 0 ? 'Answers waiting for a decision' : row?.statusLabel || status,
+     opened: openedRecorded
+       ? { recorded: true, firstAtMs: firstOpen?.atMs ?? null, via: firstOpen?.via || 'question-record', provenance: firstOpen?.provenance || CASE_PROVENANCE.DERIVED }
+       : { recorded: false, firstAtMs: null, via: null, provenance: CASE_PROVENANCE.NOT_RECORDED, note: 'No MathMaster record shows this assignment being opened. MathMaster does not record every open, so this is not evidence it was never opened.' },
+@@ -243,6 +245,7 @@ export const analyzeAssignmentCompletion = ({
+       attemptsAfterDueKnown: attemptEvents !== undefined,
+       notCountedAfterClose: receipts === undefined ? null : finite(receipts?.notCountedAfterClose) ?? 0,
+       lastNotCountedAtMs: receipts === undefined ? null : finite(receipts?.lastNotCountedAtMs),
++      answersWaiting,
+       lateActiveMinutes: engagement.source === 'ledger' ? finite(engagement.lateMinutes) ?? 0 : null,
+     },
+     reopened,
+diff --git a/src/platform/caseReview/studentCaseReview.js b/src/platform/caseReview/studentCaseReview.js
+index 0742b807dc..90773a6510 100644
+--- a/src/platform/caseReview/studentCaseReview.js
++++ b/src/platform/caseReview/studentCaseReview.js
+@@ -30,7 +30,7 @@ import { isTestCycleAssignment } from '../assessment/testCycle.js';
+ import { getStoredAssignmentTypeProjection } from '../contract/storedAssignmentV5.js';
+ import { CASE_PROVENANCE, CASE_PROVENANCE_LEGEND, fromSupportProvenance } from './caseProvenance.js';
+ import {
+-  analyzeAssignmentQuestions, attemptEventsForAssignment, describeAttemptSummary, summarizeQuestionOutcomes,
++  UNANSWERED_OUTCOMES, analyzeAssignmentQuestions, attemptEventsForAssignment, describeAttemptSummary, summarizeQuestionOutcomes,
+ } from './attemptAnalysis.js';
+ import { analyzeSkills } from './skillAnalysis.js';
+ import { compareSections, describeSectionComparison } from './sectionComparison.js';
+@@ -258,6 +258,8 @@ export const buildStudentCaseReview = ({
+       challenge: student?.warmupChallengeByAssignment?.[row.assignmentId] || null,
+       nowValue: now,
+     });
++    // Not "skipped" or "not attempted": which of them hold a waiting answer is on the teacher's list, not here.
++    if (completion.afterDeadline.answersWaiting) questions.forEach((question) => { if (UNANSWERED_OUTCOMES.includes(question.outcome)) question.outcomeLabel = 'No answer counted'; });
+     const typeKey = isTestCycle ? 'testCycle' : getStoredAssignmentTypeProjection(assignment);
+     const questionOverrides = Object.keys(student?.teacherGradeOverridesByAssignment?.[row.assignmentId] || {})
+       .filter((key) => /^\d+$/.test(key) && student.teacherGradeOverridesByAssignment[row.assignmentId][key]?.active === true).length;
+@@ -279,7 +281,7 @@ export const buildStudentCaseReview = ({
+       completedAtMs: completion.completedAt?.atMs ?? null,
+       completedAtProvenance: completion.completedAt?.provenance ?? CASE_PROVENANCE.NOT_RECORDED,
+       status: isTestCycle && Number.isFinite(score) ? 'completed' : row.status,
+-      statusLabel: isTestCycle && Number.isFinite(score) ? 'Completed (secure test)' : row.statusLabel,
++      statusLabel: isTestCycle && Number.isFinite(score) ? 'Completed (secure test)' : completion.statusLabel,
+       completedLate: row.completedLate,
+       excused: row.status === 'excused',
+       condition: { ...row.condition, caseProvenance: fromSupportProvenance(row.condition.provenance) },
+diff --git a/tests/integration/callableBoundaries/caseReviewLateAnswers.test.mjs b/tests/integration/callableBoundaries/caseReviewLateAnswers.test.mjs
+new file mode 100644
+index 0000000000..a5c74814b4
+--- /dev/null
++++ b/tests/integration/callableBoundaries/caseReviewLateAnswers.test.mjs
+@@ -0,0 +1,72 @@
++/*
++ * THE CASE REVIEW AND THE TEACHER'S LIST OF LATE ANSWERS AGREE.
++ *
++ * HOW TO RUN: npm run test:callable-boundaries:emulator
++ *
++ * A signed-in student's answer arrives after the close through the real
++ * ingestStudentSubmissions; the teacher opens the case review with the real
++ * loadStudentCaseEvidence, and the review is built from what it returned.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++const { db, shutdown, signedIn } = await import('./callableHost.mjs');
++const { buildSubmissionEnvelope } = await import('../../../functions/shared/submissionEnvelope.mjs');
++const { buildStudentCaseReview } = await import('../../../src/platform/caseReview/studentCaseReview.js');
++
++const HOUR = 3_600_000;
++const CLASS_ID = 'case-late-class';
++const LESSON = 'case-late-lesson';
++const STUDENT = 'case-late-student';
++const closedAt = Date.now() - HOUR;
++const period = { id: 'mp', label: 'Marking period', order: 1 };
++const lesson = {
++  title: 'A closed lesson', assignedClassIds: [CLASS_ID], schemaVersion: 5, gradingPeriod: period,
++  releaseAt: new Date(closedAt - 72 * HOUR).toISOString(), dueAt: new Date(closedAt).toISOString(), lateDueAt: new Date(closedAt).toISOString(),
++  sections: [{ id: 's', role: 'classwork', title: 'Classwork', questions: [0, 1].map((n) => ({
++    questionId: `q-${n}`, id: `q-${n}`, type: 'literal', activityRole: 'classwork', prompt: `Question ${n}`, solveFor: 'y', acceptedAnswers: ['2x+1'],
++  })) }],
++  sectionAccess: { classwork: { defaultState: 'open', overridesByClassId: {} } },
++};
++let teacher;
++let student;
++
++before(async () => {
++  await db.collection('classes').doc(CLASS_ID).set({ name: 'Class', course: 'algebra1', courseLevel: 'standard', period: 'Period 2', teacherOfRecord: 'case.late.teacher@district-one.test', status: 'active' });
++  await db.collection('assignments').doc(LESSON).set(lesson);
++  await db.collection('grades').doc(STUDENT).set({ displayName: 'Student', classId: CLASS_ID, classPeriod: 'Period 2', status: 'active' });
++  await db.collection('studentDirectory').doc('case.late.student@district-one.test').set({ studentId: STUDENT });
++  teacher = await signedIn({ label: 'case-late-teacher', email: 'case.late.teacher@district-one.test', claims: { role: 'teacher' } });
++  student = await signedIn({ label: STUDENT, email: 'case.late.student@district-one.test' });
++});
++after(shutdown);
++
++const review = async () => {
++  const caseEvidence = await teacher.call('loadStudentCaseEvidence', { studentId: STUDENT, fromMs: closedAt - 100 * HOUR, toMs: Date.now(), assignmentIds: [LESSON] });
++  assert.ok(!JSON.stringify(caseEvidence).includes('2x+1'), 'no answer leaves the server');
++  const model = buildStudentCaseReview({
++    student: { id: STUDENT, ...(await db.collection('grades').doc(STUDENT).get()).data() }, studentName: 'Student', classRecord: { classId: CLASS_ID, name: 'Class' },
++    assignments: [{ id: LESSON, ...lesson }], gradingPeriodSettings: { periods: [period], currentPeriodId: 'mp' }, selection: { gradingPeriodId: 'mp', gradingPeriodLabel: period.label },
++    caseEvidence, nowValue: Date.now(), generatedByEmail: 'case.late.teacher@district-one.test',
++  });
++  return { said: model.assignments[0].statusLabel, waiting: caseEvidence.receipts[LESSON]?.waitingForTeacher ?? 0 };
++};
++
++test('while an answer waits in the list the lesson is not called missing, and once decided it no longer waits', async () => {
++  const none = await review();
++  assert.deepEqual([none.said, none.waiting], ['Missing', 0]);
++
++  const sent = await student.call('ingestStudentSubmissions', { submissions: [buildSubmissionEnvelope({
++    actionId: 'case-late-0', kind: 'ordinarySubmission', studentId: STUDENT, assignmentId: LESSON, questionIndex: 0, questionId: 'q-0', activityRole: 'classwork',
++    capturedAt: closedAt - HOUR, previousTotalAttempts: 0, record: null, response: { kind: 'scalar', type: 'literal', value: '2x+1', fields: [] },
++  })] });
++  assert.equal(sent.receipts[0].disposition, 'held-for-teacher');
++  const { answers } = await teacher.call('reviewLateAnswers', { action: 'list', classIds: [CLASS_ID] });
++  const waits = await review();
++  assert.equal(answers.length, 1);
++  assert.deepEqual([waits.said, waits.waiting], ['Answers waiting for a decision', 1]);
++
++  await teacher.call('reviewLateAnswers', { action: 'decide', classIds: [CLASS_ID], receiptIds: answers.map((entry) => entry.receiptId), count: false });
++  const declined = await review();
++  assert.deepEqual([declined.said, declined.waiting], ['Missing', 0]);
++});
+diff --git a/tests/platform/caseReviewWaitingWords.test.mjs b/tests/platform/caseReviewWaitingWords.test.mjs
+new file mode 100644
+index 0000000000..ef7b19698d
+--- /dev/null
++++ b/tests/platform/caseReviewWaitingWords.test.mjs
+@@ -0,0 +1,74 @@
++// A LESSON WHOSE LATE ANSWERS WAIT FOR THE TEACHER IS NOT CALLED "MISSING" IN CASE REVIEW (the owner's yes, O50).
++//
++// Its status reads "Answers waiting for a decision", and its unanswered questions "No answer counted". Nothing else moves:
++// the counts, the summary and the facts are as they were, and have a question of their own.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { summarizeReceipts } from '../../functions/shared/caseReviewEvidence.mjs';
++import { SUBMISSION_DISPOSITION } from '../../functions/shared/studentSubmissionDisposition.mjs';
++import { buildStudentCaseReview } from '../../src/platform/caseReview/studentCaseReview.js';
++import { caseAssignmentsCsv, caseQuestionsCsv } from '../../src/platform/caseReview/caseReviewExport.js';
++import { caseEvidenceA, caseInputs, studentB } from './helpers/caseReviewFixture.mjs';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++const tabs = {};
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  for (const name of ['CaseGradesTab', 'CaseCompletionTab', 'CaseAttentionTab', 'CasePrintView']) tabs[name] = (await loader.ssrLoadModule(`/src/components/teacher/caseReview/${name}.jsx`)).default;
++});
++after(async () => { await loader?.close(); });
++const words = (node) => (Array.isArray(node) ? node.map(words).join(' ')
++  : node && typeof node === 'object' ? (typeof node.type === 'function' ? words(node.type(node.props)) : words(node.props?.children))
++    : typeof node === 'string' || typeof node === 'number' ? String(node) : '').replace(/\s+/g, ' ');
++const said = (name, model) => words(mount(tabs[name], { model, onOpenTab() {}, onOpenAssignment() {}, onOpenQuestion() {} }).output);
++
++const held = (questionIndex) => ({ questionIndex, disposition: SUBMISSION_DISPOSITION.HELD_FOR_TEACHER, reason: 'arrived-after-close', issuedAt: 1 });
++const review = (receipts, assignmentId = 'L6', over = {}) => buildStudentCaseReview(caseInputs({
++  ...over,
++  caseEvidence: { ...caseEvidenceA, receipts: { ...caseEvidenceA.receipts, ...summarizeReceipts(receipts.map((entry) => ({ ...entry, assignmentId })), { assignmentIds: [assignmentId] }) } },
++}));
++const entry = (model, id = 'L6') => model.assignments.find((row) => row.assignmentId === id);
++const untried = (model, id = 'L6') => [...new Set(entry(model, id).questions.filter((question) => question.totalAttempts === 0).map((question) => question.outcomeLabel))];
++
++test('the server counts the questions that wait, not the tries, each lesson on its own', () => {
++  const summary = summarizeReceipts([{ ...held(0), assignmentId: 'L6' }, { ...held(0), assignmentId: 'L6' }, { ...held(1), assignmentId: 'L6' }, { ...held(0), assignmentId: 'L5' }, { ...held(2), assignmentId: 'L6', disposition: 'accepted' }], { assignmentIds: ['L5', 'L6'] });
++  assert.deepEqual([summary.L6.waitingForTeacher, summary.L6.accepted, summary.L6.other, summary.L6.total, summary.L5.waitingForTeacher], [2, 1, 0, 4, 1]);
++});
++
++test('the lesson says its answers wait wherever its status is shown, and its questions that no answer was counted', () => {
++  const model = review([held(0), held(1)]);
++  assert.equal(entry(model).statusLabel, 'Answers waiting for a decision');
++  for (const name of Object.keys(tabs)) assert.match(said(name, model), /Answers waiting for a decision/, name);
++  assert.doesNotMatch(said('CaseGradesTab', model), /Missing/);
++  assert.match(caseAssignmentsCsv(model), /Answers waiting for a decision/);
++  assert.deepEqual(untried(model), ['No answer counted']);
++  assert.match(caseQuestionsCsv(model), /No answer counted/);
++});
++
++test('no count, fact or other lesson changes', () => {
++  const plain = review([]);
++  const model = review([held(0)]);
++  assert.equal(entry(model).status, 'missing');
++  assert.deepEqual(model.summary.snapshot, plain.summary.snapshot);
++  assert.deepEqual(model.narrativeFacts.map((fact) => fact.text), plain.narrativeFacts.map((fact) => fact.text));
++  for (const { assignmentId, statusLabel } of plain.assignments.filter((row) => row.assignmentId !== 'L6')) {
++    assert.equal(entry(model, assignmentId).statusLabel, statusLabel);
++    assert.deepEqual(untried(model, assignmentId), untried(plain, assignmentId));
++  }
++});
++
++test('with none waiting, or a server from before this change, it says what it did', () => {
++  for (const model of [review([]), buildStudentCaseReview(caseInputs({ caseEvidence: { ...caseEvidenceA, receipts: { L6: { total: 1, other: 1 } } } }))]) {
++    assert.equal(entry(model).statusLabel, 'Missing');
++    assert.ok(!untried(model).includes('No answer counted'));
++    for (const name of Object.keys(tabs)) assert.doesNotMatch(said(name, model), /waiting for a decision/, name);
++  }
++});
++
++test('a lesson partly answered in time keeps its status', () => {
++  const model = review([held(7)], 'L1', { student: studentB });
++  assert.equal(entry(model, 'L1').statusLabel, entry(review([], 'L1', { student: studentB }), 'L1').statusLabel);
++});
+-- 
+2.43.0
+
+
+From f63cf5f02744654765c7139dffccaa7cb5b180f1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:25:57 +0000
+Subject: [PATCH 2/2] Ledger: Case review does not call a lesson Missing while
+ its late answers wait
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../functions/shared/caseReviewEvidence.mjs.json             | 5 +++++
+ .../src/components/teacher/caseReview/CaseGradesTab.jsx.json | 3 +++
+ .../src/platform/caseReview/completionAnalysis.js.json       | 5 +++++
+ .../src/platform/caseReview/studentCaseReview.js.json        | 5 ++++-
+ 4 files changed, 17 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/caseReviewEvidence.mjs.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/caseReview/CaseGradesTab.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json
+
+diff --git a/docs/plans/switch-ledger/functions/shared/caseReviewEvidence.mjs.json b/docs/plans/switch-ledger/functions/shared/caseReviewEvidence.mjs.json
+new file mode 100644
+index 0000000000..c9e631a495
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/caseReviewEvidence.mjs.json
+@@ -0,0 +1,5 @@
++[
++{"key":"25400d33685ca27b","at":"+186","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"},
++{"key":"5286fac6ae697748","at":"+198,5","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"},
++{"key":"e321e8404a0e826b","at":"+191","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseGradesTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseGradesTab.jsx.json
+new file mode 100644
+index 0000000000..bc14b7116d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseGradesTab.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"50ea47a4764fa4d7","at":"+13","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json b/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json
+new file mode 100644
+index 0000000000..842baee800
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/caseReview/completionAnalysis.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"05eb86a42f4ebd6a","at":"+248","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"},
++{"key":"2cb63e07770e5a6e","at":"+228","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"},
++{"key":"593197a017782e18","at":"+97,2","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
+index d78945bc87..51dd8362a1 100644
+--- a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
++++ b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
+@@ -1,4 +1,7 @@
+ [
++{"key":"0f147800758c803d","at":"+33","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"},
++{"key":"17f2aae8d96d7e71","at":"+261,2","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"},
+ {"key":"53bd8327816cb735","at":"+488","box":"a","what":"The case timeline leaves a lesson out until it opens; the owner's ask, Q462 (notes/case-timeline-waits-for-the-day.md)"},
+-{"key":"65f804e9000f6498","at":"+69","box":"a","what":"The case review says the official gradebook; owner Q481 (notes/case-review-names-no-gradebook.md)"}
++{"key":"65f804e9000f6498","at":"+69","box":"a","what":"The case review says the official gradebook; owner Q481 (notes/case-review-names-no-gradebook.md)"},
++{"key":"df8b88f2dcb560c6","at":"+284","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"}
+ ]
+-- 
+2.43.0
+
