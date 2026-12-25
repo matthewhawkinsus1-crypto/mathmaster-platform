@@ -20,7 +20,9 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { splitQuestionRecord } from '../../functions/shared/gradeEntryStorage.mjs';
 import { applyMasteryEvent, masteryEventFacts } from '../../functions/shared/masteryScoring.mjs';
+import { recordQuestionAttempt } from '../../src/attemptPolicy.js';
 
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'This test runs only inside the Firestore emulator.');
 const PROJECT = 'demo-mastered-without-harder-right';
@@ -69,6 +71,16 @@ before(async () => {
   await seed('student-one', true);
   await seed('student-two', false);
   await seed('student-three', false);
+  // Two students with one assignment question right and no evidence record. The second had help, and
+  // the record is stored split: the help is in its detail, so the average is not 90.
+  await db.collection('assignments').doc('A1').set({
+    assignedClassIds: ['C1'], title: 'Shared', questions: [{ questionId: 'q1', type: 'algebra', dok: 2, alignments: [{ framework: 'teks', code: SKILL, role: 'primary', evidenceLevel: 'assessed' }] }],
+  });
+  const answered = (supportUsage) => recordQuestionAttempt({ record: null, isCorrect: true, supportUsage }).record;
+  await db.collection('grades').doc('student-four').set({ classId: 'C1', gradesByAssignment: { A1: { 0: answered({}) } } });
+  const { summary, detail } = splitQuestionRecord(answered({ hintUsed: true }));
+  await db.collection('grades').doc('student-five').set({ classId: 'C1', gradesByAssignment: { A1: { 0: summary } } });
+  await db.collection('grades').doc('student-five').collection('responseDetail').doc('A1').set({ questions: { 0: detail } });
 });
 after(async () => {
   await clear();
@@ -77,7 +89,7 @@ after(async () => {
 
 test('the command counts what is stored, prints no student or skill, and leaves every document as it was', async () => {
   const was = await world();
-  assert.equal(Object.keys(was).length, 27);
+  assert.equal(Object.keys(was).length, 31);
   for (const extra of [[], ['--page-size', '1'], ['--page-size', '3']]) {
     const run = spawnSync(process.execPath, ['scripts/report-mastered-without-harder-right.mjs', '--project', PROJECT, '--confirm-project', PROJECT, ...extra], { cwd: repoRoot, encoding: 'utf8', env: process.env });
     assert.equal(run.status, 0, run.stderr);
@@ -86,7 +98,9 @@ test('the command counts what is stored, prints no student or skill, and leaves 
     assert.match(run.stdout, /answered right is in the evidence: 1$/m);
     assert.match(run.stdout, /can be shown: 2 \(2 students\)$/m);
     assert.match(run.stdout, /every question the record counts found: 2$/m);
-    assert.doesNotMatch(run.stdout + run.stderr, /student-(one|two|three)|A\.5A/);
+    assert.match(run.stdout, /on student screens now: 4 \(5 students with grades read\)$/m);
+    assert.match(run.stdout, /will show Secure instead that day: 1 \(1 students\)$/m);
+    assert.doesNotMatch(run.stdout + run.stderr, /student-(one|two|three|four|five)|A\.5A/);
   }
   assert.deepEqual(await world(), was);
 });

@@ -55,7 +55,7 @@ const doks = (value) => (Array.isArray(value) ? value.map(Number).filter(Number.
  * No mark: not scored since the switch, so it is read by the old condition and
  * the switch alone never lowers it.
  */
-export const HARDER_RIGHT = Object.freeze({ REQUIRED: 'required', KEPT: 'kept' });
+export const HARDER_RIGHT = /* @__PURE__ */ Object.freeze({ REQUIRED: 'required', KEPT: 'kept' });
 
 /** How many questions a record holds as right at the rule's DOK or above. */
 export const harderRightCount = (rightByDok) => Object.entries(rightByDok && typeof rightByDok === 'object' ? rightByDok : {})
@@ -85,6 +85,10 @@ export const masteryStatusRank = (status) => STATUS_ORDER.indexOf(status);
  * weekly planner, the Path map, locks and the topic browser all agree. It only
  * ever raises: a status, the score and the evidence weight. The server never
  * stores it.
+ *
+ * With MASTERED_NEEDS_HARDER_RIGHT on (the owner's "Yes to 167", 2026-12-22)
+ * the assignment record raises a status to SECURE at most: Mastered shows only
+ * when the evidence meets the rule. The number shown is still the higher one.
  */
 const validRecord = (record) => (record && typeof record === 'object' && !Array.isArray(record) ? record : null);
 /**
@@ -92,14 +96,12 @@ const validRecord = (record) => (record && typeof record === 'object' && !Array.
  * server keeps: estimate (0–100), eligible events, effective weight,
  * independent successes and the DOK levels represented.
  */
-export const classifyMasteryStatus = ({
+export let classifyMasteryStatus = ({
   estimate = null,
   eligibleEvents = 0,
   effectiveWeight = 0,
   independentSuccesses = 0,
   dokRepresented = [],
-  rightByDok = undefined,
-  harderRight = undefined,
   favourableRecord = null,
   // When the facts carry the more favourable record, the server's own number
   // and weight (masteryFactsFromProfile): each side is classified on its OWN
@@ -113,8 +115,6 @@ export const classifyMasteryStatus = ({
     effectiveWeight: serverEffectiveWeight === undefined ? effectiveWeight : serverEffectiveWeight,
     independentSuccesses,
     dokRepresented,
-    rightByDok,
-    harderRight,
   });
   const record = validRecord(favourableRecord);
   // The higher of the two statuses. Only a real status raises one: a record
@@ -122,7 +122,7 @@ export const classifyMasteryStatus = ({
   return record && masteryStatusRank(record.status) > Math.max(0, masteryStatusRank(earned)) ? record.status : earned;
 };
 
-const classifyEarnedStatus = ({ estimate, eligibleEvents, effectiveWeight, independentSuccesses, dokRepresented, rightByDok, harderRight }) => {
+const classifyEarnedStatus = ({ estimate, eligibleEvents, effectiveWeight, independentSuccesses, dokRepresented }) => {
   const rule = MASTERY_RULE;
   if (num(eligibleEvents) < rule.minimumEvents || num(effectiveWeight) < rule.minimumWeight) {
     return MASTERY_STATUS.NOT_ENOUGH_EVIDENCE;
@@ -133,13 +133,31 @@ const classifyEarnedStatus = ({ estimate, eligibleEvents, effectiveWeight, indep
     && num(eligibleEvents) >= rule.masteredEvents
     && num(independentSuccesses) >= rule.masteredIndependentSuccesses
     && doks(dokRepresented).some((value) => value >= rule.masteredDok)
-    && !((globalThis.__RECORD_RIGHT_BY_DOK__ ?? RECORD_RIGHT_BY_DOK) === true && (globalThis.__MASTERED_NEEDS_HARDER_RIGHT__ ?? MASTERED_NEEDS_HARDER_RIGHT) === true
-      && harderRight === HARDER_RIGHT.REQUIRED && harderRightCount(rightByDok) < 1)
   ) return MASTERY_STATUS.MASTERED;
   if (score >= rule.secureEstimate) return MASTERY_STATUS.SECURE;
   if (score >= rule.developingEstimate) return MASTERY_STATUS.DEVELOPING;
   return MASTERY_STATUS.NEEDS_ATTENTION;
 };
+
+/*
+ * The same facts with MASTERED_NEEDS_HARDER_RIGHT on: an earned Mastered marked
+ * REQUIRED needs a right DOK-3 answer, or it is Secure; and the assignment
+ * record raises a status to Secure at most. `today` is the function above.
+ */
+const withHarderRight = (today) => (facts = {}) => {
+  if (!((globalThis.__RECORD_RIGHT_BY_DOK__ ?? RECORD_RIGHT_BY_DOK) === true
+    && (globalThis.__MASTERED_NEEDS_HARDER_RIGHT__ ?? MASTERED_NEEDS_HARDER_RIGHT) === true)) return today(facts);
+  const earned = today({ ...facts, favourableRecord: null });
+  if (earned === MASTERY_STATUS.MASTERED) {
+    return facts.harderRight === HARDER_RIGHT.REQUIRED && harderRightCount(facts.rightByDok) < 1 ? MASTERY_STATUS.SECURE : earned;
+  }
+  const shown = today(facts);
+  return shown === MASTERY_STATUS.MASTERED ? MASTERY_STATUS.SECURE : shown;
+};
+
+// Not a conditional const: a build made with the switch off (vite.config.js defines the value) drops this line and is
+// main's file to the byte, so nothing is added to the first load.
+if (globalThis.__MASTERED_NEEDS_HARDER_RIGHT__ !== false) classifyMasteryStatus = withHarderRight(classifyMasteryStatus);
 
 /**
  * The facts the rule reads, from a Phase 5 mastery profile. The more

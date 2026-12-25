@@ -1,6 +1,6 @@
 # Lane: Mastered needs a harder question RIGHT
 
-Branch `claude/lane-mastered-needs-right`, on `main` `7410a50b033d`. **Status, 2026-12-22: both patches are cut and with the audit. Both switches ship OFF, so nothing changes until the owner turns them on.** The patches and the results of the checks are on the branch, in `slice-patches/README.md`.
+Branch `claude/lane-mastered-needs-right`, on `main` `7410a50b033d`. **Status, 2026-12-22: three patches. Both switches ship OFF, so nothing changes until the owner turns them on.** The patches and the results of the checks are on the branch, in `slice-patches/README.md`.
 
 ## The rule, in one sentence
 
@@ -41,15 +41,60 @@ Only the last part changes: today the harder question need only have been answer
 
 **5. A question changed for the student (modified work)** counts as today: right, it is still the harder question.
 
-## For the owner: Q167, not touched here
+## Q167, answered: the assignment average shows Secure at most
 
-**The ruling does not reach every "Mastered" a student sees.** Every student screen shows the better of two records: MathMaster's evidence (the rule above) and the student's assignment average. The assignment average says Mastered at 90% from **any number of questions, at any DOK** (product decision 8, `src/platform/mastery/unifiedMastery.js`, `assignmentRecordFor`). Through the real code:
+Asked "should the assignment average show at most Secure, never Mastered?", the owner said **"Yes to 167"** (22 December 2026). It is built behind the same switch, `MASTERED_NEEDS_HARDER_RIGHT`.
 
-| Assignment work on one skill | Evidence record | What the student sees |
+Every student screen shows the better of two records: MathMaster's evidence, and the student's assignment average, which today says Mastered at 90% from any number of questions. With the rule on, the average can raise a skill to Secure at most. **The percentage shown does not change, only the word.**
+
+| Assignment work on one skill | Evidence record | Screen today | With the rule on |
+|---|---|---|---|
+| ONE question right at DOK 2 | Not Enough Evidence | Mastered | **Secure** |
+| Four right at DOK 2 | 100 Secure | Mastered | **Secure** |
+| Six right at DOK 2, one wrong at DOK 3 | not yet Mastered when the rule comes on | Mastered | **Secure** |
+| Any | Mastered | Mastered | Mastered |
+
+**A skill with no evidence record at all** (older work) is judged on its assignment answers by the full rule, including a DOK-3 question right.
+
+### Before you turn it on: some skills drop that day
+
+Decision 2 above protects a skill Mastered **by the evidence**. It does not protect one that is Mastered only by the assignment average. **Those drop to Secure the day the rule goes live**, with no new answer from the student. For such a skill:
+
+- the card says what is left to do, instead of "Mastered in your assignment work";
+- on the Path it leaves the Mastered section and becomes ordinary practice. Depending on the class calendar and the skills before it, it can show as Available, Coming up, Strengthen or, rarely, Locked;
+- its 14, 30 and 60 day checks stop until it is Mastered again;
+- no grade, score, Class Point or stored record changes. The next week's Path plan can differ; a week already fixed does not.
+
+**How many: not known yet.** It needs the real records, which this lane may not read. The operator's count tool prints it:
+
+```
+WHAT STUDENTS SEE ON THE DAY THE RULE IS SWITCHED ON
+Skills shown as Mastered on student screens now: ...
+Of those, skills that will show Secure instead that day: ... (... students)
+```
+
+**The method.** For every student with a grades document, the tool builds the student's screens twice with the app's own code, once with the rule off and once with it on, from the same grades, assignments and evidence record. It counts the skills that are Mastered the first time and not the second. It writes nothing. Run it shortly before switching on, because the number moves with every assignment. It includes skills from every course a student has work in, not only the current one.
+
+### Every place that takes the better of the two
+
+**Changed by the rule:**
+
+| Who sees it | Where |
+|---|---|
+| Student | Skill wheel and Mastery Overview; skill card and its checklist; topic list and its "mastered" count; Path map, locks and Recommended; "Skills that moved" after a session; retention banner and checks; the suggested skill |
+| Student, decided on the server | The weekly Path plan; whether a retention check is due; whether a Challenge is earned |
+| Teacher | A student's My Math Path opened read-only; the Path Simulator and simulated student; the weekly Path explainer (level column) |
+
+**Checked, and not changed, because they never use the better of the two:**
+
+| Who sees it | Where | What it shows |
 |---|---|---|
-| ONE question right at DOK 2 | Not Enough Evidence | **Mastered** ("Mastered in your assignment work") |
-| Four right at DOK 2 | 100 Secure | **Mastered** (the same words) |
-| Six right at DOK 2, one wrong at DOK 3 | 86 Mastered (the fault) | Mastered now; Secure with the rule on |
+| Teacher | TEKS dashboard and its export: "MathMaster record" column | The stored evidence label |
+| Teacher | Roster, student profile, TEKS dashboard, instructional groups | The estimated performance level ("Masters") or a percentage: a different word, from assignments alone |
+| Teacher | Class analytics and readiness | Percentages; no Mastered label |
+| Student | My Progress: "Skills mastered" by week; Class Points and badges | The stored evidence label |
+| Student, teacher | Goals: levels and the verdict | The stored evidence record. A goal of Mastered was never met by the average alone |
+| Parent | None. The parent summary is used only by a demonstration page that no screen opens | |
 
 ## What is stored
 
@@ -66,7 +111,7 @@ None needs its own rule: all read the shared one or the label it stored. "Follow
 
 | Reader | Changes? |
 |---|---|
-| Wheel, skill card, topic browser, "Skills that moved" | Follows, subject to Q167 |
+| Wheel, skill card, topic browser, "Skills that moved" | Follows, and the average shows Secure at most (Q167, above) |
 | Skill card checklist | New words, below |
 | Path map and locks | Follows. Locks on later skills use the score, not the label. A skill that is not Mastered can itself show as locked, future or repair, where Mastered would have hidden that |
 | Recommendations, weekly planner | Follows: the skill stays practice, not extension. At a score of 90 the planner extends it anyway |
@@ -77,7 +122,7 @@ None needs its own rule: all read the shared one or the label it stored. "Follow
 | Weekly mastery history | Follows from the next answer; past weeks are not rewritten |
 | Goals (S1): levels and verdict | Follows: a goal of Mastered is reached only by the new rule. Offering that goal still needs only a DOK-3 question met. No edit to `studentGoals.mjs`, so no clash with S1-GOAL-NEEDS-EVIDENCE |
 | Teacher's "MathMaster record" column and export | Follows: shows the stored label |
-| Simulated student, and a skill with no server record | No change: nothing is marked, so today's rule |
+| Simulated student, and a skill with no server record | The full rule on the assignment answers: a DOK-3 question right |
 
 **Operator tools:** `masteredEvidenceSnapshot` (used by the rescoring backfill) and `pathChoiceMasteryRemoval.mjs` classify or rebuild a record themselves. Both carry the new fields, or they would hand back the old Mastered.
 
@@ -111,11 +156,13 @@ It reads each stored Mastered skill's evidence and prints counts, never a studen
 1. a DOK-3 question answered right is in the evidence;
 2. none can be shown, split into: (a) answered and not right, with every counted question found; (b) answered and not right, but the record counts more answers than were found; (c) no DOK-3 answer found.
 
-Only 2a is a wrong label for certain. A record from before each question was scored once counts every try, so it can land in 2b with nothing missing. The tool also says how many of group 2 the student's screens show as Mastered anyway (Q167). It has been run on made-up students only.
+Only 2a is a wrong label for certain. A record from before each question was scored once counts every try, so it can land in 2b with nothing missing. It then prints the count for the day the rule is switched on (above). It has been run on made-up students only.
 
 ## Polish notes (raised, not fixed)
 
-- One right assignment answer shows a skill as Mastered (Q167). To a teacher this looks like a mistake.
+- One right assignment answer shows a skill as Mastered today. With the rule on it still shows **Secure**, because the average may raise a skill to Secure from any number of questions. To a teacher, Secure from one question also looks like a mistake.
+- An average of 84.5 is shown as 85. With no evidence record, the student's screens then judge 85 (Mastered if the rest is met) while the teacher's simulator judges 84.5 (Secure). True today as well.
+- A skill the student has at 90% or more can read "Strengthen" on the Path once it is no longer Mastered, when a skill before it is weak.
 - "DOK 3" is a teacher's term on a student's checklist.
 - The comment above `masteredReachable` in `studentGoals.mjs` says "the rule needs a DOK-3 success". It is untrue today and true once the switch is on.
 - A changed question answered WRONG at DOK 3 also ticks today's DOK-3 line, though it carries no weight.
