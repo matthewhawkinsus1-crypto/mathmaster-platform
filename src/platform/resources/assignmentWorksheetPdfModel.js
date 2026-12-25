@@ -482,7 +482,7 @@ export const printableQuestionFromResolved = (question = {}, {
   ...(includeSolutions ? { solutionLines: solutionLinesFromResolvedQuestion(question) } : {}),
 });
 
-/** The sheet's model. `partsOf` states a question's parts (assignmentWorksheetParts.js), `workspacesOf` where the student draws (assignmentWorksheetWorkspaces.js). */
+/** The sheet's model. `partsOf` states a question's parts (assignmentWorksheetParts.js, assignmentWorksheetCards.js), `workspacesOf` where the student draws (assignmentWorksheetWorkspaces.js). */
 export const assignmentWorksheetModel = ({
   assignment = {},
   student = {},
@@ -539,8 +539,10 @@ export const assignmentWorksheetModel = ({
 
 /** The same, for the exports (pdfLoaders.js): the code of the parts and workspaces loads with the sheet, not with the page. */
 export const buildAssignmentWorksheetModel = async (options = {}) => {
-  const [{ printedParts }, { printedWorkspaces }] = await Promise.all([import('./assignmentWorksheetParts.js'), import('./assignmentWorksheetWorkspaces.js')]);
-  return assignmentWorksheetModel({ ...options, partsOf: printedParts, workspacesOf: printedWorkspaces });
+  const [{ printedParts }, { printedCards }, { printedWorkspaces }] = await Promise.all([
+    import('./assignmentWorksheetParts.js'), import('./assignmentWorksheetCards.js'), import('./assignmentWorksheetWorkspaces.js'),
+  ]);
+  return assignmentWorksheetModel({ ...options, partsOf: (...asked) => ({ ...printedParts(...asked), ...printedCards(...asked) }), workspacesOf: printedWorkspaces });
 };
 
 const filePart = (value, fallback) => {

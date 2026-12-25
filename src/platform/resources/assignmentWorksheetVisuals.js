@@ -582,7 +582,7 @@ const figureVisual = (visual = {}) => {
 export const renderWorksheetVisual = (visual = {}) => {
   if (!visual || typeof visual !== 'object') return null;
   if (visual.kind === 'figure') return figureVisual(visual);
-  if (visual.kind === 'graph') return graphVisual(visual);
+  if (visual.kind === 'graph') return graphVisual(visual, { compact: visual.compact === true });
   if (visual.kind === 'blankGraph') return graphVisual(visual, { blank: true });
   if (visual.kind === 'table') return tableVisual(visual);
   if (visual.kind === 'numberLine') return numberLineVisual(visual);

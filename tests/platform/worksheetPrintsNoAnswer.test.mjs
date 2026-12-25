@@ -19,6 +19,8 @@ import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
 import { teacherWorksheetEntries } from '../../src/platform/resources/teacherAssignmentWorksheetExport.js';
 import { assignmentWorksheetModel, printableQuestionFromResolved } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
 import { printedParts } from '../../src/platform/resources/assignmentWorksheetParts.js';
+import { printedCards } from '../../src/platform/resources/assignmentWorksheetCards.js';
+import { withShuffledSortCards } from '../../src/platform/workflow/sortCardOrder.js';
 import { printedWorkspaces } from '../../src/platform/resources/assignmentWorksheetWorkspaces.js';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { auditWorksheetPrintQuestion } from '../../src/platform/preflight/worksheetPrintPreflight.js';
@@ -60,16 +62,25 @@ test('every built-in lesson is read', () => {
   assert.ok(everyQuestion.length >= 2 * 1729, `${everyQuestion.length} questions`);
 });
 
+// The screen settles the order of a sort's cards before anything is drawn. It
+// keeps the written order where any of the question's words, its worked
+// solution's too, name a card by number, so the order is settled first here.
+const asOnScreen = (question) => {
+  const { workflow, ...rest } = withShuffledSortCards(question);
+  return workflow ? { ...rest, workflow: workflow.map((stage) => ({ ...stage, cardOrder: 'shuffled' })) } : question;
+};
+
 test('a student sheet is the same with the whole key taken out of the question', () => {
   const leaks = [];
   const noKey = [];
-  everyQuestion.forEach(({ question, where }) => {
+  everyQuestion.forEach(({ question: written, where }) => {
+    const question = asOnScreen(written);
     const removed = [];
     const blind = withoutKey(question, removed);
     if (!removed.length && !KEY_IS_WORKED_OUT.has(question.type)) noKey.push(where);
     try {
       // A transformation question's screen draws its function or target, so the sheet does (worksheetGivesRoomToDraw.test.mjs holds which).
-      const whole = { partsOf: printedParts, ...(question.type === 'transformationsLab' ? {} : { workspacesOf: printedWorkspaces }) };
+      const whole = { partsOf: (asked) => ({ ...printedParts(asked), ...printedCards(asked) }), ...(question.type === 'transformationsLab' ? {} : { workspacesOf: printedWorkspaces }) };
       assert.deepEqual(printableQuestionFromResolved(question, whole), printableQuestionFromResolved(blind, whole));
     } catch {
       leaks.push(where);

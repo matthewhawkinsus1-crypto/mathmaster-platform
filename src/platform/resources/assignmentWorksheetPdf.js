@@ -14,6 +14,9 @@ const PAGE_PADDING = 50;
 const CONTENT_WIDTH = PAGE_WIDTH - PAGE_PADDING * 2;
 const CONTENT_BOTTOM = 995;
 
+// The thin line round a box or a cell.
+const LINED = { border: '1px solid #c7cdd4' };
+
 const el = (tag, styles = {}, text = null) => {
   const node = document.createElement(tag);
   Object.assign(node.style, styles);
@@ -41,7 +44,8 @@ const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
       // the printable worksheet, teacher copy and answer key, so a student
       // must never see a slash fraction that the on-screen version stacks.
       splitProseFractionRuns(segment).forEach((run) => {
-        if (run.isFraction) appendMath(run.text);
+        // "x¹²/x²": its raised digits are one exponent each, or it prints as x^1^2.
+        if (run.isFraction) appendMath(unicodeSuperscriptsToMathMarkup(run.text, 'latex'));
         else line.appendChild(document.createTextNode(run.text));
       });
       return;
@@ -72,13 +76,13 @@ const appendPrinted = (parent, { text, format } = {}, style) => {
   return appendRichText(parent, `$${kind === 'latex' ? markup : convertAsciiMathToLatex(markup)}$`, style);
 };
 
-const choiceList = (list) => {
+const choiceList = (list, several = false) => {
   const short = list.every((choice) => String(choice.text).length <= 34);
   const choices = el('div', { display: 'grid', gap: '7px 16px', marginTop: '9px', gridTemplateColumns: short && list.length > 1 ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)' });
   list.forEach((choice) => {
     const row = el('div', { display: 'flex', gap: '8px', alignItems: 'flex-start', fontSize: '14px' });
     row.appendChild(el('div', {
-      width: '22px', height: '22px', border: '1.5px solid #5f6368', borderRadius: '50%', display: 'flex', boxSizing: 'border-box',
+      width: '22px', height: '22px', border: '1.5px solid #5f6368', borderRadius: several ? '4px' : '50%', display: 'flex', boxSizing: 'border-box',
       alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: '800', flex: '0 0 auto',
     }, choice.label));
     const body = el('div', { flex: '1 1 auto', minWidth: '0' });
@@ -89,18 +93,91 @@ const choiceList = (list) => {
   return choices;
 };
 
+// The things a student sorts, chooses from or fills in (assignmentWorksheetCards.js), empty for a pencil.
+const cardsNode = (cards) => {
+  const pictures = cards.some((card) => card.graph);
+  const across = pictures || cards.some((card) => String(card.text?.text ?? '').length > 60) ? 2 : 3;
+  const grid = el('div', { marginTop: '11px', display: 'grid', gridTemplateColumns: `repeat(${across}, minmax(0, 1fr))`, gap: '8px', alignItems: 'stretch' });
+  grid.dataset.flowLead = '0';
+  cards.forEach((card) => {
+    const node = el('div', { ...LINED, borderRadius: '7px', padding: '7px 9px', minWidth: '0' });
+    appendPrinted(node, card.name, { size: 13, weight: 700 });
+    if (card.text) appendPrinted(node, card.text, { size: 13, weight: 400 });
+    (card.math || []).forEach((line) => appendPrinted(node, line, { size: 14, weight: 400 }));
+    if (card.table) node.appendChild(tableNode([[{ text: 'x' }, ...card.table.x.map((text) => ({ text }))], [{ text: 'y' }, ...card.table.y.map((text) => ({ text }))]]));
+    if (card.graph) node.appendChild(renderWorksheetVisual({ kind: 'graph', compact: true, graph: card.graph }));
+    grid.appendChild(node);
+  });
+  return grid;
+};
+
+const tableNode = (rows, { first = 'auto', head = false } = {}) => {
+  const table = el('table', { borderCollapse: 'collapse', marginTop: '8px', fontSize: '13px' });
+  rows.forEach((row, rowIndex) => {
+    const line = el('tr');
+    row.forEach((cell, index) => {
+      const node = el('td', { ...LINED, padding: '5px 10px', textAlign: index && !cell.wide ? 'center' : 'left', width: index ? 'auto' : first });
+      if (cell.mark) node.appendChild(el('div', { width: '15px', height: '15px', border: '1.5px solid #5f6368', borderRadius: '50%', margin: '2px auto', boxSizing: 'border-box' }));
+      else appendPrinted(node, cell, { size: 13, weight: head && !rowIndex ? 700 : 400 });
+      line.appendChild(node);
+    });
+    table.appendChild(line);
+  });
+  return table;
+};
+
+const gridNode = ({ header, columns, rows }) => {
+  const table = tableNode([[header, ...columns], ...rows.map((row) => [row, ...columns.map(() => ({ mark: true }))])], { first: '52%', head: true });
+  table.style.width = '100%';
+  return table;
+};
+
+const tilesNode = (tiles) => {
+  const row = el('div', { marginTop: '9px', display: 'flex', flexWrap: 'wrap', gap: '8px' });
+  tiles.forEach((tile) => {
+    const node = el('div', { border: '1.5px solid #5f6368', borderRadius: '6px', padding: '5px 13px' });
+    appendPrinted(node, tile, { size: 14, weight: 600 });
+    row.appendChild(node);
+  });
+  return row;
+};
+
+const sentenceNode = (segments) => {
+  const box = () => el('span', { display: 'inline-block', width: '74px', height: '28px', border: '1.5px solid #5f6368', borderRadius: '5px', boxSizing: 'border-box' });
+  const row = el('div', { marginTop: '12px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' });
+  segments.forEach((segment) => {
+    if (segment.kind === 'text') { appendRichText(row, segment.text.trim(), { size: 14, weight: 600 }); return; }
+    if (segment.kind === 'fraction') {
+      const fraction = el('span', { display: 'inline-flex', flexDirection: 'column', gap: '4px' });
+      fraction.append(box(), el('span', { borderTop: '2px solid #202124' }), box());
+      row.appendChild(fraction);
+      return;
+    }
+    if (segment.number) row.appendChild(el('span', { fontSize: '11px', fontWeight: '800', color: '#174ea6' }, `(${segment.number})`));
+    row.appendChild(box());
+  });
+  return row;
+};
+
+const FILLED_IN = [['cards', cardsNode], ['grid', gridNode], ['tiles', tilesNode], ['sentence', sentenceNode]];
+
 // One part: its letter (none where its author marked the parts), what it asks, and its choices or a line to write on.
 const partNode = (part) => {
-  const node = el('div', { marginTop: '11px', display: 'flex', gap: '8px', alignItems: 'baseline' });
+  const [kind, draw] = FILLED_IN.find(([name]) => part[name]) || [];
+  if (kind) return draw(part[kind]);
+  const node = el('div', { marginTop: '11px', display: 'flex', gap: '8px', alignItems: 'baseline', ...(part.indent ? { paddingLeft: '22px' } : {}) });
   if (part.mark) node.appendChild(el('div', { flex: '0 0 20px', fontSize: '14px', fontWeight: '800', lineHeight: '1.45', color: '#174ea6' }, part.mark));
   const body = el('div', { flex: '1 1 auto', minWidth: '0' });
   const ask = el('div', { display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '4px 10px' });
-  const label = el('div', { flex: '0 1 auto', minWidth: '0' });
-  appendPrinted(label, part.label, { size: 14, weight: 600 });
-  ask.appendChild(label);
-  if (!part.choices?.length) ask.appendChild(el('div', { flex: '1 1 200px', height: '26px', borderBottom: '1.5px solid #5f6368' }));
+  if (part.graph) body.appendChild(renderWorksheetVisual({ kind: 'graph', graph: part.graph }));
+  if (part.label) {
+    const label = el('div', { flex: '0 1 auto', minWidth: '0' });
+    appendPrinted(label, part.label, { size: 14, weight: 600 });
+    ask.appendChild(label);
+  }
+  if (!part.choices?.length && !part.told) ask.appendChild(el('div', { flex: '1 1 200px', height: '26px', borderBottom: '1.5px solid #5f6368' }));
   body.appendChild(ask);
-  if (part.choices?.length) body.appendChild(choiceList(part.choices));
+  if (part.choices?.length) body.appendChild(choiceList(part.choices, part.several));
   node.appendChild(body);
   return node;
 };
@@ -124,7 +201,7 @@ const graphWorkspace = () => {
 
 const linedWorkspace = (height = 118) => {
   const box = el('div', {
-    height: `${height}px`, marginTop: '12px', border: '1px solid #c7cdd4', borderRadius: '8px',
+    height: `${height}px`, marginTop: '12px', ...LINED, borderRadius: '8px',
     backgroundImage: 'repeating-linear-gradient(to bottom, transparent 0, transparent 27px, #e2e6ea 28px)',
     backgroundColor: '#fff',
   });
@@ -247,7 +324,8 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
   }
 
   if (parts.length) {
-    card.appendChild(linedWorkspace(72));
+    // A sort is done on its own lines.
+    if (!parts.some((part) => part.cards)) card.appendChild(linedWorkspace(72));
   } else if (question.outputMode !== PRINT_OUTPUT_MODES.ANSWER_KEY) {
     const type = String(question.type || '').toLowerCase();
     const visualKinds = new Set(visuals.map((visual) => visual?.kind).filter(Boolean));

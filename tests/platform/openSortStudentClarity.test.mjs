@@ -35,7 +35,11 @@ test('"Multiple valid sorts" only where the item accepts more than one', () => {
 });
 
 test('a circle and a sideways parabola are each one curve in one style', () => {
-  const layers = region(board, 'const previewLayers = (', '\n};', 'the preview layers');
+  // The board and the printed worksheet draw a card's graph from one file.
+  assert.match(board, /^import \{ previewLayers \} from '\.\/sortCardGraph\.js';$/m);
+  assert.match(board, /const layers = previewLayers\(item\.graphSpec, bounds\);/);
+  const cardGraph = executableSource(readFileSync(new URL('../../src/tools/openSortBoard/sortCardGraph.js', import.meta.url), 'utf8'));
+  const layers = region(cardGraph, 'const previewLayers = (', '\n};', 'the preview layers');
   const circle = region(layers, "if (type === 'circle') {", '\n  }', 'the circle');
   assert.match(circle, /return \{ functions: \[\], verticalLines: \[\], polylines: \[\{ points, \.\.\.SAME_CURVE \}\] \};/);
   assert.doesNotMatch(circle, /branch\(-1\)/);

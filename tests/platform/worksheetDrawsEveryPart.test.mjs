@@ -14,8 +14,8 @@ import { buildAssignmentWorksheetModel, PRINT_OUTPUT_MODES } from '../../src/pla
 import { everyQuestionIn } from './helpers/builtInWorksheetQuestions.mjs';
 import { openPrinter } from './helpers/printedPages.mjs';
 
-const inParts = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url)))
-  .filter(({ question, where }) => question.type === 'multiAnswer' && where.endsWith('viewer-one'));
+const everyQuestion = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url))).filter(({ where }) => where.endsWith('viewer-one'));
+const inParts = everyQuestion.filter(({ question }) => question.type === 'multiAnswer');
 let printer;
 before(async () => { printer = await openPrinter(); });
 after(async () => { await printer?.close(); });
@@ -60,4 +60,27 @@ test('the answer key draws the answers and no part to fill in', async () => {
   const { nodes, texts } = await printer.print(model);
   assert.ok(texts.includes('Answer'));
   assert.equal(nodes.filter(({ style }) => style?.borderBottom === '1.5px solid #5f6368').length, 0);
+});
+
+test('what a student sorts, matches, chooses from and fills in is drawn, every piece of it', async () => {
+  const kinds = { cards: 0, tiles: 0, grid: 0, sentence: 0, graphs: 0 };
+  const moved = everyQuestion.filter(({ question }) => ['openSortBoard', 'figureMatch', 'graphChoicePreview', 'responseFormats'].includes(question.type));
+  assert.ok(moved.length >= 91, `${moved.length} questions`);
+  const model = await modelOf(moved, PRINT_OUTPUT_MODES.STUDENT);
+  for (const question of model.sections[0].questions) {
+    const { texts, nodes } = await printer.print({ ...model, sections: [{ label: 'Practice', questions: [question] }] });
+    const page = plain(texts.join(''));
+    const { where } = moved[question.sourceIndex];
+    const drawn = (each) => { if (each && asWritten(each)) assert.ok(page.includes(plain(each.text)), `${where}: ${each.text}`); };
+    const plots = question.parts.flatMap((part) => [part.graph, ...(part.cards ?? []).map(({ graph }) => graph)]).filter(Boolean).length;
+    assert.ok(nodes.filter(({ localName }) => localName === 'svg').length >= plots, `${where}: ${plots} graphs`);
+    kinds.graphs += plots;
+    question.parts.forEach((part) => {
+      [part.label, ...(part.choices ?? []), ...(part.tiles ?? []), ...(part.cards ?? []).flatMap(({ name, text }) => [name, text])].forEach(drawn);
+      if (part.grid) [part.grid.header, ...part.grid.columns, ...part.grid.rows].forEach(drawn);
+      if (part.sentence) part.sentence.filter(({ kind }) => kind === 'text').forEach(({ text }) => drawn({ text }));
+      ['cards', 'tiles', 'grid', 'sentence'].forEach((kind) => { if (part[kind]) kinds[kind] += 1; });
+    });
+  }
+  Object.entries(kinds).forEach(([kind, count]) => assert.ok(count > 0, `${kind}: ${JSON.stringify(kinds)}`));
 });
