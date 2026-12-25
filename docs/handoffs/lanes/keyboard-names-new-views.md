@@ -1,0 +1,62 @@
+# Lane: keyboard only, and the names a screen reader reads, on the two new views
+
+Branch `claude/lane-keyboard-names-new-views`. Audit: audit three. Newest entry on top.
+
+## 25 December 2026, 16:22 UTC: four patches, cut on main `bbd2fce5a9fd5a16d15ecfcb3fb7b024e7cf42f9`, for the audit to read. NOT READY YET: the audit's word and the browser jobs are owed
+
+Apply in this order. 1, 2 and 3 also apply alone; 4 needs 1 under it. No server function is touched. #1005's and #1003's files are untouched.
+
+| File in `slice-patches/` | What it does | sha256 | Tree after it |
+| --- | --- | --- | --- |
+| `1-NEW-VIEWS-KEEP-KEYBOARD-PLACE.patch` | K1 to K4 below: a press that takes its own button away leaves the keyboard on what stands there now, never on another button; the student's skip link comes first | `9a22a740e54636a86c339a4aac1eb2909203a6bd39a73653d165b3da93932f64` | `9aace88051e9` |
+| `2-NEW-VIEWS-NAMES-SAY-WHO.patch` | K5 to K11: repeated buttons say which class, lesson, student or skill | `f1c3a3239776a4bef49fa9d41f8a15790dd67a5298d74feb2e6ba26c50057844` | `d0252f733445` |
+| `3-NEW-VIEWS-FIND-HEARD.patch` | K12: Find can be used by ear | `cc392a1d52b8f6af9aaebfbef4b729d50b13fa7d94971eb7545abc3d4dff7850` | `c87c6a7cb787` |
+| `4-NEW-TEACHER-VIEW-PAGE-TITLES.patch` | K13: the browser tab's title is the open tab's own name | `fc70c9baa0ea46b2615b7242dbe2706147ad5c473c7d39b63f29d06c220a69e4` | `7ef3b93eced5` |
+
+**Ran, on tree `a5eb5c7bae29`, which differs from `7ef3b93eced5` only in one added unit test:**
+
+- The platform tests that name a changed file, the new student view's and the switch ledger's: 906 of 906. The added test then: 14 of 14 in its file.
+- The switch ledger command from main over the whole set: exit 0, nothing unexplained. Lint 0. Colour audit 0.
+- The watcher broken in 11 ways: 10 were caught, 1 was not (landing on the next button). A test was added for it, and it is red without that line.
+- The new cases in `accessibilityFixes.mjs`, in the sealed rig, CI's fonts, run on the working copy before the ring's rule was narrowed to the two views: 11 of 11 pass. **On main alone: 10 of the 11 fail; the title case could not finish there in the time given, so its red is not shown yet.**
+
+**Not run yet:** `polish-screens`, `teacher-new-view`, the accessibility jobs, `private-controls`, the student frame's keyboard check inside `newStudentViewBarText.mjs` (new), first-load bytes, tests/tools. No screen reader was used: "heard" means what the page gives one.
+
+**A check extended, not loosened:** `newStudentViewBarText.mjs` (CI's `pass3-student-screens-2`) gains four keyboard steps. No expectation of main's was changed.
+
+## Questions for the owner
+
+| # | Patch | Question | My recommendation |
+| --- | --- | --- | --- |
+| KN1 | 1 (OWNER-GATED) | When a button disappears after it is pressed, may the keyboard's blue ring move to the row or heading now in its place, in the two new views? | Yes. Today the ring vanishes and a keyboard user starts again |
+| KN2 | 2 (OWNER-GATED) | May a screen reader hear "Reset PIN for" with the student's name, "Send now for" with the class, and so on, where it now hears the same words many times? Nothing on the screen changes; it reaches both teacher views | Yes |
+| KN3 | 3 (OWNER-GATED) | May Find tell a screen reader how many results there are and which one is chosen? Nothing on the screen changes; both teacher views | Yes |
+| KN4 | 4 (OWNER-GATED) | In the new teacher view, may the browser tab say "Contact" and "Outlook", as the screen does, in place of "Parent Contacts" and "Grade Transfer"? | Yes |
+
+## Polish notes
+
+Seen on the repository's test school with stand-in Firebase, sealed rig, 1366 by 768, main `bbd2fce5a`. Not opened on the preview's own build.
+
+| where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
+| --- | --- | --- | --- | --- | --- |
+| K1. New teacher view: "Live room" on Home, a class chosen on Attendance, Class page or Points & passes, "Failure notices" on Contact | By keyboard, the ring vanishes and nothing says where you are. **Patch 1** | no | teacher | the whole view | test school |
+| K2. Class, Attendance: any mark (row N88, F60) | The ring vanishes after every mark. [Before](keyboard-names-new-views/attendance-mark-before.jpg), [after](keyboard-names-new-views/attendance-mark-after.jpg). **Patch 1** | no | teacher | src/components/teacher/next/ClassAttendance.jsx | test school |
+| K3. Grading, To review: "Close review"; Class, Conduct: "Undo" | The ring vanishes with the row. [Before](keyboard-names-new-views/review-closed-before.jpg), [after](keyboard-names-new-views/review-closed-after.jpg). **Patch 1** | no | teacher | ToReview.jsx, DisciplineTracker.jsx | test school, open reviews on |
+| K4. New student view: the first Tab (row N30), and "Continue" (row N81) | Six places come before "Skip to main content"; an assignment whose question takes no typing opens with the keyboard nowhere. [Before](keyboard-names-new-views/student-first-tab-before.jpg), [after](keyboard-names-new-views/student-first-tab-after.jpg). **Patch 1** | no | student | src/app/student/next/StudentFrameChrome.js | test school |
+| K5. TEAMS, Sync (F48) | Four each of "Send now", "Save sections", "TEAMS section(s)", "Details and TEAMS sections", no class named. **Patch 2** | no | teacher | TeamsSyncClassCard.jsx | test school |
+| K6. Plan, Pacing | 49 each of "Open now", "Recommend", "Make priority", "Hide", no skill named. **Patch 2** | no | teacher | PacingControls.jsx | test school |
+| K7. Setup, Accounts (P56) | 28 "Reset PIN" and 4 "Create code", no student or class named. **Patch 2** | no | teacher | src/SignInAccess.jsx | test school |
+| K8. Home's lesson controls (F42); To review | "Close", "Open now", "Details", "+1 attempt" name no lesson; "Open work" and "Close review" name no student. **Patch 2** | no | teacher | ClassLessonControls.jsx, ToReview.jsx | test school |
+| K9. Class page, "View Grades"; an assignment's details, "Work" | The same name for every student. **Patch 2** | no | teacher | src/ClassesWorkspace.jsx, AssignmentHub.jsx | test school |
+| K10. Setup, Schedule, "Use A Day Today" | Which day is on is told by colour alone, and a change is silent. **Patch 2** | no | teacher | ClassScheduleSettings.jsx | test school |
+| K11. Live room, Attendance | "Present", "Late", "Absent" eight times, tied to no student. **Patch 2** | no | teacher | LiveAttendancePanel.jsx | test school |
+| K12. Find (Ctrl K) | A screen reader hears nothing: not the results, not the one the arrows are on, not "Nothing matches". **Patch 3** | no | teacher | TeacherQuickSearch.jsx | test school |
+| K13. The browser tab, any screen of the new teacher view | "Grade Transfer" for all six TEAMS tabs, "Discipline" for Conduct, "Access" for Accounts. **Patch 4** | yes | teacher, visitor | src/components/common/pageChrome.jsx | test school |
+| K14. Class, Conduct: a violation pressed (F59) | Recorded in silence. **Not mine:** the accessibility lane's DISCIPLINE-PRESS-SAID is audited and not on main | no | teacher | DisciplineTracker.jsx | test school |
+| K15. Students, 28 buttons named only "Open" | No student named. **Left:** #1003 holds the file | no | teacher | StudentsRoster.jsx | test school |
+| K16. A student's page, "Work" beside each assignment | No assignment named. **Left:** main's teacherSignalsJourneys.mjs asks for exactly "Work", and a check is not edited to pass | no | teacher | StudentAssignmentsList.jsx:83 | test school |
+| K17. Student, Grades, three buttons "See results" | The button does not say which assignment, though its card does. **Left:** #1005 holds the file | no | student | StudentGradeCenter.jsx | test school |
+
+**Holds on this main:** the places and all 27 tabs keep the keyboard and are announced (F23 is fixed); every dialog opened from Home and the student page held Tab, closed with Escape and gave the keyboard back; no control without a name was found on the 28 teacher screens or the six student places.
+
+**Not covered yet:** phone sizes; Shift+Tab; a secure Test, Live Challenge as a player and a My Math Path session by keyboard; an answer submitted; TEAMS with a class linked; Administration; Escape from Work View (one press left it open, not looked into).

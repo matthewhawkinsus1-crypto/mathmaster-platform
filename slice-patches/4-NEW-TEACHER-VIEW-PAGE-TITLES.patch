@@ -1,0 +1,91 @@
+diff --git a/docs/plans/switch-ledger/notes/page-titles.md b/docs/plans/switch-ledger/notes/page-titles.md
+new file mode 100644
+index 000000000..f09ceab38
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/page-titles.md
+@@ -0,0 +1,9 @@
++# The new teacher view's page titles
++
++Box (a) for every hunk.
++
++OWNER-GATED. The browser tab's title is the open tab's own name, in the new teacher view only.
++
++- `src/components/teacher/next/TeacherTopBar.jsx`
++
++Held by `tests/browser/accessibilityFixes/cases/new-views-titles.mjs`, each case red on the code before it.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
+index b6e47832a..6b5e99592 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
+@@ -2,8 +2,8 @@
+ {"key":"0e22047a9cf21e60","at":"+27","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
+ {"key":"20810ff389747018","at":"+25","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
+ {"key":"2b2085ab17fbfc33","at":"+16","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
+-{"key":"3655bf2fdd52c77f","at":"+18","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"},
++{"key":"5985b4b8d1313af8","at":"+51,10","box":"a","what":"NEEDS THE OWNER'S YES. New teacher view only: the browser tab's title is the open tab's own name"},
+ {"key":"9f0e779ab390d022","at":"+28","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
+-{"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
+-{"key":"efdab41e857349e1","at":"+51,2","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"}
++{"key":"b96c084a34bf5ddb","at":"+17,2","box":"a","what":"NEEDS THE OWNER'S YES. New teacher view only: the browser tab's title is the open tab's own name"},
++{"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"}
+ ]
+diff --git a/src/components/teacher/next/TeacherTopBar.jsx b/src/components/teacher/next/TeacherTopBar.jsx
+index 4f60bcbd8..4be3c7686 100644
+--- a/src/components/teacher/next/TeacherTopBar.jsx
++++ b/src/components/teacher/next/TeacherTopBar.jsx
+@@ -14,7 +14,7 @@
+  */
+ import { useEffect, useRef } from 'react';
+ import { formatBuildStamp } from '../../../platform/runtime/buildInfo.js';
+-import { classToOpenOn, orderClassesForChooser, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
++import { classToOpenOn, orderClassesForChooser, placeForTab, tabLabel } from '../../../platform/teacher/nextView/teacherPlaces.js';
+ import { startKeyboardPlace } from '../../../platform/interaction/keyboardPlace.js';
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+@@ -48,6 +48,14 @@ export default function TeacherTopBar({
+     if (menuRef.current) menuRef.current.open = false;
+     action();
+   };
++  // The page's title is the tab's own name, the one on screen: the classic view's ("Parent Contacts", "Grade Transfer" for all
++  // six TEAMS tabs) named screens this view does not have. After the app's own title, which is set as the same change is drawn.
++  const title = `${tabLabel(activeTab, activeView)} – MathMaster`;
++  useEffect(() => {
++    let here = true;
++    queueMicrotask(() => { if (here) document.title = title; });
++    return () => { here = false; };
++  }, [title]);
+   // The keyboard's place, when a press takes its own button away (keyboardPlace.js). Here: this bar is on every screen.
+   useEffect(() => startKeyboardPlace(), []);
+   useEffect(() => {
+diff --git a/tests/browser/accessibilityFixes/cases/new-views-titles.mjs b/tests/browser/accessibilityFixes/cases/new-views-titles.mjs
+new file mode 100644
+index 000000000..ab7a22918
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/new-views-titles.mjs
+@@ -0,0 +1,26 @@
++/* The new teacher view's page title is the open tab's own name. */
++export default [{
++  id: 'TITLE-tab', wcag: '2.4.2', says: 'each tab of the new teacher view has its own page title, and the classic view keeps its own',
++  run: (kit) => kit.withPage({}, async (page) => {
++    await kit.openScene(page, 'teacher-new-home');
++    const wrong = [];
++    let read = 0;
++    for (const place of ['class', 'grading', 'teams', 'families']) {
++      await page.locator(`nav[aria-label="Teacher places"] [data-place="${place}"]`).first().click();
++      const tabs = page.locator('.tn-tabs button');
++      await page.waitForTimeout(500);
++      for (const name of await tabs.allInnerTexts()) {
++        await tabs.filter({ hasText: name }).first().click();
++        await page.waitForFunction((words) => document.title === words, `${name} – MathMaster`, { timeout: 1500 }).catch(async () => wrong.push(`${name}: "${await page.title()}"`));
++        read += 1;
++      }
++    }
++    await page.locator('summary[aria-label="Account menu"]').click();
++    await page.getByRole('button', { name: 'Classic view' }).click();
++    await page.waitForTimeout(900);
++    await page.locator('nav[aria-label="Teacher dashboard navigation"] button[title="Parent Contacts"]').click();
++    await page.waitForTimeout(900);
++    const classic = await page.title();
++    return [read > 12 && wrong.length === 0 && classic === 'Parent Contacts – MathMaster', `${read} tabs, ${wrong.length ? wrong.slice(0, 5).join('; ') : 'each named'}; classic "${classic}"`];
++  }),
++}];

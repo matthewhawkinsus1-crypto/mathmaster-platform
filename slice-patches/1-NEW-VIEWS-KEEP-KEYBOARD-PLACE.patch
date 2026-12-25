@@ -1,0 +1,690 @@
+diff --git a/docs/plans/switch-ledger/notes/keyboard-place.md b/docs/plans/switch-ledger/notes/keyboard-place.md
+new file mode 100644
+index 000000000..9b03f28fb
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/keyboard-place.md
+@@ -0,0 +1,13 @@
++# The keyboard keeps its place in the two new views
++
++Box (a) for every hunk.
++
++Nothing graded, saved or sent changes. New views only: the watcher starts with the new teacher view's top bar and the new student view's frame, and the classic views never load it. The student's "Skip to main content" comes before the places (row N30).
++
++- `src/platform/interaction/keyboardPlace.js`
++- `src/components/teacher/next/teacherNext.css`
++- `src/components/student/next/studentNext.css`
++- `src/app/student/next/StudentFrameChrome.js`
++- `src/components/teacher/next/TeacherTopBar.jsx`
++
++Held by `tests/browser/accessibilityFixes/cases/new-views-place.mjs`, each case red on the code before it.
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+index a2480dbde..809ec8ea0 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"87c5bb91bcf330b1","at":"+49,2","box":"b","what":"The frame stops for any secure exam (the shell sends its id, not `true`). In the new view's later file: off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewSecureTest.mjs"}
++{"key":"08f45587693e72a8","at":"+95,3","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"},
++{"key":"4ad4b7043ecc3656","at":"+43","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"},
++{"key":"6d618e1bdbb4129c","at":"+125,2","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"},
++{"key":"87c5bb91bcf330b1","at":"+49,2","box":"b","what":"The frame stops for any secure exam (the shell sends its id, not `true`). In the new view's later file: off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewSecureTest.mjs"},
++{"key":"8b1b8bb34cc7c387","at":"+37","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
+new file mode 100644
+index 000000000..2a47af9d0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"83b0778f2d44ab6a","at":"+161,6","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
+index 139aaa21b..b6e47832a 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
+@@ -2,6 +2,8 @@
+ {"key":"0e22047a9cf21e60","at":"+27","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
+ {"key":"20810ff389747018","at":"+25","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
+ {"key":"2b2085ab17fbfc33","at":"+16","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
++{"key":"3655bf2fdd52c77f","at":"+18","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"},
+ {"key":"9f0e779ab390d022","at":"+28","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
+-{"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"}
++{"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
++{"key":"efdab41e857349e1","at":"+51,2","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+index 85965b3fd..725ddcae2 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+@@ -3,6 +3,7 @@
+ {"key":"1c256aa4ce3b8e2b","at":"+268","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+ {"key":"1fa6ecd8310daad5","at":"+109,7","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
+ {"key":"269254bee724a936","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
++{"key":"68b3d203641141bb","at":"+472,3","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"},
+ {"key":"70aa0f523ee26043","at":"+302,159","box":"a","what":"The new view only, and only where the system asks for less motion: Opening shows at once"},
+ {"key":"805c2d1a37aee137","at":"+15,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
+ {"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/keyboardPlace.js.json b/docs/plans/switch-ledger/src/platform/interaction/keyboardPlace.js.json
+new file mode 100644
+index 000000000..99afe4841
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/interaction/keyboardPlace.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f83f12467b155098","at":"+1,182 (added)","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"}
++]
+diff --git a/src/app/student/next/StudentFrameChrome.js b/src/app/student/next/StudentFrameChrome.js
+index bfc21b3c8..fe82d3a11 100644
+--- a/src/app/student/next/StudentFrameChrome.js
++++ b/src/app/student/next/StudentFrameChrome.js
+@@ -34,11 +34,13 @@
+  */
+ import { Fragment, createElement as h, useEffect } from 'react';
+ import { StudentFrameBreadcrumb, StudentFramePlaces, StudentUpPlace } from './StudentFrameParts.jsx';
++import { SkipToContent } from '../../../components/common/pageChrome.jsx';
+ import { LEVEL } from '../../../platform/student/navigationModel.js';
+ import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
+ import { studentFrameLevelFor } from '../../../platform/student/nextView/studentFrameLevel.js';
+ import { isStudentFramePlace, studentFrameCrumbs, studentFramePlaceFor, studentUpPlace } from '../../../platform/student/nextView/studentFramePlaces.js';
+ import { studentFrameSupport } from '../../../platform/student/nextView/studentFrameSupport.js';
++import { startKeyboardPlace } from '../../../platform/interaction/keyboardPlace.js';
+ import '../../../components/student/next/studentNext.css';
+ 
+ /** The bottom bar's real height on the page, written by the chrome while it draws the bar (studentNext.css reads it). */
+@@ -90,6 +92,9 @@ export default function StudentFrameChrome({ frame = null }) {
+ 
+   const view = studentFrameView(frame, layout);
+   const drawsBar = Boolean(view && view.phone);
++  // The keyboard's place, when a press takes its own button away (keyboardPlace.js). Not in a secure exam, which keeps its own.
++  const drawsFrame = Boolean(view);
++  useEffect(() => (drawsFrame ? startKeyboardPlace() : undefined), [drawsFrame]);
+   // The phone's bottom bar grows with the student's text size (it wraps onto a second row when its places do not
+   // fit), so the page's bottom padding follows the bar's real height, measured here, never a fixed number.
+   useEffect(() => {
+@@ -117,6 +122,8 @@ export default function StudentFrameChrome({ frame = null }) {
+   return h(
+     Fragment,
+     null,
++    // First on the page, before the places it is there to skip: today's own comes after them, and is not drawn beside this one (studentNext.css).
++    h('div', { className: 'sv-skip' }, h(SkipToContent)),
+     // A pass that must stay on screen on every page has its place here (the design check, section 4). Empty in 1b.
+     h('div', { className: 'sv-pinned', 'data-student-frame-pinned': '' }),
+     !view.phone && places('rail'),
+diff --git a/src/components/student/next/studentNext.css b/src/components/student/next/studentNext.css
+index 123f6836c..429cf3e30 100644
+--- a/src/components/student/next/studentNext.css
++++ b/src/components/student/next/studentNext.css
+@@ -158,3 +158,9 @@ html[data-student-layout='phone'] .sv-crumbs { display: none; }
+ 
+ /* The frame has no animation it needs: nothing here slides. */
+ @media (prefers-reduced-motion: reduce) { .sv-rail *, .sv-top *, .sv-bar * { transition: none !important; animation: none !important; } }
++
++/* The frame's own "Skip to main content" stands first on the page; today's, which comes after the places, is not drawn beside it. */
++.sv-skip ~ * .mm-skip-link { display: none; }
++
++/* Where the keyboard is put when a press took its own button away (platform/interaction/keyboardPlace.js). */
++html[data-student-view='new'] [data-keyboard-place]:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; border-radius: 6px; }
+diff --git a/src/components/teacher/next/TeacherTopBar.jsx b/src/components/teacher/next/TeacherTopBar.jsx
+index c723b5e1f..4f60bcbd8 100644
+--- a/src/components/teacher/next/TeacherTopBar.jsx
++++ b/src/components/teacher/next/TeacherTopBar.jsx
+@@ -15,6 +15,7 @@
+ import { useEffect, useRef } from 'react';
+ import { formatBuildStamp } from '../../../platform/runtime/buildInfo.js';
+ import { classToOpenOn, orderClassesForChooser, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
++import { startKeyboardPlace } from '../../../platform/interaction/keyboardPlace.js';
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+ 
+@@ -47,6 +48,8 @@ export default function TeacherTopBar({
+     if (menuRef.current) menuRef.current.open = false;
+     action();
+   };
++  // The keyboard's place, when a press takes its own button away (keyboardPlace.js). Here: this bar is on every screen.
++  useEffect(() => startKeyboardPlace(), []);
+   useEffect(() => {
+     const close = (event) => {
+       const menu = menuRef.current;
+diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
+index b3d84cba9..53d60dc57 100644
+--- a/src/components/teacher/next/teacherNext.css
++++ b/src/components/teacher/next/teacherNext.css
+@@ -469,3 +469,6 @@ html[data-teacher-view='new'] [data-screen='mastery'] [aria-label='Student maste
+ 
+ /* Work not due yet: the score so far, not a grade to act on. */
+ .tn-grid__cell[data-tone='open'] .tn-grid__score { color: var(--mm-text-muted); font-weight: 500; font-style: italic; }
++
++/* Where the keyboard is put when a press took its own button away (platform/interaction/keyboardPlace.js). */
++html[data-teacher-view='new'] [data-keyboard-place]:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; border-radius: 6px; }
+diff --git a/src/platform/interaction/keyboardPlace.js b/src/platform/interaction/keyboardPlace.js
+new file mode 100644
+index 000000000..2fb2bb1bd
+--- /dev/null
++++ b/src/platform/interaction/keyboardPlace.js
+@@ -0,0 +1,182 @@
++/*
++ * THE KEYBOARD KEEPS ITS PLACE IN THE TWO NEW VIEWS (WCAG 2.4.3, 2.4.7).
++ *
++ * A press often takes its own button away: a class chosen on the page, "Live
++ * room", a row that is decided, a button switched off while it saves. The
++ * browser then leaves the keyboard on the page itself: no ring, nothing read,
++ * and a person who works by keyboard has to look for the place again.
++ *
++ * One watcher for the whole view, started by its frame (the teacher's top bar, the student's chrome). When the control
++ * that had the keyboard is gone, and nothing else took the keyboard, it goes to:
++ *
++ *   the same control        when it was only switched off, once it is back on
++ *                           and no key is down (a held Enter must not press it again)
++ *   what stands in its place   the row, card or section now drawn there: its
++ *                           heading if it has one, else the thing itself
++ *   the screen's heading    when the whole screen changed
++ *
++ * It never lands on another control, so a second press of the same key does
++ * nothing: on a list of decisions, the next row's button is another student's.
++ * It never moves a keyboard that is already somewhere.
++ *
++ * Plain DOM, no React, so node tests can run it on a small stand-in document.
++ */
++
++const SCREEN = 'main, .mm-dashboard-content';
++const CONTROL = 'a[href], button, input, select, textarea, summary, math-field, [role="button"], [role="tab"], [role="option"], [role="menuitem"]';
++const HEADING = 'h1, h2, h3, h4';
++export const LOOK_EVERY_MS = 150;
++/** How long a screen that is still arriving is waited for before its main area is taken instead. */
++export const SCREEN_WAIT_MS = 8000;
++/** How long a control that was switched off is waited for (a save on a slow connection). */
++export const SWITCHED_OFF_WAIT_MS = 15000;
++
++const drawn = (element) => Boolean(element) && element.isConnected !== false
++  && (typeof element.checkVisibility === 'function' ? element.checkVisibility() : true);
++const switchedOff = (element) => element.disabled === true || element.matches?.(':disabled') === true;
++
++/** Where an element stands: each parent, nearest first, with its place among that parent's children. */
++export const trailOf = (element) => {
++  const trail = [];
++  for (let at = element; at?.parentElement; at = at.parentElement) {
++    trail.push({ parent: at.parentElement, index: [...at.parentElement.children].indexOf(at) });
++  }
++  return trail;
++};
++
++const ROW = 'li, tr, [role="listitem"], [role="row"]';
++const headingIn = (element) => [...(element?.querySelectorAll?.(HEADING) || [])].find(drawn) || null;
++
++// The heading a part of the page stands under: the last one before it, in the nearest thing around it that has one.
++const headingOver = (element) => {
++  for (let at = element.parentElement; at; at = at.parentElement) {
++    const before = [...at.querySelectorAll(HEADING)].filter((heading) => drawn(heading) && (heading.compareDocumentPosition(element) & 4)); // 4: the element follows it
++    if (before.length) return before.at(-1);
++    if (at.matches(SCREEN)) return null;
++  }
++  return null;
++};
++
++/**
++ * What to put the keyboard on, for a control that stood on this trail:
++ * { target, arriving }. `arriving`: the whole screen changed and has no
++ * heading yet, so it is worth looking again.
++ */
++export const landingFor = (trail) => {
++  const step = trail.find(({ parent }) => drawn(parent));
++  if (!step) return { target: null, arriving: false };
++  const { parent, index } = step;
++  // The screen's own frame went too (each student screen draws its own): the new one's main area.
++  const screen = parent.matches(SCREEN) ? parent : [...parent.querySelectorAll('main')].find(drawn) || null;
++  if (screen) {
++    const heading = headingIn(screen);
++    return { target: heading || screen, arriving: !heading };
++  }
++  // It stood in a main area that is gone, and the next one is still on its way.
++  if (parent.localName === 'body' || trail.some((at) => at.parent.localName === 'main' && !drawn(at.parent))) return { target: null, arriving: true };
++  const here = parent.children[Math.min(index, parent.children.length - 1)] || null;
++  const inPlace = here && drawn(here) && !here.matches(CONTROL) ? here : parent;
++  // In a list, the row: the one that moved up, or the one the control was in.
++  const row = inPlace.closest(ROW);
++  if (row) return { target: row, arriving: false };
++  const heading = headingIn(inPlace) || headingOver(inPlace) || headingIn(inPlace.closest(SCREEN));
++  // A screen with no heading yet is still arriving.
++  return { target: heading || inPlace, arriving: !heading };
++};
++
++const put = (element, { reveal }) => {
++  if (!element.hasAttribute('tabindex') && !element.matches(CONTROL)) {
++    element.setAttribute('tabindex', '-1');
++    // Its ring is the view's own, not the browser's black one (teacherNext.css, studentNext.css).
++    element.setAttribute('data-keyboard-place', '');
++    element.addEventListener('blur', () => { element.removeAttribute('tabindex'); element.removeAttribute('data-keyboard-place'); }, { once: true });
++  }
++  element.focus({ preventScroll: true });
++  if (!reveal) return;
++  const box = element.getBoundingClientRect?.();
++  const height = element.ownerDocument?.defaultView?.innerHeight || 0;
++  if (box && (box.top < 0 || box.top > height - 40)) element.scrollIntoView?.({ block: 'center' });
++};
++
++/** One watcher over a document. `look(now)` is one look; startKeyboardPlace runs it on a clock. */
++export const createKeyboardPlace = (doc) => {
++  let last = null;
++  let trail = [];
++  let lostAt = null;
++  let keyDown = false;
++  let byKeyboard = false;
++  let wasOff = false;
++  const nowhere = () => !doc.activeElement || doc.activeElement === doc.body || doc.activeElement === doc.documentElement;
++  const forget = () => { last = null; trail = []; lostAt = null; wasOff = false; };
++  const remember = () => {
++    if (nowhere()) return;
++    last = doc.activeElement;
++    trail = trailOf(last);
++    lostAt = null;
++    wasOff = false;
++  };
++  return {
++    remember,
++    onKey: (down) => { keyDown = down; if (down) { byKeyboard = true; remember(); } },
++    onPointer: () => { byKeyboard = false; },
++    // The browser says so when a control loses the keyboard because it was switched off: a quick save is over before the next look.
++    onLeave: (element) => { if (element === last && switchedOff(element)) wasOff = true; },
++    look: (now) => {
++      if (!last || !nowhere()) { lostAt = null; return null; }
++      const here = drawn(last);
++      // Still there and never switched off: the teacher pressed on the page itself, or the screen let go of it.
++      if (here && !switchedOff(last) && !wasOff) { forget(); return null; }
++      // One look is given to the screen: many put the keyboard somewhere themselves.
++      if (lostAt === null) { lostAt = now; return null; }
++      if (here) {
++        wasOff = true;
++        if (switchedOff(last)) { if (now - lostAt > SWITCHED_OFF_WAIT_MS) forget(); return null; }
++        if (keyDown) return null;
++        const back = last;
++        // A finger's press gets no answer box back: focusing one opens the phone's keypad over the page.
++        if (!byKeyboard && back.matches('input, textarea, math-field')) { forget(); return null; }
++        put(back, { reveal: false });
++        return back;
++      }
++      // Under an open dialog the page is not the place to go.
++      const modal = [...doc.querySelectorAll('[aria-modal="true"]')].filter(drawn).at(-1);
++      const { target, arriving } = landingFor(trail);
++      if (arriving && now - lostAt < SCREEN_WAIT_MS) return null;
++      if (!target || (modal && !modal.contains(target))) { forget(); return null; }
++      put(target, { reveal: byKeyboard });
++      return target;
++    },
++  };
++};
++
++// One watcher a page. A student screen that waits for its code takes the frame away with it for a moment, and the
++// watcher's clock too: the place it was keeping is still the one to restore when the frame is back.
++let kept = null;
++
++/** Starts the watcher; returns what stops it. */
++export const startKeyboardPlace = (win = window) => {
++  const doc = win.document;
++  const place = kept && kept.doc === doc && Date.now() - kept.stoppedAt < SCREEN_WAIT_MS ? kept.place : createKeyboardPlace(doc);
++  const onFocus = () => place.remember();
++  const onLeave = (event) => place.onLeave(event.target);
++  const onDown = () => place.onKey(true);
++  const onUp = () => place.onKey(false);
++  const onPointer = () => place.onPointer();
++  doc.addEventListener('focusin', onFocus, true);
++  doc.addEventListener('focusout', onLeave, true);
++  doc.addEventListener('keydown', onDown, true);
++  doc.addEventListener('keyup', onUp, true);
++  doc.addEventListener('pointerdown', onPointer, true);
++  win.addEventListener('blur', onUp);
++  const clock = win.setInterval(() => place.look(Date.now()), LOOK_EVERY_MS);
++  return () => {
++    kept = { doc, place, stoppedAt: Date.now() };
++    win.clearInterval(clock);
++    doc.removeEventListener('focusin', onFocus, true);
++    doc.removeEventListener('focusout', onLeave, true);
++    doc.removeEventListener('keydown', onDown, true);
++    doc.removeEventListener('keyup', onUp, true);
++    doc.removeEventListener('pointerdown', onPointer, true);
++    win.removeEventListener('blur', onUp);
++  };
++};
+diff --git a/tests/browser/accessibilityFixes/cases/new-views-place.mjs b/tests/browser/accessibilityFixes/cases/new-views-place.mjs
+new file mode 100644
+index 000000000..c343d3c42
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/new-views-place.mjs
+@@ -0,0 +1,68 @@
++/* The new teacher view: a press that takes its own button away leaves the keyboard on something. */
++const PLACES = 'nav[aria-label="Teacher places"]';
++const placeScreen = async (page, place, screen = null) => {
++  await page.locator(`${PLACES} [data-place="${place}"]`).first().click();
++  if (screen) await page.locator('.tn-tabs').getByRole('button', { name: screen, exact: true }).click();
++  await page.waitForTimeout(1500);
++};
++const newView = async (kit, page, query = '') => {
++  await kit.openScene(page, 'teacher-new-home');
++  if (!query) return;
++  await page.goto(kit.appUrl(query));
++  await page.locator(PLACES).first().waitFor({ timeout: 60_000 });
++  await page.waitForTimeout(1500);
++};
++const inMain = (page, name) => page.locator('main').getByRole('button', { name }).first();
++/** Enter on a button, then what has the keyboard once the screen has settled: { tag, words, onButton }. */
++const press = async (page, button) => {
++  await button.focus();
++  await page.keyboard.press('Enter');
++  await page.waitForFunction(() => document.activeElement && document.activeElement !== document.body, null, { timeout: 10_000, polling: 400 }).catch(() => {});
++  await page.waitForTimeout(900);
++  return page.evaluate(() => {
++    const at = document.activeElement;
++    if (!at || at === document.body) return { tag: 'nothing', words: '' };
++    const box = at.getBoundingClientRect();
++    return { tag: at.localName, words: (at.getAttribute('aria-label') || at.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 60), inView: box.bottom > 0 && box.top < innerHeight, ring: getComputedStyle(at).outlineStyle };
++  });
++};
++const said = (at) => `${at.tag} "${at.words}"`;
++
++export default [
++  {
++    id: 'KEEP-screen', wcag: '2.4.3', says: 'a button on the page that opens another screen leaves the keyboard on its heading, in view, with a ring',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await newView(kit, page);
++      const read = [['Live room', await press(page, inMain(page, /Live room/))]];
++      await placeScreen(page, 'class', 'Attendance');
++      read.push(['a class for Attendance', await press(page, inMain(page, /Algebra II — Period 3/))]);
++      await placeScreen(page, 'families', 'Contact');
++      read.push(['Failure notices', await press(page, inMain(page, /^Failure notices/))]);
++      return [read.every(([, at]) => /^h[1-4]$/.test(at.tag) && at.inView && at.ring === 'solid'), read.map(([name, at]) => `${name}: ${said(at)}`).join('; ')];
++    }),
++  },
++  {
++    id: 'KEEP-mark', wcag: '2.4.3', says: 'an attendance mark keeps the keyboard on the mark pressed',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await newView(kit, page);
++      await placeScreen(page, 'class', 'Attendance');
++      await press(page, inMain(page, /Algebra II — Period 3/));
++      const marks = page.locator('.tn-att__row').nth(1);
++      const read = [];
++      for (const name of ['Late', 'Absent']) read.push([name, await press(page, marks.getByRole('button', { name, exact: true }))]);
++      return [read.every(([name, at]) => at.tag === 'button' && at.words === name), read.map(([name, at]) => `${name}: ${said(at)}`).join('; ')];
++    }),
++  },
++  {
++    id: 'KEEP-row', wcag: '2.4.3', says: 'a review closed leaves the keyboard on the next student\'s row, and on no button',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await newView(kit, page, '&toReview=1');
++      await placeScreen(page, 'grading', 'To review');
++      const rows = page.locator('main li', { has: page.getByRole('button', { name: /^Close review/ }) });
++      const [before, next] = [await rows.count(), (await rows.nth(1).innerText()).replace(/\s+/g, ' ').slice(0, 40)];
++      const at = await press(page, rows.first().getByRole('button', { name: /^Close review/ }));
++      const after = await rows.count();
++      return [after === before - 1 && at.tag === 'li' && at.words.startsWith(next), `${before} rows, then ${after}; the keyboard is on ${said(at)}`];
++    }),
++  },
++];
+diff --git a/tests/browser/newStudentViewBarText.mjs b/tests/browser/newStudentViewBarText.mjs
+index 2e7a9acc8..ecc8cc628 100644
+--- a/tests/browser/newStudentViewBarText.mjs
++++ b/tests/browser/newStudentViewBarText.mjs
+@@ -15,6 +15,9 @@
+  * Also for a student with the large-text accommodation (the frame's own 120%
+  * labels), at 150 and 200 percent. --shots=<dir> keeps a picture of each.
+  *
++ * Then the frame by keyboard on a laptop: "Skip to main content" comes before the places, and an assignment opened
++ * leaves the keyboard on it.
++ *
+  *   node tests/browser/newStudentViewBarText.mjs [--shots=<dir>]
+  *
+  * It starts its own harness (tests/browser/teacherWorkflow/newStudentView.vite.config.mjs, the switch forced on
+@@ -141,10 +144,37 @@ for (const [who, studentId, scales] of STUDENTS) for (const [width, height] of P
+   await context.close();
+ }
+ 
++// The frame by keyboard, on a laptop (src/platform/interaction/keyboardPlace.js).
++{
++  const context = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' });
++  await context.route('**/*', (route) => (/^((https?|wss?):\/\/(localhost|127\.0\.0\.1)[:/]|data:|blob:)/.test(route.request().url()) ? route.continue() : route.abort()));
++  const page = await context.newPage();
++  const check = (name, ok, detail = '') => {
++    console.log(`${ok ? '✓' : '✗'} keyboard: ${name}${ok ? '' : ` — ${detail}`}`);
++    if (!ok) failures.push(`keyboard: ${name}: ${detail}`);
++  };
++  const focused = () => page.evaluate(() => { const at = document.activeElement; return `${at.localName} "${(at.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 50)}"`; });
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910002&studentView=new`, { waitUntil: 'load', timeout: 180000 });
++  await page.waitForSelector('[data-student-frame-places="rail"] .sv-place', { timeout: 90000 });
++  const onward = page.locator('main').getByRole('button', { name: /^Continue/ }).first();
++  await onward.waitFor({ timeout: 30000 });
++  await page.keyboard.press('Tab');
++  check('the first stop is the way past the places', /^a "Skip to main content"$/.test(await focused()), await focused());
++  check('and there is one of it', await page.locator('.mm-skip-link').filter({ visible: true }).count() === 1);
++  await page.keyboard.press('Enter');
++  await page.keyboard.press('Tab');
++  check('it goes past the places', await page.evaluate(() => Boolean(document.activeElement.closest('main')) && !document.activeElement.closest('nav')), await focused());
++  await onward.focus();
++  await page.keyboard.press('Enter');
++  await page.waitForFunction(() => /Elimination/.test(document.title) && document.activeElement?.closest('main'), null, { timeout: 12000 }).catch(() => {});
++  check('an assignment opened leaves the keyboard on it', await page.evaluate(() => /Elimination/.test(document.title) && Boolean(document.activeElement?.closest('main'))), await focused());
++  await context.close();
++}
++
+ await browser.close();
+ if (failures.length) {
+   console.error(`\n${failures.length} failure(s):\n${failures.map((f) => `  ${f}`).join('\n')}`);
+   process.exit(1);
+ }
+-console.log('\nThe bottom bar holds at every text size measured.');
++console.log('\nThe bottom bar holds at every text size measured, and the frame by keyboard.');
+ process.exit(0);
+diff --git a/tests/platform/newViewsKeepKeyboardPlace.test.mjs b/tests/platform/newViewsKeepKeyboardPlace.test.mjs
+new file mode 100644
+index 000000000..2cbab9a51
+--- /dev/null
++++ b/tests/platform/newViewsKeepKeyboardPlace.test.mjs
+@@ -0,0 +1,210 @@
++// The keyboard keeps its place in the two new views (src/platform/interaction/keyboardPlace.js), on a small stand-in
++// document. The same in a real browser: tests/browser/accessibilityFixes/cases/new-views.mjs, newStudentViewBarText.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { SCREEN_WAIT_MS, SWITCHED_OFF_WAIT_MS, createKeyboardPlace } from '../../src/platform/interaction/keyboardPlace.js';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const one = (selector) => {
++  const [, tag, rest] = /^([a-z][\w-]*)?(.*)$/.exec(selector.trim());
++  return (node) => (!tag || node.localName === tag) && (rest.match(/\.[\w-]+|\[[^\]]+\]|:disabled/g) || []).every((part) => {
++    if (part === ':disabled') return node.disabled === true;
++    if (part.startsWith('.')) return (node.attrs.class || '').split(' ').includes(part.slice(1));
++    const [name, value] = part.slice(1, -1).split('=');
++    return name in node.attrs && (value === undefined || node.attrs[name] === value.replace(/"/g, ''));
++  });
++};
++class Node {
++  constructor(doc, localName, attrs, children) {
++    Object.assign(this, { ownerDocument: doc, localName, attrs: { ...attrs }, children: [], parentElement: null, disabled: false, blurs: [] });
++    this.append(...children);
++  }
++  append(...nodes) { nodes.forEach((node) => { node.parentElement = this; this.children.push(node); }); }
++  remove() {
++    const at = this.parentElement;
++    at.children.splice(at.children.indexOf(this), 1);
++    this.parentElement = null;
++    if (!this.ownerDocument.activeElement.isConnected) this.ownerDocument.activeElement = this.ownerDocument.body;
++  }
++  get isConnected() { return this === this.ownerDocument.body || Boolean(this.parentElement?.isConnected); }
++  matches(selectors) { return selectors.split(',').some((selector) => one(selector)(this)); }
++  closest(selectors) { return this.matches(selectors) ? this : this.parentElement?.closest(selectors) || null; }
++  contains(node) { return node === this || Boolean(node?.parentElement && this.contains(node.parentElement)); }
++  querySelectorAll(selectors) { return this.children.flatMap((child) => [...(child.matches(selectors) ? [child] : []), ...child.querySelectorAll(selectors)]); }
++  compareDocumentPosition(node) { const all = this.ownerDocument.body.querySelectorAll('div, h1, h2, h3, ul, li, button, p, section, main, input'); return all.indexOf(node) > all.indexOf(this) ? 4 : 2; }
++  hasAttribute(name) { return name in this.attrs; }
++  setAttribute(name, value) { this.attrs[name] = value; }
++  removeAttribute(name) { delete this.attrs[name]; }
++  addEventListener(name, run) { if (name === 'blur') this.blurs.push(run); }
++  focus() { const was = this.ownerDocument.activeElement; this.ownerDocument.activeElement = this; was.blurs?.splice(0).forEach((run) => run()); }
++}
++const page = (build) => {
++  const doc = {};
++  const make = (localName, attrs = {}, ...children) => new Node(doc, localName, attrs, children);
++  doc.body = make('body');
++  doc.activeElement = doc.body;
++  doc.querySelectorAll = (selectors) => doc.body.querySelectorAll(selectors);
++  doc.body.append(build(make));
++  const at = (id) => doc.querySelectorAll('button, li, h2, h3, main, input, div, section').find((node) => node.attrs.id === id);
++  return { doc, at, make, place: createKeyboardPlace(doc) };
++};
++const press = ({ place }, node) => { node.focus(); place.remember(); place.onKey(true); place.onKey(false); };
++const switchOff = ({ doc, place }, node) => { node.disabled = true; doc.activeElement = doc.body; place.onLeave(node); };
++
++const list = () => page((make) => make('main', { id: 'main' },
++  make('h2', { id: 'title' }),
++  make('ul', {}, ...['a', 'b', 'c'].map((id) => make('li', { id }, make('button', { id: `${id}-decide` }))))));
++
++test('a decided row leaves the keyboard on the row that moved up, never on its button', () => {
++  const view = list();
++  press(view, view.at('b-decide'));
++  view.at('b').remove();
++  assert.equal(view.place.look(0), null, 'one look is given to the screen itself');
++  view.place.look(150);
++  assert.equal(view.doc.activeElement.attrs.id, 'c');
++  assert.equal(view.doc.activeElement.attrs.tabindex, '-1');
++  view.at('a-decide').focus();
++  assert.ok(!('tabindex' in view.at('c').attrs), 'and the row is not left focusable');
++});
++
++test('the last row decided: the row before it', () => {
++  const view = list();
++  press(view, view.at('c-decide'));
++  view.at('c').remove();
++  view.place.look(0); view.place.look(150);
++  assert.equal(view.doc.activeElement.attrs.id, 'b');
++});
++
++test('a button gone from inside a row: the row, not a heading far above', () => {
++  const view = list();
++  press(view, view.at('b-decide'));
++  view.at('b-decide').remove();
++  view.place.look(0); view.place.look(150);
++  assert.equal(view.doc.activeElement.attrs.id, 'b');
++});
++
++test('two buttons side by side and the first goes: never the second, which another press would work', () => {
++  const view = page((make) => make('main', { id: 'main' }, make('h2', { id: 'title' }), make('div', { id: 'pair' }, make('button', { id: 'first' }), make('button', { id: 'second' }))));
++  press(view, view.at('first'));
++  view.at('first').remove();
++  view.place.look(0); view.place.look(150);
++  assert.equal(view.doc.activeElement.attrs.id, 'title');
++  const bare = page((make) => make('div', { id: 'pair' }, make('button', { id: 'first' }), make('button', { id: 'second' })));
++  press(bare, bare.at('first'));
++  bare.at('first').remove();
++  bare.place.look(0); bare.place.look(SCREEN_WAIT_MS + 1);
++  assert.equal(bare.doc.activeElement.attrs.id, 'pair', 'with no heading: what they stand in');
++});
++
++test('a screen that put the keyboard somewhere itself is left alone', () => {
++  const view = list();
++  press(view, view.at('b-decide'));
++  view.at('b').remove();
++  view.place.look(0);
++  view.at('a-decide').focus();
++  assert.equal(view.place.look(150), null);
++  assert.equal(view.doc.activeElement.attrs.id, 'a-decide');
++});
++
++test('another screen: its heading, once it has one', () => {
++  const view = page((make) => make('div', {}, make('main', { id: 'main' }, make('section', { id: 'old' }, make('button', { id: 'go' })))));
++  press(view, view.at('go'));
++  view.at('old').remove();
++  view.place.look(0);
++  view.place.look(300);
++  assert.equal(view.doc.activeElement, view.doc.body, 'still arriving: waited for');
++  view.at('main').append(view.make('section', {}, view.make('h2', { id: 'new-title' })));
++  view.place.look(450);
++  assert.equal(view.doc.activeElement.attrs.id, 'new-title');
++});
++
++test('a screen that never has a heading: its main area, after the wait', () => {
++  const view = page((make) => make('div', {}, make('main', { id: 'main' }, make('section', { id: 'old' }, make('button', { id: 'go' })))));
++  press(view, view.at('go'));
++  view.at('old').remove();
++  view.place.look(0); view.place.look(SCREEN_WAIT_MS + 1);
++  assert.equal(view.doc.activeElement.attrs.id, 'main');
++});
++
++test('a main area that went with its screen: the next one is waited for, not its loading page', () => {
++  const view = page((make) => make('div', { id: 'root' }, make('main', { id: 'main' }, make('button', { id: 'go' }))));
++  press(view, view.at('go'));
++  view.at('main').remove();
++  view.at('root').append(view.make('div', { id: 'loading' }, view.make('h2', { id: 'wait' })));
++  view.place.look(0); view.place.look(300);
++  assert.equal(view.doc.activeElement, view.doc.body);
++  view.at('loading').remove();
++  view.at('root').append(view.make('main', {}, view.make('h2', { id: 'lesson' })));
++  view.place.look(450);
++  assert.equal(view.doc.activeElement.attrs.id, 'lesson');
++});
++
++test('a control switched off while it saves gets the keyboard back, however quick the save', () => {
++  for (const looksWhileOff of [0, 3]) {
++    const view = list();
++    press(view, view.at('b-decide'));
++    switchOff(view, view.at('b-decide'));
++    for (let look = 0; look < looksWhileOff; look += 1) assert.equal(view.place.look(look * 150), null);
++    view.at('b-decide').disabled = false;
++    view.place.look(600); view.place.look(750);
++    assert.equal(view.doc.activeElement.attrs.id, 'b-decide', `${looksWhileOff} looks while off`);
++  }
++});
++
++test('not while a key is still down: a held Enter must not press it again', () => {
++  const view = list();
++  press(view, view.at('b-decide'));
++  view.place.onKey(true);
++  switchOff(view, view.at('b-decide'));
++  view.place.look(0);
++  view.at('b-decide').disabled = false;
++  view.place.look(150); view.place.look(300);
++  assert.equal(view.doc.activeElement, view.doc.body);
++  view.place.onKey(false);
++  view.place.look(450);
++  assert.equal(view.doc.activeElement.attrs.id, 'b-decide');
++});
++
++test('a press on the page itself, or a control off for good, takes the keyboard nowhere', () => {
++  const view = list();
++  press(view, view.at('b-decide'));
++  view.doc.activeElement = view.doc.body;
++  view.place.look(0); view.place.look(150);
++  assert.equal(view.doc.activeElement, view.doc.body);
++  press(view, view.at('b-decide'));
++  switchOff(view, view.at('b-decide'));
++  view.place.look(0); view.place.look(SWITCHED_OFF_WAIT_MS + 1);
++  view.at('b-decide').disabled = false;
++  view.place.look(SWITCHED_OFF_WAIT_MS + 150);
++  assert.equal(view.doc.activeElement, view.doc.body);
++});
++
++test('a finger gets no answer box back: it would open the phone\'s keypad', () => {
++  const view = page((make) => make('main', { id: 'main' }, make('h2', {}), make('input', { id: 'box' })));
++  view.at('box').focus();
++  view.place.remember();
++  view.place.onPointer();
++  switchOff(view, view.at('box'));
++  view.place.look(0);
++  view.at('box').disabled = false;
++  view.place.look(150); view.place.look(300);
++  assert.equal(view.doc.activeElement, view.doc.body);
++});
++
++test('under an open dialog the page behind it is not the place to go', () => {
++  const view = list();
++  press(view, view.at('b-decide'));
++  view.at('b').remove();
++  view.doc.body.append(view.make('div', { 'aria-modal': 'true' }));
++  view.place.look(0); view.place.look(150);
++  assert.equal(view.doc.activeElement, view.doc.body);
++});
++
++test('both frames start it, and the student\'s not in a secure exam', () => {
++  const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
++  assert.match(read('src/components/teacher/next/TeacherTopBar.jsx'), /useEffect\(\(\) => startKeyboardPlace\(\), \[\]\);/);
++  const chrome = read('src/app/student/next/StudentFrameChrome.js');
++  assert.match(chrome, /const drawsFrame = Boolean\(view\);/);
++  assert.match(chrome, /useEffect\(\(\) => \(drawsFrame \? startKeyboardPlace\(\) : undefined\), \[drawsFrame\]\);/);
++});

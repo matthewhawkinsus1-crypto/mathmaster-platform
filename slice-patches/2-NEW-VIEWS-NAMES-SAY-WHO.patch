@@ -1,0 +1,472 @@
+diff --git a/docs/plans/switch-ledger/notes/names-say-who.md b/docs/plans/switch-ledger/notes/names-say-who.md
+new file mode 100644
+index 000000000..587c72a0a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/names-say-who.md
+@@ -0,0 +1,19 @@
++# Repeated buttons say which class, lesson, student or skill
++
++Box (a) for every hunk.
++
++Names a screen reader and voice control are given; no word on the screen changes. Shared screens, so both teacher views. Schedule's two day buttons also say which is on, and the live room's marks stand in a group named for the student.
++
++- `src/components/teacher/TeamsSyncClassCard.jsx`
++- `src/components/teacher/PacingControls.jsx`
++- `src/SignInAccess.jsx`
++- `src/ClassesWorkspace.jsx`
++- `src/components/teacher/ClassLessonControls.jsx`
++- `src/components/teacher/next/ToReview.jsx`
++- `src/components/teacher/AssignmentHub.jsx`
++- `src/components/teacher/LiveAttendancePanel.jsx`
++- `src/components/teacher/ClassScheduleSettings.jsx`
++- `src/components/student/next/StudentNextAssignments.jsx`
++- `src/components/student/next/StudentNextAssignment.jsx`
++
++Held by `tests/browser/accessibilityFixes/cases/new-views-names.mjs`, each case red on the code before it.
+diff --git a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+index f9da5394b..58ee53d73 100644
+--- a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
+@@ -4,6 +4,7 @@
+ {"key":"4da8762ca37dce33","at":"+159","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
+ {"key":"63a2da1f9ed8550f","at":"+55","box":"a","what":"PROPOSED, needs the owner's yes (N10), Classic too: a school with no classes is told so, and shown only the periods that have students in them, not eight empty ones"},
+ {"key":"7462299851cb974a","at":"+120","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"},
++{"key":"7da8743fbf25c744","at":"+289","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button says which class, lesson, student or skill it is for"},
+ {"key":"a2fd941146af07dc","at":"+161","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
+ {"key":"b538de128ff802b5","at":"+67","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+index 3d916d18d..68b5379cc 100644
+--- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -1,7 +1,9 @@
+ [
+ {"key":"0102822b025b2028","at":"+291","box":"a","what":"Administration says what it is for (polish walk row 424); waits for the owner's yes; notes/administration-says-what-it-is-for.md"},
++{"key":"0879ec7e20ede760","at":"+546","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button says which class, lesson, student or skill it is for"},
+ {"key":"164e5be934793a54","at":"+354,4","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+ {"key":"192a340aa3f90145","at":"+20","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."},
++{"key":"243405a8a3b412ba","at":"+528","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button says which class, lesson, student or skill it is for"},
+ {"key":"2779dfa281c83089","at":"+322","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"3bb8820e583ebe4d","at":"+296","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
+ {"key":"42573bf5e308dd05","at":"+317","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+@@ -12,6 +14,7 @@
+ {"key":"6f828e4a7a90df9c","at":"+419,2","box":"a","what":"An empty roster is not called a failed search, for the owner's yes (notes/no-search-no-match.md)"},
+ {"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"86810f083a417b6b","at":"+287","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
++{"key":"a62638ed31eb54cd","at":"+381","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button says which class, lesson, student or skill it is for"},
+ {"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
+ {"key":"af7996c1445ee2fb","at":"+454,2","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+ {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
+index 7ed66f974..069822652 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignment.jsx.json
+@@ -2,6 +2,7 @@
+ {"key":"4e0c636bfe0bddad","at":"+1,322 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"75caebde4087e106","at":"+222,3","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"9590aa76e32ac44f","at":"+10,2","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
++{"key":"9aa5917698f1664a","at":"+297","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button says which class, lesson, student or skill it is for"},
+ {"key":"a6ecb4fb6ed4b2ae","at":"+93","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"bbb3b4f04a6ae8f7","at":"+227","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"f79463f41de53f2c","at":"+197","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json
+index a7bc64074..5f3fe32d8 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextAssignments.jsx.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"12fba47f27dd0995","at":"+131","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button says which class, lesson, student or skill it is for"},
+ {"key":"370f4518ec1c7278","at":"+1,164 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
+index ceb02d826..b15b0c12f 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"1f6b5e65b954cc5a","at":"+408,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
++{"key":"246c3da67105eda5","at":"+85","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button says which class, lesson, student or skill it is for"},
+ {"key":"2b2500eaf224ab9e","at":"+543","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"30c3fb7c7a94f349","at":"+8","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"324b53b0064b4fb5","at":"+261","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassLessonControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassLessonControls.jsx.json
+new file mode 100644
+index 000000000..ee1170db1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassLessonControls.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"1a30cb965ca0e35c","at":"+37,3","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button says which class, lesson, student or skill it is for"},
++{"key":"425f46dd391b6a66","at":"+136","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button says which class, lesson, student or skill it is for"},
++{"key":"7ffbc7bf9f805a1c","at":"+89","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button says which class, lesson, student or skill it is for"},
++{"key":"f86112fb1a28c2ab","at":"+97","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button says which class, lesson, student or skill it is for"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
+index d5737c939..8df7a73ba 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"547c8d62fd36dc44","at":"+188","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button says which class, lesson, student or skill it is for"},
++{"key":"631dc270a74fc56a","at":"+173","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button says which class, lesson, student or skill it is for"},
+ {"key":"6f7729eee401e564","at":"+87,8","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"a34ba8d9a0656373","at":"+10","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"ae68364b1e11e859","at":"+250,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
+index 71c282616..5dea0e144 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LiveAttendancePanel.jsx.json
+@@ -6,5 +6,6 @@
+ {"key":"a9fab86e607aff9f","at":"+7","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"},
+ {"key":"c3b0a0c23042e9a2","at":"+18,3","box":"a","what":"Marking attendance keeps your place; holding Enter is one press (notes/attendance-keeps-place.md)"},
+ {"key":"dac792ce67b6f94b","at":"+58,4","box":"a","what":"Marking attendance keeps your place; holding Enter is one press (notes/attendance-keeps-place.md)"},
++{"key":"e99cd4830c12412f","at":"+49","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button says which class, lesson, student or skill it is for"},
+ {"key":"f7c55a7ca62a813c","at":"+20","box":"a","what":"Both attendance lists use the order Students uses, for the owner's yes (notes/attendance-by-last-name.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
+index ab91eeecc..cb4a91dad 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
+@@ -5,6 +5,7 @@
+ {"key":"3fc3c9efdbbfc5e7","at":"+260","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
+ {"key":"4739329368e80f56","at":"+385","box":"a","what":"The preview says in words how each step was chosen, and when no calendar is in use; two patches change this line (notes/pacing-plain-words.md, notes/pacing-preview-in-words.md)"},
+ {"key":"5b855a1c931ee905","at":"+1,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"929034e114b11ab6","at":"+339","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button says which class, lesson, student or skill it is for"},
+ {"key":"9744f9dd1e83120c","at":"+217,3","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
+ {"key":"9a82a66f10df68f9","at":"+271","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
+ {"key":"9ed9eb8fe04b6c19","at":"+253","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
+index bf14cfafd..465b62e96 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
+@@ -1,6 +1,10 @@
+ [
++{"key":"37b6f39337ee3677","at":"+373","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button says which class, lesson, student or skill it is for"},
++{"key":"5fa777d965259ed3","at":"+354","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button says which class, lesson, student or skill it is for"},
+ {"key":"89ad10f8051425d6","at":"+181,21","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"},
++{"key":"a0d59284f01a5935","at":"+349","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button says which class, lesson, student or skill it is for"},
+ {"key":"a30d719188116c44","at":"+27","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"},
+ {"key":"da18803be0076bd1","at":"+443","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Routes & make-ups is one short line a lesson"},
++{"key":"e6827444c80a9c13","at":"+331","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button says which class, lesson, student or skill it is for"},
+ {"key":"ffb3ad92d98f104c","at":"+174","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
+index b0e512660..efcb4dff6 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/ToReview.jsx.json
+@@ -3,6 +3,7 @@
+ {"key":"05fb36d4a8108165","at":"+38,3","box":"c","what":"Today's district reads the same words; one without the sync is not told about TEAMS"},
+ {"key":"0c40c5a2fffec060","at":"+46","box":"a","what":"The owner's yes to the words and the rule (Q376, Q377); the merge needs its own. New view only: a section \"Not finishing enough work\", drawn only when it has someone to name"},
+ {"key":"19adcd0e9d2cccf2","at":"+116,3","box":"a","what":"The owner's yes to the words and the rule (Q376, Q377); the merge needs its own. New view only: a section \"Not finishing enough work\", drawn only when it has someone to name"},
++{"key":"1c177ece5de016c1","at":"+155,2","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button says which class, lesson, student or skill it is for"},
+ {"key":"2d83ea72ff503ced","at":"+17,4","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"2f417d01fdade07b","at":"+123","box":"c","what":"Today's district reads the same words; one without the sync is not told about TEAMS"},
+ {"key":"39c7d6bffb7c1ff9","at":"+58","box":"a","what":"The owner's yes to the words and the rule (Q376, Q377); the merge needs its own. New view only: a section \"Not finishing enough work\", drawn only when it has someone to name"},
+@@ -20,6 +21,7 @@
+ {"key":"97299f6cd477f2ec","at":"+210","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"99ed94a81fbe76fa","at":"+246","box":"a","what":"PROPOSED, needs the owner's yes: in Grading, To review, after recent sessions could not be read, Productivity Review says 'Not checked: recent sessions could not be read.' instead of saying no session meets the threshold"},
+ {"key":"a8697378b63a41d8","at":"+41,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
++{"key":"a9c5c434a2aea581","at":"+178","box":"a","what":"NEEDS THE OWNER'S YES. Only the name a screen reader is given: a repeated button says which class, lesson, student or skill it is for"},
+ {"key":"aa49c3e492aeb027","at":"+222,23","box":"a","what":"The owner's yes to the words and the rule (Q376, Q377); the merge needs its own. New view only: a section \"Not finishing enough work\", drawn only when it has someone to name"},
+ {"key":"acd90ea18b3bdfb6","at":"+217","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Grading, To review: the productivity review reads the class's sessions when its fold is opened (it always said none), and completed actions are listed in a fold"},
+ {"key":"c33ab24b1bda0fdc","at":"+48","box":"a","what":"The owner's yes to the words and the rule (Q376, Q377); the merge needs its own. New view only: a section \"Not finishing enough work\", drawn only when it has someone to name"},
+diff --git a/src/ClassesWorkspace.jsx b/src/ClassesWorkspace.jsx
+index 28b0c0967..d80004e0a 100644
+--- a/src/ClassesWorkspace.jsx
++++ b/src/ClassesWorkspace.jsx
+@@ -286,7 +286,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
+                   </div>
+                   {active && <div style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{presence.assignmentTitle || 'Assignment'} · {String(presence.activityRole || 'activity').toUpperCase()} · Q{Number(presence.sectionQuestionIndex ?? presence.questionIndex ?? 0) + 1}</div>}
+                 </div>
+-                <button type="button" onClick={() => onViewGradebook(selectedClass.classId || selectedPeriod, student)} style={{ padding: '7px 12px', border: '1px solid #1a73e8', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-primary)', fontWeight: 'bold', cursor: 'pointer', fontSize: 'calc(12 * var(--mm-px))' }}>View Grades</button>
++                <button type="button" onClick={() => onViewGradebook(selectedClass.classId || selectedPeriod, student)} aria-label={`View Grades for ${formatStudentName(student)}`} style={{ padding: '7px 12px', border: '1px solid #1a73e8', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-primary)', fontWeight: 'bold', cursor: 'pointer', fontSize: 'calc(12 * var(--mm-px))' }}>View Grades</button>
+               </div>
+             );
+           })}
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index ecf5479cb..042c51cf6 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -378,6 +378,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+                   type="button"
+                   style={{ ...quietButton, opacity: busy ? 0.6 : 1 }}
+                   disabled={busy}
++                  aria-label={`${busy ? 'Working…' : code ? 'Generate new code' : 'Create code'} for ${classRecord.name || classRecord.period || 'this class'}`}
+                   onClick={() =>
+                     runAction(
+                       `code:${classRecord.classId}`,
+@@ -524,6 +525,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+                     type="button"
+                     style={{ ...quietButton, opacity: resetting ? 0.6 : 1 }}
+                     disabled={resetting || !student.hasPasscode}
++                    aria-label={`${resetting ? 'Resetting…' : 'Reset PIN'} for ${studentLabel}`}
+                     title={student.hasPasscode ? 'Clear this PIN so the student chooses a new one' : 'This student has no PIN to reset'}
+                     onClick={() =>
+                       runAction(
+@@ -541,6 +543,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+                       type="button"
+                       style={{ ...quietButton, opacity: unlinking ? 0.6 : 1 }}
+                       disabled={unlinking}
++                      aria-label={`${unlinking ? 'Unlinking…' : 'Unlink Google'} for ${studentLabel}`}
+                       title="Disconnect the Google account from this student"
+                       onClick={() =>
+                         runAction(
+diff --git a/src/components/student/next/StudentNextAssignment.jsx b/src/components/student/next/StudentNextAssignment.jsx
+index 6b6b43c75..c4850da96 100644
+--- a/src/components/student/next/StudentNextAssignment.jsx
++++ b/src/components/student/next/StudentNextAssignment.jsx
+@@ -294,7 +294,7 @@ export default function StudentNextAssignment({
+               {part === 'answers' && answers}
+               {part === 'changes' && <ChangesList changes={changes} />}
+               {part === 'sections' && (rows.length === 0 ? noRows : (
+-                <table className="svn-table">
++                <table className="svn-table" aria-label="Sections">
+                   <thead>
+                     <tr><th scope="col">Section</th><th scope="col">Status</th><th scope="col">Answered</th><th scope="col" className="svn-num">Score</th><th scope="col" className="svn-num">Counts</th><th scope="col"><span className="svn-sr">Open</span></th></tr>
+                   </thead>
+diff --git a/src/components/student/next/StudentNextAssignments.jsx b/src/components/student/next/StudentNextAssignments.jsx
+index 858103194..a9261f4ed 100644
+--- a/src/components/student/next/StudentNextAssignments.jsx
++++ b/src/components/student/next/StudentNextAssignments.jsx
+@@ -128,7 +128,7 @@ export default function StudentNextAssignments({
+             ))}
+           </ul>
+         ) : (
+-          <table className="svn-table">
++          <table className="svn-table" aria-label={across ? 'Assignments found' : `Assignments, ${tabs.find((tab) => tab.id === activeTab)?.label || ''}`}>
+             <thead>
+               <tr>
+                 <th scope="col">Assignment</th><th scope="col">Due</th><th scope="col">Status</th><th scope="col">Done</th>
+diff --git a/src/components/teacher/AssignmentHub.jsx b/src/components/teacher/AssignmentHub.jsx
+index 2935ef3af..7830e132c 100644
+--- a/src/components/teacher/AssignmentHub.jsx
++++ b/src/components/teacher/AssignmentHub.jsx
+@@ -82,7 +82,7 @@ function NameList({ rows, onOpenStudent, onOpenStudentWork, detail }) {
+         <li key={row.id} className="tw-row" style={{ gap: 6 }}>
+           {onOpenStudent ? <button type="button" className="tw-link" onClick={() => onOpenStudent(row.id)}>{row.name}</button> : <span>{row.name}</span>}
+           {detail && <span className="tw-muted">{detail(row)}</span>}
+-          {onOpenStudentWork && <button type="button" className="tw-btn tw-btn--sm tw-btn--quiet" onClick={() => onOpenStudentWork(row.id)}>Work</button>}
++          {onOpenStudentWork && <button type="button" className="tw-btn tw-btn--sm tw-btn--quiet" aria-label={`Work of ${row.name}`} onClick={() => onOpenStudentWork(row.id)}>Work</button>}
+         </li>
+       ))}
+     </ul>
+diff --git a/src/components/teacher/ClassLessonControls.jsx b/src/components/teacher/ClassLessonControls.jsx
+index 592d1931d..6048b12ef 100644
+--- a/src/components/teacher/ClassLessonControls.jsx
++++ b/src/components/teacher/ClassLessonControls.jsx
+@@ -34,6 +34,9 @@ function ControlRow({ row, lesson, classContext, classKey, handlers, busy, sched
+     || ((row.kind === 'classwork' || row.kind === 'practice') && busy.section === sectionKey)
+     || (row.kind === 'dol' && (busy.dolUnlock === dolKey || busy.dolGrant === dolKey || busy.dolControl === dolKey));
+ 
++  // "Close" and "Open now" are on every lesson's card: heard, each says which section of which lesson.
++  const about = [row.label, assignment.title].filter(Boolean).join(', ');
++
+   const run = (action) => {
+     if (row.kind === 'warmup') {
+       if (action.id === 'timer') handlers.onToggleWarmup?.(assignment, classContext, { action: 'timer', autoCloseMinutes: timerMinutes });
+@@ -83,7 +86,7 @@ function ControlRow({ row, lesson, classContext, classKey, handlers, busy, sched
+               <select aria-label="Warm-Up timer minutes" className="tw-select" value={timerMinutes} disabled={isBusy} onChange={(event) => setTimerMinutes(Number(event.target.value))}>
+                 {TIMER_CHOICES.map((minutes) => <option key={minutes} value={minutes}>{minutes} min</option>)}
+               </select>
+-              <button type="button" className="tw-btn tw-btn--sm" disabled={isBusy} onClick={() => run(action)}>{action.label.replace('…', '')} {timerMinutes} min</button>
++              <button type="button" className="tw-btn tw-btn--sm" disabled={isBusy} aria-label={`${action.label.replace('…', '')} ${timerMinutes} min: ${about}`} onClick={() => run(action)}>{action.label.replace('…', '')} {timerMinutes} min</button>
+             </span>
+           ) : (
+             <button
+@@ -91,6 +94,7 @@ function ControlRow({ row, lesson, classContext, classKey, handlers, busy, sched
+               type="button"
+               className={`tw-btn tw-btn--sm${action.tone === 'primary' ? ' tw-btn--primary' : action.tone === 'danger' ? ' tw-btn--danger' : ''}`}
+               disabled={isBusy}
++              aria-label={`${isBusy && action.tone === 'primary' ? 'Saving…' : action.label}: ${about}`}
+               onClick={() => run(action)}
+             >
+               {isBusy && action.tone === 'primary' ? 'Saving…' : action.label}
+@@ -129,7 +133,7 @@ function LessonCard({ lesson, classContext, classKey, handlers, busy, schedule,
+             {lifecycle.isScheduled ? `Opens ${formatDateTime(assignment.releaseAt || assignment.releaseDate)}` : lifecycle.isLate ? `Late window until ${formatDateTime(assignment.lateDueAt || assignment.lateDueDate)}` : lifecycle.isClosed ? 'Closed — practice only' : `Due ${formatDateTime(assignment.dueAt || assignment.dueDate)}`}
+           </div>
+         </div>
+-        {onOpenAssignment && <button type="button" className="tw-btn tw-btn--sm tw-btn--quiet" onClick={() => onOpenAssignment(assignment.id, classContext.classId)}>Details</button>}
++        {onOpenAssignment && <button type="button" className="tw-btn tw-btn--sm tw-btn--quiet" aria-label={`Details: ${assignment.title}`} onClick={() => onOpenAssignment(assignment.id, classContext.classId)}>Details</button>}
+       </div>
+       <div className="tw-stack" style={{ gap: 6 }}>
+         {rows.map((row) => (
+diff --git a/src/components/teacher/ClassScheduleSettings.jsx b/src/components/teacher/ClassScheduleSettings.jsx
+index 64ba5d37c..d4dafca4d 100644
+--- a/src/components/teacher/ClassScheduleSettings.jsx
++++ b/src/components/teacher/ClassScheduleSettings.jsx
+@@ -170,7 +170,7 @@ export default function ClassScheduleSettings({
+ 
+       <div style={{ padding: 18 }}>
+         <section style={{ padding: 15, borderRadius: 10, background: todayState.dayType ? 'var(--mm-primary-soft)' : 'var(--mm-warning-soft)', border: `1px solid ${todayState.dayType ? 'var(--mm-primary-border)' : '#f9ab00'}` }}>
+-          <strong style={{ display: 'block', color: todayState.dayType ? 'var(--mm-primary-text)' : 'var(--mm-warning-text)' }}>
++          <strong role="status" style={{ display: 'block', color: todayState.dayType ? 'var(--mm-primary-text)' : 'var(--mm-warning-text)' }}>
+             {dayName}: {todayState.dayType ? `${todayState.dayType} Day` : 'A/B day needs to be selected'}
+           </strong>
+           <p style={{ margin: '6px 0 10px', color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))' }}>
+@@ -185,6 +185,7 @@ export default function ClassScheduleSettings({
+               <button
+                 key={dayType}
+                 type="button"
++                aria-pressed={todayState.dayType === dayType}
+                 onClick={() => setTodayDayType(dayType)}
+                 style={{
+                   ...buttonBase,
+diff --git a/src/components/teacher/LiveAttendancePanel.jsx b/src/components/teacher/LiveAttendancePanel.jsx
+index ae56ce25a..ed3b5e694 100644
+--- a/src/components/teacher/LiveAttendancePanel.jsx
++++ b/src/components/teacher/LiveAttendancePanel.jsx
+@@ -46,7 +46,7 @@ export default function AttendancePanel({ roster, attendanceByStudentId, onMark,
+                 {id && <div style={{ marginTop: 1, fontSize: 'calc(10 * var(--mm-px))', color: 'var(--mm-text-subtle)' }}>ID {id}</div>}
+                 <div style={{ fontSize: 'calc(10.5 * var(--mm-px))', color: attendanceIsAbsent(mark) ? 'var(--mm-error-text)' : mark === LIVE_ATTENDANCE_MARK.LATE ? 'var(--mm-warning-text)' : 'var(--mm-success-text)', fontWeight: 900 }}>{ATTENDANCE_LABEL[mark] || 'Present'}</div>
+               </div>
+-              <div style={{ display: 'flex', gap: 4 }}>
++              <div role="group" aria-label={`Mark for ${name}`} style={{ display: 'flex', gap: 4 }}>
+                 {[
+                   [LIVE_ATTENDANCE_MARK.PRESENT, 'Present'],
+                   [LIVE_ATTENDANCE_MARK.LATE, 'Late'],
+diff --git a/src/components/teacher/PacingControls.jsx b/src/components/teacher/PacingControls.jsx
+index fcef2b4cc..47be35577 100644
+--- a/src/components/teacher/PacingControls.jsx
++++ b/src/components/teacher/PacingControls.jsx
+@@ -336,6 +336,7 @@ export default function PacingControls({
+                       onClick={() => applyOverride(skill.skillId, action)}
+                       style={{ ...chipButton(active?.action === action), minHeight: 36, fontSize: 'calc(12 * var(--mm-px))' }}
+                       aria-pressed={active?.action === action}
++                      aria-label={`${ACTION_LABEL[action]}: ${described.shortLabel}`}
+                     >
+                       {ACTION_LABEL[action]}
+                     </button>
+diff --git a/src/components/teacher/TeamsSyncClassCard.jsx b/src/components/teacher/TeamsSyncClassCard.jsx
+index 1b83c8511..186838be0 100644
+--- a/src/components/teacher/TeamsSyncClassCard.jsx
++++ b/src/components/teacher/TeamsSyncClassCard.jsx
+@@ -328,6 +328,7 @@ function TeamsSyncClassCard({
+       className="tw-btn tw-btn--sm tw-btn--primary"
+       disabled={!linked || !ready || isWorking}
+       title={!ready ? 'Waiting for the export history to load' : undefined}
++      aria-label={`${working === 'send' ? 'Sending…' : 'Send now'} for ${name}`}
+       onClick={sendGrades}
+     >
+       {working === 'send' ? 'Sending…' : 'Send now'}
+@@ -345,11 +346,12 @@ function TeamsSyncClassCard({
+           style={{ width: '100%', minWidth: 0, boxSizing: 'border-box' }}
+           value={draft ?? ''}
+           placeholder="e.g. 15001/05"
++          aria-label={`TEAMS section(s) for ${name}`}
+           disabled={!state || isWorking}
+           onChange={(event) => setDraft(event.target.value)}
+         />
+       </label>
+-      <button type="button" className="tw-btn tw-btn--sm" disabled={!state || isWorking} onClick={saveSections}>
++      <button type="button" className="tw-btn tw-btn--sm" disabled={!state || isWorking} aria-label={`${working === 'sections' ? 'Saving…' : 'Save sections'} for ${name}`} onClick={saveSections}>
+         {working === 'sections' ? 'Saving…' : 'Save sections'}
+       </button>
+       {!compact && sendButton}
+@@ -368,7 +370,7 @@ function TeamsSyncClassCard({
+           and is open already for a class that still needs its TEAMS section. */}
+       {compact ? (
+         <details data-teams-sync-setup open={state && !linked ? true : undefined}>
+-          <summary className="tw-small tw-link" style={{ display: 'inline' }}>Details and TEAMS sections</summary>
++          <summary className="tw-small tw-link" style={{ display: 'inline' }} aria-label={`Details and TEAMS sections for ${name}`}>Details and TEAMS sections</summary>
+           <div className="tw-stack" style={{ gap: 8, marginTop: 6 }}>
+             {detailLines}
+             {sectionsRow}
+diff --git a/src/components/teacher/next/ToReview.jsx b/src/components/teacher/next/ToReview.jsx
+index 6f9649851..64b32f13b 100644
+--- a/src/components/teacher/next/ToReview.jsx
++++ b/src/components/teacher/next/ToReview.jsx
+@@ -152,8 +152,8 @@ export default function ToReview({ homeProps, studentControls = null, onOpenStud
+                 <span className="tw-muted">{row.className ? ` · ${row.className}` : ''}{markedOn(row.markedAt) ? ` · marked ${markedOn(row.markedAt)}` : ''}</span>
+               </span>
+               <span className="tw-row">
+-                <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" onClick={() => onOpenStudentWork(row.target.classId, row.target.assignmentId, row.target.studentId)}>Open work</button>
+-                <button type="button" className="tw-btn tw-btn--sm" disabled={Boolean(closing) || !onRecordStudentSupportEvent} onClick={() => closeReview(row)}>
++                <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" aria-label={`Open work: ${nameOf(row.studentId)}, ${row.assignmentTitle}`} onClick={() => onOpenStudentWork(row.target.classId, row.target.assignmentId, row.target.studentId)}>Open work</button>
++                <button type="button" className="tw-btn tw-btn--sm" disabled={Boolean(closing) || !onRecordStudentSupportEvent} aria-label={`${closing === row.key ? 'Closing…' : 'Close review'}: ${nameOf(row.studentId)}, ${row.assignmentTitle}`} onClick={() => closeReview(row)}>
+                   {closing === row.key ? 'Closing…' : 'Close review'}
+                 </button>
+               </span>
+@@ -175,7 +175,7 @@ export default function ToReview({ homeProps, studentControls = null, onOpenStud
+                   <span> · {row.assignmentTitle} · {row.work}</span>
+                   <span className="tw-muted">{row.className ? ` · ${row.className}` : ''}</span>
+                 </span>
+-                <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" onClick={() => onOpenStudentWork(row.classId, row.assignmentId, row.studentId)}>Open work</button>
++                <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" aria-label={`Open work: ${nameOf(row.studentId)}, ${row.assignmentTitle}`} onClick={() => onOpenStudentWork(row.classId, row.assignmentId, row.studentId)}>Open work</button>
+               </li>
+             ))}
+           </ul>
+diff --git a/tests/browser/accessibilityFixes/cases/new-views-names.mjs b/tests/browser/accessibilityFixes/cases/new-views-names.mjs
+new file mode 100644
+index 000000000..42680216d
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/new-views-names.mjs
+@@ -0,0 +1,69 @@
++/* Buttons that repeat for each class, lesson, student or skill say which one, on the screens the new teacher view opens. */
++const PLACES = 'nav[aria-label="Teacher places"]';
++const placeScreen = async (page, place, screen = null) => {
++  await page.locator(`${PLACES} [data-place="${place}"]`).first().click();
++  if (screen) await page.locator('.tn-tabs').getByRole('button', { name: screen, exact: true }).click();
++  await page.waitForTimeout(1800);
++};
++/** The screen's controls whose name begins with one of `words`: how many, and which names two of them share. */
++const shared = async (kit, page, words) => {
++  const names = (await kit.tree(page)).filter((node) => ['button', 'textbox', 'DisclosureTriangle'].includes(node.role) && words.some((word) => node.name.startsWith(word))).map((node) => node.name);
++  return { count: names.length, twice: [...new Set(names.filter((name, at) => names.indexOf(name) !== at))] };
++};
++const SCREENS = [
++  ['NAMES-teams', 'TEAMS, Sync', 'teams', 'Sync', ['Send now', 'Save sections', 'TEAMS section(s)', 'Details and TEAMS sections'], 16],
++  ['NAMES-pacing', 'Pacing', 'plan', 'Pacing', ['Open now', 'Recommend', 'Make priority', 'Hide'], 100],
++  ['NAMES-accounts', 'Accounts', 'setup', 'Accounts', ['Create code', 'Generate new code', 'Reset PIN'], 20],
++];
++
++export default [
++  ...SCREENS.map(([id, where, place, screen, words, atLeast]) => ({
++    id, wcag: '2.4.6', says: `${where}: no two of the repeated buttons share a name`,
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, 'teacher-new-home');
++      await placeScreen(page, place, screen);
++      const { count, twice } = await shared(kit, page, words);
++      return [count >= atLeast && twice.length === 0, `${count} buttons, ${twice.length ? `shared: ${twice.slice(0, 4).join(', ')}` : 'each its own name'}`];
++    }),
++  })),
++  {
++    id: 'NAMES-lesson', wcag: '2.4.6', says: 'Home\'s lesson controls name the section and the lesson; To review\'s name the student',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, 'teacher-new-home');
++      await page.goto(kit.appUrl('&toReview=1'));
++      await page.locator(PLACES).first().waitFor({ timeout: 60_000 });
++      await page.waitForTimeout(1500);
++      const buttons = (await kit.tree(page)).filter((node) => node.role === 'button').map((node) => node.name);
++      const wanted = ['Details: ', 'Close: Warm-Up, ', 'Open now: DOL, ', '+1 attempt: DOL, '].filter((start) => !buttons.some((name) => name.startsWith(start) && /Systems of Equations/.test(name)));
++      await placeScreen(page, 'grading', 'To review');
++      const { count, twice } = await shared(kit, page, ['Open work', 'Close review']);
++      return [wanted.length === 0 && count >= 4 && twice.length === 0, `${wanted.length ? `missing: ${wanted.join('; ')}` : 'the lesson is named'}; ${count} review buttons, ${twice.length ? `shared: ${twice.join(', ')}` : 'each its own name'}`];
++    }),
++  },
++  {
++    id: 'NAMES-day', wcag: '4.1.2', says: 'Schedule says which day today is, not by colour alone, and says so when it is changed',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, 'teacher-new-home');
++      await placeScreen(page, 'setup', 'Schedule');
++      const state = () => page.locator('button', { hasText: /^Use [AB] Day Today$/ }).evaluateAll((buttons) => buttons.map((button) => button.getAttribute('aria-pressed')));
++      const before = await state();
++      await kit.listen(page);
++      await page.getByRole('button', { name: 'Use B Day Today' }).press('Enter');
++      await page.waitForTimeout(900);
++      const [after, heard] = [await state(), await kit.heard(page)];
++      return [before.join() === 'true,false' && after.join() === 'false,true' && heard.some((words) => /B Day/.test(words)), `pressed ${before.join('/')} then ${after.join('/')}; heard "${heard.join('", "')}"`];
++    }),
++  },
++  {
++    id: 'NAMES-live-marks', wcag: '1.3.1', says: 'the live room\'s attendance marks stand in a group named for the student',
++    run: (kit) => kit.withPage({}, async (page) => {
++      await kit.openScene(page, 'teacher-new-home');
++      await page.locator('main').getByRole('button', { name: /Live room/ }).first().click();
++      await page.locator('main').getByRole('button', { name: 'Attendance', exact: true }).first().click();
++      const groups = page.getByRole('group', { name: /^Mark for / });
++      await groups.first().waitFor({ timeout: 10_000 }).catch(() => {});
++      const [named, lates] = [await groups.count(), await page.locator('main').getByRole('button', { name: 'Late', exact: true }).count()];
++      return [named > 0 && named === lates, `${lates} students to mark, ${named} named groups`];
++    }),
++  },
++];

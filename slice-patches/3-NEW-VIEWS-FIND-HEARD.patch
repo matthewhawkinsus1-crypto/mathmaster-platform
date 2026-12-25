@@ -1,0 +1,105 @@
+diff --git a/docs/plans/switch-ledger/notes/find-heard.md b/docs/plans/switch-ledger/notes/find-heard.md
+new file mode 100644
+index 000000000..dd8751034
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/find-heard.md
+@@ -0,0 +1,9 @@
++# Find is heard
++
++Box (a) for every hunk.
++
++The number of results, the one the arrows are on, and "Nothing matches" are given to a screen reader. Nothing on the screen changes. Both teacher views.
++
++- `src/components/teacher/TeacherQuickSearch.jsx`
++
++Held by `tests/browser/accessibilityFixes/cases/new-views-find.mjs`, each case red on the code before it.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeacherQuickSearch.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeacherQuickSearch.jsx.json
+index dbfcac949..1f9ed34a8 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/TeacherQuickSearch.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/TeacherQuickSearch.jsx.json
+@@ -1,3 +1,8 @@
+ [
+-{"key":"3d4c9a794e4083c7","at":"+1,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"21ca49fa3e157bce","at":"+162","box":"a","what":"NEEDS THE OWNER'S YES. Only what a screen reader is given: Find says how many results there are and which one is chosen"},
++{"key":"3093d7acd71bb6a4","at":"+125,6","box":"a","what":"NEEDS THE OWNER'S YES. Only what a screen reader is given: Find says how many results there are and which one is chosen"},
++{"key":"3d4c9a794e4083c7","at":"+1,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"53d261b40513e3eb","at":"+137,3","box":"a","what":"NEEDS THE OWNER'S YES. Only what a screen reader is given: Find says how many results there are and which one is chosen"},
++{"key":"bd14d111954797b6","at":"+153","box":"a","what":"NEEDS THE OWNER'S YES. Only what a screen reader is given: Find says how many results there are and which one is chosen"},
++{"key":"f44c983a6c04332e","at":"+145","box":"a","what":"NEEDS THE OWNER'S YES. Only what a screen reader is given: Find says how many results there are and which one is chosen"}
+ ]
+diff --git a/src/components/teacher/TeacherQuickSearch.jsx b/src/components/teacher/TeacherQuickSearch.jsx
+index ca4c2018a..2508da225 100644
+--- a/src/components/teacher/TeacherQuickSearch.jsx
++++ b/src/components/teacher/TeacherQuickSearch.jsx
+@@ -122,17 +122,27 @@ export default function TeacherQuickSearch({
+           onKeyDown={onKeyDown}
+           placeholder={withScreens ? 'Student, class, assignment, TEKS code or screen' : 'Student, class, assignment or TEKS code'}
+           aria-label="Search"
++          // The keyboard stays in the box while the arrows move over the results, so the box says which one is chosen.
++          role="combobox"
++          aria-autocomplete="list"
++          aria-expanded={results.length > 0}
++          aria-controls="teacher-find-results"
++          aria-activedescendant={results[cursor] ? `teacher-find-${cursor}` : undefined}
+           style={{
+             width: '100%', padding: '17px 20px', border: 0, borderBottom: '1px solid var(--mm-border-soft)',
+             fontSize: 'calc(17 * var(--mm-px))', outline: 'none', boxSizing: 'border-box',
+           }}
+         />
+ 
++        {/* Always here, so its words are heard when they come. */}
++        <div role="status">
++        {query.trim().length >= 2 && results.length > 0 && <span className="mm-visually-hidden">{results.length === 1 ? '1 result' : `${results.length} results`}</span>}
+         {query.trim().length >= 2 && !results.length && (
+           <p style={{ margin: 0, padding: '18px 20px', color: 'var(--mm-text-muted)', fontSize: 'calc(13.5 * var(--mm-px))' }}>
+             Nothing matches that. Try a surname, a class name, or a TEKS code such as A.5C.
+           </p>
+         )}
++        </div>
+ 
+         {query.trim().length < 2 && (
+           <p style={{ margin: 0, padding: '16px 20px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>
+@@ -140,7 +150,7 @@ export default function TeacherQuickSearch({
+           </p>
+         )}
+ 
+-        <ul role="listbox" aria-label="Results" style={{ listStyle: 'none', margin: 0, padding: 0, maxHeight: '48vh', overflowY: 'auto' }}>
++        <ul role="listbox" aria-label="Results" id="teacher-find-results" style={{ listStyle: 'none', margin: 0, padding: 0, maxHeight: '48vh', overflowY: 'auto' }}>
+           {results.map((result, index) => {
+             const tone = KIND_TONE[result.kind];
+             const active = index === cursor;
+@@ -149,6 +159,7 @@ export default function TeacherQuickSearch({
+                 <button
+                   type="button"
+                   role="option"
++                  id={`teacher-find-${index}`}
+                   aria-selected={active}
+                   onMouseEnter={() => setCursor(index)}
+                   onClick={() => choose(result)}
+diff --git a/tests/browser/accessibilityFixes/cases/new-views-find.mjs b/tests/browser/accessibilityFixes/cases/new-views-find.mjs
+new file mode 100644
+index 000000000..d42b091c2
+--- /dev/null
++++ b/tests/browser/accessibilityFixes/cases/new-views-find.mjs
+@@ -0,0 +1,21 @@
++/* Find: the keyboard stays in the box, so the box says which result is chosen, and how many there are is said. */
++export default [{
++  id: 'FIND-heard', wcag: '4.1.2', says: 'Find says how many results there are, which one the arrows are on, and that nothing matches',
++  run: (kit) => kit.withPage({}, async (page) => {
++    await kit.openScene(page, 'teacher-new-home');
++    await page.keyboard.press('Control+k');
++    await page.getByRole('dialog').waitFor();
++    await kit.listen(page);
++    await page.keyboard.type('grade', { delay: 40 });
++    await page.waitForTimeout(700);
++    const chosen = () => page.evaluate(() => document.getElementById(document.activeElement.getAttribute('aria-activedescendant'))?.innerText.replace(/\s+/g, ' ') || 'nothing');
++    const first = await chosen();
++    await page.keyboard.press('ArrowDown');
++    const second = await chosen();
++    await page.keyboard.type('zzzz');
++    await page.waitForTimeout(500);
++    const [none, heard] = [await chosen(), await kit.heard(page)];
++    return [/Gradebook/.test(first) && second !== 'nothing' && second !== first && none === 'nothing' && heard.some((words) => /^\d+ results?$/.test(words)) && heard.some((words) => /^Nothing matches/.test(words)),
++      `"${first}", then "${second}", then ${none}; heard "${heard.join('", "')}"`];
++  }),
++}];
