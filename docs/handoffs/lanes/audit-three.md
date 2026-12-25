@@ -2,6 +2,28 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 25 December 2026, 19:06 UTC: the first-hour lane's sixteen, a file patch, and the Library three again
+
+### The first-hour lane's set of sixteen: CONFIRMED, its two new parts TAKE
+
+**Covers:** `claude/lane-review-teacher-first-hour` at `da3084811`, the sixteen in the order of its section "THE SET OF SIXTEEN", on `3ddc815015ae`. Every sha256 is as listed there. My end tree is the lane's, `5ad5b4fbde36`. Ledger 0 in one step; 108 of 108 tests (their own files and the order test), none skipped.
+
+- **`new-view-keeps-shared-button-look-over-1013` `4ac2274ce442`** (alone `06a524f912a2`), which set B now carries: CONFIRMED. The same lines as the cut I took.
+- **`bell-times-not-in-use-over-1013` `39f093696fa2`: TAKE** (Q347). Bell times saved for a period with "Meets" ticked on neither day are said to be not in use yet; they are still saved. A save that fails says main's sentence. I broke it three ways, all red.
+- **`open-administration-form-f-rest-over-1013` `442a894b8557`: TAKE** (Q166, Q170). The button to Administration is offered only to the account that has that screen; Home and the class bar say that an administrator must do it. One break, red. Its words test for the class bar reads the source; its browser journey opens the screens.
+- **The other thirteen:** seven are the files I took. Six others have the lines I took, with new records or, for `grades-caught-up`, without its long note.
+- **Checks of main's that change, each named and as strict or stricter:** the "all caught up" check now holds both sentences whole; the count of new-view pieces goes from 12 to 13, with the thirteenth named beside it; one pattern of the Grades screen follows its new line; C9 and N add steps.
+- **Browser, run by me on the end tree, behind the block:** journey N at two sizes, the colleague's class C1 to C12, and the Grades check on laptop and phone: all pass.
+- **Not run by me:** its other browser jobs, and first load, which the lane gives as 755 to 818 bytes less on each page.
+
+### `TEKS-FILES-TEXT-COLUMNS`: TAKE
+
+**Covers:** `claude/lane-demo-evidence-screens`, sha256 `4c6ae39ee4dd7d36c89da5ec531274f314294262f2a0dcd1926e291865fec30f`, alone on `3ddc815015ae`; tree `14e435798384`, the lane's; ledger 0; 16 of 16 tests. The file's text columns are written safely.
+
+### `AFTER-SET-B-THREE`, cut again: CONFIRMED
+
+**Covers:** sha256 `1c6b14c4c409713244cda5cba72148a02ce1d07270c7e19d26df7445417fdbc7`, on set B's new end tree `772cf6f344e3`, which I built from its 50 files; tree `d4f0eaec4a72`, the lane's; ledger 0; 112 of 112 tests. The same lines as before. The review before assigning in it still needs the owner's yes.
+
 ## 25 December 2026, 18:59 UTC: evidence's support line and second set, and the Library's three after set B
 
 **Covers**, each applied from scratch; every tree is the lane's; ledger 0 for each file on its own parent; own tests pass, none skipped:
