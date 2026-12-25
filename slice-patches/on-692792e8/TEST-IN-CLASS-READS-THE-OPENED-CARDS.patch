@@ -1,0 +1,20 @@
+TEST-IN-CLASS-READS-THE-OPENED-CARDS, tests only, on #1014's head 692792e8d1e6: testInClassJourneys.mjs presses open the one-line students of polish walk row 641 (Q504) before it reads them, and checks that there are six. Resulting tree: be7ee58ef2f8.
+
+diff --git a/tests/browser/teacherWorkflow/testInClassJourneys.mjs b/tests/browser/teacherWorkflow/testInClassJourneys.mjs
+index d65c86d19758ac854a909ac869b1d356d878cf39..03dd399ddf6a516f24d71c1a8613fbca93b9a54d 100644
+--- a/tests/browser/teacherWorkflow/testInClassJourneys.mjs
++++ b/tests/browser/teacherWorkflow/testInClassJourneys.mjs
+@@ -76,6 +76,13 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
+       await page.waitForTimeout(1500);
+       await page.evaluate(aTest, setup);
+       await page.waitForTimeout(1500);
++      // On a phone, in the usual view, one who has not started is one line; a press opens the card (polish walk row 641).
++      if (view === 'usual') {
++        const lines = room.locator('[data-not-started-line] > summary');
++        const folded = label.startsWith('phone') && !calm ? 6 : 0;
++        check(await lines.count() === folded, `${label}: ${folded ? 'the six are one line each' : 'nobody is folded into a line'}`, String(await lines.count()));
++        for (const line of await lines.all()) await line.click();
++      }
+       const said = flat(await room.innerText());
+       const times = (words) => said.split(words).length - 1;
+       check(times(LINE) === (calm ? 1 : 0), `${label}: ${calm ? 'one line says the Test is open' : 'no line about a Test'}`, said.slice(0, 300));
