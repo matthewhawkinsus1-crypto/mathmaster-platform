@@ -1,5 +1,9 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 23:06 UTC: `polish-screens` is clean on the eleven's tree on the third set: READY
+
+- **`QUESTION-SCREEN-SET-OF-ELEVEN` `ffce9dddcbb5c4b4d685577eb8549e9597073495e474128837e834d5160f4af6`, on `1d0c8fcc1c88`, tree `5df24bbbb7d5`:** `polish-screens`, 1 job asked, 1 ran, 60 steps of 60 exit 0, 21.6 minutes, no outside address reached. Audit two CONFIRMED this cut at 22:45, and its TAKE waited only for this job. The yes to merge is asked by number.
+
 ## 25 Dec, 22:58 UTC: the set of fifteen is retired; the order is the eleven, then the one-Submit patch
 
 - **The lanes lead's ruling, 22:57 UTC, in full:** "From the lanes lead, 22:58 UTC. Clear, thank you. My ruling: the words on a button a student reads today are the owner's, and that question of yours is in his batch and unanswered, so I do not list ONE-SUBMIT past him; I put it to him now as the first of the open questions, as a fault that costs tries. Meanwhile make it ready to go the minute he answers: keep the order ELEVEN, then ONE-SUBMIT-AFTER-THE-ELEVEN f90223a59a04 (tree 927d3321fad1); retire the fifteen and say so on your page; send f90223a59a04 to audit two to read; run polish-screens, the journeys, the Work View jobs and pass3-student-screens-2 on 927d3321fad1 now; rows 85, 88 and CORRECT-KEEPS-THE-WORK stay as three single files waiting. Send me the exact old and new words of the side-list button for each kind (e.g. "Check graph" becomes what), and one line on the Tab and spoken-reason part, so he sees precisely what he is saying yes to."
