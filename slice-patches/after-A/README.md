@@ -116,3 +116,7 @@ Later, on the lead's word, once `LIVE-TILE-MATH` is on main: the 191 of 10,276 p
 | `LIVE-TILE-MATH` | `da9278780e704701e481a9984715be87598b2e54` |
 
 These replace the trees given above for the same patches.
+
+# On main `e9ec364389f3` (with #996), 25 December 2026
+
+#995's head `f667a170d9c9` joins clean and gives `e3ddf4150d6f2ef180ac4bdb70e1ddb7e621f1bd`; no join commit is needed. Then, as cut: files 5 to 11 `53d2dc58d990f3d672158cf137dbc19ceb9c0021`, `HELD-SCREEN-IS-THE-SAME` `542d7157fa08b54acb88ffd8b3789740b626c0e8`, `LIVE-TILE-MATH` `11c0d34a48fce3376b58a4a092fe8dac42d45bad`. Ledger 0 at each step.
