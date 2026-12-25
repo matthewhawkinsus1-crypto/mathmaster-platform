@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "compilerSchemaVersion": 2,
   "releaseLine": "course",
-  "releaseId": "course-path-v2-dab758e3c4fe0fbd",
-  "contentHash": "dab758e3c4fe0fbdfb079d8ee294324ad1f1907c1a7f86e5b828f5e4bfe6dd9c",
+  "releaseId": "course-path-v2-b71b40ac8b5d2ab3",
+  "contentHash": "b71b40ac8b5d2ab376d4ead054433a98ff803e13752c5525b3e0e33155b38e33",
   "questionCount": 1161,
   "courses": [
     "grade6",
@@ -42,8 +42,8 @@
     {
       "courseId": "algebra1",
       "file": "algebra1_pathQuestionBank_seed.json",
-      "sha256": "78aed0a9514c0bef339d5c7cb48a255a14a0d6e42f1775e58bcfd43a66ded55b",
-      "bytes": 964713
+      "sha256": "b8a38f7494965fb01e924e3d85847fd508e539ba27e84e869fd3ff9bcb7591af",
+      "bytes": 964723
     },
     {
       "courseId": "algebra2",
@@ -2199,7 +2199,7 @@
       "id": "mm_A_2A_v2_context-domain-range",
       "familyId": "mathmaster:A.2A:v2-context-domain-range",
       "courseId": "algebra1",
-      "contentHash": "cd828f79f7bbf4f0956399b241e969009374659816d76863f48cc4490fd870b9",
+      "contentHash": "433d556a54c76d457693b43921d5095a6ca5b4d6e5948d22f11c79b9cf8dc070",
       "samples": 12
     },
     {
@@ -8182,10 +8182,10 @@
     }
   ],
   "build": {
-    "builtAt": "2026-12-24T14:39:54.714Z",
+    "builtAt": "2026-12-25T18:27:02.116Z",
     "builtBy": "scripts/build-course-path-release-v2.mjs",
-    "gitCommit": "8ea1d9c51c8a7954fef64c6f39f80fc4eb3f1d46",
+    "gitCommit": "3ddc815015ae15e78e2d525cc786ba8148faa0cb",
     "nodeVersion": "v22.24.0",
-    "certificationMs": 1158
+    "certificationMs": 1757
   }
 }

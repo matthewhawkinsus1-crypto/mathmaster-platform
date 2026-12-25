@@ -85,7 +85,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2A:v2-context-domain-range",
-      "familyVersion": 6,
+      "familyVersion": 7,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -424,7 +424,7 @@
             },
             {
               "id": "domain",
-              "label": "Reasonable domain",
+              "label": "Reasonable domain of t",
               "inputProfile": "inequality",
               "expected": "0<=t and t<={{maxT}}",
               "accepted": [
@@ -433,7 +433,7 @@
             },
             {
               "id": "range",
-              "label": "Reasonable range",
+              "label": "Reasonable range of V",
               "inputProfile": "inequality",
               "expected": "{{start}}<=V and V<={{maxV}}",
               "accepted": [
