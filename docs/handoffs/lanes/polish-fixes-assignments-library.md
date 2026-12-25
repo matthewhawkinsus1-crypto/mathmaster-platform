@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-25, 20:25 UTC: SET B: 7 of 7 browser jobs pass on the end tree over #1013
+
+- **On `772cf6f344e3`, 7 asked, 7 ran, 7 pass, no alarm:** `teacher`, `teacher-case-review`, `question-editor`, `submit-and-finish`, `restored-draft-focus`, `polish-screens`, `teacher-new-view`. The Learning Profile's phone check ran inside `polish-screens`, for the first time in a CI job: exit 0, 103 seconds.
+- **For the integrator: `polish-screens` is near its limit.** It took 1,488 seconds here, almost 25 minutes, before CI's own setup; its limit is 30. Set B adds 103 seconds. The next check may need a job of its own or a longer limit; that is the integrator's to choose.
+- **Running on the new end tree `e52967820af1`:** the near tests, then first load, then six browser jobs.
+
 ## 2026-12-25, 20:01 UTC: the three pieces after set B, on the new end tree
 
 `AFTER-SET-B-THREE.patch`: sha256 `875cbdf8eceb843069f2aa0d2cd175e58c78f5f496405e49c05e5264464c1f98`, on set B's `e52967820af1`, end tree `78cddc19b93b16cdca769636e3152a3b148fd30d`, ledger 0. The same lines as `1c6b14c4c409`, which audit three confirmed. The base's `functions/` libraries did not change again.
