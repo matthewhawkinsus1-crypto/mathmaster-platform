@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| Teacher view lane's `slice-patches/landing-after-1003/` at `fc564b531`: row 688, row 22, row 46, then owner-gated 4-new-view-names-and-buttons | `4535b530f3f30011…`, `3f9ce90ed1584572…`, `9898904652b8804c…`, `2a9b3b46a7971a13…` | main `bbd2fce5a9fd`; and #1003's head merged with #1006's head (`53169f18b45c`) | on main `9dc25f6fcd65`, `ed15c8b4b53d`, `01a6dd6993f2`, `e30057c641a3`; after both `82d5b0b5ce5b`, `6952e719ca65`, `f69d5ba9bb9d`, `8e48b1079843` (all eight match) | **Trees confirmed; my TAKEs stand.** The first three are the files I took, by checksum. The fourth has every line of the cut I took, in 18 files; only where a ledger record sits has moved; it still waits for the owner to see the pictures. Ledger 0 in one step over three and over four, on both bases. Lint 0. The merge of #1003 with #1006 gives `53169f18b45c`, as the lane expects (hundred-and-fifth round) |
 | pr-1003-join: #1003's head `92e4b3f32242` merged with main `bbd2fce5a9fd` (teacher view lane, at `961579769`) | bundle `d2680299ff41fa89…`, commit `79ad369848b9` | parents `92e4b3f32242` and `bbd2fce5a9fd` | `714ff446d76d` (matches; my own merge gives the same) | **TAKE.** No conflict; no file changed on both sides. #1003's head has the tree I took, `21a2ca9f2010`. Ledger from main 0 |
 | ROW-688 line-above-the-list (teacher view lane) | `4535b530f3f30011…` | main `bbd2fce5a9fd` (tree `6af0a9685736`), and the join above | `9dc25f6fcd65` on main, `e998879c29c6` on the join (both match) | **TAKE; the owner's Q519, choice A, and his words match.** One file of program, three lines. 3 faults put back, 3 red. Teacher Home +15 bytes with names normalised (+31 as built); sign-in and student Home 0. Ledger 0, lint 0. The new line with students in the list was seen in the unit test only, not in my browser (hundred-and-fourth round) |
 | Teacher view lane's four for main `d2dd8fd1da66` (tree `84ecd22acf8f`), `slice-patches/landing-on-d2dd8fd1/`: 1-my-path-words, 2-joining-date-steps-1-and-2a, 3-sign-in-off-server, 4-one-ledger-record | `4140f4b25e8648ee…`, `2cbfc54dbff14091…`, `6a27bb1791a76cbe…`, `0db690be1e13d5bd…` | main `d2dd8fd1da66` | `c06824732914`, `0b4cd2522493`, `e032b49a949d`, `21a2ca9f2010` (all match) | **TAKE, all four, as one pull request.** 2 and 3 are the files I took, by checksum. 1 differs from the cut I took only in one ledger file, which now keeps main's record beside its seven. 4 changes two ledger files, no program line. Ledger from main over all four 0 (three hunks without a record if 4 is left out). Lint 0. Test names removed 0. 2 and 3 are live only with a functions release the owner approves (hundred-and-third round) |
@@ -6893,6 +6894,25 @@ both, lint 0.
 
 **Not checked:** the new line on a screen with students in the list (the harness's school has none; the
 unit test mounts the list and reads it); polish-screens (the lane is running it); a full suite.
+
+## Hundred-and-fifth round, 25 December: the teacher view lane's set after #1003
+
+Main is `bbd2fce5a9fd`. Lane at `fc564b531`, `slice-patches/landing-after-1003/`.
+
+- **Row 688, row 22, row 46** are byte for byte the files I took. On main they give `9dc25f6fcd65`,
+  `ed15c8b4b53d`, `01a6dd6993f2`; ledger over the three in one step, 0.
+- **4-new-view-names-and-buttons,** `2a9b3b46a7971a13…`, on top gives `e30057c641a3`. Against the cut I took
+  (`c74485d738fe95db…`): 18 files, and every added and removed line is the same; only the place of a ledger
+  record differs. Ledger over all four in one step, 0. My word on it is as before: TAKE after the owner has
+  seen the pictures.
+- **After #1006 and #1003.** #1006 is open, head `f1d7bf1301cd`. I merged #1003's head `92e4b3f32242` with
+  it: tree `53169f18b45c`, as the lane expects. Two files are changed by both, `MyMathPathApp.jsx` and its
+  ledger file; git joins both without a conflict, the ledger from main is 0, and the 367 tests in the 43
+  files that read `MyMathPathApp` pass. On that tree the four give `82d5b0b5ce5b`, `6952e719ca65`,
+  `f69d5ba9bb9d`, `8e48b1079843`, as stated; ledger 0 over three and over four; lint 0.
+
+**Not checked:** anything in a browser on these bases; bytes on these bases; #1006 itself, which I was not
+asked to read; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
