@@ -1,9 +1,9 @@
-From 0335f6acbc381a8cb263f5d994955f0cc4cd8b8d Mon Sep 17 00:00:00 2001
+From 0d4ebbbf2f9639410e21b718f5ac16a21a2220ae Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 22:49:15 +0000
+Date: Fri, 25 Dec 2026 23:10:11 +0000
 Subject: [PATCH] Submit with nothing changed asks before it uses a try
 
-Cut again on 6dadec98742e; its ledger records joined with main's.
+Cut again on 6406e89b2cf1; its ledger records joined with main's.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
 ---
@@ -45,11 +45,11 @@ index 000000000..8071f7550
 +
 +Held by `tests/platform/unchangedAnswerAsks.test.mjs` and `tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index e3572d8d6..9f72989d7 100644
+index 2c5916a4d..3b97879a6 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 @@ -7,12 +7,15 @@
- {"key":"1131d61737d5e6f4","at":"+3978","box":"d","what":"One hold of Enter on Submit uses one try, on every question; notes/held-enter-one-submit.md"},
+ {"key":"1131d61737d5e6f4","at":"+3989","box":"d","what":"One hold of Enter on Submit uses one try, on every question; notes/held-enter-one-submit.md"},
  {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
  {"key":"123fdffa64bc3977","at":"+3809","box":"a","what":"NEEDS THE OWNER'S YES: the finished-section card says what is next and leaves the one Continue button to the bar (notes/student-screens-one-continue.md)"},
 +{"key":"17eeaf97befbda6d","at":"+42","box":"a","what":"NEEDS THE OWNER'S YES: on a question with one answer box, Submit with nothing changed asks before it uses a try (notes/student-screens-unchanged-answer-asks.md)"},
@@ -91,7 +91,7 @@ index 000000000..b63fa99fd
 +{"key":"ccbe1afa4e632ef6","at":"+146,10","box":"a","what":"NEEDS THE OWNER'S YES: on a question with one answer box, Submit with nothing changed asks before it uses a try (notes/student-screens-unchanged-answer-asks.md)"}
 +]
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index cc850febd..8dadd4043 100644
+index f888cb2f2..9003936b6 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
 @@ -39,7 +39,7 @@ import PracticeLikeThis from './platform/supports/workedExample/PracticeLikeThis
@@ -133,7 +133,7 @@ index cc850febd..8dadd4043 100644
        )}
  
        {/* A question the server cannot grade is not quietly marked wrong: the
-@@ -4435,11 +4438,13 @@ function QuestionEngineBody({
+@@ -4436,11 +4439,13 @@ function QuestionEngineBody({
        {unchangedConfirmOpen && (
          <div role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setUnchangedConfirmOpen(false)} data-unchanged-confirm="" style={{ position: 'fixed', inset: 0, zIndex: UNCHANGED_CONFIRM_Z_INDEX, background: 'rgba(32,33,36,0.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
            <Dialog aria-labelledby={unchangedConfirmTitleId} onClose={() => setUnchangedConfirmOpen(false)} initialFocusRef={unchangedGoBackRef} style={{ width: 'min(520px, 94vw)', padding: '24px', borderRadius: '14px', background: 'var(--mm-surface)', boxShadow: '0 24px 70px rgba(0,0,0,0.35)', textAlign: 'left' }}>

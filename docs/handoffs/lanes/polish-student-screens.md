@@ -927,9 +927,13 @@ Base by the lanes lead's note of 22:38 UTC: `claude/pr-third-set-25-december` (#
 | 22-ROW-210-ROUND-NOT-DRAWN | `59badf4c630d3b2f0540553cba2ae897b33da7ffb7eca6f54fab179e6f53e18a` | cut again, ledger records | `f57e924c8833` |
 | 23-ROW-286-NO-GRAPH-PRAISED | `417cd606735000fb3bae350b04df4563d40236a5fef4b3555e346104a3847a7f` | unchanged | `d07545c20cb3` |
 | 24-ROW-261-PHONE-DIGIT-PAD | `8317c03542f311722ca6be4b60b84163fd8fb6c1a094be19004fb81695da42d8` | unchanged | `1fe68353be1f` |
-| 25-ROW-514-UNCHANGED-ANSWER-ASKS-AFTER-HELD-ENTER | `7d25e450b8668363e30e48e1f96b41694498efbbcada811801d06f67441e3d60` | cut again, ledger records | `837bb637d176` |
+| 25-ROW-514-UNCHANGED-ANSWER-ASKS-AFTER-HELD-ENTER | `a4ce25c32c18050c1590f9cbd7e0a61c09d3c783119887e03f9881f5692e5baf` | cut again, ledger records | on the fourth set, below |
 
-25 does not stand on 21 to 24: it goes on after approved 20b and the accessibility lane's held-Enter patch (`c03a0d89f754` for this base). Ledger from the base in one step: 0 after 20b, after 24, and after 25; order test 14 of 14 after each. The nearby platform tests are running on `1fe68353be1f`.
+25 does not stand on 21 to 24: it goes on after approved 20b and the accessibility lane's held-Enter patch (its third cut, `917bf5edc868` for this base; still being audited, so 25 may be cut again). Ledger from the base in one step: 0 after 20b, after 24, and after 25; order test 14 of 14 after each. **Nearby platform tests on `1fe68353be1f`: 539 files, 5,722 run, 5,722 passed.**
+
+**AFTER THE FOURTH SET** (`claude/lane-polish-fixes-assignments-library` at `487e4253f`, end tree `1b5c06bf98b3`, built again here from its 82 files; it holds this lane's 01 to 10): **11 to 20 and 20b apply as they are, same sha256**, end tree of 11 to 20 `48400328780f`, with 20b `1cc39cffe1f9`; then 21 to 24 `2d34f5ea05df`. Ledger 0 in one step from the fourth set and from `1d0c8fcc1c88`. After 20b, the held-Enter patch (its record joined: `97c24793d697`) and 25: `9a20441ade07`.
+
+**What was joined in 18, in full:** no line of `MyMathPathApp.jsx` and no line of `myMathPathLandmarks.mjs`; both are the same as before. 18 stands on 17: without 17 the code does not fit, which is what the audit saw when 17's record failed. Only rows of `MyMathPathApp.jsx.json` were joined with the third set's.
 
 ## Polish notes
 
