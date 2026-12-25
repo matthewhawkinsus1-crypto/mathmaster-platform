@@ -2,6 +2,33 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 25 December 2026, 18:59 UTC: evidence's support line and second set, and the Library's three after set B
+
+**Covers**, each applied from scratch; every tree is the lane's; ledger 0 for each file on its own parent; own tests pass, none skipped:
+
+| Patch | sha256 | On | Tree | Verdict |
+|---|---|---|---|---|
+| `CASE-REVIEW-SUPPORT-LINE` | `47bddc72e3cb` | row 18's end tree `d53738780066` | `b0f9a33ac702` | TAKE (O51) |
+| `SET-2-OWNER-GATED-AFTER-ROW-18` | `ef332599a6cd` | the one above | `5ec87bd92f8b` | TAKE once the owner says yes to each part |
+| `AFTER-SET-B-THREE` | `422cdd6ad0e2` | set B as its finisher has it, 49 files, `25a2b014ac67` | `31718b84b150` | TAKE; the review before assigning in it still once the owner says yes |
+
+### Evidence
+
+- **Support line.** It joins #1013's new sentence under a support: both show. A support with nothing that MathMaster can count is no longer listed there. The Supports tab still lists it.
+- **"Answers wait for the teacher", everywhere in the Case review.** The three expectations taken out of `caseReviewWaitingWords.test.mjs` said that the status, the counts and the facts did NOT change. They are what this part changes, and the new test asks for the new answers just as strictly. With nothing waiting, no word changes. I ran the lane's emulator test through the real server functions, behind the block: it passes, and an answer the teacher declines is counted as not counted.
+- **After a teacher declines,** the fact offered for copying reads "MathMaster records no answers on 1 assigned activity whose final cutoff has passed", as on main today, though one arrived and was not counted. Completion and the Timeline say so; the sentence alone does not. For the lane to put to the owner, not a fault of this patch.
+- **The files from Mastery name the class.** One column more, last, in the two student files; every other column where it was. The same students as before. A student whose class is not the teacher's gets an empty cell.
+- **The other parts** have the lines I took before, but for one label in the unfinished line, "waiting for a decision".
+- **I broke it eight ways; seven went red.** The one that did not: the fact that gives a student's own due date, left out for a lesson whose answers wait. The code is right. At the next cut, ask in `caseReviewAnswersWaiting.test.mjs` that a waiting lesson with an individual due date still has that fact.
+
+### Library
+
+- **Plane Space's name, and the review before assigning:** the lines I took, no more.
+- **O49, a lesson pressed in the Library opens at that lesson.** One import line differs from the cut I took. **Beside #1005's dates form: two separate paths, the lane is right.** "Assign to class" clears the Library's request before it opens the form, so only the form takes the keyboard.
+- **Driven at 1366 by 768, by keyboard, in both teacher views,** two lessons each, and in the new view with and without a class chosen: each time the lesson is on screen with the keyboard on its name. With another class chosen the page says "Opened from Library · not given to this class". "Assign to class" puts the keyboard in that lesson's dates form.
+
+**Not run by me:** first load, the browser jobs, and set B itself, which another audit reads.
+
 ## 25 December 2026, 18:53 UTC: one hold of Enter is one press: TAKE WITH CHANGES; teacher data's twelve on the new base: CONFIRMED
 
 ### `ONE-HOLD-IS-ONE-PRESS-TEACHER`: TAKE WITH CHANGES
