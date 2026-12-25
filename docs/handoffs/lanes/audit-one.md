@@ -2,6 +2,23 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-25 22:35 UTC: SET D TAKE as a whole; Recovery's phone patch, two coordinator-walk patches and the shared lesson TAKE on the yes
+
+Bases: 92c7fee40ce2 (tree 4332f4695177), then #1014 at 28507a816231 (tree 5510b7af0109) and at its newer head a76f6c2ec6d0 (tree 696029594ccb), which adds seven lines of one browser journey. Every tree was rebuilt by me; ledger 0 in one step from the base. "The yes" is the owner's, as the lanes lead's page records it.
+
+| What | sha256 or commit | Tree | Word |
+| --- | --- | --- | --- |
+| Set D, Gate Rider switched off, 17 commits, slice-patches/set-d-second | 0f1d5b929d | a198236798d2 on 28507a816231; 65e516dceda9 on a76f6c2ec6d0 | TAKE AS A WHOLE; the lane's browser jobs were still running |
+| Recovery, fits a phone, third form, after O80 and its test-only patch | 9b9528bceda6b06083b9d59a18bc5666aa3485ef635cc63d4a2b7b114feaf82c | 792c2f0e0348 on 28507a816231; 127301c695f1 on a76f6c2ec6d0 | TAKE on the yes |
+| Gate Rider lane, A-LESSON-TWO-TEACHERS-SHARE, new form | 547e6974ee45fa117e725c5df11ef27be82fde47841e53b7844f4e34dd442668 | add3f47dd7eb on 92c7fee40ce2 | TAKE on the yes |
+| Coordinator walk, STUDENT-RECORDS-IN-WORDS | c79f56c709643a0ae96d3a54cd47da0eccf48b9a45aac160f9e585a8678427c3 | 1271cc0839c9 on 92c7fee40ce2 | TAKE |
+| Coordinator walk, ADMINISTRATION-SAYS-WHAT-HAPPENED, after TEACHER-ACCOUNTS-FIRST and ADMINISTRATION-READS-LEFT | 11afe234df54d855807d5f094c4fa82381ec310906a5c1ec2edb08cb672845f4 | fb86c61acadd on 92c7fee40ce2 | TAKE on the yes |
+
+- **Set D.** 4,490 of 4,490 near tests. With the switch off the built site is the base's, byte for byte, 824 files. The new blank-answer rule is right: the track as the question opened it spends no try. Its emulator tests and browser jobs were not run by me on this form. It edits no test that is on main.
+- **The phone patch.** The first form carried a stray file and is void. The second turned an existing test red, actionBarFocusReveal.test.mjs, and is void. The third mends it with no test edited: 3,378 of 3,378 near tests, its journeys 6 of 6 at 1366x768 and 390x844. A graph with six answers keeps "Save answer" on the screen at 390x844 and 320x568. Not tested by me: a table question, and tall questions in the new student view.
+- **The shared lesson.** Both small points of 20:56 are mended. 1,479 of 1,479 near tests; its browser journeys were run on the first form only.
+- **The coordinator walk.** Its first seven together on 92c7fee40ce2 give 8c90a630e0bd, 1,203 of 1,203 near tests. The eighth's first form, cdc1a208fc8f, is void; the form above has 468 of 468.
+
 ## 2026-12-25 20:56 UTC: A lesson two teachers share: TAKE on the owner's yes
 
 Gate Rider lane, slice-patches/co-teacher/A-LESSON-TWO-TEACHERS-SHARE.patch, sha256 9550c4615dd43b531143e40bd1efdcc2c53332dac67f82e9e7fac8bcbe0e0459, rebuilt by me on 92c7fee40ce2: tree 00ced8629a38, ledger 0.
