@@ -65,7 +65,8 @@ const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
 const appendPrinted = (parent, { text, format } = {}, style) => {
   const words = normalizePlainMathTypography(text);
   if (!format) return appendRichText(parent, words, style);
-  const source = stackDivisions(words.replace(/^\$+|\$+$/g, ''), { unicodeMath: true });
+  // "x^?": the exponent to find is raised. MathLive raises a "?" only as a group.
+  const source = stackDivisions(words.replace(/^\$+|\$+$/g, '').replace(/\^\?/g, '^(?)'), { unicodeMath: true });
   const kind = resolveMathDisplayFormat(source, format);
   const markup = latexEllipsis(unicodeSuperscriptsToMathMarkup(unicodeSubscriptsToMathMarkup(source, kind), kind), kind);
   return appendRichText(parent, `$${kind === 'latex' ? markup : convertAsciiMathToLatex(markup)}$`, style);
