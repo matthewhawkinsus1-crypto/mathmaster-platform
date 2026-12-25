@@ -4,11 +4,11 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
-### 25 Dec 18:11 UTC: student screens' set three, read on `ec2d0ec5700a` and on main's newest `6542e0864871`
+### 25 Dec 18:11 UTC: student screens' set three, read on `ec2d0ec5700a` and on main's newest `6542e086487e`
 
 Branch `claude/lane-polish-student-screens`, commit `5c21917338a2`, `slice-patches/student-screens/set-three-ec2d0ec5/`, in number order. The same files go on both.
 
-| | sha256 | Tree on `ec2d0ec5700a` | Tree on `6542e0864871` | Word |
+| | sha256 | Tree on `ec2d0ec5700a` | Tree on `6542e086487e` | Word |
 | --- | --- | --- | --- | --- |
 | 01 S6-PRACTICE-IN-RECOVERY | `49955366a1a4` | `2cd08ba66f47` | `accf038aafad` | **TAKE** (yes: group 14, S6) |
 | 02 N96-SECTION-NAMES-WHOLE | `e4e4fb2c4c4a` | `3d1769bced0a` | `90cd77fec2af` | **TAKE** (switch off) |
