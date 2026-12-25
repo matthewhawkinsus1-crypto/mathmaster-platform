@@ -12,6 +12,7 @@ import {
   inverseLabInitialX,
   inverseLabInputLocked,
   inverseLabRequiredParts,
+  inverseLabRoundTrip,
   inverseValue,
   restrictionDescription,
 } from './inverseCompositionMath';
@@ -21,6 +22,7 @@ import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
 import { gradeToolCheck } from '../shared/sharedToolGrading.js';
 import inverseCompositionGrader from '../../../functions/shared/serverGrading/tools/inverseCompositionLab.mjs';
 import { useRevealAnswers, SubmitText } from '../shared/ToolRuntimeContext';
+import { inverseLabMissMessage } from './inverseLabFeedback.js';
 import { UNANSWERED } from '../shared/judgmentChoices.js';
 
 // Rounded for the screen, or to four significant figures where a copy of the
@@ -112,25 +114,26 @@ export default function InverseCompositionLab({ questionData = {}, onAction }) {
     };
   }, [baseGraphBounds, showInverse, fx, x, inverseAtFx]);
 
+  // f⁻¹(f(x)) is the x the question gave, unless that x is on the side of the
+  // vertex f does not keep (the grader's own round trip).
+  const returnsX = inverseLabRoundTrip(f, Number(x)) === Number(x);
   const feedbackBlock = feedback ? (() => {
     // The shared grader marks exactly the parts this view asks for.
     const parts = Array.isArray(feedback.metadata?.parts) ? feedback.metadata.parts : [];
-    const missed = parts.filter((part) => !part.isCorrect).map((part) => part.id);
     const explain = feedback.isCorrect
       ? mode === 'composition'
         ? 'Correct — both composition orders are evaluated correctly.'
         : mode === 'inverse'
-          ? 'Correct — the inverse undoes f and returns the original input.'
+          ? returnsX
+            ? 'Correct — the inverse undoes f and returns the original input.'
+            : 'Correct — the inverse returns the input on the side of the vertex that f keeps.'
           : 'Correct — every requested function relationship checks out.'
-      : missed.includes('fog') && missed.includes('gof')
-        ? 'Neither composition is right yet. Work the inside function first, then put its output into the outside function.'
-        : missed.includes('fog')
-          ? '(g ∘ f) is right but (f ∘ g) is not. In (f ∘ g), g acts first.'
-          : missed.includes('gof')
-            ? '(f ∘ g) is right but (g ∘ f) is not. In (g ∘ f), f acts first.'
-            : missed.includes('restriction')
-              ? 'The arithmetic is right, but the domain restriction is not. A parabola only becomes one-to-one when you keep a single side of its vertex.'
-              : 'The inverse value is off. f⁻¹ undoes f, so f⁻¹(f(x)) has to give you back the x you started with.';
+      : inverseLabMissMessage({
+        parts,
+        quadratic: f.type === 'quadratic',
+        inverseAvailable: canInvert && Number.isFinite(fx),
+        returnsX,
+      });
     return <div style={{marginTop:14}}><ResultPill ok={feedback.isCorrect} message={explain}>{feedback.isCorrect ? 'Correct' : 'Not yet'}</ResultPill></div>;
   })() : null;
 

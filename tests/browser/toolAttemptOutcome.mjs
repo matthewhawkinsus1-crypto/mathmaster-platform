@@ -189,7 +189,7 @@ for (const device of ['chromebook', 'phone']) {
       `${device} practice inverse, wrong attempt ${attempt}: "Focus on" names only the asked parts, readably`, state.text);
     // The tool's own words are said with the outcome (A11Y-1), and after a
     // miss they come first, ahead of the generic "Not quite" (packet tool check).
-    check(/^\s*(Neither composition|The arithmetic is right|The inverse value is off|\(g ∘ f\) is right|\(f ∘ g\) is right)[\s\S]*\S\s+Not quite\.[^]*tr(?:y|ies) left/.test(state.liveText),
+    check(/^\s*([^.]*(?:is|are) (?:right|not right yet|still empty)\.)[\s\S]*\S\s+Not quite\.[^]*tr(?:y|ies) left/.test(state.liveText),
       `${device} practice inverse, wrong attempt ${attempt}: the live region says the tool's coaching with the outcome`, state.liveText.slice(0, 220));
     // From the second miss the hint the platform has ready is offered here (HELP-7).
     check(state.hintOffer === (attempt >= 2), `${device} practice inverse, wrong attempt ${attempt}: the hint offer ${attempt >= 2 ? 'is' : 'is not yet'} in the tool`, `offer: ${state.hintOffer}`);

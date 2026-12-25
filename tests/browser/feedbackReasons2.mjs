@@ -131,7 +131,9 @@ const CASES = [
       await selects.nth(2).selectOption('causation');
       await toolSubmit(page);
     },
-    expect: ['Still to fix: the causation choice (your direction and strength are right). Everything else is right.'],
+    expect: ['Still to fix: the causation choice (your direction and strength are right).'],
+    // The association is the only part this question asks: nothing else was marked.
+    never: [/Everything else is right/],
   },
   {
     name: 'bridge',

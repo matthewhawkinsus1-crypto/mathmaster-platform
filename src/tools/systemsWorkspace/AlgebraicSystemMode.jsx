@@ -1549,7 +1549,10 @@ export default function AlgebraicSystemMode({ questionData = {}, onAction, draft
                   ? `Recheck both the ${survivingVariable} term and the right-side arithmetic.`
                   : slotAttempt?.stage === 'combination-arithmetic' && slotAttempt.coefficientCorrect === false
                     ? `Recheck the ${survivingVariable} term. Pay close attention to the signs in the two equations.`
-                    : `The ${survivingVariable} term is correct. Recheck the right-side arithmetic and its sign.`}
+                    : slotAttempt?.stage === 'combination-arithmetic' && slotAttempt.coefficientCorrect === true
+                      ? `The ${survivingVariable} term is correct. Recheck the right-side arithmetic and its sign.`
+                      // Which half held is not kept over a reload or an Undo, so neither is called right.
+                      : `Recheck the ${survivingVariable} term, the right-side arithmetic and their signs.`}
               </p>
             ) : null}
           </>
