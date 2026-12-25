@@ -27,6 +27,7 @@ test('feedback held: a right and a wrong answer leave the same one way on, with 
   const wrong = await closed('expired', false);
   assert.equal(wayOn(right).length, 1);
   assert.deepEqual(wayOn(wrong), wayOn(right), 'the button carries no verdict');
+  assert.equal(wrong, right, 'the whole held screen is the same');
   for (const html of [right, wrong]) assert.doesNotMatch(html, /You got it|keep going/);
 });
 
