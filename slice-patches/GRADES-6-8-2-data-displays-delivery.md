@@ -9,6 +9,15 @@ For audit eight (screens) and audit ten (server). Behind `PATH_DATA_DISPLAYS`, w
 | Base | Patch 1's head, `f92f220c7312` |
 | Head, tree | `b1174579080a`, tree `6a86b369894e` |
 
+## Recut on 25 December: these facts replace the ones below
+
+- **Base:** patch 1 of this recut, tree `d282c10ed199`, on `main` `ec2d0ec5700a`.
+- **sha256:** `8001ab4d5086a82e67c6d55545f07d03ed3751b1c7cc94ecb2b56f824041ae65`.
+- **End tree:** `c2d354ddf4630201f942b027af382aecb5fd7240`. `git am` on the base gives the same tree. 2 commits.
+- `main` changed 7 of the questions these drafts replace, so those 7 drafts have a higher version. One sentence now reads "The mode is a poster."
+- **Checked on the end of the whole set (patches 1, 2, 3, 5, 6, 7, 8):** 5,358 related tests pass, 0 fail (569 files). Lint, build and the first-load budget pass. The switch ledger, measured from `main`, exits 0 after every patch. The `polish-screens` job: 54 of its 54 checks pass on that end tree.
+- **Not run on the recut:** the full platform suite, and the screens by eye. The suite and screen results further down are from the first cut.
+
 ## What it does
 
 A My Math Path question can carry a dot plot, box plot, histogram, bar graph or stem-and-leaf plot. It is drawn from the numbers in the question.

@@ -6,6 +6,15 @@ Circle graphs, the last part of 7.6G. **Off as shipped**, behind the same switch
 - **Head:** `a2bb393912eb`; **tree:** `dc6b31b8e093`. `git am` on the base gives the same tree.
 - **sha256:** `b8d54e3ab7b5609a8cb55a931ae3230e8ebc4231e0c219d5bde9d2d2c3ab8372`.
 
+## Recut on 25 December: these facts replace the ones below
+
+- **Base:** patch 3 of this recut, tree `7d7557e42378`, on `main` `ec2d0ec5700a`.
+- **sha256:** `b07481e14701f2c9d222864bd49e45c817cf115333883e2e089742f3d3fcbe08`.
+- **End tree:** `4b2635e5afc44e13300071c1118a2bf9ea26f4f3`. `git am` on the base gives the same tree. 2 commits.
+- The questions are the same.
+- **Checked on the end of the whole set (patches 1, 2, 3, 5, 6, 7, 8):** 5,358 related tests pass, 0 fail (569 files). Lint, build and the first-load budget pass. The switch ledger, measured from `main`, exits 0 after every patch. The `polish-screens` job: 54 of its 54 checks pass on that end tree.
+- **Not run on the recut:** the full platform suite, and the screens by eye. The suite and screen results further down are from the first cut.
+
 ## What a student sees, once it is on
 
 A circle with 2 to 5 parts. Each part's name and number stand beside it. On a phone or with large text, each part has a letter, and the names and numbers are listed under the circle. The number is a percent or a count, and the title says which. The parts are told apart by lines and names, never by color. A screen reader gets the same numbers as a table.

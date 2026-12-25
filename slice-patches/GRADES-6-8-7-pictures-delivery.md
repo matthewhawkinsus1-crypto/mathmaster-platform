@@ -6,6 +6,15 @@ Five new kinds of picture, and 24 questions that named one and drew none. **Off 
 - **Head:** `d31e239a7015`; **tree:** `f502911ad4b8`. `git am` on the base gives the same tree.
 - **sha256:** `0a67ab4b7f899fabe8dc0a7940c34dcc6b94af2fc57a331ce07b3007b9143599`.
 
+## Recut on 25 December: these facts replace the ones below
+
+- **Base:** patch 6 of this recut, tree `4847f2ceaf02`, on `main` `ec2d0ec5700a`.
+- **sha256:** `3817649073daedd3a9dce1da91b4131a4c6cc4fafc33348810ea2e638cb7f560`.
+- **End tree:** `8fc2200385c22762dc30cc76f41cb0d591161053`. `git am` on the base gives the same tree. 2 commits.
+- `main` changed 12 of the questions these drafts replace, so those 12 drafts have a higher version.
+- **Checked on the end of the whole set (patches 1, 2, 3, 5, 6, 7, 8):** 5,358 related tests pass, 0 fail (569 files). Lint, build and the first-load budget pass. The switch ledger, measured from `main`, exits 0 after every patch. The `polish-screens` job: 54 of its 54 checks pass on that end tree.
+- **Not run on the recut:** the full platform suite, and the screens by eye. The suite and screen results further down are from the first cut.
+
 ## What a student sees, once it is on
 
 | Picture | Questions | How it is read |

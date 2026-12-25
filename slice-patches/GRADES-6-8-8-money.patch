@@ -1,16 +1,16 @@
-From 05230b4df22fe5bd4053a20bacfb65b69673493e Mon Sep 17 00:00:00 2001
+From 997597bc219ed606dd114e9da6f47c68629e16bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 02:00:27 +0000
-Subject: [PATCH 1/6] Grades 6 to 8: 60 questions for the 12 money standards
- that had none, all inactive
+Date: Fri, 25 Dec 2026 17:07:42 +0000
+Subject: [PATCH] Grades 6 to 8: 60 questions for the 12 money standards,
+ switched off
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
- drafts/money/grade6.json                   | 5181 ++++++++++++++++++++
- drafts/money/grade7.json                   | 2138 ++++++++
- drafts/money/grade8.json                   | 1406 ++++++
- tests/platform/pathMoneyQuestions.test.mjs |  167 +
- 4 files changed, 8892 insertions(+)
+ drafts/money/grade6.json                   | 5452 ++++++++++++++++++++
+ drafts/money/grade7.json                   | 2130 ++++++++
+ drafts/money/grade8.json                   | 1406 +++++
+ tests/platform/pathMoneyQuestions.test.mjs |  186 +
+ 4 files changed, 9174 insertions(+)
  create mode 100644 drafts/money/grade6.json
  create mode 100644 drafts/money/grade7.json
  create mode 100644 drafts/money/grade8.json
@@ -18,10 +18,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 
 diff --git a/drafts/money/grade6.json b/drafts/money/grade6.json
 new file mode 100644
-index 000000000..0aefdbc15
+index 000000000..cfd4b5c83
 --- /dev/null
 +++ b/drafts/money/grade6.json
-@@ -0,0 +1,5181 @@
+@@ -0,0 +1,5452 @@
 +{
 +  "courseId": "grade6",
 +  "documents": [
@@ -414,7 +414,7 @@ index 000000000..0aefdbc15
 +        "source": "MathMaster generative Path authoring",
 +        "kit": 3
 +      },
-+      "prompt": "A bank charges ${{f}}$ dollars a month. There is no fee if you always keep ${{r}}$ dollars or more in the account. Your balance never falls below ${{b}}$ dollars, but it often gets that low. What are your fees for a year?",
++      "prompt": "A bank charges ${{f}}$ dollars a month. There is no fee if you always keep ${{r}}$ dollars or more in the account. Your balance never falls below ${{b}}$ dollars, and it gets that low every month. What are your fees for a year?",
 +      "responseFields": [
 +        {
 +          "id": "answer",
@@ -578,7 +578,7 @@ index 000000000..0aefdbc15
 +        "source": "MathMaster generative Path authoring",
 +        "kit": 3
 +      },
-+      "prompt": "A student often uses ATMs at other banks. Which account fits best?",
++      "prompt": "You keep ${{b}}$ dollars in the account. You use other banks' ATMs ${{n}}$ times a month. Which bank can you use for the lowest fees?",
 +      "stimulus": {
 +        "kind": "table",
 +        "table": {
@@ -599,10 +599,10 @@ index 000000000..0aefdbc15
 +            },
 +            {
 +              "cells": [
-+                "Lowest balance",
-+                "{{b1}}",
-+                "{{b2}}",
-+                "{{b3}}"
++                "Must keep",
++                "{{l1}}",
++                "{{l2}}",
++                "{{l3}}"
 +              ]
 +            },
 +            {
@@ -612,18 +612,10 @@ index 000000000..0aefdbc15
 +                "{{a2}}",
 +                "{{a3}}"
 +              ]
-+            },
-+            {
-+              "cells": [
-+                "New card",
-+                "{{c1}}",
-+                "{{c2}}",
-+                "{{c3}}"
-+              ]
 +            }
 +          ]
 +        },
-+        "note": "All amounts are in dollars. You must keep the lowest balance. The ATM fee is for another bank's ATM. The banks are made up."
++        "note": "All amounts are in dollars. \"Must keep\" is the least you may have in the account. You pay the ATM fee each time. The banks are made up."
 +      },
 +      "choices": [
 +        {
@@ -641,153 +633,415 @@ index 000000000..0aefdbc15
 +      ],
 +      "responseFields": [
 +        {
-+          "id": "answer",
++          "id": "account",
 +          "label": "Best account",
 +          "inputProfile": "choice",
-+          "expected": "bank2"
++          "expected": "bank1"
++        },
++        {
++          "id": "fees",
++          "label": "Its fees for the month, in dollars",
++          "inputProfile": "number",
++          "expected": "{{t1}}"
 +        }
 +      ],
 +      "solutionReview": {
-+        "headline": "Look at the feature that matters most to this student.",
++        "headline": "First see where you keep enough. Then compare the fees.",
 +        "reasoning": [
-+          "This student needs the lowest ATM fee.",
-+          "Bank 2 has that."
++          "At Bank 2 you must keep ${{l2}}$ dollars. You have only ${{b}}$.",
++          "Bank 1: ${{m1}}+{{n}}\\times{{a1}}={{t1}}$. Bank 3: ${{m3}}+{{n}}\\times{{a3}}={{t3}}$."
 +        ],
-+        "answerSummary": "Bank 2"
++        "answerSummary": "Bank 1, with ${{t1}}$ dollars in fees"
 +      },
 +      "attemptFeedback": [
-+        "Read what this student does most. Which column is about that?"
++        "Do you have as much as each bank says you must keep?"
 +      ],
 +      "supportHints": [
-+        "Find the column for what this student does. Then compare the banks."
++        "At which banks do you keep enough? For those, add the monthly fee and the ATM fees."
 +      ],
 +      "generator": {
 +        "parameters": {
-+          "a1": {
++          "n": {
 +            "type": "int",
-+            "min": 3,
-+            "max": 5
++            "min": 2,
++            "max": 6
++          },
++          "h": {
++            "type": "int",
++            "min": 5,
++            "max": 9
++          },
++          "m2": {
++            "type": "int",
++            "min": 0,
++            "max": 2
 +          },
 +          "a2": {
 +            "type": "int",
 +            "min": 0,
 +            "max": 1
 +          },
-+          "a3": {
-+            "type": "int",
-+            "min": 3,
-+            "max": 5
-+          },
-+          "c1": {
-+            "type": "int",
-+            "min": 0,
-+            "max": 2
-+          },
-+          "c2": {
-+            "type": "int",
-+            "min": 6,
-+            "max": 10
-+          },
-+          "c3": {
-+            "type": "int",
-+            "min": 6,
-+            "max": 10
-+          },
-+          "m1": {
-+            "type": "int",
-+            "min": 6,
-+            "max": 9
-+          },
-+          "m2": {
-+            "type": "int",
-+            "min": 8,
-+            "max": 12
-+          },
-+          "m3": {
-+            "type": "int",
-+            "min": 0,
-+            "max": 3
-+          },
-+          "b1": {
-+            "type": "choice",
-+            "values": [
-+              200,
-+              300,
-+              400
-+            ]
-+          },
-+          "b2": {
++          "l2": {
 +            "type": "choice",
 +            "values": [
 +              500,
-+              800,
-+              1000
++              600,
++              800
 +            ]
 +          },
-+          "b3": {
++          "m1": {
++            "type": "int",
++            "min": 3,
++            "max": 6
++          },
++          "a1": {
++            "type": "int",
++            "min": 1,
++            "max": 3
++          },
++          "l1": {
 +            "type": "choice",
 +            "values": [
-+              0
++              0,
++              100,
++              200
++            ]
++          },
++          "m3": {
++            "type": "int",
++            "min": 2,
++            "max": 10
++          },
++          "a3": {
++            "type": "int",
++            "min": 2,
++            "max": 5
++          },
++          "l3": {
++            "type": "choice",
++            "values": [
++              0,
++              100,
++              200
 +            ]
 +          }
-+        }
++        },
++        "derived": {
++          "b": "50*h",
++          "t1": "m1+n*a1",
++          "t2": "m2+n*a2",
++          "t3": "m3+n*a3"
++        },
++        "constraints": [
++          "t2 < t1",
++          "t1 < t3"
++        ]
 +      },
 +      "variants": [
 +        {
-+          "prompt": "A student often uses ATMs at other banks. Which account fits best?",
 +          "responseFields": [
 +            {
-+              "id": "answer",
-+              "label": "Best account",
-+              "inputProfile": "choice",
-+              "expected": "bank2"
-+            }
-+          ],
-+          "solutionReview": {
-+            "headline": "Look at the feature that matters most to this student.",
-+            "reasoning": [
-+              "This student needs the lowest ATM fee.",
-+              "Bank 2 has that."
-+            ],
-+            "answerSummary": "Bank 2"
-+          }
-+        },
-+        {
-+          "prompt": "A student never uses an ATM and keeps very little in the account. Which account fits best?",
-+          "responseFields": [
-+            {
-+              "id": "answer",
-+              "label": "Best account",
-+              "inputProfile": "choice",
-+              "expected": "bank3"
-+            }
-+          ],
-+          "solutionReview": {
-+            "headline": "Look at the feature that matters most to this student.",
-+            "reasoning": [
-+              "This student needs no lowest balance and the lowest monthly fee.",
-+              "Bank 3 has that."
-+            ],
-+            "answerSummary": "Bank 3"
-+          }
-+        },
-+        {
-+          "prompt": "A student loses the debit card often. Which account fits best?",
-+          "responseFields": [
-+            {
-+              "id": "answer",
++              "id": "account",
 +              "label": "Best account",
 +              "inputProfile": "choice",
 +              "expected": "bank1"
++            },
++            {
++              "id": "fees",
++              "label": "Its fees for the month, in dollars",
++              "inputProfile": "number",
++              "expected": "{{t1}}"
 +            }
 +          ],
 +          "solutionReview": {
-+            "headline": "Look at the feature that matters most to this student.",
++            "headline": "First see where you keep enough. Then compare the fees.",
 +            "reasoning": [
-+              "This student needs the lowest fee for a new card.",
-+              "Bank 1 has that."
++              "At Bank 2 you must keep ${{l2}}$ dollars. You have only ${{b}}$.",
++              "Bank 1: ${{m1}}+{{n}}\\times{{a1}}={{t1}}$. Bank 3: ${{m3}}+{{n}}\\times{{a3}}={{t3}}$."
 +            ],
-+            "answerSummary": "Bank 1"
++            "answerSummary": "Bank 1, with ${{t1}}$ dollars in fees"
++          },
++          "generator": {
++            "parameters": {
++              "n": {
++                "type": "int",
++                "min": 2,
++                "max": 6
++              },
++              "h": {
++                "type": "int",
++                "min": 5,
++                "max": 9
++              },
++              "m2": {
++                "type": "int",
++                "min": 0,
++                "max": 2
++              },
++              "a2": {
++                "type": "int",
++                "min": 0,
++                "max": 1
++              },
++              "l2": {
++                "type": "choice",
++                "values": [
++                  500,
++                  600,
++                  800
++                ]
++              },
++              "m1": {
++                "type": "int",
++                "min": 3,
++                "max": 6
++              },
++              "a1": {
++                "type": "int",
++                "min": 1,
++                "max": 3
++              },
++              "l1": {
++                "type": "choice",
++                "values": [
++                  0,
++                  100,
++                  200
++                ]
++              },
++              "m3": {
++                "type": "int",
++                "min": 2,
++                "max": 10
++              },
++              "a3": {
++                "type": "int",
++                "min": 2,
++                "max": 5
++              },
++              "l3": {
++                "type": "choice",
++                "values": [
++                  0,
++                  100,
++                  200
++                ]
++              }
++            },
++            "derived": {
++              "b": "50*h",
++              "t1": "m1+n*a1",
++              "t2": "m2+n*a2",
++              "t3": "m3+n*a3"
++            },
++            "constraints": [
++              "t2 < t1",
++              "t1 < t3"
++            ]
++          }
++        },
++        {
++          "responseFields": [
++            {
++              "id": "account",
++              "label": "Best account",
++              "inputProfile": "choice",
++              "expected": "bank2"
++            },
++            {
++              "id": "fees",
++              "label": "Its fees for the month, in dollars",
++              "inputProfile": "number",
++              "expected": "{{t2}}"
++            }
++          ],
++          "solutionReview": {
++            "headline": "First see where you keep enough. Then compare the fees.",
++            "reasoning": [
++              "At Bank 3 you must keep ${{l3}}$ dollars. You have only ${{b}}$.",
++              "Bank 2: ${{m2}}+{{n}}\\times{{a2}}={{t2}}$. Bank 1: ${{m1}}+{{n}}\\times{{a1}}={{t1}}$."
++            ],
++            "answerSummary": "Bank 2, with ${{t2}}$ dollars in fees"
++          },
++          "generator": {
++            "parameters": {
++              "n": {
++                "type": "int",
++                "min": 2,
++                "max": 6
++              },
++              "h": {
++                "type": "int",
++                "min": 5,
++                "max": 9
++              },
++              "m3": {
++                "type": "int",
++                "min": 0,
++                "max": 2
++              },
++              "a3": {
++                "type": "int",
++                "min": 0,
++                "max": 1
++              },
++              "l3": {
++                "type": "choice",
++                "values": [
++                  500,
++                  600,
++                  800
++                ]
++              },
++              "m2": {
++                "type": "int",
++                "min": 3,
++                "max": 6
++              },
++              "a2": {
++                "type": "int",
++                "min": 1,
++                "max": 3
++              },
++              "l2": {
++                "type": "choice",
++                "values": [
++                  0,
++                  100,
++                  200
++                ]
++              },
++              "m1": {
++                "type": "int",
++                "min": 2,
++                "max": 10
++              },
++              "a1": {
++                "type": "int",
++                "min": 2,
++                "max": 5
++              },
++              "l1": {
++                "type": "choice",
++                "values": [
++                  0,
++                  100,
++                  200
++                ]
++              }
++            },
++            "derived": {
++              "b": "50*h",
++              "t1": "m1+n*a1",
++              "t2": "m2+n*a2",
++              "t3": "m3+n*a3"
++            },
++            "constraints": [
++              "t3 < t2",
++              "t2 < t1"
++            ]
++          }
++        },
++        {
++          "responseFields": [
++            {
++              "id": "account",
++              "label": "Best account",
++              "inputProfile": "choice",
++              "expected": "bank3"
++            },
++            {
++              "id": "fees",
++              "label": "Its fees for the month, in dollars",
++              "inputProfile": "number",
++              "expected": "{{t3}}"
++            }
++          ],
++          "solutionReview": {
++            "headline": "First see where you keep enough. Then compare the fees.",
++            "reasoning": [
++              "At Bank 1 you must keep ${{l1}}$ dollars. You have only ${{b}}$.",
++              "Bank 3: ${{m3}}+{{n}}\\times{{a3}}={{t3}}$. Bank 2: ${{m2}}+{{n}}\\times{{a2}}={{t2}}$."
++            ],
++            "answerSummary": "Bank 3, with ${{t3}}$ dollars in fees"
++          },
++          "generator": {
++            "parameters": {
++              "n": {
++                "type": "int",
++                "min": 2,
++                "max": 6
++              },
++              "h": {
++                "type": "int",
++                "min": 5,
++                "max": 9
++              },
++              "m1": {
++                "type": "int",
++                "min": 0,
++                "max": 2
++              },
++              "a1": {
++                "type": "int",
++                "min": 0,
++                "max": 1
++              },
++              "l1": {
++                "type": "choice",
++                "values": [
++                  500,
++                  600,
++                  800
++                ]
++              },
++              "m3": {
++                "type": "int",
++                "min": 3,
++                "max": 6
++              },
++              "a3": {
++                "type": "int",
++                "min": 1,
++                "max": 3
++              },
++              "l3": {
++                "type": "choice",
++                "values": [
++                  0,
++                  100,
++                  200
++                ]
++              },
++              "m2": {
++                "type": "int",
++                "min": 2,
++                "max": 10
++              },
++              "a2": {
++                "type": "int",
++                "min": 2,
++                "max": 5
++              },
++              "l2": {
++                "type": "choice",
++                "values": [
++                  0,
++                  100,
++                  200
++                ]
++              }
++            },
++            "derived": {
++              "b": "50*h",
++              "t1": "m1+n*a1",
++              "t2": "m2+n*a2",
++              "t3": "m3+n*a3"
++            },
++            "constraints": [
++              "t1 < t3",
++              "t3 < t2"
++            ]
 +          }
 +        }
 +      ]
@@ -2081,7 +2335,7 @@ index 000000000..0aefdbc15
 +        "source": "MathMaster generative Path authoring",
 +        "kit": 3
 +      },
-+      "prompt": "The loans you have now. Is this in a credit report?",
++      "prompt": "The loans you have now. Is this the kind of thing a credit report shows?",
 +      "choices": [
 +        {
 +          "id": "yes",
@@ -2101,10 +2355,10 @@ index 000000000..0aefdbc15
 +        }
 +      ],
 +      "solutionReview": {
-+        "headline": "A credit report lists your loans.",
++        "headline": "A credit report can list your loans.",
 +        "reasoning": [
 +          "A credit report is a record of what you borrow and how you pay.",
-+          "It shows each loan and how much is still owed."
++          "It can show each loan and how much is still owed."
 +        ],
 +        "answerSummary": "Yes"
 +      },
@@ -2116,7 +2370,7 @@ index 000000000..0aefdbc15
 +      ],
 +      "variants": [
 +        {
-+          "prompt": "The loans you have now. Is this in a credit report?",
++          "prompt": "The loans you have now. Is this the kind of thing a credit report shows?",
 +          "responseFields": [
 +            {
 +              "id": "answer",
@@ -2126,16 +2380,16 @@ index 000000000..0aefdbc15
 +            }
 +          ],
 +          "solutionReview": {
-+            "headline": "A credit report lists your loans.",
++            "headline": "A credit report can list your loans.",
 +            "reasoning": [
 +              "A credit report is a record of what you borrow and how you pay.",
-+              "It shows each loan and how much is still owed."
++              "It can show each loan and how much is still owed."
 +            ],
 +            "answerSummary": "Yes"
 +          }
 +        },
 +        {
-+          "prompt": "Whether you paid your credit card on time. Is this in a credit report?",
++          "prompt": "Whether you paid your credit card on time. Is this the kind of thing a credit report shows?",
 +          "responseFields": [
 +            {
 +              "id": "answer",
@@ -2148,13 +2402,13 @@ index 000000000..0aefdbc15
 +            "headline": "A credit report shows your payment history.",
 +            "reasoning": [
 +              "A credit report is a record of what you borrow and how you pay.",
-+              "It shows on-time and late payments."
++              "It can show on-time and late payments."
 +            ],
 +            "answerSummary": "Yes"
 +          }
 +        },
 +        {
-+          "prompt": "Your grades in school. Is this in a credit report?",
++          "prompt": "How much money is in your savings account. Is this the kind of thing a credit report shows?",
 +          "responseFields": [
 +            {
 +              "id": "answer",
@@ -2164,16 +2418,16 @@ index 000000000..0aefdbc15
 +            }
 +          ],
 +          "solutionReview": {
-+            "headline": "A credit report is about borrowing.",
++            "headline": "A credit report is about what you owe.",
 +            "reasoning": [
 +              "A credit report is a record of what you borrow and how you pay.",
-+              "Grades are not about loans or bills."
++              "Savings are money you have, not money you owe."
 +            ],
 +            "answerSummary": "No"
 +          }
 +        },
 +        {
-+          "prompt": "Your name and address. Is this in a credit report?",
++          "prompt": "Your name and address. Is this the kind of thing a credit report shows?",
 +          "responseFields": [
 +            {
 +              "id": "answer",
@@ -2186,13 +2440,13 @@ index 000000000..0aefdbc15
 +            "headline": "A credit report has to show who it is about.",
 +            "reasoning": [
 +              "A credit report is a record of what you borrow and how you pay.",
-+              "It lists your name and where you live or have lived."
++              "It can list your name and where you live or have lived."
 +            ],
 +            "answerSummary": "Yes"
 +          }
 +        },
 +        {
-+          "prompt": "How much money you earn at work. Is this in a credit report?",
++          "prompt": "How much money you earn at work. Is this the kind of thing a credit report shows?",
 +          "responseFields": [
 +            {
 +              "id": "answer",
@@ -2202,16 +2456,16 @@ index 000000000..0aefdbc15
 +            }
 +          ],
 +          "solutionReview": {
-+            "headline": "A credit report does not show your income.",
++            "headline": "A credit report is not a record of your income.",
 +            "reasoning": [
 +              "A credit report is a record of what you borrow and how you pay.",
-+              "A lender has to ask you for that."
++              "A lender can ask you for that."
 +            ],
 +            "answerSummary": "No"
 +          }
 +        },
 +        {
-+          "prompt": "An unpaid bill that was sent to a debt collector. Is this in a credit report?",
++          "prompt": "An unpaid bill that was sent to a debt collector. Is this the kind of thing a credit report shows?",
 +          "responseFields": [
 +            {
 +              "id": "answer",
@@ -2221,7 +2475,7 @@ index 000000000..0aefdbc15
 +            }
 +          ],
 +          "solutionReview": {
-+            "headline": "Debts in collection are in the report.",
++            "headline": "Debts in collection can be in the report.",
 +            "reasoning": [
 +              "A credit report is a record of what you borrow and how you pay.",
 +              "They show that a bill was not paid."
@@ -2230,7 +2484,7 @@ index 000000000..0aefdbc15
 +          }
 +        },
 +        {
-+          "prompt": "The credit limit on your credit card. Is this in a credit report?",
++          "prompt": "The credit limit on your credit card. Is this the kind of thing a credit report shows?",
 +          "responseFields": [
 +            {
 +              "id": "answer",
@@ -2240,16 +2494,16 @@ index 000000000..0aefdbc15
 +            }
 +          ],
 +          "solutionReview": {
-+            "headline": "A credit report lists your credit cards.",
++            "headline": "A credit report can list your credit cards.",
 +            "reasoning": [
 +              "A credit report is a record of what you borrow and how you pay.",
-+              "It shows the limit and the balance of each one."
++              "It can show the limit and the balance of each one."
 +            ],
 +            "answerSummary": "Yes"
 +          }
 +        },
 +        {
-+          "prompt": "A bankruptcy. Is this in a credit report?",
++          "prompt": "A bankruptcy. Is this the kind of thing a credit report shows?",
 +          "responseFields": [
 +            {
 +              "id": "answer",
@@ -2268,26 +2522,7 @@ index 000000000..0aefdbc15
 +          }
 +        },
 +        {
-+          "prompt": "How many friends you have online. Is this in a credit report?",
-+          "responseFields": [
-+            {
-+              "id": "answer",
-+              "label": "In a credit report?",
-+              "inputProfile": "choice",
-+              "expected": "no"
-+            }
-+          ],
-+          "solutionReview": {
-+            "headline": "A credit report is about borrowing.",
-+            "reasoning": [
-+              "A credit report is a record of what you borrow and how you pay.",
-+              "Friends are not about loans or bills."
-+            ],
-+            "answerSummary": "No"
-+          }
-+        },
-+        {
-+          "prompt": "The date you opened a credit card. Is this in a credit report?",
++          "prompt": "The date you opened a credit card. Is this the kind of thing a credit report shows?",
 +          "responseFields": [
 +            {
 +              "id": "answer",
@@ -2297,16 +2532,16 @@ index 000000000..0aefdbc15
 +            }
 +          ],
 +          "solutionReview": {
-+            "headline": "A credit report lists your credit cards.",
++            "headline": "A credit report can list your credit cards.",
 +            "reasoning": [
 +              "A credit report is a record of what you borrow and how you pay.",
-+              "It shows when each one was opened."
++              "It can show when each one was opened."
 +            ],
 +            "answerSummary": "Yes"
 +          }
 +        },
 +        {
-+          "prompt": "What you ate for lunch. Is this in a credit report?",
++          "prompt": "What you bought for lunch. Is this the kind of thing a credit report shows?",
 +          "responseFields": [
 +            {
 +              "id": "answer",
@@ -2316,10 +2551,10 @@ index 000000000..0aefdbc15
 +            }
 +          ],
 +          "solutionReview": {
-+            "headline": "A credit report does not list what you buy.",
++            "headline": "A credit report does not list each thing you buy.",
 +            "reasoning": [
 +              "A credit report is a record of what you borrow and how you pay.",
-+              "It shows what you owe, not each thing you bought."
++              "It shows what you owe, not what you bought."
 +            ],
 +            "answerSummary": "No"
 +          }
@@ -2347,7 +2582,7 @@ index 000000000..0aefdbc15
 +        "source": "MathMaster generative Path authoring",
 +        "kit": 3
 +      },
-+      "prompt": "A loan payment was missed in ${{y}}$. Up to what year can it stay on a credit report?",
++      "prompt": "A loan payment was missed in ${{y}}$, then paid. Up to what year can it stay on a credit report?",
 +      "responseFields": [
 +        {
 +          "id": "answer",
@@ -2359,7 +2594,7 @@ index 000000000..0aefdbc15
 +      "solutionReview": {
 +        "headline": "A missed payment can stay for about seven years.",
 +        "reasoning": [
-+          "After that, a credit report should not show it.",
++          "After that, most credit reports may not show it.",
 +          "${{y}}+7={{e}}$."
 +        ],
 +        "answerSummary": "${{e}}$"
@@ -2384,11 +2619,11 @@ index 000000000..0aefdbc15
 +      },
 +      "variants": [
 +        {
-+          "prompt": "A loan payment was missed in ${{y}}$. Up to what year can it stay on a credit report?",
++          "prompt": "A loan payment was missed in ${{y}}$, then paid. Up to what year can it stay on a credit report?",
 +          "solutionReview": {
 +            "headline": "A missed payment can stay for about seven years.",
 +            "reasoning": [
-+              "After that, a credit report should not show it.",
++              "After that, most credit reports may not show it.",
 +              "${{y}}+7={{e}}$."
 +            ],
 +            "answerSummary": "${{e}}$"
@@ -2407,11 +2642,11 @@ index 000000000..0aefdbc15
 +          }
 +        },
 +        {
-+          "prompt": "A credit card bill was not paid in ${{y}}$. Up to what year can it stay on a credit report?",
++          "prompt": "A credit card payment was missed in ${{y}}$. It was paid later. Up to what year can it stay on a credit report?",
 +          "solutionReview": {
-+            "headline": "An unpaid bill can stay for about seven years.",
++            "headline": "A missed payment can stay for about seven years.",
 +            "reasoning": [
-+              "After that, a credit report should not show it.",
++              "After that, most credit reports may not show it.",
 +              "${{y}}+7={{e}}$."
 +            ],
 +            "answerSummary": "${{e}}$"
@@ -2557,7 +2792,7 @@ index 000000000..0aefdbc15
 +        "source": "MathMaster generative Path authoring",
 +        "kit": 3
 +      },
-+      "prompt": "A loan payment was missed in ${{y}}$. It is now ${{n}}$. For up to how many more years can it stay on a credit report?",
++      "prompt": "A loan payment was missed in ${{y}}$, then paid. It is now ${{n}}$. For up to how many more years can it stay on a credit report?",
 +      "responseFields": [
 +        {
 +          "id": "answer",
@@ -2600,7 +2835,7 @@ index 000000000..0aefdbc15
 +      },
 +      "variants": [
 +        {
-+          "prompt": "A loan payment was missed in ${{y}}$. It is now ${{n}}$. For up to how many more years can it stay on a credit report?",
++          "prompt": "A loan payment was missed in ${{y}}$, then paid. It is now ${{n}}$. For up to how many more years can it stay on a credit report?",
 +          "solutionReview": {
 +            "headline": "A missed payment can stay for about seven years.",
 +            "reasoning": [
@@ -2680,7 +2915,7 @@ index 000000000..0aefdbc15
 +        "source": "MathMaster generative Path authoring",
 +        "kit": 3
 +      },
-+      "prompt": "It is ${{n}}$. Which one should no longer be on a credit report?",
++      "prompt": "It is ${{n}}$. By law, which one must be off most credit reports by now?",
 +      "stimulus": {
 +        "kind": "table",
 +        "table": {
@@ -3100,7 +3335,7 @@ index 000000000..0aefdbc15
 +          }
 +        },
 +        {
-+          "prompt": "A card company uses it to choose a credit limit. Who is using the credit report?",
++          "prompt": "A card company reads it before it says yes to a new card. Who is using the credit report?",
 +          "responseFields": [
 +            {
 +              "id": "answer",
@@ -3110,7 +3345,7 @@ index 000000000..0aefdbc15
 +            }
 +          ],
 +          "solutionReview": {
-+            "headline": "A lender decides how much to lend.",
++            "headline": "A lender decides whether to lend.",
 +            "reasoning": [
 +              "A lender gives the loan. A borrower pays it back.",
 +              "The report shows how much risk there is."
@@ -3926,8 +4161,8 @@ index 000000000..0aefdbc15
 +          "label": "It shows what lenders will see, so mistakes can be fixed first."
 +        },
 +        {
-+          "id": "grades",
-+          "label": "It shows how well the person did in school."
++          "id": "pays",
++          "label": "It pays the loan back for the person."
 +        },
 +        {
 +          "id": "promise",
@@ -4147,7 +4382,25 @@ index 000000000..0aefdbc15
 +              "It is a gift, so it is usually not paid back."
 +            ],
 +            "answerSummary": "Grant"
-+          }
++          },
++          "choices": [
++            {
++              "id": "savings",
++              "label": "Savings"
++            },
++            {
++              "id": "grant",
++              "label": "Grant"
++            },
++            {
++              "id": "loan",
++              "label": "Student loan"
++            },
++            {
++              "id": "work",
++              "label": "Work-study"
++            }
++          ]
 +        },
 +        {
 +          "prompt": "You have a part-time job through your college aid. Which way to pay for college is this?",
@@ -4261,7 +4514,25 @@ index 000000000..0aefdbc15
 +              "It is a gift, so it is usually not paid back."
 +            ],
 +            "answerSummary": "Grant"
-+          }
++          },
++          "choices": [
++            {
++              "id": "savings",
++              "label": "Savings"
++            },
++            {
++              "id": "grant",
++              "label": "Grant"
++            },
++            {
++              "id": "loan",
++              "label": "Student loan"
++            },
++            {
++              "id": "work",
++              "label": "Work-study"
++            }
++          ]
 +        },
 +        {
 +          "prompt": "You get money because you play a sport well. You do not pay it back. Which way to pay for college is this?",
@@ -4358,13 +4629,13 @@ index 000000000..0aefdbc15
 +      "solutionReview": {
 +        "headline": "Only borrowed money has to be paid back.",
 +        "reasoning": [
-+          "Gifts, savings and pay from a job are not owed.",
++          "Gifts are usually not paid back. Savings and pay from a job are your own.",
 +          "The loan is ${{l}}$ dollars."
 +        ],
 +        "answerSummary": "${{l}}$ dollars"
 +      },
 +      "attemptFeedback": [
-+        "Gifts and pay from a job do not have to be paid back."
++        "Gifts are usually not paid back. Pay from a job is yours to keep."
 +      ],
 +      "supportHints": [
 +        "Which of these is borrowed?"
@@ -4485,7 +4756,7 @@ index 000000000..0aefdbc15
 +        }
 +      ],
 +      "solutionReview": {
-+        "headline": "Grants and scholarships are gifts.",
++        "headline": "Grants and scholarships are gifts. They are usually not paid back.",
 +        "reasoning": [
 +          "A loan is paid back, and work-study is earned.",
 +          "${{g}}+{{s}}={{t}}$."
@@ -5151,7 +5422,7 @@ index 000000000..0aefdbc15
 +        "source": "MathMaster generative Path authoring",
 +        "kit": 3
 +      },
-+      "prompt": "Training for a new job costs {{c}},000 dollars. The old job pays {{a}},000 dollars a year. The new job pays {{b}},000 dollars. How many years of the new job until the extra pay covers the training?",
++      "prompt": "Training for a new job costs {{c}},000 dollars. The old job pays {{a}},000 dollars a year. The new job pays {{b}},000 dollars. After how many years does the extra pay cover the training?",
 +      "responseFields": [
 +        {
 +          "id": "answer",
@@ -5205,10 +5476,10 @@ index 000000000..0aefdbc15
 +}
 diff --git a/drafts/money/grade7.json b/drafts/money/grade7.json
 new file mode 100644
-index 000000000..5344fc633
+index 000000000..797a7219a
 --- /dev/null
 +++ b/drafts/money/grade7.json
-@@ -0,0 +1,2138 @@
+@@ -0,0 +1,2130 @@
 +{
 +  "courseId": "grade7",
 +  "documents": [
@@ -5470,7 +5741,7 @@ index 000000000..5344fc633
 +          }
 +        },
 +        {
-+          "prompt": "Gas for the car costs more on some months. Which part of a budget is this?",
++          "prompt": "Gas for the car costs more in some months. Which part of a budget is this?",
 +          "responseFields": [
 +            {
 +              "id": "answer",
@@ -7054,7 +7325,7 @@ index 000000000..5344fc633
 +        "source": "MathMaster generative Path authoring",
 +        "kit": 3
 +      },
-+      "prompt": "The basic needs of a family cost ${{B}}$ dollars a month. One adult works ${{h}}$ hours a week for $52$ weeks. What hourly wage does the family need?",
++      "prompt": "The basic needs of a family cost ${{B}}$ dollars a month. One adult works ${{h}}$ hours a week, $4$ weeks a month. What hourly wage does the family need?",
 +      "responseFields": [
 +        {
 +          "id": "answer",
@@ -7064,43 +7335,38 @@ index 000000000..5344fc633
 +        }
 +      ],
 +      "solutionReview": {
-+        "headline": "Compare a year of costs with a year of work.",
++        "headline": "Share the cost of a month over the hours worked in it.",
 +        "reasoning": [
-+          "Costs: ${{B}}\\times12={{Y}}$ dollars. Work: ${{h}}\\times52={{Z}}$ hours.",
-+          "${{Y}}\\div{{Z}}={{W}}$."
++          "The adult works ${{h}}\\times4={{Z}}$ hours in the month.",
++          "${{B}}\\div{{Z}}={{W}}$."
 +        ],
 +        "answerSummary": "${{W}}$ dollars an hour"
 +      },
 +      "attemptFeedback": [
-+        "Use a whole year for both the costs and the hours."
++        "The cost is for a month. Are your hours for a month too?"
 +      ],
 +      "supportHints": [
-+        "How much is needed for a year? How many hours are worked in a year?"
++        "How many hours are worked in the month? Share the cost over them."
 +      ],
 +      "generator": {
 +        "parameters": {
-+          "k": {
-+            "type": "int",
-+            "min": 5,
-+            "max": 14
-+          },
 +          "h": {
 +            "type": "choice",
 +            "values": [
 +              30,
 +              40
 +            ]
++          },
++          "W": {
++            "type": "int",
++            "min": 16,
++            "max": 38
 +          }
 +        },
 +        "derived": {
-+          "Z": "52*h",
-+          "W": "3*k*(1+(h<40)/3)",
-+          "Y": "6240*k",
-+          "B": "520*k"
-+        },
-+        "constraints": [
-+          "W%1==0"
-+        ]
++          "Z": "4*h",
++          "B": "4*h*W"
++        }
 +      }
 +    },
 +    {
@@ -7124,7 +7390,7 @@ index 000000000..5344fc633
 +        "source": "MathMaster generative Path authoring",
 +        "kit": 3
 +      },
-+      "prompt": "A family needs ${{A}}$ dollars a month in City 1. In City 2 it needs ${{B}}$ dollars. One adult works $2080$ hours a year. How much more an hour must the adult earn in the city that costs more?",
++      "prompt": "A family needs ${{A}}$ dollars a month in City 1. In City 2 it needs ${{B}}$ dollars. One adult works $160$ hours a month. How much more an hour must the adult earn in the city that costs more?",
 +      "responseFields": [
 +        {
 +          "id": "answer",
@@ -7134,43 +7400,43 @@ index 000000000..5344fc633
 +        }
 +      ],
 +      "solutionReview": {
-+        "headline": "Find the difference for a year. Then share it over the hours.",
++        "headline": "Find how much more a month costs. Then share it over the hours.",
 +        "reasoning": [
-+          "${{hi}}-{{lo}}={{d}}$ dollars a month, and ${{d}}\\times12={{e}}$ dollars a year.",
-+          "${{e}}\\div2080={{g}}$."
++          "${{hi}}-{{lo}}={{d}}$ dollars more a month.",
++          "${{d}}\\div160={{g}}$."
 +        ],
 +        "answerSummary": "${{g}}$ dollars more an hour"
 +      },
 +      "attemptFeedback": [
-+        "The costs are for a month. The hours are for a year."
++        "Find the difference for a month. Then share it over all the hours."
 +      ],
 +      "supportHints": [
-+        "How much more does one month cost? How much is that for a year?"
++        "How much more does one month cost? How many hours pay for it?"
 +      ],
 +      "generator": {
 +        "parameters": {
 +          "j": {
 +            "type": "int",
-+            "min": 5,
-+            "max": 12
++            "min": 16,
++            "max": 36
 +          },
 +          "k": {
 +            "type": "int",
-+            "min": 5,
-+            "max": 12
++            "min": 16,
++            "max": 36
 +          }
 +        },
 +        "derived": {
-+          "A": "520*j",
-+          "B": "520*k",
-+          "hi": "520*max(j,k)",
-+          "lo": "520*min(j,k)",
-+          "d": "520*abs(j-k)",
-+          "e": "6240*abs(j-k)",
-+          "g": "3*abs(j-k)"
++          "A": "160*j",
++          "B": "160*k",
++          "hi": "160*max(j,k)",
++          "lo": "160*min(j,k)",
++          "d": "160*abs(j-k)",
++          "g": "abs(j-k)"
 +        },
 +        "constraints": [
-+          "j != k"
++          "abs(j-k) >= 2",
++          "abs(j-k) <= 12"
 +        ]
 +      }
 +    },
@@ -7195,7 +7461,7 @@ index 000000000..5344fc633
 +        "source": "MathMaster generative Path authoring",
 +        "kit": 3
 +      },
-+      "prompt": "The smallest budget for a family is ${{B}}$ dollars a month. One adult earns ${{w}}$ dollars an hour for $2080$ hours a year. Is that enough, and how far off is it each month?",
++      "prompt": "The smallest budget for a family is ${{B}}$ dollars a month. One adult earns ${{w}}$ dollars an hour for $160$ hours a month. Is that enough, and how far off is it?",
 +      "choices": [
 +        {
 +          "id": "yes",
@@ -7223,23 +7489,23 @@ index 000000000..5344fc633
 +      "solutionReview": {
 +        "headline": "Compare the pay for a month with the smallest budget.",
 +        "reasoning": [
-+          "Pay: ${{w}}\\times2080\\div12={{p}}$ dollars a month.",
++          "Pay: ${{w}}\\times160={{p}}$ dollars a month.",
 +          "${{p}}-{{B}}={{g}}$."
 +        ],
-+        "answerSummary": "The pay is ${{g}}$ dollars a month more than enough."
++        "answerSummary": "Yes. The pay is ${{g}}$ dollars a month more than enough."
 +      },
 +      "attemptFeedback": [
-+        "The budget is for a month. Is the pay you found for a month too?"
++        "Find the pay for the whole month first."
 +      ],
 +      "supportHints": [
-+        "Find the pay for a year. Then find the pay for one month."
++        "How much does the adult earn in a month? Compare that with the budget."
 +      ],
 +      "generator": {
 +        "parameters": {
-+          "j": {
++          "w": {
 +            "type": "int",
-+            "min": 5,
-+            "max": 12
++            "min": 15,
++            "max": 35
 +          },
 +          "q": {
 +            "type": "int",
@@ -7248,9 +7514,8 @@ index 000000000..5344fc633
 +          }
 +        },
 +        "derived": {
-+          "w": "3*j",
-+          "p": "520*j",
-+          "B": "520*j-10*q",
++          "p": "160*w",
++          "B": "160*w-10*q",
 +          "g": "10*q"
 +        }
 +      },
@@ -7273,17 +7538,17 @@ index 000000000..5344fc633
 +          "solutionReview": {
 +            "headline": "Compare the pay for a month with the smallest budget.",
 +            "reasoning": [
-+              "Pay: ${{w}}\\times2080\\div12={{p}}$ dollars a month.",
++              "Pay: ${{w}}\\times160={{p}}$ dollars a month.",
 +              "${{p}}-{{B}}={{g}}$."
 +            ],
-+            "answerSummary": "The pay is ${{g}}$ dollars a month more than enough."
++            "answerSummary": "Yes. The pay is ${{g}}$ dollars a month more than enough."
 +          },
 +          "generator": {
 +            "parameters": {
-+              "j": {
++              "w": {
 +                "type": "int",
-+                "min": 5,
-+                "max": 12
++                "min": 15,
++                "max": 35
 +              },
 +              "q": {
 +                "type": "int",
@@ -7292,9 +7557,8 @@ index 000000000..5344fc633
 +              }
 +            },
 +            "derived": {
-+              "w": "3*j",
-+              "p": "520*j",
-+              "B": "520*j-10*q",
++              "p": "160*w",
++              "B": "160*w-10*q",
 +              "g": "10*q"
 +            }
 +          }
@@ -7317,17 +7581,17 @@ index 000000000..5344fc633
 +          "solutionReview": {
 +            "headline": "Compare the pay for a month with the smallest budget.",
 +            "reasoning": [
-+              "Pay: ${{w}}\\times2080\\div12={{p}}$ dollars a month.",
++              "Pay: ${{w}}\\times160={{p}}$ dollars a month.",
 +              "${{B}}-{{p}}={{g}}$."
 +            ],
-+            "answerSummary": "The pay is ${{g}}$ dollars a month short."
++            "answerSummary": "No. The pay is ${{g}}$ dollars a month short."
 +          },
 +          "generator": {
 +            "parameters": {
-+              "j": {
++              "w": {
 +                "type": "int",
-+                "min": 5,
-+                "max": 12
++                "min": 15,
++                "max": 35
 +              },
 +              "q": {
 +                "type": "int",
@@ -7336,9 +7600,8 @@ index 000000000..5344fc633
 +              }
 +            },
 +            "derived": {
-+              "w": "3*j",
-+              "p": "520*j",
-+              "B": "520*j+10*q",
++              "p": "160*w",
++              "B": "160*w+10*q",
 +              "g": "10*q"
 +            }
 +          }
@@ -7349,7 +7612,7 @@ index 000000000..5344fc633
 +}
 diff --git a/drafts/money/grade8.json b/drafts/money/grade8.json
 new file mode 100644
-index 000000000..f8ca59608
+index 000000000..d699a3827
 --- /dev/null
 +++ b/drafts/money/grade8.json
 @@ -0,0 +1,1406 @@
@@ -7978,15 +8241,15 @@ index 000000000..f8ca59608
 +      "choices": [
 +        {
 +          "id": "cash",
-+          "label": "There is no interest. But if you lose it, it is gone."
++          "label": "There is no interest. But if you lose it, you may not get it back."
 +        },
 +        {
 +          "id": "check",
-+          "label": "You can mail it to pay a bill. But many stores will not take one."
++          "label": "You can mail it to pay a bill. But you have to fill one out each time."
 +        },
 +        {
 +          "id": "debit",
-+          "label": "You owe nothing later. But you need enough money in the account now."
++          "label": "The money leaves your account right away. But it has to be there first."
 +        },
 +        {
 +          "id": "credit",
@@ -8007,7 +8270,7 @@ index 000000000..f8ca59608
 +          "Ask when the money leaves you, and what could go wrong.",
 +          "This statement is about paying in cash."
 +        ],
-+        "answerSummary": "There is no interest. But if you lose it, it is gone."
++        "answerSummary": "There is no interest. But if you lose it, you may not get it back."
 +      },
 +      "attemptFeedback": [
 +        "Each statement is true of one way to pay. Is it this one?"
@@ -8041,7 +8304,7 @@ index 000000000..f8ca59608
 +              "Ask when the money leaves you, and what could go wrong.",
 +              "This statement is about paying in cash."
 +            ],
-+            "answerSummary": "There is no interest. But if you lose it, it is gone."
++            "answerSummary": "There is no interest. But if you lose it, you may not get it back."
 +          }
 +        },
 +        {
@@ -8060,7 +8323,7 @@ index 000000000..f8ca59608
 +              "Ask when the money leaves you, and what could go wrong.",
 +              "This statement is about paying by check."
 +            ],
-+            "answerSummary": "You can mail it to pay a bill. But many stores will not take one."
++            "answerSummary": "You can mail it to pay a bill. But you have to fill one out each time."
 +          }
 +        },
 +        {
@@ -8079,7 +8342,7 @@ index 000000000..f8ca59608
 +              "Ask when the money leaves you, and what could go wrong.",
 +              "This statement is about paying with a debit card."
 +            ],
-+            "answerSummary": "You owe nothing later. But you need enough money in the account now."
++            "answerSummary": "The money leaves your account right away. But it has to be there first."
 +          }
 +        },
 +        {
@@ -8761,14 +9024,14 @@ index 000000000..f8ca59608
 +}
 diff --git a/tests/platform/pathMoneyQuestions.test.mjs b/tests/platform/pathMoneyQuestions.test.mjs
 new file mode 100644
-index 000000000..5019bea54
+index 000000000..69c732eb7
 --- /dev/null
 +++ b/tests/platform/pathMoneyQuestions.test.mjs
-@@ -0,0 +1,167 @@
+@@ -0,0 +1,186 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { samplePathInstances } from '../../functions/shared/pathQuestionGeneration.mjs';
-+import { holdAnswers, holdWords, number, numbers, pick, readDocuments, readDrafts, short } from '../helpers/drawnQuestions.mjs';
++import { holdAnswers, holdExplained, holdWords, number, numbers, pick, readDocuments, readDrafts, short } from '../helpers/drawnQuestions.mjs';
 +
 +/*
 + * 60 QUESTIONS FOR THE 12 GRADE 6 TO 8 MONEY STANDARDS THAT HAD NONE.
@@ -8795,10 +9058,10 @@ index 000000000..5019bea54
 +const SORT = {
 +  '6_14B_which-card': { 'Debit card': [/comes out of your checking account right away/, /take out your own money/, /limited mostly by your own bank balance/], 'Credit card': [/borrow the money and pay it back later/, /owe interest/, /bill comes each month/, /has a credit limit/, /build a credit history/, /adds to what you owe/], 'Both cards': [/without cash/, /stolen/] },
 +  '6_14D_helps-or-hurts': { 'It helps': [/on time each month/, /only what you can pay back/, /no late payments/, /before each due date/, /small part of your credit limit/, /fix a mistake/], 'It hurts': [/forget a loan payment/, /stop paying a loan/, /debt collector/, /up to the limit on every card/, /only some of your loan payments/] },
-+  '6_14E_in-the-report': { Yes: [/loans you have now/, /paid your credit card on time/, /name and address/, /sent to a debt collector/, /credit limit on your credit card/, /^A bankruptcy/, /date you opened a credit card/], No: [/grades in school/, /earn at work/, /friends you have online/, /ate for lunch/] },
++  '6_14E_in-the-report': { Yes: [/loans you have now/, /paid your credit card on time/, /name and address/, /sent to a debt collector/, /credit limit on your credit card/, /^A bankruptcy/, /date you opened a credit card/], No: [/in your savings account/, /earn at work/, /bought for lunch/] },
 +  '6_14F_who-uses-it': { 'A lender': [/^A bank reads it/, /^A card company/, /^A car dealer/, /^A bank uses it/, /^A credit union/], 'A borrower': [/looks for mistakes/, /ask for a lower interest rate/, /someone else took out/, /all the debts still to pay/, /late payments are gone/] },
 +  '6_14G_which-way-to-pay': { 'Student loan': [/pay it back with interest/, /After college you make payments/], Savings: [/account each month for years before college/, /summer jobs/], Scholarship: [/for your art/, /high grades/, /play a sport well/], Grant: [/family needs help/, /low incomes/], 'Work-study': [/part-time job through your college aid/, /library as part of your aid/] },
-+  '7_13B_name-the-part': { Income: [/gets a paycheck/, /paid for mowing/], 'Planned savings': [/account for retirement/, /in case the car breaks/, /each month for college/], Taxes: [/government keeps/], 'Fixed expense': [/same amount every month/, /same each month/], 'Variable expense': [/changes from month to month/, /movies in the summer/, /more on some months/] },
++  '7_13B_name-the-part': { Income: [/gets a paycheck/, /paid for mowing/], 'Planned savings': [/account for retirement/, /in case the car breaks/, /each month for college/], Taxes: [/government keeps/], 'Fixed expense': [/same amount every month/, /same each month/], 'Variable expense': [/changes from month to month/, /movies in the summer/, /more in some months/] },
 +  '7_13C_asset-or-liability': { Asset: [/^Money in a savings/, /^A car that you own/, /^The value of a house/, /retirement account/, /^A bicycle/], Liability: [/owe on a credit card/, /^A car loan/, /^A home loan/, /^A student loan/, /borrowed from a friend/] },
 +  '8_12E_which-method': { Cash: [/lose it, the money is most likely gone/, /card reader is broken/, /what is in your hand/], 'Credit card': [/buy now and pay later/, /build a credit history/, /more than you can pay back/], Check: [/you sign it/, /few days before the money leaves/], 'Debit card': [/leaves your checking account right away/, /At an ATM/] },
 +  '8_12F_responsible-or-not': { Yes: [/saves part of each paycheck/, /compares prices/, /makes a budget/, /pays every bill before/, /for car repairs/], No: [/only part of the card bill/, /rent money/, /without reading/, /lottery/, /ignores a bill/] },
@@ -8811,7 +9074,7 @@ index 000000000..5019bea54
 +const bank = (q, name) => rows(q).find((row) => row[0] === name).slice(1).map(value);
 +const stay = (prompt) => (/bankruptcy/.test(prompt) ? 10 : 7);
 +const net = (all) => all['Savings account'] + all.Car + all.Bicycle - all['Car loan'] - all['Credit card balance'];
-+const HOURS = 52 * 40;
++const HOURS = 4 * 40;
 +
 +const CASES = {
 +  ...Object.fromEntries(Object.keys(SORT).map((name) => [name, sorted(name)])),
@@ -8820,10 +9083,14 @@ index 000000000..5019bea54
 +  '6_14A_cheaper-account': (q) => { const [n] = said(q); const cost = rows(q).map(([name, fee, atm]) => [name, value(fee) + n * value(atm)]); return pair(q, least(cost), 'bank', 'gap', Math.abs(cost[0][1] - cost[1][1])); },
 +  '6_14A_fee-waived': (q) => { const [fee, asked, lowest] = said(q); const year = lowest >= asked ? 0 : fee * 12; return number(year, fee, year ? 0 : fee * 12); },
 +  '6_14A_feature-match': (q) => {
-+    const [fee, balance, atm, card] = rows(q).map((row) => row.slice(1).map((cell, index) => [`Bank ${index + 1}`, value(cell)]));
-+    const best = least(/other banks/.test(q.prompt) ? atm : /loses the debit card/.test(q.prompt) ? card : balance);
-+    if (/very little/.test(q.prompt)) assert.equal(least(fee), best, 'the lowest fee too');
-+    return pick(q, best);
++    const [has, times] = said(q);
++    const [fee, balance, atm] = rows(q).map((row) => row.slice(1).map(value));
++    const month = fee.map((each, index) => [`Bank ${index + 1}`, each + times * atm[index]]);
++    const open = month.filter((entry, index) => balance[index] <= has);
++    assert.equal(open.length, 2);
++    const best = least(open);
++    assert.notEqual(least(month), best, 'the cheapest of all asks for more than you have');
++    return pair(q, best, 'account', 'fees', Object.fromEntries(month)[best]);
 +  },
 +  '6_14B_debit-balance': (q) => { const [had, a, b] = said(q); return number(had - a - b, had - a, a + b); },
 +  '6_14B_credit-owed': (q) => { const [had, coat] = said(q); return { right: { checking: had, owe: coat }, wrong: [{ checking: had - coat, owe: coat }, { checking: had, owe: 0 }, { checking: had - coat, owe: 0 }, { checking: coat, owe: had }] }; },
@@ -8860,13 +9127,13 @@ index 000000000..5019bea54
 +  '7_13C_pay-off-debt': (q) => { const [savings, car, owed] = said(q); assert.ok(savings > owed, 'the savings cover the card'); return number(savings - owed + car, savings + car, savings + car - 2 * owed); },
 +  '7_13D_monthly-minimum': (q) => { const all = Object.values(cells(q)); assert.equal(all.length, 6); return number(sum(all), sum(all.slice(0, 5)), sum(all) * 12); },
 +  '7_13D_yearly-minimum': (q) => { const month = sum(Object.values(cells(q))); return number(month * 12, month, month * 52); },
-+  '7_13D_hourly-wage': (q) => { const [month, hours, weeks] = said(q); assert.equal(weeks, 52); return number((month * 12) / (hours * weeks), month / hours, month / (4 * hours)); },
-+  '7_13D_two-cities': (q) => { const [a, , , b, hours] = said(q); assert.equal(hours, HOURS); return number((Math.abs(a - b) * 12) / hours, Math.abs(a - b)); },
-+  '7_13D_is-the-pay-enough': (q) => { const [needs, pay, hours] = said(q); assert.equal(hours, HOURS); const month = (pay * hours) / 12; assert.notEqual(month, needs); return pair(q, month > needs ? 'Yes, it is more than enough.' : 'No, it is short.', 'enough', 'gap', Math.abs(month - needs)); },
++  '7_13D_hourly-wage': (q) => { const [month, hours, weeks] = said(q); assert.equal(weeks, 4); return number(month / (hours * weeks), month / hours, month / weeks); },
++  '7_13D_two-cities': (q) => { const [a, , , b, hours] = said(q); assert.equal(hours, HOURS); return number(Math.abs(a - b) / hours, Math.abs(a - b), Math.max(a, b) / hours); },
++  '7_13D_is-the-pay-enough': (q) => { const [needs, pay, hours] = said(q); assert.equal(hours, HOURS); const month = pay * hours; assert.notEqual(month, needs); return pair(q, month > needs ? 'Yes, it is more than enough.' : 'No, it is short.', 'enough', 'gap', Math.abs(month - needs)); },
 +  '8_12E_cost-of-paying-later': (q) => { const [cash, pay, months] = said(q); assert.ok(pay * months > cash); return number(pay * months - cash, pay * months, cash - pay); },
 +  '8_12E_cash-discount-or-rewards': (q) => { const [off, back, price] = said(q); assert.notEqual(off, back); return pair(q, off > back ? 'Cash' : 'Credit card', 'method', 'gap', (price * Math.abs(off - back)) / 100); },
 +  '8_12E_overdraft': (q) => { const [had, paid, fee] = said(q); assert.ok(paid > had); return number(had - paid - fee, had - paid, had - paid + fee); },
-+  '8_12E_good-and-bad': (q) => pick(q, /in cash/.test(q.prompt) ? 'There is no interest. But if you lose it, it is gone.' : /by check/.test(q.prompt) ? 'You can mail it to pay a bill. But many stores will not take one.' : /debit/.test(q.prompt) ? 'You owe nothing later. But you need enough money in the account now.' : 'You can pay later. But you may owe interest.'),
++  '8_12E_good-and-bad': (q) => pick(q, /in cash/.test(q.prompt) ? 'There is no interest. But if you lose it, you may not get it back.' : /by check/.test(q.prompt) ? 'You can mail it to pay a bill. But you have to fill one out each time.' : /debit/.test(q.prompt) ? 'The money leaves your account right away. But it has to be there first.' : 'You can pay later. But you may owe interest.'),
 +  '8_12F_cost-of-late-payments': (q) => { const [times, fee, interest] = said(q); return number(times * fee + interest, times * fee, fee + interest); },
 +  '8_12F_emergency-savings': (q) => { const [cost, each, months] = said(q); return number(cost - each * months, each * months, cost - each); },
 +  '8_12F_save-first-or-borrow': (q) => { const [price, pay, months] = said(q); return number(pay * months - price, pay * months); },
@@ -8898,7 +9165,21 @@ index 000000000..5019bea54
 +    else assert.ok(seen.size >= (question.choices ? 2 : 5), `${seen.size} different answers`);
 +  });
 +  test(`${name}: short plain sentences and true sums`, () => { holdWords(question); });
++  test(`${name}: each version's explanation ends in its own answer`, () => { holdExplained(question); });
 +}
++
++test('a grant given for need is never set beside a scholarship, which can be for need too', () => {
++  const { variants, choices } = QUESTIONS.find((entry) => short(entry) === '6_14G_which-way-to-pay');
++  for (const { prompt, choices: own = choices } of variants) assert.equal(own.some(({ label }) => label === 'Scholarship'), !/family needs help|low incomes/.test(prompt), prompt);
++});
++
++test('a missed payment is asked about only when it was paid, since an unpaid debt has a later clock', () => {
++  for (const name of ['late-payment-year', 'years-left']) {
++    const asked = QUESTIONS.find((entry) => short(entry) === `6_14E_${name}`).variants.map(({ prompt }) => prompt).filter((prompt) => !/bankruptcy/.test(prompt));
++    assert.ok(asked.length);
++    for (const prompt of asked) assert.match(prompt, /missed.*(then|was) paid/);
++  }
++});
 +
 +test('every statement in a sorting question is asked, and has one right option', () => {
 +  for (const [name, options] of Object.entries(SORT)) {
@@ -8906,6 +9187,7 @@ index 000000000..5019bea54
 +    const tests = Object.values(options).flat();
 +    assert.equal(question.variants.length, tests.length, name);
 +    for (const { prompt } of question.variants) assert.equal(tests.filter((entry) => entry.test(prompt)).length, 1, prompt);
++    for (const entry of tests) assert.equal(question.variants.filter(({ prompt }) => entry.test(prompt)).length, 1, `${entry} is asked once`);
 +  }
 +});
 +
@@ -8932,1689 +9214,6 @@ index 000000000..5019bea54
 +  assert.deepEqual(limits.map(short).sort(), ['6_14E_bankruptcy-year', '6_14E_late-payment-year', '6_14E_years-left']);
 +  for (const { question } of samplePathInstances(QUESTIONS.find((entry) => short(entry) === '6_14E_off-the-report'), 20)) assert.match(question.solutionReview.headline, /about seven years.*up to ten/);
 +});
--- 
-2.43.0
-
-
-From b8db5aac15c4c3fb431e96c9892fce2f0cb67c03 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 02:04:41 +0000
-Subject: [PATCH 2/6] Money questions: each explanation ends in its own answer
-
-Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
----
- drafts/money/grade7.json                   | 6 +++---
- tests/platform/pathMoneyQuestions.test.mjs | 3 ++-
- 2 files changed, 5 insertions(+), 4 deletions(-)
-
-diff --git a/drafts/money/grade7.json b/drafts/money/grade7.json
-index 5344fc633..9efbd1aa2 100644
---- a/drafts/money/grade7.json
-+++ b/drafts/money/grade7.json
-@@ -2015,7 +2015,7 @@
-           "Pay: ${{w}}\\times2080\\div12={{p}}$ dollars a month.",
-           "${{p}}-{{B}}={{g}}$."
-         ],
--        "answerSummary": "The pay is ${{g}}$ dollars a month more than enough."
-+        "answerSummary": "Yes. The pay is ${{g}}$ dollars a month more than enough."
-       },
-       "attemptFeedback": [
-         "The budget is for a month. Is the pay you found for a month too?"
-@@ -2065,7 +2065,7 @@
-               "Pay: ${{w}}\\times2080\\div12={{p}}$ dollars a month.",
-               "${{p}}-{{B}}={{g}}$."
-             ],
--            "answerSummary": "The pay is ${{g}}$ dollars a month more than enough."
-+            "answerSummary": "Yes. The pay is ${{g}}$ dollars a month more than enough."
-           },
-           "generator": {
-             "parameters": {
-@@ -2109,7 +2109,7 @@
-               "Pay: ${{w}}\\times2080\\div12={{p}}$ dollars a month.",
-               "${{B}}-{{p}}={{g}}$."
-             ],
--            "answerSummary": "The pay is ${{g}}$ dollars a month short."
-+            "answerSummary": "No. The pay is ${{g}}$ dollars a month short."
-           },
-           "generator": {
-             "parameters": {
-diff --git a/tests/platform/pathMoneyQuestions.test.mjs b/tests/platform/pathMoneyQuestions.test.mjs
-index 5019bea54..c8ac89cba 100644
---- a/tests/platform/pathMoneyQuestions.test.mjs
-+++ b/tests/platform/pathMoneyQuestions.test.mjs
-@@ -1,7 +1,7 @@
- import test from 'node:test';
- import assert from 'node:assert/strict';
- import { samplePathInstances } from '../../functions/shared/pathQuestionGeneration.mjs';
--import { holdAnswers, holdWords, number, numbers, pick, readDocuments, readDrafts, short } from '../helpers/drawnQuestions.mjs';
-+import { holdAnswers, holdExplained, holdWords, number, numbers, pick, readDocuments, readDrafts, short } from '../helpers/drawnQuestions.mjs';
- 
- /*
-  * 60 QUESTIONS FOR THE 12 GRADE 6 TO 8 MONEY STANDARDS THAT HAD NONE.
-@@ -131,6 +131,7 @@ for (const question of QUESTIONS) {
-     else assert.ok(seen.size >= (question.choices ? 2 : 5), `${seen.size} different answers`);
-   });
-   test(`${name}: short plain sentences and true sums`, () => { holdWords(question); });
-+  test(`${name}: each version's explanation ends in its own answer`, () => { holdExplained(question); });
- }
- 
- test('every statement in a sorting question is asked, and has one right option', () => {
--- 
-2.43.0
-
-
-From 3425af5fbea7ce10b61d9477cc9359ac5c18da66 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 02:11:58 +0000
-Subject: [PATCH 3/6] Money questions: the best account is the cheapest one the
- balance allows, with its fees
-
-Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
----
- drafts/money/grade6.json                   | 422 +++++++++++++++++----
- tests/platform/pathMoneyQuestions.test.mjs |  13 +-
- 2 files changed, 347 insertions(+), 88 deletions(-)
-
-diff --git a/drafts/money/grade6.json b/drafts/money/grade6.json
-index 0aefdbc15..8ca73cb68 100644
---- a/drafts/money/grade6.json
-+++ b/drafts/money/grade6.json
-@@ -554,7 +554,7 @@
-         "source": "MathMaster generative Path authoring",
-         "kit": 3
-       },
--      "prompt": "A student often uses ATMs at other banks. Which account fits best?",
-+      "prompt": "You keep ${{b}}$ dollars in the account. You use other banks' ATMs ${{n}}$ times a month. Which bank can you use for the lowest fees?",
-       "stimulus": {
-         "kind": "table",
-         "table": {
-@@ -576,9 +576,9 @@
-             {
-               "cells": [
-                 "Lowest balance",
--                "{{b1}}",
--                "{{b2}}",
--                "{{b3}}"
-+                "{{l1}}",
-+                "{{l2}}",
-+                "{{l3}}"
-               ]
-             },
-             {
-@@ -588,18 +588,10 @@
-                 "{{a2}}",
-                 "{{a3}}"
-               ]
--            },
--            {
--              "cells": [
--                "New card",
--                "{{c1}}",
--                "{{c2}}",
--                "{{c3}}"
--              ]
-             }
-           ]
-         },
--        "note": "All amounts are in dollars. You must keep the lowest balance. The ATM fee is for another bank's ATM. The banks are made up."
-+        "note": "All amounts are in dollars. You must keep the lowest balance. You pay the ATM fee each time. The banks are made up."
-       },
-       "choices": [
-         {
-@@ -617,153 +609,415 @@
-       ],
-       "responseFields": [
-         {
--          "id": "answer",
-+          "id": "account",
-           "label": "Best account",
-           "inputProfile": "choice",
--          "expected": "bank2"
-+          "expected": "bank1"
-+        },
-+        {
-+          "id": "fees",
-+          "label": "Its fees for the month, in dollars",
-+          "inputProfile": "number",
-+          "expected": "{{t1}}"
-         }
-       ],
-       "solutionReview": {
--        "headline": "Look at the feature that matters most to this student.",
-+        "headline": "First see which banks take your balance. Then compare the fees.",
-         "reasoning": [
--          "This student needs the lowest ATM fee.",
--          "Bank 2 has that."
-+          "Bank 2 asks for ${{l2}}$ dollars, and you have only ${{b}}$.",
-+          "Bank 1: ${{m1}}+{{n}}\\times{{a1}}={{t1}}$. Bank 3: ${{m3}}+{{n}}\\times{{a3}}={{t3}}$."
-         ],
--        "answerSummary": "Bank 2"
-+        "answerSummary": "Bank 1, with ${{t1}}$ dollars in fees"
-       },
-       "attemptFeedback": [
--        "Read what this student does most. Which column is about that?"
-+        "Do you have enough for the lowest balance at each bank?"
-       ],
-       "supportHints": [
--        "Find the column for what this student does. Then compare the banks."
-+        "Which banks take your balance? For those, add the monthly fee and the ATM fees."
-       ],
-       "generator": {
-         "parameters": {
--          "a1": {
--            "type": "int",
--            "min": 3,
--            "max": 5
--          },
--          "a2": {
-+          "n": {
-             "type": "int",
--            "min": 0,
--            "max": 1
-+            "min": 2,
-+            "max": 6
-           },
--          "a3": {
-+          "h": {
-             "type": "int",
--            "min": 3,
--            "max": 5
-+            "min": 5,
-+            "max": 9
-           },
--          "c1": {
-+          "m2": {
-             "type": "int",
-             "min": 0,
-             "max": 2
-           },
--          "c2": {
-+          "a2": {
-             "type": "int",
--            "min": 6,
--            "max": 10
-+            "min": 0,
-+            "max": 1
-           },
--          "c3": {
--            "type": "int",
--            "min": 6,
--            "max": 10
-+          "l2": {
-+            "type": "choice",
-+            "values": [
-+              500,
-+              800,
-+              1000
-+            ]
-           },
-           "m1": {
-             "type": "int",
--            "min": 6,
--            "max": 9
--          },
--          "m2": {
--            "type": "int",
--            "min": 8,
--            "max": 12
-+            "min": 3,
-+            "max": 6
-           },
--          "m3": {
-+          "a1": {
-             "type": "int",
--            "min": 0,
-+            "min": 1,
-             "max": 3
-           },
--          "b1": {
-+          "l1": {
-             "type": "choice",
-             "values": [
--              200,
--              300,
--              400
-+              0,
-+              100,
-+              200
-             ]
-           },
--          "b2": {
--            "type": "choice",
--            "values": [
--              500,
--              800,
--              1000
--            ]
-+          "m3": {
-+            "type": "int",
-+            "min": 2,
-+            "max": 10
-+          },
-+          "a3": {
-+            "type": "int",
-+            "min": 2,
-+            "max": 5
-           },
--          "b3": {
-+          "l3": {
-             "type": "choice",
-             "values": [
--              0
-+              0,
-+              100,
-+              200
-             ]
-           }
--        }
-+        },
-+        "derived": {
-+          "b": "50*h",
-+          "t1": "m1+n*a1",
-+          "t2": "m2+n*a2",
-+          "t3": "m3+n*a3"
-+        },
-+        "constraints": [
-+          "t2 < t1",
-+          "t1 < t3"
-+        ]
-       },
-       "variants": [
-         {
--          "prompt": "A student often uses ATMs at other banks. Which account fits best?",
-           "responseFields": [
-             {
--              "id": "answer",
-+              "id": "account",
-               "label": "Best account",
-               "inputProfile": "choice",
--              "expected": "bank2"
-+              "expected": "bank1"
-+            },
-+            {
-+              "id": "fees",
-+              "label": "Its fees for the month, in dollars",
-+              "inputProfile": "number",
-+              "expected": "{{t1}}"
-             }
-           ],
-           "solutionReview": {
--            "headline": "Look at the feature that matters most to this student.",
-+            "headline": "First see which banks take your balance. Then compare the fees.",
-             "reasoning": [
--              "This student needs the lowest ATM fee.",
--              "Bank 2 has that."
-+              "Bank 2 asks for ${{l2}}$ dollars, and you have only ${{b}}$.",
-+              "Bank 1: ${{m1}}+{{n}}\\times{{a1}}={{t1}}$. Bank 3: ${{m3}}+{{n}}\\times{{a3}}={{t3}}$."
-             ],
--            "answerSummary": "Bank 2"
-+            "answerSummary": "Bank 1, with ${{t1}}$ dollars in fees"
-+          },
-+          "generator": {
-+            "parameters": {
-+              "n": {
-+                "type": "int",
-+                "min": 2,
-+                "max": 6
-+              },
-+              "h": {
-+                "type": "int",
-+                "min": 5,
-+                "max": 9
-+              },
-+              "m2": {
-+                "type": "int",
-+                "min": 0,
-+                "max": 2
-+              },
-+              "a2": {
-+                "type": "int",
-+                "min": 0,
-+                "max": 1
-+              },
-+              "l2": {
-+                "type": "choice",
-+                "values": [
-+                  500,
-+                  800,
-+                  1000
-+                ]
-+              },
-+              "m1": {
-+                "type": "int",
-+                "min": 3,
-+                "max": 6
-+              },
-+              "a1": {
-+                "type": "int",
-+                "min": 1,
-+                "max": 3
-+              },
-+              "l1": {
-+                "type": "choice",
-+                "values": [
-+                  0,
-+                  100,
-+                  200
-+                ]
-+              },
-+              "m3": {
-+                "type": "int",
-+                "min": 2,
-+                "max": 10
-+              },
-+              "a3": {
-+                "type": "int",
-+                "min": 2,
-+                "max": 5
-+              },
-+              "l3": {
-+                "type": "choice",
-+                "values": [
-+                  0,
-+                  100,
-+                  200
-+                ]
-+              }
-+            },
-+            "derived": {
-+              "b": "50*h",
-+              "t1": "m1+n*a1",
-+              "t2": "m2+n*a2",
-+              "t3": "m3+n*a3"
-+            },
-+            "constraints": [
-+              "t2 < t1",
-+              "t1 < t3"
-+            ]
-           }
-         },
-         {
--          "prompt": "A student never uses an ATM and keeps very little in the account. Which account fits best?",
-           "responseFields": [
-             {
--              "id": "answer",
-+              "id": "account",
-               "label": "Best account",
-               "inputProfile": "choice",
--              "expected": "bank3"
-+              "expected": "bank2"
-+            },
-+            {
-+              "id": "fees",
-+              "label": "Its fees for the month, in dollars",
-+              "inputProfile": "number",
-+              "expected": "{{t2}}"
-             }
-           ],
-           "solutionReview": {
--            "headline": "Look at the feature that matters most to this student.",
-+            "headline": "First see which banks take your balance. Then compare the fees.",
-             "reasoning": [
--              "This student needs no lowest balance and the lowest monthly fee.",
--              "Bank 3 has that."
-+              "Bank 3 asks for ${{l3}}$ dollars, and you have only ${{b}}$.",
-+              "Bank 2: ${{m2}}+{{n}}\\times{{a2}}={{t2}}$. Bank 1: ${{m1}}+{{n}}\\times{{a1}}={{t1}}$."
-             ],
--            "answerSummary": "Bank 3"
-+            "answerSummary": "Bank 2, with ${{t2}}$ dollars in fees"
-+          },
-+          "generator": {
-+            "parameters": {
-+              "n": {
-+                "type": "int",
-+                "min": 2,
-+                "max": 6
-+              },
-+              "h": {
-+                "type": "int",
-+                "min": 5,
-+                "max": 9
-+              },
-+              "m3": {
-+                "type": "int",
-+                "min": 0,
-+                "max": 2
-+              },
-+              "a3": {
-+                "type": "int",
-+                "min": 0,
-+                "max": 1
-+              },
-+              "l3": {
-+                "type": "choice",
-+                "values": [
-+                  500,
-+                  800,
-+                  1000
-+                ]
-+              },
-+              "m2": {
-+                "type": "int",
-+                "min": 3,
-+                "max": 6
-+              },
-+              "a2": {
-+                "type": "int",
-+                "min": 1,
-+                "max": 3
-+              },
-+              "l2": {
-+                "type": "choice",
-+                "values": [
-+                  0,
-+                  100,
-+                  200
-+                ]
-+              },
-+              "m1": {
-+                "type": "int",
-+                "min": 2,
-+                "max": 10
-+              },
-+              "a1": {
-+                "type": "int",
-+                "min": 2,
-+                "max": 5
-+              },
-+              "l1": {
-+                "type": "choice",
-+                "values": [
-+                  0,
-+                  100,
-+                  200
-+                ]
-+              }
-+            },
-+            "derived": {
-+              "b": "50*h",
-+              "t1": "m1+n*a1",
-+              "t2": "m2+n*a2",
-+              "t3": "m3+n*a3"
-+            },
-+            "constraints": [
-+              "t3 < t2",
-+              "t2 < t1"
-+            ]
-           }
-         },
-         {
--          "prompt": "A student loses the debit card often. Which account fits best?",
-           "responseFields": [
-             {
--              "id": "answer",
-+              "id": "account",
-               "label": "Best account",
-               "inputProfile": "choice",
--              "expected": "bank1"
-+              "expected": "bank3"
-+            },
-+            {
-+              "id": "fees",
-+              "label": "Its fees for the month, in dollars",
-+              "inputProfile": "number",
-+              "expected": "{{t3}}"
-             }
-           ],
-           "solutionReview": {
--            "headline": "Look at the feature that matters most to this student.",
-+            "headline": "First see which banks take your balance. Then compare the fees.",
-             "reasoning": [
--              "This student needs the lowest fee for a new card.",
--              "Bank 1 has that."
-+              "Bank 1 asks for ${{l1}}$ dollars, and you have only ${{b}}$.",
-+              "Bank 3: ${{m3}}+{{n}}\\times{{a3}}={{t3}}$. Bank 2: ${{m2}}+{{n}}\\times{{a2}}={{t2}}$."
-             ],
--            "answerSummary": "Bank 1"
-+            "answerSummary": "Bank 3, with ${{t3}}$ dollars in fees"
-+          },
-+          "generator": {
-+            "parameters": {
-+              "n": {
-+                "type": "int",
-+                "min": 2,
-+                "max": 6
-+              },
-+              "h": {
-+                "type": "int",
-+                "min": 5,
-+                "max": 9
-+              },
-+              "m1": {
-+                "type": "int",
-+                "min": 0,
-+                "max": 2
-+              },
-+              "a1": {
-+                "type": "int",
-+                "min": 0,
-+                "max": 1
-+              },
-+              "l1": {
-+                "type": "choice",
-+                "values": [
-+                  500,
-+                  800,
-+                  1000
-+                ]
-+              },
-+              "m3": {
-+                "type": "int",
-+                "min": 3,
-+                "max": 6
-+              },
-+              "a3": {
-+                "type": "int",
-+                "min": 1,
-+                "max": 3
-+              },
-+              "l3": {
-+                "type": "choice",
-+                "values": [
-+                  0,
-+                  100,
-+                  200
-+                ]
-+              },
-+              "m2": {
-+                "type": "int",
-+                "min": 2,
-+                "max": 10
-+              },
-+              "a2": {
-+                "type": "int",
-+                "min": 2,
-+                "max": 5
-+              },
-+              "l2": {
-+                "type": "choice",
-+                "values": [
-+                  0,
-+                  100,
-+                  200
-+                ]
-+              }
-+            },
-+            "derived": {
-+              "b": "50*h",
-+              "t1": "m1+n*a1",
-+              "t2": "m2+n*a2",
-+              "t3": "m3+n*a3"
-+            },
-+            "constraints": [
-+              "t1 < t3",
-+              "t3 < t2"
-+            ]
-           }
-         }
-       ]
-diff --git a/tests/platform/pathMoneyQuestions.test.mjs b/tests/platform/pathMoneyQuestions.test.mjs
-index c8ac89cba..e8a632dd3 100644
---- a/tests/platform/pathMoneyQuestions.test.mjs
-+++ b/tests/platform/pathMoneyQuestions.test.mjs
-@@ -53,10 +53,14 @@ const CASES = {
-   '6_14A_cheaper-account': (q) => { const [n] = said(q); const cost = rows(q).map(([name, fee, atm]) => [name, value(fee) + n * value(atm)]); return pair(q, least(cost), 'bank', 'gap', Math.abs(cost[0][1] - cost[1][1])); },
-   '6_14A_fee-waived': (q) => { const [fee, asked, lowest] = said(q); const year = lowest >= asked ? 0 : fee * 12; return number(year, fee, year ? 0 : fee * 12); },
-   '6_14A_feature-match': (q) => {
--    const [fee, balance, atm, card] = rows(q).map((row) => row.slice(1).map((cell, index) => [`Bank ${index + 1}`, value(cell)]));
--    const best = least(/other banks/.test(q.prompt) ? atm : /loses the debit card/.test(q.prompt) ? card : balance);
--    if (/very little/.test(q.prompt)) assert.equal(least(fee), best, 'the lowest fee too');
--    return pick(q, best);
-+    const [has, times] = said(q);
-+    const [fee, balance, atm] = rows(q).map((row) => row.slice(1).map(value));
-+    const month = fee.map((each, index) => [`Bank ${index + 1}`, each + times * atm[index]]);
-+    const open = month.filter((entry, index) => balance[index] <= has);
-+    assert.equal(open.length, 2);
-+    const best = least(open);
-+    assert.notEqual(least(month), best, 'the cheapest of all asks for more than you have');
-+    return pair(q, best, 'account', 'fees', Object.fromEntries(month)[best]);
-   },
-   '6_14B_debit-balance': (q) => { const [had, a, b] = said(q); return number(had - a - b, had - a, a + b); },
-   '6_14B_credit-owed': (q) => { const [had, coat] = said(q); return { right: { checking: had, owe: coat }, wrong: [{ checking: had - coat, owe: coat }, { checking: had, owe: 0 }, { checking: had - coat, owe: 0 }, { checking: coat, owe: had }] }; },
-@@ -140,6 +144,7 @@ test('every statement in a sorting question is asked, and has one right option',
-     const tests = Object.values(options).flat();
-     assert.equal(question.variants.length, tests.length, name);
-     for (const { prompt } of question.variants) assert.equal(tests.filter((entry) => entry.test(prompt)).length, 1, prompt);
-+    for (const entry of tests) assert.equal(question.variants.filter(({ prompt }) => entry.test(prompt)).length, 1, `${entry} is asked once`);
-   }
- });
- 
--- 
-2.43.0
-
-
-From b6ff03ec6b7e3d718f742ff12d02aa7a9c680093 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 02:12:50 +0000
-Subject: [PATCH 4/6] Money questions: a shorter label, so the bank table fits
- a phone
-
-Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
----
- drafts/money/grade6.json | 40 ++++++++++++++++++++--------------------
- 1 file changed, 20 insertions(+), 20 deletions(-)
-
-diff --git a/drafts/money/grade6.json b/drafts/money/grade6.json
-index 8ca73cb68..2c79c9386 100644
---- a/drafts/money/grade6.json
-+++ b/drafts/money/grade6.json
-@@ -575,7 +575,7 @@
-             },
-             {
-               "cells": [
--                "Lowest balance",
-+                "Must keep",
-                 "{{l1}}",
-                 "{{l2}}",
-                 "{{l3}}"
-@@ -591,7 +591,7 @@
-             }
-           ]
-         },
--        "note": "All amounts are in dollars. You must keep the lowest balance. You pay the ATM fee each time. The banks are made up."
-+        "note": "All amounts are in dollars. \"Must keep\" is the least you may have in the account. You pay the ATM fee each time. The banks are made up."
-       },
-       "choices": [
-         {
-@@ -622,18 +622,18 @@
-         }
-       ],
-       "solutionReview": {
--        "headline": "First see which banks take your balance. Then compare the fees.",
-+        "headline": "First see where you keep enough. Then compare the fees.",
-         "reasoning": [
--          "Bank 2 asks for ${{l2}}$ dollars, and you have only ${{b}}$.",
-+          "At Bank 2 you must keep ${{l2}}$ dollars. You have only ${{b}}$.",
-           "Bank 1: ${{m1}}+{{n}}\\times{{a1}}={{t1}}$. Bank 3: ${{m3}}+{{n}}\\times{{a3}}={{t3}}$."
-         ],
-         "answerSummary": "Bank 1, with ${{t1}}$ dollars in fees"
-       },
-       "attemptFeedback": [
--        "Do you have enough for the lowest balance at each bank?"
-+        "Do you have as much as each bank says you must keep?"
-       ],
-       "supportHints": [
--        "Which banks take your balance? For those, add the monthly fee and the ATM fees."
-+        "At which banks do you keep enough? For those, add the monthly fee and the ATM fees."
-       ],
-       "generator": {
-         "parameters": {
-@@ -661,8 +661,8 @@
-             "type": "choice",
-             "values": [
-               500,
--              800,
--              1000
-+              600,
-+              800
-             ]
-           },
-           "m1": {
-@@ -730,9 +730,9 @@
-             }
-           ],
-           "solutionReview": {
--            "headline": "First see which banks take your balance. Then compare the fees.",
-+            "headline": "First see where you keep enough. Then compare the fees.",
-             "reasoning": [
--              "Bank 2 asks for ${{l2}}$ dollars, and you have only ${{b}}$.",
-+              "At Bank 2 you must keep ${{l2}}$ dollars. You have only ${{b}}$.",
-               "Bank 1: ${{m1}}+{{n}}\\times{{a1}}={{t1}}$. Bank 3: ${{m3}}+{{n}}\\times{{a3}}={{t3}}$."
-             ],
-             "answerSummary": "Bank 1, with ${{t1}}$ dollars in fees"
-@@ -763,8 +763,8 @@
-                 "type": "choice",
-                 "values": [
-                   500,
--                  800,
--                  1000
-+                  600,
-+                  800
-                 ]
-               },
-               "m1": {
-@@ -832,9 +832,9 @@
-             }
-           ],
-           "solutionReview": {
--            "headline": "First see which banks take your balance. Then compare the fees.",
-+            "headline": "First see where you keep enough. Then compare the fees.",
-             "reasoning": [
--              "Bank 3 asks for ${{l3}}$ dollars, and you have only ${{b}}$.",
-+              "At Bank 3 you must keep ${{l3}}$ dollars. You have only ${{b}}$.",
-               "Bank 2: ${{m2}}+{{n}}\\times{{a2}}={{t2}}$. Bank 1: ${{m1}}+{{n}}\\times{{a1}}={{t1}}$."
-             ],
-             "answerSummary": "Bank 2, with ${{t2}}$ dollars in fees"
-@@ -865,8 +865,8 @@
-                 "type": "choice",
-                 "values": [
-                   500,
--                  800,
--                  1000
-+                  600,
-+                  800
-                 ]
-               },
-               "m2": {
-@@ -934,9 +934,9 @@
-             }
-           ],
-           "solutionReview": {
--            "headline": "First see which banks take your balance. Then compare the fees.",
-+            "headline": "First see where you keep enough. Then compare the fees.",
-             "reasoning": [
--              "Bank 1 asks for ${{l1}}$ dollars, and you have only ${{b}}$.",
-+              "At Bank 1 you must keep ${{l1}}$ dollars. You have only ${{b}}$.",
-               "Bank 3: ${{m3}}+{{n}}\\times{{a3}}={{t3}}$. Bank 2: ${{m2}}+{{n}}\\times{{a2}}={{t2}}$."
-             ],
-             "answerSummary": "Bank 3, with ${{t3}}$ dollars in fees"
-@@ -967,8 +967,8 @@
-                 "type": "choice",
-                 "values": [
-                   500,
--                  800,
--                  1000
-+                  600,
-+                  800
-                 ]
-               },
-               "m3": {
--- 
-2.43.0
-
-
-From f6f8a63b15679a4bec2095a9a3ca3dbca830ee37 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 02:14:45 +0000
-Subject: [PATCH 5/6] Money questions: one fair answer for a check, plainer
- words, and wages by the month
-
-Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
----
- drafts/money/grade6.json                   |   4 +-
- drafts/money/grade7.json                   | 116 ++++++++++-----------
- drafts/money/grade8.json                   |   4 +-
- tests/platform/pathMoneyQuestions.test.mjs |  12 +--
- 4 files changed, 64 insertions(+), 72 deletions(-)
-
-diff --git a/drafts/money/grade6.json b/drafts/money/grade6.json
-index 2c79c9386..8656724c1 100644
---- a/drafts/money/grade6.json
-+++ b/drafts/money/grade6.json
-@@ -390,7 +390,7 @@
-         "source": "MathMaster generative Path authoring",
-         "kit": 3
-       },
--      "prompt": "A bank charges ${{f}}$ dollars a month. There is no fee if you always keep ${{r}}$ dollars or more in the account. Your balance never falls below ${{b}}$ dollars, but it often gets that low. What are your fees for a year?",
-+      "prompt": "A bank charges ${{f}}$ dollars a month. There is no fee if you always keep ${{r}}$ dollars or more in the account. Your balance never falls below ${{b}}$ dollars, and it gets that low every month. What are your fees for a year?",
-       "responseFields": [
-         {
-           "id": "answer",
-@@ -5381,7 +5381,7 @@
-         "source": "MathMaster generative Path authoring",
-         "kit": 3
-       },
--      "prompt": "Training for a new job costs {{c}},000 dollars. The old job pays {{a}},000 dollars a year. The new job pays {{b}},000 dollars. How many years of the new job until the extra pay covers the training?",
-+      "prompt": "Training for a new job costs {{c}},000 dollars. The old job pays {{a}},000 dollars a year. The new job pays {{b}},000 dollars. After how many years does the extra pay cover the training?",
-       "responseFields": [
-         {
-           "id": "answer",
-diff --git a/drafts/money/grade7.json b/drafts/money/grade7.json
-index 9efbd1aa2..c6799299d 100644
---- a/drafts/money/grade7.json
-+++ b/drafts/money/grade7.json
-@@ -259,7 +259,7 @@
-           }
-         },
-         {
--          "prompt": "Gas for the car costs more on some months. Which part of a budget is this?",
-+          "prompt": "Gas for the car costs more in some months. Which part of a budget is this?",
-           "responseFields": [
-             {
-               "id": "answer",
-@@ -1843,7 +1843,7 @@
-         "source": "MathMaster generative Path authoring",
-         "kit": 3
-       },
--      "prompt": "The basic needs of a family cost ${{B}}$ dollars a month. One adult works ${{h}}$ hours a week for $52$ weeks. What hourly wage does the family need?",
-+      "prompt": "The basic needs of a family cost ${{B}}$ dollars a month. One adult works ${{h}}$ hours a week for $4$ weeks. What hourly wage does the family need?",
-       "responseFields": [
-         {
-           "id": "answer",
-@@ -1853,43 +1853,38 @@
-         }
-       ],
-       "solutionReview": {
--        "headline": "Compare a year of costs with a year of work.",
-+        "headline": "Share the cost of a month over the hours worked in it.",
-         "reasoning": [
--          "Costs: ${{B}}\\times12={{Y}}$ dollars. Work: ${{h}}\\times52={{Z}}$ hours.",
--          "${{Y}}\\div{{Z}}={{W}}$."
-+          "The adult works ${{h}}\\times4={{Z}}$ hours in the month.",
-+          "${{B}}\\div{{Z}}={{W}}$."
-         ],
-         "answerSummary": "${{W}}$ dollars an hour"
-       },
-       "attemptFeedback": [
--        "Use a whole year for both the costs and the hours."
-+        "The cost is for a month. Are your hours for a month too?"
-       ],
-       "supportHints": [
--        "How much is needed for a year? How many hours are worked in a year?"
-+        "How many hours are worked in the month? Share the cost over them."
-       ],
-       "generator": {
-         "parameters": {
--          "k": {
--            "type": "int",
--            "min": 5,
--            "max": 14
--          },
-           "h": {
-             "type": "choice",
-             "values": [
-               30,
-               40
-             ]
-+          },
-+          "W": {
-+            "type": "int",
-+            "min": 16,
-+            "max": 38
-           }
-         },
-         "derived": {
--          "Z": "52*h",
--          "W": "3*k*(1+(h<40)/3)",
--          "Y": "6240*k",
--          "B": "520*k"
--        },
--        "constraints": [
--          "W%1==0"
--        ]
-+          "Z": "4*h",
-+          "B": "4*h*W"
-+        }
-       }
-     },
-     {
-@@ -1913,7 +1908,7 @@
-         "source": "MathMaster generative Path authoring",
-         "kit": 3
-       },
--      "prompt": "A family needs ${{A}}$ dollars a month in City 1. In City 2 it needs ${{B}}$ dollars. One adult works $2080$ hours a year. How much more an hour must the adult earn in the city that costs more?",
-+      "prompt": "A family needs ${{A}}$ dollars a month in City 1. In City 2 it needs ${{B}}$ dollars. One adult works $160$ hours a month. How much more an hour must the adult earn in the city that costs more?",
-       "responseFields": [
-         {
-           "id": "answer",
-@@ -1923,43 +1918,43 @@
-         }
-       ],
-       "solutionReview": {
--        "headline": "Find the difference for a year. Then share it over the hours.",
-+        "headline": "Find how much more a month costs. Then share it over the hours.",
-         "reasoning": [
--          "${{hi}}-{{lo}}={{d}}$ dollars a month, and ${{d}}\\times12={{e}}$ dollars a year.",
--          "${{e}}\\div2080={{g}}$."
-+          "${{hi}}-{{lo}}={{d}}$ dollars more a month.",
-+          "${{d}}\\div160={{g}}$."
-         ],
-         "answerSummary": "${{g}}$ dollars more an hour"
-       },
-       "attemptFeedback": [
--        "The costs are for a month. The hours are for a year."
-+        "Find the difference for a month. Then share it over all the hours."
-       ],
-       "supportHints": [
--        "How much more does one month cost? How much is that for a year?"
-+        "How much more does one month cost? How many hours pay for it?"
-       ],
-       "generator": {
-         "parameters": {
-           "j": {
-             "type": "int",
--            "min": 5,
--            "max": 12
-+            "min": 16,
-+            "max": 36
-           },
-           "k": {
-             "type": "int",
--            "min": 5,
--            "max": 12
-+            "min": 16,
-+            "max": 36
-           }
-         },
-         "derived": {
--          "A": "520*j",
--          "B": "520*k",
--          "hi": "520*max(j,k)",
--          "lo": "520*min(j,k)",
--          "d": "520*abs(j-k)",
--          "e": "6240*abs(j-k)",
--          "g": "3*abs(j-k)"
-+          "A": "160*j",
-+          "B": "160*k",
-+          "hi": "160*max(j,k)",
-+          "lo": "160*min(j,k)",
-+          "d": "160*abs(j-k)",
-+          "g": "abs(j-k)"
-         },
-         "constraints": [
--          "j != k"
-+          "abs(j-k) >= 2",
-+          "abs(j-k) <= 12"
-         ]
-       }
-     },
-@@ -1984,7 +1979,7 @@
-         "source": "MathMaster generative Path authoring",
-         "kit": 3
-       },
--      "prompt": "The smallest budget for a family is ${{B}}$ dollars a month. One adult earns ${{w}}$ dollars an hour for $2080$ hours a year. Is that enough, and how far off is it each month?",
-+      "prompt": "The smallest budget for a family is ${{B}}$ dollars a month. One adult earns ${{w}}$ dollars an hour for $160$ hours a month. Is that enough, and how far off is it?",
-       "choices": [
-         {
-           "id": "yes",
-@@ -2012,23 +2007,23 @@
-       "solutionReview": {
-         "headline": "Compare the pay for a month with the smallest budget.",
-         "reasoning": [
--          "Pay: ${{w}}\\times2080\\div12={{p}}$ dollars a month.",
-+          "Pay: ${{w}}\\times160={{p}}$ dollars a month.",
-           "${{p}}-{{B}}={{g}}$."
-         ],
-         "answerSummary": "Yes. The pay is ${{g}}$ dollars a month more than enough."
-       },
-       "attemptFeedback": [
--        "The budget is for a month. Is the pay you found for a month too?"
-+        "Find the pay for the whole month first."
-       ],
-       "supportHints": [
--        "Find the pay for a year. Then find the pay for one month."
-+        "How much does the adult earn in a month? Compare that with the budget."
-       ],
-       "generator": {
-         "parameters": {
--          "j": {
-+          "w": {
-             "type": "int",
--            "min": 5,
--            "max": 12
-+            "min": 15,
-+            "max": 35
-           },
-           "q": {
-             "type": "int",
-@@ -2037,9 +2032,8 @@
-           }
-         },
-         "derived": {
--          "w": "3*j",
--          "p": "520*j",
--          "B": "520*j-10*q",
-+          "p": "160*w",
-+          "B": "160*w-10*q",
-           "g": "10*q"
-         }
-       },
-@@ -2062,17 +2056,17 @@
-           "solutionReview": {
-             "headline": "Compare the pay for a month with the smallest budget.",
-             "reasoning": [
--              "Pay: ${{w}}\\times2080\\div12={{p}}$ dollars a month.",
-+              "Pay: ${{w}}\\times160={{p}}$ dollars a month.",
-               "${{p}}-{{B}}={{g}}$."
-             ],
-             "answerSummary": "Yes. The pay is ${{g}}$ dollars a month more than enough."
-           },
-           "generator": {
-             "parameters": {
--              "j": {
-+              "w": {
-                 "type": "int",
--                "min": 5,
--                "max": 12
-+                "min": 15,
-+                "max": 35
-               },
-               "q": {
-                 "type": "int",
-@@ -2081,9 +2075,8 @@
-               }
-             },
-             "derived": {
--              "w": "3*j",
--              "p": "520*j",
--              "B": "520*j-10*q",
-+              "p": "160*w",
-+              "B": "160*w-10*q",
-               "g": "10*q"
-             }
-           }
-@@ -2106,17 +2099,17 @@
-           "solutionReview": {
-             "headline": "Compare the pay for a month with the smallest budget.",
-             "reasoning": [
--              "Pay: ${{w}}\\times2080\\div12={{p}}$ dollars a month.",
-+              "Pay: ${{w}}\\times160={{p}}$ dollars a month.",
-               "${{B}}-{{p}}={{g}}$."
-             ],
-             "answerSummary": "No. The pay is ${{g}}$ dollars a month short."
-           },
-           "generator": {
-             "parameters": {
--              "j": {
-+              "w": {
-                 "type": "int",
--                "min": 5,
--                "max": 12
-+                "min": 15,
-+                "max": 35
-               },
-               "q": {
-                 "type": "int",
-@@ -2125,9 +2118,8 @@
-               }
-             },
-             "derived": {
--              "w": "3*j",
--              "p": "520*j",
--              "B": "520*j+10*q",
-+              "p": "160*w",
-+              "B": "160*w+10*q",
-               "g": "10*q"
-             }
-           }
-diff --git a/drafts/money/grade8.json b/drafts/money/grade8.json
-index f8ca59608..67db0931e 100644
---- a/drafts/money/grade8.json
-+++ b/drafts/money/grade8.json
-@@ -631,7 +631,7 @@
-         },
-         {
-           "id": "debit",
--          "label": "You owe nothing later. But you need enough money in the account now."
-+          "label": "The money leaves your account right away. But it has to be there first."
-         },
-         {
-           "id": "credit",
-@@ -724,7 +724,7 @@
-               "Ask when the money leaves you, and what could go wrong.",
-               "This statement is about paying with a debit card."
-             ],
--            "answerSummary": "You owe nothing later. But you need enough money in the account now."
-+            "answerSummary": "The money leaves your account right away. But it has to be there first."
-           }
-         },
-         {
-diff --git a/tests/platform/pathMoneyQuestions.test.mjs b/tests/platform/pathMoneyQuestions.test.mjs
-index e8a632dd3..d8ed9e5be 100644
---- a/tests/platform/pathMoneyQuestions.test.mjs
-+++ b/tests/platform/pathMoneyQuestions.test.mjs
-@@ -31,7 +31,7 @@ const SORT = {
-   '6_14E_in-the-report': { Yes: [/loans you have now/, /paid your credit card on time/, /name and address/, /sent to a debt collector/, /credit limit on your credit card/, /^A bankruptcy/, /date you opened a credit card/], No: [/grades in school/, /earn at work/, /friends you have online/, /ate for lunch/] },
-   '6_14F_who-uses-it': { 'A lender': [/^A bank reads it/, /^A card company/, /^A car dealer/, /^A bank uses it/, /^A credit union/], 'A borrower': [/looks for mistakes/, /ask for a lower interest rate/, /someone else took out/, /all the debts still to pay/, /late payments are gone/] },
-   '6_14G_which-way-to-pay': { 'Student loan': [/pay it back with interest/, /After college you make payments/], Savings: [/account each month for years before college/, /summer jobs/], Scholarship: [/for your art/, /high grades/, /play a sport well/], Grant: [/family needs help/, /low incomes/], 'Work-study': [/part-time job through your college aid/, /library as part of your aid/] },
--  '7_13B_name-the-part': { Income: [/gets a paycheck/, /paid for mowing/], 'Planned savings': [/account for retirement/, /in case the car breaks/, /each month for college/], Taxes: [/government keeps/], 'Fixed expense': [/same amount every month/, /same each month/], 'Variable expense': [/changes from month to month/, /movies in the summer/, /more on some months/] },
-+  '7_13B_name-the-part': { Income: [/gets a paycheck/, /paid for mowing/], 'Planned savings': [/account for retirement/, /in case the car breaks/, /each month for college/], Taxes: [/government keeps/], 'Fixed expense': [/same amount every month/, /same each month/], 'Variable expense': [/changes from month to month/, /movies in the summer/, /more in some months/] },
-   '7_13C_asset-or-liability': { Asset: [/^Money in a savings/, /^A car that you own/, /^The value of a house/, /retirement account/, /^A bicycle/], Liability: [/owe on a credit card/, /^A car loan/, /^A home loan/, /^A student loan/, /borrowed from a friend/] },
-   '8_12E_which-method': { Cash: [/lose it, the money is most likely gone/, /card reader is broken/, /what is in your hand/], 'Credit card': [/buy now and pay later/, /build a credit history/, /more than you can pay back/], Check: [/you sign it/, /few days before the money leaves/], 'Debit card': [/leaves your checking account right away/, /At an ATM/] },
-   '8_12F_responsible-or-not': { Yes: [/saves part of each paycheck/, /compares prices/, /makes a budget/, /pays every bill before/, /for car repairs/], No: [/only part of the card bill/, /rent money/, /without reading/, /lottery/, /ignores a bill/] },
-@@ -44,7 +44,7 @@ const sorted = (name) => (q) => {
- const bank = (q, name) => rows(q).find((row) => row[0] === name).slice(1).map(value);
- const stay = (prompt) => (/bankruptcy/.test(prompt) ? 10 : 7);
- const net = (all) => all['Savings account'] + all.Car + all.Bicycle - all['Car loan'] - all['Credit card balance'];
--const HOURS = 52 * 40;
-+const HOURS = 4 * 40;
- 
- const CASES = {
-   ...Object.fromEntries(Object.keys(SORT).map((name) => [name, sorted(name)])),
-@@ -97,13 +97,13 @@ const CASES = {
-   '7_13C_pay-off-debt': (q) => { const [savings, car, owed] = said(q); assert.ok(savings > owed, 'the savings cover the card'); return number(savings - owed + car, savings + car, savings + car - 2 * owed); },
-   '7_13D_monthly-minimum': (q) => { const all = Object.values(cells(q)); assert.equal(all.length, 6); return number(sum(all), sum(all.slice(0, 5)), sum(all) * 12); },
-   '7_13D_yearly-minimum': (q) => { const month = sum(Object.values(cells(q))); return number(month * 12, month, month * 52); },
--  '7_13D_hourly-wage': (q) => { const [month, hours, weeks] = said(q); assert.equal(weeks, 52); return number((month * 12) / (hours * weeks), month / hours, month / (4 * hours)); },
--  '7_13D_two-cities': (q) => { const [a, , , b, hours] = said(q); assert.equal(hours, HOURS); return number((Math.abs(a - b) * 12) / hours, Math.abs(a - b)); },
--  '7_13D_is-the-pay-enough': (q) => { const [needs, pay, hours] = said(q); assert.equal(hours, HOURS); const month = (pay * hours) / 12; assert.notEqual(month, needs); return pair(q, month > needs ? 'Yes, it is more than enough.' : 'No, it is short.', 'enough', 'gap', Math.abs(month - needs)); },
-+  '7_13D_hourly-wage': (q) => { const [month, hours, weeks] = said(q); assert.equal(weeks, 4); return number(month / (hours * weeks), month / hours, month / weeks); },
-+  '7_13D_two-cities': (q) => { const [a, , , b, hours] = said(q); assert.equal(hours, HOURS); return number(Math.abs(a - b) / hours, Math.abs(a - b), Math.max(a, b) / hours); },
-+  '7_13D_is-the-pay-enough': (q) => { const [needs, pay, hours] = said(q); assert.equal(hours, HOURS); const month = pay * hours; assert.notEqual(month, needs); return pair(q, month > needs ? 'Yes, it is more than enough.' : 'No, it is short.', 'enough', 'gap', Math.abs(month - needs)); },
-   '8_12E_cost-of-paying-later': (q) => { const [cash, pay, months] = said(q); assert.ok(pay * months > cash); return number(pay * months - cash, pay * months, cash - pay); },
-   '8_12E_cash-discount-or-rewards': (q) => { const [off, back, price] = said(q); assert.notEqual(off, back); return pair(q, off > back ? 'Cash' : 'Credit card', 'method', 'gap', (price * Math.abs(off - back)) / 100); },
-   '8_12E_overdraft': (q) => { const [had, paid, fee] = said(q); assert.ok(paid > had); return number(had - paid - fee, had - paid, had - paid + fee); },
--  '8_12E_good-and-bad': (q) => pick(q, /in cash/.test(q.prompt) ? 'There is no interest. But if you lose it, it is gone.' : /by check/.test(q.prompt) ? 'You can mail it to pay a bill. But many stores will not take one.' : /debit/.test(q.prompt) ? 'You owe nothing later. But you need enough money in the account now.' : 'You can pay later. But you may owe interest.'),
-+  '8_12E_good-and-bad': (q) => pick(q, /in cash/.test(q.prompt) ? 'There is no interest. But if you lose it, it is gone.' : /by check/.test(q.prompt) ? 'You can mail it to pay a bill. But many stores will not take one.' : /debit/.test(q.prompt) ? 'The money leaves your account right away. But it has to be there first.' : 'You can pay later. But you may owe interest.'),
-   '8_12F_cost-of-late-payments': (q) => { const [times, fee, interest] = said(q); return number(times * fee + interest, times * fee, fee + interest); },
-   '8_12F_emergency-savings': (q) => { const [cost, each, months] = said(q); return number(cost - each * months, each * months, cost - each); },
-   '8_12F_save-first-or-borrow': (q) => { const [price, pay, months] = said(q); return number(pay * months - price, pay * months); },
--- 
-2.43.0
-
-
-From 998449ef30c030311934830fbf747e2a258cc13f Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Thu, 24 Dec 2026 02:38:26 +0000
-Subject: [PATCH 6/6] Money questions: facts worded as the law has them, and
- none without a source
-
-Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
----
- drafts/money/grade6.json                   | 149 ++++++++++++---------
- drafts/money/grade7.json                   |   2 +-
- drafts/money/grade8.json                   |  10 +-
- tests/platform/pathMoneyQuestions.test.mjs |  17 ++-
- 4 files changed, 104 insertions(+), 74 deletions(-)
-
-diff --git a/drafts/money/grade6.json b/drafts/money/grade6.json
-index 8656724c1..cfd4b5c83 100644
---- a/drafts/money/grade6.json
-+++ b/drafts/money/grade6.json
-@@ -2311,7 +2311,7 @@
-         "source": "MathMaster generative Path authoring",
-         "kit": 3
-       },
--      "prompt": "The loans you have now. Is this in a credit report?",
-+      "prompt": "The loans you have now. Is this the kind of thing a credit report shows?",
-       "choices": [
-         {
-           "id": "yes",
-@@ -2331,10 +2331,10 @@
-         }
-       ],
-       "solutionReview": {
--        "headline": "A credit report lists your loans.",
-+        "headline": "A credit report can list your loans.",
-         "reasoning": [
-           "A credit report is a record of what you borrow and how you pay.",
--          "It shows each loan and how much is still owed."
-+          "It can show each loan and how much is still owed."
-         ],
-         "answerSummary": "Yes"
-       },
-@@ -2346,7 +2346,7 @@
-       ],
-       "variants": [
-         {
--          "prompt": "The loans you have now. Is this in a credit report?",
-+          "prompt": "The loans you have now. Is this the kind of thing a credit report shows?",
-           "responseFields": [
-             {
-               "id": "answer",
-@@ -2356,16 +2356,16 @@
-             }
-           ],
-           "solutionReview": {
--            "headline": "A credit report lists your loans.",
-+            "headline": "A credit report can list your loans.",
-             "reasoning": [
-               "A credit report is a record of what you borrow and how you pay.",
--              "It shows each loan and how much is still owed."
-+              "It can show each loan and how much is still owed."
-             ],
-             "answerSummary": "Yes"
-           }
-         },
-         {
--          "prompt": "Whether you paid your credit card on time. Is this in a credit report?",
-+          "prompt": "Whether you paid your credit card on time. Is this the kind of thing a credit report shows?",
-           "responseFields": [
-             {
-               "id": "answer",
-@@ -2378,13 +2378,13 @@
-             "headline": "A credit report shows your payment history.",
-             "reasoning": [
-               "A credit report is a record of what you borrow and how you pay.",
--              "It shows on-time and late payments."
-+              "It can show on-time and late payments."
-             ],
-             "answerSummary": "Yes"
-           }
-         },
-         {
--          "prompt": "Your grades in school. Is this in a credit report?",
-+          "prompt": "How much money is in your savings account. Is this the kind of thing a credit report shows?",
-           "responseFields": [
-             {
-               "id": "answer",
-@@ -2394,16 +2394,16 @@
-             }
-           ],
-           "solutionReview": {
--            "headline": "A credit report is about borrowing.",
-+            "headline": "A credit report is about what you owe.",
-             "reasoning": [
-               "A credit report is a record of what you borrow and how you pay.",
--              "Grades are not about loans or bills."
-+              "Savings are money you have, not money you owe."
-             ],
-             "answerSummary": "No"
-           }
-         },
-         {
--          "prompt": "Your name and address. Is this in a credit report?",
-+          "prompt": "Your name and address. Is this the kind of thing a credit report shows?",
-           "responseFields": [
-             {
-               "id": "answer",
-@@ -2416,13 +2416,13 @@
-             "headline": "A credit report has to show who it is about.",
-             "reasoning": [
-               "A credit report is a record of what you borrow and how you pay.",
--              "It lists your name and where you live or have lived."
-+              "It can list your name and where you live or have lived."
-             ],
-             "answerSummary": "Yes"
-           }
-         },
-         {
--          "prompt": "How much money you earn at work. Is this in a credit report?",
-+          "prompt": "How much money you earn at work. Is this the kind of thing a credit report shows?",
-           "responseFields": [
-             {
-               "id": "answer",
-@@ -2432,16 +2432,16 @@
-             }
-           ],
-           "solutionReview": {
--            "headline": "A credit report does not show your income.",
-+            "headline": "A credit report is not a record of your income.",
-             "reasoning": [
-               "A credit report is a record of what you borrow and how you pay.",
--              "A lender has to ask you for that."
-+              "A lender can ask you for that."
-             ],
-             "answerSummary": "No"
-           }
-         },
-         {
--          "prompt": "An unpaid bill that was sent to a debt collector. Is this in a credit report?",
-+          "prompt": "An unpaid bill that was sent to a debt collector. Is this the kind of thing a credit report shows?",
-           "responseFields": [
-             {
-               "id": "answer",
-@@ -2451,7 +2451,7 @@
-             }
-           ],
-           "solutionReview": {
--            "headline": "Debts in collection are in the report.",
-+            "headline": "Debts in collection can be in the report.",
-             "reasoning": [
-               "A credit report is a record of what you borrow and how you pay.",
-               "They show that a bill was not paid."
-@@ -2460,7 +2460,7 @@
-           }
-         },
-         {
--          "prompt": "The credit limit on your credit card. Is this in a credit report?",
-+          "prompt": "The credit limit on your credit card. Is this the kind of thing a credit report shows?",
-           "responseFields": [
-             {
-               "id": "answer",
-@@ -2470,16 +2470,16 @@
-             }
-           ],
-           "solutionReview": {
--            "headline": "A credit report lists your credit cards.",
-+            "headline": "A credit report can list your credit cards.",
-             "reasoning": [
-               "A credit report is a record of what you borrow and how you pay.",
--              "It shows the limit and the balance of each one."
-+              "It can show the limit and the balance of each one."
-             ],
-             "answerSummary": "Yes"
-           }
-         },
-         {
--          "prompt": "A bankruptcy. Is this in a credit report?",
-+          "prompt": "A bankruptcy. Is this the kind of thing a credit report shows?",
-           "responseFields": [
-             {
-               "id": "answer",
-@@ -2498,26 +2498,7 @@
-           }
-         },
-         {
--          "prompt": "How many friends you have online. Is this in a credit report?",
--          "responseFields": [
--            {
--              "id": "answer",
--              "label": "In a credit report?",
--              "inputProfile": "choice",
--              "expected": "no"
--            }
--          ],
--          "solutionReview": {
--            "headline": "A credit report is about borrowing.",
--            "reasoning": [
--              "A credit report is a record of what you borrow and how you pay.",
--              "Friends are not about loans or bills."
--            ],
--            "answerSummary": "No"
--          }
--        },
--        {
--          "prompt": "The date you opened a credit card. Is this in a credit report?",
-+          "prompt": "The date you opened a credit card. Is this the kind of thing a credit report shows?",
-           "responseFields": [
-             {
-               "id": "answer",
-@@ -2527,16 +2508,16 @@
-             }
-           ],
-           "solutionReview": {
--            "headline": "A credit report lists your credit cards.",
-+            "headline": "A credit report can list your credit cards.",
-             "reasoning": [
-               "A credit report is a record of what you borrow and how you pay.",
--              "It shows when each one was opened."
-+              "It can show when each one was opened."
-             ],
-             "answerSummary": "Yes"
-           }
-         },
-         {
--          "prompt": "What you ate for lunch. Is this in a credit report?",
-+          "prompt": "What you bought for lunch. Is this the kind of thing a credit report shows?",
-           "responseFields": [
-             {
-               "id": "answer",
-@@ -2546,10 +2527,10 @@
-             }
-           ],
-           "solutionReview": {
--            "headline": "A credit report does not list what you buy.",
-+            "headline": "A credit report does not list each thing you buy.",
-             "reasoning": [
-               "A credit report is a record of what you borrow and how you pay.",
--              "It shows what you owe, not each thing you bought."
-+              "It shows what you owe, not what you bought."
-             ],
-             "answerSummary": "No"
-           }
-@@ -2577,7 +2558,7 @@
-         "source": "MathMaster generative Path authoring",
-         "kit": 3
-       },
--      "prompt": "A loan payment was missed in ${{y}}$. Up to what year can it stay on a credit report?",
-+      "prompt": "A loan payment was missed in ${{y}}$, then paid. Up to what year can it stay on a credit report?",
-       "responseFields": [
-         {
-           "id": "answer",
-@@ -2589,7 +2570,7 @@
-       "solutionReview": {
-         "headline": "A missed payment can stay for about seven years.",
-         "reasoning": [
--          "After that, a credit report should not show it.",
-+          "After that, most credit reports may not show it.",
-           "${{y}}+7={{e}}$."
-         ],
-         "answerSummary": "${{e}}$"
-@@ -2614,11 +2595,11 @@
-       },
-       "variants": [
-         {
--          "prompt": "A loan payment was missed in ${{y}}$. Up to what year can it stay on a credit report?",
-+          "prompt": "A loan payment was missed in ${{y}}$, then paid. Up to what year can it stay on a credit report?",
-           "solutionReview": {
-             "headline": "A missed payment can stay for about seven years.",
-             "reasoning": [
--              "After that, a credit report should not show it.",
-+              "After that, most credit reports may not show it.",
-               "${{y}}+7={{e}}$."
-             ],
-             "answerSummary": "${{e}}$"
-@@ -2637,11 +2618,11 @@
-           }
-         },
-         {
--          "prompt": "A credit card bill was not paid in ${{y}}$. Up to what year can it stay on a credit report?",
-+          "prompt": "A credit card payment was missed in ${{y}}$. It was paid later. Up to what year can it stay on a credit report?",
-           "solutionReview": {
--            "headline": "An unpaid bill can stay for about seven years.",
-+            "headline": "A missed payment can stay for about seven years.",
-             "reasoning": [
--              "After that, a credit report should not show it.",
-+              "After that, most credit reports may not show it.",
-               "${{y}}+7={{e}}$."
-             ],
-             "answerSummary": "${{e}}$"
-@@ -2787,7 +2768,7 @@
-         "source": "MathMaster generative Path authoring",
-         "kit": 3
-       },
--      "prompt": "A loan payment was missed in ${{y}}$. It is now ${{n}}$. For up to how many more years can it stay on a credit report?",
-+      "prompt": "A loan payment was missed in ${{y}}$, then paid. It is now ${{n}}$. For up to how many more years can it stay on a credit report?",
-       "responseFields": [
-         {
-           "id": "answer",
-@@ -2830,7 +2811,7 @@
-       },
-       "variants": [
-         {
--          "prompt": "A loan payment was missed in ${{y}}$. It is now ${{n}}$. For up to how many more years can it stay on a credit report?",
-+          "prompt": "A loan payment was missed in ${{y}}$, then paid. It is now ${{n}}$. For up to how many more years can it stay on a credit report?",
-           "solutionReview": {
-             "headline": "A missed payment can stay for about seven years.",
-             "reasoning": [
-@@ -2910,7 +2891,7 @@
-         "source": "MathMaster generative Path authoring",
-         "kit": 3
-       },
--      "prompt": "It is ${{n}}$. Which one should no longer be on a credit report?",
-+      "prompt": "It is ${{n}}$. By law, which one must be off most credit reports by now?",
-       "stimulus": {
-         "kind": "table",
-         "table": {
-@@ -3330,7 +3311,7 @@
-           }
-         },
-         {
--          "prompt": "A card company uses it to choose a credit limit. Who is using the credit report?",
-+          "prompt": "A card company reads it before it says yes to a new card. Who is using the credit report?",
-           "responseFields": [
-             {
-               "id": "answer",
-@@ -3340,7 +3321,7 @@
-             }
-           ],
-           "solutionReview": {
--            "headline": "A lender decides how much to lend.",
-+            "headline": "A lender decides whether to lend.",
-             "reasoning": [
-               "A lender gives the loan. A borrower pays it back.",
-               "The report shows how much risk there is."
-@@ -4156,8 +4137,8 @@
-           "label": "It shows what lenders will see, so mistakes can be fixed first."
-         },
-         {
--          "id": "grades",
--          "label": "It shows how well the person did in school."
-+          "id": "pays",
-+          "label": "It pays the loan back for the person."
-         },
-         {
-           "id": "promise",
-@@ -4377,7 +4358,25 @@
-               "It is a gift, so it is usually not paid back."
-             ],
-             "answerSummary": "Grant"
--          }
-+          },
-+          "choices": [
-+            {
-+              "id": "savings",
-+              "label": "Savings"
-+            },
-+            {
-+              "id": "grant",
-+              "label": "Grant"
-+            },
-+            {
-+              "id": "loan",
-+              "label": "Student loan"
-+            },
-+            {
-+              "id": "work",
-+              "label": "Work-study"
-+            }
-+          ]
-         },
-         {
-           "prompt": "You have a part-time job through your college aid. Which way to pay for college is this?",
-@@ -4491,7 +4490,25 @@
-               "It is a gift, so it is usually not paid back."
-             ],
-             "answerSummary": "Grant"
--          }
-+          },
-+          "choices": [
-+            {
-+              "id": "savings",
-+              "label": "Savings"
-+            },
-+            {
-+              "id": "grant",
-+              "label": "Grant"
-+            },
-+            {
-+              "id": "loan",
-+              "label": "Student loan"
-+            },
-+            {
-+              "id": "work",
-+              "label": "Work-study"
-+            }
-+          ]
-         },
-         {
-           "prompt": "You get money because you play a sport well. You do not pay it back. Which way to pay for college is this?",
-@@ -4588,13 +4605,13 @@
-       "solutionReview": {
-         "headline": "Only borrowed money has to be paid back.",
-         "reasoning": [
--          "Gifts, savings and pay from a job are not owed.",
-+          "Gifts are usually not paid back. Savings and pay from a job are your own.",
-           "The loan is ${{l}}$ dollars."
-         ],
-         "answerSummary": "${{l}}$ dollars"
-       },
-       "attemptFeedback": [
--        "Gifts and pay from a job do not have to be paid back."
-+        "Gifts are usually not paid back. Pay from a job is yours to keep."
-       ],
-       "supportHints": [
-         "Which of these is borrowed?"
-@@ -4715,7 +4732,7 @@
-         }
-       ],
-       "solutionReview": {
--        "headline": "Grants and scholarships are gifts.",
-+        "headline": "Grants and scholarships are gifts. They are usually not paid back.",
-         "reasoning": [
-           "A loan is paid back, and work-study is earned.",
-           "${{g}}+{{s}}={{t}}$."
-diff --git a/drafts/money/grade7.json b/drafts/money/grade7.json
-index c6799299d..797a7219a 100644
---- a/drafts/money/grade7.json
-+++ b/drafts/money/grade7.json
-@@ -1843,7 +1843,7 @@
-         "source": "MathMaster generative Path authoring",
-         "kit": 3
-       },
--      "prompt": "The basic needs of a family cost ${{B}}$ dollars a month. One adult works ${{h}}$ hours a week for $4$ weeks. What hourly wage does the family need?",
-+      "prompt": "The basic needs of a family cost ${{B}}$ dollars a month. One adult works ${{h}}$ hours a week, $4$ weeks a month. What hourly wage does the family need?",
-       "responseFields": [
-         {
-           "id": "answer",
-diff --git a/drafts/money/grade8.json b/drafts/money/grade8.json
-index 67db0931e..d699a3827 100644
---- a/drafts/money/grade8.json
-+++ b/drafts/money/grade8.json
-@@ -623,11 +623,11 @@
-       "choices": [
-         {
-           "id": "cash",
--          "label": "There is no interest. But if you lose it, it is gone."
-+          "label": "There is no interest. But if you lose it, you may not get it back."
-         },
-         {
-           "id": "check",
--          "label": "You can mail it to pay a bill. But many stores will not take one."
-+          "label": "You can mail it to pay a bill. But you have to fill one out each time."
-         },
-         {
-           "id": "debit",
-@@ -652,7 +652,7 @@
-           "Ask when the money leaves you, and what could go wrong.",
-           "This statement is about paying in cash."
-         ],
--        "answerSummary": "There is no interest. But if you lose it, it is gone."
-+        "answerSummary": "There is no interest. But if you lose it, you may not get it back."
-       },
-       "attemptFeedback": [
-         "Each statement is true of one way to pay. Is it this one?"
-@@ -686,7 +686,7 @@
-               "Ask when the money leaves you, and what could go wrong.",
-               "This statement is about paying in cash."
-             ],
--            "answerSummary": "There is no interest. But if you lose it, it is gone."
-+            "answerSummary": "There is no interest. But if you lose it, you may not get it back."
-           }
-         },
-         {
-@@ -705,7 +705,7 @@
-               "Ask when the money leaves you, and what could go wrong.",
-               "This statement is about paying by check."
-             ],
--            "answerSummary": "You can mail it to pay a bill. But many stores will not take one."
-+            "answerSummary": "You can mail it to pay a bill. But you have to fill one out each time."
-           }
-         },
-         {
-diff --git a/tests/platform/pathMoneyQuestions.test.mjs b/tests/platform/pathMoneyQuestions.test.mjs
-index d8ed9e5be..69c732eb7 100644
---- a/tests/platform/pathMoneyQuestions.test.mjs
-+++ b/tests/platform/pathMoneyQuestions.test.mjs
-@@ -28,7 +28,7 @@ const pair = (q, label, choiceId, numberId, amount) => {
- const SORT = {
-   '6_14B_which-card': { 'Debit card': [/comes out of your checking account right away/, /take out your own money/, /limited mostly by your own bank balance/], 'Credit card': [/borrow the money and pay it back later/, /owe interest/, /bill comes each month/, /has a credit limit/, /build a credit history/, /adds to what you owe/], 'Both cards': [/without cash/, /stolen/] },
-   '6_14D_helps-or-hurts': { 'It helps': [/on time each month/, /only what you can pay back/, /no late payments/, /before each due date/, /small part of your credit limit/, /fix a mistake/], 'It hurts': [/forget a loan payment/, /stop paying a loan/, /debt collector/, /up to the limit on every card/, /only some of your loan payments/] },
--  '6_14E_in-the-report': { Yes: [/loans you have now/, /paid your credit card on time/, /name and address/, /sent to a debt collector/, /credit limit on your credit card/, /^A bankruptcy/, /date you opened a credit card/], No: [/grades in school/, /earn at work/, /friends you have online/, /ate for lunch/] },
-+  '6_14E_in-the-report': { Yes: [/loans you have now/, /paid your credit card on time/, /name and address/, /sent to a debt collector/, /credit limit on your credit card/, /^A bankruptcy/, /date you opened a credit card/], No: [/in your savings account/, /earn at work/, /bought for lunch/] },
-   '6_14F_who-uses-it': { 'A lender': [/^A bank reads it/, /^A card company/, /^A car dealer/, /^A bank uses it/, /^A credit union/], 'A borrower': [/looks for mistakes/, /ask for a lower interest rate/, /someone else took out/, /all the debts still to pay/, /late payments are gone/] },
-   '6_14G_which-way-to-pay': { 'Student loan': [/pay it back with interest/, /After college you make payments/], Savings: [/account each month for years before college/, /summer jobs/], Scholarship: [/for your art/, /high grades/, /play a sport well/], Grant: [/family needs help/, /low incomes/], 'Work-study': [/part-time job through your college aid/, /library as part of your aid/] },
-   '7_13B_name-the-part': { Income: [/gets a paycheck/, /paid for mowing/], 'Planned savings': [/account for retirement/, /in case the car breaks/, /each month for college/], Taxes: [/government keeps/], 'Fixed expense': [/same amount every month/, /same each month/], 'Variable expense': [/changes from month to month/, /movies in the summer/, /more in some months/] },
-@@ -103,7 +103,7 @@ const CASES = {
-   '8_12E_cost-of-paying-later': (q) => { const [cash, pay, months] = said(q); assert.ok(pay * months > cash); return number(pay * months - cash, pay * months, cash - pay); },
-   '8_12E_cash-discount-or-rewards': (q) => { const [off, back, price] = said(q); assert.notEqual(off, back); return pair(q, off > back ? 'Cash' : 'Credit card', 'method', 'gap', (price * Math.abs(off - back)) / 100); },
-   '8_12E_overdraft': (q) => { const [had, paid, fee] = said(q); assert.ok(paid > had); return number(had - paid - fee, had - paid, had - paid + fee); },
--  '8_12E_good-and-bad': (q) => pick(q, /in cash/.test(q.prompt) ? 'There is no interest. But if you lose it, it is gone.' : /by check/.test(q.prompt) ? 'You can mail it to pay a bill. But many stores will not take one.' : /debit/.test(q.prompt) ? 'The money leaves your account right away. But it has to be there first.' : 'You can pay later. But you may owe interest.'),
-+  '8_12E_good-and-bad': (q) => pick(q, /in cash/.test(q.prompt) ? 'There is no interest. But if you lose it, you may not get it back.' : /by check/.test(q.prompt) ? 'You can mail it to pay a bill. But you have to fill one out each time.' : /debit/.test(q.prompt) ? 'The money leaves your account right away. But it has to be there first.' : 'You can pay later. But you may owe interest.'),
-   '8_12F_cost-of-late-payments': (q) => { const [times, fee, interest] = said(q); return number(times * fee + interest, times * fee, fee + interest); },
-   '8_12F_emergency-savings': (q) => { const [cost, each, months] = said(q); return number(cost - each * months, each * months, cost - each); },
-   '8_12F_save-first-or-borrow': (q) => { const [price, pay, months] = said(q); return number(pay * months - price, pay * months); },
-@@ -138,6 +138,19 @@ for (const question of QUESTIONS) {
-   test(`${name}: each version's explanation ends in its own answer`, () => { holdExplained(question); });
- }
- 
-+test('a grant given for need is never set beside a scholarship, which can be for need too', () => {
-+  const { variants, choices } = QUESTIONS.find((entry) => short(entry) === '6_14G_which-way-to-pay');
-+  for (const { prompt, choices: own = choices } of variants) assert.equal(own.some(({ label }) => label === 'Scholarship'), !/family needs help|low incomes/.test(prompt), prompt);
-+});
-+
-+test('a missed payment is asked about only when it was paid, since an unpaid debt has a later clock', () => {
-+  for (const name of ['late-payment-year', 'years-left']) {
-+    const asked = QUESTIONS.find((entry) => short(entry) === `6_14E_${name}`).variants.map(({ prompt }) => prompt).filter((prompt) => !/bankruptcy/.test(prompt));
-+    assert.ok(asked.length);
-+    for (const prompt of asked) assert.match(prompt, /missed.*(then|was) paid/);
-+  }
-+});
-+
- test('every statement in a sorting question is asked, and has one right option', () => {
-   for (const [name, options] of Object.entries(SORT)) {
-     const question = QUESTIONS.find((entry) => short(entry) === name);
 -- 
 2.43.0
 

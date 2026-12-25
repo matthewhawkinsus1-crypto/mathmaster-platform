@@ -11,6 +11,15 @@ For audit eight (screens) and audit ten (server). Behind `PLACE_A_POINT`, which 
 
 Patch 3 does not use patch 2's code. They are stacked because both add a line to `vite.config.js` and `pathQuestionQuality.mjs`.
 
+## Recut on 25 December: these facts replace the ones below
+
+- **Base:** patch 2 of this recut, tree `c2d354ddf463`, on `main` `ec2d0ec5700a`.
+- **sha256:** `8348e16844572fc5d3ea36bba00bac28cb23b0d8b5a44aedec7c065d1e358821`.
+- **End tree:** `7d7557e42378c36f20b980b92cba6ac025cc7995`. `git am` on the base gives the same tree. 2 commits.
+- `main` changed both questions these drafts replace (6.2C `location-between` and `ordered-three`), so both drafts have a higher version.
+- **Checked on the end of the whole set (patches 1, 2, 3, 5, 6, 7, 8):** 5,358 related tests pass, 0 fail (569 files). Lint, build and the first-load budget pass. The switch ledger, measured from `main`, exits 0 after every patch. The `polish-screens` job: 54 of its 54 checks pass on that end tree.
+- **Not run on the recut:** the full platform suite, and the screens by eye. The suite and screen results further down are from the first cut.
+
 ## What it does
 
 Number Line and Intervals gets a mode where the student places named points.

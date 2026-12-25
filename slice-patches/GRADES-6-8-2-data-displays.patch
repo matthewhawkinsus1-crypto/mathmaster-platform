@@ -1,32 +1,25 @@
-From 0ef49011ffa2d3a1145dd6e0815a24d094ea476c Mon Sep 17 00:00:00 2001
+From 43a010db85c8910fd88dc6a462208c3a12cfbd13 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 16:06:00 +0000
-Subject: [PATCH 1/6] Data displays as given material, switched off, and the 21
+Date: Fri, 25 Dec 2026 17:06:53 +0000
+Subject: [PATCH 1/2] Data displays as given material, switched off, and the 21
  questions that read one
-
-Dot plots, box plots, histograms, bar graphs and stem-and-leaf plots, drawn
-from numbers in the question. Each has a sentence and a table for a screen
-reader. The server checks that the numbers make a display a student can read
-before it issues the question. PATH_DATA_DISPLAYS is false: the server
-refuses a question that carries one, and the browser build is unchanged.
-
-The questions (6.12D, 6.13A, 7.6G, 7.12A) wait in drafts/data-displays/ and
-are in neither bank.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
  ...2-11-what-changes-with-every-switch-off.md |    2 +
- drafts/data-displays/grade6.json              | 1772 +++++++++++++++++
- drafts/data-displays/grade7.json              | 1225 ++++++++++++
+ .../switch-ledger/notes/grades-6-8-tools.md   |    4 +
+ drafts/data-displays/grade6.json              | 1772 ++++++++++++++++
+ drafts/data-displays/grade7.json              | 1778 +++++++++++++++++
  functions/lib/mathPath.js                     |   49 +-
- functions/shared/dataDisplay.mjs              |  161 ++
+ functions/shared/dataDisplay.mjs              |  162 ++
  functions/shared/dataDisplaySwitch.mjs        |   13 +
  functions/shared/pathQuestionQuality.mjs      |    2 +
- src/components/student/DataDisplay.jsx        |  241 +++
+ src/components/student/DataDisplay.jsx        |  242 +++
  .../student/PathQuestionStimulus.jsx          |   19 +
- tests/platform/pathDataDisplays.test.mjs      |  282 +++
+ .../platform/forcedColorsStylesheet.test.mjs  |    1 +
+ tests/platform/pathDataDisplays.test.mjs      |  371 ++++
  vite.config.js                                |    3 +
- 11 files changed, 3765 insertions(+), 4 deletions(-)
+ 13 files changed, 4414 insertions(+), 4 deletions(-)
  create mode 100644 drafts/data-displays/grade6.json
  create mode 100644 drafts/data-displays/grade7.json
  create mode 100644 functions/shared/dataDisplay.mjs
@@ -35,18 +28,18 @@ Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
  create mode 100644 tests/platform/pathDataDisplays.test.mjs
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index c7ff83e0d..00956b128 100644
+index f7c1a2300..e0863b81c 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -161,6 +161,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
- | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
- | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+@@ -166,6 +166,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+ | `MOVING_EXPLANATIONS` | `functions/shared/learningDesignSwitches.mjs` (moving explanations, design `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the build defines `globalThis.__MOVING_EXPLANATIONS__` from it, `vite.config.js`) | off | act an example's step out in the example player: the terms of an equation move, and what a step adds to a graph arrives one part at a time, on Next, with a Play button; drawn from the replay's own data, no video, no sound, still under reduced motion | `movingExplanationsOff.test.mjs` ("the switch is off as shipped", "off, a replay carries nothing to move", "off, the player draws the still lines") |
+ | `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
 +| `PATH_DATA_DISPLAYS` | `functions/shared/dataDisplaySwitch.mjs` (the build defines `globalThis.__PATH_DATA_DISPLAYS__` from it, `vite.config.js`) | off | a My Math Path question may carry a drawn dot plot, box plot, histogram, bar graph or stem-and-leaf plot, once the server has checked its numbers; off, the server refuses such a question and no bank holds one | `pathDataDisplays.test.mjs` |
  | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
  | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
  | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
-@@ -188,6 +189,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+@@ -194,6 +195,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `firestore.rules` | `outsideIds/{key}`: no browser reads or writes (round 28) | (c) | A new collection, closed: `tests/rules/outsideIdsRules.test.mjs` |
  | `firestore.rules` | `schools/{schoolId}`: no browser reads or writes (round 30) | (c) | A new collection, closed: `tests/rules/schoolsRules.test.mjs` |
  | `vite.config.js` | one `define` entry, `globalThis.__NEW_STUDENT_VIEW__` from `NEW_STUDENT_VIEW`, and its import (the student view build, slice 1a) | (b) | Off, the build is byte for byte `main`'s (`diff -r` of two exact builds); `newStudentViewFold.test.mjs` |
@@ -54,9 +47,21 @@ index c7ff83e0d..00956b128 100644
  | `firestore.indexes.json`, `storage.rules`, `firebase.json` | none | | |
  | `package.json` | scripts only (the district emulator suites, the outside-ids, two-district jobs, schools and teacher-tokens emulator suites, `budget:exact`, `ledger:switches`); no dependency added or changed | (c) | `integrationSuiteCoverage.test.mjs` |
  | `functions/package-lock.json`, `functions-path-admin/package-lock.json` | the server dependency patches, lock files only | (a) 34 | `docs/security/dependency-advisories-2026-12-10.md` |
+diff --git a/docs/plans/switch-ledger/notes/grades-6-8-tools.md b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
+index cb5027da5..227d768cb 100644
+--- a/docs/plans/switch-ledger/notes/grades-6-8-tools.md
++++ b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
+@@ -3,3 +3,7 @@
+ - **Under `functions/seeds/pathQuestionBank/`: box (a).** Q29, the owner's yes of 20 December 2026 to the first batch of grade 6 to 8 questions. 8 questions are rewritten and 17 are new. No change to marking and no switch. Deploying it shows a student nothing: questions are read from the stored bank, which changes only when a course Path release is published. `tests/platform/gradesSixToEightFirstBatch.test.mjs` works out every answer again and gives it to the real server grader.
+ - **`src/tools/graphing2/Graphing2.jsx` and `functions/shared/pathGraphingGrading.mjs`: box (a).** The seven graph questions tell a story and ask for the line, so finding the slope is the question. They carry `storyHints`: the server passes it on, and the tool's hints and directions then speak of the story and never state the slope or the equation. No other question has the field, so every other question keeps the words it had.
+ - **`src/platform/path/pathReleaseManifest.generated.js`: box (c).** The Path release identity and build time, written by `npm run release:path:build` because the bank changed. Only the administrator's release panel reads it. `tests/platform/pathReleaseV2Artifact.test.mjs` holds it to the seeds.
++
++# GRADES-6-8-DATA-DISPLAYS: the boxes
++
++- **All of it: box (b), behind `PATH_DATA_DISPLAYS`, which is false.** `functions/lib/mathPath.js` refuses a question that carries a display while it is off, and serves every other question as before. In the browser the switch is written in at build time (`vite.config.js`), so the drawing file is not built at all. `tests/platform/pathDataDisplays.test.mjs` checks both sides. The 21 questions wait in `drafts/data-displays/`.
 diff --git a/drafts/data-displays/grade6.json b/drafts/data-displays/grade6.json
 new file mode 100644
-index 000000000..d169a47d9
+index 000000000..d2b9e04dd
 --- /dev/null
 +++ b/drafts/data-displays/grade6.json
 @@ -0,0 +1,1772 @@
@@ -214,7 +219,7 @@ index 000000000..d169a47d9
 +      ],
 +      "courseId": "grade6",
 +      "familyId": "mathmaster:6.12D:gen-mode",
-+      "familyVersion": 2,
++      "familyVersion": 3,
 +      "questionType": "response",
 +      "activityRole": "practice",
 +      "difficultyBand": 1,
@@ -297,7 +302,7 @@ index 000000000..d169a47d9
 +        "answerSummary": "The mode is Poster {{w}}. ${{total}}$ students voted."
 +      },
 +      "attemptFeedback": [
-+        "The mode is a sport. The total counts every bar."
++        "The mode is a poster. The total counts every bar."
 +      ],
 +      "supportHints": [
 +        "The mode has the most votes. For the total, add all the bars."
@@ -355,7 +360,7 @@ index 000000000..d169a47d9
 +      ],
 +      "courseId": "grade6",
 +      "familyId": "mathmaster:6.12D:gen-relative-frequency",
-+      "familyVersion": 2,
++      "familyVersion": 3,
 +      "questionType": "response",
 +      "activityRole": "practice",
 +      "difficultyBand": 3,
@@ -578,7 +583,7 @@ index 000000000..d169a47d9
 +      ],
 +      "courseId": "grade6",
 +      "familyId": "mathmaster:6.13A:gen-dotplot-mode",
-+      "familyVersion": 2,
++      "familyVersion": 3,
 +      "questionType": "response",
 +      "activityRole": "practice",
 +      "difficultyBand": 1,
@@ -1834,10 +1839,10 @@ index 000000000..d169a47d9
 +}
 diff --git a/drafts/data-displays/grade7.json b/drafts/data-displays/grade7.json
 new file mode 100644
-index 000000000..563a07bec
+index 000000000..068c06a7c
 --- /dev/null
 +++ b/drafts/data-displays/grade7.json
-@@ -0,0 +1,1225 @@
+@@ -0,0 +1,1778 @@
 +{
 +  "documents": [
 +    {
@@ -2087,7 +2092,7 @@ index 000000000..563a07bec
 +      ],
 +      "courseId": "grade7",
 +      "familyId": "mathmaster:7.6G:gen-part-to-part",
-+      "familyVersion": 2,
++      "familyVersion": 3,
 +      "questionType": "response",
 +      "activityRole": "practice",
 +      "difficultyBand": 2,
@@ -2290,6 +2295,559 @@ index 000000000..563a07bec
 +      }
 +    },
 +    {
++      "id": "mm_gen_7_7_6G_circle-part",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.6G"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.6G:gen-circle-part",
++      "familyVersion": 2,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 2,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.6G",
++      "taskType": "application",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "${{n}}$ students each chose one sport. How many students chose tennis?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "circleGraph",
++          "axisLabel": "Favorite sport",
++          "valueLabel": "Percent of students",
++          "percent": true,
++          "sectors": [
++            {
++              "label": "Tennis",
++              "value": "{{v1}}"
++            },
++            {
++              "label": "Soccer",
++              "value": "{{v2}}"
++            },
++            {
++              "label": "Baseball",
++              "value": "{{v3}}"
++            },
++            {
++              "label": "Running",
++              "value": "{{v4}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Students who chose tennis",
++          "inputProfile": "number",
++          "expected": "{{part}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "The circle is all the students. Tennis is one part.",
++        "reasoning": [
++          "Tennis is ${{v1}}\\%$ of the circle.",
++          "${{v1}}\\%$ of ${{n}}$ is ${{part}}$."
++        ],
++        "answerSummary": "${{part}}$"
++      },
++      "attemptFeedback": [
++        "The graph gives a percent. The question asks for a number of students."
++      ],
++      "supportHints": [
++        "What percent chose tennis? Find that percent of all the students."
++      ],
++      "generator": {
++        "parameters": {
++          "v1": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v2": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v3": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "n": {
++            "type": "int",
++            "min": 20,
++            "max": 200,
++            "step": 20,
++            "exclude": [
++              100
++            ]
++          }
++        },
++        "derived": {
++          "v4": "100-v1-v2-v3",
++          "part": "v1*n/100"
++        },
++        "constraints": [
++          "v4 >= 10",
++          "v4 <= 50",
++          "v1 != v2"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_7_7_6G_circle-whole",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.6G"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.6G:gen-circle-whole",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 4,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.6G",
++      "taskType": "reverseReasoning",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "${{part}}$ students chose pizza. How many students chose a lunch in all?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "circleGraph",
++          "axisLabel": "Lunch choice",
++          "valueLabel": "Percent of students",
++          "percent": true,
++          "sectors": [
++            {
++              "label": "Pizza",
++              "value": "{{v1}}"
++            },
++            {
++              "label": "Salad",
++              "value": "{{v2}}"
++            },
++            {
++              "label": "Soup",
++              "value": "{{v3}}"
++            },
++            {
++              "label": "Tacos",
++              "value": "{{v4}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Students in all",
++          "inputProfile": "number",
++          "expected": "{{n}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "You know one part and its percent. Find the whole.",
++        "reasoning": [
++          "Pizza is ${{v1}}\\%$, and that is ${{part}}$ students.",
++          "${{v1}}\\%$ of ${{n}}$ is ${{part}}$, so the whole is ${{n}}$."
++        ],
++        "answerSummary": "${{n}}$"
++      },
++      "attemptFeedback": [
++        "Check: does the pizza percent of your answer give ${{part}}$?"
++      ],
++      "supportHints": [
++        "Is ${{part}}$ the whole group or only one part of it?"
++      ],
++      "generator": {
++        "parameters": {
++          "v1": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v2": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v3": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "n": {
++            "type": "int",
++            "min": 20,
++            "max": 200,
++            "step": 20,
++            "exclude": [
++              100
++            ]
++          }
++        },
++        "derived": {
++          "v4": "100-v1-v2-v3",
++          "part": "v1*n/100"
++        },
++        "constraints": [
++          "v4 >= 10",
++          "v4 <= 50",
++          "v1 != v2",
++          "n != v1"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_7_7_6G_circle-part-to-part",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.6G"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.6G:gen-circle-part-to-part",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.6G",
++      "taskType": "comparison",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "What is the ratio of students who walk to students who take the bus? Write it as a fraction.",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "circleGraph",
++          "axisLabel": "How students get to school",
++          "valueLabel": "Percent of students",
++          "percent": true,
++          "sectors": [
++            {
++              "label": "Walk",
++              "value": "{{v1}}"
++            },
++            {
++              "label": "Bus",
++              "value": "{{v2}}"
++            },
++            {
++              "label": "Car",
++              "value": "{{v3}}"
++            },
++            {
++              "label": "Bike",
++              "value": "{{v4}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Walk to bus",
++          "inputProfile": "number",
++          "expected": "{{v1}}/{{v2}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "The two percents have the same whole, so compare them.",
++        "reasoning": [
++          "Walk is ${{v1}}\\%$. Bus is ${{v2}}\\%$.",
++          "Walk to bus is ${{v1}}$ to ${{v2}}$."
++        ],
++        "answerSummary": "$\\frac{{{v1}}}{{{v2}}}$"
++      },
++      "attemptFeedback": [
++        "Keep the order of the words: walk first, then bus."
++      ],
++      "supportHints": [
++        "Which two parts does the question name? Which comes first?"
++      ],
++      "generator": {
++        "parameters": {
++          "v1": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v2": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v3": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          }
++        },
++        "derived": {
++          "v4": "100-v1-v2-v3"
++        },
++        "constraints": [
++          "v4 >= 10",
++          "v4 <= 50",
++          "v1 != v2"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_7_7_6G_circle-two-parts",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.6G"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.6G:gen-circle-two-parts",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.6G",
++      "taskType": "application",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "${{n}}$ campers each chose one activity. How many campers chose swimming or art?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "circleGraph",
++          "axisLabel": "Camp activity",
++          "valueLabel": "Percent of campers",
++          "percent": true,
++          "sectors": [
++            {
++              "label": "Swimming",
++              "value": "{{v1}}"
++            },
++            {
++              "label": "Art",
++              "value": "{{v2}}"
++            },
++            {
++              "label": "Hiking",
++              "value": "{{v3}}"
++            },
++            {
++              "label": "Music",
++              "value": "{{v4}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Campers who chose swimming or art",
++          "inputProfile": "number",
++          "expected": "{{ans}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Put the two parts together first.",
++        "reasoning": [
++          "Swimming and art are ${{v1}}+{{v2}}={{two}}$ percent.",
++          "${{two}}\\%$ of ${{n}}$ is ${{ans}}$."
++        ],
++        "answerSummary": "${{ans}}$"
++      },
++      "attemptFeedback": [
++        "Did you use both parts? Did you change the percent to a number of campers?"
++      ],
++      "supportHints": [
++        "What percent is swimming and art together?"
++      ],
++      "generator": {
++        "parameters": {
++          "v1": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v2": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "v3": {
++            "type": "int",
++            "min": 10,
++            "max": 45,
++            "step": 5
++          },
++          "n": {
++            "type": "int",
++            "min": 20,
++            "max": 200,
++            "step": 20,
++            "exclude": [
++              100
++            ]
++          }
++        },
++        "derived": {
++          "v4": "100-v1-v2-v3",
++          "two": "v1+v2",
++          "ans": "two*n/100"
++        },
++        "constraints": [
++          "v4 >= 10",
++          "v4 <= 50",
++          "v1 != v2",
++          "ans != v1",
++          "ans != v2",
++          "ans != 100"
++        ]
++      }
++    },
++    {
++      "id": "mm_gen_7_7_6G_circle-percent-from-counts",
++      "active": true,
++      "alignmentKeys": [
++        "texas:7.6G"
++      ],
++      "courseId": "grade7",
++      "familyId": "mathmaster:7.6G:gen-circle-percent-from-counts",
++      "familyVersion": 1,
++      "questionType": "response",
++      "activityRole": "practice",
++      "difficultyBand": 3,
++      "dok": 2,
++      "calculatorPolicy": "inherit",
++      "assessedConstruct": "7.6G",
++      "taskType": "representationTranslation",
++      "representation": "graph",
++      "authoring": {
++        "source": "MathMaster generative Path authoring",
++        "kit": 2
++      },
++      "prompt": "The graph shows the songs on a playlist. What percent of the songs are pop?",
++      "stimulus": {
++        "kind": "display",
++        "display": {
++          "kind": "circleGraph",
++          "axisLabel": "Kind of song",
++          "valueLabel": "Number of songs",
++          "sectors": [
++            {
++              "label": "Pop",
++              "value": "{{v1}}"
++            },
++            {
++              "label": "Rock",
++              "value": "{{v2}}"
++            },
++            {
++              "label": "Country",
++              "value": "{{v3}}"
++            },
++            {
++              "label": "Jazz",
++              "value": "{{v4}}"
++            }
++          ]
++        }
++      },
++      "responseFields": [
++        {
++          "id": "answer",
++          "label": "Percent that are pop",
++          "inputProfile": "number",
++          "expected": "{{ans}}"
++        }
++      ],
++      "solutionReview": {
++        "headline": "Compare the pop songs with all the songs.",
++        "reasoning": [
++          "There are ${{v1}}+{{v2}}+{{v3}}+{{v4}}={{total}}$ songs in all.",
++          "${{v1}}$ of ${{total}}$ is the same as ${{ans}}$ of $100$."
++        ],
++        "answerSummary": "${{ans}}\\%$"
++      },
++      "attemptFeedback": [
++        "The graph gives a number of songs. Change it to a percent."
++      ],
++      "supportHints": [
++        "How many songs are there in all? Pop is one part of that."
++      ],
++      "generator": {
++        "parameters": {
++          "total": {
++            "type": "choice",
++            "values": [
++              20,
++              25,
++              50
++            ]
++          },
++          "v1": {
++            "type": "int",
++            "min": 2,
++            "max": 20
++          },
++          "v2": {
++            "type": "int",
++            "min": 2,
++            "max": 20
++          },
++          "v3": {
++            "type": "int",
++            "min": 2,
++            "max": 20
++          }
++        },
++        "derived": {
++          "v4": "total-v1-v2-v3",
++          "ans": "v1*100/total"
++        },
++        "constraints": [
++          "v4 >= 1",
++          "10*v1 >= total",
++          "10*v2 >= total",
++          "10*v3 >= total",
++          "10*v4 >= total",
++          "v1 != v2"
++        ]
++      }
++    },
++    {
 +      "id": "mm_gen_7_7_12A_compare-medians",
 +      "active": true,
 +      "alignmentKeys": [
@@ -2297,7 +2855,7 @@ index 000000000..563a07bec
 +      ],
 +      "courseId": "grade7",
 +      "familyId": "mathmaster:7.12A:gen-compare-medians",
-+      "familyVersion": 2,
++      "familyVersion": 3,
 +      "questionType": "response",
 +      "activityRole": "practice",
 +      "difficultyBand": 2,
@@ -2460,7 +3018,7 @@ index 000000000..563a07bec
 +      ],
 +      "courseId": "grade7",
 +      "familyId": "mathmaster:7.12A:gen-compare-iqr",
-+      "familyVersion": 2,
++      "familyVersion": 3,
 +      "questionType": "response",
 +      "activityRole": "practice",
 +      "difficultyBand": 3,
@@ -2831,7 +3389,7 @@ index 000000000..563a07bec
 +      ],
 +      "courseId": "grade7",
 +      "familyId": "mathmaster:7.12A:gen-shape-center-spread",
-+      "familyVersion": 2,
++      "familyVersion": 3,
 +      "questionType": "response",
 +      "activityRole": "practice",
 +      "difficultyBand": 3,
@@ -3064,10 +3622,10 @@ index 000000000..563a07bec
 +  ]
 +}
 diff --git a/functions/lib/mathPath.js b/functions/lib/mathPath.js
-index 76443bbdf..cc933c3d1 100644
+index 8883e7475..61c6d1d40 100644
 --- a/functions/lib/mathPath.js
 +++ b/functions/lib/mathPath.js
-@@ -55,10 +55,10 @@ async function instantiateQuestion(question, seedKey, {
+@@ -67,10 +67,10 @@ async function instantiateQuestion(question, seedKey, {
   * unbound, or that generates an ungradeable question one draw in twenty, has
   * to fail at import rather than at nine in the morning in a classroom.
   */
@@ -3080,7 +3638,7 @@ index 76443bbdf..cc933c3d1 100644
      return { issuable: plan.issuable, reason: plan.reason, samples: 0 };
    }
    const drawn = generation.samplePathInstances(question, samples);
-@@ -66,7 +66,7 @@ async function buildTemplateIssuePlan(question, { samples = 8 } = {}) {
+@@ -78,7 +78,7 @@ async function buildTemplateIssuePlan(question, { samples = 8 } = {}) {
    if (failed) return { issuable: false, reason: failed.reason || 'generator_failed', samples: drawn.length };
    for (const entry of drawn) {
      // eslint-disable-next-line no-await-in-loop
@@ -3089,7 +3647,7 @@ index 76443bbdf..cc933c3d1 100644
      if (!plan.issuable) return { issuable: false, reason: `generated_${plan.reason}`, samples: drawn.length };
    }
    return { issuable: true, reason: null, samples: drawn.length };
-@@ -425,6 +425,25 @@ function privateFollowThrough(field) {
+@@ -447,6 +447,25 @@ function privateFollowThrough(field) {
  // the ordered pairs they are classifying, the worked steps in an error-analysis
  // item. Allowlisted field by field and coerced to primitives, so an authoring
  // key nobody anticipated cannot ride along.
@@ -3115,7 +3673,7 @@ index 76443bbdf..cc933c3d1 100644
  function sanitizeStimulus(stimulus, depth = 0) {
    if (!stimulus || typeof stimulus !== 'object') return null;
    const clean = {
-@@ -488,6 +507,9 @@ function sanitizeStimulus(stimulus, depth = 0) {
+@@ -510,6 +529,9 @@ function sanitizeStimulus(stimulus, depth = 0) {
          .filter((shade) => shade.side),
      };
    }
@@ -3125,7 +3683,7 @@ index 76443bbdf..cc933c3d1 100644
    if (stimulus.table && typeof stimulus.table === 'object') {
      clean.table = {
        headers: (Array.isArray(stimulus.table.headers) ? stimulus.table.headers : []).slice(0, 8).map((value) => String(value)),
-@@ -757,7 +779,26 @@ function storedToolPayload(question) {
+@@ -779,7 +801,26 @@ function storedToolPayload(question) {
   * A question that names no tool is the original field-graded kind, and is still
   * issued on the original grader.
   */
@@ -3155,10 +3713,10 @@ index 76443bbdf..cc933c3d1 100644
    if (toolId) {
 diff --git a/functions/shared/dataDisplay.mjs b/functions/shared/dataDisplay.mjs
 new file mode 100644
-index 000000000..76cfe6d86
+index 000000000..5f4c50aa1
 --- /dev/null
 +++ b/functions/shared/dataDisplay.mjs
-@@ -0,0 +1,161 @@
+@@ -0,0 +1,162 @@
 +/*
 + * A DATA DISPLAY A QUESTION GIVES THE STUDENT TO READ (`stimulus.display`).
 + *
@@ -3241,7 +3799,8 @@ index 000000000..76cfe6d86
 +    if (bins.length < 2 || bins.length > MOST.bars || !bins.every((bin) => finite(bin?.from) && finite(bin?.to) && bin.to >= bin.from && whole(bin?.count))) return 'bins';
 +    if (bins.some((bin, index) => index > 0 && (bin.from <= bins[index - 1].to || bin.to - bin.from !== bins[0].to - bins[0].from))) return 'bins_uneven_or_overlapping';
 +    if (bins.some((bin, index) => index > 0 && bin.from - bins[index - 1].from !== bins[1].from - bins[0].from)) return 'bins_with_a_gap';
-+    return bins.some((bin) => bin.count > display.max) ? 'value_off_the_axis' : null;
++    if (bins.some((bin) => bin.count > display.max)) return 'value_off_the_axis';
++    return bins.some((bin) => !onStep(bin.count, 0, display.step / 2)) ? 'value_cannot_be_read' : null;
 +  },
 +  barGraph: (display) => {
 +    const bars = list(display.bars);
@@ -3361,10 +3920,10 @@ index 25b1388ec..5acf19162 100644
      || list(stimulus.steps).length
 diff --git a/src/components/student/DataDisplay.jsx b/src/components/student/DataDisplay.jsx
 new file mode 100644
-index 000000000..7cd8b5f19
+index 000000000..2c4bef8d9
 --- /dev/null
 +++ b/src/components/student/DataDisplay.jsx
-@@ -0,0 +1,241 @@
+@@ -0,0 +1,242 @@
 +import React, { useLayoutEffect, useRef, useState } from 'react';
 +import { axisTicks, dataDisplayTable, dataDisplayWords, stemAndLeafKey } from '../../../functions/shared/dataDisplay.mjs';
 +
@@ -3378,7 +3937,8 @@ index 000000000..7cd8b5f19
 + * axis is as large on a phone as on a Chromebook, and grows with the student's
 + * text size. One color, and every mark is a shape with an outline, so nothing
 + * is told by color. No value is printed beside a mark: reading it from the
-+ * axis is the task. A screen reader gets the same numbers as a table.
++ * axis is the task. A screen reader gets the same numbers as a table. Under a
++ * contrast theme each part is drawn in the theme's colors (data-mm-drawing).
 + */
 +const HIDDEN = { position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 };
 +const WIDEST = 620;
@@ -3420,10 +3980,10 @@ index 000000000..7cd8b5f19
 +  const every = Math.max(1, Math.ceil(longest / (at(ticks[1]) - at(ticks[0]))));
 +  return (
 +    <g style={INK}>
-+      <line x1={left - 8} x2={right + 8} y1={y} y2={y} stroke="currentColor" strokeWidth="1.5" />
++      <line x1={left - 8} x2={right + 8} y1={y} y2={y} stroke="currentColor" strokeWidth="1.5" data-mm-plane-part="axis" />
 +      {ticks.map((tick, index) => (
 +        <g key={tick}>
-+          <line x1={at(tick)} x2={at(tick)} y1={y - 5} y2={y + 5} stroke="currentColor" strokeWidth="1.5" />
++          <line x1={at(tick)} x2={at(tick)} y1={y - 5} y2={y + 5} stroke="currentColor" strokeWidth="1.5" data-mm-plane-part="axis" />
 +          {index % every === 0 && <Label x={at(tick)} y={y + 6 + size} size={size}>{tick}</Label>}
 +        </g>
 +      ))}
@@ -3461,7 +4021,7 @@ index 000000000..7cd8b5f19
 +          {named && <g style={INK}><Label x={4} y={top + size * 1.2} size={size} anchor="start" bold>{group.label}</Label></g>}
 +          <g style={MARK}>
 +            {group.counts.flatMap((entry) => Array.from({ length: entry.count }, (_, dotIndex) => (
-+              <circle key={`${entry.value}-${dotIndex}`} data-mm-dot={entry.value} cx={at(entry.value)} cy={base - 9 - dot / 2 - dotIndex * (dot + 2)} r={dot / 2} fill="currentColor" />
++              <circle key={`${entry.value}-${dotIndex}`} data-mm-dot={entry.value} cx={at(entry.value)} cy={base - 9 - dot / 2 - dotIndex * (dot + 2)} r={dot / 2} fill="currentColor" data-mm-plane-part="point" />
 +            )))}
 +          </g>
 +          <NumberAxis display={display} at={at} y={base} unit={unit} left={left} right={right} />
@@ -3485,7 +4045,7 @@ index 000000000..7cd8b5f19
 +      <>
 +        {/* Down to the number line, so a line of the box can be followed to its number. */}
 +        <g style={FAINT}>
-+          {axisTicks(display).map((tick) => <line key={tick} x1={at(tick)} x2={at(tick)} y1={named ? size * 1.7 : 2} y2={base} stroke="currentColor" strokeWidth="1" strokeDasharray="2 4" opacity=".7" />)}
++          {axisTicks(display).map((tick) => <line key={tick} x1={at(tick)} x2={at(tick)} y1={named ? size * 1.7 : 2} y2={base} stroke="currentColor" strokeWidth="1" strokeDasharray="2 4" opacity=".7" data-mm-plane-part="grid" />)}
 +        </g>
 +        {display.groups.map((group, index) => {
 +          const top = index * row + (named ? size * 1.9 : 8);
@@ -3494,12 +4054,12 @@ index 000000000..7cd8b5f19
 +            <g key={group.label || index}>
 +              {named && <g style={INK}><Label x={4} y={top - size * 0.55} size={size} anchor="start" bold>{group.label}</Label></g>}
 +              <g style={MARK} stroke="currentColor" strokeWidth="2" data-mm-box={group.label || 'box'}>
-+                <line x1={at(group.low)} x2={at(group.q1)} y1={middle} y2={middle} />
-+                <line x1={at(group.q3)} x2={at(group.high)} y1={middle} y2={middle} />
-+                <line x1={at(group.low)} x2={at(group.low)} y1={middle - box / 4} y2={middle + box / 4} />
-+                <line x1={at(group.high)} x2={at(group.high)} y1={middle - box / 4} y2={middle + box / 4} />
-+                <rect x={at(group.q1)} y={top} width={at(group.q3) - at(group.q1)} height={box} fill="currentColor" fillOpacity=".18" />
-+                <line x1={at(group.median)} x2={at(group.median)} y1={top} y2={top + box} strokeWidth="4" />
++                <line x1={at(group.low)} x2={at(group.q1)} y1={middle} y2={middle} data-mm-plane-part="line" />
++                <line x1={at(group.q3)} x2={at(group.high)} y1={middle} y2={middle} data-mm-plane-part="line" />
++                <line x1={at(group.low)} x2={at(group.low)} y1={middle - box / 4} y2={middle + box / 4} data-mm-plane-part="line" />
++                <line x1={at(group.high)} x2={at(group.high)} y1={middle - box / 4} y2={middle + box / 4} data-mm-plane-part="line" />
++                <rect x={at(group.q1)} y={top} width={at(group.q3) - at(group.q1)} height={box} fill="currentColor" fillOpacity=".18" data-mm-plane-part="chip" />
++                <line x1={at(group.median)} x2={at(group.median)} y1={top} y2={top + box} strokeWidth="4" data-mm-plane-part="line" />
 +              </g>
 +            </g>
 +          );
@@ -3536,20 +4096,20 @@ index 000000000..7cd8b5f19
 +        <g style={INK}><Label x={2} y={size} size={size} anchor="start" bold>{display.valueLabel}</Label></g>
 +        {ticks.map((tick) => (
 +          <g key={tick}>
-+            {tick > 0 && <g style={FAINT}><line x1={left} x2={right} y1={up(tick)} y2={up(tick)} stroke="currentColor" strokeWidth="1" opacity=".55" /></g>}
++            {tick > 0 && <g style={FAINT}><line x1={left} x2={right} y1={up(tick)} y2={up(tick)} stroke="currentColor" strokeWidth="1" opacity=".55" data-mm-plane-part="grid" /></g>}
 +            <g style={INK}><Label x={left - 7} y={up(tick) + size * 0.35} size={size} anchor="end">{mark(tick)}</Label></g>
 +          </g>
 +        ))}
 +        {bars.map((entry, index) => (
 +          <g key={entry.name}>
 +            <g style={MARK}>
-+              {entry.value > 0 && <rect data-mm-bar={entry.name} x={left + wide * index + (wide - bar) / 2} y={up(entry.value)} width={bar} height={base - up(entry.value)} fill="currentColor" fillOpacity=".32" stroke="currentColor" strokeWidth="2" />}
++              {entry.value > 0 && <rect data-mm-bar={entry.name} x={left + wide * index + (wide - bar) / 2} y={up(entry.value)} width={bar} height={base - up(entry.value)} fill="currentColor" fillOpacity=".32" stroke="currentColor" strokeWidth="2" data-mm-plane-part="chip" />}
 +            </g>
 +            <g style={INK}><Label x={left + wide * (index + 0.5)} y={base + 5 + size * (1 + 1.2 * (index % levels))} size={size}>{entry.name}</Label></g>
 +          </g>
 +        ))}
 +        <g style={INK}>
-+          <path d={`M ${left} ${top} V ${base} H ${right}`} fill="none" stroke="currentColor" strokeWidth="1.5" />
++          <path d={`M ${left} ${top} V ${base} H ${right}`} fill="none" stroke="currentColor" strokeWidth="1.5" data-mm-plane-part="axis" />
 +          <Label x={(left + right) / 2} y={base + 11 + size * (1 + 1.2 * levels)} size={size} bold>{display.axisLabel}</Label>
 +        </g>
 +      </>
@@ -3590,7 +4150,7 @@ index 000000000..7cd8b5f19
 +    <figure aria-label={dataDisplayWords(display)} style={{ margin: 0 }}>
 +      <div ref={ref} style={{ display: 'grid', justifyItems: 'center', minWidth: 0 }}>
 +        <span aria-hidden="true" style={{ width: 'calc(100 * var(--mm-px))', height: 0 }} />
-+        <svg width={room.width} height={height} viewBox={`0 0 ${room.width} ${height}`} aria-hidden="true" focusable="false" style={{ display: 'block', maxWidth: '100%', fontFamily: 'inherit' }}>
++        <svg width={room.width} height={height} viewBox={`0 0 ${room.width} ${height}`} aria-hidden="true" focusable="false" style={{ display: 'block', maxWidth: '100%', fontFamily: 'inherit' }} data-mm-drawing="">
 +          {marks}
 +        </svg>
 +      </div>
@@ -3643,12 +4203,24 @@ index 81e519ec2..92ada5291 100644
    const hasContent = Boolean(
      stimulus.graph
      || stimulus.note
+diff --git a/tests/platform/forcedColorsStylesheet.test.mjs b/tests/platform/forcedColorsStylesheet.test.mjs
+index e71a2da6a..9dd6074bf 100644
+--- a/tests/platform/forcedColorsStylesheet.test.mjs
++++ b/tests/platform/forcedColorsStylesheet.test.mjs
+@@ -484,6 +484,7 @@ const DRAWINGS = [
+   ['src/tools/relationMapping/RelationMapping.jsx', 'svg', 'aria-label="Mapping diagram"', ''],
+   ['src/components/question/QuestionFigure.jsx', 'svg', 'data-question-figure={layout.type}', ''],
+   ['src/platform/figures/figureSvg.js', 'svg', 'data-question-figure=', ''],
++  ['src/components/student/DataDisplay.jsx', 'svg', 'viewBox={`0 0 ${room.width} ${height}`}', ''],
+   ['src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx', 'svg', 'ref={modelRef}', ''],
+   ['src/components/student/MyMathPathWheel.jsx', 'svg', 'mastery wheel', ''],
+   ['src/components/student/CCMRReadinessWheel.jsx', 'svg', 'readiness by domain', ''],
 diff --git a/tests/platform/pathDataDisplays.test.mjs b/tests/platform/pathDataDisplays.test.mjs
 new file mode 100644
-index 000000000..f5e804b41
+index 000000000..cbc9a3b1c
 --- /dev/null
 +++ b/tests/platform/pathDataDisplays.test.mjs
-@@ -0,0 +1,282 @@
+@@ -0,0 +1,371 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync, readdirSync } from 'node:fs';
@@ -3832,6 +4404,8 @@ index 000000000..f5e804b41
 +  assert.equal(await broken('6_13A_histogram-total', (d) => { d.bins[1].to += 10; }), 'bins_uneven_or_overlapping');
 +  assert.equal(await broken('6_13A_histogram-total', (d) => { d.bins.splice(1, 1); }), 'bins_with_a_gap');
 +  assert.equal(await broken('6_13A_histogram-total', (d) => { d.bins[0].count = 11; }), 'value_off_the_axis');
++  // Between two lines of the scale, but not halfway: refused as it is on a bar graph.
++  assert.equal(await broken('6_13A_histogram-total', (d) => { d.step = 5; d.max = 10; d.bins[0].count = 7; }), 'value_cannot_be_read');
 +  assert.equal(await broken('6_12D_percent-bar-largest', (d) => { d.bars[0].value = 5; }), 'percents_not_100');
 +  assert.equal(await broken('6_12D_mode', (d) => { d.bars[0].label = 'A sport with a very long name'; }), 'bar_labels');
 +  assert.equal(await broken('6_13A_stemleaf-count', (d) => { d.rows.splice(1, 1); }), 'stem_missing');
@@ -3894,210 +4468,6 @@ index 000000000..f5e804b41
 +  assert.doesNotMatch(stimulus, /dataDisplaySwitch\.mjs'/);
 +});
 +
-+test('the picture: every dot and bar of the numbers sent, a table beside it, and nothing at all while the switch is off', async (t) => {
-+  const { createServer } = await import('vite');
-+  const { createElement } = await import('react');
-+  const { renderToStaticMarkup } = await import('react-dom/server');
-+  const vite = await createServer({ configFile: false, root: new URL('.', root).pathname, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' } });
-+  t.after(() => vite.close());
-+  const { default: DataDisplay } = await vite.ssrLoadModule('/src/components/student/DataDisplay.jsx');
-+  const { PathQuestionStimulus } = await vite.ssrLoadModule('/src/components/student/PathQuestionStimulus.jsx');
-+  for (const question of QUESTIONS) {
-+    const [{ question: drawn }] = samplePathInstances(question, 1);
-+    const { stimulus } = (await serve(drawn)).served;
-+    const { display } = stimulus;
-+    const html = renderToStaticMarkup(createElement(DataDisplay, { display }));
-+    assert.doesNotMatch(html, /NaN|undefined|Infinity/);
-+    assert.match(html, /<table/);
-+    const drawnDots = [...html.matchAll(/data-mm-dot="(-?\d+)"/g)].map((match) => Number(match[1])).sort((a, b) => a - b);
-+    assert.deepEqual(drawnDots, display.kind === 'dotPlot' ? display.groups.flatMap(dotsOf).sort((a, b) => a - b) : []);
-+    if (display.kind === 'histogram' || display.kind === 'barGraph') {
-+      // Heights in proportion to the values, from zero.
-+      const values = (display.bins || display.bars).map((entry) => entry.count ?? entry.value);
-+      const heights = [...html.matchAll(/data-mm-bar="[^"]*"[^>]*? height="([\d.]+)"/g)].map((match) => Number(match[1]));
-+      assert.equal(heights.length, values.length);
-+      heights.forEach((height, index) => assert.ok(Math.abs(height / heights[0] - values[index] / values[0]) < 1e-6));
-+    }
-+    if (display.kind === 'boxPlot') assert.equal((html.match(/data-mm-box=/g) || []).length, display.groups.length);
-+    assert.equal(renderToStaticMarkup(createElement(PathQuestionStimulus, { stimulus })), '', 'off: nothing');
-+    const beside = renderToStaticMarkup(createElement(PathQuestionStimulus, { stimulus: { ...stimulus, note: 'Read this.' } }));
-+    assert.match(beside, /Read this\./);
-+    assert.doesNotMatch(beside, /Drawing the data|<figure|<svg/, 'off: only what is beside it');
-+  }
-+});
-+
-+test('a choice comes first and its key is one fixed option, as the bank requires', () => {
-+  for (const question of QUESTIONS.filter((entry) => entry.choices)) {
-+    assert.ok(question.choices.some(({ id }) => id === question.responseFields[0].expected), question.id);
-+  }
-+});
-diff --git a/vite.config.js b/vite.config.js
-index 4db8c7025..00a525d99 100644
---- a/vite.config.js
-+++ b/vite.config.js
-@@ -6,6 +6,7 @@ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
- import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
- import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
- import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
-+import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
- import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
- 
- /*
-@@ -53,6 +54,8 @@ export default defineConfig(() => {
-       // The no-calculator rule for grades 6 and 7 (src/platform/policies/courseCalculatorSwitch.js).
-       'globalThis.__COURSE_CALCULATOR_RULE__': JSON.stringify(COURSE_CALCULATOR_RULE),
-       'globalThis.__NEW_STUDENT_VIEW__': JSON.stringify(NEW_STUDENT_VIEW),
-+      // A plot drawn as question material (functions/shared/dataDisplaySwitch.mjs).
-+      'globalThis.__PATH_DATA_DISPLAYS__': JSON.stringify(PATH_DATA_DISPLAYS),
-       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
-       // as shipped: the tool and every technique branch fold out of the build.
-       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
-
-From 1ae07a0ea070f905ff4ea4be60376eee3a7df000 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 16:06:00 +0000
-Subject: [PATCH 2/6] Switch ledger: the boxes for data displays
-
-Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
----
- docs/plans/switch-ledger/functions/lib/mathPath.js.json   | 8 ++++++++
- .../switch-ledger/functions/shared/dataDisplay.mjs.json   | 3 +++
- .../functions/shared/dataDisplaySwitch.mjs.json           | 3 +++
- .../functions/shared/pathQuestionQuality.mjs.json         | 4 ++++
- docs/plans/switch-ledger/notes/grades-6-8-tools.md        | 4 ++++
- .../src/components/student/DataDisplay.jsx.json           | 3 +++
- .../src/components/student/PathQuestionStimulus.jsx.json  | 4 ++++
- 7 files changed, 29 insertions(+)
- create mode 100644 docs/plans/switch-ledger/functions/lib/mathPath.js.json
- create mode 100644 docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json
- create mode 100644 docs/plans/switch-ledger/functions/shared/dataDisplaySwitch.mjs.json
- create mode 100644 docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
- create mode 100644 docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
- create mode 100644 docs/plans/switch-ledger/src/components/student/PathQuestionStimulus.jsx.json
-
-diff --git a/docs/plans/switch-ledger/functions/lib/mathPath.js.json b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
-new file mode 100644
-index 000000000..e7c924cfa
---- /dev/null
-+++ b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
-@@ -0,0 +1,8 @@
-+[
-+{"key":"1d05fc13cc26e663","at":"+510,3","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
-+{"key":"4c1775dc6b8db5a1","at":"+428,19","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
-+{"key":"7a1c71fe6ac822f9","at":"+782,20","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
-+{"key":"a77359b51084b421","at":"+58","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
-+{"key":"ad78cdc4a83b58b9","at":"+61","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
-+{"key":"c4086afddd4441fa","at":"+69","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
-+]
-diff --git a/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json b/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json
-new file mode 100644
-index 000000000..e155def12
---- /dev/null
-+++ b/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"00206a7f714f3a27","at":"+1,161 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
-+]
-diff --git a/docs/plans/switch-ledger/functions/shared/dataDisplaySwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/dataDisplaySwitch.mjs.json
-new file mode 100644
-index 000000000..498c48275
---- /dev/null
-+++ b/docs/plans/switch-ledger/functions/shared/dataDisplaySwitch.mjs.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"d27712ae69155e05","at":"+1,13 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
-+]
-diff --git a/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
-new file mode 100644
-index 000000000..3dd186d9f
---- /dev/null
-+++ b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"c0d1269472f79202","at":"+27","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
-+{"key":"fee6ea8bb08e4bad","at":"+153","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
-+]
-diff --git a/docs/plans/switch-ledger/notes/grades-6-8-tools.md b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
-index c4588e156..73ab1b46a 100644
---- a/docs/plans/switch-ledger/notes/grades-6-8-tools.md
-+++ b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
-@@ -3,3 +3,7 @@
- - **Under `functions/seeds/pathQuestionBank/`: box (a).** Q29, the owner's yes of 20 December 2026 to the first batch of grade 6 to 8 questions. 9 questions are rewritten and 16 are new. No change to marking and no switch. Deploying it shows a student nothing: questions are read from the stored bank, which changes only when a course Path release is published. `tests/platform/gradesSixToEightFirstBatch.test.mjs` works out every answer again and gives it to the real server grader.
- - **`src/tools/graphing2/Graphing2.jsx` and `functions/shared/pathGraphingGrading.mjs`: box (a).** The seven graph questions tell a story and ask for the line, so finding the slope is the question. They carry `storyHints`: the server passes it on, and the tool's hints and directions then speak of the story and never state the slope or the equation. No other question has the field, so every other question keeps the words it had.
- - **`src/platform/path/pathReleaseManifest.generated.js`: box (c).** The Path release identity and build time, written by `npm run release:path:build` because the bank changed. Only the administrator's release panel reads it. `tests/platform/pathReleaseV2Artifact.test.mjs` holds it to the seeds.
-+
-+# GRADES-6-8-DATA-DISPLAYS: the boxes
-+
-+- **All of it: box (b), behind `PATH_DATA_DISPLAYS`, which is false.** `functions/lib/mathPath.js` refuses a question that carries a display while it is off, and serves every other question as before. In the browser the switch is written in at build time (`vite.config.js`), so the drawing file is not built at all. `tests/platform/pathDataDisplays.test.mjs` checks both sides. The 21 questions wait in `drafts/data-displays/`.
-diff --git a/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json b/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
-new file mode 100644
-index 000000000..d56cae8ea
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"1f02a367daa696e1","at":"+1,241 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
-+]
-diff --git a/docs/plans/switch-ledger/src/components/student/PathQuestionStimulus.jsx.json b/docs/plans/switch-ledger/src/components/student/PathQuestionStimulus.jsx.json
-new file mode 100644
-index 000000000..e4fff48bb
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/components/student/PathQuestionStimulus.jsx.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"224636cfd99a870d","at":"+263,14","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
-+{"key":"256daff38488edda","at":"+7,5","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
-+]
-
-From 6cca96d84738d1c50e769489821674caeeb0ae8d Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 16:43:59 +0000
-Subject: [PATCH 3/6] Data displays: the picture is held to its numbers, and a
- histogram count must be readable
-
-The tests now read each drawing against the numbers printed on its own axis:
-where every line of a box plot stands, how high each bar is, where each dot
-is, and the key of a stem-and-leaf plot. A histogram count between two lines
-of the scale is refused, as it already was on a bar graph.
-
-Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
----
- functions/shared/dataDisplay.mjs         |   3 +-
- tests/platform/pathDataDisplays.test.mjs | 102 ++++++++++++++++++++---
- 2 files changed, 93 insertions(+), 12 deletions(-)
-
-diff --git a/functions/shared/dataDisplay.mjs b/functions/shared/dataDisplay.mjs
-index 76cfe6d86..5f4c50aa1 100644
---- a/functions/shared/dataDisplay.mjs
-+++ b/functions/shared/dataDisplay.mjs
-@@ -80,7 +80,8 @@ const FAULTS = {
-     if (bins.length < 2 || bins.length > MOST.bars || !bins.every((bin) => finite(bin?.from) && finite(bin?.to) && bin.to >= bin.from && whole(bin?.count))) return 'bins';
-     if (bins.some((bin, index) => index > 0 && (bin.from <= bins[index - 1].to || bin.to - bin.from !== bins[0].to - bins[0].from))) return 'bins_uneven_or_overlapping';
-     if (bins.some((bin, index) => index > 0 && bin.from - bins[index - 1].from !== bins[1].from - bins[0].from)) return 'bins_with_a_gap';
--    return bins.some((bin) => bin.count > display.max) ? 'value_off_the_axis' : null;
-+    if (bins.some((bin) => bin.count > display.max)) return 'value_off_the_axis';
-+    return bins.some((bin) => !onStep(bin.count, 0, display.step / 2)) ? 'value_cannot_be_read' : null;
-   },
-   barGraph: (display) => {
-     const bars = list(display.bars);
-diff --git a/tests/platform/pathDataDisplays.test.mjs b/tests/platform/pathDataDisplays.test.mjs
-index f5e804b41..7fd387916 100644
---- a/tests/platform/pathDataDisplays.test.mjs
-+++ b/tests/platform/pathDataDisplays.test.mjs
-@@ -181,6 +181,8 @@ test('a display that could not be read is never issued', async () => {
-   assert.equal(await broken('6_13A_histogram-total', (d) => { d.bins[1].to += 10; }), 'bins_uneven_or_overlapping');
-   assert.equal(await broken('6_13A_histogram-total', (d) => { d.bins.splice(1, 1); }), 'bins_with_a_gap');
-   assert.equal(await broken('6_13A_histogram-total', (d) => { d.bins[0].count = 11; }), 'value_off_the_axis');
-+  // Between two lines of the scale, but not halfway: refused as it is on a bar graph.
-+  assert.equal(await broken('6_13A_histogram-total', (d) => { d.step = 5; d.max = 10; d.bins[0].count = 7; }), 'value_cannot_be_read');
-   assert.equal(await broken('6_12D_percent-bar-largest', (d) => { d.bars[0].value = 5; }), 'percents_not_100');
-   assert.equal(await broken('6_12D_mode', (d) => { d.bars[0].label = 'A sport with a very long name'; }), 'bar_labels');
-   assert.equal(await broken('6_13A_stemleaf-count', (d) => { d.rows.splice(1, 1); }), 'stem_missing');
-@@ -243,7 +245,90 @@ test('the build folds the switch, so off it holds nothing of a display', () => {
-   assert.doesNotMatch(stimulus, /dataDisplaySwitch\.mjs'/);
- });
- 
--test('the picture: every dot and bar of the numbers sent, a table beside it, and nothing at all while the switch is off', async (t) => {
 +/*
 + * WHAT THE PICTURE SAYS, read off the drawing as a student reads it: the
 + * numbers printed along the axis give the scale, and each mark is read against
@@ -4182,200 +4552,26 @@ index f5e804b41..7fd387916 100644
 +holdPictureToNumbers.barGraph = holdPictureToNumbers.bars;
 +
 +test('the picture: every mark, read against its own axis, is the number sent; a table beside it, and nothing at all while the switch is off', async (t) => {
-   const { createServer } = await import('vite');
-   const { createElement } = await import('react');
-   const { renderToStaticMarkup } = await import('react-dom/server');
-@@ -252,22 +337,17 @@ test('the picture: every dot and bar of the numbers sent, a table beside it, and
-   const { default: DataDisplay } = await vite.ssrLoadModule('/src/components/student/DataDisplay.jsx');
-   const { PathQuestionStimulus } = await vite.ssrLoadModule('/src/components/student/PathQuestionStimulus.jsx');
-   for (const question of QUESTIONS) {
++  const { createServer } = await import('vite');
++  const { createElement } = await import('react');
++  const { renderToStaticMarkup } = await import('react-dom/server');
++  const vite = await createServer({ configFile: false, root: new URL('.', root).pathname, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' } });
++  t.after(() => vite.close());
++  const { default: DataDisplay } = await vite.ssrLoadModule('/src/components/student/DataDisplay.jsx');
++  const { PathQuestionStimulus } = await vite.ssrLoadModule('/src/components/student/PathQuestionStimulus.jsx');
++  const contrast = readFileSync(new URL('src/theme/forcedColors.css', root), 'utf8');
++  for (const question of QUESTIONS) {
 +    for (const { question: other } of samplePathInstances(question, 8)) {
 +      const { display: another } = (await serve(other)).served.stimulus;
 +      holdPictureToNumbers[another.kind](renderToStaticMarkup(createElement(DataDisplay, { display: another })), another);
 +    }
-     const [{ question: drawn }] = samplePathInstances(question, 1);
-     const { stimulus } = (await serve(drawn)).served;
-     const { display } = stimulus;
-     const html = renderToStaticMarkup(createElement(DataDisplay, { display }));
-     assert.doesNotMatch(html, /NaN|undefined|Infinity/);
-     assert.match(html, /<table/);
--    const drawnDots = [...html.matchAll(/data-mm-dot="(-?\d+)"/g)].map((match) => Number(match[1])).sort((a, b) => a - b);
--    assert.deepEqual(drawnDots, display.kind === 'dotPlot' ? display.groups.flatMap(dotsOf).sort((a, b) => a - b) : []);
--    if (display.kind === 'histogram' || display.kind === 'barGraph') {
--      // Heights in proportion to the values, from zero.
--      const values = (display.bins || display.bars).map((entry) => entry.count ?? entry.value);
--      const heights = [...html.matchAll(/data-mm-bar="[^"]*"[^>]*? height="([\d.]+)"/g)].map((match) => Number(match[1]));
--      assert.equal(heights.length, values.length);
--      heights.forEach((height, index) => assert.ok(Math.abs(height / heights[0] - values[index] / values[0]) < 1e-6));
--    }
--    if (display.kind === 'boxPlot') assert.equal((html.match(/data-mm-box=/g) || []).length, display.groups.length);
++    const [{ question: drawn }] = samplePathInstances(question, 1);
++    const { stimulus } = (await serve(drawn)).served;
++    const { display } = stimulus;
++    const html = renderToStaticMarkup(createElement(DataDisplay, { display }));
++    assert.doesNotMatch(html, /NaN|undefined|Infinity/);
++    assert.match(html, /<table/);
 +    holdPictureToNumbers[display.kind](html, display);
-     assert.equal(renderToStaticMarkup(createElement(PathQuestionStimulus, { stimulus })), '', 'off: nothing');
-     const beside = renderToStaticMarkup(createElement(PathQuestionStimulus, { stimulus: { ...stimulus, note: 'Read this.' } }));
-     assert.match(beside, /Read this\./);
-
-From 2e43d0f0dfb3d223c73ccc9aadaaeffd2e888402 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 16:44:08 +0000
-Subject: [PATCH 4/6] Switch ledger: the box for the data display check
-
-Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
----
- docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
-
-diff --git a/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json b/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json
-index e155def12..47c066b37 100644
---- a/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json
-+++ b/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json
-@@ -1,3 +1,3 @@
- [
--{"key":"00206a7f714f3a27","at":"+1,161 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
-+{"key":"68a760736e341bfe","at":"+1,162 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
- ]
-
-From f65fcd77f1ab464b24c919998de6f60e3c046e44 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 18:50:47 +0000
-Subject: [PATCH 5/6] Data displays: drawn in the theme's colors under a
- contrast theme
-
-The drawing names itself and every mark names its part, as the platform's
-other drawings do, so the shared stylesheet draws them. A test holds each
-mark to a part the stylesheet has.
-
-Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
----
- src/components/student/DataDisplay.jsx        | 31 ++++++++++---------
- .../platform/forcedColorsStylesheet.test.mjs  |  1 +
- tests/platform/pathDataDisplays.test.mjs      |  9 ++++++
- 3 files changed, 26 insertions(+), 15 deletions(-)
-
-diff --git a/src/components/student/DataDisplay.jsx b/src/components/student/DataDisplay.jsx
-index 7cd8b5f19..2c4bef8d9 100644
---- a/src/components/student/DataDisplay.jsx
-+++ b/src/components/student/DataDisplay.jsx
-@@ -11,7 +11,8 @@ import { axisTicks, dataDisplayTable, dataDisplayWords, stemAndLeafKey } from '.
-  * axis is as large on a phone as on a Chromebook, and grows with the student's
-  * text size. One color, and every mark is a shape with an outline, so nothing
-  * is told by color. No value is printed beside a mark: reading it from the
-- * axis is the task. A screen reader gets the same numbers as a table.
-+ * axis is the task. A screen reader gets the same numbers as a table. Under a
-+ * contrast theme each part is drawn in the theme's colors (data-mm-drawing).
-  */
- const HIDDEN = { position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 };
- const WIDEST = 620;
-@@ -53,10 +54,10 @@ const NumberAxis = ({ display, at, y, unit, left, right }) => {
-   const every = Math.max(1, Math.ceil(longest / (at(ticks[1]) - at(ticks[0]))));
-   return (
-     <g style={INK}>
--      <line x1={left - 8} x2={right + 8} y1={y} y2={y} stroke="currentColor" strokeWidth="1.5" />
-+      <line x1={left - 8} x2={right + 8} y1={y} y2={y} stroke="currentColor" strokeWidth="1.5" data-mm-plane-part="axis" />
-       {ticks.map((tick, index) => (
-         <g key={tick}>
--          <line x1={at(tick)} x2={at(tick)} y1={y - 5} y2={y + 5} stroke="currentColor" strokeWidth="1.5" />
-+          <line x1={at(tick)} x2={at(tick)} y1={y - 5} y2={y + 5} stroke="currentColor" strokeWidth="1.5" data-mm-plane-part="axis" />
-           {index % every === 0 && <Label x={at(tick)} y={y + 6 + size} size={size}>{tick}</Label>}
-         </g>
-       ))}
-@@ -94,7 +95,7 @@ function DotPlot({ display, room }) {
-           {named && <g style={INK}><Label x={4} y={top + size * 1.2} size={size} anchor="start" bold>{group.label}</Label></g>}
-           <g style={MARK}>
-             {group.counts.flatMap((entry) => Array.from({ length: entry.count }, (_, dotIndex) => (
--              <circle key={`${entry.value}-${dotIndex}`} data-mm-dot={entry.value} cx={at(entry.value)} cy={base - 9 - dot / 2 - dotIndex * (dot + 2)} r={dot / 2} fill="currentColor" />
-+              <circle key={`${entry.value}-${dotIndex}`} data-mm-dot={entry.value} cx={at(entry.value)} cy={base - 9 - dot / 2 - dotIndex * (dot + 2)} r={dot / 2} fill="currentColor" data-mm-plane-part="point" />
-             )))}
-           </g>
-           <NumberAxis display={display} at={at} y={base} unit={unit} left={left} right={right} />
-@@ -118,7 +119,7 @@ function BoxPlot({ display, room }) {
-       <>
-         {/* Down to the number line, so a line of the box can be followed to its number. */}
-         <g style={FAINT}>
--          {axisTicks(display).map((tick) => <line key={tick} x1={at(tick)} x2={at(tick)} y1={named ? size * 1.7 : 2} y2={base} stroke="currentColor" strokeWidth="1" strokeDasharray="2 4" opacity=".7" />)}
-+          {axisTicks(display).map((tick) => <line key={tick} x1={at(tick)} x2={at(tick)} y1={named ? size * 1.7 : 2} y2={base} stroke="currentColor" strokeWidth="1" strokeDasharray="2 4" opacity=".7" data-mm-plane-part="grid" />)}
-         </g>
-         {display.groups.map((group, index) => {
-           const top = index * row + (named ? size * 1.9 : 8);
-@@ -127,12 +128,12 @@ function BoxPlot({ display, room }) {
-             <g key={group.label || index}>
-               {named && <g style={INK}><Label x={4} y={top - size * 0.55} size={size} anchor="start" bold>{group.label}</Label></g>}
-               <g style={MARK} stroke="currentColor" strokeWidth="2" data-mm-box={group.label || 'box'}>
--                <line x1={at(group.low)} x2={at(group.q1)} y1={middle} y2={middle} />
--                <line x1={at(group.q3)} x2={at(group.high)} y1={middle} y2={middle} />
--                <line x1={at(group.low)} x2={at(group.low)} y1={middle - box / 4} y2={middle + box / 4} />
--                <line x1={at(group.high)} x2={at(group.high)} y1={middle - box / 4} y2={middle + box / 4} />
--                <rect x={at(group.q1)} y={top} width={at(group.q3) - at(group.q1)} height={box} fill="currentColor" fillOpacity=".18" />
--                <line x1={at(group.median)} x2={at(group.median)} y1={top} y2={top + box} strokeWidth="4" />
-+                <line x1={at(group.low)} x2={at(group.q1)} y1={middle} y2={middle} data-mm-plane-part="line" />
-+                <line x1={at(group.q3)} x2={at(group.high)} y1={middle} y2={middle} data-mm-plane-part="line" />
-+                <line x1={at(group.low)} x2={at(group.low)} y1={middle - box / 4} y2={middle + box / 4} data-mm-plane-part="line" />
-+                <line x1={at(group.high)} x2={at(group.high)} y1={middle - box / 4} y2={middle + box / 4} data-mm-plane-part="line" />
-+                <rect x={at(group.q1)} y={top} width={at(group.q3) - at(group.q1)} height={box} fill="currentColor" fillOpacity=".18" data-mm-plane-part="chip" />
-+                <line x1={at(group.median)} x2={at(group.median)} y1={top} y2={top + box} strokeWidth="4" data-mm-plane-part="line" />
-               </g>
-             </g>
-           );
-@@ -169,20 +170,20 @@ function Bars({ display, room }) {
-         <g style={INK}><Label x={2} y={size} size={size} anchor="start" bold>{display.valueLabel}</Label></g>
-         {ticks.map((tick) => (
-           <g key={tick}>
--            {tick > 0 && <g style={FAINT}><line x1={left} x2={right} y1={up(tick)} y2={up(tick)} stroke="currentColor" strokeWidth="1" opacity=".55" /></g>}
-+            {tick > 0 && <g style={FAINT}><line x1={left} x2={right} y1={up(tick)} y2={up(tick)} stroke="currentColor" strokeWidth="1" opacity=".55" data-mm-plane-part="grid" /></g>}
-             <g style={INK}><Label x={left - 7} y={up(tick) + size * 0.35} size={size} anchor="end">{mark(tick)}</Label></g>
-           </g>
-         ))}
-         {bars.map((entry, index) => (
-           <g key={entry.name}>
-             <g style={MARK}>
--              {entry.value > 0 && <rect data-mm-bar={entry.name} x={left + wide * index + (wide - bar) / 2} y={up(entry.value)} width={bar} height={base - up(entry.value)} fill="currentColor" fillOpacity=".32" stroke="currentColor" strokeWidth="2" />}
-+              {entry.value > 0 && <rect data-mm-bar={entry.name} x={left + wide * index + (wide - bar) / 2} y={up(entry.value)} width={bar} height={base - up(entry.value)} fill="currentColor" fillOpacity=".32" stroke="currentColor" strokeWidth="2" data-mm-plane-part="chip" />}
-             </g>
-             <g style={INK}><Label x={left + wide * (index + 0.5)} y={base + 5 + size * (1 + 1.2 * (index % levels))} size={size}>{entry.name}</Label></g>
-           </g>
-         ))}
-         <g style={INK}>
--          <path d={`M ${left} ${top} V ${base} H ${right}`} fill="none" stroke="currentColor" strokeWidth="1.5" />
-+          <path d={`M ${left} ${top} V ${base} H ${right}`} fill="none" stroke="currentColor" strokeWidth="1.5" data-mm-plane-part="axis" />
-           <Label x={(left + right) / 2} y={base + 11 + size * (1 + 1.2 * levels)} size={size} bold>{display.axisLabel}</Label>
-         </g>
-       </>
-@@ -223,7 +224,7 @@ export default function DataDisplay({ display }) {
-     <figure aria-label={dataDisplayWords(display)} style={{ margin: 0 }}>
-       <div ref={ref} style={{ display: 'grid', justifyItems: 'center', minWidth: 0 }}>
-         <span aria-hidden="true" style={{ width: 'calc(100 * var(--mm-px))', height: 0 }} />
--        <svg width={room.width} height={height} viewBox={`0 0 ${room.width} ${height}`} aria-hidden="true" focusable="false" style={{ display: 'block', maxWidth: '100%', fontFamily: 'inherit' }}>
-+        <svg width={room.width} height={height} viewBox={`0 0 ${room.width} ${height}`} aria-hidden="true" focusable="false" style={{ display: 'block', maxWidth: '100%', fontFamily: 'inherit' }} data-mm-drawing="">
-           {marks}
-         </svg>
-       </div>
-diff --git a/tests/platform/forcedColorsStylesheet.test.mjs b/tests/platform/forcedColorsStylesheet.test.mjs
-index 4ac9bbb61..850da10ca 100644
---- a/tests/platform/forcedColorsStylesheet.test.mjs
-+++ b/tests/platform/forcedColorsStylesheet.test.mjs
-@@ -484,6 +484,7 @@ const DRAWINGS = [
-   ['src/tools/relationMapping/RelationMapping.jsx', 'svg', 'aria-label="Mapping diagram"', ''],
-   ['src/components/question/QuestionFigure.jsx', 'svg', 'data-question-figure={layout.type}', ''],
-   ['src/platform/figures/figureSvg.js', 'svg', 'data-question-figure=', ''],
-+  ['src/components/student/DataDisplay.jsx', 'svg', 'viewBox={`0 0 ${room.width} ${height}`}', ''],
-   ['src/tools/systemsWorkspace/ThreePlaneWorkspace.jsx', 'svg', 'ref={modelRef}', ''],
-   ['src/components/student/MyMathPathWheel.jsx', 'svg', 'mastery wheel', ''],
-   ['src/components/student/CCMRReadinessWheel.jsx', 'svg', 'readiness by domain', ''],
-diff --git a/tests/platform/pathDataDisplays.test.mjs b/tests/platform/pathDataDisplays.test.mjs
-index 7fd387916..cbc9a3b1c 100644
---- a/tests/platform/pathDataDisplays.test.mjs
-+++ b/tests/platform/pathDataDisplays.test.mjs
-@@ -336,6 +336,7 @@ test('the picture: every mark, read against its own axis, is the number sent; a
-   t.after(() => vite.close());
-   const { default: DataDisplay } = await vite.ssrLoadModule('/src/components/student/DataDisplay.jsx');
-   const { PathQuestionStimulus } = await vite.ssrLoadModule('/src/components/student/PathQuestionStimulus.jsx');
-+  const contrast = readFileSync(new URL('src/theme/forcedColors.css', root), 'utf8');
-   for (const question of QUESTIONS) {
-     for (const { question: other } of samplePathInstances(question, 8)) {
-       const { display: another } = (await serve(other)).served.stimulus;
-@@ -348,6 +349,14 @@ test('the picture: every mark, read against its own axis, is the number sent; a
-     assert.doesNotMatch(html, /NaN|undefined|Infinity/);
-     assert.match(html, /<table/);
-     holdPictureToNumbers[display.kind](html, display);
 +    // Under a contrast theme: every mark names its part, and the stylesheet draws that part in the theme's colors.
 +    if (display.kind !== 'stemAndLeaf') {
 +      assert.match(html, /<svg [^>]*data-mm-drawing=""/);
@@ -4384,26 +4580,132 @@ index 7fd387916..cbc9a3b1c 100644
 +        assert.ok(part && contrast.includes(`[data-mm-plane-part="${part}"] {`), mark);
 +      }
 +    }
-     assert.equal(renderToStaticMarkup(createElement(PathQuestionStimulus, { stimulus })), '', 'off: nothing');
-     const beside = renderToStaticMarkup(createElement(PathQuestionStimulus, { stimulus: { ...stimulus, note: 'Read this.' } }));
-     assert.match(beside, /Read this\./);
++    assert.equal(renderToStaticMarkup(createElement(PathQuestionStimulus, { stimulus })), '', 'off: nothing');
++    const beside = renderToStaticMarkup(createElement(PathQuestionStimulus, { stimulus: { ...stimulus, note: 'Read this.' } }));
++    assert.match(beside, /Read this\./);
++    assert.doesNotMatch(beside, /Drawing the data|<figure|<svg/, 'off: only what is beside it');
++  }
++});
++
++test('a choice comes first and its key is one fixed option, as the bank requires', () => {
++  for (const question of QUESTIONS.filter((entry) => entry.choices)) {
++    assert.ok(question.choices.some(({ id }) => id === question.responseFields[0].expected), question.id);
++  }
++});
+diff --git a/vite.config.js b/vite.config.js
+index 63274fbab..88127e67b 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -10,6 +10,7 @@ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
++import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
+ import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+ 
+ /*
+@@ -61,6 +62,8 @@ export default defineConfig(() => {
+       'globalThis.__TEACHER_GUIDES__': JSON.stringify(TEACHER_GUIDES),
+       // Administration's "Your school" page (src/platform/admin/yourSchoolSwitch.js), OFF as shipped.
+       'globalThis.__YOUR_SCHOOL__': JSON.stringify(YOUR_SCHOOL),
++      // A plot drawn as question material (functions/shared/dataDisplaySwitch.mjs).
++      'globalThis.__PATH_DATA_DISPLAYS__': JSON.stringify(PATH_DATA_DISPLAYS),
+       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
+       // as shipped: the tool and every technique branch fold out of the build.
+       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
+-- 
+2.43.0
 
-From b1174579080a33d7e2d3957bde7ce68ecaf0b8c4 Mon Sep 17 00:00:00 2001
+
+From bede8a9baf9d58b20fce0c412fabb218cf3b61af Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 18:50:59 +0000
-Subject: [PATCH 6/6] Switch ledger: the box for the contrast theme colors
+Date: Fri, 25 Dec 2026 17:07:00 +0000
+Subject: [PATCH 2/2] Switch ledger: data displays
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
- .../switch-ledger/src/components/student/DataDisplay.jsx.json   | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
+ docs/plans/switch-ledger/functions/lib/mathPath.js.json     | 6 ++++++
+ .../switch-ledger/functions/shared/dataDisplay.mjs.json     | 3 +++
+ .../functions/shared/dataDisplaySwitch.mjs.json             | 3 +++
+ .../functions/shared/pathQuestionQuality.mjs.json           | 4 ++++
+ .../src/components/student/DataDisplay.jsx.json             | 3 +++
+ .../src/components/student/PathQuestionStimulus.jsx.json    | 4 ++++
+ 6 files changed, 23 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/dataDisplaySwitch.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
+ create mode 100644 docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/components/student/PathQuestionStimulus.jsx.json
 
-diff --git a/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json b/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
-index d56cae8ea..19de441e7 100644
---- a/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
-+++ b/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
-@@ -1,3 +1,3 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/mathPath.js.json b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+index c69eba426..1f2f9dd29 100644
+--- a/docs/plans/switch-ledger/functions/lib/mathPath.js.json
++++ b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+@@ -1,11 +1,17 @@
  [
--{"key":"1f02a367daa696e1","at":"+1,241 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
-+{"key":"b8889aa579a464ad","at":"+1,242 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
+ {"key":"18f190c8840b50c5","at":"+397","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
++{"key":"1d05fc13cc26e663","at":"+532,3","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"27ed27d979b6cd46","at":"+58","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+ {"key":"32e5cfb75212971d","at":"+52","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+ {"key":"3b9d2de497eeaf4d","at":"+126","box":"a","what":"My Math Path reads the box unit through the module with the longer readings (Q154)."},
+ {"key":"453c44b5b8c5baa9","at":"+54","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
++{"key":"4c1775dc6b8db5a1","at":"+450,19","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"689cf30246a400fb","at":"+357,10","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
++{"key":"7a1c71fe6ac822f9","at":"+804,20","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"7e425123683bbec1","at":"+50","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
++{"key":"a77359b51084b421","at":"+70","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
++{"key":"ad78cdc4a83b58b9","at":"+73","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
++{"key":"c4086afddd4441fa","at":"+81","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"d7803611999005b2","at":"+41,3","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+ {"key":"efddcd017fa6d42f","at":"+26,7","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."}
  ]
+diff --git a/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json b/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json
+new file mode 100644
+index 000000000..47c066b37
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/dataDisplay.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"68a760736e341bfe","at":"+1,162 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/dataDisplaySwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/dataDisplaySwitch.mjs.json
+new file mode 100644
+index 000000000..498c48275
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/dataDisplaySwitch.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d27712ae69155e05","at":"+1,13 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
+new file mode 100644
+index 000000000..3dd186d9f
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"c0d1269472f79202","at":"+27","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
++{"key":"fee6ea8bb08e4bad","at":"+153","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json b/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
+new file mode 100644
+index 000000000..19de441e7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/DataDisplay.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b8889aa579a464ad","at":"+1,242 (added)","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/PathQuestionStimulus.jsx.json b/docs/plans/switch-ledger/src/components/student/PathQuestionStimulus.jsx.json
+new file mode 100644
+index 000000000..e4fff48bb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/PathQuestionStimulus.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"224636cfd99a870d","at":"+263,14","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
++{"key":"256daff38488edda","at":"+7,5","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
++]
+-- 
+2.43.0
+

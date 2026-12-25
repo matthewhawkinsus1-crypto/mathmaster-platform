@@ -1,24 +1,24 @@
 # Lane: grades 6 to 8 tools
 
-> **Not on `main`.** Everything here is on `claude/lane-grades-6-8-tools`, cut on `main` `d542afea7b2f`. Nothing has been merged, deployed or published.
+> **Not on `main`.** Everything here is on `claude/lane-grades-6-8-tools`, cut on `main` `ec2d0ec5700a` (piece 5 is still on `d542afea7b2f`). Nothing has been merged, deployed or published.
 
 The owner's words: "Yes open the 6-8 tools lane." Build now, behind switches; deploy later.
 
 ## Where each piece stands
 
-**On hold since 24 December.** The integrator's `docs/handoffs/priority-list.md` does not name these patches. Nothing is recut, and no full run is made, until the integrator calls a base firm and puts them on the list. Patches 6, 7 and 8 are finished: both audits take them and their full runs are clean. Patch 8 also needs a person's check of its facts before any question is switched on.
+**Recut on 25 December** on `main` `ec2d0ec5700a`: patches 1, 2, 3, 5, 6, 7 and 8, in that order. Audits eight and ten took the first cut and are checking what changed. Patch 1 needs only the owner's yes (Q29). The rest stay off or inactive. Patch 8 also needs a person's check of its facts before any question is switched on.
 
 | | Piece | State | Patch and note |
 |---|---|---|---|
-| 1 | The first batch: 25 questions (9 rewritten, 16 new) | Built | `slice-patches/GRADES-6-8-1-first-batch-delivery.md` |
+| 1 | The first batch: 25 questions (8 rewritten, 17 new) | Built | `slice-patches/GRADES-6-8-1-first-batch-delivery.md` |
 | 2 | Data displays drawn in a question, and 21 questions that read one | Built, off (`PATH_DATA_DISPLAYS`) | `slice-patches/GRADES-6-8-2-data-displays-delivery.md` |
 | 3 | Place a point on a number line, and 6 questions | Built, off (`PLACE_A_POINT`) | `slice-patches/GRADES-6-8-3-place-a-point-delivery.md` |
 | 4 | Five designs, one page each | Written, no code | `docs/plans/2026-12-22-grades-6-8-designs/README.md` |
 | 5 | Ten 8.10C drafts for Shapes on the Plane | Written, in neither bank; needs the new courses lane's two tool patches first | `slice-patches/GRADES-6-8-4-shapes-8-10C-drafts-delivery.md` |
-| 6 | Circle graphs (7.6G), and 5 questions | Built, off (`PATH_DATA_DISPLAYS`, the same switch as piece 2); lands after patch 3; both audits take it, final | `slice-patches/GRADES-6-8-5-circle-graphs-delivery.md` |
-| 7 | 18 questions that named a picture, now drawn with what My Math Path already has | Written, in neither bank; lands after patch 5; both audits take it, full run clean | `slice-patches/GRADES-6-8-6-drawn-pictures-delivery.md` |
-| 8 | Five new kinds of picture (set diagram, number line, shaded grid, chips, squares on a right triangle), and 24 questions | Built, off (`PATH_DATA_DISPLAYS`); lands after patch 6; both audits take it, full run clean | `slice-patches/GRADES-6-8-7-pictures-delivery.md` |
-| 9 | 60 questions for the 12 money standards (Q363) | Built, off (every question marked inactive); lands after patch 7; both audits take it, full run clean. Facts for a person to check: `grades-6-8-money-facts.md` | `slice-patches/GRADES-6-8-8-money-delivery.md` |
+| 6 | Circle graphs (7.6G), and 5 questions | Built, off (`PATH_DATA_DISPLAYS`, the same switch as piece 2); lands after patch 3; both audits took the first cut | `slice-patches/GRADES-6-8-5-circle-graphs-delivery.md` |
+| 7 | 17 questions that named a picture, now drawn with what My Math Path already has | Written, in neither bank; lands after patch 5; both audits took the first cut | `slice-patches/GRADES-6-8-6-drawn-pictures-delivery.md` |
+| 8 | Five new kinds of picture (set diagram, number line, shaded grid, chips, squares on a right triangle), and 24 questions | Built, off (`PATH_DATA_DISPLAYS`); lands after patch 6; both audits took the first cut | `slice-patches/GRADES-6-8-7-pictures-delivery.md` |
+| 9 | 60 questions for the 12 money standards (Q363) | Built, off (every question marked inactive); lands after patch 7; both audits took the first cut. Facts for a person to check: `grades-6-8-money-facts.md` | `slice-patches/GRADES-6-8-8-money-delivery.md` |
 
 ## Polish row 641: the live room on a phone (built 25 December, with audit eleven)
 
@@ -102,7 +102,7 @@ If TOOL-SAMPLE-NEVER-GRADED lands before patch 1, its field table needs one more
 ## Left out, and why
 
 - **6.11, plotting points (4 questions).** No tool that grades 6 may open can grade separate points.
-- **6.7D and 7.9C, one question each.** PATH-BANK-KEYS edits them, so this lane did not touch them.
+- **6.7D and 7.9C, one question each.** PATH-BANK-KEYS was to edit them, so this lane did not touch them. That patch is withdrawn, so they are free.
 
 ## Polish notes
 

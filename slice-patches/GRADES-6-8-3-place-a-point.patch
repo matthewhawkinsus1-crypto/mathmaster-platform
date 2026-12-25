@@ -1,18 +1,13 @@
-From 2d2a50d26554fc4067c17570921738d7c711f076 Mon Sep 17 00:00:00 2001
+From 73c9c90dc0bbbd699da40a2dc1d1668e162f8366 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 16:06:01 +0000
-Subject: [PATCH 1/6] Number Line and Intervals: a place-a-point mode, switched
- off
-
-The student moves a marker with the arrow keys, the buttons or a click and
-puts down each named point. The server marks each point: exactly, or within
-the distance the question states. PLACE_A_POINT is false: the server refuses
-the mode, and the browser build is unchanged. Six questions (6.2B, 6.2C,
-8.2B) wait in drafts/place-a-point/ and are in neither bank.
+Date: Fri, 25 Dec 2026 17:07:03 +0000
+Subject: [PATCH 1/2] Number Line and Intervals: a place-a-point mode, switched
+ off, and 6 questions
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
  ...2-11-what-changes-with-every-switch-off.md |   2 +
+ .../switch-ledger/notes/grades-6-8-tools.md   |   4 +
  drafts/place-a-point/grade6.json              | 428 ++++++++++++++++++
  drafts/place-a-point/grade8.json              |  81 ++++
  functions/shared/pathQuestionQuality.mjs      |   3 +
@@ -21,18 +16,21 @@ Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
  functions/shared/questionValue.mjs            |   2 +
  .../declarations/intervalNumberLine.mjs       |  23 +-
  .../tools/intervalNumberLine.mjs              |  14 +-
- .../intervalNumberLine/placePoint.mjs         |  91 ++++
+ .../intervalNumberLine/placePoint.mjs         |  92 ++++
  scripts/lib/pathBankAnswerSweep.mjs           |   4 +
  .../assessment/secureToolWorkSummary.js       |   2 +
  .../intervalNumberLine/NumberLineByMode.jsx   |   9 +
  .../intervalNumberLine/PlacePointLine.jsx     | 190 ++++++++
  src/tools/toolRegistry.js                     |   2 +
  src/tools/toolStatePersistence.js             |   9 +-
+ tests/platform/fixtures/toolDraftScenes.mjs   |   2 +
+ .../gradesSixToEightFirstBatch.test.mjs       |   6 +
  tests/platform/helpers/placePointSwitchOn.mjs |  14 +
- tests/platform/placePointOnTheLine.test.mjs   | 194 ++++++++
+ tests/platform/helpers/toolDraftRender.mjs    |   1 +
+ tests/platform/placePointOnTheLine.test.mjs   | 241 ++++++++++
  tests/platform/placePointSwitchedOff.test.mjs |  43 ++
  vite.config.js                                |   3 +
- 20 files changed, 1139 insertions(+), 11 deletions(-)
+ 24 files changed, 1200 insertions(+), 11 deletions(-)
  create mode 100644 drafts/place-a-point/grade6.json
  create mode 100644 drafts/place-a-point/grade8.json
  create mode 100644 functions/shared/placePointSwitch.mjs
@@ -44,18 +42,18 @@ Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
  create mode 100644 tests/platform/placePointSwitchedOff.test.mjs
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index 00956b128..5dd26e304 100644
+index e0863b81c..b8b3d547e 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -162,6 +162,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
- | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
- | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+@@ -167,6 +167,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `MOVING_EXPLANATIONS` | `functions/shared/learningDesignSwitches.mjs` (moving explanations, design `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the build defines `globalThis.__MOVING_EXPLANATIONS__` from it, `vite.config.js`) | off | act an example's step out in the example player: the terms of an equation move, and what a step adds to a graph arrives one part at a time, on Next, with a Play button; drawn from the replay's own data, no video, no sound, still under reduced motion | `movingExplanationsOff.test.mjs` ("the switch is off as shipped", "off, a replay carries nothing to move", "off, the player draws the still lines") |
+ | `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
  | `PATH_DATA_DISPLAYS` | `functions/shared/dataDisplaySwitch.mjs` (the build defines `globalThis.__PATH_DATA_DISPLAYS__` from it, `vite.config.js`) | off | a My Math Path question may carry a drawn dot plot, box plot, histogram, bar graph or stem-and-leaf plot, once the server has checked its numbers; off, the server refuses such a question and no bank holds one | `pathDataDisplays.test.mjs` |
 +| `PLACE_A_POINT` | `functions/shared/placePointSwitch.mjs` (the build defines `globalThis.__PLACE_A_POINT__` from it, `vite.config.js`) | off | Number Line and Intervals takes a mode in which the student places named points on the line, and the server grades each one; off, the mode is refused and no bank question uses it | `placePointSwitchedOff.test.mjs`, `placePointOnTheLine.test.mjs` |
  | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
  | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
  | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
-@@ -190,6 +191,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+@@ -196,6 +197,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `firestore.rules` | `schools/{schoolId}`: no browser reads or writes (round 30) | (c) | A new collection, closed: `tests/rules/schoolsRules.test.mjs` |
  | `vite.config.js` | one `define` entry, `globalThis.__NEW_STUDENT_VIEW__` from `NEW_STUDENT_VIEW`, and its import (the student view build, slice 1a) | (b) | Off, the build is byte for byte `main`'s (`diff -r` of two exact builds); `newStudentViewFold.test.mjs` |
  | `vite.config.js` | one `define` entry, `globalThis.__PATH_DATA_DISPLAYS__` from `PATH_DATA_DISPLAYS`, and its import | (b) | Off, the build is byte for byte the one without it (two exact builds); `pathDataDisplays.test.mjs` |
@@ -63,9 +61,21 @@ index 00956b128..5dd26e304 100644
  | `firestore.indexes.json`, `storage.rules`, `firebase.json` | none | | |
  | `package.json` | scripts only (the district emulator suites, the outside-ids, two-district jobs, schools and teacher-tokens emulator suites, `budget:exact`, `ledger:switches`); no dependency added or changed | (c) | `integrationSuiteCoverage.test.mjs` |
  | `functions/package-lock.json`, `functions-path-admin/package-lock.json` | the server dependency patches, lock files only | (a) 34 | `docs/security/dependency-advisories-2026-12-10.md` |
+diff --git a/docs/plans/switch-ledger/notes/grades-6-8-tools.md b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
+index 227d768cb..ca60e3079 100644
+--- a/docs/plans/switch-ledger/notes/grades-6-8-tools.md
++++ b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
+@@ -7,3 +7,7 @@
+ # GRADES-6-8-DATA-DISPLAYS: the boxes
+ 
+ - **All of it: box (b), behind `PATH_DATA_DISPLAYS`, which is false.** `functions/lib/mathPath.js` refuses a question that carries a display while it is off, and serves every other question as before. In the browser the switch is written in at build time (`vite.config.js`), so the drawing file is not built at all. `tests/platform/pathDataDisplays.test.mjs` checks both sides. The 21 questions wait in `drafts/data-displays/`.
++
++# GRADES-6-8-PLACE-A-POINT: the boxes
++
++- **All of it: box (b), behind `PLACE_A_POINT`, which is false.** The mode is not declared, has no contract and no grader while it is off, so a question that asks for it is refused; the interval modes are graded as before. In the browser the switch is written in at build time (`vite.config.js`), so the new screen is not built at all. `tests/platform/placePointSwitchedOff.test.mjs` and `placePointOnTheLine.test.mjs` check both sides. The six questions wait in `drafts/place-a-point/`.
 diff --git a/drafts/place-a-point/grade6.json b/drafts/place-a-point/grade6.json
 new file mode 100644
-index 000000000..6b5c5e87f
+index 000000000..adb7316b1
 --- /dev/null
 +++ b/drafts/place-a-point/grade6.json
 @@ -0,0 +1,428 @@
@@ -146,7 +156,7 @@ index 000000000..6b5c5e87f
 +      ],
 +      "courseId": "grade6",
 +      "familyId": "mathmaster:6.2C:gen-location-between",
-+      "familyVersion": 2,
++      "familyVersion": 3,
 +      "questionType": "response",
 +      "activityRole": "practice",
 +      "difficultyBand": 2,
@@ -229,7 +239,7 @@ index 000000000..6b5c5e87f
 +      ],
 +      "courseId": "grade6",
 +      "familyId": "mathmaster:6.2C:gen-ordered-three",
-+      "familyVersion": 2,
++      "familyVersion": 4,
 +      "questionType": "response",
 +      "activityRole": "practice",
 +      "difficultyBand": 2,
@@ -786,10 +796,10 @@ index 299c7dd17..2d98853d5 100644
  });
 diff --git a/functions/shared/toolMath/intervalNumberLine/placePoint.mjs b/functions/shared/toolMath/intervalNumberLine/placePoint.mjs
 new file mode 100644
-index 000000000..cb3b01ba3
+index 000000000..ffffa98ac
 --- /dev/null
 +++ b/functions/shared/toolMath/intervalNumberLine/placePoint.mjs
-@@ -0,0 +1,91 @@
+@@ -0,0 +1,92 @@
 +/*
 + * PLACE A POINT ON THE NUMBER LINE: the question, the answer, and the one rule
 + * that marks it, for the browser, the classroom grader and My Math Path.
@@ -809,7 +819,8 @@ index 000000000..cb3b01ba3
 +const MOST_PLACES = 40;
 +
 +const list = (value) => (Array.isArray(value) ? value : []);
-+const number = (value) => (value === null || value === '' || typeof value === 'boolean' || value === undefined ? NaN : Number(value));
++// A number, or one written as text. Number(' ') and Number([]) are 0, so a blank key would be marked against 0.
++const number = (value) => (typeof value === 'number' || (typeof value === 'string' && value.trim() !== '') ? Number(value) : NaN);
 +const whole = (value) => Math.abs(value - Math.round(value)) < 1e-6;
 +
 +/** The line and the points to place, without where they belong: what a student may have. */
@@ -1158,6 +1169,36 @@ index 0b2ee119e..961757c6b 100644
    }),
    relationMapping: entry(['relationMapping/RelationMapping.jsx'], {
      hoverPoint: 'The cursor preview on the plane.',
+diff --git a/tests/platform/fixtures/toolDraftScenes.mjs b/tests/platform/fixtures/toolDraftScenes.mjs
+index 3f03ef730..32b90671f 100644
+--- a/tests/platform/fixtures/toolDraftScenes.mjs
++++ b/tests/platform/fixtures/toolDraftScenes.mjs
+@@ -86,6 +86,8 @@ export const TOOL_DRAFT_EXTRA_SCENES = Object.freeze([
+ export const TOOL_DRAFT_SWITCHED_SCENES = Object.freeze([
+   // The calculator technique item (CALCULATOR_TECHNIQUES, functions/shared/learningDesignSwitches.mjs): its answer box and its record.
+   { id: 'calculatorTechnique-solveByGraphing-learn', switchOn: 'CALCULATOR_TECHNIQUES', type: 'calculatorTechnique', calculatorTechnique: { id: 'solveByGraphingEachSide', mode: 'learn', equation: '0.4x + 15 = 55', units: 'GB' } },
++  // Number Line and Intervals' place-a-point mode (PLACE_A_POINT, functions/shared/placePointSwitch.mjs): the points put on the line.
++  { id: 'intervalNumberLine-placePoint', switchOn: 'PLACE_A_POINT', type: 'intervalNumberLine', mode: 'placePoint', prompt: 'Place point A at $-3\\frac{3}{4}$ and point B at $1.75$.', min: -4, max: 4, labelStep: 1, snapStep: 0.25, pointTolerance: 0, points: [{ label: 'A' }, { label: 'B' }] },
+ ].map((question) => Object.freeze(question)));
+ 
+ /*
+diff --git a/tests/platform/gradesSixToEightFirstBatch.test.mjs b/tests/platform/gradesSixToEightFirstBatch.test.mjs
+index fe2e7da96..ae5ebf0e6 100644
+--- a/tests/platform/gradesSixToEightFirstBatch.test.mjs
++++ b/tests/platform/gradesSixToEightFirstBatch.test.mjs
+@@ -267,6 +267,12 @@ test('a graph drawn from a story: no hint and no direction states the line', asy
+     assert.match(words({ mode: 'slopeIntercept', line: { m: 2, b: 3 } }), /Graph y = 2x \+ 3\./);
+     assert.match(snapNote({ mode: 'slopeIntercept' }, 1), /whole numbers/);
+     assert.match(snapNote({ mode: 'slopeIntercept' }, 0.5), /nearest 0\.5/);
++    // Where the method is withheld (a DOL, a test) it says only that points snap, and the tool passes that on. The note is
++    // folded away until it is opened, so the call is read from the source.
++    for (const step of [1, 0.5]) assert.equal(snapNote({ mode: 'slopeIntercept' }, step, { methodWithheld: true }), 'Points snap to the grid as you place them.');
++    const tool = readFileSync(new URL('src/tools/graphing2/Graphing2.jsx', root), 'utf8').split('export default function Graphing2')[1];
++    assert.match(tool, /const methodWithheld = useMethodWithheld\(\);/);
++    assert.match(tool, /\bsnapNote\(questionData, snapStep, \{ methodWithheld \}\)/);
+     assert.match(hintsForMode('slopeIntercept', { m: 2, b: 3 }, {}).join(' '), /run of 1 and a rise of 2/);
+   } finally { await server.close(); }
+ });
 diff --git a/tests/platform/helpers/placePointSwitchOn.mjs b/tests/platform/helpers/placePointSwitchOn.mjs
 new file mode 100644
 index 000000000..4e8702742
@@ -1178,12 +1219,24 @@ index 000000000..4e8702742
 +    return { ...loaded, source: on };
 +  },
 +});
+diff --git a/tests/platform/helpers/toolDraftRender.mjs b/tests/platform/helpers/toolDraftRender.mjs
+index a31c1be85..792920531 100644
+--- a/tests/platform/helpers/toolDraftRender.mjs
++++ b/tests/platform/helpers/toolDraftRender.mjs
+@@ -37,6 +37,7 @@ const PROBES = Symbol.for('mathmaster.toolDraftRender');
+ // Each build switch a switched scene may name, and what the build defines from it (vite.config.js).
+ const SWITCH_DEFINES = Object.freeze({
+   CALCULATOR_TECHNIQUES: 'globalThis.__CALCULATOR_TECHNIQUES__',
++  PLACE_A_POINT: 'globalThis.__PLACE_A_POINT__',
+ });
+ const HOOK_FILE = '/src/tools/shared/usePersistentToolState.js';
+ 
 diff --git a/tests/platform/placePointOnTheLine.test.mjs b/tests/platform/placePointOnTheLine.test.mjs
 new file mode 100644
-index 000000000..75d60d4c9
+index 000000000..b47467156
 --- /dev/null
 +++ b/tests/platform/placePointOnTheLine.test.mjs
-@@ -0,0 +1,194 @@
+@@ -0,0 +1,241 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
@@ -1294,6 +1347,27 @@ index 000000000..75d60d4c9
 +  }
 +});
 +
++test('a key that is blank, or is not a number, is refused and never read as 0', async () => {
++  const asked = (value) => ({ type: 'intervalNumberLine', mode: 'placePoint', prompt: 'Place point A.', min: -4, max: 4, labelStep: 1, snapStep: 0.5, points: [{ label: 'A', value }] });
++  for (const value of ['', ' ', '\t', [], [2], {}, null, undefined, false, true, 'two', NaN, Infinity]) {
++    assert.equal(placePointFault(asked(value)), 'no_key', JSON.stringify(value));
++    assert.equal((await mathPath.buildIssuePlan(asked(value))).issuable, false);
++    assert.equal(grader.support(asked(value)).supported, false);
++  }
++  for (const value of [0, '0', '1.5', ' -2 ']) assert.equal(placePointFault(asked(value)), null, JSON.stringify(value));
++  // The same for the line itself.
++  for (const blank of [' ', []]) for (const field of ['min', 'max', 'labelStep', 'snapStep', 'pointTolerance']) assert.equal(placePointFault({ ...asked(2), [field]: blank }), 'line', field);
++});
++
++test('work is complete only when every point is placed: a deadline submits finished work', () => {
++  const question = { type: 'intervalNumberLine', mode: 'placePoint', min: -4, max: 4, labelStep: 1, snapStep: 0.5, points: [{ label: 'A', value: 2 }, { label: 'B', value: -1 }] };
++  const complete = (work) => { const result = grader.grade(question, work); return [result.isComplete, ...result.parts.map((part) => part.isComplete)]; };
++  assert.deepEqual(complete({ points: [] }), [false, false, false]);
++  assert.deepEqual(complete(asWork({ A: 2 })), [false, true, false]);
++  assert.deepEqual(complete(asWork({ B: 3 })), [false, false, true]);
++  assert.deepEqual(complete(asWork({ A: 0, B: 3 })), [true, true, true], 'finished, and wrong');
++});
++
 +test('a question on intervals is issued and graded as before', async () => {
 +  const question = { type: 'intervalNumberLine', prompt: 'Graph $x>2$.', min: -10, max: 10, step: 1, ask: ['graph'], intervals: [{ min: 2, max: null, minClosed: false }] };
 +  const { grading, tool } = await issue(question);
@@ -1373,6 +1447,32 @@ index 000000000..75d60d4c9
 +  assert.equal(heard(), 'Marker at 3.');
 +});
 +
++test('after a reload the points are back on the line, where the student put them', async (t) => {
++  const { openToolDraftRenderer } = await import('./helpers/toolDraftRender.mjs');
++  const renderer = await openToolDraftRenderer({ cacheName: 'place-point-reload' });
++  t.after(() => renderer.close());
++  const scene = renderer.scenes.find(({ id }) => id === 'switched:intervalNumberLine-placePoint');
++  // What the tool saved in Chromium after both points were put down by keyboard.
++  const [A, B] = [{ label: 'A', value: -3.75 }, { label: 'B', value: 1.75 }];
++  const drawn = async (record) => {
++    const { html, errors } = await renderer.open(scene, { record });
++    assert.deepEqual(errors, []);
++    assert.doesNotMatch(html, /NaN|undefined|null/);
++    // Each dot's place, read against the first and last printed numbers.
++    const printed = [...html.matchAll(/<text pointer-events="none" x="([\d.]+)"[^>]*>([−\d]+)<\/text>/g)].map(([, x, text]) => [Number(x), Number(text.replace('−', '-'))]);
++    const [[x0, v0], [x1, v1]] = [printed[0], printed.at(-1)];
++    const places = [...html.matchAll(/data-placed-point="([^"]+)"[^>]*><circle cx="([\d.]+)"/g)].map(([, label, x]) => [label, Math.round((v0 + ((Number(x) - x0) * (v1 - v0)) / (x1 - x0)) * 100) / 100]);
++    return { places: Object.fromEntries(places), done: html.includes('Every point is on the line.') };
++  };
++  assert.deepEqual(await drawn(null), { places: {}, done: false });
++  assert.deepEqual(await drawn({ placed: [A] }), { places: { A: -3.75 }, done: false });
++  assert.deepEqual(await drawn({ placed: [A, B] }), { places: { A: -3.75, B: 1.75 }, done: true });
++  // A damaged point is left out, and the other comes back.
++  for (const damaged of [null, 'A', {}, { label: 'A' }, { value: -3.75 }, { label: 'A', value: 'left' }, { label: 'A', value: null }]) {
++    assert.deepEqual(await drawn({ placed: [damaged, B] }), { places: { B: 1.75 }, done: false }, JSON.stringify(damaged));
++  }
++});
++
 +test('the bank-wide key check (kGrading_pathSchoolBankSweep) builds this mode\'s work from the question', async () => {
 +  const { toolWorkFor } = await import('../../scripts/lib/pathBankAnswerSweep.mjs');
 +  const { works } = toolWorkFor('intervalNumberLine', { mode: 'placePoint', points: [{ label: 'A', value: '1.5' }] });
@@ -1428,10 +1528,10 @@ index 000000000..79b7010ea
 +  assert.doesNotMatch(read('src/tools/intervalNumberLine/IntervalNumberLine.jsx'), /placePoint|PlacePoint/i);
 +});
 diff --git a/vite.config.js b/vite.config.js
-index 00a525d99..d9fc7f80b 100644
+index 88127e67b..954f2a7f9 100644
 --- a/vite.config.js
 +++ b/vite.config.js
-@@ -7,6 +7,7 @@ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platfor
+@@ -11,6 +11,7 @@ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platfor
  import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
  import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
  import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
@@ -1439,8 +1539,8 @@ index 00a525d99..d9fc7f80b 100644
  import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
  
  /*
-@@ -56,6 +57,8 @@ export default defineConfig(() => {
-       'globalThis.__NEW_STUDENT_VIEW__': JSON.stringify(NEW_STUDENT_VIEW),
+@@ -64,6 +65,8 @@ export default defineConfig(() => {
+       'globalThis.__YOUR_SCHOOL__': JSON.stringify(YOUR_SCHOOL),
        // A plot drawn as question material (functions/shared/dataDisplaySwitch.mjs).
        'globalThis.__PATH_DATA_DISPLAYS__': JSON.stringify(PATH_DATA_DISPLAYS),
 +      // Points placed on a number line (functions/shared/placePointSwitch.mjs).
@@ -1448,11 +1548,14 @@ index 00a525d99..d9fc7f80b 100644
        // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
        // as shipped: the tool and every technique branch fold out of the build.
        'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
+-- 
+2.43.0
 
-From 2eee765e829577f32c00b402cb34d2e48a2aa9ca Mon Sep 17 00:00:00 2001
+
+From 25025a07aecc27a6beef0bcadc136858421720da Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 16:06:02 +0000
-Subject: [PATCH 2/6] Switch ledger: the boxes for place a point
+Date: Fri, 25 Dec 2026 17:07:10 +0000
+Subject: [PATCH 2/2] Switch ledger: place a point
 
 Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
 ---
@@ -1463,13 +1566,12 @@ Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
  .../declarations/intervalNumberLine.mjs.json              | 6 ++++++
  .../serverGrading/tools/intervalNumberLine.mjs.json       | 4 ++++
  .../toolMath/intervalNumberLine/placePoint.mjs.json       | 3 +++
- docs/plans/switch-ledger/notes/grades-6-8-tools.md        | 4 ++++
  .../src/platform/assessment/secureToolWorkSummary.js.json | 3 +++
  .../tools/intervalNumberLine/NumberLineByMode.jsx.json    | 3 +++
  .../src/tools/intervalNumberLine/PlacePointLine.jsx.json  | 3 +++
  docs/plans/switch-ledger/src/tools/toolRegistry.js.json   | 3 +++
  .../switch-ledger/src/tools/toolStatePersistence.js.json  | 4 ++++
- 13 files changed, 50 insertions(+), 1 deletion(-)
+ 12 files changed, 46 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/placePointSwitch.mjs.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/questionValue.mjs.json
@@ -1550,25 +1652,13 @@ index 000000000..46679608b
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/intervalNumberLine/placePoint.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/intervalNumberLine/placePoint.mjs.json
 new file mode 100644
-index 000000000..c84501925
+index 000000000..154749a7d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/toolMath/intervalNumberLine/placePoint.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"dcd9ab5bfc1b56bf","at":"+1,91 (added)","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
++{"key":"64016a50e3a93b6e","at":"+1,92 (added)","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
 +]
-diff --git a/docs/plans/switch-ledger/notes/grades-6-8-tools.md b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
-index 73ab1b46a..504c11673 100644
---- a/docs/plans/switch-ledger/notes/grades-6-8-tools.md
-+++ b/docs/plans/switch-ledger/notes/grades-6-8-tools.md
-@@ -7,3 +7,7 @@
- # GRADES-6-8-DATA-DISPLAYS: the boxes
- 
- - **All of it: box (b), behind `PATH_DATA_DISPLAYS`, which is false.** `functions/lib/mathPath.js` refuses a question that carries a display while it is off, and serves every other question as before. In the browser the switch is written in at build time (`vite.config.js`), so the drawing file is not built at all. `tests/platform/pathDataDisplays.test.mjs` checks both sides. The 21 questions wait in `drafts/data-displays/`.
-+
-+# GRADES-6-8-PLACE-A-POINT: the boxes
-+
-+- **All of it: box (b), behind `PLACE_A_POINT`, which is false.** The mode is not declared, has no contract and no grader while it is off, so a question that asks for it is refused; the interval modes are graded as before. In the browser the switch is written in at build time (`vite.config.js`), so the new screen is not built at all. `tests/platform/placePointSwitchedOff.test.mjs` and `placePointOnTheLine.test.mjs` check both sides. The six questions wait in `drafts/place-a-point/`.
 diff --git a/docs/plans/switch-ledger/src/platform/assessment/secureToolWorkSummary.js.json b/docs/plans/switch-ledger/src/platform/assessment/secureToolWorkSummary.js.json
 new file mode 100644
 index 000000000..fd0ff4f47
@@ -1615,198 +1705,6 @@ index 000000000..a6c2db0c8
 +{"key":"55a0c4522b67c2b3","at":"+135,5","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
 +{"key":"8b9fdf4b798a259c","at":"+127,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
 +]
+-- 
+2.43.0
 
-From 42374ce94d247a3023a8f2ef9a9adac0d3914270 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 17:33:51 +0000
-Subject: [PATCH 3/6] Place a point: a blank key is refused, and work is
- complete only when every point is placed
-
-Number(' ') and Number([]) are 0, so a blank key passed the check and the
-question was marked against 0. Only a number, or one written as text, is
-read now. A test holds isComplete, which a deadline goes by.
-
-Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
----
- .../intervalNumberLine/placePoint.mjs         |  3 ++-
- tests/platform/placePointOnTheLine.test.mjs   | 21 +++++++++++++++++++
- 2 files changed, 23 insertions(+), 1 deletion(-)
-
-diff --git a/functions/shared/toolMath/intervalNumberLine/placePoint.mjs b/functions/shared/toolMath/intervalNumberLine/placePoint.mjs
-index cb3b01ba3..ffffa98ac 100644
---- a/functions/shared/toolMath/intervalNumberLine/placePoint.mjs
-+++ b/functions/shared/toolMath/intervalNumberLine/placePoint.mjs
-@@ -17,7 +17,8 @@ const MOST_POINTS = 4;
- const MOST_PLACES = 40;
- 
- const list = (value) => (Array.isArray(value) ? value : []);
--const number = (value) => (value === null || value === '' || typeof value === 'boolean' || value === undefined ? NaN : Number(value));
-+// A number, or one written as text. Number(' ') and Number([]) are 0, so a blank key would be marked against 0.
-+const number = (value) => (typeof value === 'number' || (typeof value === 'string' && value.trim() !== '') ? Number(value) : NaN);
- const whole = (value) => Math.abs(value - Math.round(value)) < 1e-6;
- 
- /** The line and the points to place, without where they belong: what a student may have. */
-diff --git a/tests/platform/placePointOnTheLine.test.mjs b/tests/platform/placePointOnTheLine.test.mjs
-index 75d60d4c9..ef29a551e 100644
---- a/tests/platform/placePointOnTheLine.test.mjs
-+++ b/tests/platform/placePointOnTheLine.test.mjs
-@@ -108,6 +108,27 @@ test('a question that cannot be answered, or would give its answer away, is neve
-   }
- });
- 
-+test('a key that is blank, or is not a number, is refused and never read as 0', async () => {
-+  const asked = (value) => ({ type: 'intervalNumberLine', mode: 'placePoint', prompt: 'Place point A.', min: -4, max: 4, labelStep: 1, snapStep: 0.5, points: [{ label: 'A', value }] });
-+  for (const value of ['', ' ', '\t', [], [2], {}, null, undefined, false, true, 'two', NaN, Infinity]) {
-+    assert.equal(placePointFault(asked(value)), 'no_key', JSON.stringify(value));
-+    assert.equal((await mathPath.buildIssuePlan(asked(value))).issuable, false);
-+    assert.equal(grader.support(asked(value)).supported, false);
-+  }
-+  for (const value of [0, '0', '1.5', ' -2 ']) assert.equal(placePointFault(asked(value)), null, JSON.stringify(value));
-+  // The same for the line itself.
-+  for (const blank of [' ', []]) for (const field of ['min', 'max', 'labelStep', 'snapStep', 'pointTolerance']) assert.equal(placePointFault({ ...asked(2), [field]: blank }), 'line', field);
-+});
-+
-+test('work is complete only when every point is placed: a deadline submits finished work', () => {
-+  const question = { type: 'intervalNumberLine', mode: 'placePoint', min: -4, max: 4, labelStep: 1, snapStep: 0.5, points: [{ label: 'A', value: 2 }, { label: 'B', value: -1 }] };
-+  const complete = (work) => { const result = grader.grade(question, work); return [result.isComplete, ...result.parts.map((part) => part.isComplete)]; };
-+  assert.deepEqual(complete({ points: [] }), [false, false, false]);
-+  assert.deepEqual(complete(asWork({ A: 2 })), [false, true, false]);
-+  assert.deepEqual(complete(asWork({ B: 3 })), [false, false, true]);
-+  assert.deepEqual(complete(asWork({ A: 0, B: 3 })), [true, true, true], 'finished, and wrong');
-+});
-+
- test('a question on intervals is issued and graded as before', async () => {
-   const question = { type: 'intervalNumberLine', prompt: 'Graph $x>2$.', min: -10, max: 10, step: 1, ask: ['graph'], intervals: [{ min: 2, max: null, minClosed: false }] };
-   const { grading, tool } = await issue(question);
-
-From aad59cf9dfc4b9e7e474e36d652b4b16505173c7 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 17:33:53 +0000
-Subject: [PATCH 4/6] Switch ledger: the box for the blank key
-
-Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
----
- .../shared/toolMath/intervalNumberLine/placePoint.mjs.json      | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
-
-diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/intervalNumberLine/placePoint.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/intervalNumberLine/placePoint.mjs.json
-index c84501925..154749a7d 100644
---- a/docs/plans/switch-ledger/functions/shared/toolMath/intervalNumberLine/placePoint.mjs.json
-+++ b/docs/plans/switch-ledger/functions/shared/toolMath/intervalNumberLine/placePoint.mjs.json
-@@ -1,3 +1,3 @@
- [
--{"key":"dcd9ab5bfc1b56bf","at":"+1,91 (added)","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
-+{"key":"64016a50e3a93b6e","at":"+1,92 (added)","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
- ]
-
-From 6bc778f850b575b94858e4a85fd5e8e91e8ecf5a Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 19:08:20 +0000
-Subject: [PATCH 5/6] Place a point: the draft sweep opens the tool, and the
- points come back after a reload
-
-The sweep's second server builds the tool with its switch on. A test reads
-the dots back off the drawing from a draft saved in Chromium, and from
-damaged copies of it.
-
-Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
----
- tests/platform/fixtures/toolDraftScenes.mjs |  2 ++
- tests/platform/helpers/toolDraftRender.mjs  |  1 +
- tests/platform/placePointOnTheLine.test.mjs | 26 +++++++++++++++++++++
- 3 files changed, 29 insertions(+)
-
-diff --git a/tests/platform/fixtures/toolDraftScenes.mjs b/tests/platform/fixtures/toolDraftScenes.mjs
-index 3f03ef730..32b90671f 100644
---- a/tests/platform/fixtures/toolDraftScenes.mjs
-+++ b/tests/platform/fixtures/toolDraftScenes.mjs
-@@ -86,6 +86,8 @@ export const TOOL_DRAFT_EXTRA_SCENES = Object.freeze([
- export const TOOL_DRAFT_SWITCHED_SCENES = Object.freeze([
-   // The calculator technique item (CALCULATOR_TECHNIQUES, functions/shared/learningDesignSwitches.mjs): its answer box and its record.
-   { id: 'calculatorTechnique-solveByGraphing-learn', switchOn: 'CALCULATOR_TECHNIQUES', type: 'calculatorTechnique', calculatorTechnique: { id: 'solveByGraphingEachSide', mode: 'learn', equation: '0.4x + 15 = 55', units: 'GB' } },
-+  // Number Line and Intervals' place-a-point mode (PLACE_A_POINT, functions/shared/placePointSwitch.mjs): the points put on the line.
-+  { id: 'intervalNumberLine-placePoint', switchOn: 'PLACE_A_POINT', type: 'intervalNumberLine', mode: 'placePoint', prompt: 'Place point A at $-3\\frac{3}{4}$ and point B at $1.75$.', min: -4, max: 4, labelStep: 1, snapStep: 0.25, pointTolerance: 0, points: [{ label: 'A' }, { label: 'B' }] },
- ].map((question) => Object.freeze(question)));
- 
- /*
-diff --git a/tests/platform/helpers/toolDraftRender.mjs b/tests/platform/helpers/toolDraftRender.mjs
-index a31c1be85..792920531 100644
---- a/tests/platform/helpers/toolDraftRender.mjs
-+++ b/tests/platform/helpers/toolDraftRender.mjs
-@@ -37,6 +37,7 @@ const PROBES = Symbol.for('mathmaster.toolDraftRender');
- // Each build switch a switched scene may name, and what the build defines from it (vite.config.js).
- const SWITCH_DEFINES = Object.freeze({
-   CALCULATOR_TECHNIQUES: 'globalThis.__CALCULATOR_TECHNIQUES__',
-+  PLACE_A_POINT: 'globalThis.__PLACE_A_POINT__',
- });
- const HOOK_FILE = '/src/tools/shared/usePersistentToolState.js';
- 
-diff --git a/tests/platform/placePointOnTheLine.test.mjs b/tests/platform/placePointOnTheLine.test.mjs
-index ef29a551e..b47467156 100644
---- a/tests/platform/placePointOnTheLine.test.mjs
-+++ b/tests/platform/placePointOnTheLine.test.mjs
-@@ -208,6 +208,32 @@ test('the tool, by keyboard alone: arrows move the marker, Enter places, the che
-   assert.equal(heard(), 'Marker at 3.');
- });
- 
-+test('after a reload the points are back on the line, where the student put them', async (t) => {
-+  const { openToolDraftRenderer } = await import('./helpers/toolDraftRender.mjs');
-+  const renderer = await openToolDraftRenderer({ cacheName: 'place-point-reload' });
-+  t.after(() => renderer.close());
-+  const scene = renderer.scenes.find(({ id }) => id === 'switched:intervalNumberLine-placePoint');
-+  // What the tool saved in Chromium after both points were put down by keyboard.
-+  const [A, B] = [{ label: 'A', value: -3.75 }, { label: 'B', value: 1.75 }];
-+  const drawn = async (record) => {
-+    const { html, errors } = await renderer.open(scene, { record });
-+    assert.deepEqual(errors, []);
-+    assert.doesNotMatch(html, /NaN|undefined|null/);
-+    // Each dot's place, read against the first and last printed numbers.
-+    const printed = [...html.matchAll(/<text pointer-events="none" x="([\d.]+)"[^>]*>([−\d]+)<\/text>/g)].map(([, x, text]) => [Number(x), Number(text.replace('−', '-'))]);
-+    const [[x0, v0], [x1, v1]] = [printed[0], printed.at(-1)];
-+    const places = [...html.matchAll(/data-placed-point="([^"]+)"[^>]*><circle cx="([\d.]+)"/g)].map(([, label, x]) => [label, Math.round((v0 + ((Number(x) - x0) * (v1 - v0)) / (x1 - x0)) * 100) / 100]);
-+    return { places: Object.fromEntries(places), done: html.includes('Every point is on the line.') };
-+  };
-+  assert.deepEqual(await drawn(null), { places: {}, done: false });
-+  assert.deepEqual(await drawn({ placed: [A] }), { places: { A: -3.75 }, done: false });
-+  assert.deepEqual(await drawn({ placed: [A, B] }), { places: { A: -3.75, B: 1.75 }, done: true });
-+  // A damaged point is left out, and the other comes back.
-+  for (const damaged of [null, 'A', {}, { label: 'A' }, { value: -3.75 }, { label: 'A', value: 'left' }, { label: 'A', value: null }]) {
-+    assert.deepEqual(await drawn({ placed: [damaged, B] }), { places: { B: 1.75 }, done: false }, JSON.stringify(damaged));
-+  }
-+});
-+
- test('the bank-wide key check (kGrading_pathSchoolBankSweep) builds this mode\'s work from the question', async () => {
-   const { toolWorkFor } = await import('../../scripts/lib/pathBankAnswerSweep.mjs');
-   const { works } = toolWorkFor('intervalNumberLine', { mode: 'placePoint', points: [{ label: 'A', value: '1.5' }] });
-
-From 8dba811e14a0935ed52507375e5271910e17582a Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Tue, 22 Dec 2026 19:12:34 +0000
-Subject: [PATCH 6/6] Graphing tool: a test holds the snap note where the
- method is withheld
-
-The condition moved from the tool into snapNote, so a test now checks the
-function and the tool's call to it.
-
-Claude-Session: https://claude.ai/code/session_01CM3eFj3vE7rDoVgUEDVawA
----
- tests/platform/gradesSixToEightFirstBatch.test.mjs | 6 ++++++
- 1 file changed, 6 insertions(+)
-
-diff --git a/tests/platform/gradesSixToEightFirstBatch.test.mjs b/tests/platform/gradesSixToEightFirstBatch.test.mjs
-index 59d8a9bfc..7d2fe78ca 100644
---- a/tests/platform/gradesSixToEightFirstBatch.test.mjs
-+++ b/tests/platform/gradesSixToEightFirstBatch.test.mjs
-@@ -267,6 +267,12 @@ test('a graph drawn from a story: no hint and no direction states the line', asy
-     assert.match(words({ mode: 'slopeIntercept', line: { m: 2, b: 3 } }), /Graph y = 2x \+ 3\./);
-     assert.match(snapNote({ mode: 'slopeIntercept' }, 1), /whole numbers/);
-     assert.match(snapNote({ mode: 'slopeIntercept' }, 0.5), /nearest 0\.5/);
-+    // Where the method is withheld (a DOL, a test) it says only that points snap, and the tool passes that on. The note is
-+    // folded away until it is opened, so the call is read from the source.
-+    for (const step of [1, 0.5]) assert.equal(snapNote({ mode: 'slopeIntercept' }, step, { methodWithheld: true }), 'Points snap to the grid as you place them.');
-+    const tool = readFileSync(new URL('src/tools/graphing2/Graphing2.jsx', root), 'utf8').split('export default function Graphing2')[1];
-+    assert.match(tool, /const methodWithheld = useMethodWithheld\(\);/);
-+    assert.match(tool, /\bsnapNote\(questionData, snapStep, \{ methodWithheld \}\)/);
-     assert.match(hintsForMode('slopeIntercept', { m: 2, b: 3 }, {}).join(' '), /run of 1 and a rise of 2/);
-   } finally { await server.close(); }
- });
