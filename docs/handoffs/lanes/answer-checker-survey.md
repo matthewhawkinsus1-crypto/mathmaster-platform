@@ -101,6 +101,22 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-25 19:46 UTC: SET E IS READY (Q544).** `slice-patches/set-e/`, five files. Audit two: TAKE as a whole (18:43), once the counts are in. They are.
+  - **Base: #1013's head has moved to `6a770f227557ea267ca523c3c31ac6e0cc39773e`,** tree `cb866d289f51`: one line of one test file. The five files apply unchanged: end tree `91623ab092aeea0a1351f63ed927efb79754015f`, ledger in one step 0. What ran below ran on the head before it, end tree `1375e8140c48`, unless said.
+  - Near tests, 446 files: 4,275, 0 fail. Tools 2,161, 0 fail; 16 plain checks and lint exit 0.
+  - Browser: 6 jobs asked for, 6 ran, 6 pass, 71 commands, rig `308fa23a5`, no alarm: `polish-screens`, `student-teaching`, `every-question-renders`, `step-algebra-operand`, `live-challenge-option-b/browser`, `pass3-live-challenge-shell`.
+  - Emulator suites: 11 asked for, 11 ran, 1,043 tests. Ten clean. `my-path-journey` was red, 16 of 53, **on the base alone too, the same 16**, and CI was red there: a test still used the old administrator address. The moved head cures it; set E on it: 53 of 53.
+  - First load against the base: sign-in 137,446 to 137,447 bytes, student Home 666,432 to 666,457, teacher Home 783,427 to 783,474; CI's own check exit 0.
+  - Tests lost: none. No rules, no index. The release steps are in the set's README.
+
+- **2026-12-25 19:46 UTC: how the secure Test pair's changed questions reach a Test** (asked for set A).
+  - **At the next deploy of the server functions, and in no other way.** The two question families are in a file bundled with the functions. No script writes them to the database, and there is nothing to seed. The script that builds the file writes only the file.
+  - **The database comes first.** For each question the server looks in the Tests' own collection, then in the practice bank, then in the bundled file. Where the live database holds a copy, that copy goes on being used, with the old key, until it is replaced. Nobody here has read live data; the read-only check for the owner is in the note of the factor-box patch.
+  - **A question already given to a student keeps the key it was given with.** A student part way through a Test gets each next question as they reach it, so one drawn after the deploy has the new key.
+  - **Marks already given do not change,** and nothing stored is written by the deploy.
+  - **The hold on the two published Tests stays,** Q274: all 32 questions are still held, and so is every old version of the two that changed, 192 of 192. Only the key and the accepted spellings differ, not a number.
+  - **Not to be done at the release:** no import of the bundled file or of an old copy, no edit of these questions by hand in the database, no marking again. **One point about the order of the release is with the lanes lead, by message.**
+
 - **2026-12-25 18:34 UTC: regression (O10) is cut on set E's end tree,** `1375e8140c48`. The cut on `bbd2fce5a9fd`, `535ffcd6…`, is not to be used on this base.
   - `slice-patches/PATH-BANK-REGRESSION-TOLERANCE.on-set-e.patch`, `96072995fd575cb27d236c19d86b44bb3c8d5d0926a35886020135a9eac3e5e7`, tree `de75536b477413dca43de255b492cccd6c2dfd71`, ledger from set E 0. The settings lines are those audit two took; the release identity is rebuilt. No row of the base's or of set E's is lost.
   - Only if it shares a pull request with set E, add last: `slice-patches/PATH-BANK-REGRESSION-LEDGER-JOIN.with-set-e.patch`, `ce020079230cb5790af4c1fa5e69f48d3636708d14d8ac79eeaa723c1cb7063c`, tree `648a2abff21d0fe3f6617b4e147b9507e8ad7f9e`, ledger 0 in one step from the base.

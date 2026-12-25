@@ -2,6 +2,8 @@
 
 Base: the head of pull request #1013, commit `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, tree `5093e28206047e2742d3009e7e3ef227715c7182`. End tree: `1375e8140c4853663d3818f6e05fa6ba7c011545`. The owner's merge question: Q544, yes.
 
+**The head of #1013 has moved since, to `6a770f227557ea267ca523c3c31ac6e0cc39773e` (one line of one test).** The five files apply on it unchanged; end tree `91623ab092aeea0a1351f63ed927efb79754015f`, ledger in one step 0. Counts: `docs/handoffs/lanes/answer-checker-survey.md`.
+
 Take them with `git am slice-patches/set-e/*.patch` on that base; it gives the end tree.
 
 | | Board row | File | sha256 | Tree after it |
