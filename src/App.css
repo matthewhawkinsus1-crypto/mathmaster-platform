@@ -1047,40 +1047,6 @@
   padding: 6px 8px;
 }
 
-.mathmaster-assignment-compact-nav .mathmaster-compact-nav-current {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  text-align: left;
-  line-height: 1.25;
-}
-
-.mathmaster-assignment-compact-nav .mathmaster-compact-nav-current strong {
-  overflow: hidden;
-  color: var(--mm-text-strong);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mathmaster-assignment-compact-nav .mathmaster-compact-nav-current > span {
-  margin-top: 2px;
-  color: var(--mm-text-muted);
-  font-size: calc(11 * var(--mm-px));
-  font-weight: 750;
-}
-
-.mathmaster-assignment-compact-nav .mathmaster-compact-nav-alert {
-  color: var(--mm-accent-text) !important;
-  font-weight: 900 !important;
-}
-
-.mathmaster-assignment-compact-nav .mathmaster-compact-nav-back {
-  min-width: 42px;
-  padding-inline: 10px;
-  font-size: calc(22 * var(--mm-px));
-  line-height: 1;
-}
-
 @media (max-width: 768px) and (orientation: portrait) {
   /* One phone viewport = one question. The old large assignment header and
      activity overview remain available on wider screens, while the compact
@@ -1144,14 +1110,6 @@
 
   .mathmaster-assignment-screen .mathmaster-assignment-compact-nav button span {
     display: none;
-  }
-
-  .mathmaster-assignment-screen .mathmaster-compact-nav-current strong {
-    font-size: calc(12 * var(--mm-px));
-  }
-
-  .mathmaster-assignment-screen .mathmaster-compact-nav-current > span {
-    font-size: calc(9 * var(--mm-px));
   }
 
   .mathmaster-assignment-screen .mathmaster-question-stage {
