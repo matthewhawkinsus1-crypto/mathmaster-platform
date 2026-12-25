@@ -2,21 +2,25 @@
 
 **HELD. Nothing here is on `main` or in a pull request.** Each needs the owner's yes by number.
 
-## As it stands, 25 December 2026, 20:00 UTC, on the base of the second joined set: `92c7fee40ce2` (tree `4332f4695177`)
+## As it stands, 25 December 2026, 23:05 UTC, on the base of the third joined set: `1d0c8fcc1c88` (tree `8ef06aa10ad9`)
 
-Apply with `git apply --index`, in the order given. Every row: switch ledger from the base in one step exit 0, and `switchLedger.test.mjs` passes. The base is on `claude/pr-second-set-25-december`; it holds #1013 and sets A, C and E.
+Apply with `git apply --index`, in the order given. Every row: switch ledger from the base in one step exit 0, and `switchLedger.test.mjs` passes, except where a row says only its tree was made. The base is on `claude/pr-third-set-25-december` (#1015). On the base before it, `92c7fee40ce2`, see this page at `4ce96e093`.
 
 | Patch | sha256 | Tree after it | State |
 | --- | --- | --- | --- |
-| `LEARNING-PROFILE-FITS-A-PHONE` (row 508) | `361d9b948e39b307378ddf03ab71a982eb447f630114d0a89b2c809b2b0acfce` | `01e7e0c291aa58e826cd6bb27b89145ddd1cd948` | **READY**, set B, row 7. Same bytes as the audit confirmed |
-| `DOK-NUMBER-ON-ONE-LINE`, on row 508 | `33c8543595dd74d19ad82a85bf1bbae6cd99173a3adab1ed787a687e057647d9` | `caa350e8cda0b41acc36ce524ada570696f7c2b0` | **READY**, the same |
-| `EV-1`, on those two | `d079324785a61379d00f1d6e863b165a72acbfb562f82386ea121d1d11894890` | `42b3c72718c44c7293430d4e6e8661b6611d8937` | Audit three: CONFIRMED on this base, switched off. **READY,** with `EV-1-VITE`. Words: the owner's yes to O23 |
-| `EV-1-VITE`, on `EV-1` | `5732286ef3f6ef9c68ed6f69a6be4fa7f2abebd3e65f85068de1e5e38078489b` | `94c4a6ad22731af422b9635f42f49161d92286a4` | The same |
-| `EV-1C`, on both | `ef0ad3d73684e2f3e7eb59fac7c71f093712380a0de59ffd756f5b9d43d9b5c1` | `eda0b53e5f4d26b8ce91633939c1dff8425ec44c` | The same. OWNER-GATED: CCMR Readiness's course column |
-| `CR-1`, alone | `9ed141a306b76f12ab9ecbdab2611b5b5056de9262944ca4108d3435003ca8f8` | `c622d34ae71a8f3bb7d9656c3df8391ed52328f2` | Audit three: CONFIRMED on this base. Switch off |
-| `CR-1-VITE`, on `CR-1` | `537bb239039e464ac9f08bf50d0ae5bede83a4d6e21cedf7206a6cc6a64f2f4f` | `b64874ccf4f9d1ae48fb7998a351300bfa935256` | The same |
-| `SECOND-SCHOOL-TRUE-WORDS`, alone | `dd827b9b89df384c4ae1db4270da5e578481bb0620d51295a5b913c62e923336` | `f839cf2e76487ea4600a1faa649ad3cf5d05754a` | OWNER-GATED (N31). Audit one: TAKE on the owner's yes. Every run done, 25 December, 22:02 UTC. No switch. Recut from `27c63387b5ad`, one ledger record joined, no code line changed |
-| `READINESS-FITS-A-MIDDLE-SCHOOL`, alone | `2d924d54173b8d3aec229d4b82d66c6999e8c565ff5cd14667f4ce1b9a6d9bae` | `8d9955bf055270f5e9b8e7423185e3875b67073f` | OWNER-GATED (N32). Audit one: TAKE on the owner's yes. Every run done, 25 December, 22:02 UTC. No switch |
+| `LEARNING-PROFILE-FITS-A-PHONE` (row 508) | `361d9b948e39b307378ddf03ab71a982eb447f630114d0a89b2c809b2b0acfce` | `de444c62278f` | **READY**, set B, row 7. Same bytes; only the tree was made on this base |
+| `DOK-NUMBER-ON-ONE-LINE`, on row 508 | `33c8543595dd74d19ad82a85bf1bbae6cd99173a3adab1ed787a687e057647d9` | `1582daec2156` | **READY**, the same |
+| `EV-1`, on those two | `eda868267002bfbbb78b57a1dbb4d8de940a96d32332354c17eaed8a864c1937` | `67e2a7803ef5` | **READY**, row 37, off, with `EV-1-VITE`. **Cut again:** a ledger file only, no product or test line. Audit three has yet to confirm this file |
+| `EV-1-VITE`, on `EV-1` | `360f6b6026b96d4e1006a49776f54b3900b1ca0a13142d5bfffd24f986c36ea7` | `5cbf9cf3876b` | The same. **Cut again:** its three lines moved beside new neighbors in `vite.config.js` |
+| `EV-1C`, on both | `ef0ad3d73684e2f3e7eb59fac7c71f093712380a0de59ffd756f5b9d43d9b5c1` | `f3aaeef08b79` | Same bytes, confirmed. OWNER-GATED: CCMR Readiness's course column |
+| `CR-1`, alone | `9ed141a306b76f12ab9ecbdab2611b5b5056de9262944ca4108d3435003ca8f8` | `ba78e54d8be7` | Same bytes, confirmed. Switch off |
+| `CR-1-VITE`, on `CR-1` | `92dbce13d6374cc65471b1d9a94f0f8b9cba5b9f835bb16971e59c4dc633da69` | `d1e11e25252b` | **Cut again,** as `EV-1-VITE`. Audit three has yet to confirm this file |
+| `SECOND-SCHOOL-TRUE-WORDS`, alone | `dd827b9b89df384c4ae1db4270da5e578481bb0620d51295a5b913c62e923336` | `816f0838d09e` | OWNER-GATED (N31). Same bytes; only the tree was made on this base. Audit one: TAKE on the owner's yes. Every run done, 25 December, 22:02 UTC |
+| `READINESS-FITS-A-MIDDLE-SCHOOL`, alone | `2d924d54173b8d3aec229d4b82d66c6999e8c565ff5cd14667f4ce1b9a6d9bae` | `4e9ccf080fb2` | OWNER-GATED (N32). The same. Both second-school patches: `9af6297c16b4` |
+| `DEMO-STUDENTS-ON-A-PHONE` (row 742), alone | `09ae18d5d17259117e21859d43667f6b63738cb9c79e1b58e559fafa14bf53e8` | `c6ec60f39046` | New. OWNER-GATED: seen today, no switch. Audit to come |
+| `SUPPORTS-HISTORY-WORDS` (row 743), alone | `30ff7866a0dcf14dbe87a118d967370c04b4a3a81ea5c731c3fe0f0ebe8fc5a0` | `27a463182960` | New. OWNER-GATED: words. Audit to come. With row 742: `97d3ea990546` |
+
+**Where two meet:** `DEMO-STUDENTS-ON-A-PHONE` and either `SECOND-SCHOOL-TRUE-WORDS` or `CR-1` add records to one ledger file, `DemoExperience.jsx.json`. The second to land keeps both sides' records. Their code lines do not meet.
 
 `EV-1-VITE` must land with `EV-1`, and `CR-1-VITE` with `CR-1`. `EV-1` goes on top of row 508, because row 508 now does for everyone the layout `EV-1` used to do behind its switch.
 

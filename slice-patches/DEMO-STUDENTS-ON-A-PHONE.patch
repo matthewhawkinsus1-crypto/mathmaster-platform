@@ -1,0 +1,104 @@
+diff --git a/docs/plans/switch-ledger/notes/demo-students-on-a-phone.md b/docs/plans/switch-ledger/notes/demo-students-on-a-phone.md
+new file mode 100644
+index 000000000..a7f99eedd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/demo-students-on-a-phone.md
+@@ -0,0 +1,9 @@
++# Demo Experience, Students, on a phone: each student is a card
++
++Polish row 742. For the owner's yes. No switch.
++
++- **Before, at 390 by 844:** the table was cut in the middle of "Mastery". "View as Student", the way into the demo, was out of sight, and nothing said that the table slides.
++- **After, up to 720 pixels wide:** each student is a card with the course, the mastery, the path and a full-width "View as Student", 44 pixels tall. Read aloud, it is still a table.
++- **A laptop:** the same table as before.
++- Why the style is in the component: a stylesheet's name would be added to the first load.
++- **Checked by** `demoStudents` in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`, which CI already runs in `teacher-new-view`.
+diff --git a/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json b/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
+index 2e69c5443..d436289b4 100644
+--- a/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
++++ b/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
+@@ -4,9 +4,11 @@
+ {"key":"7c23e80cea3429fb","at":"+168","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
+ {"key":"86a5431c48eb3de5","at":"+76","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"},
+ {"key":"919f4612fe9fed85","at":"+274","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"},
++{"key":"984642bc4b11e7bc","at":"+285","box":"a","what":"NEEDS THE OWNER'S YES: on a phone each demo student is a card (notes/demo-students-on-a-phone.md, row 742)"},
+ {"key":"c112cf7d47716e1f","at":"+135","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
+ {"key":"d5ce8a51924c71cc","at":"+164","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
+ {"key":"efa3536fe3cf53be","at":"+81","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"},
++{"key":"f4da50fd497487c1","at":"+13,13","box":"a","what":"NEEDS THE OWNER'S YES: on a phone each demo student is a card (notes/demo-students-on-a-phone.md, row 742)"},
+ {"key":"fe82b00fad7391e1","at":"+270","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"},
+ {"key":"fe8e6d66f79b4d75","at":"+263","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"}
+ ]
+diff --git a/src/components/demo/DemoExperience.jsx b/src/components/demo/DemoExperience.jsx
+index 0efb4cf96..2358452e6 100644
+--- a/src/components/demo/DemoExperience.jsx
++++ b/src/components/demo/DemoExperience.jsx
+@@ -10,6 +10,19 @@ const pill = (background, color) => ({ display: 'inline-block', padding: '3px 8p
+ const button = { padding: '9px 13px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-text)', fontWeight: 800, cursor: 'pointer' };
+ const primaryButton = { ...button, border: 0, background: '#1a73e8', color: '#fff' };
+ 
++// Every teacher table is at least 640px wide (App.css) and slides in its own box. On a phone that put "View as
++// Student", the way into the demo, out of sight, so there each student is a card. Written here, not in a
++// stylesheet, because a stylesheet's name would be added to the first load. The roles keep it a table when read aloud.
++const DEMO_STUDENTS_CSS = `@media (max-width: 720px) {
++  .mm-demo-students, .mm-demo-students :is(tbody, td) { display: block; min-width: 0 !important; }
++  .mm-demo-students thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
++  .mm-demo-students tbody tr { display: grid; gap: 4px; padding: 12px 0; }
++  .mm-demo-students tbody td { padding: 0 !important; text-align: left !important; font-size: calc(12 * var(--mm-px)) !important; overflow-wrap: anywhere; }
++  .mm-demo-students td strong { font-size: calc(16 * var(--mm-px)); }
++  .mm-demo-students td[data-label]::before { content: attr(data-label) ": "; font-weight: 400; color: var(--mm-text-muted); }
++  .mm-demo-students td > button { width: 100%; height: 44px; margin-top: 4px; }
++}`;
++
+ const readinessStyle = (status) => status === 'advanced'
+   ? pill('var(--mm-success-bg)', 'var(--mm-success-text)')
+   : status === 'developing' ? pill('var(--mm-warning-soft)', 'var(--mm-warning-text)') : pill('var(--mm-primary-soft)', 'var(--mm-primary-text)');
+@@ -269,7 +282,7 @@ export default function DemoExperience() {
+ 
+       {teacherSection === 'overview' && <><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 10, marginBottom: 18 }}>{[[demoState.students.length, 'Demo students'], [demoState.assignments.length, 'Assignments'], [activeAssignments.length, 'Current assignments'], [seededResults, 'Graded results']].map(([value, label]) => <div key={label} style={card}><div style={{ fontSize: 'calc(28 * var(--mm-px))', fontWeight: 1000, color: 'var(--mm-primary-text)' }}>{value}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{label}</div></div>)}</div><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 10 }}>{demoState.classes.map((classItem) => <button key={classItem.id} type="button" onClick={() => { setSelectedClass((value) => value === classItem.id ? 'all' : classItem.id); setTeacherSection('students'); }} style={{ ...card, textAlign: 'left', cursor: 'pointer' }}><strong>{classItem.name}</strong><div style={{ marginTop: 8, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{classItem.courseLevel === 'honors' ? 'Honors course' : 'Standard course'} · {((count) => `${count} student${count === 1 ? '' : 's'}`)(demoState.students.filter((entry) => entry.classId === classItem.id).length)}</div></button>)}</div></>}
+ 
+-      {teacherSection === 'students' && <section style={card}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}><h3 style={{ margin: 0 }}>Demo students</h3>{selectedClass !== 'all' && <button type="button" onClick={() => setSelectedClass('all')} style={button}>Show all classes</button>}</div><div role="region" aria-label="Demo students" tabIndex={0} style={{ overflowX: 'auto', marginTop: 12 }}><table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 10 }}>Student</th><th style={{ textAlign: 'left' }}>Course</th><th>Mastery</th><th style={{ textAlign: 'left' }}>Path</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{visibleStudents.map((entry) => <tr key={entry.id} style={{ borderBottom: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 10 }}><strong>{entry.name}</strong><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{entry.purpose}</div></td><td style={{ fontSize: 'calc(12 * var(--mm-px))' }}>{classById[entry.classId]?.name}</td><td style={{ textAlign: 'center', fontWeight: 900 }}>{entry.overallMastery == null ? '—' : `${entry.overallMastery}%`}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))' }}>{entry.mathPath.current}</td><td style={{ textAlign: 'right' }}><button type="button" onClick={() => openStudent(entry.id)} style={primaryButton}>View as Student</button></td></tr>)}</tbody></table></div></section>}
++      {teacherSection === 'students' && <section style={card}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}><h3 style={{ margin: 0 }}>Demo students</h3>{selectedClass !== 'all' && <button type="button" onClick={() => setSelectedClass('all')} style={button}>Show all classes</button>}</div><div role="region" aria-label="Demo students" tabIndex={0} style={{ overflowX: 'auto', marginTop: 12 }}><style>{DEMO_STUDENTS_CSS}</style><table role="table" className="mm-demo-students" style={{ width: '100%', borderCollapse: 'collapse' }}><thead role="rowgroup"><tr role="row" style={{ background: 'var(--mm-surface-sunken)' }}><th role="columnheader" style={{ textAlign: 'left', padding: 10 }}>Student</th><th role="columnheader" style={{ textAlign: 'left' }}>Course</th><th role="columnheader">Mastery</th><th role="columnheader" style={{ textAlign: 'left' }}>Path</th><th role="columnheader" style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody role="rowgroup">{visibleStudents.map((entry) => <tr key={entry.id} role="row" style={{ borderBottom: '1px solid var(--mm-border-soft)' }}><td role="cell" style={{ padding: 10 }}><strong>{entry.name}</strong><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{entry.purpose}</div></td><td role="cell" data-label="Course" style={{ fontSize: 'calc(12 * var(--mm-px))' }}>{classById[entry.classId]?.name}</td><td role="cell" data-label="Mastery" style={{ textAlign: 'center', fontWeight: 900 }}>{entry.overallMastery == null ? '—' : `${entry.overallMastery}%`}</td><td role="cell" data-label="Path" style={{ fontSize: 'calc(12 * var(--mm-px))' }}>{entry.mathPath.current}</td><td role="cell" style={{ textAlign: 'right' }}><button type="button" onClick={() => openStudent(entry.id)} style={primaryButton}>View as Student</button></td></tr>)}</tbody></table></div></section>}
+ 
+       {teacherSection === 'assignments' && <section style={card}><h3 style={{ marginTop: 0 }}>Ready-made assignments</h3><p style={{ color: 'var(--mm-text-muted)' }}>Each one has real questions. Open a student to answer them as a student would.</p><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: 9 }}>{demoState.assignments.map((assignment) => { const lifecycle = getAssignmentLifecycle(assignment, Date.now()); return <div key={assignment.id} style={{ padding: 12, border: '1px solid var(--mm-border-soft)', borderRadius: 9 }}><strong>{assignment.title}</strong><div style={{ marginTop: 4, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{assignment.type} · {assignment.questions.length} questions · TEKS {assignment.teks}</div><div style={{ marginTop: 6 }}><span style={pill(lifecycle.isClosed ? 'var(--mm-surface-control)' : 'var(--mm-success-bg)', lifecycle.isClosed ? 'var(--mm-text)' : 'var(--mm-success-text)')}>{lifecycle.isClosed ? 'Practice after deadline' : 'Current'}</span></div></div>; })}</div></section>}
+ 
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 9acd80814..a1f5f2f8c 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -244,6 +244,35 @@ const JOURNEYS = [
+     await page.locator('.mm-tools-lab-list button').nth(2).click();
+     await page.locator('.mm-tools-lab-tool').waitFor({ timeout: WAIT, state: 'attached' });
+   }],
++  // On a phone the table was 640px wide in a narrower box, so the way into the demo was out of sight and nothing said the
++  // box slides (polish row 742). There each student is a card; a laptop keeps the table.
++  ['demoStudents', 'Setup → Demo → Students: every "View as Student" is in sight at both sizes, tall enough to press on a phone, and the list is still a table when read aloud', async (page, done) => {
++    await place(page, 'setup');
++    await tab(page, 'Demo');
++    await page.getByRole('navigation', { name: 'Demo teacher account sections' }).getByRole('button', { name: 'Students', exact: true }).click();
++    const table = page.getByRole('region', { name: 'Demo students' }).locator('table');
++    await table.waitFor({ timeout: WAIT });
++    const seen = await table.evaluate((element) => {
++      const box = element.parentElement;
++      const edge = Math.min(box.getBoundingClientRect().right, window.innerWidth) + 1;
++      const buttons = [...element.querySelectorAll('button')].map((button) => button.getBoundingClientRect());
++      return {
++        buttons: buttons.length,
++        outOfSight: buttons.filter((button) => button.right > edge).length,
++        slides: box.scrollWidth > box.clientWidth,
++        lowest: Math.round(Math.min(...buttons.map((button) => button.height))),
++        // Named by role: a table drawn as cards is not read aloud as a table without them.
++        cells: element.getAttribute('role') === 'table' && element.querySelectorAll('tbody[role="rowgroup"] > tr[role="row"]:first-child > td[role="cell"]').length,
++        words: [...element.querySelectorAll('tbody tr:first-child td')].map((cell) => getComputedStyle(cell, '::before').content),
++      };
++    });
++    const phone = page.viewportSize().width <= 720;
++    const wrong = seen.buttons < 2 || seen.outOfSight || seen.slides || seen.cells !== 5
++      || (phone && seen.lowest < 44)
++      || ['Course', 'Mastery', 'Path'].some((word, index) => seen.words[index + 1].includes(word) !== phone);
++    if (wrong) throw new Error(JSON.stringify(seen));
++    await done('demo-students');
++  }],
+   ['newcomer', 'Before any class exists, Home, Class grid and every TEAMS tab say so in words; nothing names a student', async (page, done) => {
+     await page.getByRole('heading', { name: 'No classes yet' }).waitFor({ timeout: WAIT });
+     const home = await page.locator('main').innerText();

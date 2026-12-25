@@ -2,6 +2,40 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 25 December 2026, 23:05 UTC: rows 742 and 743 are built; the base moved to `1d0c8fcc1c88`
+
+**The lanes lead, 22:25:**
+
+> Row 37's result is in the row. Rows 742, 743 and 191 are yours; go on with 742. For 743 and 191 any changed words a teacher reads today are OWNER-GATED: send me one line each with the exact old and new words and your recommendation. Check first that none of the three is on a screen the new teacher view replaces (then it is left), and that the teacher walk lane's sets and the coordinator walk's patches do not touch the same files.
+
+**The lanes lead, 22:38, to every lane** (shortened):
+
+> NEW BASE. #1014 is merged: main is e079f93ece87 [...] (same tree as a76f6c2ec6d0). The integrator's third set is pull request #1015, branch claude/pr-third-set-25-december, head 1d0c8fcc1c88, tree 8ef06aa10ad9. Everything not yet delivered is cut and run on 1d0c8fcc1c88 from now. [...] Where it does not apply, cut again, send the new sha256 to your audit and to me. [...] polish-screens stops at 30 minutes and takes about 25: put a new browser walk in another job, never into that one.
+
+Both screens are shown in the new teacher view (Setup, Demo; a student's page, Supports). No patch on the teacher walk's, the coordinator walk's, the teacher data or the evidence lane's branch touches their product files.
+
+### Row 742: `DEMO-STUDENTS-ON-A-PHONE`, for the owner's yes
+
+- **Before, at 390 by 844:** the table is cut inside "Mastery" and "View as Student" is out of sight. **After:** each student is a card with the button in it, 44 pixels tall. A laptop keeps its table. [Before and after](../../../slice-patches/pictures/demo-students-on-a-phone.jpg), new view, Setup, Demo, Students, in the harness's made-up school.
+- **Its check** is the journey `demoStudents` in `newTeacherViewParityJourneys.mjs`, which CI already runs in `teacher-new-view`: no `.github` line, and nothing added to `polish-screens`. It passes at 1366 by 768 and 390 by 844, light and dark, with the file's own accessibility audit. Red with the style removed, with the button's height removed, with the table roles removed, and with the cards forced on a laptop.
+- **Ran:** 98 platform tests that read these files, 98 pass; lint 0; ledger 0.
+
+### Row 743: `SUPPORTS-HISTORY-WORDS`, for the owner's yes
+
+- "History 0 revisions · immutable" becomes "History none yet". "History 3 revisions · immutable" becomes "History 3 revisions, kept as saved". Words only.
+- **Its check** is in journey T5 of `supportEvidenceJourneys.mjs`, which CI runs in `teacher`: passes at both its sizes, red at both without the change.
+- **Ran:** 88 platform tests that read these files, 88 pass; ledger 0.
+
+### Row 191: nothing left to build
+
+On this base the teacher's page already says "It is part of what the class is learning now." and "the level the student is steady at now". "This supports what you are learning right now" is said to the student only. "0 revisions · immutable" is row 743.
+
+**Running now, both patches together, tree `97d3ea990546`:** first load by content, then four CI browser jobs, `polish-screens`, `teacher`, `teacher-new-view` and `browser-accessibility-new-teacher-view`.
+
+### The open patches on `1d0c8fcc1c88`
+
+`EV-1`, `EV-1-VITE` and `CR-1-VITE` did not apply and are cut again. No product or test line changed in them. The rest applies with the same bytes. All trees: `slice-patches/README.md`. With EV-1's three on, 249 platform tests that read its screens pass, none fails. No browser job has run on these cuts on this base.
+
 ## 25 December 2026, 22:23 UTC: row 37 has `polish-screens` on the base it lands on
 
 `EV-1` with `EV-1-VITE`, switch on, tree `94c4a6ad2273` on `92c7fee40ce2`, rig `308fa23a5` with the made-up administrator: `polish-screens`, 1 asked, 1 ran, 1 pass.
@@ -1178,8 +1212,8 @@ Raised only, nothing fixed. The rows about the new teacher view were seen on 23 
 | 5. Demo Experience, inside a demo student | "DEMO MODE — Synthetic account. Production records will not be changed." **Fixed, the same patch** | yes | teacher, visitor | `src/components/demo/DemoExperience.jsx:256` | the demo's own |
 | 6. Second school: Readiness | Three of five cards are SAT, ACT and TSIA2, for a school of Grades 6 to 8. [Picture](../../../slice-patches/pictures/second-school-5-readiness.jpg). A question for the owner | yes | teacher, administrator, visitor | `src/components/analytics/DistrictAnalyticsView.jsx` | the same |
 | 7. Second school: one student has finished a lesson, 100% | Every page still says "Establishing Baseline", "0 of 12" and "Insufficient". The cause EV-1 cures, behind its switch | yes | teacher, administrator, visitor | `src/masteryEngine.js`, `collectStudentEvidence` | the same, with one lesson |
-| 8. Second school, on a phone: a student's page, Supports | "History: 0 revisions · immutable", a program's word | no | teacher, administrator, visitor | not looked up | the same |
-| 9. Demo Experience, Students, on a phone | The table is cut in the middle of "Mastery"; the path and "View as Student" are out of sight, and nothing says it slides | yes | teacher, visitor | `src/components/demo/DemoExperience.jsx`; `src/App.css`, every table keeps 640 pixels | the demo's own |
+| 8. Second school, on a phone: a student's page, Supports | "History: 0 revisions · immutable", a program's word. **Fixed in `SUPPORTS-HISTORY-WORDS`** | no | teacher, administrator, visitor | not looked up | the same |
+| 9. Demo Experience, Students, on a phone | The table is cut in the middle of "Mastery"; the path and "View as Student" are out of sight, and nothing says it slides. **Fixed in `DEMO-STUDENTS-ON-A-PHONE`** | yes | teacher, visitor | `src/components/demo/DemoExperience.jsx`; `src/App.css`, every table keeps 640 pixels | the demo's own |
 | 10. Second school, on a phone: seen, and held by other lanes | Students cut at "Establishing Basel"; the chosen tab out of sight; no Mastery button looks chosen, and what it opens is below the screen; the student panel's name centered | yes | teacher, administrator, visitor | the teacher-view walk's rows 1, 7, 9 and 26; the coordinator walk's T7 | the same |
 | Students, a student with counted work, Learning Profile, on a phone (390 wide, both views); seen with row 508 in, on 24 December | In the Depth of Knowledge table "DOK" and its number stand on two lines | no | teacher | `StudentLearningProfileView.jsx`, `DokTable`; a one-line held patch is being tested | yes |
 | Students, press a student's name: the panel (new view: the student's page) | The cards' text is centered while the lists under it read from the left, and in the Depth of Knowledge table the first column is centered under a left-hand heading. It looks unfinished | a little | teacher | `StudentProfileDrawer.jsx`, text alignment not set on the panel (likely, not traced) | the test school's student 910001, at 1366 by 768 and 390 by 844, on `498674247c56` |

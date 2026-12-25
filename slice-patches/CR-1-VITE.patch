@@ -47,18 +47,18 @@ index 000000000..0565d0e8c
 +  assert.equal(await constantWith('1'), 'false');
 +});
 diff --git a/vite.config.js b/vite.config.js
-index 63274fbab..d3926c3a6 100644
+index 02e63cab3..55ec2f37a 100644
 --- a/vite.config.js
 +++ b/vite.config.js
-@@ -7,6 +7,7 @@ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitc
+@@ -8,6 +8,7 @@ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitc
  import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
  import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
  import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
 +import { SAMPLE_DISTRICT_VIEW } from './src/platform/demo/sampleDistrictViewSwitch.js'
+ import { HELD_RESULTS_WAIT } from './functions/shared/learningDesignSwitches.mjs'
  import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
  import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
- import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
-@@ -54,6 +55,8 @@ export default defineConfig(() => {
+@@ -61,6 +62,8 @@ export default defineConfig(() => {
      define: {
        'globalThis.__BROWSER_CARRIES_DISTRICT__': JSON.stringify(BROWSER_CARRIES_DISTRICT),
        'globalThis.__QUERIES_ASK_BY_DISTRICT__': JSON.stringify(QUERIES_ASK_BY_DISTRICT),

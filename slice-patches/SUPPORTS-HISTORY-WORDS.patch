@@ -1,0 +1,56 @@
+diff --git a/docs/plans/switch-ledger/notes/supports-history-words.md b/docs/plans/switch-ledger/notes/supports-history-words.md
+new file mode 100644
+index 000000000..8dbeb97db
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/supports-history-words.md
+@@ -0,0 +1,8 @@
++# A student's Supports: the history line in a teacher's words
++
++Polish row 743. For the owner's yes. No switch. Words only.
++
++- **Before:** "History 0 revisions · immutable", and "History 3 revisions · immutable".
++- **After:** "History none yet", and "History 3 revisions, kept as saved".
++- What is saved, and that an earlier revision never changes, is as it was.
++- **Checked by** journey T5 in `tests/browser/teacherWorkflow/supportEvidenceJourneys.mjs`, which CI already runs in `teacher`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/SupportProfileEditor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/SupportProfileEditor.jsx.json
+new file mode 100644
+index 000000000..edd281781
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/SupportProfileEditor.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b3f7610a2b459150","at":"+497","box":"a","what":"NEEDS THE OWNER'S YES: the supports history line in a teacher's words (notes/supports-history-words.md, row 743)"}
++]
+diff --git a/src/components/teacher/SupportProfileEditor.jsx b/src/components/teacher/SupportProfileEditor.jsx
+index 31caad8f2..4f20184b5 100644
+--- a/src/components/teacher/SupportProfileEditor.jsx
++++ b/src/components/teacher/SupportProfileEditor.jsx
+@@ -494,7 +494,7 @@ export default function SupportProfileEditor({
+       )}
+ 
+       <details className="tw-disclosure">
+-        <summary>History <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>{loadState.loading ? 'loading…' : `${history.length} revision${history.length === 1 ? '' : 's'} · immutable`}</span></summary>
++        <summary>History <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>{loadState.loading ? 'loading…' : history.length ? `${history.length} revision${history.length === 1 ? '' : 's'}, kept as saved` : 'none yet'}</span></summary>
+         <div className="tw-disclosure__body">
+           {history.length ? (
+             <ul className="se-list">
+diff --git a/tests/browser/teacherWorkflow/supportEvidenceJourneys.mjs b/tests/browser/teacherWorkflow/supportEvidenceJourneys.mjs
+index 30424bc30..7929f9160 100644
+--- a/tests/browser/teacherWorkflow/supportEvidenceJourneys.mjs
++++ b/tests/browser/teacherWorkflow/supportEvidenceJourneys.mjs
+@@ -239,6 +239,15 @@ const journeys = {
+     expect('T5', store['grades/910002'].profile?.accommodations?.includes('graph-paper') && store['grades/910002'].profile?.supportPlan?.windows?.length >= 1, 'the student-readable projection follows');
+     expect('T5', !JSON.stringify(store['grades/910002'].profile).includes('ARD amendment'), 'the projection carries no privileged source text');
+     expect('T5', /Saved as a new revision/.test(await text(editor)), 'the teacher is told it was saved as a new revision');
++    // The history's one line says it in a teacher's words (polish row 743): it read "0 revisions · immutable".
++    const history = () => editor.locator('summary').filter({ hasText: /^History/ }).innerText().then((said) => said.replace(/\s+/g, ' ').trim());
++    expect('T5', /^History 3 revisions, kept as saved$/.test(await history()), `the history says how many revisions are kept: ${await history()}`);
++    await page.getByRole('main').getByRole('button', { name: /All students|Back to/ }).first().click();
++    await page.getByPlaceholder('Search student or class').fill('Price');
++    await page.locator('tbody tr').filter({ hasText: 'Price, Kai' }).getByRole('button', { name: 'Open' }).click();
++    await page.getByRole('tab', { name: 'Supports', exact: true }).click();
++    await settle(async () => /none yet|revision/.test(await history()));
++    expect('T5', /^History none yet$/.test(await history()), `a student with no revision: none yet, not a count of zero: ${await history()}`);
+   },
+ 
+   async T6(page) {
