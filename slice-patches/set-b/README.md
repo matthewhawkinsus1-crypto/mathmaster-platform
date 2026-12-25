@@ -19,4 +19,4 @@ One file per commit, in order. Apply all with `git am slice-patches/set-b/*.patc
 
 **At release:** no rule, no index. Server functions before Hosting: `loadStudentCaseEvidence` (18c). Also `commitAssignmentContentUpgrade`, `commitTeacherQuestionRepair`, `createAssignmentContentVersion`, `previewAssignmentContentUpgrade`, `previewTeacherQuestionRepair` (commits 28 and 29; either order with Hosting).
 
-Some titles and notes say "HELD" or "for the owner's yes". They were written before his answers of 25 December. The results are at the top of the lane's page, `docs/handoffs/lanes/polish-fixes-assignments-library.md`.
+Some titles and notes say "HELD" or "for the owner's yes". They were written before the owner's answers of 25 December. The results are at the top of the lane's page, `docs/handoffs/lanes/polish-fixes-assignments-library.md`.
