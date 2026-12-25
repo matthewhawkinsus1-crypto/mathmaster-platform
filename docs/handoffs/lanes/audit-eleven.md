@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| The second joined set, one more: `692792e8d1e6..28507a816231`, the Work View rail's Submit is off when nothing is entered (asked by the integrator; two program lines, the integrator's) | head `28507a816231` on `claude/pr-second-set-next` | `692792e8d1e6` | `5510b7af0109` (read here) | **TAKE.** Two program lines and one test. No tool's own Check carries `aria-disabled` for another reason, and none is a focus-safe button. No loop: the observer's read changes state only when the words or the off state change. Each line put back turns the test red. Ledger 0, lint 0. **One note:** the rail's Submit, now off, is skipped by Tab; the tool's own Submit is still reached and still says why (hundred-and-twentieth round) |
 | New student view, the landing set at `211d1858c`, in place of `30b5ff738`: file 31 changed, one browser check | 31 `823a5f91d497…`; 41 `c5a12a9c2002…`, 42 `9513e823c88f…`, 44 `325317d62510…` (line numbers only); the rest as before | main `c87620a6588f` | groups 2 to 4 `7c1c4cad8279`, 5 `53c989196f05`, 6 `a2f216469837`, 7 `e2ceac04a1f8`, 8 `21d494666e6e`, 9 `6895cfe80152`, all as the README | **My words of the round before stand on these trees; file 31's change: TAKE.** The two end trees differ in one file, `tests/browser/newStudentViewQuestion.mjs`, 5 lines added, so no program line differs. The changed check passes 4 of 4; with the heading focus taken out of the program its two heading rows are red and the two fallback rows stay green (hundred-and-nineteenth round) |
 | The second joined set, mended: `92c7fee40ce2..692792e8d1e6` (asked by the integrator) | head `692792e8d1e6` | the head I gave NOT YET, `92c7fee40ce2` | `d1b7a5b3fa03` (read here) | **TAKE: the fault is mended, and my NOT YET is lifted.** Two commits, 11 test files, no program line. The worksheet helper reads our own test lessons too. The one lowered floor, 812 to 802 parts with choices for a viewer, is my count exactly: 1,624 on set C alone, 1,604 now. The ten files: 75 pass and 9 fail before, 84 of 84 after. I had missed two of the nine red tests in my first run (hundred-and-eighteenth round) |
 | Live Challenge files 1 to 13 on the second joined set (lane at `ce17d5f62`) | 1 `444f871377a6`, 2 `a4b09980c6a6`, 3 `998af891bf09`, 4 `a079afd795d2`, 5 `b5ebaea716a2`, 6 `33479f0c04c0`, 7 `f1ceb84a925d`, 8 `208655baea42`, 9 `67c334803c71`, 10 `1c4b4ef28e46`, 11 `eb9889927008`, 12 `d02e7c593435`, 13 `470cb1043755` | the second set's head `92c7fee40ce2` (tree `4332f4695177`) | every tree as the lane's table; end `75f9d7295739` | **TAKEs stand for 1 to 7, 10, 11 and 12; 13 (tags with a name, "of the 4 who answered"): TAKE.** Only one test in file 2 differs from the cuts I held. Ledger 0 after each file and over all. Lint 0. Gzip first load, files 1 to 12 together: student Home +94, teacher Home +378, sign-in 0; file 13 adds 0. The base itself is NOT YET by my hundred-and-fifteenth round, for a fault that is not this lane's (hundred-and-seventeenth round) |
@@ -7594,6 +7595,43 @@ the heading's mark off the page first and expects Hint or Tools, so the older fa
 TAKE with its note.
 
 **Not checked:** the rest of the Question check (the lane: running); lint; a full suite.
+
+## Hundred-and-twentieth round, 25 December: the rail's Submit when nothing is entered
+
+Asked by the integrator: `692792e8d1e6..28507a816231` on `claude/pr-second-set-next`, tree `5510b7af0109`.
+Two commits: two program lines, one test file, two ledger records. Ledger from #1013's head 0; lint 0.
+
+**The change.** Blank-submit's patch 2 closes a tool's own Submit with `aria-disabled` while nothing is
+entered, so that Tab still reaches it. The Work View rail copies that button and read only `disabled`, so
+the rail's copy said "enter an answer first" and was not off.
+`toolCheckButtonDisabled` (`src/tools/shared/toolCheckMirror.js`) now also reads `aria-disabled="true"`,
+and the observer in `RegisteredToolWorkView.jsx` also watches that attribute.
+
+**Does any tool's own Check carry `aria-disabled` for another reason?** I read every place the program sets
+it. On a button the rail can copy (marked `data-primary-answer-action`, `data-mm-enter-action="submit"` or
+`data-work-view-check`), only `useBlankSubmitRef` sets it, and that press goes nowhere. No such button is a
+focus-safe button. And a focus-safe button says `aria-disabled` only while it is in truth unavailable, so
+one would be rightly off, not wrongly.
+
+**A loop?** No. The observer's `read` sets state only when the words or the off state differ from the
+last (`sameToolCheck`), and it reads the tool's button, not the rail's. The rail's own button does take
+`aria-disabled` when off (it is drawn with the focus-safe hook), which at most runs `read` once more.
+
+**Also changed by the line, as it should be:** the rail's press now does nothing while the tool's button is
+closed, where before it clicked a button that refused the click.
+
+**Tests.** `workViewToolCheck` 6 of 6 and `blankSubmitSpendsNoTry` 14 of 14. With the mirror's line put
+back: 1 red. With the observer's line put back: 2 red.
+
+**TAKE.**
+
+**One note, for the blank-submit lane:** the rail draws an action that is off as a button Tab skips unless
+it already has the focus. So in Work View with nothing entered, a keyboard student now passes the rail's
+Submit. Before, a press there said "Nothing is entered yet". The tool's own Submit is still reached and
+still says it. Worth a look against patch 2's aim; it is not a fault of this change.
+
+**Not checked:** the browser checks the integrator names (`matrixLabFeedback`, `toolDraftSyncSweep`); the
+real screen; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
