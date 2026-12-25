@@ -28,8 +28,9 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 | 11, O29 | 16:08 UTC 25 Dec | "Show it" (button) | the STAAR review lesson may be shown in demos and films as it is |
 | O84 (new) | 16:08 UTC 25 Dec | "Yes to O84 (Recommended)" (button), to: "…May we merge the fix that keeps Submit on and the scratchpad open? Nothing else a person sees changes." | own numbers keep the answer: yes |
 | O85 (new) | 16:08 UTC 25 Dec | "Yes to O85 (Recommended)" (button), to: "…May a held key count as one violation? Two separate presses still count as two." | Discipline Tracker held key: yes |
+| O86 (new) | 16:09 UTC 25 Dec | "Yes to O86 (Recommended)" (button), to: "…May those boxes be 16px on an iPhone so a tap does not zoom?…" | 16px boxes in the new teacher view on an iPhone: yes |
 
-Not yet asked: O86 (new: boxes of 16px on an iPhone in the new teacher view); the new lanes' own questions (the coordinator lane's four, the teacher-view walk's W1 and W2, and others as they come); the three ASVAB fixes without a number and O23's four smaller points; and group 12, seven private questions (O1, O10, O17, O24, O34's second half, O39, V1), which are asked in chat and whose answers are recorded here by number only.
+Not yet asked: the new lanes' own questions (the coordinator lane's four, the teacher-view walk's W1 and W2, and others as they come); the three ASVAB fixes without a number and O23's four smaller points; and group 12, seven private questions (O1, O10, O17, O24, O34's second half, O39, V1), which are asked in chat and whose answers are recorded here by number only.
 
 ## 15:41 UTC on 2026-12-25: THE OWNER-QUESTIONS DIGEST IS HERE: `docs/handoffs/lanes/owner-questions-digest.md` on this branch
 
