@@ -9,6 +9,12 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 - **Is any of mine in already? No.** `main`'s Learning Profile still has the 640-pixel table and "DOK" apart from its number, and Demo Experience has no District tab.
 - **Recut:** row 508, `DOK-NUMBER-ON-ONE-LINE`, CR-1, CR-1-VITE. Hashes and trees: `slice-patches/README.md`. Outside the ledger records, the first two are line for line what the audit passed.
 - **EV-1 waits for #1003.** That pull request changes `StudentsRoster.jsx`, which EV-1 must change too, and the order says to stay off its files until it lands.
+- **The recut of EV-1, EV-1-VITE and EV-1C is prepared in scratch,** on `main` with #1003 merged in, and on top of row 508 and `DOK`. It is cut for real when #1003 lands. OWNER-GATED: the words. What is new in it:
+  - The profile reads, with the switch on: "Not enough work yet to show a level. 19 answers counted, on 2 standards. A level needs answers on 3. Practice is still suggested until then." It begins and ends as row 41's approved words do.
+  - The layout part is gone from it: row 508 does that for everyone.
+  - `main` now shows "—" in the "Math Path" column when a student has no level, because the Mastery column beside it says so. With lessons counted, Mastery can show a level there, so the column then says "Establishing baseline", the Path's own words.
+  - Its browser check covers both teacher views.
+  - 37 platform tests pass; the ledger exits 0.
 - **Running,** the rig at `308fa23a5`: builds and first load; both own browser checks; 11 CI jobs on row 508 with `DOK`, `polish-screens` among them; 7 on CR-1 switched on, `polish-screens` among them.
 
 ## 24 December 2026, 16:01 UTC: save usage; this lane sends nothing until written to
