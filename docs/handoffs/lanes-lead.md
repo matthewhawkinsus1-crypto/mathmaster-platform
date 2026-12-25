@@ -97,7 +97,7 @@ Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, 
 
 ## 2026-12-25 22:00 UTC: sweep. #1014 is at `a76f6c2ec6d0`; sets B, D, F; rows 36 to 40; for the integrator
 
-**Read at 21:59 UTC:** main is still `c87620a6588f`. Pull request #1014 is open at `a76f6c2ec6d0`: one more commit of yours, a test only, which opens the one-line tiles on a phone in the Test-in-class journey, so app-urls is mended there in your own form; the Chromebook day lane's repair `ae545f715cfc` is not needed and is withdrawn from offer. No new section on your pages since 20:05. The rules page tells every lane to run its tests and jobs on that head.
+**Read at 21:59 UTC:** main is still `c87620a6588f`. Pull request #1014 is open at `a76f6c2ec6d0`: one more commit of yours, a test only, which opens the one-line tiles on a phone in the Test-in-class journey, so app-urls is mended there (seven lines added to that one file, as the Chromebook day lane's audited repair `ae545f715cfc` has; I did not compare them line by line); nothing more is offered for it. No new section on your pages since 20:05. The rules page tells every lane to run its tests and jobs on that head.
 
 **The sets.**
 - **Set B** (`e52967820af1` on `92c7fee40ce2`; audit one TAKE AS A WHOLE, 20:37): the lane's polish-screens on that tree is still owed; no word from the lane since 20:05; chased now.
