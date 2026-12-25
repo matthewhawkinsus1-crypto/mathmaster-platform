@@ -104,3 +104,18 @@ test('every step of a question answered step by step is drawn, with its choices 
   }
   assert.ok(tables > 10, `${tables} tables`);
 });
+
+test('a question that opens with its situation prints it once', async () => {
+  const model = await modelOf(everyQuestion, PRINT_OUTPUT_MODES.STUDENT);
+  const one = (text) => String(text ?? '').replace(/\s+/g, ' ').trim();
+  const twice = model.sections[0].questions.filter(({ scenario, prompt }) => scenario && one(prompt).startsWith(one(scenario)));
+  assert.ok(twice.length >= 3, `${twice.length} questions`);
+  for (const question of twice) {
+    const { texts } = await printer.print({ ...model, sections: [{ label: 'Practice', questions: [question] }] });
+    const start = plain(question.scenario).split('$')[0].slice(0, 40);
+    assert.equal(plain(texts.join('')).split(start).length - 1, 1, question.scenario);
+  }
+  // Any other situation is printed above the question's words.
+  const { texts } = await printer.print({ ...model, sections: [{ label: 'Practice', questions: [{ ...twice[0], scenario: 'A made-up story.' }] }] });
+  assert.ok(texts.includes('A made-up story.'));
+});

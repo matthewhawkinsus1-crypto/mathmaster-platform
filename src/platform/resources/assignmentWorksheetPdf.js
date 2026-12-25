@@ -8,13 +8,16 @@ import { PRINT_OUTPUT_MODES, worksheetFileName } from './assignmentWorksheetPdfM
 import { graphsAcross, renderWorksheetVisual } from './assignmentWorksheetVisuals.js';
 import { breakLongWords, formulaPieces, pictureCodeAsWords, wordPieces } from './worksheetLongContent.js';
 import { answerLinePieces, worksInDecimals } from './answerLineWords.js';
-import { flowQuestionsOntoPages, fontsArrived } from './worksheetPageFlow.js';
+import { flowQuestionsOntoPages, fontsArrived, squeezedRoom } from './worksheetPageFlow.js';
 
 const PAGE_WIDTH = 816;
 const PAGE_HEIGHT = 1056;
 const PAGE_PADDING = 50;
 const CONTENT_WIDTH = PAGE_WIDTH - PAGE_PADDING * 2;
-const CONTENT_BOTTOM = 995;
+// 3/8 inch: many printers cannot print closer to the edge than 1/4.
+const FOOT_MARGIN = 36;
+// Between the last question and the line over the page's foot.
+const ABOVE_FOOT = 8;
 
 // The thin line round a box or a cell.
 const LINED = { border: '1px solid #c7cdd4' };
@@ -60,6 +63,9 @@ const footOf = (content) => {
   airTallLines(content);
   return content.getBoundingClientRect().bottom;
 };
+
+// How far down its page a question may come. Read off the foot itself, so moving or restyling the foot moves this with it.
+const lowestLine = ({ page, footer }) => page.getBoundingClientRect().top + PAGE_HEIGHT - FOOT_MARGIN - footer.getBoundingClientRect().height - ABOVE_FOOT;
 
 const appendRichText = (parent, value, { size = 15, weight = 400 } = {}) => {
   const line = el('div', { fontSize: `${size}px`, fontWeight: String(weight), lineHeight: '1.45', whiteSpace: 'pre-wrap' });
@@ -279,13 +285,26 @@ const graphWorkspace = () => {
   return wrap;
 };
 
-const linedWorkspace = (height = 118) => {
+// Room for the work. `least`: how small a full page may make it.
+const linedWorkspace = (height = 118, { least = null } = {}) => {
   const box = el('div', {
-    height: `${height}px`, marginTop: '12px', ...LINED, borderRadius: '8px',
+    height: `${height}px`, marginTop: '12px', ...LINED, borderRadius: '8px', boxSizing: 'border-box',
     backgroundImage: 'repeating-linear-gradient(to bottom, transparent 0, transparent 27px, #e2e6ea 28px)',
     backgroundColor: '#fff',
   });
+  if (least !== null) box.dataset.room = String(least);
   return box;
+};
+
+// Take up to what it can spare from a card's room for work, or on a teacher's
+// copy, where the answer is printed above it, all of it.
+const squeezeRoom = (card, over) => {
+  const box = card.lastElementChild;
+  if (box?.dataset?.room === undefined) return false;
+  const height = squeezedRoom({ height: box.offsetHeight, least: Number(box.dataset.room), over });
+  if (height) box.style.height = `${height}px`;
+  else if (height === 0) box.remove();
+  return height !== null;
 };
 
 // A question's card: its border and its number. `title` says which piece it is.
@@ -372,12 +391,15 @@ const askedNode = ({ graph, over, parts }, room) => {
   return wrap;
 };
 
+// Some questions open with their situation and hold it apart as well: it is printed once.
+const saidAgain = ({ scenario, prompt }) => String(prompt ?? '').replace(/\s+/g, ' ').trim().startsWith(String(scenario).replace(/\s+/g, ' ').trim());
+
 const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
   question = { ...question, outputMode };
   const card = cardShell(question);
 
   if (question.directions) appendRichText(card, question.directions, { size: 12, weight: 650 });
-  if (question.scenario) {
+  if (question.scenario && !saidAgain(question)) {
     Object.assign(appendRichText(card, question.scenario, { size: 13, weight: 400 }).style, { margin: '7px 0 9px', padding: '9px 11px', background: '#f8f9fa', borderLeft: '4px solid #9aa0a6', borderRadius: '0 6px 6px 0' });
   }
   appendRichText(card, question.prompt || 'Complete this question.', { size: 16, weight: 650 });
@@ -467,9 +489,11 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
     withAnswer.appendChild(solutionBox);
   }
 
+  // Or a little less, where that keeps the question on its page (squeezeRoom). Where every part has a line or choices of its own, it may go.
+  const room = (height) => linedWorkspace(height, { least: asked || outputMode === PRINT_OUTPUT_MODES.TEACHER ? 0 : Math.round(height * 0.6) });
   if (parts.length) {
     // A sort is done on its own lines.
-    if (!roomInColumn && !parts.some((part) => part.cards)) card.appendChild(linedWorkspace(72));
+    if (!roomInColumn && !parts.some((part) => part.cards)) card.appendChild(room(72));
   } else if (question.outputMode !== PRINT_OUTPUT_MODES.ANSWER_KEY) {
     const type = String(question.type || '').toLowerCase();
     const visualKinds = new Set(visuals.map((visual) => visual?.kind).filter(Boolean));
@@ -479,9 +503,9 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
       const height = type.includes('step') || type.includes('system') || type.includes('literal')
         ? 150
         : visualKinds.has('graph') || visualKinds.has('graphChoices') ? 92 : 108;
-      card.appendChild(linedWorkspace(height));
+      card.appendChild(room(height));
     } else if (type === 'multianswer' || type === 'relationshipmodel' || type === 'relationmapping' || visuals.some((visual) => visual?.givesRoom && !hasRoomBeside(visual))) {
-      card.appendChild(linedWorkspace(72));
+      card.appendChild(room(72));
     }
   }
   return card;
@@ -521,14 +545,14 @@ const pageNode = ({ model, firstPage }) => {
   }
   page.appendChild(content);
   const footer = el('footer', {
-    position: 'absolute', left: `${PAGE_PADDING}px`, right: `${PAGE_PADDING}px`, bottom: '24px',
+    position: 'absolute', left: `${PAGE_PADDING}px`, right: `${PAGE_PADDING}px`, bottom: `${FOOT_MARGIN}px`,
     display: 'flex', justifyContent: 'space-between', color: '#80868b', fontSize: '10px', borderTop: '1px solid #e8eaed', paddingTop: '6px',
   });
   footer.dataset.worksheetFooter = 'true';
   footer.appendChild(el('span', {}, `MathMaster • ${model.documentLabel || 'Printable Assignment'}`));
   footer.appendChild(el('span', {}, 'Page'));
   page.appendChild(footer);
-  return { page, content };
+  return { page, content, footer };
 };
 
 const waitForPaint = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -557,11 +581,12 @@ const buildPages = async (model) => {
       heading: (text) => el('h2', { fontSize: '17px', color: '#174ea6', margin: '10px 0 9px', lineHeight: '1.2' }, text),
       content: () => current.content,
       newPage,
+      squeeze: (card) => squeezeRoom(card, footOf(current.content) - lowestLine(current)),
       overflows: async () => {
         await waitForPaint();
         // Painting a card asks for its fonts; it is measured, and later drawn, once they are here.
         if (waitForFonts) waitForFonts = await fontsArrived(document.fonts);
-        return footOf(current.content) > current.page.getBoundingClientRect().top + CONTENT_BOTTOM;
+        return footOf(current.content) > lowestLine(current);
       },
     });
     pages.forEach((page, index) => {

@@ -16,7 +16,8 @@ import { openPrinter } from './helpers/printedPages.mjs';
 const everyQuestion = everyQuestionIn(fileURLToPath(new URL('../../teacher-import-jsons', import.meta.url))).filter(({ where }) => where.endsWith('viewer-one'));
 const PAGE = 1056;
 let printer;
-let footHeight = 20;
+// As the site's stylesheet draws it.
+let footHeight = 33;
 const undo = [];
 
 const isElement = (node) => node.nodeType === 1;
@@ -214,4 +215,20 @@ test('an inequality typed with ">=" is printed with its sign', async () => {
   assert.match(given, /≥/);
   assert.match(given, /≤/);
   assert.doesNotMatch(given, /&gt;|&lt;/);
+});
+
+test('on all 171 sheets no question comes down to the line over the page\'s foot, wherever the foot stands', async () => {
+  const sheets = await everySheet();
+  const readFeet = async ({ name, model }) => {
+    (await print(model)).forEach((page, index) => {
+      const [content, foot] = [page.children[0], page.children.at(-1)];
+      const line = PAGE - parseFloat(foot.style.bottom) - footHeight;
+      const end = 50 + heightOf(content);
+      assert.ok(end < line, `${name}, page ${index + 1}: ends at ${end}, the foot begins at ${line}`);
+    });
+  };
+  for (const sheet of sheets) await readFeet(sheet);
+  // A taller foot, with nothing else told of it.
+  footHeight = 50;
+  try { for (const sheet of sheets.filter((_, index) => index % 9 === 0)) await readFeet(sheet); } finally { footHeight = 33; }
 });

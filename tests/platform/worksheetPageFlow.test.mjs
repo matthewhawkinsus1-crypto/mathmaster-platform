@@ -9,13 +9,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { flowQuestionsOntoPages, fontsArrived } from '../../src/platform/resources/worksheetPageFlow.js';
+import { flowQuestionsOntoPages, fontsArrived, squeezedRoom } from '../../src/platform/resources/worksheetPageFlow.js';
 import { executableSource } from './helpers/sourceContract.mjs';
 
 class Piece {
-  constructor(name, height = 0, { lead, children = [], card = false } = {}) {
+  constructor(name, height = 0, { lead, room, children = [], card = false } = {}) {
     Object.assign(this, { name, own: height, children: [], parent: null, dataset: {} });
     if (lead !== undefined) this.dataset.flowLead = String(lead);
+    if (room !== undefined) this.dataset.room = String(room);
     if (card) this.dataset.worksheetCard = 'true';
     children.forEach((child) => this.appendChild(child));
   }
@@ -56,6 +57,14 @@ const layOut = async (sections, pageHeight) => {
     content: () => pages.at(-1),
     newPage,
     overflows: async () => pages.at(-1).height > pageHeight,
+    squeeze: (card) => {
+      const box = card.lastElementChild;
+      if (box?.dataset.room === undefined) return false;
+      const height = squeezedRoom({ height: box.own, least: Number(box.dataset.room), gap: 0, over: pages.at(-1).height - pageHeight });
+      if (height) box.own = height;
+      else if (height === 0) box.remove();
+      return height !== null;
+    },
   });
   return pages;
 };
@@ -128,6 +137,42 @@ test('a piece that no cut makes short enough is put back whole, and a notice say
   const deep = () => block('frame', 0, { lead: 0, children: [new Piece('table', 0, { lead: 1, children: [new Piece('headings', 10), new Piece('one tall row', 900), new Piece('a short row', 10)] })] });
   const pages = await layOut([{ label: 'Practice', questions: [{ number: 1, blocks: () => [block('words', 20), deep()] }, { number: 2, blocks: () => [block('next', 20)] }] }], 200);
   assert.deepEqual(printed(pages), ['words', 'notice 1', 'next']);
+});
+
+test('the room for the work gives a little to keep its question on the page, and is never on a page alone', async () => {
+  assert.equal(squeezedRoom({ height: 100, least: 60, over: 12.4 }), 87);
+  assert.equal(squeezedRoom({ height: 100, least: 60, over: 41 }), null);
+  assert.equal(squeezedRoom({ height: 40, least: 10, over: 20 }), null, 'less than a line is no room');
+  assert.equal(squeezedRoom({ height: 100, least: 0, over: 90 }), 0, 'a teacher\'s copy does without');
+  assert.equal(squeezedRoom({ height: 100, least: 0, over: 113 }), null);
+
+  const question = (number, least, ...heights) => ({ number, blocks: () => [...heights.map((height, index) => block(`q${number}${'abcdef'[index]}`, height)), block(`room${number}`, 60, { room: least })] });
+  // Page one holds 60 of title and 12 of heading: question 1 is 20 too tall, and gives 20.
+  const kept = await layOut([{ label: 'Practice', questions: [question(1, 36, 74)] }], 200);
+  assert.equal(kept.length, 1);
+  assert.equal(kept[0].height, 200);
+  // On a sheet of the student's it moves whole when that is not enough.
+  const moved = await layOut([{ label: 'Practice', questions: [question(1, 36, 10), question(2, 36, 40)] }], 200);
+  assert.deepEqual(printed(moved), ['q1a', 'room1', 'q2a', 'room2']);
+  assert.equal(moved.length, 2);
+  // A question of more than a page: its last part goes with the room, not the room alone.
+  const long = await layOut([{ label: 'Practice', questions: [question(1, 36, 50, 50)] }], 200);
+  assert.deepEqual(printed(long), ['q1a', 'q1b', 'room1']);
+  long.forEach((page) => assert.ok(page.height <= 200));
+  const last = long.at(-1).leaves().filter((name) => !/^[#=]/.test(name));
+  assert.ok(last.length > 1 && last.at(-1) === 'room1', last.join());
+});
+
+test('the foot of the page stands clear of what a printer cannot reach', () => {
+  const source = executableSource(readFileSync(new URL('../../src/platform/resources/assignmentWorksheetPdf.js', import.meta.url), 'utf8'));
+  const number = (name) => Number(new RegExp(`const ${name} = (\\d+);`).exec(source)[1]);
+  // 96 to the inch: Letter paper, and a quarter inch clear on every side.
+  assert.deepEqual([number('PAGE_WIDTH'), number('PAGE_HEIGHT')], [8.5 * 96, 11 * 96]);
+  assert.ok(number('FOOT_MARGIN') >= 0.35 * 96);
+  assert.ok(number('PAGE_PADDING') >= 0.5 * 96);
+  assert.match(source, /bottom: `\$\{FOOT_MARGIN\}px`/);
+  // Where a question ends is read off the foot, on finished pages: worksheetPagesAsRead.test.mjs.
+  assert.match(source, /\/MediaBox \[0 0 612 792\]/);
 });
 
 test('a question that cannot be drawn or fitted leaves a notice, and the rest of the sheet prints', async () => {

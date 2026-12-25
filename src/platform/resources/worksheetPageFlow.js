@@ -14,6 +14,21 @@
  * It measures nothing and draws nothing itself (assignmentWorksheetPdf.js does
  * both), so it is tested without a browser: worksheetPageFlow.test.mjs.
  */
+const A_LINE = 28;
+
+/**
+ * How tall a question's empty room may be so that the question ends `over`
+ * higher: never under `least`, nor a line. 0, none at all, only where `least`
+ * is 0 (a teacher's copy, its answer printed). Null when that is not enough.
+ */
+export const squeezedRoom = ({ height, least, gap = 12, over }) => {
+  const left = Math.floor(height - over);
+  if (left >= Math.max(least, A_LINE)) return left;
+  return least === 0 && height + gap >= over ? 0 : null;
+};
+
+// The room a question leaves for its work, empty on paper (`data-room`).
+const isRoom = (block) => block.dataset?.room !== undefined;
 const leadOf = (block) => (block.dataset?.flowLead === undefined ? null : Number(block.dataset.flowLead));
 
 /**
@@ -50,6 +65,8 @@ const carryOver = async (card, rest, overflows) => {
     const moved = card.lastElementChild;
     rest.insertBefore(moved, rest.children[after] ?? null);
     if (await overflows()) continue;
+    // Nor is the empty room for the work alone on the next: what is above it goes with it.
+    if (isRoom(moved) && card.children.length > 2) continue;
     // Not the question's words alone on a page: a table or a list under them, or its graph with the parts asked about it
     // (`data-flow-start`), starts here if a piece of it fits.
     if ((card.children.length === 2 || moved.dataset?.flowStart) && leadOf(moved) !== null) {
@@ -68,8 +85,9 @@ const carryOver = async (card, rest, overflows) => {
  * `card(question)`, `continuedCard(question)`, `notice(question)`, `heading(text)`  new nodes
  * `content()` the page being filled; `newPage()` starts the next
  * `overflows()` whether the page being filled is over its foot
+ * `squeeze(card)` makes the card's empty room smaller if that brings it onto the page, and says whether it did
  */
-export const flowQuestionsOntoPages = async ({ sections, card, continuedCard, notice, heading, content, newPage, overflows }) => {
+export const flowQuestionsOntoPages = async ({ sections, card, continuedCard, notice, heading, content, newPage, overflows, squeeze = () => false }) => {
   for (const section of sections) {
     let begun = false;
     let title = heading(section.label);
@@ -94,6 +112,8 @@ export const flowQuestionsOntoPages = async ({ sections, card, continuedCard, no
       try { node = place(card(question)); } catch { place(notice(question)); }
       let ownPage = false;
       while (await overflows()) {
+        // A question a line or two too tall gives up a little of its own empty room.
+        if (node && await squeeze(node)) continue;
         const current = node ?? content().lastElementChild;
         if (cards > 1) { unplace(current); turnPage(); ownPage = true; place(current); continue; }
         const rest = node && continuedCard(question);

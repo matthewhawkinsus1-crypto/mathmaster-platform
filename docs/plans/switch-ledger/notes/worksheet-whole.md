@@ -79,3 +79,6 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
 - `assignmentWorksheetPdf.js`: an answer's lines are as tall as their type, and a line drawn taller than that, by a root, a fraction or a power on a power, has 2 px of air. Held by `worksheetPagesAsRead.test.mjs`.
 
 **Patch 10, any lesson of a teacher's own** (on top of patch 9). Every hunk is box (d) and **waits for the owner's yes**. `worksheetLongContent.js` (new) divides long words, long formulas and wide tables, and says of a picture that it is not on the sheet; `worksheetPageFlow.js` cuts a piece of a piece; `assignmentWorksheetVisuals.js` prints the captions of graphs and matrices and the names of a matrix's sides. Held by `tests/platform/worksheetLongContent.test.mjs` and `worksheetPageFlow.test.mjs`.
+
+**Patch 11, the printed page** (on top of patch 10). Every hunk is box (d) and **waits for the owner's yes**. `assignmentWorksheetPdf.js`: the foot of the page stands 3/8 inch from the edge. `worksheetPageFlow.js`: that room gives a little to keep its question on the page, and is never alone on one. Held by `tests/platform/worksheetPageFlow.test.mjs`.
+`assignmentWorksheetPdf.js` reads where a question must end off the foot itself, so the two cannot part. Held by `worksheetPagesAsRead.test.mjs`, on all 171 sheets.
