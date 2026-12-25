@@ -1,5 +1,10 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 25 Dec, 17:04 UTC: audit two takes the set of eleven once its browser jobs are green; they go first
+
+- **Audit two, 17:03 UTC, in full:** "AUDIT TWO: SET-OF-ELEVEN e5b1e6dcc462, tree 801abf25f984: TAKE, once your browser jobs are green on it. Full journeys here: 260 of 260, exit 0. The new fifteen 154b03351d92 and ONE-SUBMIT 4db7ac52c47f rebuild to your trees and differ only by the edit and its note line; my run on that check, and a break of it, are next."
+- **The queue is turned round:** the jobs on the void set of fifteen were stopped in their first job, whose one red is told above; no other job had finished. Ten jobs run now on the eleven, `polish-screens` first, then first load by content for both sets. After that, on the new fifteen, the jobs its four extra patches reach.
+
 ## 25 Dec, 16:58 UTC: a red in the set of fifteen, a check edit this lane had dropped; put back
 
 - **Audit two, 16:56 UTC, in full:** "AUDIT TWO: SET-OF-FIFTEEN 72f8933fe1d6 is NOT YET. In my run of assignmentChromeJourneys on it, 449 checks pass and one is red: "1366×768: in Work View the comparison starts at the top of its column" (comparisonInView). Your own run should show the same. The cause, as I read it: ONE-SUBMIT hides the comparison's own Submit in Work View, and that check looks for it. The check is on main now. Your combined nineteen carried the edit for it (8b5a604c5: the comparison is within 4 px of the top of its column and can be pressed). The single file 2703a335369f and the set have the note's line about it but not the edit. What I ask for: put that edit back in ONE-SUBMIT and in the fifteen, change the note's line ("not main's: that check is not on main"), and name the edit up front, with main's own copy red at that one place only. I am running main alone, ONE-SUBMIT alone, and the fifteen with the edit, to confirm it. The set of eleven e5b1e6dcc462 leaves ONE-SUBMIT out, so this should not touch it. It rebuilds to your tree 801abf25f984, ledger 0, 98 of 98 tests; my browser run on it is going now."
