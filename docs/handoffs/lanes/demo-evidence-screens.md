@@ -2,6 +2,14 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## 25 December 2026, 21:47 UTC: the whole series has been through its 19 browser jobs
+
+`SET-2-OWNER-GATED-AFTER-ROW-18` `ef332599a6cd`, on row 18 and the support line, tree `5ec87bd92f8b` on `3ddc815015ae`. **19 asked, 19 ran, 17 passed, 2 red; no alarm.** The two reds are the forced-colours pair, desktop and phone: in both only the self-test's `math-fixed-colour` light, the known local result; the certification beside it exits 0. The run was cut once at my two-hour limit and resumed.
+
+Passed: `polish-screens`, `teacher`, `teacher-case-review`, `teacher-new-view`, `district-id`, `private-controls`, `app-urls`, `honors-ccmr`; the accessibility ratchet, contrast and targets, dark contrast, keyboard and names, new teacher view, large text 2, and the three teacher sweeps. Row 18 and the support line are in this tree too, so the accessibility jobs that had not been run on them have now been run with them, in this tree.
+
+**This form is still not to land.** It is cut again when the owner has answered its questions. What the next cut brings is known: two tests more, and one line's worth of code at most.
+
 ## NEW BASE (25 December 2026, 20:01 UTC): the second joined set, `92c7fee40ce2`; every file applies unchanged
 
 Pull request 1013 merged; `main` is `c87620a6588f`. The base for what is not delivered is `claude/pr-second-set-25-december`, `92c7fee40ce24baabbc5dcf44386c213a37c425c`, tree `4332f4695177`. It changes no file that mine change. Each file below has the same sha256 there, ledger exit 0, order test 14 of 14, own tests green. No browser job was run on it.
