@@ -90,6 +90,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Its emulator suites are clean too: **final**. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
+| Place 7 as one series of nine, on `3ddc815015ae` (#1013): patches 1, 2, 7, 8, 9 | 1 (`18e776c7d619…`): **TAKE WITH CHANGES**, two lines in two browser scripts. 2, 7, 8, 9: **TAKE** |
 | Place 7, third part, on main `ec2d0ec5700a`: BLANK-ATTEMPTS-COUNT `659c7c9a2fa4…` and TEST-BLANK-IS-UNANSWERED `7842505fe682…` | **TAKE**, both, switch off. The lane reports the owner's yes (Q529). Running the count on real data and turning the switch on are two more yeses |
 | Place 7, second part, on main `bbd2fce5a9fd`. **A:** the eight small-values patches and their two follow-ups. **B:** BLANK-SUBMIT `7afba651e75f…`, GREYED-SUBMIT `14ba8be29d31…` | **TAKE**, both. The lane reports the owner's yes (Q522 to Q524). Functions with or before Hosting |
 | Place 7: HOME-WITHOUT-GRADERS, the five graders, ROW-BRIDGE, and ROW-SEQUENCE cut again as `29e80218547e…`, on main `d2dd8fd1da66` | **TAKE**, all eight as one pull request |
@@ -1305,6 +1306,22 @@ It mends the fault it is for: `-f(x)` is wrong for `f(-x)`, and `4f(x)` for `f(4
 - **4** is a new file. Apart from one ledger record, every line is the third cut's. Ledger 0 from main, lint 0, 1,201 of 1,201 grading tests pass.
 - **4 and 5 on one key:** 25,000 random keys with fractions, each letter in either case, seven answers each, checked by putting in numbers. No unequal answer became right. For `A/a+1`, `a/A+1` is wrong and `1+\frac{A}{a}` right, in lessons and in My Math Path. The few equal answers lost (229 of about 90,000) swap the case inside a fraction that cancels to 1. Not owed.
 - **Not run by me:** the full suite on either, the build, the emulator. My clean full run on 4 was on its third cut, without 5.
+
+## Place 7 as one series of nine, on `3ddc815015ae` (25 December)
+
+I read patches 1, 2, 7, 8 and 9. All nine trees match, with the two lesson files taken out after patch 5: 1 `98db4fc165ce`, 2 `32cf73fa0b64`, 7 `1d611d29e967`, 8 `1683e225dfc2`, 9 `f716bed4e3c6`.
+
+**Owed on patch 1.** It makes two browser scripts fail that pass on the base: `tests/browser/planeSpace.mjs:101` and `planeSpaceTurn.mjs:93` wait for Plane Space's own note after an empty press. The button now answers first: it reads "Submit — enter an answer first" and is `aria-disabled`. The old expectation was right before this patch and the screen is right now. Each line should expect the closed button and its words, and keep the next line (nothing recorded). With only that line changed in my copy, both scripts pass to the end. No workflow runs these two scripts, so CI would not show it.
+
+**What changed since my cuts:** in 1, only the Plane Space lines and their test. In 2, 7, 8 and 9, no line outside the ledger records.
+
+**The Plane Space rule is right:**
+- 20,000 random Build questions through the real grader: the opening planes were never right, always read as blank, and one number changed was never blank. 10,688 of them are questions Pre-Flight refuses; no opening in the rest was right either.
+- Turn: no moves is blank, one move is not.
+- Switch off: a browser build does not hold the rule. The server does, and still marks no Plane Space work.
+- Faults: 3 of 4 red (rule line gone, opening planes forgotten, every answer blank). Not caught: a narrower limit on the fourth number when the opening planes are read. My 20,000 cover it; a test question that opens with a fourth number above 5 would too.
+
+**Ran, on the end tree:** ledger 0 over the series; lint 0; no workflow job or step lost; 1,217 of 1,217 nearby tests; emulator 184 of 184 and 2 of 2; `planeSpaceScreen` and `planeSpaceLesson` pass; first load student 665,846, teacher 782,844 bytes. **Not run by me:** the full suite, `polish-screens`, `planeSpaceFit`. Patches 3 to 6 are not my reading.
 
 ## Place 7, third part: the last two empty-answer patches (25 December): TAKE
 
