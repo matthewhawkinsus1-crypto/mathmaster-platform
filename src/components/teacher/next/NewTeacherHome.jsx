@@ -42,6 +42,7 @@ import useWaitedTooLong from './useWaitedTooLong.js';
 import { listLateAnswers } from '../../../services/persistenceRecoveryService.js';
 import { lateAnswerStudentIds, lateWorkWaiting } from '../../../platform/teacher/lateAnswers.js';
 import useRetestFollowUps from './useRetestFollowUps.js';
+import TeacherOfflineNotice from '../TeacherOfflineNotice.jsx';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
@@ -214,6 +215,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
 
   return (
     <div className="tn-home">
+      <TeacherOfflineNotice />
       <div className="tn-home__head">
         <h2 className="tn-home__title">{greeting(now)}</h2>
         <span className="tw-muted tw-small">{now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</span>

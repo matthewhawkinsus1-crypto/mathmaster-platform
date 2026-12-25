@@ -13,6 +13,7 @@ import ClassOverviewPanel from './components/teacher/ClassOverviewPanel.jsx';
 import ClassLessonControls from './components/teacher/ClassLessonControls.jsx';
 import { projectClassLessons } from './platform/teacher/classLessonControls.js';
 import { groupAssignmentList } from './platform/teacher/assignmentListGroups.js';
+import TeacherOfflineNotice from './components/teacher/TeacherOfflineNotice.jsx';
 import './components/teacher/teacherWorkspace.css';
 
 const formatClock = (date) => date instanceof Date ? date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '';
@@ -58,6 +59,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
   if (!selectedClass) {
     return (
       <div style={{ textAlign: 'left' }}>
+        <TeacherOfflineNotice />
         <h2 style={{ marginTop: 0 }}>Classes</h2>
         {classOptions.length === 0 && <p><strong>No classes yet.</strong> Rosters, pacing, grades and weekly goals all belong to a class. Only an administrator can create one.</p>}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 190px), 1fr))', gap: '14px' }}>
@@ -123,6 +125,7 @@ export default function ClassesWorkspace({ classes = [], allStudents = [], assig
 
   return (
     <div style={{ textAlign: 'left' }}>
+      <TeacherOfflineNotice />
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '18px' }}>
         <div>
           <button type="button" onClick={() => chooseClass(null)} style={{ border: 'none', background: 'transparent', color: 'var(--mm-primary)', fontWeight: 'bold', cursor: 'pointer', padding: 0, marginBottom: '6px' }}>&larr; All Classes</button>

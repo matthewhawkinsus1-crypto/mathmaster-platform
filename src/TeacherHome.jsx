@@ -22,6 +22,7 @@ import { buildStudentIdentityIndex } from './platform/studentName.js';
 import './components/teacher/teacherWorkspace.css';
 import { scrollMotion } from './motionPreference.js';
 import { NO_CLASS_OF_YOUR_OWN } from './platform/teacher/teacherScreenClasses.js';
+import TeacherOfflineNotice from './components/teacher/TeacherOfflineNotice.jsx';
 
 const formatClock = (date) => date instanceof Date ? date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '';
 
@@ -210,6 +211,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
 
   return (
     <div style={{ textAlign: 'left' }}>
+      <TeacherOfflineNotice />
       <div className="tw-row" style={{ justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 }}>
         <h2 style={{ margin: 0 }}>{greetingFor(now)}</h2>
         <span className="tw-muted" style={{ fontSize: 'calc(14 * var(--mm-px))' }}>

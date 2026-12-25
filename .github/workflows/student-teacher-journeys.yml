@@ -1127,6 +1127,12 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           AUDIT_ORIGIN: "http://127.0.0.1:5188"
         run: node tests/browser/caseTimelineClosedDays.mjs
+      # Polish row 669.
+      - name: Offline, the teacher's screens say whose connection it is
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/teacherOfflineNoticeJourneys.mjs
 
   # Its own runner: the teacher job is near its time limit. A few minutes:
   # every student screen reloaded, on a Chromebook and a phone.
