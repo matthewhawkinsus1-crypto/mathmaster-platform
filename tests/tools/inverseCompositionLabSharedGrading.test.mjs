@@ -606,7 +606,10 @@ test('deriveInverse: a question whose f cannot be derived is refused, not marked
  * shared — the oracle the shared grader must agree with. It is NOT a second
  * definition of correctness the product uses; it exists so a change to the
  * shared grader's semantics shows up here as a decision, not as drift.
+ * One such decision since: 0.02 is a ceiling, and a small value is right only
+ * within a twentieth of it, so 0 is no longer right for 0.008.
  */
+const allowed = (value) => (value === 0 || Math.abs(value) < 1e-9 ? 0.02 : Math.min(0.02, (Math.abs(value) / 20) * (1 + 1e-9)));
 const legacyLabCheck = (questionData, { x, fogAnswer, gofAnswer, inverseAnswer, restrictionChoice }) => {
   const f = questionData.f || { type: 'linear', a: 2, h: 0, k: 3 };
   const g = questionData.g || { type: 'linear', a: -1, h: 0, k: 4 };
@@ -628,10 +631,10 @@ const legacyLabCheck = (questionData, { x, fogAnswer, gofAnswer, inverseAnswer, 
       : mode === 'restriction' ? ['restriction', 'inverse']
         : ['fog', 'gof', 'inverse', ...(f.type === 'quadratic' ? ['restriction'] : [])];
   const results = {
-    fog: Number.isFinite(fog) && matchesNumericAnswer(fogAnswer, fog, 0.02),
-    gof: Number.isFinite(gof) && matchesNumericAnswer(gofAnswer, gof, 0.02),
+    fog: Number.isFinite(fog) && matchesNumericAnswer(fogAnswer, fog, allowed(fog)),
+    gof: Number.isFinite(gof) && matchesNumericAnswer(gofAnswer, gof, allowed(gof)),
     // f⁻¹(f(x)) on the kept branch: x there, the mirror 2h − x off a parabola's kept branch.
-    inverse: canInvert && Number.isFinite(inverseAtFx) && matchesNumericAnswer(inverseAnswer, inverseAtFx, 0.02),
+    inverse: canInvert && Number.isFinite(inverseAtFx) && matchesNumericAnswer(inverseAnswer, inverseAtFx, allowed(inverseAtFx)),
     restriction: restrictionChoice === expectedRestriction,
   };
   const scored = requiredParts.map((part) => results[part]);

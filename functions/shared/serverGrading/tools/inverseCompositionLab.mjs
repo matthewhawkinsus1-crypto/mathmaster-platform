@@ -6,7 +6,8 @@
  *
  * THE LAB (full, composition, inverse, restriction) — extracted check-for-check
  * from InverseCompositionLab.jsx's Check: the same default f and g, the same
- * x (the question's own x when it is a given input), the same tolerance 0.02,
+ * x (the question's own x when it is a given input), the same tolerance 0.02
+ * (a twentieth of the value where that is less),
  * the same numeric parsing (fractions accepted, a blank never matches), the
  * same expected restriction, and the same parts per view — only the parts a
  * view asks for are marked, and score = parts right / parts asked for.
@@ -24,7 +25,7 @@
 import declaration from '../declarations/inverseCompositionLab.mjs';
 import { bindToolGrader } from '../toolGraderDefinition.mjs';
 import { gradedResult } from '../gradingResult.mjs';
-import { matchesNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
+import { decimalTolerance, matchesNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
 import {
   DEFAULT_INVERSE_LAB_F,
   INVERSE_RESTRICTION_CHOICES,
@@ -83,10 +84,10 @@ const gradeLab = (question, work) => {
   const restrictionChoice = INVERSE_RESTRICTION_CHOICES.includes(work.restrictionChoice) ? work.restrictionChoice : null;
 
   const results = {
-    fog: Number.isFinite(fog) && matchesNumericAnswer(typed(work.fogAnswer), fog, TOLERANCE),
-    gof: Number.isFinite(gof) && matchesNumericAnswer(typed(work.gofAnswer), gof, TOLERANCE),
+    fog: Number.isFinite(fog) && matchesNumericAnswer(typed(work.fogAnswer), fog, decimalTolerance(fog, TOLERANCE)),
+    gof: Number.isFinite(gof) && matchesNumericAnswer(typed(work.gofAnswer), gof, decimalTolerance(gof, TOLERANCE)),
     // f⁻¹(f(x)): the x the student started from when it is on f's kept branch.
-    inverse: canInvert && Number.isFinite(inverseAtFx) && matchesNumericAnswer(typed(work.inverseAnswer), inverseAtFx, TOLERANCE),
+    inverse: canInvert && Number.isFinite(inverseAtFx) && matchesNumericAnswer(typed(work.inverseAnswer), inverseAtFx, decimalTolerance(inverseAtFx, TOLERANCE)),
     restriction: restrictionChoice !== null && restrictionChoice === expectedInverseRestriction(f),
   };
   // A part is complete when its input holds a value — or when the screen shows
