@@ -727,7 +727,7 @@ Main `0949942742b6` with polish set A on top. Applied alone, one at a time; noth
 
 None of these changes is already in the firm base.
 
-### Cut on main `bbd2fce5a9fd` (25 December, 15:45 UTC), by the work order of 15:35 UTC. NOT READY YET: browser jobs running, audit to read
+### Cut on main `bbd2fce5a9fd` (25 December, 15:45 UTC), by the work order of 15:35 UTC. superseded by the READY section below
 
 Files: `slice-patches/student-screens/on-bbd2fce5/`, applied in number order. Three are new cuts: 01, 08 and 09. In each, the code, note and test lines are those of the cut before; only ledger records and the lines round them moved.
 
@@ -750,6 +750,34 @@ Ledger from main over the whole stack 0 after each; `switchLedger.test.mjs` 14 o
 **The audit, page commit `f38e1e6af`:** TAKE on 01 to 03, TAKE on 04 to 09 once the owner says yes; `polish-screens` must pass on each end tree. `polish-screens` on `018b28b2705a`: 1 asked, 1 ran, 1 passed.
 
 **Waiting for the open pull requests that hold the same files.** After #1005: ROW-23, ROW-368, FOCUS, ROW-180, PHONE-TASK-FRACTION, ROW-109. After #1003 and #1006: PATH-MENU, ROW-416-PATH-TABS, HISTORY, WORDS-START, ROW-212. **Left** by the new-views rule: ROW-168, ROW-55, HINT-LINES, GRADES-BOXES-APART.
+
+### READY: eight approved patches on main `ec2d0ec5700a` (25 December, 17:07 UTC)
+
+Folder `slice-patches/student-screens/ready-ec2d0ec5/` at branch commit `5ea85dd23295`, applied in number order. Base `ec2d0ec5700ad47fd8972fba3ffc81d9eded20b2`. **End tree `7102028dccbe84c91ab7270f5af7be5e2ec32c44`.** The audit's word: TAKE on each file with this sha256 (its page commit `f38e1e6af`, on `bbd2fce5a9fd`). The yes to merge is the integrator's to ask.
+
+| File | sha256 | The owner's yes |
+| --- | --- | --- |
+| 01 ROW-24-YOUR-ANSWER | `8f0e85e6a60ae542dcf0029dd3c47a33854784e16da39ba6c0710d1b0404f7bc` | Q347, Q356 item 3 |
+| 02 ROW-246-RADICAL-FACTORS | `ba2384362427c8f5989421b3aabe8722be8587c9c49d1f15d1add1dc4a3d73de` | Q347 |
+| 03 INTERVAL-KEEPS-BOTH-ENDS | `b56985893d5c43bf123b2d8369c8b93cef7dfecbeba01506d906805ad3f026f4` | Q347 |
+| 04 ROW-235-PATH-COULD-NOT | `81375b6e167264355a9d02ff436737208889a9011870782e0508c03ec930d8c8` | Q347, Q356 item 3, O22 |
+| 05 ROW-266-TEST-NOT-TAKEN | `74e09b6e55379baf9a13f1319fed645abd9fe7ef720276ec929a16373bf104b9` | group 14, S3 |
+| 07 F57-TAB-WHILE-LOADING | `48d8d8abd227bf430bdd74655a9df2f97301ac818f4859db41aa063fb6da19bf` | group 14, S10 |
+| 08 BLANK-POWER-RAISED-AFTER-INTERVAL | `b198799a048aef88329176090a9a0d8af5ed221d01605f65ab4a6e004d5d01b4` | group 14, S11 |
+| 09 REWARDS-WAITING-BUTTON | `714d5f27a9a7caf69f0bdbff8a4ab53d5c697d30a2ca4d644d4ff04398a39063` | group 14, S1 |
+
+| Check | Tree | Result |
+| --- | --- | --- |
+| Switch ledger from main over the whole set, one step | end tree | 0 |
+| `switchLedger.test.mjs` | after each patch | 14 of 14 |
+| Own platform tests | end tree | 72 of 72 |
+| `polish-screens` | end tree | 1 asked, 1 ran, 1 passed; 54 commands |
+| Jobs that open the changed screens: `browser-accessibility-keyboard-and-names`, `pass3-student-screens-2`, `radical-workshop`, `submit-and-finish`, `restored-draft-focus`, and `polish-screens` | `f7863db3efda` (these eight and ROW-210, on `bbd2fce5a9fd`) | 6 asked, 6 ran, 6 passed; 102 commands (one more is nightly only) |
+| The 184 platform test files that name a changed source file | `f7863db3efda` | 2,432 of 2,432 |
+
+Rig `308fa23a5`, no alarm. No full platform suite on this tree: the product lines are those of earlier cuts, each in a full suite that passed. Between the two mains only #1006 landed (`MyMathPathApp.jsx`, one browser check, one new test), which no file here touches.
+
+**ROW-210 is out** until the owner answers for its one difference: it also takes away the red label "Invalid for Live Challenge". Everything else of this lane waits for #1005 or #1003.
 
 ## Polish notes
 
