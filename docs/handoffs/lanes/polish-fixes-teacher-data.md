@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-25, 23:42 UTC: this lane runs the fourth set's emulator suites, builds and first load
+
+- **The lanes lead, 22:59 and 23:00 UTC:** take every emulator group on the fourth set's final end tree, and the builds and first load. **The assignments lane** keeps the unit suite, the tools tests, the browser jobs, and `test:real-rules-browser:emulator` and `test:stored-copy-browser:emulator`.
+- **On `1b5c06bf98b357fd32366fe046db5f6afef8f5aa`** (82 commits on `1d0c8fcc1c88`, built here from the files): 43 suites asked (CI's 39, and `test:canonical-persistence`, `test:grade-authority`, `test:secure-exam-navigation`, `test:test-cycle-certification`). **21 have ended and pass, 0 red.** The rest are running.
+- **#1015's head is now `07714767a9ef`** (the lead, 23:38 UTC: two browser test files, no app line). The 82 files apply unchanged there: `442ccc9a7ae16339287f13b2d4e6866b5c5bc235`, ledger 0. `TEACHER-SCREEN-WORDS` edits one of those two files, `teacherScreensA11ySweep.mjs`, in another place; both stand. The assignments lane is asked to run that sweep on this head.
+- **`STUDENTS-INTRO-WORDS` (`b7f5799a1336`)** is on the lead's board to land right after the fourth set: `9f98018a35b1` over `1b5c06bf98b3`, `e6ef4f9ddb6d` on the new head. Its `polish-screens` and `teacher-new-view` are queued on `e6ef4f9ddb6d`.
+- **Still waited for:** audit three's word on `0009` (`261b1811a9d3`).
+- **Before the next claim** (the lead, 23:43 UTC): read `answer-checker-survey-walk-rows.md` on `claude/lane-answer-checker-survey` and claim only from its free table.
+
 ## 2026-12-25, 22:59 UTC: the new file 9 fits the finisher's own stack; the Students page sentence lands by itself, after the fourth set
 
 - **The assignments lane, 22:55 UTC,** found the same red test on the joined tree and asked for "the same file with that test's expectation moved, and the reason beside it", on top of its commit 58. It proved by itself that only the words moved. **`fourth-set/0009` (`261b1811a9d3`) is that file, already cut: it applies unchanged on its commit 58.** Its first 65 commits with it: tree `83cde3a3670b`, ledger 0 from `1d0c8fcc1c88`, 23 of 23 in that test and the order test. Set D's commits were not under it here.
