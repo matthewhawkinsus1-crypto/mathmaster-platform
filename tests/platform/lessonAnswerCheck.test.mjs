@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
 import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
-import { checkLessonAnswers, checkQuestionAnswer, typedNumber } from '../../functions/shared/lessonAnswerCheck.mjs';
+import { VERSIONS_TRIED, checkLessonAnswers, checkQuestionAnswer, typedNumber } from '../../functions/shared/lessonAnswerCheck.mjs';
 import { checkSolveEquation, checkSolveLinearSystem } from '../../functions/shared/lessonKeyChecks.mjs';
 
 const says = (question, status, answer, reason = /./) => {
@@ -23,7 +23,7 @@ const imported = (question) => parseAssignmentBlueprintText(JSON.stringify({
   sections: [{ role: 'classwork', title: 'Classwork', questions: [{ primaryStandard: 'A.5A', dok: 2, difficultyBand: 2, ...question }] }],
 })).questions[0];
 const boxes = (...answerFields) => ({ type: 'multiAnswer', prompt: 'Answer each part.', answerFields });
-const solve = (equation, prompt = 'Solve for x.') => ({ type: 'stepAlgebra', equation, prompt });
+const solve = (equation, prompt = 'Solve for x.', rest = {}) => ({ type: 'stepAlgebra', equation, prompt, ...rest });
 const algebraic = (equations, rest = {}) => ({ type: 'systemsWorkspace', mode: 'algebraic', prompt: 'Solve the system.', equations, ...rest });
 const graphed = (m1, b1, m2, b2, rest = {}) => ({ type: 'systemsWorkspace', mode: 'linear', prompt: 'Solve the system.', system: { m1, b1, m2, b2 }, ...rest });
 
@@ -37,7 +37,7 @@ test('a linear equation: MathMaster solves it, and the step solver\'s own markin
 
 test('an equation it cannot solve is never called checked', () => {
   says(solve('x*x = 9'), 'needsYourLook', '', /more than one solution/);
-  says(solve('x^2 = 9'), 'needsYourLook', '', /kind of question yet/);
+  says(solve('x^2 = 9'), 'needsYourLook', '', /straight-line/);
   says(solve('x + 1 = x + 2'), 'needsYourLook', '', /no value solves/);
   says(solve('2x + 2 = 2(x + 1)'), 'needsYourLook', '', /every value solves/);
   says(solve('x*x*x - 3x*x + 3x = 5'), 'needsYourLook', '', /not linear/);
@@ -51,8 +51,26 @@ test('the words of a question must have the same answer as its mathematics', () 
   says(solve('3x + 6 = 21', 'Solve 3x + 6 = 24.'), 'couldNotBeUsed', 'x = 5', /do not have the same answer/);
   says(solve('3x + 6 = 21', 'Solve $3x + 6 = 24$ for x.'), 'couldNotBeUsed', 'x = 5');
   says(solve('3x + 6 = 21', 'Solve 3x + 6 = 21.'), 'checked');
-  says(solve('3x + 6 = 21', 'Solve 6x + 12 = 42 in any order.'), 'checked', 'x = 5');
-  says(solve('3x + 6 = 21', 'Let n = 4 be the number of tickets. Solve for x.'), 'checked');
+  says(solve('3x + 6 = 21', 'Solve 6x + 12 = 42 in your own order.'), 'needsYourLook', 'x = 5');
+  says(solve('3x + 6 = 21', 'Solve 6x + 12 = 42.'), 'checked', 'x = 5');
+  says(solve('3x + 6 = 21', 'Let n = 4 be the number of tickets. Solve for x.'), 'needsYourLook', 'x = 5');
+});
+
+test('the words are read as written: a fraction in dollar signs, and a claim that is not the equation', () => {
+  const [equation, words] = ['(1/4)(x + 12) + (5/2)x = 4x + 8', '$\\frac{1}{4}\\left(x + 12\\right) + \\frac{5}{2}x = 4x + 8$'];
+  says(solve(equation, `Solve ${words}.`), 'checked', 'x = -4');
+  says(solve(equation, `Solve ${words.replace('+ 8$', '+ 9$')}.`), 'couldNotBeUsed', 'x = -4', /do not have the same answer/);
+  // Someone else's equation is not a mistake in the question. It is not a plain "solve" either.
+  for (const claim of ['Dana says x = 7. Solve 3x + 6 = 21.', 'Dana says $x = 7$. Solve $3x + 6 = 21$.', 'Dana writes 3x = 27. Solve 3x + 6 = 21.', 'Dana says x = 7. Is Dana right?']) says(solve('3x + 6 = 21', claim), 'needsYourLook', 'x = 5', /read them/);
+  says(solve('3x + 1 = 28', 'Solve 3 \\cdot x + 1 = 28.'), 'needsYourLook', 'x = 9'); // No dollar signs: not cut up, or it would read x + 1 = 28.
+});
+
+test('a question that differs for each student: versions are built, and the worst one speaks for all', () => {
+  const family = (id, rest = {}) => ({ type: 'stepAlgebra', prompt: 'Solve.', questionFamily: { id, version: 1 }, ...rest });
+  says(family('linear.twoStepEquation'), 'checked', undefined, new RegExp(`solved ${VERSIONS_TRIED} versions a second way.*It did not try the others`));
+  // The words are the same for every student, and their answer is never a version's own.
+  says(family('linear.twoStepEquation', { prompt: 'Solve 5x + 1 = 100001.' }), 'couldNotBeUsed', undefined, new RegExp(`tried ${VERSIONS_TRIED} versions. In ${VERSIONS_TRIED} of them: The words`));
+  says(family('no.such.family'), 'couldNotBeUsed', '', /could not build/);
 });
 
 test('an answer written on the question must be the solution, though the workspace never reads it', () => {
@@ -84,8 +102,88 @@ test('a system the tool would fill in from its own sample is never called checke
   says({ type: 'systemsWorkspace', mode: 'linear', prompt: 'Solve the system.' }, 'needsYourLook', '', /four numbers/);
   says(graphed(2, null, -1, 6), 'needsYourLook', '', /four numbers/);
   says(algebraic(undefined), 'needsYourLook');
-  says(algebraic(['x + y = 2', 'x + y = 5']), 'needsYourLook', '', /exactly one solution/);
-  says(algebraic(['x + y + z = 2', 'x - y = 1', 'y + z = 4']), 'needsYourLook');
+  says(algebraic(['x + y = 2']), 'needsYourLook', '', /two or three equations/);
+  says(algebraic(['x + y + z = 2', 'x - y = 1']), 'needsYourLook', '', /2 equations and 3 unknowns/);
+  says(algebraic(['x*y = 2', 'x + y = 3']), 'needsYourLook', '', /not linear/);
+});
+
+test('a sentence that asks for something else is never called checked', () => {
+  const asks = (prompt) => solve('2x + 3 = 7', prompt);
+  for (const prompt of ['Solve.', 'Solve 2x + 3 = 7.', 'Solve $2x + 3 = 7$ for $x$. Keep the answer exact.', 'Hey, I remember this! Solve 2x + 3 = 7. Clear the fractions first if you like.']) says(asks(prompt), 'checked', 'x = 2');
+  for (const prompt of [
+    '', 'If 2x + 3 = 7, what is x + 10?', 'Is x = 2 a solution of 2x + 3 = 7?', 'Solve 2y + 3 = 9 for y.', 'Solve 2x + 3 = 7 for a.', 'Solve 2x + 3 = 7. Then give x + 10.', 'Solve $2x + 3 = 7$. Then give $5x$.',
+    'Solve 2x + 3 = 7. Then double the answer.', 'Solve 2x + 3 = 7, then solve 3y = 6.', 'Solve 2x + 3 = 7. Give the answer times 4.', 'Write 2x + 3 = 7 in words.',
+    'A pen costs 2 dollars. Solve 2x + 3 = 7 to find how many pens Ana buys.', 'Dana says x = 7. Is Dana right?', 'Solve $2x + 3 = 7$ and y = 4.',
+    'Solve 2x + 3 = 7. Have you one solution or two?', 'Solve $2$x + 3 = 7.',
+  ]) says(asks(prompt), 'needsYourLook', undefined, /read them/);
+  says(asks('Solve 2x + 3 < 9.'), 'couldNotBeUsed', undefined, /do not have the same answer/);
+});
+
+test('the words of a system must be its equations', () => {
+  const system = (prompt, rest = {}) => algebraic(['x + y = 5', 'x - y = 1'], { prompt, ...rest });
+  for (const prompt of ['Solve the system.', 'Solve the system x + y = 5 and x − y = 1 by elimination.', 'Solve $2x + 2y = 10$ and $x - y = 1$.']) says(system(prompt), 'checked', 'x = 3, y = 2');
+  says(system('Solve x + y = 9 and x − y = 1.'), 'couldNotBeUsed', undefined, /do not have the same answer/);
+  says(system('Solve the system x + y = 5, x − y = 1 and x + y = 9.'), 'needsYourLook', undefined, /read them/);
+  says(system('Solve the system x + y = 5.'), 'needsYourLook', undefined, /read them/);
+  says(system('Solve the system. Dana says x = 1 and y = 4.'), 'needsYourLook', undefined, /read them/);
+  says(system('Solve the system. Then give x + y.'), 'needsYourLook', undefined, /read them/);
+});
+
+test('every answer written on the question is read, wherever it is written', () => {
+  for (const place of ['answer', 'solution', 'correctAnswer', 'expectedAnswer']) says(solve('2x + 3 = 7', 'Solve.', { [place]: '5' }), 'couldNotBeUsed', 'x = 2', /got a different one/);
+  says(solve('2x + 3 = 7', 'Solve.', { acceptedAnswers: ['2', '5'] }), 'couldNotBeUsed');
+  says(solve('2x + 3 = 7', 'Solve.', { solutionReview: { answerSummary: 'x = 5' } }), 'couldNotBeUsed');
+  says(solve('2x + 3 = 7', 'Solve.', { solutionKey: { display: '5' } }), 'couldNotBeUsed');
+  says(solve('2x + 3 = 7', 'Solve.', { answer: 'two', acceptedAnswers: ['5'] }), 'couldNotBeUsed'); // The worse of the two speaks.
+  says(solve('2x + 3 = 7', 'Solve.', { answer: 'two' }), 'needsYourLook', undefined, /could not read/);
+  says(solve('2x + 3 = 7', 'Solve.', { answer: 2, acceptedAnswers: ['2', 'x = 2'], solutionReview: { answerSummary: 'x = 2 (check it)' } }), 'checked');
+  const lines = (rest) => ({ type: 'systemsWorkspace', mode: 'linear', prompt: 'Graph both equations of the system y = x + 2 and y = −x + 4.', system: { m1: 1, b1: 2, m2: -1, b2: 4 }, ...rest });
+  says(lines({ answer: { x: 1, y: 3 } }), 'checked', '(1, 3)');
+  says(lines({ answer: { x: 9, y: 9 } }), 'couldNotBeUsed', '(1, 3)', /got a different one/);
+  says(lines({ solutionReview: { answerSummary: 'no solution' } }), 'couldNotBeUsed');
+  says(lines({ prompt: 'Graph y = x + 2 and y = −x + 6.' }), 'couldNotBeUsed', undefined, /do not have the same answer/);
+});
+
+test('a system with no solution, with many, and with three unknowns', () => {
+  says(algebraic(['x + y = 2', 'x + y = 5']), 'checked', 'no solution');
+  says(algebraic(['y = 2x - 9', '8x - 4y = 36']), 'checked', 'infinitely many solutions');
+  says(algebraic(['x + y + z = 6', 'x - y + z = 2', 'x + y - z = 0'], { variables: ['x', 'y', 'z'], method: 'elimination' }), 'checked', 'x = 1, y = 2, z = 3');
+  says(algebraic(['3x - y - 2z = 4', '6x - 2y - 4z = 11', '9x - 3y - 6z = 12'], { variables: ['x', 'y', 'z'], method: 'elimination' }), 'needsYourLook', 'no solution', /planes/);
+  says(algebraic(['x + y = 2', 'x + y = 5'], { answer: '(1, 1)' }), 'couldNotBeUsed', 'no solution', /got a different one/);
+  says(algebraic(['x + y = 2', 'x + y = 5'], { answer: 'No solution' }), 'checked');
+});
+
+const relation = (inequalityText, rest = {}) => ({ type: 'stepAlgebra', relationWorkspace: true, solveFor: 'x', prompt: 'Solve.', equation: inequalityText, ...rest });
+test('an inequality, and an absolute value, in the step solver', () => {
+  says(relation('x - 4 < 3'), 'checked', 'x < 7');
+  says(relation('-4(x - 6) <= 22'), 'checked', 'x ≥ 1/2'); // Dividing by −4 turns the sign.
+  says(relation('-2|x - 4| + 7 > -3'), 'checked', '-1 < x < 9'); // |x − 4| < 5
+  says(relation('|x + 1| >= 5'), 'checked', 'x ≤ -6 or x ≥ 4');
+  says(relation('2|x + 1| - 3 = 7'), 'checked', 'x = -6 or x = 4');
+  says(relation('|x| = -3'), 'checked', 'no solution');
+  says(relation('3(x - 2) + 2 = x + 2(x - 2)'), 'checked', 'all real numbers');
+  says(relation('\\sqrt{x + 4} + 2 = x'), 'needsYourLook', '', /straight-line/);
+  says(relation('x - 4 < 3', { prompt: 'Solve $x - 4 \\le 3$.' }), 'couldNotBeUsed', 'x < 7', /do not have the same answer/);
+  says(relation('x - 4 < 3', { prompt: 'Solve x − 4 < 3. Then graph its solution.' }), 'checked');
+  says(relation('x - 4 < 3', { answer: 'x < 8' }), 'couldNotBeUsed', 'x < 7', /got a different one/);
+  says(relation('x - 4 < 3', { answer: '(−∞, 7)', solution: 'x < 7, written (−∞, 7)' }), 'checked');
+  says(relation('|x + 1| = 5', { answer: 'x = 4 and x = −6' }), 'checked');
+  says(relation('|x + 1| = 5', { answer: 'x = 4' }), 'couldNotBeUsed');
+  says(relation('x - 4 < 3', { answer: 'all of them' }), 'needsYourLook', undefined, /could not read/);
+  says(relation('x - 4 < 3', { algebraPrompts: [{ id: 'a' }] }), 'needsYourLook', '', /more than the solution/);
+});
+
+test('an inequality to graph: the words are solved, and the key must be that graph', () => {
+  const line = (prompt, intervals, rest = {}) => ({ type: 'intervalNumberLine', ask: ['graph', 'interval'], prompt, intervals, ...rest });
+  const from = (min, minClosed, max = null, maxClosed = false) => ({ min, max, minClosed, maxClosed });
+  says(line('Graph x ≥ −2 on the number line.', [from(-2, true)]), 'checked', 'x ≥ -2');
+  says(line('Graph $x \\ge -2$ on the number line.', [from(-2, false)]), 'couldNotBeUsed', 'x ≥ -2', /did not take the answer/);
+  says(line('Graph −3 ≤ x < 5 and write the interval.', [from(-3, true, 5, false)]), 'checked', '-3 ≤ x < 5');
+  says(line('Graph x < −1 or 2 ≤ x ≤ 5, then write it.', [from(null, false, -1, false), from(2, true, 5, true)]), 'checked', 'x < -1 or 2 ≤ x ≤ 5');
+  says(line('Graph x ≥ −2.', [from(-2, true)], { solutionReview: { answerSummary: '[−2, ∞)' } }), 'checked');
+  says(line('Graph x ≥ −2.', [from(-2, true)], { answer: '(−2, ∞)' }), 'couldNotBeUsed', undefined, /got a different one/);
+  says(line('Graph the boxes Elijah could sell.', [from(0, true, 420, true)], { inequalityText: '0 ≤ x ≤ 420' }), 'needsYourLook', '', /one inequality in the words/);
+  says(line('Graph x > 2. Dana graphs x < 2.', [from(2, false)]), 'needsYourLook', '', /one inequality in the words/);
 });
 
 test('answer boxes: the key is played back, and that alone is never called checked', () => {
@@ -131,7 +229,6 @@ test('a formula whose answer is written where the marking does not read it canno
 
 test('what it cannot read says so: another kind of question, a version for each student, and a question that breaks it', () => {
   says({ type: 'dataModelingLab', mode: 'lineFit', points: [[1, 2], [2, 4]] }, 'needsYourLook', '', /kind of question yet/);
-  says({ ...solve('3x + 6 = 21'), questionFamily: { id: 'linear.twoStepEquation', version: 1 } }, 'needsYourLook', '', /different version.*did not check them here/);
   says({ ...solve('3x + 6 = 21'), variants: [{ id: 'v1' }] }, 'needsYourLook', '', /different version.*did not check them here/);
   for (const broken of [null, undefined, 7, [], {}, { type: 'multiAnswer', answerFields: [null] }]) assert.notEqual(checkQuestionAnswer(broken).status, 'checked');
   says({ get type() { throw new Error('broken'); } }, 'needsYourLook', '', /could not check/);

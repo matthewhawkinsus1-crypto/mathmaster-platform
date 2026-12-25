@@ -112,7 +112,7 @@ const readSystemKey = (answer, unknowns) => {
 };
 
 /** The one solution of two linear equations in two unknowns, { unknowns, solution, parsed }, or { reason } when this cannot say. */
-export const linearSystemSolutionOf = (equations) => {
+const linearSystemSolutionOf = (equations) => {
   if (!Array.isArray(equations) || equations.length !== 2) return UNCHECKED('only a system of two equations is checked');
   const parsed = equations.map((equation) => sidesOf(equation));
   if (parsed.some((sides) => !sides)) return UNCHECKED('an equation could not be read as two sides with an equals sign');

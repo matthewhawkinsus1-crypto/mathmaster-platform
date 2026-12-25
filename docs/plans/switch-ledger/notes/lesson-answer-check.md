@@ -8,10 +8,14 @@
 - "Needs your look": it cannot say. A key that is only played back to the marking is always this one.
 - "Could not be used": the marking refuses the key, or takes nonsense, or there is no key.
 
-**What it can solve so far.** One linear equation in the step solver, and two linear equations on the algebra and graph screens. It plays back answer boxes, tables, pairs, typed systems and formulas. It says every other kind is not read yet.
+**What it can solve so far** (`functions/shared/lessonSecondWay.mjs`, which shares no solving code with the tools or their marking). Straight-line equations and inequalities in the step solver, with absolute values if there are any. Systems of two or three linear equations, and lines on the graph screen. An inequality to graph on a number line, read from the words of the question. It plays back answer boxes, tables, pairs, typed systems and formulas. It says every other kind is not read yet.
 
-**Box b.** Nothing loads `lessonAnswerCheck.mjs` yet, so no teacher or student sees a change. The result screen, behind `AI_DRAFT_CHECKS`, is a later patch.
+**"Checked" needs plain words too.** The sentence may ask for more than the mathematics does ("what is x + 10?"). So a question is checked only when its sentence is a plain "solve" or "graph", made of words on a short list, and its mathematics is the question's own. Any other sentence needs a look. A story always does. Every answer written on the question is compared as well, wherever it is written.
+
+**A question that differs for each student.** Six versions are built and each is checked. The worst one speaks for all. "Checked" then says that six were tried and the others were not.
+
+**Box b.** Nothing loads `lessonAnswerCheck.mjs` or `lessonSecondWay.mjs` yet, so no teacher or student sees a change. The result screen, behind `AI_DRAFT_CHECKS`, is a later patch.
 
 **Box b, the engine under it.** `lessonKeyChecks.mjs` is reached only from the AI lesson import, which refuses while `aiLessonImport` is off, as it is for every district. Two changes: its solving is split out so that this check can use it, and it is stricter. It called an equation linear after trying 0, 1 and 2, and some curves pass through a line there. It now tries points far to both sides of zero as well.
 
-**The proof.** `tests/platform/lessonAnswerCheck.test.mjs`, and `lessonKeyChecks.test.mjs` unchanged. One guard has no test: "the marking takes a wrong answer", because no question found so far reaches it.
+**The proof.** `tests/platform/lessonAnswerCheck.test.mjs` and `lessonSecondWay.test.mjs`, and `lessonKeyChecks.test.mjs` unchanged. One guard has no test: "the marking takes a wrong answer", because no question found so far reaches it.
