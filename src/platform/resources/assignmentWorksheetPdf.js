@@ -111,12 +111,12 @@ const cardsNode = (cards) => {
   return grid;
 };
 
-const tableNode = (rows, { first = 'auto', head = false } = {}) => {
+const tableNode = (rows, { first = 'auto', head = false, height = 'auto' } = {}) => {
   const table = el('table', { borderCollapse: 'collapse', marginTop: '8px', fontSize: '13px' });
   rows.forEach((row, rowIndex) => {
     const line = el('tr');
     row.forEach((cell, index) => {
-      const node = el('td', { ...LINED, padding: '5px 10px', textAlign: index && !cell.wide ? 'center' : 'left', width: index ? 'auto' : first });
+      const node = el('td', { ...LINED, padding: '5px 10px', textAlign: index && !cell.wide ? 'center' : 'left', width: index ? 'auto' : first, height: rowIndex ? height : 'auto' });
       if (cell.mark) node.appendChild(el('div', { width: '15px', height: '15px', border: '1.5px solid #5f6368', borderRadius: '50%', margin: '2px auto', boxSizing: 'border-box' }));
       else appendPrinted(node, cell, { size: 13, weight: head && !rowIndex ? 700 : 400 });
       line.appendChild(node);
@@ -159,12 +159,24 @@ const sentenceNode = (segments) => {
   return row;
 };
 
-const FILLED_IN = [['cards', cardsNode], ['grid', gridNode], ['tiles', tilesNode], ['sentence', sentenceNode]];
+// `sideways`: its headings run down the first column. `wide`: its blank cells are written in, so it takes the card's width.
+const writtenTableNode = (rows, { sideways = false, wide = false } = {}) => {
+  const table = tableNode(rows, { head: !sideways, height: rows.some((row) => row.some((cell) => cell.text === '')) ? '30px' : 'auto' });
+  if (wide) table.style.width = '100%';
+  return table;
+};
+const mappingNode = (pairs, { names: [domainLabel, rangeLabel] }) => renderWorksheetVisual({ kind: 'mapping', pairs, saysPairs: false, domainLabel, rangeLabel });
+const matricesNode = (items) => renderWorksheetVisual({ kind: 'matrices', items });
+
+const FILLED_IN = [
+  ['cards', cardsNode], ['grid', gridNode], ['tiles', tilesNode], ['sentence', sentenceNode],
+  ['table', writtenTableNode], ['mapping', mappingNode], ['matrices', matricesNode],
+];
 
 // One part: its letter (none where its author marked the parts), what it asks, and its choices or a line to write on.
 const partNode = (part) => {
   const [kind, draw] = FILLED_IN.find(([name]) => part[name]) || [];
-  if (kind) return draw(part[kind]);
+  if (kind && !part.label) return draw(part[kind], part);
   const node = el('div', { marginTop: '11px', display: 'flex', gap: '8px', alignItems: 'baseline', ...(part.indent ? { paddingLeft: '22px' } : {}) });
   if (part.mark) node.appendChild(el('div', { flex: '0 0 20px', fontSize: '14px', fontWeight: '800', lineHeight: '1.45', color: '#174ea6' }, part.mark));
   const body = el('div', { flex: '1 1 auto', minWidth: '0' });
@@ -178,6 +190,8 @@ const partNode = (part) => {
   if (!part.choices?.length && !part.told) ask.appendChild(el('div', { flex: '1 1 200px', height: '26px', borderBottom: '1.5px solid #5f6368' }));
   body.appendChild(ask);
   if (part.choices?.length) body.appendChild(choiceList(part.choices, part.several));
+  // A step's own table stays with its words.
+  if (kind) body.appendChild(draw(part[kind], part));
   node.appendChild(body);
   return node;
 };
@@ -351,7 +365,7 @@ const questionNode = (question, outputMode = PRINT_OUTPUT_MODES.STUDENT) => {
     // A plane to draw on, with the room for the work beside it: two such questions share a page.
     const beside = el('div', { display: 'flex', gap: '14px', alignItems: 'stretch' });
     // The plane's own empty margin is closed up a little, or the second card misses the page by a line.
-    Object.assign(node.style, { flex: '0 0 430px', margin: '4px 0 -18px' });
+    Object.assign(node.style, { flex: '0 0 430px', margin: visual.bounds?.xAxisLabel || visual.bounds?.xAxisUnit ? '4px 0 6px' : '4px 0 -18px' });
     const work = linedWorkspace(0);
     Object.assign(work.style, { flex: '1 1 auto', height: 'auto', margin: '30px 0 4px' });
     beside.append(node, work);

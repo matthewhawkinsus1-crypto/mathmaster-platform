@@ -65,3 +65,9 @@ A graph that goes on past its window has an arrowhead there, as on screen. The s
 - `assignmentWorksheetPdf.js`: a question that goes on to another page says there how it begins, so nothing stands without its question.
 - `assignmentWorksheetVisuals.js`: three, five or six small graphs stand three to a row.
 - Held by `tests/platform/worksheetPagesAsRead.test.mjs` (new), which lays out all 171 sheets of the built-in lessons and reads their pages.
+
+**Patch 8, questions answered step by step** (on top of patch 7). Every hunk is box (d) and **waits for the owner's yes**.
+- `assignmentWorksheetModels.js` (new): every step of a question about a graph's features, a model of a situation, a table and its rate of change, a line in every form, a relation, a set of data, the parts of an expression, a point in context, and the named elements or the given equation of a matrix question. Each is read by the screen's own code, in its words and its order.
+- `assignmentWorksheetWorkspaces.js` and `assignmentWorksheetPdfModel.js`: a relationship model and the board of a line in every form print a plane only where a step asks for a graph. Every relationship model printed one, and it was numbered −10 to 10 where its author wrote no window.
+- `assignmentWorksheetPdf.js` and `assignmentWorksheetVisuals.js`: draw the tables, the mapping (its values no longer over one another, least to greatest as on screen) and the matrices.
+- Held by `tests/platform/worksheetPrintsSteps.test.mjs`.

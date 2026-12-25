@@ -55,7 +55,7 @@ test('every question the student graphs has a plane or a line to draw on', () =>
 
 test('a plane or line the screen fits to the answer is left for the student to number', () => {
   const unnumbered = everyQuestion.map(({ question, where }) => ({ question, where, visual: printedWorkspaces(question).at(-1) })).filter(({ visual }) => visual?.unnumbered);
-  assert.ok(unnumbered.length >= 2 * 58, `${unnumbered.length} without numbers`);
+  assert.ok(unnumbered.length >= 2 * 55, `${unnumbered.length} without numbers`);
   const kinds = new Map();
   unnumbered.forEach(({ question, visual, where }) => {
     kinds.set(JSON.stringify(visual), visual);

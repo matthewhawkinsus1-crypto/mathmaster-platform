@@ -412,7 +412,8 @@ export const printableVisualsFromResolvedQuestion = (question = {}, { includeAns
     visuals.push(includeAnswers && graphHasDrawing(solved)
       ? { kind: 'graph', graph: solved, label: 'Solved graph' }
       : { kind: 'blankGraph', bounds: graphBounds(question), label: 'Graphing workspace' });
-  } else if (['relationshipmodel','modelinglab'].includes(type)) {
+  // A relationship model's plane is its graph step's (assignmentWorksheetWorkspaces.js): not every one has the step.
+  } else if (type === 'modelinglab') {
     visuals.push({ kind: 'blankGraph', bounds: graphBounds(question), label: 'Model graph workspace' });
   } else if (type === 'relationmapping') {
     const mapping = mappingVisual(question, includeAnswers);
@@ -482,7 +483,7 @@ export const printableQuestionFromResolved = (question = {}, {
   ...(includeSolutions ? { solutionLines: solutionLinesFromResolvedQuestion(question) } : {}),
 });
 
-/** The sheet's model. `partsOf` states a question's parts (assignmentWorksheetParts.js, assignmentWorksheetCards.js), `workspacesOf` where the student draws (assignmentWorksheetWorkspaces.js). */
+/** The sheet's model. `partsOf` states a question's parts (assignmentWorksheetParts.js, assignmentWorksheetCards.js, assignmentWorksheetModels.js), `workspacesOf` where the student draws (assignmentWorksheetWorkspaces.js). */
 export const assignmentWorksheetModel = ({
   assignment = {},
   student = {},
@@ -539,10 +540,10 @@ export const assignmentWorksheetModel = ({
 
 /** The same, for the exports (pdfLoaders.js): the code of the parts and workspaces loads with the sheet, not with the page. */
 export const buildAssignmentWorksheetModel = async (options = {}) => {
-  const [{ printedParts }, { printedCards }, { printedWorkspaces }] = await Promise.all([
-    import('./assignmentWorksheetParts.js'), import('./assignmentWorksheetCards.js'), import('./assignmentWorksheetWorkspaces.js'),
+  const [{ printedParts }, { printedCards }, { printedModels }, { printedWorkspaces }] = await Promise.all([
+    import('./assignmentWorksheetParts.js'), import('./assignmentWorksheetCards.js'), import('./assignmentWorksheetModels.js'), import('./assignmentWorksheetWorkspaces.js'),
   ]);
-  return assignmentWorksheetModel({ ...options, partsOf: (...asked) => ({ ...printedParts(...asked), ...printedCards(...asked) }), workspacesOf: printedWorkspaces });
+  return assignmentWorksheetModel({ ...options, partsOf: (...asked) => ({ ...printedParts(...asked), ...printedCards(...asked), ...printedModels(...asked) }), workspacesOf: printedWorkspaces });
 };
 
 const filePart = (value, fallback) => {

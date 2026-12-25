@@ -14,6 +14,7 @@ import { inequalitySolutionRepresentationStages } from '../../../functions/share
 import { resolveSystemsWorkspaceMode } from '../../../functions/shared/toolMath/systemsWorkspace/systemsWorkspaceMode.mjs';
 import { evaluateParentFunction, evaluateTransformedFunction, resolveTransformationsQuestion, studentTransformationSpec } from '../../../functions/shared/toolMath/transformations/transformationsMath.mjs';
 import { graphWorkspaceModelFor } from '../../../functions/shared/toolMath/graphWorkspace/graphWorkspaceModel.mjs';
+import { readComposedQuestion } from '../../../functions/shared/toolMath/workflow/questionWorkflow.mjs';
 import { systemAxisNames } from '../../tools/systemsWorkspace/systemAxisNames.js';
 
 const NUMBER_THE_AXES = 'Number the axes yourself.';
@@ -96,7 +97,8 @@ const PLACES = {
   transformationsLab: transformationGraph,
   sequenceExplorer: (question) => ((question.studentActions || []).includes('plotSequence') ? [blankPlane(null, { x: 'n', y: '' })] : []),
   inverseCompositionLab: (question) => (question.mode === 'inverse' ? [blankPlane(question.graph)] : []),
-  representationBridge: (question) => (question.mode === 'linearMultipleRepresentations' ? [blankPlane(question.graphBounds)] : []),
+  representationBridge: (question) => (question.mode === 'linearMultipleRepresentations' && (!question.requiredCards || question.requiredCards.some((card) => /^graph/.test(card))) ? [blankPlane(question.graphBounds)] : []),
+  relationshipModel: (question) => (readComposedQuestion(question).workflow.some(({ kind }) => kind === 'functionGraph') ? [blankPlane(question.graph)] : []),
 };
 
 /** The planes, lines and graphs a question's screen gives, as the sheet's visuals; `[]` for a kind the sheet already draws. */

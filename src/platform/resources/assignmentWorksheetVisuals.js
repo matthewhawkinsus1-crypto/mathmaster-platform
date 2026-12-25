@@ -501,11 +501,13 @@ const mappingVisual = (visual = {}) => {
   const publicPairs = Array.isArray(visual.pairs) ? visual.pairs : [];
   const solvedPairs = Array.isArray(visual.expectedPairs) ? visual.expectedPairs : [];
   const pairSource = publicPairs.length ? publicPairs : solvedPairs;
-  const domain = uniqueValues(pairSource, 0);
-  const range = uniqueValues(pairSource, 1);
+  // Least to greatest, as the screen lists them.
+  const inOrder = (values) => (values.every((value) => Number.isFinite(Number(value))) ? [...values].sort((a, b) => a - b) : values);
+  const domain = inOrder(uniqueValues(pairSource, 0));
+  const range = inOrder(uniqueValues(pairSource, 1));
   const wrap = make('div', { marginTop: '11px' });
 
-  if (publicPairs.length) {
+  if (publicPairs.length && visual.saysPairs !== false) {
     const given = make('div', {
       marginBottom: '7px', fontSize: '11px', color: '#5f6368', lineHeight: '1.35',
     }, `Given relation: ${publicPairs.map(([x, y]) => `(${x}, ${y})`).join(', ')}`);
@@ -513,7 +515,8 @@ const mappingVisual = (visual = {}) => {
   }
 
   const width = 430;
-  const height = Math.max(150, Math.max(domain.length, range.length, 3) * 34 + 50);
+  // Room for each value's own circle.
+  const height = Math.max(domain.length, range.length, 3) * 34 + 90;
   const svg = svgNode(width, height, 'Mapping diagram workspace');
   const leftX = 115;
   const rightX = 315;
@@ -528,11 +531,11 @@ const mappingVisual = (visual = {}) => {
 
   domain.forEach((value, index) => {
     addSvg(svg, 'circle', { cx: leftX, cy: yFor(index, domain.length), r: 14, fill: '#fff', stroke: '#1a73e8', 'stroke-width': 1.5 });
-    addSvg(svg, 'text', { x: leftX, y: yFor(index, domain.length) + 4, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#174ea6' }, value);
+    addSvg(svg, 'text', { x: leftX, y: yFor(index, domain.length) + 4, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#174ea6' }, String(value).replace(/^-/, '−'));
   });
   range.forEach((value, index) => {
     addSvg(svg, 'circle', { cx: rightX, cy: yFor(index, range.length), r: 14, fill: '#fff', stroke: '#7b45a6', 'stroke-width': 1.5 });
-    addSvg(svg, 'text', { x: rightX, y: yFor(index, range.length) + 4, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#6f2da8' }, value);
+    addSvg(svg, 'text', { x: rightX, y: yFor(index, range.length) + 4, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#6f2da8' }, String(value).replace(/^-/, '−'));
   });
 
   solvedPairs.forEach(([x, y]) => {

@@ -19,6 +19,7 @@ import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
 import { teacherWorksheetEntries } from '../../src/platform/resources/teacherAssignmentWorksheetExport.js';
 import { assignmentWorksheetModel, printableQuestionFromResolved } from '../../src/platform/resources/assignmentWorksheetPdfModel.js';
 import { printedParts } from '../../src/platform/resources/assignmentWorksheetParts.js';
+import { printedModels } from '../../src/platform/resources/assignmentWorksheetModels.js';
 import { printedCards } from '../../src/platform/resources/assignmentWorksheetCards.js';
 import { withShuffledSortCards } from '../../src/platform/workflow/sortCardOrder.js';
 import { printedWorkspaces } from '../../src/platform/resources/assignmentWorksheetWorkspaces.js';
@@ -80,7 +81,7 @@ test('a student sheet is the same with the whole key taken out of the question',
     if (!removed.length && !KEY_IS_WORKED_OUT.has(question.type)) noKey.push(where);
     try {
       // A transformation question's screen draws its function or target, so the sheet does (worksheetGivesRoomToDraw.test.mjs holds which).
-      const whole = { partsOf: (asked) => ({ ...printedParts(asked), ...printedCards(asked) }), ...(question.type === 'transformationsLab' ? {} : { workspacesOf: printedWorkspaces }) };
+      const whole = { partsOf: (asked) => ({ ...printedParts(asked), ...printedCards(asked), ...printedModels(asked) }), ...(question.type === 'transformationsLab' ? {} : { workspacesOf: printedWorkspaces }) };
       assert.deepEqual(printableQuestionFromResolved(question, whole), printableQuestionFromResolved(blind, whole));
     } catch {
       leaks.push(where);

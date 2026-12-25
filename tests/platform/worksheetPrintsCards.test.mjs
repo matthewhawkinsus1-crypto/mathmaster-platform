@@ -150,8 +150,8 @@ test('the exports carry them, and the drawing code draws each kind', async () =>
   const model = await buildAssignmentWorksheetModel({ entries: [{ question }] });
   assert.equal(model.sections[0].questions[0].parts[0].cards.length, question.items.length);
   const drawing = sourceOf('platform/resources/assignmentWorksheetPdf.js');
-  assert.match(drawing, /const FILLED_IN = \[\['cards', cardsNode\], \['grid', gridNode\], \['tiles', tilesNode\], \['sentence', sentenceNode\]\];/);
-  assert.match(drawing, /if \(kind\) return draw\(part\[kind\]\);/);
+  assert.match(drawing, /const FILLED_IN = \[\s*\['cards', cardsNode\], \['grid', gridNode\], \['tiles', tilesNode\], \['sentence', sentenceNode\],/);
+  assert.match(drawing, /if \(kind && !part\.label\) return draw\(part\[kind\], part\);/);
 });
 
 test('a fraction with raised numbers in plain words is set as powers', () => {

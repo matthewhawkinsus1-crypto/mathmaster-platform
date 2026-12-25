@@ -84,3 +84,23 @@ test('what a student sorts, matches, chooses from and fills in is drawn, every p
   }
   Object.entries(kinds).forEach(([kind, count]) => assert.ok(count > 0, `${kind}: ${JSON.stringify(kinds)}`));
 });
+
+test('every step of a question answered step by step is drawn, with its choices and the tables to fill in', async () => {
+  const steps = everyQuestion.filter(({ question }) => !['multiAnswer', 'openSortBoard', 'figureMatch', 'graphChoicePreview', 'responseFormats'].includes(question.type));
+  const model = await modelOf(steps, PRINT_OUTPUT_MODES.STUDENT);
+  const asked = model.sections[0].questions.filter(({ parts }) => parts?.length);
+  assert.ok(asked.length >= 63, `${asked.length} questions`);
+  let tables = 0;
+  for (const question of asked) {
+    const { texts, nodes } = await printer.print({ ...model, sections: [{ label: 'Practice', questions: [question] }] });
+    const page = plain(texts.join(''));
+    const { where } = steps[question.sourceIndex];
+    const cells = question.parts.flatMap(({ table = [] }) => table.flat());
+    [question.scenario && { text: question.scenario }, ...question.parts.flatMap(({ label, choices = [] }) => [label, ...choices]), ...cells].forEach((each) => {
+      if (each?.text && asWritten(each)) assert.ok(page.includes(plain(each.text)), `${where}: ${each.text}`);
+    });
+    assert.ok(nodes.filter(({ localName }) => localName === 'td').length >= cells.length, `${where}: ${cells.length} cells`);
+    tables += question.parts.filter(({ table }) => table).length;
+  }
+  assert.ok(tables > 10, `${tables} tables`);
+});
