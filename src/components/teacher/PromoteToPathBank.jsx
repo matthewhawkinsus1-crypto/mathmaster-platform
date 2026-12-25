@@ -4,6 +4,7 @@ import { functions } from '../../firebase';
 import { evaluatePromotion } from '../../../functions/shared/pathPromotion.mjs';
 import { validateToolQuestion } from '../../tools/toolSchemas';
 import { getToolDefinition } from '../../tools/toolRegistry';
+import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 
 // Adding a teacher's question to the secure Path bank.
 //
@@ -62,7 +63,7 @@ export default function PromoteToPathBank({ assignment, onClose }) {
       });
       setResults((current) => ({ ...current, [entry.index]: result.data }));
     } catch (caught) {
-      setError(caught.message || 'Could not add that question to the Path bank.');
+      setError(teacherErrorSentence(caught, 'Could not add that question to the Path bank.'));
     } finally {
       setBusy(null);
     }

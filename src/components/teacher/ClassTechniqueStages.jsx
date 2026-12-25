@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '../../firebase.js';
+import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 
 /*
  * CALCULATOR TECHNIQUES: HOW THE CLASS DID ON EACH STAGE, in an assignment's
@@ -34,7 +35,7 @@ export default function ClassTechniqueStages({ assignment = null, classId = '', 
     setState({ status: 'loading', report: null, error: '' });
     load({ assignmentId: assignment?.id, classId })
       .then((report) => setState({ status: 'ready', report, error: '' }))
-      .catch((error) => setState({ status: 'error', report: null, error: String(error?.message || 'The counts could not be loaded.') }));
+      .catch((error) => setState({ status: 'error', report: null, error: String(teacherErrorSentence(error, 'The counts could not be loaded.')) }));
   }, [assignment?.id, classId, load]);
   if (!assignment?.id || !classId) return null;
   const { status, report, error } = state;

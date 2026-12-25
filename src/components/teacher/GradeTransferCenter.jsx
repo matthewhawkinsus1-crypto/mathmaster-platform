@@ -47,6 +47,7 @@ import { resolveAssignmentGradingPeriod } from '../../platform/student/gradingPe
 import { buildTeamsSyncTargets } from '../../platform/gradeTransfer/teamsSync.js';
 import { studentIdsBySis, teamsMakeupOptions } from '../../platform/gradeTransfer/teamsGradebookCopyView.js';
 import TeamsSyncPanel from './TeamsSyncPanel.jsx';
+import { StudentRecordsNote } from './StudentRecordsGate.jsx';
 import { districtScreenOn } from '../../platform/district/districtProfile.js';
 import { teamsPanelMount } from '../../platform/gradeTransfer/teamsSyncPanelModel.js';
 import useActionBarFocusReveal from '../common/useActionBarFocusReveal.js';
@@ -54,6 +55,7 @@ import useGradeTransferUnits from './useGradeTransferUnits.js';
 import { lessonsSynced, lessonsToRelabel, syncedWords } from '../../platform/teacher/nextView/filesModel.js';
 import { getTeamsSyncStateForVisit } from '../../platform/gradeTransfer/teamsVisitReads.js';
 import { sameTransferValue } from '../../platform/gradeTransfer/gradeTransferUnitsJob.js';
+import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 import './teacherWorkspace.css';
 import './gradeExport.css';
 
@@ -211,6 +213,8 @@ export default function GradeTransferCenter({
   classes,
   assignments,
   students,
+  // The workspace's teacherStudentDataMode: until every student's grades are read there is no list, and nothing is sent.
+  recordsMode = 'full',
   teacherUid,
   teacherEmail,
   isRootAdmin = false,
@@ -321,7 +325,7 @@ export default function GradeTransferCenter({
       .catch((error) => {
         if (cancelled) return;
         setHistoryFailed(true);
-        setMessage({ tone: 'danger', text: `Export history could not load: ${error.message}. Nothing is exported until it does, so a file is never made without knowing what was sent before.` });
+        setMessage({ tone: 'danger', text: `Export history could not load: ${String(teacherErrorSentence(error, 'try again')).replace(/\.+$/, '')}. Nothing is exported until it does, so a file is never made without knowing what was sent before.` });
       });
     return () => { cancelled = true; };
   }, [authorizedClassIds]);
@@ -332,9 +336,10 @@ export default function GradeTransferCenter({
   // export history is in, so each line is drawn once, with its history.
   // `currentList()` finishes it for the records as they are now: everything
   // that makes a file asks for that list, never the one on screen.
+  const recordsRead = recordsMode === 'full';
   const historyReady = stateLoaded || historyFailed;
   const projectionInput = useMemo(
-    () => (historyReady ? {
+    () => (recordsRead && historyReady ? {
       classes,
       assignments,
       students: projectedStudents,
@@ -346,6 +351,7 @@ export default function GradeTransferCenter({
     } : null),
     [
       historyReady,
+      recordsRead,
       classes,
       assignments,
       projectedStudents,
@@ -425,7 +431,7 @@ export default function GradeTransferCenter({
   const teamsSyncContext = useRef(null);
   useEffect(() => {
     teamsSyncContext.current = {
-      ready: stateLoaded,
+      ready: stateLoaded && recordsRead,
       authorizedClasses,
       buildTargets: buildSyncTargets,
     };
@@ -644,7 +650,7 @@ export default function GradeTransferCenter({
         text: `Downloaded ${plan.fileCount} grade file${plan.fileCount === 1 ? '' : 's'} (${plan.gradeCount} grade${plan.gradeCount === 1 ? '' : 's'}). Each lesson is one folder with its Warm-Up, Classwork, Practice and DOL files. Mark it uploaded after it is in ${EXPORT_WORDS.gradebook} — you can export it again at any time either way.`,
       });
     } catch (error) {
-      setMessage({ tone: 'danger', text: error.message });
+      setMessage({ tone: 'danger', text: teacherErrorSentence(error, 'The grade files could not be made. Try again.') });
     } finally {
       setBusy(false);
     }
@@ -679,7 +685,7 @@ export default function GradeTransferCenter({
       await refreshTransferState();
       setMessage({ tone: 'success', text: `Marked ${ids.length} file${ids.length === 1 ? '' : 's'} for ${unit.assignmentTitle} · ${unit.classLabel} as uploaded. Future “changes only” files start from this upload.` });
     } catch (error) {
-      setMessage({ tone: 'danger', text: error.message });
+      setMessage({ tone: 'danger', text: teacherErrorSentence(error, 'The upload was not marked. Try again.') });
     } finally {
       setBusy(false);
     }
@@ -707,7 +713,7 @@ export default function GradeTransferCenter({
         }),
       });
     } catch (error) {
-      setMessage({ tone: 'danger', text: error.message });
+      setMessage({ tone: 'danger', text: teacherErrorSentence(error, 'The district ID was not saved. Try again.') });
     } finally {
       setBusy(false);
     }
@@ -733,7 +739,7 @@ export default function GradeTransferCenter({
         }),
       });
     } catch (error) {
-      setDistrictEditor((current) => (current?.studentId === studentId ? { ...current, error: error.message } : current));
+      setDistrictEditor((current) => (current?.studentId === studentId ? { ...current, error: teacherErrorSentence(error, 'The district ID was not saved. Try again.') } : current));
     } finally {
       setBusy(false);
     }
@@ -893,14 +899,14 @@ export default function GradeTransferCenter({
 
   const showsFiles = !view || view === 'files';
   // The list is built in the background on every tab (the sync's tools are quick because of it); only a tab that lists it says so.
-  const listLoading = showsFiles && !listBuilt;
+  const listLoading = showsFiles && recordsRead && !listBuilt;
   // The TEAMS tab the sync cards were last shown on: where they are kept while Files (CSV) is open.
   if (view && view !== 'files') lastTeamsFocus.current = view;
   // Its link is for "this class": with no class there is none.
   if (!authorizedClasses.length) onOpenFailureNotices = null;
   const syncPanel = teamsPanelMount({ view, lastFocus: lastTeamsFocus.current });
   const syncPanelElement = (
-    <TeamsSyncPanel classes={syncClasses} buildTargets={buildSyncTargets} targetsFor={shownTargetsFor} labelFor={personLabel} studentIdFor={studentIdForSis} makeupOptionsFor={makeupOptionsFor} ready={stateLoaded} focus={syncPanel.focus} onOpenFocus={onOpenView} />
+    <TeamsSyncPanel classes={syncClasses} buildTargets={buildSyncTargets} targetsFor={shownTargetsFor} labelFor={personLabel} studentIdFor={studentIdForSis} makeupOptionsFor={makeupOptionsFor} ready={stateLoaded && recordsRead} focus={syncPanel.focus} onOpenFocus={onOpenView} />
   );
   return <section ref={screenRef} aria-labelledby="grade-transfer-heading" className="tw-stack" style={{ textAlign: 'left' }}>
     {view && <div className="tn-home__head">
@@ -949,15 +955,17 @@ export default function GradeTransferCenter({
           </span>
         )}
       </div>
-      <div className="tw-row" role="group" aria-label="Show">
+      {recordsRead && <div className="tw-row" role="group" aria-label="Show">
         <button type="button" className="tw-chip" aria-pressed={statusFilter === 'all'} onClick={() => setStatusFilter('all')}>All <span className="tw-chip__count">{scopedIgnoringStatus.length}</span></button>
         {statusGroups.map((group) => (
           <button key={group.id} type="button" className="tw-chip" aria-pressed={statusFilter === group.id} onClick={() => setStatusFilter(group.id)}>
             {group.label} <span className="tw-chip__count">{statusCounts[group.id] || 0}</span>
           </button>
         ))}
-      </div>
+      </div>}
     </div>}
+
+    {!recordsRead && <StudentRecordsNote mode={recordsMode} />}
 
     {showsFiles && sisProblemList}
 
@@ -978,7 +986,7 @@ export default function GradeTransferCenter({
         text already in it is not announced by every one (a11y sweep 2026-11-28). Hidden while it has nothing to say. */}
     <div role="status" className={message || !stateLoaded || listLoading ? 'tw-notice' : 'tw-sr-only'} data-tone={message?.tone}>{message ? message.text : !stateLoaded ? 'Loading export history…' : listLoading && !listBuilt ? 'Loading your classes\u2019 grades…' : ''}</div>
 
-    {showsFiles && classGroups.length === 0 && stateLoaded && listBuilt && (
+    {showsFiles && classGroups.length === 0 && stateLoaded && recordsRead && listBuilt && (
       <div className="tw-card tw-card--muted">
         <strong>Nothing matches this scope.</strong>
         <div className="tw-small tw-muted">Try “All marking periods”, another class, or clear the search.</div>

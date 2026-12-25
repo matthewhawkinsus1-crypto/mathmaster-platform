@@ -118,7 +118,7 @@ test('Grade Export shows the panel and builds targets exactly as an export of th
   const rendered = region(source, '<TeamsSyncPanel', '/>', 'the panel element');
   assert.match(rendered, /classes=\{syncClasses\}/);
   assert.match(rendered, /buildTargets=\{buildSyncTargets\}/);
-  assert.match(rendered, /ready=\{stateLoaded\}/, 'nothing is sent before the export history loads');
+  assert.match(rendered, /ready=\{stateLoaded && recordsRead\}/, 'nothing is sent before the export history loads, and the students\' grades are read');
   const build = region(source, 'const buildSyncTargets = useCallback((classId) => buildTeamsSyncTargets({', '});', 'buildSyncTargets');
   for (const input of ['students: projectedStudents', 'snapshots', 'practicePasses', 'resolveStudentFinalDeadline', 'teacherEmail', 'isRootAdmin']) {
     assert.ok(build.includes(input), `targets use the export's ${input}`);

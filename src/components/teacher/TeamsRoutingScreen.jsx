@@ -11,6 +11,7 @@ import {
   getTeamsSyncMirror, getTeamsSyncState, setTeamsSyncCategory, setTeamsSyncMakeupRule, setTeamsSyncMatches, setTeamsSyncRoute,
 } from '../../platform/gradeTransfer/teamsSyncStore.js';
 import RoutesList from './next/RoutesList.jsx';
+import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 import './teamsAudit.css';
 
 /*
@@ -203,7 +204,7 @@ export default function TeamsRoutingScreen({ classId, className = 'this class', 
       if (state) setOwnState(state);
       setError('');
     } catch (failure) {
-      setError(`The routing screen could not load: ${failure.message}`);
+      setError(`The routing screen could not load: ${teacherErrorSentence(failure)}`);
     }
   }, [api, classId, hasState]);
   useEffect(() => { load(); }, [load]);
@@ -249,7 +250,7 @@ export default function TeamsRoutingScreen({ classId, className = 'this class', 
           setNotice({ tone: 'success', text: routeSavedText(name, post) });
           onSaved();
         } catch (failure) {
-          setNotice({ tone: 'danger', text: `Not saved: ${failure.message} ${name} goes to TEAMS as it did before.` });
+          setNotice({ tone: 'danger', text: `Not saved: ${teacherErrorSentence(failure)} ${name} goes to TEAMS as it did before.` });
         } finally { settle(setPendingRoutes, targetKey, post); }
       });
     },
@@ -265,7 +266,7 @@ export default function TeamsRoutingScreen({ classId, className = 'this class', 
           setNotice({ tone: 'success', text: categorySavedText(line.name, category) });
           onSaved();
         } catch (failure) {
-          setNotice({ tone: 'danger', text: `Not saved: ${failure.message} ${line.name}'s TEAMS category is as it was.` });
+          setNotice({ tone: 'danger', text: `Not saved: ${teacherErrorSentence(failure)} ${line.name}'s TEAMS category is as it was.` });
         } finally { settle(setPendingCategories, targetKey, category); }
       });
     },
@@ -281,7 +282,7 @@ export default function TeamsRoutingScreen({ classId, className = 'this class', 
           setNotice({ tone: 'success', text: columnId ? `Saved. ${name} goes to your own TEAMS assignment from the next sync.` : `Saved. The next sync makes a new TEAMS assignment for ${name}.` });
           onSaved();
         } catch (failure) {
-          setNotice({ tone: 'danger', text: `Not saved: ${failure.message} ${name}'s TEAMS assignment is as it was.` });
+          setNotice({ tone: 'danger', text: `Not saved: ${teacherErrorSentence(failure)} ${name}'s TEAMS assignment is as it was.` });
         } finally { settle(setPendingMatches, rowKey, columnId); }
       });
     },
@@ -299,7 +300,7 @@ export default function TeamsRoutingScreen({ classId, className = 'this class', 
           const title = chosen ? assignments.find((entry) => entry.id === chosen.assignmentId)?.title || '' : '';
           setNotice({ tone: 'success', text: makeupSavedText({ name: row.name, title, choice: chosen }) });
         } catch (failure) {
-          setNotice({ tone: 'danger', text: `Not saved: ${failure.message} The make-up for ${row.name} is as it was.` });
+          setNotice({ tone: 'danger', text: `Not saved: ${teacherErrorSentence(failure)} The make-up for ${row.name} is as it was.` });
         } finally { settle(setPendingMakeups, row.key, chosen); }
       });
     },

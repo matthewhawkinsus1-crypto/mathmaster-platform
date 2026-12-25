@@ -318,6 +318,176 @@ const JOURNEYS = [
     await page.getByRole('button', { name: 'Today', exact: true }).waitFor({ timeout: WAIT });
     await page.locator('.tn-att__row[data-mark="absent"]').waitFor({ timeout: WAIT });
   }],
+  // A read that is refused (readFaults.js), then answered on Try again.
+  ['gradesUnread', 'The grades could not be read: no screen counts a student as having done nothing, and Try again brings them', async (page, done) => {
+    await place(page, 'students');
+    await chooseClass(page, 'c-alg2-p3');
+    await place(page, 'home');
+    await page.locator('.tn-home').waitFor({ timeout: WAIT });
+    await page.evaluate(() => window.__mmHarnessStore.faults.set({ refuseReads: ['grades'] }));
+    await place(page, 'grading');
+    const said = page.getByRole('alert').filter({ hasText: 'grades could not be read, so they are not shown here' });
+    for (const name of ['Gradebook', 'Class grid', 'Mastery', 'Readiness']) {
+      await tab(page, name);
+      await said.first().waitFor({ timeout: WAIT });
+      const words = await page.locator('main').innerText();
+      const wrong = /0\/\d+ answered|Insufficient|0 students|Getting this class|n=0/i.exec(words);
+      if (wrong) throw new Error(`${name} says "${wrong[0]}" of grades nobody read`);
+      if (name === 'Gradebook') await done('unread-gradebook');
+    }
+    await place(page, 'plan');
+    await tab(page, 'Weekly Path');
+    await said.first().waitFor({ timeout: WAIT });
+    if (await page.getByRole('region', { name: 'Weekly path goals by student' }).count()) throw new Error('Weekly Path grades the students');
+    await place(page, 'teams');
+    await tab(page, 'Files (CSV)');
+    await said.first().waitFor({ timeout: WAIT });
+    if (await page.getByText('Needs review', { exact: true }).count()) throw new Error('Files lists lessons from grades nobody read');
+    await place(page, 'grading');
+    await tab(page, 'Class grid');
+    await page.evaluate(() => window.__mmHarnessStore.faults.set({}));
+    await said.getByRole('button', { name: 'Try again' }).click();
+    await page.locator('.tn-grid__cell[data-tone="ok"], .tn-grid__cell[data-tone="low"]').first().waitFor({ timeout: WAIT });
+    await done('unread-grid-again');
+  }],
+  ['settingsUnread', 'School settings that could not be read are not shown as empty, and a save never replaces them', async (page, done) => {
+    // An Honors class, and the bell times as the school has them.
+    const stored = () => page.evaluate(() => ['courseProfiles', 'classSchedule', 'weeklyPathGoals'].map((id) => JSON.stringify(window.__mmHarnessStore.get(`settings/${id}`) || null)).join());
+    await page.evaluate(() => window.__mmHarnessStore.set('settings/courseProfiles', { profiles: { 'Period 5': { course: 'algebra1', courseLevel: 'honors' } } }));
+    const before = await stored();
+    await page.goto(page.url().replace(/\?.*/, '?p3Over=1&refuseReads=settings'), { waitUntil: 'load' });
+    await page.getByText('The bell schedule could not be read, so today\'s classes are not shown.').waitFor({ timeout: 60_000 });
+    if (await page.getByText(/no bell times yet|No classes meet today|No class on the bell schedule/).count()) throw new Error('Home says there are no bell times, though they were not read');
+    await done('unread-bells');
+    await place(page, 'setup');
+    await page.getByText('The course settings could not be read, so they are not shown').waitFor({ timeout: WAIT });
+    if (await page.getByRole('button', { name: /^Save/ }).count()) throw new Error('the defaults can be saved over the school\'s settings');
+    await done('unread-schedule');
+    await place(page, 'plan');
+    await tab(page, 'Weekly Path');
+    await page.getByText('The weekly goals could not be read').waitFor({ timeout: WAIT });
+    if (await stored() !== before) throw new Error('a setting changed');
+    await place(page, 'setup');
+    await page.evaluate(() => window.__mmHarnessStore.faults.set({}));
+    await page.getByRole('alert').filter({ hasText: 'The course settings' }).getByRole('button', { name: 'Try again' }).click();
+    await page.getByRole('button', { name: 'Save Course Settings' }).click();
+    await page.getByText('Course settings saved').first().waitFor({ timeout: WAIT });
+    if (await page.evaluate(() => window.__mmHarnessStore.get('settings/courseProfiles').profiles['Period 5'].courseLevel) !== 'honors') throw new Error('the Honors class became Standard');
+  }],
+  ['savesRefused', 'A save that was refused says so in plain words, and the screen shows what is stored', async (page, done) => {
+    const faults = (set) => page.evaluate((lists) => window.__mmHarnessStore.faults.set(lists), set);
+    const plain = async (where) => {
+      if (/insufficient permissions|permission-denied/i.test(await page.locator('body').innerText())) throw new Error(`${where} shows the database's own words`);
+    };
+    await place(page, 'plan');
+    await tab(page, 'Weekly Path');
+    const due = page.locator('select').filter({ hasText: 'Tuesday' }).first();
+    await due.waitFor({ timeout: WAIT });
+    const before = await due.inputValue();
+    await faults({ refuseWrites: ['*'] });
+    await due.selectOption({ index: before === (await due.locator('option').nth(2).getAttribute('value')) ? 3 : 2 });
+    await page.getByText('The weekly goal is what it was. Try again.').waitFor({ timeout: WAIT });
+    if (await due.inputValue() !== before) throw new Error('a refused weekly goal stays on screen as if it had been saved');
+    await done('refused-goal');
+    // A change made in one class stays in that class.
+    const goals = () => page.evaluate(() => window.__mmHarnessStore.get('settings/weeklyPathGoals')?.byClass || {});
+    const chooser = page.locator('.tn-class__select');
+    const first = await chooser.inputValue();
+    const second = await chooser.locator('option').evaluateAll((options, not) => options.map((option) => option.value).find((value) => !['__all__', not].includes(value)), first);
+    await faults({});
+    await due.selectOption({ index: 4 });
+    await page.waitForFunction((id) => window.__mmHarnessStore.get('settings/weeklyPathGoals')?.byClass?.[id], first, { timeout: WAIT });
+    await chooser.selectOption(second);
+    if (await due.inputValue() !== before) throw new Error('one class\'s weekly goal is shown for the next class');
+    await page.getByRole('checkbox', { name: /Intervention mode/ }).click();
+    await page.waitForFunction((id) => window.__mmHarnessStore.get('settings/weeklyPathGoals')?.byClass?.[id], second, { timeout: WAIT });
+    if (String((await goals())[second].dueDayOfWeek ?? '') === String((await goals())[first].dueDayOfWeek)) throw new Error('one class\'s weekly goal was saved over the next class\'s');
+    await chooser.selectOption(first);
+    await faults({ refuseWrites: ['*'] });
+    await place(page, 'class');
+    await tab(page, 'Attendance');
+    await page.getByRole('button', { name: 'Absent', exact: true, pressed: false }).first().click();
+    await page.getByRole('alert').filter({ hasText: 'was not saved' }).first().waitFor({ timeout: WAIT });
+    await page.getByText('Could not save the attendance record').waitFor({ timeout: WAIT });
+    await plain('Attendance');
+    await done('refused-mark');
+    await place(page, 'families');
+    await tab(page, 'Contact');
+    await page.locator('select').filter({ hasText: 'Choose student' }).first().selectOption({ index: 2 });
+    await page.getByLabel(/^Notes/).fill('Called home');
+    await page.getByLabel(/^Outcome/).fill('Talked');
+    const save = page.getByRole('button', { name: 'Save contact' });
+    await save.click();
+    await page.getByText('The contact was not saved. What you typed is still here; try again.').waitFor({ timeout: WAIT });
+    if (await page.getByLabel(/^Notes/).inputValue() !== 'Called home') throw new Error('what was typed is gone');
+    await done('refused-contact');
+    // The same save with no answer: one press is one contact, and the screen says why it waits.
+    await faults({ holdWrites: ['*'] });
+    await page.context().setOffline(true);
+    await save.click();
+    await page.getByRole('button', { name: 'Saving…' }).waitFor({ timeout: WAIT });
+    if (await page.getByRole('button', { name: 'Saving…' }).isEnabled()) throw new Error('a contact being saved can be saved again');
+    await page.getByText('No internet connection.').waitFor({ timeout: WAIT });
+    if (!await page.getByText('No internet connection.').evaluate((note) => { const box = note.getBoundingClientRect(); return box.height > 0 && box.top >= 0 && box.bottom <= window.innerHeight && box.right <= document.documentElement.clientWidth; })) throw new Error('the no-connection line is off the screen');
+    await done('no-connection');
+    await page.context().setOffline(false);
+    await page.evaluate(() => { window.__mmHarnessStore.faults.set({}); window.__mmHarnessStore.faults.release(); });
+    await page.getByText('No internet connection.').waitFor({ state: 'detached', timeout: WAIT });
+    await save.waitFor({ timeout: WAIT });
+    if (await page.getByLabel(/^Notes/).inputValue()) throw new Error('the contact was saved and its words are still in the form');
+  }],
+  ['presenceUnread', 'Nobody is counted as not started before the statuses arrived, or when they were refused', async (page, done) => {
+    // A class is in session: Home draws its students.
+    const room = page.locator('.tn-now__room');
+    const counts = room.locator('.tn-counts');
+    await room.getByText('Checking who is working…').waitFor({ timeout: 60_000 });
+    if (await counts.count()) throw new Error('students are counted as not started before any status arrived');
+    await done('presence-slow');
+    await page.evaluate(() => { window.__mmHarnessStore.faults.set({}); window.__mmHarnessStore.faults.release(); });
+    await counts.waitFor({ timeout: WAIT });
+    await place(page, 'students');
+    await page.locator('.tn-home').waitFor({ state: 'detached', timeout: WAIT });
+    await page.evaluate(() => window.__mmHarnessStore.faults.set({ refuseReads: ['presence'] }));
+    await place(page, 'home');
+    await room.getByText('Who is working right now could not be read.').waitFor({ timeout: WAIT });
+    if (await counts.count()) throw new Error('the students are counted, though nobody\'s status was read');
+    await done('presence-refused');
+    await page.evaluate(() => window.__mmHarnessStore.faults.set({}));
+    await room.getByRole('button', { name: 'Try again' }).click();
+    await counts.waitFor({ timeout: WAIT });
+  }, BASE.replace('&p3Over=1', '&holdReads=presence')],
+  ['reviewUnread', 'To review and Home say what could not be read, and Try again asks for all of it', async (page, done) => {
+    await place(page, 'students');
+    await page.locator('.tn-home').waitFor({ state: 'detached', timeout: WAIT });
+    await page.evaluate(() => window.__mmHarnessStore.faults.set({ refuseReads: ['grades', 'studentSupportEvents', 'askTeacherQuestions', 'presence'] }));
+    await place(page, 'home');
+    const failed = page.locator('.tn-needs').getByRole('alert');
+    await failed.filter({ hasText: 'Questions from students could not be read' }).waitFor({ timeout: WAIT });
+    const room = page.locator('.tn-now__room');
+    if (await room.count()) {
+      await room.getByText('Who is working right now could not be read.').waitFor({ timeout: WAIT });
+      if (await room.locator('.tn-counts').count()) throw new Error('the students are counted, though nobody\'s status was read');
+    }
+    await done('unread-home');
+    await page.evaluate(() => window.__mmHarnessStore.faults.set({}));
+    await failed.getByRole('button', { name: 'Try again' }).click();
+    await failed.waitFor({ state: 'detached', timeout: WAIT });
+    if (await room.count()) {
+      await room.getByRole('button', { name: 'Try again' }).click();
+      await room.locator('.tn-counts').waitFor({ timeout: WAIT });
+    }
+    await place(page, 'students');
+    await page.locator('.tn-home').waitFor({ state: 'detached', timeout: WAIT });
+    await place(page, 'home');
+    await page.evaluate(() => window.__mmHarnessStore.faults.set({ refuseReads: ['grades'] }));
+    await place(page, 'grading');
+    await tab(page, 'To review');
+    const held = page.locator('section[aria-labelledby="tn-review-held"]');
+    await held.getByText(/could not be read/).waitFor({ timeout: WAIT });
+    if (await page.getByText(/^Checking (Recoveries|follow-ups)…$/).count()) throw new Error('still checking what was refused');
+    await done('unread-review');
+    // The strip and Period 3's room need the class in session.
+  }, BASE.replace('&p3Over=1', '')],
   ['settings', 'Class settings: one list, and a row opens the screen that holds the setting', async (page, done) => {
     await place(page, 'setup');
     await tab(page, 'Class settings');

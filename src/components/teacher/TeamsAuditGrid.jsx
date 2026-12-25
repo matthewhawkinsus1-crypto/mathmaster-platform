@@ -4,6 +4,7 @@ import {
 } from '../../platform/gradeTransfer/teamsAuditGrid.js';
 import { getTeamsSyncMirror } from '../../platform/gradeTransfer/teamsSyncStore.js';
 import { relativeTime } from '../../platform/gradeTransfer/teamsSyncPanelModel.js';
+import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 import './teamsAudit.css';
 
 /*
@@ -217,7 +218,7 @@ export default function TeamsAuditGrid({ classId, className = 'this class', buil
       setLoaded(value);
       setError('');
     } catch (failure) {
-      setError(`The audit grid could not load: ${failure.message}`);
+      setError(`The audit grid could not load: ${teacherErrorSentence(failure)}`);
     }
   }, [api, classId]);
   useEffect(() => { load(); }, [load]);

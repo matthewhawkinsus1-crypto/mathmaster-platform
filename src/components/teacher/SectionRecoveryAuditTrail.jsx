@@ -25,6 +25,7 @@ import {
   buildTeacherWarmupChallengeAudit,
 } from '../../platform/recovery/teacherRecoveryAudit.js';
 import { recoveryErrorCode, resolveHeldSectionRecovery } from '../../services/sectionRecoveryService.js';
+import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 
 const ACTION_CONFIRM = Object.freeze({
   issueReplacement: 'MathMaster will build a new question for each question it could not grade, from the assignment as it is now. The student answers only the new questions until their final submission date; their other answers are kept. The Recovery stays held until then.',
@@ -66,7 +67,7 @@ function HeldRecoveryResolution({ student, assignment, row }) {
       const code = recoveryErrorCode(error);
       setMessage(code === 'permission-denied'
         ? 'Only this student\'s teacher of record can resolve this Recovery.'
-        : error?.message || 'The Recovery could not be resolved. Nothing was changed.');
+        : teacherErrorSentence(error, 'The Recovery could not be resolved. Nothing was changed.'));
     } finally {
       setBusy(false);
     }

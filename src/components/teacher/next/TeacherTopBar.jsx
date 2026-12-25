@@ -15,6 +15,7 @@
 import { useEffect, useRef } from 'react';
 import { formatBuildStamp } from '../../../platform/runtime/buildInfo.js';
 import { classToOpenOn, orderClassesForChooser, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
+import NoConnectionNote from '../../common/NoConnectionNote.jsx';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
@@ -117,6 +118,7 @@ export default function TeacherTopBar({
           </div>
         </details>
       </div>
+      <NoConnectionNote className="tn-offline" />
     </header>
   );
 }

@@ -12,6 +12,7 @@ import { useState } from 'react';
 import { summarizeStudentRecovery } from '../../platform/assessment/assessmentRecovery.js';
 import { resolveSupportEntitlements } from '../../../functions/shared/supportEntitlements.mjs';
 import { fetchStudentOverrideHistory } from '../../platform/teacher/studentOverrideHistory.js';
+import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 
 const timeOf = (ms) => (Number.isFinite(ms) ? new Date(ms).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Time not recorded');
 
@@ -48,7 +49,7 @@ export default function StudentDolRecoveryRow({
       });
       setHistory({ status: 'open', entries, error: null });
     } catch (error) {
-      setHistory({ status: 'open', entries: [], error: error?.message || 'The history could not be loaded.' });
+      setHistory({ status: 'open', entries: [], error: teacherErrorSentence(error, 'The history could not be loaded.') });
     }
   };
 

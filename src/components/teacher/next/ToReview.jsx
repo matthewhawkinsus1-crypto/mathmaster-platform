@@ -31,7 +31,7 @@
  * The late answers are asked of the server, as on the classic Home. Everything
  * else is what Home reads (the same props).
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 // Through the classic Home's module, as the new Home takes it (see NewTeacherHome.jsx).
 import { StudentQuestionsPanel } from '../../../TeacherHome.jsx';
 import StudentSupportDashboard from '../StudentSupportDashboard.jsx';
@@ -47,18 +47,22 @@ import { dueWorkLine } from '../../../platform/teacher/nextView/unfinishedDueWor
 import useClassSessionSummaries from './useClassSessionSummaries.js';
 import useUnfinishedDueWork from './useUnfinishedDueWork.js';
 import useWaitingRead from './useWaitingRead.js';
+import { StudentRecordsNote } from '../StudentRecordsGate.jsx';
+import { failedRead, subscribeFailedReads } from '../../../platform/teacher/failedReads.js';
 import '../teacherWorkspace.css';
 import './teacherNext.css';
 
 const COMPLETED_SHOWN = 25;
 
-export default function ToReview({ homeProps, studentControls = null, onOpenStudentWork, actionItems = [], actionItemsLoading = false, onOpenAction, onOpenTab }) {
+export default function ToReview({ homeProps, studentControls = null, onOpenStudentWork, actionItems = [], actionItemsLoading = false, recordsMode = 'full', onOpenAction, onOpenTab }) {
   const {
     allStudents = [], assignments = [], classes = [], classSchedule, nowValue = Date.now(), activeClassId = null,
     studentSupportEvents = [], needsAttention = [], needsAttentionAcademicCoverage = false, learningProfilesByStudentId = {},
     teacherEmail = '', isRootAdmin = false, onOpenStudent, onRecordStudentSupportEvent,
   } = homeProps;
   const [reported, setQuestions] = useState(null);
+  // The panel's live list ended when it was refused: Try again draws the panel afresh.
+  const [questionsAsked, setQuestionsAsked] = useState(0);
   const [closing, setClosing] = useState('');
   const [toolsOpen, setToolsOpen] = useState(false);
   const [allCompleted, setAllCompleted] = useState(false);
@@ -71,6 +75,9 @@ export default function ToReview({ homeProps, studentControls = null, onOpenStud
   // (the read Home's count is made from: useWaitingRead.js); the live list is laid over it.
   const source = useWaitingRead({ teacherEmail, liveEvents: studentSupportEvents, withQuestions: true });
   const questions = source.questions(reported);
+  // The Retest and Recovery follow-ups are the workspace's read; null unless it failed.
+  const askRetestsAgain = useSyncExternalStore(subscribeFailedReads, () => failedRead('retests'), () => null);
+  const recordsFailed = recordsMode === 'failed';
   const queue = useMemo(
     () => integrityQueue({ supportEvents: source.events, students: allStudents, classes, classId: activeClassId }),
     [source.events, allStudents, classes, activeClassId],
@@ -165,7 +172,7 @@ export default function ToReview({ homeProps, studentControls = null, onOpenStud
       {(held.length > 0 || actionItemsLoading) && (
         <section aria-labelledby="tn-review-held" className="tn-needs">
           <h3 id="tn-review-held" className="tn-needs__title">Held Recoveries {!actionItemsLoading && <span className="tw-muted">({held.length})</span>}</h3>
-          {actionItemsLoading && <p role="status" className="tn-empty">Checking Recoveries…</p>}
+          {recordsFailed ? <StudentRecordsNote mode={recordsMode} /> : actionItemsLoading && <p role="status" className="tn-empty">Checking Recoveries…</p>}
           {held.length > 0 && <p className="tw-small tw-muted" style={{ margin: 0 }}>The Recovery is done, but MathMaster could not grade a question in it. The first grade stands, and is not sent, until you decide.</p>}
           <ul className="tn-needs__list">
             {held.map((row) => (
@@ -188,10 +195,11 @@ export default function ToReview({ homeProps, studentControls = null, onOpenStud
         <h3 id="tn-review-questions" className="tn-needs__title">Questions from students</h3>
         {/* The questions' own status: the reviews' is said in their own section above (finding 10). */}
         {waiting.questionStatus === 'loading' && <p role="status" className="tn-empty">{source.questionsSlow ? 'Still loading…' : 'Checking questions…'}</p>}
-        {waiting.questionStatus === 'failed' && <p role="alert" className="tn-empty">Questions could not be read. <button type="button" className="tw-link" onClick={source.reload}>Try again</button></p>}
+        {waiting.questionStatus === 'failed' && <p role="alert" className="tn-empty">Questions could not be read. <button type="button" className="tw-link" onClick={() => { source.reload(); if (reported?.status === 'failed') setQuestionsAsked((value) => value + 1); }}>Try again</button></p>}
         {waiting.questionStatus === 'ready' && waiting.questions === 0 && <p className="tn-empty">No question is waiting.</p>}
         <StudentQuestionsPanel
           withheld={inSession}
+          key={questionsAsked}
           teacherEmail={teacherEmail}
           students={allStudents}
           assignments={assignments}
@@ -200,10 +208,11 @@ export default function ToReview({ homeProps, studentControls = null, onOpenStud
         />
       </section>
 
-      {(actions.retests.length > 0 || actionItemsLoading) && (
+      {(actions.retests.length > 0 || askRetestsAgain || (actionItemsLoading && !recordsFailed)) && (
         <section aria-labelledby="tn-review-retests" className="tn-needs">
-          <h3 id="tn-review-retests" className="tn-needs__title">Retest and Recovery follow-ups <span className="tw-muted">({actions.retests.length})</span></h3>
-          {actionItemsLoading && actions.retests.length === 0 && <p role="status" className="tn-empty">Checking follow-ups…</p>}
+          <h3 id="tn-review-retests" className="tn-needs__title">Retest and Recovery follow-ups {!askRetestsAgain && (actions.retests.length > 0 || !actionItemsLoading) && <span className="tw-muted">({actions.retests.length})</span>}</h3>
+          {askRetestsAgain && <p role="alert" className="tn-empty">Retest and Recovery follow-ups could not be read. <button type="button" className="tw-link" onClick={() => askRetestsAgain()}>Try again</button></p>}
+          {!askRetestsAgain && actionItemsLoading && actions.retests.length === 0 && <p role="status" className="tn-empty">Checking follow-ups…</p>}
           <ul className="tn-needs__list">
             {actions.retests.map((item) => (
               <li key={item.id} className="tn-needs__row">

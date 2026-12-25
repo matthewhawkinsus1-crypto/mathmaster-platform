@@ -1,10 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
   CCMR_EXPECTATION, FRAMEWORK, SELECTION_MODE, SELECTION_MODE_LABEL, WEEKLY_GOAL,
   buildTeacherWeeklyView, normalizeWeeklyGoalConfig,
 } from '../../platform/path/weeklyPathGoal.js';
 import StudentPerformanceBadge from '../common/StudentPerformanceBadge.jsx';
 import StudentNameLink from '../common/StudentNameLink.jsx';
+import { StudentRecordsNote } from './StudentRecordsGate.jsx';
 import { formatStudentName } from '../../platform/studentName.js';
 
 // The teacher's weekly Path controls, and the class table beside them.
@@ -76,21 +77,22 @@ export default function WeeklyPathControls({
   saving = false,
   progressLoading = false,
   progressTruncated = false,
+  // The workspace's teacherStudentDataMode: no student's week is worked out before their grades are read.
+  recordsMode = 'full',
   now = Date.now(),
 }) {
-  const [dirty, setDirty] = useState(null);
-
   const activeClass = classes.find((entry) => entry.classId === selectedClassId) || classes[0] || null;
   const honors = String(activeClass?.courseLevel || '').toLowerCase() === 'honors';
   const stored = goalsByClass?.[activeClass?.classId] || null;
+  // The workspace shows a change at once and puts a refused one back. A copy kept here crossed from one class
+  // to the next: change one class, choose another, and the next press saved the first class's goal over it.
   const config = useMemo(
-    () => normalizeWeeklyGoalConfig(dirty || stored || {}, { honors }),
-    [dirty, stored, honors],
+    () => normalizeWeeklyGoalConfig(stored || {}, { honors }),
+    [stored, honors],
   );
 
   const update = (patch) => {
     const next = normalizeWeeklyGoalConfig({ ...config, ...patch }, { honors });
-    setDirty(next);
     onChange?.(activeClass?.classId, next);
   };
 
@@ -259,7 +261,7 @@ export default function WeeklyPathControls({
 
         {!rows.length ? (
           <p style={note}>No students in this class yet.</p>
-        ) : (
+        ) : recordsMode !== 'full' ? <StudentRecordsNote mode={recordsMode} /> : (
           <div role="region" aria-label="Weekly path goals by student" tabIndex={0} style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(13.5 * var(--mm-px))' }}>
               <thead>

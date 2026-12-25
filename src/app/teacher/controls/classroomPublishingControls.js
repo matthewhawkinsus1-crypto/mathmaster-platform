@@ -9,6 +9,7 @@ import {
   repairClassroomAssignmentPublications, storeLessonNotesPdf,
 } from '../../../classroomApi';
 import { blobToBase64, generateLessonNotesPdfBlob } from '../../../platform/resources/pdfLoaders.js';
+import { refusedInWords } from '../refusedInWords.js';
 
 export function createClassroomPublishingControls(toastError, toastInfo, toastSuccess, toastWarning, user, requireTeacherKit) {
   /**
@@ -202,7 +203,7 @@ export function createClassroomPublishingControls(toastError, toastInfo, toastSu
       }
     } catch (error) {
       console.error(error);
-      toastError('Could not check/repost Classroom assignment', error.message);
+      toastError('Could not check/repost Classroom assignment', refusedInWords(error));
     }
   };
   return [autoPublishAssignmentPackageToClassroom, handleRepairClassroomAssignmentPost];

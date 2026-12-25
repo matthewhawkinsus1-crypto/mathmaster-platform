@@ -601,9 +601,12 @@ export default function StudentDashboardView({
 
         {visibleAssignments.length === 0 ? (
           <EmptyState
-            icon="🎉"
+            // `classId: null` is a student the roster has in no class; left out, the caller did not say.
+            icon={student?.classId === null || student?.classId === '' ? '👋' : '🎉'}
             title="Nothing assigned yet"
-            message="No assignments have been given to your class yet. Anything your teacher publishes will show up here automatically."
+            message={student?.classId === null || student?.classId === ''
+              ? 'You are not in a class yet, so there is no work to show. Ask your teacher to add you to their class.'
+              : 'No assignments have been given to your class yet. Anything your teacher publishes will show up here automatically.'}
           />
         ) : (
           <>

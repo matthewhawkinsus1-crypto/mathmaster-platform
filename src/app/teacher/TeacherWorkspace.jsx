@@ -47,6 +47,8 @@ import { prefetchTeacherPanels } from './teacherPanelPrefetch.js';
 import { teacherTabOn } from '../../platform/district/districtProfile.js';
 import useNewTeacherView, { handOffsInto, keepsScope } from './useNewTeacherView.js';
 import { useScreenOpening } from './useScreenOpening.js';
+import StudentRecordsGate from '../../components/teacher/StudentRecordsGate.jsx';
+import SettingUnread from '../../components/teacher/SettingUnread.jsx';
 import { compareStudentsByName, formatStudentName } from '../../platform/studentName';
 import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
 import { practicePassesAllowed } from '../../platform/rewards/practicePassPolicy.js';
@@ -61,6 +63,7 @@ import { recordToOpenStore } from '../../platform/teacher/recordToOpen.js';
 import { MAIN_CONTENT_ID, SkipToContent } from '../../components/common/pageChrome.jsx';
 // Pre-Flight's model, the compiler and the rest of the authoring code, on demand.
 import { loadAssignmentActions, loadAuthoringKit, loadedAssignmentActions, loadedAuthoringKit, prefetchAuthoringKit } from './authoringKitLoader.js';
+import { refusedInFull } from './refusedInWords.js';
 
 
 
@@ -434,7 +437,7 @@ export default function TeacherWorkspace({
     try {
       storedAssignmentToV5(assignment);
     } catch (error) {
-      toastError('Could not open the question editor', error.message);
+      toastError('Could not open the question editor', refusedInFull(error));
       return false;
     }
     setQuestionEditorAssignment(assignment);
@@ -519,7 +522,7 @@ export default function TeacherWorkspace({
       if (opened !== true) throw new Error(opened?.error || 'Could not open Assignment Review.');
       settleQuestionLock(assignment.id);
     } catch (error) {
-      toastError('Could not review assignment setup', error.message);
+      toastError('Could not review assignment setup', refusedInFull(error));
     }
   };
 
@@ -1201,7 +1204,7 @@ export default function TeacherWorkspace({
           )}
 
           {teacherTab === 'weeklyPath' && !noClassOfTheirs && (
-            <WeeklyPathControls
+            <SettingUnread name="path" what="The weekly goals"><WeeklyPathControls
               classes={classes}
               selectedClassId={activeClass.classId || classes[0]?.classId || null}
               goalsByClass={weeklyGoalsByClass}
@@ -1215,15 +1218,16 @@ export default function TeacherWorkspace({
               learningProfilesByStudentId={teacherLearningProfiles}
               progressLoading={weeklyPathProgressLoading}
               progressTruncated={weeklyPathTruncated}
+              recordsMode={teacherStudentDataMode}
               onChange={handleSaveWeeklyGoal}
               onOpenStudent={setProfileDrawerStudentId}
               saving={weeklyGoalBusy}
               now={now}
-            />
+            /></SettingUnread>
           )}
 
           {teacherTab === 'pacing' && !noClassOfTheirs && (
-            <PacingControls
+            <SettingUnread name="path" what="The pacing settings"><PacingControls
               classes={classes}
               assignments={assignments}
               courseProfiles={courseProfiles}
@@ -1233,7 +1237,7 @@ export default function TeacherWorkspace({
               onSaveOverrides={handleSaveOverrides}
               busy={pacingBusy}
               activeClassId={activeClass.classId}
-            />
+            /></SettingUnread>
           )}
 
           {teacherTab === 'simulator' && (
@@ -1531,14 +1535,14 @@ export default function TeacherWorkspace({
           {teacherTab === 'classes' && !nv?.view && (
             <div>
               <h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>
-              <ClassCourseSettings classPeriods={CLASS_PERIODS} courseProfiles={courseProfiles} assignments={assignments} onChange={handleUpdateCourseProfile} onSave={handleSaveCourseProfiles} saving={courseProfilesSaving} />
-              <ClassScheduleSettings
+              <SettingUnread name="courseProfiles" what="The course settings"><ClassCourseSettings classPeriods={CLASS_PERIODS} courseProfiles={courseProfiles} assignments={assignments} onChange={handleUpdateCourseProfile} onSave={handleSaveCourseProfiles} saving={courseProfilesSaving} /></SettingUnread>
+              <SettingUnread name="classSchedule" what="The bell schedule"><ClassScheduleSettings
                 classPeriods={CLASS_PERIODS}
                 schedule={classSchedule}
                 onChange={setClassSchedule}
                 onSave={handleSaveClassSchedule}
                 nowValue={now}
-              />
+              /></SettingUnread>
             </div>
           )}
 
@@ -1549,7 +1553,7 @@ export default function TeacherWorkspace({
               {/* "Late Passes this marking period: 12 used, 9 finished in time." (plan phase 4) */}
               {selectedGradebookClass?.classId && <LatePassClassLine classId={selectedGradebookClass.classId} />}
 
-              {gradebook.module ? gradebook.module.renderGradebookTab({
+              <StudentRecordsGate mode={teacherStudentDataMode}>{gradebook.module ? gradebook.module.renderGradebookTab({
                 AssignmentGradeOverrideControls,
                 GradebookAssignmentBar,
                 GradebookClassChooser,
@@ -1621,7 +1625,7 @@ export default function TeacherWorkspace({
                       : 'Opening the gradebook…'}
                   </p>
                 </div>
-              )}
+              )}</StudentRecordsGate>
             </div>
           )}
 
@@ -1638,6 +1642,7 @@ export default function TeacherWorkspace({
               classes={classes}
               assignments={assignments}
               students={allStudents}
+              recordsMode={teacherStudentDataMode}
               teacherUid={auth.session?.uid || user.uid || ''}
               teacherEmail={user.email || ''}
               isRootAdmin={isRootAdmin}
@@ -1658,7 +1663,7 @@ export default function TeacherWorkspace({
             />
           )}
           {teacherTab === 'standards' && (
-            <TexasStandardsDashboard
+            <StudentRecordsGate mode={teacherStudentDataMode}><TexasStandardsDashboard
               // Scoped by the class bar. A mastery picture averaged across
               // five different classes is not a picture of anything a teacher
               // can act on.
@@ -1669,16 +1674,16 @@ export default function TeacherWorkspace({
               courseLevelByStudentId={courseLevelByStudentId}
               onOpenStudent={setProfileDrawerStudentId}
               activeClassId={activeClass.classId}
-            />
+            /></StudentRecordsGate>
           )}
 
           {teacherTab === 'analytics' && (
-            <TeacherAnalyticsDashboard
+            <StudentRecordsGate mode={teacherStudentDataMode}><TeacherAnalyticsDashboard
               students={teacherAnalyticsStudents}
               masteryProfilesByStudentId={teacherMasteryProfilesByStudentId}
               learningProfilesByStudentId={teacherLearningProfiles}
               onOpenStudent={setProfileDrawerStudentId}
-            />
+            /></StudentRecordsGate>
           )}
 
           {teacherTab === 'exams' && (

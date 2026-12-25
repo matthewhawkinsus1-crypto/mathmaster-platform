@@ -8,6 +8,7 @@ import { zonedDateKey } from '../../../functions/shared/instructionalCalendar.mj
 import { shiftDateKey } from '../../platform/attendance/classMeetings.js';
 import { fetchServiceLog, recordServiceLogEntry } from '../../platform/supportEvidence/supportEvidenceStore.js';
 import Dialog from '../../ui/Dialog.jsx';
+import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 import './teacherWorkspace.css';
 import './supportEvidence.css';
 
@@ -68,7 +69,7 @@ export default function ServiceLogDialog({
     const from = shiftDateKey(zonedDateKey(Date.now(), SCHOOL_TIME_ZONE), -56);
     fetchServiceLog({ db, studentId: student.id, fromDateKey: from })
       .then((loaded) => { if (!cancelled) { setEntries(loaded); setLoadState({ loading: false, error: '' }); } })
-      .catch((error) => { if (!cancelled) setLoadState({ loading: false, error: error?.message || 'Could not load the service log.' }); });
+      .catch((error) => { if (!cancelled) setLoadState({ loading: false, error: teacherErrorSentence(error, 'Could not load the service log.') }); });
     return () => { cancelled = true; };
   }, [open, student?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -107,7 +108,7 @@ export default function ServiceLogDialog({
       set({ startTime: '', endTime: '', minutes: '', topic: '', note: '' });
       onSaved?.(saved);
     } catch (error) {
-      setErrors(error?.errors?.length ? error.errors : [error?.message || 'The entry could not be saved.']);
+      setErrors(error?.errors?.length ? error.errors : [teacherErrorSentence(error, 'The entry could not be saved.')]);
     } finally {
       setSaving(false);
     }
@@ -133,7 +134,7 @@ export default function ServiceLogDialog({
       setEntries((current) => [...current, saved]);
       onSaved?.(saved);
     } catch (error) {
-      setErrors([error?.message || 'The correction could not be saved.']);
+      setErrors([teacherErrorSentence(error, 'The correction could not be saved.')]);
     } finally {
       setSaving(false);
     }

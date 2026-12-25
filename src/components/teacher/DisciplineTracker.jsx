@@ -48,6 +48,7 @@ import {
 import { authorizedGradeTransferClasses, gradeTransferRoster } from '../../platform/gradeTransfer/gradeTransferProjection.js';
 import { authoritativeSisStudentId } from '../../platform/gradeTransfer/gradeTransferModel.js';
 import { compareStudentsByName, formatStudentName, studentSearchText } from '../../platform/studentName.js';
+import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 import './teacherWorkspace.css';
 import './disciplineTracker.css';
 
@@ -121,7 +122,9 @@ export default function DisciplineTracker({
   // messages, and nothing on this screen speaks of a form.
   const [hasForm, setHasForm] = useState(true);
   const [formTitle, setFormTitle] = useState('');
-  const [loaded, setLoaded] = useState(false);
+  // The day whose list was read, and what went wrong reading it: a day not read has no counts to show.
+  const [readDay, setReadDay] = useState('');
+  const [readError, setReadError] = useState('');
   const [search, setSearch] = useState('');
   const [message, setMessage] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -132,11 +135,16 @@ export default function DisciplineTracker({
   const [switchDraft, setSwitchDraft] = useState(null);
 
   const isToday = dateKey === today;
+  const loaded = readDay === dateKey;
+  const dayNow = useRef(dateKey);
+  dayNow.current = dateKey;
   const windowStart = schoolDaysEndingOn(dateKey, REPEAT_RULE.totalSchoolDays)[0] || dateKey;
 
   const load = async () => {
     try {
       const result = await listDisciplineIncidents({ fromDateKey: windowStart, toDateKey: dateKey });
+      if (dayNow.current !== dateKey) return;
+      setReadError('');
       const listed = result.incidents || [];
       const listedIds = new Set(listed.map((entry) => entry.id));
       // A tap still saving is kept: a refresh must not drop it mid-save.
@@ -146,9 +154,10 @@ export default function DisciplineTracker({
       setFormTitle(result.hasDistrictForm === false ? '' : (result.districtFormTitle || 'district'));
       setFamilyMessages(result.familyMessages || []);
       setMessaging(result.familyMessaging || { mode: 'off', testDistrictIds: [] });
-      setLoaded(true);
+      setReadDay(dateKey);
     } catch (error) {
-      setMessage({ tone: 'danger', text: `Violations could not load: ${error.message}` });
+      console.warn('The violations could not be read:', error);
+      if (dayNow.current === dateKey) setReadError(teacherErrorSentence(error));
     }
   };
   useEffect(() => { load(); }, [dateKey]);
@@ -209,7 +218,7 @@ export default function DisciplineTracker({
       replace(placeholder.id, saved);
     } catch (error) {
       setIncidents((current) => current.filter((entry) => entry.id !== placeholder.id));
-      setMessage({ tone: 'danger', text: `${violationType(type)?.label} for ${formatStudentName(student, { lastFirst: false })} was not saved: ${error.message}` });
+      setMessage({ tone: 'danger', text: `${violationType(type)?.label} for ${formatStudentName(student, { lastFirst: false })} was not saved: ${teacherErrorSentence(error)}` });
     }
   };
 
@@ -219,7 +228,7 @@ export default function DisciplineTracker({
       replace(incident.id, result);
       setMessage(undoNotice({ label: violationLabel(incident), alreadySubmitted: result.alreadySubmitted, maybeSubmitted: result.maybeSubmitted }));
     } catch (error) {
-      setMessage({ tone: 'danger', text: error.message });
+      setMessage({ tone: 'danger', text: teacherErrorSentence(error, 'The violation was not undone. It is still on the record; try again.') });
     }
   };
 
@@ -227,7 +236,7 @@ export default function DisciplineTracker({
     try {
       replace(incident.id, await setDisciplineIncidentDetail({ incidentId: incident.id, detail }));
     } catch (error) {
-      setMessage({ tone: 'danger', text: error.message });
+      setMessage({ tone: 'danger', text: teacherErrorSentence(error, 'The detail was not saved. Try again.') });
     }
   };
 
@@ -241,7 +250,7 @@ export default function DisciplineTracker({
         ? { tone: 'danger', text: `Nothing was sent: ${problems.join(' ')}` }
         : { tone: result.unknown?.length || result.failed?.length ? 'warning' : 'success', text: `Sent ${result.submitted?.length || 0} student${result.submitted?.length === 1 ? '' : 's'} to the district form.${result.blocked?.length ? ` ${blockedWords(result.blocked)}` : ''}${result.unknown?.length || result.failed?.length ? ' Some need you: see below.' : ''}` });
     } catch (error) {
-      setMessage({ tone: 'danger', text: error.message });
+      setMessage({ tone: 'danger', text: teacherErrorSentence(error, 'Nothing was sent to the district form. Try again.') });
     } finally {
       setBusy(false);
     }
@@ -252,7 +261,7 @@ export default function DisciplineTracker({
       await resolveDisciplineFormState({ incidentIds: [incident.id], action });
       await load();
     } catch (error) {
-      setMessage({ tone: 'danger', text: error.message });
+      setMessage({ tone: 'danger', text: teacherErrorSentence(error, 'That was not saved. Try again.') });
     }
   };
 
@@ -279,7 +288,7 @@ export default function DisciplineTracker({
         text: `${queued ? `Queued ${queued} message${queued === 1 ? '' : 's'}${result.mode === 'test' ? ' (test mode)' : ''}. They go out when the MathMaster SchoolStatus extension runs in your Chrome, and each one sent is logged in Parent Contacts.` : 'Nothing was queued.'}${skipped.length ? ` ${skipped.length} not queued: ${why}.` : ''}`,
       });
     } catch (error) {
-      setMessage({ tone: 'danger', text: error.message });
+      setMessage({ tone: 'danger', text: teacherErrorSentence(error, 'No message was queued. Try again.') });
     } finally {
       setBusy(false);
     }
@@ -291,7 +300,7 @@ export default function DisciplineTracker({
       await load();
       if (action === 'markSent') setMessage({ tone: 'success', text: 'Recorded as sent and logged in Parent Contacts.' });
     } catch (error) {
-      setMessage({ tone: 'danger', text: error.message });
+      setMessage({ tone: 'danger', text: teacherErrorSentence(error, 'That was not saved. Try again.') });
     }
   };
 
@@ -303,7 +312,7 @@ export default function DisciplineTracker({
       setSwitchDraft(null);
       setMessage({ tone: 'success', text: `SchoolStatus sending is ${saved.mode}.` });
     } catch (error) {
-      setMessage({ tone: 'danger', text: error.message });
+      setMessage({ tone: 'danger', text: teacherErrorSentence(error, 'The SchoolStatus switch was not saved. It is what it was.') });
     }
   };
 
@@ -325,7 +334,7 @@ export default function DisciplineTracker({
       });
       setMessage({ tone: 'success', text: `Logged in Parent Contacts: ${choice.label} to ${formatStudentName(draft.student, { lastFirst: false })}'s family.` });
     } catch (error) {
-      setMessage({ tone: 'danger', text: error.message });
+      setMessage({ tone: 'danger', text: teacherErrorSentence(error, 'This was not logged in Parent Contacts. Try again.') });
     }
   };
 
@@ -369,7 +378,7 @@ export default function DisciplineTracker({
       setSettings((current) => ({ ...current, principalReports: [...(current.principalReports || []), sent].slice(-20) }));
       setMessage({ tone: 'success', text: `Marked sent: the principal report for ${sent.studentIds.length} student${sent.studentIds.length === 1 ? '' : 's'}.` });
     } catch (error) {
-      setMessage({ tone: 'danger', text: error.message });
+      setMessage({ tone: 'danger', text: teacherErrorSentence(error, 'The principal report was not marked sent. Try again.') });
     }
   };
 
@@ -380,7 +389,7 @@ export default function DisciplineTracker({
       setSettingsDraft(null);
       setMessage({ tone: 'success', text: 'Saved.' });
     } catch (error) {
-      setMessage({ tone: 'danger', text: error.message });
+      setMessage({ tone: 'danger', text: teacherErrorSentence(error, 'The settings were not saved. Try again.') });
     }
   };
 
@@ -418,7 +427,7 @@ export default function DisciplineTracker({
       <div className="tw-row tw-small" data-discipline-summary>
         <strong>{disciplineLongDay(dateKey)}</strong>
         <span className="tw-muted">
-          {summary.total} violation{summary.total === 1 ? '' : 's'}{hasForm && <> · {summary.sent} sent to the form · {summary.waiting} waiting</>}
+          {loaded ? <>{summary.total} violation{summary.total === 1 ? '' : 's'}{hasForm && <> · {summary.sent} sent to the form · {summary.waiting} waiting</>}</> : readError ? 'Not read' : 'Reading…'}
           {summary.needsYou > 0 && <> · <strong style={{ color: 'var(--mm-warning-text)' }}>{summary.needsYou} need you</strong></>}
         </span>
         <span className="tw-spacer" />
@@ -443,7 +452,13 @@ export default function DisciplineTracker({
     )}
     {/* One status, always in the page, so a screen reader announces the text put in it: a status mounted with its
         text already in it is not announced by every one (a11y sweep 2026-11-28). Hidden while it has nothing to say. */}
-    <div role="status" className={message || !loaded ? 'tw-notice' : 'tw-sr-only'} data-tone={message?.tone}>{message ? message.text : !loaded ? 'Loading…' : ''}</div>
+    <div role="status" className={message || (!loaded && !readError) ? 'tw-notice' : 'tw-sr-only'} data-tone={message?.tone}>{message ? message.text : !loaded && !readError ? 'Loading…' : ''}</div>
+    {readError && (
+      <div role="alert" className="tw-notice" data-tone="danger">
+        {loaded ? 'The newest violations could not be read, so this list may be out of date.' : 'This day\u2019s violations could not be read, so none are shown.'} {readError}{' '}
+        <button type="button" className="tw-btn tw-btn--sm" onClick={() => { setReadError(''); load(); }}>Try again</button>
+      </div>
+    )}
 
     <div className="tw-stack" style={{ gap: 0 }} role="list" aria-label={`${classLabel} roster`}>
       {visibleRoster.map((student) => {
@@ -508,7 +523,7 @@ export default function DisciplineTracker({
     <details className="tw-disclosure" data-discipline-families>
       <summary>
         Messages to families
-        <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>{drafts.length} for {classLabel} on {disciplineLongDay(dateKey)}</span>
+        <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>{loaded ? `${drafts.length} for ${classLabel} on ${disciplineLongDay(dateKey)}` : 'after this day\u2019s violations are read'}</span>
       </summary>
       <div className="tw-disclosure__body tw-stack" style={{ gap: 12 }}>
         <p className="tw-small tw-muted" style={{ margin: 0 }}>
@@ -601,7 +616,7 @@ export default function DisciplineTracker({
     <details className="tw-disclosure" data-discipline-principal>
       <summary>
         Principal report
-        <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>{report.offenders.length} repeat offender{report.offenders.length === 1 ? '' : 's'} (all your classes, last {REPEAT_RULE.totalSchoolDays} school days)</span>
+        <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>{loaded ? `${report.offenders.length} repeat offender${report.offenders.length === 1 ? '' : 's'} (all your classes, last ${REPEAT_RULE.totalSchoolDays} school days)` : 'after this day\u2019s violations are read'}</span>
       </summary>
       <div className="tw-disclosure__body tw-stack" style={{ gap: 10 }}>
         <p className="tw-small tw-muted" style={{ margin: 0 }}>

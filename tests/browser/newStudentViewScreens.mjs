@@ -16,7 +16,8 @@
  * it was left on), and Late Pass: the list's button opens today's confirm
  * step, and a closed section's "Review" opens Review My Work. The harness has
  * no answers service, so that it asks about the pass before any solution is
- * held by tests/platform/studentNextScreens.test.mjs.
+ * held by tests/platform/studentNextScreens.test.mjs. And the states with nothing
+ * to show: My Rewards when it could not be read, and a student in no class.
  *
  *   node tests/browser/newStudentViewScreens.mjs [--shots=<dir>]
  *
@@ -173,8 +174,40 @@ const latePass = async () => {
   await context.close();
 };
 
+// What could not be read, and a student in no class: said as that, never as "0" or "nothing" (readFaults.js).
+const unread = async () => {
+  const { page, context } = await open({ width: 800, height: 1100, query: '&refuseReads=rewardGrants,classPointTransactions' });
+  const words = () => page.locator('main, .rw-page').first().innerText();
+  const inspect = async (screen) => {
+    await page.waitForTimeout(250);
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${screen}.png`) });
+    const { counts } = await auditAccessibility(page, { name: screen, viewport: 'tablet' });
+    check(`${screen}: axe finds nothing`, Object.keys(counts).length === 0, JSON.stringify(counts));
+  };
+  const go = (place) => page.locator(`[data-place="${place}"]`).first().click();
+  await go('rewards');
+  await page.getByText('Your passes could not be read right now.').waitFor({ timeout: 15000 });
+  check('Rewards not read: no number of passes or points is given', !/\b0 available|100 more to go|Earned 0/.test(await words()), await words());
+  await inspect('rewards-unread');
+  // The same student, taken out of every class and with no work.
+  await page.evaluate(() => {
+    const store = window.__mmHarnessStore;
+    store.paths('assignments/').forEach(store.remove);
+    const { firstName, lastName } = store.get('grades/910002');
+    store.set('grades/910002', { firstName, lastName, classId: null, classPeriod: null });
+  });
+  await page.waitForTimeout(500);
+  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?as=student&studentId=910002&studentView=new`, { waitUntil: 'load' });
+  await page.getByText('You are not in a class yet, so there is no work to show.').waitFor({ timeout: 60000 });
+  check('In no class: no period is named', !/Unassigned/i.test(await page.locator('body').innerText()));
+  await inspect('home-no-class');
+  await go('rewards');
+  await page.getByText('Passes belong to a class. You are not in a class yet.').waitFor({ timeout: 15000 });
+  await context.close();
+};
+
 // Three at a time: each page runs the whole app.
-const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['late pass', latePass]];
+const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['late pass', latePass], ['unread', unread]];
 const worker = async () => {
   for (let job = jobs.shift(); job; job = jobs.shift()) {
     const [name, run] = job;

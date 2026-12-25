@@ -95,6 +95,8 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
   const [codes, setCodes] = useState([]);
   const [auditEvents, setAuditEvents] = useState([]);
   const [loading, setLoading] = useState(true);
+  // Whether the roster and codes were ever read: "0 students" is said only of a roster that was.
+  const [read, setRead] = useState(false);
   const [error, setError] = useState(null);
   const [status, setStatus] = useState(null);
   // THE ANSWER IS SEEN WHERE THE PERSON IS. The box that says what happened is
@@ -142,6 +144,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
         authority: accessResult.authority || {},
       });
       setCodes(codeResult.codes || []);
+      setRead(true);
       if (mode === 'admin' && accessResult.authority?.isRootAdmin === true) {
         const audit = await teacherAdmin.listAdminAuditLog(40);
         setAuditEvents(audit.events || []);
@@ -354,6 +357,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
           Google account. Codes belong to the real class, not just its bell period, so two classes that meet in the same period remain separate. Rotating a code never signs anyone out.
         </p>
 
+        {!read && <p style={{ margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>{loading ? 'Loading your classes…' : 'Your classes and their codes could not be read. Press Refresh below to try again.'}</p>}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 230px), 1fr))', gap: '12px' }}>
           {activeClasses.map((classRecord) => {
             const code = codeByClassId[classRecord.classId];
@@ -404,7 +408,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
         <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>
           {loading
             ? 'Loading roster…'
-            : `${access.students.length} student${access.students.length === 1 ? '' : 's'} on the roster · ${needingSetup} still to set a PIN`}
+            : !read ? 'The roster could not be read. Press Refresh to try again.' : `${access.students.length} student${access.students.length === 1 ? '' : 's'} on the roster · ${needingSetup} still to set a PIN`}
         </p>
 
         {!loading && namelessCount > 0 && (

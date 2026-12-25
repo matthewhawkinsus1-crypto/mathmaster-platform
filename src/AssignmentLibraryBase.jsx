@@ -368,7 +368,7 @@ export default function AssignmentLibrary({
         </div>}
 
         <div style={{ flex: '1 1 320px', minWidth: '260px' }}>
-          {filteredAssignments.length === 0 && <p style={{ color: 'var(--mm-text-subtle)' }}>No assignments match this filter.</p>}
+          {filteredAssignments.length === 0 && <p style={{ color: 'var(--mm-text-subtle)' }}>{assignments.length ? 'No assignments match this filter.' : 'No assignments yet. Create one under Assignments and it shows here.'}</p>}
           {filteredAssignments.map((assignment) => {
             const lifecycle = getAssignmentLifecycle(assignment, nowValue);
             const lineage = normalizeContentLineage(assignment);

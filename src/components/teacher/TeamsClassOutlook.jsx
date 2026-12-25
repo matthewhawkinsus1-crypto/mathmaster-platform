@@ -6,6 +6,7 @@ import { buildTeamsGradebook } from '../../platform/student/teamsGradebookModel.
 import { buildTeamsNextSteps } from '../../platform/student/teamsNextStepsModel.js';
 import { buildTeamsOutlookView, outlookRowsFor, studentWhatIfRequest } from '../../platform/gradeTransfer/teamsOutlookModel.js';
 import { getClassTeamsOutlook, getStudentTeamsGrades, setTeamsLongGameNotices } from '../../platform/gradeTransfer/teamsSyncStore.js';
+import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 import './teamsClassOutlook.css';
 
 /*
@@ -41,7 +42,7 @@ function StudentCard({ classId, student, onBack }) {
       const grades = normalizeMyTeamsGrades(answer);
       setState(grades ? { status: 'ready', grades, reason: null } : { status: 'none', grades: null, reason: nothingToShowReason(answer) });
     } catch (error) {
-      if (alive.current) setState({ status: 'error', grades: null, reason: error?.message || null });
+      if (alive.current) setState({ status: 'error', grades: null, reason: error ? teacherErrorSentence(error) : null });
     }
   }, [classId, student.studentId]);
   // Asked once when the card opens (a development double-mount does not ask twice).
@@ -114,7 +115,7 @@ export default function TeamsClassOutlook({ classId, className }) {
       const answer = await getClassTeamsOutlook({ classId });
       if (alive.current) setState({ status: 'ready', answer, error: null });
     } catch (error) {
-      if (alive.current) setState((current) => ({ ...current, status: 'error', error: error?.message || 'Try again in a moment.' }));
+      if (alive.current) setState((current) => ({ ...current, status: 'error', error: teacherErrorSentence(error, 'Try again in a moment.') }));
     }
   }, [classId]);
   // Asked once when the panel opens (a development double-mount does not ask twice).
@@ -136,7 +137,7 @@ export default function TeamsClassOutlook({ classId, className }) {
       await setTeamsLongGameNotices({ classId, on });
       if (alive.current) setNotices({ busy: false, on, error: null });
     } catch (error) {
-      if (alive.current) setNotices({ busy: false, on: !on, error: error?.message || 'Not saved. Try again.' });
+      if (alive.current) setNotices({ busy: false, on: !on, error: teacherErrorSentence(error, 'Not saved. Try again.') });
     }
   };
   const active = view?.filters.some((entry) => entry.id === filter) ? filter : view?.defaultFilter;

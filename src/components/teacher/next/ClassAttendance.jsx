@@ -102,7 +102,8 @@ export default function ClassAttendance({
     setBusy(key);
     setFailed('');
     try {
-      await onRecordCorrection(event());
+      // The workspace's own handler does not throw: it answers null when nothing was saved.
+      if (await onRecordCorrection(event()) === null) throw new Error('The mark was refused.');
       return true;
     } catch (error) {
       console.error('Could not save attendance:', error);
@@ -207,7 +208,7 @@ export default function ClassAttendance({
                     <li key={id} className="tn-att__row" data-mark={said.mark || 'none'}>
                       <span className="tn-att__who">
                         <button type="button" className="tw-link tn-roster__name" onClick={() => setProfileDrawerStudentId(id)}>{name}</button>
-                        <span className="tn-att__said">{said.words}{current ? <span className="tw-muted"> · {cameFrom(current)}</span> : null}</span>
+                        <span className="tn-att__said">{busy === id ? 'Saving…' : said.words}{current && busy !== id ? <span className="tw-muted"> · {cameFrom(current)}</span> : null}</span>
                       </span>
                       <span className="tn-att__marks" role="group" aria-label={`Mark for ${name}`}>
                         {DAY_MARKS.map(([mark, label]) => (

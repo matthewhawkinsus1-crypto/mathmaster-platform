@@ -10,6 +10,8 @@ import { CLASS_PERIODS, normalizeSchedule, withDayTypeSetAt } from '../../../ass
 import { normalizeStudentProfile } from '../../../studentSupport';
 import { normalizeCourseProfiles } from '../../../platform/rigor/courseProfiles.js';
 import { sharedSettingRef, writeSharedSetting } from '../../../platform/district/districtSettings.js';
+import { refusedInWords } from '../refusedInWords.js';
+import { refusedAsUnread } from '../unreadSetting.js';
 
 export function createClassSettingsControls(
   toastError, toastSuccess, setTeacherTab, classesRef, setActiveClass, setHomeNavigationPeriod, setAllStudents,
@@ -35,7 +37,7 @@ export function createClassSettingsControls(
       await fetchTeacherRosterSummaries();
     } catch (error) {
       console.error(error);
-      toastError('Could not change class', error?.message || 'Class membership could not be updated.');
+      toastError('Could not change class', refusedInWords(error));
     }
   };
 
@@ -55,15 +57,21 @@ export function createClassSettingsControls(
   };
 
   const handleSaveClassSchedule = async () => {
-    const scheduleRef = sharedSettingRef(db, 'classSchedule');
-    // TC01 (the owner, 2026-10-23): each date whose A/B day this save changes
-    // is stamped with the server's clock, so a Test day whose A/B day is set
-    // only after its class met is never read as missed.
-    const saved = await getDoc(scheduleRef);
-    const normalized = withDayTypeSetAt(saved.exists() ? saved.data() : null, normalizeSchedule(classSchedule), serverTimestamp());
-    await setDoc(scheduleRef, normalized);
-    setClassSchedule(normalized);
-    toastSuccess('A/B schedule saved', 'DOL windows now use the selected A/B day and any date-specific bell schedule.');
+    if (refusedAsUnread('classSchedule', toastError)) return;
+    try {
+      const scheduleRef = sharedSettingRef(db, 'classSchedule');
+      // TC01 (the owner, 2026-10-23): each date whose A/B day this save changes
+      // is stamped with the server's clock, so a Test day whose A/B day is set
+      // only after its class met is never read as missed.
+      const saved = await getDoc(scheduleRef);
+      const normalized = withDayTypeSetAt(saved.exists() ? saved.data() : null, normalizeSchedule(classSchedule), serverTimestamp());
+      await setDoc(scheduleRef, normalized);
+      setClassSchedule(normalized);
+      toastSuccess('A/B schedule saved', 'DOL windows now use the selected A/B day and any date-specific bell schedule.');
+    } catch (error) {
+      console.error(error);
+      toastError('The bell schedule was not saved', refusedInWords(error));
+    }
   };
 
   const handleUpdateCourseProfile = (period, patch) => {
@@ -74,6 +82,7 @@ export function createClassSettingsControls(
   };
 
   const handleSaveCourseProfiles = async () => {
+    if (refusedAsUnread('courseProfiles', toastError)) return;
     setCourseProfilesSaving(true);
     try {
       const normalized = normalizeCourseProfiles(courseProfiles, CLASS_PERIODS);
@@ -82,7 +91,7 @@ export function createClassSettingsControls(
       toastSuccess('Course settings saved', 'Honors preflight now follows these class designations.');
     } catch (error) {
       console.error(error);
-      toastError('Could not save course settings', error.message);
+      toastError('Could not save course settings', refusedInWords(error));
     } finally {
       setCourseProfilesSaving(false);
     }

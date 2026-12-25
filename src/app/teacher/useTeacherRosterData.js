@@ -9,6 +9,7 @@ import { db } from '../../firebase';
 import { needsResponseDetail, subscribeResponseDetailRoster, withResponseDetail } from '../../platform/grades/responseDetailStore.js';
 import { GENERATION_SEATS_VERSION, generationSeatPlanSignature, planGenerationSeatWrites } from '../../platform/generation/generationSeatReconciler.js';
 import { TEACHER_FULL_STUDENT_DATA_TABS } from '../screenScopes.js';
+import { readFailed, readSettled } from '../../platform/teacher/failedReads.js';
 
 export function useTeacherRosterData(
   user, teacherPreviewRuntimeActive, teacherTab, teacherWorkspaceMode, teacherGraderRepairRanRef, assignments,
@@ -38,7 +39,8 @@ export function useTeacherRosterData(
     }
 
     const viewer = { email: user.email || null, isRootAdmin: user.isRootAdmin === true };
-    setTeacherStudentDataMode('loading-full');
+    // Read again while the grades are on the screen (the roster changed): those stay until the new ones are here.
+    setTeacherStudentDataMode((mode) => (mode === 'full' ? mode : 'loading-full'));
     // Each record's detail (parts, steps, last response, support flags) is
     // stored beside its student's grades document (gradeEntryStorage.mjs):
     // every student whose records are stored that way is followed there too,
@@ -68,9 +70,11 @@ export function useTeacherRosterData(
       setAllStudents(studentData);
       setTeacherStudentDataMode('full');
     };
-    const stopGrades = onSnapshot(
+    const listen = () => onSnapshot(
       studentGradeSourceForViewer(viewer),
       (snapshot) => {
+        // No connection, and none of it kept on this device: nothing was read yet, which is not "no students".
+        if (snapshot.metadata?.fromCache && snapshot.empty && teacherRosterSummaries.length) return;
         latestStudents = collectStudentGradeSnapshot(snapshot);
         const ids = latestStudents.map((student) => String(student.id)).sort();
         const key = ids.join('|');
@@ -90,15 +94,24 @@ export function useTeacherRosterData(
       },
       (error) => {
         console.error('Could not watch live student grades:', error);
+        latestStudents = null;
         setAllStudents(teacherRosterSummaries);
-        setTeacherStudentDataMode('summary');
+        setTeacherStudentDataMode('failed');
+        readFailed('studentRecords', () => {
+          readSettled('studentRecords');
+          setTeacherStudentDataMode('loading-full');
+          stopGrades();
+          stopGrades = listen();
+        });
       },
     );
+    let stopGrades = listen();
     return () => {
       stopGrades();
       stopDetailRoster();
       if (detailTimer !== null) clearTimeout(detailTimer);
       latestFullRecordsRef.current = null;
+      readSettled('studentRecords');
     };
   // NOT `assignments`: the repair below runs once and reads the ref. Listing
   // the array tore this listener down on every write to ANY assignment —

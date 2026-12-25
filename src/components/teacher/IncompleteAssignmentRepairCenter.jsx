@@ -27,6 +27,7 @@ import {
   restoreIncompleteAssignmentV5,
   saveIncompleteAssignmentTeacherReviewContext,
 } from '../../platform/preflight/incompleteAssignmentDraftStore.js';
+import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 
 const button = {
   minHeight: 40,
@@ -206,8 +207,8 @@ export default function IncompleteAssignmentRepairCenter({
         ? 'Teacher flag saved. Any AI repair packet for this question now carries that note as a hard constraint.'
         : `Teacher flag saved for the whole ${reviewScope}. Every question it covers inherits the note as a repair constraint.`);
     } catch (error) {
-      setMessage(error.message);
-      toastError?.('Could not save teacher flag', error.message);
+      setMessage(teacherErrorSentence(error));
+      toastError?.('Could not save teacher flag', teacherErrorSentence(error));
     } finally {
       setBusy(false);
     }
@@ -425,8 +426,8 @@ export default function IncompleteAssignmentRepairCenter({
         : `Repair applied as revision ${committed.committedRevision}. MathMaster revalidated the changed question${stagedImport.kind === 'batchQuestionRepairImport' ? 's' : ''}.`);
       toastSuccess?.('Repair applied', `Saved draft revision ${committed.committedRevision}.`);
     } catch (error) {
-      setMessage(error.message);
-      toastError?.('Could not apply repair', error.message);
+      setMessage(teacherErrorSentence(error));
+      toastError?.('Could not apply repair', teacherErrorSentence(error));
     } finally {
       setBusy(false);
     }
@@ -440,8 +441,8 @@ export default function IncompleteAssignmentRepairCenter({
       setVerificationFlagIds((current) => current.filter((id) => id !== flagId));
       setMessage('Teacher verification saved. That flag is now resolved by the teacher, not by the AI import.');
     } catch (error) {
-      setMessage(error.message);
-      toastError?.('Could not verify repair', error.message);
+      setMessage(teacherErrorSentence(error));
+      toastError?.('Could not verify repair', teacherErrorSentence(error));
     } finally {
       setBusy(false);
     }

@@ -15,6 +15,8 @@ export default function ClassPointsWallet({
   account = null,
   transactions = [],
   unavailable = false,
+  // Why there is no balance to show, when the caller knows: null (it could not be read), 'loading' or 'noClass'.
+  waiting = null,
 }) {
   const totals = account || emptyClassPointAccount();
   return (
@@ -24,7 +26,7 @@ export default function ClassPointsWallet({
         <div style={{ minWidth: 0 }}>
           <h2 id="class-points-heading">Class Points</h2>
           {unavailable ? (
-            <p className="rw-text">Temporarily unavailable. Your assignments still work — check back soon.</p>
+            <p className="rw-text">{waiting === 'loading' ? 'Reading your points…' : waiting === 'noClass' ? 'Class Points belong to a class. You are not in a class yet.' : 'Temporarily unavailable. Your assignments still work — check back soon.'}</p>
           ) : (
             <>
               <div className="rw-count rw-count--points">{totals.balance}<small>points</small></div>

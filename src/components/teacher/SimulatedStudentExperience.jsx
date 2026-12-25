@@ -17,6 +17,7 @@ import { createTeacherPathRuntime } from '../../platform/simulation/teacherPathR
 import { fetchTeacherPathBankSnapshot } from '../../platform/path/pathBankSimulationService.js';
 import { buildSimulatorCoverageIndex } from '../../platform/simulation/simulatorCoverageIndex.js';
 import { ccmrPlanFrameworks, normalizeStoredCcmrPlan, validateCcmrPlanInput } from '../../platform/ccmr/ccmrPlan.js';
+import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 
 // The same grade App.jsx gives a real student: its calculateGrade lives on
 // App's closure, so these two lines repeat it. Both read splitGrade, the one
@@ -103,7 +104,7 @@ export default function SimulatedStudentExperience({
         bankLoadedRef.current?.(records);
       }
     }).catch((error) => {
-      if (!cancelled) setPathBankError(error?.message || 'Could not read the secure Path bank.');
+      if (!cancelled) setPathBankError(teacherErrorSentence(error, 'Could not read the secure Path bank.'));
     });
     return () => { cancelled = true; };
   }, [courseId]);

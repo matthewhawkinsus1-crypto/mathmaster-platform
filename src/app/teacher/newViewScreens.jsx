@@ -134,6 +134,7 @@ export default function NewViewScreens({ w, part = null, given = null }) {
           studentControls={w.teacherClassControls}
           actionItems={w.teacherActionItems}
           actionItemsLoading={w.actionGradeScope.loading === true}
+          recordsMode={w.teacherStudentDataMode}
           onOpenAction={w.openActionWorkflow}
           onOpenTab={selectTeacherTab}
         />
@@ -147,6 +148,7 @@ export default function NewViewScreens({ w, part = null, given = null }) {
           assignments={w.assignments}
           gradingPeriodSettings={w.gradingPeriodSettings}
           hasRecords={w.teacherStudentDataMode === 'full'}
+          recordsMode={w.teacherStudentDataMode}
           hasPracticePass={w.gradebookHasPracticePass}
           onOpenWork={(assignmentId, student) => handOff.openGradebookFor(activeClass.classId, assignmentId, student.id)}
           onOpenAssignment={(assignmentId) => handOff.openGradebookFor(activeClass.classId, assignmentId)}

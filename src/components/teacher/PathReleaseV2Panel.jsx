@@ -12,6 +12,7 @@ import {
   publishCoursePathRelease,
   resumeCoursePathRelease,
 } from '../../platform/path/pathReleaseV2Service.js';
+import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 
 // Administration -> My Math Path content coverage -> the course release control.
 //
@@ -63,7 +64,7 @@ export default function PathReleaseV2Panel() {
       setStatus(await fetchCoursePathReleaseStatus());
     } catch (caught) {
       setStatus(null);
-      setError(caught?.message || 'Could not read the Path release status.');
+      setError(teacherErrorSentence(caught, 'Could not read the Path release status.'));
     } finally {
       setLoading(false);
     }
@@ -82,7 +83,7 @@ export default function PathReleaseV2Panel() {
       setResult(outcome);
       await load();
     } catch (caught) {
-      setError(caught?.message || 'The Path release could not be started.');
+      setError(teacherErrorSentence(caught, 'The Path release could not be started.'));
     } finally {
       setBusy(false);
       setProgress(null);

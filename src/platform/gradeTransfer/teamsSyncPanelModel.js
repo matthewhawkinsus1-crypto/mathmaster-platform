@@ -4,6 +4,7 @@
 
 import { TeamsSyncInputError, normalizeTeamsSections } from '../../../functions/shared/teamsSyncServer.mjs';
 import { TEAMS_EXCEPTION } from '../../../functions/shared/teamsSyncEngine.mjs';
+import { teacherErrorSentence } from '../teacher/teacherErrorWords.js';
 
 const text = (value) => String(value ?? '').trim();
 
@@ -356,7 +357,7 @@ export const describeRemovalBatchResult = ({ action = 'remove', requested = [], 
 /** A save the server never answered (offline, a server error): nothing is assumed saved. */
 export const describeRemovalBatchFailure = ({ action = 'remove', requested = [], error = null } = {}) => ({
   tone: 'danger',
-  text: `Not saved: ${error?.message || 'the server could not be reached'}. ${requested.length === 1 ? requested[0].name : lessons(requested.length)} ${requested.length === 1 ? 'was' : 'were'} not ${action === 'restore' ? 'sent to TEAMS again' : action === 'confirm' ? 'confirmed' : 'removed'}.${action === 'remove' ? ' Still ticked below: press Remove to try again.' : ' Try again.'}`,
+  text: `Not saved: ${teacherErrorSentence(error, 'the server could not be reached').replace(/\.+$/, '')}. ${requested.length === 1 ? requested[0].name : lessons(requested.length)} ${requested.length === 1 ? 'was' : 'were'} not ${action === 'restore' ? 'sent to TEAMS again' : action === 'confirm' ? 'confirmed' : 'removed'}.${action === 'remove' ? ' Still ticked below: press Remove to try again.' : ' Try again.'}`,
   failed: requested.map((item) => ({ key: item.key, name: item.name, error: error?.message || '' })),
   doneKeys: [],
 });

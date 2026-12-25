@@ -31,6 +31,7 @@ import CasePrintView, { CASE_PRINT_TITLE } from './CasePrintView.jsx';
 import { day, when } from './CaseReviewParts.jsx';
 import { keepTableCellsLabelled } from './tableCellLabels.js';
 import { acceptStudentName, formatStudentName } from '../../../platform/studentName.js';
+import { teacherErrorSentence } from '../../../platform/teacher/teacherErrorWords.js';
 import '../teacherWorkspace.css';
 import '../supportEvidence.css';
 import './caseReview.css';
@@ -306,7 +307,7 @@ export default function StudentCaseReviewView({
       setSelectionOpen(false);
       scrollByTab.current = {};
     } catch (error) {
-      setLoad((current) => ({ ...current, loading: false, error: error?.message || 'The case review could not be built.' }));
+      setLoad((current) => ({ ...current, loading: false, error: teacherErrorSentence(error, 'The case review could not be built.') }));
     }
   };
 
@@ -324,7 +325,7 @@ export default function StudentCaseReviewView({
       setSaving({ busy: false, error: '' });
       return true;
     } catch (error) {
-      setSaving({ busy: false, error: error?.message || 'The snapshot could not be saved. It is still compared in this session only.' });
+      setSaving({ busy: false, error: teacherErrorSentence(error, 'The snapshot could not be saved. It is still compared in this session only.') });
       return false;
     }
   };

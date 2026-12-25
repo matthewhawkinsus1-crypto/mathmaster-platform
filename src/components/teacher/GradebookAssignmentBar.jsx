@@ -118,7 +118,7 @@ export default function GradebookAssignmentBar({
             disabled={disabled}
             onChange={(event) => onSelectAssignment?.(event.target.value || null)}
           >
-            <option value="">Choose an assignment…</option>
+            <option value="">{assignments.length ? 'Choose an assignment…' : 'No assignments yet'}</option>
             {groups.map((group) => (
               <optgroup key={group.period.id} label={`${group.period.isCurrent ? 'Current · ' : ''}${group.period.label}${group.period.archived ? ' (closed)' : ''}`}>
                 {group.assignments.map((assignment) => (
@@ -149,7 +149,7 @@ export default function GradebookAssignmentBar({
             ))}
           </div>
           <div className="tw-small tw-muted">
-            {progress.average === null ? 'Nobody has finished yet.' : `Average ${progress.average}% for the ${progress.averageOf} student${progress.averageOf === 1 ? '' : 's'} who finished.`}
+            {progress.total === 0 ? 'This class has no students yet.' : progress.average === null ? 'Nobody has finished yet.' : `Average ${progress.average}% for the ${progress.averageOf} student${progress.averageOf === 1 ? '' : 's'} who finished.`}
             {' '}Below {PASSING_DISPLAY_THRESHOLD}% counts finished work under {PASSING_DISPLAY_THRESHOLD}%, or under {PASSING_DISPLAY_THRESHOLD}% on the questions answered so far.
             {progressFilter !== 'all' && <> Showing {stats.find((stat) => stat.key === progressFilter)?.label.toLowerCase()} only · <button type="button" className="tw-link" onClick={() => filterBy('all')}>show everyone</button></>}
           </div>
