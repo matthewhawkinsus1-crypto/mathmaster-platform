@@ -24,8 +24,8 @@ The seven together: tree `0ecbf0c6ab49`.
 | Platform tests that name a changed screen or file (143 files) | 1,438 pass, 0 fail |
 | Each patch's own test, alone, with and without the fix | pass with, fail without. In `STUDENT-RECORDS-IN-WORDS` 3 of 4 fail; the fourth tests its new file alone |
 | `npm run lint`; `npm run audit:theme-colors` | exit 0; passed |
-| CI's `polish-screens`, `teacher-case-review`, `district-id`, `teacher-new-view` | **started** |
-| CI's teacher accessibility and large text jobs, on this tree | **not run yet**. All eight passed with the seven on `main` `ec2d0ec57` |
+| CI's `polish-screens`, `teacher-case-review`, `district-id`, `teacher-new-view` | **all four pass** (read at 19:03 UTC); no command failed and no alarm |
+| CI's teacher accessibility and large text jobs, on this tree | **started**. All eight passed with the seven on `main` `ec2d0ec57` |
 
 On `main` `ec2d0ec57` the second run also passed `teacher-case-review`, the job my tab row had broken, and `district-id`. I stopped `polish-screens` after 20 commands with none failed, and `teacher-new-view`, when the base changed.
 
