@@ -1,7 +1,18 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-25 20:06 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-25 22:40 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
+
+## On the third joined set, 25 December 2026
+
+The base is `1d0c8fcc1c88` (pull request #1015, tree `8ef06aa10ad9`). It already holds five of this lane's patches: `PATH-KEEPS-TYPED-ANSWER`, `WARMUP-CLOSED-WORDS`, `TEST-TIME-WARNING-WORDS`, `RETRY-A-FAILED-TEST-SAVE` with its CI step, and the tests-only `TEST-IN-CLASS-READS-THE-OPENED-CARDS`. Two are left, cut in `slice-patches/on-1d0c8fcc/`; only ledger rows moved. Ledger 0 for each.
+
+| Patch | sha256 | Tree | Where it stands |
+|---|---|---|---|
+| `HELD-OWN-NUMBERS-KEEP-THE-ANSWER` (O84, yes) | `f12bf472ee1d` | `79e66285db82` | Its own test, polish-screens and the platform tests are queued on this base |
+| `BELL-OFFLINE-ANSWER-WORDS` (O39) | `1a18cadb26e9` | `86547123ba1e` | Held: one matter with the owner |
+
+- **Own numbers on `92c7fee40ce2`** (tree `7a9bda76b45b`, with Test time and the retry): its own browser test is clean; of 69 student commands 66 have run, 65 passed. The one failure, `testInClassJourneys.mjs`, was in the base: a test that had not followed polish walk row 641. The base without this lane's patches failed the same three checks in 2 runs of 2. Mended by this lane's tests-only patch, now in the third set.
 
 ## On the second joined set, 25 December 2026
 
