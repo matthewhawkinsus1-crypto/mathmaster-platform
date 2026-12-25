@@ -57,6 +57,6 @@ Seen on the repository's test school with stand-in Firebase, sealed rig, 1366 by
 | K16. A student's page, "Work" beside each assignment | No assignment named. **Left:** main's teacherSignalsJourneys.mjs asks for exactly "Work", and a check is not edited to pass | no | teacher | StudentAssignmentsList.jsx:83 | test school |
 | K17. Student, Grades, three buttons "See results" | The button does not say which assignment, though its card does. **Left:** #1005 holds the file | no | student | StudentGradeCenter.jsx | test school |
 
-**Holds on this main:** the places and all 27 tabs keep the keyboard and are announced (F23 is fixed); every dialog opened from Home and the student page held Tab, closed with Escape and gave the keyboard back; no control without a name was found on the 28 teacher screens or the six student places.
+**Holds on this main:** the eight places and all 30 tabs keep the keyboard and are announced (F23 is fixed); every dialog opened from Home and the student page held Tab, closed with Escape and gave the keyboard back; no control without a name was found on the 32 teacher screens or the six student places.
 
 **Not covered yet:** phone sizes; Shift+Tab; a secure Test, Live Challenge as a player and a My Math Path session by keyboard; an answer submitted; TEAMS with a class linked; Administration; Escape from Work View (one press left it open, not looked into).
