@@ -4,6 +4,10 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (25 December 2026)
 
+**00:00 UTC, 26 December. `NOT-READ-IS-NOT-NONE-HOME-AND-STUDENTS` is cut again after the empty-states lane's order**, by the lanes lead's ruling of 23:50 UTC: on goal lane 437 and 417, the settings guard, its journey, and that lane's four, tree `c1f3fadbd5fe` (rebuilt here, the same hash). New sha256 `54dd6f8b2597…`, tree `8a3f97c7ea05…`; N92's patch unchanged on top, `758364c125e6…`. Both sides' lines are kept; the test school's own refusing of reads is theirs, mine is dropped. It does not stand on `NO-STUDENTS-YET`. Its build, near tests and journeys are running; the file is pushed when they are in.
+
+**Row N17 looked at and not built** (new Home says a class is "Now" on a school holiday). The app has one calendar, and it is one district's. If Home hid classes by it, another district's class in session would be missing from Home on that district's day off, and a demo in a school break would show an empty Home. It needs a calendar for each district first. Recommended: leave the row until then.
+
 **23:45 UTC. Two patches for the new teacher view, OWNER-GATED, with audit one:** `slice-patches/new-teacher-view/` (questions, trees, counts and pictures in its README). N105 with 708's second half; and N92, claimed at 23:02. First load +0 for both.
 
 **The fourth set is final with set D in it** (assignments lane, tree `1b5c06bf98b3`). The Math Tools Lab's three accessibility jobs on that tree: 3 asked, 3 ran, 3 passed. The near run on the joined pieces gave 4,721 of 4,722: the red was that set's commit 59 meeting a digest the third set pinned, not set D, and is mended there.
