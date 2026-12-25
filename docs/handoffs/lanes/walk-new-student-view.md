@@ -31,7 +31,9 @@ The owner's yes is to group 14, 16:23 UTC. **Where a patch does less than its li
 
 **Ran on this base, all seven together:** ledger exit 0 in one step, 23 hunks, none without a box; `switchLedger.test.mjs` and the patches' own platform tests, 76 of 76; `oxlint` 0; first load by content: sign-in 0, student Home 9 bytes fewer, teacher Home 9 bytes fewer.
 
-**Not finished here, so nothing is ready:** `polish-screens` and the 16 CI jobs that open the changed screens (asked 17, finished 0), the platform tests that read a changed file (their first run lacked #1013's new server package, so five tests of `anthropicProvider.test.mjs` were red, as on the base alone; with the package that file is 13 of 13; the whole run is owed again).
+**`polish-screens` on this tree: PASS (read at 19:00 UTC), 58 of 58 commands exit 0.**
+
+**Not finished here, so nothing is ready:** the 16 other CI jobs that open the changed screens (asked 17 in all, finished 1, passed 1), and the platform tests that read a changed file (their first run lacked #1013's new server package, so five tests of `anthropicProvider.test.mjs` were red, as on the base alone; with the package that file is 13 of 13; the whole run is owed again).
 
 **The audit's word on this base (student polish audit, 25 December, 18:37 UTC, by message): its TAKE stands for all seven,** patch 5 as `cacc4c27eff6` among them. It gets the same tree, ledger 0, and 1,344 of 1,344 platform tests that name a changed file.
 
