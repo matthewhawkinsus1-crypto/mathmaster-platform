@@ -1,5 +1,7 @@
 # Release note, DRAFT: the corrected student deletion
 
+**Done and out of date: the release went live at `2bd2bc82a`.** One line below was wrong: it says no database rules change. It compared only from #949. Compared with what was live before, six earlier pull requests changed the rules.
+
 For the owner's terminal. This note is for a release of `main` at **`d459c897bad79cbf4fd926a61ad826a0be3c332e`** (tree `8b7d8fd1b8eb`), and no other commit. It holds the deletion fix (#966) and the faster deletion (#990). Nothing here has been done, and each is its own yes: the release, the rehearsal's result, the live purge.
 
 Words in `<...>` are to be filled in. `<live>` is the live project's id, `<scratch>` a scratch project that has **no functions of its own**. Keep every `--out` folder outside the repository and never copy one into it: they name students.
