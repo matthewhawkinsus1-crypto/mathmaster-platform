@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On #1013's head `3ddc815015ae`:** contacts and follow-ups `c01f18eaad5c…`; question screen, SET-OF-ELEVEN `eb9784258a54…` and SET-OF-FIFTEEN `dcc2ee5ef3c2…` | **CONFIRMED**, all three, records only. Contacts: **TAKE**, once its jobs are green on this tree. The eleven: **wait** for the red the lane reports in a secure Test check. The fifteen: also for the owner's word on four |
 | **On main, on top of QUESTION-DIALOG-AFTER-LEAVING:** START-OVER-ASKS-IN-OUR-DIALOG, third cut `d3ab1ebb1f1f…`, tree `6fe82666e6c0` | **CONFIRMED: TAKE**, once the owner has said "Keep my work" (his yes so far) or "Cancel" (as built), and the lane's jobs are green. The only cut to use |
 | **On main:** solver lane, QUESTION-DIALOG-AFTER-LEAVING `7cfd30dd199f…`, tree `7e3fa8cbcdd9`: lost work on main | **TAKE**, once the lane's test counts, first load and browser jobs are in. It mends the fault in the row below; no word or look changes |
 | **A fault on main, driven:** "Start this question over?" (`src/QuestionEngine.jsx`) | A student who leaves the question while it asks, and then presses Start over on the dialog that stays, comes back to a cleared question. Both student views |
@@ -171,6 +172,24 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 | The same screen, after one scroll | Slices of the page show between the top bar, the question bar and the pinned task: half of "Transformations Lab" and half of the "Open Work View" button | yes | student | not known | the same |
 | Transformations Lab after a wrong Submit (one-question test page, not the app) | Two messages under each other say the same thing: "Not yet", then "Not quite" in a red box | no | student | `src/tools/transformations/TransformationsLab.jsx`, `feedbackBlock`; the red box's file is not known | one made-up match question |
 | Transformations Lab, Grab the Graph on, as the question opens | The names "vertex" and "arm" sit on the axis numbers and the target line | no | student | `src/tools/transformations/grab/GrabTheGraph.jsx`, `place` in `handle` (on the lane's branch) | the same |
+
+## Three sets cut again on #1013's head: CONFIRMED
+
+**Covers:** base commit `3ddc815015ae15e78e2d525cc786ba8148faa0cb`, tree `5093e2820604`. Applied from scratch; every tree is the lane's; ledger 0 on each in one step from the base.
+
+| Set | Branch and file | sha256 | Tree | Replaces |
+| --- | --- | --- | --- | --- |
+| Contacts and follow-ups | `claude/lane-polish-top-twenty` at `539933918`, `on-1013/1-contacts-and-follow-ups.patch` | `c01f18eaad5c2338e358a0f321a2537dd199ba8bae5e807ec5a6cf327c9f1561` | `ffaa825cff36` | `3ee3e99925c4` |
+| SET-OF-ELEVEN | `claude/lane-polish-fixes-question-screen` | `eb9784258a54ce9bd6f9886f6acc804a678b9c553df26e35a4f9cb4618356bdc` | `4030d2a2fabd` | `e5b1e6dcc462` |
+| SET-OF-FIFTEEN | the same | `dcc2ee5ef3c2c003c0b1a235a9e627b3a5c426617224b1fe3e6e690fb6d13dc6` | `12ea298910dc` | `154b03351d92` |
+
+- No line of code, test or note differs from the cuts I took. Every ledger record is there with its key, box and reason (37, 33 and 63).
+- What the base itself changed beside them: in the contact form, one class name on the "Failure notices" button; in the teacher's workspace, who counts as an administrator and how a class is chosen. Neither touches these.
+- Own tests with the order test: 76 of 76 (with my three cases), 98 of 98, 173 of 173.
+
+**The eleven waits.** The lane reports `newStudentViewSecureTest.mjs` red at 7 of 192 on its last cut: three are the known chance red, four are new ("the saved words are today's", on a paused Test). It is running that check on the base alone and with the eleven. I have not run it.
+
+Not run on this base: my browser checks, the lanes' jobs, first load.
 
 ## "Start over" in the app's dialog, third cut: CONFIRMED
 
