@@ -168,9 +168,19 @@ const functionLines = (question) => {
     asks(question, 'xIntercept', 'xInterceptExists') && Array.isArray(question.xIntercepts) && `x-intercept: ${crossings.map((point) => `(${pointText(point)})`).join(', ') || 'none'}`,
     asks(question, 'zeros', 'xInterceptValue') && Array.isArray(question.xIntercepts) && `Zeros: ${zeros.join(', ') || 'none'}`,
     asks(question, 'yIntercept', 'yInterceptExists') && 'yIntercept' in question && `y-intercept: ${question.yIntercept ? `(${pointText(question.yIntercept)})` : 'none'}`,
+    asks(question, 'extremePoint', 'extremeKind') && question.extreme?.point && `${question.extreme.kind === 'maximum' ? 'Maximum' : 'Minimum'}: (${pointText(question.extreme.point)})`,
+    asks(question, 'axisOfSymmetry') && question.axisOfSymmetry && `Axis of symmetry: ${readable(question.axisOfSymmetry)}`,
+    asks(question, 'behavior') && question.behavior && `Behavior: ${readable(question.behavior)}`,
     asks(question, 'domain') && question.correctDomain && `Domain: ${setText(question.correctDomain)}`,
     asks(question, 'range') && question.correctRange && `Range: ${setText(question.correctRange)}`,
   ].filter(Boolean);
+};
+
+const relationshipTable = (question) => {
+  const [, variable, rule] = /^\s*\w+\s*\(\s*(\w)\s*\)\s*=\s*(.+)$/.exec(clean(list(question.correctEquation)[0] ?? question.correctEquation).replace(/−/g, '-')) || [];
+  const line = rule && asks(question, 'table') ? lineOf(rule, '0', variable) : null;
+  const rows = line ? list(question.tableXValues) : [];
+  return rows.length ? `Table: ${rows.map((x) => `(${x}, ${shown(line.a * x + line.b)})`).join(', ')}` : null;
 };
 
 const relationshipLines = (question) => {
@@ -179,6 +189,7 @@ const relationshipLines = (question) => {
     question.correctIndependentId && `Independent quantity: ${named(question.correctIndependentId)}`,
     question.correctDependentId && `Dependent quantity: ${named(question.correctDependentId)}`,
     question.correctEquation && `Equation: ${readable(question.correctEquation)}`,
+    relationshipTable(question),
     question.continuity && `Discrete or continuous: ${clean(question.continuity)}`,
     question.correctDomain && `Domain: ${setText(question.correctDomain)}`,
     question.correctRange && `Range: ${setText(question.correctRange)}`,
@@ -200,6 +211,8 @@ const OWN = {
   openSortBoard: boardLines,
   functionGraph: completedTableLines,
   relationshipModel: relationshipLines,
+  // A lesson's own summary may name only some of what the question asks.
+  functionCharacteristics: (question) => (clean(question.solutionReview?.answerSummary) ? functionLines(question) : []),
   contextInterpretation: pointMeaningLines,
 };
 const PRINTED_BY_FIELD = new Set(['multiAnswer', 'matrixLab']);

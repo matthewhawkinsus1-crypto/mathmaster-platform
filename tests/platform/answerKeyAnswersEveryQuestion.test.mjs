@@ -180,3 +180,17 @@ test('only a teacher screen can ask for the answers', () => {
   files.filter((file) => /\/student\//i.test(file)).forEach((file) => (
     assert.doesNotMatch(code.get(file), /teacherKitLoader|buildTeacherAssignmentWorksheetModel|editorPreflightWorker/, file)));
 });
+
+test('one question of each kind no grader reads back, pinned: read by hand against its question', () => {
+  const linesOf = (id) => {
+    const found = everyQuestion.find(({ where }) => where.includes(` question ${id} `));
+    assert.ok(found, id);
+    return found.lines.join(' | ');
+  };
+  assert.equal(linesOf('m3t2l5h-p-14'), 'A region above both lines: y > 2x + 1 and y > 2x − 3; −4x + 2y > 6 and y > 2x − 5 | A region below both lines: y < −x + 4 and y < −x − 2; 6x + 3y ≤ 9 and y < −2x + 8 | A region between the lines: y > x − 2 and y < x + 6; x + y ≥ 3 and x + y ≤ 7 | No solution: y > 3x + 5 and y < 3x − 1; 2x − y > 4 and 2x − y < −1');
+  assert.equal(linesOf('m3l3-cw-12'), 'Independent quantity: Time hiking | Dependent quantity: Troop’s elevation | Equation: h(m)=4800−20m | Table: (0, 4800), (60, 3600), (120, 2400), (180, 1200), (240, 0) | Discrete or continuous: continuous | Domain: 0 ≤ m ≤ 240 | Range: 0 ≤ h ≤ 4800');
+  assert.equal(linesOf('tg-u1-h1'), 'Domain: −4 < x ≤ 6 | Range: 0 ≤ y < 5');
+  assert.equal(linesOf('dol2r-cw-1'), 'x-intercept: (−3, 0), (1, 0) | Zeros: −3, 1 | y-intercept: (0, 2) | Maximum: (−1, 4) | Axis of symmetry: x = −1 | Behavior: Increasing on (−∞, −1) and decreasing on (−1, ∞) | Domain: (-∞, ∞) | Range: (-∞, 4]');
+  assert.equal(linesOf('m3t2l1-pr-13'), 'x-coordinate: Number of months = 4 months | y-coordinate: Total cost = 56 dollars');
+  assert.equal(linesOf('tgp-u3-6'), '(f ∘ g)(2): 17 | (g ∘ f)(2): 9');
+});

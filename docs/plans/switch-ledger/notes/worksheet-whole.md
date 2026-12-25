@@ -7,6 +7,8 @@
 
 No server function is touched. Nothing loads these files until someone asks for a PDF or a Pre-Flight check.
 
+**Patch 2B, whole answers on the key** (on top of patch 2). Box (d); **waits for the owner's yes**. Audit two's own change, taken as written: seven models print the table they ask for, two graph questions print every attribute they ask for, and one question of each kind no grader reads back is pinned by a test.
+
 **Patch 2, the teacher's answer key** (on top of patch 1). Every hunk is box (d) and **waits for the owner's yes**.
 
 - `assignmentAnswerKeyLines.js` (new): the answers a teacher's key prints, taken from the platform's own closed-question reviews, and for a few kinds from the question's own grading.
