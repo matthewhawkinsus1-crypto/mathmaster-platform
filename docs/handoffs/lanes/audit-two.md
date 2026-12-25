@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On `1d0c8fcc1c88`:** secure Test squeeze lane, TEST-SCRATCHPAD-KEEPS-DRAWING `2d6b9f928f42…`, tree `b7c758aaaedc` (row 413) | **CONFIRMED: TAKE**, once its jobs are green (owner's yes Q347). Records only. Replaces `2d9bd0073882` |
 | **On `1d0c8fcc1c88`:** solver lane, PATH-UNREAD-IS-NOT-ZERO `2ec3197a21fa…`, tree `15393e91c13b` (row 711) | **TAKE**, once the owner says yes and the lane's jobs are in. Both student views and the teacher's read-only view |
 | **On `1d0c8fcc1c88`:** goal lane, in this order: row 437 `60d4868a6cd9…`, row 417 `201bfb1fadaf…`, TEACHER-SEES-NO-COUNT `92e732f06b3f…`, PACING-TWO-SHORT-SENTENCES `fdff737600b1…`. Trees `8bed31d000ed`, `b34056421261`, `0e10b38c38e8`, `d03c17a21d79` | 437 and 417: **my words stand. Row 417 needs no cut: I was wrong to say so,** I had put it on without 437. The third: **CONFIRMED, TAKE** once its jobs are green (owner's yes O44). The fourth: **TAKE**, once the owner says yes to the words and its jobs are green |
 | **On `1d0c8fcc1c88`:** ONE-SUBMIT-AFTER-THE-ELEVEN `f90223a59a04…`, on the eleven, tree `927d3321fad1` | **CONFIRMED: TAKE**, once a browser job has run on that tree. Only a ledger file differs from `7f7c1913cb9e`; use this form after the eleven, that one without it |
@@ -314,6 +315,17 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 **In plain words, for the owner:** when My Math Path cannot read a student's record, may it leave out "0 of 48 skills mastered", the empty skills wheel and "You haven't practised this yet.", so that finished work does not look lost?
 
 **Not run:** first load; the lane's jobs; the page with no internet at all.
+
+### TEST-SCRATCHPAD-KEEPS-DRAWING, on the third set: CONFIRMED
+
+**Covers:** `claude/lane-secure-test-squeeze`, sha256 `2d6b9f928f42cf918eb05acf56ea7099cfeabb6f587970f0bf8bf0394077d4da`, on `1d0c8fcc1c88`: my tree `b7c758aaaedc`, the lane's. Ledger 0.
+
+- No line of code, test or note differs from `2d9bd0073882`. Six records before and after, the same boxes and reasons.
+- **The base's change beside it.** The question engine now keeps a drawing itself, for the question it was saved on, while that question stays open. The two do not clash: the engine asks the Test's own memory first, and its own copy is held to that one question.
+- **In the browser,** the lane's hand-run driver on this tree, my sealed network, nothing reached a real host: 20 of 20. The drawing is there after Save & Close, after another question and back, and after a pause. It is gone from the page after the Test is submitted, out of time, closed by the teacher or left, and it is never in the device's storage. With the base's screens put back, the drawing is lost after another question and after a pause: the fix is still needed.
+- 958 platform tests in the files that name what it touches, 0 fail.
+- Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
+- **Not run:** the lane's six jobs.
 
 ## Six files on the third set, 25 December, 23:25 UTC
 
