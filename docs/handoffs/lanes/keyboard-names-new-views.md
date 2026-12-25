@@ -2,6 +2,27 @@
 
 Branch `claude/lane-keyboard-names-new-views`. Audit: audit three. Newest entry on top.
 
+## 25 December 2026, 21:19 UTC: a second walk, and a fifth patch for it. NOT READY: the audit has not read it, its browser jobs are running
+
+`slice-patches/5-NEW-VIEWS-STUDENT-HEARD.patch`, sha256 `2d291370400e50fe2f83d6a480f8c9fa862b0ef4cc8ebef574253796c78e48c3`, on top of the four on `92c7fee40ce2`; tree after it `222ae8825554`. It needs patch 1 under it (its browser steps stand in the same file). OWNER-GATED (KN6).
+
+It mends K18 to K20 below. Shared screens, so today's student view changes too. Nothing graded, timed, saved or sent changes.
+
+- **Ran:** its three new steps in `newStudentViewBarText.mjs` pass, and each fails without the change; the four older ones pass both ways. 1,516 of 1,516 platform tests that name these files; ledger 0; lint 0.
+- **Running:** `pass3-secure-screens`, `pass3-student-screens-2`, `pass3-test-cycle-lifecycle`, `polish-screens`, `student`. First load and tests/tools with it are owed.
+
+**Walked by keyboard this time, on `6a760ca4498a`, sealed rig, CI's fonts:**
+
+| Walked | Result |
+| --- | --- |
+| Phone, 390 by 844: 26 teacher screens (the first four tabs of each place) and four student places | Tab and Shift+Tab both go through; every stop has a name, is in view and is not covered |
+| An answer: wrong by Enter, a second try, the next question | The result is said, the keyboard stays, the new question is said |
+| Scratchpad, Calculator, Work View on a question | Each takes the keyboard, closes with Escape and gives it back. This replaces "Escape from Work View (one press left it open)" below: there the first Escape had closed the math keys |
+| A practice test: start, move, mark, calculator, review page | K18, K19. The rest holds |
+| My Math Path: its five views, all topics | K20. "Browse all topics" holds |
+
+**Still not covered:** handing a test in; a test a teacher has paused; Live Challenge as a player; a My Math Path session; TEAMS with a class linked; Administration; the fifth and later tabs of a place on a phone.
+
 ## 25 December 2026, 21:11 UTC: the four on `92c7fee40ce2` have run everything asked. They wait for the owner (KN1 to KN5), and `app-urls` is red on that base without them
 
 Files, hashes and trees: the table in the next entry, unchanged. **Audit three CONFIRMED all four there, 20:13 UTC,** the mended title case among them (end tree `6a760ca4498a`).
@@ -122,6 +143,7 @@ Apply in this order. 1, 2 and 3 also apply alone; 4 needs 1 under it. No server 
 | KN3 | 3 (OWNER-GATED) | May Find tell a screen reader how many results there are and which one is chosen? Nothing on the screen changes; both teacher views | Yes |
 | KN4 | 4 (OWNER-GATED) | In the new teacher view, may the browser tab say "Contact" and "Outlook", as the screen does, in place of "Parent Contacts" and "Grade Transfer"? | Yes |
 | KN5 | 2 (OWNER-GATED) | May teacher Home be 16 bytes larger to open, so a screen reader says which lesson each group of buttons is for? | Yes |
+| KN6 | 5 (OWNER-GATED) | By keyboard and by ear only: may a test's start page put the keyboard on the test's name, may "Question 2 of 4" be spoken when the question changes, and may My Math Path say which view is open? It reaches today's student view too | Yes |
 
 ## Polish notes
 
@@ -146,6 +168,9 @@ Seen on the repository's test school with stand-in Firebase, sealed rig, 1366 by
 | K15. Students, 28 buttons named only "Open" | No student named. **Left:** #1003 holds the file | no | teacher | StudentsRoster.jsx | test school |
 | K16. A student's page, "Work" beside each assignment | No assignment named. **Left:** main's teacherSignalsJourneys.mjs asks for exactly "Work", and a check is not edited to pass | no | teacher | StudentAssignmentsList.jsx:83 | test school |
 | K17. Student, Grades, three buttons "See results" | The button does not say which assignment, though its card does. **Left:** #1005 holds the file | no | student | StudentGradeCenter.jsx | test school |
+| K18. Tests, "Start" beside a practice test | The list goes, the test's page comes, and the keyboard is nowhere. That page has no main area. **Patch 5** | no | student | src/components/assessment/SecureExamContainer.jsx | test school |
+| K19. In a test, "Next" | On a question with no answer box the keyboard stays on "Next" and nothing says the question changed. **Patch 5** | no | student | the same | test school |
+| K20. My Math Path, its five views | Which one is open is shown by colour and a line, not said. **Patch 5** | no | student | src/components/student/MyMathPathApp.jsx | test school |
 
 **Holds on this main:** the eight places and all 30 tabs keep the keyboard and are announced (F23 is fixed); every dialog opened from Home and the student page held Tab, closed with Escape and gave the keyboard back; no control without a name was found on the 32 teacher screens or the six student places.
 

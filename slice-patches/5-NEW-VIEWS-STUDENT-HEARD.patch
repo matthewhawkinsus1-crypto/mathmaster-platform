@@ -1,0 +1,125 @@
+diff --git a/docs/plans/switch-ledger/notes/student-heard.md b/docs/plans/switch-ledger/notes/student-heard.md
+new file mode 100644
+index 000000000..ac2ac3b60
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-heard.md
+@@ -0,0 +1,8 @@
++# The new student view, heard: which view, which test, which question
++
++Box (a) for every hunk: a spoken change, or a move of the keyboard, and it needs the owner's own yes. Shared screens, so both student views.
++
++- `src/components/assessment/SecureExamContainer.jsx`: a test's start screen is the page's main area and takes the keyboard to the test's name; "Question 2 of 4" is said when the question changes. Nothing graded, timed, saved or sent changes.
++- `src/components/student/MyMathPathApp.jsx`: the button of the view that is open says so.
++
++Held by the keyboard steps at the end of `tests/browser/newStudentViewBarText.mjs`, each red on the code before it.
+diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+index 0e042aa7d..5dd5f38f0 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+@@ -1,10 +1,13 @@
+ [
++{"key":"19ae2b8ea51b1df3","at":"+1263,2","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
+ {"key":"1f9240cc70e92730","at":"+1092","box":"a","what":"NEEDS THE OWNER'S YES. F13: the \"Test submitted\" heading takes focus (WCAG 2.4.3)"},
+ {"key":"7afaa410b9eb9efe","at":"+198,3","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
+ {"key":"99c9128250db3037","at":"+1096,2","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
+ {"key":"a03b97e85eac966e","at":"+722","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
+ {"key":"a87d192cd4941f65","at":"+744","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
++{"key":"a9e3692b40b9eb6c","at":"+1125","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
+ {"key":"b01cf0f550f81b83","at":"+1067","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
++{"key":"c1329d44efc4109a","at":"+1110,2","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
+ {"key":"c31a3ec157d73d9d","at":"+227,8","box":"a","what":"NEEDS THE OWNER'S YES. F13: the \"Test submitted\" heading takes focus (WCAG 2.4.3)"},
+ {"key":"debedc67a8e5ce79","at":"+657,34","box":"d","what":"a fix: a move in a secure Test waits for the answer on screen to be reported before it is saved and left (chromebook-day finding 22, secure-test-next-saves-what-is-shown)"},
+ {"key":"dfeadd31ae57c365","at":"+1111","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+index d52f1c797..0faafde7e 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -3,6 +3,7 @@
+ {"key":"0a76de6d92eff7b3","at":"+348","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"0c98a45530cf3100","at":"+987,0","box":"d","what":"My Math Path keeps its sentence about a refused mastery read on the page until a read is answered, instead of taking it away for as long as each re-read lasts and putting it back; nothing else about the page changes (notes/ci-repair.md)"},
+ {"key":"0ffb0fa4132e2bdc","at":"+519,11","box":"a","what":"A weekly session with no published practice says so and offers no Start, for the owner's yes (notes/weekly-path-ready-skills.md)"},
++{"key":"11d5b756aa5b6fab","at":"+850","box":"a","what":"NEEDS THE OWNER'S YES. By ear and by keyboard only: a test's start screen takes the keyboard to its name, the question's number is said when it changes, and My Math Path says which view is open"},
+ {"key":"203c950507ac8d00","at":"+996,3","box":"d","what":"My Math Path keeps its sentence about a refused mastery read on the page until a read is answered, instead of taking it away for as long as each re-read lasts and putting it back; nothing else about the page changes (notes/ci-repair.md)"},
+ {"key":"20bc8625e63c32a0","at":"+774,3","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"24f184c81e679bf9","at":"+1064,15","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
+index 492a965f0..ef7cef680 100644
+--- a/src/components/assessment/SecureExamContainer.jsx
++++ b/src/components/assessment/SecureExamContainer.jsx
+@@ -1107,7 +1107,8 @@ export const SecureExamContainer = ({
+     // Nothing resumes until the teacher continues it: the open test shows the pause, and goes on by itself when they do.
+     const startPaused = Boolean(pauseKind(startPreview?.status, startPreview?.clockPaused === true));
+     return (
+-      <div style={{ minHeight: '70vh', display: 'grid', placeItems: 'center', padding: '20px 16px', boxSizing: 'border-box' }}>
++      // The button on the list is gone with the list: the keyboard goes to the test's name, inside the page's main area.
++      <main ref={focusHeadingOnArrival} style={{ minHeight: '70vh', display: 'grid', placeItems: 'center', padding: '20px 16px', boxSizing: 'border-box' }}>
+         <section style={{ width: 'min(600px,100%)', textAlign: 'left', padding: 'clamp(18px, 5vw, 30px)', border: '1px solid var(--mm-border)', borderRadius: 14, background: 'var(--mm-surface)', boxSizing: 'border-box' }}>
+           <h1 style={{ marginTop: 0, fontSize: 'clamp(calc(20 * var(--mm-px)), calc(5vw * var(--mm-text-scale, 1)), calc(26 * var(--mm-px)))', lineHeight: 1.25, color: 'var(--mm-text-strong)' }}>{examTitle}</h1>
+           <h2 style={{ margin: '0 0 8px', fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>How this test works</h2>
+@@ -1121,7 +1122,7 @@ export const SecureExamContainer = ({
+           {error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}
+           <button type="button" disabled={busy || (previewPending && !loadedPreview)} onClick={start} style={primaryButton(!busy && !(previewPending && !loadedPreview))}>{busy ? 'Opening…' : (startPaused ? 'Open paused test' : startLabel || (resuming ? 'Resume test' : 'Start test'))}</button>
+         </section>
+-      </div>
++      </main>
+     );
+   }
+ 
+@@ -1259,6 +1260,8 @@ export const SecureExamContainer = ({
+         />
+       )}
+       {session.watermarkEnabled !== false && <div aria-hidden="true" style={{ position: 'fixed', inset: 0, pointerEvents: 'none', display: 'grid', placeItems: 'center', opacity: .025, fontSize: 'clamp(calc(36 * var(--mm-px)),calc(10vw * var(--mm-text-scale, 1)),calc(100 * var(--mm-px)))', fontWeight: 900, transform: 'rotate(-20deg)' }}>MATHMASTER SECURE</div>}
++      {/* Next keeps the keyboard, so the move is said. The review page is not a question, and takes the keyboard itself. */}
++      <p role="status" className="mm-visually-hidden" data-secure-question-said="">{reviewing || !navigation.total ? '' : `Question ${(current ?? navigation.cursor) + 1} of ${navigation.total}`}</p>
+       {notice && <div role="status" data-secure-notice="" style={bannerStyle('info')}>{notice}</div>}
+       {clock?.timeUp && <div role="status" data-secure-module-time-up={clock.number} style={bannerStyle('info')}>{moduleTimeUpNotice(clock.number)}</div>}
+       {error && <div role="alert" style={bannerStyle('error')}>{error}</div>}
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index 79d6b83f3..b08b63b8f 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -847,7 +847,7 @@ export const MyMathPathExperience = ({
+               />
+             )}
+             <nav aria-label="My Math Path navigation" style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+-              {visibleTabs.map(([tab, label]) => <button key={tab} type="button" onClick={() => setActiveTab(tab)} style={{ minHeight: 44, padding: '12px 8px 10px', border: 0, borderBottom: `3px solid ${activeTab === tab ? '#1a73e8' : 'transparent'}`, background: 'transparent', color: activeTab === tab ? 'var(--mm-primary-text)' : 'var(--mm-text-muted)', fontWeight: 900, cursor: 'pointer' }}>{label}</button>)}
++              {visibleTabs.map(([tab, label]) => <button key={tab} type="button" aria-current={activeTab === tab ? 'page' : undefined} onClick={() => setActiveTab(tab)} style={{ minHeight: 44, padding: '12px 8px 10px', border: 0, borderBottom: `3px solid ${activeTab === tab ? '#1a73e8' : 'transparent'}`, background: 'transparent', color: activeTab === tab ? 'var(--mm-primary-text)' : 'var(--mm-text-muted)', fontWeight: 900, cursor: 'pointer' }}>{label}</button>)}
+               {ownExitLabel && <button type="button" onClick={onExit} style={{ marginLeft: '6px', minHeight: 44, padding: '8px 11px', border: '1px solid var(--mm-border)', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-text)', fontWeight: 800, cursor: 'pointer' }}>{ownExitLabel}</button>}
+             </nav>
+           </div>
+diff --git a/tests/browser/newStudentViewBarText.mjs b/tests/browser/newStudentViewBarText.mjs
+index 608a8efd8..642d1564c 100644
+--- a/tests/browser/newStudentViewBarText.mjs
++++ b/tests/browser/newStudentViewBarText.mjs
+@@ -170,6 +170,31 @@ for (const [who, studentId, scales] of STUDENTS) for (const [width, height] of P
+   await page.keyboard.press('Enter');
+   await page.waitForFunction(() => /Elimination/.test(document.title) && document.activeElement?.closest('main'), null, { timeout: 12000 }).catch(() => {});
+   check('an assignment opened leaves the keyboard on it', await page.evaluate(() => /Elimination/.test(document.title) && Boolean(document.activeElement?.closest('main'))), await focused());
++  // My Math Path says which of its views is open; a practice test is started, and its questions moved through, by keyboard.
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=910002&studentView=new&questions=real&innerScreens=1`, { waitUntil: 'load', timeout: 180000 });
++  await page.locator('[data-student-frame-places] [data-place="mathPath"]').click();
++  const pathViews = page.getByRole('button', { name: /^(Path|Mastery Overview|My Progress)$/ });
++  await pathViews.nth(1).waitFor({ timeout: 30000 });
++  const openViews = () => pathViews.evaluateAll((all) => all.filter((button) => button.getAttribute('aria-current') === 'page').map((button) => button.innerText.trim()).join());
++  const before = await openViews();
++  await pathViews.nth(1).press('Enter');
++  await page.waitForTimeout(500);
++  check('My Math Path says which view is open', before === 'Path' && await openViews() === 'Mastery Overview', `${before || 'none'}, then ${await openViews() || 'none'}`);
++  await page.locator('[data-student-frame-places] [data-place="secureExams"]').click();
++  const start = page.locator('[data-secure-session-status="not_started"]').getByRole('button', { name: 'Start' }).first();
++  await start.waitFor({ timeout: 30000 });
++  await start.press('Enter');
++  const begin = page.getByRole('button', { name: 'Start test' });
++  await begin.waitFor({ timeout: 30000 });
++  await page.waitForTimeout(600);
++  check('a practice test opens with the keyboard on its name, in a main area', await page.evaluate(() => document.activeElement?.localName === 'h1' && Boolean(document.activeElement.closest('main'))), await focused());
++  await begin.press('Enter');
++  const said = page.locator('[data-secure-question-said]');
++  const next = page.locator('[data-secure-nav="next"]');
++  await next.waitFor({ timeout: 30000 });
++  await next.press('Enter');
++  await page.waitForFunction(() => /^Question 2 of/.test(document.querySelector('[data-secure-question-said]')?.textContent || ''), null, { timeout: 10000 }).catch(() => {});
++  check('Next in a test says which question is open', await said.count() === 1 && /^Question 2 of \d+$/.test(await said.innerText()), await said.count() ? await said.innerText() : 'nothing is said');
+   await context.close();
+ }
+ 
