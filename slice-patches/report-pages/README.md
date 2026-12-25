@@ -22,10 +22,12 @@ One old test changed: `teacherSurfaceStudentIdentity` expected the weekly path n
 
 ## Checks
 
+Main moved from `bbd2fce5a9fd` to `ec2d0ec5700a` (#1006, My Math Path's sentence) while the checks ran. It shares no file with this patch. The ledger and lint were run again on the new base; the full suite runs there; the rest ran on `bbd2fce5a9fd`.
+
 - Switch ledger from main: exit 0. Lint: exit 0.
 - 3,020 related tests: 0 fail. After the last change, which touches only a browser walk, the 849 tests that read the walks: 0 fail.
 - First load, file names taken out: unchanged for sign-in (135,553), student Home (654,225) and teacher Home (766,614).
 - CI job polish-screens: 54 of 54. Five more walks (case review, its print, the gradebook table, the grades table, teacher signals): 5 of 5. These ran on the same product code, before a heading check was added to the case review walk.
 - The case review walk with that check: 40 of 40 runs. Every changed screen file, put back to the old one, turns a test or that walk red.
 - Pictures: `pictures/`, laptop light and dark, and phone. The weekly path and CCMR pictures are laptop only.
-- Full suite on this tree: running; the result goes here.
+- Full suite on tree `9e31392e8cee`: running; the result goes here.
