@@ -879,7 +879,8 @@ exports.saveSecureExamDraft = onCall(withCallerDistrict("saveSecureExamDraft", a
       includeWorkspaceDrafts: true,
     })
     : null;
-  const hasWork = draft ? await secureItems.payloadHasWork(secureExamItems.recordedPayloadOf(draft)) : undefined;
+  const draftPayload = draft ? secureExamItems.recordedPayloadOf(draft) : null;
+  const draftHasWork = draft ? await secureItems.payloadHasWork(draftPayload) : undefined;
   // Which page sent this save and how new it is (secureExamItems.staleDraftWrite).
   const stamp = draft ? secureExamItems.draftStampOf(request.data) : null;
   const db = getFirestore();
@@ -899,6 +900,7 @@ exports.saveSecureExamDraft = onCall(withCallerDistrict("saveSecureExamDraft", a
     if (draft && secureExamItems.staleDraftWrite(itemData?.draftResponse, stamp)) {
       return { next: upgrade.session, stale: true, answeredChanged: false };
     }
+    const hasWork = draftHasWork && itemData?.item ? await secureItems.savedWorkIsAnswer(itemData.item, draftPayload) : draftHasWork;
     const now = Date.now();
     const nextEntry = {
       ...entry,
@@ -999,6 +1001,7 @@ exports.submitSecureExamResponse = onCall(withCallerDistrict("submitSecureExamRe
     const safeResponsePayload = (await sanitizeSecureExamDraft(request.data?.responsePayload, safeSupport)).responsePayload;
     const responseRecord = await secureExamItems.buildResponseRecord(itemData.item, {
       session: upgrade.session, responsePayload: safeResponsePayload, supportUsage: safeSupport, now,
+      unanswered: !(await secureItems.savedWorkIsAnswer(itemData.item, safeResponsePayload)),
     });
     const items = { ...navigationState.items, [questionInstanceId]: { ...entry, state: secureExamNavigation.ITEM_STATE.RECORDED, hasWork: true } };
     const navigationNext = { ...navigationState, items };

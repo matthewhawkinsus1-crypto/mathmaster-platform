@@ -28,3 +28,9 @@ not with Home; `tests/platform/blankSubmitSpendsNoTry.test.mjs` holds that.
 Box (c) too, for Plane Space (switch off). Its lane wrote its rule: the planes as the question opened them, or no moves.
 `blankRules.mjs` holds that rule beside every other tool's; a browser build with the switch off drops it, and the server always
 has it. `tests/tools/planeSpaceBlank.test.mjs` asks the rule and the bound grader.
+
+# A Test reads an untouched tool as unanswered (same lane)
+
+Every hunk of TEST-BLANK-IS-UNANSWERED is box **b**: behind `TEST_BLANK_ANSWER_SWITCHES.useToolRule` (`functions/lib/testBlankAnswer.js`), off as shipped. Off, `savedWorkIsAnswer` returns true before it reads anything, so the three places that ask it get exactly today's `payloadHasWork`. On, an untouched tool on a Test or Retest is unanswered: the "no answer yet" label, the answered count and the teacher's "left blank" follow, and the item writes no mastery evidence when the Test is released, as any unanswered item does today. **Going forward only:** no stored evidence, label or count is rewritten or removed. No score moves: work worth any credit is an answer whatever the rule says.
+
+Tests: `tests/platform/secureTestBlankAnswer.test.mjs` (every tool a Test can carry, off against on), `tests/integration/secureTestBlankAnswer.test.mjs` (two students through the real callables: score, grade and Corrections the same; label, count and evidence differ).

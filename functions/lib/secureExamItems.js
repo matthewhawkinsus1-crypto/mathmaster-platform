@@ -72,7 +72,8 @@ async function upgradeSession(sessionRef, session = {}) {
     writes.push({ ref: itemRef(sessionRef, currentId), data: { item, draftResponse: draftResponse || null, issuedAt: Number(session.updatedAt) || Date.now() } });
     navigation.items[currentId] = {
       ...navigation.items[currentId],
-      hasWork: await secureItems.payloadHasWork(recordedPayloadOf(draftResponse)),
+      hasWork: await secureItems.payloadHasWork(recordedPayloadOf(draftResponse))
+        && await secureItems.savedWorkIsAnswer(item, recordedPayloadOf(draftResponse)),
     };
   }
   return { session: { ...session, navigation, currentQuestion: null }, writes };
@@ -473,7 +474,7 @@ async function finalizeOpenItems(session, openItems, now) {
     if (stored?.item && !responses[id]) {
       const payload = recordedPayloadOf(stored.draftResponse);
       // eslint-disable-next-line no-await-in-loop
-      const hasWork = await secureItems.payloadHasWork(payload);
+      const hasWork = await secureItems.payloadHasWork(payload) && await secureItems.savedWorkIsAnswer(stored.item, payload);
       // eslint-disable-next-line no-await-in-loop
       responses[id] = await buildResponseRecord(stored.item, {
         session,
