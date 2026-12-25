@@ -1,6 +1,6 @@
-From e73abb4cef3b7ebafb4ef72c2b98f9797cef68c5 Mon Sep 17 00:00:00 2001
+From e6a3197b7cf804d7f2ab6d419472120cf246b2df Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 16:39:34 +0000
+Date: Fri, 25 Dec 2026 17:14:47 +0000
 Subject: [PATCH] A student's empty Progress tab says what will appear, and
  where the work is (polish row 655)
 
@@ -21,22 +21,22 @@ https://claude.ai/code/session_01CM3eFnvutz4BZUNfM3cj6E
  create mode 100644 tests/platform/studentProgressTabEmpty.test.mjs
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index c7a5a8d9c..5126d3974 100644
+index 1f4e2ea48..e1a1e5c03 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
-@@ -869,6 +869,12 @@ jobs:
+@@ -1107,6 +1107,12 @@ jobs:
+         env:
            PLAYWRIGHT_MODULE: playwright
-           AUDIT_ORIGIN: "http://127.0.0.1:5188"
-         run: node tests/browser/matrixStudentPanel.mjs
+         run: node tests/browser/teacherWorkflow/plainHomeWordsJourneys.mjs
 +      # Polish row 655.
 +      - name: A student's empty Progress tab says what will appear
 +        if: ${{ !cancelled() }}
 +        env:
 +          PLAYWRIGHT_MODULE: playwright
 +        run: node tests/browser/teacherWorkflow/progressTabEmptyJourneys.mjs
-       - name: Home before a teacher's first class
-         if: ${{ !cancelled() }}
-         env:
+ 
+   # Its own runner: the teacher job is near its time limit. A few minutes:
+   # every student screen reloaded, on a Chromebook and a phone.
 diff --git a/docs/plans/switch-ledger/notes/progress-tab-empty.md b/docs/plans/switch-ledger/notes/progress-tab-empty.md
 new file mode 100644
 index 000000000..75891c3a9
@@ -165,18 +165,18 @@ index 000000000..190b3da0b
 +if (failures.length) { console.error(`\n${failures.length} finding(s):\n${failures.join('\n')}`); process.exit(1); }
 +console.log('\nA student\'s empty Progress tab says what will appear and where the work is.');
 diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
-index 39b60bb65..21683a0c5 100644
+index 3cfd8f69c..95464c347 100644
 --- a/tests/platform/pass3BrowserDriversInCi.test.mjs
 +++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
-@@ -108,6 +108,8 @@ const DRIVERS = [
-   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/matrixTooFewQuestionsJourneys']],
-   // Polish walk: The pressed student's card stays beside a long Student Matrix (row 665).
-   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['matrixStudentPanel']],
+@@ -204,6 +204,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/conductFormWordsJourneys']],
+   // Home and the class page do not explain the program.
+   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/plainHomeWordsJourneys']],
 +  // Polish walk: A student's empty Progress tab says what will appear (row 655).
 +  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/progressTabEmptyJourneys']],
-   // Polish walk: Home before a teacher's first class.
-   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/homeBeforeFirstClassJourneys']],
-   // Polish walk: The Math Tools list is never under the tool.
+   // Polish walk, row 439: with nothing chosen, Grades opens on the first lesson that anyone in the class has begun.
+   ['student-teacher-journeys.yml', 'app-urls', 'teacher', ['teacherWorkflow/gradesOpensOnWorkJourneys']],
+   // Polish walk, row 157: opening words at the left, no code in ordinary letters, a period once, and no repeat of the teacher's own email.
 diff --git a/tests/platform/studentProgressTabEmpty.test.mjs b/tests/platform/studentProgressTabEmpty.test.mjs
 new file mode 100644
 index 000000000..7182c1069
