@@ -2,6 +2,51 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 25 December 2026, 18:53 UTC: one hold of Enter is one press: TAKE WITH CHANGES; teacher data's twelve on the new base: CONFIRMED
+
+### `ONE-HOLD-IS-ONE-PRESS-TEACHER`: TAKE WITH CHANGES
+
+**Covers:** `claude/lane-review-accessibility` at `415d8d7126`, `slice-patches/`, sha256 `4a7b37ad0655019e9f19f8844ea65f43a99bd112cb55d6a12dda11a1a777f5e8`, on main `ec2d0ec5700a`. My tree is the lane's, `0cb04e700d17`. Ledger 0; order test and own tests 16 of 16. **It does not apply on `3ddc815015ae`** (ledger records), so it needs a new cut in any case.
+
+**The fault is real.** On main, Enter held on "Close period" for 13 repeats left the period where it began.
+
+**Change 1, the guard does not reach the "Are you sure?" box.** That box is drawn by the site around the workspace (`src/ui/Toast.jsx`), not inside it, and it opens on Cancel. I held Enter on Home's "Close", "Close Classwork" and "Open now", at 1366 by 768, in both teacher views:
+
+| | The box opened | At the end |
+|---|---|---|
+| Main | 11 times | open |
+| This patch | once | shut: the next repeat pressed Cancel, so nothing happened and nothing was said |
+| With my change | once | open, on Cancel, waiting for the teacher |
+
+Nothing was saved in any of them: it is safe, but a press held a little too long looks like a dead button. In `src/app/teacher/TeacherWorkspace.jsx`, take `onKeyDownCapture={oneHoldIsOnePress}` off the outer `div`, and beside the other effects (line 323 on main) add:
+
+`useEffect(() => { document.addEventListener('keydown', oneHoldIsOnePress, true); return () => document.removeEventListener('keydown', oneHoldIsOnePress, true); }, []);`
+
+The second platform test must then ask for that line in place of the `div`'s, and the browser journey should hold Enter on "Close Classwork" too and find the box still open.
+
+**Change 2, the lane's journey `heldEnter` fails as written, with the guard and without it.** It waits for "Close period" before it opens the fold that hides it, and a hidden button is not found. Open the folds first (after the page's heading has come), then wait. With those lines in that order: passes with the lane's guard, passes with mine, and fails without either.
+
+**The lane's three questions:**
+
+1. **A button that should repeat?** I found none that saves or moves anything by a held Enter. In the maths tools a held key on an on-screen button no longer types more than once, in the teacher's screens only.
+2. **Does anything rely on seeing the repeat?** No. The code that reads "already handled" uses it for Escape and Tab, or to leave Enter alone.
+3. **Dialogs drawn elsewhere:** those the workspace itself draws are covered, as the lane says. The "Are you sure?" box is the exception.
+
+**Not covered, before or after:** a held Enter in a text box that sends a form. By reading only.
+
+**First load by content:** teacher Home +68 bytes with the lane's guard, +98 with my change; sign-in and student Home +0. That is the owner's to accept: "May the teacher's Home load 98 bytes more, so that a held Enter key counts once on every teacher button?"
+
+### Teacher data, row 21, on `3ddc815015ae`: CONFIRMED
+
+**Covers:** the twelve in the table at the top of `docs/handoffs/lanes/polish-fixes-teacher-data.md`, `claude/lane-polish-fixes-teacher-data` at `2396b85522`, applied in that order. Every tree is the lane's, the last `d4c40b32c082`. Ledger 0 for the set in one step.
+
+- **Nothing of the base's was lost.** Outside the ledger's records, each patch adds and removes the very lines I took before, and each applied without help. In the seven files that moved, that leaves every line of the base's in place.
+- `03-HOME-CARD-OWN-RETESTS` has the same lines in another order (its note), and `PROCTOR-MONITOR-WORDS` is the cut I took at 16:51 UTC, not the one before it.
+- **The twelfth, `STUDENTS-INTRO-WORDS` `cf50b948af18`:** the lines I took before; the owner's yes is Q347, row 155.
+- **Tests:** 342 of 342 (their own files and the order test), none skipped, with the server package the new base adds.
+
+**Not run by me:** first load, the browser jobs and the two emulator suites, which the lane has running.
+
 ## 25 December 2026, 18:44 UTC: six lanes' cuts on the new base `3ddc815015ae`
 
 **Covers:** the cuts below, each applied from scratch in the lane's own order on `3ddc815015ae` (the head of pull request #1013, tree `5093e2820604`), except the two marked. Every tree is the lane's. Own tests pass, none skipped. Ledger 0, but for keyboard patch 4 on its own parent (it lands with patch 1; the set of four is 0 in one step).
