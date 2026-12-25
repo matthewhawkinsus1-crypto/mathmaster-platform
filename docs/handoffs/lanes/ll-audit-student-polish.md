@@ -4,6 +4,57 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 25 Dec 16:21 UTC: the new student view walk (six) and the Safari lane (six), on main `bbd2fce5a9fd`
+
+**In force for every row:** no full suite, no emulator suite and no `polish-screens` was run by me. Each verdict also needs its lane's CI jobs green on the end tree.
+
+#### Safari lane, `claude/lane-safari-firefox-new-views` at `5a72275d42f2`; all six together `334f64194c07`
+
+**What the evidence is.** Nobody has seen any of these in a real Safari. The proof is the documented behaviour, and Chromium made to copy it where it can be copied (the table row only).
+
+| Patch | sha256 | Tree alone | Word |
+| --- | --- | --- | --- |
+| SAFARI-ROW-PRESS | `13e19b874827` | `42bd99180551` | **TAKE WITH CHANGE** 1: it turns a test of main's red |
+| IPHONE-BOX-ZOOM | `5929f7f9b6bf` | `8ff413b7a396` | **TAKE WITH CHANGE** 2: it reaches further than the owner was told |
+| SAFARI-KEEPS-THE-DOWNLOAD | `ad94485e3655` | `78008c69473a` | **TAKE** |
+| TEACHER-RAIL-SCROLLS (or its form after the zoom patch, `fc1a032c6d15`) | `af6c6926e4df` | `7c243dda7e4a` | **TAKE** |
+| ATTENDANCE-NO-DAY-TO-COME | `9179a1b2cc54` | `cff28e5c2183` | **TAKE once the owner says yes** |
+| SAFARI-DRAG-SELECTS-NO-WORDS | `6d671893d12b` | `1d2aa8ca604f` | **TAKE** |
+
+**Change 1.** `tests/platform/studentNextScreensStyles.test.mjs` line 28 is green on main and red with the patch, alone and in the set of six: it asks for at least two layered rules, and the patch rightly takes one away. Old: `assert.ok(layers.length >= 2);`. New, stricter, naming the one that is left:
+`assert.deepEqual(layers.map((rule) => rule.selectors.join(', ')), ['.svn-dock']);`
+Tried: green with the patch, red on main's own style sheet. It is an edited expectation, so the lane names it in its note.
+
+**Change 2.** The rule covers any iPad window up to 760px wide, so an iPad mini held upright (744px) changes too. The note, the ledger record and the owner's question (O86, answered yes) all say an iPhone only. In `teacherNext.css`, `(max-width: 760px)` becomes `(max-width: 500px)`, and the same in `teacherNextPhoneFields.test.mjs`; the note and record say "an iPhone, or an iPad window as narrow as one". Not tried by me.
+
+**Seen in Chromium.**
+- Row press: the Assignments page at rest is the same to the pixel at 1366, light. A press on a row's title opens that row. With the row's place taken away as Safari does, main's last button lies over all four tabs, the search box and the period menu; with the patch, over nothing. One small difference to see: the Open button no longer turns grey when only its row is pointed at.
+- Zoom: Chromium does not know the rule, so nothing changes there. With the rule forced on, at 390, 744 and 844 wide, no page scrolls sideways and no box leaves the screen; the words of four menus (Live Challenge, Pacing) are cut by 5 to 15px, by my own measure.
+- Side menu: the same at 560, 600, 633, 681 and 768 high, with real scroll bars, and at 200% text. At 844x390 main cannot reach Plan and Setup; with the patch both open.
+- Attendance: **the fault is on main.** I chose a day after today in main's own component and a mark was recorded under that day. With the patch no student is shown.
+- Drag: the same property under Safari's name. None of the five holds a box to type in.
+
+**Notes.** The row fault is WebKit bug 240961, reported against Safari 15; a comment on a related bug speaks of a fix in April 2026, so the newest Safari may be cured and older iPads not. The two browser files that hold the row and menu checks (`newStudentViewScreens.mjs`, `newTeacherViewWidths.mjs`) are in no CI job, so only the unit tests guard these. By the lane's own measure the first four patches add 21 bytes to student Home and 45 to teacher Home: the lanes lead's rule is nothing added.
+
+#### New student view walk, `claude/lane-walk-new-student-view` at `043729e5e932`; the six together `84e165080602`
+
+| Patch | sha256 | Tree alone | Word |
+| --- | --- | --- | --- |
+| 1 PHONE-ROW-SAYS-WHEN-DUE | `09fecf1f5c23` | `0f8b76ab9db9` | **TAKE** (switch off) |
+| 2 CRUMB-SAYS-THIS-ASSIGNMENT | `1d3ac150d3b2` | `676e44251c82` | **TAKE** (switch off) |
+| 3 TEST-NOT-TAKEN | `9d010bfc5630` | `bf5400ce000a` | withdrawn by its lane: ROW-266 is the same fix |
+| 4 TEST-REVIEW-GO-ON-ONE-LINE | `8cfdbe3d084f` | `624563c88ee1` | **TAKE once the owner says yes** |
+| 5 LIVE-ROUND-NO-POINTS | `fae6647e4a57` | `278a50739dc6` | **TAKE once the owner says yes**; read right, one check owed |
+| 6 MARKS-STAY-WITH-THE-FORMULA | `d5bf9cac29ee` | `7338d4f9e069` | **TAKE once the owner says yes** |
+| 7 SCRATCHPAD-SHOWS-THE-QUESTION | `c6310cd6e44c` | `425cf97c1db0` | **TAKE once the owner says yes** |
+
+- **5, the changed check:** the new expectation still asks for one exact sentence, from the same model the card uses. Owed by the lane: main's own copy of `liveChallengeShellQa.mjs` against the patched app, red at that one place only.
+- **6, on every screen:** I drew 1,500 sentences from the question bank, the 300 with the longest formulas among them, before and after. Marks alone at the start of a line: 67 to 0 at 300px wide, 112 to 0 at 180px. No word differs. Where a formula was already past the edge, its mark now sits past it too, by 8px at most.
+- **7:** it takes off the last "Response:", "Responses:" or "Matches:" and what follows. No bank question has those words in its own text. Other tools end with other words ("Points:", for one) and still show them: not made worse, and not cured.
+- **3:** 20,000 made-up grade records, old against new: only the reason shown for a Test not begun differs. No grade, average or count moves.
+
+**Ran:** ledger 0 for each patch and over each whole set from main. Order and own tests: walk set 58 of 58; Safari set 49 of 50, the one red being change 1. Main's product code turns every new test red. The 110 platform test files that name a changed file of walk patches 1 to 6, the withdrawn 3 among them: 1,460 of 1,460. Rig `ea9fbd901`, no call reached outside.
+
 ### 25 Dec 15:55 UTC: row 167's new cuts on main `bbd2fce5a9fd`
 
 Branch `claude/lane-polish-row-167-action-center-phone`, commit `cc5d508e2882`, `slice-patches/`.
