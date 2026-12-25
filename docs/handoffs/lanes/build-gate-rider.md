@@ -4,7 +4,15 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (25 December 2026)
 
-**Started again, on the owner's yes O88: "Yes, in switched off (Recommended)" (16:22 UTC, 25 December), to: "may the Gate Rider tool's code go in switched off, so that nothing changes for anyone? Turning it on stays its own question."** The lanes lead, 16:24 UTC: "Gate Rider lane, start: try your patches on main's tip and report." On main `ec2d0ec5700a` 13 of the 15 patches, the join and the held one apply unchanged; 1 and 3 are cut again, with no code line of this lane's changed. Whole stack `b5fd440d6622…`. Hashes, trees and reasons are at the top of `slice-patches/gate-rider/README.md`. Both cuts are with audit one. Not READY yet: owed are its word, the off build against main's, and the browser jobs.
+**Started again, on the owner's yes O88: "Yes, in switched off (Recommended)" (16:22 UTC, 25 December), to: "may the Gate Rider tool's code go in switched off, so that nothing changes for anyone? Turning it on stays its own question."** The lanes lead, 16:24 UTC: "Gate Rider lane, start: try your patches on main's tip and report." On main `ec2d0ec5700a` 13 of the 15 patches, the join and the held one apply unchanged; 1 and 3 are cut again, with no code line of this lane's changed. Whole stack `b5fd440d6622…`. Hashes, trees and reasons are at the top of `slice-patches/gate-rider/README.md`. Both cuts are with audit one. **Not READY yet: only audit one's word is owed** (17:40 UTC).
+
+What ran on the whole stack, tree `b5fd440d6622…`, main `ec2d0ec5700a`, still main's tip at 17:35 UTC:
+
+- **Switched off, the built site is main's byte for byte (812 files).** Switched on, first load by content: +10 bytes at sign-in, +255 student Home, +267 teacher Home; the budget check passes both ways.
+- **Browser jobs: 7 asked for, 7 ran, 7 pass**, rig `308fa23a5`, alarm proved first, no alarm: `student-teacher-journeys/polish-screens` (54 commands), `teacher-new-view` (3), `student-runtime-browser-gates/pass3-student-screens` (5) and `-2` (21; the real app 341 checks, 0 failed, with 9G in CI's own job), and the Math Tools Lab's three accessibility jobs. The planner names 85 browser jobs for this stack, because it changes a workflow file; the other 78 were not run here. The built site is main's, so CI on the pull request has the last word on them.
+- **This tool's server tests on the emulator: 6 of 6** (the grading function; and, switched off, a right track is held for the teacher).
+- **1,185 of 1,185** platform tests that read `FullAssignmentAudit.jsx`, the build file, the tool list or the ingestion. Ledger 0 in one step from main.
+- **Not run:** the whole platform suite, the tools suite and the other emulator suites, by the rule for a recut that changes no product line. Server function by name: `ingestStudentSubmissions`.
 
 
 **O33 is answered: yes** (owner's yes in the lanes lead's chat, 15:59 UTC, 25 December, group 1). The tool's note to the teacher names "Inspect Response / Override Grade". The held switch-on patch already has that sentence, word for word, so nothing is cut for it. O33 is not a yes to turning the switch on, nor to a merge. Group 1's heading also says a yes lets "the switched-off code in, still switched off"; O33's own line does not say so of this tool, so the lanes lead is asked which was meant.
