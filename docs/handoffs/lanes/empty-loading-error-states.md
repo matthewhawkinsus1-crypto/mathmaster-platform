@@ -2,7 +2,35 @@
 
 Branch `claude/lane-empty-loading-error-states`. Audit: audit one. What every screen of the new teacher view and the new student view says when there is nothing, when a read is slow, refused, or has no connection, and when a save fails. Newest entry on top.
 
-## 26 December 2026, 17:06 UTC: TAKE THESE. The ledger is clean measured from the fourth set; audit one: take, on the owner's yes
+## 26 December 2026, 23:11 UTC: re-based on the fourth set on the new `main`; every file unchanged
+
+`main` is `7205e19b49f0` (tree `3e2cb4993522`). The fourth set on it ends at tree `88e52fb3442d`. The goal lane's 437 (tree after `3f9c53bbb000`) and 417 (`d0a63a46571c`) apply unchanged, then these six, each with a plain `git apply`, no line moved. The trees in the entries below are on the old `main` and no longer count.
+
+**A. If the fourth set lands first, as its own pull request.** The ledger exits 0 at each step measured from the set's end tree.
+
+| Patch | sha256 | Tree after |
+| --- | --- | --- |
+| `slice-patches/SETTINGS-NOT-SAVED-OVER.patch` | `4cebbb979b4f2ab57f4f02a637fc39335e3dcbffc5041590a677143423112211` | `0424a2713443cb5aa4377575089c71dc1d45048f` |
+| `slice-patches/if-437-lands/WEEKLY-GOAL-JOURNEY.patch` | `3c5eb8064dee59d0b1849b376533aa1ddfb2ae6d190f83e8ba911354d8cc66a8` | `71e2ebae9890beb99ffbf5466fe0b04831ce65ce` |
+| `slice-patches/NOT-READ-IS-NOT-NONE.patch` | `1fa658fe81c033b0685d4b12f986eee01b5fc855c7e1b5ba2bb8aae7e2392ef7` | `b21dc3a3e7b1f527b8ddb6cb7fcaeca8272cbebb` |
+| `slice-patches/STUDENT-NOT-READ-IS-NOT-NONE.patch` | `4e950d8e4f29519e0d6381e2135912b7a6fe42f0d9769c08dcddb35025ae2000` | `aa0df5c1d9e985daa162983a0e548ec13b5f0748` |
+| `slice-patches/REFUSED-SAVES-SAID-PLAINLY.patch` | `9a2f60494c0402fd5112d87df857f6e46722b04e1f438245414a15d449a60b14` | `08b6e4e100db3b7f7b8060f24243ba517ef05255` |
+| `slice-patches/EMPTY-SCHOOL-SENTENCES.patch` | `c53cd9eb2932415d97ed8ac94ee247a6f1617a9aef04dcc28097ee5e4f2b0f7a` | `c5f9cec4807da730570145050f7c40674b6a6245` |
+
+**B. If they go in one pull request with the fourth set.** The guard and the journey as above, then these four. The ledger exits 0 at each step measured from `main` in one step. Three of them differ from A in ledger records only; the student patch is the same file in both.
+
+| Patch | sha256 | Tree after |
+| --- | --- | --- |
+| `slice-patches/if-one-request-with-the-set/NOT-READ-IS-NOT-NONE.patch` | `254c5a3319b10cff758337d1a6ca47e040edf89e68762813668335b17266b943` | `91653abd74322ff083452988719af7f089137b56` |
+| `slice-patches/if-one-request-with-the-set/STUDENT-NOT-READ-IS-NOT-NONE.patch` | `4e950d8e4f29519e0d6381e2135912b7a6fe42f0d9769c08dcddb35025ae2000` | `d3e7c2158d6eca2279a77f9b469ef3b4eab47cfb` |
+| `slice-patches/if-one-request-with-the-set/REFUSED-SAVES-SAID-PLAINLY.patch` | `1ce7b080e60f97d0506dd1fbe7d8386bf85263f9d534934a16e03d98e22d32b8` | `7730e7f55280f934e04436f0877f363fda2cfc2e` |
+| `slice-patches/if-one-request-with-the-set/EMPTY-SCHOOL-SENTENCES.patch` | `17d76aa318e978c8ea600ee68259e2db2153259f94a7597d1b31384584980b52` | `eac5a56257339407ad4d6f4e1597effe9adb0a7b` |
+
+Form A measured from `main` is red (records only), as is form B measured from the set: use the form that fits how they land.
+
+**What ran on A's end tree:** near tests of 1,329 files, 12,603 of 12,603, none skipped, lint 0. No browser job was run again: the lanes lead names the rows. No callable, trigger, server write or new list read is added, and no file under `functions/`, no rule and no district file is touched.
+
+## 26 December 2026, 17:06 UTC (on the old `main`): The ledger is clean measured from the fourth set; audit one: take, on the owner's yes
 
 **Audit one, 17:12 UTC: take, on the owner's yes.** If 437, 417 or the guard merge on their own first, measure the ledger again: these records are for all of them in one pull request after the fourth set.
 
@@ -21,7 +49,7 @@ The fourth set lands first, as its own pull request. These follow it: base `a03e
 
 **What ran:** the 58 test files that name that model, the Grades page, the ledger or these states: 766 of 766, none skipped. The full near tests and browser jobs were not run again: they are the ones in the entry below, on the same code but for that line.
 
-The cuts of the entry below are kept in `slice-patches/if-one-request-with-the-set/`, for use only if they go in one pull request with the fourth set. They do not have the line above.
+The cuts of the entry below are kept in `slice-patches/if-one-request-with-the-set/`, for use only if they go in one pull request with the fourth set. The student patch there now has the line above too.
 
 ## 26 December 2026, 15:40 UTC: everything cut to follow the fourth set; it waits for the owner's E1 to E6
 
