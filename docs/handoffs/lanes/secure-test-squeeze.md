@@ -1,5 +1,6 @@
 # Secure Test: the question beside the calculator and the reference sheet
 
+- **CLAIMED, 26 December: walk row 257.** A question that could not be displayed still offered Hint and Submit, and pressing Submit used a try. Patch `QUESTION-NOT-DRAWN-OFFERS-NOTHING`, cut on main `f92c3c2183ee`. **Not ready:** its runs are going, and it has no audit and no owner's yes yet. [Today above, with the patch below](secure-test-squeeze/shots/18-question-not-drawn.jpg)
 - **State (26 December): two patches ready to land, in this order, on main `f92c3c2183ee`.** This line replaces everything older below. The owner said yes to both; nothing is merged.
 
 | | 1. `TEST-SCRATCHPAD-KEEPS-DRAWING` (row 413) | 2. `ASSIGNMENT-SHEET-FOUR-JOINED` (rows 411, 495, 496 and FORMULAS-FIT), on top of 1 |

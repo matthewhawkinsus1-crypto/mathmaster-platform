@@ -1,0 +1,308 @@
+diff --git a/docs/plans/switch-ledger/notes/question-not-drawn-offers-nothing.md b/docs/plans/switch-ledger/notes/question-not-drawn-offers-nothing.md
+new file mode 100644
+index 0000000000..df678b61da
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/question-not-drawn-offers-nothing.md
+@@ -0,0 +1,13 @@
++# A question that is not on screen offers no hint and no Submit (walk row 257)
++
++Box **d (a fix)**. `src/QuestionEngine.jsx` only.
++
++"This question could not be displayed" stood over Hint and "Submit — uses 1 of 3 tries". When the question failed after an answer was typed, Submit could still be pressed, and **a try was used on a question the student could not see**, under words that say "your grade is not affected".
++
++A question is not drawn when its module failed, or when nothing draws its type. Then there is no Submit, no hint, no similar example and no "This has one try". "Ask my teacher" stays, and so do "Start this question fresh" and the way to the next question. Started fresh, Submit and the hint come back.
++
++It changes what students see, in both student views. There is no switch: it acts at once. A question drawn as it should be is not touched, and neither is a secure Test, whose own words replace this panel. No answer or grade already recorded changes, and no server function.
++
++**A check's sample, changed.** `CHOICE_QUESTION` in `tests/platform/helpers/actionBarRender.mjs` had the type `multipleChoice`, which the engine does not draw: `submitAndFinish.test.mjs` was reading Submit under this very panel. It is now a choice question the engine draws. No expectation changed.
++
++Tests: `tests/platform/questionNotDrawnOffersNothing.test.mjs`, and the scene `answered` in `tests/browser/moduleRecoveryLock.mjs`.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 155e0e4899..db7a0c81e3 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -17,10 +17,13 @@
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"51e723aa2b8389a1","at":"+94,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
++{"key":"5517cd2348311e69","at":"+1237,4","box":"d","what":"A question that could not be displayed offers no hint and no Submit, so no try is used on it (walk row 257)."},
+ {"key":"56bd8245b0b18832","at":"+3401,21","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"5b74cba8a909d8fa","at":"+3526","box":"d","what":"A question that could not be displayed offers no hint and no Submit, so no try is used on it (walk row 257)."},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
+ {"key":"71bce8114d84dac4","at":"+1020,2","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"77b521da8f488a05","at":"+1834","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
++{"key":"7bdfd7502eacc4ea","at":"+3079","box":"d","what":"A question that could not be displayed offers no hint and no Submit, so no try is used on it (walk row 257)."},
+ {"key":"7d7608bc180ae222","at":"+2797,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"806aed80925c7bc3","at":"+131,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"83d15f5a9ad28d42","at":"+1789,14","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+@@ -34,7 +37,9 @@
+ {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"b22eb6ee5b5b6b38","at":"+3105,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"b522509b7b0367c4","at":"+4072","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
++{"key":"b6c7c3f99ed88d77","at":"+2258","box":"d","what":"A question that could not be displayed offers no hint and no Submit, so no try is used on it (walk row 257)."},
+ {"key":"bb039a7c7dc03513","at":"+111,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
++{"key":"be82f03a0f852c3b","at":"+2532,2","box":"d","what":"A question that could not be displayed offers no hint and no Submit, so no try is used on it (walk row 257)."},
+ {"key":"c46347f56f433397","at":"+2128,5","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"ccc2aa304f756847","at":"+3842","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"d56131cb1ecc600c","at":"+3320","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 508b7bc888..e3d43efdf6 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -1234,6 +1234,10 @@ function QuestionEngineBody({
+   // cleared in the new-question effect: a module that throws as it first mounts
+   // reports during the commit, before that effect, and would lose its panel.)
+   const moduleFailed = failedModule !== null && failedModule.key === moduleFailureKey && failedModule.question === processedQuestion;
++  // NOTHING TO ANSWER, NOTHING TO SPEND (walk row 257). Its module failed, or its
++  // type draws nothing: only a panel is on screen, so no hint and no Submit, and
++  // no try can go on a question the student cannot see. Asking the teacher stays.
++  const questionNotDrawn = moduleFailed || drawnKind === null;
+   // The work area cannot be changed while the question is closed or waiting —
+   // except when its module failed: then it holds only the failure panel.
+   const workAreaClosed = !moduleFailed && Boolean(locked || scaffoldRequired || contextScaffoldRequired || submitting || pausedByAnotherTab);
+@@ -2251,7 +2255,7 @@ function QuestionEngineBody({
+     toolRungsAwaited.current = false;
+     setRevealedHintTexts(hintLadder.hints.slice(0, hintLadder.revealed));
+   }, [toolRungsPending]);
+-  const hintState = hintRelease({ hints: hintLadder.hints, revealed: hintLadder.revealed, attemptCount: record.attemptCount, hintsAllowed: hintControlAllowed, closed: locked });
++  const hintState = hintRelease({ hints: hintLadder.hints, revealed: hintLadder.revealed, attemptCount: record.attemptCount, hintsAllowed: hintControlAllowed && !questionNotDrawn, closed: locked });
+   // Where the platform carries the ladder, a registry tool hands its rungs to
+   // it instead of showing a second ladder (ToolShell HintPanel).
+   const toolHintPublisher = hintControlAllowed ? toolHintChannel.publish : null;
+@@ -2525,6 +2529,8 @@ function QuestionEngineBody({
+       costNote={hintCostNote}
+       diagnosis={missRung && !locked ? { shown: missRung.shown ? missRung.hint : null, onShow: showMissDiagnosis } : null}
+       rungsPending={toolRungsPending}
++      // Not drawn: the teacher alone, as on a section without hints.
++      {...(questionNotDrawn ? { hints: [], similar: null, diagnosis: null } : {})}
+     />
+   ) : null;
+   // The step-algebra solvers carry their own strategic hint: the same
+@@ -3070,7 +3076,7 @@ function QuestionEngineBody({
+ 
+   // One predicate for what the button refuses; auto-submit (autoSubmitWhenSolved) uses it too.
+   const submitDisabled = submitIsBlocked({ isComplete: answerState.isComplete, followThroughLoading, submitting, locked, scaffoldRequired, contextScaffoldRequired, pausedByAnotherTab });
+-  const shouldShowSubmit = !missingToolDefinition && processedQuestion?.type !== 'modelingLab' && processedQuestion?.type !== 'platformQuestionError' && (processedQuestion?.type !== 'stepAlgebra' || answerState.isComplete);
++  const shouldShowSubmit = !questionNotDrawn && !missingToolDefinition && processedQuestion?.type !== 'modelingLab' && processedQuestion?.type !== 'platformQuestionError' && (processedQuestion?.type !== 'stepAlgebra' || answerState.isComplete);
+   const scratchpadQuestionDetails = answerState.questionDetails || processedQuestion?.prompt || 'Show your work for this question.';
+   // "40% partial credit so far" says how much, never what for. Where outcome
+   // feedback is open, the latest graded attempt's parts say which.
+@@ -3517,7 +3523,7 @@ function QuestionEngineBody({
+     question: processedQuestion,
+     maximumAttempts: resolvedMaximumAttempts,
+     attemptCount: record.attemptCount,
+-    open: !locked,
++    open: !locked && !questionNotDrawn,
+     immediateFeedback: showOutcomeFeedback && resolvedActivityPolicy?.feedback === 'immediate',
+     hintAvailable: hintState.canRevealNext,
+   });
+diff --git a/tests/browser/moduleRecoveryLock.mjs b/tests/browser/moduleRecoveryLock.mjs
+index 565321f313..f2b9777349 100644
+--- a/tests/browser/moduleRecoveryLock.mjs
++++ b/tests/browser/moduleRecoveryLock.mjs
+@@ -65,6 +65,61 @@ for (const [name, viewport] of [['chromebook', { width: 1366, height: 768 }], ['
+     await page.close();
+   }
+ 
++  // A QUESTION THAT IS NOT ON SCREEN OFFERS NOTHING TO SPEND (walk row 257). An
++  // answer is complete when the module fails: Submit stayed, live, and a press
++  // used a try on a question the student could not see.
++  const answered = await open(viewport, 'scene=answered');
++  const offers = () => answered.evaluate(() => {
++    const shown = (element) => element.getClientRects().length > 0;
++    const names = [...document.querySelectorAll('button')].filter(shown).map((button) => button.getAttribute('aria-label') || button.textContent.trim());
++    return {
++      submit: names.filter((name) => name.startsWith('Submit')),
++      liveSubmit: [...document.querySelectorAll('.mathmaster-bar-submit')].filter((button) => shown(button) && !button.disabled).length,
++      hint: names.filter((name) => /\bHints?\b/i.test(name)),
++      panel: /This question could not be displayed/.test(document.body.innerText),
++      graded: window.__mmGraded,
++    };
++  });
++  const box = answered.locator('.mathmaster-question-tool-workspace fieldset').locator('input, math-field').first();
++  await box.click();
++  await answered.keyboard.type('3');
++  await answered.waitForFunction(() => document.querySelector('.mathmaster-bar-submit')?.disabled === false);
++  let now = await offers();
++  const help = async () => {
++    const control = answered.locator('[data-hint-control]').first();
++    if (await control.getAttribute('aria-expanded') !== 'true') await control.click();
++    const text = await answered.locator('[data-hint-panel]').first().innerText();
++    return { ask: /Ask my teacher/.test(text), similar: /Try a similar one/.test(text), hint: /\bhint\b/i.test(text), text };
++  };
++  let helped = await help();
++  check(helped.ask && helped.similar && helped.hint, `${name} answered: drawn, its help is hints, a similar one and the teacher`, helped.text);
++  await box.click();
++  now = await offers();
++  check(!now.panel && now.liveSubmit === 1 && now.hint.length > 0, `${name} answered: drawn, the question offers Submit and a hint`, JSON.stringify(now));
++  await answered.evaluate(() => { window.__mmCrash = true; });
++  await answered.keyboard.type('1');
++  await answered.getByText('This question could not be displayed').waitFor();
++  await answered.waitForTimeout(300);
++  now = await offers();
++  check(now.panel && now.submit.length === 0, `${name} answered: not drawn, no Submit is offered`, JSON.stringify(now));
++  check(now.panel && now.hint.length === 0, `${name} answered: not drawn, no hint is offered`, JSON.stringify(now));
++  helped = await help();
++  check(helped.ask && !helped.similar && !helped.hint, `${name} answered: not drawn, its help is the teacher alone`, helped.text);
++  // Pressed if it is still there, as a student would.
++  if (now.liveSubmit) await answered.locator('.mathmaster-bar-submit').click();
++  await answered.keyboard.press('Enter');
++  await answered.waitForTimeout(1500);
++  now = await offers();
++  check(now.panel && now.graded === 0, `${name} answered: not drawn, no try can be used`, JSON.stringify(now));
++  await answered.evaluate(() => { window.__mmCrash = false; });
++  await answered.getByRole('button', { name: 'Start this question fresh' }).click();
++  await answered.getByRole('button', { name: 'Start fresh' }).click();
++  await box.waitFor();
++  await answered.waitForTimeout(300);
++  now = await offers();
++  check(!now.panel && now.submit.length > 0 && now.hint.length > 0, `${name} answered: started fresh, Submit and the hint are back`, JSON.stringify(now));
++  await answered.close();
++
+   // My Math Path: one engine, no key. Item 1 is open and its module fails;
+   // item 2 is answered correctly and must be closed, item 3 open and live.
+   const page = await open(viewport, 'scene=path');
+diff --git a/tests/browser/moduleRecoveryLockMain.jsx b/tests/browser/moduleRecoveryLockMain.jsx
+index f5d1c08d43..5722cff8d0 100644
+--- a/tests/browser/moduleRecoveryLockMain.jsx
++++ b/tests/browser/moduleRecoveryLockMain.jsx
+@@ -12,6 +12,10 @@
+ //                  a question with no id (sanitizePublicQuestion keeps content
+ //                  fields only) and the draft key `path-${questionInstanceId}`;
+ //                  window.__mmSetStatus closes the item the way a submit does
++//   ?scene=answered  the keyed engine on a typed question with its own Submit
++//                  (a registry tool has its own). Its answer field throws while
++//                  `window.__mmCrash` is true, so the driver can crash it
++//                  AFTER an answer is complete
+ import React, { useEffect, useState } from 'react';
+ import { createRoot } from 'react-dom/client';
+ import QuestionEngine from '../../src/QuestionEngine.jsx';
+@@ -20,7 +24,7 @@ import { ToastProvider } from '../../src/ui/Toast.jsx';
+ import '../../src/index.css';
+ import '../../src/App.css';
+ 
+-window.__mmCrash = true;
++window.__mmCrash = new URLSearchParams(window.location.search).get('scene') !== 'answered';
+ function CrashProbe() {
+   if (window.__mmCrash) throw new TypeError("Cannot read properties of undefined (reading 'map')");
+   return (
+@@ -30,6 +34,7 @@ function CrashProbe() {
+     </div>
+   );
+ }
++window.__mmGraded = 0;
+ // What a question draws is one rule (drawnQuestionKind.js), which names a
+ // registry tool only by the catalogue's own ids, as the assignment validator
+ // does: a tool added to the registry here alone is drawn as no tool. So the
+@@ -45,7 +50,17 @@ const record = (value) => ({
+   totalAttempts: value === 'expired' ? 3 : value === 'correct' ? 1 : 0,
+   variantIndex: 0,
+ });
+-const question = (index) => (scene === 'pathPlayer'
++// Read each time the module works out whether the answer is complete. A Proxy,
++// because a field that declares `lineForm` itself is copied on the way in.
++const answerField = new Proxy({ id: 'value', label: 'x =', answer: '3', inputProfile: 'number' }, {
++  get(field, key) {
++    if (key === 'lineForm' && window.__mmCrash) throw new TypeError("Cannot read properties of undefined (reading 'map')");
++    return field[key];
++  },
++});
++const question = (index) => (scene === 'answered'
++  ? { type: 'multiAnswer', id: 'answered-1', questionId: 'answered-1', prompt: 'Solve $2x + 3 = 9$.', answerFields: [answerField] }
++  : scene === 'pathPlayer'
+   ? { type: 'crashProbe', toolId: 'openSortBoard', prompt: `Probe question ${index}.` }
+   : { type: 'crashProbe', toolId: 'openSortBoard', id: `probe-${index}`, questionId: `probe-${index}`, prompt: `Probe question ${index}.` });
+ const pathRecord = (value) => ({ status: value, attemptCount: value === 'unattempted' ? 0 : 1 });
+@@ -61,11 +76,12 @@ function Harness() {
+   const props = {
+     question: question(item.index),
+     questionRecord: pathPlayer ? pathRecord(item.status) : record(item.status),
+-    onGrade: async () => null,
++    onGrade: async () => { window.__mmGraded += 1; return null; },
+     maximumAttempts: 3,
+     activityRole: 'classwork',
+     assignmentId: 'module-recovery-lock',
+     executionScope: 'student',
++    ...(scene === 'answered' ? { onAskTeacher() {}, askTeacherContext: {} } : {}),
+     draftKey: pathPlayer ? `path-instance-${item.index}` : `module-recovery-lock:${item.index}`,
+   };
+   return (
+diff --git a/tests/platform/helpers/actionBarRender.mjs b/tests/platform/helpers/actionBarRender.mjs
+index b224ca222a..13738eb353 100644
+--- a/tests/platform/helpers/actionBarRender.mjs
++++ b/tests/platform/helpers/actionBarRender.mjs
+@@ -83,13 +83,13 @@ export const LITERAL_QUESTION = Object.freeze({
+   answer: '3/4',
+ });
+ 
++// A type QuestionEngine draws. `multipleChoice` is not one: it showed "This question could not be displayed".
+ export const CHOICE_QUESTION = Object.freeze({
+   id: 'b5-choice',
+   questionId: 'b5-choice',
+-  type: 'multipleChoice',
++  type: 'multiAnswer',
+   prompt: 'Which is equal to 6/8?',
+-  options: ['3/4', '2/3', '4/3'],
+-  answer: '3/4',
++  answerFields: [{ id: 'equal', label: 'Equal to 6/8', type: 'choice', options: ['3/4', '2/3', '4/3'], answer: '3/4' }],
+ });
+ 
+ /**
+diff --git a/tests/platform/questionNotDrawnOffersNothing.test.mjs b/tests/platform/questionNotDrawnOffersNothing.test.mjs
+new file mode 100644
+index 0000000000..be3c27202a
+--- /dev/null
++++ b/tests/platform/questionNotDrawnOffersNothing.test.mjs
+@@ -0,0 +1,52 @@
++/*
++ * A QUESTION THAT IS NOT ON SCREEN OFFERS NO HINT AND NO SUBMIT (walk row 257).
++ *
++ * "This question could not be displayed" stood over "Show a hint" and "Submit —
++ * uses 1 of 3 tries". Here: a type QuestionEngine draws nothing for. The other
++ * way to that panel, a module that fails (even with an answer already typed),
++ * needs a browser: tests/browser/moduleRecoveryLock.mjs, scene `answered`.
++ */
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import { CHOICE_QUESTION, LITERAL_QUESTION, closeEngine, decode, renderEngine, submitButton } from './helpers/actionBarRender.mjs';
++import { drawnQuestionKind } from '../../src/platform/question/drawnQuestionKind.js';
++
++after(closeEngine);
++
++const PANEL = /This question could not be displayed/;
++const words = (html) => decode(html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
++const undrawn = (question) => ({ ...question, type: 'freeResponse' });
++// The name another program gives a choice question; no such type is drawn.
++const FOREIGN_CHOICE = { id: 'foreign', questionId: 'foreign', type: 'multipleChoice', prompt: 'Which is equal to 6/8?', options: ['3/4', '2/3', '4/3'], answer: '3/4' };
++const ask = { onAskTeacher() {}, askTeacherContext: {} };
++
++test('drawn, the same questions offer Submit and a hint', async () => {
++  for (const question of [LITERAL_QUESTION, CHOICE_QUESTION]) {
++    assert.ok(drawnQuestionKind(question), `${question.type} is a type the engine draws`);
++    const { html } = await renderEngine({ question });
++    assert.doesNotMatch(html, PANEL);
++    assert.match(submitButton(html).name, /^Submit — /);
++    assert.match(words(html), /\bHint\b/);
++  }
++});
++
++test('not drawn: no Submit, no hint and no word of tries, before a try or after one', async () => {
++  for (const question of [undrawn(LITERAL_QUESTION), undrawn(CHOICE_QUESTION), FOREIGN_CHOICE]) {
++    assert.equal(drawnQuestionKind(question), null);
++    for (const [role, record] of [['classwork', {}], ['classwork', { status: 'attempted', attemptCount: 1, totalAttempts: 1 }], ['warmup', {}]]) {
++      const { html, errors } = await renderEngine({ question, role, record });
++      assert.deepEqual(errors, []);
++      assert.match(html, PANEL);
++      assert.doesNotMatch(html, /mathmaster-bar-submit/, `${role}: no Submit`);
++      assert.doesNotMatch(words(html), /\bhints?\b/i, `${role}: no hint`);
++      assert.doesNotMatch(words(html), /This has one try|Submit —/, `${role}: no try is offered`);
++    }
++  }
++});
++
++test('not drawn: asking the teacher stays, and its panel says nothing about hints', async () => {
++  const { html } = await renderEngine({ question: undrawn(LITERAL_QUESTION), props: ask });
++  assert.match(html, PANEL);
++  assert.match(words(html), /Ask my teacher/);
++  assert.doesNotMatch(words(html), /\bhints?\b/i);
++});
