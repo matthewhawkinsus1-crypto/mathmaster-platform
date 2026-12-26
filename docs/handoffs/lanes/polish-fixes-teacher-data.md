@@ -2,6 +2,20 @@
 
 Newest first.
 
+## 2026-12-26, 16:31 UTC: row 599 built, OWNER-GATED: a failed check of a Test is said in words
+
+`slice-patches/TEST-CHECK-FAILURE-SAID.patch`, sha256 `f7828c56ec7f171b699284cc818a106370f1947dd1eec588f3f2af716afa4664`, on `602d4a21c7a8` (main `f92c3c2183ee`, the fourth set, the assignments lane's `87c8c07a5df2`, this lane's `354f8157906e`): tree `6e1eb99ab61891920e26076d08c7ee9ec690d7a9`. **With audit three.**
+
+**For the owner, one question:** "When the server's check of a Test fails, may the review say "The Test could not be checked. Check your connection, then press Check again." with a button "Check again", in place of one bare word such as "internal"?" Recommended: yes.
+
+- **Only a bare code word or an empty answer is replaced.** A sentence the server wrote is shown as it is. Create waits for the check as today.
+- **Not changed:** the same bare word can come under "Nothing was saved" when Create or Save Setup is pressed: `src/app/teacher/workspaceAssignmentActions.js`, `message: error.message` in `confirmAssignmentPreflight`. The lead asked every lane to keep clear of that file.
+- **Ran:** ledger 0 from the tree under it and from main; own test 3 of 3, each of five breaks red; near tests 747 of 747 in 76 files; lint, colours, builds, budget 0; first load by content 0, 0, 0. A first draft added 22 bytes to both Homes (a shared file became a chunk of its own); the words now have a file only the review uses.
+- **Not run:** browser jobs. The lead, 14:05 UTC: work that waits for the owner does not run them until he answers. No browser check opens a Test whose check fails.
+- **No server function, no workflow file, no existing check changed.** Without the assignments lane's patch under it, it needs its ledger records cut again.
+
+**Rows 545 and 598: audit three, 16:21 UTC, in full:** "REVIEW-READY-LINE-HELD, A c8796fd0b778 (5cae7d8a893e) and B 354f8157906e (602d4a21c7a8): TAKE. Only the test and its comment differ from what I read. Your last job and first load go to the lead; I need nothing more." Reported to the lead.
+
 ## 2026-12-26, 16:20 UTC: rows 545 and 598 cut again for one more test; the code is as audit three took it
 
 | Form | sha256 | Tree |

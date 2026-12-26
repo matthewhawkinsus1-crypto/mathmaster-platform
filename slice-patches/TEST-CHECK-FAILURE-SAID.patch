@@ -1,0 +1,240 @@
+From 818fe3439e3101c39cae1a92827a287906f4427b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 16:25:24 +0000
+Subject: [PATCH 1/2] When the server's check of a Test fails, the review says
+ so and offers to check again
+
+Words for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/test-check-failure-said.md          | 16 +++++
+ .../teacher/LessonPreflightModal.jsx          | 12 +++-
+ src/components/teacher/testCheckFailure.js    | 15 ++++
+ tests/platform/testCheckFailureSaid.test.mjs  | 72 +++++++++++++++++++
+ 4 files changed, 113 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/test-check-failure-said.md
+ create mode 100644 src/components/teacher/testCheckFailure.js
+ create mode 100644 tests/platform/testCheckFailureSaid.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/test-check-failure-said.md b/docs/plans/switch-ledger/notes/test-check-failure-said.md
+new file mode 100644
+index 0000000000..d833a2874e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/test-check-failure-said.md
+@@ -0,0 +1,16 @@
++# When the server's check of a Test fails, the review says so (lane: polish fixes, teacher data; row 599)
++
++Box **a**, a visible change of words with no switch. **OWNER-GATED:** it waits for the owner's yes, by number, to merge.
++
++**Where:** the review before a Test is created or saved, in the box with the Test's checks. The same in both teacher views.
++
++| Today | Proposed |
++| --- | --- |
++| internal | The Test could not be checked. Check your connection, then press Check again. |
++| Nothing to press | A button, **Check again**, which asks the server once more |
++
++Said only when what came back is a bare code word or nothing. A sentence the server wrote, such as "Only a teacher can check this Test.", is shown as it is. The Create button waits for the check as it does today.
++
++**Not changed here:** the same bare word can come under "Nothing was saved" when Create or Save Setup is pressed (`src/app/teacher/workspaceAssignmentActions.js`, `message: error.message` in `confirmAssignmentPreflight`). Another lane has that file.
++
++Held by `tests/platform/testCheckFailureSaid.test.mjs`.
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 3a78a34547..9e24cc2559 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -48,6 +48,7 @@ import {
+   repairQuestionWithAI,
+ } from '../../services/assignmentAiService.js';
+ import { preflightTestCycleCandidate } from '../../services/testCycleService.js';
++import { describeTestCheckFailure } from './testCheckFailure.js';
+ import { hydrateAssignmentCcmr } from '../../services/assignmentCcmrService.js';
+ import { generatePathInstanceWithRetries, hasPathGenerator } from '../../../functions/shared/pathQuestionGeneration.mjs';
+ import MathText from '../common/MathText.jsx';
+@@ -469,13 +470,17 @@ export const LessonPreflightModal = ({
+       setServerCyclePreflight(null);
+       return () => { active = false; };
+     }
+-    setServerCyclePreflight({ loading: true, blocked: true, checks: [], errors: [] });
++    // "Check again" stays, resting, while the server is asked again, so the keyboard keeps its place.
++    setServerCyclePreflight((current) => ({ loading: true, blocked: true, checks: [], errors: [], checkAgain: current?.checkAgain === true }));
+     preflightTestCycleCandidate({ assignment: effectiveAssignmentV5, sourceAssignmentId })
+       .then((response) => {
+         if (active) setServerCyclePreflight({ ...(response.preflight || {}), loading: false });
+       })
+       .catch((error) => {
+-        if (active) setServerCyclePreflight({ loading: false, blocked: true, checks: [], errors: [error.message || 'Secure Test validation could not be completed.'] });
++        if (!active) return;
++        console.error('The Test under review could not be checked:', error);
++        const { message, checkAgain } = describeTestCheckFailure(error);
++        setServerCyclePreflight({ loading: false, blocked: true, checks: [], errors: [message], checkAgain });
+       });
+     return () => { active = false; };
+   }, [effectiveAssignmentV5, serverCyclePreflightRun, sourceAssignmentId]);
+@@ -2618,6 +2623,9 @@ export const LessonPreflightModal = ({
+           <strong>{serverCyclePreflight.loading ? 'Checking the Test…' : serverCyclePreflight.blocked ? 'Not ready to publish yet' : 'Nothing in this list stops publishing'}</strong>
+           {(serverCyclePreflight.checks || []).map((check) => <div key={check.id}>{check.passed ? '✓' : '✗'} {check.label}</div>)}
+           {(serverCyclePreflight.errors || []).map((error) => <div key={error} role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</div>)}
++          {serverCyclePreflight.checkAgain && (
++            <button type="button" data-check-test-again aria-disabled={serverCyclePreflight.loading || undefined} onClick={() => { if (!serverCyclePreflight.loading) setServerCyclePreflightRun((run) => run + 1); }} style={{ marginTop: 10, minHeight: 44, padding: '9px 14px' }}>Check again</button>
++          )}
+           {familiesToRegister.length > 0 && (
+             <div data-secure-family-registration style={{ marginTop: 12, padding: 12, borderRadius: 8, border: '1px solid var(--mm-border-strong)', background: 'var(--mm-surface)', display: 'grid', gap: 8 }}>
+               <strong>
+diff --git a/src/components/teacher/testCheckFailure.js b/src/components/teacher/testCheckFailure.js
+new file mode 100644
+index 0000000000..ca289cf167
+--- /dev/null
++++ b/src/components/teacher/testCheckFailure.js
+@@ -0,0 +1,15 @@
++/*
++ * THE REVIEW'S OWN CHECK OF A TEST, WHEN THE CALL FAILS (LessonPreflightModal.jsx).
++ *
++ * A sentence the server wrote is shown as it is. A bare code word ("internal", "INTERNAL", "deadline-exceeded") or
++ * nothing at all says only that the check did not happen, so the teacher is told that and can ask again. Only the review
++ * uses this file: shared with another screen it would be a chunk of its own, named in the first load.
++ */
++export const TEST_NOT_CHECKED = 'The Test could not be checked. Check your connection, then press Check again.';
++
++export const describeTestCheckFailure = (error) => {
++  const code = String(error?.code || '').replace(/^functions\//, '').trim();
++  const message = String(error?.message || '').replace(/^Firebase:\s*/i, '').trim();
++  const checkAgain = !message || message.toLowerCase() === code.toLowerCase();
++  return { message: checkAgain ? TEST_NOT_CHECKED : message, checkAgain };
++};
+diff --git a/tests/platform/testCheckFailureSaid.test.mjs b/tests/platform/testCheckFailureSaid.test.mjs
+new file mode 100644
+index 0000000000..5e5404a5ab
+--- /dev/null
++++ b/tests/platform/testCheckFailureSaid.test.mjs
+@@ -0,0 +1,72 @@
++// WHEN THE SERVER'S CHECK OF A TEST FAILS, THE REVIEW SAYS SO AND OFFERS TO CHECK AGAIN (polish walk row 599).
++//
++// It said one bare word, such as "internal". The review runs here with its own state and effects; only the server call is
++// stood in for, so what is held is what a teacher reads and what the button does.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++import { openedByIntake, reviewOpener } from './helpers/preflightOpenPaths.mjs';
++import { TEST_NOT_CHECKED, describeTestCheckFailure } from '../../src/components/teacher/testCheckFailure.js';
++
++const TEST = readFileSync('teacher-import-jsons/algebra2-polynomials-radicals-honors/6_Unit_Test_Polynomials_Radicals_Honors.json', 'utf8');
++const failure = (message, code) => Object.assign(new Error(message), { code });
++const settle = async () => { for (let turn = 0; turn < 5; turn += 1) await new Promise((done) => { setImmediate(done); }); };
++let loader = null; let mount = null; let Review = null; let state = null; let answers = []; let asked = 0;
++
++before(async () => {
++  globalThis.__checkTheTest = () => { asked += 1; const next = answers.shift(); return next instanceof Error ? Promise.reject(next) : Promise.resolve({ preflight: next }); };
++  loader = await startRerenderingLoader({ plugins: [{
++    name: 'the server call stood in for', enforce: 'pre',
++    transform(code, id) { return id.endsWith('/src/services/testCycleService.js') ? 'export const preflightTestCycleCandidate = () => globalThis.__checkTheTest();' : null; },
++  }] });
++  state = openedByIntake(await reviewOpener(loader), TEST);
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  globalThis.window = { addEventListener() {}, removeEventListener() {} };
++  Review = (await loader.ssrLoadModule('/src/components/teacher/LessonPreflightModal.jsx')).default;
++});
++after(async () => { delete globalThis.window; delete globalThis.__checkTheTest; await loader?.close(); });
++
++const opened = async (...given) => {
++  answers = given; asked = 0;
++  const error = console.error; console.error = () => {};
++  const view = mount(Review, { assignmentV5: state.assignmentV5, initialDraft: state.initialDraft, sourceQuestions: state.questions, authoringWarnings: state.authoringWarnings, classes: [], onClose() {}, onConfirmPublish() {} });
++  try { await settle(); } finally { console.error = error; }
++  const checks = () => findElement(view.output, (node) => node.props['aria-label'] === 'Authoritative Test Cycle preflight');
++  return {
++    said: () => findElement(checks(), (node) => node.props.role === 'alert')?.props.children ?? null,
++    again: () => findElement(checks(), (node) => 'data-check-test-again' in node.props),
++  };
++};
++const passed = { blocked: false, checks: [], errors: [], warnings: [] };
++
++test('a check that failed is said in words, and Check again asks the server again', async () => {
++  const review = await opened(failure('internal', 'functions/internal'), passed);
++  assert.equal(review.said(), TEST_NOT_CHECKED);
++  assert.equal(asked, 1);
++  review.again().props.onClick();
++  assert.equal(asked, 2, 'pressed once, asked once');
++  assert.equal(review.again().props['aria-disabled'], true, 'it rests while the server is asked');
++  review.again().props.onClick();
++  assert.equal(asked, 2, 'and a second press asks nothing more');
++  await settle();
++  assert.equal(review.again(), null);
++  assert.equal(review.said(), null);
++});
++
++test('what the server wrote in words is shown as it is, with nothing to press', async () => {
++  const refused = await opened(failure('Only a teacher can check this Test.', 'functions/permission-denied'));
++  assert.equal(refused.said(), 'Only a teacher can check this Test.');
++  assert.equal(refused.again(), null);
++  const held = await opened({ blocked: true, checks: [], errors: ['Question 4 has no secure version.'] });
++  assert.equal(held.said(), 'Question 4 has no secure version.');
++  assert.equal(held.again(), null);
++});
++
++test('every bare code word reads as a check that did not happen', () => {
++  for (const [message, code] of [['internal', 'functions/internal'], ['INTERNAL', 'functions/internal'], ['deadline-exceeded', 'functions/deadline-exceeded'], ['unavailable', 'unavailable'], ['', ''], ['Firebase: internal', 'functions/internal']]) {
++    assert.deepEqual(describeTestCheckFailure(failure(message, code)), { message: TEST_NOT_CHECKED, checkAgain: true }, message);
++  }
++  assert.equal(describeTestCheckFailure(undefined).message, TEST_NOT_CHECKED);
++  assert.deepEqual(describeTestCheckFailure(failure('Sign in again.', 'functions/unauthenticated')), { message: 'Sign in again.', checkAgain: false });
++});
+-- 
+2.43.0
+
+
+From a5df904b9ee890f856a06eed8466a9f6bff70ec5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 16:28:44 +0000
+Subject: [PATCH 2/2] Ledger: a failed check of a Test is said in the review
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../src/components/teacher/LessonPreflightModal.jsx.json      | 4 ++++
+ .../src/components/teacher/testCheckFailure.js.json           | 3 +++
+ 2 files changed, 7 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/testCheckFailure.js.json
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 8b095607b5..55ef549fe1 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -38,6 +38,7 @@
+ {"key":"60ea1257529a49be","at":"+2868","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+ {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
+ {"key":"611546928fe43e5a","at":"+2479","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"627a645a5135327a","at":"+480,4","box":"a","what":"When the server's check of a Test fails the review says so and offers Check again, for the owner's yes, row 599 (notes/test-check-failure-said.md)"},
+ {"key":"6331fe89ec19854f","at":"+2046","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"63b1a60559318f29","at":"+11","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"64fe0ce0f3e2a7e9","at":"+2149,2","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
+@@ -63,7 +64,9 @@
+ {"key":"95134024ceb22fb4","at":"+2016,0","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
+ {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
++{"key":"a07e7525b96717c3","at":"+2626,3","box":"a","what":"When the server's check of a Test fails the review says so and offers Check again, for the owner's yes, row 599 (notes/test-check-failure-said.md)"},
+ {"key":"a6d79c5367c64625","at":"+782","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"a838ebfbbd76a900","at":"+51","box":"a","what":"When the server's check of a Test fails the review says so and offers Check again, for the owner's yes, row 599 (notes/test-check-failure-said.md)"},
+ {"key":"a9614e5c086c15bf","at":"+1782","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"ada17df3151b5b6b","at":"+2744,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"adcf4143a958e37e","at":"+1589","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+@@ -88,6 +91,7 @@
+ {"key":"e58a11e8cdf2b122","at":"+71","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"e65faa35f99db176","at":"+1577,3","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"},
++{"key":"ee032e548d126b2b","at":"+473,2","box":"a","what":"When the server's check of a Test fails the review says so and offers Check again, for the owner's yes, row 599 (notes/test-check-failure-said.md)"},
+ {"key":"ef59d03ad1ed1b77","at":"+85","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"f0f7f2eb837a4950","at":"+82","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+ {"key":"f632ef04e4bd2948","at":"+85","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/testCheckFailure.js.json b/docs/plans/switch-ledger/src/components/teacher/testCheckFailure.js.json
+new file mode 100644
+index 0000000000..cf49f5340b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/testCheckFailure.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"5a127ba7de20eb29","at":"+1,15 (added)","box":"a","what":"When the server's check of a Test fails the review says so and offers Check again, for the owner's yes, row 599 (notes/test-check-failure-said.md)"}
++]
+-- 
+2.43.0
+
