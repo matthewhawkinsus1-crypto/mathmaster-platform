@@ -21,7 +21,7 @@ A small fix on its own, with no switch. Saving Review / Edit Setup stored 7 for 
 | Check | Result |
 |---|---|
 | `warmupZeroLeadKept.test.mjs` | 4 pass; on the base's code 2 of the 4 fail (7 where 0 was saved) |
-| `npm run test:platform` | Still running when this was pushed; the result follows |
+| `npm run test:platform` | exit 0: 24,616 tests, 24,612 pass, 4 skipped (none of them new), 0 fail |
 | Switch ledger; lint | 0, box d; exit 0 |
 | First load, gzip bytes, base to end | Sign-in 137,460 to 137,462; Student Home 665,664 to 665,669; Teacher Home 784,119 to 784,136 |
 
