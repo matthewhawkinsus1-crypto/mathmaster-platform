@@ -1,7 +1,21 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-26 15:09 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-26 17:18 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
+
+## The walk of the five, 26 December 2026
+
+**Tree `c6c9d6f60185`, ledger 0:** the fourth set (`a03ea60b50c3`, rebuilt from its 82 files on `main` `f92c3c2183ee`), then rows 30, 34, 48, 57 and 47, 24 files. 23 apply as they are; row 47 needed one ledger record joined. No clash in code. New student view, 1366x768 and 390x844, this lane's rig with its block proved before each run, real lessons and the real server functions on emulators, `rig/walkFive.mjs`. No page error, nothing asked for outside.
+
+| Screen | What was done, at both sizes | Result |
+|---|---|---|
+| An open Warm-Up | Home, open it, a miss, a right answer, on to Classwork | Works; the server holds the answer and two tries |
+| The exit ticket | Home, open it, the only try, right | Works; the first Enter goes to Submit and the second submits. The step after it was not walked |
+| A Test | Card, start, three answers, review, submit | Works; submitted, no integrity event |
+| Live Challenge, two players | Lobby, a round with both wrong, results, final screen. Laptop: round 2 (five parts) was opened, not answered | Works |
+| My Math Path | The week, start a session, a miss, a right answer, the next question, back | Works |
+
+**New** (not found on the walk pages searched): the first three rows of the Polish notes below. **Known and still there:** the lobby says "about 60s each" and the round opens at 0:32 (finding 11); "Shortcut: press Enter again" on a phone; the notice "Warm-Up is active" over the first card on a phone; headings on Tests & Exams partly centred (the student screens lane's `WORDS-START-AT-THE-LEFT` waits for the owner); "Go" with its arrow on the line below in a Test's review (the student walk's patch 4). **Gone on this tree:** the second menu, the name bar outside a Test, and Submit below the screen on a phone.
 
 ## On main, 26 December 2026
 
@@ -470,6 +484,9 @@ Raised only, newest at the top. "Demo school" is the made-up fixture school on l
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| New student view, laptop, an equation question (Warm-Up or exit ticket) | "Open Work View" sits on the top right corner of the answer box and hides part of its edge (`shots/work-view-over-the-answer-box.png`) | yes | student, visitor |  | plain test school, "Solve 2y = 10 for y.", tree `c6c9d6f60185` |
+| Live Challenge, a round everyone got wrong, and the final screen | "You tied for 1st of the 2 who answered" and a large "T-1st" beside "not correct"; at the end "tied for 1st" with 0 correct answers. The student walk's patch 5 is about places without points; whether it covers this game was not checked | yes | student, visitor |  | two made-up players, tree `c6c9d6f60185` |
+| Exit ticket finished with time left | "Exit ticket open · 2 min" stays above "Question complete" | no | student |  | plain test school, tree `c6c9d6f60185` |
 | A question, laptop: a notice comes while the calculator is open | "That question has moved" lies over the calculator's lower keys until it goes | no | student |  | plain test school, together tree `8eea5d13fa45` |
 | Once the late Test answers switch is on: the teacher's list "Answers that arrived after the close", and the Test's own row | Two places for late answers, and neither says which work it covers. The list holds ordinary work only, so the new view can say "No answer is waiting." while a Test row says "1 late answer, in Actions" | no (the switch is off for every district) | teacher | `src/components/teacher/LateAnswersPanel.jsx`; `src/components/teacher/TestCycleControls.jsx` (slice 2) | none: read in the code of main `df50a21a8c9c`, not seen in a browser |
 | A question with the student's own numbers, the first time it is opened, today's view and the new one: open the scratchpad, calculator, hint or reference sheet at once | About a second later it closes by itself. Strokes drawn on the scratchpad are gone, and "Save your work first?" is not asked | yes | student, visitor | `src/QuestionEngine.jsx:943` (HELD patch, findings 28 and 29) | demo school, `Algebra1_DOL5_Review` Practice Q26, main `0d0883f236ff` |
