@@ -1,5 +1,26 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 26 Dec, 22:56 UTC: everything waiting is re-based on the fourth set on the new main
+
+- **The lanes lead, 22:50 UTC, in short:** the fourth set is joined again on main `7205e19b49f0`, end tree `88e52fb3442d` (`slice-patches/fourth-set-on-main-7205e19b/`, 82 files). Re-base once, own and near tests only, no browser job until the row is named, no new claim.
+- **Order: main, `ANSWER-KEPT-FOR-ITS-QUESTION`, `UNCHANGED-QUESTION-KEEPS-WORK`, the 82 files (tree `e2f776133d5e`), then these.** Ledger exit 0 in one step from main; for the last four, exit 0 on the end tree.
+
+  | Patch | sha256 | Tree after it | |
+  | --- | --- | --- | --- |
+  | `QUESTION-SCREEN-SET-OF-ELEVEN-AFTER-ANSWER-KEPT` | `116dc19acbfa` | `eb89e197f13e` | unchanged |
+  | `ONE-SUBMIT-AFTER-THE-ELEVEN` | `42aa7ad02e59` | `2b12445a7f78` | unchanged |
+  | `QUESTION-HEADING-NOT-TOOL-NAME` | `021fbf306acb` | `cc62666a1007` | unchanged |
+  | `STEP-WORDS-ABOUT-THE-MATH` | `f292cf9d60fc` | `8c99ae8e80c6` | unchanged |
+  | `ONE-TRY-SAID-ONCE` | `5cdbed2b54bc` | `31aa20605d42` | unchanged |
+  | `DRAFT-SAVED-ONLY-WHEN-TYPED` | `069fb8da6a8f` | `66572728cdb0` | unchanged |
+  | `CORRECT-KEEPS-THE-WORK` | `a487f175e030` | `3e5bbd7aafa2` | alone on the end; unchanged |
+  | `BUILDER-OPENS-EMPTY` | `26c0ca666e52727d1600d0354c9235f44702425a85c7203afd7185854adc014e` | `966f62e5ab71` | alone on the end; one record file joined |
+  | `POINT-CARD-SAYS-X-ONCE` | `09256f8a5f0bfc03cf47999abb028a7f1adb68b50b6536ad0d0e7efeb80ca2d0` | `a0f4aaaa7441` | alone on the end; one record file joined |
+  | `MODELING-LAB-TEACHER-LINE-CHECK` | `1f96796f0130f6b953eee76cfa4571858a6279ac49a03d610678972dd2e16bf5` | `89afbe8bb626` | alone on the end; one record file joined |
+
+- **Own tests on `66572728cdb0`:** 26 files, 288 of 288. Near tests, 714 files: running.
+- **Not re-based:** the pair for row 492 and `STUDENT-PAGES-FILL-THE-WINDOW` (row 33), which wait for other lanes' rows.
+
 ## 26 Dec, 22:54 UTC: main moved to `7205e19b49f0`; both new patches go on unchanged, their runs start again there
 
 - **The lanes lead, 22:45 UTC, in short:** #869 is merged, main is `7205e19b49f0f362d16bf3020dc7cd93d21679dd`, tree `3e2cb4993522`. On it, once each: the whole unit suite, the browser proof, the 17 jobs, the two emulator suites, for the first patch; then the second the same way. The eleven and the rest wait until the fourth set is joined again on the new main.
