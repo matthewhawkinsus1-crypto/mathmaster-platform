@@ -53,6 +53,7 @@ Nothing of this lane's is on main yet. All five files in `slice-patches/on-third
 | 4 | 156, two sentences | `fdff737600b1` | `76521f965cf87380f19ebe9f26a9f67b497f6a17` | waits | two: TAKE once he says yes |
 | 5 | 26 | `e08bacb53379` | `7c6bd611f863fa1df85f7b6dae4c3ea2243c039c` | N71, waits | two read the older cut |
 
+- **On the fourth set's end tree** `25d7b23ae8eb` (rebuilt here from its 82 files on this main): 1 to 4 apply unchanged, trees `8cc51d68add4`, `4e01077e9a90`, `c466013ed3b1`, `a2ad2eae092c`. **5 needs its own cut there,** made: `slice-patches/on-fourth-set/5-WEEKLY-PATH-PRACTICE-EXISTS.patch`, sha256 `a4b03a807fdd07b557ff5c860ded1101b87c8ef30eb493b8e34322f66aa6f6c7`, tree `c6c617c6468c88ea193dfeee171272f47f78f8db`. Every added and removed code and test line is the same; the set changed a line beside one of them (`StudentLearningProfileView.jsx`, the skill's name). Ledger 0 over all from main; near tests 1,057 of 1,057 in 104 files.
 - **Near tests here:** 1 to 3, 1,020 of 1,020 in 99 files; all five, 1,037 of 1,037 in 100 files.
 - **Browser jobs on the older base** `1d0c8fcc1c88`, tree of 1 to 4 `8591ad83533c`, finished before the stop: keyboard-and-names, polish-screens, pass3-student-journeys: 3 asked, 3 ran, 3 pass. teacher-new-view with the two-class journey added (tree `56328e347afc`): 1, 1, 1. No alarm.
 - **Running once here,** on the tree of 1 to 3: 20 plain checks; both halves of polish-screens and of pass3-student-journeys, teacher-new-view, keyboard-and-names. 4 and 5 wait for the owner and are not run.

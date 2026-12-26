@@ -1,0 +1,1055 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/weeklyPathServerPlan.js.json b/docs/plans/switch-ledger/functions/lib/weeklyPathServerPlan.js.json
+new file mode 100644
+index 000000000..2665878bd
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/weeklyPathServerPlan.js.json
+@@ -0,0 +1,11 @@
++[
++{"key":"10f18814e87b96f5","at":"+238","box":"a","what":"Q253 (the owner, 23 December 2026): the server's short-week plan leaves out a skill with no practice, as the browser's does"},
++{"key":"3146775518095345","at":"+35,4","box":"a","what":"Q253 (the owner, 23 December 2026): the server's short-week plan leaves out a skill with no practice, as the browser's does"},
++{"key":"54b6f6f2acc0c8fd","at":"+192,2","box":"a","what":"Q253 (the owner, 23 December 2026): the server's short-week plan leaves out a skill with no practice, as the browser's does"},
++{"key":"5575a3cd79a7055a","at":"+246","box":"a","what":"Q253 (the owner, 23 December 2026): the server's short-week plan leaves out a skill with no practice, as the browser's does"},
++{"key":"9b0c1fae853c1a46","at":"+334","box":"a","what":"Q253 (the owner, 23 December 2026): the server's short-week plan leaves out a skill with no practice, as the browser's does"},
++{"key":"9c33a16acd96f5b9","at":"+316,5","box":"a","what":"Q253 (the owner, 23 December 2026): the server's short-week plan leaves out a skill with no practice, as the browser's does"},
++{"key":"bd6b126c6420a356","at":"+248","box":"a","what":"Q253 (the owner, 23 December 2026): the server's short-week plan leaves out a skill with no practice, as the browser's does"},
++{"key":"de94176f244872cf","at":"+86","box":"a","what":"Q253 (the owner, 23 December 2026): the server's short-week plan leaves out a skill with no practice, as the browser's does"},
++{"key":"fb2d4ae1e31f69b4","at":"+76","box":"a","what":"Q253 (the owner, 23 December 2026): the server's short-week plan leaves out a skill with no practice, as the browser's does"}
++]
+diff --git a/docs/plans/switch-ledger/notes/weekly-path-practice-exists.md b/docs/plans/switch-ledger/notes/weekly-path-practice-exists.md
+new file mode 100644
+index 000000000..5726ad222
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/weekly-path-practice-exists.md
+@@ -0,0 +1,78 @@
++# A week holds only skills that have practice (the owner's Q253; polish walk row 26)
++
++**For the owner to accept: 45 bytes more in a student's first load and 80 in a teacher's** (compressed, with file names held still). As the files are really built it is 51 and 90: 708,740 and 822,891 bytes, from 708,689 and 822,801 on main
++`e9327740ce0d`; that figure moves by some bytes with every build, because file names carry a code made from their contents. About 19 bytes are code; the rest is the names of two later files in the lists of what each screen fetches. Sign-in gains none. Within the budget, whose baseline is not touched.
++
++**For the owner's yes: a skill the teacher assigned, recommended or pinned is left out of the week too, until it has practice.** His words were
++"the weekly plan leaves out a skill that has no practice until practice exists"; this says it of the teacher's own choices as well.
++
++**What the teacher sees.** On Weekly Path, above the class table: "Left out of the week: Personal budgets (7.13B). You assigned or recommended this skill,
++but it has no practice yet. It comes back when practice is added." A teacher who selects every session, none with practice, reads after it: "You select
++every session and none of your choices has practice, so this class has no Weekly Path until you choose another skill or let MathMaster select." (Nobody can reach that sentence today: no screen lets a teacher pick skills.) In a
++student's learning profile and in the Path Simulator the skill is first in the "held back" list: "you chose this, but it has no practice yet; it comes back
++when practice is added". Skills nobody chose are there as "no practice yet".
++
++**Why.** The bundled bank has no course question for 12 of 237 skills, all personal finance in Grades 6 to 8. The planner seated them and Start refused
++them, so a graded week held a session nobody could finish: one of four caps a perfect student at 80.
++
++| Weeks of 64 with a session that cannot start (made-up students, the real planner and the server's own index) | Before | After |
++| --- | --- | --- |
++| Grade 6 | 16 | 0 |
++| Grade 7 | 9 | 0 |
++| Grade 8 | 12 | 0 |
++| Algebra I, Algebra II | 0 | 0 |
++
++Every one of those weeks still has all its sessions.
++
++**Short weeks** (the second audit's measure, 288 made-up weeks of a student practising My Math Path's own next skills over 17 days; a mastered skill rests for 18 days):
++
++| Skills practised in 17 days | Short weeks before | Short weeks after |
++| --- | --- | --- |
++| up to 32 | 0 | 0 |
++| 36 | 0 | 2 |
++| 40 | 6 | 17 |
++| all | 12 | 31 |
++
++The server refuses a short week it could have filled another way, so such a student has none until a rest ends; an end-of-year review could meet it. Before, 65 of those 288 weeks held a session that cannot start; after, none.
++
++- **`skillsWithoutPractice.js`** (new) makes the plan again without the skills whose practice cannot start (`isSkillLaunchable`, the launch's own question). With no index, or an index with nothing ready in it (an empty question bank), it leaves nothing out, as today.
++  It is a step after the planner because the planner is in both Homes' first load; it imports nothing of the planner or the engine, which would split their files.
++- **`weeklyPathPlan.js`** returns what it was made from and itself, so the step can make it again. Its choices are not changed.
++- **`MyMathPathApp.jsx`**: the week waits for the index to answer, or it would be frozen for seven days without it; Mastery Overview's quick practice names only a skill with practice.
++- **`functions/lib/weeklyPathServerPlan.js`**, the one server file: the server's own plan for a short week takes the same step (one more read, for a short week only). Without it the server would plan a longer week and refuse the honest one.
++- **Teachers:** the learning profile (roster and drawer) and the simulator take the step as they draw. The class table shows counts, not skills, so its plan is as made; the screen says what is left out. Each goal there carries its plan, in place of a second copy of the plan's held-back list, which nothing on that screen read. App's hooks: the same effects, in the same order.
++- **Not touched:** the grade rule, `mathPath.js`, `weeklyPathFreezeInputs.js`. A week already frozen stays as it is; nothing is regraded.
++
++**What it does not do.** A frozen week keeps a session that cannot start until it closes. A retention check due on such a skill is still offered on the Path map.
++The server refuses a week shorter than its own plan, which knows no practice history, and cannot plan Grades 6 to 8 with no pacing saved: so the short weeks above are refused until a skill's pause ends, as today.
++
++Each mutant alone, and the tests it turned red (`weeklyPathPracticeExists.test.mjs`):
++
++| Mutant | Tests it turned red |
++| --- | --- |
++| Rule removed | no week holds or offers a skill without practice, and every week s; a skill the teacher recommended or pinned is left out too, until i; a skill the teacher chose is not dropped without a word: it leads ; a teacher who selects every session, none with practice, is told t; a week that comes up short because skills have no practice is acce; with no index the server plans as it did, so the short week is ref |
++| Kept the wrong way round | no week holds or offers a skill without practice, and every week s; a skill the teacher recommended or pinned is left out too, until i; a suggestion is chosen from skills with practice, and locked and f; a skill the teacher chose is not dropped without a word: it leads ; a teacher who selects every session, none with practice, is told t; the index is read only for a short week |
++| No index leaves everything out | no index leaves nothing out, and the plan is the same one: never b |
++| A bucket forgotten | no week holds or offers a skill without practice, and every week s; a skill the teacher recommended or pinned is left out too, until i; a suggestion is chosen from skills with practice, and locked and f; the engine's words written out here are the engine's; a skill the teacher chose is not dropped without a word: it leads ; a teacher who selects every session, none with practice, is told t |
++| Made again with other inputs | no week holds or offers a skill without practice, and every week s; a skill the teacher recommended or pinned is left out too, until i; a skill the teacher chose is not dropped without a word: it leads  |
++| A reason misspelt | the engine's words written out here are the engine's; a skill the teacher chose is not dropped without a word: it leads  |
++| Class work not counted as chosen | the engine's words written out here are the engine's; a skill the teacher chose is not dropped without a word: it leads  |
++| Pinned not counted as chosen | a skill the teacher chose is not dropped without a word: it leads ; a teacher who selects every session, none with practice, is told t |
++| Left out without a word | a skill the teacher chose is not dropped without a word: it leads  |
++| Teacher's choice not first | a skill the teacher chose is not dropped without a word: it leads  |
++| Said while a set week holds it | a skill the teacher chose is not dropped without a word: it leads  |
++| Said though nobody chose it | a skill the teacher chose is not dropped without a word: it leads  |
++| No week, not said | a teacher who selects every session, none with practice, is told t |
++| No week, said when one choice has practice | a teacher who selects every session, none with practice, is told t |
++| Plan does not say what it was made from | no week holds or offers a skill without practice, and every week s; a course whose every skill has practice is planned exactly as it w; a skill the teacher recommended or pinned is left out too, until i; no index leaves nothing out, and the plan is the same one: never b; a skill the teacher chose is not dropped without a word: it leads ; a teacher who selects every session, none with practice, is told t; a week that comes up short because skills have no practice is acce; with no index the server plans as it did, so the short week is ref; the index is read only for a short week |
++| Server does not leave them out | a week that comes up short because skills have no practice is acce |
++| Server reads another course | a week that comes up short because skills have no practice is acce; with no index the server plans as it did, so the short week is ref |
++| Server ignores a missing index | a week that comes up short because skills have no practice is acce; with no index the server plans as it did, so the short week is ref |
++| Student's week does not wait | the student's week waits for the index, and quick practice names o |
++| Quick practice not asked | the student's week waits for the index, and quick practice names o |
++| Its fallback not asked | the student's week waits for the index, and quick practice names o |
++| Class screen silent | every view that lists a student's sessions leaves out the same ski |
++| Class screen has no plan to ask | every view that lists a student's sessions leaves out the same ski |
++| Learning profile shows the plan as made | every view that lists a student's sessions leaves out the same ski |
++| Simulator shows the plan as made | every view that lists a student's sessions leaves out the same ski |
++| Rule pulled into the first load | the rule is not in a first load: it imports nothing of the planner |
+diff --git a/docs/plans/switch-ledger/src/app/teacher/useTeacherLearningPaths.js.json b/docs/plans/switch-ledger/src/app/teacher/useTeacherLearningPaths.js.json
+index 600db115e..d3a146c4d 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/useTeacherLearningPaths.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/useTeacherLearningPaths.js.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"096fa880ad6db8c5","at":"+130,2","box":"a","what":"Q253 (the owner, 23 December 2026): each goal carries its plan, for what the screen says is left out"},
++{"key":"66b02cebcdb08235","at":"+128,0","box":"a","what":"Q253 (the owner, 23 December 2026): each goal carries its plan, for what the screen says is left out"},
+ {"key":"b9d19c08cf69b31b","at":"+8","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+index ef9ee051d..faa6b5f19 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -5,6 +5,7 @@
+ {"key":"0a76de6d92eff7b3","at":"+348","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"0c98a45530cf3100","at":"+987,0","box":"d","what":"My Math Path keeps its sentence about a refused mastery read on the page until a read is answered, instead of taking it away for as long as each re-read lasts and putting it back; nothing else about the page changes (notes/ci-repair.md)"},
+ {"key":"0ffb0fa4132e2bdc","at":"+519,11","box":"a","what":"A weekly session with no published practice says so and offers no Start, for the owner's yes (notes/weekly-path-ready-skills.md)"},
++{"key":"13edd629a0b3f7f8","at":"+282,0","box":"a","what":"Q253 (the owner, 23 December 2026): the week waits for the index and leaves out a skill with no practice; quick practice names only one with practice"},
+ {"key":"203c950507ac8d00","at":"+996,3","box":"d","what":"My Math Path keeps its sentence about a refused mastery read on the page until a read is answered, instead of taking it away for as long as each re-read lasts and putting it back; nothing else about the page changes (notes/ci-repair.md)"},
+ {"key":"20bc8625e63c32a0","at":"+774,3","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"24f184c81e679bf9","at":"+1064,15","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+@@ -15,12 +16,15 @@
+ {"key":"36a4a1894ae8502d","at":"+149,2","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"39c22164cdbbecb1","at":"+937","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: one line on the Path tab says only the student can start practice, with a link to the Path Simulator"},
+ {"key":"39e067bfadaa46e2","at":"+14","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the import for it"},
++{"key":"39e5fdd513a2338b","at":"+336,8","box":"a","what":"Q253 (the owner, 23 December 2026): the week waits for the index and leaves out a skill with no practice; quick practice names only one with practice"},
+ {"key":"3eda2cb955454b96","at":"+1005,4","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): a teacher's read-only view also asks for waiting records"},
+ {"key":"3eedbb9bd80f30cc","at":"+350","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"3f8deeec2deac194","at":"+721","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"42f559b37a3cd97e","at":"+320","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
++{"key":"443c67fca288488c","at":"+107","box":"a","what":"Q253 (the owner, 23 December 2026): the week waits for the index and leaves out a skill with no practice; quick practice names only one with practice"},
+ {"key":"45dc151f5d7fcc55","at":"+1103","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"490109aec71e9fd7","at":"+899","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: one line on the Path tab says only the student can start practice, with a link to the Path Simulator"},
++{"key":"4c68a5b1f75e0b4e","at":"+23","box":"a","what":"Q253 (the owner, 23 December 2026): the week waits for the index and leaves out a skill with no practice; quick practice names only one with practice"},
+ {"key":"5935e2896231d3c9","at":"+314,3","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"640dea30b7c8984b","at":"+417,10","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"69ee907f377a4284","at":"+163,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: one line on the Path tab says only the student can start practice, with a link to the Path Simulator"},
+@@ -28,8 +32,11 @@
+ {"key":"6fbe81081b54cd05","at":"+488,3","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"72104e8f0519bfca","at":"+329","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"723cdfd6dd1c27ea","at":"+16","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
++{"key":"78336800ef5a273d","at":"+67","box":"a","what":"Q253 (the owner, 23 December 2026): the week waits for the index and leaves out a skill with no practice; quick practice names only one with practice"},
+ {"key":"85b1c8d8852481a3","at":"+961","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): waiting records are left out of what the Path beside it reads"},
+ {"key":"85d8c09361ed23b0","at":"+557","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
++{"key":"8bd2fc314c54d534","at":"+83","box":"a","what":"Q253 (the owner, 23 December 2026): the week waits for the index and leaves out a skill with no practice; quick practice names only one with practice"},
++{"key":"8d6bc7ba662a772e","at":"+346","box":"a","what":"Q253 (the owner, 23 December 2026): the week waits for the index and leaves out a skill with no practice; quick practice names only one with practice"},
+ {"key":"8efce85dd2b13e2e","at":"+12","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
+ {"key":"94440354cb7c81bb","at":"+507,3","box":"d","what":"O44, a fix: a teacher sees no weekly count for a student whose account is turned off, in place of '0 of 4 sessions complete, grade so far 0'"},
+ {"key":"a3a9a7e5a419bf6d","at":"+477,4","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+@@ -44,6 +51,8 @@
+ {"key":"e9e9f864854db320","at":"+896","box":"d","what":"O44, a fix: a teacher sees no weekly count for a student whose account is turned off, in place of '0 of 4 sessions complete, grade so far 0'"},
+ {"key":"ee339bf31a7264c2","at":"+943","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: one line on the Path tab says only the student can start practice, with a link to the Path Simulator"},
+ {"key":"f150ea6871fb06bb","at":"+912","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
++{"key":"f3c0d313505f4fe2","at":"+363","box":"a","what":"Q253 (the owner, 23 December 2026): the week waits for the index and leaves out a skill with no practice; quick practice names only one with practice"},
++{"key":"f5cbefef9afa59dd","at":"+101,4","box":"a","what":"Q253 (the owner, 23 December 2026): the week waits for the index and leaves out a skill with no practice; quick practice names only one with practice"},
+ {"key":"f75d7fe129290e3c","at":"+465","box":"d","what":"O44, a fix: a teacher sees no weekly count for a student whose account is turned off, in place of '0 of 4 sessions complete, grade so far 0'"},
+ {"key":"fc848b6fd65e6c1f","at":"+28,2","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+index 5868dcf27..600fa58d1 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+@@ -3,18 +3,23 @@
+ {"key":"2dc3ef93e660cc9b","at":"+89","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"},
+ {"key":"2f4627afb0f2e3a7","at":"+52,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
+ {"key":"3299234584edfc47","at":"+47","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
++{"key":"34a218ccde89a5df","at":"+142","box":"a","what":"Q253 (the owner, 23 December 2026): a skill with no practice is left out of the week a teacher is shown, and said"},
+ {"key":"3c57d9aa8671bf69","at":"+173,4","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
+ {"key":"3f610fdc575cd388","at":"+201,0","box":"a","what":"The Foundation gaps tile is taken off, since nothing works the number out; the owner's ask, Q460 (notes/foundation-gaps-not-shown.md)"},
+ {"key":"44910f724ff7735e","at":"+81,27","box":"a","what":"Why MathMaster chose a session, said to the teacher (row 321), with no claim of recent work a student has not done, the owner's words, Q442 (notes/review-claims-no-recent-work.md)"},
+ {"key":"4ae4e6a3f8c638e2","at":"+81,3","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"},
+ {"key":"4fb52e8fcf8127ed","at":"+206,4","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
+ {"key":"5bb3f04a96451811","at":"+120","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
++{"key":"69454c6fc7e478fd","at":"+265","box":"a","what":"Q253 (the owner, 23 December 2026): a skill with no practice is left out of the week a teacher is shown, and said"},
+ {"key":"700f1de0961b3475","at":"+25,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
+ {"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
+ {"key":"8e557d31e514ec70","at":"+65,2","box":"d","what":"a fix, no switch: DOK and its number stay on one line (notes/dok-number-on-one-line.md)"},
++{"key":"95e05f55609a387b","at":"+263","box":"a","what":"Q253 (the owner, 23 December 2026): a skill with no practice is left out of the week a teacher is shown, and said"},
+ {"key":"a4df144cd1c2a28c","at":"+193","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
+ {"key":"b930a9cc76de4187","at":"+210,4","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
+ {"key":"bf82da1b2115bc5c","at":"+159,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
++{"key":"ce6509c630f9041c","at":"+146,3","box":"a","what":"Q253 (the owner, 23 December 2026): a skill with no practice is left out of the week a teacher is shown, and said"},
+ {"key":"eadb228f191c0daf","at":"+171","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
+-{"key":"f2933d6dd5d6d398","at":"+229","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"}
++{"key":"f2933d6dd5d6d398","at":"+229","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"},
++{"key":"fd1afecc770caec7","at":"+1,3","box":"a","what":"Q253 (the owner, 23 December 2026): a skill with no practice is left out of the week a teacher is shown, and said"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+index 95878c089..d30cf674e 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"0b9dee9dfc7489cf","at":"+86,2","box":"d","what":"a fix, Q347 (row 437): each class keeps its own Weekly Path settings; a class already overwritten is not repaired (tests/platform/weeklyPathSettingsStayWithTheirClass.test.mjs)"},
++{"key":"0fe640e3cbd814b9","at":"+9,2","box":"a","what":"Q253 (the owner, 23 December 2026): a skill with no practice is left out of the week a teacher is shown, and said"},
++{"key":"3808db3797904692","at":"+110,8","box":"a","what":"Q253 (the owner, 23 December 2026): a skill with no practice is left out of the week a teacher is shown, and said"},
+ {"key":"54d92d47861493bb","at":"+1","box":"d","what":"a fix, Q347 (row 437): each class keeps its own Weekly Path settings; a class already overwritten is not repaired (tests/platform/weeklyPathSettingsStayWithTheirClass.test.mjs)"},
+ {"key":"5c0d3c7d69051a09","at":"+181,3","box":"a","what":"Q388 (row 417): the empty Weekly Path choice is removed (\"You cannot pick the sessions here yet. For now, MathMaster picks them for this class.\") (tests/platform/weeklyPathNoEmptyChoice.test.mjs)"},
+ {"key":"63ca2f7349a74852","at":"+62","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
+@@ -9,5 +11,6 @@
+ {"key":"8b9884083a3fa35c","at":"+58","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"},
+ {"key":"a6db8bc52e90dc94","at":"+80,0","box":"d","what":"a fix, Q347 (row 437): each class keeps its own Weekly Path settings; a class already overwritten is not repaired (tests/platform/weeklyPathSettingsStayWithTheirClass.test.mjs)"},
+ {"key":"b1c0782c3fcf71b0","at":"+91,0","box":"d","what":"a fix, Q347 (row 437): each class keeps its own Weekly Path settings; a class already overwritten is not repaired (tests/platform/weeklyPathSettingsStayWithTheirClass.test.mjs)"},
++{"key":"d82863ca3fcfbd11","at":"+272,4","box":"a","what":"Q253 (the owner, 23 December 2026): a skill with no practice is left out of the week a teacher is shown, and said"},
+ {"key":"f20dad21878fa5ab","at":"+140","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json
+index 3e13ac215..9cf285d04 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathExplainer.jsx.json
+@@ -1,3 +1,10 @@
+ [
+-{"key":"61406ccd212df433","at":"+148,0","box":"a","what":"The Foundation gaps tile is taken off, since nothing works the number out; the owner's ask, Q460 (notes/foundation-gaps-not-shown.md)"}
++{"key":"15e21c5e60d31971","at":"+104","box":"a","what":"Q253 (the owner, 23 December 2026): a skill with no practice is left out of the week a teacher is shown, and said"},
++{"key":"19ad4bbddae073e2","at":"+8,2","box":"a","what":"Q253 (the owner, 23 December 2026): a skill with no practice is left out of the week a teacher is shown, and said"},
++{"key":"2d9aba608427774a","at":"+97","box":"a","what":"Q253 (the owner, 23 December 2026): a skill with no practice is left out of the week a teacher is shown, and said"},
++{"key":"61406ccd212df433","at":"+148,0","box":"a","what":"The Foundation gaps tile is taken off, since nothing works the number out; the owner's ask, Q460 (notes/foundation-gaps-not-shown.md)"},
++{"key":"735e8e21ea374e06","at":"+100,2","box":"a","what":"Q253 (the owner, 23 December 2026): a skill with no practice is left out of the week a teacher is shown, and said"},
++{"key":"7f5f967a56a353c8","at":"+237","box":"a","what":"Q253 (the owner, 23 December 2026): a skill with no practice is left out of the week a teacher is shown, and said"},
++{"key":"ce72a12a6ce2b1f0","at":"+79","box":"a","what":"Q253 (the owner, 23 December 2026): a skill with no practice is left out of the week a teacher is shown, and said"},
++{"key":"dacc5411a6f65575","at":"+235","box":"a","what":"Q253 (the owner, 23 December 2026): a skill with no practice is left out of the week a teacher is shown, and said"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/path/skillsWithoutPractice.js.json b/docs/plans/switch-ledger/src/platform/path/skillsWithoutPractice.js.json
+new file mode 100644
+index 000000000..a5dfc9112
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/skillsWithoutPractice.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0c1bcb8e48b2e018","at":"+1,88 (added)","box":"a","what":"Q253 (the owner, 23 December 2026): the rule, a skill with no practice is left out of the week until practice exists; an index with nothing ready leaves nothing out"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/path/useCoursePathCoverage.js.json b/docs/plans/switch-ledger/src/platform/path/useCoursePathCoverage.js.json
+new file mode 100644
+index 000000000..55f0b6225
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/useCoursePathCoverage.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f3e2276cdf91f514","at":"+1,19 (added)","box":"a","what":"Q253 (the owner, 23 December 2026): a skill with no practice is left out of the week a teacher is shown, and said"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json b/docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json
+new file mode 100644
+index 000000000..f9781e449
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"2a26e05517ff2371","at":"+255,3","box":"a","what":"Q253 (the owner, 23 December 2026): the plan carries what it was made from, so it can be made again without them; its choices are not changed"},
++{"key":"dd4a10538f920b9a","at":"+185,25","box":"a","what":"Q253 (the owner, 23 December 2026): the plan carries what it was made from, so it can be made again without them; its choices are not changed"}
++]
+diff --git a/functions/lib/weeklyPathServerPlan.js b/functions/lib/weeklyPathServerPlan.js
+index dab582fcf..f3f0c2991 100644
+--- a/functions/lib/weeklyPathServerPlan.js
++++ b/functions/lib/weeklyPathServerPlan.js
+@@ -32,6 +32,10 @@
+  *     in the Mastered bucket and it fills a slot as an Extension. A server
+  *     that ignored assignments planned five where the honest browser planned
+  *     six, and a browser that sent five was graded on five;
++ *   - which skills have practice (pathCoverage/{courseId}), the index the
++ *     student's browser plans with: a skill with none is left out of a week
++ *     (the owner's Q253), and a server that did not know it would plan a
++ *     longer week than the honest browser and refuse the short one;
+  *   - NO practice history. Its main effect on the count is a cooldown, which
+  *     can only remove skills, so without it the server's week is longer. In
+  *     principle a transfer gap in the learning profile can also relabel a
+@@ -69,6 +73,7 @@ async function wholeStudentRecord(db, studentId, studentData) {
+ 
+ const PACING_DOC = "classPacing";
+ const OVERRIDES_DOC = "skillOverrides";
++const PATH_COVERAGE_COLLECTION = "pathCoverage";
+ const STUDENT_PATH_INTERVENTION_COLLECTION = "studentPathInterventions";
+ // The same four actions the client stores (pathStore.js OVERRIDE_ACTIONS).
+ const OVERRIDE_ACTIONS = Object.freeze(["open", "recommend", "priority", "hide"]);
+@@ -78,6 +83,7 @@ const OVERRIDE_ACTIONS = Object.freeze(["open", "recommend", "priority", "hide"]
+ const PLANNER_ENTRIES = Object.freeze({
+   options: "src/platform/path/studentPathOptions.js",
+   plan: "src/platform/path/weeklyPathPlan.js",
++  practice: "src/platform/path/skillsWithoutPractice.js",
+   goal: "src/platform/path/weeklyPathGoal.js",
+   profile: "src/platform/profile/studentLearningProfile.js",
+   mastery: "src/platform/mastery/unifiedMastery.js",
+@@ -183,6 +189,8 @@ function planWeeklySessions(planner, {
+   assignments = [],
+   serverProfiles = {},
+   retentionSchedules = {},
++  // Which skills have practice; null when the course's index was never built.
++  coverage = null,
+   now,
+ } = {}) {
+   const course = text(courseId);
+@@ -227,7 +235,7 @@ function planWeeklySessions(planner, {
+     evidenceEvents: [],
+     retentionSchedules,
+   });
+-  const plan = planner.plan.buildWeeklyPathPlan({
++  const plan = planner.practice.withPractice(planner.plan.buildWeeklyPathPlan({
+     options,
+     courseId: course,
+     profile,
+@@ -235,8 +243,9 @@ function planWeeklySessions(planner, {
+     retentionSchedules,
+     evidenceEvents: [],
+     ...weeklyPlanClassInputs({ config, honors }),
++    coverage,
+     now,
+-  });
++  }), coverage);
+   const goal = buildWeeklyGoal({ plan, config, honors, studentId, courseId: course, now });
+   return Array.isArray(goal?.sessions) ? goal.sessions.length : null;
+ }
+@@ -304,7 +313,11 @@ async function loadServerPlannedSessions({
+       console.warn("weeklyPathServerPlan: the weekly planner is not deployed; a short week is refused.");
+       return null;
+     }
+-    const { pacing, teacherOverrides, assignments } = await loadServerPathInputs({ db, studentId, classRecord, planner, now });
++    const course = text(classRecord?.course);
++    const [{ pacing, teacherOverrides, assignments }, coverageSnapshot] = await Promise.all([
++      loadServerPathInputs({ db, studentId, classRecord, planner, now }),
++      course ? db.collection(PATH_COVERAGE_COLLECTION).doc(course).get() : null,
++    ]);
+     const wholeRecord = await wholeStudentRecord(db, studentId, studentData);
+     return planWeeklySessions(planner, {
+       studentId,
+@@ -318,6 +331,7 @@ async function loadServerPlannedSessions({
+       assignments,
+       serverProfiles,
+       retentionSchedules,
++      coverage: coverageSnapshot?.exists ? coverageSnapshot.data() : null,
+       now,
+     });
+   } catch (error) {
+diff --git a/src/app/teacher/useTeacherLearningPaths.js b/src/app/teacher/useTeacherLearningPaths.js
+index 393476cb9..dd4ca5599 100644
+--- a/src/app/teacher/useTeacherLearningPaths.js
++++ b/src/app/teacher/useTeacherLearningPaths.js
+@@ -126,9 +126,9 @@ export function useTeacherLearningPaths(
+         ...frozen,
+         settings: proposedGoal.settings,
+         profile: proposedGoal.profile,
+-        suppressed: proposedGoal.suppressed,
+       } : { ...proposedGoal, assignmentState: 'proposed' };
+-      return [student.id, goal];
++      // With the plan it came from: the Weekly Path screen says which of the teacher's choices it leaves out.
++      return [student.id, { ...goal, plan }];
+     }));
+   }, [activeClass.classId, classes, courseProfiles, weeklyGoalsByClass, pacingByClass, skillOverrides, teacherWeeklyRoster, assignments, teacherLearningProfiles, weeklyPathGoalSnapshotsByStudent, now, teacherTab]);
+ 
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index eef396863..1e92e50df 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -20,6 +20,7 @@ import {
+   isSkillLaunchable,
+ } from '../../../functions/shared/pathCoverage.mjs';
+ import { curateStudentPanel } from '../../platform/path/studentPanel.js';
++import { mayHavePractice, optionsWithPractice, withPractice } from '../../platform/path/skillsWithoutPractice.js';
+ import { teksCodeFromSkillId, teksSkillId } from '../../platform/path/skillGraph.js';
+ import { PRACTICE_NOT_CHECKED, statusForSkill } from '../../platform/path/pathMap.js';
+ import { buildStudentLearningProfile } from '../../platform/profile/studentLearningProfile.js';
+@@ -63,7 +64,7 @@ import { PATH_HEADER_H1_STYLE, pathContentIsMain, pathHeaderIsH1, pathOwnExitLab
+ // adaptive brief warns about, so the engine is asked first and this remains
+ // only as the fallback for when it has nothing to say — no pacing set, or a
+ // course with no graph.
+-const chooseFallbackTeks = (profiles = {}, courseId = DEFAULT_MASTERY_COURSE_ID, pathOptions = null) => {
++const chooseFallbackTeks = (profiles = {}, courseId = DEFAULT_MASTERY_COURSE_ID, pathOptions = null, hasPractice = () => true) => {
+   const inCourse = new Set(getWheelTeksForCourse(courseId));
+   const priority = ['Needs Attention', 'Developing', 'Not Enough Evidence', 'Secure', 'Mastered'];
+   const entries = Object.entries(profiles).filter(([code]) => inCourse.has(toDisplayCode(code)));
+@@ -79,7 +80,7 @@ const chooseFallbackTeks = (profiles = {}, courseId = DEFAULT_MASTERY_COURSE_ID,
+   };
+   for (const status of priority) {
+     const match = entries.find(([code, profile]) => (
+-      profile?.mastery?.status === status && engineAllows(toDisplayCode(code))
++      profile?.mastery?.status === status && engineAllows(toDisplayCode(code)) && hasPractice(code)
+     ));
+     if (match) return toDisplayCode(match[0]);
+   }
+@@ -97,11 +98,13 @@ const TABS = [
+   ['history', 'Practice History'],
+ ];
+ 
+-const chooseRecommendedTeks = ({ profiles, pathOptions, courseId }) => {
+-  const panel = pathOptions ? curateStudentPanel(pathOptions) : null;
++// Only a skill with practice is named (the owner's Q253): its button starts five questions on it. With no index nothing
++// is left out, as in the weekly plan (skillsWithoutPractice.js).
++const chooseRecommendedTeks = ({ profiles, pathOptions, courseId, coverage }) => {
++  const panel = pathOptions ? curateStudentPanel(optionsWithPractice(pathOptions, coverage)) : null;
+   const engineChoice = panel?.best?.skillId || panel?.strengthen?.skillId || null;
+   const code = engineChoice ? teksCodeFromSkillId(engineChoice) : null;
+-  return code || chooseFallbackTeks(profiles, courseId, pathOptions);
++  return code || chooseFallbackTeks(profiles, courseId, pathOptions, (candidate) => mayHavePractice(coverage, candidate));
+ };
+ 
+ export const MyMathPathExperience = ({
+@@ -277,10 +280,6 @@ export const MyMathPathExperience = ({
+   // so teachers can search and inspect without changing goals or launching work.
+   const visibleTabs = TABS;
+ 
+-  const recommendedTeks = useMemo(
+-    () => chooseRecommendedTeks({ profiles: masteryData.masteryProfilesByTEKS, pathOptions, courseId }),
+-    [masteryData.masteryProfilesByTEKS, pathOptions, courseId],
+-  );
+   const availableTeks = useMemo(() => Object.keys(masteryData.masteryProfilesByTEKS).map(toDisplayCode), [masteryData.masteryProfilesByTEKS]);
+ 
+   // THIS WEEK.
+@@ -334,9 +333,17 @@ export const MyMathPathExperience = ({
+     return () => { cancelled = true; };
+   }, [courseId, coverageOverride]);
+ 
++  const recommendedTeks = useMemo(
++    () => chooseRecommendedTeks({ profiles: masteryData.masteryProfilesByTEKS, pathOptions, courseId, coverage }),
++    [masteryData.masteryProfilesByTEKS, pathOptions, courseId, coverage],
++  );
++
++  // The week also waits for the coverage read to answer: proposed before it, the week would be frozen for seven days
++  // with sessions that have no practice (the owner's Q253).
++  //
+   // The student's saved plan feeds the week, so the week waits for it: a goal
+   // proposed before the plan loaded would be frozen without it for seven days.
+-  const weeklyPlan = useMemo(() => (pathOptions && ccmrPlanSettled ? buildWeeklyPathPlan({
++  const weeklyPlan = useMemo(() => withPractice(coverageLoaded && pathOptions && ccmrPlanSettled ? buildWeeklyPathPlan({
+     options: pathOptions,
+     courseId,
+     profile: learningProfile,
+@@ -353,7 +360,7 @@ export const MyMathPathExperience = ({
+     ...weeklyPlanClassInputs({ config: weeklyGoalConfig || {}, honors }),
+     coverage,
+     ccmrPlan,
+-  }) : null), [pathOptions, ccmrPlanSettled, courseId, learningProfile, masteryData, evidenceEvents, honors, weeklyGoalConfig, coverage, ccmrPlan]);
++  }) : null, coverage), [pathOptions, ccmrPlanSettled, courseId, learningProfile, masteryData, evidenceEvents, honors, weeklyGoalConfig, coverage, coverageLoaded, ccmrPlan]);
+ 
+   const proposedWeeklyGoal = useMemo(() => (weeklyPlan && weekShapeSettled ? buildWeeklyGoal({
+     plan: weeklyPlan, config: weeklyGoalConfig || {}, honors, studentId, courseId,
+diff --git a/src/components/teacher/StudentLearningProfileView.jsx b/src/components/teacher/StudentLearningProfileView.jsx
+index ea8774496..6621953c1 100644
+--- a/src/components/teacher/StudentLearningProfileView.jsx
++++ b/src/components/teacher/StudentLearningProfileView.jsx
+@@ -1,4 +1,6 @@
+-import React from 'react';
++import React, { useMemo } from 'react';
++import { noPracticeWords, withPractice } from '../../platform/path/skillsWithoutPractice.js';
++import { useCoursePathCoverage } from '../../platform/path/useCoursePathCoverage.js';
+ import StudentPerformanceBadge from '../common/StudentPerformanceBadge.jsx';
+ import { diagnoseGaps } from '../../platform/profile/studentLearningProfile.js';
+ 
+@@ -137,10 +139,13 @@ function SessionRow({ session }) {
+ export default function StudentLearningProfileView({
+   studentName = 'This student',
+   profile = null,
+-  plan = null,
++  plan: planned = null,
+   progress = null,
+   onClose = null,
+ }) {
++  // The week as the student is given it: without the skills that have no practice.
++  const coverage = useCoursePathCoverage(planned?.courseId);
++  const plan = useMemo(() => withPractice(planned, coverage), [planned, coverage]);
+   if (!profile) {
+     return (
+       <section style={CARD}>
+@@ -255,9 +260,9 @@ export default function StudentLearningProfileView({
+               <li key={entry.skillId} style={{ ...MUTED, fontSize: 'calc(13 * var(--mm-px))' }}>
+                 <strong style={{ color: 'var(--mm-text-strong)' }}>{skillName(entry)}</strong>
+                 {' — '}
+-                {entry.eligibility.reason === 'cooling_down'
++                {noPracticeWords(entry) || (entry.eligibility.reason === 'cooling_down'
+                   ? `worked recently; back in ${entry.eligibility.daysRemaining} day${entry.eligibility.daysRemaining === 1 ? '' : 's'}`
+-                  : String(entry.eligibility.reason).replace(/_/g, ' ')}
++                  : String(entry.eligibility.reason).replace(/_/g, ' '))}
+               </li>
+             ))}
+           </ul>
+diff --git a/src/components/teacher/WeeklyPathControls.jsx b/src/components/teacher/WeeklyPathControls.jsx
+index 0c084e55d..0817828b7 100644
+--- a/src/components/teacher/WeeklyPathControls.jsx
++++ b/src/components/teacher/WeeklyPathControls.jsx
+@@ -6,6 +6,8 @@ import {
+ import StudentPerformanceBadge from '../common/StudentPerformanceBadge.jsx';
+ import StudentNameLink from '../common/StudentNameLink.jsx';
+ import { formatStudentName } from '../../platform/studentName.js';
++import { leftOutSentence } from '../../platform/path/skillsWithoutPractice.js';
++import { useCoursePathCoverage } from '../../platform/path/useCoursePathCoverage.js';
+ 
+ // The teacher's weekly Path controls, and the class table beside them.
+ //
+@@ -105,6 +107,14 @@ export default function WeeklyPathControls({
+     { now },
+   ), [studentsInClass, goalsByStudentId, completionsByStudentId, learningProfilesByStudentId, config.sessions, now]);
+ 
++  // A skill the teacher chose that the class's weeks leave out, because it has no practice (the owner's Q253).
++  const goals = studentsInClass.map((student) => goalsByStudentId[student.id]);
++  const coverage = useCoursePathCoverage(goals.find((goal) => goal?.plan)?.plan.courseId);
++  const leftOut = useMemo(
++    () => leftOutSentence(studentsInClass.map((student) => goalsByStudentId[student.id]), coverage, config.selectionMode === SELECTION_MODE.TEACHER_SELECTED ? config.pinnedSkills : null),
++    [studentsInClass, goalsByStudentId, coverage, config],
++  );
++
+   if (!activeClass) {
+     return (
+       <section style={panel}>
+@@ -259,6 +269,10 @@ export default function WeeklyPathControls({
+           </div>
+         )}
+ 
++        {leftOut && (
++          <p data-left-out-without-practice style={{ margin: '0 0 10px', padding: '9px 11px', borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>{leftOut}</p>
++        )}
++
+         {!rows.length ? (
+           <p style={note}>No students in this class yet.</p>
+         ) : (
+diff --git a/src/components/teacher/WeeklyPathExplainer.jsx b/src/components/teacher/WeeklyPathExplainer.jsx
+index b64a43ca7..14449de0c 100644
+--- a/src/components/teacher/WeeklyPathExplainer.jsx
++++ b/src/components/teacher/WeeklyPathExplainer.jsx
+@@ -5,6 +5,8 @@ import { evidenceRowsToEvents } from '../../platform/profile/legacyEvidenceAdapt
+ import { buildStudentLearningProfile, diagnoseGaps } from '../../platform/profile/studentLearningProfile.js';
+ import { buildStudentPathOptions } from '../../platform/path/studentPathOptions.js';
+ import { buildWeeklyPathPlan } from '../../platform/path/weeklyPathPlan.js';
++import { noPracticeWords, withPractice } from '../../platform/path/skillsWithoutPractice.js';
++import { useCoursePathCoverage } from '../../platform/path/useCoursePathCoverage.js';
+ import { buildWeeklyGoal } from '../../platform/path/weeklyPathGoal.js';
+ import StudentPerformanceBadge from '../common/StudentPerformanceBadge.jsx';
+ 
+@@ -74,6 +76,7 @@ export default function WeeklyPathExplainer({
+   now = Date.now(),
+ }) {
+   const [showAllConsidered, setShowAllConsidered] = useState(false);
++  const pathCoverage = useCoursePathCoverage(courseId);
+ 
+   const built = useMemo(() => {
+     if (!learner) return null;
+@@ -91,14 +94,14 @@ export default function WeeklyPathExplainer({
+     const options = buildStudentPathOptions({
+       student: learner, assignments, courseId, nowValue: now,
+     });
+-    const plan = buildWeeklyPathPlan({
++    const plan = withPractice(buildWeeklyPathPlan({
+       options, courseId, profile, masteryProfilesByTeks,
+       retentionSchedules: retentionSchedulesByTEKS,
+-      evidenceEvents: events, sessions, honors, now,
+-    });
++      evidenceEvents: events, sessions, honors, now, coverage: pathCoverage,
++    }), pathCoverage);
+     const goal = buildWeeklyGoal({ plan, honors, courseId, now });
+     return { profile, plan, goal, coverage, evidenceCount: events.length };
+-  }, [learner, assignments, courseId, retentionSchedulesByTEKS, honors, sessions, now]);
++  }, [learner, assignments, courseId, retentionSchedulesByTEKS, honors, sessions, now, pathCoverage]);
+ 
+   if (!built) {
+     return (
+@@ -229,9 +232,9 @@ export default function WeeklyPathExplainer({
+               <li key={entry.skillId} style={{ ...note, margin: '0 0 5px' }}>
+                 <strong style={{ color: 'var(--mm-text-strong)' }}>{entry.teksCode}</strong>
+                 {' — '}
+-                {entry.eligibility.reason === 'cooling_down'
++                {noPracticeWords(entry) || (entry.eligibility.reason === 'cooling_down'
+                   ? `worked recently (${entry.lifecycle}); eligible again in ${entry.eligibility.daysRemaining} day${entry.eligibility.daysRemaining === 1 ? '' : 's'}`
+-                  : readable(entry.eligibility.reason)}
++                  : readable(entry.eligibility.reason))}
+               </li>
+             ))}
+           </ul>
+diff --git a/src/platform/path/skillsWithoutPractice.js b/src/platform/path/skillsWithoutPractice.js
+new file mode 100644
+index 000000000..e62a5b4c5
+--- /dev/null
++++ b/src/platform/path/skillsWithoutPractice.js
+@@ -0,0 +1,88 @@
++/*
++ * A WEEK HOLDS ONLY SKILLS THAT HAVE PRACTICE (the owner's Q253).
++ *
++ * The secure bank has nothing for some standards (12 personal finance ones in Grades 6 to 8 when this was written). The
++ * planner seats them all the same: the student pressed Start on a session "Recommended for you" and was refused, and a
++ * graded week held a session nobody could finish. Such a skill is left out until practice exists, however it got there:
++ * ranked, assigned in class work, or chosen by the teacher. This asks the launch's own question (isSkillLaunchable,
++ * mathPathFunctions.js) before the week is given.
++ *
++ * With no index (never built, its read failed, or nothing ready in it) nothing is left out: nobody has said what has
++ * practice, and the launch check does not refuse a course for a missing index either.
++ *
++ * It is a step after the planner, not a part of it, because the planner is in both Homes' first load. Every screen that
++ * gives or shows a week's sessions takes it: the student's My Math Path, the server's own plan for a short week, a
++ * student's learning profile and the Path Simulator. Only those load this file, and it imports nothing of the planner or
++ * the engine: that would split their files into more, in both first loads. The plan brings what is needed (`inputs`, `remake`).
++ */
++import { isSkillLaunchable } from '../../../functions/shared/pathCoverageLookup.mjs';
++
++export const NO_PRACTICE_YET = 'no_practice_yet';
++/** The engine's own words (recommendationEngine.js REASON and STATUS), written out for the reason above. A test holds them equal. */
++export const TEACHER_REASONS = Object.freeze(['required_assignment', 'current_assignment_relevance', 'teacher_priority', 'teacher_unlocked']);
++/** The buckets a week is chosen from: a locked or future skill is not in it either way. */
++export const WEEK_BUCKETS = Object.freeze(['required', 'priority', 'remediation', 'recommended', 'available', 'extension', 'mastered']);
++
++/** An index with nothing ready (an empty bank, a made-up school) says no more than no index does: a week with no session helps nobody. */
++const saysWhatHasPractice = (coverage) => Object.values(coverage?.skills || {}).some((record) => record?.studentReady === true);
++
++/** Whether a skill has practice, as far as anyone can say: with no such index, yes. */
++export const mayHavePractice = (coverage, skill) => !saysWhatHasPractice(coverage) || isSkillLaunchable(coverage, skill);
++
++/** The skills a week's options hold that have no practice, those the teacher chose first and marked. */
++export const skillsLeftOut = (plan, coverage) => {
++  if (!plan || !saysWhatHasPractice(coverage)) return [];
++  const { options, pinnedSkills } = plan.inputs;
++  // The plan considered every one of these rows, and names each.
++  const named = new Map(plan.considered.map((entry) => [entry.skillId, entry]));
++  const pinned = new Set((pinnedSkills || []).map(String));
++  return WEEK_BUCKETS.flatMap((bucket) => (options?.[bucket] || []).filter((row) => !isSkillLaunchable(coverage, row.skillId)).map(({ skillId, reasons }) => {
++    const { teksCode, studentLabel } = named.get(skillId);
++    return {
++      skillId,
++      teksCode,
++      studentLabel,
++      // Class work on a skill reaches the engine as relevance, never as required (studentPathOptions.js).
++      teacherChose: bucket === 'required' || pinned.has(skillId) || pinned.has(teksCode) || (reasons || []).some((reason) => TEACHER_REASONS.includes(reason)),
++      eligibility: { eligible: false, reason: NO_PRACTICE_YET },
++    };
++  })).sort((a, b) => Number(b.teacherChose) - Number(a.teacherChose));
++};
++
++/** The engine's options without the skills that have no practice, in the buckets a week or a suggestion is chosen from. */
++export const optionsWithPractice = (options, coverage) => (options && saysWhatHasPractice(coverage)
++  ? Object.fromEntries(Object.entries(options).map(([key, rows]) => [key, WEEK_BUCKETS.includes(key) && Array.isArray(rows) ? rows.filter((row) => isSkillLaunchable(coverage, row.skillId)) : rows]))
++  : options);
++
++/** The same plan, made again without the skills that have no practice; they are listed in `suppressed`, the teacher's choices first. */
++export const withPractice = (plan, coverage) => {
++  const leftOut = skillsLeftOut(plan, coverage);
++  if (!leftOut.length) return plan;
++  const week = plan.remake({ ...plan.inputs, options: optionsWithPractice(plan.inputs.options, coverage), coverage });
++  return { ...week, suppressed: [...leftOut.filter((entry) => entry.teacherChose), ...week.suppressed, ...leftOut.filter((entry) => !entry.teacherChose)] };
++};
++
++/** Why one skill was held back, in words; null when it is for another reason, which its screen words itself. */
++export const noPracticeWords = (entry) => {
++  if (entry?.eligibility?.reason !== NO_PRACTICE_YET) return null;
++  return entry.teacherChose
++    ? 'you chose this, but it has no practice yet; it comes back when practice is added'
++    : 'no practice yet';
++};
++
++/**
++ * What the class's Weekly Path screen says of the skills the teacher chose that its weeks leave out; null when there are
++ * none. `goals` are the class's, each with the plan it came from. A skill a student still has in a week already set is
++ * not named. `onlyTheirs` is the pinned list of a teacher who selects every session: with none of it practisable, the
++ * class has no week, and that is said too.
++ */
++export const leftOutSentence = (goals, coverage, onlyTheirs = null) => {
++  const held = new Set(goals.flatMap((goal) => (goal?.assignmentState === 'proposed' ? [] : goal?.sessions || []).map((session) => session.teksCode)));
++  const byCode = new Map(goals.flatMap((goal) => skillsLeftOut(goal?.plan, coverage))
++    .filter((entry) => entry.teacherChose && !held.has(entry.teksCode)).map((entry) => [entry.teksCode, entry]));
++  if (!byCode.size) return null;
++  const skills = [...byCode.values()].sort((a, b) => a.teksCode.localeCompare(b.teksCode, 'en', { numeric: true }));
++  const one = skills.length === 1;
++  const noWeek = onlyTheirs?.length > 0 && onlyTheirs.every((chosen) => skills.some((entry) => [entry.skillId, entry.teksCode].includes(String(chosen))));
++  return `Left out of the week: ${skills.map(({ studentLabel, teksCode }) => (studentLabel ? `${studentLabel} (${teksCode})` : teksCode)).join(', ')}. You assigned or recommended ${one ? 'this skill, but it has' : 'these skills, but they have'} no practice yet. ${one ? 'It comes' : 'They come'} back when practice is added.${noWeek ? ' You select every session and none of your choices has practice, so this class has no Weekly Path until you choose another skill or let MathMaster select.' : ''}`;
++};
+diff --git a/src/platform/path/useCoursePathCoverage.js b/src/platform/path/useCoursePathCoverage.js
+new file mode 100644
+index 000000000..529c0aa7b
+--- /dev/null
++++ b/src/platform/path/useCoursePathCoverage.js
+@@ -0,0 +1,19 @@
++import { useEffect, useState } from 'react';
++import { fetchSessionPathCoverage } from './pathCoverageService.js';
++
++/**
++ * Which skills of a course have practice, for a teacher's screen that shows the week a student will be given: the same
++ * index the student's own week is made with (skillsWithoutPractice.js), so the two agree. Read once a session per
++ * course. Null while it loads, with no course (nothing is read), and when it was never built or failed to load; nothing
++ * is then left out.
++ */
++export const useCoursePathCoverage = (courseId) => {
++  const [read, setRead] = useState({ courseId: null, index: null });
++  useEffect(() => {
++    if (!courseId) return undefined;
++    let left = false;
++    fetchSessionPathCoverage(courseId).then((index) => { if (!left) setRead({ courseId, index }); });
++    return () => { left = true; };
++  }, [courseId]);
++  return read.courseId === courseId ? read.index : null;
++};
+diff --git a/src/platform/path/weeklyPathPlan.js b/src/platform/path/weeklyPathPlan.js
+index 5ade76898..cff41bcfe 100644
+--- a/src/platform/path/weeklyPathPlan.js
++++ b/src/platform/path/weeklyPathPlan.js
+@@ -182,30 +182,31 @@ export const evaluatedRetentionSchedules = ({ masteryProfilesByTeks = {}, retent
+  * the engine itself, so a caller that already has options does not pay for a
+  * second run, and the simulator can pass the exact options it is displaying.
+  */
+-export const buildWeeklyPathPlan = ({
+-  options,
+-  courseId = 'algebra1',
+-  masteryProfilesByTeks = {},
+-  evidenceEvents = [],
+-  retentionSchedules = {},
+-  foundationGapDepth = 0,
+-  completion = null,
+-  previousBand = null,
+-  eventsSincePreviousChange = 0,
+-  profile = null,
+-  pinnedSkills = [],
+-  sessions = 4,
+-  honors = false,
+-  interventionMode = false,
+-  allowTransfer = true,
+-  coverage = undefined,
+-  // The student's saved CCMR plan (studentCcmrPlans) and the teacher's
+-  // framework setting ("auto" follows the student). Between them they choose
+-  // the FORMAT of transfer slots; they never add one (weeklyTransferFramework.js).
+-  ccmrPlan = null,
+-  ccmrFramework = null,
+-  now = Date.now(),
+-} = {}) => {
++export const buildWeeklyPathPlan = (inputs = {}) => {
++  const {
++    options,
++    courseId = 'algebra1',
++    masteryProfilesByTeks = {},
++    evidenceEvents = [],
++    retentionSchedules = {},
++    foundationGapDepth = 0,
++    completion = null,
++    previousBand = null,
++    eventsSincePreviousChange = 0,
++    profile = null,
++    pinnedSkills = [],
++    sessions = 4,
++    honors = false,
++    interventionMode = false,
++    allowTransfer = true,
++    coverage = undefined,
++    // The student's saved CCMR plan (studentCcmrPlans) and the teacher's
++    // framework setting ("auto" follows the student). Between them they choose
++    // the FORMAT of transfer slots; they never add one (weeklyTransferFramework.js).
++    ccmrPlan = null,
++    ccmrFramework = null,
++    now = Date.now(),
++  } = inputs;
+   const strandIndex = buildStrandIndex(courseId);
+   const rows = flattenEngineRows(options, { strandIndex });
+   // Due by the clock, exactly as the map and the banner see it.
+@@ -251,6 +252,9 @@ export const buildWeeklyPathPlan = ({
+ 
+   return {
+     ...week,
++    // What it was made from, so it can be made again without the skills that have no practice (skillsWithoutPractice.js).
++    inputs,
++    remake: buildWeeklyPathPlan,
+     courseId,
+     profile: learningProfile,
+     // Both engines' views, so a teacher screen can show "the curriculum said
+diff --git a/tests/platform/weeklyPathPracticeExists.test.mjs b/tests/platform/weeklyPathPracticeExists.test.mjs
+new file mode 100644
+index 000000000..b929c4ff5
+--- /dev/null
++++ b/tests/platform/weeklyPathPracticeExists.test.mjs
+@@ -0,0 +1,295 @@
++// A WEEK HOLDS ONLY SKILLS THAT HAVE PRACTICE (the owner's Q253; polish walk row 26).
++//
++// The bundled bank has no course question for 12 of the 237 skills My Math Path can recommend, all personal finance in
++// Grades 6 to 8. The weekly planner seated them, and Start refused them: a graded week held a session nobody could
++// finish. The index here is the server's own (buildCoverageIndex over the bundled bank and the production issuer), and
++// the weeks are the real planner's over made-up students.
++import test, { before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile, readdir } from 'node:fs/promises';
++import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import { buildCoverageIndex, isSkillLaunchable } from '../../functions/shared/pathCoverage.mjs';
++import { getTexasStandardsForCourse } from '../../functions/shared/texasStandards.mjs';
++import { freezeWeeklyPathGoalProposal } from '../../functions/shared/weeklyPathSlotAuthority.mjs';
++import { gradeWeeklyGoal } from '../../functions/shared/weeklyPathGrade.mjs';
++import { buildStudentLearningProfile } from '../../src/platform/profile/studentLearningProfile.js';
++import { getSkillGraph, teksCodeFromSkillId, teksSkillId } from '../../src/platform/path/skillGraph.js';
++import { buildStudentPathOptions } from '../../src/platform/path/studentPathOptions.js';
++import { buildWeeklyGoal, normalizeWeeklyGoalConfig, weeklyPlanClassInputs } from '../../src/platform/path/weeklyPathGoal.js';
++import { REASON, STATUS } from '../../src/platform/path/recommendationEngine.js';
++import { buildWeeklyPathPlan } from '../../src/platform/path/weeklyPathPlan.js';
++import { TEACHER_REASONS, WEEK_BUCKETS, leftOutSentence, mayHavePractice, noPracticeWords, optionsWithPractice, withPractice } from '../../src/platform/path/skillsWithoutPractice.js';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const require = createRequire(import.meta.url);
++const mathPath = require('../../functions/lib/mathPath.js');
++const { loadWeeklyFreezeInputs } = require('../../functions/lib/weeklyPathFreezeInputs.js');
++const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
++
++const COURSES = ['grade6', 'grade7', 'grade8', 'algebra1', 'algebra2'];
++const NO_PRACTICE = {
++  grade6: ['6.14A', '6.14B', '6.14D', '6.14E', '6.14F', '6.14G', '6.14H'], grade7: ['7.13B', '7.13C', '7.13D'], grade8: ['8.12E', '8.12F'], algebra1: [], algebra2: [],
++};
++const NOW = Date.parse('2027-01-20T16:00:00Z');
++const DAY = 86400000;
++const coverage = {};
++const codesOf = (courseId) => getSkillGraph(courseId).map((skill) => teksCodeFromSkillId(skill.skillId));
++const withoutPractice = (courseId, codes) => codes.filter((code) => !isSkillLaunchable(coverage[courseId], code));
++
++before(async () => {
++  const folder = new URL('../../functions/seeds/pathQuestionBank/', import.meta.url);
++  const items = [];
++  for (const name of (await readdir(folder)).filter((file) => file.endsWith('_seed.json'))) items.push(...JSON.parse(await readFile(new URL(name, folder), 'utf8')).documents); // eslint-disable-line no-await-in-loop
++  const bankItems = items.filter((item) => String(item?.assessmentContext?.framework || 'course') === 'course');
++  const plans = {};
++  for (const item of bankItems) plans[item.id] = await mathPath.buildTemplateIssuePlan(item); // eslint-disable-line no-await-in-loop
++  for (const courseId of COURSES) {
++    const wheelTeks = getTexasStandardsForCourse(courseId).filter((standard) => standard.classification !== 'process').map((standard) => standard.code);
++    coverage[courseId] = buildCoverageIndex({ courseId, wheelTeks, bankItems, plans, generatedAt: 1 });
++  }
++});
++
++const statusOf = (estimate) => (estimate >= 85 ? 'Mastered' : estimate >= 70 ? 'Secure' : 'Needs Attention');
++const mastery = (estimate, effectiveWeight) => ({ mastery: { estimate, status: statusOf(estimate) }, estimate, accumulator: { effectiveWeight }, dimensions: { eligibleGradeLevelEvents: effectiveWeight, independentSuccesses: effectiveWeight > 4 ? 4 : 0, dokRepresented: [2, 3] } });
++const STUDENTS = {
++  new: () => null,
++  half: (index, reached) => (index < reached - 3 ? mastery(90, 10) : null),
++  strong: (index, reached) => (index < reached ? mastery(92, 12) : null),
++  mixed: (index, reached) => (index < reached ? (index % 3 === 0 ? mastery(45, 8) : mastery(88, 10)) : null),
++};
++const weekOf = ({ courseId, window = 7, student = 'new', sessions = 4, index = coverage[courseId], config = {}, teacherOverrides = [], assignments = [], evidenceEvents = [] }) => {
++  const codes = codesOf(courseId);
++  const profiles = Object.fromEntries(codes.map((code, at) => [code, STUDENTS[student](at, (codes.length * window) / 8)]).filter(([, profile]) => profile));
++  const settings = normalizeWeeklyGoalConfig({ sessions, ...config });
++  const now = courseId.startsWith('algebra') ? Date.parse('2026-08-20T16:00:00Z') + window * 33 * DAY : NOW;
++  const options = buildStudentPathOptions({
++    student: { id: 'made-up', gradesByAssignment: {}, supportUsageByAssignment: {} }, assignments, courseId, pacing: { currentWindow: window, windowCount: 8 }, teacherOverrides, serverMasteryProfiles: profiles, nowValue: now,
++  });
++  const plan = withPractice(buildWeeklyPathPlan({
++    options, courseId, masteryProfilesByTeks: profiles, profile: buildStudentLearningProfile({ courseId, masteryProfilesByTeks: profiles, evidenceEvents: [], retentionSchedules: {} }), evidenceEvents, ...weeklyPlanClassInputs({ config: settings, honors: false }), coverage: index, now,
++  }), index);
++  return { plan, options, goal: { ...buildWeeklyGoal({ plan, config: settings, honors: false, studentId: 'made-up', courseId, now }), plan, assignmentState: 'proposed' } };
++};
++const skillsOf = (goal) => goal.sessions.map((session) => session.teksCode);
++const sweep = (courseId, index) => [1, 2, 3, 4, 5, 6, 7, 8].flatMap((window) => Object.keys(STUDENTS).flatMap((student) => [4, 6].map((sessions) => ({ sessions, ...weekOf({ courseId, window, student, sessions, index }) }))));
++
++test('the bundled bank has no practice for 12 of the 237 skills, all in Grades 6 to 8', () => {
++  assert.equal(COURSES.reduce((total, courseId) => total + codesOf(courseId).length, 0), 237);
++  assert.deepEqual(Object.fromEntries(COURSES.map((courseId) => [courseId, withoutPractice(courseId, codesOf(courseId))])), NO_PRACTICE);
++});
++
++test('no week holds or offers a skill without practice, and every week still has all its sessions; without the rule they do hold them', () => {
++  const held = {};
++  for (const courseId of COURSES) {
++    const weeks = sweep(courseId, coverage[courseId]);
++    assert.equal(weeks.length, 64);
++    for (const { goal, sessions } of weeks) {
++      assert.deepEqual(withoutPractice(courseId, skillsOf(goal)), [], courseId);
++      assert.deepEqual(withoutPractice(courseId, goal.sessions.flatMap((session) => (session.alternatives || []).map((entry) => entry.teksCode))), [], `${courseId}: swaps`);
++      assert.equal(goal.sessions.length, sessions, `${courseId}: a full week`);
++    }
++    // The same students with no index: the planner as it was.
++    held[courseId] = sweep(courseId, null).filter(({ goal }) => withoutPractice(courseId, skillsOf(goal)).length).length;
++  }
++  assert.deepEqual(held, { grade6: 16, grade7: 9, grade8: 12, algebra1: 0, algebra2: 0 }, 'weeks, of 64 each, this rule changes');
++});
++
++test('a course whose every skill has practice is planned exactly as it was', () => {
++  for (const courseId of ['algebra1', 'algebra2']) {
++    // The framework rule reads the same index, so only course sessions are compared.
++    const week = (index) => weekOf({ courseId, window: 3, student: 'mixed', index, config: { transferExpectation: 'off' } }).goal.sessions.filter((session) => session.context === 'course').map((session) => [session.teksCode, session.purpose]);
++    assert.deepEqual(week(coverage[courseId]), week({ ...coverage[courseId], skills: undefined }));
++  }
++});
++
++test('a skill the teacher recommended or pinned is left out too, until it has practice', () => {
++  const skillId = teksSkillId('7.13B');
++  const written = structuredClone(coverage.grade7);
++  written.skills['7.13B'].studentReady = true;
++  for (const given of [{ teacherOverrides: [{ classId: '', skillId, action: 'priority' }] }, { config: { pinnedSkills: [skillId] } }]) {
++    const week = (index) => skillsOf(weekOf({ courseId: 'grade7', window: 7, ...given, index }).goal);
++    assert.equal(week(null)[0], '7.13B', 'the teacher\'s choice reaches the plan');
++    assert.equal(week(coverage.grade7).includes('7.13B'), false);
++    assert.equal(week(coverage.grade7).length, 4, 'and the week is still full');
++    assert.equal(week(written)[0], '7.13B', 'it is back the week its practice exists');
++  }
++});
++
++test('no index leaves nothing out, and the plan is the same one: never built, not loaded, not an index, or nothing ready in it', () => {
++  const { plan, options } = weekOf({ courseId: 'grade7', window: 7, index: null });
++  const nothingReady = { skills: Object.fromEntries(Object.entries(coverage.grade7.skills).map(([code, record]) => [code, { ...record, studentReady: false }])) };
++  for (const index of [undefined, null, {}, { skills: {} }, nothingReady]) {
++    assert.equal(withPractice(plan, index), plan);
++    assert.equal(optionsWithPractice(options, index), options);
++    assert.equal(mayHavePractice(index, '7.13B'), true, 'quick practice may name any skill');
++  }
++  assert.equal(withPractice(null, coverage.grade7), null, 'no plan yet');
++  const full = weekOf({ courseId: 'algebra1', window: 3 }).plan;
++  assert.equal(withPractice(full, coverage.algebra1), full, 'nothing to leave out: not made again');
++});
++
++test('a school whose bank is still empty gives every student a full week, not an empty one', () => {
++  for (const courseId of COURSES) {
++    const { goal, plan } = weekOf({ courseId, window: 7, index: { courseId, skills: {} } });
++    assert.equal(goal.sessions.length, 4, courseId);
++    assert.equal(leftOutSentence([{ ...goal, plan }], { courseId, skills: {} }), null, 'and the teacher is told nothing is left out');
++  }
++  // One skill with practice is enough for the index to mean something: the rest are left out.
++  const one = { skills: { '7.13A': coverage.grade7.skills['7.13A'] } };
++  assert.equal(mayHavePractice(one, '7.13A'), true);
++  assert.equal(mayHavePractice(one, '7.13B'), false);
++});
++
++test('a suggestion is chosen from skills with practice, and locked and future rows are left as they are', () => {
++  const { options } = weekOf({ courseId: 'grade7', window: 7, index: null });
++  const kept = optionsWithPractice(options, coverage.grade7);
++  const codes = (from) => WEEK_BUCKETS.flatMap((bucket) => (from[bucket] || []).map((row) => teksCodeFromSkillId(row.skillId)));
++  assert.ok(withoutPractice('grade7', codes(options)).length > 0);
++  assert.deepEqual(withoutPractice('grade7', codes(kept)), []);
++  assert.deepEqual([kept.locked, kept.future, kept.confidence], [options.locked, options.future, options.confidence]);
++});
++
++test('the engine\'s words written out here are the engine\'s', () => {
++  assert.deepEqual(TEACHER_REASONS, [REASON.REQUIRED_ASSIGNMENT, REASON.ASSIGNMENT_RELEVANCE, REASON.TEACHER_PRIORITY, REASON.TEACHER_UNLOCK]);
++  assert.deepEqual(WEEK_BUCKETS, Object.values(STATUS).filter((status) => ![STATUS.FUTURE, STATUS.LOCKED].includes(status)).sort((a, b) => WEEK_BUCKETS.indexOf(a) - WEEK_BUCKETS.indexOf(b)));
++});
++
++/* ------------------------------------------------------------- what the teacher is told */
++test('a skill the teacher chose is not dropped without a word: it leads the held-back list, and the class screen names it', () => {
++  const skillId = teksSkillId('7.13B');
++  const choices = {
++    recommended: { teacherOverrides: [{ classId: '', skillId, action: 'recommend' }] },
++    priority: { teacherOverrides: [{ classId: '', skillId, action: 'priority' }] },
++    pinned: { config: { pinnedSkills: [skillId] } },
++    'class work': { assignments: [{ id: 'a1', title: 'Budgets', questions: [{ alignments: [{ framework: 'teks', code: '7.13B', role: 'primary' }] }] }] },
++  };
++  for (const [how, given] of Object.entries(choices)) {
++    const { plan, goal } = weekOf({ courseId: 'grade7', window: 7, ...given });
++    assert.deepEqual([plan.suppressed[0].teksCode, plan.suppressed[0].teacherChose], ['7.13B', true], how);
++    assert.equal(noPracticeWords(plan.suppressed[0]), 'you chose this, but it has no practice yet; it comes back when practice is added');
++    const others = plan.suppressed.filter((entry) => ['7.13C', '7.13D'].includes(entry.teksCode));
++    assert.deepEqual(others.map(noPracticeWords), ['no practice yet', 'no practice yet'], 'ones nobody chose are listed, not as the teacher\'s');
++    assert.equal(plan.suppressed.filter((entry) => entry.teksCode === '7.13B').length, 1);
++    // The class screen's goals hold the plan as the engine made it.
++    const { goal: asMade } = weekOf({ courseId: 'grade7', window: 7, ...given, index: null });
++    assert.equal(leftOutSentence([asMade, asMade, undefined], coverage.grade7), 'Left out of the week: Personal budgets (7.13B). You assigned or recommended this skill, but it has no practice yet. It comes back when practice is added.', how);
++    assert.equal(goal.sessions.length, 4);
++  }
++  // Before the skills held back for another reason; the ones nobody chose come after those.
++  const practised = [{ recordedAt: NOW - DAY, alignmentKeys: ['texas:7.10A', 'texas:7.11A', 'texas:7.4A'], performance: { status: 'finalized', isCorrect: true } }];
++  const order = weekOf({ courseId: 'grade7', window: 7, student: 'strong', ...choices.priority, evidenceEvents: practised }).plan.suppressed.map((entry) => entry.eligibility.reason);
++  assert.equal(order[0], 'no_practice_yet');
++  assert.ok(order.indexOf('cooling_down') > 0 && order.lastIndexOf('no_practice_yet') > order.lastIndexOf('cooling_down'), String(order));
++  const plain = weekOf({ courseId: 'grade7', window: 7, index: null }).goal;
++  assert.equal(leftOutSentence([plain], coverage.grade7), null, 'nothing chosen, nothing said on the class screen');
++  const chosen = weekOf({ courseId: 'grade7', window: 7, ...choices.priority, index: null }).goal;
++  assert.equal(leftOutSentence([chosen], null), null, 'nothing said before the index is read');
++  const set = { ...chosen, assignmentState: 'assigned' };
++  assert.equal(set.sessions[0].teksCode, '7.13B');
++  assert.equal(leftOutSentence([chosen, set], coverage.grade7), null, 'not said while a week already set still holds it');
++  const two = weekOf({ courseId: 'grade7', window: 7, config: { pinnedSkills: [skillId, '7.13D'] }, index: null }).goal;
++  assert.match(leftOutSentence([two], coverage.grade7), /^Left out of the week: Personal budgets \(7\.13B\), Budget estimators \(7\.13D\)\. You assigned or recommended these skills, but they have no practice yet\. They come back when practice is added\.$/);
++  assert.equal(noPracticeWords({ eligibility: { reason: 'cooling_down' } }), null);
++});
++
++test('a teacher who selects every session, none with practice, is told the class has no Weekly Path', () => {
++  const pinned = [teksSkillId('7.13B'), '7.13D'];
++  const config = { selectionMode: 'teacherSelected', pinnedSkills: pinned };
++  assert.equal(weekOf({ courseId: 'grade7', window: 7, config }).goal.sessions.length, 0, 'no week');
++  const { goal } = weekOf({ courseId: 'grade7', window: 7, config, index: null });
++  const ends = ' You select every session and none of your choices has practice, so this class has no Weekly Path until you choose another skill or let MathMaster select.';
++  assert.ok(leftOutSentence([goal], coverage.grade7, pinned).endsWith(ends));
++  assert.equal(leftOutSentence([goal], coverage.grade7).includes(ends), false, 'not when MathMaster selects');
++  assert.equal(leftOutSentence([goal], coverage.grade7, [...pinned, '7.13A']).includes(ends), false, 'not when one choice has practice');
++});
++
++/* ------------------------------------------------------------- the server */
++const dbOf = (documents, reads = []) => ({
++  collection: (name) => ({
++    doc: (id) => ({ get: async () => { reads.push(`${name}/${id}`); if (documents[`${name}/${id}`] === 'fails') throw new Error('down'); const data = documents[`${name}/${id}`]; return { exists: data !== undefined, data: () => data }; } }),
++    where: () => ({ get: async () => ({ docs: [] }) }),
++  }),
++});
++// A Grade 7 class whose only open skills are 7.13A to 7.13F: three of them have practice.
++const hidden = () => codesOf('grade7').filter((code) => !code.startsWith('7.13')).map((code) => ({ classId: 'c1', skillId: teksSkillId(code), action: 'hide' }));
++const shortWeek = () => weekOf({ courseId: 'grade7', window: 8, teacherOverrides: hidden().map((entry) => ({ ...entry, classId: '' })) }).goal;
++const freezeInputs = (documents, goal, reads) => loadWeeklyFreezeInputs({
++  db: dbOf({ 'settings/classPacing': { byClass: { c1: { currentWindow: 8, windowCount: 8 } } }, 'settings/skillOverrides': { overrides: hidden() }, 'settings/weeklyPathGoals': { byClass: { c1: { sessions: 4 } } }, ...documents }, reads),
++  studentId: 'made-up', studentData: {}, classRecord: { classId: 'c1', period: 'Period 1', course: 'grade7' }, goal, now: NOW,
++});
++const freeze = (goal, inputs) => freezeWeeklyPathGoalProposal(goal, { studentId: 'made-up', classId: 'c1', courseId: 'grade7', now: NOW, ...inputs });
++
++test('a week that comes up short because skills have no practice is accepted by the server, which reads the same index', async () => {
++  const goal = shortWeek();
++  assert.ok(goal.sessions.length > 0 && goal.sessions.length < 4, `a short week: ${skillsOf(goal)}`);
++  const reads = [];
++  const inputs = await freezeInputs({ 'pathCoverage/grade7': coverage.grade7 }, goal, reads);
++  assert.equal(inputs.plannedSessions, goal.sessions.length);
++  assert.ok(reads.includes('pathCoverage/grade7'));
++  const frozen = freeze(goal, inputs);
++  assert.equal(frozen.sessions.length, goal.sessions.length);
++  const done = frozen.sessions.map((session) => ({ teksCode: session.teksCode, weeklySlotKey: session.weeklySlotKey, slot: session.slot, completedAt: NOW + 1000, accuracy: 1, status: 'completed' }));
++  assert.equal(gradeWeeklyGoal({ goal: frozen, completions: done, now: NOW + 2000 }).grade, 100, 'every session can be finished, so 100 can be earned');
++});
++
++test('with no index the server plans as it did, so the short week is refused; a failed read refuses it too', async () => {
++  const goal = shortWeek();
++  const without = await freezeInputs({}, goal);
++  assert.ok(without.plannedSessions > goal.sessions.length);
++  assert.throws(() => freeze(goal, without), (error) => error.code === 'failed-precondition');
++  const failed = await freezeInputs({ 'pathCoverage/grade7': 'fails' }, goal);
++  assert.equal(failed.plannedSessions, null);
++});
++
++test('the server reads the index of the class\'s own course', async () => {
++  const only = codesOf('grade6').filter((code) => !code.startsWith('6.14')).map((code) => ({ classId: 'c1', skillId: teksSkillId(code), action: 'hide' }));
++  const { goal } = weekOf({ courseId: 'grade6', window: 8, teacherOverrides: only.map((entry) => ({ ...entry, classId: '' })) });
++  const reads = [];
++  const inputs = await loadWeeklyFreezeInputs({
++    db: dbOf({ 'settings/classPacing': { byClass: { c1: { currentWindow: 8, windowCount: 8 } } }, 'settings/skillOverrides': { overrides: only }, 'settings/weeklyPathGoals': { byClass: { c1: { sessions: 4 } } }, 'pathCoverage/grade6': coverage.grade6, 'pathCoverage/grade7': coverage.grade7 }, reads),
++    studentId: 'made-up', studentData: {}, classRecord: { classId: 'c1', period: 'Period 1', course: 'grade6' }, goal, now: NOW,
++  });
++  assert.ok(goal.sessions.length > 0 && goal.sessions.length < 4, `a short week: ${skillsOf(goal)}`);
++  assert.deepEqual(reads.filter((at) => at.startsWith('pathCoverage/')), ['pathCoverage/grade6']);
++  assert.equal(inputs.plannedSessions, goal.sessions.length);
++});
++
++test('the index is read only for a short week', async () => {
++  const reads = [];
++  await freezeInputs({ 'pathCoverage/grade7': coverage.grade7 }, weekOf({ courseId: 'grade7', window: 7 }).goal, reads);
++  assert.equal(reads.some((at) => at.startsWith('pathCoverage/')), false);
++});
++
++/* ------------------------------------------------------------- the screens */
++test('the student\'s week waits for the index, and quick practice names only a skill with practice', () => {
++  const app = read('src/components/student/MyMathPathApp.jsx');
++  const week = region(app, 'const weeklyPlan = useMemo(', '\n  const proposedWeeklyGoal', 'the plan');
++  assert.match(week, /withPractice\(coverageLoaded && pathOptions && ccmrPlanSettled \? buildWeeklyPathPlan\(\{[\s\S]*\}\) : null, coverage\), \[/);
++  assert.match(week, /\bcoverage, coverageLoaded, ccmrPlan\]\)/);
++  const quick = region(app, 'const chooseRecommendedTeks = (', '\n};', 'quick practice');
++  assert.match(quick, /curateStudentPanel\(optionsWithPractice\(pathOptions, coverage\)\)/);
++  assert.match(quick, /\(candidate\) => mayHavePractice\(coverage, candidate\)/);
++  assert.match(region(app, 'const chooseFallbackTeks = (', '\n};', 'the fallback'), /&& hasPractice\(code\)/);
++  assert.match(app, /chooseRecommendedTeks\(\{ profiles: masteryData\.masteryProfilesByTEKS, pathOptions, courseId, coverage \}\)/);
++});
++
++test('every view that lists a student\'s sessions leaves out the same skills, and says so', () => {
++  const profile = read('src/components/teacher/StudentLearningProfileView.jsx');
++  assert.match(profile, /const coverage = useCoursePathCoverage\(planned\?\.courseId\);\s*const plan = useMemo\(\(\) => withPractice\(planned, coverage\), \[planned, coverage\]\);/);
++  const simulator = read('src/components/teacher/WeeklyPathExplainer.jsx');
++  assert.match(simulator, /const pathCoverage = useCoursePathCoverage\(courseId\);/);
++  assert.match(simulator, /withPractice\(buildWeeklyPathPlan\(\{[^}]*coverage: pathCoverage,\s*\}\), pathCoverage\)/);
++  for (const source of [profile, simulator]) assert.match(source, /\{noPracticeWords\(entry\) \|\| \(/);
++  // Both of the student screens a teacher opens draw the one view above, with the plan as the engine made it.
++  for (const file of ['src/components/teacher/StudentsRoster.jsx', 'src/components/teacher/StudentProfileDrawer.jsx']) assert.match(read(file), /<StudentLearningProfileView\b/, file);
++  const table = read('src/components/teacher/WeeklyPathControls.jsx');
++  assert.match(table, /leftOutSentence\(studentsInClass\.map\(\(student\) => goalsByStudentId\[student\.id\]\), coverage, config\.selectionMode === SELECTION_MODE\.TEACHER_SELECTED \? config\.pinnedSkills : null\)[\s\S]*\{leftOut && \(/);
++  assert.match(read('src/app/teacher/useTeacherLearningPaths.js'), /return \[student\.id, \{ \.\.\.goal, plan \}\];/);
++});
++
++test('the rule is not in a first load: it imports nothing of the planner or the engine, and App\'s hooks do not import it', () => {
++  const imports = [...read('src/platform/path/skillsWithoutPractice.js').matchAll(/from '([^']+)'/g)].map((match) => match[1]);
++  assert.deepEqual(imports, ['../../../functions/shared/pathCoverageLookup.mjs']);
++  for (const file of ['src/App.jsx', 'src/app/teacher/useTeacherLearningPaths.js', 'src/app/teacher/useTeacherAnalytics.js', 'src/platform/path/weeklyPathPlan.js']) assert.doesNotMatch(read(file), /skillsWithoutPractice|useCoursePathCoverage/, file);
++});
