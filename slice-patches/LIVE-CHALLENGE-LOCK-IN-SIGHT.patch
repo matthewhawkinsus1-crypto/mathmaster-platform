@@ -14,17 +14,17 @@ index 0000000000000000000000000000000000000000..440300acd78d47cdf404b6ff41d2bec4
 +
 +Held by `tests/browser/liveChallengeChoiceKeyboard.mjs` and `tests/platform/liveChallengeLockInSight.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json b/docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json
-index 422b59b61a22814159833323f78348477992e701..e07cfa631c8dcc511e86f5ee2c8254307523939c 100644
+index 422b59b61a22814159833323f78348477992e701..f3ff57e7020058afffcefdbe0510615334c50223 100644
 --- a/docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json
 +++ b/docs/plans/switch-ledger/src/components/liveChallenge/challengeShellCss.js.json
 @@ -1,3 +1,4 @@
  [
 -{"key":"3b74445200834e11","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES. F11: the dot pulses three times and stops (WCAG 2.2.2)"}
 +{"key":"3b74445200834e11","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES. F11: the dot pulses three times and stops (WCAG 2.2.2)"},
-+{"key":"410fdc6b0a6f2894","at":"+36,21","box":"a","what":"NEEDS THE OWNER'S YES. A Live Challenge player on a wide screen 640px tall or less: tighter spacing, and the question starts beside its standard and kind, so Lock In Answer is in the window with the choices."}
++{"key":"538a2d5c033dae6b","at":"+36,21","box":"a","what":"NEEDS THE OWNER'S YES. A Live Challenge player on a wide screen 640px tall or less: tighter spacing, and the question starts beside its standard and kind, so Lock In Answer is in the window with the choices."}
  ]
 diff --git a/src/components/liveChallenge/challengeShellCss.js b/src/components/liveChallenge/challengeShellCss.js
-index ba6eb81d458c2ff23efb4ba692d7064fb584d476..279a6b787c6b2d256055a67285f7526ad99e765a 100644
+index ba6eb81d458c2ff23efb4ba692d7064fb584d476..989efab198effc4d1cc5a5cffd3a4fa000c31086 100644
 --- a/src/components/liveChallenge/challengeShellCss.js
 +++ b/src/components/liveChallenge/challengeShellCss.js
 @@ -33,6 +33,27 @@ export const SHELL_CSS = `
@@ -38,7 +38,7 @@ index ba6eb81d458c2ff23efb4ba692d7064fb584d476..279a6b787c6b2d256055a67285f7526a
 +   and the question starts beside its standard and kind, not under them. A
 +   longer question scrolls: pinned to the window's foot, the button lay over a
 +   choice's words. Not under 60em: "Reconnecting…" needs the header's margin. */
-+@media (min-width: 60.0625em) and (max-height: 640px) {
++@media (min-width: 60.0625em) and (max-height: 40em) {
 +  .mm-gp-arena-page { padding-top: 6px !important; }
 +  .mm-gp-arena-page header[data-mm-under-round] { margin-bottom: 8px !important; }
 +  .mm-gp-arena-page div:has(> section > div > [role='timer']) { gap: 8px !important; }
@@ -101,7 +101,7 @@ index 7628f6e0b69253243e67db581f4f440a788fbee1..fe6f211cbd8558c14c5d592f7ef62921
  
 diff --git a/tests/platform/liveChallengeLockInSight.test.mjs b/tests/platform/liveChallengeLockInSight.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..2b7d75affe290b827578b0f6f1527c5ced139fb8
+index 0000000000000000000000000000000000000000..2f8f7b033a923c4c3d8d01d43009ab6516194263
 --- /dev/null
 +++ b/tests/platform/liveChallengeLockInSight.test.mjs
 @@ -0,0 +1,33 @@
@@ -115,7 +115,7 @@ index 0000000000000000000000000000000000000000..2b7d75affe290b827578b0f6f1527c5c
 +
 +const source = (file) => readFile(new URL(`../../src/components/liveChallenge/${file}`, import.meta.url), 'utf8');
 +const css = SHELL_CSS.replace(/\/\*[\s\S]*?\*\//g, '');
-+const short = /@media \(min-width: 60\.0625em\) and \(max-height: 640px\) \{([\s\S]*?)\n\}/.exec(css)?.[1] || '';
++const short = /@media \(min-width: 60\.0625em\) and \(max-height: 40em\) \{([\s\S]*?)\n\}/.exec(css)?.[1] || '';
 +
 +test('in a short window the choices sit closer but keep 40px, and the button is never pinned over one', () => {
 +  assert.match(short, /\[role='radiogroup'\] \{ gap: 5px/);

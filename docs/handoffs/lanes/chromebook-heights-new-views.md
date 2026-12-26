@@ -2,6 +2,29 @@
 
 Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-views`. Newest entry on top.
 
+## 26 December 2026, 15:01 UTC: on main `f92c3c2183ee`; three of the six files are withdrawn
+
+Main's new student view has its own frame now: the task card stands to the left of the work, the tools to the right, and today's name bar and yellow Warm-Up banner are not drawn. **I measured every fault again on main alone before keeping its repair.** Nothing of this lane is on main yet.
+
+| File, in this order | sha256 | Tree after |
+| --- | --- | --- |
+| `NEW-VIEWS-SCHOOL-HEIGHTS` (OWNER-GATED, N20), **new cut, code changed** | `501253cdd3ca1bd349084189f69882997e5d40a7642d7006814a9b1cf1219916` | `f6883b6048068d6008bc8230eb7be7d558e257aa` |
+| `NEW-VIEWS-SCHOOL-HEIGHTS-CI-STEP` (WORKFLOW), unchanged | `d0784914aeffc18dfc90d3cea8f7a0ea274062acfefde4c6701bf12d28270b1e` | `1f7f3f58371f12515a73c2aa7a673a1120aa70f2` |
+| `LIVE-CHALLENGE-LOCK-IN-SIGHT` (OWNER-GATED, N36), **new cut, one line** | `e8613c59bdd2e4628cb2df97483de6c5997858978dddda531abf2b35966ed037` | `fabe32e253596a79ab61355318ba039f3873f810` |
+
+**Withdrawn, their faults are gone on main in both student views** (0 stops covered at 768, 681, 633, 600 and 560): `WARM-UP-BANNER-CLEARS-FOCUS`, `LEFT-BOX-STAYS-PUT` (question 3, N61, need not be asked) and `HEIGHTS-RECORDS-LAST`, which only joined them.
+
+**What changed in the heights file.** Out: the task card rule of the new student view, with its two journeys. In: the calculator's new place in that view. At 600 tall its 1, 2, 3, 0 and = were below its own edge, at 633 its 0 and = ([picture, before and after](chromebook-heights-new-views/shots/10-calculator-new-frame-600.jpg)); the keys now share the room there is, 32 px tall at the least. The rest is as audited: today's calculator below the name bar, the Print window, Path Simulator. The check opens the calculator in both student views.
+
+**What changed in the Live Challenge file.** Its window condition says `40em` where it said `640px`: the same height at the usual text size. `chromebookLayout.test.mjs`, which looks for containers of a fixed height, took the old words for one. **It would have been red on CI, and my runs of near tests before today did not have it.** The whole suite found it.
+
+**What ran on main:** the heights check 30 of 30 with the patch; on main alone 21 of the same 30 fail. Ledger 0 at each step and in one step. First load 0 bytes on all three pages.
+
+- The whole of `tests/platform` and `tests/tools`: 26,872 tests, 26,869 pass, 2 are skipped, 1 failed, the one named above. That was tree `872c8fdc798c`, with the Live Challenge file's old words. On the corrected end tree `fabe32e25359` that test and 1,011 more near ones pass; the whole suite was not repeated for the one line.
+- `liveChallengeChoiceKeyboard.mjs` on `fabe32e25359`: 45 of 45, with 633, 600 and 560 among them.
+- **Not run on main:** CI's browser jobs. All three files wait for the owner, and by the lanes lead's word of 14:05 those jobs wait for the answer. Emulator suites: never run by this lane.
+- **Owed:** audit two's word on the two new cuts.
+
 ## 25 December 2026, 23:49 UTC: two files cut again, so that they fit before or after the other lanes'
 
 Two clashes, found on the fourth set's end tree `1b5c06bf98b3`. In both, my lines and another lane's stood at the same spot; mine moved. No product line changed.
@@ -251,6 +274,7 @@ It fits a question of one or two lines at 560 (the button's foot is at 527 and 5
 | **7.** New student view with a Warm-Up open, Grades, Rewards or a question, every height: End, then Shift+Tab ([picture](chromebook-heights-new-views/shots/08-grade-under-the-warm-up-banner-600.jpg)) | The grade the keyboard is on has its name under the yellow banner. **Fixed in WARM-UP-BANNER-CLEARS-FOCUS** | no | student | `src/components/student/next/studentNext.css` | student 910005 |
 | **8.** A question with "Larger text", 633 and 600 tall: Tab past the answer box, then Shift+Tab to Open Work View ([picture, before and after](chromebook-heights-new-views/shots/09-open-work-view-after-the-box-600.jpg)) | The button the keyboard is on slides under the task card. **Fixed in LEFT-BOX-STAYS-PUT** | no | student | `src/platform/layout/pinchZoomReveal.js:83` | student 910005, `questions=real`, Classwork Q1 |
 | New student view with a Warm-Up open, Grades, a screen 1024 by 768 held sideways, larger text and the longest lesson title: Shift+Tab | The banner wraps to 141 px and covers about 27 px of the top of 9 stops. Found by audit two. Not fixed: no stop is hidden whole, and none is touched at 1366 | no | student | `src/components/student/next/studentNext.css`, the room of 88 | student 910005 |
+| **9.** The new student view's question, Calculator, 633 and 600 tall ([picture](chromebook-heights-new-views/shots/10-calculator-new-frame-600.jpg)) | 1, 2, 3, 0 and = are out of sight until the calculator is scrolled. **Fixed in NEW-VIEWS-SCHOOL-HEIGHTS** | yes | student | `src/components/student/next/studentQuestion.css:125` | student 910002, `questions=real`, Classwork Q1 |
 | STAAR view, a question just opened, 768 to 633 tall | The "Language tools" row is half under the task card until the page is scrolled. Not fixed: the STAAR view is not one of the new views | no | student | not looked for | STAAR lesson, Practice Q4 |
 | New student view, all six supports, a question | The tool row wraps to three lines and takes the room. Not ours: gone with pull request #1005 applied (measured) | yes | student | | student 910005 |
 
