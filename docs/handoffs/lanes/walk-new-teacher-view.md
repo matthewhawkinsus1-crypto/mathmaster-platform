@@ -2,6 +2,30 @@
 
 Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher view, made-up demo school only. Newest entry on top.
 
+## 2026-12-26 14:08 UTC: all six sets are cut on the new main; set 1 is NOT on main
+
+- **Set 1 did not land.** The fourth set was merged (#1016) without its commit 0031. `TeacherTopBar.jsx` on `main` does not slide its tabs, and set 1's test file is not there. So set 1 is delivered again, by itself.
+- **None of my six sets is on `main`.**
+
+Base: `main` `f92c3c2183ee5547309746815f2a1fe81f87eb3c`. Files are in `slice-patches/walk-new-teacher-view/on-main-f92c3c218/`. **They replace every older cut.**
+
+| Patch | Tree after it | Waits for the owner on | sha256 |
+| --- | --- | --- | --- |
+| `SET-1.patch` | `ce9136450038` | nothing: W1, W2 are yes | `5e223e8a0f1316266c8199383a5b78234ebe769b2e05bb51b47c15301de673b2` |
+| `SET-2-AFTER-SET-1.patch` | `04122bd48bb4` | W3, W4, W5, W6 | `507acd6b59aaf036f746a30a18e711c7240f82b0dd1e824e98c26eae3c08c6ba` |
+| `SET-3-AFTER-SETS-1-AND-2.patch` | `4e35bd7e241a` | W7, W8 | `14fb0aadebd61ca80c166e719c398d954cdb9c01d808a84016e4de11d4fdabbb` |
+| `SET-4-AFTER-SETS-1-TO-3.patch` | `187d8f5021f9` | W9, W10, W11 | `ae075ab705ea199e8ddb4c5d1b590265c48db89e3915983698f47becc6dd1161` |
+| `SET-5-AFTER-SETS-1-TO-4.patch` | `e560beeb51a2` | W12, W13 | `c8e58d9bc3ae8ef4fb6348a553acac21a0fd9a310a6fdf5844b483410b88dd62` |
+| `SET-6-AFTER-SETS-1-TO-5.patch` | `f27330f94b8e` | W14, W15 | `2c2f43129fb9b7e949d4eb618f13e6bc3f76d750ee0a87d376ec8e006dc8e836` |
+| `SETS-2-TO-6-AFTER-SET-1.patch` | `f27330f94b8e` | W3 to W15 | `52e97322a1d2ab60d6eddf11276b07d8e081d2a9524f8db015436df84ba292b3` |
+| `ALL-SIX-SETS.patch` | `f27330f94b8e` | W3 to W15 | `8464cd7a586fa23b354cea25a5e93a373cf7ef8379bc97254fb3bcc7b4257c92` |
+
+- **What moved: ledger rows only.** I compared the lines of code, tests and notes with the cuts the audit took: none differs. The small patch `0-SET-1-NOTES-SAY-YES` is gone; set 1's own notes say it.
+- **Ledger, one step each, all exit 0:** set 1 alone; sets 2 to 5 and sets 2 to 6 on a made-up merge of set 1; all six.
+- **Worksheet audit, final word on sets 2 to 6, on the fourth set (`a6adaf3e2c67`): ALL TAKE,** on the owner's yes to W3 to W15. Its run: 6 browser jobs, 91 commands, no alarm; near tests 4,763 and tools 2,201, 0 fail; planted faults in sets 4, 5 and 6 all caught.
+- **My CI run on `a6adaf3e2c67`,** ended 00:14: `polish-screens` (with `noticesAboveFooterJourneys`), `teacher-new-view` and `teams-family-emails` pass. **`pass3-student-journeys` FAILS, 1 command:** `assignmentChromeJourneys.mjs` looks for a heading "Literal Equations" on a student's question and does not find it. None of my patches touches that screen. Not looked into further; not run on the bare fourth set.
+- **Running now:** 562 near platform test files on all six sets, then `polish-screens` (both halves) and `teacher-new-view` on set 1 alone. The sets that wait for the owner are not run in a browser again until he answers.
+
 ## 2026-12-25 23:22 UTC: near tests pass on the fourth set; one red command on set 1 alone, not explained yet
 
 - **Near platform tests on `a6adaf3e2c67`** (sets 2 to 6 on the fourth set), 572 files: 5,528 tests, 0 fail.
