@@ -1,0 +1,254 @@
+From 32a7695aa04d93a63f5b742f5add1474917223b6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 20:16:51 +0000
+Subject: [PATCH] A question that has not changed keeps what the student typed
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/unchanged-question-keeps-work.md    |  7 ++
+ .../switch-ledger/src/QuestionEngine.jsx.json |  2 +
+ .../platform/workflow/sortCardOrder.js.json   |  4 +
+ src/QuestionEngine.jsx                        | 10 ++-
+ src/platform/workflow/sortCardOrder.js        |  9 ++-
+ .../draftSaveNoticeReloadJourneys.mjs         | 32 +++++++-
+ .../unchangedQuestionKeepsWork.test.mjs       | 80 +++++++++++++++++++
+ 7 files changed, 140 insertions(+), 4 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/unchanged-question-keeps-work.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/workflow/sortCardOrder.js.json
+ create mode 100644 tests/platform/unchangedQuestionKeepsWork.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/unchanged-question-keeps-work.md b/docs/plans/switch-ledger/notes/unchanged-question-keeps-work.md
+new file mode 100644
+index 0000000000..a74a106662
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/unchanged-question-keeps-work.md
+@@ -0,0 +1,7 @@
++# A question that has not changed keeps what the student typed (lane: polish fixes, question screen)
++
++Box **d**, a fix. No switch, and nothing on the screen changes.
++
++**What does not change:** a new version, or other content, still starts clean; Submit, marking, tries, and anything already stored.
++
++Held by `unchangedQuestionKeepsWork.test.mjs` and by case S of `tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 45d35a610d..5cd9494f36 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -16,6 +16,7 @@
+ {"key":"3bbbbc5fa66d376c","at":"+3838,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
++{"key":"4f9743f718303142","at":"+550,8","box":"d","what":"A question that has not changed keeps what the student typed (notes/unchanged-question-keeps-work.md)"},
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"51e723aa2b8389a1","at":"+94,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+ {"key":"56bd8245b0b18832","at":"+3401,21","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+@@ -48,6 +49,7 @@
+ {"key":"e398130646d03652","at":"+3336","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"e5a0a66d2eeb8d69","at":"+4248","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"ef7ed94f7d6a04d7","at":"+559","box":"d","what":"A question that has not changed keeps what the student typed (notes/unchanged-question-keeps-work.md)"},
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
+ {"key":"fe8922941bbb225f","at":"+421,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"ff118695e73cb989","at":"+2107","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"}
+diff --git a/docs/plans/switch-ledger/src/platform/workflow/sortCardOrder.js.json b/docs/plans/switch-ledger/src/platform/workflow/sortCardOrder.js.json
+new file mode 100644
+index 0000000000..1f55cc7f28
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/workflow/sortCardOrder.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"25753b22b963c782","at":"+65,6","box":"d","what":"A question that has not changed keeps what the student typed (notes/unchanged-question-keeps-work.md)"},
++{"key":"45cb93f6cd2f9dd2","at":"+55","box":"d","what":"A question that has not changed keeps what the student typed (notes/unchanged-question-keeps-work.md)"}
++]
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index c2b049bddc..34c6400cb3 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -547,8 +547,16 @@ function QuestionEngineBody({
+   );
+   // A sort's cards take a stable shuffled order here, once, so everything that
+   // names a card by its position names the same card (sortCardOrder.js, P-2).
++  // A question that has not changed keeps what the student typed: made again
++  // with the same key and the same content, it is the same question.
++  const madeQuestionRef = useRef(null);
++  const sameQuestion = (made) => {
++    const signature = stableStringify([generationKey ?? null, made ?? null]);
++    if (madeQuestionRef.current?.signature !== signature) madeQuestionRef.current = { signature, made };
++    return madeQuestionRef.current.made;
++  };
+   const processedQuestion = useMemo(
+-    () => withShuffledSortCards(normalizeContextualQuestion(generateQuestion(runtimeQuestion, generationKey, stableStudentProfile, stableAdaptation, stableFamilyContext))),
++    () => withShuffledSortCards(normalizeContextualQuestion(generateQuestion(runtimeQuestion, generationKey, stableStudentProfile, stableAdaptation, stableFamilyContext)), sameQuestion),
+     [runtimeQuestion, generationKey, stableStudentProfile, stableAdaptation, stableFamilyContext],
+   );
+   const familyDelivery = processedQuestion?.familyDelivery || null;
+diff --git a/src/platform/workflow/sortCardOrder.js b/src/platform/workflow/sortCardOrder.js
+index a7f06c7764..62094b56b1 100644
+--- a/src/platform/workflow/sortCardOrder.js
++++ b/src/platform/workflow/sortCardOrder.js
+@@ -52,8 +52,7 @@ export const sortOrderNamedByNumber = (question) => {
+ export const SHUFFLED_CARD_ORDER = 'shuffled';
+ const toShuffle = (stage) => isSort(stage) && stage.cardOrder !== SHUFFLED_CARD_ORDER;
+ 
+-/** The question with each authored sort's cards in their stable shuffled order (the same object when nothing moves). */
+-export const withShuffledSortCards = (question) => {
++const shuffled = (question) => {
+   if (!isObject(question) || !Array.isArray(question.workflow) || !question.workflow.some(toShuffle)) return question;
+   if (question.familyDelivery || isObject(question.questionFamily)) return question;
+   if (sortOrderNamedByNumber(question)) return question;
+@@ -63,3 +62,9 @@ export const withShuffledSortCards = (question) => {
+     : stage));
+   return { ...question, workflow };
+ };
++
++/**
++ * The question with each authored sort's cards in their stable shuffled order (the same object when nothing moves).
++ * `keep` is handed the finished question and says which object stands for it (QuestionEngine).
++ */
++export const withShuffledSortCards = (question, keep = (made) => made) => keep(shuffled(question));
+diff --git a/tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs b/tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs
+index ac1b0255d0..7ab46e6af0 100644
+--- a/tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs
++++ b/tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs
+@@ -18,6 +18,8 @@
+ //   K   An answer is kept only for the question it was typed on: Next,
+ //       Previous, the question list, the keyboard and the way back to
+ //       assignments; and the next question keeps the one typed on it.
++//   S   A question that has not changed keeps what the student typed: one with
++//       its own numbers, opened for the first time, on a Chromebook and a phone.
+ //
+ // The refusal is planted the way draftSaveHealth.js keeps it (the guard that
+ // refuses a real draft is covered by draftSaveFailureNotice.test.mjs). At
+@@ -123,7 +125,7 @@ const threeQuestions = ({ assignment, student }) => {
+   store.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [assignment]: {} } });
+ };
+ const answersKept = (view) => view.evaluate(() => window.__mmHarnessStore.paths('studentResponseCheckpoints/')
+-  .map((path) => window.__mmHarnessStore.get(path)).map((kept) => `${kept.questionId}=${kept.response?.value}${kept.isComplete ? '' : ' (unfinished)'} ${kept.activityRole}`).sort().join(', '));
++  .map((path) => window.__mmHarnessStore.get(path)).map((kept) => `${kept.questionId}=${kept.response?.value || (kept.response?.fields || []).map((field) => field.response ?? field.value).join('/')}${kept.isComplete ? '' : ' (unfinished)'} ${kept.activityRole}`).sort().join(', '));
+ const on = (view, n) => view.locator('.mathmaster-question-stage').getByText(`Solve ${n}x = ${n * 5} for x.`).first().waitFor({ timeout: 20000 });
+ const next = (view) => view.getByRole('button', { name: /^Next/ }).first().click();
+ const previous = (view) => view.getByRole('button', { name: /Previous/ }).first().click();
+@@ -167,6 +169,34 @@ for (const [way, [n, leave]] of Object.entries(WAYS)) {
+   }
+ }
+ 
++console.log('\nS — a question that has not changed keeps what the student typed');
++for (const [device, options] of [['Chromebook', { viewport: { width: 1366, height: 768 } }], ['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]]) {
++  const school = await newSchoolContext(browser, options);
++  const view = await school.newPage();
++  view.on('pageerror', (error) => failures.push(`page error ${error.message}`));
++  await view.goto(`${PAGE}?${new URLSearchParams({ as: 'student', studentId: STUDENT, questions: 'family', reset: '1', p3StartMin: '40' })}`, { timeout: 180000 });
++  await view.getByText('Log Out').first().waitFor({ timeout: 180000 });
++  await view.waitForTimeout(800);
++  await openAssignment(view);
++  const prompt = () => view.locator('.mathmaster-question-stage .mathmaster-question-prompt').first().innerText();
++  const asked = await prompt();
++  await view.locator('.mathmaster-question-stage math-field').first().click();
++  await view.keyboard.type('7');
++  const state = () => view.evaluate(() => {
++    const submit = [...document.querySelectorAll('button')].filter((button) => /^Submit/.test(button.textContent.trim()) && button.getBoundingClientRect().height > 0)[0];
++    return `${document.querySelector('.mathmaster-question-stage math-field')?.value} in the box, Submit ${!submit ? 'missing' : submit.disabled || submit.getAttribute('aria-disabled') === 'true' ? 'closed' : 'open'}`;
++  });
++  for (const [after, wait] of [['at once', 500], ['once it is saved', 4000], ['after the clock has moved on', 32000]]) {
++    await view.waitForTimeout(wait);
++    const now = await state();
++    check(now === '7 in the box, Submit open', `S  ${device}, ${after}: the answer can still be submitted`, now);
++  }
++  const kept = await answersKept(view);
++  check(/=7 classwork$/.test(kept) && !kept.includes('unfinished'), `S  ${device}: and it is kept, finished`, kept || 'nothing kept');
++  check(await prompt() === asked, `S  ${device}: it is the same question`);
++  await school.close();
++}
++
+ await browser.close();
+ console.log(`\n${failures.length ? `${failures.length} failure(s)` : 'all passed'}`);
+ process.exit(failures.length ? 1 : 0);
+diff --git a/tests/platform/unchangedQuestionKeepsWork.test.mjs b/tests/platform/unchangedQuestionKeepsWork.test.mjs
+new file mode 100644
+index 0000000000..2bff4e514e
+--- /dev/null
++++ b/tests/platform/unchangedQuestionKeepsWork.test.mjs
+@@ -0,0 +1,80 @@
++/*
++ * A QUESTION THAT HAS NOT CHANGED KEEPS WHAT THE STUDENT TYPED.
++ *
++ * QuestionEngine starts clean when its question is a new one. A question made
++ * again with the same key and the same content is the same question, and a new
++ * version or other numbers are a new one. The engine's own lines run here, for
++ * every question family. In the real App:
++ * tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs, case S.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { generateQuestion } from '../../src/problemGenerator.js';
++import { withShuffledSortCards } from '../../src/platform/workflow/sortCardOrder.js';
++import { stableStringify } from '../../src/utils/idUtils.js';
++import { allRegisteredQuestionFamilies } from '../../functions/shared/questionFamilyRegistry.mjs';
++import { planSeatAdditions } from '../../functions/shared/questionGenerationIdentity.mjs';
++import { buildStudentFamilyContext, writeLocalDeliveryPin } from '../../src/platform/generation/familyDelivery.js';
++import { componentSource, region } from './helpers/sourceContract.mjs';
++
++const engine = componentSource('src/QuestionEngine.jsx');
++
++/** One mounted question: called once for each render with the props of that render. */
++const mounted = () => {
++  const lines = region(engine, 'const madeQuestionRef = useRef(null);', '\n  );', 'the question on the screen');
++  const slots = [];
++  let at = 0;
++  const useRef = (initial) => { const slot = slots[at] ||= { current: initial }; at += 1; return slot; };
++  const useMemo = (make, deps) => {
++    const slot = slots[at] ||= {};
++    at += 1;
++    if (!slot.deps || !deps.every((dep, index) => Object.is(dep, slot.deps[index]))) Object.assign(slot, { deps, value: make() });
++    return slot.value;
++  };
++  return ({ question, generationKey, familyContext }) => {
++    at = 0;
++    const names = {
++      useRef, useMemo, withShuffledSortCards, normalizeContextualQuestion: (made) => made, generateQuestion, stableStringify,
++      runtimeQuestion: question, generationKey, stableStudentProfile: null, stableAdaptation: null, stableFamilyContext: familyContext,
++    };
++    return new Function(...Object.keys(names), `${lines}\n  );\nreturn processedQuestion;`)(...Object.values(names));
++  };
++};
++
++const memoryStore = () => {
++  const map = new Map();
++  return { getItem: (key) => map.get(key) ?? null, setItem: (key, value) => { map.set(key, String(value)); }, removeItem: (key) => { map.delete(key); } };
++};
++
++test('every question family: made again from its own pin, it is the same question', () => {
++  const families = allRegisteredQuestionFamilies();
++  assert.ok(families.length > 50, `${families.length} families`);
++  for (const family of families) {
++    const question = { questionId: 'q1', type: 'stepAlgebra', prompt: 'Solve.', activityRole: 'classwork', questionFamily: { id: family.id } };
++    const assignment = { id: 'a1', schemaVersion: 5, generationSeats: { version: 1, byClassId: {} } };
++    assignment.generationSeats.byClassId.c1 = planSeatAdditions({ assignment, classId: 'c1', studentIds: ['s0', 's1'] });
++    const store = memoryStore();
++    const props = (variant = 0) => ({
++      question, generationKey: `a1|s1|0|variant:${variant}`,
++      familyContext: buildStudentFamilyContext({ assignment, question, storageIndex: 0, studentId: 's1', classId: 'c1', store, record: { variantIndex: variant } }),
++    });
++    const render = mounted();
++    const opened = render(props());
++    assert.ok(opened.familyDelivery, `${family.id} opens`);
++    writeLocalDeliveryPin({ studentId: 's1', delivery: opened.familyDelivery, store });
++    const again = props();
++    assert.ok(again.familyContext.pin, `${family.id} is pinned`);
++    assert.equal(render(again), opened, `${family.id} is the same question`);
++    assert.notEqual(render(props(1)), opened, `${family.id}: a new version is a new question`);
++  }
++});
++
++test('a new version with the same words, and other words under the same key, are each a new question', () => {
++  const question = { questionId: 'q1', type: 'literal', prompt: 'Solve 2x = 10.', acceptedAnswers: ['5'] };
++  const render = mounted();
++  const first = render({ question, generationKey: 'k|variant:0', familyContext: null });
++  assert.equal(render({ question: { ...question }, generationKey: 'k|variant:0', familyContext: null }), first);
++  const second = render({ question, generationKey: 'k|variant:1', familyContext: null });
++  assert.notEqual(second, first);
++  assert.notEqual(render({ question: { ...question, prompt: 'Solve 3x = 15.' }, generationKey: 'k|variant:1', familyContext: null }), second);
++});
+-- 
+2.43.0
+

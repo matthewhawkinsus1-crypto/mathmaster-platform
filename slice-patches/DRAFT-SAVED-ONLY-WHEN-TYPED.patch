@@ -1,4 +1,4 @@
-From cbbfdc80eecbd84331eae19ebd3fc00c41589485 Mon Sep 17 00:00:00 2001
+From 0707af3a681d506626d0493a1c38e654a6fb7581 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 17:45:54 +0000
 Subject: [PATCH 1/2] "Draft saved" only under a question a student typed in
@@ -50,10 +50,10 @@ index 0000000000..d23dce6120
 +
 +Held by `submitAndFinish.test.mjs`.
 diff --git a/src/App.jsx b/src/App.jsx
-index 13625348a2..7ec3f0def3 100644
+index 011ea71d6d..7256edb8aa 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
-@@ -2145,7 +2145,7 @@ function App() {
+@@ -2146,7 +2146,7 @@ function App() {
      ? describeDraftSaveProblems(draftSaveProblemsFor({ studentId: user?.id, assignmentId: activeAssignmentId }))
      : null;
    const studentSaveLineShown = studentPersistenceStatus !== 'idle'
@@ -62,7 +62,7 @@ index 13625348a2..7ec3f0def3 100644
    // A routine line is not drawn on a phone (saveStatusModel.saveLineIsRoutine).
    const studentSaveLineRoutine = saveLineIsRoutine({ persistenceStatus: studentPersistenceStatus });
    // What the save line says aloud: only when the student must act.
-@@ -3699,6 +3699,8 @@ function App() {
+@@ -3700,6 +3700,8 @@ function App() {
        if (!queued) return;
        checkpointFingerprintRef.current.set(documentId, fingerprint);
        setStudentOutboxDepth((depth) => depth + 1);
@@ -273,7 +273,7 @@ index 40840f07cb..8294461816 100644
 2.43.0
 
 
-From 2ea514bd6e47cf977965a677af1fea3c76adfe58 Mon Sep 17 00:00:00 2001
+From 11c5d66c8b08051616545631edb393a9f06c57c4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 17:46:00 +0000
 Subject: [PATCH 2/2] Ledger: "Draft saved" only where typed, box a
@@ -301,10 +301,10 @@ index d23dce6120..b57768c899 100644
  
  | Check | Old | New |
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 59c27225e3..ee86ffde29 100644
+index 094ab04f32..fbfe3e295c 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -14,6 +14,7 @@
+@@ -15,6 +15,7 @@
  {"key":"3796afaa05f5a88f","at":"+4747","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
  {"key":"3a2e1f6491a06a31","at":"+3405","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
  {"key":"3ade5f269504c4f9","at":"+296","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
@@ -312,10 +312,10 @@ index 59c27225e3..ee86ffde29 100644
  {"key":"49e0164a9e7abef7","at":"+153","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
  {"key":"49fdee3f01091f7b","at":"+3642","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
  {"key":"4aa1d1a8c62d3a64","at":"+3386","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-@@ -50,5 +51,6 @@
+@@ -52,5 +53,6 @@
+ {"key":"e769883936370de9","at":"+3630","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
  {"key":"e9e9f97aa0ea6604","at":"+2146","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
  {"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
- {"key":"f58c7cdb9352a14c","at":"+3643,0","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
 -{"key":"f92766ee4bfb5060","at":"+3650,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"}
 +{"key":"f92766ee4bfb5060","at":"+3650,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
 +{"key":"fab4116490fbd20b","at":"+2149","box":"a","what":"\"Draft saved\" is said only under a question whose typed answer was saved, and the second sentence of the time rule is shorter (waits for the owner's yes) (notes/draft-saved-only-when-typed.md)"}

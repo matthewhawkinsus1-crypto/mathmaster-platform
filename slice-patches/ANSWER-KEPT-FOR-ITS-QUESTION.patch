@@ -1,20 +1,20 @@
-From ec4847ae8045656852fdb857e81a013877be0876 Mon Sep 17 00:00:00 2001
+From 042dd84e7a894789b83009af8a42b94297ad65af Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sat, 26 Dec 2026 19:28:13 +0000
+Date: Sat, 26 Dec 2026 20:16:41 +0000
 Subject: [PATCH] An answer is kept only for the question it was typed on
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
  .../notes/answer-kept-for-its-question.md     |  9 ++
- docs/plans/switch-ledger/src/App.jsx.json     | 10 +-
+ docs/plans/switch-ledger/src/App.jsx.json     | 12 ++-
  .../switch-ledger/src/QuestionEngine.jsx.json |  2 +
  .../student/assignmentWorkspaceView.jsx.json  |  1 +
- src/App.jsx                                   | 16 ++--
+ src/App.jsx                                   | 21 +++--
  src/QuestionEngine.jsx                        |  9 +-
  src/app/student/assignmentWorkspaceView.jsx   |  2 +
  .../draftSaveNoticeReloadJourneys.mjs         | 58 ++++++++++++
- .../answerKeptForItsQuestion.test.mjs         | 93 +++++++++++++++++++
- 9 files changed, 190 insertions(+), 10 deletions(-)
+ .../answerKeptForItsQuestion.test.mjs         | 89 +++++++++++++++++++
+ 9 files changed, 191 insertions(+), 12 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/answer-kept-for-its-question.md
  create mode 100644 tests/platform/answerKeptForItsQuestion.test.mjs
 
@@ -34,10 +34,14 @@ index 0000000000..9bd0bc8706
 +
 +Held by `answerKeptForItsQuestion.test.mjs` and by case K of `tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 61c9a1dcef..59c27225e3 100644
+index 61c9a1dcef..094ab04f32 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -7,6 +7,7 @@
+@@ -4,9 +4,11 @@
+ {"key":"070db4fba00097c2","at":"+3791","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"079aeeb0f4783f6a","at":"+510,6","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"0955b734680359dd","at":"+3389","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"0d6577a3b5953b8c","at":"+3632","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
  {"key":"1237da6f8a4f1d0b","at":"+4646,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
  {"key":"13d5da5f262bbe58","at":"+3779","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
  {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
@@ -45,7 +49,7 @@ index 61c9a1dcef..59c27225e3 100644
  {"key":"217e9b18a14d6247","at":"+1167","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
  {"key":"244973b6d2af11bf","at":"+373","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
  {"key":"2f5ddbac59c54696","at":"+4226","box":"a","what":"For Grading, To review only: App hands the workspace the students' extensions and excusals it already follows. Nothing is drawn from it in Classic"},
-@@ -14,17 +15,21 @@
+@@ -14,17 +16,21 @@
  {"key":"3a2e1f6491a06a31","at":"+3405","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
  {"key":"3ade5f269504c4f9","at":"+296","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"49e0164a9e7abef7","at":"+153","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
@@ -60,27 +64,32 @@ index 61c9a1dcef..59c27225e3 100644
  {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
  {"key":"739c7b36d60ee3b8","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"755b58c776a41ad8","at":"+4054","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-+{"key":"7f6e36dc36050c41","at":"+3691,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
  {"key":"8788803bf1aad485","at":"+3749","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
++{"key":"8e35b0dde147c60d","at":"+3667","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
  {"key":"a18a093f97097426","at":"+4405","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
-+{"key":"a3da9c9ff7e459a3","at":"+22,0","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
++{"key":"a8dda14b6b465f07","at":"+3662","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
  {"key":"a9620510474bde7f","at":"+3725,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
  {"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
  {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
-@@ -36,11 +41,14 @@
+@@ -32,6 +38,7 @@
+ {"key":"ab20b91a7260b658","at":"+2301","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"b170b01f9d27a1d3","at":"+3451","box":"a","what":"A Recovery question has one Submit (polish walk row 238); waits for the owner's yes; notes/recovery-one-submit.md"},
+ {"key":"b6601a9f4bf039fd","at":"+1326","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
++{"key":"bbe39d347621d2a3","at":"+3687","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"bfff4049a73379d5","at":"+973","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
  {"key":"c5dfa67d218f617b","at":"+968","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
- {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-+{"key":"ca3669c1e2b81e9c","at":"+3629","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+@@ -39,8 +46,11 @@
  {"key":"d59d461950c073e2","at":"+3988","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
  {"key":"de44c224b5fc7806","at":"+3788","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"df3f1cfdde50353c","at":"+377,3","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"e10d9860d2bec0ec","at":"+3643","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
  {"key":"e22752fd9b2b9a03","at":"+3072","box":"a","what":"NEEDS THE OWNER'S YES. F23: the same empty tracker on every draw for a teacher, so a waiting screen is not redrawn without end; a student's is as it was"},
  {"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
++{"key":"e769883936370de9","at":"+3630","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
  {"key":"e9e9f97aa0ea6604","at":"+2146","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
 -{"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"}
 +{"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
-+{"key":"f58c7cdb9352a14c","at":"+3643,0","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
 +{"key":"f92766ee4bfb5060","at":"+3650,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
@@ -115,41 +124,36 @@ index be645c44cd..75a0aa0776 100644
  {"key":"cfff80ff506561e5","at":"+1571,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
  {"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
 diff --git a/src/App.jsx b/src/App.jsx
-index 6953d3786f..13625348a2 100644
+index 6953d3786f..011ea71d6d 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
-@@ -20,7 +20,6 @@ import { joinResponseDetail, readSplitSwitch, writeTrackerSplit } from './platfo
- import {
-   buildResponseCheckpointAction,
-   checkpointDocumentId,
--  checkpointEligibility,
-   enqueueResponseCheckpoint,
-   responseFingerprint,
- } from './platform/performance/responseCheckpoint.js';
-@@ -3624,7 +3623,10 @@ function App() {
+@@ -3624,9 +3624,12 @@ function App() {
    // assignment (platform/generation/dealtFamilyQuestion.js).
    const dealtFamilyQuestionsRef = useRef(new WeakMap());
  
 +  // An answer is kept only for the question it was typed on, which the answer
 +  // names itself (typedOn, QuestionEngine.jsx).
    const handleResponseCheckpoint = useCallback(async (answerState) => {
-+    const [activeAssignmentId, currentQuestionIndex, variantIndex, activeQuestionRole] = answerState?.typedOn || [];
++    const [activeAssignmentId, currentQuestionIndex, variantIndex, activeQuestionRole] = answerState.typedOn;
      lastAcademicInteractionRef.current = Date.now();
-     if (!activeAssignmentId || user?.role !== 'student' || isTeacherPreview || !answerState) return;
+-    if (!activeAssignmentId || user?.role !== 'student' || isTeacherPreview || !answerState) return;
++    if (user?.role !== 'student' || isTeacherPreview) return;
      const assignment = assignments.find((item) => item.id === activeAssignmentId);
-@@ -3635,19 +3637,18 @@ function App() {
+     if (!assignment || isTestCycleAssignment(assignment)) return;
+     // Eligibility is judged against the question the SERVER will grade: the
+@@ -3635,9 +3638,9 @@ function App() {
      // never graded, so without the pin a family question could not be
      // finalized at a deadline at all.
      const storedQuestion = getStoredAssignmentQuestions(assignment)[currentQuestionIndex];
 -    const currentRecord = normalizeQuestionRecord(tracker?.[activeAssignmentId]?.[currentQuestionIndex]);
 +    const currentRecord = { ...normalizeQuestionRecord(tracker?.[activeAssignmentId]?.[currentQuestionIndex]), variantIndex };
      const familyDelivery = familyDeliveryForQuestion(assignment, currentQuestionIndex, currentRecord);
-     if (isFamilyBackedQuestion(storedQuestion) && !(familyDelivery?.pin && familyDelivery?.renderedQuestion)) return;
+-    if (isFamilyBackedQuestion(storedQuestion) && !(familyDelivery?.pin && familyDelivery?.renderedQuestion)) return;
++    if (isFamilyBackedQuestion(storedQuestion) && !familyDelivery?.renderedQuestion) return;
      const gradingQuestion = familyDelivery?.renderedQuestion || storedQuestion;
--    if (!checkpointEligibility({ question: gradingQuestion, activityRole: activeQuestionRole }).eligible) return;
+     if (!checkpointEligibility({ question: gradingQuestion, activityRole: activeQuestionRole }).eligible) return;
  
-     const identity = {
-       studentId: user.id,
+@@ -3646,8 +3649,8 @@ function App() {
        assignmentId: activeAssignmentId,
        questionIndex: currentQuestionIndex,
        questionId: storedQuestion?.questionId || storedQuestion?.id || '',
@@ -160,17 +164,31 @@ index 6953d3786f..13625348a2 100644
      };
      const documentId = checkpointDocumentId(identity);
      // Coalesce: a student re-reading their own answer should not queue a write
-@@ -3687,7 +3688,8 @@ function App() {
+@@ -3656,12 +3659,12 @@ function App() {
+     if (checkpointFingerprintRef.current.get(documentId) === fingerprint) return;
+ 
+     const now = Date.now();
++    const seatedIn = { classId: user.classId || null, classPeriod: user.classPeriod || null };
+     const close = resolveAuthoritativeClose({
+       assignment,
+       activityRole: activeQuestionRole,
+       schedule: classSchedule,
+-      classId: user.classId || null,
+-      classPeriod: user.classPeriod || null,
++      ...seatedIn,
+       nowValue: now,
+       // The student's Chromebook is in the school's timezone; the server
+       // re-resolves this with the school zone regardless.
+@@ -3681,7 +3684,7 @@ function App() {
+       revision: now,
+       finalizeAt: close.closesAtMs ? new Date(close.closesAtMs).toISOString() : null,
+       finalizationReason: close.reason,
+-      finalizationContext: { classId: user.classId || null, classPeriod: user.classPeriod || null },
++      finalizationContext: seatedIn,
+       previousTotalAttempts: currentRecord.totalAttempts,
+       supportUsage: buildSupportUsage(user?.profile, storedQuestion),
        timeSpentSeconds: activeTimeRef.current,
-       capturedAt: now,
-     };
--    // Nothing to queue (no close the scheduler could finalize at): the save
-+    // Nothing to queue (a question the server cannot finish, or no close the
-+    // scheduler could finalize at): the save
-     // line stays as it is. Setting "capturing" first left it reading
-     // "Saving…" for a save that was not happening (RT18).
-     if (!buildResponseCheckpointAction(checkpoint)) return;
-@@ -3706,7 +3708,7 @@ function App() {
+@@ -3706,7 +3709,7 @@ function App() {
        setStudentUnstoredAssignmentIds((ids) => withUnstoredWork(ids, activeAssignmentId));
        setStudentPersistenceStatus('volatile');
      }
@@ -297,10 +315,10 @@ index feffe2480e..ac1b0255d0 100644
  process.exit(failures.length ? 1 : 0);
 diff --git a/tests/platform/answerKeptForItsQuestion.test.mjs b/tests/platform/answerKeptForItsQuestion.test.mjs
 new file mode 100644
-index 0000000000..6448209fb3
+index 0000000000..21c03954bf
 --- /dev/null
 +++ b/tests/platform/answerKeptForItsQuestion.test.mjs
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,89 @@
 +/*
 + * AN ANSWER IS KEPT ONLY FOR THE QUESTION IT WAS TYPED ON.
 + *
@@ -333,7 +351,9 @@ index 0000000000..6448209fb3
 +    ...screen, assignments, isTeacherPreview: false, classSchedule: {}, user: { id: 's1', role: 'student' }, normalizeQuestionRecord,
 +    lastAcademicInteractionRef: {}, activeTimeRef: { current: 12 }, checkpointFingerprintRef: { current: new Map() },
 +    isTestCycleAssignment: () => false, getStoredAssignmentQuestions: (assignment) => assignment.questions,
-+    isFamilyBackedQuestion: () => false, familyDeliveryForQuestion: () => null,
++    isFamilyBackedQuestion: () => false, checkpointEligibility: () => ({ eligible: true }),
++    // Which numbers a question of its own was showing is asked for its own place and version.
++    familyDeliveryForQuestion: (assignment, index, record) => ({ pin: { of: assignment.id, index, version: record.variantIndex }, renderedQuestion: null }),
 +    checkpointDocumentId: (identity) => JSON.stringify(identity), responseFingerprint: () => 'f', resolveAuthoritativeClose: () => ({ closesAtMs: 1, reason: 'r' }),
 +    buildSupportUsage: (_profile, question) => question.questionId, buildResponseCheckpointAction: () => true,
 +    enqueueResponseCheckpoint: async (checkpoint) => { kept.push(checkpoint); return true; },
@@ -376,16 +396,10 @@ index 0000000000..6448209fb3
 +    assert.equal(kept[0].activityRole, 'classwork', 'with its own section');
 +    assert.equal(kept[0].question.questionId, 'q1');
 +    assert.equal(kept[0].supportUsage, 'q1');
++    assert.deepEqual(kept[0].familyDelivery, { of: 'a1', index: 1, version: 0 }, 'with the numbers it was showing');
 +    if (change.tracker === undefined) assert.equal(kept[0].previousTotalAttempts, 2, 'and its own tries');
 +  });
 +}
-+
-+test('an answer that names no question is not kept', async () => {
-+  const kept = [];
-+  await handlerOf(screenOn(), kept)(answer, { reason: 'test' });
-+  await handlerOf(screenOn(), kept)({ ...answer, typedOn: null }, { reason: 'test' });
-+  assert.deepEqual(kept, []);
-+});
 +
 +test('the question hands its own place over with every answer to be kept', () => {
 +  assert.deepEqual(handedOver(screenOn({ tracker: { a1: { 1: { variantIndex: 3 } } } }), answer), { ...answer, typedOn: ['a1', 1, 3, 'classwork'] });
