@@ -10,6 +10,10 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 The page is corrected.
 
+**26 December, 22:46 UTC. Main moved: `7205e19b49f0`, tree `3e2cb4993522` (District R1, #869).** The lanes lead: work that lands after the fourth set waits; the finisher joins the set again, its end tree is sent, then each lane re-bases once. Browser jobs only when the lead says, row by row. No new claim; nothing new in `src/QuestionEngine.jsx`; keep clear of `functions/shared/districtTenancy.mjs`, `functions/accountsFunctions.js`, `firestore.rules` and `src/platform/district/`. A test that means every switch off names the switch. A new callable, trigger, server write or role-wide list follows the district helpers and is named to the lead. Nothing merges until the release of 27 December is done.
+
+**This lane:** all five patches and set D land with or after the fourth set, so nothing is re-based yet and every tree on this page is of the old main. None adds a callable, a trigger, a server write or a role-wide list; none touches those files.
+
 **Audit one on the last cut of N22, 26 December, 18:32 UTC, in full:**
 
 > N22, last cut, 04cf5b94b440 (06fd296d1b17) and after the top bar e1e1e3bc7d15 (081f3e735c65): TAKE on the owner's yes. Twelve widths by seven text sizes: it slides no further than today anywhere, and at usual or larger text it is nowhere taller. Only at 90% text, 1180 and 1200 wide, is the list longer (1,493 to 1,630); please add that to the limits, no new cut needed. My "1024 at 110%" was really about 124%: I had not allowed for the 100% root there.
