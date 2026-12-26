@@ -54,7 +54,11 @@ Audit two said NOT YET to `d64762d85f8c`: two of main's own checks went red, and
 2. **An expectation of main's changes:** `tests/browser/teacherWorkflow/weeklyPathReadySkills.mjs` (job app-urls), laptop and phone. Old: a new week holds the skill with no practice and its card says so; the other three can start. New: a new week has four sessions, none on that skill, all four can start; and a week already given that holds it still shows that card, with every old check of the card. The given week is made with the harness's `weekFreeze=1`.
 3. **The two guards in `coursePractice.js`** are held now: an index that lists only its own course. Each taken out turns the test red.
 4. **Cut twice in ten minutes:** the first form failed lint, for a parameter named `use`. The hashes here are the second; nobody was sent the first.
-5. **Running once** on `de19b4aa56c3`: lint, the whole platform suite, first load, app-urls.
+5. **Run once** on `de19b4aa56c3`, finished 17:35 UTC, nothing red:
+   - lint 0; the whole platform suite: 24,952 tests, 24,950 pass, 0 fail, 2 skipped (main's own, they need an emulator).
+   - First load by content: sign-in 0, student Home −36 bytes, teacher Home −36 bytes.
+   - Browser job app-urls: 1 asked, 1 ran, 1 passed; 19 commands, every one exit 0, no alarm.
+6. **Can it land apart from 1 to 4?** In one PR with them (`8b17625d3b03`), or after they have merged (`fe58b7a1da11`: same code, other ledger records, ledger 0; the runs above were on the first form's tree). A form that lands before or without 1 to 4 has not been cut or tried.
 
 ## 2026-12-26 15:07 UTC: row 26 cut again so that it adds nothing to a first load
 
