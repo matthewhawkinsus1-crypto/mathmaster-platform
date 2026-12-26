@@ -1,0 +1,143 @@
+diff --git a/docs/plans/switch-ledger/notes/path-pages-high-contrast.md b/docs/plans/switch-ledger/notes/path-pages-high-contrast.md
+new file mode 100644
+index 0000000000..577a645f51
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-pages-high-contrast.md
+@@ -0,0 +1,11 @@
++# High contrast on My Math Path's own pages (polish walk row 308; lane: accessibility review)
++
++Box **a: needs the owner's own yes** (asked as N62). A visible change, for students whose plan has High contrast. It works in the new student view and the classic one: a plan support that was not given.
++
++**What was wrong:** Path, Mastery Overview, My Progress, CCMR and Practice History looked the same with the support as without it: grey words and thin grey edges. Home, Assignments and the practice questions have it.
++
++**What changes:** on those pages the plain words and the edges are the theme's strongest, light and dark, by the same settings the practice questions use (`supportPresentationStyle`). Words and edges with a meaning of their own colour (a status, a link, a filled button) keep it.
++
++**What does not:** nothing for a student without the support, nor on a teacher's view of a student's Path. Inside a session the server still says which supports apply.
++
++Held by `tests/platform/pathPagesHighContrast.test.mjs` and `F38-pages` in `tests/browser/accessibilityFixes/cases/path-high-contrast.mjs`, which CI runs.
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+index 2a257f4f34..d1680b6fba 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -14,6 +14,7 @@
+ {"key":"36a4a1894ae8502d","at":"+149,2","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"39c22164cdbbecb1","at":"+937","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: one line on the Path tab says only the student can start practice, with a link to the Path Simulator"},
+ {"key":"39e067bfadaa46e2","at":"+14","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the import for it"},
++{"key":"3ab84bf318b97e1d","at":"+10,3","box":"a","what":"NEEDS THE OWNER'S YES (N62): High contrast reaches My Math Path's own pages; notes/path-pages-high-contrast.md"},
+ {"key":"3eda2cb955454b96","at":"+1005,4","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): a teacher's read-only view also asks for waiting records"},
+ {"key":"3eedbb9bd80f30cc","at":"+350","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+ {"key":"3f8deeec2deac194","at":"+721","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+@@ -38,6 +39,8 @@
+ {"key":"c42d90aa52cc3204","at":"+971,4","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
+ {"key":"c50707f01f029f59","at":"+912","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."},
+ {"key":"cc0b649e4b22db33","at":"+514","box":"a","what":"A weekly session with no published practice says so and offers no Start, for the owner's yes (notes/weekly-path-ready-skills.md)"},
++{"key":"cec910b3e8533486","at":"+835,4","box":"a","what":"NEEDS THE OWNER'S YES (N62): High contrast reaches My Math Path's own pages; notes/path-pages-high-contrast.md"},
++{"key":"dee792cbeb9910d4","at":"+840","box":"a","what":"NEEDS THE OWNER'S YES (N62): High contrast reaches My Math Path's own pages; notes/path-pages-high-contrast.md"},
+ {"key":"e872680a1a5517fb","at":"+24","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"ee339bf31a7264c2","at":"+943","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: one line on the Path tab says only the student can start practice, with a link to the Path Simulator"},
+ {"key":"f150ea6871fb06bb","at":"+912","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index 48bd43d3e3..bf02be86fa 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -7,6 +7,9 @@ import StudentPracticeHistory from './StudentPracticeHistory.jsx';
+ import WeeklyPathGoalPanel from './WeeklyPathGoalPanel.jsx';
+ import MyMathPathProgress from './MyMathPathProgress.jsx';
+ import StudentGlobalNav, { STUDENT_DESTINATION } from './StudentGlobalNav.jsx';
++import { supportPresentationStyle } from './PathSupportBar.jsx';
++import { SUPPORT } from '../../../functions/shared/supportEntitlements.mjs';
++import { getStudentSupportPresentation } from '../../studentSupport.js';
+ import { fetchStudentMasteryState } from '../../services/masteryStateService.js';
+ import { buildUnifiedMasteryProfiles } from '../../platform/mastery/unifiedMastery.js';
+ import { studentErrorSentence } from '../../platform/student/studentErrorWords.js';
+@@ -829,8 +832,12 @@ export const MyMathPathExperience = ({
+   // The Path's own way out, only where the shared row above does not carry one.
+   const ownExitLabel = pathOwnExitLabel({ readOnly, hasExit: Boolean(onExit), hasGlobalNav: Boolean(onNavigate) });
+ 
++  // High contrast on the Path's own pages, with the names a practice question sets for it. Not in a session: there the
++  // server says which supports apply. Not on a teacher's page.
++  const highContrast = !embeddedInTeacherPage && activeTab !== 'session' && getStudentSupportPresentation(studentProfile).highContrast;
++
+   return (
+-    <div style={{ minHeight: '100%', background: 'var(--mm-surface-sunken)' }}>
++    <div data-path-high-contrast={highContrast ? '' : undefined} style={{ minHeight: '100%', background: 'var(--mm-surface-sunken)', ...(highContrast ? { ...supportPresentationStyle([SUPPORT.HIGH_CONTRAST]), '--mm-border-soft': 'var(--mm-text-strong)' } : null) }}>
+       {activeTab !== 'session' && (
+         <header style={{ minHeight: '60px', padding: '0 20px', borderBottom: '1px solid var(--mm-border)', background: 'var(--mm-surface)', display: 'flex', justifyContent: 'space-between', gap: '14px', alignItems: 'center', flexWrap: 'wrap' }}>
+           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}><span aria-hidden="true">📐</span>{pathHeaderIsH1({ activeTab, embedded: embeddedInTeacherPage })
+diff --git a/tests/browser/accessibilityFixes/cases/path-high-contrast.mjs b/tests/browser/accessibilityFixes/cases/path-high-contrast.mjs
+index 877f24955a..6f05e6d4c2 100644
+--- a/tests/browser/accessibilityFixes/cases/path-high-contrast.mjs
++++ b/tests/browser/accessibilityFixes/cases/path-high-contrast.mjs
+@@ -35,4 +35,34 @@ export default [
+       return [Object.values(found).every((words) => words.length >= 8 && words[0][1] >= 7), say(found)];
+     },
+   },
++  {
++    id: 'F38-pages', wcag: '1.4.3', says: 'with "High contrast", the plain words and the card edges on every page of My Math Path are 7:1 or more, light and dark',
++    run: async (kit) => {
++      const read = [];
++      for (const theme of ['light', 'dark']) {
++        await kit.withPage({ theme }, async (page) => {
++          await kit.openScene(page, 'my-math-path');
++          await page.evaluate(() => window.__mmHarnessStore.update('grades/910002', { profile: { inclusionStatus: false, accommodations: ['high-contrast'], modifications: [], translationLanguage: null } }));
++          await page.waitForTimeout(800);
++          const tabs = page.getByRole('navigation', { name: 'My Math Path navigation' }).getByRole('button');
++          for (const name of await tabs.allInnerTexts()) {
++            await tabs.filter({ hasText: name }).first().click();
++            await page.waitForTimeout(900);
++            read.push({ theme, name, ...await page.evaluate(() => {
++              const root = document.querySelector('nav[aria-label="My Math Path navigation"]').closest('header').parentElement;
++              const shown = [...root.querySelectorAll('*')].filter((element) => element.getClientRects().length && element.offsetWidth > 2 && !element.closest('button:disabled, svg, .katex-mathml, math'));
++              // Plain words: on the page's own surface, not a label with a colour of its own (a status, a link, a filled button).
++              const plain = ['--mm-text', '--mm-text-muted', '--mm-text-strong'].map((name) => { const probe = document.createElement('i'); probe.style.color = `var(${name})`; document.body.append(probe); const { color } = getComputedStyle(probe); probe.remove(); return color; });
++              const words = shown.filter((element) => [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()) && plain.includes(getComputedStyle(element).color)).map((element) => [window.a11y.words(element), element.textContent.trim().slice(0, 24)]);
++              const grey = ['--mm-border', '--mm-border-soft', '--mm-tint-border'].map((name) => { const probe = document.createElement('i'); probe.style.color = `var(${name})`; document.body.append(probe); const { color } = getComputedStyle(probe); probe.remove(); return color; });
++              const faint = shown.filter((element) => { const style = getComputedStyle(element); return parseFloat(style.borderTopWidth) && style.borderTopStyle !== 'none' && grey.includes(style.borderTopColor); });
++              const strong = shown.filter((element) => element.matches('section, article, button, div') && window.a11y.edge(element) >= 7);
++              return { words: words.length, faintest: words.sort((a, b) => a[0] - b[0])[0], faint: faint.length, strong: strong.length };
++            }) });
++          }
++        });
++      }
++      return [read.length >= 8 && read.every(({ words, faintest, faint, strong }) => words > 3 && faintest[0] >= 7 && faint === 0 && strong > 0), read.map(({ theme, name, words, faintest, faint, strong }) => `${theme} ${name}: ${words} words, the faintest ${faintest?.[0]}:1 ("${faintest?.[1]}"), ${faint} faint edges, ${strong} strong`).join('; ')];
++    },
++  },
+ ];
+diff --git a/tests/platform/pathPagesHighContrast.test.mjs b/tests/platform/pathPagesHighContrast.test.mjs
+new file mode 100644
+index 0000000000..318f102b70
+--- /dev/null
++++ b/tests/platform/pathPagesHighContrast.test.mjs
+@@ -0,0 +1,32 @@
++// High contrast reaches My Math Path's own pages (polish walk row 308). Read
++// from the source, as nothing here renders React; what a student sees is
++// measured by F38-pages (tests/browser/accessibilityFixes/cases/path-high-contrast.mjs).
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import test from 'node:test';
++import { getStudentSupportPresentation } from '../../src/studentSupport.js';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const app = executableSource(readFileSync(new URL('../../src/components/student/MyMathPathApp.jsx', import.meta.url), 'utf8'));
++const experience = region(app, 'export const MyMathPathExperience = (', 'export const MyMathPathApp = (', 'the Path\'s pages');
++const rule = experience.match(/const highContrast = ([^;]+);/)?.[1] || '';
++const decide = ({ profile, activeTab = 'path', embedded = false }) => Boolean(
++  // eslint-disable-next-line no-new-func
++  new Function('embeddedInTeacherPage', 'activeTab', 'getStudentSupportPresentation', 'studentProfile', `return ${rule};`)(embedded, activeTab, getStudentSupportPresentation, profile));
++const withSupport = { accommodations: ['high-contrast'] };
++
++test('a student with the support has it on every page of the Path, and nobody else has', () => {
++  for (const activeTab of ['path', 'dashboard', 'progress', 'ccmr', 'history']) assert.equal(decide({ profile: withSupport, activeTab }), true, activeTab);
++  assert.equal(decide({ profile: { accommodations: ['large-text'] } }), false);
++  assert.equal(decide({ profile: null }), false, 'no profile yet');
++});
++
++test('not in a session, where the server says which supports apply, and not on a teacher\'s page', () => {
++  assert.equal(decide({ profile: withSupport, activeTab: 'session' }), false);
++  assert.equal(decide({ profile: withSupport, embedded: true }), false);
++});
++
++test('it is drawn on the pages\' outer box, with the settings a practice question uses', () => {
++  const root = experience.slice(experience.indexOf('const highContrast ='));
++  assert.match(root, /<div[^>]*style=\{\{[^\n]*highContrast \? \{ \.\.\.supportPresentationStyle\(\[SUPPORT\.HIGH_CONTRAST\]\)/);
++});

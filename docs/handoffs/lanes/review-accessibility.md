@@ -2310,6 +2310,24 @@ Main is `e079f93ece87` (the second set merged). What this lane has open, tried o
 
 Each patch of the seven has ledger 0 in turn. Their own tests with the ledger's and the attendance screen's: 48 of 48.
 
+# Part 45: High contrast on My Math Path's own pages, row 308 (26 December, 14:22 UTC). OWNER-GATED (N62)
+
+`slice-patches/on-main-f92c3c21/PATH-PAGES-HIGH-CONTRAST.patch`, sha256 `2d057cb9e6d84ffcdd5387441434237988d39ed68ac42c9cc098113e8150d8ec`, on main `f92c3c2183ee`, tree `12fb3420822b`; the same file on the fourth set, tree `676f9846f105`. Ledger 0. Not audited yet.
+
+A student whose plan has High contrast saw no change on Path, Mastery Overview, My Progress, CCMR and Practice History: `MyMathPathApp.jsx` never read the support. It now sets the colours a practice question already sets for it. In both student views, as the lead ruled: a plan support that was not given. Not in a session (the server says which supports apply there), not on a teacher's view of a student, nothing for any other student.
+
+| With the support, all five pages | Before | After |
+|---|---|---|
+| The faintest plain word, light | 5.74:1 | 15.27:1 |
+| The faintest plain word, dark | 8.6:1 | 14.94:1 |
+| Faint card edges on a page, light | 11 to 48 | 0 |
+
+Words and edges with a colour of their own (a link, a status, a filled button, the text inside an empty search box) are as they were, and are not in these numbers. Nothing moves on the page.
+
+Pictures, before on the left, in the classic view: [Path, laptop](review-accessibility-pictures/row-308-light-path.png), [CCMR, dark](review-accessibility-pictures/row-308-dark-ccmr.png), [Path, phone](review-accessibility-pictures/row-308-phone-path.png).
+
+What ran: `F38-pages`, new, passes with the patch and fails without it; the job browser-accessibility-ratchet passed with it on `1d0c8fcc1c88` (1 of 1, 3 commands). Its platform test 3 of 3, four deliberate breaks each turn it red. First load +0 on `1d0c8fcc1c88`.
+
 # The base of 26 December: main `f92c3c2183ee` (tree `ad62c9cc72ec`), and the fourth set on it (tree `25d7b23ae8eb`)
 
 Nothing of what follows was on main at 14:06 UTC. Files are in `slice-patches/on-1015/` unless said. Ledger 0 for each tree.
