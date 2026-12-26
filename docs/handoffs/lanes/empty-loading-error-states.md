@@ -2,7 +2,9 @@
 
 Branch `claude/lane-empty-loading-error-states`. Audit: audit one. What every screen of the new teacher view and the new student view says when there is nothing, when a read is slow, refused, or has no connection, and when a save fails. Newest entry on top.
 
-## 26 December 2026, 17:06 UTC: TAKE THESE. The ledger is clean measured from the fourth set; audit one took the six before this
+## 26 December 2026, 17:06 UTC: TAKE THESE. The ledger is clean measured from the fourth set; audit one: take, on the owner's yes
+
+**Audit one, 17:12 UTC: take, on the owner's yes.** If 437, 417 or the guard merge on their own first, measure the ledger again: these records are for all of them in one pull request after the fourth set.
 
 The fourth set lands first, as its own pull request. These follow it: base `a03ea60b50c3`, then 437 and 417 as in the entry below, in this order. **The switch ledger exits 0 at each step measured from `a03ea60b50c3`.**
 
