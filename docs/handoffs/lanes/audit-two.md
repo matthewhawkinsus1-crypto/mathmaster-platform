@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On the fourth set `a03ea60b50c3` and the eleven:** solver lane, START-OVER-AFTER-THE-ELEVEN `c4666131b80c…`, tree `f17d706a465c`; SOLVER-SUPPORT-5C `8c2226350bcb…`, the fourteen's last tree `bb50897da179`, in one step `6977232ef452` | **CONFIRMED**, both: records only. Start over still waits for the owner's word. It and STEP-WORDS share a ledger file: the second to land needs its records cut |
 | **On the fourth set `a03ea60b50c3`, with its files 1 to 4:** goal lane, row 26, WEEKLY-PATH-PRACTICE-EXISTS `8b17625d3b03…`, tree `de19b4aa56c3`; alone after they have merged `fe58b7a1da11…`, tree `dbb8fe5b2b16` | **TAKE**, once the owner says yes (N71). All three faults are mended. Replaces `d64762d85f8c` |
 | **On that tree:** heights lane, row 245, TEST-NOTICE-HIDES-NOTHING `ae34bf490498…`, tree `a3a9ce85e2b9` | **TAKE**, once the owner says yes and the lane's jobs are green |
 | **On that tree:** chance failures, D8 `e2aec1a8308f…`, tree `786039621fa5` (`135b44d5caec` on main), tests only | **TAKE** |
@@ -338,6 +339,16 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## The solver lane after the question screen's eleven, 26 December, 18:15 UTC: CONFIRMED, both
+
+Base: the fourth set's end tree `a03ea60b50c3` with SET-OF-ELEVEN `ffce9dddcbb5`, tree `23bc202a86d2`. Trees mine and the lane's; ledger 0. `claude/lane-solver-anywhere-design` at `d1afc43ef`.
+
+- **START-OVER-AFTER-THE-ELEVEN** `c4666131b80ca2c9fc7c166c73f75f53ceaa9e1a9f6709fee1559f339b34b694`, tree `f17d706a465c`. The clash I had found is joined. No line of code, test or note differs from `0affa8e6c125`, and its four ledger reasons are the same. 710 platform tests that read the solver, 0 fail.
+- **SOLVER-SUPPORT-5C-BUTTON** `8c2226350bcbbd597e7a220b82669021fd44237eb16c7d37197f72c8cb0e4836`, in place of `185320eb29f1`, which is audit three's: no line and no reason differs. I applied the fourteen and their joining records in the lane's order: every checksum and every tree is as its list says, last `bb50897da179`, in one step `6977232ef452`.
+- **With the rest of the question screen's:** the fourteen go on after one Submit, the headings and the step words as they are, tree `09eb9813404d`, ledger 0. Start over goes on after the first two, and not after STEP-WORDS `f292cf9d60fc`, nor that after it: one ledger file, `StepByStepAlgebraCore.jsx.json`.
+
+Not run: a browser on these trees.
 
 ## One run over everything, and five cuts, 26 December, 17:55 UTC
 
