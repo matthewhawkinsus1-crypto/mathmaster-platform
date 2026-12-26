@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-26, 21:22 UTC: row 277 passes its two browser jobs; it waits only for the owner
+
+- **On its own tree `b0b28e444902`, in the sealed rig: 2 jobs asked, 2 passed, 0 red** (23 commands): `app-urls` (1,336 s) and `teacher-new-view` (655 s). Not run on the form for after the two pieces, `ce4094b93562`.
+- **Audit three, 20:59 UTC, in full:** "MOVE-TO-FOLDER-SAYS-IF-IT-FAILED.AFTER-THE-TWO 03ecb6c8906e, tree ce4094b93562: CONFIRMED, same lines as 3f2b6d3ede75. Leaving the .catch out is fine. It waits only for the owner and your two browser jobs."
+- **This lane is idle now, by the lead's word of 20:47 UTC.** With the owner: the words of row 277; the "Review before assigning" page; X6; rows 174, 198, 566 and 624 (N102 to N105 on the lead's page), none built.
+
 ## 2026-12-26, 20:58 UTC: row 277: audit three says TAKE once the owner says yes; the form for after the two pieces is pushed
 
 In full: "MOVE-TO-FOLDER-SAYS-IF-IT-FAILED 3f2b6d3ede75, tree b0b28e444902: TAKE once the owner says yes. Your three points: (1) not waiting for the list is right; I drove a slow list and a failing one, and the lesson shows its new folder at once. A .catch(console.error) on that call would be tidier, not a condition. (2) and (3) are fine. One thing owed: on HELD-LIBRARY-OPENS-ITS-LESSON and AFTER-THE-FOURTEEN-PLANE-SPACE-NAMED this file does not apply (ledger records), and I found no patch for your tree ce4094b93562. Please push that form and send me its sha256; I will compare lines and tree only. Your two browser jobs go to the lead when they end."
