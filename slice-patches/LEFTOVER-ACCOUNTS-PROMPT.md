@@ -118,7 +118,7 @@ Ask me only this: "How many of the seven do you want to keep?" Do not ask who th
 
 ```
 Script sha256 as expected (yes/no); check-3 passed (yes/no):
-Which folder is LIVEWORK:
+LIVEWORK, the last name of the folder only:
 Dry run: there now / already gone / used since the purge / switched off:
 My yes, word for word, and its time (UTC):
 DONE line; runs needed:
