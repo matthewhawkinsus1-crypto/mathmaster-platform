@@ -101,6 +101,7 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-26 16:21 UTC. The walk-rows table corrected from the solver lane's look at `a03ea60b50c3`.** Rows 75 and 397 are gone; 158 rows stay free. 27 free rows now say what that lane saw, ran or read. Row 286 is real there too, and already has a patch (`23-ROW-286-NO-GRAPH-PRAISED`). Nothing built.
 - **2026-12-26 15:26 UTC. The runs on the new base are done, each once, all green. The fourth set's end tree is `a03ea60b50c3` now, so the trees after it are given again.**
   - Tests, inequality and regression patches together on main `f92c3c2183ee` (tree `942b0a7d2f40`): 6,932 tests in 586 files, 0 fail, 0 skipped.
   - Tests, the regression, robots and join files together on main (tree `3a2a5b68f435`): 22 tests, their own and the ledger's, 0 fail.

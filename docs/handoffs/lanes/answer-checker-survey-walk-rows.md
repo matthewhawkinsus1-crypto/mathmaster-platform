@@ -6,18 +6,19 @@ Read only. Asked by the lanes lead, 25 December 2026, 23:31 UTC. The page read: 
 
 | | Rows |
 | --- | --- |
-| Gone already, on the base or in the third set | 9 |
+| Gone already, on the base or in the third set | 11 |
 | Already built, the whole row or all that the page gives to nobody | 26 |
 | Built in part: only the last column is still free | 25 |
 | On files that are not in the base: nobody can build these now | 15 |
 | Old screen only: left, by the page's own rule | 8 |
 | Open, but not simply free to claim | 28 |
-| Free, as far as this search shows | 160 |
+| Free, as far as this search shows | 158 |
 
 ## Before you claim a row
 
-- **160 rows are free by this search. 9 of them have been claimed since** (named in the last column), which leaves 151.
-- **118 say "Check first".** Another lane has an unmerged patch in the same file. The list at the foot of this page names each patch. It is a reason to look, not a sign that the row is cured.
+- **158 rows are free by this search. 9 of them have been claimed since** (named in the last column), which leaves 149.
+- **27 were looked at by the solver lane on 26 December,** on main with the fourth set (`a03ea60b50c3`); the last column says what it found. Sizes and exact words: `docs/handoffs/lanes/solver-anywhere-design.md` on `claude/lane-solver-anywhere-design`, "The free survey rows".
+- **117 say "Check first".** Another lane has an unmerged patch in the same file. The list at the foot of this page names each patch. It is a reason to look, not a sign that the row is cured.
 - **14 have no file I could fix on,** so nothing could be checked for them. The rest had no such patch.
 - **I read the opening lines of every patch's note on that list** against the rows, and the code of the likely ones. Five rows left the free table: N9 and 735 (built), 484 (already on `main`), 199 and 211 (built in part). Two that came close stay free, 277 and 98: `SETTINGS-NOT-SAVED-OVER` says when a folder is not added, renamed or removed, not when a lesson is not moved; `CASE-REVIEW-READS-CLEAR` changes that page and leaves the 14 tabs.
 - **Which file:** the page names it for some rows. For the others I found it by the words on the screen, so a cure in a second file can still be missed.
@@ -31,10 +32,11 @@ Read only. Asked by the lanes lead, 25 December 2026, 23:31 UTC. The page read: 
 - **"Free" means nothing was found. It is not proof.** A cure under quite different words, or not pushed yet, would be missed. Post the claim line first, as always.
 - **sha256** is the first 12 characters. Where a patch was cut more than once I give one cut; its lane's page names the newest.
 - **On #1015's head `07714767a9ef`,** these do not go on by themselves, because of code, a test or a CI file, and need the patch before them or a new cut: rows 93, 218, 250, 679, 696, 708 (its first half), N4, N41, 172 and 490. The others do, some of them with their ledger records to be made again.
+- **Corrected 26 December, from the solver lane's look at the screens:** 75 and 397 are gone and left the free table.
 - **Corrected again 25 December, 23:51 UTC:** N9, 735, 484, 199 and 211 left the free table; the file check and the column of rows held since were added.
 - **Corrected 25 December, 23:43 UTC:** the first version called row 108 and part of row 189 built by patches that had been withdrawn. No other patch named here is under a ruling of that kind that I could find.
 
-## Gone already, on the base or in the third set (9)
+## Gone already, on the base or in the third set (11)
 
 | Row | What the page says | Where it went |
 | --- | --- | --- |
@@ -47,6 +49,8 @@ Read only. Asked by the lanes lead, 25 December 2026, 23:31 UTC. The page read: 
 | 687 | A small empty grey box stands above "y =", where the formula would be. | Read in the code: `src/LiteralGrader.jsx` draws the box only for a formula |
 | 651 | "week of 2026-12-14" and "Nico Ashdown", under a table with "Dec 9, 2026" and "Ashdown,  | The names: third set (#1015), `WEEKLY-PATH-NAMES-LAST-FIRST` `c53d63677975`, `lane-student-view-screens`. The date: `STUDENT-RECORDS-IN-WORDS` `c79f56c70964`, `lane-walk-coordinator-admin` (not merged) |
 | N87 | The "Question complete" label sits half under the lesson strip. | Not seen by the worksheet lane, nor by this one in 8 runs, both student views; on a laptop the whole label can be behind the pinned task card |
+| 75 | "Exit ticket (DOL) complete ✓ section milestone" directly under "That was your only try. | The solver lane, 26 December, and this lane: the words are nowhere in the code. Not looked at on a screen |
+| 397 | 5x − 5x stays on the right and cannot be crossed out. Simplify does clear it. | The solver lane, 26 December, on a screen: the race board lets the two terms be crossed out. `lane-solver-anywhere-design` |
 
 ## Already built, the whole row or all that the page gives to nobody (26)
 
@@ -175,15 +179,14 @@ Read only. Asked by the lanes lead, 25 December 2026, 23:31 UTC. The page read: 
 | 622 | "Module 3" in December. The class did Module 4's subject in November. | The made-up demo school only |  |
 | 716 | "Shortcut: press Enter again to continue." on a screen with no keyboard. | Waits for ONE-NEXT-BUTTON, which changes the same lines |  |
 
-## Free, as far as this search shows (160)
+## Free, as far as this search shows (158)
 
-| Row | What the page says | Unmerged patches of other lanes in its file (how many) | Held since the survey |
+| Row | What the page says | Unmerged patches of other lanes in its file (how many) | Held, or looked at, since the survey |
 | --- | --- | --- | --- |
-| 66 | On the basic calculator the blue "=" sits alone on a last row at the left. The drag hand | **Check first:** `CalculatorPanel.jsx` (7) |  |
-| 70 | "Draft saved on this device. You may keep working." before anything is typed. In a Warm- | **Check first:** `saveStatusModel.js` (1) |  |
-| 71 | Before the question: "This has one try — a hint is available. Hints never lower your gra | **Check first:** `QuestionEngine.jsx` (19) |  |
+| 66 | On the basic calculator the blue "=" sits alone on a last row at the left. The drag hand | **Check first:** `CalculatorPanel.jsx` (7) | Seen: mostly gone on the scientific calculator; the small handle stays. The four-function one was not seen |
+| 70 | "Draft saved on this device. You may keep working." before anything is typed. In a Warm- | **Check first:** `saveStatusModel.js` (1) | Seen: gone on a classwork question, laptop, both views. The Warm-Up line was not looked at |
+| 71 | Before the question: "This has one try — a hint is available. Hints never lower your gra | **Check first:** `QuestionEngine.jsx` (19) | Seen: real |
 | 74 | Three or four lines of instructions above every question. In the inequality game, "Tap t | **Check first:** `GraphFeatureRushRound.jsx` (1) |  |
-| 75 | "Exit ticket (DOL) complete ✓ section milestone" directly under "That was your only try. | none found in `attemptFeedbackPlan.js` |  |
 | 77 | Tied champions stand at different heights, and others tied for first are listed below as | **Check first:** `LiveChallengeArenaProjector.jsx` (6) |  |
 | 78 | "T-1st" on one board, "T-1" on the other; names centred on one and left on the other; ti | **Check first:** `challengeStandingsModel.js` (2), `LiveChallengeArenaProjector.jsx` (6) |  |
 | 79 | "1,200 pts" for all five, then +15, +12, +10, +9, +8. | **Check first:** `challengeStandingsModel.js` (2) |  |
@@ -198,13 +201,13 @@ Read only. Asked by the lanes lead, 25 December 2026, 23:31 UTC. The page read: 
 | 120 | "DOL Recovery" in one box and "Exit ticket" in the next. | **Check first:** `StudentGradeCenter.jsx` (6) |  |
 | 122 | Its number pad stays open and covers the result until Done is pressed. | **Check first:** `RegressionCalculator.jsx` (1) | heights |
 | 366 | "Welcome back" to someone who has never been here. White strips left and right of the bl | **Check first:** `LoginScreen.jsx` (3) |  |
-| 126 | Notes, Hint and Read use emoji; Calculator and Full screen use drawn icons. | **Check first:** `QuestionEngine.jsx` (19) |  |
+| 126 | Notes, Hint and Read use emoji; Calculator and Full screen use drawn icons. | **Check first:** `QuestionEngine.jsx` (19) | Seen: real |
 | 129 | "Build dev" (a build number on the live site). | file not found; not checked |  |
 | 130 | "Due: Dec 21, 2026, 11:59 PM" in one place, "Fri, Dec 18, 11:59 PM" in another. | **Check first:** `studentNextWork.js` (3) |  |
-| 131 | "This question counts 1.5 times a standard-weight question…" | **Check first:** `QuestionEngine.jsx` (19), `assignmentWorkspaceView.jsx` (17) |  |
-| 132 | A menu with one entry, "Start question over", which repeats the "Start over" button on t | **Check first:** `QuestionEngine.jsx` (19) |  |
-| 133 | "Open Work View" floats at a different height each time, and "Work View" is never explai | **Check first:** `WorkViewShell.css` (4), `EnlargeableFigure.jsx` (2) |  |
-| 134 | A key named "move out". | **Check first:** `MathInput.jsx` (8) |  |
+| 131 | "This question counts 1.5 times a standard-weight question…" | **Check first:** `QuestionEngine.jsx` (19), `assignmentWorkspaceView.jsx` (17) | Seen: real |
+| 132 | A menu with one entry, "Start question over", which repeats the "Start over" button on t | **Check first:** `QuestionEngine.jsx` (19) | Seen: real |
+| 133 | "Open Work View" floats at a different height each time, and "Work View" is never explai | **Check first:** `WorkViewShell.css` (4), `EnlargeableFigure.jsx` (2) | Seen: the jump is gone in the new view, still there in today's. "Work View" is not explained in either |
+| 134 | A key named "move out". | **Check first:** `MathInput.jsx` (8) | Seen: real |
 | 135 | A lone "2 updates →" button above, and a "What changed" box below that is the same thing | **Check first:** `StudentDashboardView.jsx` (4) |  |
 | 173 | Some buttons and boxes are in Arial, beside others and beside text in the device's own t | **Check first:** `index.css` (3) |  |
 | 174 | "Upload Assignment File" is at the bottom of the long form, under "4. Review the AI resu | none found in `AssignmentIntakeBase.jsx` |  |
@@ -213,7 +216,7 @@ Read only. Asked by the lanes lead, 25 December 2026, 23:31 UTC. The page read: 
 | 182 | A scoring table, "Correct at 0s → 1,200", "Correct at 11s → 1,151" and three more lines, | **Check first:** `LiveChallengeTeacher.jsx` (2) |  |
 | 183 | "67%R". | **Check first:** `gradebookTabView.jsx` (14) |  |
 | 184 | "Review answers →" and "Review and submit", which do the same thing. | **Check first:** `SecureExamContainer.jsx` (6) |  |
-| 185 | A red crossed-out Calculator button stays on every question. | **Check first:** `CalculatorPanel.jsx` (7), `QuestionEngine.jsx` (19) |  |
+| 185 | A red crossed-out Calculator button stays on every question. | **Check first:** `CalculatorPanel.jsx` (7), `QuestionEngine.jsx` (19) | Code read only; not settled |
 | 186 | "Save answer" beside a page that promises "Your answers save automatically". | **Check first:** `secureExamNavigationModel.js` (1) |  |
 | 188 | "Retest raw", "Retest capped", "Recorded"; the tick box and the Actions button on separa | **Check first:** `TestCycleControls.jsx` (8) |  |
 | 192 | Seven pages, about six students on each: one sentence is squeezed into a tall thin colum | **Check first:** `App.css` (7) |  |
@@ -235,9 +238,9 @@ Read only. Asked by the lanes lead, 25 December 2026, 23:31 UTC. The page read: 
 | 253 | Two blues for the main button: pale with dark words ("Export", "Create session") and bri | file not found; not checked |  |
 | 255 | The page says 1 available; the notice in the corner still says "You have 2 new Late Pass | none found in `rewardWallet.js` |  |
 | 257 | "This question could not be displayed", with Hint and "Submit, uses 1 of 3 tries" still  | **Check first:** `QuestionEngine.jsx` (19) |  |
-| 258 | "Congratulations, you reached the end of the test!" above nine unanswered questions. | none found in `staarTestModel.js` |  |
-| 260 | "Not saved" is below the window, and on a two-part question it does not show at all. | none found in `draftSaveHealth.js` |  |
-| 263 | A STAAR look-alike with MathMaster buttons laid over it, 9-point labels, bright pink axe | none found in `StaarShell.jsx` |  |
+| 258 | "Congratulations, you reached the end of the test!" above nine unanswered questions. | none found in `staarTestModel.js` | Real, by reading the code; not seen |
+| 260 | "Not saved" is below the window, and on a two-part question it does not show at all. | none found in `draftSaveHealth.js` | Seen: gone in the new view. Still there in today's view |
+| 263 | A STAAR look-alike with MathMaster buttons laid over it, 9-point labels, bright pink axe | none found in `StaarShell.jsx` | Seen: real |
 | 264 | Three wordings for one offer: "try again (no credit)", "try it again — no credit", "Try  | **Check first:** `StudentAssignmentResult.jsx` (2) |  |
 | 265 | "1 grade can be locked in." with a button "Show it". "How to raise a grade" and "Ways to | none found in `MyTeamsGrade.jsx` |  |
 | 268 | The notice is drawn at the top of the page, above what the student can see. | **Check first:** `MyMathPathApp.jsx` (8) |  |
@@ -247,7 +250,7 @@ Read only. Asked by the lanes lead, 25 December 2026, 23:31 UTC. The page read: 
 | 278 | "Every assigned student has finished." The colleague's class was never checked. | none found in `feedbackReleaseHold.js` |  |
 | 279 | One right assignment answer shows the skill as Mastered. | **Check first:** `progressPresentation.js` (2) |  |
 | 280 | "First time here? Enter your class code and choose a PIN." | **Check first:** `accountsFunctions.js` (16), `LoginScreen.jsx` (3) |  |
-| 282 | A list of sentences, such as "Use Calculator when a question allows it". None can be pre | none found in `StudentSupportTools.jsx` |  |
+| 282 | A list of sentences, such as "Use Calculator when a question allows it". None can be pre | none found in `StudentSupportTools.jsx` | Seen: real |
 | 284 | The first line says every account was deleted. Any left over are listed far below, by an | file not found; not checked |  |
 | 330 | It can hold integrity actions, support history and private notes, and nothing says "for  | **Check first:** `parentContactCenter.js` (1) |  |
 | 331 | A large blue "Open secure Test sessions for this class" above "Who is assigned · 0". | **Check first:** `TestCycleControls.jsx` (8) |  |
@@ -257,8 +260,8 @@ Read only. Asked by the lanes lead, 25 December 2026, 23:31 UTC. The page read: 
 | 395 | It saves. The check that should stop it does not work on that screen. | **Check first:** `FullAssignmentAudit.jsx` (7) |  |
 | 428 | Nothing says the connection is gone until the student presses Submit. | **Check first:** `assignmentWorkspaceView.jsx` (17), `App.jsx` (11) |  |
 | 470 | No way to say "no late work". The student reads "Score shows after your teacher releases | **Check first:** `assignmentWorkspaceView.jsx` (17), `preflightSteps.js` (1) |  |
-| 474 | Spoken as "the point 0, 5", while [0, 5) beside it is spoken as an interval. (Read in th | none found in `mathSpeechLabel.js` |  |
-| 483 | "Show progress" takes a row of its own, and the Calculator covers the answer box and the | **Check first:** `assignmentWorkspaceView.jsx` (17), `CalculatorPanel.jsx` (7) |  |
+| 474 | Spoken as "the point 0, 5", while [0, 5) beside it is spoken as an interval. (Read in th | none found in `mathSpeechLabel.js` | True in the code; no question was found that shows it |
+| 483 | "Show progress" takes a row of its own, and the Calculator covers the answer box and the | **Check first:** `assignmentWorkspaceView.jsx` (17), `CalculatorPanel.jsx` (7) | Seen: real on a phone, both views, the Calculator covers the box. "Show progress" is gone in the new view only |
 | 486 | "Export again" is gone, and only "Download last file" is left. | none found in `gradeTransferModel.js` | Recovery |
 | 505 | The lesson title is squeezed into a narrow column, and "Show your work…" wraps beside a  | **Check first:** `assignmentWorksheetPdf.js` (5) |  |
 | 513 | The same row says "Not started · Start assessment practice". | **Check first:** `CCMRHub.jsx` (2) |  |
@@ -267,51 +270,50 @@ Read only. Asked by the lanes lead, 25 December 2026, 23:31 UTC. The page read: 
 | 545 | A red box says "Nothing was saved". Just under it, beside the button, it still says "Rea | **Check first:** `LessonPreflightModal.jsx` (13) |  |
 | 566 | The card says SAME FOR ALL, and "personalized" just below, for the same question. | **Check first:** `AdaptivePreview.jsx` (1) |  |
 | 570 | "Open Work View" lies over the top right corner of the answer box. | **Check first:** `WorkViewShell.css` (4), `EnlargeableFigure.jsx` (2) |  |
-| 571 | "84 dollars" is refused, though "84" and "$84" are right. The explanation itself says "8 | **Check first:** `answerEquivalence.mjs` (6) |  |
-| 572 | Zoom keeps to the middle of the graph and cannot be moved, so a point near the edge cann | **Check first:** `CoordinatePlane.jsx` (1), `InteractiveGraphWorkspace.jsx` (3) |  |
-| 574 | 6x^2+6x-4x+5 is marked right for 6x^2+2x+5. | **Check first:** `simplifiedPolynomialForm.mjs` (2), `answerFormRules.mjs` (1) |  |
+| 571 | "84 dollars" is refused, though "84" and "$84" are right. The explanation itself says "8 | **Check first:** `answerEquivalence.mjs` (6) | Real, by running the marker. Marking code or question content: ask the integrator first |
+| 572 | Zoom keeps to the middle of the graph and cannot be moved, so a point near the edge cann | **Check first:** `CoordinatePlane.jsx` (1), `InteractiveGraphWorkspace.jsx` (3) | Code read only; not settled |
+| 574 | 6x^2+6x-4x+5 is marked right for 6x^2+2x+5. | **Check first:** `simplifiedPolynomialForm.mjs` (2), `answerFormRules.mjs` (1) | Real, by running the marker. Marking code or question content: ask the integrator first |
 | 579 | By reading the code: they still count work that was started and not submitted. TEKS & Ma | file not found; not checked |  |
 | 583 | The two buttons are stacked with a ragged edge. Each row is one long line with three ful | **Check first:** `LateAnswersPanel.jsx` (2) |  |
 | 597 | "…or move this question to Classwork or Practice." No control does that, in the editor,  | **Check first:** `serverMarkedSections.mjs` (2) |  |
 | 598 | The foot says "Ready to create" while the Create button is off. | **Check first:** `LessonPreflightModal.jsx` (13) |  |
 | 599 | One bare word, such as "internal". | **Check first:** `LessonPreflightModal.jsx` (13) |  |
 | 602 | On the podium, "Clever Pa…" and "Play Again" on top of second place. On a phone, names a | **Check first:** `LiveChallengeArenaProjector.jsx` (6) |  |
-| 604 | The graph is named only "Coordinate plane". Nothing says where either curve is. | **Check first:** `TransformationsLab.jsx` (5) |  |
+| 604 | The graph is named only "Coordinate plane". Nothing says where either curve is. | **Check first:** `TransformationsLab.jsx` (5) | Code read only; not settled |
 | 625 | "Unlimited solving time", then "The round ends when time runs out". The student reads "A | none found in `challengeShellModel.js` |  |
 | 627 | It gives three times, but not the student's answer or whether it is right. It says "Ques | **Check first:** `LateAnswersPanel.jsx` (2) |  |
 | 630 | "Intensive support" is always empty, because the number behind it is never worked out. ( | **Check first:** `instructionalGroups.js` (2) |  |
 | 637 | The message pushes "Sign in" and "Reset password" off the bottom of the screen. | **Check first:** `LoginScreen.jsx` (3) |  |
-| 678 | For 2/3 a student types 0.667. It earns the mark only if the student then calls it "extr | none found in `signSolutionMath.mjs`, `signSolutionAnalyzer.mjs`, `signSolutionAnalyzer.mjs` |  |
+| 678 | For 2/3 a student types 0.667. It earns the mark only if the student then calls it "extr | none found in `signSolutionMath.mjs`, `signSolutionAnalyzer.mjs`, `signSolutionAnalyzer.mjs` | Real, by running the marker. Marking code or question content: ask the integrator first |
 | 291 | "4th of 4 this round" with "Overall 5th" beside it. | file not found; not checked |  |
 | 292 | The projector calls it "Second Chance · Final round 1" on one screen and "Second Chance  | **Check first:** `LiveChallengeArenaProjector.jsx` (6) |  |
 | 293 | "No graphs completed this round", then "Overall: tied for 1st · 0 championship points". | **Check first:** `LiveChallengeStudent.jsx` (5) |  |
 | 294 | The pause page says the same thing twice. | **Check first:** `SecureExamContainer.jsx` (6) |  |
 | 296 | The page turns from grey to near-black. | **Check first:** `MyMathPathProductionContainer.jsx` (2) |  |
-| 298 | The keypad slides over the question header. In the dark, the grid is brighter than the s | none found in `StaarShell.jsx` |  |
-| 299 | Close, Save, and Save & Close side by side. | **Check first:** `ScratchpadOverlay.jsx` (1) |  |
+| 298 | The keypad slides over the question header. In the dark, the grid is brighter than the s | none found in `StaarShell.jsx` | Seen in part: the keypad did not cover the header, phone sideways. The dark grid was not seen |
+| 299 | Close, Save, and Save & Close side by side. | **Check first:** `ScratchpadOverlay.jsx` (1) | Seen: mostly gone. Close is apart at the top right |
 | 301 | The steps are clear. One line needs two readings: "If you see the solutions for a closed | none found in `latePassCandidates.js` |  |
 | 304 | Step 1 is only the question's title, "Words to symbols." | none found in `supportCatalog.mjs`, `StudentSupportTools.jsx` |  |
 | 311 | The right option is usually first, though students see it moved. | **Check first:** `PathSimulator.jsx` (8), `SimulatedStudentExperience.jsx` (1) |  |
 | 329 | "…and the weeks you've hit." The tabs and buttons are in the browser's own typeface. | **Check first:** `MyMathPathProgress.jsx` (1) |  |
-| 397 | 5x − 5x stays on the right and cannot be crossed out. Simplify does clear it. | **Check first:** `StepByStepAlgebraCore.jsx` (4) |  |
-| 403 | A gap after the decimal point. The power sits on "20" alone. | none found in `mathSegments.js` |  |
+| 403 | A gap after the decimal point. The power sits on "20" alone. | none found in `mathSegments.js` | Real, by running the code |
 | 422 | A small "R" touches the next column. Its meaning shows only under a mouse. | **Check first:** `gradebookTabView.jsx` (14) |  |
 | 464 | "NOT STARTED" beside "Total 2m 1s". "0 active min of 1 elapsed · 1 answered". | **Check first:** `assignmentProgress.js` (3) |  |
 | 489 | "First time here?", "Reset password", "Log Out", Administration's tabs and the calculato | **Check first:** `LoginScreen.jsx` (3), `CalculatorPanel.jsx` (7) |  |
 | 497 | Of four choices, two have real root signs and two are plain text. The key says "Write th | **Check first:** `assignmentWorksheetParts.js` (1) |  |
 | 503 | The letters are so close that the words seem to run together. | file not found; not checked |  |
-| 528 | After Enter on a question's button, the keyboard is on the page itself and not on the qu | **Check first:** `assignmentWorkspaceView.jsx` (17) |  |
+| 528 | After Enter on a question's button, the keyboard is on the page itself and not on the qu | **Check first:** `assignmentWorkspaceView.jsx` (17) | Seen: real |
 | 530 | In the red box "Cannot be assigned while it is on hold" there is still a tick, "The secu | **Check first:** `TestCycleControls.jsx` (8) |  |
-| 560 | Hover text: "Credit earned from valid algebra steps so far." Since #951 (released 24 Dec | **Check first:** `StepByStepAlgebraCore.jsx` (4) |  |
+| 560 | Hover text: "Credit earned from valid algebra steps so far." Since #951 (released 24 Dec | **Check first:** `StepByStepAlgebraCore.jsx` (4) | Real, by reading the code; not seen |
 | 565 | The page is one pixel wider than the screen, so it can slide sideways. | **Check first:** `CCMRHub.jsx` (2), `MyMathPathApp.jsx` (8) |  |
-| 580 | Once a waiting fix lands, -2^n is marked wrong, as it should be, and the student reads o | **Check first:** `answerEquivalence.mjs` (6) |  |
+| 580 | Once a waiting fix lands, -2^n is marked wrong, as it should be, and the student reads o | **Check first:** `answerEquivalence.mjs` (6) | Real, by running the marker. Marking code or question content: ask the integrator first |
 | 601 | Pale letters on a pale label, hard to read, worst in the dark colours. | none found in `ChallengeShellParts.jsx` |  |
 | 603 | Nothing is spoken until "Time is up!". The clock shows time passed, and its spoken name  | **Check first:** `LiveChallengeStudent.jsx` (5) |  |
 | 605 | The graph gets smaller when the text gets bigger: 413 dots wide becomes 340 on a laptop. | none found in `labPlaneShape.js` |  |
 | 606 | With large text the box scrolls sideways and "Largest x" is cut to "Large". Closing it s | **Check first:** `GraphingCalculatorPanel.jsx` (8) |  |
 | 620 | "Start Challenge" stays grey until a student joins. The screen does not say where to fin | **Check first:** `LiveChallengeTeacher.jsx` (2) |  |
 | 624 | The request it writes for the AI does not say that some questions will be refused there. | none found in `assignmentCreatorPlan.js` |  |
-| 626 | 2x² − 8x + 12 gets "0% credit". The solution ends "y equals 2x squared minus 8x plus 12" | **Check first:** `answerEquivalence.mjs` (6), `answerFormRules.mjs` (1) |  |
+| 626 | 2x² − 8x + 12 gets "0% credit". The solution ends "y equals 2x squared minus 8x plus 12" | **Check first:** `answerEquivalence.mjs` (6), `answerFormRules.mjs` (1) | Real, by running the marker. Marking code or question content: ask the integrator first |
 | 631 | Alerts for a student below level, or with gaps from earlier grades, can never appear the | none found in `useTeacherAnalytics.js` |  |
 | 632 | The count of late answers "not counted" can stop short, and no screen says so. (Read in  | **Check first:** `gradingFunctions.js` (5) |  |
 | 636 | The password box has no "Show". The student's PIN box beside it has one. | **Check first:** `LoginScreen.jsx` (3) |  |
