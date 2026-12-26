@@ -6,7 +6,7 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 Base: the fourth set's end tree `a03ea60b50c3`. Folder `slice-patches/polish-top-twenty/on-fourth-set/`; the table there has every hash, tree, yes and verdict.
 
-CI's jobs are running once on the end tree of patches 1 and 2, `7d911fa4c3a9`; patch 1 has since changed in words only. Until they are in, neither is READY. Patch 3 (row 330) is OWNER-GATED.
+**READY: patch 1 (`b4cd2cf86389`) and patch 2 (`c384ed976a26`), in that order.** Both are audited on this cut. CI's jobs that open their screens, 16:01 UTC: 7 asked, 7 ran, 7 passed, on tree `7d911fa4c3a9`. That tree differs from today's end tree `d4d6e19bb5ba` in patch 1's words, and in one line the fourth set changed in a browser check that none of the seven runs. The full suite has not run on the fourth set with these. Merging needs the owner's own yes. Patch 3 (row 330) is OWNER-GATED; its CI jobs are not run.
 
 ## 2026-12-26, 14:17 UTC: on the fourth set
 
