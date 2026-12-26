@@ -101,6 +101,9 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-26 16:32 UTC. Audit two CONFIRMED both new cuts on `a03ea60b50c3`, same trees, ledger 0.**
+  - `BLANK-SUBMIT-INEQUALITY-REWRITE.after-fourth-set` `eadf7b724f84`: **TAKE**; `blankSubmit.mjs` passes on the audit's run. The merge is the owner's yes.
+  - `NUMBER-BOX-KEEPS-TYPED-WORDS-CI.after-fourth-set` `97b8fb2d3812`: **TAKE, with the integrator's word**; `numberBoxWords.mjs` passes on the audit's run.
 - **2026-12-26 16:21 UTC. The walk-rows table corrected from the solver lane's look at `a03ea60b50c3`.** Row 397 is gone; 159 rows stay free. Row 75, which that lane called gone, is not: `QuestionEngine.jsx`, line 3905, shows the card after a last miss too. 28 free rows now say what that lane saw, ran or read. Row 286 is real there too, and already has a patch (`23-ROW-286-NO-GRAPH-PRAISED`). Nothing built.
 - **2026-12-26 15:26 UTC. The runs on the new base are done, each once, all green. The fourth set's end tree is `a03ea60b50c3` now, so the trees after it are given again.**
   - Tests, inequality and regression patches together on main `f92c3c2183ee` (tree `942b0a7d2f40`): 6,932 tests in 586 files, 0 fail, 0 skipped.
