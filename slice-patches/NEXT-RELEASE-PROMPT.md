@@ -1,27 +1,27 @@
 # The next release, and the labels right after it: the prompt for the owner's terminal
 
-**This page is not a yes.** Part one releases everything on `main` since the live build, with district R1. Part two copies the settings and labels the old records. Each asks for its own typed yes. Not run by anybody yet.
+**This page is not a yes, and it is not finished:** the commit and tree are still blank. Part one releases everything on `main` since the live build, with district R1. Part two copies the settings and labels the old records. Each asks for its own typed yes. Not run by anybody yet.
 
-**For the integrator, before it is pasted:** fill `<RELEASE_COMMIT>` (two places), the full 40-character merge of pull request 869. **Nothing may be merged to `main` from the paste until part one is done:** each of its three stages checks again that the checkout holds all of `main`, and a merge in between stops the release halfway. I suggest pasting it after the 27 December check, so that a difference found there has one possible cause.
+**For the integrator, before it is pasted:** replace `<RELEASE_COMMIT>` **everywhere** with the full 40-character merge of pull request 869, and `<TREE>` with the first 12 characters of its tree (it changes with the last test repairs in 869). **Nothing may be merged to `main` from the paste until part one is done:** each of its three stages checks again that the checkout holds all of `main`, and a merge in between stops the release halfway. It is pasted **after the 27 December check**, so that a difference found there has one possible cause.
 
 ## For the owner: what people will notice
 
 1. Home opens sooner: about 41 KB less to load for a student, 38 KB less for a teacher (about 6% and 5%).
 2. Pressing Submit with nothing entered no longer costs a student a try.
-3. Work is kept: a typed My Math Path answer through a refresh, and a saved scratchpad drawing when the question is opened again.
-4. When a Section Recovery's time ends, the answers saved by then are turned in. No score can go down.
-5. Secure Tests: one slip is one warning, times are announced, and an answer that did not save can be sent again.
+3. Work is kept: a typed My Math Path answer through a refresh, and a scratchpad drawing in My Math Path, Corrections and Recovery when the scratchpad is opened again (a refresh still clears the drawing).
+4. When a Section Recovery's time ends, the answers saved by then are turned in. No score can go down. If a teacher moves the date later afterwards, a Recovery already turned in does not open again.
+5. Secure Tests: one slip is one warning, times are announced, and an answer that did not save is tried again by itself.
 6. Typed answers are read better, small decimals are judged fairly in more tools, and an equation is solved only when the letter stands alone.
 7. Live Challenge: every winner's name shows, time never breaks a tie in the Rush games and Graph the Line, and rounds vary in level.
 8. Printed worksheets and answer keys are redone: room to work, all parts and choices, fewer pages.
-9. Teachers see late answers on Home and in the lists, and get clearer page names and buttons in the new teacher view.
+9. Students see on Home and in their lists that a late answer is waiting for the teacher. Teachers who have turned on the new teacher view get clearer page names and buttons there. It stays off unless a teacher chose it.
 10. A new lesson's Warm-Up opens 7 minutes before class if the box is left empty, and assigning a lesson needs a class.
 
 Not visible: the new student view, Plane Space, the teacher settings and the other new switches stay **off**. New My Math Path questions reach students only after your separate Path publish.
 
 ## What was measured, and what was not
 
-Measured on tree `aaff82028b58` against the live build `2bd2bc82a449`, with the release tool's own sorting code. Nothing was run against the live project.
+Measured on tree `aaff82028b58` (the release adds only repairs to two tests to it) against the live build `2bd2bc82a449`, with the release tool's own sorting code. Nothing was run against the live project.
 
 | | |
 |---|---|
@@ -48,7 +48,7 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 
 - One step at a time. If anything is not as written here, STOP: run nothing more, show me what it said word for word, and wait. Do not repair, retry or work around it.
 - Until I type the yes a step names, run only the steps before it. A yes covers that one thing, once.
-- Release only through `scripts/release-firebase.mjs`, with exactly the flags written here. Never a raw `firebase deploy`. The one exception is a command the tool itself prints under `Finish with:`.
+- Release only through `scripts/release-firebase.mjs`, with exactly the flags written here. Never a raw `firebase deploy`. The only exceptions are the finishing commands of part one, step 4.
 - **Never set any `MATHMASTER_DEPLOY_ALLOW_…` variable**, not even when the tool or its report prints a command with one. Never set an emulator variable.
 - No commit, no push, no edit of a tracked file, no force. No rollback without a new yes from me.
 - **Never touch `~/mathmaster-purge-2` or `~/mathmaster-live-purge-20261226`**: no command in them, nothing moved, nothing read. They wait for the 27 December check.
@@ -97,7 +97,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-next-release/names.sh && git log --first-parent --reverse --format='%h %s' "$OLD..HEAD"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `<RELEASE_COMMIT>` are the same, and the tree starts `aaff82028b58`. The log has 20 lines, these pull requests in this order: 960, 962, 996, 995, 997, 1000, 998, 1001, 999, 1002, 1004, 961, 1006, 1007, 1013, 1014, 1015, 1016, 1017, and **869**. STOP on another tree or another pull request.
+Expect: nothing from `status`. HEAD, origin/main and `<RELEASE_COMMIT>` are the same, and the tree starts `<TREE>`. The log has 20 lines, these pull requests in this order: 960, 962, 996, 995, 997, 1000, 998, 1001, 999, 1002, 1004, 961, 1006, 1007, 1013, 1014, 1015, 1016, 1017, and **869**. STOP on another tree or another pull request.
 
 **b. The switches.**
 
@@ -128,12 +128,27 @@ Expect: Hosting and Functions both `2bd2bc82a449`; Labels 286 functions (282 def
 
 | Line | Must read |
 |---|---|
-| 1, 2, 8, 9, 11, 12, and both `5. switch …` | READY. Line 1 may add a note about features not stored: fine |
+| 1, 2, 8, 9, and both `5. switch …` | READY. Line 1 may add a note about features not stored: fine |
+| 11, 12, 14 | READY or NOTED |
 | 3 | NOT READY for each collection with old records: **expected**, part two labels them |
 | **4 settings copy** | **NOT READY, "not copied: …": expected**, part two copies them |
-| 5 (the list), 6, 7, 10, 13, 14, 15 | NOTED. Line 7: `platformFlags/districtTenancy does not exist`, or not enforced |
+| 5 (the list), 6, 7, 10, 13 | NOTED. Line 7: `platformFlags/districtTenancy does not exist`, or not enforced |
+| 15 | NOTED, "student goals are off for this district". **STOP on anything else** |
 
 Exit 1 is expected. Any other NOT READY: STOP.
+
+**e. Is the answer history off?** Until now it was off because labelling was off. From this release it keeps every answer a student tries as soon as one field of this document is `true`. This prints only the names of fields that are true:
+
+```
+. ~/mathmaster-next-release/names.sh && node --input-type=module -e "
+import {createRequire} from 'node:module';const r=createRequire(process.cwd()+'/functions/index.js');
+const {initializeApp}=r('firebase-admin/app'),{getFirestore}=r('firebase-admin/firestore');
+initializeApp({projectId:process.env.LIVE});const s=await getFirestore().doc('platformFlags/studentDataCapture').get();
+const on=Object.entries(s.data()??{}).filter(([,v])=>v===true).map(([k])=>k);
+console.log(on.length?'STOP: ON: '+on.join(', '):s.exists?'OK: the document is there and nothing in it is true':'OK: no such document');"
+```
+
+Expect `OK: no such document`, or `OK: the document is there and nothing in it is true`. Anything else: STOP.
 
 ## 2. The plan (reads only)
 
@@ -150,7 +165,7 @@ Two old, untracked files make the compare print every function as changed. Move 
 Expect:
 
 - Functions: 282 and 286, the four `added` names of the table at the top, nothing removed or changed.
-- Rules: only `+` lines, 30 of them. Seven hold the word `allow`: six end `if false;`, and one is `allow read: if adminOfParent(…) || teachesPresenceStudent(studentId) || authorizedTeacher();` under `heldEvidenceEvents`. STOP if any other line allows something, or any rule line is removed. Read me that one line in plain words.
+- Rules: only `+` lines, 30 of them. Seven hold the word `allow`: six say `if false;`, and one is `allow read: if adminOfParent(…) || teachesPresenceStudent(studentId) || authorizedTeacher();` under `heldEvidenceEvents`. STOP if any other line allows something, or any rule line is removed. Read me that one line in plain words.
 - Index: one new entry, `heldEvidenceEvents`.
 - `Contains main: yes`, `CI gate: passed`, `Provenance OK`, exit 0. If GitHub answers 401, run `export GH_TOKEN="$(gh auth token)"` and try again in the same shell. If the checks are still running, wait and tell me.
 
@@ -176,7 +191,7 @@ STOP here. Tell me: the commit; the 20 pull requests; the three stages; 286 func
 
 `yes, release <first 12 characters of the commit>: rules and index, functions, website`
 
-That yes covers the three stages below, and one `Finish with:` command if one is cut off.
+That yes covers the three stages below, and one finishing command if a stage is cut off or a step fails, as step 4 says.
 
 ## 4. The release (this changes the live site)
 
@@ -204,7 +219,7 @@ Go on only when every `state` in both says READY. Ask again every few minutes. N
 tmux send-keys -t release '. ~/mathmaster-next-release/names.sh && node scripts/release-firebase.mjs --execute --functions finalizeStudentResponseCheckpoints' Enter
 ```
 
-Expect `Release complete: functions.` and `Functions verified: platformBuildInfo serves` the new commit. Do not stop for long here: go straight on.
+Expect `Release complete: functions.` and `Functions verified: platformBuildInfo serves` the new commit. It may also print `not in this release, still unreachable:` with `countReleasedResults`, `removeTestQuestionsFromPathBank`, `repairCollapsedQuestions` or `teachingSettings`: right, they come in stage 3. STOP on any other name there. Otherwise go straight on.
 
 **Stage 3, all functions, then the website.** About an hour and a half.
 
@@ -212,12 +227,13 @@ Expect `Release complete: functions.` and `Functions verified: platformBuildInfo
 tmux send-keys -t release '. ~/mathmaster-next-release/names.sh && node scripts/release-firebase.mjs --execute --only functions,hosting' Enter
 ```
 
-Expect `Release complete: functions, hosting.`, `Functions verified`, `Browser access verified`, and `Live site started cleanly.`
+Expect `Release complete: functions, hosting.`, `Functions verified`, `Browser access verified`, and one of these two: `Live site started cleanly.`, or `Live-site check skipped: … Playwright is not installed here.` (then the private window in step 5 is that check). **STOP on `Live site did NOT start cleanly`.**
 
 **If a stage stops part-way.** The website goes last, so people still have the old site, which works with the new functions and rules.
 
 - It printed `Finish with:` → run that command exactly, once, in the same session.
-- The terminal was cut off → make sure with `tmux ls` and `ps` that no release still runs. Then run the `resumeCommand` in the newest file of `release-reports/`, once.
+- It printed `Release INCOMPLETE.` and `Failed step:` with the website, the rules or the index, and **no** `Finish with:` → STOP and show me. After my word, once, in the same session: `node scripts/release-firebase.mjs --execute --only hosting` for the website, or `node scripts/release-firebase.mjs --execute --only indexes,rules` for the rules or the index.
+- The terminal was cut off → make sure with `tmux ls` and `ps` that no release still runs. Open the newest file in `release-reports/`: it may be an older stage's. Run its `resumeCommand` only if `inProgress` is `true`, `headSha` is `<RELEASE_COMMIT>`, and `resumeCommand` is not empty: once, in tmux, after `names.sh`. Otherwise STOP.
 - It stops a second time, or a printed command holds `MATHMASTER_DEPLOY_ALLOW_` or `path-admin` → STOP. Show me the last 40 lines and the report's name.
 - `Provenance` refused because `main` moved → STOP. Nobody deploys around it: the integrator decides.
 
@@ -236,7 +252,7 @@ Then ask me to do these, and write down what I see:
 
 1. A private window: the sign-in screen appears. I sign in as the administrator, and one teacher signs in with Google.
 2. Home, one class and one lesson open. The lesson has its questions.
-3. I make a class called `Release check`. In the Firebase console, `classes`, that class carries `district` = `tx-desoto`. **STOP if it does not:** new records are not being labelled, and part two must not run.
+3. I make a class called `Release check`. In the Firebase console, `classes`, that class carries `district` = `tx-desoto`. **STOP if it does not:** new records are not being labelled, and part two must not run. Afterwards I delete the class in the app.
 
 **No student signs in, and no class code is given out, before the release after this one (R2).**
 
@@ -245,7 +261,7 @@ Then ask me to do these, and write down what I see:
 - **The website is broken for people:** I open Firebase console, Hosting, Release history, and roll back to the release before. It takes a minute. The old site ran with the new functions and rules during stage 3, so nothing else must go back with it. (Before the Path publish. After it, ask the integrator first.)
 - **A function is broken:** STOP. The integrator prepares a repair, or a release with the two switches off, through `main` and its checks. The tool's report prints rollback commands with `MATHMASTER_DEPLOY_ALLOW_…`: do not run them.
 - **Rules and index stay.** They add one read for teachers and take nothing away.
-- **Records already labelled stay labelled.** The old code ignores the label. If the switches are ever turned back and a record is made meanwhile, part two runs again before R2.
+- **Records already labelled stay labelled.** The old code ignores the label. A record made while the switches are turned back has no label: the count just before R2 finds it.
 
 Report part one, then STOP:
 
@@ -316,14 +332,15 @@ Write `labels.sh` in the notes folder. For each collection it counts, labels, co
 
 ```
 # bash labels.sh PROJECT "FULL NAME"   : one collection after another, from labels.txt. Stops at the first surprise.
-P="$1"; WHO="$2"; HERE="$PWD"; TOOL="${CHECKOUT:?}/scripts/backfill-district.mjs"
+P="$1"; WHO="$2"; HERE="$PWD"; cd "${CHECKOUT:?}" && cd "$HERE" || exit 1
 [ -n "$P" ] && [ -n "$WHO" ] && [ -s labels.txt ] || { echo "STOP: project, name or labels.txt is missing"; exit 1; }
 [ ! -e labels.log ] || { echo "STOP: labels.log is there already"; exit 1; }
+tool() { ( cd "$CHECKOUT" && node scripts/backfill-district.mjs "$@" ) ; }
 while read -r N; do
   echo "== $N"; date -u
-  node "$TOOL" --count --project "$P" --collection "$N" --district tx-desoto < /dev/null || { echo "STOP at $N: the count before"; exit 1; }
-  node "$TOOL" --execute --project "$P" --confirm-project "$P" --district tx-desoto --collection "$N" --operator "$WHO" --out "$HERE/label-$N" --i-understand-this-writes < /dev/null || { echo "STOP at $N: not COMPLETE"; exit 1; }
-  node "$TOOL" --count --project "$P" --collection "$N" --district tx-desoto < /dev/null | tee last-count.txt
+  tool --count --project "$P" --collection "$N" --district tx-desoto < /dev/null || { echo "STOP at $N: the count before"; exit 1; }
+  tool --execute --project "$P" --confirm-project "$P" --district tx-desoto --collection "$N" --operator "$WHO" --out "$HERE/label-$N" --i-understand-this-writes < /dev/null || { echo "STOP at $N: not COMPLETE"; exit 1; }
+  tool --count --project "$P" --collection "$N" --district tx-desoto < /dev/null | tee last-count.txt
   grep -q ' already carry the district, 0 carry none, 0 carry another district' last-count.txt || { echo "STOP at $N: some are left"; exit 1; }
 done < labels.txt > labels.log 2>&1
 echo "ALL LABELLED: $(wc -l < labels.txt) collections" >> labels.log
@@ -336,7 +353,7 @@ tmux send-keys -t labels '. ~/mathmaster-next-release/names.sh && cd "$NOTES" &&
 
 It is finished when `labels.log` ends `ALL LABELLED: … collections`, the number of my yes. `stamped` may be a little under the first count if somebody saved a record meanwhile.
 
-**If it says `STOP at …`, or was cut off:** STOP and show me the last 20 lines. Collections before that one are finished and stay as they are. If writing was cut off, the same collection's `--execute` command goes once more, by itself, with `--resume` and the same `--out`. Then ask me before the rest: `labels.txt` must hold only the collections still to do, and `labels.log` gets another name.
+**If it says `STOP at …`, or was cut off:** STOP and show me the last 20 lines. Collections before that one are finished and stay as they are. If writing was cut off, the same collection's `--execute` command goes once more, by itself, with `--resume` and the same `--out`, started in the checkout. Then its `--count`: `0 carry none`, or STOP. Then ask me before the rest: `labels.txt` must hold only the collections still to do, and `labels.log` gets another name.
 
 ## 6. Is it right? (reads only)
 
@@ -345,9 +362,11 @@ It is finished when `labels.log` ends `ALL LABELLED: … collections`, the numbe
 . ~/mathmaster-next-release/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true > "$NOTES/ready-after.txt" ; grep -vE '^READY +3\.' "$NOTES/ready-after.txt"
 ```
 
-- Still without a district: at most the nine, and perhaps a few in `authThrottle` (sign-in attempts). STOP on any other.
-- Readiness: 1, 2, **4**, 8, 9, 11, 12, **13** and both `5. switch …` read READY. Line 3 is NOT READY only for those same collections. The rest are NOTED. Exit 1 while one of the nine holds a record: expected.
+- Still without a district: at most the nine, and perhaps a few in `authThrottle` (sign-in attempts). STOP on any other. (If somebody made a lesson since step 5, `assignments` shows it: tell me, and go on.)
+- Readiness: 1, 2, **4**, 8, 9, **13** and both `5. switch …` read READY. 11 and 12 read READY or NOTED: four of the nine hold old records. Line 3 is NOT READY only for those same collections. 15 is as before the release. The rest are NOTED. Exit 1 while one of the nine holds a record: expected.
 - Ask me to open one class, one lesson and the bell schedule: they look as before.
+
+**Lessons made after this have no label yet.** A teacher's browser writes a new lesson without a district until later releases. So the count runs again just before R2, and what appeared is labelled then.
 
 **The way back**, only on a new yes. The copies: I delete them in the console under `districts/tx-desoto`, never `settings/policy`. Nothing reads them yet. The labels: leave them. They harm nothing, and the undo tool refuses while labelling of new records is on.
 
