@@ -21,4 +21,10 @@ On the settings guard and this lane's four other patches: `460e8e5466ad9333aa895
 
 `gradeRows`, new, in `newTeacherViewParityJourneys.mjs` (CI job `teacher-new-view`): passes; red with the set's stylesheet, without the name's own line, without the nearer columns, and without the rule about room. Eight widths by five text sizes were measured on the set and on the patch.
 
-The first cut: 10 of 10 browser jobs, near tests 2,783 of 2,783. For this cut the near tests, first load and the five jobs that text size can touch are running; they come here.
+| What | Result, on `ec47d62e4795` |
+| --- | --- |
+| Near platform tests | 2,783 of 2,783 in 276 files; theme colours audit passed |
+| First load | +0, +0, +0 bytes |
+| Browser jobs, rig `308fa23a5`, base the fourth set | 5 asked, 5 ran, 5 passed: `teacher-new-view`, the teacher's larger-text jobs 1 to 3, `browser-accessibility-new-teacher-view` |
+| On the first cut only (`70cf3c5e87aa`) | `polish-screens`, `polish-screens-2` and the teacher accessibility sweep 1 to 3, all passed; not run again |
+| Not run | CI's other jobs; emulator suites; Safari and Firefox, a real iPad |

@@ -10,6 +10,8 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 The page is corrected.
 
+**26 December. Row N22 is built, OWNER-GATED, with audit one:** `slice-patches/new-teacher-view/GRADEBOOK-ROWS.md`, second cut, sha256 `60bebfa67a39`.
+
 **CLAIM, polish row N22** (the lanes lead's yes to one more row, 26 December, 16:00 UTC), built and in its checks: `slice-patches/new-teacher-view/GRADEBOOK-ROWS.md`. Row N7 was looked at first and is gone on the fourth set's tree: with the computer slowed six times, Home goes from "Loading your MathMaster workspace…" to a whole page.
 
 **26 December. Row N73 is built, OWNER-GATED, with audit one:** `slice-patches/new-teacher-view/TOP-BAR.md`, sha256 `dc93437f9f2e`. 8 of 8 browser jobs, 2,783 of 2,783 near tests, first load +0. The fault is not only beside the help panel: a teacher with text a quarter larger meets it today.
