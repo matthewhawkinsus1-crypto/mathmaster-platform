@@ -90,6 +90,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Its emulator suites are clean too: **final**. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
+| District R1 joined to main `f92c3c2183ee`: commit `781c75a3a977`, tree `4c52f8abe9f7` | **TAKE WITH CHANGES**. One line refuses a question repair between an older and a newer lesson; one test fails |
 | #1016, the joining only, head `331d9694e526`, tree `2a67e105fa8f`, on main `2b184350aae7` | **TAKE**. Each part is the audited change and nothing more |
 | TESTS-REACH-OUT `6cfef640d6f7…` (student view frame lane), tests only, on main `e079f93ece87` | **TAKE**. Two test files no longer ask the live project, and prove as much as before |
 | EXACT-ENDS `9f9ef8081877…` (built-in AI lane), on #1013 `6a770f227557` | **TAKE**. Inside #1013 nothing is owed; as its own pull request after #1013, its ledger records are written again |
@@ -172,6 +173,7 @@ Done for every patch I hold: ten changed files, all read, no job lost. The same 
 
 ## Polish notes
 
+- **`functions-path-admin/lib/releaseService.js:48`** adds to `adminAuditLog` with no district label. Older than `d9b7ad8b57e4`; the stamping test does not read that folder.
 - **`scripts/lib/ciAreas.mjs` after #1016:** `newStudentViewHarness.mjs` is listed twice in one area (lines 317 and 329). Harmless.
 - **`blankSubmitSpendsNoTry.test.mjs`:** it asks that each tool has a closed Submit on some screen, not on every mode's screen. A mode whose button has plain words (I tried `Check` on Place a Point) stays green. Nothing in the series does this today.
 - **On main:** six tools use up a try when one box is empty and the rest are filled: composition, inverse, function investigation, transformations, own point in inequalities, function builder. The page tells the relationship model and the graphed system apart already. No lane has it.
@@ -1313,6 +1315,34 @@ It mends the fault it is for: `-f(x)` is wrong for `f(-x)`, and `4f(x)` for `f(4
 - **4** is a new file. Apart from one ledger record, every line is the third cut's. Ledger 0 from main, lint 0, 1,201 of 1,201 grading tests pass.
 - **4 and 5 on one key:** 25,000 random keys with fractions, each letter in either case, seven answers each, checked by putting in numbers. No unequal answer became right. For `A/a+1`, `a/A+1` is wrong and `1+\frac{A}{a}` right, in lessons and in My Math Path. The few equal answers lost (229 of about 90,000) swap the case inside a fraction that cancels to 1. Not owed.
 - **Not run by me:** the full suite on either, the build, the emulator. My clean full run on 4 was on its third cut, without 5.
+
+## District R1 on main `f92c3c2183ee` (26 December): TAKE WITH CHANGES
+
+The question: does anything that came onto main since `d9b7ad8b57e4` go wrong once `stampNewWrites` and `dualWriteDistrictSettings` are on?
+
+**The join is right.** Merging the two parents again gives tree `4c52f8abe9f7` in every file but the one ledger record that conflicted.
+
+**Owed, 1: `functions/authoringFunctions.js:1944`** (`repairCollapsedQuestions`). It refuses a repair unless the lesson and its source carry the same district label, and reads "no label" as a district of its own. With stamping on, lessons the server creates (`createAssignmentContentVersion`, line 1717) have the label. Older ones, and those the browser creates, have none. Through the real callable on the emulator:
+
+| Lesson | Source | Answer |
+|---|---|---|
+| no label | no label | repaired |
+| label | label | repaired |
+| label | no label | refused, "not one of this assignment's district" |
+| no label | label | refused, the same |
+
+Nothing is written when it refuses. Reading a missing label as the current district (`resolveDistrictProfile().id`) repairs all four, and a source labelled with another district is still refused, whether the lesson has a label or not. I tried that and put the file back. The backfill alone does not cure it while the browser creates lessons with no label. A test with one side labelled is owed too.
+
+**Owed, 2: `tests/integration/repairCollapsedQuestions.test.mjs:180`.** It lists the repair's audit record field by field, and the record now has its label. On main 17 of 17 pass; on the joined tree 16 pass and 1 fails. The expectation should gain the label; the code is right.
+
+**Read and right:**
+
+- **New server writes:** all go through the stamp but one, the split parts of a merge record (`functions/lib/studentKeptRecords.js`). That is a document under a merge record, which is never stamped, and it copies what the first part says.
+- **Shared settings:** no new server write to them skips the second copy. Deleting a student cleans both copies of the status lists.
+- **Student goals:** need a label on the sign-in as well, which R1 does not give, so they stay refused.
+- **Tests:** no test file that names either switch off is new since `d9b7ad8b57e4`.
+
+**Ran:** the four stamping, trigger and settings test files, 38 of 38; the repair suite on both trees. **Not run:** the full suites and the other emulator groups, which the integrator is running.
 
 ## #1016, the joining only (26 December): TAKE
 
