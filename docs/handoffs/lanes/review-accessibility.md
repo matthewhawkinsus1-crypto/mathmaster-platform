@@ -2312,9 +2312,9 @@ Each patch of the seven has ledger 0 in turn. Their own tests with the ledger's 
 
 # Part 45: High contrast on My Math Path's own pages, row 308 (26 December, 14:22 UTC). OWNER-GATED (N62)
 
-`slice-patches/on-main-f92c3c21/PATH-PAGES-HIGH-CONTRAST.patch`, sha256 `2d057cb9e6d84ffcdd5387441434237988d39ed68ac42c9cc098113e8150d8ec`, on main `f92c3c2183ee`, tree `12fb3420822b`; the same file on the fourth set, tree `676f9846f105`. Ledger 0. Not audited yet.
+`slice-patches/on-main-f92c3c21/PATH-PAGES-HIGH-CONTRAST.patch`, sha256 `2d057cb9e6d84ffcdd5387441434237988d39ed68ac42c9cc098113e8150d8ec`, on main `f92c3c2183ee`, tree `12fb3420822b`; the same file on the fourth set, tree `676f9846f105`. Ledger 0. **Audit three: TAKE once the owner says yes** (26 December; driven in both student views and in the teacher's view of a student).
 
-A student whose plan has High contrast saw no change on Path, Mastery Overview, My Progress, CCMR and Practice History: `MyMathPathApp.jsx` never read the support. It now sets the colours a practice question already sets for it. In both student views, as the lead ruled: a plan support that was not given. Not in a session (the server says which supports apply there), not on a teacher's view of a student, nothing for any other student.
+A student whose plan has High contrast saw no change on Path, Mastery Overview, My Progress, CCMR and Practice History: `MyMathPathApp.jsx` never read the support. It now sets the colours a practice question already sets for it. In both student views, as the lead ruled: a plan support that was not given. Not in a session (the server says which supports apply there), not on a teacher's view of a student. **Corrected after the audit:** a student marked for inclusion gets it too, without High contrast in the plan, as on Home and Assignments; nobody else sees a change. The patch's own note still says only "High contrast": its words are put right at the next cut.
 
 | With the support, all five pages | Before | After |
 |---|---|---|
