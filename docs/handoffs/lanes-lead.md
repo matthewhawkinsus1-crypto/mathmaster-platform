@@ -96,6 +96,24 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 16:01 UTC, 26 December: sweep
+
+Main is still `f92c3c2183ee`; the integrator's pages have not moved since `564acc2db`. No lane is stopped on a question or a permission prompt.
+
+**READY rows as they stand now (each says so in its first words):** on main: 31, 32, 33, 36, 38, 46, 47, 49, 51, 52, 54. To land after the fourth set: 34, 37, 42 and 43, 53. Waiting only for the owner: 22 (E4), 50 (N54). Row 48: audit in, browser jobs still running. Not yet stated for main by their lanes: 30, 35, 39. **None of these merges is asked: integrator, please put them to the owner by number.**
+
+**The fourth set** (`a03ea60b50c3`): audit one's TAKE on the whole, the unit suite, 43 of 43 emulator suites and the first half of pass3-student-journeys are in (15:09 entry). Owed: that job's second half and both halves of polish-screens; the finisher is running them. It becomes row 55 when they end.
+
+Since the 15:33 entry:
+
+- **Correction to 15:33:** "sign-in asks first" `374fd5320529` does have an audit's word: the worksheet audit, TAKE on the owner's yes (25 Dec), and it stands on main (`2401754a133c`) and after the set (`1fe91452ebdd`).
+- Worksheet lane's new student view four, student polish audit: the grade card says it once `5dbf8648affb` (after the set `c88e6fcc0a6b`) TAKE; the heading's ring `372e0a1ec17b` TAKE; "can reopen" `582bdfe7555c` TAKE on the owner's yes. The page opens at its top is at its third cut, `6c803a93f735b50e55b11ab3a34512265ad7091738fabc9befa3bbee3368d9af` (main `2a9a52325e65`, after the set `a40d59ce3780`): Back from My Path and from Tests returns to the place too; the audit gave the second cut TAKE and has the third; its job is running. Listed when that is in.
+- Heights lane: audit two found a fault in the heights patch (larger text, the calculator's bottom row); mended, `6793c52d6efd230bb502c56c90f3b508b3d780e43f595a1beaab24c777fd15f6`, tree `027834aa0b31` on the set; every older heights hash is dead. Its Live Challenge lock `e8613c59bdd2…`: audit two CONFIRMED; no cut before it is to land (red on CI). Three of its earlier patches are withdrawn: main's new frame cured them.
+- Safari lane, student polish audit: the no-countdown patch's cut `bbc020ed2e0a` is void on main (its own test is red there); the new cut is being made once more so that it adds nothing to a first load.
+- Built since the restart, each waiting for the owner, audits in or asked: the Readiness group that is never worked out `0872affcc054` (audit one TAKE on the yes; 4 of 4 jobs); the new teacher view's top bar follows its own width `dc93437f9f2e7231514a625cf1af8627f3eacdb522b8a513d9cd11d50d0bb94c` (8 of 8 jobs; audit one has it); Submit puts the keypad away on a phone `60a43348fc3f…` (audit two has it); the goal lane's row 26 cut again `d64762d85f8c…` with nothing added to a first load (audit two has it).
+- Claims given since the restart, one row each: Gate Rider (one more in the new teacher view), heights (355, then 245), solver (397), teacher data (545 and 598, one line of one screen), secure Test squeeze (257), worksheet (done: Back from My Path). The empty-states lane is cutting its (3) to (6) again for after the set.
+- **Polish walk page:** row 278 can be closed (cured on main, 22 Dec); row 631 is answered on Home already (it says what it does not check); row 103 was not found by the solver lane at any width it tried: close or say where. Row 579 is kept for the coordinator reports lane: it rests on a patch that waits for the owner.
+
 ## 15:33 UTC, 26 December: audit one's queue is read; rows 33 and 51
 
 - **Row 33 (Recovery, O80) is ready on main:** audit one's TAKE stands on this cut. **Row 51 is new:** the goal lane's 437, 417 and the O44 follow-up, on main, audits in, six browser jobs passed. Neither merge is asked.
