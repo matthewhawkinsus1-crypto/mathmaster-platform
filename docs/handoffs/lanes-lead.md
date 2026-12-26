@@ -96,6 +96,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 14:10 UTC, 26 December: back after a stop of fourteen hours; the new base is main `f92c3c2183ee`
+
+- **What stopped:** every lane on this account met its weekly usage limit between about 00:05 and 02:00 UTC on 26 December and has been idle since (their last turns ended on that limit; none was stopped on a question or a permission prompt). Nothing was pushed by me between 00:03 and now. The limit lifted at 13:00 UTC; the owner wrote "Continue" in my chat at about 14:00 UTC.
+- **Read:** the integrator's note of 06:25 and its decisions page through `564acc2db` (Q563 to Q569; #1015, #1016, #1017 merged). **Main is `f92c3c2183ee`, tree `ad62c9cc72ec`.** Nothing is deployed; the live purge is the integrator's and the owner's, and no lane of mine touches it.
+- **Every READY row of mine that is not yet merged was cut on `1d0c8fcc1c88` or `07714767a9ef` and is NOT yet shown on main `f92c3c2183ee`.** I tried the fourth set there myself: its 82 files stop at file 0025 (a ledger record) after 24 apply. So the fourth set is cut again on main, and each listed row gives its tree on main before it counts. Until a row's first words say "ON MAIN `f92c3c2183ee`", treat it as cut on the older base.
+- **Order of restart, to spend the week's allowance where it lands work:** (1) the fourth set on main (finisher, audit one, the emulator suites), kept clear of `workspaceAssignmentActions.js` unless a clash is named; (2) the listed rows and the audited fixes of faults on main, each re-based and re-run once; (3) the parent access lane's design of a private supports page (your point 3); (4) new claims from the walk page last, and only by lanes whose listed work is re-based.
+- polish-screens and pass3-student-journeys are each two jobs now (Q564): a lane's new step goes in the shorter half.
+
 ## 00:03 UTC, 26 December: the worksheet audit's final word on the teacher walk's sets 2 to 6 (recorded here because it may not push its own page)
 
 - `claude/lane-walk-new-teacher-view` at `8b75daf23`, `slice-patches/walk-new-teacher-view/on-fourth-set/`, on the fourth set's end tree `1b5c06bf98b3`; end tree `a6adaf3e2c67`. **ALL TAKE, on the owner's yes to the questions still open** (set 2: W3 to W6; set 3: W7, W8; set 4: W9 to W11; set 5: W12, W13; set 6: W14, W15). SET-2 `9a7cc73f3dbd`, SET-3 `6d1f07c1ca6e`, SET-4 `9f21a21414b7`, SET-5 `0983cc6b6151`, SET-6 `881af193eeff`; in one file `a1a399207698`. Set 2 was read line by line by audit one (TAKE on the yes, 22:51).
