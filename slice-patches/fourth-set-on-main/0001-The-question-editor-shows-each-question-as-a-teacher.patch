@@ -1,0 +1,297 @@
+From 600e90c542a99096dbc9cef7274f3470732825a8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 19:01:39 +0000
+Subject: [PATCH 01/82] The question editor shows each question as a teacher
+ can read it
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/editor-shows-the-question.md        | 13 +++
+ src/AssignmentQuestionEditorBase.jsx          | 17 +++-
+ .../teacher/EditorQuestionWords.jsx           | 31 +++++++
+ .../assignments/questionWordsForTeacher.js    | 26 ++++++
+ .../platform/editorShowsTheQuestion.test.mjs  | 87 +++++++++++++++++++
+ .../editorShowsTheQuestionFallback.test.mjs   | 44 ++++++++++
+ 6 files changed, 215 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/editor-shows-the-question.md
+ create mode 100644 src/components/teacher/EditorQuestionWords.jsx
+ create mode 100644 src/platform/assignments/questionWordsForTeacher.js
+ create mode 100644 tests/platform/editorShowsTheQuestion.test.mjs
+ create mode 100644 tests/platform/editorShowsTheQuestionFallback.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/editor-shows-the-question.md b/docs/plans/switch-ledger/notes/editor-shows-the-question.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..1b046e264048f109fd0d1022afe8c83385c91472
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/editor-shows-the-question.md
+@@ -0,0 +1,13 @@
++# The question editor shows each question as a teacher can read it (lane: polish fixes, assignments and Library)
++
++Box **a**: no switch. Words a teacher sees in Assignments, ⋮, Edit Questions.
++
++**What was wrong:** the cards showed the stored wording with its blanks and the program's name for the tool: "Solve {{equation}}." beside "stepAlgebra". 471 of the 1,729 built-in questions have blanks. A teacher could not tell which question they were changing or removing.
++
++**What changes:** a question with blanks is shown filled in, "For example: Solve 4x + 3 = −13.", with its mathematics drawn, always with the same numbers. The label says "Step-by-step algebra workspace", "Multi-part response", "Matrix Lab". The box that asks before a question is removed says the same words. Long wording is cut at four lines, where it was cut at 240 characters.
++
++**What does not:** the stored question, and what a student gets.
++
++**If the file with the words does not load,** the cards show what they show today.
++
++Held by `tests/platform/editorShowsTheQuestion.test.mjs` and `editorShowsTheQuestionFallback.test.mjs`.
+diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
+index e0050f440391b860288faabaf0e153aadf88a281..885e20299188b95971765ecbf8788df57dafd981 100644
+--- a/src/AssignmentQuestionEditorBase.jsx
++++ b/src/AssignmentQuestionEditorBase.jsx
+@@ -79,6 +79,15 @@ const SUPERSESSION_TONES = Object.freeze({
+ 
+ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection, onSave, onClose, rosterSizesByClassId = null }) {
+   const { confirm: confirmAction, toastSuccess } = useToast();
++  // How a question is worded for a teacher (EditorQuestionWords.jsx). null while
++  // it loads; false if it could not, and the stored words are shown.
++  const [questionWords, setQuestionWords] = useState(null);
++  useEffect(() => {
++    let open = true;
++    import('./components/teacher/EditorQuestionWords.jsx')
++      .then((loaded) => { if (open) setQuestionWords(loaded); }, () => { if (open) setQuestionWords(false); });
++    return () => { open = false; };
++  }, []);
+   const [title, setTitle] = useState(assignment.title || '');
+   const originalQuestions = useMemo(
+     () => ensureQuestionIds(getStoredAssignmentQuestions(assignment)),
+@@ -295,7 +304,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+     }
+     const proceed = await confirmAction({
+       title: `Permanently remove Question ${index + 1}?`,
+-      message: promptSummary(question).slice(0, 160),
++      message: (questionWords ? questionWords.plainQuestionWords(question) : promptSummary(question)).slice(0, 160),
+       confirmLabel: 'Remove',
+       tone: 'danger',
+     });
+@@ -748,8 +757,10 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+                 >
+                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: '14px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                     <div style={{ flex: '1 1 430px' }}>
+-                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}><strong style={{ fontSize: 'calc(16 * var(--mm-px))' }}>Question {index + 1}</strong><span style={{ padding: '3px 7px', borderRadius: '999px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>{question.type}</span>{excluded && <span style={{ padding: '3px 7px', borderRadius: '999px', background: '#5f6368', color: '#fff', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>EXCLUDED</span>}{supersessionSummary?.badge && <span data-supersession-badge style={{ padding: '3px 7px', borderRadius: '999px', background: supersessionTone.background, color: supersessionTone.text, border: `1px solid ${supersessionTone.border}`, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>{supersessionSummary.badge}</span>}</div>
+-                      <p style={{ margin: '8px 0 0', color: 'var(--mm-text)', lineHeight: 1.45 }}>{promptSummary(question).slice(0, 240)}</p>
++                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}><strong style={{ fontSize: 'calc(16 * var(--mm-px))' }}>Question {index + 1}</strong><span style={{ padding: '3px 7px', borderRadius: '999px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>{questionWords ? questionWords.toolWorkLabel(question.type) : questionWords === null ? '\u2026' : question.type}</span>{excluded && <span style={{ padding: '3px 7px', borderRadius: '999px', background: '#5f6368', color: '#fff', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>EXCLUDED</span>}{supersessionSummary?.badge && <span data-supersession-badge style={{ padding: '3px 7px', borderRadius: '999px', background: supersessionTone.background, color: supersessionTone.text, border: `1px solid ${supersessionTone.border}`, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>{supersessionSummary.badge}</span>}</div>
++                      {questionWords
++                        ? <questionWords.EditorQuestionWords question={question} />
++                        : <p style={{ margin: '8px 0 0', color: 'var(--mm-text)', lineHeight: 1.45 }}>{questionWords === null ? '\u00a0' : promptSummary(question).slice(0, 240)}</p>}
+                       <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '9px' }}>
+                         {metadataSummary.primary.map((code) => <span key={code} style={{ padding: '3px 7px', borderRadius: '999px', background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>TEKS {code}</span>)}
+                         {metadataSummary.dok && <span style={{ padding: '3px 7px', borderRadius: '999px', background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>DOK {metadataSummary.dok}</span>}
+diff --git a/src/components/teacher/EditorQuestionWords.jsx b/src/components/teacher/EditorQuestionWords.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..6f6a30bb516fcc99b77ea0949cc1b8d721050e02
+--- /dev/null
++++ b/src/components/teacher/EditorQuestionWords.jsx
+@@ -0,0 +1,31 @@
++import { memo } from 'react';
++import MathText from '../common/MathText.jsx';
++import { toPlainMath } from '../common/mathSegments.js';
++import { questionWordsForTeacher } from '../../platform/assignments/questionWordsForTeacher.js';
++
++/*
++ * What the question editor calls a question. The editor loads this file when it
++ * opens (loadQuestionWords there), so its parts join no screen's first load.
++ */
++export { toolWorkLabel } from '../../platform/assessment/secureToolWorkSummary.js';
++
++/** The same words for a plain text box: "For example: Solve -3(x - 1) = 30." */
++export const plainQuestionWords = (question) => {
++  const { words, example } = questionWordsForTeacher(question);
++  return `${example ? 'For example: ' : ''}${toPlainMath(words)}`;
++};
++
++/**
++ * A question's words on its card, with its mathematics drawn, cut at four
++ * lines. It draws again only when its question changes, not at every key
++ * pressed in the editor.
++ */
++export const EditorQuestionWords = memo(function EditorQuestionWords({ question }) {
++  const { words, example } = questionWordsForTeacher(question);
++  return (
++    <p style={{ margin: '8px 0 0', color: 'var(--mm-text)', lineHeight: 1.45, display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 4, overflow: 'hidden' }}>
++      {example && 'For example: '}
++      <MathText>{words}</MathText>
++    </p>
++  );
++});
+diff --git a/src/platform/assignments/questionWordsForTeacher.js b/src/platform/assignments/questionWordsForTeacher.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..8080c12d4b4cae25a47c30362387559ca578db39
+--- /dev/null
++++ b/src/platform/assignments/questionWordsForTeacher.js
+@@ -0,0 +1,26 @@
++import { generateQuestion } from '../../problemGenerator.js';
++
++const BLANK = /\{\{[^{}]*\}\}/;
++const wordsOf = (question) => String(
++  question?.prompt || question?.scenario || question?.title || question?.mathDisplay?.value || 'No prompt supplied',
++).replace(/\s+/g, ' ').trim();
++
++/**
++ * A question's words as a teacher can read them. One written with blanks
++ * ("Solve {{equation}}.") is filled by the generator that fills it for a
++ * student, always from the same draw, and is marked an example. One that
++ * cannot be filled shows ____ for each blank.
++ */
++export const questionWordsForTeacher = (question) => {
++  const words = wordsOf(question);
++  if (!BLANK.test(words)) return { words, example: false };
++  let filled = '';
++  try {
++    filled = wordsOf(generateQuestion(question, `preview|preview|${question.questionId}`));
++  } catch {
++    // The blanks are shown instead.
++  }
++  return filled && !/\{\{/.test(filled)
++    ? { words: filled, example: true }
++    : { words: words.replace(new RegExp(BLANK, 'g'), '____'), example: false };
++};
+diff --git a/tests/platform/editorShowsTheQuestion.test.mjs b/tests/platform/editorShowsTheQuestion.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..faddfde41bc274a24850ece2b3fdf87f6f66c07e
+--- /dev/null
++++ b/tests/platform/editorShowsTheQuestion.test.mjs
+@@ -0,0 +1,87 @@
++/*
++ * THE QUESTION EDITOR SHOWS EACH QUESTION AS A TEACHER CAN READ IT.
++ *
++ * Its cards read "Solve {{equation}}." beside "stepAlgebra": the stored
++ * wording, with its blanks, and the program's name for the tool.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++
++import { questionWordsForTeacher } from '../../src/platform/assignments/questionWordsForTeacher.js';
++import { flattenV5Sections } from '../../src/platform/contract/assignmentSchemaV5.js';
++import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Screen;
++let words;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Screen = (await loader.ssrLoadModule('/src/AssignmentQuestionEditorBase.jsx')).default;
++  words = (await loader.ssrLoadModule('/src/components/teacher/EditorQuestionWords.jsx'));
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(() => loader?.close());
++
++const textOf = (node) => {
++  if (node == null || typeof node === 'boolean') return '';
++  if (Array.isArray(node)) return node.map(textOf).join('');
++  return typeof node === 'object' ? textOf(node.props?.children) : String(node);
++};
++
++const text = fs.readFileSync(new URL('../../teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json', import.meta.url), 'utf8');
++const lesson = compileTeacherImport(text).model.assignmentV5;
++const questions = flattenV5Sections(lesson);
++const blanks = questions.filter((question) => /\{\{/.test(question.prompt));
++
++test('a question with blanks is shown filled, as an example, and always the same one', () => {
++  assert.ok(blanks.length > 10, 'the premise: the built-in lesson is written with blanks');
++  for (const question of blanks) {
++    const shown = questionWordsForTeacher(question);
++    assert.equal(shown.example, true, question.prompt);
++    assert.doesNotMatch(shown.words, /\{\{|undefined|NaN/, question.prompt);
++    assert.deepEqual(questionWordsForTeacher(question), shown, 'the same numbers every time');
++  }
++});
++
++test('a question with no blanks is shown as it is, and one that cannot be filled shows a gap', () => {
++  assert.deepEqual(questionWordsForTeacher({ questionId: 'a', type: 'multiAnswer', prompt: 'Solve  2x = 6.' }), { words: 'Solve 2x = 6.', example: false });
++  assert.deepEqual(questionWordsForTeacher({ questionId: 'a', type: 'multiAnswer', scenario: 'Ana has {{n}} pens.' }), { words: 'Ana has ____ pens.', example: false });
++});
++
++const openEditor = async () => {
++  const view = mount(Screen, { assignment: { ...lesson, id: 'lesson', title: 'Lesson' }, hasLiveProtection: false, onSave() {}, onClose() {} });
++  for (let tries = 0; tries < 200 && !findElement(view.output, (node) => node.type === words.EditorQuestionWords); tries += 1) {
++    // eslint-disable-next-line no-await-in-loop
++    await new Promise((resolve) => { setTimeout(resolve, 5); });
++  }
++  return view;
++};
++
++test('the editor\'s cards carry the readable words and the tool\'s own name', async () => {
++  const view = await openEditor();
++  const card = (number) => findElement(view.output, (node) => node.type === 'article' && node.props['data-question-card'] === number);
++  questions.forEach((question, index) => {
++    const drawn = findElement(card(index + 1), (node) => node.type === words.EditorQuestionWords && node.props.question.questionId === question.questionId);
++    assert.ok(drawn, `Question ${index + 1} is drawn by EditorQuestionWords`);
++    assert.ok(!textOf(card(index + 1)).includes(question.type), `Question ${index + 1} does not say "${question.type}"`);
++  });
++  assert.match(textOf(card(questions.findIndex((question) => question.type === 'stepAlgebra') + 1)), /Step-by-step algebra workspace/);
++});
++
++test('the box that asks before a question is removed shows the same words', async () => {
++  const asked = [];
++  globalThis.window = { alert() {}, confirm: (message) => { asked.push(message); return false; } };
++  try {
++    const view = await openEditor();
++    const card = findElement(view.output, (node) => node.type === 'article' && node.props['data-question-card'] === questions.indexOf(blanks[0]) + 1);
++    await findElement(card, (node) => node.type === 'button' && textOf(node) === 'Remove').props.onClick();
++  } finally {
++    delete globalThis.window;
++  }
++  assert.equal(asked.length, 1);
++  assert.match(asked[0], /For example: /);
++  assert.doesNotMatch(asked[0], /\{\{|\$|\\/, 'and no code');
++});
+diff --git a/tests/platform/editorShowsTheQuestionFallback.test.mjs b/tests/platform/editorShowsTheQuestionFallback.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0a2956d34584c3a73328e099f3c700e91f7af8ca
+--- /dev/null
++++ b/tests/platform/editorShowsTheQuestionFallback.test.mjs
+@@ -0,0 +1,44 @@
++/*
++ * IF THE FILE WITH THE QUESTION'S WORDS DOES NOT LOAD, THE EDITOR STILL SHOWS
++ * EACH QUESTION: its stored words and the tool's stored name, as before
++ * (editorShowsTheQuestion.test.mjs has the words themselves). A file of its
++ * own: the file is refused to a page that has never loaded it.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let refused = 0;
++before(async () => {
++  loader = await startRerenderingLoader();
++  const { ssr } = loader.environments;
++  const load = ssr.fetchModule.bind(ssr);
++  ssr.fetchModule = async (id, ...rest) => {
++    if (/EditorQuestionWords/.test(id)) { refused += 1; throw new Error('the file did not load'); }
++    return load(id, ...rest);
++  };
++});
++after(() => loader?.close());
++
++const textOf = (node) => {
++  if (node == null || typeof node === 'boolean') return '';
++  if (Array.isArray(node)) return node.map(textOf).join('');
++  return typeof node === 'object' ? textOf(node.props?.children) : String(node);
++};
++
++test('the cards show the stored words and the tool\'s stored name, not an empty line', async () => {
++  const { default: Editor } = await loader.ssrLoadModule('/src/AssignmentQuestionEditorBase.jsx');
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const question = { questionId: 'q1', type: 'stepAlgebra', activityRole: 'practice', prompt: 'Solve {{equation}}.' };
++  const view = mount(Editor, { assignment: { id: 'lesson', schemaVersion: 5, title: 'Lesson', courseId: 'algebra1', sections: [{ id: 'p', role: 'practice', title: 'Practice', questions: [question] }] }, hasLiveProtection: false, onSave() {}, onClose() {} });
++  const card = () => textOf(findElement(view.output, (node) => node.type === 'article' && node.props['data-question-card'] === 1));
++  for (let tries = 0; tries < 200 && !card().includes(question.prompt); tries += 1) {
++    // eslint-disable-next-line no-await-in-loop
++    await new Promise((resolve) => { setTimeout(resolve, 5); });
++  }
++  assert.ok(refused > 0, 'the premise: the file was asked for, and refused');
++  assert.ok(card().includes('Solve {{equation}}.'), card());
++  assert.ok(card().includes('stepAlgebra'), card());
++});
+-- 
+2.43.0
+

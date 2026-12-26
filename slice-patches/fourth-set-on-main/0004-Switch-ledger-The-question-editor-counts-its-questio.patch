@@ -1,0 +1,26 @@
+From e5efef53b5000c90d588ebe63330073f84a9595d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:51:24 +0000
+Subject: [PATCH 04/82] Switch ledger: The question editor counts its questions
+ the way a teacher does
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../switch-ledger/src/AssignmentQuestionEditorBase.jsx.json      | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+index 9aaee476479180d7cd90a9680bb4dc894c557c99..3f4dee636d9e8335add790f683413d375761588a 100644
+--- a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+@@ -12,6 +12,7 @@
+ {"key":"8e747e4a3eb2bfbe","at":"+300","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"},
+ {"key":"9030009541eb4f8a","at":"+480","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"9a3d19a2c3070142","at":"+329","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
++{"key":"b65686c63f179e48","at":"+666","box":"a","what":"The editor's first line says how many questions, once, for the owner's yes (notes/editor-counts-questions.md)"},
+ {"key":"b78077f72b462d43","at":"+709","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"bdebead9b9889926","at":"+31","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+ {"key":"be34d4eeafa02785","at":"+906","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+-- 
+2.43.0
+

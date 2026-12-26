@@ -1,0 +1,114 @@
+From f600d97f60ed82cde483a20457be2f4ff915b838 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:38:24 +0000
+Subject: [PATCH 48/82] A power asked for with a question mark is raised
+
+Cut again on main bbd2fce5a9fd; its ledger records joined with main's.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../switch-ledger/notes/student-screens-blank-power.md   | 9 +++++++++
+ docs/plans/switch-ledger/src/mathDisplayFormat.js.json   | 1 +
+ src/mathDisplayFormat.js                                 | 4 +++-
+ tests/browser/mathSpeech.mjs                             | 8 ++++++++
+ tests/browser/mathSpeechMain.jsx                         | 1 +
+ tests/platform/mathDisplayFormat.test.mjs                | 8 ++++++++
+ 6 files changed, 30 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-blank-power.md
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-blank-power.md b/docs/plans/switch-ledger/notes/student-screens-blank-power.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..c9a21e92660a12c31ffb232a44230f645739a543
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-blank-power.md
+@@ -0,0 +1,9 @@
++# A power asked for with a question mark is raised (lane: polish student screens)
++
++Box **a**: a fix students and teachers see, with no switch. **Waits for the owner's yes.**
++
++**Where:** Rational Exponents (Algebra 2 Honors), the labels of the Warm-Up's answer boxes, such as "x^5 · x^3 = x^?".
++
++**Today:** the question mark is drawn on the line, so the label reads "x⁵ · x³ = x?". **Proposed:** the question mark is raised, where the power goes. No words change; what is read aloud was already right.
++
++Held by `tests/platform/mathDisplayFormat.test.mjs` and `tests/browser/mathSpeech.mjs`.
+diff --git a/docs/plans/switch-ledger/src/mathDisplayFormat.js.json b/docs/plans/switch-ledger/src/mathDisplayFormat.js.json
+index 406a5b67f4b23beffb4daa80913793c4fe09efe8..8966d4b11529f4876a660f1d0934abf661fc1c3f 100644
+--- a/docs/plans/switch-ledger/src/mathDisplayFormat.js.json
++++ b/docs/plans/switch-ledger/src/mathDisplayFormat.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"17a0a79ab50a326f","at":"+185,3","box":"a","what":"NEEDS THE OWNER'S YES: labels such as x^5 · x^3 = x^? raise the question mark"},
+ {"key":"4362bb0dd7c55ceb","at":"+204,35","box":"a","what":"NEEDS THE OWNER'S YES: domain and range choices such as [0, ∞) keep both brackets"}
+ ]
+diff --git a/src/mathDisplayFormat.js b/src/mathDisplayFormat.js
+index 33fde18eaf6d10379d3b3da7349acd02d24b14be..6e07beaa32997f5024c3dffdddf3d90734a49be4 100644
+--- a/src/mathDisplayFormat.js
++++ b/src/mathDisplayFormat.js
+@@ -182,7 +182,9 @@ export const unicodeSuperscriptsToMathMarkup = (value, format = 'ascii-math') =>
+  */
+ export const braceScriptGroups = (value, format = 'latex') => {
+   const text = String(value ?? '');
+-  if (format !== 'latex' || !/[\^_]\s*\(/.test(text)) return text;
++  // "x^?" asks for the power. ASCIIMath raises nothing there and drew "x?"; LaTeX raises the mark.
++  if (format !== 'latex') return text.replace(/\^\?/g, '^(?)');
++  if (!/[\^_]\s*\(/.test(text)) return text;
+   let out = '';
+   for (let index = 0; index < text.length; index += 1) {
+     const character = text[index];
+diff --git a/tests/browser/mathSpeech.mjs b/tests/browser/mathSpeech.mjs
+index e4fc5778dcec1d55d16dbae69ac1c980f96cec69..56966506dce9cbd51c2b1cd3cdd447a94820564e 100644
+--- a/tests/browser/mathSpeech.mjs
++++ b/tests/browser/mathSpeech.mjs
+@@ -32,6 +32,7 @@ const browser = await chromium.launch(launchOptions);
+ 
+ const EXPECTED = {
+   frac: '1 over 2 bh',
++  blankPower: 'x to the power 5 times x cubed equals x to the power blank',
+   slope: 'y equals negative 2 over 3 x plus 4',
+   quadratic: 'x squared minus 5x plus 6 equals 0',
+   ascii: '3 over 4',
+@@ -74,6 +75,13 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
+   const authored = await page.locator('[data-sample="authored"]').ariaSnapshot();
+   if (authored !== '- text: x squared, authored') failures.push(`${width}x${height}: authored label not read (${authored})`);
+ 
++  // "x^?" asks for the power: its question mark is raised, as the 3 beside it is.
++  const raised = await page.locator('[data-sample="blankPower"] :is(math-span, math-div)').evaluateAll((all) => all.map((el) => {
++    const middle = (text) => { const leaf = [...el.shadowRoot.querySelectorAll('[part="render"] span')].filter((span) => !span.children.length && span.textContent.includes(text)).pop(); const range = document.createRange(); range.selectNodeContents(leaf); const box = range.getBoundingClientRect(); return box.top + box.height / 2; };
++    return Math.abs(middle('?') - middle('3')) < 2;
++  }));
++  if (raised.length !== 3 || !raised.every(Boolean)) failures.push(`${width}x${height} blankPower: the question mark is not raised (${raised})`);
++
+   // AX06: a formula inside a Spanish translation is said in Spanish. The same
+   // formula in the English sentence beside it is not.
+   const at = `${width}x${height}`;
+diff --git a/tests/browser/mathSpeechMain.jsx b/tests/browser/mathSpeechMain.jsx
+index 995abdd8674939006556329ee551fcd327c62789..5b1109a1dbb566d02e1d02cba01c2f7d59ff9655 100644
+--- a/tests/browser/mathSpeechMain.jsx
++++ b/tests/browser/mathSpeechMain.jsx
+@@ -16,6 +16,7 @@ import '../../src/index.css';
+ 
+ export const SAMPLES = [
+   ['frac', '\\frac{1}{2}bh'],
++  ['blankPower', 'x^5 · x^3 = x^?'],
+   ['slope', 'y = -\\frac{2}{3}x + 4'],
+   ['quadratic', 'x^2 - 5x + 6 = 0'],
+   ['ascii', '3/4'],
+diff --git a/tests/platform/mathDisplayFormat.test.mjs b/tests/platform/mathDisplayFormat.test.mjs
+index aea4a83c19a7fa67d7c1f0ea7ab46239136eaf1d..bc23ecd9ea10ab6b46044e12de786faee0afe5af 100644
+--- a/tests/platform/mathDisplayFormat.test.mjs
++++ b/tests/platform/mathDisplayFormat.test.mjs
+@@ -108,3 +108,11 @@ test('a function\'s name is drawn upright in LaTeX, and only there', () => {
+   assert.equal(latexFunctionNames('\\text{log in (2)} + ln(2)'), '\\text{log in (2)} + \\ln(2)');
+   assert.equal(latexFunctionNames('ln(2)', 'ascii-math'), 'ln(2)', 'ASCIIMath is left to MathLive');
+ });
++
++test('a power asked for with a question mark is raised, in either notation', async () => {
++  const { convertAsciiMathToLatex } = await import('../../node_modules/mathlive/mathlive-ssr.min.mjs');
++  assert.match(convertAsciiMathToLatex(braceScriptGroups('x^5 · x^3 = x^?', 'ascii-math')), /= ?x\^\{\?\}$/);
++  assert.match(convertAsciiMathToLatex(braceScriptGroups('(x^2)^4 = x^?', 'ascii-math')), /= ?x\^\{\?\}$/);
++  assert.equal(braceScriptGroups('\\frac{x^9}{x^4} = x^?', 'latex'), '\\frac{x^9}{x^4} = x^?', 'LaTeX raises it already');
++  assert.equal(braceScriptGroups('What is x^2?', 'ascii-math'), 'What is x^2?');
++});
+-- 
+2.43.0
+

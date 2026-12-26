@@ -1,0 +1,31 @@
+From 9c77a9fe832e4e27f8d45965ad161698630e61ec Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 14:26:25 +0000
+Subject: [PATCH 08/82] Switch ledger: HELD: a student's Learning Profile names
+ the skills it lists
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../components/teacher/StudentLearningProfileView.jsx.json   | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+index 59f58f37854f561329f3e75df42e4ba35168af24..0c688ec77e81e32b8a8f1176ee18f562904f7f1f 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+@@ -1,8 +1,11 @@
+ [
+ {"key":"015cf093b4fe87e0","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
++{"key":"2dc3ef93e660cc9b","at":"+89","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"},
+ {"key":"3f610fdc575cd388","at":"+201,0","box":"a","what":"The Foundation gaps tile is taken off, since nothing works the number out; the owner's ask, Q460 (notes/foundation-gaps-not-shown.md)"},
+ {"key":"44910f724ff7735e","at":"+81,27","box":"a","what":"Why MathMaster chose a session, said to the teacher (row 321), with no claim of recent work a student has not done, the owner's words, Q442 (notes/review-claims-no-recent-work.md)"},
++{"key":"4ae4e6a3f8c638e2","at":"+81,3","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"},
+ {"key":"4fb52e8fcf8127ed","at":"+206,4","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
+ {"key":"5bb3f04a96451811","at":"+120","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
+-{"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."}
++{"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
++{"key":"f2933d6dd5d6d398","at":"+229","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"}
+ ]
+-- 
+2.43.0
+

@@ -2,6 +2,17 @@
 
 Newest first.
 
+## 2026-12-26, 14:07 UTC: THE FOURTH SET ON MAIN
+
+**The lead, 14:05 UTC, in short:** the lane had stopped on the weekly usage limit. #1015, #1016 and #1017 are merged. Join the fourth set on main `f92c3c2183ee` (tree `ad62c9cc72ec`), in the same order; drop what main has; name any clash in `workspaceAssignmentActions.js`. On the new end tree, once: the whole unit suite, the tools tests, first load, both halves of `polish-screens`, the browser jobs. The teacher data lane runs the emulator suites again. Audit one reads the whole.
+
+**`slice-patches/fourth-set-on-main/`, 82 commits, end tree `25d7b23ae8eb345ff7c2b68bdc46b3617f16ccd7`,** ledger 0 in one step, lint 0, built again from the files.
+
+- **79 of the 82 files are the same but for line positions.** 25 needed one ledger record joined; git joined 63 and 69 by itself. Every line of code, tests and notes is the same. Nothing of it is on main already.
+- **`workspaceAssignmentActions.js`: no clash.** Main changed the Warm-Up's minutes there; the set adds a notice about an exit ticket. No line meets.
+- **On the old tree `442ccc9a7ae1`, before the stop, 5 of 5 passed:** `polish-screens` (1,400 seconds), `browser-teacher-a11y-sweep` 1, 2 and 3, `pass3-live-challenge-shell`. The other 17 had not finished one when the machine stopped.
+- **Running on the new end tree, one after another:** all of the lead's list, with `testsAffected.test.mjs` on bare main beside it; then the two suites that open a browser under the real rules.
+
 ## 2026-12-25, 23:56 UTC: THE FOURTH SET: the whole unit suite is through
 
 - **Whole platform suite on `1b5c06bf98b3`: 24,836 tests, 24,833 pass, 2 skipped, 1 red.** The red is `testsAffected.test.mjs`, "over past pull requests": it reads the history of 80 past merges, and this container's clone is shortened ("a real sample was checked (0)"). Seen red the same way on the bare base `3ddc815015ae` earlier today. With a full history, or with none of it, as in CI, it runs or is skipped.

@@ -1,0 +1,1134 @@
+From 30ed612c119263f8f596ceb9e0e55280233ee7bb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 20:22:07 +0000
+Subject: [PATCH 58/82] Set F, 08: TEACHER-SCREEN-WORDS
+
+Six teacher screens speak a teacher's words: Mastery, Gradebook details, a student's profile, Readiness, Parent Contacts and the practice test
+
+The lane's own file, sha256 f6b9856681e4ee807a385b1c5737eddc032d042189e380d13d43a0823c216271, its ledger records joined with the ones already there.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../switch-ledger/notes/analytics-words.md    | 12 +++
+ .../notes/grades-details-words.md             | 24 +++++
+ .../notes/parent-contacts-words.md            | 11 +++
+ .../notes/practice-test-message-words.md      | 11 +++
+ .../notes/student-profile-words.md            | 17 ++++
+ docs/plans/switch-ledger/notes/teks-words.md  | 22 +++++
+ .../src/TexasStandardsDashboard.jsx.json      |  6 ++
+ .../src/app/teacher/gradebookTabView.jsx.json |  2 +
+ .../analytics/DistrictAnalyticsView.jsx.json  |  4 +-
+ .../TeacherSecureExamDashboard.jsx.json       |  3 +
+ .../teacher/ParentContactCenter.jsx.json      |  1 +
+ .../StudentLearningProfileView.jsx.json       |  3 +
+ .../teacher/StudentProfileDrawer.jsx.json     |  4 +-
+ .../question/questionKindWords.js.json        |  3 +
+ src/TexasStandardsDashboard.jsx               | 16 ++--
+ src/app/teacher/gradebookTabView.jsx          |  3 +-
+ .../analytics/DistrictAnalyticsView.jsx       |  4 +-
+ .../assessment/TeacherSecureExamDashboard.jsx |  6 +-
+ .../teacher/ParentContactCenter.jsx           |  2 +-
+ .../teacher/StudentLearningProfileView.jsx    | 14 ++-
+ .../teacher/StudentProfileDrawer.jsx          |  8 +-
+ src/platform/question/questionKindWords.js    | 70 +++++++++++++++
+ tests/browser/accessibilityTeacherScreens.mjs |  5 +-
+ tests/browser/teacherScreensA11ySweep.mjs     |  2 +-
+ .../inspectorSaysWhoGradedJourneys.mjs        |  2 +-
+ .../responseInspectorJourneys.mjs             | 14 +--
+ .../teacherWorkflow/standardsPageJourneys.mjs |  6 +-
+ tests/platform/analyticsWords.test.mjs        | 34 ++++++++
+ tests/platform/gradesDetailsWords.test.mjs    | 87 +++++++++++++++++++
+ tests/platform/parentContactsWords.test.mjs   | 24 +++++
+ .../practiceTestMessageWords.test.mjs         | 41 +++++++++
+ tests/platform/questionKindWords.test.mjs     | 45 ++++++++++
+ tests/platform/studentProfileWords.test.mjs   | 54 ++++++++++++
+ tests/platform/teksScreenControls.test.mjs    |  2 +-
+ tests/platform/teksWords.test.mjs             | 60 +++++++++++++
+ vite.config.js                                | 12 +++
+ 36 files changed, 593 insertions(+), 41 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/analytics-words.md
+ create mode 100644 docs/plans/switch-ledger/notes/grades-details-words.md
+ create mode 100644 docs/plans/switch-ledger/notes/parent-contacts-words.md
+ create mode 100644 docs/plans/switch-ledger/notes/practice-test-message-words.md
+ create mode 100644 docs/plans/switch-ledger/notes/student-profile-words.md
+ create mode 100644 docs/plans/switch-ledger/notes/teks-words.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/question/questionKindWords.js.json
+ create mode 100644 src/platform/question/questionKindWords.js
+ create mode 100644 tests/platform/analyticsWords.test.mjs
+ create mode 100644 tests/platform/gradesDetailsWords.test.mjs
+ create mode 100644 tests/platform/parentContactsWords.test.mjs
+ create mode 100644 tests/platform/practiceTestMessageWords.test.mjs
+ create mode 100644 tests/platform/questionKindWords.test.mjs
+ create mode 100644 tests/platform/studentProfileWords.test.mjs
+ create mode 100644 tests/platform/teksWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/analytics-words.md b/docs/plans/switch-ledger/notes/analytics-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..ecd6766008998e63bbcdd1a1de251ee08723c506
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/analytics-words.md
+@@ -0,0 +1,12 @@
++# Analytics says how many students a number is about (lane: polish fixes, teacher data)
++
++Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
++
++**Where:** Analytics.
++
++| Today | Proposed |
++| --- | --- |
++| n=0 evidence-qualified | 0 students have enough work to count |
++| n=0; Diagnostic Level 6 is an alternate official pathway | 0 students have enough work to count. A Diagnostic Level 6 is another official way to qualify. |
++
++Nothing but the words on the screen changes. Held by `tests/platform/analyticsWords.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/grades-details-words.md b/docs/plans/switch-ledger/notes/grades-details-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..ea07a6b30769417442af6cfb46cc481c2e5a0ae3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/grades-details-words.md
+@@ -0,0 +1,24 @@
++# Grades says "Not answered", and a question's kind in words (lane: polish fixes, teacher data)
++
++Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
++
++**Where:** Grades, a class, a lesson, Details for a student.
++
++| Today | Proposed |
++| --- | --- |
++| 0% credit, on a question nobody answered | Not answered |
++| Question 1 · freeResponse · Grade ×1 | Question 1 · Typed answer · Counts 1× |
++
++No grade changes: an unanswered question still counts as it did. A question that was answered wrong still says 0% credit.
++
++Line 246 of the gradebook is also changed by A11Y-D-GRADEBOOK and Recovery cut 2. Whichever lands second is re-cut by its own lane.
++
++**The build setting** (`vite.config.js`) keeps the small file with the words in the file that carries the student name link. TEKS & Mastery uses the same words (`TEKS-WORDS`); without the setting, both patches together would list one more file name in the first load. On main alone the setting changes no file of the built site.
++
++Held by `tests/platform/gradesDetailsWords.test.mjs`.
++
++**Three browser checks find the card by its heading, so they carry the new heading** (what they check is the same, and the words are as exact): `tests/browser/accessibilityTeacherScreens.mjs:844` and `tests/browser/teacherScreensA11ySweep.mjs:252`, from `Question 2 · multiAnswer` to `Question 2 · Several answers`. The third, `tests/browser/teacherWorkflow/responseInspectorJourneys.mjs:136` and `143` to `150`, opened five cards by the stored code (`multiAnswer` twice, `graphing2`, `table`, `stepAlgebra`) and now opens them by the words (`Several answers` twice, `Graphing`, `Table completion`, `Step-by-step solving`), with ` · Counts` after them, so a longer kind cannot pass for a shorter one.
++
++**Every kind of question has its words** in `src/platform/question/questionKindWords.js`, most of them the name the app already gives it. `tests/platform/questionKindWords.test.mjs` reads the app's own lists of kinds and fails when one has no words or shows its code name.
++
++A fourth, `tests/browser/teacherWorkflow/inspectorSaysWhoGradedJourneys.mjs:62`, finds the card by `Question 2 · Several answers` in place of `Question 2 · multiAnswer`.
+diff --git a/docs/plans/switch-ledger/notes/parent-contacts-words.md b/docs/plans/switch-ledger/notes/parent-contacts-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..b118d19a2924e87fb0d9c4f3c40216cbe3bb60d7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/parent-contacts-words.md
+@@ -0,0 +1,11 @@
++# Parent Contacts says what a teacher needs to know (lane: polish fixes, teacher data)
++
++Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
++
++**Where:** Parent Contacts.
++
++| Today | Proposed |
++| --- | --- |
++| All classes · records stay connected by canonical student ID. | All classes. Contacts follow a student who changes class. |
++
++Nothing but the words on the screen changes. Held by `tests/platform/parentContactsWords.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/practice-test-message-words.md b/docs/plans/switch-ledger/notes/practice-test-message-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..7f0aac1948ec5fedfd5bb92b381d9a501c7c76dd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/practice-test-message-words.md
+@@ -0,0 +1,11 @@
++# A new practice test is announced without its code (lane: polish fixes, teacher data)
++
++Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
++
++**Where:** Secure Exams, Create a practice test.
++
++| Today | Proposed |
++| --- | --- |
++| Secure session created for Parker Adler: exam_mock_8f9e1ce7-… | Practice test created for Parker Adler. It is in the monitor below. |
++
++Nothing but the words on the screen changes. Held by `tests/platform/practiceTestMessageWords.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/student-profile-words.md b/docs/plans/switch-ledger/notes/student-profile-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..1f716add31a24b8990c02455e2eb342221ba0630
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-profile-words.md
+@@ -0,0 +1,17 @@
++# A student's profile reads as a page for a teacher and a parent (lane: polish fixes, teacher data)
++
++Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
++
++**Where:** Students, a student.
++
++| Today | Proposed |
++| --- | --- |
++| Adaptive posture | My Math Path |
++| Skills with evidence | Standards worked on |
++| Classifying evidence | Pieces of work counted |
++| System signals, teacher confirmations, dismissals and actions remain separate in this append-only history. | What MathMaster noticed, and what a teacher confirmed, set aside or did. Entries are added, never changed. |
++| Still establishing a baseline | Not enough work yet to show a level |
++| 0 of 12 usable pieces of evidence, across 0 of 3 standards and 0 of 2 kinds of work. Until that is met, MathMaster will keep recommending and keep gathering, but it will not tell you what level this student is on — a label formed from four questions is worse than no label, because it is the one you will remember. | So far: 0 of 12 pieces of work, on 0 of 3 standards, from 0 of 2 kinds of work. A level shows here once there is enough. Practice is still suggested until then. |
++| structural complexity, independent of depth | the hardest questions they get right most of the time, 1 to 5 |
++
++Nothing but the words on the screen changes. Held by `tests/platform/studentProfileWords.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/teks-words.md b/docs/plans/switch-ledger/notes/teks-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..c9b0f1ca66dfdadb078a6d738a110ff9c0bafaba
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teks-words.md
+@@ -0,0 +1,22 @@
++# TEKS & Mastery speaks a teacher's words (lane: polish fixes, teacher data)
++
++Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge.
++
++**Where:** TEKS & Mastery.
++
++| Today | Proposed |
++| --- | --- |
++| Full JSON | Export everything |
++| 42 Algebra I question records | 42 Algebra I questions |
++| 0% TEKS + DOK metadata coverage | 0% have both a TEKS and a DOK level |
++| Q1 · freeResponse | Question 1 · Typed answer |
++| gradeLevel · B3 | Grade Level (band 3) |
++| guidedPractice | Guided practice |
++
++Nothing but the words on the screen changes. Held by `tests/platform/teksWords.test.mjs`.
++
++**The heading over the courses is left as main has it:** "Course" in the new teacher view already, the old words in the classic view, which the new one replaces.
++
++It carries one edit to a test of polish set A, `tests/platform/teksScreenControls.test.mjs`: the export button it looks for is "Export everything", not "Full JSON". What it checks of the button is the same. `tests/browser/teacherWorkflow/standardsPageJourneys.mjs:90` and `95` find the count and the export by their words, and carry the new ones: "questions" for "question records", "Export everything" for "Full JSON". The number compared and the file read are the same.
++
++**Every kind of question has its words** in `src/platform/question/questionKindWords.js`, most of them the name the app already gives it. `tests/platform/questionKindWords.test.mjs` reads the app's own lists of kinds and fails when one has no words or shows its code name.
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index 1df10c83ce06095ddcd74f00c4f875acb129c9a3..7fc70f287ce7e73336c44ea87902433585f5146c 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -3,11 +3,13 @@
+ {"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"224d389a5adde336","at":"+324,10","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"24587d3bb1ed317e","at":"+369,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"2ec9976399f8d41e","at":"+404,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
+ {"key":"34d9f9197338c9c5","at":"+427,4","box":"a","what":"Too few questions reads as too few questions, for the owner's yes (notes/matrix-too-few.md)"},
+ {"key":"3649d1b910c0e618","at":"+405,3","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"4b93550456f4aeff","at":"+519,4","box":"a","what":"Item Analysis shows a dash where nobody has answered, for the owner's yes (notes/teks-item-analysis-no-false-zero.md)"},
+ {"key":"4cc603818c52a5cc","at":"+227,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"4eddd9adf1c1c9d7","at":"+551","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
+ {"key":"5b4d1224001dd0a0","at":"+420","box":"a","what":"TEKS & Mastery says unanswered questions are left out; words Q463 (notes/mastery-leaves-out-unanswered.md)"},
+ {"key":"65b2bd94d9c214d5","at":"+345","box":"a","what":"Q503, new teacher view only (classic is unchanged): Mastery is titled as its tab; notes/new-view-names-and-buttons.md"},
+ {"key":"66845018766a8833","at":"+156,2","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+@@ -23,15 +25,19 @@
+ {"key":"995cc06426bd4cf1","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
++{"key":"bbd6a2607637696f","at":"+554,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
+ {"key":"c019688245dd8127","at":"+446","box":"a","what":"The Mastery box says With My Path and tests in place of Record (row 609); the owner's yes is Q502; notes/mastery-record-words.md"},
+ {"key":"c50c88b95e91020e","at":"+508","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"c68f9a30ff8a65ac","at":"+137","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"c7cfdabd511960d3","at":"+184,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"d1f75982194fa5c1","at":"+168,2","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
++{"key":"d937ce5228518bce","at":"+33,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
++{"key":"d989099e5fe64213","at":"+375","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
+ {"key":"e3f62f8b93dee77c","at":"+150","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"e5757e1696c45b1a","at":"+175,11","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"f187fa17a182b3a3","at":"+367","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+ {"key":"f57f6e0e9d08e98f","at":"+316","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
++{"key":"f6a2e681bc5e2082","at":"+28,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
+ {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"ff337f86f7928e8a","at":"+473,4","box":"a","what":"The student's card stays on the screen beside the pressed name (row 665); the owner's yes is Q500; notes/matrix-card-stays-in-view.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+index baf129ab9dc6014d09a600e03c863a8f1eaef221..85f5d39179e98b59d45a0cca7079656cf8078a61 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+@@ -12,9 +12,11 @@
+ {"key":"8afc3732d9b0abe7","at":"+25,2","box":"a","what":"What a student was given counts each question once, not each try; for the owner's yes (notes/given-questions-counted-once.md)"},
+ {"key":"8ca687788073ffd3","at":"+225","box":"a","what":"NEEDS THE OWNER'S YES. F7, F16: the table has an id to go to when a row is gone; the student cell is the row's header (WCAG 1.3.1)"},
+ {"key":"90ecbc8ce3d66359","at":"+258","box":"a","what":"NEEDS THE OWNER'S YES. F7: the student's heading takes the keyboard as it arrives; Back uses the function above"},
++{"key":"987871c1ba7e65a0","at":"+264","box":"a","what":"Grades says \"Not answered\", and a question's kind in words, for the owner's yes (notes/grades-details-words.md)"},
+ {"key":"9fcd09dec89e715f","at":"+198","box":"a","what":"The gradebook's table can be read, for the owner's yes (notes/gradebook-table.md)"},
+ {"key":"a487ef41931958cb","at":"+52,3","box":"a","what":"NEEDS THE OWNER'S YES. F7: the function that does it"},
+ {"key":"a90a57bdc5845ad0","at":"+34","box":"a","what":"Grades shows each question's text on a student's page, for the owner's yes (notes/grades-details-question-text.md)"},
++{"key":"dce86ee10264ca4b","at":"+37","box":"a","what":"Grades says \"Not answered\", and a question's kind in words, for the owner's yes (notes/grades-details-words.md)"},
+ {"key":"de0e3723ae43c18d","at":"+139","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"e32e3478b611db67","at":"+251","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
+ {"key":"ea2f7d3b4cfc8a00","at":"+179","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back does too"}
+diff --git a/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json b/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
+index dbdb24bc44bbe88e6338764271a174c60faa81d9..6073d3128db6f3a1ff33d8ddb283a4a8ab9ca35b 100644
+--- a/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"570d1735bde498b2","at":"+11","box":"a","what":"Analytics says how many students a number is about, words for the owner's yes (notes/analytics-words.md)"},
+ {"key":"69904a8c0547ecbf","at":"+8,2","box":"a","what":"Two changes on one line, each approved by itself; the reasons are in the two notes"},
+-{"key":"6dcade4487c7024c","at":"+5","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"}
++{"key":"6dcade4487c7024c","at":"+5","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"},
++{"key":"7d1332b755b37aec","at":"+5,2","box":"a","what":"Analytics says how many students a number is about, words for the owner's yes (notes/analytics-words.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json b/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json
+index aaff52b3ac90585027869275a0790d5191a9c3b7..58f4f7cc1fecdc667aefbe70b97d65bbd28cc47b 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/TeacherSecureExamDashboard.jsx.json
+@@ -1,9 +1,12 @@
+ [
+ {"key":"100615df90e7b33c","at":"+11","box":"a","what":"Secure Exams wears the product's own boxes and buttons, for the owner's yes (notes/secure-exams-buttons.md)"},
++{"key":"103ae08ed6c6e7e1","at":"+78","box":"a","what":"A new practice test is announced without its code, words for the owner's yes (notes/practice-test-message-words.md)"},
+ {"key":"11d567bd08086670","at":"+20","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"772c66eaf00a6af0","at":"+64","box":"a","what":"PROPOSED, needs the owner's yes (N51), Classic too: with a class chosen, the practice test's Student box lists and starts on that class's students. All classes is unchanged"},
+ {"key":"b57b110899e1998e","at":"+8","box":"a","what":"PROPOSED, needs the owner's yes (N51), Classic too: with a class chosen, the practice test's Student box lists and starts on that class's students. All classes is unchanged"},
+ {"key":"ba0ce675522ea3e4","at":"+79","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
++{"key":"bc7b9e7d8ded5d83","at":"+70","box":"a","what":"A new practice test is announced without its code, words for the owner's yes (notes/practice-test-message-words.md)"},
++{"key":"bebfab9c04a981c0","at":"+108","box":"a","what":"A new practice test is announced without its code, words for the owner's yes (notes/practice-test-message-words.md)"},
+ {"key":"e51c9284bce45665","at":"+84","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"ed8820f2339f6cf2","at":"+41,5","box":"a","what":"PROPOSED, needs the owner's yes (N51), Classic too: with a class chosen, the practice test's Student box lists and starts on that class's students. All classes is unchanged"},
+ {"key":"ffcccc63ef1e8cf1","at":"+88","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"}
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+index 37e9aa3802e6930684423d3b80bc5c836f8e8096..7a7a1d0501cae78463a50d89df23156eee933e2a 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"09742774eba75a11","at":"+158","box":"a","what":"Parent Contacts says what a teacher needs to know, words for the owner's yes (notes/parent-contacts-words.md)"},
+ {"key":"1babe835fa6e1f3e","at":"+157","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"6ac73071acc84356","at":"+163,7","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"addb4353349c06a0","at":"+181","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+index fb1e39b2bc66fea8822595f74b623c95571b0680..5868dcf27a918176f2921324322cb43f21c85666 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+@@ -3,6 +3,7 @@
+ {"key":"2dc3ef93e660cc9b","at":"+89","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"},
+ {"key":"2f4627afb0f2e3a7","at":"+52,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
+ {"key":"3299234584edfc47","at":"+47","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
++{"key":"3c57d9aa8671bf69","at":"+173,4","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
+ {"key":"3f610fdc575cd388","at":"+201,0","box":"a","what":"The Foundation gaps tile is taken off, since nothing works the number out; the owner's ask, Q460 (notes/foundation-gaps-not-shown.md)"},
+ {"key":"44910f724ff7735e","at":"+81,27","box":"a","what":"Why MathMaster chose a session, said to the teacher (row 321), with no claim of recent work a student has not done, the owner's words, Q442 (notes/review-claims-no-recent-work.md)"},
+ {"key":"4ae4e6a3f8c638e2","at":"+81,3","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"},
+@@ -11,7 +12,9 @@
+ {"key":"700f1de0961b3475","at":"+25,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
+ {"key":"804a3ff5434f4a81","at":"+204","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
+ {"key":"8e557d31e514ec70","at":"+65,2","box":"d","what":"a fix, no switch: DOK and its number stay on one line (notes/dok-number-on-one-line.md)"},
++{"key":"a4df144cd1c2a28c","at":"+193","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
+ {"key":"b930a9cc76de4187","at":"+210,4","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
+ {"key":"bf82da1b2115bc5c","at":"+159,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
++{"key":"eadb228f191c0daf","at":"+171","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
+ {"key":"f2933d6dd5d6d398","at":"+229","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
+index 1dc6f8584b7cb0d071ad53e4c2634ecba5313130..29ac34236d825de3f79de1df69a299463d1f3889 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"11f7d127297fed35","at":"+284","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
+ {"key":"38e1debd8c22947b","at":"+191","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+-{"key":"a22e5263fced0f94","at":"+75","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"}
++{"key":"a22e5263fced0f94","at":"+75","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
++{"key":"d0703c1aa734b2fd","at":"+199,3","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/question/questionKindWords.js.json b/docs/plans/switch-ledger/src/platform/question/questionKindWords.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..793f5868a93822cee149cbcad2dab764fcc1fb01
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/question/questionKindWords.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"67f5c1c81a38ad71","at":"+1,70 (added)","box":"a","what":"TEKS & Mastery and Grades say a question's kind in words, for the owner's yes (notes/teks-words.md, notes/grades-details-words.md)"}
++]
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 1ca96cc8fc7239914f9e7c5d631452107a394123..d5cc8ae7a4f5c592536002df10172cb967615085 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -25,9 +25,13 @@ import {
+ import { fetchTeacherServerMastery } from './platform/mastery/teacherServerMasteryReads.js';
+ import { teksDashboardAssignments } from './platform/mastery/teksDashboardAssignments.js';
+ import { teksCourseForClasses, teksPathwayStart } from './platform/mastery/teksScreenCourse.js';
++import { INSTRUCTIONAL_LEVELS, QUESTION_PURPOSES } from '../functions/shared/questionMetadata.mjs';
++import { questionKindWords } from './platform/question/questionKindWords.js';
+ import CognitiveDemandView from './components/teacher/CognitiveDemandView.jsx';
+ import CcmrDashboard from './components/teacher/CcmrDashboard.jsx';
+ 
++// A stored code by its own label (functions/shared/questionMetadata.mjs), never the code itself.
++const labelOf = (list, key) => list.find((entry) => entry.key === key)?.label || questionKindWords(key);
+ const pct = (value) => `${Math.round(Number(value) || 0)}%`;
+ const escapeCsv = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+ const csv = (rows) => rows.map((row) => row.map(escapeCsv).join(',')).join('\n');
+@@ -368,7 +372,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+           <button type="button" className="tw-btn tw-btn--sm" onClick={exportStudentTeks}>Export TEKS CSV</button>
+           <button type="button" className="tw-btn tw-btn--sm" onClick={exportMatrix}>Export Matrix</button>
+           <button type="button" className="tw-btn tw-btn--sm" onClick={exportItems}>Export Items</button>
+-          <button type="button" className="tw-btn tw-btn--sm" onClick={exportFull}>Full JSON</button>
++          <button type="button" className="tw-btn tw-btn--sm" onClick={exportFull}>Export everything</button>
+         </div>
+       </div>
+ 
+@@ -397,8 +401,8 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+ 
+       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '12px', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>
+         <span><strong style={{ color: 'var(--mm-text-strong)' }}>{students.length}</strong> students</span>
+-        <span><strong style={{ color: 'var(--mm-text-strong)' }}>{courseItemAnalytics.length}</strong> {selectedCourse?.label} question records</span>
+-        <span><strong style={{ color: 'var(--mm-text-strong)' }}>{coverage}%</strong> TEKS + DOK metadata coverage</span>
++        <span><strong style={{ color: 'var(--mm-text-strong)' }}>{courseItemAnalytics.length}</strong> {selectedCourse?.label} questions</span>
++        <span><strong style={{ color: 'var(--mm-text-strong)' }}>{coverage}%</strong> have both a TEKS and a DOK level</span>
+         {selectedCourseId === 'algebra1' && (
+           <label style={{ display: 'flex', gap: '5px', alignItems: 'center' }}>
+             <input type="checkbox" checked={readinessOnly} onChange={(event) => setReadinessOnly(event.target.checked)} /> Readiness only
+@@ -545,11 +549,11 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+               {courseItemAnalytics.map((row) => (
+                 <tr key={`${row.assignmentId}-${row.questionIndex}`} style={{ borderTop: '1px solid var(--mm-border-soft)' }}>
+                   <td style={{ padding: '10px' }}>{row.primaryCourse || selectedCourse?.label}</td>
+-                  <td style={{ padding: '10px' }}><strong>{row.assignmentTitle}</strong><br />Q{row.questionNumber} · {row.type}</td>
++                  <td style={{ padding: '10px' }}><strong>{row.assignmentTitle}</strong><br />Question {row.questionNumber} · {questionKindWords(row.type)}</td>
+                   <td style={{ padding: '10px' }}>{row.primaryTeks.join(', ') || 'Unassigned'}</td>
+                   <td style={{ padding: '10px' }}>{row.dok ? `DOK ${row.dok}` : '—'}</td>
+-                  <td style={{ padding: '10px' }}>{row.intendedDifficulty} · B{row.generatorBand}</td>
+-                  <td style={{ padding: '10px' }}>{row.purpose}</td>
++                  <td style={{ padding: '10px' }}>{labelOf(INSTRUCTIONAL_LEVELS, row.intendedDifficulty)} (band {row.generatorBand})</td>
++                  <td style={{ padding: '10px' }}>{labelOf(QUESTION_PURPOSES, row.purpose)}</td>
+                   <td style={{ padding: '10px' }}>{row.responseCount}</td>
+                   {/* Nobody has answered: no rate to show. A 0% there read as everyone wrong. */}
+                   <td style={{ padding: '10px' }}>{row.responseCount ? pct(row.firstAttemptCorrectRate) : '—'}</td>
+diff --git a/src/app/teacher/gradebookTabView.jsx b/src/app/teacher/gradebookTabView.jsx
+index 0f87f165ba0f764d1f8cb2c7b8b6bdfea08aec36..41ab90a1199dc2f53512fcbdd0553d057a46ab7d 100644
+--- a/src/app/teacher/gradebookTabView.jsx
++++ b/src/app/teacher/gradebookTabView.jsx
+@@ -34,6 +34,7 @@ import { describeWorkloadSummary } from '../../../functions/shared/reducedWorklo
+ import StudentNameLink from '../../components/common/StudentNameLink.jsx';
+ import { completedRecoverySections, heldRecoverySections, warmupChallengeCounts } from '../../platform/recovery/gradebookRecoveryMarks.js';
+ import GradesQuestionText from '../../components/teacher/GradesQuestionText.jsx';
++import { questionKindWords } from '../../platform/question/questionKindWords.js';
+ import StudentPerformanceBadge from '../../components/common/StudentPerformanceBadge.jsx';
+ // "Give extra time" (teacherExtraTimeModel.js): this view loads on demand, so the control comes with it.
+ import StudentExtraTimeControl from '../../components/teacher/StudentExtraTimeControl.jsx';
+@@ -260,7 +261,7 @@ export function renderGradebookTab(scope) {
+               {/* Calculator techniques, each stage for the class (ClassTechniqueStages.jsx), under the worked examples: only in a build with the switch on, for an assignment with a technique question, and only where this expression draws nothing (no student chosen). While off it folds to the student's view alone. */}
+               {globalThis.__CALCULATOR_TECHNIQUES__ && ClassTechniqueStagesPanel && selectedGradebookPeriod && selectedAssignment && !gradebookFilter.student && activeClass?.classId && getStoredAssignmentQuestions(selectedAssignment).some((question) => question?.type === 'calculatorTechnique' || question?.toolId === 'calculatorTechnique' || Boolean(question?.calculatorTechnique))
+                 ? <ClassTechniqueStagesPanel assignment={selectedAssignment} classId={activeClass.classId} />
+-                : gradebookFilter.student && selectedAssignment && (() => { const student = allStudents.find((entry) => entry.id === gradebookFilter.student.id) || gradebookFilter.student; const studentGrades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const drillRequired = studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }); const drillOmitted = new Set(drillRequired.omitted); const displayedAssignmentScore = assignmentOverride ? assignmentOverride.score : Object.keys(studentGrades).length ? calculateGrade(studentGrades, selectedAssignment, { supportProfile: student.profile || null }) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <div><div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px', flexWrap: 'wrap', alignItems: 'center', padding: '16px', marginBottom: '18px', background: usage.modified ? 'var(--mm-accent-soft)' : 'var(--mm-primary-soft)', borderRadius: '10px' }}><div style={{ minWidth: 0 }}><h3 ref={takeKeyboard} tabIndex={-1} style={{ margin: 0 }}>{formatStudentName(student)} · {selectedAssignment.title}</h3><div style={{ marginTop: 6 }}><StudentPerformanceBadge profile={teacherLearningProfiles[student.id]} size="small" studentName={formatStudentName(student)} /></div><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Student ID {student.id}</div><div style={{ marginTop: '5px' }}>Score: <strong>{displayedAssignmentScore === null ? '—' : `${displayedAssignmentScore}%`}</strong> {usage.modified && <span style={{ marginLeft: '7px', padding: '3px 7px', borderRadius: '999px', background: '#6f2da8', color: '#fff', fontWeight: 900 }}>MOD</span>}</div><div style={{ marginTop: '5px', fontSize: 'calc(13 * var(--mm-px))' }}>{activity.totalTimeSeconds ? `Total engagement ${formatTime(activity.totalTimeSeconds)} · Late engagement ${formatTime(activity.lateSeconds || 0)}` : 'Engagement time not recorded (see the support evidence report for server-timed minutes)'}</div><AssignmentGradeOverrideControls student={student} assignment={selectedAssignment} onChanged={showClassList} /><StudentExtraTimeControl assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} studentName={formatStudentName(student)} /><SectionRecoveryAuditTrail student={student} assignment={selectedAssignment} />{selectedAssignment?.dol?.enabled && <StudentDolRecoveryRow db={db} assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} viewer={{ email: user.email, isRootAdmin: user.isRootAdmin === true }} busy={dolAttemptGrantBusyKey === `${selectedAssignment.id}:students:${student.id}`} onGrant={() => handleGrantDOLAttemptForStudents(selectedAssignment, [student])} />}{(() => { const delivered = describeDeliveredRigor(classEvidenceByStudentId[student.id] || [], selectedAssignment.id); if (!delivered) return null; return <div style={{ marginTop: 8, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-text-muted)' }}>What this student was given</div><div style={{ marginTop: 3, fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{delivered.summary}</div>{delivered.reasons.map((reason) => <div key={reason} style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>{reason}</div>)}</div>; })()}</div><button onClick={() => openIEPReport(student)} style={{ padding: '10px 15px', border: '1px solid #6f2da8', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button></div><WorkedExamplesBySkill single assignment={selectedAssignment} students={[{ id: student.id, name: formatStudentName(student), tracker: studentGrades, omitted: drillRequired.omitted }]} /><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '14px' }}>{drillRequired.workload?.status === 'applied' && <div data-reduced-workload-summary style={{ gridColumn: '1 / -1', padding: '9px 11px', borderRadius: 8, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 700 }}>Fewer items, same rigor: {describeWorkloadSummary(drillRequired.workload)}</div>}{getStoredAssignmentQuestions(selectedAssignment).map((question, index) => { if (!questionIsIncluded(question)) return null; if (drillOmitted.has(index)) return <article key={index} data-not-required-question={index} style={{ padding: '16px', borderRadius: '9px', background: 'var(--mm-surface)', border: '1px dashed var(--mm-border)', textAlign: 'left', color: 'var(--mm-text-muted)' }}><strong>Question {index + 1} · {question.type}</strong><div style={{ margin: '8px 0', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 800 }}>Not required for this student</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Fewer items, same rigor — not counted in the score.</div></article>; const record = normalizeQuestionRecord(studentGrades[index]); const credit = Math.round(getQuestionCredit(record) * 100); return <article key={index} style={{ padding: '16px', borderRadius: '9px', background: record.status === 'correct' ? 'var(--mm-success-bg)' : record.status === 'expired' && credit < 50 ? 'var(--mm-error-bg)' : credit >= 50 ? 'var(--mm-warning-soft)' : 'var(--mm-surface-control)', border: '1px solid rgba(0,0,0,.12)', textAlign: 'left' }}><strong>Question {index + 1} · {question.type} · Grade ×{normalizeQuestionWeight(question)}</strong><GradesQuestionText question={question} /><div style={{ margin: '8px 0', fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>{record.teacherGradeOverrideDisplay?.active ? (credit >= 100 ? 'Teacher assigned · Correct ✓' : `Teacher assigned · ${credit}%`) : record.status === 'correct' ? 'Correct ✓' : record.status === 'expired' ? credit >= 50 ? `Almost · ${credit}%` : `Incorrect · ${credit}%` : `${credit}% credit`}</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Attempts: {record.totalAttempts} · Time: {formatTime(record.timeSpent || 0)}</div>{record.partGrades?.length > 0 && <div style={{ marginTop: '10px' }}>{record.partGrades.map((part) => <div key={part.id} style={{ fontSize: 'calc(12 * var(--mm-px))', color: part.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-error-text)' }}>{part.isCorrect ? '✓' : '●'} {part.label}</div>)}</div>}<button type="button" onClick={() => openTeacherScratchpad(student.id, selectedAssignment.id, index)} style={{ marginTop: '12px', padding: '8px 11px', border: '1px solid var(--mm-border-strong)', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>View Student Work</button>{studentGrades[index] && <button type="button" onClick={() => setResponseInspectorTarget({ studentId: student.id, assignmentId: selectedAssignment.id, questionIndex: index })} style={{ marginTop: '8px', marginLeft: '8px', padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>Inspect Response / Override Grade</button>}<QuestionSignalNotes studentId={student.id} assignmentId={selectedAssignment.id} questionIndex={index} teacherEmail={user?.role === 'teacher' ? user.email || '' : ''} /></article>; })}</div></div>; })()}
++                : gradebookFilter.student && selectedAssignment && (() => { const student = allStudents.find((entry) => entry.id === gradebookFilter.student.id) || gradebookFilter.student; const studentGrades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const drillRequired = studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }); const drillOmitted = new Set(drillRequired.omitted); const displayedAssignmentScore = assignmentOverride ? assignmentOverride.score : Object.keys(studentGrades).length ? calculateGrade(studentGrades, selectedAssignment, { supportProfile: student.profile || null }) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <div><div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px', flexWrap: 'wrap', alignItems: 'center', padding: '16px', marginBottom: '18px', background: usage.modified ? 'var(--mm-accent-soft)' : 'var(--mm-primary-soft)', borderRadius: '10px' }}><div style={{ minWidth: 0 }}><h3 ref={takeKeyboard} tabIndex={-1} style={{ margin: 0 }}>{formatStudentName(student)} · {selectedAssignment.title}</h3><div style={{ marginTop: 6 }}><StudentPerformanceBadge profile={teacherLearningProfiles[student.id]} size="small" studentName={formatStudentName(student)} /></div><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Student ID {student.id}</div><div style={{ marginTop: '5px' }}>Score: <strong>{displayedAssignmentScore === null ? '—' : `${displayedAssignmentScore}%`}</strong> {usage.modified && <span style={{ marginLeft: '7px', padding: '3px 7px', borderRadius: '999px', background: '#6f2da8', color: '#fff', fontWeight: 900 }}>MOD</span>}</div><div style={{ marginTop: '5px', fontSize: 'calc(13 * var(--mm-px))' }}>{activity.totalTimeSeconds ? `Total engagement ${formatTime(activity.totalTimeSeconds)} · Late engagement ${formatTime(activity.lateSeconds || 0)}` : 'Engagement time not recorded (see the support evidence report for server-timed minutes)'}</div><AssignmentGradeOverrideControls student={student} assignment={selectedAssignment} onChanged={showClassList} /><StudentExtraTimeControl assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} studentName={formatStudentName(student)} /><SectionRecoveryAuditTrail student={student} assignment={selectedAssignment} />{selectedAssignment?.dol?.enabled && <StudentDolRecoveryRow db={db} assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} viewer={{ email: user.email, isRootAdmin: user.isRootAdmin === true }} busy={dolAttemptGrantBusyKey === `${selectedAssignment.id}:students:${student.id}`} onGrant={() => handleGrantDOLAttemptForStudents(selectedAssignment, [student])} />}{(() => { const delivered = describeDeliveredRigor(classEvidenceByStudentId[student.id] || [], selectedAssignment.id); if (!delivered) return null; return <div style={{ marginTop: 8, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-text-muted)' }}>What this student was given</div><div style={{ marginTop: 3, fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{delivered.summary}</div>{delivered.reasons.map((reason) => <div key={reason} style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>{reason}</div>)}</div>; })()}</div><button onClick={() => openIEPReport(student)} style={{ padding: '10px 15px', border: '1px solid #6f2da8', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button></div><WorkedExamplesBySkill single assignment={selectedAssignment} students={[{ id: student.id, name: formatStudentName(student), tracker: studentGrades, omitted: drillRequired.omitted }]} /><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '14px' }}>{drillRequired.workload?.status === 'applied' && <div data-reduced-workload-summary style={{ gridColumn: '1 / -1', padding: '9px 11px', borderRadius: 8, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 700 }}>Fewer items, same rigor: {describeWorkloadSummary(drillRequired.workload)}</div>}{getStoredAssignmentQuestions(selectedAssignment).map((question, index) => { if (!questionIsIncluded(question)) return null; if (drillOmitted.has(index)) return <article key={index} data-not-required-question={index} style={{ padding: '16px', borderRadius: '9px', background: 'var(--mm-surface)', border: '1px dashed var(--mm-border)', textAlign: 'left', color: 'var(--mm-text-muted)' }}><strong>Question {index + 1} · {questionKindWords(question.type)}</strong><div style={{ margin: '8px 0', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 800 }}>Not required for this student</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Fewer items, same rigor — not counted in the score.</div></article>; const record = normalizeQuestionRecord(studentGrades[index]); const credit = Math.round(getQuestionCredit(record) * 100); return <article key={index} style={{ padding: '16px', borderRadius: '9px', background: record.status === 'correct' ? 'var(--mm-success-bg)' : record.status === 'expired' && credit < 50 ? 'var(--mm-error-bg)' : credit >= 50 ? 'var(--mm-warning-soft)' : 'var(--mm-surface-control)', border: '1px solid rgba(0,0,0,.12)', textAlign: 'left' }}><strong>Question {index + 1} · {questionKindWords(question.type)} · Counts {normalizeQuestionWeight(question)}×</strong><GradesQuestionText question={question} /><div style={{ margin: '8px 0', fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>{record.teacherGradeOverrideDisplay?.active ? (credit >= 100 ? 'Teacher assigned · Correct ✓' : `Teacher assigned · ${credit}%`) : record.status === 'correct' ? 'Correct ✓' : record.status === 'expired' ? credit >= 50 ? `Almost · ${credit}%` : `Incorrect · ${credit}%` : record.totalAttempts === 0 && credit === 0 ? 'Not answered' : `${credit}% credit`}</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Attempts: {record.totalAttempts} · Time: {formatTime(record.timeSpent || 0)}</div>{record.partGrades?.length > 0 && <div style={{ marginTop: '10px' }}>{record.partGrades.map((part) => <div key={part.id} style={{ fontSize: 'calc(12 * var(--mm-px))', color: part.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-error-text)' }}>{part.isCorrect ? '✓' : '●'} {part.label}</div>)}</div>}<button type="button" onClick={() => openTeacherScratchpad(student.id, selectedAssignment.id, index)} style={{ marginTop: '12px', padding: '8px 11px', border: '1px solid var(--mm-border-strong)', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>View Student Work</button>{studentGrades[index] && <button type="button" onClick={() => setResponseInspectorTarget({ studentId: student.id, assignmentId: selectedAssignment.id, questionIndex: index })} style={{ marginTop: '8px', marginLeft: '8px', padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>Inspect Response / Override Grade</button>}<QuestionSignalNotes studentId={student.id} assignmentId={selectedAssignment.id} questionIndex={index} teacherEmail={user?.role === 'teacher' ? user.email || '' : ''} /></article>; })}</div></div>; })()}
+ 
+               {/*
+                 Settings and the separate weekly Path grade stay one click
+diff --git a/src/components/analytics/DistrictAnalyticsView.jsx b/src/components/analytics/DistrictAnalyticsView.jsx
+index 74a77f8ff09653928c39d8971b197a913a729c64..f332c07947b7a4a9c2a7f77ca4c4c53c8b04b24f 100644
+--- a/src/components/analytics/DistrictAnalyticsView.jsx
++++ b/src/components/analytics/DistrictAnalyticsView.jsx
+@@ -2,11 +2,13 @@ import React from 'react';
+ 
+ const Card = ({ label, value, note }) => <article style={{ border: '1px solid var(--mm-border)', borderRadius: 12, padding: 17, background: 'var(--mm-surface)' }}><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, textTransform: 'uppercase' }}>{label}</div><div style={{ fontSize: 'calc(30 * var(--mm-px))', fontWeight: 900, margin: '5px 0', color: 'var(--mm-primary-text)' }}>{value}</div>{note && <div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{note}</div>}</article>;
+ 
++const counted = (n) => `${n} ${n === 1 ? 'student has' : 'students have'} enough work to count`;
++
+ export const DistrictAnalyticsView = ({ analytics, title = 'College & mastery readiness', algebraOne = true }) => {
+   if (!analytics) return null;
+   const readiness = analytics.collegeReadiness;
+   // The table is Algebra I's strands only: drawn where someone shown is in Algebra I or has done its work.
+-  return <section style={{ textAlign: 'left' }}><h2>{title}</h2><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 170px),1fr))', gap: 12 }}><Card label="Students" value={analytics.totalStudents} /><Card label="SAT Math on track" value={readiness.digitalSAT.readyRate == null ? '—' : `${readiness.digitalSAT.readyRate}%`} note={`n=${readiness.digitalSAT.sampleSize} evidence-qualified`} /><Card label="ACT Math on track" value={readiness.act.readyRate == null ? '—' : `${readiness.act.readyRate}%`} note={`n=${readiness.act.sampleSize} evidence-qualified`} /><Card label="TSIA2 CRC on track" value={readiness.tsia2.readyRate == null ? '—' : `${readiness.tsia2.readyRate}%`} note={`n=${readiness.tsia2.sampleSize}; Diagnostic Level 6 is an alternate official pathway`} /><Card label="Students with supports" value={`${analytics.specialPrograms.supportedPercentage}%`} note={`${analytics.specialPrograms.supportedUniqueCount} unique ${analytics.specialPrograms.supportedUniqueCount === 1 ? 'student' : 'students'}`} /></div><p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{readiness.note}</p>{algebraOne && <div role="region" aria-label="Estimated mastery by Algebra I strand" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse' }}><thead><tr><th style={{ textAlign: 'left', padding: 8 }}>Algebra I strand</th><th style={{ textAlign: 'left', padding: 8 }}>Estimated mastery</th><th style={{ textAlign: 'left', padding: 8 }}>Evidence points</th></tr></thead><tbody>{Object.entries(analytics.strandAverages).map(([id, strand]) => <tr key={id}><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.title}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.estimate == null ? 'Not enough evidence' : `${strand.estimate}%`}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.evidenceCount}</td></tr>)}</tbody></table></div>}</section>;
++  return <section style={{ textAlign: 'left' }}><h2>{title}</h2><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%, 170px),1fr))', gap: 12 }}><Card label="Students" value={analytics.totalStudents} /><Card label="SAT Math on track" value={readiness.digitalSAT.readyRate == null ? '—' : `${readiness.digitalSAT.readyRate}%`} note={counted(readiness.digitalSAT.sampleSize)} /><Card label="ACT Math on track" value={readiness.act.readyRate == null ? '—' : `${readiness.act.readyRate}%`} note={counted(readiness.act.sampleSize)} /><Card label="TSIA2 CRC on track" value={readiness.tsia2.readyRate == null ? '—' : `${readiness.tsia2.readyRate}%`} note={`${counted(readiness.tsia2.sampleSize)}. A Diagnostic Level 6 is another official way to qualify.`} /><Card label="Students with supports" value={`${analytics.specialPrograms.supportedPercentage}%`} note={`${analytics.specialPrograms.supportedUniqueCount} unique ${analytics.specialPrograms.supportedUniqueCount === 1 ? 'student' : 'students'}`} /></div><p style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>{readiness.note}</p>{algebraOne && <div role="region" aria-label="Estimated mastery by Algebra I strand" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', minWidth: 540, borderCollapse: 'collapse' }}><thead><tr><th style={{ textAlign: 'left', padding: 8 }}>Algebra I strand</th><th style={{ textAlign: 'left', padding: 8 }}>Estimated mastery</th><th style={{ textAlign: 'left', padding: 8 }}>Evidence points</th></tr></thead><tbody>{Object.entries(analytics.strandAverages).map(([id, strand]) => <tr key={id}><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.title}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.estimate == null ? 'Not enough evidence' : `${strand.estimate}%`}</td><td style={{ padding: 8, borderTop: '1px solid var(--mm-border-soft)' }}>{strand.evidenceCount}</td></tr>)}</tbody></table></div>}</section>;
+ };
+ 
+ export default DistrictAnalyticsView;
+diff --git a/src/components/assessment/TeacherSecureExamDashboard.jsx b/src/components/assessment/TeacherSecureExamDashboard.jsx
+index ccba77cb7dbe2829958e547d0bb3b1501dfa70c0..3d800094325fbcc20fbe5882d9cbc475a25fb700 100644
+--- a/src/components/assessment/TeacherSecureExamDashboard.jsx
++++ b/src/components/assessment/TeacherSecureExamDashboard.jsx
+@@ -67,7 +67,7 @@ export const TeacherSecureExamDashboard = ({ students = [], classes = [], teache
+     if (!canCreate) return;
+     setCreating(true); setMessage('');
+     try {
+-      const result = await createSecureExamSession({
++      await createSecureExamSession({
+         studentId,
+         examType,
+         accommodationsConfirmed,
+@@ -75,7 +75,7 @@ export const TeacherSecureExamDashboard = ({ students = [], classes = [], teache
+         releasePolicy: releaseAutomatically ? 'automatic' : 'teacher',
+       });
+       const student = students.find((entry) => String(entry.id) === String(studentId));
+-      setMessage(`Secure session created for ${formatStudentLabel(student || studentId, { lastFirst: false })}: ${result.session.examSessionId}`);
++      setMessage(`Practice test created for ${formatStudentLabel(student || studentId, { lastFirst: false })}. It is in the monitor below.`);
+       setMonitorKey((value) => value + 1);
+     } catch (error) { setMessage(error.message || 'Could not create the secure exam session.'); }
+     finally { setCreating(false); }
+@@ -105,7 +105,7 @@ export const TeacherSecureExamDashboard = ({ students = [], classes = [], teache
+           <span><strong>Release results automatically when the student submits.</strong> {releaseAutomatically ? 'The student sees their score, answers and worked solutions as soon as they finish.' : 'Results wait until you choose "Release score, answers and solutions" in the monitor below.'}</span>
+         </label>
+         <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 13, color: 'var(--mm-text)', fontSize: 'calc(13 * var(--mm-px))' }}><input type="checkbox" checked={accommodationsConfirmed} onChange={(event) => setAccommodationsConfirmed(event.target.checked)} /><span><strong>Teacher/proctor confirms documented exam accommodations.</strong> This explicit confirmation is required before MathMaster applies a support-plan calculator that would deviate from the base simulation policy.</span></label>
+-        {message && <p role="status" style={{ color: message.startsWith('Secure session') ? 'var(--mm-success-text)' : 'var(--mm-error-text)', fontWeight: 700 }}>{message}</p>}
++        {message && <p role="status" style={{ color: message.startsWith('Practice test created') ? 'var(--mm-success-text)' : 'var(--mm-error-text)', fontWeight: 700 }}>{message}</p>}
+       </section>
+       <ProctorLiveMonitor key={monitorKey} students={students} />
+     </div>
+diff --git a/src/components/teacher/ParentContactCenter.jsx b/src/components/teacher/ParentContactCenter.jsx
+index 92cc7d32c5d8d87f7f22d9cb3abb6fa3c93f9603..2a461dc6d7054bde192b27d2ab3fd82999de2387 100644
+--- a/src/components/teacher/ParentContactCenter.jsx
++++ b/src/components/teacher/ParentContactCenter.jsx
+@@ -155,7 +155,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+   }
+ 
+   return <section aria-labelledby="contact-center-heading" style={{ padding: 22, textAlign: 'left' }}>
+-    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}><div><h2 id="contact-center-heading" style={{ margin: 0 }}>Parent Contact Center</h2><p style={{ color: 'var(--mm-text-muted)' }}>All classes · records stay connected by canonical student ID.</p></div><button type="button" style={button} onClick={exportAll}>Export all contact history (CSV)</button></div>
++    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}><div><h2 id="contact-center-heading" style={{ margin: 0 }}>Parent Contact Center</h2><p style={{ color: 'var(--mm-text-muted)' }}>All classes. Contacts follow a student who changes class.</p></div><button type="button" style={button} onClick={exportAll}>Export all contact history (CSV)</button></div>
+     {viewTabs}
+     {returnCheckIns.length > 0 && <aside style={{ padding: 12, marginBottom: 16, borderRadius: 9, background: 'var(--mm-warning-bg)' }}><strong>Return-from-absence follow-up</strong><div>{returnCheckIns.map((item) => `${nameLabel(item.studentId, item.studentName)} (${item.classPeriod})`).join(', ')}</div></aside>}
+     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))', gap: 18 }}>
+diff --git a/src/components/teacher/StudentLearningProfileView.jsx b/src/components/teacher/StudentLearningProfileView.jsx
+index 7d2572868f5eebf3bdf70d6f292fe1d0e57b46f7..ea8774496be4cfe5d0e73e8279ff18c0a1982309 100644
+--- a/src/components/teacher/StudentLearningProfileView.jsx
++++ b/src/components/teacher/StudentLearningProfileView.jsx
+@@ -175,14 +175,12 @@ export default function StudentLearningProfileView({
+ 
+       {!established && (
+         <div style={{ ...CARD, background: 'var(--mm-surface-sunken)' }}>
+-          <div style={LABEL}>Still establishing a baseline</div>
++          <div style={LABEL}>Not enough work yet to show a level</div>
+           <p style={{ ...MUTED, marginTop: 6 }}>
+-            {profile.baseline.events} of {profile.baseline.requirement.events} usable pieces of evidence,
+-            across {profile.baseline.distinctSkills} of {profile.baseline.requirement.distinctSkills} standards
+-            and {profile.baseline.distinctSources} of {profile.baseline.requirement.distinctSources} kinds of work.
+-            Until that is met, MathMaster will keep recommending and keep gathering, but it will not tell you
+-            what level this student is on — a label formed from four questions is worse than no label,
+-            because it is the one you will remember.
++            So far: {profile.baseline.events} of {profile.baseline.requirement.events} pieces of work,
++            on {profile.baseline.distinctSkills} of {profile.baseline.requirement.distinctSkills} standards,
++            from {profile.baseline.distinctSources} of {profile.baseline.requirement.distinctSources} kinds of work.
++            A level shows here once there is enough. Practice is still suggested until then.
+           </p>
+         </div>
+       )}
+@@ -199,7 +197,7 @@ export default function StudentLearningProfileView({
+         <Stat
+           label="Working difficulty"
+           value={profile.difficultyProfile?.stableBand ? `Band ${profile.difficultyProfile.stableBand}` : '—'}
+-          hint="structural complexity, independent of depth"
++          hint="the hardest questions they get right most of the time, 1 to 5"
+         />
+         <Stat
+           label="Retention"
+diff --git a/src/components/teacher/StudentProfileDrawer.jsx b/src/components/teacher/StudentProfileDrawer.jsx
+index a21ea1273f7df811468eabb2be743e362eed3fda..13425dd98b5e3576f050071cf55738ea78fd549e 100644
+--- a/src/components/teacher/StudentProfileDrawer.jsx
++++ b/src/components/teacher/StudentProfileDrawer.jsx
+@@ -196,9 +196,9 @@ export default function StudentProfileDrawer({
+         <div style={{ flex: 1, overflowY: 'auto', padding: '18px 22px 26px' }}>
+           {page?.sections}
+           <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: 14, marginBottom: 20 }}>
+-            {fact('Adaptive posture', posture.label)}
+-            {fact('Skills with evidence', profile?.skillsWithEvidence ?? 0)}
+-            {fact('Classifying evidence', profile?.baseline?.events ?? 0)}
++            {fact('My Math Path', posture.label)}
++            {fact('Standards worked on', profile?.skillsWithEvidence ?? 0)}
++            {fact('Pieces of work counted', profile?.baseline?.events ?? 0)}
+           </section>
+ 
+           {studentRecord && assignments.length > 0 && (
+@@ -281,7 +281,7 @@ export default function StudentProfileDrawer({
+           <section style={{ marginTop: 22, paddingTop: 18, borderTop: '1px solid var(--mm-border-soft)' }}>
+             <h3 style={{ margin: '0 0 5px', fontSize: 'calc(16 * var(--mm-px))' }}>Support & intervention history</h3>
+             <p style={{ margin: '0 0 10px', color: 'var(--mm-text-muted)', fontSize: 'calc(12.5 * var(--mm-px))' }}>
+-              System signals, teacher confirmations, dismissals and actions remain separate in this append-only history.
++              What MathMaster noticed, and what a teacher confirmed, set aside or did. Entries are added, never changed.
+             </p>
+             {supportEvents.length ? (
+               <div style={{ display: 'grid', gap: 7 }}>
+diff --git a/src/platform/question/questionKindWords.js b/src/platform/question/questionKindWords.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..7bd551f81ac5b434042b6e78bc51de34c95f0af3
+--- /dev/null
++++ b/src/platform/question/questionKindWords.js
+@@ -0,0 +1,70 @@
++/*
++ * A QUESTION'S KIND, IN WORDS. The stored type ("freeResponse") is a name for
++ * programmers. Every kind a question can have is listed, most by the name the
++ * app already gives it (questionTypeCatalog.js, toolCatalog.js, too large to
++ * load for this). One that is not listed is "Other kind", never its code:
++ * tests/platform/questionKindWords.test.mjs fails until a new kind is added.
++ */
++const WORDS = Object.freeze({
++  algebra: 'Equation solving',
++  calculatorTechnique: 'Calculator technique',
++  complexPlaneLab: 'Complex plane lab',
++  constraintFunctionBuilder: 'Build a function',
++  contextInterpretation: 'Interpret a point in context',
++  dataModelingLab: 'Data modeling lab',
++  exponentialLogBridge: 'Exponentials and logarithms',
++  expressionMeaning: 'Meaning of an expression',
++  figureMatch: 'Match figures',
++  fraction: 'Fraction answer',
++  freeResponse: 'Typed answer',
++  functionCharacteristics: 'Graph and describe a function',
++  functionGraph: 'Draw a graph',
++  functionInvestigation: 'Function investigation',
++  functionInvestigation2: 'Function investigation',
++  functionOperationsLab: 'Function operations',
++  graphAnalysis: 'Analyze a graph',
++  graphChoicePreview: 'Choose a graph',
++  graphComparison: 'Compare graphs',
++  graphScenarioMatch: 'Match graphs to scenarios',
++  graphStory: 'Write a graph story',
++  graphing: 'Read a graph',
++  graphing2: 'Graphing',
++  intervalNumberLine: 'Number line and intervals',
++  inverseCompositionLab: 'Inverses and composition',
++  linearTableWorkbench: 'Linear table',
++  literal: 'Literal equation',
++  matrixLab: 'Matrix lab',
++  modelingLab: 'Modeling lab',
++  multiAnswer: 'Several answers',
++  multipleChoice: 'Multiple choice',
++  numberLine: 'Number line choice',
++  numeric: 'Number answer',
++  openSortBoard: 'Sorting',
++  orderedPair: 'Ordered pair',
++  parabolaGeometryLab: 'Parabola geometry lab',
++  polynomialWorkshop: 'Polynomial workshop',
++  radicalWorkshop: 'Radical workshop',
++  regressionCalculator: 'Regression calculator',
++  relationMapping: 'Mapping diagram',
++  relationshipModel: 'Model a relationship',
++  representationBridge: 'Multiple representations',
++  representationMatch: 'Match representations',
++  responseFormats: 'Answer formats',
++  sequenceExplorer: 'Sequence explorer',
++  shortAnswer: 'Short answer',
++  signSolutionAnalyzer: 'Signs and solutions',
++  solutionReview2: 'Solution review',
++  stepAlgebra: 'Step-by-step solving',
++  stepAlgebra2: 'Step-by-step solving',
++  system: 'System of equations',
++  systemsWorkspace: 'Systems workspace',
++  table: 'Table completion',
++  text: 'Typed answer',
++  transformationsLab: 'Transformations lab',
++});
++
++export const questionKindWords = (type) => {
++  const kind = String(type ?? '').trim();
++  if (!kind) return 'Question';
++  return Object.hasOwn(WORDS, kind) ? WORDS[kind] : 'Other kind';
++};
+diff --git a/tests/browser/accessibilityTeacherScreens.mjs b/tests/browser/accessibilityTeacherScreens.mjs
+index 04d7d17ef6bc1aa0c086f121086c8c6356a9e62c..b9c1cc5fdc10c4619548df515a65ab0b1318961c 100644
+--- a/tests/browser/accessibilityTeacherScreens.mjs
++++ b/tests/browser/accessibilityTeacherScreens.mjs
+@@ -597,7 +597,8 @@ const createPracticeTestSession = async (page) => {
+   const first = await student.locator('option').evaluateAll((options) => options.map((option) => option.value).find(Boolean));
+   await student.selectOption(first);
+   await main.getByRole('button', { name: 'Create session' }).click();
+-  await main.getByRole('status').filter({ hasText: 'Secure session created' }).waitFor({ timeout: 30_000 });
++  // Words for the owner's yes (notes/practice-test-message-words.md); what is checked is the same.
++  await main.getByRole('status').filter({ hasText: 'Practice test created' }).waitFor({ timeout: 30_000 });
+   await proctorRow(page, 'not_started').getByRole('button', { name: 'Submit', exact: true }).waitFor({ timeout: 30_000 });
+   await page.waitForTimeout(900);
+ };
+@@ -859,7 +860,7 @@ const openInspectorFromGradebook = async (page) => {
+   const drawer = page.locator('aside[aria-label^="Learning profile for"]');
+   await drawer.waitFor({ timeout: 30_000 });
+   await drawer.locator('li', { hasText: 'Systems of Equations — Lesson 3: Elimination' }).getByRole('button', { name: 'Work' }).evaluate((button) => button.click());
+-  const inspect = page.locator('article', { hasText: 'Question 2 · multiAnswer' }).getByRole('button', { name: 'Inspect Response / Override Grade' });
++  const inspect = page.locator('article', { hasText: 'Question 2 · Several answers' }).getByRole('button', { name: 'Inspect Response / Override Grade' });
+   await inspect.waitFor({ timeout: 60_000 });
+   await inspect.evaluate((button) => button.click());
+   await inspectorShown(page);
+diff --git a/tests/browser/teacherScreensA11ySweep.mjs b/tests/browser/teacherScreensA11ySweep.mjs
+index b284fc2b7e410988414054d3b7768afd2999aaeb..f79d60005edb1543130e20686fc328ec5cfcc732 100644
+--- a/tests/browser/teacherScreensA11ySweep.mjs
++++ b/tests/browser/teacherScreensA11ySweep.mjs
+@@ -249,7 +249,7 @@ export const SWEEP_SCREENS = [
+     { id: 'print', run: caseTab('print'), include: CASE_REVIEW, live: caseReviewExport },
+   ] },
+   { id: 'response-inspector', query: '&inspector=1', scenes: [
+-    { ...reused('teacher-response-inspector', ['gradebook'])[0], dialog: { selector: INSPECTOR, close: closeButton, opener: (page) => page.locator('article', { hasText: 'Question 2 · multiAnswer' }).getByRole('button', { name: 'Inspect Response / Override Grade' }) } },
++    { ...reused('teacher-response-inspector', ['gradebook'])[0], dialog: { selector: INSPECTOR, close: closeButton, opener: (page) => page.locator('article', { hasText: 'Question 2 · Several answers' }).getByRole('button', { name: 'Inspect Response / Override Grade' }) } },
+     { ...reused('teacher-response-inspector', ['live'])[0], dialog: { selector: INSPECTOR, close: closeButton, opener: (page) => page.locator(`[data-live-inspect="${RESULTS_STUDENT}"]`).first() } },
+   ] },
+   { id: 'preflight', scenes: [
+diff --git a/tests/browser/teacherWorkflow/inspectorSaysWhoGradedJourneys.mjs b/tests/browser/teacherWorkflow/inspectorSaysWhoGradedJourneys.mjs
+index 86b67c31afb2ea8d5c090851c3f098d107e74c12..cd194638101dde19c9138129e64765e5cc27b327 100644
+--- a/tests/browser/teacherWorkflow/inspectorSaysWhoGradedJourneys.mjs
++++ b/tests/browser/teacherWorkflow/inspectorSaysWhoGradedJourneys.mjs
+@@ -59,7 +59,7 @@ for (const { name, ...device } of [
+   await tile.waitFor({ timeout: 60_000 });
+   await tile.getByRole('button').first().click();
+   await page.locator('aside[aria-label^="Learning profile for"] li', { hasText: 'Lesson 3: Elimination' }).getByRole('button', { name: 'Work' }).click();
+-  const opener = page.locator('article', { hasText: 'Question 2 · multiAnswer' }).getByRole('button', { name: 'Inspect Response / Override Grade' });
++  const opener = page.locator('article', { hasText: 'Question 2 · Several answers' }).getByRole('button', { name: 'Inspect Response / Override Grade' });
+   await opener.waitFor({ timeout: 60_000 });
+   const inspect = async (shot) => {
+     await opener.click();
+diff --git a/tests/browser/teacherWorkflow/responseInspectorJourneys.mjs b/tests/browser/teacherWorkflow/responseInspectorJourneys.mjs
+index 1251affb44c2bc08c14a6f9d3749c6bac0b3259b..0cab2f8d67e56dc99c8198e67ed92dce8369712d 100644
+--- a/tests/browser/teacherWorkflow/responseInspectorJourneys.mjs
++++ b/tests/browser/teacherWorkflow/responseInspectorJourneys.mjs
+@@ -133,21 +133,21 @@ const openStudentWork = async (page) => {
+   await drawer.locator('li', { hasText: LESSON }).getByRole('button', { name: 'Work' }).click();
+   await page.getByRole('button', { name: 'Inspect Response / Override Grade' }).first().waitFor({ timeout: 60_000 });
+ };
+-const inspectQuestion = (page, number, type) => page.locator('article', { hasText: `Question ${number} · ${type}` })
++const inspectQuestion = (page, number, kind) => page.locator('article', { hasText: `Question ${number} · ${kind} · Counts` })
+   .getByRole('button', { name: 'Inspect Response / Override Grade' });
+ 
+ const journeys = {
+   async R1(page, viewport) {
+     await openStudentWork(page);
+     const cases = [
+-      { number: 2, type: 'multiAnswer', name: 'typed-boxes', reason: 'Read differently from how it was typed', shows: ['0,49', 'The grader does not read a comma as a decimal point.', 'To accept it, use Grant Credit for r² under Grading Actions.'] },
+-      { number: 3, type: 'multiAnswer', name: 'factored-form', reason: 'Same value as the key, but not accepted', shows: ['x^2+5x+6', 'this box asks for factored form.'] },
+-      { number: 4, type: 'graphing2', name: 'graph', heading: 'The submitted work', shows: ['(0, 1), (2, 5)', 'y = 2x + 1'] },
+-      { number: 5, type: 'table', name: 'table', shows: ['y, row 2 (x = 0)', 'y, row 4 (x = 2)'] },
+-      { number: 6, type: 'stepAlgebra', name: 'step-algebra', heading: 'Steps the student took', shows: ['Subtract 3 from both sides', '2 x + 3 = 7', 'Divide both sides by 2', 'Final equation'] },
++      { number: 2, kind: 'Several answers', name: 'typed-boxes', reason: 'Read differently from how it was typed', shows: ['0,49', 'The grader does not read a comma as a decimal point.', 'To accept it, use Grant Credit for r² under Grading Actions.'] },
++      { number: 3, kind: 'Several answers', name: 'factored-form', reason: 'Same value as the key, but not accepted', shows: ['x^2+5x+6', 'this box asks for factored form.'] },
++      { number: 4, kind: 'Graphing', name: 'graph', heading: 'The submitted work', shows: ['(0, 1), (2, 5)', 'y = 2x + 1'] },
++      { number: 5, kind: 'Table completion', name: 'table', shows: ['y, row 2 (x = 0)', 'y, row 4 (x = 2)'] },
++      { number: 6, kind: 'Step-by-step solving', name: 'step-algebra', heading: 'Steps the student took', shows: ['Subtract 3 from both sides', '2 x + 3 = 7', 'Divide both sides by 2', 'Final equation'] },
+     ];
+     for (const entry of cases) {
+-      const opener = inspectQuestion(page, entry.number, entry.type);
++      const opener = inspectQuestion(page, entry.number, entry.kind);
+       await opener.scrollIntoViewIfNeeded();
+       await opener.click();
+       const dialog = await openedInspector(page);
+diff --git a/tests/browser/teacherWorkflow/standardsPageJourneys.mjs b/tests/browser/teacherWorkflow/standardsPageJourneys.mjs
+index 5cf15b49989b452069f3b2d23eb1f31dc0316f78..39dc9f62560ef8a76836934abb919793b46cb1c9 100644
+--- a/tests/browser/teacherWorkflow/standardsPageJourneys.mjs
++++ b/tests/browser/teacherWorkflow/standardsPageJourneys.mjs
+@@ -91,13 +91,13 @@ const mine = await lessons();
+ const count = await items.count();
+ check(!mine.some((name) => OTHERS.test(name)), 'Item Analysis lists no other class\'s lesson', mine.filter((name) => OTHERS.test(name)).slice(0, 4).join(', '));
+ check(mine.some((name) => /Matrices \(M1 T2 L1\)/.test(name)) && mine.some((name) => /Lesson 3: Elimination/.test(name)), 'and lists the class\'s own', mine.join(', ').slice(0, 300));
+-check((await screen.innerText()).includes(`${count} Algebra I question records`), 'the count above says the same number', String(count));
++check((await screen.innerText()).includes(`${count} Algebra I questions`), 'the count above says the same number', String(count));
+ const saved = async (name) => {
+   const [download] = await Promise.all([page.waitForEvent('download'), screen.getByRole('button', { name, exact: true }).click()]);
+   return readFile(await download.path(), 'utf8');
+ };
+-const full = JSON.parse(await saved('Full JSON')).itemAnalytics;
+-check(full.length >= count && !full.some((row) => OTHERS.test(`${row.assignmentTitle}${row.responseCount ? '' : ' [0]'}`)), 'Full JSON holds no other class\'s lesson', String(full.length));
++const full = JSON.parse(await saved('Export everything')).itemAnalytics;
++check(full.length >= count && !full.some((row) => OTHERS.test(`${row.assignmentTitle}${row.responseCount ? '' : ' [0]'}`)), 'Export everything holds no other class\'s lesson', String(full.length));
+ const sheet = (await saved('Export Items')).trim().split('\n');
+ check(sheet.length === count + 1, 'Export Items has the lines on the screen', String(sheet.length));
+ await page.evaluate(() => window.scrollTo(0, 0));
+diff --git a/tests/platform/analyticsWords.test.mjs b/tests/platform/analyticsWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4e2e1aac239ff7669882d90d80b61b466461b84b
+--- /dev/null
++++ b/tests/platform/analyticsWords.test.mjs
+@@ -0,0 +1,34 @@
++// ANALYTICS SAYS HOW MANY STUDENTS A NUMBER IS ABOUT.
++//
++// The words on the screen, as the code writes them (comments left out). The old ones are gone from the same places.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const WORDS = [
++  [
++    "src/components/analytics/DistrictAnalyticsView.jsx",
++    "note={`n=${readiness.digitalSAT.sampleSize} evidence-qualified`}",
++    "note={counted(readiness.digitalSAT.sampleSize)}"
++  ],
++  [
++    "src/components/analytics/DistrictAnalyticsView.jsx",
++    "note={`n=${readiness.act.sampleSize} evidence-qualified`}",
++    "note={counted(readiness.act.sampleSize)}"
++  ],
++  [
++    "src/components/analytics/DistrictAnalyticsView.jsx",
++    "note={`n=${readiness.tsia2.sampleSize}; Diagnostic Level 6 is an alternate official pathway`}",
++    "note={`${counted(readiness.tsia2.sampleSize)}. A Diagnostic Level 6 is another official way to qualify.`}"
++  ]
++];
++const squash = (text) => text.replace(/\s+/g, ' ');
++
++for (const [file, before, now] of WORDS) {
++  test(`${file}: ${squash(now).slice(0, 90)}`, () => {
++    const source = squash(executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')));
++    assert.ok(source.includes(squash(now)), 'the new words are where the screen draws them');
++    assert.ok(!source.includes(squash(before)), 'and the old ones are not');
++  });
++}
+diff --git a/tests/platform/gradesDetailsWords.test.mjs b/tests/platform/gradesDetailsWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0f371841bc59b45e0e522296c9a407d1a30f357f
+--- /dev/null
++++ b/tests/platform/gradesDetailsWords.test.mjs
+@@ -0,0 +1,87 @@
++// A STUDENT'S PAGE IN GRADES: A QUESTION NOBODY ANSWERED SAYS SO, AND A QUESTION'S KIND IS WORDS.
++//
++// An unanswered question read "0% credit", the words of a wrong answer, under "freeResponse" and "Grade ×1".
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import viteConfig from '../../vite.config.js';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++// Every element `match` accepts, in the order drawn; and the words an element draws itself.
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) {
++    if (match(node)) found.push(node);
++    all(node.props?.children, match, found);
++  }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++// The student's page, drawn by the gradebook's own render function (src/app/teacher/gradebookTabView.jsx) with one
++// made-up lesson. What it does not need here is left undefined.
++const cards = async (questions, records) => {
++  const { renderGradebookTab } = await loader.ssrLoadModule('/src/app/teacher/gradebookTabView.jsx');
++  const lesson = { id: 'l1', title: 'Lesson', schemaVersion: 5, sections: [{ id: 'cw', role: 'classwork', title: 'Classwork', questions }] };
++  const student = { id: 's1', firstName: 'Made', lastName: 'Up', gradesByAssignment: { l1: records } };
++  const none = () => null;
++  const tree = renderGradebookTab({
++    AssignmentGradeOverrideControls: none, GradebookAssignmentBar: none, GradebookClassChooser: none, MarkingPeriodSettings: none,
++    SectionRecoveryAuditTrail: none, StudentDolRecoveryRow: none, WeeklyPathGradePanel: none, activeClass: {}, allStudents: [student],
++    assignmentsForSelectedClass: [lesson], calculateGrade: () => 0, classes: [], classesById: {}, formatTime: () => '0s',
++    gradebookFilter: { student, assignmentId: 'l1' }, gradebookVisibleStudents: [], gradebookRigor: {}, gradingPeriodSettings: {},
++    selectedAssignment: lesson, selectedClassStudents: [student], teacherLearningProfiles: {}, user: {}, now: 0, classEvidenceByStudentId: {}, teacherWeeklyGoalsByStudent: {}, weeklyPathCompletionsByStudent: {}, teacherWeeklyRoster: [],
++  });
++  return all(tree, (element) => element.type === 'article');
++};
++
++test('not answered, wrong and partly right are three different things', async () => {
++  const typed = { type: 'freeResponse', prompt: 'Solve.' };
++  const drawn = await cards([typed, typed, typed, typed], {
++    1: { status: 'incorrect', attemptCount: 1, totalAttempts: 1 },
++    2: { status: 'incorrect', attemptCount: 1, totalAttempts: 1, partialCredit: 50, bestPartialCredit: 50 },
++    3: { status: 'correct', attemptCount: 1, totalAttempts: 1 },
++  });
++  const said = drawn.map((card) => words(all(card, (element) => element.type === 'div')[0]));
++  assert.deepEqual(said, ['Not answered', '0% credit', '50% credit', 'Correct ✓']);
++});
++
++test('the heading says the kind in words, and what the question counts', async () => {
++  const drawn = await cards([{ type: 'freeResponse', prompt: 'Solve.' }, { type: 'multiAnswer', prompt: 'Solve.', gradeWeight: 1.5 }], {});
++  const heads = drawn.map((card) => words(all(card, (element) => element.type === 'strong')[0]));
++  assert.match(heads[0], /^Question 1 · Typed answer · Counts 1×$/);
++  assert.match(heads[1], /^Question 2 · Several answers · Counts [\d.]+×$/);
++});
++
++test('a kind reads as a teacher says it, not as its code spelled out', async () => {
++  const drawn = await cards([{ type: 'literal', prompt: 'Solve.' }, { type: 'system', prompt: 'Solve.' }], {});
++  const heads = drawn.map((card) => words(all(card, (element) => element.type === 'strong')[0]));
++  assert.match(heads[0], /^Question 1 · Literal equation · Counts 1×$/);
++  assert.match(heads[1], /^Question 2 · System of equations · Counts 1×$/);
++});
++
++// With TEKS & Mastery using the same words, the build would give them a file of their own, and every first load would
++// list its name (8 compressed bytes for a student, 21 for a teacher, measured 2026-12-23).
++test('the words ship in the file that carries the name link, and nothing else moves with them', async () => {
++  const { codeSplitting } = (await viteConfig({ command: 'build', mode: 'production' })).build.rolldownOptions.output;
++  assert.equal(codeSplitting.groups.length, 1);
++  const [{ name, test: takes }] = codeSplitting.groups;
++  assert.equal(name, 'StudentNameLink');
++  const files = ['src/components/common/StudentNameLink.jsx', 'src/platform/question/questionKindWords.js'];
++  for (const file of files) {
++    assert.ok(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'), `${file} is where the build looks for it`);
++    assert.ok(takes.test(`/anywhere/${file}`), `${file} is in the group`);
++  }
++  assert.ok(!takes.test('/anywhere/src/components/common/StudentPerformanceBadge.jsx'), 'a file of the first load stays where it is');
++  // Taking what the link imports would pull first-load files in; leaving it out is safe while the words import nothing.
++  assert.equal(codeSplitting.includeDependenciesRecursively, false);
++  assert.doesNotMatch(readFileSync(new URL(`../../${files[1]}`, import.meta.url), 'utf8'), /^import /m);
++});
+diff --git a/tests/platform/parentContactsWords.test.mjs b/tests/platform/parentContactsWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0995f37776e38a2ec5f5bffeebfd1c610b23c345
+--- /dev/null
++++ b/tests/platform/parentContactsWords.test.mjs
+@@ -0,0 +1,24 @@
++// PARENT CONTACTS SAYS WHAT A TEACHER NEEDS TO KNOW.
++//
++// The words on the screen, as the code writes them (comments left out). The old ones are gone from the same places.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const WORDS = [
++  [
++    "src/components/teacher/ParentContactCenter.jsx",
++    "All classes · records stay connected by canonical student ID.",
++    "All classes. Contacts follow a student who changes class."
++  ]
++];
++const squash = (text) => text.replace(/\s+/g, ' ');
++
++for (const [file, before, now] of WORDS) {
++  test(`${file}: ${squash(now).slice(0, 90)}`, () => {
++    const source = squash(executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')));
++    assert.ok(source.includes(squash(now)), 'the new words are where the screen draws them');
++    assert.ok(!source.includes(squash(before)), 'and the old ones are not');
++  });
++}
+diff --git a/tests/platform/practiceTestMessageWords.test.mjs b/tests/platform/practiceTestMessageWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..8e13988b92c2124611090dfa345805b3fdd828a6
+--- /dev/null
++++ b/tests/platform/practiceTestMessageWords.test.mjs
+@@ -0,0 +1,41 @@
++// A NEW PRACTICE TEST IS ANNOUNCED WITHOUT ITS CODE.
++//
++// The words on the screen, as the code writes them (comments left out). The old ones are gone from the same places.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const WORDS = [
++  [
++    "src/components/assessment/TeacherSecureExamDashboard.jsx",
++    "setMessage(`Secure session created for ${formatStudentLabel(student || studentId, { lastFirst: false })}: ${result.session.examSessionId}`);",
++    "setMessage(`Practice test created for ${formatStudentLabel(student || studentId, { lastFirst: false })}. It is in the monitor below.`);"
++  ],
++  [
++    "src/components/assessment/TeacherSecureExamDashboard.jsx",
++    "const result = await createSecureExamSession({",
++    "await createSecureExamSession({"
++  ],
++  [
++    "src/components/assessment/TeacherSecureExamDashboard.jsx",
++    "message.startsWith('Secure session')",
++    "message.startsWith('Practice test created')"
++  ]
++];
++const squash = (text) => text.replace(/\s+/g, ' ');
++
++for (const [file, before, now] of WORDS) {
++  test(`${file}: ${squash(now).slice(0, 90)}`, () => {
++    const source = squash(executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')));
++    assert.ok(source.includes(squash(now)), 'the new words are where the screen draws them');
++    assert.ok(!source.includes(squash(before)), 'and the old ones are not');
++  });
++}
++
++test('the good news is still green: the colour is chosen by how the message starts', () => {
++  const source = executableSource(readFileSync(new URL('../../src/components/assessment/TeacherSecureExamDashboard.jsx', import.meta.url), 'utf8'));
++  const said = source.match(/setMessage\(`([^$`]*)\$\{formatStudentLabel/)[1];
++  const green = source.match(/message\.startsWith\('([^']+)'\) \? 'var\(--mm-success-text\)'/)[1];
++  assert.ok(said.startsWith(green), `"${said}" starts with "${green}"`);
++});
+diff --git a/tests/platform/questionKindWords.test.mjs b/tests/platform/questionKindWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6db0f48a6a40fb73c2688c2345717934849c8e1b
+--- /dev/null
++++ b/tests/platform/questionKindWords.test.mjs
+@@ -0,0 +1,45 @@
++// NO QUESTION'S KIND IS SHOWN AS ITS CODE NAME (Grades, TEKS & Mastery: src/platform/question/questionKindWords.js).
++//
++// Every kind the app can store is read from the app's own lists, so a new one fails here until it has words.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { SUPPORTED_QUESTION_TYPES } from '../../src/assignmentBlueprint.js';
++import { QUESTION_TYPE_CATALOG } from '../../src/platform/contract/questionTypeCatalog.js';
++import { TOOL_CATALOG_IDS } from '../../src/tools/toolCatalog.js';
++import { questionKindWords } from '../../src/platform/question/questionKindWords.js';
++
++// Kinds no list above names: one behind a switch, and older ones a stored question can still carry.
++const ALSO = ['calculatorTechnique', 'freeResponse', 'multipleChoice', 'numeric', 'text', 'shortAnswer'];
++const KINDS = [...new Set([...SUPPORTED_QUESTION_TYPES, ...Object.keys(QUESTION_TYPE_CATALOG), ...TOOL_CATALOG_IDS, ...ALSO])];
++
++// The same letters with the spaces, hyphens and capitals taken out: "Literal" and "literal" are one name.
++const bare = (words) => words.toLowerCase().replace(/[^a-z0-9]/g, '');
++// Their code name, spelled out, is also what a teacher calls them.
++const SAME_WORDS = ['calculatorTechnique', 'complexPlaneLab', 'dataModelingLab', 'functionInvestigation', 'matrixLab', 'modelingLab', 'multipleChoice', 'orderedPair', 'parabolaGeometryLab', 'polynomialWorkshop', 'radicalWorkshop', 'regressionCalculator', 'sequenceExplorer', 'shortAnswer', 'systemsWorkspace', 'transformationsLab'];
++
++test('every kind the app can store has words of its own', () => {
++  assert.ok(KINDS.length >= 55, `${KINDS.length} kinds were read from the app's lists`);
++  assert.deepEqual(KINDS.filter((kind) => ['Other kind', 'Question'].includes(questionKindWords(kind))), []);
++});
++
++test('no kind is shown as its code name', () => {
++  for (const kind of KINDS) {
++    const words = questionKindWords(kind);
++    assert.match(words, /^[A-Z][a-z-]*( [a-z]+)*$/, `${kind} reads "${words}"`);
++    if (!SAME_WORDS.includes(kind)) assert.notEqual(bare(words), bare(kind), `${kind} is shown as its code name, "${words}"`);
++  }
++  assert.equal(questionKindWords('literal'), 'Literal equation');
++  assert.equal(questionKindWords('system'), 'System of equations');
++});
++
++test('a kind nobody listed never shows its code, and no kind at all is a question', () => {
++  for (const kind of ['someNewTool3', 'constructor', 'LITERAL']) assert.equal(questionKindWords(kind), 'Other kind');
++  for (const none of ['', null, undefined, ' ']) assert.equal(questionKindWords(none), 'Question');
++});
++
++test('the list names no kind twice and none the app does not know', () => {
++  const source = readFileSync(new URL('../../src/platform/question/questionKindWords.js', import.meta.url), 'utf8');
++  const listed = [...source.matchAll(/^ {2}(\w+): '/gm)].map((match) => match[1]);
++  assert.deepEqual([...listed].sort(), [...KINDS].sort());
++});
+diff --git a/tests/platform/studentProfileWords.test.mjs b/tests/platform/studentProfileWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7c61d8f8b4427fe8a95c71d12f46773acdc1c599
+--- /dev/null
++++ b/tests/platform/studentProfileWords.test.mjs
+@@ -0,0 +1,54 @@
++// A STUDENT'S PROFILE READS AS A PAGE FOR A TEACHER AND A PARENT.
++//
++// The words on the screen, as the code writes them (comments left out). The old ones are gone from the same places.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const WORDS = [
++  [
++    "src/components/teacher/StudentProfileDrawer.jsx",
++    "fact('Adaptive posture',",
++    "fact('My Math Path',"
++  ],
++  [
++    "src/components/teacher/StudentProfileDrawer.jsx",
++    "fact('Skills with evidence',",
++    "fact('Standards worked on',"
++  ],
++  [
++    "src/components/teacher/StudentProfileDrawer.jsx",
++    "fact('Classifying evidence',",
++    "fact('Pieces of work counted',"
++  ],
++  [
++    "src/components/teacher/StudentProfileDrawer.jsx",
++    "System signals, teacher confirmations, dismissals and actions remain separate in this append-only history.",
++    "What MathMaster noticed, and what a teacher confirmed, set aside or did. Entries are added, never changed."
++  ],
++  [
++    "src/components/teacher/StudentLearningProfileView.jsx",
++    "<div style={LABEL}>Still establishing a baseline</div>",
++    "<div style={LABEL}>Not enough work yet to show a level</div>"
++  ],
++  [
++    "src/components/teacher/StudentLearningProfileView.jsx",
++    "{profile.baseline.events} of {profile.baseline.requirement.events} usable pieces of evidence,\n            across {profile.baseline.distinctSkills} of {profile.baseline.requirement.distinctSkills} standards\n            and {profile.baseline.distinctSources} of {profile.baseline.requirement.distinctSources} kinds of work.\n            Until that is met, MathMaster will keep recommending and keep gathering, but it will not tell you\n            what level this student is on — a label formed from four questions is worse than no label,\n            because it is the one you will remember.",
++    "So far: {profile.baseline.events} of {profile.baseline.requirement.events} pieces of work,\n            on {profile.baseline.distinctSkills} of {profile.baseline.requirement.distinctSkills} standards,\n            from {profile.baseline.distinctSources} of {profile.baseline.requirement.distinctSources} kinds of work.\n            A level shows here once there is enough. Practice is still suggested until then."
++  ],
++  [
++    "src/components/teacher/StudentLearningProfileView.jsx",
++    "hint=\"structural complexity, independent of depth\"",
++    "hint=\"the hardest questions they get right most of the time, 1 to 5\""
++  ]
++];
++const squash = (text) => text.replace(/\s+/g, ' ');
++
++for (const [file, before, now] of WORDS) {
++  test(`${file}: ${squash(now).slice(0, 90)}`, () => {
++    const source = squash(executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')));
++    assert.ok(source.includes(squash(now)), 'the new words are where the screen draws them');
++    assert.ok(!source.includes(squash(before)), 'and the old ones are not');
++  });
++}
+diff --git a/tests/platform/teksScreenControls.test.mjs b/tests/platform/teksScreenControls.test.mjs
+index baaf0487042f12cb4d36f0dfc6f10067eb7e4f38..786e7e5cd2e1a1e91b83fe9f60fcbc64737e2492 100644
+--- a/tests/platform/teksScreenControls.test.mjs
++++ b/tests/platform/teksScreenControls.test.mjs
+@@ -37,7 +37,7 @@ const VIEWS = ['Student Matrix', 'Demand & Complexity', 'CCMR Readiness', 'Item
+ 
+ test('every export and every view is a styled button, and the view on the screen is the pressed one', () => {
+   const screen = open(propsFor('a', 'b'));
+-  for (const label of ['Export TEKS CSV', 'Export Matrix', 'Export Items', 'Full JSON']) {
++  for (const label of ['Export TEKS CSV', 'Export Matrix', 'Export Items', 'Export everything']) {
+     assert.match(screen.button(label)?.className || '', /\btw-btn\b/, label);
+   }
+   const pressed = () => VIEWS.filter((label) => screen.button(label)['aria-pressed'] === true);
+diff --git a/tests/platform/teksWords.test.mjs b/tests/platform/teksWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d7a6c6ac97aac9fd3e92db4ee72c79b699c22180
+--- /dev/null
++++ b/tests/platform/teksWords.test.mjs
+@@ -0,0 +1,60 @@
++// TEKS & MASTERY SPEAKS A TEACHER'S WORDS.
++//
++// The words on the screen, as the code writes them (comments left out). The old ones are gone from the same places.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++import { questionKindWords } from '../../src/platform/question/questionKindWords.js';
++
++const WORDS = [
++  [
++    "src/TexasStandardsDashboard.jsx",
++    ">Full JSON</button>",
++    ">Export everything</button>"
++  ],
++  [
++    "src/TexasStandardsDashboard.jsx",
++    "{selectedCourse?.label} question records</span>",
++    "{selectedCourse?.label} questions</span>"
++  ],
++  [
++    "src/TexasStandardsDashboard.jsx",
++    "%</strong> TEKS + DOK metadata coverage</span>",
++    "%</strong> have both a TEKS and a DOK level</span>"
++  ],
++  [
++    "src/TexasStandardsDashboard.jsx",
++    "Q{row.questionNumber} · {row.type}</td>",
++    "Question {row.questionNumber} · {questionKindWords(row.type)}</td>"
++  ],
++  [
++    "src/TexasStandardsDashboard.jsx",
++    "{row.intendedDifficulty} · B{row.generatorBand}</td>",
++    "{labelOf(INSTRUCTIONAL_LEVELS, row.intendedDifficulty)} (band {row.generatorBand})</td>"
++  ],
++  [
++    "src/TexasStandardsDashboard.jsx",
++    "<td style={{ padding: '10px' }}>{row.purpose}</td>",
++    "<td style={{ padding: '10px' }}>{labelOf(QUESTION_PURPOSES, row.purpose)}</td>"
++  ]
++];
++const squash = (text) => text.replace(/\s+/g, ' ');
++
++for (const [file, before, now] of WORDS) {
++  test(`${file}: ${squash(now).slice(0, 90)}`, () => {
++    const source = squash(executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')));
++    assert.ok(source.includes(squash(now)), 'the new words are where the screen draws them');
++    assert.ok(!source.includes(squash(before)), 'and the old ones are not');
++  });
++}
++
++test('a question\'s kind is words, never its code', () => {
++  assert.equal(questionKindWords('freeResponse'), 'Typed answer');
++  assert.equal(questionKindWords('multiAnswer'), 'Several answers');
++  assert.equal(questionKindWords('stepAlgebra'), 'Step-by-step solving');
++  assert.equal(questionKindWords('stepAlgebra2'), 'Step-by-step solving');
++  assert.equal(questionKindWords('graphing2'), 'Graphing');
++  assert.equal(questionKindWords('literal'), 'Literal equation');
++  assert.equal(questionKindWords(''), 'Question');
++});
+diff --git a/vite.config.js b/vite.config.js
+index 77def80d387f69ec2c1b22c2f0f719dfa6e81bcd..1fe1541f132bd4c22dd714756cd6bc73854c7bca 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -99,6 +99,18 @@ export default defineConfig(() => {
+       // first-load budget (scripts/check-first-load-budget.mjs). Hosting ignores
+       // dot-directories, so it is never deployed.
+       manifest: true,
++      // A question's kind in words ships with the name link, the one small file every
++      // screen that uses it already loads. In a file of its own, its NAME would be
++      // listed in everyone's first load. Neither file moves anything else with it
++      // (tests/platform/gradesDetailsWords.test.mjs).
++      rolldownOptions: {
++        output: {
++          codeSplitting: {
++            includeDependenciesRecursively: false,
++            groups: [{ name: 'StudentNameLink', test: /\/src\/(?:components\/common\/StudentNameLink\.jsx|platform\/question\/questionKindWords\.js)$/ }],
++          },
++        },
++      },
+       modulePreload: { resolveDependencies: preload.resolveDependencies },
+     },
+     resolve: {
+-- 
+2.43.0
+

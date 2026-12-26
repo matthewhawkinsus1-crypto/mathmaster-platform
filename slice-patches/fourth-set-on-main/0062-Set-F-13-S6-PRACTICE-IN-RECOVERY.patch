@@ -1,0 +1,159 @@
+From e5d9c585b1f4053e021ff029b5039fc4a9d2c3c3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 20:23:48 +0000
+Subject: [PATCH 62/82] Set F, 13: S6-PRACTICE-IN-RECOVERY
+
+A Recovery spells "practice" the American way
+
+The lane's own file, sha256 49955366a1a4a367b3df58e86e1ce0231bdedcf4df2e2ce7970026a488de8fca, its ledger records joined with the ones already there.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/student-screens-practice-in-recovery.md   | 13 +++++++++++++
+ .../student/SectionRecoveryPanel.jsx.json           |  3 +++
+ .../recovery/studentRecoveryDiscovery.js.json       |  3 +++
+ .../platform/recovery/studentRecoveryModel.js.json  |  1 +
+ src/components/student/SectionRecoveryPanel.jsx     |  2 +-
+ src/platform/recovery/studentRecoveryDiscovery.js   |  2 +-
+ src/platform/recovery/studentRecoveryModel.js       |  2 +-
+ tests/platform/sectionRecoveryDoor.test.mjs         |  2 +-
+ tests/platform/studentRecoveryDiscovery.test.mjs    |  6 +++---
+ 9 files changed, 27 insertions(+), 7 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-practice-in-recovery.md
+ create mode 100644 docs/plans/switch-ledger/src/components/student/SectionRecoveryPanel.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/recovery/studentRecoveryDiscovery.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-practice-in-recovery.md b/docs/plans/switch-ledger/notes/student-screens-practice-in-recovery.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..1b26ad66a6f5e5e99f791ee43cf906d9a5b0df3b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-practice-in-recovery.md
+@@ -0,0 +1,13 @@
++# "Practice", not "practise", in a Recovery's words (lane: polish student screens; the rest of walk row 212)
++
++Box **a**, a visible change with no switch. The owner's yes: group 14, S6, 25 December 2026 ("practice" and "color", the American way).
++
++**Where:** a student's Recovery, the line that says how to unlock another try, on the assignment, in the list of Recoveries and on the Recovery page.
++
++| Today | Proposed |
++| --- | --- |
++| This assignment's own Practice questions practise other skills, so they do not count toward it. | This assignment's own Practice questions practice other skills, so they do not count toward it. |
++
++**What does not change:** anything else in the sentence, and how a Recovery is unlocked.
++
++Held by `tests/platform/studentRecoveryDiscovery.test.mjs` and `tests/platform/sectionRecoveryDoor.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/student/SectionRecoveryPanel.jsx.json b/docs/plans/switch-ledger/src/components/student/SectionRecoveryPanel.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7e9f43c2021b0d9041f66841c4a08658c4d1e75a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/SectionRecoveryPanel.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4d344d281cd8e63f","at":"+81","box":"a","what":"A Recovery's words spell \"practice\" the American way (group 14, S6; notes/student-screens-practice-in-recovery.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryDiscovery.js.json b/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryDiscovery.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..854b8d6747f592745f83351f796179d923761c6b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryDiscovery.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"47ee21558d312094","at":"+108","box":"a","what":"A Recovery's words spell \"practice\" the American way (group 14, S6; notes/student-screens-practice-in-recovery.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json b/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json
+index e897f05ce353cb94f61774350a6dfb90bd3ed2d0..806beb2704947a8e528dc474ee7db48cc65ce312 100644
+--- a/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"13404c8e660f8a71","at":"+339,2","box":"a","what":"visible wording. The owner's yes Q347 (row 420) covers one sentence, \"A Recovery counts up to 90%.\" The same sentence with another number, 85% for a Warm-Up: the owner's yes to O2, 25 December, 16:00 UTC, group 4, in the lanes lead's chat. No score changes (tests/platform/recoveryLimitSaid.test.mjs)"},
++{"key":"25d04ffe7d5fb824","at":"+134","box":"a","what":"A Recovery's words spell \"practice\" the American way (group 14, S6; notes/student-screens-practice-in-recovery.md)"},
+ {"key":"7222ff1250ac0763","at":"+339","box":"a","what":"Q196: the result says saved answers were turned in (tests/platform/sectionRecoveryTurnIn.test.mjs); the owner's yes to the words: O78, 25 December, 16:00 UTC, group 4, in the lanes lead's chat"},
+ {"key":"a0d299db9c1a5294","at":"+324,2","box":"a","what":"visible wording. The owner's yes Q347 (row 420) covers one sentence, \"A Recovery counts up to 90%.\" The same sentence with another number, 85% for a Warm-Up: the owner's yes to O2, 25 December, 16:00 UTC, group 4, in the lanes lead's chat. No score changes (tests/platform/recoveryLimitSaid.test.mjs)"},
+ {"key":"b8a7cdda9e8d76ca","at":"+194,23","box":"a","what":"Q196: the closing line and the time-up words, the last sentence as cut 1D has it (\"A question you leave blank earns no credit.\"); Q196 covers showing the closing time, not these words; the owner's yes to the words: O78, 25 December, 16:00 UTC, group 4, in the lanes lead's chat (tests/platform/sectionRecoveryTurnIn.test.mjs, tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs)"},
+diff --git a/src/components/student/SectionRecoveryPanel.jsx b/src/components/student/SectionRecoveryPanel.jsx
+index 75d5e61216a19e2345880d8b663ae3b9984534a6..0e137670c7c519c69f69dc26edc5811483eb01e7 100644
+--- a/src/components/student/SectionRecoveryPanel.jsx
++++ b/src/components/student/SectionRecoveryPanel.jsx
+@@ -78,7 +78,7 @@ const lockedBannerText = (summary) => {
+     return 'Answer practice questions on your own to unlock another try: the “Practice for …” questions below, and the Practice questions in this assignment that each card names.';
+   }
+   return roles.has('otherSkills')
+-    ? 'Use the “Practice for …” button below to unlock another try. This assignment\'s own Practice questions practise other skills, so they do not count toward it.'
++    ? 'Use the “Practice for …” button below to unlock another try. This assignment\'s own Practice questions practice other skills, so they do not count toward it.'
+     : 'Use the “Practice for …” button below to unlock another try.';
+ };
+ 
+diff --git a/src/platform/recovery/studentRecoveryDiscovery.js b/src/platform/recovery/studentRecoveryDiscovery.js
+index e853cd117c86394aa5414bc25ccf3ebc8e2edb33..6062be73604e48a2a9eba19b0c7e912fbadfc9a1 100644
+--- a/src/platform/recovery/studentRecoveryDiscovery.js
++++ b/src/platform/recovery/studentRecoveryDiscovery.js
+@@ -105,7 +105,7 @@ const practiceHint = (practice = {}) => {
+     return assignmentPracticeCountsSentence(practice);
+   }
+   return practice.role === ASSIGNMENT_PRACTICE_ROLE.OTHER_SKILLS
+-    ? 'Use the “Practice for …” questions: this assignment\'s own Practice questions practise other skills, so they do not count toward unlocking it.'
++    ? 'Use the “Practice for …” questions: this assignment\'s own Practice questions practice other skills, so they do not count toward unlocking it.'
+     : 'Use the “Practice for …” questions to unlock it.';
+ };
+ 
+diff --git a/src/platform/recovery/studentRecoveryModel.js b/src/platform/recovery/studentRecoveryModel.js
+index b9ab01a2283122e262264f21f984787d83ab795b..546f2c1ec489cdb7934a5fce17f8cc0509e65e58 100644
+--- a/src/platform/recovery/studentRecoveryModel.js
++++ b/src/platform/recovery/studentRecoveryModel.js
+@@ -131,7 +131,7 @@ export const lockedRecoveryMessage = ({ requiredCorrect, windowSize, practiceRol
+   }
+   const lead = `Use “Practice for …” to answer new practice questions. Get ${requiredCorrect} of your last ${windowSize} right to unlock a second try.`;
+   return practiceRole === ASSIGNMENT_PRACTICE_ROLE.OTHER_SKILLS
+-    ? `${lead} This assignment's own Practice questions practise other skills, so they do not count toward it.`
++    ? `${lead} This assignment's own Practice questions practice other skills, so they do not count toward it.`
+     : lead;
+ };
+ 
+diff --git a/tests/platform/sectionRecoveryDoor.test.mjs b/tests/platform/sectionRecoveryDoor.test.mjs
+index 927ec0bbff19326d7b5a9a725ec580383610927f..e23e324bb7afd61d6d0355575d384c5b5f16f915 100644
+--- a/tests/platform/sectionRecoveryDoor.test.mjs
++++ b/tests/platform/sectionRecoveryDoor.test.mjs
+@@ -180,7 +180,7 @@ test('a locked door names the bar, the standing, the practice that counts and th
+   // The Warm-Up's own skill (intercepts) is not in this assignment's Practice.
+   assert.equal(warmup.door.title, 'Unlock Warm-Up Recovery');
+   assert.match(warmup.door.lines[1], /You have not answered any yet\. That is at least 8 more practice questions to answer\.$/);
+-  assert.match(warmup.door.lines[2], /practise other skills, so they do not count/);
++  assert.match(warmup.door.lines[2], /practice other skills, so they do not count/);
+   assert.deepEqual(warmup.door.practiceQuestions, []);
+ });
+ 
+diff --git a/tests/platform/studentRecoveryDiscovery.test.mjs b/tests/platform/studentRecoveryDiscovery.test.mjs
+index e500742839cea37fdfbe20f0daefa53fb519c00e..432ffbc27a234c11732780e8f08f23f2e59381e2 100644
+--- a/tests/platform/studentRecoveryDiscovery.test.mjs
++++ b/tests/platform/studentRecoveryDiscovery.test.mjs
+@@ -264,7 +264,7 @@ test('a locked Recovery says the exact bar, and exactly which practice counts to
+   assert.equal(counting.hint, 'Practice Q2 in this assignment counts when you answer it without a hint or help, and so do the questions behind “Practice for …”.');
+   // Practice on other skills does not, and the student is told why.
+   const other = discover({ assignments: [withPractice([OTHER_SKILL])] }).find((opportunity) => opportunity.section === 'dol');
+-  assert.match(other.hint, /this assignment's own Practice questions practise other skills, so they do not count toward unlocking it/);
++  assert.match(other.hint, /this assignment's own Practice questions practice other skills, so they do not count toward unlocking it/);
+   const unlocked = discover({ records: { 'asg-recovery': { dol: { section: 'dol', status: 'unlocked' } } } })
+     .find((opportunity) => opportunity.section === 'dol');
+   assert.match(unlocked.detail, /can only raise your score/);
+@@ -481,7 +481,7 @@ test('the Results panel\'s locked message names the bar and says which practice
+   assert.equal(counting.assignmentPractice.role, 'counts');
+   assert.deepEqual(counting.assignmentPractice.countingNumbers, [1]);
+   const other = summaryFor(withPractice([OTHER_SKILL]));
+-  assert.match(other.message, /This assignment's own Practice questions practise other skills, so they do not count toward it\./);
++  assert.match(other.message, /This assignment's own Practice questions practice other skills, so they do not count toward it\./);
+   // When the original closed: the DOL was given on Sep 1, a school day before NOW.
+   assert.match(plain.originalClosedLabel, /^Your exit ticket was given in class on .*Sep.* 1 and is now closed\.$/);
+ 
+@@ -492,7 +492,7 @@ test('the Results panel\'s locked message names the bar and says which practice
+   assert.match(banner, /\{lockedBannerText\(summary\)\}/);
+   const words = region(panel, 'const lockedBannerText = (summary) => {', '\n};', 'banner words');
+   assert.match(words, /roles\.has\('counts'\)[\s\S]*Practice questions in this assignment that each card names/);
+-  assert.match(words, /roles\.has\('otherSkills'\)[\s\S]*practise other skills, so they do not count toward it/);
++  assert.match(words, /roles\.has\('otherSkills'\)[\s\S]*practice other skills, so they do not count toward it/);
+   assert.match(words, /Use the “Practice for …” button below to unlock another try\./);
+ });
+ 
+-- 
+2.43.0
+

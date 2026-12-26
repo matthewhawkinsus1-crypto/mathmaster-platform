@@ -1,0 +1,76 @@
+From 1a17692b87f493002856edcc2075f79741afc6af Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 20:07:05 +0000
+Subject: [PATCH 81/82] Gate Rider 10: with nothing moved, Submit is closed and
+ says why, as every tool's is
+
+Checks only. The rule for a blank answer landed for every tool (Q522); the
+checks of the tool's page and of the real app now read the closed button, where
+they read the tool's own note.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQyoEHkHyTVvSRPPcQ
+---
+ tests/browser/gateRider.mjs    |  6 ++++--
+ tests/browser/gateRiderApp.mjs | 19 ++++++++++++-------
+ 2 files changed, 16 insertions(+), 9 deletions(-)
+
+diff --git a/tests/browser/gateRider.mjs b/tests/browser/gateRider.mjs
+index fd4855cfa26947d0cc504e40643a0d13b128803b..a7d7348864cd234f6806f5c6173630a0c125011c 100644
+--- a/tests/browser/gateRider.mjs
++++ b/tests/browser/gateRider.mjs
+@@ -237,9 +237,11 @@ sections.push(['RIDE', async () => {
+ {
+   const { page, close } = await open('item=two&shell=app');
+   await bringUp(page);
+-  await submitButton(page).click();
++  // An untouched track is not an answer: Submit is closed, says so and sends nothing.
++  equal(await submitButton(page).getAttribute('aria-disabled'), 'true', 'with nothing moved, Submit is closed');
++  equal((await submitButton(page).innerText()).trim(), 'Submit — enter an answer first', 'and says why');
++  await submitButton(page).click({ force: true });
+   equal(await graded(page), [], 'an untouched track is not sent');
+-  ok(/Nothing has been moved yet/.test(await page.locator('[data-gate-rider-note]').innerText()), 'and the tool says why');
+   await step(page, 'peg-1', 'up').click();
+   equal(await page.locator('[data-gate-rider-fact][data-marked]').count(), 0, 'nothing is marked right or wrong before Submit');
+   await submitButton(page).click();
+diff --git a/tests/browser/gateRiderApp.mjs b/tests/browser/gateRiderApp.mjs
+index 3fd75c8a14078f33e1c6620c050d62275bcff24c..6d0419885e7f95bcaf1587f205a5ea3446786fd0 100644
+--- a/tests/browser/gateRiderApp.mjs
++++ b/tests/browser/gateRiderApp.mjs
+@@ -17,7 +17,7 @@
+  *   OWN       a student who scrolls by wheel, key or finger is left alone
+  *   ROOM      no name is cut short and every control can be pressed, at every
+  *             size, with the reference sheet open and with text at 200%; and
+- *             Submit with nothing moved says so where the student can see it
++ *             Submit with nothing moved is closed and says why, where it is seen
+  *   KEYS      the focus is never lost with "Skip the ride", and a question
+  *             closed from the keyboard leaves it on what comes next; it stays on
+  *             "Start over" once that is pressed, and Tab goes on from there
+@@ -359,14 +359,19 @@ sections.push(['ROOM', async () => {
+       await shot(page, `room-${label.replace(/\W+/g, '-')}`);
+       const lost = await unreachable(page);
+       expect(!lost.length, `${label}: every control can be pressed (${lost.join('; ')})`);
+-      await submit(page);
+-      await page.waitForTimeout(500);
+-      expect(await allSeen(page, '[data-gate-rider-note]'), `${label}: Submit with nothing moved says so in view`);
+-      await page.locator('[data-gate-rider-picture]').evaluate((node) => node.scrollIntoView({ block: 'end' }));
+-      await page.locator('[data-gate-rider-submit]').focus();
++      // Nothing moved yet: Submit is closed and says why on itself, as every tool's does, and a press or Enter sends nothing.
++      const button = page.locator('[data-gate-rider-submit]');
++      await button.scrollIntoViewIfNeeded();
++      await page.waitForTimeout(300);
++      const said = (await button.innerText()).trim();
++      expect(await button.getAttribute('aria-disabled') === 'true' && said === 'Submit — enter an answer first', `${label}: with nothing moved, Submit is closed and says why (it says "${said}")`);
++      expect(await allSeen(page, '[data-gate-rider-submit]'), `${label}: and that is in view`);
++      await button.click({ force: true });
++      await button.focus();
+       await page.keyboard.press('Enter');
+       await page.waitForTimeout(500);
+-      expect(await allSeen(page, '[data-gate-rider-note]'), `${label}: and again the second time`);
++      expect(await page.locator('[data-mm-blank-status]').innerText() === 'Nothing is entered yet. Enter an answer first.', `${label}: a press is answered to a screen reader`);
++      expect(await page.locator('[data-gate-rider-result] > *, .mathmaster-tool-attempt-outcome').count() === 0, `${label}: and no try is used`);
+       await shot(page, `nothing-moved-${label.replace(/\W+/g, '-')}`);
+       await close();
+     }
+-- 
+2.43.0
+

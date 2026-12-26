@@ -1,0 +1,89 @@
+From 9dfbc61ab1f8180ad283e7e99b8230d6634f6a67 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:59:32 +0000
+Subject: [PATCH 30/82] In the new teacher view a shared button keeps the look
+ that tells it apart
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../teacher/next/teacherNext.css.json         |  1 +
+ src/components/teacher/next/teacherNext.css   |  9 ++---
+ .../newViewKeepsSharedButtonLook.test.mjs     | 34 +++++++++++++++++++
+ 3 files changed, 40 insertions(+), 4 deletions(-)
+ create mode 100644 tests/platform/newViewKeepsSharedButtonLook.test.mjs
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+index 3c63b96be917c8b3007ebfa58397f5968f3685a9..41386b42de83e021d68838a657255aefd72fb664 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+@@ -8,6 +8,7 @@
+ {"key":"70aa0f523ee26043","at":"+302,159","box":"a","what":"The new view only, and only where the system asks for less motion: Opening shows at once"},
+ {"key":"71ec545ff7bdf173","at":"+446,15","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
+ {"key":"805c2d1a37aee137","at":"+15,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
++{"key":"9374f0058bdc9021","at":"+438,5","box":"a","what":"New teacher view: on Tests and TEKS & Mastery, a button that wears the teacher screens' shared classes keeps their look, so the chosen Mastery tab is marked and Submit is drawn in the danger colour, as in the classic view"},
+ {"key":"9b7a6181357459a8","at":"+487,10","box":"d","what":"a fix, on an iPhone only, by the device's own name: the new teacher view's boxes are 16px there, so a tap does not zoom the page. No other device's boxes change, an iPad's included"},
+ {"key":"9e5eee662ae191a1","at":"+437","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
+ {"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
+index 3564c221c1e299f1026a1cc252f8685fd006e537..a84d21390bf4d49dcb8fc5628408341ded3281fc 100644
+--- a/src/components/teacher/next/teacherNext.css
++++ b/src/components/teacher/next/teacherNext.css
+@@ -438,10 +438,11 @@ html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] td:firs
+ html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] td:first-child > div { margin: 0 !important; line-height: 1.3; }
+ html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] td:nth-child(8) { font-size: calc(11.5 * var(--mm-px)) !important; line-height: 1.3 !important; white-space: nowrap; }
+ html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] td:last-child button { padding: 6px 10px !important; border: 1px solid var(--mm-border) !important; border-radius: 8px !important; background: var(--mm-surface-raised) !important; color: var(--mm-text-strong) !important; }
+-/* Tests and Mastery: a control the screen leaves bare looks like one of this view's own. */
+-html[data-teacher-view='new'] [data-screen] button { border: 1px solid var(--mm-border); border-radius: 8px; padding: 6px 11px; background: var(--mm-surface); color: var(--mm-text); font: inherit; font-size: calc(12.5 * var(--mm-px)); font-weight: 700; line-height: 1.4; cursor: pointer; }
+-html[data-teacher-view='new'] [data-screen] select { border: 1px solid var(--mm-border); border-radius: 8px; padding: 6px 9px; background: var(--mm-surface); color: var(--mm-text); font: inherit; font-size: calc(13 * var(--mm-px)); }
+-html[data-teacher-view='new'] [data-screen] input[type='number'] { border: 1px solid var(--mm-border); border-radius: 8px; padding: 6px 9px; background: var(--mm-surface); color: var(--mm-text); font: inherit; font-size: calc(13 * var(--mm-px)); }
++/* Tests and Mastery: a control the screen leaves bare looks like one of this view's own. One that wears the teacher
++   screens' shared classes (tw-) keeps them: the chosen Mastery tab is marked, and Submit on Tests is not drawn like +5 min. */
++html[data-teacher-view='new'] [data-screen] button:where(:not([class*='tw-'])) { border: 1px solid var(--mm-border); border-radius: 8px; padding: 6px 11px; background: var(--mm-surface); color: var(--mm-text); font: inherit; font-size: calc(12.5 * var(--mm-px)); font-weight: 700; line-height: 1.4; cursor: pointer; }
++html[data-teacher-view='new'] [data-screen] select:where(:not([class*='tw-'])) { border: 1px solid var(--mm-border); border-radius: 8px; padding: 6px 9px; background: var(--mm-surface); color: var(--mm-text); font: inherit; font-size: calc(13 * var(--mm-px)); }
++html[data-teacher-view='new'] [data-screen] input[type='number']:where(:not([class*='tw-'])) { border: 1px solid var(--mm-border); border-radius: 8px; padding: 6px 9px; background: var(--mm-surface); color: var(--mm-text); font: inherit; font-size: calc(13 * var(--mm-px)); }
+ html[data-teacher-view='new'] [data-screen] section p { font-size: calc(13.5 * var(--mm-px)); }
+ html[data-teacher-view='new'] [data-screen] th { font-size: calc(12.5 * var(--mm-px)); }
+ html[data-teacher-view='new'] [data-screen='mastery'] [aria-label='Student mastery matrix'] td { padding: 5px 10px !important; line-height: 1.35; }
+diff --git a/tests/platform/newViewKeepsSharedButtonLook.test.mjs b/tests/platform/newViewKeepsSharedButtonLook.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..04c335d1e609d70d8391d3a2a86689d994f10c33
+--- /dev/null
++++ b/tests/platform/newViewKeepsSharedButtonLook.test.mjs
+@@ -0,0 +1,34 @@
++// IN THE NEW TEACHER VIEW, A SHARED BUTTON KEEPS THE LOOK THAT TELLS IT APART.
++//
++// teacherNext.css dresses the controls Tests and TEKS & Mastery leave bare. Its rules are stronger than one class, so
++// they also drew over the teacher screens' shared classes (tw-): the chosen Mastery tab looked like the other five, and
++// Submit, which ends a student's test, looked like "+5 min" beside it.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { declared, parseCss } from './helpers/cssRules.mjs';
++
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const sheet = parseCss(read('src/components/teacher/next/teacherNext.css'));
++const shared = parseCss(read('src/components/teacher/teacherWorkspace.css'));
++
++test('the new view dresses only the controls these screens leave bare', () => {
++  const selectors = sheet.flatMap((rule) => rule.selectors).filter((selector) => /\[data-screen\S*\] (button|select|input)/.test(selector));
++  assert.deepEqual(selectors.map((selector) => selector.match(/ (button|select|input)/)[1]).sort(), ['button', 'input', 'select']);
++  for (const selector of selectors) {
++    // In :where(), so the rule is no stronger than it was for the bare ones.
++    assert.ok(selector.endsWith(":where(:not([class*='tw-']))"), `${selector} leaves the shared classes alone`);
++    assert.equal(declared(sheet, selector, 'border')?.value, '1px solid var(--mm-border)', 'a bare one is still dressed');
++  }
++});
++
++test('the two controls it hid wear classes that tell them apart', () => {
++  assert.match(read('src/TexasStandardsDashboard.jsx'), /className="tw-chip" aria-pressed=\{view === key\}/);
++  for (const property of ['background', 'color', 'border-color']) {
++    const chosen = declared(shared, ".tw-chip[aria-pressed='true']", property)?.value;
++    assert.ok(chosen, `the chosen tab has its own ${property}`);
++    assert.notEqual(chosen, declared(shared, '.tw-chip', property)?.value);
++  }
++  assert.match(read('src/components/assessment/ProctorLiveMonitor.jsx'), /className="tw-btn tw-btn--sm tw-btn--danger"[^\n]*>(?:[^<\n]*)Submit/);
++  assert.equal(declared(shared, '.tw-btn--danger', 'color')?.value, 'var(--mm-error-text)');
++});
+-- 
+2.43.0
+

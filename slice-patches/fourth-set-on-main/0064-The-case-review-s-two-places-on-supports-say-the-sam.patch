@@ -1,0 +1,135 @@
+From 209e633c4ae4bb5659fed7623f83347725ad6367 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 06:56:46 +0000
+Subject: [PATCH 64/82] The case review's two places on supports say the same
+ thing
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
+---
+ .../notes/case-review-support-line.md         | 17 +++++++
+ .../teacher/caseReview/CaseAttentionTab.jsx   |  2 +-
+ src/platform/caseReview/attentionSummary.js   | 12 ++++-
+ tests/platform/caseReviewSupportLine.test.mjs | 49 +++++++++++++++++++
+ 4 files changed, 77 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/case-review-support-line.md
+ create mode 100644 tests/platform/caseReviewSupportLine.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/case-review-support-line.md b/docs/plans/switch-ledger/notes/case-review-support-line.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..11ecd32f03c3413706dd1e7a8c86b309f2b9f827
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/case-review-support-line.md
+@@ -0,0 +1,17 @@
++# The case review's two places on supports say the same thing (lane: demo evidence screens)
++
++Box **a**, a visible change with no switch. The owner's yes: **O51**, 25 December 2026, 16:00 UTC, in the lanes lead's chat (group 2).
++
++**For the owner, in one sentence:** under "Support evidence that exists" the case review lists counts of zero, and a zero for things it cannot measure, while its Supports tab says "n/a"; it would list only what is on record.
++
++| Where | Today | Proposed |
++| --- | --- | --- |
++| What needs attention?, one support | Text-to-speech / read aloud · available on 0 · provided on 0 · 1 recorded use · 0 staff records | Text-to-speech / read aloud · 1 recorded use |
++| The same, a support with more on record | · available on 1 · provided on 0 · 1 recorded use · 0 staff records | · available on 1 · 1 recorded use |
++
++- **The sentence under a support** about what an earlier record gave (`providedNote`) stays where it is.
++- **The Supports tab and the printed table do not change.** They keep every support, every zero and every "n/a".
++- **A support with nothing on record** was not listed here, and still is not.
++- **Not changed:** what is recorded, how it is counted, and the narrative facts.
++
++Held by `tests/platform/caseReviewSupportLine.test.mjs`.
+diff --git a/src/components/teacher/caseReview/CaseAttentionTab.jsx b/src/components/teacher/caseReview/CaseAttentionTab.jsx
+index 5f79fdc3b39ffe80ba88c20b072ae66e3bba9d49..739db4eecba06d9a8e84304176d205b3d676172c 100644
+--- a/src/components/teacher/caseReview/CaseAttentionTab.jsx
++++ b/src/components/teacher/caseReview/CaseAttentionTab.jsx
+@@ -130,7 +130,7 @@ export default function CaseAttentionTab({ model, onOpenAssignment, onOpenQuesti
+             {attention.supportEvidencePresent.map((entry) => (
+               <li key={entry.supportId}>
+                 <strong>{entry.label}</strong>
+-                <span className="cr-note"> · available on {entry.available || 0} · provided on {entry.provided || 0} · {entry.uses || 0} recorded use{entry.uses === 1 ? '' : 's'} · {entry.staffRecords || 0} staff record{entry.staffRecords === 1 ? '' : 's'}</span>
++                <span className="cr-note"> · {entry.recorded}</span>
+                 {entry.providedNote && <div className="cr-note" data-provided-words>{entry.providedNote}</div>}
+               </li>
+             ))}
+diff --git a/src/platform/caseReview/attentionSummary.js b/src/platform/caseReview/attentionSummary.js
+index fd0a2bc6e1260ddc1d77f69624769b403165cf05..bf092dbecc20afe4d91954c75b3a8dd166eb3815 100644
+--- a/src/platform/caseReview/attentionSummary.js
++++ b/src/platform/caseReview/attentionSummary.js
+@@ -94,10 +94,18 @@ export const buildAttentionSummary = (model, { nowValue = Date.now() } = {}) =>
+     });
+   });
+ 
++  // What the records hold, in the Supports tab's own words. A count of none, or one MathMaster cannot measure for this
++  // support ("n/a" there), is not evidence that exists.
+   const supportSummary = model?.supportEvidence?.summary || {};
++  const recorded = ({ measurable, assignmentsAvailable, assignmentsProvided, uses, staffRecords }) => [
++    measurable?.includes('available') && assignmentsAvailable ? `available on ${assignmentsAvailable}` : '',
++    measurable?.includes('provided') && assignmentsProvided ? `provided on ${assignmentsProvided}` : '',
++    measurable?.includes('used') && uses ? `${uses} recorded use${uses === 1 ? '' : 's'}` : '',
++    staffRecords ? `${staffRecords} staff record${staffRecords === 1 ? '' : 's'}` : '',
++  ].filter(Boolean).join(' · ');
+   const supportEvidencePresent = list(supportSummary.supports)
+-    .filter((support) => support.assignmentsAvailable || support.assignmentsProvided || support.uses || support.staffRecords)
+-    .map((support) => ({ supportId: support.supportId, label: support.label, available: support.assignmentsAvailable, provided: support.assignmentsProvided, uses: support.uses, staffRecords: support.staffRecords, providedNote: support.providedNote }));
++    .map((support) => ({ supportId: support.supportId, label: support.label, recorded: recorded(support), providedNote: support.providedNote }))
++    .filter((support) => support.recorded);
+ 
+   // Address first: concern standards by the stated ranking.
+   const dolGap = new Map(list(model?.sectionComparison?.standardsWithDolGap).map((entry) => [entry.code, entry]));
+diff --git a/tests/platform/caseReviewSupportLine.test.mjs b/tests/platform/caseReviewSupportLine.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..b0a46f6f736e69585862790d7b8b9bfbd9e94198
+--- /dev/null
++++ b/tests/platform/caseReviewSupportLine.test.mjs
+@@ -0,0 +1,49 @@
++// "SUPPORT EVIDENCE THAT EXISTS" SAYS WHAT THE SUPPORTS TAB SAYS, AND ONLY WHAT EXISTS.
++//
++// One support read "available on 0 · provided on 0 · 1 recorded use" here, and provided "n/a" on the Supports tab.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { buildAttentionSummary } from '../../src/platform/caseReview/attentionSummary.js';
++import { buildStudentCaseReview } from '../../src/platform/caseReview/studentCaseReview.js';
++import { caseInputs } from './helpers/caseReviewFixture.mjs';
++import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Tab;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  Tab = (await loader.ssrLoadModule('/src/components/teacher/caseReview/CaseAttentionTab.jsx')).default;
++});
++after(async () => { await loader?.close(); });
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++const support = (over) => ({ supportId: 's', label: 'S', measurable: ['configured', 'available', 'used'], assignmentsAvailable: 0, assignmentsProvided: 0, uses: 0, staffRecords: 0, ...over });
++const lines = (...supports) => buildAttentionSummary({ supportEvidence: { summary: { supports: supports.map(support) } } }).supportEvidencePresent.map((entry) => entry.recorded);
++
++test('each count is shown when there is one, and never as a zero', () => {
++  assert.deepEqual(lines({ uses: 1 }), ['1 recorded use']);
++  assert.deepEqual(lines({ assignmentsAvailable: 2, uses: 3, staffRecords: 1 }), ['available on 2 · 3 recorded uses · 1 staff record']);
++  assert.deepEqual(lines({ measurable: ['provided'], assignmentsProvided: 4 }), ['provided on 4']);
++});
++
++test('what the Supports tab calls "n/a" is not counted here, and a support with no record is not listed', () => {
++  assert.deepEqual(lines({ assignmentsProvided: 2, uses: 1 }), ['1 recorded use']);
++  assert.deepEqual(lines({ measurable: ['configured'], assignmentsAvailable: 1, assignmentsProvided: 1, uses: 1 }, {}), []);
++});
++
++test('the sentence about an earlier record stays under its support', () => {
++  const summary = { supportEvidence: { summary: { supports: [support({ label: 'Larger text', measurable: ['provided'], assignmentsProvided: 1, providedNote: 'What it gave then.' })] } } };
++  const [entry] = buildAttentionSummary(summary).supportEvidencePresent;
++  assert.deepEqual([entry.recorded, entry.providedNote], ['provided on 1', 'What it gave then.']);
++});
++
++test('on the tab, every number agrees with the Supports tab for that support', () => {
++  const model = buildStudentCaseReview(caseInputs());
++  const text = words(mount(Tab, { model, onOpenAssignment() {}, onOpenQuestion() {} }).output);
++  assert.ok(model.attention.supportEvidencePresent.length > 1);
++  for (const entry of model.attention.supportEvidencePresent) assert.ok(text.includes(`${entry.label} · ${entry.recorded}`), entry.label);
++  assert.doesNotMatch(text, /(available|provided) on 0|\b0 (recorded|staff)/);
++  assert.match(text, /Text-to-speech \/ read aloud · available on 1 · 1 recorded use/);
++});
+-- 
+2.43.0
+

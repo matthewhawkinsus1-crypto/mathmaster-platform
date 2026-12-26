@@ -1,0 +1,220 @@
+From 7846d62bc146d814db2454acb5489f9288bf02e0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 20:19:58 +0000
+Subject: [PATCH 51/82] Set F, 01: TEST-CHECKS-TEN-LINES
+
+A Test's checks say what they test: the ten lines, from the server
+
+The lane's own file, sha256 3806584ef64c9999de447dde646a9f31885c9d5d1eac190a9984d45e89b74dbe.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../secure-rich-question-runtime.md           |  2 +-
+ .../shared/testCyclePreflight.mjs.json        |  5 +-
+ .../switch-ledger/notes/test-checks-words.md  | 28 ++++++++
+ functions/shared/testCyclePreflight.mjs       | 21 +++---
+ .../testCycleRichToolCertification.test.mjs   |  2 +-
+ .../platform/secureRichToolPreflight.test.mjs |  3 +-
+ tests/platform/testChecksWords.test.mjs       | 67 +++++++++++++++++++
+ 7 files changed, 113 insertions(+), 15 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/test-checks-words.md
+ create mode 100644 tests/platform/testChecksWords.test.mjs
+
+diff --git a/docs/architecture/secure-rich-question-runtime.md b/docs/architecture/secure-rich-question-runtime.md
+index ab7c05f839a03cb0eb219a7daa463a7675649aa1..3a1e1a3f76d20c7927affa798755c3b92c8af3f5 100644
+--- a/docs/architecture/secure-rich-question-runtime.md
++++ b/docs/architecture/secure-rich-question-runtime.md
+@@ -142,7 +142,7 @@ parallel family; preview shows the teacher the error a student would meet.
+ certifies generated instances), judging the approved families coverage and
+ issuance draw from — a retired family a blueprint still names never blocks:
+ 
+-- `✓ All 18 secure questions can render using their required MathMaster tools`
++- `✓ All 18 questions can be shown with the tools they need`
+ - `TEST_CYCLE_TOOL_NOT_CERTIFIED: Target A.5C contains a Transformations Lab family (…) that has not been certified for Secure Test, Secure Retest or Corrections mode: …`
+ - `TEST_CYCLE_TOOL_REQUIREMENT_MISMATCH: Target A.3C requires Graphing, but family F renders with response fields.`
+ - warnings: a target whose families mix tools (set the target's tool to make it
+diff --git a/docs/plans/switch-ledger/functions/shared/testCyclePreflight.mjs.json b/docs/plans/switch-ledger/functions/shared/testCyclePreflight.mjs.json
+index 8c16372b03d78c2bfe79cc7fb0585247c9dce328..abb5b0e0da9b55ab481c0884af01b29a6ca869f1 100644
+--- a/docs/plans/switch-ledger/functions/shared/testCyclePreflight.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/testCyclePreflight.mjs.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"4b88166ba5dbacd3","at":"+151","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"}
++{"key":"4b88166ba5dbacd3","at":"+151","box":"a","what":"Path content coverage speaks an administrator’s words (polish walk row 426); waits for the owner's yes; notes/path-coverage-plain-words.md"},
++{"key":"6012bbc19be43fb2","at":"+434","box":"a","what":"A Test's checks say what they test, in a teacher's words, the owner's yes Q389 and O28's word (notes/test-checks-words.md)"},
++{"key":"b689f6d87b675b14","at":"+446,2","box":"a","what":"A Test's checks say what they test, in a teacher's words, the owner's yes Q389 and O28's word (notes/test-checks-words.md)"},
++{"key":"fc3f841c4b89a0c8","at":"+436,7","box":"a","what":"A Test's checks say what they test, in a teacher's words, the owner's yes Q389 and O28's word (notes/test-checks-words.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/test-checks-words.md b/docs/plans/switch-ledger/notes/test-checks-words.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..47a106fef6e7ee19d665bf9a257e8a90473042ae
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/test-checks-words.md
+@@ -0,0 +1,28 @@
++# A Test's checks say what they test, in a teacher's words: the ten lines (lane: polish fixes, teacher data; row 147)
++
++Box **a**, a visible change of words with no switch. **The owner said yes:** Q389, 24 December 2026, "the ten truer readiness sentences of row 147, on both screens; they need a server release" (`docs/commercial/owner-decisions.md`). The sentences are audit three's, each no more than its check tests. **Its one open word, O28: "question pattern",** not "kind of question", in lines 1, 6 and 7 (the owner, 25 December 2026, 16:06 UTC, in the lanes lead's chat).
++
++**Where:** two screens draw the same lines. Secure Exams, a Test, the checks above its students (`TestCycleControls.jsx`); and the lesson's own check before publishing (`LessonPreflightModal.jsx`). The same in the classic and the new teacher view. Neither file changes here.
++
++| # | Today | New |
++| --- | --- | --- |
++| 1 | Secure Test can issue equivalent questions for every target | Each part of the Test has enough question patterns |
++| 2 | Test: configured or secure reference resolved | The Test's plan was found |
++| 3 | Review: configured | This lesson has a Review section |
++| 4 | Corrections: policy-driven | taken out: always ticked, it tested nothing |
++| 5 | Retest: policy-driven secure phase | taken out: the same |
++| 6 | Retest has parallel coverage for every target | Each part has a spare question pattern, or one that makes new versions |
++| 7 | Every declared family can be privately graded on the server | MathMaster can grade every question pattern in the Test's plan |
++| 8 | No secure stage is authored as client-visible content | No section of this lesson is marked Test, Retest or Quiz |
++| 9 | No secure answer key is serialized to student clients | No answer field was found in the Test's plan |
++| 10 | All 12 secure questions can render using their required MathMaster tools; or: Every secure question can render using its required MathMaster tool | All 12 questions can be shown with the tools they need; or: Every question can be shown with the tool it needs |
++
++**What is checked does not change,** nor what blocks a Test, nor any error or warning. Lines 4 and 5 could not be crossed, and nothing reads them.
++
++**Only the server changes,** one file, `functions/shared/testCyclePreflight.mjs`, so a teacher sees the lines after a server release. The functions that send them: `preflightTestCycleAssignment`, `preflightTestCycleCandidate`, `assignTestCycleSessions`, `attachTestCycleContract`, `runTestCycleBulkAction`, `publishAssignmentToClassrooms`, `publishAssignmentToClassroom`.
++
++**The headings over the lines stay as they are today:** "Cannot be assigned securely yet" and "Secure preflight passed" on the first screen; "Test Cycle server preflight passed", "Test Cycle cannot be published" and "Resolving secure Test…" on the second. They follow the same list of what blocks as before. Plainer headings are a second patch, `notes/test-checks-headings.md`.
++
++Held by `tests/platform/testChecksWords.test.mjs`: made-up plans, each with one fault, and the one line that names the fault is the one crossed.
++
++Two of main's tests compare these words, and each expects the new ones, as exactly: `tests/platform/secureRichToolPreflight.test.mjs`, and `tests/integration/testCycleRichToolCertification.test.mjs:202`, which runs in `npm run test:challenge-finish` against the emulator. `docs/architecture/secure-rich-question-runtime.md` quotes line 10 and changes with it.
+diff --git a/functions/shared/testCyclePreflight.mjs b/functions/shared/testCyclePreflight.mjs
+index d571f1a1dc5bcf3c08881ce5eae7e857a45b289a..7ba81f78d86a7924706494694c5a8ff35720d37b 100644
+--- a/functions/shared/testCyclePreflight.mjs
++++ b/functions/shared/testCyclePreflight.mjs
+@@ -431,21 +431,20 @@ export const preflightTestCycle = ({
+     errors,
+     warnings,
+     blocked: errors.length > 0,
++    // Each sentence says what its check tests and no more (tests/platform/testChecksWords.test.mjs).
+     checks: [
+-      { id: 'secureTestCoverage', label: 'Secure Test can issue equivalent questions for every target', passed: coverage.every((entry) => entry.sufficientForTest) },
+-      { id: 'testPhaseResolvable', label: 'Test: configured or secure reference resolved', passed: contract.testResolvable },
+-      { id: 'reviewConfigured', label: 'Review: configured', passed: contract.phases.review.configured },
+-      { id: 'correctionsConfigured', label: 'Corrections: policy-driven', passed: contract.phases.corrections.configured },
+-      { id: 'retestConfigured', label: 'Retest: policy-driven secure phase', passed: contract.phases.retest.configured },
+-      { id: 'retestParallelCoverage', label: 'Retest has parallel coverage for every target', passed: coverage.every((entry) => entry.sufficientForRetest) },
+-      { id: 'privateGrading', label: 'Every declared family can be privately graded on the server', passed: declaredFamilyIds.every((familyId) => issuability[familyId]?.issuable === true) },
+-      { id: 'stageIsolation', label: 'No secure stage is authored as client-visible content', passed: !sections.some((section) => TEST_CYCLE_FORBIDDEN_ROLES.includes(clean(section?.role).toLowerCase())) },
+-      { id: 'noSerializedAnswerKeys', label: 'No secure answer key is serialized to student clients', passed: leaks.length === 0 },
++      { id: 'secureTestCoverage', label: 'Each part of the Test has enough question patterns', passed: coverage.every((entry) => entry.sufficientForTest) },
++      { id: 'testPhaseResolvable', label: 'The Test\'s plan was found', passed: contract.testResolvable },
++      { id: 'reviewConfigured', label: 'This lesson has a Review section', passed: contract.phases.review.configured },
++      { id: 'retestParallelCoverage', label: 'Each part has a spare question pattern, or one that makes new versions', passed: coverage.every((entry) => entry.sufficientForRetest) },
++      { id: 'privateGrading', label: 'MathMaster can grade every question pattern in the Test\'s plan', passed: declaredFamilyIds.every((familyId) => issuability[familyId]?.issuable === true) },
++      { id: 'stageIsolation', label: 'No section of this lesson is marked Test, Retest or Quiz', passed: !sections.some((section) => TEST_CYCLE_FORBIDDEN_ROLES.includes(clean(section?.role).toLowerCase())) },
++      { id: 'noSerializedAnswerKeys', label: 'No answer field was found in the Test\'s plan', passed: leaks.length === 0 },
+       {
+         id: 'secureRendering',
+         label: secureRenderingPassed
+-          ? `All ${secureQuestionCount} secure question${secureQuestionCount === 1 ? '' : 's'} can render using their required MathMaster tools`
+-          : 'Every secure question can render using its required MathMaster tool',
++          ? `All ${secureQuestionCount} question${secureQuestionCount === 1 ? '' : 's'} can be shown with the tools they need`
++          : 'Every question can be shown with the tool it needs',
+         passed: secureRenderingPassed,
+       },
+     ],
+diff --git a/tests/integration/testCycleRichToolCertification.test.mjs b/tests/integration/testCycleRichToolCertification.test.mjs
+index 1a92d192f198c1bbdce79d7862229d131613b2cc..14fdd1b893fac4e844e83c51600e98d39045b3d3 100644
+--- a/tests/integration/testCycleRichToolCertification.test.mjs
++++ b/tests/integration/testCycleRichToolCertification.test.mjs
+@@ -199,7 +199,7 @@ test('preflight: every secure question can render with its required MathMaster t
+   assert.equal(preflight.blocked, false, preflight.errors.join('\n'));
+   const check = preflight.checks.find((entry) => entry.id === 'secureRendering');
+   assert.equal(check.passed, true);
+-  assert.equal(check.label, `All ${TOOLS.length} secure questions can render using their required MathMaster tools`);
++  assert.equal(check.label, `All ${TOOLS.length} questions can be shown with the tools they need`);
+   assert.deepEqual(preflight.secureRendering.map((entry) => entry.requiredToolLabel).filter(Boolean).length, TOOLS.length);
+   preflight.secureRendering.forEach((entry) => {
+     assert.deepEqual(entry.modes, { secureTest: true, secureRetest: true, corrections: true }, entry.targetId);
+diff --git a/tests/platform/secureRichToolPreflight.test.mjs b/tests/platform/secureRichToolPreflight.test.mjs
+index 6a48dfa4b432f2bfd24f04a7b85ee0ad3e7b52a0..973e2fed8d1e38366551e76701b2150b545ad3b7 100644
+--- a/tests/platform/secureRichToolPreflight.test.mjs
++++ b/tests/platform/secureRichToolPreflight.test.mjs
+@@ -48,7 +48,8 @@ test('all secure questions renderable: the check passes and says how many', () =
+   });
+   const check = result.checks.find((entry) => entry.id === 'secureRendering');
+   assert.equal(check.passed, true);
+-  assert.equal(check.label, 'All 2 secure questions can render using their required MathMaster tools');
++  // The owner's words, Q389 (notes/test-checks-words.md); what is checked is the same.
++  assert.equal(check.label, 'All 2 questions can be shown with the tools they need');
+   assert.equal(result.blocked, false, result.errors.join('\n'));
+ });
+ 
+diff --git a/tests/platform/testChecksWords.test.mjs b/tests/platform/testChecksWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..365534b4a7f8c1ff20dc57fcd7412d60b8bf212f
+--- /dev/null
++++ b/tests/platform/testChecksWords.test.mjs
+@@ -0,0 +1,67 @@
++// A TEST'S CHECKS ARE IN A TEACHER'S WORDS, AND EACH SAYS WHAT IT TESTS AND NO MORE.
++//
++// The check is run on made-up plans. Each plan breaks one thing, and the one sentence that names that thing is
++// the one that is crossed. A sentence that is ticked whatever the plan holds would tell a teacher nothing.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { preflightTestCycle } from '../../functions/shared/testCyclePreflight.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
++
++const generator = { parameters: { a: { type: 'int', min: 1, max: 9 } } };
++const typed = (id, extra = {}) => ({ id, active: true, validated: true, generator, prompt: 'Compute {{a}}.', responseFields: [{ id: 'answer', expected: '{{a}}' }], ...extra });
++const once = (id) => ({ ...typed(id), generator: undefined, prompt: 'Compute 2.' });
++const part = (extra = {}) => ({ targetId: 'A.3C', alignmentKey: 'texas:A.3C', questionCount: 1, anchor: true, familyIds: ['f1', 'f2'], ...extra });
++
++const checksOf = ({ targets = [part()], families = [typed('f1'), typed('f2')], sections = [{ id: 'r', role: 'review' }], graded = () => true, blueprint: more = {} } = {}) => {
++  const blueprint = { blueprintId: 'bp', title: 'Unit Test', calculatorMode: 'questionSpecific', targets, ...more };
++  return preflightTestCycle({
++    assignment: { assessmentPolicy: { mode: 'testCycle' }, testBlueprint: blueprint, sections },
++    blueprint,
++    families,
++    familyIssuability: Object.fromEntries(families.map(({ id }) => [id, { issuable: graded(id), reason: graded(id) ? null : 'no_gradable_definition' }])),
++  }).checks;
++};
++const crossed = (plan) => checksOf(plan).filter((check) => !check.passed).map((check) => check.label);
++
++const ENOUGH = 'Each part of the Test has enough question patterns';
++const FOUND = 'The Test\'s plan was found';
++const REVIEW = 'This lesson has a Review section';
++const SPARE = 'Each part has a spare question pattern, or one that makes new versions';
++const GRADED = 'MathMaster can grade every question pattern in the Test\'s plan';
++const MARKED = 'No section of this lesson is marked Test, Retest or Quiz';
++const ANSWERS = 'No answer field was found in the Test\'s plan';
++const SHOWN = 'Every question can be shown with the tool it needs';
++
++test('a Test with nothing wrong shows these eight lines, in this order, each ticked', () => {
++  const checks = checksOf();
++  assert.deepEqual(checks.map((check) => check.label), [ENOUGH, FOUND, REVIEW, SPARE, GRADED, MARKED, ANSWERS, 'All 1 question can be shown with the tools they need']);
++  assert.ok(checks.every((check) => check.passed));
++});
++
++test('each line is crossed by the thing it names, and by nothing else', () => {
++  assert.deepEqual(crossed({ targets: [part({ questionCount: 3 })] }), [ENOUGH], 'three questions, two kinds that make new versions');
++  assert.deepEqual(crossed({ sections: [{ id: 'p', role: 'practice' }] }), [REVIEW]);
++  assert.deepEqual(crossed({ targets: [part({ questionCount: 2 })], families: [once('f1'), once('f2')] }), [SPARE], 'two questions, two kinds, none to spare and none that makes new versions');
++  assert.deepEqual(crossed({ graded: (id) => id !== 'f2' }), [GRADED]);
++  for (const role of ['test', 'retest', 'quiz']) {
++    assert.deepEqual(crossed({ sections: [{ id: 'r', role: 'review' }, { id: 's', role }] }), [MARKED], role);
++  }
++  assert.deepEqual(crossed({ blueprint: { notes: { answerKey: 'x' } } }), [ANSWERS]);
++  assert.deepEqual(crossed({ targets: [part({ toolId: 'graphing2' })] }), [SHOWN], 'the part asks for a tool its kinds do not use');
++  assert.ok(crossed({ targets: [] }).includes(FOUND), 'no plan');
++});
++
++test('every line can be crossed: none is ticked whatever the Test holds', () => {
++  const plans = [{ targets: [part({ questionCount: 3 })] }, { sections: [] }, { targets: [part({ questionCount: 2 })], families: [once('f1'), once('f2')] }, { graded: () => false },
++    { sections: [{ id: 's', role: 'test' }] }, { blueprint: { notes: { answerKey: 'x' } } }, { targets: [part({ toolId: 'graphing2' })] }, { targets: [] }];
++  const everCrossed = new Set(plans.flatMap((plan) => checksOf(plan).filter((check) => !check.passed).map((check) => check.id)));
++  assert.deepEqual(checksOf().map((check) => check.id).filter((id) => !everCrossed.has(id)), []);
++});
++
++test('both screens draw the lines as the server sends them', () => {
++  assert.match(read('src/components/teacher/TestCycleControls.jsx'), /\(preflight\.checks \|\| \[\]\)\.map\(\(check\) => \([\s\S]{0,260}\{check\.label\}/);
++  assert.match(read('src/components/teacher/LessonPreflightModal.jsx'), /\(serverCyclePreflight\.checks \|\| \[\]\)\.map\(\(check\) => <div key=\{check\.id\}>[^<]*\{check\.label\}<\/div>\)/);
++});
+-- 
+2.43.0
+

@@ -1,0 +1,355 @@
+From 2a25db5f1d9191dd9b69811ff953c6b25efd4e73 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 19:00:12 +0000
+Subject: [PATCH 15/82] The Repair Centers say which question a reply changes,
+ and what
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/repair-says-what-changed.md         |  13 ++
+ src/AssignmentQuestionEditor.jsx              |  12 +-
+ .../IncompleteAssignmentRepairCenter.jsx      |  14 +-
+ .../preflight/questionRepairImport.js         |  55 +++++++
+ tests/platform/repairChangeWords.test.mjs     | 139 ++++++++++++++++++
+ 5 files changed, 223 insertions(+), 10 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/repair-says-what-changed.md
+ create mode 100644 tests/platform/repairChangeWords.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/repair-says-what-changed.md b/docs/plans/switch-ledger/notes/repair-says-what-changed.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..189340c32ffec5bb0d97a9addbf25d81b01b306f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/repair-says-what-changed.md
+@@ -0,0 +1,13 @@
++# The Repair Centers say which question a reply changes, and what (lane: polish fixes, assignments and Library)
++
++Box **a**: no switch. Words a teacher sees after a checked AI reply, in the question editor's Repair Center and in an unfinished upload's.
++
++**Was:** "Question ID q1", then "4 changed fields · activityRole · prompt · sectionId · sectionTitle", the names twice. The question had new words only, and stayed in its section.
++
++**Now:** "Question 1", then "Changes the question's words." The unfinished upload's list says "Question 2 · the answer" over its Before and After, and "(nothing)" where it said "undefined". A teacher's flag names the question by its number too.
++
++**What does not change:** what a reply may change, the checks, Apply. A reply that leaves out where the question sits is no longer listed as a change of place, because the question stays in its section.
++
++**Added after audit three (23 December):** changed mathematics, a table or a list of choices is named as that, and any field with no name of its own is "other parts of the question", never "other settings". A question with a role of its own ("practice" in a Quiz) that goes back to its section's rules is said to change "the part of the lesson it is in"; before, the line said "Changes nothing".
++
++Held by `tests/platform/repairChangeWords.test.mjs`.
+diff --git a/src/AssignmentQuestionEditor.jsx b/src/AssignmentQuestionEditor.jsx
+index 79e1c9712172befd1db0cff494a4372266ec1eaa..5834190917b775cc492e14964e43f09a250d8147 100644
+--- a/src/AssignmentQuestionEditor.jsx
++++ b/src/AssignmentQuestionEditor.jsx
+@@ -11,6 +11,8 @@ import {
+ } from './platform/preflight/assignmentQuestionReviewStore.js';
+ import {
+   commitStagedQuestionRepairImport,
++  repairChangeLine,
++  repairQuestionName,
+   stageBatchQuestionRepairImport,
+ } from './platform/preflight/questionRepairImport.js';
+ import {
+@@ -180,6 +182,8 @@ export default function AssignmentQuestionEditor(props) {
+     getOpenFlaggedQuestionIds({ assignmentV5, teacherReviewContext })
+   ), [assignmentV5, teacherReviewContext]);
+ 
++  const questionName = (questionId) => repairQuestionName(assignmentV5, questionId);
++
+   const copyAiFixPackage = async () => {
+     setBusy(true);
+     setMessage('');
+@@ -411,7 +415,7 @@ export default function AssignmentQuestionEditor(props) {
+                 return (
+                   <div key={flag.id} style={{ padding: 10, border: '1px solid var(--mm-tint-border)', borderRadius: 9, background: 'var(--mm-surface)' }}>
+                     <div style={{ fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-warning-text)' }}>
+-                      {flag.scope === 'question' ? `Question ${flag.targetId}` : `${flag.scope} note`} · {flag.category || 'review'}
++                      {flag.scope === 'question' ? questionName(flag.targetId) : `${flag.scope} note`} · {flag.category || 'review'}
+                     </div>
+                     <div style={{ marginTop: 4, fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.45 }}>{flag.note || 'Teacher review requested'}</div>
+                     {flag.screenshotId && (
+@@ -458,11 +462,9 @@ export default function AssignmentQuestionEditor(props) {
+               <div style={{ marginTop: 8, display: 'grid', gap: 8 }}>
+                 {stagedRepair.questionResults.map((result) => (
+                   <div key={result.questionId} style={{ padding: 8, borderRadius: 8, background: 'var(--mm-surface-sunken)' }}>
+-                    <div style={{ fontWeight: 900 }}>Question ID {result.questionId}</div>
++                    <div style={{ fontWeight: 900 }}>{questionName(result.questionId)}</div>
+                     <div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>
+-                      {result.diff.length} changed field{result.diff.length === 1 ? '' : 's'}
+-                      {result.changeSummary?.length ? ` · ${result.changeSummary.join(' · ')}` : ''}
+-                      {result.diff.length ? ` · ${result.diff.slice(0, 5).map((change) => change.path || '(root)').join(' · ')}${result.diff.length > 5 ? ' · …' : ''}` : ''}
++                      {repairChangeLine(result)}
+                     </div>
+                   </div>
+                 ))}
+diff --git a/src/components/teacher/IncompleteAssignmentRepairCenter.jsx b/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
+index 8a488d62ef7709f9897da0086cc91e0615907516..6a1291e5b81d803ec023bd604a0c271c5a455ecc 100644
+--- a/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
++++ b/src/components/teacher/IncompleteAssignmentRepairCenter.jsx
+@@ -7,6 +7,9 @@ import { teacherFlagNeedsReview } from '../../platform/preflight/assignmentAutho
+ import {
+   commitStagedQuestionRepairImport,
+   parseSingleQuestionRepairJson,
++  repairChangesToShow,
++  repairChangeWords,
++  repairQuestionName,
+   stageBatchQuestionRepairImport,
+   stageSingleQuestionRepairImport,
+ } from '../../platform/preflight/questionRepairImport.js';
+@@ -61,7 +64,7 @@ const revisionOf = (draft) => {
+ };
+ 
+ const brief = (value) => {
+-  if (value === undefined) return 'undefined';
++  if (value === undefined) return '(nothing)';
+   const text = typeof value === 'string' ? value : JSON.stringify(value);
+   return String(text ?? 'null').length > 220 ? `${String(text).slice(0, 217)}…` : String(text ?? 'null');
+ };
+@@ -449,8 +452,9 @@ export default function IncompleteAssignmentRepairCenter({
+   };
+ 
+   const stagedDiff = stagedImport?.kind === 'batchQuestionRepairImport'
+-    ? stagedImport.questionResults.flatMap((result) => list(result.diff).map((change) => ({ ...change, questionId: result.questionId })))
+-    : list(stagedImport?.diff).map((change) => ({ ...change, questionId: stagedImport?.questionId }));
++    ? stagedImport.questionResults.flatMap((result) => repairChangesToShow(result).map((change) => ({ ...change, questionId: result.questionId })))
++    : repairChangesToShow(stagedImport || {}).map((change) => ({ ...change, questionId: stagedImport?.questionId }));
++  const questionName = (questionId) => repairQuestionName(assignmentV5, questionId);
+   const stagedValidation = stagedImport?.validation || null;
+ 
+   return (
+@@ -672,7 +676,7 @@ export default function IncompleteAssignmentRepairCenter({
+             <div style={{ display: 'grid', gap: 7, marginTop: 9 }}>
+               {stagedDiff.slice(0, 80).map((change, index) => (
+                 <div key={`${change.questionId}-${change.path}-${index}`} style={{ padding: 8, border: '1px solid var(--mm-tint-border)', borderRadius: 7, background: 'var(--mm-surface)', fontSize: 'calc(11.5 * var(--mm-px))' }}>
+-                  <strong>{change.questionId} · {change.path || '(question)'}</strong>
++                  <strong>{questionName(change.questionId)} · {repairChangeWords(change.path)}</strong>
+                   <div style={{ marginTop: 4 }}><span style={{ color: 'var(--mm-error-text)', fontWeight: 800 }}>Before:</span> {brief(change.before)}</div>
+                   <div style={{ marginTop: 2 }}><span style={{ color: 'var(--mm-success-text)', fontWeight: 800 }}>After:</span> {brief(change.after)}</div>
+                 </div>
+@@ -695,7 +699,7 @@ export default function IncompleteAssignmentRepairCenter({
+           {stagedImport.kind === 'batchQuestionRepairImport' && (
+             <div style={{ marginTop: 8, fontSize: 'calc(12 * var(--mm-px))' }}>
+               {stagedImport.questionResults.map((result) => (
+-                <div key={result.questionId}>{result.canCommit ? '✓' : '✕'} {result.questionId} · {result.canCommit ? 'safe to apply' : 'blocked'}</div>
++                <div key={result.questionId}>{result.canCommit ? '✓' : '✕'} {questionName(result.questionId)} · {result.canCommit ? 'safe to apply' : 'blocked'}</div>
+               ))}
+             </div>
+           )}
+diff --git a/src/platform/preflight/questionRepairImport.js b/src/platform/preflight/questionRepairImport.js
+index 189c9f6359fcae1903cc518c83805755b21ac1a5..b25c3b0749ad2948c07df10accdbf5eeb6f15778 100644
+--- a/src/platform/preflight/questionRepairImport.js
++++ b/src/platform/preflight/questionRepairImport.js
+@@ -184,6 +184,60 @@ export const summarizeRepairDiff = (diff = []) => {
+   }))];
+ };
+ 
++/**
++ * What a staged repair changes, in a teacher's words: "the question's words",
++ * "the answer", where the difference itself names fields of the stored question
++ * ("answerFields[0].answer").
++ */
++const CHANGE_WORDS = [
++  ["the question's words", /^(prompt|scenario|title|instructions|ask)$/],
++  ['the answer', /^(answer|correct|expected|grading|valid|partialCredit)/],
++  ['the worked solution', /^solution/],
++  ['the help a student gets', /^(hints|supportHints|scaffold|guidedNotes|directionSteps|example|attemptFeedback|misconceptions)$/],
++  ['the standard', /^(standard|alignments|primaryStandard|primaryTEKS|supportingTEKS|teks)$/i],
++  ['the difficulty', /^(dok|difficulty|difficultyBand)$/],
++  ['the grade weight', /^questionWeight/],
++  ['the graph', /^(graph|graphBounds|functionSpec)$/],
++  ['the numbers in it', /^generator$/],
++  ['the mathematics in it', /^(equation|inequalit|expression|radicalEquation|system|sourceConstraints|function$|coefficient|dividend|divisor|radicand|(left|right)(Factor|Binomial)|(first|second)Polynomial|matri(x$|ces)|sequence|sourcePoints|points$)/],
++  ['the table', /^(table|rows$)/],
++  ['the choices', /^(options|choices|items|categories|tiles|candidateGraphs)/],
++  ['the kind of question', /^type$/],
++  ['the part of the lesson it is in', /^(activityRole|sectionId|sectionTitle)$/],
++];
++const PLACE = /^(activityRole|sectionId|sectionTitle)$/;
++const WINDOW = /^graph\.[xy](Min|Max)$/;
++
++export const repairChangeWords = (path) => {
++  if (WINDOW.test(path)) return 'the window the graph is drawn in';
++  const area = topLevelArea(path);
++  return area !== '(root)' ? CHANGE_WORDS.find(([, fields]) => fields.test(area))?.[0] || 'other parts of the question' : 'the whole question';
++};
++
++/**
++ * The changes of a staged question that a teacher has to look at. A reply that
++ * leaves out where the question sits has not moved it: it stays in its section.
++ * But a question with a role of its own there ("practice" in a Quiz) goes back
++ * to its section's rules when the reply leaves the role out, and that is said.
++ */
++export const repairChangesToShow = ({ diff, sectionRole } = {}) => list(diff).filter((change) => (
++  !PLACE.test(change?.path)
++  || change.after !== undefined
++  || (change.path === 'activityRole' && Boolean(sectionRole) && text(change.before).toLowerCase() !== text(sectionRole).toLowerCase())
++));
++
++/** The number a question's card wears, counted through the whole lesson, never its stored id. */
++export const repairQuestionName = (assignmentV5, questionId) => {
++  const index = questionRows(assignmentV5).findIndex((row) => row.questionId === text(questionId));
++  return index < 0 ? 'A question' : `Question ${index + 1}`;
++};
++
++/** One line for a staged question: "Changes the question's words, the answer." */
++export const repairChangeLine = (staged) => {
++  const said = [...new Set(repairChangesToShow(staged).map((change) => repairChangeWords(change.path)))];
++  return said.length ? `Changes ${said.join(', ')}.` : 'Changes nothing: it is the same as the saved question.';
++};
++
+ const pendingTeacherFlagsFor = (teacherReviewContext, row) => (
+   reviewContextForQuestion(teacherReviewContext, {
+     sectionId: row.sectionId,
+@@ -234,6 +288,7 @@ const stageSingle = ({
+     kind: 'singleQuestionRepairImport',
+     questionId: row.questionId,
+     sectionId: row.sectionId,
++    sectionRole: row.section?.role || '',
+     baseRevision: base,
+     previousQuestion: cloneJson(row.question),
+     replacementQuestion: replacementSnapshot,
+diff --git a/tests/platform/repairChangeWords.test.mjs b/tests/platform/repairChangeWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7e0244779028fa506b15c0b0eab285cac403f328
+--- /dev/null
++++ b/tests/platform/repairChangeWords.test.mjs
+@@ -0,0 +1,139 @@
++/*
++ * THE REPAIR CENTERS SAY WHICH QUESTION A REPLY CHANGES, AND WHAT.
++ *
++ * A checked reply was listed as "Question ID q1 · 4 changed fields ·
++ * activityRole · prompt · sectionId · sectionTitle", the names twice, though
++ * the question had only new words and stayed in its section.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++
++import { repairChangeLine, repairChangesToShow, repairChangeWords, repairQuestionName, stageSingleQuestionRepairImport } from '../../src/platform/preflight/questionRepairImport.js';
++import { storedAssignmentToV5 } from '../../src/platform/contract/storedAssignmentV5.js';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Screen;
++before(async () => {
++  loader = await startRerenderingLoader();
++  Screen = (await loader.ssrLoadModule('/src/components/teacher/IncompleteAssignmentRepairCenter.jsx')).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(() => loader?.close());
++
++const textOf = (node) => {
++  if (node == null || typeof node === 'boolean') return '';
++  if (Array.isArray(node)) return node.map(textOf).join('');
++  return typeof node === 'object' ? textOf(node.props?.children) : String(node);
++};
++
++const solve = (questionId, prompt, answer = '3') => ({ questionId, type: 'multiAnswer', prompt, answerFields: [{ id: 'x', label: 'x', answer, inputProfile: 'number' }], solution: 'Divide both sides.', primaryTEKS: 'A.5A', dok: 1 });
++const ASSIGNMENT = storedAssignmentToV5({ id: 'lesson', schemaVersion: 5, title: 'Quiz', courseId: 'algebra1', sections: [{ id: 'quiz', role: 'quiz', title: 'Quiz', questions: [solve('m3l1-a', 'Solve 2x = 6.'), solve('m3l1-b', 'Solve 3x = 9.')] }] });
++const staged = (reply) => stageSingleQuestionRepairImport({ assignmentV5: ASSIGNMENT, questionId: 'm3l1-b', replacementQuestion: reply, baseRevision: 1, currentRevision: 1 });
++
++test('a reply with other words and another answer is said to change those two, and nothing else', () => {
++  const result = staged(solve('m3l1-b', 'Solve 5x = 20.', '4'));
++  assert.ok(result.diff.some((change) => change.path === 'sectionId'), 'the premise: the reply leaves out where the question sits');
++  assert.equal(repairChangeLine(result), "Changes the answer, the question's words.");
++});
++
++test('a change of place is said when the reply really names one', () => {
++  assert.equal(repairChangeLine({ diff: [{ path: 'activityRole', before: 'quiz', after: 'practice' }], sectionRole: 'quiz' }), 'Changes the part of the lesson it is in.');
++});
++
++test('a reply that is the same as the saved question is said to change nothing', () => {
++  assert.equal(repairChangeLine({ diff: [] }), 'Changes nothing: it is the same as the saved question.');
++  assert.equal(repairChangeLine({ diff: [{ path: 'hints', before: ['Divide.'], after: undefined }] }), 'Changes the help a student gets.', 'a hint the reply left out is lost, and is said');
++  assert.deepEqual(repairChangesToShow({ diff: [{ path: 'sectionTitle', before: 'Quiz', after: undefined }], sectionRole: 'quiz' }), []);
++});
++
++test('no field name is ever shown', () => {
++  assert.equal(repairChangeWords('graph.xMin'), 'the window the graph is drawn in');
++  assert.equal(repairChangeWords('graph.points[0].x'), 'the graph');
++  assert.equal(repairChangeWords('answerFields[0].answer'), 'the answer');
++  assert.equal(repairChangeWords(''), 'the whole question');
++  assert.equal(repairChangeWords('snapStep'), 'other parts of the question', 'never called a mere setting: it can be what the question asks');
++});
++
++test('changed mathematics, a table and choices are named, not called something else', () => {
++  assert.equal(repairChangeWords('equationLatex'), 'the mathematics in it');
++  assert.equal(repairChangeWords('equations[1]'), 'the mathematics in it');
++  assert.equal(repairChangeWords('table.rows[0].y'), 'the table');
++  assert.equal(repairChangeWords('options[2].label'), 'the choices');
++});
++
++test('a practice question in a Quiz that goes back to the Quiz\'s rules is said to change', () => {
++  const lesson = structuredClone(ASSIGNMENT);
++  lesson.sections[0].questions[1].activityRole = 'practice';
++  const saved = lesson.sections[0].questions[1];
++  const { activityRole, ...reply } = saved;
++  assert.equal(activityRole, 'practice', 'the premise: its role is not its section\'s');
++  const stage = (question) => stageSingleQuestionRepairImport({ assignmentV5: lesson, questionId: 'm3l1-b', replacementQuestion: question, baseRevision: 1, currentRevision: 1 });
++  assert.equal(repairChangeLine(stage(reply)), 'Changes the part of the lesson it is in.');
++  assert.equal(repairChangeLine(stage(saved)), 'Changes nothing: it is the same as the saved question.');
++  const { activityRole: quiz, ...first } = lesson.sections[0].questions[0];
++  assert.equal(quiz, 'quiz');
++  assert.equal(repairChangeLine(stageSingleQuestionRepairImport({ assignmentV5: lesson, questionId: 'm3l1-a', replacementQuestion: first, baseRevision: 1, currentRevision: 1 })), 'Changes nothing: it is the same as the saved question.', 'a question with its section\'s role stays, and nothing is said');
++});
++
++test('a question is named by its place in the whole lesson, as its card is', () => {
++  const lesson = { sections: [{ questions: [{ questionId: 'w1' }, { questionId: 'w2' }] }, { questions: [{ questionId: 'p1' }] }] };
++  assert.deepEqual(['w1', 'w2', 'p1', 'gone'].map((id) => repairQuestionName(lesson, id)), ['Question 1', 'Question 2', 'Question 3', 'A question']);
++});
++
++test('an unfinished upload\'s Repair Center names the question by its number and the change in words', async () => {
++  globalThis.document = { addEventListener() {}, removeEventListener() {} };
++  try {
++    const view = mount(Screen, { draft: { id: 'draft', assignmentRevision: 1, authoringDraft: { canonicalJson: JSON.stringify(ASSIGNMENT) }, teacherReviewContext: { flags: [] } }, onSaved() {}, onClose() {} });
++    const find = (type, words) => findElement(view.output, (node) => node.type === type && words.test(textOf(node)));
++    find('button', /^Question 2 ·/).props.onClick();
++    findElement(view.output, (node) => node.type === 'textarea' && /one repaired question/.test(node.props.placeholder || '')).props.onChange({ target: { value: JSON.stringify(solve('m3l1-b', 'Solve 5x = 20.', '4')) } });
++    await find('button', /^Stage single-question repair$/).props.onClick();
++    const result = textOf(find('section', /^Before \/ after changes/));
++    assert.match(result, /Question 2 · the question's words/);
++    assert.match(result, /Question 2 · the answer/);
++    assert.doesNotMatch(result, /m3l1-b|activityRole|sectionId|answerFields|undefined/);
++    assert.doesNotMatch(result, /part of the lesson/, 'the question stays where it is');
++  } finally {
++    delete globalThis.document;
++  }
++});
++
++test('an unfinished upload\'s Repair Center shows a lost role of its own, from one reply and from a batch', async () => {
++  globalThis.document = { addEventListener() {}, removeEventListener() {} };
++  try {
++    const lesson = structuredClone(ASSIGNMENT);
++    lesson.sections[0].questions[1].activityRole = 'practice';
++    const { activityRole, ...reply } = lesson.sections[0].questions[1];
++    assert.equal(activityRole, 'practice', 'the premise');
++    const open = () => mount(Screen, { draft: { id: 'draft', assignmentRevision: 1, authoringDraft: { canonicalJson: JSON.stringify(lesson) }, teacherReviewContext: { flags: [] } }, onSaved() {}, onClose() {} });
++    const press = async (view, words) => findElement(view.output, (node) => node.type === 'button' && words.test(textOf(node))).props.onClick();
++    const paste = (view, words, value) => findElement(view.output, (node) => node.type === 'textarea' && words.test(node.props.placeholder || '')).props.onChange({ target: { value: JSON.stringify(value) } });
++    const shown = (view) => textOf(findElement(view.output, (node) => node.type === 'section' && /^Before \/ after changes/.test(textOf(node))));
++
++    const one = open();
++    await press(one, /^Question 2 ·/);
++    paste(one, /one repaired question/, reply);
++    await press(one, /^Stage single-question repair$/);
++    assert.match(shown(one), /Question 2 · the part of the lesson it is in/);
++
++    const many = open();
++    findElement(many.output, (node) => node.type === 'input' && /^Select question 2 for batch repair$/.test(node.props['aria-label'] || '')).props.onChange();
++    paste(many, /batch response/, { assignmentId: ASSIGNMENT.assignment?.assignmentId || 'draft', baseRevision: 1, replacements: [{ questionId: 'm3l1-b', question: reply }] });
++    await press(many, /^Stage batch repair$/);
++    assert.match(shown(many), /Question 2 · the part of the lesson it is in/);
++  } finally {
++    delete globalThis.document;
++  }
++});
++
++test('the Repair Center in the question editor uses the same words', () => {
++  const source = fs.readFileSync(new URL('../../src/AssignmentQuestionEditor.jsx', import.meta.url), 'utf8');
++  assert.match(source, /const questionName = \(questionId\) => repairQuestionName\(assignmentV5, questionId\);/);
++  assert.match(source, /\{questionName\(result\.questionId\)\}/);
++  assert.match(source, /\{repairChangeLine\(result\)\}/);
++  assert.match(source, /\? questionName\(flag\.targetId\) :/);
++  assert.doesNotMatch(source, /Question ID|changed field|changeSummary|change\.path/);
++});
+-- 
+2.43.0
+

@@ -1,5 +1,7 @@
 # The fourth set: set B, rows 21, 23 and 27, then set D
 
+**The cut to land is in [`fourth-set-on-main`](../fourth-set-on-main/README.md). This one stays for whoever has read it.**
+
 82 commits, one file each: `git am slice-patches/fourth-set/00*.patch` on the head of #1015, `1d0c8fcc1c88495a7b2b5031a8b34150ae78fa4a` (tree `8ef06aa10ad9`).
 
 **End tree `1b5c06bf98b357fd32366fe046db5f6afef8f5aa`.** Ledger 0 over the whole in one step, lint 0. No test file is taken out and none has fewer tests. No rule and no index. Results of the runs are at the top of the lane's page, `docs/handoffs/lanes/polish-fixes-assignments-library.md`.

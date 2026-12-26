@@ -1,0 +1,55 @@
+From fa7f1ad62c0a408b92e5b5cb9bca59897cf600b1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 19:01:40 +0000
+Subject: [PATCH 02/82] Switch ledger: The question editor shows each question
+ as a teacher can read it
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../switch-ledger/src/AssignmentQuestionEditorBase.jsx.json    | 3 +++
+ .../src/components/teacher/EditorQuestionWords.jsx.json        | 3 +++
+ .../src/platform/assignments/questionWordsForTeacher.js.json   | 3 +++
+ 3 files changed, 9 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/EditorQuestionWords.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/assignments/questionWordsForTeacher.js.json
+
+diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+index 928b93bb37af2385e815eb56a3ea1685142484d4..9aaee476479180d7cd90a9680bb4dc894c557c99 100644
+--- a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+@@ -2,11 +2,14 @@
+ {"key":"026870d94b5fe51b","at":"+537","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"1ec307a87275ead8","at":"+796,2","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+ {"key":"261fa78341ffce56","at":"+484,2","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
++{"key":"2955e6cf3981e233","at":"+81,9","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"},
+ {"key":"337366abfe76be93","at":"+6","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"58f694a6d5520b61","at":"+693","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"699b6e77dbd308e2","at":"+711","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"795ecceada8f7454","at":"+488","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
++{"key":"7e5923ac2441f298","at":"+752,4","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"},
+ {"key":"85287918996a2898","at":"+402,2","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"8e747e4a3eb2bfbe","at":"+300","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"},
+ {"key":"9030009541eb4f8a","at":"+480","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"9a3d19a2c3070142","at":"+329","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+ {"key":"b78077f72b462d43","at":"+709","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/EditorQuestionWords.jsx.json b/docs/plans/switch-ledger/src/components/teacher/EditorQuestionWords.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..dff88ee5a05832b67c7568b9e6fb90127f12db5e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/EditorQuestionWords.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d2377c9556e77bed","at":"+1,31 (added)","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/assignments/questionWordsForTeacher.js.json b/docs/plans/switch-ledger/src/platform/assignments/questionWordsForTeacher.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..04074a2fa086b5f3b936fa6b115532b37f140519
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assignments/questionWordsForTeacher.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"176f110aaa6cc859","at":"+1,26 (added)","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"}
++]
+-- 
+2.43.0
+

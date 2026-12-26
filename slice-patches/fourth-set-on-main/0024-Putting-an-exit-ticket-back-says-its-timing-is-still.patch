@@ -1,0 +1,119 @@
+From 36ffbf2ffb3771c30b7d73ff44e4c924e54a1095 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 04:03:10 +0000
+Subject: [PATCH 24/82] Putting an exit ticket back says its timing is still
+ off
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/exit-ticket-back-untimed.md         | 11 +++++++
+ .../notes/exit-ticket-timing-ends.md          |  2 ++
+ src/app/teacher/workspaceAssignmentActions.js | 11 +++++++
+ .../exitTicketTimingAfterEdit.test.mjs        | 29 +++++++++++++++++++
+ 4 files changed, 53 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/exit-ticket-back-untimed.md
+
+diff --git a/docs/plans/switch-ledger/notes/exit-ticket-back-untimed.md b/docs/plans/switch-ledger/notes/exit-ticket-back-untimed.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..cc739a249030a7305774bf2927c09f3b5d723547
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/exit-ticket-back-untimed.md
+@@ -0,0 +1,11 @@
++# Putting an exit ticket back says its timing is still off (lane: polish fixes, assignments and Library)
++
++Box **a**, a visible change with no switch, and new words. **Waits for the owner's yes.** Goes on top of the change in [exit-ticket-timing-ends.md](exit-ticket-timing-ends.md).
++
++**What was wrong:** when a teacher takes out a lesson's last exit ticket question, its timing is turned off, and stays off if a question is put back later. The exit ticket is then open to students from the start of class, and nothing said so.
++
++**What changes:** the save that puts one back into a lesson with its timing off says: "Exit ticket timing is still off. This lesson has an exit ticket (DOL) now, but students can open it at any time; to open it only at the end of class, turn its timing on in Review / Edit Setup."
++
++**What does not:** the timing. It is never turned on for the teacher, because the teacher may have turned it off on purpose. Nothing is said on a save that adds no exit ticket, or when the lesson already had one.
++
++Held by `tests/platform/exitTicketTimingAfterEdit.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md b/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md
+index ebe08a895c6252ff95d515f97b39eb3a159b47fd..40c1a84659253f7d3bf911a37eb2a2d479107e41 100644
+--- a/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md
++++ b/docs/plans/switch-ledger/notes/exit-ticket-timing-ends.md
+@@ -10,4 +10,6 @@ The same on every save from the editor: also one that changes a grade weight or
+ 
+ **What does not:** a lesson that keeps an exit ticket question; an older lesson with no exit ticket section, which may time one question on purpose; the timer itself, and grading. A lesson already left this way before this change stays so until its setup is saved again.
+ 
++**Known, and left as it is:** in an older lesson with no exit ticket section, a teacher can take out the very question being timed. The timer then picks another question, as it did before this change, and nothing is said.
++
+ Held by `tests/platform/exitTicketTimingAfterEdit.test.mjs`.
+diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
+index 06b20a2384022bf93c3f7a23b080361a3f02eef4..58708b6a9866e83a489f07cbaf0f591d7b81fb89 100644
+--- a/src/app/teacher/workspaceAssignmentActions.js
++++ b/src/app/teacher/workspaceAssignmentActions.js
+@@ -1046,6 +1046,11 @@ export function createAssignmentActions(scope) {
+     const exitTicketTimingEnds = questionEditorAssignment.dol?.enabled === true
+       && hasExitTicket(questionEditorAssignment)
+       && !hasExitTicket({ ...questionEditorAssignment, ...persistence });
++    // The other way round: an exit ticket comes back, or is the lesson's first, and the timing is off. Nothing else
++    // on the way back says so, and until it is on students can open the exit ticket whenever the lesson is open.
++    const exitTicketReturnsUntimed = questionEditorAssignment.dol?.enabled === false
++      && !hasExitTicket(questionEditorAssignment)
++      && hasExitTicket({ ...questionEditorAssignment, ...persistence });
+     const assignmentPatch = {
+       ...persistence,
+       'dol.questionIndex': dolIndex >= 0 && !exitTicketTimingEnds ? dolIndex : null,
+@@ -1264,6 +1269,12 @@ export function createAssignmentActions(scope) {
+         'This lesson no longer has an exit ticket (DOL), so its timing is turned off; if you add one back, turn the timing on again in Review / Edit Setup.',
+       );
+     }
++    if (exitTicketReturnsUntimed) {
++      toastInfo(
++        'Exit ticket timing is still off',
++        'This lesson has an exit ticket (DOL) now, but students can open it at any time; to open it only at the end of class, turn its timing on in Review / Edit Setup.',
++      );
++    }
+ 
+     setQuestionEditorAssignment(null);
+     await fetchAssignments();
+diff --git a/tests/platform/exitTicketTimingAfterEdit.test.mjs b/tests/platform/exitTicketTimingAfterEdit.test.mjs
+index a22961415370e62c36868d68d366aa1226b2daec..483ac810101fed57cf9f47184cb34c716aca2c7b 100644
+--- a/tests/platform/exitTicketTimingAfterEdit.test.mjs
++++ b/tests/platform/exitTicketTimingAfterEdit.test.mjs
+@@ -28,6 +28,8 @@ const recorder = path.join(here, 'helpers/recordingWritesFirebase.mjs');
+ const LESSON = readFileSync(path.join(repo, 'teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json'), 'utf8');
+ const NOTICE = ['Exit ticket timing is off', 'This lesson no longer has an exit ticket (DOL), so its timing is turned off; if you add one back, turn the timing on again in Review / Edit Setup.'];
+ 
++const BACK = ['Exit ticket timing is still off', 'This lesson has an exit ticket (DOL) now, but students can open it at any time; to open it only at the end of class, turn its timing on in Review / Edit Setup.'];
++
+ let app;
+ let compiledPatch;
+ before(async () => {
+@@ -165,3 +167,30 @@ test('a changed grade weight with the exit ticket kept: its timing stays, and on
+   assert.equal('dol.enabled' in saved.data, false);
+   assert.deepEqual(saved.notices, []);
+ });
++
++// The lesson as the save above leaves it: its exit ticket questions out, its timing off.
++const emptied = async () => (await save(lesson(), exclude(() => true))).after;
++const putBack = (questions) => { let done = false; return questions.map((question) => { if (done || roleOf(question) !== 'dol') return question; done = true; return { ...question, teacherExcluded: false }; }); };
++
++test('an exit ticket question put back: the timing is still off, and the teacher is told that and where to turn it on', async () => {
++  const saved = await save(await emptied(), putBack);
++  assert.equal('dol.enabled' in saved.data, false, 'the timing is not turned on for them');
++  assert.deepEqual(saved.notices, [BACK]);
++  assert.equal(timerSees(saved.after).enabled, false);
++});
++
++test('put back in the same save as a changed grade weight: told there too', async () => {
++  const saved = await save(await emptied(), (questions) => heavier(putBack(questions)));
++  assert.deepEqual(saved.successes, ['Grade weights saved']);
++  assert.deepEqual(saved.notices, [BACK]);
++});
++
++test('nothing is said again on the next save, nor to a lesson whose exit ticket was never timed, nor when the timing is on', async () => {
++  const back = (await save(await emptied(), putBack)).after;
++  assert.deepEqual((await save(back, (questions) => questions)).notices, []);
++  assert.deepEqual((await save(lesson({ dol: { enabled: false } }), (questions) => questions)).notices, []);
++  assert.deepEqual((await save(await emptied(), (questions) => questions)).notices, [], 'a lesson that still has none');
++  const timed = await emptied();
++  timed.dol.enabled = true;
++  assert.deepEqual((await save(timed, putBack)).notices, []);
++});
+-- 
+2.43.0
+

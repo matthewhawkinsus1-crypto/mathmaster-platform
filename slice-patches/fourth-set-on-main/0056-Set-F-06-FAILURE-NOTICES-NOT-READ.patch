@@ -1,0 +1,181 @@
+From 95d8baa05a77c1ac49d3931c1572a654ef16d55c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 20:21:31 +0000
+Subject: [PATCH 56/82] Set F, 06: FAILURE-NOTICES-NOT-READ
+
+Failure notices does not say nobody is failing before TEAMS was read
+
+The lane's own file, sha256 095d1e32e6aff54958364ff89e266084d2be9ef747de201dbd99ba36c76414cb.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/failure-notices-not-read.md         | 19 +++++
+ .../teacher/TeamsFailureNotices.jsx.json      |  5 +-
+ .../teacher/TeamsFailureNotices.jsx           |  6 +-
+ tests/platform/failureNoticesNotRead.test.mjs | 83 +++++++++++++++++++
+ 4 files changed, 110 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/failure-notices-not-read.md
+ create mode 100644 tests/platform/failureNoticesNotRead.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/failure-notices-not-read.md b/docs/plans/switch-ledger/notes/failure-notices-not-read.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..4fe422c44ff4e59e8b1043457bcd09890416f748
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/failure-notices-not-read.md
+@@ -0,0 +1,19 @@
++# Failure notices does not say nobody is failing before TEAMS was read (lane: polish fixes, teacher data)
++
++Box **a**, a visible change with no switch. **It waits for the owner's yes**, by number, to merge.
++
++**What was wrong:** for a class linked to TEAMS but not read yet, Families > Failure notices said "TEAMS has not been read for this class." and, right under it, "No student is below 70 in TEAMS." The page cannot know that.
++
++| When | Before | After |
++| --- | --- | --- |
++| Not read yet, failure notice | Below 70 in TEAMS · 0 students. No student is below 70 in TEAMS. | Below 70 in TEAMS |
++| Not read yet, class-wide message | Every family · 0 students. No students found in TEAMS. | Every family |
++| Read, but TEAMS showed no averages | Below 70 in TEAMS · 0 students. No student is below 70 in TEAMS. | Below 70 in TEAMS |
++| Read, with averages, nobody below 70 | Below 70 in TEAMS · 0 students. No student is below 70 in TEAMS. | The same |
++| Any student listed | The list and its count | The same |
++
++No new words: two false ones are left out. The line that says TEAMS was not read, or showed no averages, stays as it is. Who is listed, ticked or emailed does not change.
++
++**First load:** nothing added. The screen loads in its own file when opened.
++
++Held by `tests/platform/failureNoticesNotRead.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json
+index 1debf8cdbe1381d18ee47068068ec6402ffb470f..4f25f85109a78d56bc2648e45da346c2a3d424a7 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json
+@@ -8,5 +8,8 @@
+ {"key":"bf7e258ee2eb906f","at":"+250","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
+ {"key":"c4a9b3e11b975445","at":"+268","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
+ {"key":"cedfbf3c1ad67dd8","at":"+198","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
+-{"key":"d76fb9bb89dda0a1","at":"+29","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"}
++{"key":"d76fb9bb89dda0a1","at":"+29","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
++{"key":"d8ecd2dc7cb9453e","at":"+236","box":"a","what":"Failure notices does not say nobody is failing before TEAMS was read, for the owner's yes (notes/failure-notices-not-read.md)"},
++{"key":"f14b08b71527466d","at":"+125,2","box":"a","what":"Failure notices does not say nobody is failing before TEAMS was read, for the owner's yes (notes/failure-notices-not-read.md)"},
++{"key":"fd9e7e19c4f111f8","at":"+228","box":"a","what":"Failure notices does not say nobody is failing before TEAMS was read, for the owner's yes (notes/failure-notices-not-read.md)"}
+ ]
+diff --git a/src/components/teacher/TeamsFailureNotices.jsx b/src/components/teacher/TeamsFailureNotices.jsx
+index cc8659ceec23243cffa4bcc9d9ffaaa02743a169..73d771a7eaaab50fa13fcd6c4feeece494145336 100644
+--- a/src/components/teacher/TeamsFailureNotices.jsx
++++ b/src/components/teacher/TeamsFailureNotices.jsx
+@@ -122,6 +122,8 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+     return next;
+   });
+   const sendable = rows.filter((row) => row.sendable);
++  // Whether "none" is something TEAMS showed: not when it was never read, nor below 70 when it showed no averages.
++  const known = Boolean(prepared?.readAt) && !(kind === 'failure' && prepared.averagesRead === false);
+   const confirm = noticeConfirm({ rows, ticked, kind, classLabel });
+   const activeJob = jobs.find((job) => ['queued', 'claimed', 'sending', 'unknown'].includes(job.state));
+   const mode = prepared?.mode || 'off';
+@@ -223,7 +225,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+ 
+     {prepared && prepared.linked && <div className="mm-notices__panel">
+       <div className="mm-notices__head">
+-        <h4 aria-level={level}>{kind === 'failure' ? `Below ${prepared.failingBelow || 70} in TEAMS` : 'Every family'} · {sendable.length} student{sendable.length === 1 ? '' : 's'}</h4>
++        <h4 aria-level={level}>{kind === 'failure' ? `Below ${prepared.failingBelow || 70} in TEAMS` : 'Every family'}{known || rows.length > 0 ? ` · ${sendable.length} student${sendable.length === 1 ? '' : 's'}` : ''}</h4>
+         <div className="mm-notices__buttons">
+           <button type="button" className="mm-notices__button" onClick={() => setTicked(defaultTicked(rows))}>Tick all</button>
+           <button type="button" className="mm-notices__button" onClick={() => setTicked(new Set())}>Untick all</button>
+@@ -231,7 +233,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+       </div>
+       <p className="mm-notices__meta">{prepared.readAt ? `TEAMS read ${shortDateTime(prepared.readAt)}.` : 'TEAMS has not been read for this class.'}{kind === 'failure' && prepared.averagesRead === false ? ' TEAMS showed no averages: show the Avg column in your TEAMS gradebook and run a Preview in the extension.' : ''}</p>
+       {prepared.stale && <p className="mm-notices__banner">This TEAMS reading is more than 3 days old. For current averages, run a Preview in the MathMaster TEAMS Sync extension, then press Reload.</p>}
+-      {!rows.length && <p>{kind === 'failure' ? 'No student is below 70 in TEAMS.' : 'No students found in TEAMS.'}</p>}
++      {known && !rows.length && <p>{kind === 'failure' ? 'No student is below 70 in TEAMS.' : 'No students found in TEAMS.'}</p>}
+       {rows.length > 0 && <ul className="mm-notices__list" aria-label="Students">
+         {rows.map((row) => <li key={row.studentId} className="mm-notices__row">
+           <input type="checkbox" id={`notice-${row.studentId}`} checked={row.sendable && ticked.has(row.studentId)} disabled={!row.sendable} onChange={() => toggle(row.studentId)} />
+diff --git a/tests/platform/failureNoticesNotRead.test.mjs b/tests/platform/failureNoticesNotRead.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6456a5f272fdfe4ffe442ee30a3f4a6921c40c06
+--- /dev/null
++++ b/tests/platform/failureNoticesNotRead.test.mjs
+@@ -0,0 +1,83 @@
++// FAILURE NOTICES SAYS "NONE" ONLY WHEN TEAMS SHOWED IT.
++//
++// A class linked to TEAMS but not read yet said "TEAMS has not been read for this class." and, under it, "No student is
++// below 70 in TEAMS.", with "0 students" in the heading. The answers here come from the server's own rules
++// (functions/shared/teamsNotices.mjs), and the real screen draws them.
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import { teamsNoticeCandidates } from '../../functions/shared/teamsNotices.mjs';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++globalThis.window ||= new EventTarget();
++const loader = await startRerenderingLoader();
++after(() => loader.close());
++const Screen = (await loader.ssrLoadModule('/src/components/teacher/TeamsFailureNotices.jsx')).default;
++const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++
++const words = (node) => (Array.isArray(node) ? node.map(words).join('')
++  : node && typeof node === 'object' ? words(node.props?.children) : ['string', 'number'].includes(typeof node) ? String(node) : '');
++const settle = () => new Promise((resolve) => { setTimeout(resolve, 5); });
++const roster = [{ studentId: 'a', name: 'Ada', sis: '1500101' }];
++const copyWith = (average, averagesRead = true) => [{ sectionRef: 'S1', copy: { readAt: '2026-12-04T14:10:00.000Z', averagesRead, students: [{ sis: '1500101', average }] } }];
++
++// The panel under the class and kind menus, as its heading and its text.
++const panel = async ({ copies, kind = 'failure' }) => {
++  const api = {
++    prepareTeamsNotices: async (asked) => ({
++      ...asked, linked: true, stale: false, failingBelow: 70, mode: 'off', jobs: [], text: {},
++      ...(({ students, ...rest }) => ({ ...rest, students: students.map((student) => ({ ...student, sendable: true, recentNoticeAtMs: null })) }))(teamsNoticeCandidates({ kind: asked.kind, roster, copies })),
++    }),
++    listTeamsNotices: async () => ({ jobs: [] }),
++  };
++  const view = mount(Screen, { classes: [{ classId: 'c1', period: 'Period 3' }], contacts: [], api, nowValue: Date.parse('2026-12-04T15:00:00Z') });
++  await settle();
++  if (kind !== 'failure') {
++    findElement(view.output, (node) => node.type === 'button' && node.props['aria-pressed'] === false).props.onClick();
++    await settle();
++  }
++  const drawn = findElement(view.output, (node) => node.props?.className === 'mm-notices__panel');
++  const answer = { heading: words(findElement(drawn, (node) => node.type === 'h4')), text: words(drawn) };
++  view.unmount();
++  return answer;
++};
++
++test('a class TEAMS was not read for: that is said, and nothing about who is below 70 or how many', async () => {
++  const { heading, text } = await panel({ copies: [] });
++  assert.match(text, /TEAMS has not been read for this class\./);
++  assert.equal(heading, 'Below 70 in TEAMS');
++  assert.doesNotMatch(text, /No student is below 70/);
++});
++
++test('a class-wide message for a class not read: no "0 students" and no "No students found"', async () => {
++  const { heading, text } = await panel({ copies: [], kind: 'classWide' });
++  assert.match(text, /TEAMS has not been read for this class\./);
++  assert.equal(heading, 'Every family');
++  assert.doesNotMatch(text, /No students found/);
++});
++
++test('read, but TEAMS showed no averages: nobody is said to be passing', async () => {
++  const { heading, text } = await panel({ copies: copyWith(null, false) });
++  assert.match(text, /TEAMS showed no averages/);
++  assert.equal(heading, 'Below 70 in TEAMS');
++  assert.doesNotMatch(text, /No student is below 70/);
++});
++
++test('read with averages and nobody below 70: said as before, with the count', async () => {
++  const { heading, text } = await panel({ copies: copyWith(88) });
++  assert.equal(heading, 'Below 70 in TEAMS · 0 students');
++  assert.match(text, /No student is below 70 in TEAMS\./);
++});
++
++test('a student below 70, and one section of two without averages: the list and its count stay', async () => {
++  assert.equal((await panel({ copies: copyWith(64) })).heading, 'Below 70 in TEAMS · 1 student');
++  const mixed = [...copyWith(64), { sectionRef: 'S2', copy: { readAt: '2026-12-04T14:10:00.000Z', averagesRead: false, students: [] } }];
++  assert.equal((await panel({ copies: mixed })).heading, 'Below 70 in TEAMS · 1 student');
++});
++
++test('a class-wide message needs no averages: its count stays when TEAMS showed none', async () => {
++  assert.equal((await panel({ copies: copyWith(null, false), kind: 'classWide' })).heading, 'Every family · 1 student');
++  // Read, and none of the class is there: TEAMS did show that, averages or not.
++  const nobody = await panel({ copies: [{ sectionRef: 'S1', copy: { readAt: '2026-12-04T14:10:00.000Z', averagesRead: false, students: [] } }], kind: 'classWide' });
++  assert.equal(nobody.heading, 'Every family · 0 students');
++  assert.match(nobody.text, /No students found in TEAMS\./);
++});
+-- 
+2.43.0
+
