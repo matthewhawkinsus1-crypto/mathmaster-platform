@@ -66,7 +66,7 @@ Nothing of this lane's is on main yet. All five files in `slice-patches/on-third
 
 **Row 26:** `on-third-set/5-WEEKLY-PATH-PRACTICE-EXISTS.patch`, sha256 `e08bacb53379521e46f83113214ff5226be1321e12531fc849f287154fb49a10`, on the four above, tree `21ef0fe1ec09ec120d32365aa88fb38ed2f3c437`. **OWNER-GATED (N71).** Every ledger key is the one audit two read, so no changed hunk moved in content; one line's neighbour is set A's. 336 of 336 nearby Weekly Path tests; ledger 0. First load to be measured again.
 
-**Row 501. What a teacher picks for a class in Curriculum Pacing does not reach a student's week.** Claimed; OWNER-GATED; built only after the lanes lead answers.
+**Row 501. What a teacher picks for a class in Curriculum Pacing does not reach a student's week.** Claimed; OWNER-GATED (N84). **Not to be built until he answers.**
 
 1. **Browser and server plan different weeks.** Made-up student, class with one choice stored, the real modules on `1d0c8fcc1c88` (`slice-patches/row-501/browser-and-server-plan-different-weeks.mjs`):
 
@@ -78,7 +78,7 @@ Nothing of this lane's is on main yet. All five files in `slice-patches/on-third
 | Algebra II, hide A2.6A | A2.6B A2.8A A2.2A A2.3A | **A2.6A** A2.8A A2.2A A2.3A |
 
    **The student gets the browser's week.** The server plans for itself only when the browser's week is too short (`functions/lib/weeklyPathFreezeInputs.js`). So a skill a teacher hides is still given. Seen on the emulators on an older main for Recommend; the same drive, with Hide added, is queued on this base.
-2. **Reading it needs no rule change.** The two documents are `settings/classPacing` and `settings/skillOverrides`; the code to read them is there (`fetchClassPacing`, `fetchSkillOverrides`) and only teacher sign-in calls it (`src/App.jsx`).
+2. The read this would need is a question for the integrator: detail with the owner.
 3. **The day it lands.** A week already given is returned as it is, before any check (`resolveWeeklyPathGoalSnapshot`, `functions/mathPathFunctions.js`). So the first change is in the next week given. To be held by a test that a given week stays the same with a choice stored. A choice also changes what My Math Path and Home recommend, at once.
 4. **Files:** `src/app/student/useStudentPathSignals.js`, `src/App.jsx`, `src/components/student/MyMathPathApp.jsx`, tests. To be cut after PATH-UNREAD-IS-NOT-ZERO `2ec3197a21fa` and the student screens lane's 17 and 18. Cost: two reads more at each student sign-in.
 
