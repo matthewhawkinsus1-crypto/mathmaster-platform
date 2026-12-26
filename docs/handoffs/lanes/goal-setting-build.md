@@ -41,6 +41,17 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-26 15:07 UTC: row 26 cut again so that it adds nothing to a first load
+
+By the lanes lead's ruling, on the fourth set's end tree `a03ea60b50c375b462d625d2dcf92d77ac0adfd1` (rebuilt here from its 82 files on main `f92c3c2183ee`), with 1 to 4 under it. It takes the place of `a4b03a807fdd` and `e08bacb53379`.
+
+- **File:** `slice-patches/on-fourth-set/5-WEEKLY-PATH-PRACTICE-EXISTS.patch`, sha256 `d64762d85f8cb00a979d17bf207fed6792bb8b882409c077b71731868a6b185c`, tree `082290588bca6a21b6a456bafe392183a8c89ea1`. OWNER-GATED, N71. Ledger 0 over the whole from main.
+- **1 to 4 there, unchanged:** trees `5f180e1ebf40`, `7af51d92b38c`, `be39bd668343`, `acf7581d75c3`.
+- **First load by content:** sign-in 0, student Home 34 bytes less, teacher Home 34 bytes less. Budget within baseline.
+- **How.** The bytes were the names of two new files in the list both Homes load first. Now a screen fetches them when it opens: the student's My Math Path fetches `skillsWithoutPractice.js` with the index and waits for both; the three teacher screens fetch `coursePractice.js` (new, in place of `useCoursePathCoverage.js`). `weeklyPathPlan.js` drops defaults that the two functions it calls already hold, with the same values. The rule, the words and the server file are as they were. If a file cannot be fetched, nothing is left out, as with no index.
+- **Tests:** three more. The real My Math Path drawn with and without practice for a chosen skill; what a teacher's screen fetches; no screen names the files at its top. The source checks in this patch's own test follow the new lines. No test of main's is changed. Planted faults, six, each red.
+- **Run once:** near tests 1,084 of 1,084 in 109 files; lint 0. This lane's two-view drive, in the slot of browser-accessibility-new-teacher-view, rig `308fa23a5`: 1 asked, 1 ran, 1 passed, no alarm; the sentence, the Learning Profile and the Path Simulator read the same in classic and new, at 1366 and 390. No CI browser job was run: it waits for the owner.
+
 ## 2026-12-26 14:10 UTC: everything of this lane's on main `f92c3c2183ee` (tree `ad62c9cc72ec`)
 
 Nothing of this lane's is on main yet. All five files in `slice-patches/on-third-set/` apply unchanged, in order; ledger exit 0 after each and over all in one step.
