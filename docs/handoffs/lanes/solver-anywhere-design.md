@@ -40,7 +40,7 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 - **282, SEEN, new, laptop and phone:** help lines name "🔊 Read" and "🧮 Calculator" and neither can be pressed.
 - **133, SEEN, laptop:** the jump is gone in new (261 against 269 px), still there in today (271 against 352). "Work View" is not explained in either.
 - **258, CODE:** the STAAR review page always says "Congratulations, you reached the end of the test!", also with questions unanswered. My probe did not reach the page.
-- **286, CODE:** "The graph is right but the interval notation is not" is said even where no graph was asked for.
+- **286, CODE (already built: the survey lane's `23-ROW-286-NO-GRAPH-PRAISED`):** "The graph is right but the interval notation is not" is said even where no graph was asked for.
 - **560, CODE:** the old hover text stands in both algebra boards.
 - **580, RUN for the mark only:** `-2^n` for `(-2)^n` is marked wrong; no message about the brackets was found.
 
@@ -51,7 +51,7 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 **Gone, or mostly**
 - **66, SEEN, new laptop and phone, today phone:** scientific calculator only: "=" is in the grid and the panel is inside the page. The small "↕" handle remains. The four-function one was not seen.
 - **70, SEEN on an untouched classwork question, laptop, both views:** gone. The Warm-Up line was not looked at.
-- **75, CODE:** the words are nowhere in `src/`.
+- **75: CORRECTED, NOT GONE.** My search missed it; the survey lane found the words in `src/QuestionEngine.jsx`, line 3905. Real by code, not seen on a screen.
 - **299, SEEN, laptop, both views:** Close is at the top right; Save and Save & Close stand side by side.
 - **298, SEEN in part, phone sideways (740 by 360), dark, new:** the keypad did not cover the header. A round scroll button covers part of the keypad button. The dark grid was not seen.
 
