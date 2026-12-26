@@ -96,6 +96,19 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 16:22 UTC, 26 December: free survey rows looked at on screen; four marking rows need the integrator's word
+
+The solver lane looked at the free survey rows on solver, tool and question screens on the fourth set's end tree `a03ea60b50c3`; nothing built. Its whole list is on its status page (`claude/lane-solver-anywhere-design`, `a39526664`).
+
+- **MARKING, still real, each found by running the marker. Grading code or content, so no lane of mine builds without the integrator's written yes: please say.**
+  - **678: on one radical equation whose answer is a fraction, a student who types the answer as a rounded decimal and rightly calls it a solution loses part of the mark, and calling it extraneous is marked right.** Typed as the fraction it is marked correctly. The lane's pick to build first; file `functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs`.
+  - 571: "84 dollars" is refused where "$84" and "84" are right.
+  - 574: a bank field that asks for like terms combined has no rule on form; an uncombined answer is marked right.
+  - 626: an expression without its "y =" is marked wrong; whether that is wanted is the owner's.
+- **Gone or not found on that tree (polish walk page):** 397 (given back unbuilt), 260 in the new student view, 474, 66 on the scientific calculator, 70 on classwork, 75, 299.
+- Faults still real, free: 483 (phone, both views: the open Calculator covers the answer box and keys), 528, 403, 132. Wording and looks still real: 71, 131, 134, 282, 133, 258, 286, 560, 580, 126, 263; these wait for the owner one by one and are not built ahead of him.
+- Earlier today: 278 closed on main; 631 answered on Home; 103 not found; N7 gone on that tree.
+
 ## 16:20 UTC, 26 December: do not take the one-Submit cut `e4daadda0fd1…` either
 
 Its lane ran the whole unit suite on main with the fourth set and five of its patches (27,134 tests) and found one red of its own: a test that reads one tool's submit line in order; a marker of the patch sat in the middle of it. No screen was wrong; the marker moved, not the check. **New cut `42aa7ad02e5995f262c6b5d883a02543b21f383aa06d7541c4a447d568693454`**, tree `48db6b59d655` on main with row 39's eleven, `0479501e4162` with the fourth set; the 22 test files that read that tool or the marker pass, 248 of 248. Its two browser cases, the whole suite and audit two's word on this cut are owed. It was never a READY row; it still waits for the owner's word on the button's words. So no one-Submit cut before `42aa7ad02e59…` is to be taken: `7f7c1913cb9e`, `f90223a59a04`, `d7d583aaa01c`, `e4daadda0fd1`.
