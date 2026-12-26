@@ -297,6 +297,14 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 
 ### The next release's prompt (`slice-patches/NEXT-RELEASE-PROMPT.md`, the integrator's own ask)
 
+**Second look, sha256 `d2c70741d5c5` at `f14fb8bc06`, the difference only; main `7205e19b49`, tree `3e2cb4993522`. CHANGES: two sentences, both in part two.** Every earlier point is in, and right. The release commit adds five test files to the tree I measured, nothing else.
+
+- **Lessons are not the only thing a browser writes without a district.** So do lesson drafts, lab definitions, review screenshots, contact logs, support notes and others: the last count could stop for nothing.
+- **The settings copy goes out of date too, and the page does not say so.** Only the server writes both copies. The browser saves seven of the ten itself (bell schedule, course levels, folders, grading periods, pacing, weekly goals, skill overrides), to the shared document alone. My first look called the copy right "because both copies are then written": true of the server's saves only. Nothing reads the copies yet, so nothing is wrong on the day; they must be compared again before anything does.
+- **Run:** the answer-history check on the emulator (no document, all false, one true: right each time); `labels.sh` with a stand-in tool (runs in the checkout, stops at the first collection left). Not run: the live project, the full suite.
+
+What follows is the first look.
+
 sha256 `60c7b61402d9` at `6c3a10d2ce`, read against tree `aaff82028b58`. **CHANGES: nothing found that would break production; six places where a right release stops or a stop has no way on, and three of the owner's ten lines.**
 
 - **Holds:** the order (indexes and rules, the one function, then all functions, the website last); the three plans, run here with the network blocked: 286 functions, 39 groups, no Path admin; the four added functions; the 20 pull requests in order; the switches; 30 rules lines, none removed; the one rule that allows is `evidenceEvents` without the student; one index; 17 scheduled jobs; 121 collections to label, the nine refused by the tool itself; the Anthropic key is not asked for while its switch is off; the way back by the console needs no override; the first-load sizes, built from both commits.
