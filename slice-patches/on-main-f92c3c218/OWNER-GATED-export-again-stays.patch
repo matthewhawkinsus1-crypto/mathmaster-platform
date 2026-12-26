@@ -1,0 +1,221 @@
+diff --git a/docs/plans/switch-ledger/notes/export-again-stays.md b/docs/plans/switch-ledger/notes/export-again-stays.md
+new file mode 100644
+index 000000000..a85f81811
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/export-again-stays.md
+@@ -0,0 +1,13 @@
++# "Export again" stays on a lesson already uploaded (polish row 486; lane: recovery turn-in build)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes.
++
++**What was wrong:** a lesson was exported and marked uploaded. If one student has no grade (one who never opened it is enough), the row turned to "Needs review" and "Export again" was gone. Only "Download last file" was left. The same lesson, with the same student, could be exported the first time.
++
++**What changes, for a teacher:** on such a lesson "Export again" is there, and its tick box can be ticked for an export of several lessons.
++
++**What the file holds:** a line for each student who has a grade, as the first file did. The student with no grade has no line: not a zero, and not an empty one. If that student had a grade in an earlier file, the district's gradebook keeps it.
++
++**What does not change:** every grade, the file, every word on the row. A missing or shared district ID still blocks. A lesson that was never exported, or has no grade to send, is as it was.
++
++Held by `tests/platform/gradeTransferReexport.test.mjs` and `tests/browser/teacherWorkflow/gradeExportWordsJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json
+index 7a6bf55ff..8ae8258da 100644
+--- a/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json
++++ b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"841bf77085f168c2","at":"+249,8","box":"a","what":"A lesson with finalized grades is not told it has none, for the owner's yes (notes/needs-review-agrees.md)"}
++{"key":"77b792c61f4f358b","at":"+217","box":"a","what":"Export again stays on a lesson already uploaded when one student has no grade, for the owner's yes (notes/export-again-stays.md)"},
++{"key":"841bf77085f168c2","at":"+249,8","box":"a","what":"A lesson with finalized grades is not told it has none, for the owner's yes (notes/needs-review-agrees.md)"},
++{"key":"f6f4bad295cef102","at":"+198,3","box":"a","what":"Export again stays on a lesson already uploaded when one student has no grade, for the owner's yes (notes/export-again-stays.md)"}
+ ]
+diff --git a/src/platform/gradeTransfer/gradeTransferHistory.js b/src/platform/gradeTransfer/gradeTransferHistory.js
+index ae3aab4d1..a0559472f 100644
+--- a/src/platform/gradeTransfer/gradeTransferHistory.js
++++ b/src/platform/gradeTransfer/gradeTransferHistory.js
+@@ -195,6 +195,9 @@ export const describeUnitExport = ({ unit, snapshots = [] } = {}) => {
+   // number cannot be written into a file, and a unit with no finalized grade
+   // has nothing to write. Having exported before is never one of them.
+   const blocked = status === EXPORT_STATUS.ID_PROBLEM || status === EXPORT_STATUS.NEEDS_REVIEW;
++  // One student without a grade does not take back a lesson that has gone out
++  // before: its other grades go again, as they went the first time (row 486).
++  const againWithoutOne = status === EXPORT_STATUS.NEEDS_REVIEW && exported;
+   return {
+     status,
+     exported,
+@@ -211,7 +214,7 @@ export const describeUnitExport = ({ unit, snapshots = [] } = {}) => {
+     reidentifiedCount: new Set(reidentified.map((entry) => entry.studentId)).size,
+     idOnlyChangedCount,
+     fullRowCount,
+-    canExport: !blocked && fullRowCount > 0,
++    canExport: (!blocked || againWithoutOne) && fullRowCount > 0,
+     canExportChanges: !blocked && exported && changedRows.length > 0,
+     canDownloadAgain: exported,
+     history: everyHistory,
+diff --git a/tests/browser/teacherWorkflow/gradeExportWordsJourneys.mjs b/tests/browser/teacherWorkflow/gradeExportWordsJourneys.mjs
+index 864ab5740..f8860162f 100644
+--- a/tests/browser/teacherWorkflow/gradeExportWordsJourneys.mjs
++++ b/tests/browser/teacherWorkflow/gradeExportWordsJourneys.mjs
+@@ -6,9 +6,13 @@
+ //
+ //   the opening words   say "files for the district's gradebook (TEAMS format)",
+ //                       and no company's name
++//   "Export again"      stays on a lesson already uploaded when one student never
++//                       opened it (row 486): exported, marked uploaded and exported
++//                       again on the screen, and the two files hold the same rows
+ // Laptop and phone. Exits non-zero on any failure. Pictures: SHOTS.
+-import { mkdirSync } from 'node:fs';
++import { mkdirSync, readFileSync } from 'node:fs';
+ import path from 'node:path';
++import { inflateRawSync } from 'node:zlib';
+ import { newSchoolContext } from './schoolClock.mjs';
+ 
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+@@ -33,6 +37,21 @@ const open = async (page, tab) => {
+   if (!await button.count()) await menu.first().click();
+   await button.first().click();
+ };
++// The files of a ZIP the app downloaded, by name (as in journeys.mjs).
++const zipEntries = (buffer) => {
++  const entries = new Map();
++  let offset = 0;
++  while (offset + 30 <= buffer.length && buffer.readUInt32LE(offset) === 0x04034b50) {
++    const start = offset + 30 + buffer.readUInt16LE(offset + 26) + buffer.readUInt16LE(offset + 28);
++    const raw = buffer.subarray(start, start + buffer.readUInt32LE(offset + 18));
++    const file = buffer.toString('utf8', offset + 30, offset + 30 + buffer.readUInt16LE(offset + 26));
++    entries.set(file, (buffer.readUInt16LE(offset + 8) === 8 ? inflateRawSync(raw) : raw).toString('utf8'));
++    offset = start + raw.length;
++  }
++  return entries;
++};
++const csvs = (entries) => [...entries].filter(([file]) => file.endsWith('.csv')).map(([file, rows]) => [file.split('/').pop(), rows]).sort();
++const STORE = 'mm-teacher-workflow-harness-db-v1';
+ 
+ for (const { name, ...device } of [
+   { name: 'laptop', viewport: { width: 1366, height: 768 } },
+@@ -51,6 +70,47 @@ for (const { name, ...device } of [
+   check(!/Frontline/i.test(await page.locator('main').first().innerText()), `${name}: no company is named`);
+   await sentence.scrollIntoViewIfNeeded();
+   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `export-words-${name}.png`) });
++
++  // Unit 1's lesson has not been exported, and one student of Period 3 never opened it.
++  const rows = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), STORE);
++  let neverOpened = '';
++  const school = rows.filter(([where, data]) => !(where.startsWith('gradeTransferSnapshots/') && data.assignmentId === 'a-mp1')).map(([where, data]) => {
++    if (neverOpened || !/^grades\/[^/]+$/.test(where) || data.classId !== 'c-alg2-p3' || !data.gradesByAssignment?.['a-mp1']) return [where, data];
++    neverOpened = where.split('/')[1];
++    const { 'a-mp1': _gone, ...others } = data.gradesByAssignment;
++    return [where, { ...data, gradesByAssignment: others }];
++  });
++  await page.addInitScript(([key, value]) => { if (!sessionStorage.getItem('row486')) { sessionStorage.setItem('row486', '1'); localStorage.setItem(key, value); } }, [STORE, JSON.stringify(school)]);
++  await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
++  await page.getByText('IN SESSION NOW').first().waitFor({ timeout: 90000 });
++  await open(page, 'Grade Export');
++  await page.locator('select').filter({ has: page.locator('option', { hasText: 'All marking periods' }) }).selectOption('all');
++  const row = page.locator('.tw-class-group', { hasText: 'Algebra II — Period 3' }).locator('.tw-export-row', { hasText: 'Unit 1 — Test Review' });
++  await row.waitFor({ timeout: 60000 }).catch(async () => check(false, `${name}: the lesson is listed`, (await page.locator('main').first().innerText()).slice(0, 900)));
++  const exportBy = async (button) => {
++    await row.getByRole('button', { name: button, exact: true }).click();
++    const review = page.locator('.tw-review');
++    const [file] = await Promise.all([page.waitForEvent('download'), review.getByRole('button', { name: 'Download ZIP' }).click()]);
++    await review.waitFor({ state: 'detached' });
++    return zipEntries(readFileSync(await file.path()));
++  };
++  const first = csvs(await exportBy('Export'));
++  await row.getByRole('button', { name: 'Mark uploaded' }).click();
++  await row.getByRole('button', { name: 'Mark uploaded' }).waitFor({ state: 'detached' });
++  // The list is drawn once with the upload noted and again with the lesson read anew: the second is what stays.
++  await page.locator('.tw-export-row[data-export-status="needsReview"]', { hasText: 'Unit 1 — Test Review' }).waitFor({ timeout: 30000 }).catch(() => {});
++  const said = (await row.innerText()).replace(/\s+/g, ' ');
++  check(/Needs review/.test(said) && /Open the grades to check\./.test(said), `${name}: the row still sends the teacher to the student's grades`, said);
++  await row.scrollIntoViewIfNeeded();
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `export-again-${name}.png`) });
++  const again = await row.getByRole('button', { name: 'Export again', exact: true }).count();
++  check(again === 1, `${name}: a lesson already uploaded can be exported again when one student never opened it`, said);
++  if (again) {
++    const second = csvs(await exportBy('Export again'));
++    check(first.length > 0 && JSON.stringify(first) === JSON.stringify(second), `${name}: the second file holds the rows of the first`, JSON.stringify({ first, second }));
++    check(second.every(([, text]) => text.trim() && !text.includes(neverOpened)), `${name}: the student who never opened it (${neverOpened}) has no row`, JSON.stringify(second));
++  }
++  console.log(`     ${name}: rows of each file: ${first.map(([file, text]) => `${file} ${text.trim().split(/\r?\n/).length}`).join(', ')}`);
+   await context.close();
+ }
+ 
+diff --git a/tests/platform/gradeTransferReexport.test.mjs b/tests/platform/gradeTransferReexport.test.mjs
+index b0f4d8b52..ac9b6d2a9 100644
+--- a/tests/platform/gradeTransferReexport.test.mjs
++++ b/tests/platform/gradeTransferReexport.test.mjs
+@@ -6,6 +6,7 @@ import {
+ import {
+   buildExportPlan, buildFullExportUnits, buildSnapshotDownloadUnits, describeUnitExport, EXPORT_STATUS, exportStatusLabel, pendingUploadIds, rowsChangedSinceExport,
+ } from '../../src/platform/gradeTransfer/gradeTransferHistory.js';
++import { sharedSisStudentIds } from '../../src/platform/gradeTransfer/gradeTransferModel.js';
+ 
+ /*
+  * "Previously exported" must never mean "not allowed to export again".
+@@ -21,7 +22,7 @@ const student = (id, grade, extra = {}) => ({ id, displayName: `Student ${id}`,
+ const MONDAY = Date.parse('2026-09-21T15:00:00Z');
+ const TUESDAY = Date.parse('2026-09-22T15:00:00Z');
+ 
+-const unitFor = ({ students, snapshots = [], now = MONDAY, resolveStudentFinalDeadline }) => {
++const unitFor = ({ students, snapshots = [], now = MONDAY, resolveStudentFinalDeadline, sharedDistrictIds = null }) => {
+   const history = snapshots
+     .filter((entry) => entry.classId === klass.classId && entry.assignmentId === assignment.id)
+     .sort((left, right) => new Date(right.createdAt) - new Date(left.createdAt));
+@@ -32,6 +33,7 @@ const unitFor = ({ students, snapshots = [], now = MONDAY, resolveStudentFinalDe
+     now,
+     projectCanonicalGrade: projectScore,
+     resolveStudentFinalDeadline,
++    sharedDistrictIds,
+     confirmedSnapshots: history.filter((entry) => entry.uploadConfirmedAt),
+     latestExport: history[0] || null,
+   });
+@@ -213,3 +215,49 @@ test('download again leaves out a student deleted since: their placeholder row k
+   const allGone = { ...original, rows: original.rows.map(() => ({ studentId: 'deleted-student-0123456789abcdef', deletedStudent: true })) };
+   assert.deepEqual(buildSnapshotDownloadUnits({ unit: today, snapshots: [allGone] }), [], 'nothing left to download');
+ });
++
++// One student without a grade, on a lesson already uploaded (polish row 486).
++const uploaded = (students) => exportSnapshot(unitFor({ students }), MONDAY, { uploadConfirmedAt: new Date(MONDAY + 60_000).toISOString() });
++const neverOpened = student('1500789', null);
++
++test('an uploaded lesson can be exported again though one student has no grade, and the file holds the rows it held the first time', () => {
++  const students = [student('1500123', 92), student('1500456', 80), neverOpened];
++  const first = unitFor({ students });
++  assert.equal(describeUnitExport({ unit: first }).canExport, true, 'the first export was never stopped by that student');
++  const snapshot = uploaded(students);
++  const later = unitFor({ students, snapshots: [snapshot], now: TUESDAY });
++  assert.equal(later.state, TRANSFER_STATE.REVIEW_REQUIRED);
++
++  const summary = describeUnitExport({ unit: later, snapshots: [snapshot] });
++  assert.equal(summary.canExport, true);
++  // Nothing else on the row moves: the status, its words, and no "changes only".
++  assert.equal(summary.status, EXPORT_STATUS.NEEDS_REVIEW);
++  assert.deepEqual(exportStatusLabel(summary), { label: 'Needs review', tone: 'danger', detail: 'Open the grades to check.' });
++  assert.equal(summary.canExportChanges, false);
++
++  const [again] = buildFullExportUnits({ unit: later, snapshots: [snapshot] });
++  assert.equal(teamsCsv(again.rows), teamsCsv(first.rows));
++  // The student with no grade has no line: not a zero, not an empty one.
++  assert.deepEqual(again.rows.map((row) => [row.sisStudentId, row.grade]), [['1500123', 92], ['1500456', 80]]);
++  assert.equal(transferSnapshotId(again), snapshot.transferId);
++});
++
++test('that lesson is still blocked when it was never exported, has no grade to send, or a district ID is missing or shared', () => {
++  const graded = [student('1500123', 92), neverOpened];
++  const snapshot = uploaded(graded);
++  const can = (students, snapshots) => {
++    const summary = describeUnitExport({ unit: unitFor({ students, snapshots, now: TUESDAY }), snapshots });
++    return [summary.status, summary.canExport];
++  };
++  assert.deepEqual(can([neverOpened], []), [EXPORT_STATUS.NEEDS_REVIEW, false]);
++  assert.deepEqual(can([neverOpened], [snapshot]), [EXPORT_STATUS.NEEDS_REVIEW, false]);
++  assert.deepEqual(can([...graded, student('ada.account', 70)], [snapshot]), [EXPORT_STATUS.ID_PROBLEM, false]);
++  const twins = [...graded, student('ben.account', 70, { sisStudentId: '1500123' })];
++  const shared = unitFor({ students: twins, snapshots: [snapshot], now: TUESDAY, sharedDistrictIds: sharedSisStudentIds(twins) });
++  const sharedSummary = describeUnitExport({ unit: shared, snapshots: [snapshot] });
++  assert.deepEqual([sharedSummary.status, sharedSummary.canExport], [EXPORT_STATUS.ID_PROBLEM, false]);
++  // A lesson whose Classwork has grades and whose Practice has none, never exported: as before, not yet.
++  const part = (sectionKey, students) => ({ ...unitFor({ students }), sectionKey });
++  const lesson = { ...unitFor({ students: graded }), state: TRANSFER_STATE.REVIEW_REQUIRED, sectionUnits: [part('classwork', graded), part('practice', [neverOpened])] };
++  assert.equal(describeUnitExport({ unit: lesson, snapshots: [] }).canExport, false);
++});

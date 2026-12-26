@@ -2,6 +2,33 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-26, 14:19 UTC: everything held applies on main `f92c3c2183ee`; row 486 built and shown on a screen
+
+None of what is held here is on main yet. (O78, O79 and O2 are, since #1014.) **Nothing had to be cut again.** Ledger exit 0 from main in one step for each line; O80, its test-only patch and the phone patch as one step.
+
+| File | sha256 | Tree on `f92c3c2183ee` (tree `ad62c9cc72ec`) | Waits for |
+| --- | --- | --- | --- |
+| O80, `on-1015-1d0c8fcc1/` | `68f3bab9b949` | `d14760a3817b` | its one run on this tree (going) |
+| test-only for O80, after it | `0d5a87f3214b` | `1984bc828547` | |
+| phone, third form, after both | `9b9528bceda6` | `b3d5f549e459` | the owner (N56) |
+| who is working now | `5b36523844b6` | `d29d0d26585a` | the owner |
+| gradebook words | `7a4d494c2446` | `7b26c69a4d6e` | the owner |
+| plain Recovery words | `be1d796ce6a6` | `0c399876d92d` | the owner |
+| sign-in asks first, after the top-twenty lane's `6a3e619d6f07` (alone `f1340fb5e135`) | `374fd5320529` | `2401754a133c` | audit one; the owner (N26) |
+| **NEW: Export again stays (row 486), `on-main-f92c3c218/OWNER-GATED-export-again-stays.patch`** | `169596f2d0ad448fe1b3d53db4315452ffd203dcba3e0d14c7e58df62314032e` | `c53ca9bea353` | audit one; the owner |
+
+**Finished before the stop, on the older base:** O80 on `cb4d1dfa2337` (`1d0c8fcc1c88`): related tests 4,915 of 4,915; `teacher`, `polish-screens` 2 of 2; first load nothing added. Phone patch on `5dafe93ea016` (`07714767a9ef`): `teacher`, `polish-screens` 2 of 2; related tests 4,913 of 4,919. **The six reds were my checkout, not the patch:** its link to the server packages pointed at an old set without the newer package. The files those six are in, run again on the same tree with the link right: 30 of 30. The whole list was not run again.
+
+### Row 486: "Export again" stays on a lesson already uploaded
+
+- **The fault, seen on main at 1366 by 768 and 390 by 844** (made-up school, sealed browser; the script took one student's work on one lesson out of the store, opened Grade Export, chose "All marking periods", pressed Export, Download ZIP and Mark uploaded, then scrolled the row into sight): the row turns to "Needs review" and "Export again" is gone. The first export of the same lesson, with the same student, went through. A student who never opened the lesson is enough.
+- **The change:** one condition in `src/platform/gradeTransfer/gradeTransferHistory.js`. The button is back on a lesson that was exported before and has grades to send. Its tick box can be ticked too, so "Select all N exportable" counts it.
+- **What the file holds:** four files of 7 rows each for a class of 8, `district ID,grade`, the same as the first time. **The student with no grade has no row: not a zero, not an empty one.** If an earlier file held a grade for that student, the district's gradebook keeps it. The review box before the download does not name that student; the row does, under "Held back, excused or needing review (1)". That is so for a first export too.
+- **Unchanged:** every grade, file and word. Still blocked: a missing or shared district ID; a lesson never exported that needs review; a lesson with no grade to send.
+- **Ran on `c53ca9bea353`:** ledger 0; lint 0; every platform test that names grade export, and the ledger's order test, 1,392 of 1,392; the browser check red on main and green here, both sizes. Four faults planted in the condition: each red. First load: no file's content changes on any of the three pages. Not run: the whole browser jobs (they wait for the owner's yes, by the lead's order 4).
+- **CI:** the browser check is inside `gradeExportWordsJourneys.mjs`, which the job `app-urls` already runs. No workflow change.
+- Pictures: `recovery-turn-in-build/pictures/row-486/`.
+
 ## 2026-12-25, 23:38 UTC: trees on the third set's newer head, `07714767a9ef` (tree `8ef84cfa0259`)
 
 It adds two test files' changes to `1d0c8fcc1c88`; no file of mine touches either. All apply unchanged. Files as in the 22:44 entry; ledger exit 0 for the first three together.
