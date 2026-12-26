@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-26, 19:12 UTC: audit one: the fourth set, TAKE AS A WHOLE
+
+As the lead passed it on: "Audit one's reading of the whole IS in: TAKE AS A WHOLE, 15:08, tree rebuilt, every file compared with its source, unit suite clean in a clone with full history (so your one red is the shortened clone). Strike it from what is open; only X6 is left, with the owner. Of the 60 jobs not run: run none now."
+
+- **Open on the set:** only X6, with the owner. The "Still open" line in the entry below is out of date on audit one.
+
 ## 2026-12-26, 19:11 UTC: THE FOURTH SET ON MAIN IS READY: every browser job this lane named has passed
 
 `slice-patches/fourth-set-on-main/`, 82 commits on main `f92c3c2183ee`, end tree `a03ea60b50c375b462d625d2dcf92d77ac0adfd1`. Main has not moved.
