@@ -4,6 +4,10 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 26 Dec 14:15 UTC: student walk on main `f92c3c2183ee`
+
+The seven, unchanged, tree `4423f655ceda`: **TAKE**. 10 `fbe3dd49ea10` (ledger records only), 11, 12, 13 and 14 (unchanged): **TAKE once the owner says yes.** With 15, which audit two reads, all thirteen are `9e9eca06ae87`. Ledger 0 over each set. **Not run by me on this base:** tests and browser jobs; the lane's one run on `4423f655ceda` is going.
+
 ### 26 Dec 14:06 UTC: student walk 14, and the new base
 
 **14, a Test's Calculator button off the card, `b6df64592b0a`; after the scratchpad patch `8df0f0ce6d70`: TAKE once the owner says yes.** Today's view. Trees `f89f8959fd52` and `93e8b18ea46c` on `07714767a9ef`, ledger 0. At 1366, 390 and 320 the button touched the card (0 pixels) and stands 14 clear with the patch; its size, its distance to the buttons below and the page's width are the same. I measured it crossed out; usable is held by the patch's own test. `secureExamNavigation.mjs` 700 of 700; source-wide and near tests 3,714 of 3,714. It still applies on the new base. 15 is read by audit two.
