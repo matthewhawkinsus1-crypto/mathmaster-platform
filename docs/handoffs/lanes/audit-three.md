@@ -2,6 +2,26 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 26 December 2026, 20:58 UTC: Move to Folder says if it failed: TAKE once the owner says yes
+
+**Covers:** `MOVE-TO-FOLDER-SAYS-IF-IT-FAILED`, walk row 277, `claude/lane-polish-fixes-assignments-library` at `ad07bdff22`, sha256 `3f2b6d3ede757357f99ecdf0fc82cd6d165fdc12aa58952a8ae48f55c073f8f1`, on the fourth set's end tree `a03ea60b50c3`. My tree is the lane's, `b0b28e444902`. Ledger 0. Both teacher views, no switch.
+
+**The fault is real and cured.** I drove Assignments at 1366 by 768 with the save refused. Before: nothing is said and the folder box just stays. After: "The lesson was not moved. Something went wrong on our side. Try again in a moment.", with the box still open on the teacher's choice, in both teacher views. In the Library, usual view, a lesson dropped on a folder and refused says the same and stays where it was; one that is saved moves and says nothing.
+
+**The lane's three questions.**
+
+1. **The list no longer waited for: right.** With the list held for four seconds, and with the list failing, the box closes at once and the lesson already shows its new folder when the box is opened again, because the page hears the change by itself. Before, a list that failed left the box open after a move that had been saved. The failed read is still an error nobody catches, as before; `fetchAssignments().catch(console.error)` would be tidier. Not a condition.
+2. **The sentence written out in two places: fine,** since the test holds both to the helper's.
+3. **Handlers lifted from the source by a pattern:** acceptable here, because I have driven the real screens and four breaks of mine each go red: the box closed on a refusal, a drop that goes past the handler, the list waited for, the database's own words shown.
+
+157 of 157 near tests. First load 0, 0, and 1 byte less for the teacher's Home.
+
+**Owed before it can be listed after the Library's other two:** a file. On `HELD-LIBRARY-OPENS-ITS-LESSON` and `AFTER-THE-FOURTEEN-PLANE-SPACE-NAMED` this one does not apply, by ledger records; the lane names a tree there, `ce4094b93562`, but I found no patch for it, so I give no word on that tree.
+
+**For the owner:** "When a lesson cannot be moved to a folder, may the app say 'The lesson was not moved. Something went wrong on our side. Try again in a moment.'? Today it says nothing."
+
+**Not run by me:** `app-urls`, `teacher-new-view` and the other browser jobs, a phone, and the drop in the new view's Library.
+
 ## 26 December 2026, 20:21 UTC: the balance's signs and gaps, second cut: TAKE once the owner says yes
 
 **Covers:** `BALANCE-SIGNS-AND-GAPS`, row 99, sha256 `082c66a011246ccdabb7a17bbee190604446a620c45e912b864415beb2492770` (replaces `797213f61f69`), on `8a0eeabb4c04`. My tree is the lane's, `14faacdc60e3`. Ledger 0. The form after Start over, `769d2d913858108fe07bcb0ebd7700b73b582c86c26eb886c5b45a61cbbdb482`, has the same product, test and note lines; I did not build its tree.
