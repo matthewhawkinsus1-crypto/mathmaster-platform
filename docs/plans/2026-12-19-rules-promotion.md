@@ -2,6 +2,8 @@
 
 **Date:** 2026-12-19. **For:** the lead, then the owner. **By:** the rules promotion lane. **Status: cut as one patch on `main` `09b0271d9` with DRAFTROSTER applied (`slice-patches/recut-09b0271/RULESPROMO-4-ON-DRAFTROSTER.patch` on `claude/lane-rules-promotion`; earlier cuts were on `ac7449653`, `e281c2f33` and `a53a3ab0d`). Not merged, not deployed, nothing run against production.** It becomes a draft pull request on hold. The design is the rules lane's (`docs/plans/2026-12-17-rules-promotion-slice-proposal.md`, on the spine); nothing here is new design.
 
+**Newer numbers, 2026-12-26:** the promotion now has `main` `7205e19b4` merged in. `docs/plans/2026-12-26-rules-promotion-on-december-main.md` replaces sections 2 and 3 below.
+
 ## 1. What changes in the rules file
 
 - `firestore.rules` takes the text of `firestore.rules.district-draft`, which is already on `main`. **They are the same bytes except three comment lines:** a blank comment line and the two lines "A DRAFT FOR REVIEW: not to be merged or deployed until the lead has read it and the design's step 1 is met". `diff` of the draft before against `firestore.rules` after shows those three lines and nothing else.
