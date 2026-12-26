@@ -2,6 +2,26 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## BASE: the fourth set's end tree, `25d7b23ae8eb`, on `main` `f92c3c2183ee` (26 December 2026, 14:30 UTC)
+
+The fourth set lands before everything else, so what is left here is cut on its end tree `25d7b23ae8eb345ff7c2b68bdc46b3617f16ccd7` (82 commits on `f92c3c2183ee`, from `slice-patches/fourth-set-on-main/` on the assignments lane's branch). **Nothing of this lane's is on `main` yet.** Row 18 and the support line are inside the fourth set.
+
+| File | sha256 | Tree | What differs from the cut before |
+| --- | --- | --- | --- |
+| `TEKS-FILES-TEXT-COLUMNS`, alone on it | `28c4a6f51ebef5f941e5da40bfeeec6a15ca5fbef9de3ca8e19d764d2ec56233` | `0138138ff1e8` | Ledger records only |
+| `CASE-REVIEW-FOUND-AND-SAID-ONCE`, alone on it; **waits for the owner's yes** | `5b84528a594c473c5982b7360ad04506d403e8c6d1a79188675518f3e8122e0c` | `b5d353626652` | Ledger records only |
+| `SET-2-OWNER-GATED-AFTER-ROW-18`, **on the text columns**; **waits for the owner's yes**, to be cut again to the owner's answers | `685b2d439e78a955d56a0a8aa4d5c74d2cad62e08e547d192c5b4bd9be6b4fe5` | `0d67d1ff0958` | See below |
+
+**What differs in set 2,** beyond records:
+
+- The class name's own guard is gone from it: the text columns patch brings it. Its test stays.
+- `gradebookTabView.jsx` met a change of the fourth set and is joined by hand: the fourth set's file, this change on top.
+- One more test, that an unfinished lesson's due date stays the fact it is, in `caseReviewAnswersWaiting.test.mjs`.
+- `teksCountsSubmittedWork.test.mjs` presses the button by its new name, "Export everything"; the fourth set renamed it. The test was red here until then. Its assertions are unchanged, and with the cure taken out four of its tests go red.
+- A last commit joins two patches' records in one ledger file.
+
+**Ran on these trees:** ledger exit 0 for each over the whole of it in one step; near tests with the order test 155 of 155, 1,381 of 1,381 and 841 of 841; for set 2 its own tests after each of its eleven pieces. First load by content, against a build of the fourth set: 0 for each, on sign-in, student Home and teacher Home. Lint: no error, one warning that is there without them. **Browser:** for the text columns `teacher-new-view`, `polish-screens` and `polish-screens-2`, once, running. **Not run here:** browser jobs for the two that wait for the owner, the full platform suite, and the emulator's callable checks for set 2, which last ran on its earlier form.
+
 ## BASE: `main` `f92c3c2183ee` (26 December 2026, 14:11 UTC)
 
 `main` is `f92c3c2183ee5547309746815f2a1fe81f87eb3c`, tree `ad62c9cc72ec`. **Nothing of this lane's is on it yet.** Tried there, each: ledger exit 0, order test 14 of 14, own tests green. One file is cut again, ledger records only.

@@ -1,4 +1,4 @@
-From aab45ab7eb2228a841750f376f0d250788a00691 Mon Sep 17 00:00:00 2001
+From e6c4c384cf10e98b12e5010421010bf675961b98 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:23:56 +0000
 Subject: [PATCH 01/23] The case review does not call a lesson not open yet and
@@ -69,9 +69,9 @@ index 0000000000..041a25bb29
 2.43.0
 
 
-From 4780df0a3cc27dd73b20f07704a6e8e0b979b8e1 Mon Sep 17 00:00:00 2001
+From 24fb41bd6869ad9e5be0f424b6c4196f5a8609cb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:31:33 +0000
+Date: Sat, 26 Dec 2026 14:14:37 +0000
 Subject: [PATCH 02/23] Ledger: The case review does not call a lesson not open
  yet and still open
 
@@ -111,7 +111,7 @@ index 1fc12f74ed..a3cfbbb058 100644
 2.43.0
 
 
-From 200253d382bace706b8622a14c674301654e64f9 Mon Sep 17 00:00:00 2001
+From d820e851dfa28956a573675e4231f672e4eb9ddb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 04:50:06 +0000
 Subject: [PATCH 03/23] The case review says what its unfinished work is made
@@ -245,9 +245,9 @@ index 0000000000..ef5c004af7
 2.43.0
 
 
-From fdfe1f89697e87de75be0a9c32df28bcf760b436 Mon Sep 17 00:00:00 2001
+From 9e3f9700fb25f363ac882a667f38c3abdf0dd118 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:31:42 +0000
+Date: Sat, 26 Dec 2026 14:14:51 +0000
 Subject: [PATCH 04/23] Ledger: The case review says what its unfinished work
  is made of, for the owner's yes
 
@@ -320,7 +320,7 @@ index ac31d979fc..85b4b2f793 100644
 2.43.0
 
 
-From 64f64ed4f8c88cf2bcba3b26946e43c067aebccf Mon Sep 17 00:00:00 2001
+From 85098870d8bf7dc0ef7717f323b9318a82359fdc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:32:44 +0000
 Subject: [PATCH 05/23] Case review says everywhere that answers wait for the
@@ -328,7 +328,7 @@ Subject: [PATCH 05/23] Case review says everywhere that answers wait for the
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
- .../notes/case-review-answers-waiting.md      |  27 +++++
+ .../notes/case-review-answers-waiting.md      |  27 ++++
  functions/shared/caseReviewEvidence.mjs       |   2 +-
  .../teacher/caseReview/CaseCompletionTab.jsx  |   1 +
  .../teacher/caseReview/CaseGradesTab.jsx      |   2 +-
@@ -341,9 +341,9 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
  src/platform/caseReview/narrativeFacts.js     |   7 +-
  src/platform/caseReview/studentCaseReview.js  |   6 +-
  .../caseReviewLateAnswers.test.mjs            |  14 ++-
- .../caseReviewAnswersWaiting.test.mjs         | 107 ++++++++++++++++++
+ .../caseReviewAnswersWaiting.test.mjs         | 118 ++++++++++++++++++
  .../platform/caseReviewWaitingWords.test.mjs  |   9 +-
- 15 files changed, 182 insertions(+), 26 deletions(-)
+ 15 files changed, 193 insertions(+), 26 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/case-review-answers-waiting.md
  create mode 100644 tests/platform/caseReviewAnswersWaiting.test.mjs
 
@@ -570,7 +570,7 @@ index 58cbeb74af..55421190c4 100644
      completedLate: count((row) => row.late),
      resumed: count((row) => row.resumed === true),
 diff --git a/src/platform/caseReview/narrativeFacts.js b/src/platform/caseReview/narrativeFacts.js
-index 34dd824492..e0b3b8a0e9 100644
+index 3deaa01fad..df8b943b3f 100644
 --- a/src/platform/caseReview/narrativeFacts.js
 +++ b/src/platform/caseReview/narrativeFacts.js
 @@ -29,6 +29,7 @@ export const TEMPLATES = Object.freeze({
@@ -593,16 +593,16 @@ index 34dd824492..e0b3b8a0e9 100644
      add('completion.incomplete', 'completion', 'incompleteOpen', { count: summary.incomplete, activityWord: plural(summary.incomplete, 'activity', 'activities'), verb: plural(summary.incomplete, 'is', 'are') },
        CASE_PROVENANCE.DERIVED, [recordSource]);
 @@ -201,7 +206,7 @@ export const buildNarrativeFacts = (model) => {
-       [caseSource({ label: 'Support profile extra-time rule (PR #401)', path: 'grades/{student}/supportProfileRevisions', ids: individualized.map((entry) => entry.assignmentId) })]);
+       [caseSource({ label: 'Support profile extra-time rule', path: 'grades/{student}/supportProfileRevisions', ids: individualized.map((entry) => entry.assignmentId) })]);
    }
    assignments.forEach((entry) => {
 -    const deadlineMatters = entry.completedLate || ['missing', 'closed-incomplete', 'in-progress'].includes(entry.status);
 +    const deadlineMatters = entry.completedLate || ['missing', 'answers-waiting', 'closed-incomplete', 'in-progress'].includes(entry.status);
      if (entry.individualizedDueAtMs && deadlineMatters) {
        add(`deadline.individualized.${entry.assignmentId}`, 'deadlines', 'individualizedDue', { title: entry.title, date: fmtDate(entry.individualizedDueAtMs) }, CASE_PROVENANCE.DERIVED,
-         [caseSource({ label: 'Support profile extra-time rule (PR #401)', path: 'grades/{student}/supportProfileRevisions', detail: 'Individualized dates are derived from the profile; they are not stored.' })]);
+         [caseSource({ label: 'Support profile extra-time rule', path: 'grades/{student}/supportProfileRevisions', detail: 'Individualized dates are derived from the profile; they are not stored.' })]);
 diff --git a/src/platform/caseReview/studentCaseReview.js b/src/platform/caseReview/studentCaseReview.js
-index 90773a6510..f38b09d495 100644
+index ed4c619f5d..51dff870d1 100644
 --- a/src/platform/caseReview/studentCaseReview.js
 +++ b/src/platform/caseReview/studentCaseReview.js
 @@ -280,7 +280,7 @@ export const buildStudentCaseReview = ({
@@ -670,10 +670,10 @@ index a5c74814b4..d178596870 100644
  });
 diff --git a/tests/platform/caseReviewAnswersWaiting.test.mjs b/tests/platform/caseReviewAnswersWaiting.test.mjs
 new file mode 100644
-index 0000000000..313bed930e
+index 0000000000..b1204b6e03
 --- /dev/null
 +++ b/tests/platform/caseReviewAnswersWaiting.test.mjs
-@@ -0,0 +1,107 @@
+@@ -0,0 +1,118 @@
 +// THE CASE REVIEW KNOWS WHEN ANSWERS WAIT FOR THE TEACHER.
 +//
 +// An assignment whose answers arrived after the close was called "Missing", with "no answers", and the review offered
@@ -686,6 +686,7 @@ index 0000000000..313bed930e
 +import { SUBMISSION_DISPOSITION } from '../../functions/shared/studentSubmissionDisposition.mjs';
 +import { buildStudentCaseReview } from '../../src/platform/caseReview/studentCaseReview.js';
 +import { unfinishedLine } from '../../src/platform/caseReview/attentionSummary.js';
++import { buildNarrativeFacts } from '../../src/platform/caseReview/narrativeFacts.js';
 +import { answersWaitingNote, caseAssignmentsCsv, caseQuestionsCsv } from '../../src/platform/caseReview/caseReviewExport.js';
 +import { caseEvidenceA, caseInputs, studentB } from './helpers/caseReviewFixture.mjs';
 +import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
@@ -758,6 +759,16 @@ index 0000000000..313bed930e
 +  assert.match(unfinishedLine(model.attention.incomplete), /\b1 waiting for a decision\b/);
 +});
 +
++test('a waiting assignment with a due date of the student\'s own keeps its due-date fact', () => {
++  const dated = (receipts) => {
++    const model = review(receipts);
++    return buildNarrativeFacts({ ...model, assignments: model.assignments.map((entry) => (entry.assignmentId === 'L6' ? { ...entry, individualizedDueAtMs: Date.parse('2026-10-09T17:00:00Z') } : entry)) })
++      .filter((fact) => fact.key === 'deadline.individualized.L6').map((fact) => fact.text);
++  };
++  assert.equal(dated([]).length, 1);
++  assert.deepEqual(dated([held(0)]), dated([]));
++});
++
 +test('a partly answered assignment keeps its status, and the note and the fact still name it', () => {
 +  const before = review([], 'L1', { student: studentB });
 +  const model = review([held(7)], 'L1', { student: studentB });
@@ -813,9 +824,9 @@ index ef7b19698d..300cf34368 100644
 2.43.0
 
 
-From 4bc75db19976fcfd467abc4ef04871f85a14cde5 Mon Sep 17 00:00:00 2001
+From f4003e8e33d70fdbd96e97dff4f9122654852e4a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:32:49 +0000
+Date: Sat, 26 Dec 2026 14:15:04 +0000
 Subject: [PATCH 06/23] Ledger: Case review says everywhere that answers wait
  for the teacher
 
@@ -943,35 +954,43 @@ index 842baee800..b828caf92d 100644
 +{"key":"b3c375e7da7e5f47","at":"+98","box":"a","what":"Case review says everywhere that answers wait for the teacher, for the owner's yes (notes/case-review-answers-waiting.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json b/docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json
-index e7138a0697..5817fe9139 100644
+index 6c70b109ab..cc3d564208 100644
 --- a/docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json
 +++ b/docs/plans/switch-ledger/src/platform/caseReview/narrativeFacts.js.json
-@@ -1,4 +1,7 @@
- [
+@@ -2,11 +2,14 @@
+ {"key":"10a6b452e1e362ff","at":"+246","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
+ {"key":"18bc9c8876b1296c","at":"+201","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
+ {"key":"3d00744bb173a4ff","at":"+238","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
 +{"key":"44f2962ad4d2d416","at":"+32","box":"a","what":"Case review says everywhere that answers wait for the teacher, for the owner's yes (notes/case-review-answers-waiting.md)"},
+ {"key":"4a2b4b4d63d844ed","at":"+251","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
+ {"key":"4b303bd9120a247e","at":"+140","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
 +{"key":"5ad3907861026a09","at":"+209","box":"a","what":"Case review says everywhere that answers wait for the teacher, for the owner's yes (notes/case-review-answers-waiting.md)"},
+ {"key":"75e66ddedfbd1134","at":"+207","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
+ {"key":"7ad44feaa922350f","at":"+263","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
  {"key":"90db907f39d7332c","at":"+90,6","box":"a","what":"The case review says how much assigned work is still open; the owner's ask, Q461 (notes/case-facts-say-what-is-open.md)"},
 +{"key":"9de1b510c1a9d48d","at":"+103,4","box":"a","what":"Case review says everywhere that answers wait for the teacher, for the owner's yes (notes/case-review-answers-waiting.md)"},
+ {"key":"a24c0fac37b1d92a","at":"+259","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
+ {"key":"c1c05692072a2ce8","at":"+234","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"},
  {"key":"c2131bed66488e95","at":"+27,4","box":"a","what":"The case review says how much assigned work is still open; owner Q461 and Q467 (notes/case-facts-say-what-is-open.md)"}
- ]
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
-index 51dd8362a1..9fc0d5705a 100644
+index 40e2659d6c..4507fa2e58 100644
 --- a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
 +++ b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
-@@ -3,5 +3,8 @@
+@@ -3,6 +3,9 @@
  {"key":"17f2aae8d96d7e71","at":"+261,2","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"},
  {"key":"53bd8327816cb735","at":"+488","box":"a","what":"The case timeline leaves a lesson out until it opens; the owner's ask, Q462 (notes/case-timeline-waits-for-the-day.md)"},
  {"key":"65f804e9000f6498","at":"+69","box":"a","what":"The case review says the official gradebook; owner Q481 (notes/case-review-names-no-gradebook.md)"},
 +{"key":"682db7fa83c7c3b4","at":"+302","box":"a","what":"Case review says everywhere that answers wait for the teacher, for the owner's yes (notes/case-review-answers-waiting.md)"},
 +{"key":"a69c500ed00b6fce","at":"+283","box":"a","what":"Case review says everywhere that answers wait for the teacher, for the owner's yes (notes/case-review-answers-waiting.md)"},
 +{"key":"c13a00edf21a0c47","at":"+394,2","box":"a","what":"Case review says everywhere that answers wait for the teacher, for the owner's yes (notes/case-review-answers-waiting.md)"},
- {"key":"df8b88f2dcb560c6","at":"+284","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"}
+ {"key":"df8b88f2dcb560c6","at":"+284","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"},
+ {"key":"fc110900095c7231","at":"+458","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"}
  ]
 -- 
 2.43.0
 
 
-From 1c9984935b6ebe1100dd11e3cba795f6f65f842e Mon Sep 17 00:00:00 2001
+From 31b837380b1eff9868396560613fe70af20dbe65 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 05:46:53 +0000
 Subject: [PATCH 07/23] CCMR Readiness counts the exam-style questions a class
@@ -1023,10 +1042,10 @@ index 0000000000..ddcf43659d
 +
 +Held by `tests/platform/ccmrCountsLessonExamQuestions.test.mjs`.
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index 1ca96cc8fc..49e870bc10 100644
+index 52db4688bc..1d6a97d0c3 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
-@@ -531,6 +531,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -537,6 +537,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
        {view === 'ccmr' && (
          <CcmrDashboard
            students={students}
@@ -1358,9 +1377,9 @@ index 9780b1d2e6..d9d06262b8 100644
 2.43.0
 
 
-From b38456bd429b7744b3cd863b91d9e36b3adcc348 Mon Sep 17 00:00:00 2001
+From b529aa4add1eca8436371938d7e5c8927833a34d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:32:59 +0000
+Date: Sat, 26 Dec 2026 14:15:21 +0000
 Subject: [PATCH 08/23] Ledger: CCMR Readiness counts exam-style questions
  answered in lessons
 
@@ -1376,17 +1395,17 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/ccmrReadiness.js.json
 
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-index 1df10c83ce..566f7d2f49 100644
+index 6934f4a5b3..9dcf18a3d1 100644
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 @@ -1,6 +1,7 @@
  [
  {"key":"0624d14236e9323d","at":"+365","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
  {"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
-+{"key":"186f719f775fcc7c","at":"+534","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
++{"key":"186f719f775fcc7c","at":"+540","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
  {"key":"224d389a5adde336","at":"+324,10","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"24587d3bb1ed317e","at":"+369,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
- {"key":"34d9f9197338c9c5","at":"+427,4","box":"a","what":"Too few questions reads as too few questions, for the owner's yes (notes/matrix-too-few.md)"},
+ {"key":"2ec9976399f8d41e","at":"+404,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/CcmrDashboard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/CcmrDashboard.jsx.json
 new file mode 100644
 index 0000000000..0f3a4b0814
@@ -1425,7 +1444,7 @@ index 0000000000..5d7b5b7b1b
 2.43.0
 
 
-From ca65852f25b524b21076e75083b974a5781679f3 Mon Sep 17 00:00:00 2001
+From 3825beafa59eaa129cb47fba51aa03d1d554cfa4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 03:08:09 +0000
 Subject: [PATCH 09/23] TEKS & Mastery counts what a student submitted, not
@@ -1468,7 +1487,7 @@ index 0000000000..51b70d9234
 +
 +Held by `tests/platform/teksCountsSubmittedWork.test.mjs`.
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index 49e870bc10..ba076349ad 100644
+index 1d6a97d0c3..a93cec1728 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
 @@ -15,6 +15,7 @@ import {
@@ -1479,7 +1498,7 @@ index 49e870bc10..ba076349ad 100644
  import { legacyPerformanceTone, toneChip } from './platform/profile/performanceTone.js';
  import { itemsForClass } from './platform/mastery/itemsForClass.js';
  import { compareStudentsByName, formatStudentName, studentIdLabel } from './platform/studentName.js';
-@@ -174,9 +175,11 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -180,9 +181,11 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
    const masteryAssignments = useMemo(() => teksDashboardAssignments(assignments), [assignments]);
    // The class bar's class, or this screen's own list's. Item Analysis lists every lesson until one of them names a class.
    const chosenClassId = activeClassId || (classId === 'All' ? null : classId);
@@ -1493,7 +1512,7 @@ index 49e870bc10..ba076349ad 100644
    // Until the teacher picks a course, the course of the classes shown; another class chosen, that class's course.
    const oneClass = classOptions.filter((entry) => entry.classId === classId);
    const shownClasses = oneClass.length ? oneClass : classOptions;
-@@ -317,7 +320,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -323,7 +326,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
  
    const exportFull = () => {
      const payload = {
@@ -1559,7 +1578,7 @@ index 086709fd4c..02242046b3 100644
    assert.match(readFileSync(new URL('../../src/app/lazyScreens.js', import.meta.url), 'utf8'), /export const TexasStandardsDashboard = lazy\(\(\) => import\('\.\.\/TexasStandardsDashboard\.jsx'\)\);/);
 diff --git a/tests/platform/teksCountsSubmittedWork.test.mjs b/tests/platform/teksCountsSubmittedWork.test.mjs
 new file mode 100644
-index 0000000000..f5e85d8431
+index 0000000000..1b0d452c3f
 --- /dev/null
 +++ b/tests/platform/teksCountsSubmittedWork.test.mjs
 @@ -0,0 +1,141 @@
@@ -1652,7 +1671,7 @@ index 0000000000..f5e85d8431
 +  globalThis.document = { createElement: () => ({ click() {}, remove() {} }), body: { appendChild() {} }, documentElement: { dataset: {} } };
 +  try {
 +    const screen = mount(Dashboard, { classes: [], loadServerMastery: async () => [], assignments: [lesson], allStudents: [student('s0', submitted), student('s1', oneStep)] });
-+    findElement(screen.output, (node) => node.type === 'button' && node.props.children === 'Full JSON').props.onClick();
++    findElement(screen.output, (node) => node.type === 'button' && node.props.children === 'Export everything').props.onClick();
 +  } finally {
 +    Object.assign(URL, { createObjectURL, revokeObjectURL });
 +    delete globalThis.document;
@@ -1708,9 +1727,9 @@ index 0000000000..f5e85d8431
 2.43.0
 
 
-From 97375dba60808e094ce4377f1d9327862250bf95 Mon Sep 17 00:00:00 2001
+From b55855fbe267da1b73b9d88cf223441108a3abb8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:33:08 +0000
+Date: Sat, 26 Dec 2026 14:15:35 +0000
 Subject: [PATCH 10/23] Ledger: TEKS & Mastery counts what a student submitted
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
@@ -1721,27 +1740,28 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
  create mode 100644 docs/plans/switch-ledger/src/platform/mastery/teksDashboardStudents.js.json
 
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-index 566f7d2f49..a67c057d08 100644
+index 9dcf18a3d1..5c5296647f 100644
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-@@ -1,9 +1,12 @@
+@@ -1,10 +1,13 @@
  [
-+{"key":"0065f40c89c906bf","at":"+323","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
++{"key":"0065f40c89c906bf","at":"+329","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
  {"key":"0624d14236e9323d","at":"+365","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
  {"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
- {"key":"186f719f775fcc7c","at":"+534","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
+ {"key":"186f719f775fcc7c","at":"+540","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
  {"key":"224d389a5adde336","at":"+324,10","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"24587d3bb1ed317e","at":"+369,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
-+{"key":"2e5a2cf0f706d31b","at":"+178,3","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
++{"key":"2e5a2cf0f706d31b","at":"+184,3","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
+ {"key":"2ec9976399f8d41e","at":"+404,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
 +{"key":"32aeb2248017258f","at":"+18","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
  {"key":"34d9f9197338c9c5","at":"+427,4","box":"a","what":"Too few questions reads as too few questions, for the owner's yes (notes/matrix-too-few.md)"},
  {"key":"3649d1b910c0e618","at":"+405,3","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
-@@ -33,6 +36,7 @@
- {"key":"e5757e1696c45b1a","at":"+175,11","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+@@ -40,6 +43,7 @@
  {"key":"f187fa17a182b3a3","at":"+367","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
  {"key":"f57f6e0e9d08e98f","at":"+316","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
-+{"key":"f87746bd540fb405","at":"+182","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
+ {"key":"f6a2e681bc5e2082","at":"+28,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
++{"key":"f87746bd540fb405","at":"+188","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
  {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
  {"key":"ff337f86f7928e8a","at":"+473,4","box":"a","what":"The student's card stays on the screen beside the pressed name (row 665); the owner's yes is Q500; notes/matrix-card-stays-in-view.md"}
  ]
@@ -1758,7 +1778,7 @@ index 0000000000..e18901c686
 2.43.0
 
 
-From 5af16df5a0dce3b5e341bf0ce371ec09dde6c957 Mon Sep 17 00:00:00 2001
+From ca8da1dce9c7f3ae8a38021f299f8bef430748af Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:23:13 +0000
 Subject: [PATCH 11/23] The class page counts every student with supports
@@ -1851,9 +1871,9 @@ index 0000000000..e74826fbf2
 2.43.0
 
 
-From 0ee2abeff134f0c5f57503beec16e5cabcd19ea7 Mon Sep 17 00:00:00 2001
+From a3407fd2b4d3e52d4f5bcd5a9b356f4e3b58fb44 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:33:17 +0000
+Date: Sat, 26 Dec 2026 14:15:48 +0000
 Subject: [PATCH 12/23] Ledger: The class page counts every student with
  supports
 
@@ -1907,7 +1927,7 @@ index b8b05dc8c9..b7549d5998 100644
 2.43.0
 
 
-From 8e424273b5b1581a3793f5f916cfeb60d4d61dff Mon Sep 17 00:00:00 2001
+From f301cc343e1e3e08e57e01e84ba4090e374a4857 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:23:42 +0000
 Subject: [PATCH 13/23] Grade Export says how much of what it can export has
@@ -1922,7 +1942,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
  create mode 100644 tests/platform/gradeExportAlreadyExported.test.mjs
 
 diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
-index 7b561c7c48..24ef10d8e6 100644
+index c18eebb501..4e279a26ce 100644
 --- a/src/components/teacher/GradeTransferCenter.jsx
 +++ b/src/components/teacher/GradeTransferCenter.jsx
 @@ -35,6 +35,7 @@ import {
@@ -1933,7 +1953,7 @@ index 7b561c7c48..24ef10d8e6 100644
    buildExportPlan,
    buildSnapshotDownloadUnits,
    describeUnitExport,
-@@ -991,7 +992,7 @@ export default function GradeTransferCenter({
+@@ -992,7 +993,7 @@ export default function GradeTransferCenter({
          <section key={group.classId} className="tw-class-group" aria-label={`${group.label} grade export`}>
            <div className="tw-class-group__header">
              <strong style={{ color: 'var(--mm-text-strong)' }}>{group.label}</strong>
@@ -1997,9 +2017,9 @@ index 0000000000..a700959d49
 2.43.0
 
 
-From 1c50322dd87ca61d85c004fbccc095b2b911064c Mon Sep 17 00:00:00 2001
+From e3e5bdf7ae23b2d85d88e6a3a01e42c9722a0412 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:33:26 +0000
+Date: Sat, 26 Dec 2026 14:16:01 +0000
 Subject: [PATCH 14/23] Ledger: Grade Export says how much of what it can
  export went out already
 
@@ -2031,21 +2051,21 @@ index 0000000000..e17ef97429
 +
 +Held by `tests/platform/gradeExportAlreadyExported.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
-index cd02904f85..48668abe30 100644
+index 324fceed26..f91919b67b 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
 @@ -6,6 +6,7 @@
  {"key":"1d714957bab6d977","at":"+492","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
  {"key":"2576142b26791add","at":"+54,2","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
  {"key":"36b7f77803b23d36","at":"+118","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
-+{"key":"531fce079af97963","at":"+995","box":"a","what":"Grade Export says how much of what it can export went out already, for the owner's yes (notes/grade-export-already-exported.md)"},
++{"key":"531fce079af97963","at":"+996","box":"a","what":"Grade Export says how much of what it can export went out already, for the owner's yes (notes/grade-export-already-exported.md)"},
+ {"key":"54ed43809816c463","at":"+163","box":"a","what":"Grade Export says a student has no final grade yet, words for the owner's yes (notes/grade-export-reason-words.md)"},
  {"key":"620f34572a271af2","at":"+882,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
  {"key":"6b940f1f4488f333","at":"+917","box":"a","what":"The new view only (view is null in the classic one): the same words on the TEAMS tabs"},
- {"key":"6f2fb670335a3637","at":"+470,17","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
-@@ -15,6 +16,7 @@
- {"key":"8aa2b6e7acc178c7","at":"+481","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+@@ -17,6 +18,7 @@
  {"key":"a15ec41e00c37f0e","at":"+918","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
  {"key":"a3fd9ca132d04fd6","at":"+921","box":"a","what":"Grade Export says what its files are for (notes/grade-export-words.md); joined with the CSV wording"},
+ {"key":"a582fab7866467be","at":"+57","box":"a","what":"Grade Export says a student has no final grade yet, words for the owner's yes (notes/grade-export-reason-words.md)"},
 +{"key":"b0bc4f0e63c95c8e","at":"+38","box":"a","what":"Grade Export says how much of what it can export went out already, for the owner's yes (notes/grade-export-already-exported.md)"},
  {"key":"bc7013c49cb982ac","at":"+237,2","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
  {"key":"dde460bc72361d3f","at":"+91,3","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
@@ -2063,7 +2083,7 @@ index 7a6bf55ffd..fe2f78f1ed 100644
 2.43.0
 
 
-From 67f47e0c25ba3485a5ba879510497231ed09a7ea Mon Sep 17 00:00:00 2001
+From 015df72a53bc6cdc1dd898876b65c801adb7e688 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 01:19:04 +0000
 Subject: [PATCH 15/23] An Honors class sees the mix of its recent lessons
@@ -2181,9 +2201,9 @@ index 0000000000..e594d1de99
 2.43.0
 
 
-From 3bfe73e2a627391cc456125eaf276d50b1c8f993 Mon Sep 17 00:00:00 2001
+From 13c7b74550b1d226f560f2296f8fcb475a826ec6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:33:36 +0000
+Date: Sat, 26 Dec 2026 14:16:14 +0000
 Subject: [PATCH 16/23] Ledger: an Honors class sees the mix of its recent
  lessons
 
@@ -2207,7 +2227,7 @@ index 0000000000..293ea32f6d
 2.43.0
 
 
-From 8e06471200ec11a0c0ccf1128de09cae343abe44 Mon Sep 17 00:00:00 2001
+From 43fa58771dd769e0a3942bea5f0aa2dd6728dbed Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:28:26 +0000
 Subject: [PATCH 17/23] What a student received counts questions, not tries
@@ -2365,9 +2385,9 @@ index 0000000000..082759e0bc
 2.43.0
 
 
-From 4c99336991ee7302c9603b94e53c97934d48ecc1 Mon Sep 17 00:00:00 2001
+From 529b6f292aa0990b81e4f2d86ee738ede66394d7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:33:46 +0000
+Date: Sat, 26 Dec 2026 14:16:28 +0000
 Subject: [PATCH 18/23] Ledger: What a student received counts questions, not
  tries
 
@@ -2397,26 +2417,26 @@ index 0000000000..36fa7439b9
 2.43.0
 
 
-From 3d6331f61aa827d32004d6a1c2034b36f768d3f7 Mon Sep 17 00:00:00 2001
+From f5b5dcbb6f641b2f4951e6eecd8474df09dccbfc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:23:26 +0000
 Subject: [PATCH 19/23] The files from TEKS & Mastery name the class
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
 ---
- .../notes/teks-files-name-the-class.md        | 16 ++++++
+ .../notes/teks-files-name-the-class.md        | 18 ++++++
  src/TexasStandardsDashboard.jsx               | 11 +++-
- tests/platform/teksFilesNameTheClass.test.mjs | 55 +++++++++++++++++++
- 3 files changed, 80 insertions(+), 2 deletions(-)
+ tests/platform/teksFilesNameTheClass.test.mjs | 64 +++++++++++++++++++
+ 3 files changed, 91 insertions(+), 2 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/teks-files-name-the-class.md
  create mode 100644 tests/platform/teksFilesNameTheClass.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/teks-files-name-the-class.md b/docs/plans/switch-ledger/notes/teks-files-name-the-class.md
 new file mode 100644
-index 0000000000..aa43a029a6
+index 0000000000..6a3710346c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/teks-files-name-the-class.md
-@@ -0,0 +1,16 @@
+@@ -0,0 +1,18 @@
 +# The files from TEKS & Mastery name the class (lane: demo evidence screens)
 +
 +Box **a**, a visible change with no switch. Row 376 of the polish walk, in part. **It waits for the owner's own yes.**
@@ -2428,16 +2448,18 @@ index 0000000000..aa43a029a6
 +| Export TEKS CSV | Class Name |
 +| Export Matrix | Class Name |
 +
++The class name is written safely.
++
 +**Not changed:** every column there is today, its name, its place and its values; Export Items and the full file, which hold no student rows by class. The cell is empty where the student's class is not one of the teacher's.
 +
 +**Not added: the student's name.** The files carry the student ID only. A name would put more about a student into a file that leaves MathMaster, and that is the owner's to decide by itself.
 +
 +Held by `tests/platform/teksFilesNameTheClass.test.mjs`.
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index ba076349ad..6afb1b1b1b 100644
+index a93cec1728..787dc36a43 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
-@@ -242,6 +242,13 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -248,6 +248,13 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
      setSelectedPathwayCode(standard.code, getTexasStandardsForCourse(standard.courseId).length ? standard.courseId : selectedCourseId);
    };
  
@@ -2451,7 +2473,7 @@ index ba076349ad..6afb1b1b1b 100644
    const exportStudentTeks = () => {
      const rows = [['Student ID', 'Class', 'Course', 'TEKS', 'Classification', 'Reporting Category', 'Items', 'Weighted Score', 'Estimated Instructional Performance', 'Confidence', 'First Attempt Correct', 'Eventual Correct', 'Recommended Band', 'Modified Evidence Items', ...SERVER_RECORD_EXPORT_HEADERS]];
      students.forEach((student) => {
-@@ -271,7 +278,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -277,7 +284,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
          ...serverRecordExportCells(record),
        ]));
      });
@@ -2460,7 +2482,7 @@ index ba076349ad..6afb1b1b1b 100644
    };
  
    const exportMatrix = () => {
-@@ -292,7 +299,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -298,7 +305,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
          ...recordCodes.map((code) => serverRecordCellText(serverRecordFor(serverRecords, student.id, code)) || '—'),
        ]);
      });
@@ -2471,10 +2493,10 @@ index ba076349ad..6afb1b1b1b 100644
    const exportItems = () => {
 diff --git a/tests/platform/teksFilesNameTheClass.test.mjs b/tests/platform/teksFilesNameTheClass.test.mjs
 new file mode 100644
-index 0000000000..53abcd18bd
+index 0000000000..f28c8b64b1
 --- /dev/null
 +++ b/tests/platform/teksFilesNameTheClass.test.mjs
-@@ -0,0 +1,55 @@
+@@ -0,0 +1,64 @@
 +// THE FILES FROM TEKS & MASTERY NAME THE CLASS.
 +//
 +// They said "Period 3" for every class that meets in period 3, so two classes in one file could not be told apart. The column is added last: a teacher's own spreadsheet reads the others by their place.
@@ -2501,13 +2523,13 @@ index 0000000000..53abcd18bd
 +// One student has MathMaster's own record on a standard no lesson covers: a row of its own in the first file.
 +const records = [{ studentId: 's2', profiles: { 'A.3C': { mastery: { estimate: 80, status: 'mastered' }, accumulator: { eligibleEvents: 4 } } } }];
 +
-+const fileFrom = async (button) => {
++const fileFrom = async (button, its = classes) => {
 +  let saved = null;
 +  const { createObjectURL, revokeObjectURL } = URL;
 +  Object.assign(URL, { createObjectURL: (blob) => { saved = blob; return 'blob:made-up'; }, revokeObjectURL: () => {} });
 +  globalThis.document = { createElement: () => ({ click() {}, remove() {} }), body: { appendChild() {} }, documentElement: { dataset: {} } };
 +  try {
-+    const screen = mount(Dashboard, { classes, loadServerMastery: async () => records, assignments: [lesson], allStudents: students });
++    const screen = mount(Dashboard, { classes: its, loadServerMastery: async () => records, assignments: [lesson], allStudents: students });
 +    await new Promise((done) => { setTimeout(done, 20); });
 +    findElement(screen.output, (node) => node.type === 'button' && node.props.children === button).props.onClick();
 +  } finally {
@@ -2530,13 +2552,22 @@ index 0000000000..53abcd18bd
 +  const own = (await fileFrom('Export TEKS CSV')).filter((row) => row[0] === 's2' && row[3] === 'A.3C');
 +  assert.deepEqual(own.map((row) => row.at(-1)), ['Algebra II, Period 3'], 'the row only MathMaster\'s record has');
 +});
++
++test('a class name comes out as plain text, whatever it begins with', async () => {
++  for (const button of ['Export TEKS CSV', 'Export Matrix']) {
++    for (const start of ['=', '+', '-', '@']) {
++      const rows = await fileFrom(button, [{ ...classes[0], name: `${start}1+1` }, classes[1]]);
++      assert.deepEqual([...new Set(rows.slice(1).filter((row) => row[0] !== 's3' && row[0] !== 's4').map((row) => row.at(-1)))], [`'${start}1+1`, 'Algebra II, Period 3'], `${button} ${start}`);
++    }
++  }
++});
 -- 
 2.43.0
 
 
-From 0919cd42535662e644da75960bfea772e6d5fc11 Mon Sep 17 00:00:00 2001
+From 8a2a6ae85953815096f7fcb933dfd6a8c5d9542e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:33:55 +0000
+Date: Sat, 26 Dec 2026 14:17:12 +0000
 Subject: [PATCH 20/23] Ledger: The files from TEKS & Mastery name the class
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
@@ -2545,30 +2576,30 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
  1 file changed, 3 insertions(+)
 
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-index a67c057d08..4ad857d59b 100644
+index 5c5296647f..f1482afaad 100644
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 @@ -2,6 +2,7 @@
- {"key":"0065f40c89c906bf","at":"+323","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
+ {"key":"0065f40c89c906bf","at":"+329","box":"a","what":"TEKS & Mastery counts submitted work, not work only started, for the owner's yes (notes/teks-counts-submitted-work.md)"},
  {"key":"0624d14236e9323d","at":"+365","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
  {"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
-+{"key":"0f21e30fc0b6d853","at":"+302","box":"a","what":"The files from TEKS & Mastery name the class, for the owner's yes (notes/teks-files-name-the-class.md)"},
- {"key":"186f719f775fcc7c","at":"+534","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
++{"key":"0f21e30fc0b6d853","at":"+308","box":"a","what":"The files from TEKS & Mastery name the class, for the owner's yes (notes/teks-files-name-the-class.md)"},
+ {"key":"186f719f775fcc7c","at":"+540","box":"a","what":"CCMR Readiness counts exam-style questions answered in lessons, for the owner's yes (notes/ccmr-counts-lesson-exam-questions.md)"},
  {"key":"224d389a5adde336","at":"+324,10","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"24587d3bb1ed317e","at":"+369,7","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
-@@ -12,6 +13,7 @@
- {"key":"4a7ef48ac63084bc","at":"+357,2","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+@@ -14,6 +15,7 @@
  {"key":"4b93550456f4aeff","at":"+519,4","box":"a","what":"Item Analysis shows a dash where nobody has answered, for the owner's yes (notes/teks-item-analysis-no-false-zero.md)"},
  {"key":"4cc603818c52a5cc","at":"+227,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
-+{"key":"4fc72522fb266b68","at":"+245,7","box":"a","what":"The files from TEKS & Mastery name the class, for the owner's yes (notes/teks-files-name-the-class.md)"},
+ {"key":"4eddd9adf1c1c9d7","at":"+551","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
++{"key":"4fc72522fb266b68","at":"+251,7","box":"a","what":"The files from TEKS & Mastery name the class, for the owner's yes (notes/teks-files-name-the-class.md)"},
  {"key":"5b4d1224001dd0a0","at":"+420","box":"a","what":"TEKS & Mastery says unanswered questions are left out; words Q463 (notes/mastery-leaves-out-unanswered.md)"},
  {"key":"65b2bd94d9c214d5","at":"+345","box":"a","what":"Q503, new teacher view only (classic is unchanged): Mastery is titled as its tab; notes/new-view-names-and-buttons.md"},
  {"key":"66845018766a8833","at":"+156,2","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
-@@ -22,6 +24,7 @@
- {"key":"6f861e41e5f79bdc","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+@@ -25,6 +27,7 @@
  {"key":"7769dcea33095a71","at":"+344,3","box":"a","what":"The class grid and TEKS & Mastery say what a blank question does (polish walk row N69); waits for the owner's yes; notes/blank-questions-said.md"},
+ {"key":"79519a727fb54874","at":"+36,3","box":"a","what":"The file's text columns are written safely (notes/teks-files-text-columns.md)"},
  {"key":"7ac06c12d3a5563b","at":"+22","box":"a","what":"The mastery matrix says its percentages are weighted, for the owner's yes (notes/mastery-matrix-says-weighted.md)"},
-+{"key":"88d453f1d8e47be4","at":"+281","box":"a","what":"The files from TEKS & Mastery name the class, for the owner's yes (notes/teks-files-name-the-class.md)"},
++{"key":"88d453f1d8e47be4","at":"+287","box":"a","what":"The files from TEKS & Mastery name the class, for the owner's yes (notes/teks-files-name-the-class.md)"},
  {"key":"90ff439ee8e4d2fd","at":"+229","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
  {"key":"99296abf43def6c8","at":"+417","box":"a","what":"The mastery matrix says its percentages are weighted, for the owner's yes (notes/mastery-matrix-says-weighted.md)"},
  {"key":"995cc06426bd4cf1","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
@@ -2576,7 +2607,7 @@ index a67c057d08..4ad857d59b 100644
 2.43.0
 
 
-From 13fd9bdee320a092a8eebc4fc19eb2960a78d2b2 Mon Sep 17 00:00:00 2001
+From c8734b8b21f69d0974034858235a74d22c3f7cd9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:14:51 +0000
 Subject: [PATCH 21/23] The Gradebook and Case review say what they know, no
@@ -2618,7 +2649,7 @@ index 0000000000..ce9da92e35
 +
 +Held by `tests/platform/gradebookSaysWhatItKnows.test.mjs`.
 diff --git a/src/app/teacher/gradebookTabView.jsx b/src/app/teacher/gradebookTabView.jsx
-index 0f87f165ba..e99582077a 100644
+index 41ab90a119..00e2869380 100644
 --- a/src/app/teacher/gradebookTabView.jsx
 +++ b/src/app/teacher/gradebookTabView.jsx
 @@ -24,6 +24,7 @@ import { getStoredAssignmentQuestions } from '../../platform/contract/storedAssi
@@ -2629,7 +2660,7 @@ index 0f87f165ba..e99582077a 100644
  import { assignmentGradeOverrideFor, canonicalPresentedAssignmentGrade, projectedAssignmentTrackerFor } from '../../platform/grading/canonicalGradeProjection.js';
  import { assignmentFeedbackWasReleased, assignmentUsesTeacherReleasePolicy, formatTimeStamp } from '../student/assignmentRuntimeHelpers.js';
  import { QuestionSignalNotes, WorkedExamplesBySkill } from './teacherPanels.js';
-@@ -210,9 +211,9 @@ export function renderGradebookTab(scope) {
+@@ -211,9 +212,9 @@ export function renderGradebookTab(scope) {
                {selectedAssignment && !gradebookFilter.student && (
                  <div style={{ marginBottom: 16, padding: '11px 14px', borderRadius: 9, border: '1px solid var(--mm-border)', background: gradebookRigor.state === COMPARABILITY.VARIED ? 'var(--mm-accent-subtle)' : 'var(--mm-surface-sunken)', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
                    <span style={{ padding: '3px 8px', borderRadius: 999, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: gradebookRigor.state === COMPARABILITY.VARIED ? 'var(--mm-accent-soft)' : gradebookRigor.state === COMPARABILITY.IDENTICAL ? 'var(--mm-success-bg)' : 'var(--mm-surface-control)', color: gradebookRigor.state === COMPARABILITY.VARIED ? 'var(--mm-accent-text)' : gradebookRigor.state === COMPARABILITY.IDENTICAL ? 'var(--mm-success-text)' : 'var(--mm-text-muted)' }}>
@@ -2641,7 +2672,7 @@ index 0f87f165ba..e99582077a 100644
                    {gradebookRigor.state === COMPARABILITY.UNKNOWN && (
                      <button
                        type="button"
-@@ -249,7 +250,7 @@ export function renderGradebookTab(scope) {
+@@ -250,7 +251,7 @@ export function renderGradebookTab(scope) {
                        )}
                      </div>
                    )}
@@ -2650,12 +2681,12 @@ index 0f87f165ba..e99582077a 100644
                )}
  
                {/* Per skill: who opened a worked example, and how the next question on it was marked (WE-G). A name opens that student's results, where the worth-a-conversation notes are. */}
-@@ -260,7 +261,7 @@ export function renderGradebookTab(scope) {
+@@ -261,7 +262,7 @@ export function renderGradebookTab(scope) {
                {/* Calculator techniques, each stage for the class (ClassTechniqueStages.jsx), under the worked examples: only in a build with the switch on, for an assignment with a technique question, and only where this expression draws nothing (no student chosen). While off it folds to the student's view alone. */}
                {globalThis.__CALCULATOR_TECHNIQUES__ && ClassTechniqueStagesPanel && selectedGradebookPeriod && selectedAssignment && !gradebookFilter.student && activeClass?.classId && getStoredAssignmentQuestions(selectedAssignment).some((question) => question?.type === 'calculatorTechnique' || question?.toolId === 'calculatorTechnique' || Boolean(question?.calculatorTechnique))
                  ? <ClassTechniqueStagesPanel assignment={selectedAssignment} classId={activeClass.classId} />
--                : gradebookFilter.student && selectedAssignment && (() => { const student = allStudents.find((entry) => entry.id === gradebookFilter.student.id) || gradebookFilter.student; const studentGrades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const drillRequired = studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }); const drillOmitted = new Set(drillRequired.omitted); const displayedAssignmentScore = assignmentOverride ? assignmentOverride.score : Object.keys(studentGrades).length ? calculateGrade(studentGrades, selectedAssignment, { supportProfile: student.profile || null }) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <div><div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px', flexWrap: 'wrap', alignItems: 'center', padding: '16px', marginBottom: '18px', background: usage.modified ? 'var(--mm-accent-soft)' : 'var(--mm-primary-soft)', borderRadius: '10px' }}><div style={{ minWidth: 0 }}><h3 ref={takeKeyboard} tabIndex={-1} style={{ margin: 0 }}>{formatStudentName(student)} · {selectedAssignment.title}</h3><div style={{ marginTop: 6 }}><StudentPerformanceBadge profile={teacherLearningProfiles[student.id]} size="small" studentName={formatStudentName(student)} /></div><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Student ID {student.id}</div><div style={{ marginTop: '5px' }}>Score: <strong>{displayedAssignmentScore === null ? '—' : `${displayedAssignmentScore}%`}</strong> {usage.modified && <span style={{ marginLeft: '7px', padding: '3px 7px', borderRadius: '999px', background: '#6f2da8', color: '#fff', fontWeight: 900 }}>MOD</span>}</div><div style={{ marginTop: '5px', fontSize: 'calc(13 * var(--mm-px))' }}>{activity.totalTimeSeconds ? `Total engagement ${formatTime(activity.totalTimeSeconds)} · Late engagement ${formatTime(activity.lateSeconds || 0)}` : 'Engagement time not recorded (see the support evidence report for server-timed minutes)'}</div><AssignmentGradeOverrideControls student={student} assignment={selectedAssignment} onChanged={showClassList} /><StudentExtraTimeControl assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} studentName={formatStudentName(student)} /><SectionRecoveryAuditTrail student={student} assignment={selectedAssignment} />{selectedAssignment?.dol?.enabled && <StudentDolRecoveryRow db={db} assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} viewer={{ email: user.email, isRootAdmin: user.isRootAdmin === true }} busy={dolAttemptGrantBusyKey === `${selectedAssignment.id}:students:${student.id}`} onGrant={() => handleGrantDOLAttemptForStudents(selectedAssignment, [student])} />}{(() => { const delivered = describeDeliveredRigor(classEvidenceByStudentId[student.id] || [], selectedAssignment.id); if (!delivered) return null; return <div style={{ marginTop: 8, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-text-muted)' }}>What this student was given</div><div style={{ marginTop: 3, fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{delivered.summary}</div>{delivered.reasons.map((reason) => <div key={reason} style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>{reason}</div>)}</div>; })()}</div><button onClick={() => openIEPReport(student)} style={{ padding: '10px 15px', border: '1px solid #6f2da8', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button></div><WorkedExamplesBySkill single assignment={selectedAssignment} students={[{ id: student.id, name: formatStudentName(student), tracker: studentGrades, omitted: drillRequired.omitted }]} /><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '14px' }}>{drillRequired.workload?.status === 'applied' && <div data-reduced-workload-summary style={{ gridColumn: '1 / -1', padding: '9px 11px', borderRadius: 8, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 700 }}>Fewer items, same rigor: {describeWorkloadSummary(drillRequired.workload)}</div>}{getStoredAssignmentQuestions(selectedAssignment).map((question, index) => { if (!questionIsIncluded(question)) return null; if (drillOmitted.has(index)) return <article key={index} data-not-required-question={index} style={{ padding: '16px', borderRadius: '9px', background: 'var(--mm-surface)', border: '1px dashed var(--mm-border)', textAlign: 'left', color: 'var(--mm-text-muted)' }}><strong>Question {index + 1} · {question.type}</strong><div style={{ margin: '8px 0', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 800 }}>Not required for this student</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Fewer items, same rigor — not counted in the score.</div></article>; const record = normalizeQuestionRecord(studentGrades[index]); const credit = Math.round(getQuestionCredit(record) * 100); return <article key={index} style={{ padding: '16px', borderRadius: '9px', background: record.status === 'correct' ? 'var(--mm-success-bg)' : record.status === 'expired' && credit < 50 ? 'var(--mm-error-bg)' : credit >= 50 ? 'var(--mm-warning-soft)' : 'var(--mm-surface-control)', border: '1px solid rgba(0,0,0,.12)', textAlign: 'left' }}><strong>Question {index + 1} · {question.type} · Grade ×{normalizeQuestionWeight(question)}</strong><GradesQuestionText question={question} /><div style={{ margin: '8px 0', fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>{record.teacherGradeOverrideDisplay?.active ? (credit >= 100 ? 'Teacher assigned · Correct ✓' : `Teacher assigned · ${credit}%`) : record.status === 'correct' ? 'Correct ✓' : record.status === 'expired' ? credit >= 50 ? `Almost · ${credit}%` : `Incorrect · ${credit}%` : `${credit}% credit`}</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Attempts: {record.totalAttempts} · Time: {formatTime(record.timeSpent || 0)}</div>{record.partGrades?.length > 0 && <div style={{ marginTop: '10px' }}>{record.partGrades.map((part) => <div key={part.id} style={{ fontSize: 'calc(12 * var(--mm-px))', color: part.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-error-text)' }}>{part.isCorrect ? '✓' : '●'} {part.label}</div>)}</div>}<button type="button" onClick={() => openTeacherScratchpad(student.id, selectedAssignment.id, index)} style={{ marginTop: '12px', padding: '8px 11px', border: '1px solid var(--mm-border-strong)', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>View Student Work</button>{studentGrades[index] && <button type="button" onClick={() => setResponseInspectorTarget({ studentId: student.id, assignmentId: selectedAssignment.id, questionIndex: index })} style={{ marginTop: '8px', marginLeft: '8px', padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>Inspect Response / Override Grade</button>}<QuestionSignalNotes studentId={student.id} assignmentId={selectedAssignment.id} questionIndex={index} teacherEmail={user?.role === 'teacher' ? user.email || '' : ''} /></article>; })}</div></div>; })()}
-+                : gradebookFilter.student && selectedAssignment && (() => { const student = allStudents.find((entry) => entry.id === gradebookFilter.student.id) || gradebookFilter.student; const studentGrades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const drillRequired = studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }); const drillOmitted = new Set(drillRequired.omitted); const displayedAssignmentScore = assignmentOverride ? assignmentOverride.score : Object.keys(studentGrades).length ? calculateGrade(studentGrades, selectedAssignment, { supportProfile: student.profile || null }) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <div><div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px', flexWrap: 'wrap', alignItems: 'center', padding: '16px', marginBottom: '18px', background: usage.modified ? 'var(--mm-accent-soft)' : 'var(--mm-primary-soft)', borderRadius: '10px' }}><div style={{ minWidth: 0 }}><h3 ref={takeKeyboard} tabIndex={-1} style={{ margin: 0 }}>{formatStudentName(student)} · {selectedAssignment.title}</h3><div style={{ marginTop: 6 }}><StudentPerformanceBadge profile={teacherLearningProfiles[student.id]} size="small" studentName={formatStudentName(student)} /></div><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Student ID {student.id}</div><div style={{ marginTop: '5px' }}>Score: <strong>{displayedAssignmentScore === null ? '—' : `${displayedAssignmentScore}%`}</strong> {usage.modified && <span style={{ marginLeft: '7px', padding: '3px 7px', borderRadius: '999px', background: '#6f2da8', color: '#fff', fontWeight: 900 }}>MOD</span>}</div><div style={{ marginTop: '5px', fontSize: 'calc(13 * var(--mm-px))' }}>{activity.totalTimeSeconds ? `Total engagement ${formatTime(activity.totalTimeSeconds)} · Late engagement ${formatTime(activity.lateSeconds || 0)}` : secondsOnQuestions(studentGrades) ? `Time on the questions below ${formatTime(secondsOnQuestions(studentGrades))}` : 'Engagement time not recorded (see the support evidence report for server-timed minutes)'}</div><AssignmentGradeOverrideControls student={student} assignment={selectedAssignment} onChanged={showClassList} /><StudentExtraTimeControl assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} studentName={formatStudentName(student)} /><SectionRecoveryAuditTrail student={student} assignment={selectedAssignment} />{selectedAssignment?.dol?.enabled && <StudentDolRecoveryRow db={db} assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} viewer={{ email: user.email, isRootAdmin: user.isRootAdmin === true }} busy={dolAttemptGrantBusyKey === `${selectedAssignment.id}:students:${student.id}`} onGrant={() => handleGrantDOLAttemptForStudents(selectedAssignment, [student])} />}{(() => { const delivered = describeDeliveredRigor(classEvidenceByStudentId[student.id] || [], selectedAssignment.id); if (!delivered) return null; return <div style={{ marginTop: 8, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-text-muted)' }}>What this student was given</div><div style={{ marginTop: 3, fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{delivered.summary}</div>{delivered.reasons.map((reason) => <div key={reason} style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>{reason}</div>)}</div>; })()}</div><button onClick={() => openIEPReport(student)} style={{ padding: '10px 15px', border: '1px solid #6f2da8', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button></div><WorkedExamplesBySkill single assignment={selectedAssignment} students={[{ id: student.id, name: formatStudentName(student), tracker: studentGrades, omitted: drillRequired.omitted }]} /><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '14px' }}>{drillRequired.workload?.status === 'applied' && <div data-reduced-workload-summary style={{ gridColumn: '1 / -1', padding: '9px 11px', borderRadius: 8, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 700 }}>Fewer items, same rigor: {describeWorkloadSummary(drillRequired.workload)}</div>}{getStoredAssignmentQuestions(selectedAssignment).map((question, index) => { if (!questionIsIncluded(question)) return null; if (drillOmitted.has(index)) return <article key={index} data-not-required-question={index} style={{ padding: '16px', borderRadius: '9px', background: 'var(--mm-surface)', border: '1px dashed var(--mm-border)', textAlign: 'left', color: 'var(--mm-text-muted)' }}><strong>Question {index + 1} · {question.type}</strong><div style={{ margin: '8px 0', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 800 }}>Not required for this student</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Fewer items, same rigor — not counted in the score.</div></article>; const record = normalizeQuestionRecord(studentGrades[index]); const credit = Math.round(getQuestionCredit(record) * 100); return <article key={index} style={{ padding: '16px', borderRadius: '9px', background: record.status === 'correct' ? 'var(--mm-success-bg)' : record.status === 'expired' && credit < 50 ? 'var(--mm-error-bg)' : credit >= 50 ? 'var(--mm-warning-soft)' : 'var(--mm-surface-control)', border: '1px solid rgba(0,0,0,.12)', textAlign: 'left' }}><strong>Question {index + 1} · {question.type} · Grade ×{normalizeQuestionWeight(question)}</strong><GradesQuestionText question={question} /><div style={{ margin: '8px 0', fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>{record.teacherGradeOverrideDisplay?.active ? (credit >= 100 ? 'Teacher assigned · Correct ✓' : `Teacher assigned · ${credit}%`) : record.status === 'correct' ? 'Correct ✓' : record.status === 'expired' ? credit >= 50 ? `Almost · ${credit}%` : `Incorrect · ${credit}%` : `${credit}% credit`}</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Attempts: {record.totalAttempts} · Time: {formatTime(record.timeSpent || 0)}</div>{record.partGrades?.length > 0 && <div style={{ marginTop: '10px' }}>{record.partGrades.map((part) => <div key={part.id} style={{ fontSize: 'calc(12 * var(--mm-px))', color: part.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-error-text)' }}>{part.isCorrect ? '✓' : '●'} {part.label}</div>)}</div>}<button type="button" onClick={() => openTeacherScratchpad(student.id, selectedAssignment.id, index)} style={{ marginTop: '12px', padding: '8px 11px', border: '1px solid var(--mm-border-strong)', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>View Student Work</button>{studentGrades[index] && <button type="button" onClick={() => setResponseInspectorTarget({ studentId: student.id, assignmentId: selectedAssignment.id, questionIndex: index })} style={{ marginTop: '8px', marginLeft: '8px', padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>Inspect Response / Override Grade</button>}<QuestionSignalNotes studentId={student.id} assignmentId={selectedAssignment.id} questionIndex={index} teacherEmail={user?.role === 'teacher' ? user.email || '' : ''} /></article>; })}</div></div>; })()}
+-                : gradebookFilter.student && selectedAssignment && (() => { const student = allStudents.find((entry) => entry.id === gradebookFilter.student.id) || gradebookFilter.student; const studentGrades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const drillRequired = studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }); const drillOmitted = new Set(drillRequired.omitted); const displayedAssignmentScore = assignmentOverride ? assignmentOverride.score : Object.keys(studentGrades).length ? calculateGrade(studentGrades, selectedAssignment, { supportProfile: student.profile || null }) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <div><div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px', flexWrap: 'wrap', alignItems: 'center', padding: '16px', marginBottom: '18px', background: usage.modified ? 'var(--mm-accent-soft)' : 'var(--mm-primary-soft)', borderRadius: '10px' }}><div style={{ minWidth: 0 }}><h3 ref={takeKeyboard} tabIndex={-1} style={{ margin: 0 }}>{formatStudentName(student)} · {selectedAssignment.title}</h3><div style={{ marginTop: 6 }}><StudentPerformanceBadge profile={teacherLearningProfiles[student.id]} size="small" studentName={formatStudentName(student)} /></div><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Student ID {student.id}</div><div style={{ marginTop: '5px' }}>Score: <strong>{displayedAssignmentScore === null ? '—' : `${displayedAssignmentScore}%`}</strong> {usage.modified && <span style={{ marginLeft: '7px', padding: '3px 7px', borderRadius: '999px', background: '#6f2da8', color: '#fff', fontWeight: 900 }}>MOD</span>}</div><div style={{ marginTop: '5px', fontSize: 'calc(13 * var(--mm-px))' }}>{activity.totalTimeSeconds ? `Total engagement ${formatTime(activity.totalTimeSeconds)} · Late engagement ${formatTime(activity.lateSeconds || 0)}` : 'Engagement time not recorded (see the support evidence report for server-timed minutes)'}</div><AssignmentGradeOverrideControls student={student} assignment={selectedAssignment} onChanged={showClassList} /><StudentExtraTimeControl assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} studentName={formatStudentName(student)} /><SectionRecoveryAuditTrail student={student} assignment={selectedAssignment} />{selectedAssignment?.dol?.enabled && <StudentDolRecoveryRow db={db} assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} viewer={{ email: user.email, isRootAdmin: user.isRootAdmin === true }} busy={dolAttemptGrantBusyKey === `${selectedAssignment.id}:students:${student.id}`} onGrant={() => handleGrantDOLAttemptForStudents(selectedAssignment, [student])} />}{(() => { const delivered = describeDeliveredRigor(classEvidenceByStudentId[student.id] || [], selectedAssignment.id); if (!delivered) return null; return <div style={{ marginTop: 8, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-text-muted)' }}>What this student was given</div><div style={{ marginTop: 3, fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{delivered.summary}</div>{delivered.reasons.map((reason) => <div key={reason} style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>{reason}</div>)}</div>; })()}</div><button onClick={() => openIEPReport(student)} style={{ padding: '10px 15px', border: '1px solid #6f2da8', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button></div><WorkedExamplesBySkill single assignment={selectedAssignment} students={[{ id: student.id, name: formatStudentName(student), tracker: studentGrades, omitted: drillRequired.omitted }]} /><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '14px' }}>{drillRequired.workload?.status === 'applied' && <div data-reduced-workload-summary style={{ gridColumn: '1 / -1', padding: '9px 11px', borderRadius: 8, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 700 }}>Fewer items, same rigor: {describeWorkloadSummary(drillRequired.workload)}</div>}{getStoredAssignmentQuestions(selectedAssignment).map((question, index) => { if (!questionIsIncluded(question)) return null; if (drillOmitted.has(index)) return <article key={index} data-not-required-question={index} style={{ padding: '16px', borderRadius: '9px', background: 'var(--mm-surface)', border: '1px dashed var(--mm-border)', textAlign: 'left', color: 'var(--mm-text-muted)' }}><strong>Question {index + 1} · {questionKindWords(question.type)}</strong><div style={{ margin: '8px 0', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 800 }}>Not required for this student</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Fewer items, same rigor — not counted in the score.</div></article>; const record = normalizeQuestionRecord(studentGrades[index]); const credit = Math.round(getQuestionCredit(record) * 100); return <article key={index} style={{ padding: '16px', borderRadius: '9px', background: record.status === 'correct' ? 'var(--mm-success-bg)' : record.status === 'expired' && credit < 50 ? 'var(--mm-error-bg)' : credit >= 50 ? 'var(--mm-warning-soft)' : 'var(--mm-surface-control)', border: '1px solid rgba(0,0,0,.12)', textAlign: 'left' }}><strong>Question {index + 1} · {questionKindWords(question.type)} · Counts {normalizeQuestionWeight(question)}×</strong><GradesQuestionText question={question} /><div style={{ margin: '8px 0', fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>{record.teacherGradeOverrideDisplay?.active ? (credit >= 100 ? 'Teacher assigned · Correct ✓' : `Teacher assigned · ${credit}%`) : record.status === 'correct' ? 'Correct ✓' : record.status === 'expired' ? credit >= 50 ? `Almost · ${credit}%` : `Incorrect · ${credit}%` : record.totalAttempts === 0 && credit === 0 ? 'Not answered' : `${credit}% credit`}</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Attempts: {record.totalAttempts} · Time: {formatTime(record.timeSpent || 0)}</div>{record.partGrades?.length > 0 && <div style={{ marginTop: '10px' }}>{record.partGrades.map((part) => <div key={part.id} style={{ fontSize: 'calc(12 * var(--mm-px))', color: part.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-error-text)' }}>{part.isCorrect ? '✓' : '●'} {part.label}</div>)}</div>}<button type="button" onClick={() => openTeacherScratchpad(student.id, selectedAssignment.id, index)} style={{ marginTop: '12px', padding: '8px 11px', border: '1px solid var(--mm-border-strong)', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>View Student Work</button>{studentGrades[index] && <button type="button" onClick={() => setResponseInspectorTarget({ studentId: student.id, assignmentId: selectedAssignment.id, questionIndex: index })} style={{ marginTop: '8px', marginLeft: '8px', padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>Inspect Response / Override Grade</button>}<QuestionSignalNotes studentId={student.id} assignmentId={selectedAssignment.id} questionIndex={index} teacherEmail={user?.role === 'teacher' ? user.email || '' : ''} /></article>; })}</div></div>; })()}
++                : gradebookFilter.student && selectedAssignment && (() => { const student = allStudents.find((entry) => entry.id === gradebookFilter.student.id) || gradebookFilter.student; const studentGrades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const drillRequired = studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }); const drillOmitted = new Set(drillRequired.omitted); const displayedAssignmentScore = assignmentOverride ? assignmentOverride.score : Object.keys(studentGrades).length ? calculateGrade(studentGrades, selectedAssignment, { supportProfile: student.profile || null }) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <div><div style={{ display: 'flex', justifyContent: 'space-between', gap: '15px', flexWrap: 'wrap', alignItems: 'center', padding: '16px', marginBottom: '18px', background: usage.modified ? 'var(--mm-accent-soft)' : 'var(--mm-primary-soft)', borderRadius: '10px' }}><div style={{ minWidth: 0 }}><h3 ref={takeKeyboard} tabIndex={-1} style={{ margin: 0 }}>{formatStudentName(student)} · {selectedAssignment.title}</h3><div style={{ marginTop: 6 }}><StudentPerformanceBadge profile={teacherLearningProfiles[student.id]} size="small" studentName={formatStudentName(student)} /></div><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Student ID {student.id}</div><div style={{ marginTop: '5px' }}>Score: <strong>{displayedAssignmentScore === null ? '—' : `${displayedAssignmentScore}%`}</strong> {usage.modified && <span style={{ marginLeft: '7px', padding: '3px 7px', borderRadius: '999px', background: '#6f2da8', color: '#fff', fontWeight: 900 }}>MOD</span>}</div><div style={{ marginTop: '5px', fontSize: 'calc(13 * var(--mm-px))' }}>{activity.totalTimeSeconds ? `Total engagement ${formatTime(activity.totalTimeSeconds)} · Late engagement ${formatTime(activity.lateSeconds || 0)}` : secondsOnQuestions(studentGrades) ? `Time on the questions below ${formatTime(secondsOnQuestions(studentGrades))}` : 'Engagement time not recorded (see the support evidence report for server-timed minutes)'}</div><AssignmentGradeOverrideControls student={student} assignment={selectedAssignment} onChanged={showClassList} /><StudentExtraTimeControl assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} studentName={formatStudentName(student)} /><SectionRecoveryAuditTrail student={student} assignment={selectedAssignment} />{selectedAssignment?.dol?.enabled && <StudentDolRecoveryRow db={db} assignment={selectedAssignment} student={student} classId={student.classId || activeClass?.classId || null} viewer={{ email: user.email, isRootAdmin: user.isRootAdmin === true }} busy={dolAttemptGrantBusyKey === `${selectedAssignment.id}:students:${student.id}`} onGrant={() => handleGrantDOLAttemptForStudents(selectedAssignment, [student])} />}{(() => { const delivered = describeDeliveredRigor(classEvidenceByStudentId[student.id] || [], selectedAssignment.id); if (!delivered) return null; return <div style={{ marginTop: 8, padding: '9px 11px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.06em', textTransform: 'uppercase', color: 'var(--mm-text-muted)' }}>What this student was given</div><div style={{ marginTop: 3, fontSize: 'calc(12.5 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>{delivered.summary}</div>{delivered.reasons.map((reason) => <div key={reason} style={{ marginTop: 4, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.45 }}>{reason}</div>)}</div>; })()}</div><button onClick={() => openIEPReport(student)} style={{ padding: '10px 15px', border: '1px solid #6f2da8', borderRadius: '7px', background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button></div><WorkedExamplesBySkill single assignment={selectedAssignment} students={[{ id: student.id, name: formatStudentName(student), tracker: studentGrades, omitted: drillRequired.omitted }]} /><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 250px), 1fr))', gap: '14px' }}>{drillRequired.workload?.status === 'applied' && <div data-reduced-workload-summary style={{ gridColumn: '1 / -1', padding: '9px 11px', borderRadius: 8, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(12.5 * var(--mm-px))', fontWeight: 700 }}>Fewer items, same rigor: {describeWorkloadSummary(drillRequired.workload)}</div>}{getStoredAssignmentQuestions(selectedAssignment).map((question, index) => { if (!questionIsIncluded(question)) return null; if (drillOmitted.has(index)) return <article key={index} data-not-required-question={index} style={{ padding: '16px', borderRadius: '9px', background: 'var(--mm-surface)', border: '1px dashed var(--mm-border)', textAlign: 'left', color: 'var(--mm-text-muted)' }}><strong>Question {index + 1} · {questionKindWords(question.type)}</strong><div style={{ margin: '8px 0', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 800 }}>Not required for this student</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Fewer items, same rigor — not counted in the score.</div></article>; const record = normalizeQuestionRecord(studentGrades[index]); const credit = Math.round(getQuestionCredit(record) * 100); return <article key={index} style={{ padding: '16px', borderRadius: '9px', background: record.status === 'correct' ? 'var(--mm-success-bg)' : record.status === 'expired' && credit < 50 ? 'var(--mm-error-bg)' : credit >= 50 ? 'var(--mm-warning-soft)' : 'var(--mm-surface-control)', border: '1px solid rgba(0,0,0,.12)', textAlign: 'left' }}><strong>Question {index + 1} · {questionKindWords(question.type)} · Counts {normalizeQuestionWeight(question)}×</strong><GradesQuestionText question={question} /><div style={{ margin: '8px 0', fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>{record.teacherGradeOverrideDisplay?.active ? (credit >= 100 ? 'Teacher assigned · Correct ✓' : `Teacher assigned · ${credit}%`) : record.status === 'correct' ? 'Correct ✓' : record.status === 'expired' ? credit >= 50 ? `Almost · ${credit}%` : `Incorrect · ${credit}%` : record.totalAttempts === 0 && credit === 0 ? 'Not answered' : `${credit}% credit`}</div><div style={{ fontSize: 'calc(12 * var(--mm-px))' }}>Attempts: {record.totalAttempts} · Time: {formatTime(record.timeSpent || 0)}</div>{record.partGrades?.length > 0 && <div style={{ marginTop: '10px' }}>{record.partGrades.map((part) => <div key={part.id} style={{ fontSize: 'calc(12 * var(--mm-px))', color: part.isCorrect ? 'var(--mm-success-text)' : 'var(--mm-error-text)' }}>{part.isCorrect ? '✓' : '●'} {part.label}</div>)}</div>}<button type="button" onClick={() => openTeacherScratchpad(student.id, selectedAssignment.id, index)} style={{ marginTop: '12px', padding: '8px 11px', border: '1px solid var(--mm-border-strong)', borderRadius: '6px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>View Student Work</button>{studentGrades[index] && <button type="button" onClick={() => setResponseInspectorTarget({ studentId: student.id, assignmentId: selectedAssignment.id, questionIndex: index })} style={{ marginTop: '8px', marginLeft: '8px', padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: '6px', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 'bold' }}>Inspect Response / Override Grade</button>}<QuestionSignalNotes studentId={student.id} assignmentId={selectedAssignment.id} questionIndex={index} teacherEmail={user?.role === 'teacher' ? user.email || '' : ''} /></article>; })}</div></div>; })()}
  
                {/*
                  Settings and the separate weekly Path grade stay one click
@@ -2815,9 +2846,9 @@ index 0000000000..0b71811c52
 2.43.0
 
 
-From e79db4721c0f0482f41b62ecfe07b345ae9a530e Mon Sep 17 00:00:00 2001
+From 8c512570a8141ca5501cb95dad8ef2f81c99fe66 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:34:05 +0000
+Date: Sat, 26 Dec 2026 14:17:28 +0000
 Subject: [PATCH 22/23] Ledger: The Gradebook and Case review say what they
  know, no more and no less
 
@@ -2831,28 +2862,30 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/gradebookEvidenceWords.js.json
 
 diff --git a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
-index baf129ab9d..39ad0d985b 100644
+index 85f5d39179..ada8dbb71d 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
-@@ -4,7 +4,9 @@
+@@ -4,9 +4,12 @@
  {"key":"2e31130883eaea2d","at":"+229","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
  {"key":"33037687fdf6f076","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES. F7: flushSync, so the target is drawn before it is focused"},
  {"key":"360d1994fefda36f","at":"+66","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-+{"key":"3b6ae6908ba86a07","at":"+214","box":"a","what":"The Gradebook and Case review say what they know, no more and no less; for the owner's yes (notes/gradebook-says-what-it-knows.md)"},
++{"key":"3b6ae6908ba86a07","at":"+215","box":"a","what":"The Gradebook and Case review say what they know, no more and no less; for the owner's yes (notes/gradebook-says-what-it-knows.md)"},
  {"key":"404e1efb0afae294","at":"+155","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-+{"key":"469d743d039d63ed","at":"+253","box":"a","what":"The Gradebook and Case review say what they know, no more and no less; for the owner's yes (notes/gradebook-says-what-it-knows.md)"},
++{"key":"469d743d039d63ed","at":"+254","box":"a","what":"The Gradebook and Case review say what they know, no more and no less; for the owner's yes (notes/gradebook-says-what-it-knows.md)"},
  {"key":"52467256a064393e","at":"+119,8","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back draws the list, then focuses the student's own Details button (WCAG 2.4.3)"},
  {"key":"561f566e916f805c","at":"+75","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
++{"key":"60a6f2143c3b9c1b","at":"+265","box":"a","what":"The Gradebook and Case review say what they know, no more and no less; for the owner's yes (notes/gradebook-says-what-it-knows.md)"},
  {"key":"74890a09fe809297","at":"+225","box":"a","what":"The gradebook's table can be read, for the owner's yes (notes/gradebook-table.md)"},
-@@ -17,5 +19,8 @@
- {"key":"a90a57bdc5845ad0","at":"+34","box":"a","what":"Grades shows each question's text on a student's page, for the owner's yes (notes/grades-details-question-text.md)"},
+ {"key":"75569bd9a61d12f7","at":"+247","box":"a","what":"NEEDS THE OWNER'S YES. F16: Details names its student, and has an id to come back to (WCAG 2.4.6)"},
+ {"key":"8afc3732d9b0abe7","at":"+25,2","box":"a","what":"What a student was given counts each question once, not each try; for the owner's yes (notes/given-questions-counted-once.md)"},
+@@ -19,5 +22,7 @@
+ {"key":"dce86ee10264ca4b","at":"+37","box":"a","what":"Grades says \"Not answered\", and a question's kind in words, for the owner's yes (notes/grades-details-words.md)"},
  {"key":"de0e3723ae43c18d","at":"+139","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
  {"key":"e32e3478b611db67","at":"+251","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
 -{"key":"ea2f7d3b4cfc8a00","at":"+179","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back does too"}
 +{"key":"ea2f7d3b4cfc8a00","at":"+179","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back does too"},
-+{"key":"ea626733cd7c96d2","at":"+264","box":"a","what":"The Gradebook and Case review say what they know, no more and no less; for the owner's yes (notes/gradebook-says-what-it-knows.md)"},
 +{"key":"ed6dd264034f9b84","at":"+27","box":"a","what":"The Gradebook and Case review say what they know, no more and no less; for the owner's yes (notes/gradebook-says-what-it-knows.md)"},
-+{"key":"eed44601e9fae2d6","at":"+216","box":"a","what":"The Gradebook and Case review say what they know, no more and no less; for the owner's yes (notes/gradebook-says-what-it-knows.md)"}
++{"key":"eed44601e9fae2d6","at":"+217","box":"a","what":"The Gradebook and Case review say what they know, no more and no less; for the owner's yes (notes/gradebook-says-what-it-knows.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/errorPatterns.js.json b/docs/plans/switch-ledger/src/platform/caseReview/errorPatterns.js.json
 new file mode 100644
@@ -2878,9 +2911,9 @@ index 0000000000..521408f733
 2.43.0
 
 
-From ca63d141bed31c546f5f2acd42ba72fa23c2e111 Mon Sep 17 00:00:00 2001
+From d9d5659dfb6a63a9366c823f645ff54e07b2f21a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 18:36:36 +0000
+Date: Sat, 26 Dec 2026 14:17:59 +0000
 Subject: [PATCH 23/23] Ledger: the joined record of two Case review patches
 
 Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
