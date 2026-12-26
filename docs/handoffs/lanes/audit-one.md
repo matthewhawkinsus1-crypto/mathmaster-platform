@@ -2,6 +2,17 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-26 17:49 UTC: gradebook rows on a tablet, new cut: TAKE on the owner's yes
+
+Takes the place of both forms in the entry below. claude/lane-build-gate-rider at 410e928ba9, on a03ea60b50c3, rebuilt by me, ledger 0.
+
+| Form | sha256 | Tree |
+| --- | --- | --- |
+| By itself | a57dfba458f7d06a15903f0eb62cb434ba9ccf59fd47b2057b7f6048ac5fef9f | 4a7873291d9d |
+| After the top bar patch | 939fe910fab48ad0abe7cf7ae1f65b098313e07ce09f2872d0f7904ee51801eb | 4f373e3d1e22 |
+
+One number changed: the rule ends at 1200 wide, not 1240. From 1201 up everything is as today, so the longer list at 1220 and 1240 is gone. gradeRows 4 of 4, 17 of 17 plain checks; the near tests are carried over from the first cut.
+
 ## 2026-12-26 17:42 UTC: gradebook rows on a tablet: TAKE on the owner's yes
 
 Gate Rider lane, slice-patches/new-teacher-view/, claude/lane-build-gate-rider at 59c5f2c512, on the fourth set's end tree a03ea60b50c3. Rebuilt by me, ledger 0.
