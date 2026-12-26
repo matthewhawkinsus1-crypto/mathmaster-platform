@@ -1,0 +1,288 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+index bc93d5b6b7..2ed3bef125 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+@@ -357,7 +357,7 @@
+ {"key":"08ed97b9b445bfa4#47","at":"+24461","box":"d","what":"mm_asvab_ar_8_12G_years_of_saving_already_done: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#48","at":"+26387","box":"d","what":"mm_asvab_mk_6_2C_order_three_values: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#49","at":"+27254","box":"d","what":"mm_asvab_mk_6_2D_order_mixed_signs: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+-{"key":"08ed97b9b445bfa4#5","at":"+4849","box":"d","what":"mm_asvab_ar_6_4G_tip_as_fraction_of_bill: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"08ed97b9b445bfa4#5","at":"+150338","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: the question names the angle it means. No key and no grader changes."},
+ {"key":"08ed97b9b445bfa4#50","at":"+27644","box":"d","what":"mm_asvab_mk_6_2E_fraction_as_a_decimal: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#51","at":"+28468","box":"d","what":"mm_asvab_mk_6_3A_which_division_gives_more: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#52","at":"+28742","box":"d","what":"mm_asvab_mk_6_3C_counters_after_zero_pairs: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+@@ -619,6 +619,7 @@
+ {"key":"3de0e2b0acd16461","at":"+54549","box":"d","what":"mm_asvab_mk_7_11C_solving_for_x_in_a_supplementary_pair: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"3e26007835136482","at":"+3282","box":"d","what":"mm_asvab_ar_6_4E_percent_to_decimal: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"3f4209685e8aab48","at":"+114798","box":"d","what":"mm_asvab_ar_7_4E_litres_needed_to_fill_an_order: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
++{"key":"40986f8e636e3786","at":"+150361","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: the question names the angle it means. No key and no grader changes."},
+ {"key":"40a414cb15f27ea8","at":"+21129","box":"d","what":"mm_asvab_ar_7_10C_bill_from_hours: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"40beea1722317bd9","at":"+31664","box":"d","what":"mm_asvab_mk_6_7A_prime_factorization_of_a_number: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"40c0bf739a9ce0a8","at":"+51646","box":"d","what":"mm_asvab_mk_7_10A_equation_for_a_fee_plus_a_rate: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+@@ -698,6 +699,7 @@
+ {"key":"54aa9b01db6f92e3","at":"+167394","box":"d","what":"mm_asvab_mk_A2_7D_claim_about_testing_a_factor: a repeated root broke the key. The prompt now says the root is not repeated."},
+ {"key":"54b9f1216dfa5c67","at":"+15220","box":"d","what":"mm_asvab_ar_8_12A_cheaper_of_two_loans: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
+ {"key":"54bbcc5ac1296e70","at":"+105323","box":"d","what":"mm_asvab_ar_6_4D_which_supplier_is_cheaper_and_by_how_much: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
++{"key":"54d1ea0c049aca7f","at":"+150353","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: the question names the angle it means. No key and no grader changes."},
+ {"key":"5518f397f469c507","at":"+51393","box":"d","what":"mm_asvab_mk_7_9D_doubling_the_lateral_surface: the options or the solution use numbers or an object the prompt never gave. The prompt now gives them."},
+ {"key":"55b7b123937b2cd8","at":"+72106","box":"d","what":"mm_asvab_mk_8_8A_unknown_collected_too_early: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"55b83b584c6cf733","at":"+48636","box":"d","what":"mm_asvab_mk_7_8C_what_the_string_supports: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+@@ -1209,6 +1211,7 @@
+ {"key":"be8626c0fe98ddcb","at":"+69588","box":"d","what":"mm_asvab_mk_8_7B_lateral_surface_of_a_cylinder: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
+ {"key":"be89f234ccbdba0d","at":"+45453","box":"d","what":"mm_asvab_mk_7_5C_actual_length_from_a_drawing: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
+ {"key":"bf65fc883b4d7a03","at":"+49808","box":"d","what":"mm_asvab_mk_7_9B_circumference_with_a_fraction_for_pi: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
++{"key":"bfb449a24662cf5d","at":"+150445","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: the question names the angle it means. No key and no grader changes."},
+ {"key":"c0f965d6ed604439","at":"+111841","box":"d","what":"mm_asvab_ar_7_13A_gross_behind_a_pay_slip: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"c105737ec3f5f6c9","at":"+91708,3","box":"d","what":"mm_asvab_mk_A_11B_multiply_and_divide_powers: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"c10faec8bc58e262","at":"+65999","box":"d","what":"mm_asvab_mk_8_5H_doubling_the_amount: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+@@ -1365,6 +1368,7 @@
+ {"key":"eb8ea226b4e0fde9","at":"+65651","box":"d","what":"mm_asvab_mk_8_5H_cost_of_a_proportional_service: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story; solutions and feedback that fit the question. No grader changes."},
+ {"key":"ebdf387d976d59ce","at":"+97066","box":"d","what":"mm_asvab_mk_A2_6E_solve_a_linear_absolute_value_equation: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"ec17fab0e852f705","at":"+67932","box":"d","what":"mm_asvab_mk_8_6B_thirding_the_radius: the options or the solution use numbers or an object the prompt never gave. The prompt now gives them."},
++{"key":"ec30e42706dd37c3","at":"+150351","box":"d","what":"mm_asvab_mk_8_8D_third_angle_from_an_exterior_one: a fix: the question names the angle it means. No key and no grader changes."},
+ {"key":"ec369770fa9b8dfd","at":"+31715","box":"d","what":"mm_asvab_mk_6_7A_prime_factorization_of_a_number: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"ec5d30bfbdf8dc14","at":"+3377","box":"d","what":"mm_asvab_ar_6_4E_percent_to_decimal: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"ece7cbb25c05babf","at":"+73120","box":"d","what":"mm_asvab_mk_8_8D_angles_on_a_transversal: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+diff --git a/docs/plans/switch-ledger/notes/asvab-angle-beside.md b/docs/plans/switch-ledger/notes/asvab-angle-beside.md
+new file mode 100644
+index 0000000000..cb2886f313
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/asvab-angle-beside.md
+@@ -0,0 +1,5 @@
++# the angle beside the exterior one
++
++- **Box (d), a fix.** One ASVAB practice question asked for "the third interior angle" when two were unknown and both were offered. It now says which one. Its key does not change. No grader changes.
++- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
++- **When a student sees it.** College & Career practice tests take it with the next functions deploy. My Math Path takes it when an administrator presses "Refresh ASVAB release" after that. It waits for the owner.
+diff --git a/drafts/asvab-mk-challenge.json b/drafts/asvab-mk-challenge.json
+index 8eaed0d96b..a1012392a2 100644
+--- a/drafts/asvab-mk-challenge.json
++++ b/drafts/asvab-mk-challenge.json
+@@ -30731,7 +30731,7 @@
+    },
+    "courseId": "grade8",
+    "familyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 4,
+@@ -30745,9 +30745,9 @@
+     "source": "MathMaster ASVAB fidelity rebuild",
+     "kit": "ccmr-asvab-v2.1"
+    },
+-   "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?",
++   "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?",
+    "solutionReview": {
+-    "headline": "The third angle is the one beside the exterior angle.",
++    "headline": "The two angles at one vertex make a straight line.",
+     "reasoning": [
+      "The exterior angle sits on a straight line with the interior angle at the same vertex.",
+      "So that interior angle is $180 - {{e}} = {{answer}}^\\circ$."
+@@ -30755,7 +30755,7 @@
+     "answerSummary": "It is ${{answer}}^\\circ$."
+    },
+    "attemptFeedback": [
+-    "Subtracting the remote angle gives the other remote angle, not the third one."
++    "Subtracting gives the other remote angle, not the one beside the exterior angle."
+    ],
+    "supportHints": [
+     "Ask which vertex the exterior angle belongs to."
+@@ -30839,7 +30839,7 @@
+     ],
+     "directAssessmentEvidence": true,
+     "sourceFamilyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-    "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?"
++    "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?"
+    }
+   },
+   {
+diff --git a/drafts/asvab.json b/drafts/asvab.json
+index f4254f7502..d0e3216864 100644
+--- a/drafts/asvab.json
++++ b/drafts/asvab.json
+@@ -150335,7 +150335,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -150349,9 +150349,9 @@
+         "source": "MathMaster ASVAB fidelity rebuild",
+         "kit": "ccmr-asvab-v2.1"
+       },
+-      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?",
++      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?",
+       "solutionReview": {
+-        "headline": "The third angle is the one beside the exterior angle.",
++        "headline": "The two angles at one vertex make a straight line.",
+         "reasoning": [
+           "The exterior angle sits on a straight line with the interior angle at the same vertex.",
+           "So that interior angle is $180 - {{e}} = {{answer}}^\\circ$."
+@@ -150359,7 +150359,7 @@
+         "answerSummary": "It is ${{answer}}^\\circ$."
+       },
+       "attemptFeedback": [
+-        "Subtracting the remote angle gives the other remote angle, not the third one."
++        "Subtracting gives the other remote angle, not the one beside the exterior angle."
+       ],
+       "supportHints": [
+         "Ask which vertex the exterior angle belongs to."
+@@ -150443,7 +150443,7 @@
+         ],
+         "directAssessmentEvidence": true,
+         "sourceFamilyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?"
++        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?"
+       }
+     },
+     {
+diff --git a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index f4254f7502..d0e3216864 100644
+--- a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -150335,7 +150335,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -150349,9 +150349,9 @@
+         "source": "MathMaster ASVAB fidelity rebuild",
+         "kit": "ccmr-asvab-v2.1"
+       },
+-      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?",
++      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?",
+       "solutionReview": {
+-        "headline": "The third angle is the one beside the exterior angle.",
++        "headline": "The two angles at one vertex make a straight line.",
+         "reasoning": [
+           "The exterior angle sits on a straight line with the interior angle at the same vertex.",
+           "So that interior angle is $180 - {{e}} = {{answer}}^\\circ$."
+@@ -150359,7 +150359,7 @@
+         "answerSummary": "It is ${{answer}}^\\circ$."
+       },
+       "attemptFeedback": [
+-        "Subtracting the remote angle gives the other remote angle, not the third one."
++        "Subtracting gives the other remote angle, not the one beside the exterior angle."
+       ],
+       "supportHints": [
+         "Ask which vertex the exterior angle belongs to."
+@@ -150443,7 +150443,7 @@
+         ],
+         "directAssessmentEvidence": true,
+         "sourceFamilyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?"
++        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?"
+       }
+     },
+     {
+diff --git a/scripts/author-asvab-mk-challenge.mjs b/scripts/author-asvab-mk-challenge.mjs
+index 852107127e..f789335b05 100644
+--- a/scripts/author-asvab-mk-challenge.mjs
++++ b/scripts/author-asvab-mk-challenge.mjs
+@@ -6830,8 +6830,9 @@ mkc('8.8D', 'gap-between-two-exterior-angles', {
+ });
+ 
+ mkc('8.8D', 'third-angle-from-an-exterior-one', {
++  familyVersion: 3,
+   difficultyBand: 4, dok: 3, taskType: 'reverseReasoning', representation: 'symbolic', courseId: 'grade8',
+-  prompt: 'An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?',
++  prompt: 'An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?',
+   generator: {
+     parameters: {
+       e: { type: 'int', min: 95, max: 170 },
+@@ -6855,9 +6856,9 @@ mkc('8.8D', 'third-angle-from-an-exterior-one', {
+     { label: plain('{{d_partialTotal}}'), error: 'partialTotal' },
+   ],
+   reasoning: ['The exterior angle sits on a straight line with the interior angle at the same vertex.', 'So that interior angle is $180 - {{e}} = {{answer}}^\\circ$.'],
+-  answerSummary: { headline: 'The third angle is the one beside the exterior angle.', text: 'It is ${{answer}}^\\circ$.' },
++  answerSummary: { headline: 'The two angles at one vertex make a straight line.', text: 'It is ${{answer}}^\\circ$.' },
+   hint: 'Ask which vertex the exterior angle belongs to.',
+-  feedback: 'Subtracting the remote angle gives the other remote angle, not the third one.',
++  feedback: 'Subtracting gives the other remote angle, not the one beside the exterior angle.',
+ });
+ 
+ mkc('8.8D', 'gap-between-two-partners-of-one-angle', {
+diff --git a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index f4254f7502..d0e3216864 100644
+--- a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -150335,7 +150335,7 @@
+       },
+       "courseId": "grade8",
+       "familyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 4,
+@@ -150349,9 +150349,9 @@
+         "source": "MathMaster ASVAB fidelity rebuild",
+         "kit": "ccmr-asvab-v2.1"
+       },
+-      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?",
++      "prompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?",
+       "solutionReview": {
+-        "headline": "The third angle is the one beside the exterior angle.",
++        "headline": "The two angles at one vertex make a straight line.",
+         "reasoning": [
+           "The exterior angle sits on a straight line with the interior angle at the same vertex.",
+           "So that interior angle is $180 - {{e}} = {{answer}}^\\circ$."
+@@ -150359,7 +150359,7 @@
+         "answerSummary": "It is ${{answer}}^\\circ$."
+       },
+       "attemptFeedback": [
+-        "Subtracting the remote angle gives the other remote angle, not the third one."
++        "Subtracting gives the other remote angle, not the one beside the exterior angle."
+       ],
+       "supportHints": [
+         "Ask which vertex the exterior angle belongs to."
+@@ -150443,7 +150443,7 @@
+         ],
+         "directAssessmentEvidence": true,
+         "sourceFamilyId": "mathmaster:asvab:mk:8.8D:third-angle-from-an-exterior-one",
+-        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the third interior angle?"
++        "sourcePrompt": "An exterior angle of a triangle measures ${{e}}^\\circ$ and one remote interior angle is ${{a}}^\\circ$. What is the interior angle beside the exterior one?"
+       }
+     },
+     {
+diff --git a/tests/platform/asvabAngleBeside.test.mjs b/tests/platform/asvabAngleBeside.test.mjs
+new file mode 100644
+index 0000000000..7b9682a750
+--- /dev/null
++++ b/tests/platform/asvabAngleBeside.test.mjs
+@@ -0,0 +1,27 @@
++/*
++ * "What is the third interior angle?" was asked with two angles unknown, and both
++ * were offered. The question now names the one it means, and the server marks it.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { effectivePathVariants, generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { issueAsServed } from '../../scripts/lib/pathBankAnswerSweep.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const bank = JSON.parse(fs.readFileSync(new URL('../../functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents;
++const [{ template }] = effectivePathVariants(bank.find((entry) => entry.id === 'mm_asvab_mk_8_8D_third_angle_from_an_exterior_one'));
++
++test('the angle asked for is the one beside the exterior angle, and only it is marked right', async () => {
++  for (let index = 0; index < 100; index += 1) {
++    const { question } = generatePathInstanceWithRetries(template, `beside-${index}`, 4);
++    assert.match(question.prompt, /What is the interior angle beside the exterior one\?$/);
++    const beside = 180 - Number(/measures \$(\d+)/.exec(question.prompt)[1]);
++    const { stored, served } = await issueAsServed(question);
++    for (const choice of served.choices) {
++      const marked = await mathPath.gradePathToolResponse(stored.privateGrading, { responses: { answer: choice.id } });
++      assert.equal(marked.isCorrect, Number(choice.label.replaceAll('$', '')) === beside, `${choice.label}: ${question.prompt}`);
++    }
++  }
++});

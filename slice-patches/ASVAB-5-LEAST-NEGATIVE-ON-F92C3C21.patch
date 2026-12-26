@@ -1,0 +1,179 @@
+diff --git a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+index f354a54f2b..b8b54bea32 100644
+--- a/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
++++ b/docs/plans/switch-ledger/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json.json
+@@ -139,7 +139,7 @@
+ {"key":"08ed97b9b445bfa4#197","at":"+99998","box":"d","what":"mm_asvab_mk_A2_7C_the_remainder_of_a_division: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#198","at":"+100148","box":"d","what":"mm_asvab_mk_A2_7C_divide_by_a_quadratic: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#199","at":"+100296","box":"d","what":"mm_asvab_mk_A2_7C_height_of_a_box_from_its_volume: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+-{"key":"08ed97b9b445bfa4#2","at":"+2773","box":"d","what":"mm_asvab_ar_6_5A_proportion_missing_entry: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
++{"key":"08ed97b9b445bfa4#2","at":"+149772","box":"d","what":"mm_asvab_mk_6_2D_least_of_four_negatives: a fix: the option marked right is now the least of the four. No grader changes."},
+ {"key":"08ed97b9b445bfa4#20","at":"+14060","box":"d","what":"mm_asvab_ar_7_13F_rebate_after_purchase: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#200","at":"+100823","box":"d","what":"mm_asvab_mk_A2_7D_the_factors_that_remain: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+ {"key":"08ed97b9b445bfa4#201","at":"+100962","box":"d","what":"mm_asvab_mk_A2_7D_sides_of_a_crate_from_its_volume: familyVersion raised with its question; evidence is kept by standard and family id, neither of which moves."},
+@@ -1069,6 +1069,7 @@
+ {"key":"9c7cbed47927bdf3","at":"+70830","box":"d","what":"mm_asvab_mk_8_7D_distance_between_two_points: a fix from the content review: solutions and feedback that fit the question. No grader changes."},
+ {"key":"9d76f97e78956f3f","at":"+7686","box":"d","what":"mm_asvab_ar_6_5C_which_two_match: two printed records were the same share, so one option repeated another. The fourth option now says they all match."},
+ {"key":"9e4001cc54c10f30","at":"+64531,3","box":"d","what":"mm_asvab_mk_8_5F_steady_increase_read_as_proportional: the options or the solution use numbers or an object the prompt never gave. The prompt now gives them."},
++{"key":"9e8833940a5d26c0","at":"+26852","box":"d","what":"mm_asvab_mk_6_2D_least_of_four_negatives: a fix: the option marked right is now the least of the four. No grader changes."},
+ {"key":"9ec9339a1188595a","at":"+154422","box":"d","what":"mm_asvab_mk_A_2I_claim_about_a_counting_and_money_system: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"9ef70abe51d52d2a","at":"+16970","box":"d","what":"mm_asvab_ar_7_4E_mixed_units_route_total: a fix from the content review: American words, whole-dollar amounts and numbers that fit the story. No grader changes."},
+ {"key":"9f122c81555675b1","at":"+46304","box":"d","what":"a fix from the content review. No grader changes."},
+diff --git a/docs/plans/switch-ledger/notes/asvab-least-of-four-negatives.md b/docs/plans/switch-ledger/notes/asvab-least-of-four-negatives.md
+new file mode 100644
+index 0000000000..e7a9609c49
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/asvab-least-of-four-negatives.md
+@@ -0,0 +1,5 @@
++# the least of four negatives
++
++- **Box (d), a fix.** One ASVAB practice question marked the second least value in every version. The fraction now sits just below the whole number beside it, as its solution always said. No grader changes.
++- **familyVersion** rises by one; evidence is kept by standard and family id, neither of which moves.
++- **When a student sees it.** College & Career practice tests take it with the next functions deploy. My Math Path takes it when an administrator presses "Refresh ASVAB release" after that. It waits for the owner.
+diff --git a/drafts/asvab-mk.json b/drafts/asvab-mk.json
+index af82f1ddde..87d774bb13 100644
+--- a/drafts/asvab-mk.json
++++ b/drafts/asvab-mk.json
+@@ -1913,7 +1913,7 @@
+    },
+    "courseId": "grade6",
+    "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-   "familyVersion": 2,
++   "familyVersion": 3,
+    "questionType": "multipleChoice",
+    "activityRole": "practice",
+    "difficultyBand": 2,
+@@ -1970,7 +1970,7 @@
+      }
+     },
+     "derived": {
+-     "frac": "a*d-1"
++     "frac": "a*d+1"
+     },
+     "constraints": [
+      "0-a!=0-b",
+diff --git a/drafts/asvab.json b/drafts/asvab.json
+index 7fbed7a180..a04dc7e5d8 100644
+--- a/drafts/asvab.json
++++ b/drafts/asvab.json
+@@ -26792,7 +26792,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -26849,7 +26849,7 @@
+           }
+         },
+         "derived": {
+-          "frac": "a*d-1"
++          "frac": "a*d+1"
+         },
+         "constraints": [
+           "0-a!=0-b",
+diff --git a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index 7fbed7a180..a04dc7e5d8 100644
+--- a/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -26792,7 +26792,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -26849,7 +26849,7 @@
+           }
+         },
+         "derived": {
+-          "frac": "a*d-1"
++          "frac": "a*d+1"
+         },
+         "constraints": [
+           "0-a!=0-b",
+diff --git a/scripts/author-asvab-mk.mjs b/scripts/author-asvab-mk.mjs
+index 129c09185b..d4a9f3b751 100644
+--- a/scripts/author-asvab-mk.mjs
++++ b/scripts/author-asvab-mk.mjs
+@@ -477,6 +477,7 @@ mk('6.2D', 'greatest-of-mixed-forms', {
+ });
+ 
+ mk('6.2D', 'least-of-four-negatives', {
++  familyVersion: 3,
+   difficultyBand: 2, dok: 2, taskType: 'interpretation', representation: 'symbolic',
+   rankAnalysisNotApplicable: true,
+   prompt: 'Which of these negative values is the least?',
+@@ -487,7 +488,7 @@ mk('6.2D', 'least-of-four-negatives', {
+       c: { type: 'int', min: 2, max: 18 },
+       d: { type: 'choice', values: [4, 5, 10] },
+     },
+-    derived: { frac: 'a*d-1' },
++    derived: { frac: 'a*d+1' },
+     constraints: [],
+   },
+   choices: [
+diff --git a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+index 7fbed7a180..a04dc7e5d8 100644
+--- a/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
++++ b/seed/pathQuestionBank/asvab_pathQuestionBank_seed.json
+@@ -26792,7 +26792,7 @@
+       },
+       "courseId": "grade6",
+       "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
+-      "familyVersion": 2,
++      "familyVersion": 3,
+       "questionType": "multipleChoice",
+       "activityRole": "practice",
+       "difficultyBand": 2,
+@@ -26849,7 +26849,7 @@
+           }
+         },
+         "derived": {
+-          "frac": "a*d-1"
++          "frac": "a*d+1"
+         },
+         "constraints": [
+           "0-a!=0-b",
+diff --git a/tests/platform/asvabLeastNegative.test.mjs b/tests/platform/asvabLeastNegative.test.mjs
+new file mode 100644
+index 0000000000..6c91e8b03e
+--- /dev/null
++++ b/tests/platform/asvabLeastNegative.test.mjs
+@@ -0,0 +1,32 @@
++/*
++ * "Which of these negative values is the least?" marked -(a - 1/d), which sits just
++ * ABOVE -a, so every student who chose the least value was told it was wrong.
++ * The four options are read back as numbers here and the server marks each one.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { effectivePathVariants, generatePathInstanceWithRetries } from '../../functions/shared/pathQuestionGeneration.mjs';
++import { issueAsServed } from '../../scripts/lib/pathBankAnswerSweep.mjs';
++
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const bank = JSON.parse(fs.readFileSync(new URL('../../functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents;
++const [{ template }] = effectivePathVariants(bank.find((entry) => entry.id === 'mm_asvab_mk_6_2D_least_of_four_negatives'));
++const valueOf = (label) => {
++  const [, top, bottom] = /^\$-\\frac\{(\d+)\}\{(\d+)\}\$$/.exec(label) || [];
++  return top ? -top / bottom : Number(label.replaceAll('$', ''));
++};
++
++test('the option marked right is the least of the four, and the only one', async () => {
++  for (let index = 0; index < 200; index += 1) {
++    const { question } = generatePathInstanceWithRetries(template, `least-${index}`, 4);
++    const { stored, served } = await issueAsServed(question);
++    const least = Math.min(...served.choices.map((choice) => valueOf(choice.label)));
++    assert.ok(Number.isFinite(least));
++    for (const choice of served.choices) {
++      const marked = await mathPath.gradePathToolResponse(stored.privateGrading, { responses: { answer: choice.id } });
++      assert.equal(marked.isCorrect, valueOf(choice.label) === least, `${choice.label} of ${served.choices.map((entry) => entry.label).join(', ')}`);
++    }
++  }
++});

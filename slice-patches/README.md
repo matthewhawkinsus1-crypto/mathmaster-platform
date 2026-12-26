@@ -44,6 +44,36 @@ Each was checked against the server's own function in the emulator, and each has
 - One line is added to a safety list, `tests/platform/operatorToolDefaults.test.mjs`: the tool refuses when run with no flags.
 - No server function and no page changes. First load: 0 bytes, since nothing the app loads is touched.
 
+### On `main` `f92c3c218` (26 December): what to take now
+
+**This table is the one to use; every older one is history.** Base `f92c3c2183ee5547309746815f2a1fe81f87eb3c`, tree `ad62c9cc72ec`. Each patch was applied from scratch in this order, and the ledger exits 0 at every step.
+
+| Patch | Goes on | Tree after | sha256 | State |
+|---|---|---|---|---|
+| `ASVAB-1-ON-CONTENT-FIXES-2.patch` | `main` | `aa22c6abeb4b` | `81a3d17c6556563cb39b4b4d820a0a68cfe9e38734ab15a56464114147a913ca` | unchanged. Audit: CONFIRMED. The owner said yes (O5, O42) |
+| `ASVAB-5-LEAST-NEGATIVE-ON-F92C3C21.patch` | ASVAB-1 | `181375002df2` | `9f7211474ccb0257a16355797d053cb5915e5c32951d8f60ff340970d151ad24` | records only. The owner said yes (O42) |
+| `ASVAB-WATER-LEVEL-ON-F92C3C21.patch` | ASVAB-5 | `8f53c1039372` | `2d46199d26f4e63ac89c2628f70c70bedb164799056d79f213446eb272afbec9` | records only. The owner said yes (O41) |
+| `WHOLE-BANK-CHECKER-ON-F92C3C21.patch` | the water level | `e3963f0fd09d` | `a0628a2327378cb9732a693499525cdd5e29d20f1bb4c13ba8d5863d1ca8d92f` | cut again, see below. No screen |
+| `REPORT-SAVED-PATH-SETTINGS-AFTER-988.patch` | `main` alone | `141cf4a549ea` | `49de86155e806a4e60308aa178f285847711d1661f31f05c75b896e89d580437` | unchanged. Audit: TAKE. No screen |
+| `STORED-RECORDS-FIT.patch` | `main` alone | `6bba07cbfb79` | `bc9d194df5cf59fdaf0be481dad94ba3560f4e7049181a4980c8d068242dff55` | unchanged. Audit: TAKE. A test only |
+| `ASVAB-2-SECOND-DRUM-ON-F92C3C21.patch` | the water level | `f01be8628ffb` | `ce8f4dddec754f9885fbaddbb2cd7a7dfb41f9b3077cb0e07117151a991df063` | records only. **Waits for the owner** |
+| `ASVAB-3-FRACTION-QUOTIENT-ON-F92C3C21.patch` | ASVAB-2 | `bc4cde37d18e` | `9549c838707fef215087f2ba4cdee00661bfe7986306e2fcdf36e9acc475eadb` | records only. **Waits for the owner** |
+| `ASVAB-6-ANGLE-BESIDE-ON-F92C3C21.patch` | ASVAB-3 | `fe9675cbc6f1` | `aa5bd0a440a78a603b2cf3ec49e5a8b22ab58415d1de853ce2ba7c669e038062` | records only. **Waits for the owner** |
+| `EXAM-PRACTICE-COMES-LATER-ON-F92C3C21.patch` | `main` alone | `82c63bf6a5b5` | `bcbd6834915ad7aa74e2939a4fd1df8e4cabe79df059f0e5962f0b9a52d0c888` | records only. **Waits for the owner**, and no use without PATH-B |
+
+- **"Records only"** means every line of code, question and test is the same as in the audited cut. Only rows of the switch ledger moved. A new cut still goes to audit two.
+- **ASVAB-5 no longer needs ASVAB-2 and ASVAB-3 under it.** The owner has said yes to 1, 5 and the water level, and has not been asked about 2, 3 and 6. So the three with a yes come first, and the other three go on top.
+- **The owner's yes** is a yes to build, given in the lanes lead's chat on 25 December (group 5, 16:02 UTC). The yes to merge is asked by the integrator.
+- **The two SECURE-TEST patches are on `main`.** The checker no longer needs them named.
+- **WHOLE-BANK-CHECKER, what changed from the audited cut:**
+  - 44 answers that no rule can work out changed with the questions now on `main`. This lane read each one and found no fault. 5 more were worked out by a rule.
+  - Two lines are off the known-faults list, because ASVAB-1 and ASVAB-5 mend them underneath.
+  - One number in `operatorToolsOneOpener.test.mjs` follows `main`'s.
+  - It finds 0 new faults.
+- **PATH-B: DO NOT TAKE**, not tried.
+
+**One run is under way** on tree `67976ca412b7`: the first six rows of the table together.
+
 ### On `main` `8397800f1` (#988, 24 December): one new cut, the rest apply as they are
 
 **REPORT-SAVED-PATH-SETTINGS is cut again. Every other file and sha256 in the `df50a21a8` table below stands.** Each was tried on `8397800f19fea62024cdef9401ab31f10c8258f4` (tree `e27e20318380`): the ledger exits 0 at every step, `switchLedger.test.mjs` passes, and so do each patch's own tests. That `main` had no CI result yet when this was written.
