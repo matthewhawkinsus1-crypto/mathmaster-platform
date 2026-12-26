@@ -2,6 +2,20 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## BASE: the fourth set rejoined on `main` `7205e19b49f0`, end tree `88e52fb3442d` (26 December 2026, 22:55 UTC)
+
+`main` moved to `7205e19b49f0f362d16bf3020dc7cd93d21679dd`. The set there is `slice-patches/fourth-set-on-main-7205e19b/`, end tree `88e52fb3442db37673e00ba451399255ea9bb9a7`. The three files apply on it **unchanged**.
+
+| File | sha256 | Tree | Ledger from its base | Ledger in one step from `main` | Near tests |
+| --- | --- | --- | --- | --- | --- |
+| `TEKS-FILES-TEXT-COLUMNS` | `28c4a6f51ebe` | `920aff2c0e85` | 0 | 0 | 155 of 155 |
+| `CASE-REVIEW-FOUND-AND-SAID-ONCE`, alone; waits for the owner | `5b84528a594c` | `6d520d513bfa` | 0 | 0 | 1,381 of 1,381 |
+| `SET-2-OWNER-GATED-AFTER-ROW-18`, on the text columns; waits for the owner | `685b2d439e78` | `6dd9dd65b56c` | 0 | **1** | 841 of 841 |
+
+**Why set 2 reads 1 from `main`:** it rewrites lines the fourth set also writes, so 13 records join into 5. Records only. If it lands in one pull request with the fourth set it needs one more records-only commit; if it lands after, it needs none. That is done when it is cut again to the owner's answers.
+
+None of the three adds a callable, a trigger, a server write or a browser list. Set 2 changes one server file that reads and writes nothing itself, `functions/shared/caseReviewEvidence.mjs`. **Not run on these trees:** browser jobs (the lead names the row first), first load, the full platform suite, the emulator's callable checks.
+
 ## BASE: the fourth set's end tree moved to `a03ea60b50c3` (26 December 2026, 14:50 UTC)
 
 Against `25d7b23ae8eb` only one browser check of the fourth set's own differs, `assignmentChromeJourneys.mjs`. The three files below apply **unchanged**, ledger exit 0 for each. No test or browser job was run again.
