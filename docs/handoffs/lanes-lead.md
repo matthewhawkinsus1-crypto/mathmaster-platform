@@ -96,6 +96,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 00:02 UTC, 26 December: hourly sweep
+
+Read: the integrator's pages through `580d96f4d` (nothing newer); main `e079f93ece87`; #1015 open at `07714767a9ef`, on GitHub 94 checks passed, 3 running, none failed when I looked.
+
+- **READY ON MAIN, listed since 23:00:** row 46 (blank submit on an inequality rewrite; offered to the integrator), row 47 (own numbers, lost work, O84), row 48 (the contacts set). **Ready again on the third set:** rows 39, 42 with 43; row 35 with D7 added. **Row 22 has everything but the owner's E4.** **Merge not yet asked, for the integrator to put to the owner by number: rows 36, 39, 42 with 43, 47, 48** (row 33 is on hold while it is run again).
+- **Fourth set:** unit suite through (one red, a test that reads past merges, in a clone with shortened history; audit one settles it); emulator suites none red so far; every browser job is running on `442ccc9a7ae1` (the 82 on `07714767a9ef`). Audit one reads the whole. Not listed.
+- **Withdrawn or on hold:** row 40 (its code lands in the goal lane's row 437, cut again; with audit one); row 30 until polish-screens on its recuts is in; row 33.
+- **Faults on main found this hour and where they stand:** a held Enter spends tries (second cut has audit three's TAKE; eight browser jobs running; N54 open); a side-list button in Work View uses a try under another name (cured by the question screen lane's one-Submit patch, audited, waiting for the owner's word on the button's words); a blank submit on an inequality rewrite (row 46); a notice check that fails by chance under load (a tests-only cure, D8, with audit two).
+- **Collisions:** the four of 23:43, three cured by new cuts; the row 167 lane's bell schedule patch is still to come. One more, found by the empty-states lane: the Gate Rider lane's not-read patch for Home and Students must be cut after the settings guard and that lane's set; asked.
+- **Stopped lanes:** the worksheet audit (may not push its page until the owner answers in its chat; link in the entry of 22:39; its verdicts are recorded here); the balance lane (stopped as before). No lane is stopped on a permission prompt otherwise. The secure Test lane is open again: its scratchpad fix (lost work, Q347) has audit two's TAKE once its jobs are green; its four reference sheets have the student polish audit's TAKE.
+- **polish-screens:** 21.6, 24.9, 28.6, 29.3 minutes in four lanes this evening, and 31.5 and 42 on one loaded machine; its limit on CI is 30.
+- **For the walk page:** rows 497 and 484 are gone or cured on main; the survey's table (`docs/handoffs/lanes/answer-checker-survey-walk-rows.md` on `claude/lane-answer-checker-survey` at `57a51b6ea`) lists 160 rows as free, 118 of them marked "check first" because another lane's unmerged patch changes the same file.
+- **New owner-gated work cut or claimed this hour (each one owner):** rows 70, 71 (question screen lane); 103 and 102 (solver); 122, 245, 355 (heights); 184 and 735 in a Test (student walk; cut, with audit two); 209 and 531 (student screens); 330 (top twenty); 486, Grade Export's "Export again" (Recovery; audit one); 501, a teacher's pacing choices reaching a student's week (goal lane: a written finding first, nothing built); 505, printed lines (worksheet lane); N18 (teacher walk); N98 (coordinator reports); N92 and N105 with 708's second half (Gate Rider; built).
+
 ## 23:58 UTC, 25 December: the contacts set is listed (row 48); the fourth set's unit suite is through
 
 - **Row 48:** the top twenty lane's contacts set; audit two's TAKE; polish-screens green. The merge is not asked.
