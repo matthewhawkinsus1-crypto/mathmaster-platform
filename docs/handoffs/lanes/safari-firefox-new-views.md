@@ -2,6 +2,19 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-26, 23:02 UTC: all four apply unchanged on main `7205e19b49f0`
+
+Nothing was cut again. Ledger 0 on every tree below, and in one step from main after the fourth set.
+
+| Patch | File, sha256 | Alone on main | Alone after the fourth set (`88e52fb3442d`) | State |
+|---|---|---|---|---|
+| SAFARI-KEEPS-THE-DOWNLOAD | `on-third-set/`, `42eb71fdec0b`; after the fourth set `after-fourth-set/`, `8b2bedea2827` | `2de58d1cecb9` | `c91a3bc654fd` | READY |
+| SAFARI-DRAG-SELECTS-NO-WORDS | `on-main-f92c/`, `f3a7e49ea949` | `ac768a64e6df` | `157a1c227f9a` | READY |
+| NO-COUNTDOWN-IS-KEPT | `on-main-f92c/`, `2f2c7038df15` | `09c4d29a2cec` | `25b73e490f4d` | N59, no yes yet |
+| BREAK-IT-DOWN-IN-SIGHT | `on-main-f92c/`, `b57b802769e2` | `553580fb24df` | `5e7c98bd187b` | N58, no yes yet |
+
+All four together: main `6774062d59bb`, after the fourth set `4a1c11955a3c`. On `6774062d59bb`, their own tests and the near platform tests: 5,786 tests, 5,786 pass, 0 fail, 0 skipped. No browser job was run on this main, by the lanes lead's word, and nothing after the fourth set. Nobody has seen any of these in a real Safari or Firefox.
+
 ## 2026-12-26, 15:55 UTC: NO-COUNTDOWN-IS-KEPT cut again, nothing added to the first load
 
 The lanes lead's ruling. `slice-patches/on-main-f92c/NO-COUNTDOWN-IS-KEPT.patch`, sha256 `2f2c7038df156645e51c49d7fdd0f478f458a851787157105c63f31de8261210`, tree alone on main `f92c3c2183ee` `1e90eee55e8d`, after the fourth set (`a03ea60b50c3`) `9cb236cf02bc`; ledger 0. `09fc4f09b260` is void. The audit: TAKE once the owner says yes (N59).
