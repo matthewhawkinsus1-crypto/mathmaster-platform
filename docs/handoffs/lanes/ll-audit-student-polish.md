@@ -4,6 +4,10 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 26 Dec 19:47 UTC: student screens 28, a question opened from Overview by keyboard, `70990ed0158d`: TAKE once the owner says yes
+
+Row 528, today's view. Tree `2f5eefff1b91` on `3f66a1305426`, ledger 0. **Driven** with and without it: Enter on every question of a lesson with one of each answer format, at normal speed, on slow loads and on a machine slowed six times. It never took the keyboard from an answer box or a tool that asks for it, early or late. Where the keyboard was left on the page it is now on the question. On a very slow load it can give up, and the keyboard is where it is today. Enter on a closed question still goes on. No existing check is changed. **By the lane's word:** 3 of 3 browser jobs, 7,433 tests, first load 0. Nothing is owed.
+
 ### 26 Dec 18:48 UTC: student walk 17, nobody scored, no place: TAKE once the owner says yes
 
 On 5: `0b617fe48b10`, tree `6f833259ec29`. On 5 and 13: `540860d34e41`, tree `9ddaf7cca463`. Both on `a03ea60b50c3` with the seven. It goes in one step with 5 (and 13): ledger 0 over the whole, 1 alone. Today's student view too. While nobody in the class has scored, no student reads "tied for 1st"; after that every place is said as before. Scores never go below 0 and more is always better, so 1st on 0 is never a real place. **Ran:** Live Challenge tests 2,901 of 2,901. **Owed:** its browser jobs. I did not open it in a browser.
