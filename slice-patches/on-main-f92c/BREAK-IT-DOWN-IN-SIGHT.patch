@@ -1,0 +1,178 @@
+diff --git a/docs/plans/switch-ledger/notes/break-it-down-in-sight.md b/docs/plans/switch-ledger/notes/break-it-down-in-sight.md
+new file mode 100644
+index 000000000..8c8a03502
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/break-it-down-in-sight.md
+@@ -0,0 +1,9 @@
++# The steps of Break it down are in sight on a phone
++
++OWNER-GATED: his yes is not given when this is written, and it does not land without it.
++
++The task card is a quarter of the screen on a phone. The steps are drawn open, last in the card, and lay under its edge: at 390x844, 0 of 2 and 0 of 3 in sight. The card already grows to at most 60% while Vocabulary, Translate or Read a part is open; the rule now covers the steps. Box (d), a fix that a student with that support sees; nobody else does.
++
++While the keypad is open the card is back at its quarter, or a small phone had almost no keys in sight. It goes back three tenths of a second after the press: at once, the keypad moved under the finger and the tap typed a digit. A question that opens its own keypad on arrival therefore shows no step until the keypad is closed, as today.
++
++What it costs that student: the answer box starts 71 to 162 px lower on arrival, and on a phone about 667 high or less it can start out of sight below the steps, until the student scrolls or presses Hide steps. A key pressed just as the card goes back, 0.2 to 0.33 seconds after the box was tapped, can give another key: 5 of 135 first keys. A finger held a quarter of a second on the box typed something once in 45.
+diff --git a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
+index fc7de7a6b..736839a2d 100644
+--- a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
++++ b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"33ce9a0c2dffc005","at":"+1112,8","box":"a","what":"PROPOSED, needs the owner's yes: on a phone the Language tools sit 6 px below a task that has mathematics in it, not hard against its fraction (notes/tools-clear-of-a-fraction.md)"},
++{"key":"78c90e0bb0203eec","at":"+290,5","box":"d","what":"a fix, OWNER-GATED: his yes is not given yet. On a phone held upright, a student with Break it down sees the open steps: the task card takes the room an open Vocabulary list already does, until Hide steps is pressed. No other student's screen changes"},
++{"key":"7e4f2d12480add47","at":"+298,9","box":"d","what":"a fix, OWNER-GATED: his yes is not given yet. While the keypad is open the card with open steps is back at its quarter, three tenths of a second after the press, so the tap that opens the keypad types nothing (notes/break-it-down-in-sight.md)"},
+ {"key":"8b3f544a8f512be2","at":"+505,8","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"d459e2e2e964d3af","at":"+931,4","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"}
+ ]
+diff --git a/src/components/student/MathToolMobileLayout.css b/src/components/student/MathToolMobileLayout.css
+index ef458c855..dd9551c9b 100644
+--- a/src/components/student/MathToolMobileLayout.css
++++ b/src/components/student/MathToolMobileLayout.css
+@@ -287,11 +287,23 @@
+      a quarter of the screen (211px at 844) for the task's own text. The open
+      Vocabulary list is 320px: 23px of it showed, the rest behind a scroll in a
+      scroll. While a panel is open the card may take up to 60% of the screen,
+-     so the student reads it; the work gets its room back when it is closed. */
+-  .mathmaster-question-container.mode-portrait .question-prompt-panel:has(.mathmaster-support-tray [role="region"]) {
++     so the student reads it; the work gets its room back when it is closed.
++     "Break it down" as well: its steps are drawn open, last in the card, and lay
++     under its edge; "Hide steps" gives the room back. */
++  .mathmaster-question-container.mode-portrait .question-prompt-panel:has(.mathmaster-support-tray [role="region"]),
++  .mathmaster-question-container.mode-portrait .question-prompt-panel:has([data-support-steps] > [aria-expanded="true"]) {
+     max-height: 60dvh;
+   }
+ 
++  /* THE KEYPAD NEEDS THAT ROOM. While it is open the card is back at its
++     quarter, or the open steps leave a small phone none of the keys. Three
++     tenths of a second late: the keypad opens under a finger that is still down,
++     and a card that shrank at once put a key there, so the tap typed a digit. */
++  .mathmaster-question-container.mode-portrait:has(.mathmaster-math-input-tools) .question-prompt-panel:has([data-support-steps] > [aria-expanded="true"]):not(:has(.mathmaster-support-tray [role="region"])) {
++    max-height: 25dvh;
++    transition: max-height 0s 0.3s;
++  }
++
+   /* A CARD THAT SCROLLS SAYS SO (PH09, finding D-63).
+      A long task, or large text, is more than the card's quarter of the screen;
+      the card scrolls, and Vocabulary and Read aloud, the last thing in it, sat
+diff --git a/tests/browser/teacherWorkflow/supportEvidenceJourneys.mjs b/tests/browser/teacherWorkflow/supportEvidenceJourneys.mjs
+index 30424bc30..c38070220 100644
+--- a/tests/browser/teacherWorkflow/supportEvidenceJourneys.mjs
++++ b/tests/browser/teacherWorkflow/supportEvidenceJourneys.mjs
+@@ -36,8 +36,10 @@
+ //       intact, Vocabulary is bilingual, Break it down shows the steps, Help
+ //       me say it shows frames), never over the answer area; the same tools
+ //       in Work View; what was on screen is recorded once, use when opened
++//   S4  the same student on a phone: the steps are in sight on arrival, the tap
++//       on the answer box types nothing, and then the keypad has its room
+ //   T8  the teacher sees Translation (from the language) and the records
+-//       (S3/T8 seed their scenario with `&eb=1`)
++//       (S3/S4/T8 seed their scenario with `&eb=1`)
+ //
+ // Exit code 1 on any finding. Screenshots in
+ // tests/browser/artifacts/supportEvidence/ (git-ignored).
+@@ -49,6 +51,7 @@ import { fileURLToPath } from 'node:url';
+ import { watchUnimplementedCallables } from './journeyChecks.mjs';
+ import { settle } from './journeyWaits.mjs';
+ import { newSchoolContext } from './schoolClock.mjs';
++import { screenshotKeepingTouch } from '../support/touchEmulation.mjs';
+ 
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+ 
+@@ -264,7 +267,7 @@ const journeys = {
+     await settle(() => page.evaluate(() => [...document.querySelectorAll('.se-report__controls')].every((element) => getComputedStyle(element).display === 'none')));
+     const controlsHidden = await page.evaluate(() => [...document.querySelectorAll('.se-report__controls')].every((element) => getComputedStyle(element).display === 'none'));
+     expect('T6', controlsHidden, 'printing hides the controls');
+-    await page.screenshot({ path: path.join(ARTIFACTS, `report-print-${page.viewportSize().width}.png`), fullPage: true });
++    await screenshotKeepingTouch(page, { path: path.join(ARTIFACTS, `report-print-${page.viewportSize().width}.png`), fullPage: true });
+     await page.emulateMedia({ media: 'screen' });
+     await noSidewaysScroll('T6', page, 'report');
+     await report.getByRole('button', { name: 'Close' }).first().click();
+@@ -562,6 +565,42 @@ const journeys = {
+     await page.screenshot({ path: path.join(ARTIFACTS, `language-student-${page.viewportSize().width}.png`) });
+   },
+ 
++  // A phone, and a student with Break it down: the steps are in sight on arrival, a tap on the answer box types
++  // nothing, and then the keypad has its room. One phone, once: the wide sizes above draw none of this.
++  async S4(page, context, viewport) {
++    if (viewport !== VIEWPORTS[0]) return;
++    const phone = await newSchoolContext(context.browser(), { viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
++    try {
++      const small = await phone.newPage();
++      await small.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&eb=1&as=student&studentId=910960`, { timeout: 180000 });
++      const card = small.locator('article, section, li, div').filter({ hasText: 'One-Variable Equations — Explain Your Thinking' }).filter({ has: small.getByRole('button', { name: /Start|Open|Continue|Resume/ }) }).last();
++      await card.getByRole('button', { name: /Start|Open|Continue|Resume/ }).first().click({ timeout: 120000 });
++      await small.locator('[data-support-steps] li').first().waitFor({ timeout: 60000 });
++      const seen = () => small.evaluate(() => {
++        const panel = document.querySelector('.question-prompt-panel').getBoundingClientRect();
++        const inside = (selector, bottom) => [...document.querySelectorAll(selector)].map((node) => node.getBoundingClientRect())
++          .filter((box) => box.top >= -1 && box.bottom <= bottom + 1).length;
++        return { card: Math.round((panel.height / innerHeight) * 100), steps: inside('[data-support-steps] li', panel.bottom), of: document.querySelectorAll('[data-support-steps] li').length, keys: inside('.mathmaster-math-input-tools button', innerHeight) };
++      });
++      await settle(async () => { const now = await seen(); return now.steps === now.of; });
++      const arrived = await seen();
++      expect('S4', arrived.of > 0 && arrived.steps === arrived.of, `on a phone every step is in sight on arrival (${JSON.stringify(arrived)})`);
++      const field = small.locator('.math-tool-workspace math-field').first();
++      await field.scrollIntoViewIfNeeded();
++      const box = await field.boundingBox();
++      await small.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
++      await small.locator('.mathmaster-math-input-tools').first().waitFor({ timeout: 10000 });
++      await settle(async () => (await seen()).card <= 26);
++      const typing = await seen();
++      const value = await field.evaluate((node) => node.value);
++      expect('S4', value === '', `the tap that opens the keypad types nothing (${JSON.stringify(value)})`);
++      expect('S4', typing.card <= 26 && typing.keys > 0, `the card is back to its quarter while the keypad is open (${JSON.stringify(typing)})`);
++      await screenshotKeepingTouch(small, { path: path.join(ARTIFACTS, 'steps-and-keypad-360.png') });
++    } finally {
++      await phone.close();
++    }
++  },
++
+   async T8(page) {
+     const panel = await openStudent(page, 'Sam', 'Example, Sam');
+     await settle(async () => {
+@@ -604,7 +643,7 @@ for (const viewport of VIEWPORTS) {
+         await page.getByText('Instructor Dashboard').first().waitFor({ timeout: 120000 });
+       }
+       const before = findings.length;
+-      await run(page, context);
++      await run(page, context, viewport);
+       expect(name, pageErrors.length === 0, `no page errors (${pageErrors.slice(0, 2).join(' | ')})`);
+       expect(name, !unimplemented().length, `reached a callable the harness does not implement: ${unimplemented().join(', ')}`);
+       if (findings.length === before) passed.push(label);
+diff --git a/tests/platform/taskCardRoom.test.mjs b/tests/platform/taskCardRoom.test.mjs
+index 23d3cbb9f..f4ecad935 100644
+--- a/tests/platform/taskCardRoom.test.mjs
++++ b/tests/platform/taskCardRoom.test.mjs
+@@ -45,6 +45,31 @@ test('the card keeps its quarter of the screen, and takes up to 60% while a supp
+   assert.equal(declared(css, open, 'max-height', { media: null }), null);
+ });
+ 
++test('"Break it down" gets the same room while its steps are open, and gives it back when they are hidden', () => {
++  // Its steps are drawn open, last in the card: at a quarter of a 390x844 phone none of them was in sight (0 of 2, 0 of 3).
++  const steps = `${CARD}:has([data-support-steps] > [aria-expanded="true"])`;
++  const panel = `${CARD}:has(.mathmaster-support-tray [role="region"])`;
++  assert.equal(declared(css, steps, 'max-height', PORTRAIT)?.value, declared(css, panel, 'max-height', PORTRAIT)?.value);
++  assert.equal(declared(css, steps, 'max-height', { media: null }), null, 'only a phone held upright');
++  // The box the tray really draws: its own button, a child of the box, says whether the steps are open.
++  assert.match(tray, /<div data-support-steps [^>]*>\s*<button type="button" onClick=\{onToggle\} aria-expanded=\{open\}/);
++});
++
++test('while the keypad is open the steps give that room back, and not while the finger is still down', () => {
++  const steps = `${CARD}:has([data-support-steps] > [aria-expanded="true"])`;
++  const typing = steps.replace('.mode-portrait ', '.mode-portrait:has(.mathmaster-math-input-tools) ') + ':not(:has(.mathmaster-support-tray [role="region"]))';
++  // At 375x667 the open steps left none of the keypad's 25 keys in sight; the card's own quarter leaves what it always did.
++  assert.equal(declared(css, typing, 'max-height', PORTRAIT)?.value, declared(css, CARD, 'max-height', PORTRAIT)?.value);
++  // The keypad opens on the press, before the finger is up. A card that shrank then put a key under it: the tap typed a digit.
++  const wait = String(declared(css, typing, 'transition', PORTRAIT)?.value).match(/^max-height 0s ([\d.]+)s$/);
++  assert.ok(wait && Number(wait[1]) >= 0.3, `the card waits for the finger (${wait?.[1]}s)`);
++  assert.equal(declared(css, typing, 'max-height', { media: null }), null, 'only a phone held upright');
++  // Same weight or more than the rule it answers, and after it.
++  const at = (selector) => css.findIndex((rule) => rule.selectors.includes(selector));
++  assert.ok(at(typing) > at(steps), 'the keypad\'s rule comes second');
++  assert.match(read('src/MathInput.jsx'), /className=\{`mathmaster-math-input-tools /, 'the keypad\'s own class');
++});
++
+ test('the selector finds the panel the tray really draws', () => {
+   // `.mathmaster-support-tray` is the tray's own class and an open tool is `role="region"` inside it.
+   assert.match(tray, /<div className=\{`mathmaster-support-tray\$\{className \? ` \$\{className\}` : ''\}`\}/);

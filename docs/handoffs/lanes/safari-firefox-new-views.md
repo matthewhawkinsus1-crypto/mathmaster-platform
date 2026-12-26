@@ -2,6 +2,31 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-26, 14:24 UTC: the four open patches on main `f92c3c2183ee`
+
+None of the four is on main yet. My earlier four (#1014) and the Live Challenge line (#1015) are.
+
+| Patch | File | sha256 | Tree, alone | State |
+|---|---|---|---|---|
+| SAFARI-KEEPS-THE-DOWNLOAD | `slice-patches/on-third-set/` | `42eb71fdec0bfea7e35d9902d06df5d41afcfdb38227ee5f198811ede21d9e52` | `f6994ff600eb` | the same file applies |
+| SAFARI-DRAG-SELECTS-NO-WORDS | `slice-patches/on-main-f92c/` | `f3a7e49ea949fbfa1c02ece80f0ee9d8fc313776489cb4fcbc24cfa94cdb4243` | `ec4a1141ef31` | cut again: ledger records only; code and test line for line |
+| NO-COUNTDOWN-IS-KEPT | `slice-patches/supports-walk/` | `bbc020ed2e0afdcf8940020c00151b0f35feaa1509c2fc40c3c8bc747def29df` | `35a3a6c87c30` | the same file applies; owner-gated, N59 |
+| BREAK-IT-DOWN-IN-SIGHT | `slice-patches/on-main-f92c/` | `b57b802769e2fbbed013771d8c66689035afc75363bb21b4a07ce9b91a43e52e` | `5bf63b4e193d` | cut again, with the audit; owner-gated, N58 |
+
+Ledger 0 on each alone; the first two together tree `c7175f91ab20`, all four together `b5ebfd75dacf`, ledger 0 on both, lint 0. **Running:** every platform test on all four; `student-runtime`, `student`, `pass3-live-challenge-shell` and both halves of `polish-screens` on the first two together. The near run on the old tree `c464d4ba19ad` had one red of 5,333, and it was mine: BREAK-IT-DOWN's new phone journey took a picture without the touch helper. Cured in the new cut. The browser jobs of that tree were stopped and are not counted.
+
+**BREAK-IT-DOWN: the card now waits 0.3 seconds, not 0.5.** Chromium, 360x740, 375x667 and 390x844, a first key at nine moments from 0.15 to 0.9 s, and the opening tap held 80, 150 and 250 ms, three times each:
+
+| Wait | Wrong first keys | Nothing typed | Opening taps that typed something |
+|---|---|---|---|
+| 0.2 s | 2 of 27 | 1 of 27 | 9 of 27, every one of the 250 ms holds |
+| **0.3 s** | 2 of 27 | 2 of 27 | 0 of 27 |
+| 0.5 s | 8 of 27 | 7 of 27 | 0 of 27 |
+
+At 0.3 s in every run, both student views, with and without larger text and once with reduced motion: 5 wrong of 135 first keys; opening taps 1 of 135, a 250 ms hold. Every wait has a moment, about a tenth of a second wide, when a key can go wrong.
+
+**What it does not do:** a question that opens its own keypad on arrival still shows no step, as today, until the keypad is closed: 1 of the 8 questions with steps that I opened, the same in both views. In the other 7 every step was in sight.
+
 ## 2026-12-25, 23:59 UTC: BREAK-IT-DOWN-IN-SIGHT is cut again; the keypad keeps its room
 
 `slice-patches/supports-walk/BREAK-IT-DOWN-IN-SIGHT.patch`, sha256 `fff11353f6e8b8b0be667d2f287cef39e3398b14ed76031217e12c344ff8157e`, tree alone on `07714767a9ef` `627550a1b971`. **OWNER-GATED (N58), waiting for the audit's reading. The first cut, `71355b85b17a`, is void.** Ledger 0, `switchLedger.test.mjs` 14 of 14, lint 0.
