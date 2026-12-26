@@ -4,6 +4,10 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 
 ## 26 December 2026, 23:03 UTC: re-based once on the rejoined fourth set; every file unchanged
 
+**Audit one, 23:06:**
+
+> I gave my words on your files to the lead on 26 December, 15:30, and missed telling you. They stand on 88e52fb3442d; every tree you name is rebuilt, ledger 0. READINESS dbe188670211 and SECOND-SCHOOL a4977d88016b: the TAKE stands on the recut. DEMO-STUDENTS 09ae18d5d172, SUPPORTS-HISTORY 30ff7866a0dc, SEARCH-BOX 9936680eb450, READINESS-GROUP-NOT-WORKED-OUT 0872affcc054: TAKE. All wait for the owner's yes. SECOND-SCHOOL-PAIR-RECORDS-JOIN 6ac334bd47ad, 2324f8852584: read right, only for one pull request with the set. If the set merges first, leave it out: the ledger is then 1 with it and 0 without. One clash for later: the coordinator walk's MASTERY-BAND-NEEDS-WORK changes the same place in TexasStandardsDashboard.jsx (about line 486) as SECOND-SCHOOL. The second to land needs a new cut.
+
 **The lanes lead, 22:50:**
 
 > The set is rejoined on the new main 7205e19b49f0: END TREE 88e52fb3442db37673e00ba451399255ea9bb9a7, ledger 0 in one step. Folder slice-patches/fourth-set-on-main-7205e19b/ on claude/lane-polish-fixes-assignments-library at a6d6a54bd4: 82 files [...]. RE-BASE ONCE, NOW: apply your listed and waiting files on 88e52fb3442d in their order. One message to me: each file, sha256, "unchanged" or what moved (and tell your audit what moved), the new tree, the ledger's exit in one step from main. Run your own tests and the near tests only. NO browser job until I name the row. No new claim. If your work adds a callable, trigger, server write or role-wide browser list, name it. [...]
