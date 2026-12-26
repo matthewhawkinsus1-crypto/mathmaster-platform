@@ -1,0 +1,111 @@
+diff --git a/docs/plans/switch-ledger/notes/secure-test-notice-hides-nothing.md b/docs/plans/switch-ledger/notes/secure-test-notice-hides-nothing.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..c48485cc5ada2639d54394b85aeee0152064e6f2
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/secure-test-notice-hides-nothing.md
+@@ -0,0 +1,9 @@
++# The secure Test's "Stay in the test window" notice hides nothing
++
++Box (a), waiting for the owner's yes: every student in a secure Test.
++
++The notice lay over the top of the page. On a Chromebook it hid the test's name and the clock, on a phone the whole header (polish walk, row 245). It now has a place of its own above the header, so the test moves down while it is shown, and it stays in sight as the page scrolls, below the student's name bar. When it shows, what it says, its buttons and what is counted do not change.
++
++- `src/components/assessment/SecureExamContainer.jsx`
++
++Held by `tests/browser/secureExamNavigation.mjs`, red on the code before it on both devices, and `tests/platform/secureExamNotice.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+index 175d58086214ed8505ae1c5e4c10bca8da442f29..c6ed886c64e3e82e2507651b32acad9a03165ca7 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"0527121f39c23771","at":"+721","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"1f9240cc70e92730","at":"+1092","box":"a","what":"NEEDS THE OWNER'S YES. F13: the \"Test submitted\" heading takes focus (WCAG 2.4.3)"},
++{"key":"205ee68df676b802","at":"+1317,2","box":"a","what":"NEEDS THE OWNER'S YES. A secure Test: the Stay in the test window notice has a place of its own above the header and no longer hides the test's name and clock."},
+ {"key":"2312a284f22f401d","at":"+1146","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"2d11ae4d974131f5","at":"+1130","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"39efdebd683dd652","at":"+567","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+@@ -10,9 +11,11 @@
+ {"key":"491812a6a804441b","at":"+935","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"4a4186996d974ecb","at":"+211,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"551879fb7c429714","at":"+188,5","box":"a","what":"the save line's words when a save failed; the owner said yes, O24 (retry-a-failed-save)"},
++{"key":"59c4f011bba1456d","at":"+468,2","box":"a","what":"NEEDS THE OWNER'S YES. A secure Test: the Stay in the test window notice has a place of its own above the header and no longer hides the test's name and clock."},
+ {"key":"5bd79c48aef2379f","at":"+718,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"668246ec5f1c8edb","at":"+684","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"6c6053c8f03d7278","at":"+1050,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"713794bfe2e0f0ee","at":"+1320","box":"a","what":"NEEDS THE OWNER'S YES. A secure Test: the Stay in the test window notice has a place of its own above the header and no longer hides the test's name and clock."},
+ {"key":"764f35143205c317","at":"+961","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"7afaa410b9eb9efe","at":"+198,3","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
+ {"key":"7c74f2d191177015","at":"+17,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
+index e10ad844de15242e5b5a1f9b01eab82a57c80c2f..a660cf7d5af4384a46c05e798f3bd988eb9e2833 100644
+--- a/src/components/assessment/SecureExamContainer.jsx
++++ b/src/components/assessment/SecureExamContainer.jsx
+@@ -465,7 +465,8 @@ export const SecureExamContainer = ({
+       window.removeEventListener('resize', measure);
+       observer?.disconnect();
+     };
+-  }, [session?.examSessionId, session?.status]);
++    // The "Stay in the test window" notice stands above the toolbar and moves it.
++  }, [session?.examSessionId, session?.status, Boolean(integrityNotice)]);
+ 
+   // A phone's sheet opens below the toolbar, so the toolbar goes to the top of
+   // the screen first, under the name bar (the page's scroll padding): the
+@@ -1313,8 +1314,10 @@ export const SecureExamContainer = ({
+ 
+   return <div ref={rootRef} data-secure-exam-status={session.status} onKeyDown={closeToolSheetOnEscape} style={{ minHeight: '100dvh', background: 'var(--mm-surface-sunken)', position: 'relative' }}>
+     <span tabIndex={0} data-secure-focus-guard="start" onFocus={(event) => tabEdge(rootRef.current, 'start', event.relatedTarget)} style={focusGuardStyle} />
++    {/* In a place of its own above the header, and in sight however far the page is scrolled: laid over the page, it hid the
++        test's name and the clock, and on a phone the whole header. */}
+     {integrityNotice && session.status === EXAM_RUNTIME_STATES.IN_PROGRESS && (
+-      <div role="alert" data-secure-integrity-warning="" style={{ ...bannerStyle('warning'), position: 'fixed', top: 12, left: 0, right: 0, margin: '0 auto', zIndex: WARNING_LAYER, background: 'var(--mm-warning-bg)', boxShadow: 'var(--mm-shadow-lg)', display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
++      <div role="alert" data-secure-integrity-warning="" style={{ ...bannerStyle('warning'), position: 'sticky', top: 'calc(var(--mm-student-identity-stack-offset, 0px) + 12px)', margin: '12px auto', zIndex: WARNING_LAYER, background: 'var(--mm-warning-bg)', boxShadow: 'var(--mm-shadow-lg)', display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+         <span><strong>Stay in the test window.</strong> {integrityNotice}</span>
+         <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+           {fullscreenAvailable && !fullscreen && <button type="button" onClick={returnToFullscreen} style={primaryButton(true)}>Return to full screen</button>}
+diff --git a/tests/browser/secureExamNavigation.mjs b/tests/browser/secureExamNavigation.mjs
+index 65a1ca7ea7fefa4e8d94d953f7417e7f090131ed..84cfcaed06858e0cb5845effddb59a6226a2a516 100644
+--- a/tests/browser/secureExamNavigation.mjs
++++ b/tests/browser/secureExamNavigation.mjs
+@@ -661,6 +661,14 @@ const courseJourney = async (context, device) => {
+   await page.waitForSelector('[data-secure-integrity-warning]', { timeout: 8000 });
+   text = await page.locator('[data-secure-integrity-warning]').innerText();
+   check(/That counted: leaving the test window, or trying to copy, paste or right-click \(1 of 3\)/.test(text), label('the first leave says it counted, with the count'), text);
++  // It has a place of its own: laid over the page, it hid the test's name and the clock (polish walk, row 245).
++  await page.evaluate(() => window.scrollTo(0, 0));
++  const hidden = await page.evaluate(() => [...document.querySelectorAll('[data-secure-exam-header] strong, [data-secure-exam-header] button, [data-secure-timer]')].filter((node) => {
++    const at = node.getBoundingClientRect();
++    const top = document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2);
++    return at.width && top && !node.contains(top) && !top.contains(node);
++  }).map((node) => node.innerText.trim()));
++  check(hidden.length === 0, label('the notice hides nothing of the test\'s name, its question or its clock'), hidden.join(', '));
+   await wait(900);
+   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+   await page.waitForFunction(() => /One more time/.test(document.querySelector('[data-secure-integrity-warning]')?.innerText || ''), null, { timeout: 8000 }).catch(() => {});
+diff --git a/tests/platform/secureExamNotice.test.mjs b/tests/platform/secureExamNotice.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..43ee0885ebcbe6d3a2ecb1c94c1b1b9ce2b48600
+--- /dev/null
++++ b/tests/platform/secureExamNotice.test.mjs
+@@ -0,0 +1,21 @@
++// THE SECURE TEST'S "STAY IN THE TEST WINDOW" NOTICE HIDES NOTHING (polish walk, row 245). Laid over the page, it covered the
++// test's name and the clock, and on a phone the whole header. What is drawn where is measured in a browser by
++// tests/browser/secureExamNavigation.mjs; this holds what can be held without one.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++const source = readFileSync(new URL('../../src/components/assessment/SecureExamContainer.jsx', import.meta.url), 'utf8');
++const notice = /<div role="alert" data-secure-integrity-warning=""[^\n]*/.exec(source)?.[0] || '';
++
++test('the notice takes a place of its own above the test, and stays in sight below the student\'s name bar', () => {
++  assert.match(notice, /position: 'sticky', top: 'calc\(var\(--mm-student-identity-stack-offset, 0px\) \+ 12px\)'/);
++  assert.doesNotMatch(notice, /position: '(fixed|absolute)'/);
++  assert.ok(source.indexOf(notice) < source.indexOf('data-secure-exam-surface=""'), 'it is before the test, and outside the part a pause closes');
++});
++
++test('the tools\' drawers measure the toolbar again when the notice comes or goes', () => {
++  const start = source.indexOf("const toolbar = rootRef.current?.querySelector('[data-secure-exam-header]');");
++  const deps = /\n {2}\}, \[([^\n]*)\]\);/.exec(source.slice(start))?.[1] || '';
++  assert.match(deps, /Boolean\(integrityNotice\)/);
++});

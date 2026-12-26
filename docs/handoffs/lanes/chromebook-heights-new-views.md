@@ -2,6 +2,28 @@
 
 Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-views`. Newest entry on top.
 
+## 26 December 2026, 16:53 UTC: walk row 245 repaired, row 355 given back, the keypad patch's jobs are green
+
+**Row 245, the secure Test's "Stay in the test window" notice.** Seen on the fourth set: it lay over the page and hid the test's name and the clock at 1366 by 768 and 600, and on a phone the whole header, question number and all ([before and after, a Chromebook and a phone](chromebook-heights-new-views/shots/12-secure-test-notice.jpg)). It now has a place of its own above the header: the test moves down while it is shown, and up again on OK. When it shows, what it says and what is counted do not change. The row's other two remarks (the header's "Question 3 of 5" on the review, one row for two questions) are not touched.
+
+| | |
+| --- | --- |
+| Patch | `slice-patches/TEST-NOTICE-HIDES-NOTHING.patch`, sha256 `ae34bf490498e2be1983d63317cf522f09e25df93eb598f2f684e4e3bc2fe75f`, **OWNER-GATED** (question 5) |
+| Base | the fourth set, `a03ea60b50c3`; tree after `a3a9ce85e2b9681ca4999233b3acfd34340d1a45`. After this lane's other four, `83f2c3f7b8f4966afe2a19ad722a1a6ee8d44665` |
+| First load, ledger | 0 bytes on all three pages; ledger 0, box (a) |
+| Its check | `secureExamNavigation.mjs`, whole: 702 of 702 on a Chromebook and a phone. Without the repair its two new lines are red, and only those. `secureExamNotice.test.mjs`, 2 tests |
+| Beside the secure Test lane | `TEST-SCRATCHPAD-KEEPS-DRAWING` `2d6b9f928f42` changes other lines of the same file |
+
+**Known limit:** scrolled down, the notice still lies over the top of what is on the screen, as before, now below the student's name bar.
+
+**Row 355, given back.** On main a student with a new Recovery signs in to Home, which lists it, and no notice follows into a Live Challenge round, in either student view (a phone, 390 by 844). ROW-237 did that on 23 December, after the row was written. What is left: a Recovery that opens while the student is on Grades, and a round joined within ten seconds. I did not get that to happen on a screen; it is read from the code.
+
+**SUBMIT-PUTS-THE-KEYPAD-AWAY:** 3,200 of 3,200 tests; CI's jobs 6 of 6 on tree `797a3e3e50ed` (`pass3-student-screens-2`, `secured-tool-browser-contract`, `browser-keyboard-sweep/phone-1` to `3`, `student`). Audit two: TAKE on it and on the heights file, on the owner's yes.
+
+**Harness checks for the heights file:** `newStudentViewFrame.mjs` 100 of 100, `newStudentViewSecureTest.mjs` 193 of 193, on tree `e1c53971eb2e`.
+
+**Running, once each, on all five (`83f2c3f7b8f4`):** the tests that read a changed file or scan the source tree; `pass3-secure-screens`, `browser-focus-not-obscured`, `browser-accessibility-keyboard-and-names`, `pass3-student-screens`, `teacher-new-view`.
+
 ## 26 December 2026, 15:37 UTC: the heights file for larger text, and this lane's four files in order
 
 Audit two found that at 125% text and 633 tall my own patch cut the calculator's bottom row in half in the new view, where main showed it whole. Right, and mended: the panel's heading and entry line grow with the text, so the keys now give way by as much. The same for a student whose "larger text" support is on, where = was still cut at 681.
@@ -308,6 +330,8 @@ It fits a question of one or two lines at 560 (the button's foot is at 527 and 5
 
 4. On a phone, when a student presses Submit in a tool, may the number keypad close by itself, so the result is not hidden under it? **Recommended: yes.**
 
+5. In a secure Test, may the yellow "Stay in the test window" notice push the test down a little while it is shown, so it no longer hides the test's name and the clock? **Recommended: yes.**
+
 ## Polish notes
 
 | Where: screen and how to reach it | What a visitor sees | Embarrassing in a demo | Who sees it | File and line, if known | Made-up data used |
@@ -323,6 +347,7 @@ It fits a question of one or two lines at 560 (the button's foot is at 527 and 5
 | New student view with a Warm-Up open, Grades, a screen 1024 by 768 held sideways, larger text and the longest lesson title: Shift+Tab | The banner wraps to 141 px and covers about 27 px of the top of 9 stops. Found by audit two. Not fixed: no stop is hidden whole, and none is touched at 1366 | no | student | `src/components/student/next/studentNext.css`, the room of 88 | student 910005 |
 | **9.** The new student view's question, Calculator, 633 and 600 tall ([picture](chromebook-heights-new-views/shots/10-calculator-new-frame-600.jpg)) | 1, 2, 3, 0 and = are out of sight until the calculator is scrolled. **Fixed in NEW-VIEWS-SCHOOL-HEIGHTS** | yes | student | `src/components/student/next/studentQuestion.css:125` | student 910002, `questions=real`, Classwork Q1 |
 | **10.** A phone, a tool with number boxes and its own Submit (seen: the regression calculator's table) ([picture](chromebook-heights-new-views/shots/11-keypad-over-the-result-phone.jpg)), walk row 122 | After Submit the number keypad stays up and covers the result until Done. **Fixed in SUBMIT-PUTS-THE-KEYPAD-AWAY** | yes | student | `src/components/student/MobileViewportContainer.jsx` | the `toolAttemptOutcome` test page, `tool=regression` |
+| **11.** A secure Test, after leaving the window once, every height and a phone ([picture](chromebook-heights-new-views/shots/12-secure-test-notice.jpg)), walk row 245 | The yellow notice covers the test's name and the clock; on a phone the whole header. **Fixed in TEST-NOTICE-HIDES-NOTHING** | yes | student | `src/components/assessment/SecureExamContainer.jsx:1317` | the `secureExamNavigation` test page, `scenario=course` |
 | STAAR view, a question just opened, 768 to 633 tall | The "Language tools" row is half under the task card until the page is scrolled. Not fixed: the STAAR view is not one of the new views | no | student | not looked for | STAAR lesson, Practice Q4 |
 | New student view, all six supports, a question | The tool row wraps to three lines and takes the room. Not ours: gone with pull request #1005 applied (measured) | yes | student | | student 910005 |
 
