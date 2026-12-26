@@ -5,7 +5,7 @@
  * district, a create or whole save without it is refused, and no trigger can
  * help, because the record is never written).
  *
- * BROWSER_CARRIES_DISTRICT is THE switch, OFF as shipped. The build turns it
+ * BROWSER_CARRIES_DISTRICT is THE switch, ON as shipped since R3. The build turns it
  * into the constant globalThis.__BROWSER_CARRIES_DISTRICT__ (vite.config.js),
  * and each of the 22 writes in src/ asks that constant:
  *
@@ -40,7 +40,7 @@
  * writes asks the switch.
  */
 
-export const BROWSER_CARRIES_DISTRICT = false;
+export const BROWSER_CARRIES_DISTRICT = true;
 
 /*
  * THE ROLE-WIDE LISTS ASK BY DISTRICT (docs/plans/2026-12-13-district-queries-plan.md,
