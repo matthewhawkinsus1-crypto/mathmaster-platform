@@ -1,0 +1,107 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 18:56:41 +0000
+Subject: [PATCH 15/17] Gate Rider 5: a lesson with no exit ticket never times
+ a Gate Rider question
+
+Owner's yes to landing it switched off: O88 (Q543). Row 16.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQyoEHkHyTVvSRPPcQ
+---
+ .../gateRiderExitTicketTiming.test.mjs        | 87 +++++++++++++++++++
+ 1 file changed, 87 insertions(+)
+ create mode 100644 tests/platform/gateRiderExitTicketTiming.test.mjs
+
+diff --git a/tests/platform/gateRiderExitTicketTiming.test.mjs b/tests/platform/gateRiderExitTicketTiming.test.mjs
+new file mode 100644
+index 000000000..a6aadb504
+--- /dev/null
++++ b/tests/platform/gateRiderExitTicketTiming.test.mjs
+@@ -0,0 +1,87 @@
++/*
++ * GATE RIDER IS NOT TIMED AS THE EXIT TICKET — WITH THE SWITCH ON.
++ *
++ * NEEDS EXIT-TICKET-TIMING-ENDS (sha256 864c9a38…04d0). A lesson has a Gate
++ * Rider question in Classwork and a timed Exit Ticket. The teacher leaves the
++ * Exit Ticket question out in the question editor. Pre-Flight has nothing to
++ * refuse: the Gate Rider question is where it may be. Without that patch the
++ * timing stays on, and the app, finding no Exit Ticket, times another question
++ * as one, which can be the Gate Rider question. The switch must not go on
++ * before both patches have landed.
++ *
++ * The question editor's own Save runs, with Firebase replaced by a recorder,
++ * and what it wrote is read by the student's own timer.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++globalThis.__GATE_RIDER__ = true;
++const { getDOLState } = await import('../../src/assignmentLifecycle.js');
++const { parseAssignmentBlueprintText } = await import('../../src/assignmentBlueprint.js');
++const { canonicalV5PersistencePatch, getStoredAssignmentQuestions } = await import('../../src/platform/contract/storedAssignmentV5.js');
++const { gateRiderLesson } = await import('./fixtures/gateRiderLesson.mjs');
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const recorder = path.join(here, 'helpers/recordingWritesFirebase.mjs');
++const DAY = '2026-10-20';
++let app;
++before(async () => {
++  const { createServer } = await import('vite');
++  const server = await createServer({
++    configFile: false, root: path.resolve(here, '../..'), server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent',
++    optimizeDeps: { noDiscovery: true, include: [] },
++    resolve: { alias: [{ find: /^firebase\/.*$/, replacement: recorder }, { find: /^.*\/firebase(?:App)?(?:\.js)?$/, replacement: recorder }] },
++  });
++  app = {
++    server,
++    recording: await server.ssrLoadModule(recorder),
++    actionsModule: await server.ssrLoadModule('/src/app/teacher/workspaceAssignmentActions.js'),
++    kit: await server.ssrLoadModule('/src/app/teacher/teacherAuthoringKit.js'),
++  };
++});
++after(() => app?.server.close());
++
++const lesson = () => {
++  const authored = gateRiderLesson();
++  const exit = gateRiderLesson({ role: 'dol', block: false }).sections[0];
++  exit.questions[0].questionId = 'exit-1';
++  exit.questions[0].answerFields[0].inputProfile = 'number';
++  authored.sections.push(exit);
++  return {
++    ...canonicalV5PersistencePatch(parseAssignmentBlueprintText(JSON.stringify(authored)).assignmentV5),
++    id: 'lesson-1', assignedClassIds: ['c1'], assignedClassPeriods: ['Period 1'],
++    dol: { enabled: true, instructionDate: DAY, minutesBeforeEnd: 10, closeMinutesBeforeEnd: 5 },
++  };
++};
++/** The questions a student's timer treats as the Exit Ticket, by their tool or type; [] with the timing off. */
++const timed = (assignment) => {
++  const state = getDOLState({ assignment, schedule: { periods: { 'Period 1': { start: '09:00', end: '09:50' } } }, classId: 'c1', classPeriod: 'Period 1', nowValue: new Date(`${DAY}T09:10:00`) });
++  return state.enabled ? state.questionIndices.map((index) => getStoredAssignmentQuestions(assignment)[index]) : [];
++};
++
++test('the lesson to begin with: Gate Rider in Classwork, and only the Exit Ticket question is timed', () => {
++  const stored = lesson();
++  assert.deepEqual(getStoredAssignmentQuestions(stored).map((question) => question.activityRole), ['classwork', 'dol']);
++  assert.equal(getStoredAssignmentQuestions(stored)[0].type, 'gateRider');
++  assert.deepEqual(timed(stored).map((question) => question.questionId), ['exit-1']);
++});
++
++test('the Exit Ticket question left out: Gate Rider is not timed in its place', async () => {
++  const assignment = lesson();
++  const { id, ...held } = assignment;
++  app.recording.held?.set(`assignments/${id}`, structuredClone(held));
++  const actions = app.actionsModule.createAssignmentActions({
++    authoringKit: async () => app.kit, requireAuthoringKit: () => app.kit, fetchAssignments: async () => [],
++    toastSuccess: () => {}, toastError: () => {}, toastWarning: () => {}, toastInfo: () => {},
++    setQuestionEditorAssignment: () => {}, questionEditorAssignment: assignment,
++    user: { uid: 'teacher-uid', email: 'teacher@example.test' }, assignments: [assignment], allStudents: [], classes: [],
++  });
++  const count = app.recording.updated.length;
++  await actions.saveQuestionEditor({ title: assignment.title, liveRepairs: [], questions: getStoredAssignmentQuestions(assignment).map((question) => (question.activityRole === 'dol' ? { ...question, teacherExcluded: true } : question)) });
++  const [{ data }] = app.recording.updated.slice(count);
++  const saved = { ...assignment, dol: { ...assignment.dol } };
++  for (const [key, value] of Object.entries(data)) { if (key.startsWith('dol.')) saved.dol[key.slice(4)] = value; else saved[key] = value; }
++  assert.deepEqual(timed(saved).map((question) => question.type), [], 'no question is timed as an Exit Ticket');
++});
