@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/balance-signs-and-gaps.md b/docs/plans/switch-ledger/notes/balance-signs-and-gaps.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..9aba64d4638d81a6838334429c7963fda99ef2a8
+index 0000000000000000000000000000000000000000..5712b981afb2058372535531ef4ba0775dc6ea52
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/balance-signs-and-gaps.md
 @@ -0,0 +1,9 @@
@@ -8,7 +8,7 @@ index 0000000000000000000000000000000000000000..9aba64d4638d81a6838334429c7963fd
 +
 +Box (a), waiting for the owner's yes: both student views, every width. Polish row 99.
 +
-+The balance drew "4x +7" and "−3x −7": a gap before the sign and none after, under a task that reads "4x + 7". Now the gap is on both sides. A term that is pressed on its own, to cross it out or choose it, keeps its sign tight, as before. A task typed as plain text, "-3x - 7 = -16", is drawn with true minus signs; a word's hyphen, a range, a date and a dash stay as typed.
++The balance drew "4x +7" and "−3x −7": a gap before the sign and none after, under a task that reads "4x + 7". Now the gap is on both sides. A term that is pressed on its own, to cross it out or choose it, keeps its sign tight, as before. A task typed as plain text, "-3x - 7 = -16", is drawn with true minus signs; a word's hyphen (x-y plane, 3-d, grades k-5), a label, a range, a date and a dash stay as typed.
 +
 +- `src/AlgebraTermRow.jsx`, `src/StepByStepAlgebraCore.jsx`, `src/QuestionPrompt.jsx`, and two new files, `src/platform/algebra/boardTermLatex.js` and `src/platform/content/taskMinusSigns.js`
 +
@@ -58,12 +58,12 @@ index 0000000000000000000000000000000000000000..c69271aabd56a1eb532be969b24a4d08
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/content/taskMinusSigns.js.json b/docs/plans/switch-ledger/src/platform/content/taskMinusSigns.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..1e5f905afa8d6e925fb49d6e8cd97e8d5c1536f4
+index 0000000000000000000000000000000000000000..a36ed32a997838864ef4f0246101aa574abd37e2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/content/taskMinusSigns.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"a6fbef917975d52e","at":"+1,29 (added)","box":"a","what":"The balance reads \"4x + 7\", with a gap on both sides of the sign, and a task typed as plain text has true minus signs; drawing only; waits for the owner's yes (notes/balance-signs-and-gaps.md)"}
++{"key":"855b3d7c4463d2f2","at":"+1,48 (added)","box":"a","what":"The balance reads \"4x + 7\", with a gap on both sides of the sign, and a task typed as plain text has true minus signs; drawing only; waits for the owner's yes (notes/balance-signs-and-gaps.md)"}
 +]
 diff --git a/src/AlgebraTermRow.jsx b/src/AlgebraTermRow.jsx
 index 4652ea95f343037c0e38c1508806d2d35281b451..01fbdf9abfb0fed8e7dd649ff210d36b85b9b815 100644
@@ -145,45 +145,64 @@ index 0000000000000000000000000000000000000000..8ee0befaadf71a1016fb9daf97d76b7c
 +  : latex);
 diff --git a/src/platform/content/taskMinusSigns.js b/src/platform/content/taskMinusSigns.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..16235d1d096ad558271a84a5d20a80c843941aa6
+index 0000000000000000000000000000000000000000..d09bed7fdce101f316652458559e18f5a5b72174
 --- /dev/null
 +++ b/src/platform/content/taskMinusSigns.js
-@@ -0,0 +1,29 @@
+@@ -0,0 +1,48 @@
 +/*
 + * A TASK TYPED AS PLAIN TEXT SHOWS A MINUS SIGN (polish row 99).
 + *
 + * "Solve -3x - 7 = -16." is typed with the keyboard's hyphen, and stood in the
 + * task card over a balance with true minus signs. Only a hyphen that can be
 + * nothing else is drawn as "−":
-+ *   the sign of a number, a letter or a bracket      -3x, (-4, 2), = -y
-+ *   taken away beside a letter term                  3x - 7, 9 - 2n, x-5
-+ *   taken away from a bracket or a power              (x-2)²-5, |x|-3
-+ *   taken away in a piece with =, <, >, ≤, ≥ or ≠     12 - 5 = 7
-+ * A word's hyphen (x-axis, two-step), a range (3-5, 3 - 5), a date and a dash
-+ * between words stay as typed. Drawing only: the stored prompt, its reading
-+ * aloud and its translation are not touched.
++ *   the sign of a number, a letter, a bracket or ∞   -3x, (-4, 2), = -y, (-∞, 3]
++ *   taken away beside a letter term                  3x - 7, 9 - 2n
++ *   the same with no spaces, in mathematics          3x-7, x-5=2, 2(x-3); not x-y plane, 3-d, k-5, a 5-m rope
++ *   taken away from a bracket or a power             (x-2)²-5, |x|-3
++ *   between two numbers that reach =, <, >, ≤, ≥ or ≠ through nothing but
++ *   signs, numbers and single letters                12 - 5 = 7; not "rows 3 - 5 when n = 2"
++ * A word's hyphen (x-axis, two-step), a label (Part a - 5 points), a range
++ * (3-5, 3 - 5), a date and a dash between words stay as typed. Drawing only:
++ * the stored prompt, its reading aloud and its translation are not touched.
 + */
-+const SIGN = /(^|[\s([{,;:=<>≤≥≠|/])-(?=\d|\.\d|[(√]|[a-z](?![A-Za-z]))/g;
++const SIGN = /(^|[\s([{,;:=<>≤≥≠|/])-(?=\d|\.\d|[(√∞]|[a-z](?![A-Za-z]))/g;
 +const AFTER_LETTER = /((?<![A-Za-z])[a-z][²³⁰-⁹]*\)?\s?)-(?=\s?(?:[\d.(√|]|[a-z](?![A-Za-z])))/g;
 +const BEFORE_LETTER = /([\d)|]\s?)-(?=\s?\d*\.?\d*[a-z](?![A-Za-z]))/g;
 +const AFTER_GROUP = /([)|²³⁰-⁹])-(?=[\d.(√|]|[a-z](?![A-Za-z]))/g;
-+const IN_A_RELATION = /([\d)|²³⁰-⁹]\s)-(?=\s[\d.(√|])|(\d|\([A-Z])-(?=\d+[(A-Za-z)])/g;
-+const RELATION = /[=<>≤≥≠]/;
++const BETWEEN_NUMBERS = /([\d)|²³⁰-⁹]\s)-(?=\s[\d.(√|])|\d-(?=\d+[(A-Za-z])|\([A-Z]-(?=\d+[a-z]?\))/g;
++const RELATION_AFTER = /^(?:(?![A-Za-z]{2})[^=<>≤≥≠])*[=<>≤≥≠]/;
++const RELATION_BEFORE = /[=<>≤≥≠](?:(?![A-Za-z]{2})[^=<>≤≥≠])*$/;
++const MATHEMATICS = /[=<>≤≥≠+()|²³⁰-⁹^√/−]|\d[a-z](?![A-Za-z])|(?<![A-Za-z])[xyz]-\d/;
++const LABEL = /(?:^|\s)[A-Za-z]{3,}\s[a-e]\s$/;
++
++/** A hyphen beside one letter: a minus sign, unless it is a word's or a label's. Every sign is one character, so places in `piece` hold. */
++const besideLetter = (piece) => (whole, before, at) => {
++  const here = at + before.length;
++  const minus = `${before}−`;
++  if (/\s$/.test(before) || /\s/.test(piece[here + 1] || '')) return LABEL.test(piece.slice(0, here)) && !/[=<>≤≥≠+]/.test(piece) ? whole : minus;
++  // Set tight: what it stands in, from space to space, says which it is.
++  const start = piece.slice(0, here).search(/\S*$/);
++  const stands = piece.slice(start).match(/^\S*/)[0].replace(/[.,?!:;]+$/, '').replace(/^\((.*)\)$/, '$1');
++  return MATHEMATICS.test(stands) ? minus : whole;
++};
 +
 +export const taskMinusSigns = (value) => String(value ?? '')
 +  // A piece ends where a sentence, a list item or a line does: an equation in one does not speak for a range in the next.
 +  .split(/((?<=[.?!;])\s+|,\s+|\n)/)
-+  .map((piece) => {
-+    const signed = piece.replace(AFTER_LETTER, '$1−').replace(BEFORE_LETTER, '$1−').replace(AFTER_GROUP, '$1−').replace(SIGN, '$1−');
-+    return RELATION.test(piece) ? signed.replace(IN_A_RELATION, (hyphen) => hyphen.replace('-', '−')) : signed;
-+  })
++  .map((piece) => piece
++    .replace(AFTER_LETTER, besideLetter(piece))
++    .replace(BEFORE_LETTER, besideLetter(piece))
++    .replace(AFTER_GROUP, '$1−')
++    .replace(SIGN, '$1−')
++    .replace(BETWEEN_NUMBERS, (whole, before, at, text) => (
++      RELATION_AFTER.test(text.slice(at + whole.length)) || RELATION_BEFORE.test(text.slice(0, at)) ? whole.replace('-', '−') : whole)))
 +  .join('');
 diff --git a/tests/platform/balanceSignsAndGaps.test.mjs b/tests/platform/balanceSignsAndGaps.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..53c92300357c017da306d9ccc9d7cbe87b61ebde
+index 0000000000000000000000000000000000000000..005bf7358aaa2400324eb98adb45d628e3c7562d
 --- /dev/null
 +++ b/tests/platform/balanceSignsAndGaps.test.mjs
-@@ -0,0 +1,61 @@
+@@ -0,0 +1,64 @@
 +/*
 + * THE BALANCE'S SIGNS AND GAPS (polish row 99).
 + *
@@ -213,12 +232,15 @@ index 0000000000000000000000000000000000000000..53c92300357c017da306d9ccc9d7cbe8
 +    ['Solve -3x - 7 = -16.', 'Solve −3x − 7 = −16.'], ['Solve 3x-7=-16', 'Solve 3x−7=−16'], ['Find 12 - 5 = 7', 'Find 12 − 5 = 7'],
 +    ['(-4, 2) and (0, -3)', '(−4, 2) and (0, −3)'], ['9 - 2n', '9 − 2n'], ['x² - 4x + 4', 'x² − 4x + 4'], ['f(x) = -2(x-3)²-5', 'f(x) = −2(x−3)²−5'],
 +    ['Is |x - 3| < 5?', 'Is |x − 3| < 5?'], ['aₙ=4-3(n-1)', 'aₙ=4−3(n−1)'], ['C=5(F-32)/9', 'C=5(F−32)/9'], ['y = -x', 'y = −x'],
++    ['l = (P-2w)/2', 'l = (P−2w)/2'], ['(-∞, 3]', '(−∞, 3]'], ['(-∞, -3)', '(−∞, −3)'], ['x-5=2', 'x−5=2'], ['(x-2)(x-5)', '(x−2)(x−5)'], ['x-5', 'x−5'], ['Part a: 5x - 2', 'Part a: 5x − 2'],
 +  ]) assert.equal(taskMinusSigns(typed), shown);
 +});
 +
 +test('a word\'s hyphen, a range, a date and a dash stay as typed', () => {
 +  for (const typed of ['the x-axis and the y-intercept', 'a two-step, non-negative answer', 'grades 3-5', 'pages 3 - 5', 'x = 3, pages 4 - 6', '2026-12-18',
-+    'Part A - 5 points', 'Question 3 - 5 points; x = 2', 'Solve for x - show work', 'I have a - well, some', 'a degree-3 product', 'the base-10 log', '4x + 7 = 31', '−3x − 7', '']) assert.equal(taskMinusSigns(typed), typed);
++    'Part A - 5 points', 'Question 3 - 5 points; x = 2', 'Solve for x - show work', 'I have a - well, some', 'a degree-3 product', 'the base-10 log', '4x + 7 = 31', '−3x − 7', '',
++    'the x-y plane', 'the x-y table', 'a 3-d shape', 'a 2-d figure', 'grades k-5', 'ages 5-x', 'problem 3-a', 'Room 2-b', 'a 5-m rope', 'a 10-g sample', 'a 3-h trip',
++    'Part a - 5 points', 'x = 5 (pages 3-5)', 't = 0 on the first day (2026-12-18)', 'Use rows 3 - 5 when n = 2']) assert.equal(taskMinusSigns(typed), typed);
 +});
 +
 +test('drawing only: the term\'s text, its spoken words and the stored prompt are what they were', async () => {
