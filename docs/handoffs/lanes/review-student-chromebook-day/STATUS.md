@@ -1,7 +1,19 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-26 18:57 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-26 22:57 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
+
+## On the new main, `7205e19b49f0` (tree `3e2cb4993522`), 26 December 2026
+
+All three files apply unchanged, same sha256; ledger 0 in one step from `main` each time. Trees given for an older `main` below no longer count. No browser job has run on this `main`: the lanes lead names the row first.
+
+| Patch | sha256 | Tree on `main` | Tree on the fourth set (`88e52fb3442d`) | Near tests |
+|---|---|---|---|---|
+| `HELD-OWN-NUMBERS-KEEP-THE-ANSWER` (row 47) | `f12bf472ee1d` | `3d137ba9c600` | `184672b614c7` | 2,702 of 2,702 on `main` |
+| `BOX-BELOW-OPEN-WORK-VIEW` | `86ffcfcf2e43` | | after row 30 (`cda6c86e3b76`): `36ccfae3ccbf`; without row 30: `193d9b7e1c4b` | 372 of 372, after row 30 |
+| `BELL-OFFLINE-ANSWER-WORDS`, held for the owner | `1a18cadb26e9` | `bc45fd0f617f` | `b5fc9233c838` | 30 of 30 on `main` |
+
+None of the three adds a callable, a trigger, a server write or a browser list.
 
 ## BOX-BELOW-OPEN-WORK-VIEW, 26 December 2026: ready after the fourth set and row 30
 
