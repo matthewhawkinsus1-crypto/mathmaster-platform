@@ -953,7 +953,7 @@ Base: main `f92c3c2183ee`, tree `ad62c9cc72ec`. **None of this lane's patches is
 **AFTER THE FOURTH SET ON MAIN** (`fourth-set-on-main/` at `cb83a9a5b6`, with the new 01 at 42: tree there `f95113d59ffa`, end tree `a03ea60b50c3`, ledger 0; the set holds 01 to 10): **11 to 20 and 20b apply unchanged, same sha256.** End tree of 11 to 20 `290cea9a0e84`, with 20b `3f66a1305426`. Then 21 to 24 `7a927ae03fc3`, 26 `3421a7a4de97`, 27 `951d916d7726`, 26b `80ff2c933d8e`. Ledger 0 from main in one step after 26b.
 
 - **STILL RUNNING on `3f66a1305426`, so not READY:** eight browser jobs, both halves of `polish-screens` and of `pass3-student-journeys` among them, and the nearby platform tests. The runs begun on `d6e911842471` were stopped at their start and count for nothing.
-- Pictures of row 531, today and proposed, a laptop and a phone: `pictures/row-531-*.jpg`.
+- Pictures of row 531: the first ones did not show the card and are taken away; they are taken again.
 
 ## Polish notes
 
