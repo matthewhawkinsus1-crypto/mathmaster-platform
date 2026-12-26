@@ -320,7 +320,7 @@ const OUTCOMES = {
     },
   },
   countReleasedResults: {
-    shipped: {
+    switchesOff: {
       absent: { ranAs: "A", error: null, wrote: [] },
       unknown: { ranAs: "unknown", error: null, wrote: [] },
       misCased: { ranAs: "A in capitals", error: null, wrote: [] },
