@@ -1,6 +1,6 @@
-From 63efdda03306af9054ff3ffb323b3d25211433bc Mon Sep 17 00:00:00 2001
+From cdf25a5b0e83bef95339a31f8b27cb38a2f79923 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sat, 26 Dec 2026 14:08:07 +0000
+Date: Sat, 26 Dec 2026 16:17:47 +0000
 Subject: [PATCH] Work View has one Submit
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
@@ -243,16 +243,14 @@ index 0000000000..b9bcd57dae
 +{"key":"fad825b546452f11","at":"+623","box":"a","what":"Work View has one Submit (the owner's yes, Q6) (notes/one-submit-in-work-view.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json b/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
-index 5ac1d79237..8bf2a77044 100644
+index 5ac1d79237..69bb91410e 100644
 --- a/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/transformations/TransformationsLab.jsx.json
-@@ -1,4 +1,5 @@
- [
-+{"key":"0e60c5bfd0a9bef6","at":"+354","box":"a","what":"Work View has one Submit, and with nothing entered it is reached by Tab and says why it is closed (the owner's yes, Q6, for one Submit; its words wait for him) (notes/one-submit-in-work-view.md)"},
- {"key":"1412646d61af9568","at":"+24","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
+@@ -3,8 +3,10 @@
  {"key":"50a30b5b814fca86","at":"+351","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
  {"key":"61bcefa491a5038d","at":"+404","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
-@@ -6,5 +7,6 @@
+ {"key":"64a87d5fbf73042b","at":"+233,3","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
++{"key":"7070c7e3b227297a","at":"+354","box":"a","what":"Work View has one Submit, and with nothing entered it is reached by Tab and says why it is closed (the owner's yes, Q6, for one Submit; its words wait for him) (notes/one-submit-in-work-view.md)"},
  {"key":"79ed42475b27351e","at":"+370","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
  {"key":"7a991e54153fb91d","at":"+367","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"},
  {"key":"b28c0fe744228713","at":"+407","box":"a","what":"GREYED-SUBMIT-IS-REACHABLE, on BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/greyed-submit-is-reachable.md): with nothing entered Submit is closed, can be reached by Tab and says why"},
@@ -587,7 +585,7 @@ index baeec65be5..c561f84116 100644
            </button>
            {feedback ? (
 diff --git a/src/tools/transformations/TransformationsLab.jsx b/src/tools/transformations/TransformationsLab.jsx
-index 9146d57806..930dce9b43 100644
+index 9146d57806..76afae1201 100644
 --- a/src/tools/transformations/TransformationsLab.jsx
 +++ b/src/tools/transformations/TransformationsLab.jsx
 @@ -344,14 +344,14 @@ export default function TransformationsLab({ questionData = {}, onAction }) {
@@ -603,7 +601,7 @@ index 9146d57806..930dce9b43 100644
            {graph([x => evaluateTransformedFunction(investigationSpec, x)])}
            <div style={{ marginTop: 14 }}>{parameterFields(parameterValues, parameterSetters, parameterKeys)}</div>
 -          <SubmitButton type="button" onClick={check} disabled={identifyIncomplete} style={{ ...buttonStyle, marginTop: 12, opacity: identifyIncomplete ? 0.55 : 1 }}><SubmitText>Check parameters</SubmitText></SubmitButton>
-+          <SubmitButton type="button" data-submit-in-side-list="" onClick={check} disabled={identifyIncomplete} style={{ ...buttonStyle, marginTop: 12, opacity: identifyIncomplete ? 0.55 : 1 }}><SubmitText>Check parameters</SubmitText></SubmitButton>
++          <SubmitButton type="button" onClick={check} disabled={identifyIncomplete} data-submit-in-side-list="" style={{ ...buttonStyle, marginTop: 12, opacity: identifyIncomplete ? 0.55 : 1 }}><SubmitText>Check parameters</SubmitText></SubmitButton>
            {identifyIncomplete ? <p style={{ marginBottom: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>Enter a number in every box to check.</p> : null}
          </> : null}
  

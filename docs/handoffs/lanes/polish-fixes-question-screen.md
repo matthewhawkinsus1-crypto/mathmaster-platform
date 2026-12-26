@@ -1,5 +1,26 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 26 Dec, 16:19 UTC: the whole unit suite found one red, my own; the one-Submit patch is cut again (one attribute moved)
+
+- **`e4daadda0fd1` is VOID, do not land it.** The whole platform and tools suites ran on tree `9c90b8794bae` (main, the fourth set and five patches of this lane): 2,917 files, 27,134 tests, 27,131 pass, 2 skipped as on main, **1 red**: `transformationsLabSharedGrading.test.mjs:733`. It reads the Transformations "Check parameters" button line in order, and the patch had put its marker in the middle of that line. No screen was wrong.
+- **The patch moved, not the check:** the marker now follows `disabled` on that one line. New cut `42aa7ad02e5995f262c6b5d883a02543b21f383aa06d7541c4a447d568693454`; tree `48db6b59d655` on main and the eleven. Nothing else in it changed but that line's ledger record.
+- **Neither my near tests nor the audit had this file in the list.** 22 files read the lab or the marker; all 22 now run, 248 of 248.
+- **The other patches are the same bytes; only the trees above them move:**
+
+  | In landing order, on the fourth set | sha256 | Tree after it |
+  | --- | --- | --- |
+  | `QUESTION-SCREEN-SET-OF-ELEVEN` | `ffce9dddcbb5` | `a649f4c7f00c` |
+  | `ONE-SUBMIT-AFTER-THE-ELEVEN` | `42aa7ad02e59` | `0479501e4162` |
+  | `QUESTION-HEADING-NOT-TOOL-NAME` | `95bb6f5aa83d` | `8ed46e256fb5` |
+  | `STEP-WORDS-ABOUT-THE-MATH` | `f292cf9d60fc` | `fcee871809fe` |
+  | `ONE-TRY-SAID-ONCE` | `77efbe9ca51d` | `929e1d1ce577` |
+  | `DRAFT-SAVED-ONLY-WHEN-TYPED` | `e4284e93c16c` | `f3e0dd2d7442` |
+
+  Ledger 0 over the six.
+- **First load, by content, names held still, on main `f92c3c2183ee`:** 0 bytes and no file changed on sign-in, student home and teacher home, main to the eleven; and the same from the fourth set to the five patches (on the void cut; measured again next). Lint exit 0 on `9c90b8794bae`.
+- **The eleven's browser jobs on main and the eleven, tree `6d658f7a7ac9`:** `polish-screens`, `polish-screens-2`, `pass3-student-journeys`, `pass3-student-journeys-2` and `student` clean. `teacher-drafts` was cut off by a two-hour limit on my side, not by a red; it runs again with `student-runtime-3`.
+- **Next, once:** on `f3e0dd2d7442`, first load, lint, the one-Submit case, `blankSubmit`, the cases for rows 70 and 71, and the whole unit suite again.
+
 ## 26 Dec, 14:48 UTC: row 70 is built, `DRAFT-SAVED-ONLY-WHEN-TYPED`; not ready, for the owner
 
 - **`e4284e93c16cdddc2e0a66b9c169b9266269adfaa31147bb9c0ff380bae46ff8`,** last in the order (after `ONE-TRY-SAID-ONCE`, on the fourth set), tree `3ac72203cc25`. Ledger 0, ledger test 14 of 14.
