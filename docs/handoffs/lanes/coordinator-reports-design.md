@@ -13,7 +13,7 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 - **Before:** "Intensive support 0" stood first among Readiness's suggested groups for every class. The group is for confirmed gaps from earlier courses; no code works that number out, so nobody could be in it. **After:** the card is drawn only when a student is in it. The other four stay, empty ones too. No new words. [Before and after](../../../slice-patches/pictures/readiness-group-not-worked-out.jpg), new view, Grading, Readiness, 1366 by 768, the harness's made-up school.
 - **If the owner builds the foundation gaps design** and it fills that number, the card comes back by itself, first.
 - **Its check,** `readinessIntensiveNotChecked.test.mjs`, is red with the card always drawn, with it never drawn, and with every empty group left out.
-- **Ran:** 89 platform tests that read these files, 89 pass; lint 0; at 390 by 844 the page does not slide sideways. **Running once:** first load, then `polish-screens`, `polish-screens-2`, `teacher-new-view` and `browser-accessibility-new-teacher-view`.
+- **Ran:** 89 platform tests that read these files, 89 pass; lint 0; at 390 by 844 the page does not slide sideways. First load, by content with names held still: 0, 0 and 0 bytes. **CI browser jobs, 15:28,** tree `cbd0d2d740cb`, rig `308fa23a5` with the made-up administrator: 4 asked, 4 ran, 4 pass: `polish-screens`, `polish-screens-2`, `teacher-new-view`, `browser-accessibility-new-teacher-view`. **Not run:** the full platform suite, the emulator suites, `tests/tools`, Safari, Firefox.
 
 ## 26 December 2026, 15:01 UTC: EV-1 has run on the fourth set; one fault of mine found and mended
 
