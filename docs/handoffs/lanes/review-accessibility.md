@@ -2330,7 +2330,16 @@ What ran: `F38-pages`, new, passes with the patch and fails without it; the job 
 
 # The base of 26 December, 22:26 UTC: main `7205e19b49f0` (tree `3e2cb4993522`)
 
-Re-based at 22:48 UTC: HELD-ENTER-ONE-SUBMIT `917bf5edc868` applies unchanged, tree `8cc130c7b90d`, ledger 0, 459 of 459 near platform tests. PATH-PAGES-HIGH-CONTRAST `2d057cb9e6d8` (waits for the owner) applies unchanged, tree `056c76f05dd4`, ledger 0, 436 of 436. No browser job, as the lead asked. The seven, ONE-HOLD and DISCIPLINE 2 and 3 wait for the fourth set's new end tree.
+Re-based at 22:48 UTC: HELD-ENTER-ONE-SUBMIT `917bf5edc868` applies unchanged, tree `8cc130c7b90d`, ledger 0, 459 of 459 near platform tests. PATH-PAGES-HIGH-CONTRAST `2d057cb9e6d8` (waits for the owner) applies unchanged, tree `056c76f05dd4`, ledger 0, 436 of 436. No browser job, as the lead asked. 
+On the fourth set as rejoined on this main (end tree `88e52fb3442d`), 22:50 UTC, every file unchanged, ledger 0 from main and from the set, no browser job:
+
+| Patch | Tree | Own and near platform tests |
+|---|---|---|
+| The seven: `on-1015/` 01, 02, 04, 07 and `after-fourth-set/` 03, 05, 06 | `864f9f506bfc` | 488 of 488 |
+| ONE-HOLD, `after-fourth-set/`, waits for N33 | `335e078a1224` | 65 of 65 |
+| DISCIPLINE 2 and 3, `on-main-bbd2fce5/`, wait for the owner | `cbc65549594b` | 106 of 106 |
+| HELD-ENTER-ONE-SUBMIT | `6066482bc9e4` | on bare main, above |
+| PATH-PAGES-HIGH-CONTRAST | `1dca1445cd38` | on bare main, above |
 
 # The base of 26 December: main `f92c3c2183ee` (tree `ad62c9cc72ec`), and the fourth set on it (tree `25d7b23ae8eb`)
 
