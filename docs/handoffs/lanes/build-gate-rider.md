@@ -4,6 +4,8 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (25 December 2026)
 
+**26 December. Row N73 is built, OWNER-GATED, with audit one:** `slice-patches/new-teacher-view/TOP-BAR.md`, sha256 `dc93437f9f2e`. 8 of 8 browser jobs, 2,783 of 2,783 near tests, first load +0. The fault is not only beside the help panel: a teacher with text a quarter larger meets it today.
+
 **CLAIM, polish row N73** (the lanes lead's yes, 26 December, 14:54 UTC): the new teacher view's top bar when the help panel is open. Files: `src/components/teacher/next/teacherNext.css`, and a browser check. No open pull request, lane patch or line on main holds it. The help panel is the teacher guides lane's `TG-B2`, not on main; the bar's fault is that it asks for the window's width, not its own.
 
 **26 December, 15:00 UTC.** The settings guard is on the new main (`4cebbb979b4f`), so the not-read patch has its form for after it: `slice-patches/new-teacher-view/after-the-settings-guard/`, `6e7f302cd7e2`, tree `1a304402d2b1`. The guard then the three patches: `42ec45cb3320`, ledger 0.

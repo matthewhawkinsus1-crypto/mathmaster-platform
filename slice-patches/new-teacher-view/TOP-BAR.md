@@ -11,4 +11,11 @@
 
 ## What ran
 
-`barRoom`: passes at 1366 by 768; red with main's stylesheet, red without the clearance for Tab, red with pixels in place of the text's size. Near tests, first load and eight browser jobs are running; they come here.
+`barRoom`: passes at 1366 by 768; red with main's stylesheet, red without the clearance for Tab, red with pixels in place of the text's size. 
+
+| What | Result, on `3b3ea27f18cf` |
+| --- | --- |
+| Near platform tests | 2,783 of 2,783 in 276 files; theme colours audit passed |
+| First load | +0, +0, +0 bytes |
+| Browser jobs, rig `308fa23a5`, base the fourth set | 8 asked, 8 ran, 8 passed, no alarm: `teacher-new-view`, `polish-screens`, `polish-screens-2`, the teacher's larger-text jobs 1 to 3, `browser-focus-not-obscured`, `browser-accessibility-new-teacher-view` |
+| Not run | CI's other jobs (its planner names about 75 for this stylesheet); emulator suites; Safari and Firefox |
