@@ -10,6 +10,33 @@ Adds #929 (a replacement delivery never keeps a device's own verdict; server cod
 
 #929 was checked with the repository's own two tests on this commit, not by hand: `tests/platform/replacementRecordsNothingClaimed.test.mjs` 6 of 6, and `tests/integration/callableBoundaries/replacementVerdictIngestion.test.mjs` 3 of 3 against real functions on emulators. It needs a functions deploy to take effect. Network: nothing outside this machine was requested by the screen walk.
 
+## Release walk: main `7205e19b4` on real server code (26 December)
+
+Asked by the integrator before the release. The real app, rules and functions of this commit on local emulators, switches as main ships them (`stampNewWrites` and `dualWriteDistrictSettings` on), made-up people, 1366 wide (one student at 390).
+
+**Nothing found that should hold the release.**
+
+| Step | Result |
+| --- | --- |
+| Teacher sign-in (email); class join code; students set a PIN and sign in again | PASS |
+| Make a lesson from a file, assign it; student opens it, answers (graded and saved by the server), calculator, draft saved | PASS |
+| Gradebook shows the answer; late work notice and Continue after the due date; closed assignment shows results | PASS |
+| My Math Path: weekly sessions, a session starts, a correct answer is marked | PASS |
+| Live Challenge with two students: lobby, join, a round, standings, end | PASS |
+| Practice test: created by the teacher, taken and submitted by the student, on the teacher's monitor | PASS |
+| Weekly goal and course settings saved; grade export screen; rewards, student grades | PASS |
+| Old records (no district) beside new and hand-labelled ones: the teacher screens opened show both | PASS |
+
+Records the server created carry the district. Records the browser writes (assignments, classes, roster, drafts) do not.
+
+Notes, neither holds the release:
+- Settings a teacher saves from the browser go to the shared document only; the district's copy stays empty. Nothing reads the copy yet. Worth settling before district settings are read.
+- If Google's sign-in script cannot load, the sign-in page shows the raw words "Firebase: Error (auth/internal-error)."
+
+The older teacher-boundary faults from the rounds are unchanged; they are not from this merge.
+
+Not walked: Google sign-in (this container blocks Google's script), Recovery and using a late pass (this data offered neither), a course Test Cycle, goals a teacher sets for one student, family messages and reports to families or the principal, Google Classroom and TEAMS, Live Challenge for Algebra II (no question bank seeded), real devices, and the release steps themselves (rules and index first, then functions, then the site).
+
 ## Round 44: main `7205e19b4` (#869)
 
 District R1: server records carry their district and shared settings are also saved to a district copy; two switches on. Made-up school.
