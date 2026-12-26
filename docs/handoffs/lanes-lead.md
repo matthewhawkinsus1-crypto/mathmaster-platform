@@ -96,6 +96,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 21:01 UTC, 26 December: sweep
+
+Main is still `f92c3c2183ee`; the integrator's pages read through `89f097990`, nothing newer. No lane is stopped on a question or a permission prompt. READY rows run to 64 (64 is new: two from Assignments and Library, after the fourth set). None of the merges is asked.
+
+**The fault on main of 19:11 and the second matter in the same file (detail with the owner):** both repairs are cut, the second on top of the first, each to land alone, in that order, ahead of everything. Two earlier cuts of the first were withdrawn by their own lane before they reached this page: one turned a test of main's red in the whole suite, one added bytes to a first load. The cut now in its long runs adds none. **Nothing is listed until the whole unit suite, the browser jobs and audit two's verdict are in on the exact cut.** The trees I gave lanes at 19:33 for "after the repair" are void with those cuts; the forms of rows 39, 42 and 59 for that order will be named in the same push as the repairs' rows. No lane starts new work in `src/QuestionEngine.jsx` until then.
+
+**Since 20:01, waiting for the owner, audits in:** the balance's signs and gaps, polish row 99, second cut `082c66a011246ccdabb7a17bbee190604446a620c45e912b864415beb2492770`: audit three TAKE on the yes (its first cut's rule for minus signs was wrong on some ordinary phrases; mended). Move to Folder says if it failed, polish row 277: `3f2b6d3ede757357f99ecdf0fc82cd6d165fdc12aa58952a8ae48f55c073f8f1` on the set, or `03ecb6c8906e378a457c8d89eb0ed84ecbcb4522a45e12c87bd9bc456b4cd63f` after row 64's two: audit three TAKE on the yes; two browser jobs owed.
+
+**Not built, with the owner as questions only:** polish rows 174, 198, 566 and 624 (words a teacher reads in lesson making).
+
+**Claims out:** the two repairs; row 66 behind them. Every other lane is idle.
+
 ## 20:01 UTC, 26 December: sweep
 
 Main is still `f92c3c2183ee`; the integrator's pages read through `89f097990`, nothing newer. No lane is stopped on a question or a permission prompt. READY rows run to 63 (63 is new: the WORKFLOW cut that splits pass3-student-screens-2). Row 59, the fourth set, has all its browser jobs: 27 of 27 and three suites by hand. None of the merges is asked.
