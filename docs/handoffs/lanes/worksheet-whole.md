@@ -2,6 +2,26 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-26, 23:20 UTC: on main `7205e19b49f0`, and on the fourth set `88e52fb3442d`
+
+**Every file is unchanged.** Ledger 0 for each, in one step from main. No browser job was run, by the lead's word. No patch here adds a callable, a trigger, a server write or a browser list.
+
+| File | Alone on main | On the set, in this order |
+| --- | --- | --- |
+| 4D `382750f9` | after the set | `eec3e53e4f4d` |
+| 22.R8 `c6e06b67` | after the set | `1de01a504506` |
+| WORKFLOW `62ae933e` | `e97910982507` | `322a375313c0` |
+| WORKFLOW split `244fc55b` | after the set and the one above | `d75dbcf06931` |
+| `OPENS-AT-ITS-TOP.R3` `6c803a93` | `38b69cec0866` | `1047104abba7` |
+| `GRADE-CARD` `5dbf8648`; on the set `c88e6fcc` | `26668208d402` | `8cb1bf58041b` |
+| `HEADING-WEARS-OUR-RING` `372e0a1e` | `14a917c833f7` | `be4ce877d970` |
+| Owner: `CAN-REOPEN` `582bdfe7` | `3aa79e9e1aff` | `0d824294b18f` |
+| Owner: `WHY-THIS-STEP` `8998b952` | `6a0b9339abb0` | `bd4640b5d891` |
+| Owner: 24.R2 `680fbd93`; after 22 `ffc3d843` | `64b3c3630d46` | `d2594b0a43bf` |
+| Owner: 25 `9d4d0e14`; after 22 `c87a4efe` | `84f02e7be7bc` | `81f9f58625c3` |
+
+Near platform tests, everything together: on main, tree `ac9582a79262`, 391 files, 4,114 tests, 0 fail. On the set, tree `81f9f58625c3`: 408 files, 4,241 tests, 0 fail.
+
 ## 2026-12-26, 19:15 UTC: WORKFLOW, `pass3-student-screens-2` in two
 
 `workflow-student-screens-in-three/WORKFLOW-SPLIT-PASS3-STUDENT-SCREENS-2.AFTER-62ae933e.patch`, `244fc55bb47cf5bf2011d3c6547ceb90de3a9f6671bf84e5f0f73d0b82b00b7e`. On the fourth set `a03ea60b50c3` with `62ae933edd46` before it: tree `87b82c2b8f88`, ledger 0. Tests and the workflow only. It does not apply without `62ae933e`, nor on bare main: Gate Rider's step comes with the set. **It needs the integrator's word.**
