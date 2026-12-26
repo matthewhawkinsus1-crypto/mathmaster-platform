@@ -2,6 +2,16 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-26, 16:00 UTC: Back from My Path and Tests; the fourth set's newer end tree
+
+**`new-view-opens-at-the-top/NEW-VIEW-PAGE-OPENS-AT-ITS-TOP.R2.patch`,** `507f804170fcc6980b4ec161af2944ec5a36d5cb838bf998a3ee9adb8028fd0e`, tree `c7e461c31d8c` on main `f92c3c2183ee`, `57bc2e0e4406` on the fourth set `a03ea60b50c3`. Ledger 0. **It takes the place of `0be8d24bd73f`,** which had the student polish audit's TAKE; one patch, as the ledger cannot be 0 for both routes of a second one on top. Behind `NEW_STUDENT_VIEW`, which is off.
+
+- **The fault the audit found:** Back from My Path put the list at its top. Seen, and Back from Tests too: 0 px, left at 224 on a phone and at 57 on a tablet and a laptop. Both pages load on demand. Their loading screen is short, so when the history entry was written the browser had 0 to keep.
+- **What is new since `0be8d24b`:** the frame keeps the place itself, as it was at the press, and puts it back when the page has room. A student who scrolls or presses meanwhile has the page. The note says the fault on main is on phones too.
+- The check's part for this: 36 of 36 at three sizes; with `0be8d24b` in its place, 30 pass and the 6 new lines are red. The job and the platform tests are running.
+
+4D, then 22.R8, on `a03ea60b50c3`: `5a9f2a846d88`, `99eb1d05cc82`, ledger 0. The other ready patches with them and R2: `29044ec5bcd1`.
+
 ## 2026-12-26, 14:50 UTC: on main `f92c3c2183ee`, and on the fourth set `25d7b23ae8eb`
 
 Nothing of this list is on main yet. Ledger 0 for each.
