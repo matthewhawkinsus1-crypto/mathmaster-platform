@@ -148,7 +148,12 @@ test('App.jsx reaches the new view in one folded statement, straight after the s
   const mentions = source.split('\n').filter((line) => /__NEW_STUDENT_VIEW__|\.routes\b|StudentFrame|studentFrame/.test(line))
     .map((line) => line.trim()).filter((line) => !line.startsWith('//'));
   assert.deepEqual(mentions, [APP_STATEMENT, APP_SCREEN_LINES[0], APP_HOME_LINE, APP_SCREEN_LINES[1]], 'nothing else in App.jsx names the switch, the routes or the frame');
-  assert.equal(made.init.arguments.length, 36, 'createStudentShellViews is called with today\'s arguments only (V1, a folded extra argument, left `,void 0)` in the build)');
+  // 37 arguments: today's 36 and R4's studentAssignmentsLoadProblem (the student's "could not load" line, shown
+  // only behind QUERIES_ASK_BY_DISTRICT, on as shipped since R4). None of them is the new view's.
+  assert.equal(made.init.arguments.length, 37, 'createStudentShellViews is called with today\'s arguments and R4\'s studentAssignmentsLoadProblem only (V1, a folded extra argument, left `,void 0)` in the build)');
+  const viewArguments = made.init.arguments.map((argument) => source.slice(argument.start, argument.end))
+    .filter((text) => /__NEW_STUDENT_VIEW__|\.routes\b|StudentFrame|studentFrame|studentView/.test(text));
+  assert.deepEqual(viewArguments, [], 'no argument of createStudentShellViews is the new view\'s');
 });
 
 test('nothing else in the shell\'s file reaches the new view', () => {

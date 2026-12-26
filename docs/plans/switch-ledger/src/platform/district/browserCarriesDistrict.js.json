@@ -1,4 +1,6 @@
 [
 {"key":"1238c963d800aeef","at":"+43","box":"a","what":"R3: BROWSER_CARRIES_DISTRICT on, the January order step 2 (the owner steps page, step 20: the owner says yes at its release; no G number; not yet given); cut on the lead's order \"Cut R2, R3 and R4\", 2026-12-19, held until then; docs/plans/switch-ledger/notes/r3-browser-carries-district.md"},
-{"key":"7d5ca9870b2f63b3","at":"+8","box":"c","what":"R3: a comment only, the module header says the switch is on since R3"}
+{"key":"782d3e0d68441377","at":"+51","box":"c","what":"R4: a comment only, the second header says the switch is on since R4"},
+{"key":"7d5ca9870b2f63b3","at":"+8","box":"c","what":"R3: a comment only, the module header says the switch is on since R3"},
+{"key":"d0cec430c4a192d9","at":"+67","box":"a","what":"R4: QUERIES_ASK_BY_DISTRICT on, the January order step 5 (on the owner's yes at release; no G number; not yet given); needs readiness line 3 READY for assignments, classes, grades and studentAssignmentOverrides and rows 7-8 indexes built; cut on the lead's order \"Cut R2, R3 and R4\", 2026-12-19, held; docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md"}
 ]
