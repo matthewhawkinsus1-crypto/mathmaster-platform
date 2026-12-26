@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-26, 22:46 UTC: THE FOURTH SET IS JOINED ON MAIN AFTER R1
+
+`slice-patches/fourth-set-on-main-7205e19b/`, on main `7205e19b49f0f362d16bf3020dc7cd93d21679dd`. **End tree `88e52fb3442db37673e00ba451399255ea9bb9a7`,** ledger 0 in one step. No file stops; one ledger record (commit 29) joined by git; no line of the 82 differs. New callables, triggers, server writes and role-wide browser lists: none (the folder's README names the one write that carries more fields).
+
+- **Not run on this tree yet:** everything. Next, by the lead's order of 22:45 UTC: the whole unit suite once; both halves of `polish-screens`, `pass3-student-journeys` and `pass3-student-screens`, and `teacher-new-view`, once each; the emulator suites through the teacher data lane.
+- **After that:** this lane's two ready pieces and row 277 on the new tree.
+
 ## 2026-12-26, 21:22 UTC: row 277 passes its two browser jobs; it waits only for the owner
 
 - **On its own tree `b0b28e444902`, in the sealed rig: 2 jobs asked, 2 passed, 0 red** (23 commands): `app-urls` (1,336 s) and `teacher-new-view` (655 s). Not run on the form for after the two pieces, `ce4094b93562`.
