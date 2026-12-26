@@ -2,6 +2,44 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 26 December 2026, 14:52 UTC: cuts after the fourth set, and two new owner-gated patches
+
+**Covers:** each applied by me from scratch, on main `f92c3c2183ee` or on the fourth set rejoined on it (end tree `25d7b23ae8eb`, rebuilt by me). Every tree is the lane's.
+
+| Lane | Patch | sha256 | Base and tree | Word |
+|---|---|---|---|---|
+| Accessibility | `PATH-PAGES-HIGH-CONTRAST` | `2d057cb9e6d84ffcdd5387441434237988d39ed68ac42c9cc098113e8150d8ec` | main, `12fb3420822b` | **TAKE once the owner says yes** |
+| Solver | `SPLIT-MESSAGE-IN-SIGHT` | `4b502b9bc1d153013f09395f2302d76ae5a3622f68a68640eee1597e43a85b12` | main, `0368e17127db` | **TAKE WITH CHANGES,** then the owner's yes |
+| Solver | the fourteen, `restack-after-fourth-set` | on the lane's page | fourth set, `4a590b291a3f`; one step `c31d34d0dd40` | **CONFIRMED** |
+| Solver | the fourteen, `restack-f92c3c21`, replaced by the row above | on the lane's page | main, `082fdbcd8137`; one step `7e6f6d469836` | right too |
+| First-hour | the fifteen; `export-says-late-answers-wait-3-after-fourth-set` `12e45d1d746f` is new, records only | on the lane's page | fourth set, `c0bcdfeb412b` | **CONFIRMED** |
+| Coordinator reports | `EV-1`, off | `c63b8bafaa7e89a34ea5171afc15d1e986022ae5737a2db8c92d929948604129` | fourth set, `56013e753b49` | **CONFIRMED** |
+| Coordinator reports | `EV-1-VITE` | `4982cfe205d6a689c863de8ee193e21cc807c8d641e237bb46e83f02227ed0b1` | on it, `8914a5867be3` | **CONFIRMED** |
+| Coordinator reports | `EV-1C` | `b363870270e27c090a24d805a963355a5a4d9a1bdd5d59178230cbd30f45fcee` | on both, `a7be3eda2ce8` | **CONFIRMED;** waits for the owner |
+| Coordinator reports | `CR-1` `7e5e36b40999`, `CR-1-VITE` `92dbce13d637`, same files | | fourth set, `adb5a7e303c5`, `100d360bdfae` | **CONFIRMED** |
+| Evidence | `TEKS-FILES-TEXT-COLUMNS` | `28c4a6f51ebef5f941e5da40bfeeec6a15ca5fbef9de3ca8e19d764d2ec56233` | fourth set, `0138138ff1e8` | **CONFIRMED** |
+| Evidence | `CASE-REVIEW-FOUND-AND-SAID-ONCE` | `5b84528a594c473c5982b7360ad04506d403e8c6d1a79188675518f3e8122e0c` | fourth set, `b5d353626652` | **CONFIRMED;** still waits for the owner |
+| Evidence | `SET-2-OWNER-GATED-AFTER-ROW-18` | `685b2d439e78a955d56a0a8aa4d5c74d2cad62e08e547d192c5b4bd9be6b4fe5` | on the text columns, `0d67d1ff0958` | **CONFIRMED;** still waits for the owner, part by part |
+
+Ledger 0 for each, and in one step for each chain. Each patch's own tests pass.
+
+**High contrast on My Math Path's own pages.** Driven at 1366 in both student views: with the support, the grey words and thin edges are the theme's strongest; without it nothing differs. The lane's own browser case passes for all five pages, light and dark, by my run (14.9 to 1 or more, no faint edge left). A teacher's view of a student who has the support is unchanged, driven. In a session the pages' setting is off: held by a test that goes red when I take it out, and read; I could not drive it, because the made-up school has no practice to open there. The simulator is read, not driven. Four breaks of mine all go red. 422 near tests pass. First load 0.
+**One thing the lane's note does not say:** a student marked for inclusion gets it too, without "High contrast" in the plan, because the platform counts inclusion as giving that support everywhere. That is how Home, Assignments and the practice questions already work, so it is right here; the note's "nobody else sees a change" should say it, and so should the question.
+**For the owner:** "May My Math Path's own pages use the strongest words and edges for students who have High contrast, students marked for inclusion among them, as Home and Assignments already do?"
+
+**The split's message.** The cure works. At 1366 and at 390 a wrong split is answered inside its box, on the screen; on main the phone's answer is below the screen. The new scene passes (93 checks in the file). The words do not change. First load 0.
+**The change.** The patch also moves the indentation of twelve closing lines, `);`, that have nothing to do with it (from about line 197 to line 2613 of `src/MultiRelationAlgebraCore.jsx`), and carries ledger records for them that give the split's message as their reason, which is not true of them. Put those twelve lines back as main has them and drop their records. **What I tried:** the patch without them: the scene, the whole file's 93 checks and 688 near tests pass.
+**Two notes, not conditions.** With the box open a student can still choose Add; what is said about that would then stand inside the split's box too. And on a phone, right after "Three-part compound (AND)", the line that says what to fill in is still below the screen until the student scrolls, 300 pixels nearer than on main.
+**For the owner:** "While a student writes an absolute-value split, may what MathMaster says about it stand inside that box, right under 'Check split', instead of at the foot of the board?"
+
+**EV-1, joined by hand to the fourth set.** I compared every line with the cut I confirmed. What differs is the set's own new words beside its lines, and one choice of heading that is gone because the set now says "Not enough work yet to show a level" for everyone. Its checks ask for the new words, with the reason beside each. With the switch off the built site is file by file the fourth set's (826 files).
+
+**The fourteen.** Against the last chain, one test line is new (a question of a tool that is switched off); nothing else outside the ledger.
+
+**Set 2.** The hand-joined line in the gradebook makes exactly the change it made before, on the set's new line. One new test, and one button found by its new name. The part that writes a file's text columns safely now comes with the patch under it; its test stays. 827 near tests pass.
+
+**Not run by me:** `tests/tools`, CI's plain checks, CI's other browser jobs on these trees, a real screen reader.
+
 ## 26 December 2026, 14:23 UTC: three lanes' cuts on the new main and after the fourth set: CONFIRMED
 
 **Covers:** each applied by me from scratch on main `f92c3c2183ee` (tree `ad62c9cc72ec`), or on the fourth set as rejoined on it (82 commits, my end tree `25d7b23ae8eb`, the integrator's too). Every tree below is the lane's.
