@@ -4,6 +4,10 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 26 Dec 17:27 UTC: row 583, how the late answers list looks `f9eabcce2147`: TAKE once the owner says yes
+
+Teacher views, today's too. Tree `5fb997d7371e` after row 167's five, `1291ce2bfccc` on the fourth set alone, ledger 0. Looks only: the two buttons side by side, the three times under the student and the lesson, each whole. The code that decides, counts and moves the focus is not touched. I looked at the lane's pictures, phone and laptop; I did not open it myself. Its checks are added, none loosened; one made-up lesson has a longer name. **Owed:** `teacher-new-view`, whole, on `5fb997d7371e`, which also answers for the five; first load.
+
 ### 26 Dec 17:25 UTC: student walk 16 `710f1ce8f66b`: TAKE
 
 In place of `9dd0532666e7`: the note now says how far the page moves, and two lines of CSS set the words under the due date. Tree `9b544afd50dc` on `a03ea60b50c3`. After the page-top patch R3 `5c56c57088d7`, tree `606e49b18988`, in one step with it. Ledger 0 over each. Driven again at six sizes. **Owed:** the lane's browser jobs and first load on `9b544afd50dc`.
