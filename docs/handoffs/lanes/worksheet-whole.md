@@ -9,7 +9,7 @@ Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest firs
 - **The fault the audit found:** Back from My Path put the list at its top. Seen, and Back from Tests too: 0 px, left at 224 on a phone and at 57 on a tablet and a laptop. Both pages load on demand. Their loading screen is short, so when the history entry was written the browser had 0 to keep.
 - **R2:** the frame keeps the place itself, as it was at the press, and puts it back when the page has room. A student who scrolls or presses meanwhile has the page. The note says the fault on main is on phones too.
 - **R3, a small case the audit found in R2:** Forward to a second visit of a page opened at the first visit's place. Each visit has its own now.
-- The check's part for this: 42 of 42 at three sizes, and 42 of 42 in a browser with no key for its entries. Each new line was seen red on the version before it. The job and the platform tests on R3 are running.
+- The check's part for this: 42 of 42 at three sizes, and 42 of 42 in a browser with no key for its entries. Each new line was seen red on the version before it. **R3 has the audit's TAKE** (16:05). On tree `4c917fae8488` (the set, R3 and WORKFLOW): 69 platform files, 856 tests, 0 fail; `pass3-student-screens` asked 1, ran 1, passed, 8 of 8 commands, 1,627 s.
 
 **4D, then 22.R8, on `a03ea60b50c3`:** `5a9f2a846d88`, `99eb1d05cc82`, ledger 0. Browser jobs on the second tree, those that draw a sheet or open the check before assigning: asked 4, ran 4, passed 4 (`app-urls` 1,385 s, `question-editor` 296, `every-question-renders` 313, `teacher-new-view` 749). The planner names 67, as it goes by `src/**`; `pass3-student-screens` passed on `c19e15946859` with both in; the other 62 were not run.
 
