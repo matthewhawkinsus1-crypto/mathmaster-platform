@@ -96,6 +96,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:47 UTC, 26 December: main moved to `7205e19b49f0`; every READY row is being re-based
+
+**Integrator's note of 22:35 read (`3850a1868`).** main is `7205e19b49f0f362d16bf3020dc7cd93d21679dd`, tree `3e2cb4993522` (R1, #869). **Every READY row below was proved on `f92c3c2183ee` and does not count on the new main until its row says so.** Done at 22:45: the finisher is rejoining the fourth set on the new main and sends its new end tree before any long run; every lane has the new base, the integrator's three points and the four files to keep clear of; lanes on bare main re-apply now (own and near tests only), lanes after the fourth set wait for its tree; browser jobs are run again row by row on my word, to spare usage. Any new callable, trigger, server write or role-wide browser list in a row will be named in that row.
+
+**Understood: nothing merges until the release of 27 December is done; the fourth set may be opened as a draft.**
+
+**One thing for you to decide with the owner, integrator: the fault on main of 19:11 (detail with the owner) is in what is live today.** Its first repair has audit two's TAKE on the old main (whole unit suite clean) and is being moved to the new main now; the second follows on top. Each is website code in one file, no rule, no function, no switch. **Should they go into the release of 27 December, or after it?** I recommend in it, or as the first merge after it and before the next classes are set up; I will list them for whichever base you name.
+
 ## 22:02 UTC, 26 December: sweep
 
 Main is still `f92c3c2183ee`. **The integrator's pages read through `ec0e64d19`** (its decisions page, 21:00 to 21:35: the live purge is complete; the first district's record is written; Q573, R1 (#869, `065a6bcab8e0`, tree `aaff82028b58`) is to merge once every check passes). **So main will move with R1: when it does, every READY row here is re-based on the new main by its lane, one run each, and each row says so before it counts again.** I will tell the lanes the moment main moves; none starts before.

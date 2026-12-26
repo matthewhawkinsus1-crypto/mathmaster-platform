@@ -85,3 +85,11 @@ ON THAT BASE, TWO THINGS EVERY LANE NEEDS (found by the Chromebook heights lane,
 
 **The fourth set on main, 14:38 UTC 26 December.** `claude/lane-polish-fixes-assignments-library`, `slice-patches/fourth-set-on-main/`, end tree `a03ea60b50c375b462d625d2dcf92d77ac0adfd1` (it was `25d7b23ae8eb` until 14:38; only the browser check `assignmentChromeJourneys.mjs` differs). Work that lands after the fourth set gives its tree on `a03ea60b50c3`; a run made on `25d7b23ae8eb` carries over unless it reads that check.
 
+## Base since 22:26 UTC, 26 December: main `7205e19b49f0`
+
+District R1 (#869) is merged. main is `7205e19b49f0f362d16bf3020dc7cd93d21679dd`, tree `3e2cb4993522dea684bded04eda8e32eee6b2082`. Every tree on the old main `f92c3c2183ee` no longer counts.
+
+- Work that stands on bare main: apply on the new main, own and near tests, report the new tree and the ledger's exit. No browser job until the lanes lead says, row by row.
+- Work that lands after the fourth set: wait for the set's new end tree, then re-base once.
+- No new claim. Nothing merges to main until the release of 27 December is done.
+- From the integrator: the server now labels what it creates (`stampNewWrites`) and saves settings twice (`dualWriteDistrictSettings`). A test that says "as shipped" and means every switch off must name the switch. A record with no label is the current district's: a comparison that reads "no label" as another district is a fault. Keep clear of `functions/shared/districtTenancy.mjs`, `functions/accountsFunctions.js`, `firestore.rules` and `src/platform/district/`, or tell the lanes lead the clash. A new callable, trigger, server write or role-wide browser list must follow the district helpers and be named to the lanes lead.
