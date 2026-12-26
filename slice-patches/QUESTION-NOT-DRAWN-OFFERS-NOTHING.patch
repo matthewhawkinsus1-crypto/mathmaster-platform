@@ -309,10 +309,10 @@ index b224ca222a..13738eb353 100644
  /**
 diff --git a/tests/platform/questionNotDrawnOffersNothing.test.mjs b/tests/platform/questionNotDrawnOffersNothing.test.mjs
 new file mode 100644
-index 0000000000..89f5f2a803
+index 0000000000..7e6eca3a16
 --- /dev/null
 +++ b/tests/platform/questionNotDrawnOffersNothing.test.mjs
-@@ -0,0 +1,52 @@
+@@ -0,0 +1,59 @@
 +/*
 + * A QUESTION THAT IS NOT ON SCREEN OFFERS NO HINT AND NO SUBMIT (walk row 257).
 + *
@@ -325,6 +325,8 @@ index 0000000000..89f5f2a803
 +import assert from 'node:assert/strict';
 +import { CHOICE_QUESTION, LITERAL_QUESTION, closeEngine, decode, renderEngine, submitButton } from './helpers/actionBarRender.mjs';
 +import { drawnQuestionKind } from '../../src/platform/question/drawnQuestionKind.js';
++import { resolveQuestionMaximumAttempts } from '../../src/attemptPolicy.js';
++import { getEffectiveActivityPolicy } from '../../src/platform/policies/activityPolicies.js';
 +
 +after(closeEngine);
 +
@@ -364,4 +366,9 @@ index 0000000000..89f5f2a803
 +  assert.match(html, PANEL);
 +  assert.match(words(html), /Ask my teacher/);
 +  assert.doesNotMatch(words(html), /\bhints?\b/i);
++});
++
++test('the name `multipleChoice` still counts as one try, though nothing draws it', () => {
++  const policy = getEffectiveActivityPolicy('warmup');
++  assert.equal(resolveQuestionMaximumAttempts({ question: FOREIGN_CHOICE, maximumAttempts: policy.attempts, activityPolicy: policy }), 1);
 +});

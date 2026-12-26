@@ -2,7 +2,7 @@
 
 **26 December: two patches are ready, in this order, on main `f92c3c2183ee`:** `TEST-SCRATCHPAD-KEEPS-DRAWING` (sha256 `2d6b9f928f42`, tree `fdf241a9e3f2`), then `ASSIGNMENT-SHEET-FOUR-JOINED` (sha256 `5aec4bd0007f`, tree `3d95fc6218e0`). Every check owed on that main is green: [the table](../docs/handoffs/lanes/secure-test-squeeze.md). Take no other file here. Everything below is older.
 
-**Not to take yet:** `QUESTION-NOT-DRAWN-OFFERS-NOTHING` (walk row 257, sha256 `c6961f111469`, tree `0845a86d6b03` on main `f92c3c2183ee`). Its checks are green; it waits for an audit and the owner's yes. [Results](../docs/handoffs/lanes/secure-test-squeeze.md)
+**Not to take yet:** `QUESTION-NOT-DRAWN-OFFERS-NOTHING` (walk row 257, sha256 `c46362c33437`, tree `d8f1a288faea` on main `f92c3c2183ee`). Its checks are green; it waits for audit two's word on this cut and the owner's yes. [Results](../docs/handoffs/lanes/secure-test-squeeze.md)
 
 A safeguard with two forms of one change (below), and six separate ones at the end: `ASSIGNMENT-SHEET-BESIDE-QUESTION`, `ASSIGNMENT-SHEET-ON-A-PHONE` on top of it, `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW` on top of that, `ASSIGNMENT-SHEET-FORMULAS-FIT` on top of all three, `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE` on top of that, and `TEST-SCRATCHPAD-KEEPS-DRAWING`.
 
