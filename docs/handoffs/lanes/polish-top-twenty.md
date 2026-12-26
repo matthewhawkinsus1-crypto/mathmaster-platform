@@ -4,7 +4,7 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 ## READY ON MAIN
 
-**26 December, 22:46 UTC: main moved to `7205e19b49f0`. Nothing below is ready on it yet.** Patches 1 to 3 are re-based once, when the fourth set has its new end tree. What main changed shares no source or test file with them.
+**26 December, 23:00 UTC: re-based on the fourth set's new end tree `88e52fb3442d` (main `7205e19b49f0`).** Patches 1, 2 and 3 apply unchanged: trees `af8b744403bf`, `d1701d1c33a1`, `557540db567b`; ledger exit 0 in one step from main; own and near tests 1,667 of 1,667. Browser jobs on it wait for the lead's word, so none is READY on this main yet; patch 3 is OWNER-GATED. Table: `slice-patches/polish-top-twenty/on-fourth-set/README.md`.
 
 Waiting for the owner, on bare main `7205e19b49f0`, both files unchanged:
 
