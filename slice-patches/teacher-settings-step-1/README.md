@@ -6,10 +6,28 @@ The page: `docs/handoffs/lanes/teacher-settings-step-1.md`. Everything is behind
 |---|---|---|
 | (the base: `claude/pr-third-set-next` `8c0fd06e7f1383639d09770528e9f52aeee8e0de`) | | `7acb9d364353da6c7f23fceada7a63c7288722ec` |
 | `01-teacher-settings-step-1.patch` | `02bb0bd3cf09a5f1c5eed6b0cccd0a1857bb3d9cb6224758e9a9f59fc9d4c938` | `59f7cba6a988ef4c6538b1bd6efa7c60bbcce3fa` |
+| `02-test-cycle-date-and-sections.patch` | `29cb7758ed096d021c9fae58b2e6f99e473ea72dd054af3564448dd6a745a3f3` | `a5ec709b7ea78d82b6e4e300b121ab73c5ad89af` |
+
+On `07714767a9ef` both apply too, and give `510d2a0d26b709492fd2132f850f1cda2ecc4e50`.
 
 The tree is `git write-tree` after `git apply --index`: the branch's own tree at `4d938c86`, before this folder was added.
 
-## Results on the end tree
+## Patch 02: what audit eight asked for
+
+1. **A Test Cycle keeps the usual late date**, because its Corrections and Retest end then. The settings page and Assignment Review both say so.
+2. **A new lesson always has a section.** Where a class's choices and those for all classes leave none, `resolveTeachingSettings` keeps the class's own over today's. The page says what does not go together, and the clash stops no other change for that class. The same now holds for clashing dates.
+
+| Check on the tree of 02 | Result |
+|---|---|
+| `npm run test:platform` | Still running when this was pushed; the result follows |
+| Browser, switch on | exit 0: 98 checks, 0 findings (the Test Cycle and the clash are new) |
+| Switch ledger; lint | 0, all box b; exit 0 |
+| Build, switch off | All 825 files are byte for byte the base's, so first load is unchanged |
+| Broken on purpose | 7 of 7 caught |
+
+The emulator groups were not run again: no rule, callable or record path changed.
+
+## Results on the tree of 01
 
 | Check | Result |
 |---|---|
