@@ -11,6 +11,50 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## The free survey rows, looked at on `a03ea60b50c3`, 26 December, 16:20 UTC: one list, nothing built
+
+"New" and "today" are the two student views. Laptop is 1366 by 768, phone is 360 by 740. A row says SEEN only where it was on a screen; CODE means read or run without a screen.
+
+**Marking faults, real (all in grading code or question content, so the integrator's go-ahead comes first)**
+- **678, RUN through the marker:** √(3x − 1) = 1, answer 2/3. A student who types 0.667 or 0.67 and then rightly calls it a solution is marked WRONG on that part (0.8 of 1), and one who calls it extraneous is marked RIGHT. With 2/3 typed as a fraction it is correct. The marker compares the word with the rounded number's own sides.
+- **571, RUN:** "84 dollars" is refused where "$84" and "84" are right.
+- **574, RUN:** the bank field that asks for combined like terms has no rule on form; `6x^2+6x-4x+5` is marked right.
+- **626, RUN:** `2x^2-8x+12` for `y=2x^2-8x+12` is marked wrong because "y =" is missing. Whether that is wanted is a teacher's choice.
+
+**Faults, real**
+- **483, SEEN, phone, both views:** the open Calculator covers the answer box and the number keys. Its other half ("Show progress" on a row of its own) is gone in new, still there in today.
+- **528, SEEN, laptop, both views:** after Enter on a question in Overview the focus is on the page itself, not on the question. Phones have no Overview.
+- **403, CODE (run):** "Find 5.20^(2/3)." is split as "Find 5." and "20^(2/3)".
+- **132, SEEN, laptop, new:** "More" opens over Hint and Read and holds one entry, "Start question over", beside the board's own "Start over".
+
+**Wording, real**
+- **71, SEEN, new, laptop and phone:** "This has one try — a hint is available. Hints never lower your grade. Your teacher can see you used one." The Hint panel's repeat was not opened.
+- **131, SEEN, new, phone, More panel:** "This question counts 1.5 times a standard-weight question in this section's grade and in the assignment grade."
+- **134, SEEN, new, laptop:** the key "move out →".
+- **282, SEEN, new, laptop and phone:** help lines name "🔊 Read" and "🧮 Calculator" and neither can be pressed.
+- **133, SEEN, laptop:** the jump is gone in new (261 against 269 px), still there in today (271 against 352). "Work View" is not explained in either.
+- **258, CODE:** the STAAR review page always says "Congratulations, you reached the end of the test!", also with questions unanswered. My probe did not reach the page.
+- **286, CODE:** "The graph is right but the interval notation is not" is said even where no graph was asked for.
+- **560, CODE:** the old hover text stands in both algebra boards.
+- **580, RUN for the mark only:** `-2^n` for `(-2)^n` is marked wrong; no message about the brackets was found.
+
+**Looks, real**
+- **126, SEEN, laptop both views, phone new:** Scratchpad, Hint, Read and Notes are emoji; Calculator and Full screen are drawn.
+- **263, SEEN, laptop and phone, both views:** STAAR labels of 9 to 11 px, a plain "Items" list, our own buttons inside. Pink axes not seen.
+
+**Gone, or mostly**
+- **66, SEEN, new laptop and phone, today phone:** scientific calculator only: "=" is in the grid and the panel is inside the page. The small "↕" handle remains. The four-function one was not seen.
+- **70, SEEN on an untouched classwork question, laptop, both views:** gone. The Warm-Up line was not looked at.
+- **75, CODE:** the words are nowhere in `src/`.
+- **299, SEEN, laptop, both views:** Close is at the top right; Save and Save & Close stand side by side.
+- **298, SEEN in part, phone sideways (740 by 360), dark, new:** the keypad did not cover the header. A round scroll button covers part of the keypad button. The dark grid was not seen.
+
+**Not settled: not seen, no claim either way**
+- **572, CODE:** the plane has zoom buttons and Reset view and no way to move the window was found; not tried on a screen.
+- **604, CODE:** a plane with no name of its own is called "Coordinate plane", and describes what it draws after that; not listened to.
+- **185, CODE:** "No calculator is allowed for this skill." is still in the code; not seen.
+- **99, 122, 186, 304, 394, 570:** not found or not looked at. **605, 606, 684, 736, 746, N84** (Plane Space, switched off): not looked at.
+
 ## Rows looked at after the report, 26 December, 16:10 UTC: nothing to build in them
 
 - **Row 397, claimed 15:59 and given back: GONE on the base `a03ea60b50c3`.** In a Solver Race the two letter terms can be crossed out: three rounds with a negative number and one with a positive one, hints on and off, driven on the race test page. The marking engine still does not pair 5*x with 5x, which is what I had reproduced and claimed on, but the board pairs them itself. A patch was written and is not delivered: it would change nothing a student meets. **Lesson: see it on the screen before the CLAIM line.**
