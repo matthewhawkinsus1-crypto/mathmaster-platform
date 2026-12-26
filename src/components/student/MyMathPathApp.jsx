@@ -1028,8 +1028,9 @@ export const MyMathPathApp = (props) => {
       // The database's own words ("evaluation error at L1204") are for support, not for the page.
       console.error('Could not load the mastery state:', masteryResult.reason);
       // With the lists asking by district (row 8 of the district queries plan), the student's class query fails
-      // while its index is missing or still building: the owner's sentence, in place of the plain fallback.
-      setError(studentErrorSentence(masteryResult.reason, (globalThis.__QUERIES_ASK_BY_DISTRICT__ && STUDENT_WORK_LOAD_FAILED) || 'Mastery data is unavailable.'));
+      // while its index is missing or still building: the owner's sentence, in place of the plain fallback. A teacher's
+      // view keeps the plain one: the owner's sentence says "tell your teacher".
+      setError(studentErrorSentence(masteryResult.reason, (globalThis.__QUERIES_ASK_BY_DISTRICT__ && !readOnly && STUDENT_WORK_LOAD_FAILED) || 'Mastery data is unavailable.'));
     }
     if (historyResult.status === 'fulfilled') {
       // The waiting ones are for Practice History alone: the Path here is the student's own, which they have not reached.

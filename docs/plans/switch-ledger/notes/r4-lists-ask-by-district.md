@@ -35,13 +35,12 @@ R4 is the fourth of the seven switch-on changes (R1 to R7). It is stacked on R3.
 
 **Row 8: a list that fails to load says so (the owner's wording, 2026-12-19).** A list whose query fails (an index missing or still building) never leaves a student an empty or silently frozen list, or Firestore's own text. The owner's sentence, verbatim, is one constant, `STUDENT_WORK_LOAD_FAILED` (`src/platform/student/studentErrorWords.js`): "We couldn't load your work. Check your connection and try again. If it keeps happening, tell your teacher."
 - **The live assignment listener** (`src/app/shell/useAssignmentListeners.js`) keeps the list it had, still logs, and shows the sentence on every student screen as a `role="alert"` notice (`src/app/student/studentShellViews.jsx`). Never in a teacher's preview. The next snapshot clears it, and so does signing out.
-- **My Math Path** passes its mastery failure through `studentErrorSentence`, with the sentence as the fallback. Since the first cut, main already uses `studentErrorSentence` there, so R4 changes the fallback alone; off, it is main's own "Mastery data is unavailable."
+- **My Math Path** passes its mastery failure through `studentErrorSentence`, with the sentence as the fallback. Since the first cut, main already uses `studentErrorSentence` there, so R4 changes the fallback alone; off, it is main's own "Mastery data is unavailable." A teacher's view of the page keeps that line with the switch on: the owner's sentence says "tell your teacher".
 - **The sign-in read** is unchanged. It already fails safe: "MathMaster could not load your account … Return to sign in and try again" (`SessionGate`), or the offline sentence.
 - **Off:** as today. The code paths are dropped from the off build.
-- **Tests:** `tests/platform/studentWorkLoadFailed.test.mjs`, 6 tests. Ten mutations, each turning a test red.
+- **Tests:** `tests/platform/studentWorkLoadFailed.test.mjs`, 7 tests. Fourteen mutations, run again on main `7205e19b4`'s code, each turning a test red.
 - **`scripts/app-hook-ledger.mjs`** (not in CI) reports the listener effect's code as changed, because it now calls the setter. App has 132 effects before and after, none moved.
 - **The ledger:** the hunks are box (b), behind `QUERIES_ASK_BY_DISTRICT`.
 - **Left as they are (for the owner):**
   - A class that really had no assignments shows the notice above its empty list.
-  - A teacher viewing a student's My Math Path also reads "tell your teacher".
   - When offline, My Math Path shows the offline sentence instead.

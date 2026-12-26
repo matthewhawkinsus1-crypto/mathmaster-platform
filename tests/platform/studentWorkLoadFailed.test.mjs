@@ -15,7 +15,8 @@
  *     says the owner's sentence until the list answers again;
  *   - My Math Path (MyMathPathApp.jsx): its message already goes through
  *     studentErrorSentence, never Firestore's own text, which names the index.
- *     On, the fallback is the owner's sentence, as SessionGate does.
+ *     On, a student's fallback is the owner's sentence, as SessionGate does; a
+ *     teacher's view keeps the plain line.
  * Off, both are exactly as before: the error only logs, and My Math Path says
  * "Mastery data is unavailable."
  *
@@ -146,7 +147,7 @@ const masteryMessage = () => {
   const [, expression] = /\bsetError\((studentErrorSentence\([\s\S]*?\))\);/.exec(failed) || [];
   assert.ok(expression, 'the mastery failure sets the error, through studentErrorSentence');
   // eslint-disable-next-line no-new-func
-  return new Function('masteryResult', 'studentErrorSentence', 'STUDENT_WORK_LOAD_FAILED', `return (${expression});`);
+  return new Function('masteryResult', 'studentErrorSentence', 'STUDENT_WORK_LOAD_FAILED', 'readOnly', `return (${expression});`);
 };
 
 test('My Math Path, switch on: never Firestore\'s failed-precondition text; the owner\'s sentence', () => {
@@ -156,6 +157,13 @@ test('My Math Path, switch on: never Firestore\'s failed-precondition text; the 
   assert.doesNotMatch(shown, /index|firebase|console|https?:/i);
   // Nothing in the error at all: still the owner's sentence, not the old developer line.
   assert.equal(withSwitch(true, () => message({ status: 'rejected', reason: undefined }, studentErrorSentence, STUDENT_WORK_LOAD_FAILED)), OWNER_SENTENCE);
+});
+
+test('My Math Path in a teacher\'s view, switch on: main\'s own plain line, never "tell your teacher"', () => {
+  const message = masteryMessage();
+  for (const reason of [missingIndex(), undefined]) {
+    assert.equal(withSwitch(true, () => message({ status: 'rejected', reason }, studentErrorSentence, STUDENT_WORK_LOAD_FAILED, true)), 'Mastery data is unavailable.');
+  }
 });
 
 test('My Math Path, switch off: main\'s own plain line, never Firestore\'s text', () => {

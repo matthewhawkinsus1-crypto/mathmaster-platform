@@ -13,6 +13,8 @@
 // Exit code 1 on any finding.
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
+import { QUERIES_ASK_BY_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
+import { STUDENT_WORK_LOAD_FAILED } from '../../../src/platform/student/studentErrorWords.js';
 import { newSchoolContext } from './schoolClock.mjs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
@@ -35,7 +37,11 @@ const open = async (page, name) => {
   await item.click();
 };
 
-const SENTENCE = 'Mastery data is unavailable.';
+// The student's is the owner's sentence once the lists ask by district (docs/plans/switch-ledger/notes/r4-lists-ask-by-district.md).
+const SENTENCE = {
+  teacher: 'Mastery data is unavailable.',
+  student: QUERIES_ASK_BY_DISTRICT ? STUDENT_WORK_LOAD_FAILED : 'Mastery data is unavailable.',
+};
 // Once the sentence is on the page, a refused read takes this long to answer, as a real one takes time: answered
 // at once, the page's two updates can land in one frame, and a sentence that leaves and returns is seen only now
 // and then (1 CI run in 14). The reads before it shows answer at once, so the first load is over before the next.
@@ -67,7 +73,7 @@ for (const who of ['teacher', 'student']) {
   const page = await context.newPage();
   page.on('pageerror', (error) => failures.push(`${who}: page error ${error.message}`));
   await refuse(page);
-  await page.addInitScript(watchTheSentence, SENTENCE);
+  await page.addInitScript(watchTheSentence, SENTENCE[who]);
   if (who === 'teacher') {
     await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
     await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
@@ -98,7 +104,7 @@ for (const who of ['teacher', 'student']) {
   if (who === 'student') check(reads > seen.firstReads, `${who}: the record was read again after the sentence showed (${seen.firstReads} then ${reads} reads)`, 'no re-read happened, so the check above watched nothing: find what re-reads the Path now');
   const words = (await page.locator('main').last().innerText());
   check(!/evaluation error|@ L\d/.test(words), `${who}: no database text`, (words.match(/.*evaluation error.*/) || [''])[0]);
-  check(/Mastery data is unavailable\./.test(words), `${who}: the screen's own sentence is there`);
+  check(words.includes(SENTENCE[who]), `${who}: the screen's own sentence is there`);
   await alert.scrollIntoViewIfNeeded().catch(() => {});
   await shot(page, `path-refused-${who}`);
   await context.close();

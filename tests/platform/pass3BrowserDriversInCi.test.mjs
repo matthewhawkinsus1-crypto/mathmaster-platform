@@ -383,7 +383,7 @@ const HALVES = {
     servers: ['teacher', 'a11yApp'],
     first: ['assignmentChromeJourneys', 'closedUnansweredJourneys', 'studentNameJourneys', 'fullStudentRecordJourneys',
       'colleagueClassJourneys', 'proctorSubmitJourneys', 'draftSaveNoticeReloadJourneys', 'phoneSaveLineJourneys'],
-    second: ['connectionLostLine', 'askMyTeacherJourneys', 'practicePassSwitchJourneys', 'setupGuardJourneys',
+    second: ['connectionLostLine', 'askMyTeacherJourneys', 'districtListsJourneys', 'practicePassSwitchJourneys', 'setupGuardJourneys',
       'leaveUnsavedLessonJourneys', 'setupTitleOnceJourneys', 'matrixLabPhoneJourneys', 'resizeLoopJourneys',
       'sectionDoorJourneys', 'staarModeJourneys', 'calculatorKeypadJourneys'],
   },
