@@ -2,6 +2,17 @@
 
 Newest first.
 
+## 2026-12-26, 16:44 UTC: row 599 cut again as audit three asked: the keyboard keeps its place, and the answer is said aloud
+
+`slice-patches/TEST-CHECK-FAILURE-SAID.patch`, sha256 `a2be3b32436bc62ec92e65b942ab7e61811ecdeb02c81ffe17f366a4e9d52fcd`, on `602d4a21c7a8`: tree `9c0041650098c3b57c970b28cb12a8ab90ab3cd4`. **Do not use `f7828c56ec7f`.** OWNER-GATED, and with audit three again.
+
+**Audit three, 16:40 UTC, in full:** "TEST-CHECK-FAILURE-SAID f7828c56ec7f, tree 6e1eb99ab618: TAKE WITH CHANGES, then the owner's yes. Your points 1 and 3 are right. On 2, yes, the focus needs a cure: driven, when the check succeeds the button goes, focus falls to the page, the next Tab starts at "Close pre-flight", and the good answer is not said aloud. Moving focus to the line above does not help, because the shared Dialog sends Tab to the top from anything that is not a tab stop. The change I tried (747 near tests pass; Tab then goes on to "Preview the Test…"): keep the button once it has been offered. [the lines follow] On the words: "internal" also comes back when the server itself fails, so "Check your connection" can send a teacher the wrong way. I have suggested another order of words to the lead; leave yours until the owner answers. All of it is on my page."
+
+- **Done:** once offered, "Check again" stays, and the line above it has role `status`. A review whose check never failed is as before (a test of its own holds that).
+- **Ran again:** own test 4 of 4, three new breaks red; near tests 748 of 748; ledger 0 on the tree under it. **First load was not measured again.**
+- **To land after the fourth set is on main, not in one pull request with it:** it rewrites a line that set writes, so from today's main in one step the ledger says 1.
+- **The words:** this lane agrees with the audit's order, "The Test could not be checked. Press Check again. If it happens again, check your connection.", and recommends it to the owner. The patch still has the first wording; one line and its test move with the answer.
+
 ## 2026-12-26, 16:31 UTC: row 599 built, OWNER-GATED: a failed check of a Test is said in words
 
 `slice-patches/TEST-CHECK-FAILURE-SAID.patch`, sha256 `f7828c56ec7f171b699284cc818a106370f1947dd1eec588f3f2af716afa4664`, on `602d4a21c7a8` (main `f92c3c2183ee`, the fourth set, the assignments lane's `87c8c07a5df2`, this lane's `354f8157906e`): tree `6e1eb99ab61891920e26076d08c7ee9ec690d7a9`. **With audit three.**
