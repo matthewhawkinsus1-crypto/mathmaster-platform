@@ -1,0 +1,154 @@
+diff --git a/docs/plans/switch-ledger/notes/student-records-in-words.md b/docs/plans/switch-ledger/notes/student-records-in-words.md
+new file mode 100644
+index 000000000..fae29a604
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-records-in-words.md
+@@ -0,0 +1,15 @@
++# A student's records, in a teacher's words (lane: walk-coordinator-admin)
++
++Box **a**, a visible change with no switch. Rows 569, 593 and part of 651 of the polish walk. The owner's yes, T11.
++
++| Where | It said | It says |
++| --- | --- | --- |
++| A student, Assignments, a lesson that has closed | "In progress · 25/29 answered" | "Not finished · 25/29 answered" |
++| Gradebook, Weekly learning path | "week of 2026-12-14" | "week of Dec 14, 2026" |
++| A student, Learning Profile | "across 1 standards" | "across 1 standard" |
++
++"Not finished" is true even of a student who has more time than the class. No stored record, count or grade changes. The order of names in the weekly table (the rest of row 651) is left.
++
++The attendance line in a student's support history (row 613) is left as it was: naming it added 397 compressed bytes to the teacher's first page.
++
++Held by `tests/platform/studentRecordsInWords.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentAssignmentsList.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentAssignmentsList.jsx.json
+index 655f31d56..96dd370b7 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentAssignmentsList.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentAssignmentsList.jsx.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"26785b0f0b1b5083","at":"+68","box":"a","what":"A scheduled lesson on a student's page says when it opens, for the owner's yes (notes/student-assignments-opens.md)"}
++{"key":"26785b0f0b1b5083","at":"+68","box":"a","what":"A scheduled lesson on a student's page says when it opens, for the owner's yes (notes/student-assignments-opens.md)"},
++{"key":"88526508aad28de5","at":"+61","box":"a","what":"A student's closed lessons, week and standards said in words; the owner's yes, T11 (notes/student-records-in-words.md)"},
++{"key":"da20d10de43a047b","at":"+28","box":"a","what":"A student's closed lessons, week and standards said in words; the owner's yes, T11 (notes/student-records-in-words.md)"},
++{"key":"e0853adef9f84fa2","at":"+24,2","box":"a","what":"A student's closed lessons, week and standards said in words; the owner's yes, T11 (notes/student-records-in-words.md)"},
++{"key":"f993a5ac3d37516a","at":"+59,0","box":"a","what":"A student's closed lessons, week and standards said in words; the owner's yes, T11 (notes/student-records-in-words.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+index 5868dcf27..008a1bc9c 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+@@ -15,6 +15,7 @@
+ {"key":"a4df144cd1c2a28c","at":"+193","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
+ {"key":"b930a9cc76de4187","at":"+210,4","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
+ {"key":"bf82da1b2115bc5c","at":"+159,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
++{"key":"e6c56d0431686292","at":"+195","box":"a","what":"A student's closed lessons, week and standards said in words; the owner's yes, T11 (notes/student-records-in-words.md)"},
+ {"key":"eadb228f191c0daf","at":"+171","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
+ {"key":"f2933d6dd5d6d398","at":"+229","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathGradePanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathGradePanel.jsx.json
+new file mode 100644
+index 000000000..bc36ba527
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathGradePanel.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"c70422d18b16808c","at":"+29,6","box":"a","what":"A student's closed lessons, week and standards said in words; the owner's yes, T11 (notes/student-records-in-words.md)"},
++{"key":"e19bd222c0534a39","at":"+89","box":"a","what":"A student's closed lessons, week and standards said in words; the owner's yes, T11 (notes/student-records-in-words.md)"}
++]
+diff --git a/src/components/teacher/StudentAssignmentsList.jsx b/src/components/teacher/StudentAssignmentsList.jsx
+index 2811afc19..0d9f93285 100644
+--- a/src/components/teacher/StudentAssignmentsList.jsx
++++ b/src/components/teacher/StudentAssignmentsList.jsx
+@@ -21,10 +21,11 @@ import './teacherWorkspace.css';
+  * first); earlier marking periods folded, never hidden.
+  */
+ 
+-const statusOf = (progress) => {
++// Closed to the class, a lesson part answered is not in progress. "Not finished" is true even of a student with more time.
++const statusOf = (progress, closed = false) => {
+   if (progress.state === PROGRESS_STATE.NOT_STARTED) return { label: 'Not started', tone: 'warning' };
+   if (progress.state === PROGRESS_STATE.COMPLETE) return { label: `Complete${progress.score === null ? '' : ` · ${progress.score}%`}`, tone: 'success' };
+-  return { label: `In progress · ${progress.attempted}/${progress.total} answered${progress.score === null ? '' : ` · ${progress.score}%`}`, tone: 'neutral' };
++  return { label: `${closed ? 'Not finished' : 'In progress'} · ${progress.attempted}/${progress.total} answered${progress.score === null ? '' : ` · ${progress.score}%`}`, tone: 'neutral' };
+ };
+ 
+ export default function StudentAssignmentsList({
+@@ -56,8 +57,8 @@ export default function StudentAssignmentsList({
+               const progress = gradesKnown
+                 ? studentAssignmentProgress({ student, assignment, practicePassRedeemed: Boolean(excusedAssignmentIds?.has(assignment.id)) })
+                 : null;
+-              const status = progress ? statusOf(progress) : { label: 'Loading…', tone: 'neutral' };
+               const lifecycle = getAssignmentLifecycle(assignment, nowValue);
++              const status = progress ? statusOf(progress, lifecycle.isClosed) : { label: 'Loading…', tone: 'neutral' };
+               return (
+                 <li key={assignment.id} className="tw-row" style={{ justifyContent: 'space-between', padding: '8px 10px', border: '1px solid var(--mm-border)', borderRadius: 9 }}>
+                   <div style={{ minWidth: 0 }}>
+diff --git a/src/components/teacher/StudentLearningProfileView.jsx b/src/components/teacher/StudentLearningProfileView.jsx
+index ea8774496..f5a0a00e4 100644
+--- a/src/components/teacher/StudentLearningProfileView.jsx
++++ b/src/components/teacher/StudentLearningProfileView.jsx
+@@ -192,7 +192,7 @@ export default function StudentLearningProfileView({
+           // profile. Rendering it with Math.round directly showed a student at
+           // 62% as "1%".
+           value={pct(profile.courseMastery)}
+-          hint={profile.skillsWithEvidence ? `across ${profile.skillsWithEvidence} standards` : 'no evidence yet'}
++          hint={profile.skillsWithEvidence ? `across ${profile.skillsWithEvidence} ${profile.skillsWithEvidence === 1 ? 'standard' : 'standards'}` : 'no evidence yet'}
+         />
+         <Stat
+           label="Working difficulty"
+diff --git a/src/components/teacher/WeeklyPathGradePanel.jsx b/src/components/teacher/WeeklyPathGradePanel.jsx
+index 0071aae1e..9b4dcb6b0 100644
+--- a/src/components/teacher/WeeklyPathGradePanel.jsx
++++ b/src/components/teacher/WeeklyPathGradePanel.jsx
+@@ -26,6 +26,12 @@ import StudentPerformanceBadge from '../common/StudentPerformanceBadge.jsx';
+  * them; the scheduled Cloud Function does that, against the same grade.
+  */
+ 
++// '2026-12-14' is a calendar day, not an instant.
++const weekWords = (key) => {
++  const at = new Date(`${key}T00:00:00Z`);
++  return Number.isNaN(at.getTime()) ? key : at.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
++};
++
+ const STATE_TONE = {
+   [SYNC_STATE.READY_FOR_REVIEW]: { bg: 'var(--mm-success-subtle)', fg: 'var(--mm-success-text)', border: 'var(--mm-success-border)' },
+   [SYNC_STATE.NOT_READY]: { bg: 'var(--mm-surface-sunken)', fg: 'var(--mm-text-muted)', border: 'var(--mm-border-soft)' },
+@@ -80,7 +86,7 @@ export default function WeeklyPathGradePanel({
+   return (
+     <section style={{ border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', marginBottom: 22, overflow: 'hidden' }}>
+       <header style={{ padding: '15px 18px 12px', borderBottom: '1px solid var(--mm-border-soft)' }}>
+-        <h3 style={{ margin: 0, fontSize: 'calc(16 * var(--mm-px))' }}>Weekly learning path{weekKey ? ` · week of ${weekKey}` : ''}</h3>
++        <h3 style={{ margin: 0, fontSize: 'calc(16 * var(--mm-px))' }}>Weekly learning path{weekKey ? ` · week of ${weekWords(weekKey)}` : ''}</h3>
+         <p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, maxWidth: '70ch' }}>
+           A separate grade from assignment work: 80% for completing the week&apos;s assigned sessions, 20% for how
+           they went. A student who completes every session scores at least 80%, whatever the quality — this grade
+diff --git a/tests/platform/studentRecordsInWords.test.mjs b/tests/platform/studentRecordsInWords.test.mjs
+new file mode 100644
+index 000000000..1229e8a5e
+--- /dev/null
++++ b/tests/platform/studentRecordsInWords.test.mjs
+@@ -0,0 +1,25 @@
++// A STUDENT'S RECORDS, IN A TEACHER'S WORDS (docs/plans/switch-ledger/notes/student-records-in-words.md).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++const source = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++const cut = (text, from, to) => text.slice(text.indexOf(from), text.indexOf(to, text.indexOf(from)));
++
++test('a lesson closed to the class and partly answered is "Not finished", not "In progress"', () => {
++  const list = source('src/components/teacher/StudentAssignmentsList.jsx');
++  const statusOf = new Function('PROGRESS_STATE', `${cut(list, 'const statusOf', 'export default')} return statusOf;`)({ NOT_STARTED: 'n', COMPLETE: 'c' });
++  const partly = { state: 'p', attempted: 25, total: 29, score: 70 };
++  assert.equal(statusOf(partly, true).label, 'Not finished · 25/29 answered · 70%');
++  assert.equal(statusOf(partly, false).label, 'In progress · 25/29 answered · 70%');
++  assert.equal(statusOf({ state: 'c', score: 90 }, true).label, 'Complete · 90%');
++  assert.match(list, /statusOf\(progress, lifecycle\.isClosed\)/);
++});
++
++test('the week of a Path grade is a day, and one standard is one standard', () => {
++  const panel = source('src/components/teacher/WeeklyPathGradePanel.jsx');
++  const weekWords = new Function(`${cut(panel, 'const weekWords', 'const STATE_TONE')} return weekWords;`)();
++  assert.equal(weekWords('2026-12-14'), 'Dec 14, 2026');
++  assert.match(panel, /week of \$\{weekWords\(weekKey\)\}/);
++  assert.match(source('src/components/teacher/StudentLearningProfileView.jsx'), /skillsWithEvidence === 1 \? 'standard' : 'standards'/);
++});

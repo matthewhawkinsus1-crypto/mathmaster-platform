@@ -2,6 +2,18 @@
 
 Branch `claude/lane-walk-coordinator-admin`. A walk of `main` as an instructional coordinator and as a school administrator from another district, at 1366 x 768 and 390 x 844. Audit: audit one.
 
+## 26 December 2026, 14:11 UTC: after the fourth set
+
+The fourth set (`claude/lane-polish-fixes-assignments-library` at `cb83a9a5b6`, 82 commits, rebuilt here to its own end tree `25d7b23ae8eb`) lands before my work. It touches none of the files of the first five patches, the two listed ones among them: **those stand on bare `main` and apply on its end tree unchanged.** It shares files with the other three, which are cut again on its end tree: **ledger records only, every code and test line the same.**
+
+| On the fourth set's end tree | File | sha256 | Tree after, alone on it |
+| --- | --- | --- | --- |
+| `STUDENT-RECORDS-IN-WORDS` | `slice-patches/after-fourth-set/` | `6a7394299bad0b7f1c7431fd1e0bf4db374c1611cdf4bd1498400db7d244535d` | `ea83b9cc4c68` |
+| `CASE-REVIEW-READS-CLEAR` | the same folder | `1f59dbc74b7f1d4aa520b40e89a52db3f41ae6068383aa7040ebc7df23942a1a` | `3f01a644a471` |
+| `MASTERY-BAND-NEEDS-WORK` | the same folder | `4fc23c8c3ffe2ebf5f93269f58d14791d26886abb25b58c3ebf501db3b661f3e` | `485fa35caa54` |
+
+The files of the same names one folder up are for bare `main`: land one or the other, never both. All eight on the end tree: `029d6fd604d5`, ledger in one step exit 0, `switchLedger.test.mjs` 14 of 14, lint exit 0. The near platform tests there are running.
+
 ## 26 December 2026, 14:09 UTC: all eight on `main` `f92c3c2183ee`, nothing cut again
 
 Base `f92c3c2183ee5547309746815f2a1fe81f87eb3c`, tree `ad62c9cc72ec`. None of the eight is on `main` yet. All eight files apply there unchanged, in this order, ledger records too.
