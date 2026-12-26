@@ -2,6 +2,12 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 26 December 2026, 14:57 UTC: the split's message, second cut: CONFIRMED, waits for the owner
+
+**Covers:** `SPLIT-MESSAGE-IN-SIGHT`, `claude/lane-solver-anywhere-design`, sha256 `327e2ad0bfc514ff67bdc3792884af32bf4f4a380a0e6ed69014c4007b159962` (replaces `4b502b9bc1d1`). My trees are the lane's: `61f1594f010e` on main `f92c3c2183ee`, `e70feaf8c6d2` on the fourth set's end tree `25d7b23ae8eb`. Ledger 0 on both.
+
+The twelve lines are back as main has them and their records are gone. Every product and test file is byte for byte the form I tried, so what I ran for the entry below stands: the scene and the file's 93 checks, 688 near tests, first load 0. **TAKE once the owner says yes,** to the question written there.
+
 ## 26 December 2026, 14:52 UTC: cuts after the fourth set, and two new owner-gated patches
 
 **Covers:** each applied by me from scratch, on main `f92c3c2183ee` or on the fourth set rejoined on it (end tree `25d7b23ae8eb`, rebuilt by me). Every tree is the lane's.
