@@ -2,6 +2,17 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 26 December 2026, 16:21 UTC: the review's ready line, second cut: CONFIRMED, and so TAKE
+
+**Covers:** `claude/lane-polish-fixes-teacher-data`, on the fourth set's end tree `a03ea60b50c3`. My trees are the lane's; ledger 0; 4 of 4 of its tests on each.
+
+| Form | sha256 | Tree |
+|---|---|---|
+| A, on the set | `c8796fd0b77814ace3cff1eac934971979079f586ecb81ecbb6ac7378579ad7a` | `5cae7d8a893e` |
+| B, after `87c8c07a5df2` | `354f8157906ed2ebfb9e6749dda37f3e88c1acbd30625eae498607e6b35e9d35` | `602d4a21c7a8` |
+
+They replace `257960ed81e4` and `ba1e4d2bd139`. Only the test differs from what I read: my change is in it, and a part of its opening comment. What I ran for the entry below stands. The lane's to report: `pass3-student-journeys-2` and first load.
+
 ## 26 December 2026, 16:18 UTC: the review's foot does not say "Ready" when it is not: TAKE WITH CHANGES (its test only)
 
 **Covers:** `claude/lane-polish-fixes-teacher-data`, rows 545 and 598, on the fourth set's end tree `a03ea60b50c3`, rebuilt by me. My trees are the lane's; ledger 0 for each. The two forms have the same product and test lines.
