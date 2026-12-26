@@ -703,6 +703,20 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
           VIEWPORTS: "1440x900,390x844"
         run: node tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
+      # A journey that stops keeps a picture of the screen as it stood. Kept
+      # only when the job failed: a passing run uploads nothing.
+      - uses: actions/upload-artifact@v4
+        if: ${{ failure() }}
+        with:
+          name: district-id-journeys-screenshots
+          path: |
+            tests/browser/artifacts/districtId
+            tests/browser/artifacts/teamsRemoval
+            tests/browser/artifacts/practicePassTeams
+            tests/browser/artifacts/teamsExtraCredit
+            tests/browser/artifacts/actionCenterReopen
+          if-no-files-found: ignore
+          retention-days: 14
 
   # Its own runner: the teacher job is near its time limit. About six
   # minutes: four journeys on desktop, Chromebook and phone.
