@@ -2188,12 +2188,17 @@ service cloud.firestore {
       allow list: if teacher()
         || studentListsOwnClassAssignments()
         || (signedIn() && !studentAssignmentListScoped());
+      // `lessonRules`: the rules a class was given the lesson with (functions/shared/lessonRules.mjs).
+      // Written by the server alone, once: a browser that could write it could change what work already
+      // given is worth. No client, the main administrator's included, at creation or after.
       allow create: if (teacher()
         && !request.resource.data.keys().hasAny(['studentOverrides'])
+        && !request.resource.data.keys().hasAny(['lessonRules'])
         && (!sharedStudentControlsRetired() || perStudentSharedFieldsAbsent())) && browserDistrictKeyAllowed();
       allow delete: if adminHere();
       allow update: if (teacher()
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['studentOverrides'])
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['lessonRules'])
         && (adminHere() || !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverOwnedAssignmentFields()))
         && (adminHere() || assignmentIsTheirsToChange())
         && (!sharedStudentControlsRetired() || perStudentSharedFieldsUnchanged())) && browserDistrictKeyAllowed();
