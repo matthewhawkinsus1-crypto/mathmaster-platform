@@ -10,6 +10,10 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 The page is corrected.
 
+**Audit one on the last cut of N22, 26 December, 18:32 UTC, in full:**
+
+> N22, last cut, 04cf5b94b440 (06fd296d1b17) and after the top bar e1e1e3bc7d15 (081f3e735c65): TAKE on the owner's yes. Twelve widths by seven text sizes: it slides no further than today anywhere, and at usual or larger text it is nowhere taller. Only at 90% text, 1180 and 1200 wide, is the list longer (1,493 to 1,630); please add that to the limits, no new cut needed. My "1024 at 110%" was really about 124%: I had not allowed for the 100% root there.
+
 **26 December. Row N22 is built, OWNER-GATED:** `slice-patches/new-teacher-view/GRADEBOOK-ROWS.md`, fourth cut, sha256 `04cf5b94b440`: at no width and text size tried is it worse than today. Audit one took the third (`a57dfba458f7`) on the owner's yes too, 17:49 UTC: "Only the one number, the note and its record differ. 1201, 1220 and 1240 are as today in my measure too." Its word on the second, 17:42 UTC, in full:
 
 > GRADEBOOK-ROWS-ON-A-TABLET, 60bebfa67a39 (ec47d62e4795) and after the top bar ee83c1b135e0 (c384b01df518): TAKE on the owner's yes. Your three points: (1) the size container harms nothing: no fixed or absolute box opens inside the table, and Details opens as before; (2) right, every body row starts with a th, so the three td:first-child rules matched nothing; (3) the further slides are small. In my data (Algebra II, Period 3, 26 students) it is 32 for 16 at 1024 wide, 110%; at 900 and 110% nothing changed. Please correct GRADEBOOK-ROWS.md's question: "today they take three" holds up to about 1100. At ordinary text the list gets a little longer at 1220 (1,665 to 1,723) and 1240 (1,636 to 1,723), because names there already shared a line with their band. If you like, end the rule near 1200; send me the new cut then. It is not a condition.

@@ -17,7 +17,9 @@ On the settings guard and this lane's four other patches: `0baa6ac00e5751915589f
 
 **Measured, today against this cut:** 1240, 1200, 1180, 1100, 1024, 960, 900, 820 and 768 wide, each with text at 100, 110, 125, 150 and 200%, in the made-up class of 30. In none of the 45 is the list taller or the slide longer.
 
-**Limits:** with larger text the rows mostly stay as they are today. At 900, 820 and 768 wide the table still slides, no further than today. A long name takes two lines.
+**Limits:** with larger text the rows mostly stay as they are today. At 900, 820 and 768 wide the table still slides, no further than today. With text made smaller, at 90%, the list is longer at 1180 and 1200 wide (1,493 to 1,630 pixels, audit one's measure). A long name takes two lines.
+
+**Audit one: TAKE on the owner's yes, both files** (18:32 UTC, 26 December): twelve widths by seven text sizes, no further slide anywhere, nowhere taller at usual or larger text.
 
 ## What ran
 
