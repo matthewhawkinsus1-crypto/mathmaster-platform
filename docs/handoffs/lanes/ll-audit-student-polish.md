@@ -4,6 +4,12 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 26 Dec 15:38 UTC: no countdown, cut again; and the own tests on the new base
+
+**No countdown `09fc4f09b260`** (test file only), tree `f034e6387680` on main: **TAKE once the owner says yes.** `bbc020ed2e0a` is void on main: its own test is red there, and I had confirmed it there without running it. The new test follows the new view's two clocks to the student's plan.
+
+So I ran the own tests of all I confirmed today, joined on `a03ea60b50c3` (student screens, student walk without 15, row 167, Safari, the worksheet lane's four): 359 of 359, no code clash. Safari's four: `1f327a8931fb` on main, `ce350c3e1580` on that set.
+
 ### 26 Dec 15:35 UTC: the worksheet lane's four for the new student view (switch off)
 
 | Patch | Verdict | On main `f92c3c2183ee` | On the fourth set `25d7b23ae8eb` |
