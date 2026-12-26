@@ -121,6 +121,8 @@ R2 was cut on 22 December. This is what had come onto main by `7205e19b4` (R1 in
 
 **Moving a student between classes.** `setStudentClass` finds the class a student is leaving, when their row names only a period, among the caller's district's classes. A class with no district is not found there, so it is not added to `pastClasses`. Readiness line 3 (every class has a district) must be READY before R2, which covers it.
 
+**A student in no class.** Main can keep such a student working: one added to a Test on their own (`individuallyAssigned`), or one an administrator has removed from a class. With R2 on they are refused at sign-in and in every callable, as ruled above, and readiness line 12 counts them. The administrator's list of late answers from students in no class (`reviewLateAnswers` with `noClass`) still shows what was sent before.
+
 **`classJoinedAt` now has server writers**, `classJoinFields` and `classMoveFields` in `functions/shared/classModel.mjs`, called when the server adds a student to a class or moves one. It is still not proof of placement: rows from before are not backfilled, and the period migration deliberately does not write it. The audit's other option above stays unbuilt.
 
 **Tests.** Main's newer tests seed classes with no district, which R2 refuses. They are given the district and the teacher the server writes, as this note's other tests were. No assertion was loosened.
