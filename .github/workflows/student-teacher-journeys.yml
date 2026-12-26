@@ -845,6 +845,7 @@ jobs:
 
   # Teacher and student screens the polish walk mended, on their own runner:
   # with these in app-urls, its 25 minutes ran out with nineteen checks unrun.
+  # Two jobs since 25 December 2026: polish-screens-2 runs the second half.
   polish-screens:
     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',polish-screens,') }}
     runs-on: ubuntu-24.04
@@ -1001,6 +1002,22 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/noSearchNoMatchJourneys.mjs
 
+  # The second half of polish-screens, on a runner of its own: one job ran 20 of
+  # its 30 minutes, and each mended screen adds a check. Divided where the
+  # measured time is half (9 minutes 13 seconds and 9 minutes 29, 25 December 2026).
+  polish-screens-2:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',polish-screens-2,') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with: { browser: "true" }
+      - name: Start the teacher harness
+        run: |
+          npx vite --config tests/browser/teacherWorkflow/vite.config.mjs >/tmp/teacher-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/teacher-harness.log; exit 1
       - name: Find finds a page with "&" in its name
         if: ${{ !cancelled() }}
         env:

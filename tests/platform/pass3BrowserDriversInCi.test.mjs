@@ -154,67 +154,67 @@ const DRIVERS = [
   // "No students match that search" on an empty roster nobody had searched.
   ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/noSearchNoMatchJourneys']],
   // Find looked for the "&" as a word.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/findWithAndJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/findWithAndJourneys']],
   // Each mark dropped the keyboard's place.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/attendanceKeepsPlaceJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/attendanceKeepsPlaceJourneys']],
   // Two attendance lists went by first name, the rest of the product by last.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/attendanceByLastNameJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/attendanceByLastNameJourneys']],
   // "Algebra II — Period 3", then "Period 3" again.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/classesSaidOnceJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/classesSaidOnceJourneys']],
   // A button that did nothing for a teacher.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/classMembershipIsTextJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/classMembershipIsTextJourneys']],
   // The Mac shortcut was shown on a Chromebook.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/findKeyForThisComputerJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/findKeyForThisComputerJourneys']],
   // "Algebra II — Period 3 · Period 3"
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/periodOnceInChoicesJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/periodOnceInChoicesJourneys']],
   // A press on the words saved 3 sessions.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/sessionsPerWeekNamedJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/sessionsPerWeekNamedJourneys']],
   // The times stayed on the other day.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/bellTimesFollowTheDayJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/bellTimesFollowTheDayJourneys']],
   // Award turned into Retry when nothing had been sent.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/awardButtonSaysAwardJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/awardButtonSaysAwardJourneys']],
   // "Nothing from Ellis, Gray's attempts"
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/conversationNamesTheStudentJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/conversationNamesTheStudentJourneys']],
   // The status looked indented.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/statusUnderItsHeadingJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/statusUnderItsHeadingJourneys']],
   // A menu with no name.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/previewSectionNamedJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/previewSectionNamedJourneys']],
   // Edit Questions: the arrows offer only a move that Save keeps.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/reorderWithinTheSectionJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/reorderWithinTheSectionJourneys']],
   // Curriculum Pacing: the preview shows no score and no confidence level.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/pacingPreviewInWordsJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/pacingPreviewInWordsJourneys']],
   // The new view, Families: Failure notices is titled once.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/failureNoticesTitledOnceJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/failureNoticesTitledOnceJourneys']],
   // Case review, Grades: the last column is not cut on a laptop.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/gradesTableFitsJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/gradesTableFitsJourneys']],
   // Combine accounts: from and to only when the district ID changes.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/combineSameNumberJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/combineSameNumberJourneys']],
   // Teacher review: what staging says is under its button.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/repairAnswerBesideButtonJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/repairAnswerBesideButtonJourneys']],
   // Row 550: Home asks for a class only when there is one to choose
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/noClassToChooseJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/noClassToChooseJourneys']],
   // Polish walk, row 415: a closed question has one Next button, in the bar, and Enter still goes on.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/oneNextButtonJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/oneNextButtonJourneys']],
   // Polish walk, row 498: on My Math Path a choice marked wrong shows a ✗, not the ✓ of a chosen one.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/pathMarkedChoiceJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/pathMarkedChoiceJourneys']],
   // Polish walk, row 477: Home and the live room do not load levels, so they no longer call every student Establishing Baseline.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/homeBadgeSaysOnlyWhatIsKnownJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/homeBadgeSaysOnlyWhatIsKnownJourneys']],
   // Polish walk, row 482: the button that closes the reference sheet is as wide as its words.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/referenceCloseFitsJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/referenceCloseFitsJourneys']],
   // Polish walk, row 442: one student counted reads student, not students.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/oneUniqueStudentJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/oneUniqueStudentJourneys']],
   // Polish walk, row 462: Inspect Response shows a teacher's result and history only after a teacher changed the grade.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/inspectorSaysWhoGradedJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/inspectorSaysWhoGradedJourneys']],
   // Polish walk, row 378: the Discipline Tracker names no district's own form.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/conductFormWordsJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/conductFormWordsJourneys']],
   // Home and the class page do not explain the program.
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/plainHomeWordsJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/plainHomeWordsJourneys']],
   // Polish walk: A student's empty Progress tab says what will appear (row 655).
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/progressTabEmptyJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/progressTabEmptyJourneys']],
   // Polish walk: A closed day on the case review Timeline says what happened (row 659).
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['caseTimelineClosedDays']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['caseTimelineClosedDays']],
   // Polish walk: Offline, the teacher's screens say whose connection it is (row 669).
-  ['student-teacher-journeys.yml', 'polish-screens', 'teacher', ['teacherWorkflow/teacherOfflineNoticeJourneys']],
+  ['student-teacher-journeys.yml', 'polish-screens-2', 'teacher', ['teacherWorkflow/teacherOfflineNoticeJourneys']],
   // The 3-2-1 before a Live Challenge round, inside its box.
   ['student-teacher-journeys.yml', 'question-editor', 'teacher', ['teacherWorkflow/countdownInItsBoxJourneys']],
   // A Solver Race round's equation, on the projector.
@@ -373,11 +373,11 @@ test('the lobby invite journey enters the game on the accessibility App harness'
   assert.match(steps[chrome], new RegExp(`LIVE_CHALLENGE_HARNESS_ORIGIN: "http://127\\.0\\.0\\.1:${port}"`));
 });
 
-// A job that outgrew its time limit is divided in two, never given more time
-// and never fewer steps: pass3-student-journeys, cancelled twice at 30 minutes
-// in its last step with nothing failed (25 December 2026). The drivers each
-// half runs are these, in this order: a driver in neither half is a check
-// nobody sees go, and one in both is the time spent twice.
+// A job that outgrew its time limit was divided in two, never given more time
+// and never fewer steps: pass3-student-journeys (cancelled at 30 minutes with
+// one step to go) and polish-screens (20 of its 30), 25 December 2026. The
+// drivers each half runs are these, in this order: a driver in neither half is
+// a check nobody sees go, and one in both is the time spent twice.
 const HALVES = {
   'pass3-student-journeys': {
     servers: ['teacher', 'a11yApp'],
@@ -387,6 +387,7 @@ const HALVES = {
       'leaveUnsavedLessonJourneys', 'setupTitleOnceJourneys', 'matrixLabPhoneJourneys', 'resizeLoopJourneys',
       'sectionDoorJourneys', 'staarModeJourneys', 'calculatorKeypadJourneys'],
   },
+  'polish-screens': { servers: ['teacher'], first: 28, second: 31 },
 };
 
 const driversOf = (jobText) => stepsOf(jobText)
