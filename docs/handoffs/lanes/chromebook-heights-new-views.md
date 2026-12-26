@@ -2,6 +2,20 @@
 
 Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-views`. Newest entry on top.
 
+## 26 December 2026, 23:03 UTC: all five, unchanged, on the fourth set on the new main
+
+Main is `7205e19b49f0`. The fourth set on it (`slice-patches/fourth-set-on-main-7205e19b/`, `a6d6a54bd4`) ends at `88e52fb3442db37673e00ba451399255ea9bb9a7`, rebuilt here to the same tree. All five files apply plainly, **unchanged**, in this order:
+
+| File | sha256 | Tree after |
+| --- | --- | --- |
+| `NEW-VIEWS-SCHOOL-HEIGHTS` | `6793c52d6efd` | `fa2fad49299945264739b88d97a3542cf1673990` |
+| `NEW-VIEWS-SCHOOL-HEIGHTS-CI-STEP` (WORKFLOW) | `d0784914aeff` | `da90b3a4a23da99d216d179d76f39d3d73907cb8` |
+| `LIVE-CHALLENGE-LOCK-IN-SIGHT` | `e8613c59bdd2` | `97e8b5634505ea68e0b2a69988e768503b525c5d` |
+| `SUBMIT-PUTS-THE-KEYPAD-AWAY` | `60a43348fc3f` | `24dc2176a339a0ca5c6ca844f454473ab645c541` |
+| `TEST-NOTICE-HIDES-NOTHING` | `ae34bf490498` | `67857dc947d0efaec52fb21d7c950993718ad5af` |
+
+Ledger 0 in one step from main, and from the set. 4,154 of 4,154 tests in the files that read a changed file or scan the source tree. No callable, trigger, server write or browser list is added. **Not run here:** browser jobs, by the lanes lead's word; the last ones are on the old main (the entry below).
+
 ## 26 December 2026, 17:58 UTC: all five patches are green and wait for the owner
 
 On the fourth set `a03ea60b50c3` with all five, tree `83f2c3f7b8f4966afe2a19ad722a1a6ee8d44665`: **CI's browser jobs 5 of 5 pass** (`pass3-secure-screens`, `pass3-student-screens` with the heights check in its place, `browser-focus-not-obscured`, `browser-accessibility-keyboard-and-names`, `teacher-new-view`), and 3,647 of 3,647 tests in the files that read a changed file or scan the source tree.
