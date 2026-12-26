@@ -1,13 +1,13 @@
 diff --git a/docs/plans/switch-ledger/notes/warmup-zero-lead-kept.md b/docs/plans/switch-ledger/notes/warmup-zero-lead-kept.md
-index 0a807b6a38b0a0d152cd774f6395cc6f6976e5db..dfc7229e353e2f81487e5cd9058fdb9b63ba1829 100644
+index 0a807b6a38b0a0d152cd774f6395cc6f6976e5db..028172ff1ceacdcf94a2cb6ead23bd9488a2f74b 100644
 --- a/docs/plans/switch-ledger/notes/warmup-zero-lead-kept.md
 +++ b/docs/plans/switch-ledger/notes/warmup-zero-lead-kept.md
-@@ -8,6 +8,15 @@ Box **d**, a fix. No switch: it takes effect when it is deployed.
+@@ -8,6 +8,19 @@ Box **d**, a fix. No switch: it takes effect when it is deployed.
  
  **Every other place that reads the stored number already keeps 0:** the review's own box, Duplicate, the student's timer (`src/assignmentLifecycle.js`), Close and Reopen in class, and the server's deadlines (both `functions/shared/sectionDeadline.mjs`). A new lesson stores a 0 as 0. Question repair does not touch it.
  
 -**Left as they are, for a decision:** a NEW lesson saved with the box empty stores 0, not 7. And giving a lesson to a class through a fresh review (a Library lesson, or a class that needs its own copy) opens that review at 7, whatever the lesson holds; the teacher sees that box before they create it.
-+## The follow-up: two more places
++## The follow-up: two more places, and the words for 0
 +
 +**It needs the owner's yes before it lands.** Box **d**, no switch.
 +
@@ -15,15 +15,43 @@ index 0a807b6a38b0a0d152cd774f6395cc6f6976e5db..dfc7229e353e2f81487e5cd9058fdb9b
 +|---|---|---|
 +| A new lesson saved with "Open before class (minutes)" empty | The Warm-Up opens as class starts (0) | It opens 7 minutes before, as when a lesson is edited |
 +| A lesson given to a class through Dates & Classes (a Library lesson, or one more class), when the lesson has its own number | The review opens at 7 | The review opens with the lesson's number |
++| The student's screen, waiting for a Warm-Up set to 0 | "The Warm-Up opens 0 minutes before your class begins." | "The Warm-Up opens as class starts." |
++| Assignment Review, with 0 in the box | "The Warm-Up opens 0 minutes before that class begins, only on its instructional date." | "The Warm-Up opens as class starts, only on its instructional date." |
++| The teacher's class controls | "opens 9:00 AM (0 min before class)" | "opens 9:00 AM (as class starts)" |
++| The notice when a teacher opens it too early | "It opens 0 minutes before Period 1 begins." | "It opens as Period 1 starts." |
 +
 +No stored lesson is changed. The teacher sees the number in the review before the lesson is created.
  
  Held by `tests/platform/warmupZeroLeadKept.test.mjs`, which runs the review's own Save.
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+index 1f3f2c9e3181852c6defc3ce3170d76b3a16dc29..289c03243274302cac23ffdc581f005187c036e6 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -18,6 +18,7 @@
+ {"key":"b883b4630f88566e","at":"+991,2","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"},
+ {"key":"b8ac53a411643298","at":"+833,18","box":"b","what":"CLASSWORK_NOTES (off as shipped): +    const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', ["},
+ {"key":"b9342d27cd91c6ef","at":"+1529","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
++{"key":"bdaaf634cf10a28c","at":"+1530","box":"d","what":"Fix, waiting for the owner: a Warm-Up set to open 0 minutes before class reads \"as class starts\" (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)."},
+ {"key":"bf045a94adeb870f","at":"+1145","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
+ {"key":"bf1d29290f1cd4c2","at":"+194","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
+ {"key":"c2bdd052e0ff397b","at":"+1636","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/warmupSectionControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/warmupSectionControls.js.json
+index f4efeefc65c7f4ea7b8d8cc85b6b3861cc05c393..6536f3ec2f8251c2fa2fec16d615a941ea08e85e 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/controls/warmupSectionControls.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/warmupSectionControls.js.json
+@@ -2,6 +2,7 @@
+ {"key":"081421d151e037d4","at":"+153","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
+ {"key":"2e6cacf6d56b5a72","at":"+14","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"489e256b880e6761","at":"+137","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"48c5b6c84f87eacb","at":"+53","box":"d","what":"Fix, waiting for the owner: a Warm-Up set to open 0 minutes before class reads \"as class starts\" (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)."},
+ {"key":"8f4e30d07d645efa","at":"+214","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"},
+ {"key":"a2ac4d77770f1186","at":"+211","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"ac3f0ff7bd27a206","at":"+13","box":"a","what":"A refused control says so in words, not the database's, for the owner's yes (notes/refused-controls-in-words.md)"}
 diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-index 370c31c46f0f208faee8f4102cbd62f87004f890..6d1461ac5b1c5f039b0322b08324bc51198a9126 100644
+index 608c8520d3dc1430fe50c53169238c0b6d427eac..57bbf0259f2d84dd4553aa87d4d0360b278ecaf7 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
-@@ -32,10 +32,12 @@
+@@ -33,10 +33,12 @@
  {"key":"846739fed4d0270a","at":"+974","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
  {"key":"861a36fb85728df5","at":"+966,5","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
  {"key":"880afb10d2150009","at":"+704","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
@@ -36,8 +64,80 @@ index 370c31c46f0f208faee8f4102cbd62f87004f890..6d1461ac5b1c5f039b0322b08324bc51
  {"key":"a2a970477f03519a","at":"+1429","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"a2a970477f03519a#2","at":"+1466","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
  {"key":"b3a1efc3254dd65f","at":"+726","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 828c674b5f6f91799ee331ae943ce51067c12152..bd567833d86a8f94c75f9ee6c09c1debcee0c02d 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -11,6 +11,7 @@
+ {"key":"2276205b714ca510","at":"+2122,3","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
+ {"key":"245ba472b6f4942b","at":"+341,2","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+ {"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
++{"key":"2883c98edccbd4bc","at":"+1994","box":"d","what":"Fix, waiting for the owner: a Warm-Up set to open 0 minutes before class reads \"as class starts\" (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md). On the same line, behind TEACHING_SETTINGS, which is off: the box for its closing minutes (notes/teacher-settings-step-1.md)."},
+ {"key":"35905732354578b5","at":"+253","box":"a","what":"NEEDS THE OWNER'S YES. F15b: each problem has an id its box points to"},
+ {"key":"3752c7af000c21d3","at":"+2124,15","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+ {"key":"378cb5b6cdf3914c","at":"+2786","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+@@ -23,6 +24,7 @@
+ {"key":"52f0ecba86ed9246","at":"+724","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
+ {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
+ {"key":"5592a7db23f78766","at":"+240,7","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the ids and the box's attributes (WCAG 3.3.1)"},
++{"key":"581a6104ec923618","at":"+1179,2","box":"d","what":"Fix, waiting for the owner: a Warm-Up set to open 0 minutes before class reads \"as class starts\" (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)."},
+ {"key":"589b9b7c9a25e6d3","at":"+1418,3","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the three date boxes are marked"},
+ {"key":"60ea1257529a49be","at":"+2868","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+ {"key":"60ed0c75195c149f","at":"+1804","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                {humanRole(role)} Guided Notes"},
+@@ -63,7 +65,6 @@
+ {"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"},
+ {"key":"ef59d03ad1ed1b77","at":"+85","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"f0f7f2eb837a4950","at":"+82","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+-{"key":"f50396539a4b907b","at":"+1992","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
+ {"key":"f632ef04e4bd2948","at":"+85","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+ {"key":"f87de6a45bde6665","at":"+394,3","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+ {"key":"fa5f446c16c9cb58","at":"+288","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"}
+diff --git a/docs/plans/switch-ledger/src/components/teacher/startingValues/WarmupCloseMinutes.jsx.json b/docs/plans/switch-ledger/src/components/teacher/startingValues/WarmupCloseMinutes.jsx.json
+index 92954366a21a93a32d32e31d732095b82a0d68cb..503b1d4cf4e3a81e983dcbc6f4ec450c8db61043 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/startingValues/WarmupCloseMinutes.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/startingValues/WarmupCloseMinutes.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"82044158a8087799","at":"+1,20 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
++{"key":"97ff72dbdbac4559","at":"+1,21 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/classLessonControls.js.json b/docs/plans/switch-ledger/src/platform/teacher/classLessonControls.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8a9cbf3422bac031bc825ce951240ba2e48b4533
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/classLessonControls.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"12aa6b4d0a01377e","at":"+199","box":"d","what":"Fix, waiting for the owner: a Warm-Up set to open 0 minutes before class reads \"as class starts\" (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)."}
++]
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index f4e04074541f9531f01d07ed470c36ed1382e035..cf7d068a88c0c118509dc56831c32f4f806058f3 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -1527,7 +1527,7 @@ export function createAssignmentWorkspaceView(
+                   : !preview && currentIsWarmup && warmupState.status === 'ended'
+                     ? 'This class period has ended. Your Warm-Up is available for review only.'
+                     : !preview && currentIsWarmup && warmupState.status === 'waiting'
+-                      ? `The Warm-Up opens ${warmupState.minutesBeforeStart} minutes before your class begins.`
++                      ? `The Warm-Up opens ${warmupState.minutesBeforeStart ? `${warmupState.minutesBeforeStart} minutes before your class begins` : 'as class starts'}.`
+                       : !preview && currentIsWarmup
+                         ? 'The Warm-Up is only available on its instructional day during your class window.'
+                         : currentSectionManuallyLocked
+diff --git a/src/app/teacher/controls/warmupSectionControls.js b/src/app/teacher/controls/warmupSectionControls.js
+index 3abd301e4fc1cf284fa85b2184a60e96027ac1c0..e9ad9cd5842d0148612cf3f7c67231d11b99a238 100644
+--- a/src/app/teacher/controls/warmupSectionControls.js
++++ b/src/app/teacher/controls/warmupSectionControls.js
+@@ -50,7 +50,7 @@ export function createWarmupSectionControls(
+       return;
+     }
+     if (state.opensAt && nowMs < state.opensAt.getTime()) {
+-      toastInfo('Warm-Up has not opened yet', `It opens ${state.minutesBeforeStart} minutes before ${classLabel} begins.`);
++      toastInfo('Warm-Up has not opened yet', `It opens ${state.minutesBeforeStart ? `${state.minutesBeforeStart} minutes before ${classLabel} begins` : `as ${classLabel} starts`}.`);
+       return;
+     }
+     if (state.status === 'ended') {
 diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
-index 6ef4a1be8abf25416b284575198df49bbb76525d..907fe6040801fe88825fde8f7fb89d1ac6660947 100644
+index 01f587aaa4374bd0c95f08ef382395b00014e17e..06b20a2384022bf93c3f7a23b080361a3f02eef4 100644
 --- a/src/app/teacher/workspaceAssignmentActions.js
 +++ b/src/app/teacher/workspaceAssignmentActions.js
 @@ -341,7 +341,8 @@ export function createAssignmentActions(scope) {
@@ -50,7 +150,7 @@ index 6ef4a1be8abf25416b284575198df49bbb76525d..907fe6040801fe88825fde8f7fb89d1a
        const warmupMinutesBeforeStart = Math.max(
          0,
          Number.isFinite(requestedWarmupLeadMinutes) ? requestedWarmupLeadMinutes : 7,
-@@ -1345,7 +1346,9 @@ export function createAssignmentActions(scope) {
+@@ -1347,7 +1348,9 @@ export function createAssignmentActions(scope) {
      }
    };
  
@@ -61,11 +161,75 @@ index 6ef4a1be8abf25416b284575198df49bbb76525d..907fe6040801fe88825fde8f7fb89d1a
      const { prepareStoredAssignmentForReuse } = await authoringKit();
      // A stored assignment is ALREADY canonical V5. Sending it back through the
      // authoring compiler used to reinterpret internal renderer contracts as new
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index fb2154adbe6c88c376e40d120e4bcd84d7b7cef9..e66f30c3868a3da7f05d5bdc997a631ce4f35457 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -1176,6 +1176,8 @@ export const LessonPreflightModal = ({
+     const day = String(date.getDate()).padStart(2, '0');
+     return `${year}-${month}-${day}`;
+   })();
++  // As it is saved: an empty box is the usual 7.
++  const warmupLead = Number(String(draft.warmupMinutesBeforeStart ?? '').trim() || 7);
+   const resolvedWarmupInstructionDate = draft.warmupInstructionDate
+     || String(draft.releaseAt || '').slice(0, 10)
+     || localToday;
+@@ -1989,7 +1991,7 @@ export const LessonPreflightModal = ({
+                 <label style={labelStyle}>Open before class (minutes)<input type="number" min="0" max="30" value={draft.warmupMinutesBeforeStart ?? 7} onChange={(event) => setField('warmupMinutesBeforeStart', event.target.value)} style={inputStyle} /></label>
+               </div>
+             )}
+-            {globalThis.__TEACHING_SETTINGS__ ? <Suspense fallback={null}><WarmupCloseMinutes draft={draft} setDraft={setDraft} labelStyle={labelStyle} inputStyle={inputStyle} /></Suspense> : draft.warmupEnabled !== false && <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>The Warm-Up opens {draft.warmupMinutesBeforeStart ?? 7} minutes before that class begins, only on its instructional date. You can close it early from the Live Class Hub; students keep their saved work but the section becomes read-only.</p>}
++            {globalThis.__TEACHING_SETTINGS__ ? <Suspense fallback={null}><WarmupCloseMinutes draft={draft} setDraft={setDraft} labelStyle={labelStyle} inputStyle={inputStyle} /></Suspense> : draft.warmupEnabled !== false && <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>The Warm-Up opens {warmupLead > 0 ? `${warmupLead} minutes before that class begins` : 'as class starts'}, only on its instructional date. You can close it early from the Live Class Hub; students keep their saved work but the section becomes read-only.</p>}
+             {draft.warmupEnabled !== false && draft.assignedClassPeriods.length > 0 && (
+               <details style={{ marginTop: 12, padding: '10px 12px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)' }}>
+                 <summary style={{ cursor: 'pointer', minHeight: 24, fontWeight: 900 }}>Different Warm-Up date for a specific class (optional)</summary>
+diff --git a/src/components/teacher/startingValues/WarmupCloseMinutes.jsx b/src/components/teacher/startingValues/WarmupCloseMinutes.jsx
+index 7c86f540a019f90ab990658603010a2978b1f907..ebcf5bb3482f58c9c53842a0273ecd3ac861ebf2 100644
+--- a/src/components/teacher/startingValues/WarmupCloseMinutes.jsx
++++ b/src/components/teacher/startingValues/WarmupCloseMinutes.jsx
+@@ -5,6 +5,7 @@
+  */
+ export default function WarmupCloseMinutes({ draft, setDraft, labelStyle, inputStyle }) {
+   if (draft.warmupEnabled === false) return null;
++  const opens = Number(String(draft.warmupMinutesBeforeStart ?? '').trim() || 7);
+   const minutes = draft.warmupCloseMinutesAfterStart ?? 10;
+   return (
+     <>
+@@ -13,7 +14,7 @@ export default function WarmupCloseMinutes({ draft, setDraft, labelStyle, inputS
+         <input type="number" min="1" max="60" value={minutes} onChange={(event) => { const { value } = event.target; setDraft((current) => ({ ...current, warmupCloseMinutesAfterStart: value })); }} style={inputStyle} />
+       </label>
+       <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>
+-        The Warm-Up opens {String(draft.warmupMinutesBeforeStart ?? 7).trim() === '0' ? 'as that class begins' : `${draft.warmupMinutesBeforeStart ?? 7} minutes before that class begins`} and closes {minutes || 10} minutes after it starts, only on its instructional date. You can close it early from the Live Class Hub; students keep their saved work but the section becomes read-only.
++        The Warm-Up opens {opens > 0 ? `${opens} minutes before that class begins` : 'as class starts'} and closes {minutes || 10} minutes after it starts, only on its instructional date. You can close it early from the Live Class Hub; students keep their saved work but the section becomes read-only.
+       </p>
+     </>
+   );
+diff --git a/src/platform/teacher/classLessonControls.js b/src/platform/teacher/classLessonControls.js
+index 6fc9410b8295a14b821ff9deeb34b9cd1f9d9005..efed68914ea4992fa05e1fdda418377b5fe8f30f 100644
+--- a/src/platform/teacher/classLessonControls.js
++++ b/src/platform/teacher/classLessonControls.js
+@@ -196,7 +196,7 @@ export const describeWarmupControl = ({ state, nowValue = Date.now() }) => {
+   } else headline = 'No Warm-Up day is set for this class';
+ 
+   const schedule = relation === 'today' && state.opensAt
+-    ? `Automatic schedule: opens ${clock(state.opensAt)} (${state.minutesBeforeStart} min before class), closes ${clock(state.defaultCloseAt)}`
++    ? `Automatic schedule: opens ${clock(state.opensAt)} (${state.minutesBeforeStart ? `${state.minutesBeforeStart} min before class` : 'as class starts'}), closes ${clock(state.defaultCloseAt)}`
+     : state.instructionDateKey
+       ? `Automatic schedule: the start of class on ${formatLessonDay(state.instructionDateKey)}`
+       : 'Automatic schedule: none — open it when the class is ready';
 diff --git a/tests/platform/warmupZeroLeadKept.test.mjs b/tests/platform/warmupZeroLeadKept.test.mjs
-index fe8184baf2be6f8206dce3e0e120f8eef6672bd0..c8077c04846c95c017fef5bd527a2aeb2597db1c 100644
+index fe8184baf2be6f8206dce3e0e120f8eef6672bd0..115e21edc40b9674f8a7ed8679a5fef373bddf43 100644
 --- a/tests/platform/warmupZeroLeadKept.test.mjs
 +++ b/tests/platform/warmupZeroLeadKept.test.mjs
-@@ -48,7 +48,7 @@ before(async () => {
+@@ -15,6 +15,7 @@ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+ import { getWarmupState } from '../../src/assignmentLifecycle.js';
++import { describeWarmupControl } from '../../src/platform/teacher/classLessonControls.js';
+ import { canonicalV5PersistencePatch, storedAssignmentToV5 } from '../../src/platform/contract/storedAssignmentV5.js';
+ import { applyWarmupTeacherControl } from '../../functions/shared/sectionDeadline.mjs';
+ import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
+@@ -48,7 +49,7 @@ before(async () => {
  });
  after(() => app?.server.close());
  
@@ -74,7 +238,7 @@ index fe8184baf2be6f8206dce3e0e120f8eef6672bd0..c8077c04846c95c017fef5bd527a2aeb
    const errors = [];
    const said = (...words) => errors.push(words.join(': '));
    return {
-@@ -57,7 +57,7 @@ const actionsFor = ({ preflight, assignments = [] }) => {
+@@ -57,7 +58,7 @@ const actionsFor = ({ preflight, assignments = [] }) => {
        authoringKit: async () => app.kit, requireAuthoringKit: () => app.kit, fetchAssignments: async () => [],
        toastSuccess: () => {}, toastError: said, toastWarning: () => {}, toastInfo: () => {}, answerNotices: () => {}, assignmentFolderPaths: [],
        setAssignmentPreflight: () => {}, setAssignmentPreflightBusy: () => {}, assignmentPreflight: preflight,
@@ -83,7 +247,7 @@ index fe8184baf2be6f8206dce3e0e120f8eef6672bd0..c8077c04846c95c017fef5bd527a2aeb
      }),
    };
  };
-@@ -92,16 +92,22 @@ test('an empty box, or one that is not a number, is still the usual 7; a negativ
+@@ -92,16 +93,22 @@ test('an empty box, or one that is not a number, is still the usual 7; a negativ
    assert.equal((await edited(12)).minutesBeforeStart, 12);
  });
  
@@ -113,7 +277,7 @@ index fe8184baf2be6f8206dce3e0e120f8eef6672bd0..c8077c04846c95c017fef5bd527a2aeb
  
    const copy = actionsFor({ preflight: null });
    const count = app.recording.created.length;
-@@ -122,3 +128,34 @@ test('a 0-minute Warm-Up opens as class starts, and closing or reopening it in c
+@@ -122,3 +129,56 @@ test('a 0-minute Warm-Up opens as class starts, and closing or reopening it in c
    });
    assert.equal(warmup.minutesBeforeStart, 0, 'Close and Reopen in class keep it');
  });
@@ -147,4 +311,26 @@ index fe8184baf2be6f8206dce3e0e120f8eef6672bd0..c8077c04846c95c017fef5bd527a2aeb
 +    assert.equal(await opened(kind(12)), 12);
 +    assert.equal(await opened({ ...kind(0), warmup: undefined }), 7, 'a lesson that holds no number');
 +  }
++});
++
++test('0 minutes reads "as class starts", to the student and to the teacher; any other number reads as it did', async () => {
++  // The teacher's class controls, as they run.
++  const lineFor = (minutesBeforeStart) => {
++    const nowValue = new Date(`${DAY}T09:02:00`);
++    const state = getWarmupState({
++      assignment: stored(minutesBeforeStart), classId: 'c1', classPeriod: 'Period 1', nowValue,
++      schedule: { version: 2, dayTypeOverrides: { [DAY]: 'A' }, daySchedules: { A: { periods: { 'Period 1': { enabled: true, start: '09:00', end: '09:50' } } }, B: { periods: {} } } },
++    });
++    return describeWarmupControl({ state, nowValue }).schedule;
++  };
++  assert.match(lineFor(0), /opens 9:00.{0,4} \(as class starts\), closes/);
++  assert.match(lineFor(7), /opens 8:53.{0,4} \(7 min before class\), closes/);
++  // The sentences inside screens: each says both, by the number.
++  const source = (file) => readFileSync(path.join(repo, file), 'utf8');
++  assert.ok(source('src/app/student/assignmentWorkspaceView.jsx').includes("`The Warm-Up opens ${warmupState.minutesBeforeStart ? `${warmupState.minutesBeforeStart} minutes before your class begins` : 'as class starts'}.`"));
++  assert.ok(source('src/app/teacher/controls/warmupSectionControls.js').includes("`It opens ${state.minutesBeforeStart ? `${state.minutesBeforeStart} minutes before ${classLabel} begins` : `as ${classLabel} starts`}.`"));
++  const review = source('src/components/teacher/LessonPreflightModal.jsx');
++  // The box holds text once typed in, and an empty one is saved as 7.
++  assert.ok(review.includes("const warmupLead = Number(String(draft.warmupMinutesBeforeStart ?? '').trim() || 7);"));
++  assert.ok(review.includes("The Warm-Up opens {warmupLead > 0 ? `${warmupLead} minutes before that class begins` : 'as class starts'}, only on"));
 +});

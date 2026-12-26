@@ -33,23 +33,29 @@ This one lands first. The teacher settings patch is cut on its tree.
 
 ## The follow-up: patch 02, only with the owner's yes
 
+It lands third: the teacher settings patch changes the same line of the review.
+
 | Patch | sha256 | Tree |
 |---|---|---|
-| (the base: patch 01's tree) | | `dacec77c59e276e9d264c17c3f5476febc696f69` |
-| `02-follow-up-needs-the-owners-yes.patch` | `89b2f065884d8b8904ac128e5346be5e3640a0880fd866b489041eb5e60178ec` | `8196df5163ec5e019b554a85472b80831857cdc6` |
-
-It also applies after the teacher settings patch (tree `3a0b89cfaf00ca50f6f81e48ca8b4bc8de827a39`).
+| (the base: patch 01, then `slice-patches/teacher-settings-step-1/01`) | | `850446ed32b8973a893c593e7179d3cff2557eee` |
+| `02-follow-up-needs-the-owners-yes.patch` | `ca58905a5b1219ce0c86046fa3fa60d5367739d49e8ab2c542e998c87e9bf11c` | `4c201dc95e516fad8404b5e3229f290809597bb7` |
 
 | | Before | After |
 |---|---|---|
 | A new lesson saved with "Open before class (minutes)" empty | The Warm-Up opens as class starts (0) | It opens 7 minutes before, as when a lesson is edited |
 | A lesson given to a class through Dates & Classes (a Library lesson, or one more class), when the lesson has its own number | The review opens at 7 | The review opens with the lesson's number |
+| The student's screen, waiting for a Warm-Up set to 0 | "The Warm-Up opens 0 minutes before your class begins." | "The Warm-Up opens as class starts." |
+| Assignment Review, with 0 in the box | "The Warm-Up opens 0 minutes before that class begins, only on its instructional date." | "The Warm-Up opens as class starts, only on its instructional date." |
+| The teacher's class controls | "opens 9:00 AM (0 min before class)" | "opens 9:00 AM (as class starts)" |
+| The notice when a teacher opens it too early | "It opens 0 minutes before Period 1 begins." | "It opens as Period 1 starts." |
 
-No stored lesson is changed. With teacher settings switched **on**, a lesson whose own number is 7 can still be filled with the class's chosen minutes: the review cannot tell a 7 someone chose from the usual one. That is for whoever turns the settings on.
+Any other number reads as it did. No stored lesson is changed. With teacher settings switched **on**, a lesson whose own number is 7 can still be filled with the class's chosen minutes: the review cannot tell a 7 someone chose from the usual one. That is for whoever turns the settings on.
 
 | Check | Result |
 |---|---|
-| `warmupZeroLeadKept.test.mjs` | 6 pass; the 2 new ones fail without the change |
+| `warmupZeroLeadKept.test.mjs` | 7 pass; the 3 new ones fail without the change |
 | `npm run test:platform` | Not finished when this was pushed; the result follows |
-| Switch ledger; lint | 0, box d; exit 0 |
-| First load, gzip bytes, patch 01 to 02 | Sign-in 137,462 to 137,456; Student Home 665,669 to 665,656; Teacher Home 784,136 to 784,117 |
+| Switch ledger; lint | 0; exit 0. Box d, and b for the part behind `TEACHING_SETTINGS` |
+| First load, gzip bytes, base to end | Sign-in 137,462 to 137,459; Student Home 665,669 to 665,722; Teacher Home 784,136 to 784,220 |
+
+The new words were not looked at in a browser: they are checked by the test. No server code is touched, so no emulator group was run.
