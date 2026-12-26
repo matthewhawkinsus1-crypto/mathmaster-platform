@@ -4,6 +4,12 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 26 Dec 16:49 UTC: Bell Schedule `3fff83be75b5`: TAKE
+
+In place of `52a0c4b53dbf`. My change is made: on a phone each box must start where its cell's contents start, or, for the tick box, where its word ends, within main's 4 pixels. The lane moved each kind of box on purpose and both turned the check red. No product line moved. Row 167's five end at `32786021760a` on `a03ea60b50c3`, ledger 0. **Owed:** `teacher-new-view`, the whole job, on that tree.
+
+**Student walk's seven,** by the lane's word on `4423f655ceda`: 19 of 19 browser jobs, near tests 3,848 of 3,848. Nothing is owed on them.
+
 ### 26 Dec 16:39 UTC: Bell Schedule `52a0c4b53dbf`: TAKE WITH CHANGE (a correction)
 
 I wrote below that its edited check is as strict as main's. It is not quite: on a phone it does not see a box moved inside its cell while its word stays at the left, and main's would. The lane named this itself. **The change:** each box starts where its cell's contents start, within main's 4 pixels, with one planted fault that turns it red. Test file only; the product lines are right.
