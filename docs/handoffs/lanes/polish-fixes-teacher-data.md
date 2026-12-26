@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 2026-12-26, 15:43 UTC: rows 545 and 598 built: the review's foot does not say "Ready" when it is not
+
+`slice-patches/REVIEW-READY-LINE-HELD.patch`, sha256 `4274b6dd2cb85623bb6b24307ea5f60bd4c252796fc08c4ce882f55217b90b95`, on the fourth set's end tree `a03ea60b50c3` (main `f92c3c2183ee`): tree `8f0e33fc9ebc3e3f3e14ce03ac5dfaa6d1d1527f`. **With audit three; browser jobs running.**
+
+- **545:** a red box says "Nothing was saved" and the foot under it said "Ready to save." **598:** the foot said "Ready to create" while the server held the Test and the button was off. The line is now hidden in both. No sentence is added, so there is no question for the owner (the lanes lead, 15:41 UTC: "Hiding a "ready" line that is false is a fault cured, not new wording").
+- **Order (the lead, 15:41 UTC):** the assignments lane's `HELD-REVIEW-SAYS-WHAT-THE-LESSON-HAS` first, this on top. Its known cut `0e114b97c210` does not apply on `a03ea60b50c3`; it has been asked for the newest one. This patch leaves its lines alone. On bare main this patch stops at one ledger record.
+- **Ran:** ledger 0 from the set and from main; own test 3 of 3, red with each half of the rule taken out, with the line always hidden, and with nothing hidden; lint and colours 0.
+- **Running, once each:** 76 test files that read this screen; `pass3-student-journeys-2` (its `setupGuardJourneys.mjs` has the new step, laptop and phone), `polish-screens`, `honors-ccmr`; first load.
+- **No server function, no workflow file.** No existing check is changed; one browser journey has two lines more.
+- **Row 630 DROPPED:** built by the coordinator reports lane (`READINESS-GROUP-NOT-WORKED-OUT`, `0872affcc054`). **Row 631 DROPPED:** Home already says "Students who are falling behind are not checked on Home: open Students to see them."
+- **`STUDENTS-INTRO-WORDS` is row 53 on the lead's board.**
+
 ## 2026-12-26, 15:39 UTC: STUDENTS-INTRO-WORDS is ready to land after the fourth set; rows 630 and 631 claimed
 
 - **`STUDENTS-INTRO-WORDS` (`b7f5799a13366a593e9126c27d851c8d400103b58684c3614549ff2519a6ccd7`)** on `5f707efdc0c1cb24744276430ccd4e5f36c49cfb` (main `f92c3c2183ee`, the fourth set's `a03ea60b50c3`, then this file): 3 browser jobs asked, 3 ran, 3 pass, no alarm: `polish-screens` 666 s, `polish-screens-2` 712 s, `teacher-new-view` 692 s. Ledger 0; 15 of 15. Not run: the whole platform suite on this tree, first load.
