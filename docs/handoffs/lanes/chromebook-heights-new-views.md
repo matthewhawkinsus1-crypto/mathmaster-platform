@@ -2,6 +2,20 @@
 
 Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-views`. Newest entry on top.
 
+## 26 December 2026, 17:58 UTC: all five patches are green and wait for the owner
+
+On the fourth set `a03ea60b50c3` with all five, tree `83f2c3f7b8f4966afe2a19ad722a1a6ee8d44665`: **CI's browser jobs 5 of 5 pass** (`pass3-secure-screens`, `pass3-student-screens` with the heights check in its place, `browser-focus-not-obscured`, `browser-accessibility-keyboard-and-names`, `teacher-new-view`), and 3,647 of 3,647 tests in the files that read a changed file or scan the source tree.
+
+| File, in this order | sha256 | Audit two | Waits for |
+| --- | --- | --- | --- |
+| `NEW-VIEWS-SCHOOL-HEIGHTS` | `6793c52d6efd` | TAKE | the owner, N20 |
+| `NEW-VIEWS-SCHOOL-HEIGHTS-CI-STEP` (WORKFLOW) | `d0784914aeff` | CONFIRMED | the file above, and the integrator's word |
+| `LIVE-CHALLENGE-LOCK-IN-SIGHT` | `e8613c59bdd2` | CONFIRMED | the owner, N36 |
+| `SUBMIT-PUTS-THE-KEYPAD-AWAY` | `60a43348fc3f` | TAKE | the owner, question 4 |
+| `TEST-NOTICE-HIDES-NOTHING` | `ae34bf490498` | TAKE | the owner, question 5 |
+
+**Not run:** the emulator suites; `polish-screens` and its second half on this tree; Safari. **For whoever adds to `pass3-student-screens`:** main put `newStudentViewQuestion.mjs` in it, so it now takes 27 of its 35 minutes here, 22 on GitHub before this lane's check.
+
 ## 26 December 2026, 16:53 UTC: walk row 245 repaired, row 355 given back, the keypad patch's jobs are green
 
 **Row 245, the secure Test's "Stay in the test window" notice.** Seen on the fourth set: it lay over the page and hid the test's name and the clock at 1366 by 768 and 600, and on a phone the whole header, question number and all ([before and after, a Chromebook and a phone](chromebook-heights-new-views/shots/12-secure-test-notice.jpg)). It now has a place of its own above the header: the test moves down while it is shown, and up again on OK. When it shows, what it says and what is counted do not change. The row's other two remarks (the header's "Question 3 of 5" on the review, one row for two questions) are not touched.
