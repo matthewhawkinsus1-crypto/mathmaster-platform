@@ -41,6 +41,24 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+## 2026-12-26 14:10 UTC: everything of this lane's on main `f92c3c2183ee` (tree `ad62c9cc72ec`)
+
+Nothing of this lane's is on main yet. All five files in `slice-patches/on-third-set/` apply unchanged, in order; ledger exit 0 after each and over all in one step.
+
+| | Row | sha256 | Tree on `f92c3c2183ee` | Owner | Audit |
+|---|---|---|---|---|---|
+| 1 | 437 | `e3b380449bdf` | `060434820a4736d577ab96fb03b475abb6e18ec9` | Q347 | one: asked, no word yet |
+| 2 | 417 | `fe3984b095ae` | `4d3c4b8e3766a7ca054127bbd29c82319cd54314` | Q388 | one: asked, no word yet |
+| 3 | "0 of 4" follow-up | `92e732f06b3f` | `8df06b47dbd51b4115a558a7d424b1f056c68e57` | O44 | two: TAKE |
+| 4 | 156, two sentences | `fdff737600b1` | `76521f965cf87380f19ebe9f26a9f67b497f6a17` | waits | two: TAKE once he says yes |
+| 5 | 26 | `e08bacb53379` | `7c6bd611f863fa1df85f7b6dae4c3ea2243c039c` | N71, waits | two read the older cut |
+
+- **Near tests here:** 1 to 3, 1,020 of 1,020 in 99 files; all five, 1,037 of 1,037 in 100 files.
+- **Browser jobs on the older base** `1d0c8fcc1c88`, tree of 1 to 4 `8591ad83533c`, finished before the stop: keyboard-and-names, polish-screens, pass3-student-journeys: 3 asked, 3 ran, 3 pass. teacher-new-view with the two-class journey added (tree `56328e347afc`): 1, 1, 1. No alarm.
+- **Running once here,** on the tree of 1 to 3: 20 plain checks; both halves of polish-screens and of pass3-student-journeys, teacher-new-view, keyboard-and-names. 4 and 5 wait for the owner and are not run.
+- **26, first load by content:** student Home +48 bytes, teacher Home +83, sign-in 0 (before: +45 and +80). Budget within baseline. For the owner with N71.
+- **Row 501 on the emulators,** base `1d0c8fcc1c88`, rig `308fa23a5` with its cure, "proved" seen. From a teacher's screen to a student's week: nothing chosen, A.12A A.2A A.3A A.9A; Recommend A.9D for the class, the same four; Hide A.12A for the class, the same four, A.12A still in it. Control, A.9D recommended to that one student: A.9D A.12A A.2A A.3A.
+
 ## 2026-12-25 23:42 UTC: row 501, the finding (no code yet); row 26 cut on the third set; trees on `07714767a9ef`
 
 **Trees on #1015's head `07714767a9ef` (tree `8ef84cfa0259`),** all four in `on-third-set/` unchanged, in order: `821154d5709c`, `43536044882d`, `0c61a46e7a33`, `40a58fb8e4a0`. Ledger 0. First load of the four together, by content: 0 bytes on sign-in, student Home and teacher Home (base `1d0c8fcc1c88`). The 21 plain checks: all exit 0.
