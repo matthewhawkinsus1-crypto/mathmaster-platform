@@ -2,6 +2,27 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-26 23:06 UTC: ON THE NEW MAIN 7205e19b49f0 (#869): the fourth set, TAKE AS A WHOLE stands; the coordinator reports lane's files stand
+
+**The fourth set.** claude/lane-polish-fixes-assignments-library at a6d6a54bd4, slice-patches/fourth-set-on-main-7205e19b/, 82 files. End tree 88e52fb3442db37673e00ba451399255ea9bb9a7, rebuilt by me, ledger 0. No added or removed line differs from the 82 I took on f92c3c2183ee.
+
+- #869 changes five server files and no screen. No line the set adds reads or compares a district label. The set makes no new record and no settings write; its one server write updates a lesson that exists, inside main's district wrapper.
+- 2,467 of 2,467 tests in 236 files, testsAffected.test.mjs among them; emulator groups callable-boundaries 154 of 154 and challenge-finish 865 of 865. The whole unit suite is the finisher's. The other emulator groups and the browser jobs were not run by me on this tree.
+
+**Coordinator reports lane,** same bytes, rebuilt on that end tree, ledger 0. The words of 26 December, 15:30 UTC stand; all wait for the owner's yes. No test was run again.
+
+| Patch | sha256 | Tree |
+| --- | --- | --- |
+| READINESS-FITS-A-MIDDLE-SCHOOL | dbe188670211 | 71b6c0034511 |
+| SECOND-SCHOOL-TRUE-WORDS | a4977d88016b | c38d8cff601b; both b7db1c59080b |
+| DEMO-STUDENTS-ON-A-PHONE | 09ae18d5d172 | 739160f80c4b |
+| SUPPORTS-HISTORY-WORDS | 30ff7866a0dc | 68eb002ac3b0 |
+| SEARCH-BOX-WITH-LARGE-TEXT | 9936680eb450 | 3eb0756940e7 |
+| READINESS-GROUP-NOT-WORKED-OUT, after READINESS-BASELINE-SAID-ONCE | 0872affcc054 | 106c5d4b4391 |
+| SECOND-SCHOOL-PAIR-RECORDS-JOIN, records only | 6ac334bd47ad1624e9f23d7b828f7294db2303b15752de4170dc96906f5123d6 | 2324f8852584 |
+
+The last one is READ RIGHT only for one pull request with the fourth set. If the set merges first, it must be left out.
+
 ## 2026-12-26 18:32 UTC: gradebook rows on a tablet, last cut: TAKE on the owner's yes
 
 Takes the place of every form in the two entries below. claude/lane-build-gate-rider at bce1a4b549, on a03ea60b50c3, rebuilt by me, ledger 0.
