@@ -79,13 +79,13 @@ index 62ba280435b2db1a52f8ab5580f44695fb0e2f11..70e2218bbab95a45588d9ce2474912aa
  | `teamsSyncClasses` | One class's TEAMS gradebook sync state: linked TEAMS sections, sync settings and student matches. Record id: class id. | ID, grades | teacher emails and uid; district student numbers; Practice Pass and make-up grades raised per student; the grade rows of the last sync step | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 diff --git a/docs/handoffs/lanes/teacher-settings-step-1.md b/docs/handoffs/lanes/teacher-settings-step-1.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..e209deb47efff56ffdc723c809d48ec5ec640c4e
+index 0000000000000000000000000000000000000000..4f0a7de2c5fd4ad71670fab28a4b96b6bbbdced6
 --- /dev/null
 +++ b/docs/handoffs/lanes/teacher-settings-step-1.md
-@@ -0,0 +1,71 @@
+@@ -0,0 +1,76 @@
 +# Lane: Teacher settings, step 1: starting values for a new lesson
 +
-+Branch `claude/lane-teacher-settings-step-1`, on `claude/pr-third-set-next` `8c0fd06e`. The owner's yes to build it: Q562, 25 December 2026. The design: `docs/plans/teacher-settings-design.md` on `claude/lane-teacher-settings-design`, step 1 of part 7. **It ships switched off. Turning it on is its own question.**
++Branch `claude/lane-teacher-settings-step-1`. The patch is cut on `07714767a9ef`. The owner's yes to build it: Q562, 25 December 2026. The design: `docs/plans/teacher-settings-design.md` on `claude/lane-teacher-settings-design`, step 1 of part 7. **It ships switched off. Turning it on is its own question.**
 +
 +## What a teacher gets, once it is on
 +
@@ -126,6 +126,9 @@ index 0000000000000000000000000000000000000000..e209deb47efff56ffdc723c809d48ec5
 +
 +- Assignment Review fills only a **new** lesson, and only a box the teacher has not changed. It says what it filled, and one button puts MathMaster's usual values back.
 +- A lesson already assigned is never touched, and neither is its review.
++- **No setting reaches a lesson with a Test.** Its Corrections and Retest end on its last late day, so Assignment Review opens it with today's dates and minutes, whatever was chosen. The teacher can still change them there. The settings page says Tests keep their own dates.
++- **The levels are judged together.** A save, or an undo, that would leave any of the teacher's classes with no section is refused, and the class is named. Where a class has none all the same (it came from another teacher), a new lesson has today's four sections, the page says so, and other changes still save.
++- Create and Assign has a Test section too, off to begin with. Its three settings (on, questions, version) only fill the request a teacher copies out. They set no date and no window.
 +- The minutes when a Warm-Up closes (S26) have no box today. With the switch on, Assignment Review gets one.
 +- S17, S18 and S22 are choices about building a lesson, so they fill Create and Assign. A lesson brought in as a file keeps the sections and versions in the file.
 +
@@ -151,9 +154,11 @@ index 0000000000000000000000000000000000000000..e209deb47efff56ffdc723c809d48ec5
 +- One line: `TEACHING_SETTINGS` in `functions/shared/teachingSettingsSwitch.mjs`. The website and the functions both read it, so both are deployed. Functions first: until they are, the page says the choices could not load and new lessons have today's values.
 +- The rules for the new collections are the closed default written out: no browser reads or writes them.
 +
-+## Found on the way, not changed
++## Found on the way, not changed here
 +
 +Editing a lesson whose Warm-Up opens 0 minutes before class saves it as 7 (`Math.max(0, Number(draft.warmupMinutesBeforeStart) || 7)`, `src/app/teacher/workspaceAssignmentActions.js`). It is on the base too. So that a starting value cannot be changed by it, "Warm-Up opens before class" starts at 1.
++
++It is fixed in its own patch, `slice-patches/warmup-opens-at-zero/`. Once that lands, the setting may start at 0: change its `min` in `functions/shared/teachingSettings.mjs`.
 diff --git a/docs/plans/2026-12-10-rules-permissions-sorted.md b/docs/plans/2026-12-10-rules-permissions-sorted.md
 index a9c8a8b1f2df50b25e63270f808cbd0bdd4b5731..1da48d39f538aa47377ab769c884e01ee36ccf49 100644
 --- a/docs/plans/2026-12-10-rules-permissions-sorted.md
@@ -571,21 +576,21 @@ index 0000000000000000000000000000000000000000..d3f4bebef13dae79d26b5f551e861b5b
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/teachingSettings.mjs.json b/docs/plans/switch-ledger/functions/shared/teachingSettings.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..45ca13a3fb0fb6522d46b82bfa135e2088defc54
+index 0000000000000000000000000000000000000000..7ae61a615d6d35987c9fad2a8bffa18c6b37b353
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/teachingSettings.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"0e44a50023685f59","at":"+1,166 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
++{"key":"e4883e7dfe1581b3","at":"+1,194 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/teachingSettingsStore.mjs.json b/docs/plans/switch-ledger/functions/shared/teachingSettingsStore.mjs.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..7010992956b1373347aeb91d12ac352d10c03500
+index 0000000000000000000000000000000000000000..8420deb6ddaac83cc8aed7a1c1fb6e2b8e17aa16
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/teachingSettingsStore.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"e7572e7d12f14113","at":"+1,199 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
++{"key":"b1f958795d97f375","at":"+1,220 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/teachingSettingsSwitch.mjs.json
 new file mode 100644
@@ -708,23 +713,19 @@ index 26cfeb152d4e123164281f6240ac23cb46ae86b2..de19f7d6d21fc4209b4a40d556c47f9a
  {"key":"dac377b31fbdfd66","at":"+23","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
  {"key":"e2f7895579e37b47","at":"+752,16","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index 2a61743b68fc59e0fc1e8e3214732f503c73b050..9ea56d260c556de375d951edd6d72cb02783bcbe 100644
+index 2a61743b68fc59e0fc1e8e3214732f503c73b050..828c674b5f6f91799ee331ae943ce51067c12152 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-@@ -1,4 +1,5 @@
- [
-+{"key":"013869ccef2f9632","at":"+2757,3","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
- {"key":"03bcb853db205d52","at":"+288,2","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
- {"key":"066aa6cf1b178c03","at":"+78,2","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
- {"key":"067ad54b4ba590cd","at":"+2783,2","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
-@@ -53,6 +54,7 @@
+@@ -53,7 +53,9 @@
  {"key":"c9f94ee90da84200","at":"+2792","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
  {"key":"cdb9cb55c29c84fe","at":"+902","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"cf04b3188b925dc9","at":"+378,21","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
 +{"key":"cfe762dfdb96e63f","at":"+110,3","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
  {"key":"d3dc0ffb221a22b8","at":"+2685","box":"a","what":"NEEDS THE OWNER'S YES. F8: Close's ring is white on the blue bar (WCAG 2.4.7)"},
++{"key":"d52a9420236db237","at":"+2757,3","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
  {"key":"e178cd2cdc0ed7f3","at":"+1416","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the title box is marked"},
  {"key":"e5320605cb38df47","at":"+2646","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the ids on the last step's list"},
+ {"key":"e58a11e8cdf2b122","at":"+71","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
 @@ -61,6 +63,7 @@
  {"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"},
  {"key":"ef59d03ad1ed1b77","at":"+85","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
@@ -762,21 +763,21 @@ index 0000000000000000000000000000000000000000..8a0966bc3a5a684ab7d2ecef564380d2
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/startingValues/ReviewStartingValues.jsx.json b/docs/plans/switch-ledger/src/components/teacher/startingValues/ReviewStartingValues.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..3d1017dd566cb88e199638a8ebf5315a604f9ce7
+index 0000000000000000000000000000000000000000..6402b208710203a5bdee9239cc83efd429b11327
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/startingValues/ReviewStartingValues.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"0c8b7f489c1fc596","at":"+1,70 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
++{"key":"a6f78fc17de63a80","at":"+1,74 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/startingValues/StartingValuesPage.jsx.json b/docs/plans/switch-ledger/src/components/teacher/startingValues/StartingValuesPage.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..fcd9b9742e64ec704fc62358a40ebcfa8452058b
+index 0000000000000000000000000000000000000000..a6cf6b618cabd4e067d3d3a0ee8562669091740e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/startingValues/StartingValuesPage.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"0dd24fa0f47d064a","at":"+1,264 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
++{"key":"7b954f0a2bc444ad","at":"+1,269 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/startingValues/WarmupCloseMinutes.jsx.json b/docs/plans/switch-ledger/src/components/teacher/startingValues/WarmupCloseMinutes.jsx.json
 new file mode 100644
@@ -807,12 +808,12 @@ index 0000000000000000000000000000000000000000..7afacaa336cd96e62d44fd498bdaa82c
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/assignments/startingValues.js.json b/docs/plans/switch-ledger/src/platform/assignments/startingValues.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..a32548e41fa6eee984b5866fc035f63ae987d61f
+index 0000000000000000000000000000000000000000..3b8bf41fbc465c5845ed996d09f594f4aa2b45a7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/assignments/startingValues.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"1b49cb4b18f8fb0e","at":"+1,107 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
++{"key":"3d5f82f71bac23b1","at":"+1,114 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/teachingSettings/teachingSettingsClient.js.json b/docs/plans/switch-ledger/src/platform/teacher/teachingSettings/teachingSettingsClient.js.json
 new file mode 100644
@@ -871,10 +872,10 @@ index 4c5941fc61fa1c3a72cb2b0c52f63d785ae3eeb8..44f18e87f00c2a78eedbed43f3503ec6
  );
 diff --git a/functions/shared/teachingSettings.mjs b/functions/shared/teachingSettings.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..f37d3030406b96078e81f1e676c10ba41f62b9f3
+index 0000000000000000000000000000000000000000..42dc87951a8cba0b05da928ef13bd2603f9e18c2
 --- /dev/null
 +++ b/functions/shared/teachingSettings.mjs
-@@ -0,0 +1,166 @@
+@@ -0,0 +1,194 @@
 +/*
 + * TEACHER SETTINGS: THE LIST, AND HOW THE LEVELS COMBINE
 + * (docs/plans/teacher-settings-design.md, parts 1 to 3; step 1 of part 7).
@@ -933,7 +934,7 @@ index 0000000000000000000000000000000000000000..f37d3030406b96078e81f1e676c10ba4
 +});
 +
 +export const TEACHING_SETTING_GROUPS = Object.freeze([
-+  Object.freeze({ id: 'dates', title: 'Dates' }),
++  Object.freeze({ id: 'dates', title: 'Dates', note: 'Tests keep their own dates: a lesson with a Test starts with MathMaster’s usual dates and minutes.' }),
 +  Object.freeze({ id: 'sections', title: 'Sections and questions' }),
 +  Object.freeze({ id: 'opening', title: 'Classwork and Practice' }),
 +  Object.freeze({ id: 'minutes', title: 'Warm-Up and exit ticket minutes' }),
@@ -1005,8 +1006,8 @@ index 0000000000000000000000000000000000000000..f37d3030406b96078e81f1e676c10ba4
 +/** Which level a value comes from: 'class', 'teacher', or 'today'. */
 +export const teachingSettingLevel = (id, choices = {}) => TEACHING_SETTING_LEVELS.find((level) => chosen(choices[level], id) !== undefined) || 'today';
 +
-+/** The levels combined as they stand, before the dates are made to agree. */
-+const combine = (choices) => {
++/** The levels combined as they stand, before anything is mended: what the settings page shows. */
++export const combineTeachingSettings = (choices) => {
 +  let result = TODAY;
 +  for (const { id } of TEACHING_SETTINGS_LIST) {
 +    const level = teachingSettingLevel(id, choices);
@@ -1017,15 +1018,38 @@ index 0000000000000000000000000000000000000000..f37d3030406b96078e81f1e676c10ba4
 +  return result;
 +};
 +
-+/** Why these values cannot stand together, in a teacher's words; null when they can. */
-+const together = (values) => {
-+  if (values.lateDays !== 0 && values.lateDays <= values.dueDays) {
++const SECTION_IDS = Object.freeze(SECTIONS.map(([role]) => `${role}On`));
++const noSections = (values) => !SECTION_IDS.some((id) => values[id]);
++const lateTooSoon = (values) => values.lateDays !== 0 && values.lateDays <= values.dueDays;
++
++/**
++ * Why these choices cannot be saved, in a teacher's words; null when they can.
++ * `before` is what was stored: something already wrong there (a class can come
++ * from another teacher) never stops a change that is not about it. `name` is
++ * the class the choices are for.
++ */
++export const teachingSettingsProblem = (choices = {}, before = null, name = '') => {
++  const values = combineTeachingSettings(choices);
++  const had = before && combineTeachingSettings(before);
++  if (lateTooSoon(values) && !(had && had.dueDays === values.dueDays && had.lateDays === values.lateDays)) {
 +    return `Late work has to end after the due date. The lesson is due after ${teachingSettingWords('dueDays', values.dueDays)}, so choose more than ${values.dueDays}, or 0 for no late work.`;
 +  }
-+  if (!SECTIONS.some(([role]) => values[`${role}On`])) return 'Keep at least one section in a new lesson.';
++  if (noSections(values) && !(had && noSections(had))) return name ? `${name} would have no sections in a new lesson. Keep at least one.` : 'Keep at least one section in a new lesson.';
 +  return null;
 +};
-+export const teachingSettingsProblem = (choices = {}) => together(combine(choices));
++
++/** The sentence for the first of a teacher's classes that new choices for all classes would leave with no section; null for none. */
++export const classLeftWithoutSections = ({ classes = [], teacher, teacherBefore }) => {
++  const left = classes.find(({ values }) => noSections(combineTeachingSettings({ class: values, teacher })) && !noSections(combineTeachingSettings({ class: values, teacher: teacherBefore })));
++  return left ? `${left.name} would have no sections in a new lesson, because of what you chose for that class. Keep at least one that it uses, or change that class first.` : null;
++};
++
++/** What stored choices have wrong together, and what a new lesson does about it; null when nothing is. */
++export const teachingSettingsMended = (choices = {}) => {
++  const values = combineTeachingSettings(choices);
++  if (noSections(values)) return 'No section is on for this class, so a new lesson starts with MathMaster’s usual four. Turn on the ones you want.';
++  return lateTooSoon(values) ? 'Late work would end by the due date, so a new lesson takes it until the day after it is due.' : null;
++};
 +
 +/**
 + * What a new lesson starts with. `choices` is { class, teacher }: each the
@@ -1035,18 +1059,23 @@ index 0000000000000000000000000000000000000000..f37d3030406b96078e81f1e676c10ba4
 + * Two levels, each right by itself, can disagree on the dates (due in ten days
 + * for the class, late work for seven in all classes): the due date is kept and
 + * late work ends the day after it, the earliest a lesson accepts.
++ *
++ * No section at all is refused when it is saved. Where it is stored anyway (a
++ * class came from another teacher), a new lesson has today's sections.
 + */
 +export const resolveTeachingSettings = (choices = {}) => {
-+  const values = combine(choices);
-+  if (values !== TODAY && values.lateDays !== 0 && values.lateDays <= values.dueDays) values.lateDays = values.dueDays + 1;
++  const values = combineTeachingSettings(choices);
++  if (values === TODAY) return values;
++  if (lateTooSoon(values)) values.lateDays = values.dueDays + 1;
++  if (noSections(values)) SECTION_IDS.forEach((id) => { values[id] = TODAY[id]; });
 +  return values;
 +};
 diff --git a/functions/shared/teachingSettingsStore.mjs b/functions/shared/teachingSettingsStore.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..6aaf9cb32b44fb78af67f3c6bf5162a599de2558
+index 0000000000000000000000000000000000000000..ce0e29870ad1e9b4236129716365045cb602d150
 --- /dev/null
 +++ b/functions/shared/teachingSettingsStore.mjs
-@@ -0,0 +1,201 @@
+@@ -0,0 +1,222 @@
 +/*
 + * TEACHER SETTINGS, ON THE SERVER: READ, SAVE, THE RECORD OF CHANGES, UNDO
 + * (docs/plans/teacher-settings-design.md, parts 3 and 5; step 1).
@@ -1065,7 +1094,9 @@ index 0000000000000000000000000000000000000000..6aaf9cb32b44fb78af67f3c6bf5162a5
 + * A save and its line in the record are one transaction, and a save names the
 + * revision it was made from: if someone saved in between, nothing is written.
 + */
-+import { TEACHING_SETTINGS_LIST, teachingSetting, teachingSettingAllowedWords, teachingSettingAllows, teachingSettingsProblem } from './teachingSettings.mjs';
++import {
++  TEACHING_SETTINGS_LIST, classLeftWithoutSections, teachingSetting, teachingSettingAllowedWords, teachingSettingAllows, teachingSettingsProblem,
++} from './teachingSettings.mjs';
 +import { districtStamper } from './districtTenancy.mjs';
 +
 +export const CLASS_TEACHING_SETTINGS = 'classTeachingSettings';
@@ -1157,6 +1188,23 @@ index 0000000000000000000000000000000000000000..6aaf9cb32b44fb78af67f3c6bf5162a5
 +  };
 +}
 +
++const nameOf = (data) => String(data?.name || data?.period || '').trim() || 'One of your classes';
++/**
++ * Why these values cannot be stored: the levels are judged together, never the
++ * one save alone. Values for all classes are tried on each of the teacher's.
++ */
++const refusal = async (db, transaction, { at, email, classSnapshot, own, before, next }) => {
++  if (at.level === 'class') {
++    const teacher = shown(own).values;
++    return teachingSettingsProblem({ class: next, teacher }, { class: before, teacher }, nameOf(classSnapshot.data()));
++  }
++  const problem = teachingSettingsProblem({ teacher: next }, { teacher: before });
++  if (problem) return problem;
++  const mine = (await transaction.get(db.collection('classes').where('teacherOfRecord', '==', email))).docs.filter((entry) => entry.data()?.status !== 'archived');
++  const records = await Promise.all(mine.map((entry) => transaction.get(db.collection(CLASS_TEACHING_SETTINGS).doc(entry.id))));
++  return classLeftWithoutSections({ classes: mine.map((entry, index) => ({ name: nameOf(entry.data()), values: shown(records[index]).values })), teacher: next, teacherBefore: before });
++};
++
 +/** Write the new values and their line in the record. `null` takes a choice away. */
 +const write = (transaction, { at, email, stored: held, changes, nowMs, undoes = null }) => {
 +  const record = held.exists ? held.data() || {} : {};
@@ -1196,7 +1244,8 @@ index 0000000000000000000000000000000000000000..6aaf9cb32b44fb78af67f3c6bf5162a5
 +  }
 +  return db.runTransaction(async (transaction) => {
 +    // Whose class it is first: a caller who is refused has had nothing else read.
-+    checkClass(at, at.classRef && await transaction.get(at.classRef), email);
++    const classSnapshot = at.classRef && await transaction.get(at.classRef);
++    checkClass(at, classSnapshot, email);
 +    const [stored, own] = await Promise.all([
 +      transaction.get(at.ref),
 +      at.level === 'class' ? transaction.get(db.collection(TEACHER_TEACHING_SETTINGS).doc(email)) : null,
@@ -1209,7 +1258,7 @@ index 0000000000000000000000000000000000000000..6aaf9cb32b44fb78af67f3c6bf5162a5
 +    if (!changes.length) return { outcome: 'unchanged', ...before };
 +    const next = { ...before.values };
 +    changes.forEach(({ id, to }) => { if (to === null) delete next[id]; else next[id] = to; });
-+    const problem = teachingSettingsProblem({ [at.level]: next, ...(own ? { teacher: shown(own).values } : {}) });
++    const problem = await refusal(db, transaction, { at, email, classSnapshot, own, before: before.values, next });
 +    if (problem) fail('failed-precondition', problem);
 +    return { outcome: 'saved', ...write(transaction, { at, email, stored, changes, nowMs }) };
 +  });
@@ -1223,7 +1272,8 @@ index 0000000000000000000000000000000000000000..6aaf9cb32b44fb78af67f3c6bf5162a5
 +  if (!id) fail('invalid-argument', 'Choose the change to undo.');
 +  const lineRef = at.ref.collection(TEACHING_SETTINGS_CHANGES).doc(id);
 +  return db.runTransaction(async (transaction) => {
-+    checkClass(at, at.classRef && await transaction.get(at.classRef), email);
++    const classSnapshot = at.classRef && await transaction.get(at.classRef);
++    checkClass(at, classSnapshot, email);
 +    const [stored, line, own] = await Promise.all([
 +      transaction.get(at.ref),
 +      transaction.get(lineRef),
@@ -1241,7 +1291,7 @@ index 0000000000000000000000000000000000000000..6aaf9cb32b44fb78af67f3c6bf5162a5
 +    const changes = lines.map(({ id: setting, from, to }) => ({ id: setting, from: to ?? null, to: from !== null && teachingSettingAllows(setting, from) ? from : null }));
 +    const next = { ...now };
 +    changes.forEach(({ id: setting, to }) => { if (to === null) delete next[setting]; else next[setting] = to; });
-+    const problem = teachingSettingsProblem({ [at.level]: next, ...(own ? { teacher: shown(own).values } : {}) });
++    const problem = await refusal(db, transaction, { at, email, classSnapshot, own, before: now, next });
 +    if (problem) fail('failed-precondition', `${problem} Nothing was undone.`);
 +    const saved = write(transaction, { at, email, stored, changes, nowMs, undoes: id });
 +    transaction.update(lineRef, { undoneBy: saved.changeId });
@@ -1478,7 +1528,7 @@ index 9aeb6064dacb63a5a0883838e4ef689660d16cee..d9aa1ebbd292ab97ffb3ec78c561f7d7
          instructionDatesByClassPeriod: draft.warmupInstructionDatesByClassPeriod || existing.warmup?.instructionDatesByClassPeriod || {},
        },
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index 3eebaf71de8a78ba5714855bfb186507f4cfa4be..114eb1c6fe748689bd064f28788aabcbfcc3712d 100644
+index 3eebaf71de8a78ba5714855bfb186507f4cfa4be..fb2154adbe6c88c376e40d120e4bcd84d7b7cef9 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
 @@ -107,6 +107,9 @@ import { lessonClassesAfterPick } from '../../platform/teacher/lessonClassSave.j
@@ -1505,7 +1555,7 @@ index 3eebaf71de8a78ba5714855bfb186507f4cfa4be..114eb1c6fe748689bd064f28788aabcb
  
    const RENDERERS = { details: renderDetails, classes: renderClasses, delivery: renderDelivery, check: renderCheck };
 +  if (globalThis.__TEACHING_SETTINGS__ && !isUpdateMode) {
-+    RENDERERS.classes = () => <>{renderClasses()}<Suspense fallback={null}><ReviewStartingValues classes={activeClassChoices} draft={draft} setDraft={setDraft} roles={activityRoles} /></Suspense></>;
++    RENDERERS.classes = () => <>{renderClasses()}<Suspense fallback={null}><ReviewStartingValues classes={activeClassChoices} draft={draft} setDraft={setDraft} roles={activityRoles} hasTest={activityRoles.includes('test') || isTestCycleAssignment(effectiveAssignmentV5)} /></Suspense></>;
 +  }
  
    return (
@@ -1626,13 +1676,13 @@ index 0000000000000000000000000000000000000000..5e3fc755a877af1e07c3441a6aa08bae
 +}
 diff --git a/src/components/teacher/startingValues/ReviewStartingValues.jsx b/src/components/teacher/startingValues/ReviewStartingValues.jsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..6e63fc4556368083f04b642f304bc4f395b762e8
+index 0000000000000000000000000000000000000000..b17645eb467c6f674d5de6ea6871af8f43914269
 --- /dev/null
 +++ b/src/components/teacher/startingValues/ReviewStartingValues.jsx
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,74 @@
 +import { useEffect } from 'react';
 +import { TODAY, teachingSetting, teachingSettingWords } from '../../../../functions/shared/teachingSettings.mjs';
-+import { classesStartingDifferently, fillReview, filledSettings, reviewFilling } from '../../../platform/assignments/startingValues.js';
++import { classesStartingDifferently, fillReview, filledSettings, reviewDiffers, reviewFilling, startingValuesForLesson } from '../../../platform/assignments/startingValues.js';
 +import { className, startingValuesFor } from '../../../platform/teacher/teachingSettings/teachingSettingsClient.js';
 +import useStartingValues from './useStartingValues.js';
 +import '../teacherWorkspace.css';
@@ -1646,9 +1696,10 @@ index 0000000000000000000000000000000000000000..6e63fc4556368083f04b642f304bc4f3
 + * one due date, so with several classes it takes the first one's values and
 + * names the classes that start differently. What was filled last is kept on
 + * the draft (`startingValues`, never saved with the lesson): on a phone this
-+ * part goes away with its step and comes back.
++ * part goes away with its step and comes back. A lesson with a Test is not
++ * filled at all, and this says so where the teacher chose something else.
 + */
-+export default function ReviewStartingValues({ classes = [], draft, setDraft, roles = [] }) {
++export default function ReviewStartingValues({ classes = [], draft, setDraft, roles = [], hasTest = false }) {
 +  const { status, settings, reload } = useStartingValues(classes);
 +  const classIds = draft.assignedClassIds || [];
 +  const first = classIds[0] || null;
@@ -1658,17 +1709,19 @@ index 0000000000000000000000000000000000000000..6e63fc4556368083f04b642f304bc4f3
 +    setDraft((current) => {
 +      const now = current.startingValues?.now ?? Date.now();
 +      const last = current.startingValues?.last ?? reviewFilling(TODAY, now);
-+      const next = reviewFilling(usual ? TODAY : startingValuesFor(settings, first), now);
++      const next = reviewFilling(usual ? TODAY : startingValuesForLesson(startingValuesFor(settings, first), { hasTest }), now);
 +      const filled = fillReview(current, last, next);
 +      return { ...filled.record, startingValues: { now, last: filled.last, usual } };
 +    });
-+  }, [settings, first, usual, setDraft]);
++  }, [settings, first, usual, hasTest, setDraft]);
 +
 +  const nameOf = (classId) => className(classes.find((entry) => entry.classId === classId) || { name: 'another class' });
 +  const held = draft.startingValues;
-+  const values = settings ? startingValuesFor(settings, first) : TODAY;
++  const valuesOf = (id) => startingValuesForLesson(startingValuesFor(settings, id), { hasTest });
++  const values = settings ? valuesOf(first) : TODAY;
++  const keepsUsual = Boolean(settings) && hasTest && (classIds.length ? classIds : [null]).some((id) => reviewDiffers(startingValuesFor(settings, id), TODAY, roles));
 +  const filled = held && !usual ? filledSettings(draft, held.last, reviewFilling(TODAY, held.now), roles) : [];
-+  const different = settings && !usual ? classesStartingDifferently(classIds, (id) => startingValuesFor(settings, id), roles).map(nameOf) : [];
++  const different = settings && !usual ? classesStartingDifferently(classIds, valuesOf, roles).map(nameOf) : [];
 +  const setUsual = (value) => setDraft((current) => ({ ...current, startingValues: { ...current.startingValues, usual: value } }));
 +  const whose = first ? nameOf(first) : 'all your classes';
 +  if (!settings && status === 'error') {
@@ -1678,7 +1731,7 @@ index 0000000000000000000000000000000000000000..6e63fc4556368083f04b642f304bc4f3
 +      </div>
 +    );
 +  }
-+  if (settings && !usual && !filled.length && !different.length) return null;
++  if (settings && !usual && !filled.length && !different.length && !keepsUsual) return null;
 +  return (
 +    <div className="nls-strip" data-starting-values="review" role="status" style={{ marginTop: 14 }}>
 +      {!settings && <p style={{ margin: 0 }}>Loading how your lessons start…</p>}
@@ -1689,6 +1742,7 @@ index 0000000000000000000000000000000000000000..6e63fc4556368083f04b642f304bc4f3
 +          <ul>{filled.map((id) => <li key={id}>{teachingSetting(id).name}: {teachingSettingWords(id, values[id])}</li>)}</ul>
 +        </>
 +      )}
++      {keepsUsual && <p style={{ margin: 0 }}>Tests keep their own dates, so this lesson has MathMaster’s usual dates and minutes, not yours. You can change any of them here.</p>}
 +      {different.length > 0 && (
 +        <p className="nls-text">{different.join(', ')} {different.length === 1 ? 'starts' : 'start'} differently. This lesson uses {whose}’s values for every class. Change any box you need to, or give {different.length === 1 ? 'that class' : 'those classes'} a lesson of {different.length === 1 ? 'its' : 'their'} own.</p>
 +      )}
@@ -1702,16 +1756,16 @@ index 0000000000000000000000000000000000000000..6e63fc4556368083f04b642f304bc4f3
 +}
 diff --git a/src/components/teacher/startingValues/StartingValuesPage.jsx b/src/components/teacher/startingValues/StartingValuesPage.jsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..4afed9e1c48eba571c0c2906c35c30f173245cfe
+index 0000000000000000000000000000000000000000..64f22d58c2cdb9a60567de7d1f14418343f84a2a
 --- /dev/null
 +++ b/src/components/teacher/startingValues/StartingValuesPage.jsx
-@@ -0,0 +1,264 @@
+@@ -0,0 +1,269 @@
 +import { useEffect, useId, useMemo, useRef, useState } from 'react';
 +import Dialog from '../../../ui/Dialog.jsx';
 +import { refusedInWords } from '../../../app/teacher/refusedInWords.js';
 +import {
 +  TEACHING_SETTINGS_LIST, TEACHING_SETTING_GROUPS, TODAY,
-+  resolveTeachingSettings, teachingSetting, teachingSettingAllowedWords, teachingSettingAllows, teachingSettingLevel, teachingSettingWords, teachingSettingsProblem,
++  classLeftWithoutSections, combineTeachingSettings, teachingSetting, teachingSettingAllowedWords, teachingSettingAllows, teachingSettingLevel, teachingSettingWords, teachingSettingsMended, teachingSettingsProblem,
 +} from '../../../../functions/shared/teachingSettings.mjs';
 +import {
 +  className, currentClasses, lessonsGivenSince, listTeachingSettingsChanges, saveTeachingSettings, undoTeachingSettings,
@@ -1852,10 +1906,13 @@ index 0000000000000000000000000000000000000000..4afed9e1c48eba571c0c2906c35c30f1
 +  const next = { ...record.values };
 +  Object.entries(edits).forEach(([id, value]) => { if (value === null) delete next[id]; else next[id] = value; });
 +  const invalid = Object.entries(edits).some(([id, value]) => value !== null && !teachingSettingAllows(id, value));
-+  const problem = invalid ? null : teachingSettingsProblem({ [level]: next, ...above });
-+  const values = resolveTeachingSettings({ [level]: next, ...above });
-+  const target = { level, classId: classId || null };
 +  const forWhom = classId ? className(choices.find((entry) => entry.classId === classId)) : 'all my classes';
++  const problem = invalid ? null : teachingSettingsProblem({ [level]: next, ...above }, { [level]: record.values, ...above }, classId ? forWhom : '')
++    || (classId || !settings ? null : classLeftWithoutSections({ classes: choices.map((entry) => ({ name: className(entry), values: settings.classes[entry.classId].values })), teacher: next, teacherBefore: record.values }));
++  const values = combineTeachingSettings({ [level]: next, ...above });
++  // Stored choices that do not go together: said, and no bar to any other change.
++  const mended = problem ? null : teachingSettingsMended({ [level]: next, ...above });
++  const target = { level, classId: classId || null };
 +
 +  const edit = (id, value) => {
 +    setMessage(null);
@@ -1915,9 +1972,11 @@ index 0000000000000000000000000000000000000000..4afed9e1c48eba571c0c2906c35c30f1
 +              <p id={`${titleId}-for-note`} className="nls-text">
 +                {editing ? 'Save or cancel your changes to choose another class.' : classId ? 'What you choose for one class is used before what you choose for all your classes.' : 'A class with its own choice keeps it.'}
 +              </p>
++              {mended && <p role="status" className="nls-bad" data-mended="">{mended}</p>}
 +              {TEACHING_SETTING_GROUPS.map((group) => (
 +                <fieldset key={group.id} className="nls-group">
 +                  <legend>{group.title}</legend>
++                  {group.note && <p className="nls-text">{group.note}</p>}
 +                  <div className="nls-rows">
 +                    {TEACHING_SETTINGS_LIST.filter((entry) => entry.group === group.id).map((entry) => {
 +                      const from = teachingSettingLevel(entry.id, above);
@@ -2073,10 +2132,10 @@ index 0000000000000000000000000000000000000000..32e59c180e54b676612559d599fef3df
 +}
 diff --git a/src/platform/assignments/startingValues.js b/src/platform/assignments/startingValues.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..be61d3b0437ada4968768ca3e00a9643f1fdd49d
+index 0000000000000000000000000000000000000000..85b4bd9360f70e557b1a9792ecbeb0d4cd0d91ac
 --- /dev/null
 +++ b/src/platform/assignments/startingValues.js
-@@ -0,0 +1,107 @@
+@@ -0,0 +1,114 @@
 +/*
 + * FILLING A NEW LESSON WITH A TEACHER'S STARTING VALUES
 + * (docs/plans/teacher-settings-design.md, step 1; behind TEACHING_SETTINGS).
@@ -2101,6 +2160,13 @@ index 0000000000000000000000000000000000000000..be61d3b0437ada4968768ca3e00a9643
 +  at.setHours(23, 59, 0, 0);
 +  return toLocalDateTimeInput(at);
 +};
++
++/**
++ * The values for this lesson. No setting reaches a lesson with a Test: its
++ * Corrections and Retest end on its last late day (testCycleAvailability.mjs),
++ * so it starts with today's dates and minutes, whatever was chosen.
++ */
++export const startingValuesForLesson = (values, { hasTest = false } = {}) => (hasTest ? TODAY : values);
 +
 +/** The two dates of a lesson made at `nowValue`. No late work is a blank last late day, as it is on a lesson. */
 +export const startingDateInputs = (values, nowValue = Date.now()) => (values === TODAY
@@ -2174,15 +2240,15 @@ index 0000000000000000000000000000000000000000..be61d3b0437ada4968768ca3e00a9643
 +  .filter(({ path, setting, role }) => (!role || roles.includes(role)) && last[setting] !== today[setting] && String(at(draft, path)) === String(last[setting]))
 +  .map(({ setting }) => setting);
 +
++/** Do two sets of values start this lesson's review differently? */
++export const reviewDiffers = (values, other, roles = []) => REVIEW_BOXES.some(({ setting, role }) => (!role || roles.includes(role)) && values[setting] !== other[setting]);
++
 +/** The classes on a lesson that start differently from the first, in the boxes this lesson has. */
 +export const classesStartingDifferently = (classIds, valuesOf, roles = []) => {
 +  const [first, ...others] = classIds;
 +  if (!first) return [];
 +  const own = valuesOf(first);
-+  return others.filter((classId) => {
-+    const values = valuesOf(classId);
-+    return REVIEW_BOXES.some(({ setting, role }) => (!role || roles.includes(role)) && values[setting] !== own[setting]);
-+  });
++  return others.filter((classId) => reviewDiffers(valuesOf(classId), own, roles));
 +};
 diff --git a/src/platform/teacher/teachingSettings/teachingSettingsClient.js b/src/platform/teacher/teachingSettings/teachingSettingsClient.js
 new file mode 100644
@@ -2255,10 +2321,10 @@ index c6a4bb8388def4f6b769b5ec5fb89d669964e8db..887ed83f504adcbc5cde2c4f8b7ca7ee
    // which the harness's school does not have, so reporting is off, and a probe,
 diff --git a/tests/browser/teacherWorkflow/fakeTeachingSettings.js b/tests/browser/teacherWorkflow/fakeTeachingSettings.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..db0917a005634cb8444ae40dc5c39c479374f8fc
+index 0000000000000000000000000000000000000000..433ad98eb492845259d00701d86da71dd5de57b8
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/fakeTeachingSettings.js
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,40 @@
 +/*
 + * The `teachingSettings` callable for the harness: the server's own store
 + * (functions/shared/teachingSettingsStore.mjs) over the harness's documents.
@@ -2270,9 +2336,10 @@ index 0000000000000000000000000000000000000000..db0917a005634cb8444ae40dc5c39c47
 +
 +const snapshot = (path) => { const data = harnessStore.get(path); return { id: path.split('/').pop(), exists: Boolean(data), data: () => data }; };
 +const documentAt = (path) => ({ id: path.split('/').pop(), path, get: async () => snapshot(path), collection: (name) => collectionAt(`${path}/${name}`) });
-+// Only what the store asks of a list: the newest first, so many.
++// Only what the store asks of a list: one equality, or the newest first, so many.
 +const collectionAt = (path) => ({
 +  doc: (id) => documentAt(`${path}/${id}`),
++  where: (field, _is, value) => ({ get: async () => ({ docs: harnessStore.paths(`${path}/`).filter((at) => at.split('/').length === 2).map(snapshot).filter((entry) => entry.data()[field] === value) }) }),
 +  orderBy: (field) => ({
 +    limit: (count) => ({
 +      get: async () => ({
@@ -2323,10 +2390,10 @@ index 0000000000000000000000000000000000000000..ff9abee816d397c99a4623b28fe593fd
 +};
 diff --git a/tests/browser/teacherWorkflow/startingValuesJourneys.mjs b/tests/browser/teacherWorkflow/startingValuesJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..58ff14bf795a0183ed377c24f25d78aa20edcc78
+index 0000000000000000000000000000000000000000..661eff0818fbc83771cb1a7a6ddba033c1408fa9
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/startingValuesJourneys.mjs
-@@ -0,0 +1,231 @@
+@@ -0,0 +1,288 @@
 +// HOW NEW LESSONS START (docs/plans/teacher-settings-design.md, step 1), SWITCHED ON.
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/startingValues.vite.config.mjs --port 5294 &
@@ -2348,6 +2415,9 @@ index 0000000000000000000000000000000000000000..58ff14bf795a0183ed377c24f25d78aa
 +//     nothing of how they were filled;
 +//   - a class that starts differently is named; "usual values" puts them back;
 +//   - the changes are listed and undone, and lessons already made are as they were;
++//   - a lesson with a Test keeps the usual dates and says so;
++//   - a save that would leave a class with no sections is refused by name;
++//     stored choices that already do are said, and stop no other change;
 +//   - choices that cannot load say so, and Try again reads them.
 +//
 +// Exit code 1 on any finding.
@@ -2370,6 +2440,8 @@ index 0000000000000000000000000000000000000000..58ff14bf795a0183ed377c24f25d78aa
 +const browser = await chromium.launch(launch);
 +const NAME = 'L1_Day1_Interval_Domain_Range.json';
 +const LESSON = readFileSync(path.join(repo, 'teacher-import-jsons/algebra2-honors-module1', NAME), 'utf8');
++
++const TEST_CYCLE = readFileSync(path.join(repo, 'teacher-import-jsons/algebra2-polynomials-radicals-honors/6_Unit_Test_Polynomials_Radicals_Honors.json'), 'utf8');
 +
 +const failures = [];
 +const check = (ok, label, detail = '') => {
@@ -2521,6 +2593,24 @@ index 0000000000000000000000000000000000000000..58ff14bf795a0183ed377c24f25d78aa
 +    const lessonsAfter = await page.evaluate((all) => { const store = window.__mmHarnessStore; return all.filter(([at, text]) => JSON.stringify(store.get(at)) !== text).map(([at]) => at); }, Object.entries(lessonsBefore));
 +    check(!lessonsAfter.length, say('lessons already made are as they were'), lessonsAfter.join(', '));
 +
++    // A Test Cycle, with late work for 5 days chosen for all classes.
++    await toCreator();
++    await page.locator('input[type="file"][accept="application/json,.json"]').setInputFiles({ name: 'Unit_Test.json', mimeType: 'application/json', buffer: Buffer.from(TEST_CYCLE) });
++    await review.waitFor({ timeout: SLOW });
++    // On a phone the notices lie over the review's steps: close them, as a teacher would.
++    const notices = page.getByRole('button', { name: 'Dismiss notification' });
++    await page.getByText('Assignment read').waitFor({ timeout: SLOW });
++    while (await notices.count()) { await notices.first().click(); await page.waitForTimeout(400); }
++    await step(/Classes/);
++    await filled.getByText('Tests keep their own dates').waitFor({ timeout: SLOW });
++    check(!/Filled in from/.test(await filled.innerText()), say('a lesson with a Test is not said to be filled in'), await filled.innerText());
++    await passes('the review of a Test Cycle', '[data-starting-values="review"]');
++    await filled.scrollIntoViewIfNeeded();
++    await shot('test-cycle');
++    await step(/Details/);
++    const usualLate = await page.evaluate(() => { const at = new Date(Date.now()); at.setDate(at.getDate() + 7); return `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}T23:59`; });
++    check((await dates()).includes(usualLate), say('and its last late day is the usual one'), `${await dates()} not ${usualLate}`);
++
 +    // The new view: Setup, Class settings; and undo.
 +    // The harness loses a Date over a reload (the database gives its own time back): keep the lesson's as text.
 +    await page.evaluate((title) => { const store = window.__mmHarnessStore; const at = store.paths('assignments/').find((entry) => store.get(entry).title === title && store.get(entry).warmup?.closeMinutesAfterStart === 15); store.update(at, { createdAt: new Date().toISOString() }); }, made.title);
@@ -2547,6 +2637,40 @@ index 0000000000000000000000000000000000000000..58ff14bf795a0183ed377c24f25d78aa
 +    check(JSON.stringify((await get(`classTeachingSettings/${first.id}`)).values) === '{}', say('Undo puts the old values back, and says which lessons keep theirs'));
 +    check(await box('dueDays').inputValue() === '2', say('and the boxes show it'));
 +    await passes('the changes', '.nls-page');
++
++    // A class's choice and one for all classes that together leave no section.
++    check(/Tests keep their own dates/.test(await dialog.innerText()), say('the page says Tests keep their own dates'));
++    await box('classworkOn').selectOption('false');
++    await saveButton.click();
++    await saved();
++    await dialog.getByLabel('These are for').selectOption('');
++    for (const id of ['warmupOn', 'practiceOn', 'dolOn']) await box(id).selectOption('false');
++    const no = dialog.getByRole('alert').filter({ hasText: 'would have no sections' });
++    await no.waitFor();
++    check((await no.innerText()).startsWith(first.name) && await saveButton.isDisabled(), say('a save that leaves a class with no sections is refused, by name'), await no.innerText());
++    await shot('refused');
++    await dialog.getByRole('button', { name: 'Cancel changes' }).click();
++    // Stored that way all the same: the class came from another teacher.
++    await page.evaluate((id) => { const store = window.__mmHarnessStore; const at = `classTeachingSettings/${id}`; store.update(at, { values: { warmupOn: false, classworkOn: false, practiceOn: false, dolOn: false } }); }, first.id);
++    await page.keyboard.press('Escape');
++    await dialog.waitFor({ state: 'detached' });
++    await choose.click();
++    await box('dueDays').waitFor();
++    await dialog.getByLabel('These are for').selectOption(first.id);
++    const mended = dialog.locator('[data-mended]');
++    await mended.waitFor();
++    check(/usual four/.test(await mended.innerText()) && await box('warmupOn').inputValue() === 'false', say('stored choices that leave no section are said, with what a new lesson has instead'), await mended.innerText());
++    await mended.scrollIntoViewIfNeeded();
++    await shot('mended');
++    await passes('the page saying so', '.nls-page');
++    await box('dueDays').fill('4');
++    await saveButton.click();
++    await saved();
++    check((await get(`classTeachingSettings/${first.id}`)).values.dueDays === 4, say('and another change for the class is still saved'));
++    await box('warmupOn').selectOption('true');
++    await saveButton.click();
++    await saved();
++    check(await mended.count() === 0, say('and turning one on settles it'));
 +  } catch (error) {
 +    check(false, say('the walk ran to the end'), error.message.split('\n').slice(0, 3).join(' '));
 +    await shot('stopped');
@@ -2807,19 +2931,21 @@ index 3510387db67a322e5ec0fc94f855ab29db9105fc..c884cfd619ece843fb7c75594b1d0eec
    'functions/lib/assignmentKeyShadow.js': ['assignmentKeys'],
 diff --git a/tests/platform/startingValues.test.mjs b/tests/platform/startingValues.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..1c95f3329705834f5c5e5f45c497d65610f40f56
+index 0000000000000000000000000000000000000000..6303f6aaa6cf08e245459ba9e5b526d3d35a9983
 --- /dev/null
 +++ b/tests/platform/startingValues.test.mjs
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,109 @@
 +// FILLING A NEW LESSON WITH A TEACHER'S STARTING VALUES
 +// (src/platform/assignments/startingValues.js): only the boxes nobody touched.
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
 +
-+import { TODAY, resolveTeachingSettings } from '../../functions/shared/teachingSettings.mjs';
++import { TEACHING_SETTINGS_LIST, TODAY, resolveTeachingSettings } from '../../functions/shared/teachingSettings.mjs';
 +import { buildAssignmentCreatorRequest, defaultAssignmentCreatorPlan } from '../../src/components/teacher/assignmentCreatorPlan.js';
++import { defaultFollowUpClose } from '../../functions/shared/testCycleAvailability.mjs';
 +import { defaultAssignmentDateInputs } from '../../src/platform/assignments/assignmentDateDefaults.js';
-+import { classesStartingDifferently, fillPlan, fillReview, filledSettings, planFilling, reviewFilling, startingDateInputs } from '../../src/platform/assignments/startingValues.js';
++import { classesStartingDifferently, fillPlan, fillReview, filledSettings, planFilling, reviewDiffers, reviewFilling, startingDateInputs, startingValuesForLesson } from '../../src/platform/assignments/startingValues.js';
 +
 +const NOW = new Date(2026, 9, 7, 10, 15).getTime(); // a Wednesday
 +const draft = (patch = {}) => ({
@@ -2895,6 +3021,29 @@ index 0000000000000000000000000000000000000000..1c95f3329705834f5c5e5f45c497d656
 +  assert.deepEqual(classesStartingDifferently(['a', 'd'], valuesOf, ['classwork', 'practice']), [], 'a lesson with no exit ticket');
 +  assert.deepEqual(classesStartingDifferently([], valuesOf, ALL), []);
 +});
++
++test('no setting reaches a lesson with a Test: Corrections and the Retest end as they do today, whatever was chosen', () => {
++  const opened = (values, hasTest) => fillReview(draft(), today, reviewFilling(startingValuesForLesson(values, { hasTest }), NOW)).record;
++  const stored = (value) => (value ? new Date(value).toISOString() : null);
++  const closes = (record) => defaultFollowUpClose({ dueAt: stored(record.dueAt), lateDueAt: stored(record.lateDueAt) });
++  const usual = opened(TODAY, true);
++  assert.equal(closes(usual), new Date(2026, 9, 14, 23, 59).getTime());
++  // Every setting of the review, one by one, at every end of what it allows.
++  for (const { id, kind, min, max, options } of TEACHING_SETTINGS_LIST) {
++    for (const value of kind === 'number' ? [min, max] : options.map((option) => option.value)) {
++      const record = opened(resolveTeachingSettings({ class: { [id]: value } }), true);
++      assert.deepEqual(record, usual, `${id}: ${value}`);
++    }
++  }
++  for (const lateDays of [0, 180]) assert.notEqual(closes(opened(resolveTeachingSettings({ class: { lateDays } }), false)), closes(usual), 'any other lesson takes the choice');
++  // The review asks for a Test Cycle and for a Test section alike.
++  assert.match(readFileSync(new URL('../../src/components/teacher/LessonPreflightModal.jsx', import.meta.url), 'utf8'), /hasTest=\{activityRoles\.includes\('test'\) \|\| isTestCycleAssignment\(effectiveAssignmentV5\)\}/);
++});
++
++test('what a lesson with a Test does not take is known, for the sections it has', () => {
++  assert.equal(reviewDiffers(resolveTeachingSettings({ class: { lateDays: 0 } }), TODAY, ['review', 'test']), true);
++  assert.equal(reviewDiffers(resolveTeachingSettings({ class: { exitTicketMinutes: 5, quizOn: true } }), TODAY, ['review', 'test']), false);
++});
 diff --git a/tests/platform/studentDeletionCoverage.test.mjs b/tests/platform/studentDeletionCoverage.test.mjs
 index b6b63f63c5074d3b9d23a59b33c2cffc8f029f9d..ddc067bedde7765a2f0c57aef2a29719c7df6ddb 100644
 --- a/tests/platform/studentDeletionCoverage.test.mjs
@@ -2919,10 +3068,10 @@ index b6b63f63c5074d3b9d23a59b33c2cffc8f029f9d..ddc067bedde7765a2f0c57aef2a29719
    "walkthroughSessions": "a teacher's walkthrough pace",
 diff --git a/tests/platform/teachingSettings.test.mjs b/tests/platform/teachingSettings.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..ba0ac3f65c0b2b0cdd5dcf2f656c49f400b52c55
+index 0000000000000000000000000000000000000000..424710b7c9f777cf065a30d4320f790f5143d49d
 --- /dev/null
 +++ b/tests/platform/teachingSettings.test.mjs
-@@ -0,0 +1,132 @@
+@@ -0,0 +1,156 @@
 +// A TEACHER'S STARTING VALUES FOR A NEW LESSON
 +// (docs/plans/teacher-settings-design.md, step 1): off as shipped, every
 +// default is today's, and the list holds nothing part 2 forbids.
@@ -2933,7 +3082,7 @@ index 0000000000000000000000000000000000000000..ba0ac3f65c0b2b0cdd5dcf2f656c49f4
 +import { TEACHING_SETTINGS, teachingSettingsOn } from '../../functions/shared/teachingSettingsSwitch.mjs';
 +import {
 +  TEACHING_SETTINGS_LIST, TEACHING_SETTING_GROUPS, TEACHING_SETTING_LEVELS, TEACHING_SETTING_SECTIONS, TODAY,
-+  resolveTeachingSettings, teachingSetting, teachingSettingAllows, teachingSettingLevel, teachingSettingWords, teachingSettingsProblem,
++  resolveTeachingSettings, teachingSetting, teachingSettingAllows, teachingSettingLevel, teachingSettingWords, teachingSettingsMended, teachingSettingsProblem,
 +} from '../../functions/shared/teachingSettings.mjs';
 +import { resolveDolWindow, resolveWarmupClose } from '../../functions/shared/sectionDeadline.mjs';
 +import { CREATOR_SECTION_DEFAULTS } from '../../src/components/teacher/assignmentCreatorPlan.js';
@@ -3055,12 +3204,36 @@ index 0000000000000000000000000000000000000000..ba0ac3f65c0b2b0cdd5dcf2f656c49f4
 +  assert.deepEqual((({ dueDays, lateDays }) => [dueDays, lateDays])(resolveTeachingSettings({ class: { dueDays: 6 }, teacher: { lateDays: 4 } })), [6, 7]);
 +  assert.match(teachingSettingsProblem({ teacher: { warmupOn: false, classworkOn: false, practiceOn: false, dolOn: false } }), /at least one section/);
 +});
++
++const sectionsOn = (choices) => { const values = resolveTeachingSettings(choices); return TEACHING_SETTING_SECTIONS.map(({ role }) => role).filter((role) => values[`${role}On`]); };
++const OTHERS_OFF = { warmupOn: false, practiceOn: false, dolOn: false };
++
++test("stored choices that together leave no section: a new lesson has today's four, and the page says so", () => {
++  const empty = { class: { classworkOn: false }, teacher: OTHERS_OFF };
++  assert.deepEqual(sectionsOn(empty), ['warmup', 'classwork', 'practice', 'dol']);
++  assert.match(teachingSettingsMended(empty), /^No section is on for this class/);
++  // Two levels that do go together are left as chosen.
++  assert.deepEqual(sectionsOn({ class: { classworkOn: false, quizOn: true }, teacher: OTHERS_OFF }), ['quiz']);
++  assert.equal(teachingSettingsMended({ teacher: OTHERS_OFF }), null);
++  assert.match(teachingSettingsMended({ class: { dueDays: 6 }, teacher: { lateDays: 4 } }), /^Late work would end by the due date/);
++});
++
++test('the levels are judged together, and what was already wrong stops no other change', () => {
++  const change = (values, was) => teachingSettingsProblem({ class: { ...was.class, ...values }, teacher: was.teacher }, was, 'Period 2');
++  assert.equal(change({ classworkOn: false }, { class: {}, teacher: OTHERS_OFF }), 'Period 2 would have no sections in a new lesson. Keep at least one.');
++  const empty = { class: { classworkOn: false }, teacher: OTHERS_OFF };
++  assert.equal(change({ dueDays: 3 }, empty), null);
++  assert.match(change({ dueDays: 9 }, empty), /Late work has to end/, 'another fault is a new one');
++  const dates = { class: { dueDays: 6 }, teacher: { lateDays: 4 } };
++  assert.equal(change({ quizOn: true }, dates), null);
++  assert.match(change({ dueDays: 5 }, dates), /Late work has to end/);
++});
 diff --git a/tests/platform/teachingSettingsStore.test.mjs b/tests/platform/teachingSettingsStore.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..201ab9da98d9593b67c44c0b39ed0773ff04f2ed
+index 0000000000000000000000000000000000000000..2fcfecd21b4537a2f10e63b7fcb437fddc0c5990
 --- /dev/null
 +++ b/tests/platform/teachingSettingsStore.test.mjs
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,180 @@
 +// TEACHER SETTINGS ON THE SERVER (functions/shared/teachingSettingsStore.mjs):
 +// who may save, what is refused, the record of changes, and undo.
 +import test from 'node:test';
@@ -3074,8 +3247,13 @@ index 0000000000000000000000000000000000000000..201ab9da98d9593b67c44c0b39ed0773
 +const OTHER = { email: 'other.teacher@example.test' };
 +const NOW = Date.parse('2026-10-07T15:00:00Z');
 +
++/** One equality, over what the stand-in lists. */
++const withWhere = (list) => Object.assign(list, { where: (field, _is, value) => ({ get: async () => { const found = await list.get(); return { docs: found.docs.filter((entry) => entry.data()[field] === value) }; } }) });
++
 +/** The stand-in, with transactions: reads first, writes together at the end or not at all. */
 +class Db extends FakeFirestore {
++  collection(name) { return withWhere(super.collection(name)); }
++
 +  async runTransaction(work) {
 +    const writes = [];
 +    const answer = await work({
@@ -3186,6 +3364,36 @@ index 0000000000000000000000000000000000000000..201ab9da98d9593b67c44c0b39ed0773
 +  const before = db.counters.writes;
 +  await assert.rejects(undoTeachingSettings(db, { level: 'class', classId: 'c1', changeId: first.changeId, teacher: ME }), refused('failed-precondition', /changed again since/));
 +  assert.equal(db.counters.writes, before);
++});
++
++test('a save that would leave any class with no sections is refused, and names the class', async () => {
++  const db = await world();
++  const forAll = (values, baseRevision, extra = {}) => saveTeachingSettings(db, { level: 'teacher', values, baseRevision, teacher: ME, nowMs: NOW, ...extra });
++  const OTHERS_OFF = { warmupOn: false, practiceOn: false, dolOn: false };
++  await db.doc('classes/c1').set({ teacherOfRecord: 'rowan.teacher@example.test', status: 'active', name: 'Algebra, Period 2' });
++  await save(db, { classworkOn: false });
++  // For all classes: right by itself, and wrong for that class.
++  const writes = db.counters.writes;
++  await assert.rejects(forAll(OTHERS_OFF, 0), refused('failed-precondition', /^Algebra, Period 2 would have no sections in a new lesson/));
++  assert.equal(db.counters.writes, writes, 'nothing is written');
++  // An archived class, or another teacher's, is not in the way.
++  await db.doc('classTeachingSettings/old').set({ values: { classworkOn: false, warmupOn: false }, revision: 1 });
++  await db.doc('classTeachingSettings/c2').set({ values: { classworkOn: false, warmupOn: false }, revision: 1 });
++  await forAll({ practiceOn: false, dolOn: false }, 0);
++  // Then the class: the last one it has.
++  await assert.rejects(save(db, { warmupOn: false }, { baseRevision: 1 }), refused('failed-precondition', /^Algebra, Period 2 would have no sections/));
++  // Undo is a save too: taking back the quiz that made it right is refused.
++  const quiz = await save(db, { quizOn: true }, { baseRevision: 1 });
++  await save(db, { warmupOn: false }, { baseRevision: 2 });
++  await assert.rejects(undoTeachingSettings(db, { level: 'class', classId: 'c1', changeId: quiz.changeId, teacher: ME, nowMs: NOW }), refused('failed-precondition', /^Algebra, Period 2 would have no sections/));
++});
++
++test('a class that came with no section left can still be changed, and does not stop its new teacher', async () => {
++  const db = await world();
++  await db.doc('classTeachingSettings/c1').set({ values: { warmupOn: false, classworkOn: false, practiceOn: false, dolOn: false }, revision: 1 });
++  assert.equal((await save(db, { dueDays: 3 }, { baseRevision: 1 })).outcome, 'saved');
++  assert.equal((await saveTeachingSettings(db, { level: 'teacher', values: { exitTicketMinutes: 8 }, baseRevision: 0, teacher: ME, nowMs: NOW })).outcome, 'saved');
++  assert.equal((await save(db, { classworkOn: true }, { baseRevision: 2 })).outcome, 'saved');
 +});
 +
 +test('a class that changed hands: the new teacher sees the changes, not whose they were', async () => {
