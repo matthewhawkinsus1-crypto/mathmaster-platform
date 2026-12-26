@@ -295,6 +295,16 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The next release's prompt (`slice-patches/NEXT-RELEASE-PROMPT.md`, the integrator's own ask)
+
+sha256 `60c7b61402d9` at `6c3a10d2ce`, read against tree `aaff82028b58`. **CHANGES: nothing found that would break production; six places where a right release stops or a stop has no way on, and three of the owner's ten lines.**
+
+- **Holds:** the order (indexes and rules, the one function, then all functions, the website last); the three plans, run here with the network blocked: 286 functions, 39 groups, no Path admin; the four added functions; the 20 pull requests in order; the switches; 30 rules lines, none removed; the one rule that allows is `evidenceEvents` without the student; one index; 17 scheduled jobs; 121 collections to label, the nine refused by the tool itself; the Anthropic key is not asked for while its switch is off; the way back by the console needs no override; the first-load sizes, built from both commits.
+- **False stops:** line 218, "Live site started cleanly." cannot print, because Playwright is not in this repository's packages: the tool says the check was skipped. Lines 131 and 349, readiness lines 11 and 12 read NOTED, not READY, when an old record has no district or a grade is in no class. Line 207, stage 2 names the four functions not deployed yet as unreachable.
+- **No way on:** line 219, a failed website, rules or index step prints no `Finish with:`. Line 220, the newest report may have no `resumeCommand`.
+- **The owner's lines:** 3 (a drawing is lost on a reload), 5 (the Test saves again by itself) and 9 (late answers on Home and the lists are the student's screens).
+- **Run:** 120 tests of the release plan, labelling and readiness, 0 fail; failed steps driven through the tool's own code. Not run: anything on the live project, `gcloud`, the emulators, the full suite; the old website against the new functions was read in the notes only.
+
 ### The Warm-Up follow-up (`02-follow-up-needs-the-owners-yes`, no switch)
 
 **Recut on main `407ea33669e1`, sha256 `f21d9e7f2c45`: tree `ad62c9cc72ec`, as stated. TAKE, nothing owed; it waits for the owner's yes.** Compared by script, every line of `src` and `tests` it changes is the one I took below; only switch records differ, and the clash with file 44 is gone. Ledger from main 0, lint 0, 1,448 related platform tests, 0 fail. The two lines I had not seen in a browser are in the lane's picture, laptop and phone: "The Warm-Up opens as class starts." and "It opens as Algebra II — Period 3 starts." I looked at the picture and did not run it myself. Not run on this base: the build and its bytes, the full suite. What follows is about the cut before it, `ca58905a5b12`.
