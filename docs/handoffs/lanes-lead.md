@@ -96,6 +96,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 15:01 UTC, 26 December: sweep
+
+Main is still `f92c3c2183ee`; the integrator's pages have not moved since `564acc2db`. No lane is stopped on a question or a permission prompt; the worksheet audit's one question for the owner still stands in its chat. Listed since the restart: rows 31, 32 and 49 ready on main; row 48 cut again (in the row); row 22 NOT on main (new cut asked); row 45 has a new cut. The fourth set (`a03ea60b50c3`) is not listed: audit one's word on the whole, the emulator suites and the browser jobs are owed.
+
+Words of the audits not yet on this page (hashes short; the full ones are on each lane's page):
+
+- **Audit three, trees rebuilt on the fourth set `25d7b23ae8eb`, ledger 0 in one step, CONFIRMED:** the solver fourteen as restacked after the set, last tree `4a590b291a3f`; the first-hour fifteen `c0bcdfeb412b`; EV-1 `c63b8bafaa7e` and EV-1-VITE `4982cfe205d6` (off; the site is unchanged); CR-1 `7e5e36b40999` and CR-1-VITE `92dbce13d637`. Confirmed and waiting for the owner: EV-1C `b363870270e2`, Case review `5b84528a594c`, set 2 `685b2d439e78`. New on main, each TAKE once the owner says yes: My Math Path's pages in High contrast `2d057cb9e6d84ffcdd5387441434237988d39ed68ac42c9cc098113e8150d8ec` (tree `12fb3420822b`; N62, reworded: students marked for inclusion get it too); the split message in sight, second cut `327e2ad0bfc514ff67bdc3792884af32bf4f4a380a0e6ed69014c4007b159962` (tree `61f1594f010e`).
+- **Student-polish audit, on `a03ea60b50c3`:** row 167's five (A `fd29aef5e669`, B `88a72d299186…`, Bell `95e6a8969b88…`, L `fbef39a8718f`, bar `18129a103fb5…`): TAKE, end tree `17870806cb88`, as a pull request after the set; only Bell's code moved (it keeps the set's centred headings). Their browser jobs are owed, so not listed. Student screens 26 `16b8e6abf25d` and 27 `f1d56427b107`: TAKE once the owner says yes; jobs owed. Its words on 11 to 20, 20b and 21 to 24 stand on that tree.
+- **Worksheet audit:** the join asked for at 14:55 is made and CONFIRMED: WORKSHEET-24-AFTER-4D-AND-22 `ffc3d843b9be`, tree `a8d03fcaff16`; WORKSHEET-25-AFTER-24 `c87a4efeef95`, tree `6c010fb496aa` (`0686ae4029fb` without 24), on the set with 4D and 22.R8. TAKE on the owner's yes.
+- **Audit two:** the progress brief's newest cut `6a176efab6a882d5595149a632833dcc8bef7ba5d898b40bda2b316fa0439b0e`, tree `4bf9478cab62`, replaces `7b9b90499940…`: CONFIRMED, TAKE once the owner says yes; only ledger places moved.
+- **Goal lane on main, no file cut again:** 437 `e3b380449bdf…` (tree `060434820a47`) and 417 `fe3984b095ae…` (tree `4d3c4b8e3766`): six browser jobs passed once, both halves of the two long jobs among them; audit one's word on these cuts is owed and is next in its queue. The O44 follow-up `92e732f06b3f…` on them: audit two TAKE, jobs green; listed with them. Its row 26 patch is being cut again: it added bytes to two first loads, which is not allowed.
+- **Coordinator walk:** six more wait only for the owner (C1 to C10); three were cut again on the set, ledger records only, for audit one's glance.
+- The Gate Rider lane has survey row N73 (the new teacher view's top bar when the guide is open); no other new claim is given.
+
 ## 14:55 UTC, 26 December: the worksheet audit's words on main (it cannot push them; they are recorded here)
 
 - Row 45, the WORKFLOW patch: a new, smaller cut replaces the old; in the row.
