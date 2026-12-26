@@ -14,9 +14,11 @@
  * hosts in its own process (realRulesSchool.mjs), so the browser makes no
  * cross-origin request for one.
  *
- * REAL_RULES_BROWSER_SWITCHES names build switches to read as on, comma
- * separated, for a later journey that needs one (BROWSER_CARRIES_DISTRICT,
- * QUERIES_ASK_BY_DISTRICT). Unset, the build is as shipped: every one off.
+ * The two district switches are read from the module that ships them
+ * (src/platform/district/browserCarriesDistrict.js), as vite.config.js reads
+ * them, so the harness always runs the build a school gets.
+ * REAL_RULES_BROWSER_SWITCHES, when set, names the ones to read as on, comma
+ * separated, and every other as off (`none`: both off), for a comparison.
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,6 +26,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { swapModules } from '../emulator/swapModules.mjs';
 import { skipOpenedExample } from '../teacherWorkflow/skipOpenedExample.mjs';
+import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../../..');
@@ -33,7 +36,9 @@ const project = String(process.env.GCLOUD_PROJECT || '');
 const port = Number(process.env.REAL_RULES_PORT || 5186);
 const callablesPort = Number(process.env.REAL_RULES_CALLABLES_PORT || 5187);
 const SWITCHES = { BROWSER_CARRIES_DISTRICT: '__BROWSER_CARRIES_DISTRICT__', QUERIES_ASK_BY_DISTRICT: '__QUERIES_ASK_BY_DISTRICT__' };
-const asked = String(process.env.REAL_RULES_BROWSER_SWITCHES || '').split(',').map((name) => name.trim()).filter(Boolean);
+const SHIPPED = Object.entries({ BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT }).filter(([, on]) => on).map(([name]) => name);
+const named = String(process.env.REAL_RULES_BROWSER_SWITCHES || '').split(',').map((name) => name.trim()).filter(Boolean);
+const asked = named.length ? named.filter((name) => name !== 'none') : SHIPPED;
 const unknown = asked.filter((name) => !Object.hasOwn(SWITCHES, name));
 if (unknown.length) throw new Error(`REAL_RULES_BROWSER_SWITCHES names no such switch: ${unknown.join(', ')}`);
 
@@ -54,7 +59,7 @@ export default defineConfig({
       firestore: String(process.env.FIRESTORE_EMULATOR_HOST || ''),
       auth: String(process.env.FIREBASE_AUTH_EMULATOR_HOST || ''),
     }),
-    ...Object.fromEntries(asked.map((name) => [`globalThis.${SWITCHES[name]}`, 'true'])),
+    ...Object.fromEntries(Object.entries(SWITCHES).map(([name, constant]) => [`globalThis.${constant}`, JSON.stringify(asked.includes(name))])),
   },
   server: {
     host: '127.0.0.1',
