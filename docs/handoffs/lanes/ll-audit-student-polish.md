@@ -4,6 +4,12 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 26 Dec 16:39 UTC: Bell Schedule `52a0c4b53dbf`: TAKE WITH CHANGE (a correction)
+
+I wrote below that its edited check is as strict as main's. It is not quite: on a phone it does not see a box moved inside its cell while its word stays at the left, and main's would. The lane named this itself. **The change:** each box starts where its cell's contents start, within main's 4 pixels, with one planted fault that turns it red. Test file only; the product lines are right.
+
+**A page opens at its top, R3 `6c803a93f735`:** the counts are in, by the lane's word: `pass3-student-screens` 8 of 8 commands, near tests 856 of 856.
+
 ### 26 Dec 16:38 UTC: row 167's Bell Schedule again, and student screens 25
 
 **Bell Schedule `52a0c4b53dbf`: TAKE,** in place of `95e6a8969b88`, which is void. I had passed that one without its browser job, and it turned `teacher-new-view` red. No product line moved. The new cut edits that check of main's and keeps it as strict: from 768 wide it is as it was; below, where the patch draws cards, it asks for each word, at the left, whole on the screen. The five end at `4d7dffe52d2d` on `a03ea60b50c3`, ledger 0. By the lane's word 6 of 7 jobs passed, and the seventh's failing check passes with this cut; the whole seventh job was not run again.
