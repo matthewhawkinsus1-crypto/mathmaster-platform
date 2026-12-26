@@ -295,6 +295,17 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The Warm-Up follow-up (`02-follow-up-needs-the-owners-yes`, no switch)
+
+sha256 `ca58905a5b12`, after the Warm-Up fix and teacher settings (tree `850446ed32b8`): tree `4c201dc95e51`, as stated. **TAKE, nothing owed in the patch. It needs the owner's yes: teachers and students would notice it.**
+
+- **What changes:** a new lesson saved with the "Open before class" box empty opens 7 minutes before and not at 0; a lesson given to one more class opens its review with its own number; and 0 reads "as class starts" in four places.
+- **For whoever lands it: it does not go on beside the places lane's file 44 as cut.** Both add a record at the same spot of one switch list, `docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json`; 45 to 47 then stop too. No code clashes. With both records kept: tree `1cb36b6b25f8`, ledger 0 from `07714767a9ef`. Whichever lands second is cut again in that one file.
+- **In a browser, laptop and phone:** Assignment Review says 7, 0, empty (7) and 12 rightly as they are typed. A student who opens the lesson before class sees the clock time: "Warm-Up opens at 11:00 AM" with 0, "10:53 AM" with 7. The student's new sentence did not come up in the two states I tried, so I read it only in the code; the same for the teacher's notice.
+- **First load, exact bytes:** sign-in 137,462 to 137,459, student Home 665,669 to 665,722 (+53), teacher Home 784,136 to 784,220 (+84), as stated. Five built files differ, all of them with the new words or numbers.
+- **Grades:** no server code and no stored lesson changes.
+- **Run:** 1,432 related platform tests, 0 fail; three faults of mine, each red; lint 0; ledger 0 from `07714767a9ef` over all three patches. Not run: the full suite (the lane's: 0 fail), the joined tree's tests.
+
 ### A Warm-Up that opens 0 minutes before class stays at 0 (no switch)
 
 `01-warmup-opens-at-zero.patch`, sha256 `ae5d13f6f916`, on `07714767a9ef`: tree `dacec77c59e2`, as stated. **TAKE, nothing owed.** A teacher would notice it: today, editing a lesson set to 0 quietly makes it 7.
