@@ -4,6 +4,10 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 26 Dec 17:25 UTC: student walk 16 `710f1ce8f66b`: TAKE
+
+In place of `9dd0532666e7`: the note now says how far the page moves, and two lines of CSS set the words under the due date. Tree `9b544afd50dc` on `a03ea60b50c3`. After the page-top patch R3 `5c56c57088d7`, tree `606e49b18988`, in one step with it. Ledger 0 over each. Driven again at six sizes. **Owed:** the lane's browser jobs and first load on `9b544afd50dc`.
+
 ### 26 Dec 17:16 UTC: student walk 16, the new view says when the connection is gone: TAKE WITH CHANGE
 
 `9dd0532666e7`, tree `d87446e29e3e` on `a03ea60b50c3`; after the page-top patch `1c5c5b2cf72d`, tree `b30ce57329e9`. Ledger 0. New student view, switch off. **Driven,** network off and on, six sizes, two students, Home and a question: the words show once, whole, uncovered, and leave when the connection is back. **The change is one sentence of the note:** it says no row changes its height, and some do. When the connection drops, a phone's question strip grows 17 to 20px under a long due line, its top bar 33 to 38px on Home, and the top bar 48px at 820 with larger text. **Ran:** near tests 600 of 600. **Owed:** the lane's browser jobs and first load.
