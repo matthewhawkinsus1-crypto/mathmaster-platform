@@ -1385,6 +1385,18 @@ index 0000000000000000000000000000000000000000..e84a826878df54f47f6b428044f263c6
 +    throw error;
 +  }
 +}));
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index dabf287f057b0d5176d827488e21049b165ef318..03c8e7756d24516d3ade10929a58a7c30f446114 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -59,6 +59,7 @@ export const DRIVER_LESSONS = [
+   'teacher-import-jsons/algebra2-polynomials-radicals-honors/1_Factoring_Polynomials_Honors.json',
+   'teacher-import-jsons/algebra2-polynomials-radicals-honors/3_Radical_Expressions_Honors.json',
+   'teacher-import-jsons/algebra2-polynomials-radicals-honors/5_Solving_Radical_Equations_Honors_Step_Algebra.json',
++  'teacher-import-jsons/algebra2-polynomials-radicals-honors/6_Unit_Test_Polynomials_Radicals_Honors.json',
+   'teacher-import-jsons/algebra2-polynomials-radicals/1_Factoring_Polynomials.json',
+   'teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json',
+   'teacher-import-jsons/algebra2-polynomials-radicals/3_Radical_Expressions.json',
 diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
 index d50b163ade79f7ab1af73271eb09d14ddcd12257..20bf73c3c77a257048df5b5e3cb3a940966f401e 100644
 --- a/scripts/lib/districtDataMapNotes.mjs

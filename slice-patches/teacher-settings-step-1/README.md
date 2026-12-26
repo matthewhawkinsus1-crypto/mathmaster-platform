@@ -1,11 +1,11 @@
 # Teacher settings, step 1: the patch
 
-The page: `docs/handoffs/lanes/teacher-settings-step-1.md`. Everything is behind `TEACHING_SETTINGS`, which is off. This is the third cut. It replaces `02bb0bd3cf09` (before audit eight) and `0ebdd183a6a3` (the same as this one, before the Warm-Up fix).
+The page: `docs/handoffs/lanes/teacher-settings-step-1.md`. Everything is behind `TEACHING_SETTINGS`, which is off. This is the fourth cut. It replaces `02bb0bd3cf09` (before audit eight), `0ebdd183a6a3` and `6456e4075f00` (before the Warm-Up fix, and before one line in the CI plan).
 
 | Patch | sha256 | Tree |
 |---|---|---|
 | (the base: `07714767a9ef` with `slice-patches/warmup-opens-at-zero/01`) | | `dacec77c59e276e9d264c17c3f5476febc696f69` |
-| `01-teacher-settings-step-1.patch` | `6456e4075f00e195eb66318a27f424aa05bd76d2c3e2403151a424baacc236b6` | `aed429148ccf0b28ece3769af0541d100e384d46` |
+| `01-teacher-settings-step-1.patch` | `3014b74f2a006bc2866677b6ebca2386016c0d17f6a566eb09cd74ad5a714e58` | `850446ed32b8973a893c593e7179d3cff2557eee` |
 
 The tree is `git write-tree` after `git apply --index`.
 
@@ -22,7 +22,7 @@ The tree is `git write-tree` after `git apply --index`.
 | Check | Result |
 |---|---|
 | `npm run test:platform` | Still running when this was pushed; the result follows |
-| Emulator: callable isolation | Runs after the suite; the result follows |
+| Emulator: callable isolation | exit 0: 5 pass, 0 fail. Run on the tree before the last cut, which adds one line to the CI plan |
 | Browser, switch on (`startingValuesJourneys.mjs`): laptop 1366 light, phone 390 dark, both teacher views | exit 0: 102 checks, 0 findings |
 | Switch ledger; lint | 0; exit 0. Every hunk is box b, but the one beside the Warm-Up fix's line, which is that fix's d |
 | Build, switch off | All 825 files are byte for byte the base's |

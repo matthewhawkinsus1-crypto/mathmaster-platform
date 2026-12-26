@@ -38,7 +38,7 @@ This one lands first. The teacher settings patch is cut on its tree.
 | (the base: patch 01's tree) | | `dacec77c59e276e9d264c17c3f5476febc696f69` |
 | `02-follow-up-needs-the-owners-yes.patch` | `22df0d5f4577d289991ee734be6e5e3e705504a0543e762eaa5502eb643ecf27` | `21fde6570d2f591c2deaab7bf9251ed8e6e06583` |
 
-It also applies after the teacher settings patch (tree `5489a2707ca8a6a0d9228d35f0374ceffa094160`).
+It also applies after the teacher settings patch (tree `674a05196c609ea5badae508f84e779a649e26c2`).
 
 | | Before | After |
 |---|---|---|
