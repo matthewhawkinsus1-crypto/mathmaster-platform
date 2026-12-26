@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| polish-screens divided in two (CI repair lane at `79e5efd47`; workflow, its test, one comment) | `00beeb3cdaeb…` | `7aea60c2e23a` (the patch of round 128 on #1015's head) | `8426c14454f5` (matches) | **TAKE; the floor is enough, I do not ask for the list.** By parsed YAML the old job's 62 steps are 3 of setup and 59 drivers; the halves hold 28 and 31, every one once, none new, order kept, each half with its own checkout, setup and teacher harness. Both limits 30. No other job changed. No test name removed. A driver dropped from either half, moved across, or run in both: red each time. Lint 0 (hundred-and-twenty-ninth round) |
 | pass3-student-journeys divided in two (CI repair lane at `48393c549`; workflow and its test, no program file) | `657de32a8941…` | `07714767a9ef` (#1015's head) | `7aea60c2e23a` (matches) | **TAKE.** By parsed YAML the old job's 23 steps are 4 of setup and 19 drivers; the halves hold 8 and 11 drivers, every one once, none new, order kept, each half with its own checkout, setup and both harnesses. Both limits 30, as before. No other job changed. No test name removed. A driver dropped from the second half: red. Its limit raised to 45: red. Lint 0 (hundred-and-twenty-eighth round) |
 | SV-4-6-LATE-ANSWERS-ON-HOME: the new Home's "Waiting for your teacher" card (screens lane at `385e4e7bd`) | `cb7d47c050a2…` | landing file 92 of the places cut `20ead4e02`, tree `f3b77b7868c7` | `9fa3b527559b` (matches) | **TAKE once the owner says yes to the bytes.** Switched-off build identical to the base (825 files). Switch on, by my measure: student first load +41 bytes gzip with file names normalised (the lane: +39), sign-in 0, teacher 0; within budget. Four faults planted, each red. Screens check here 114 pass, 0 red. Ledger 0, lint 0. No test name removed (hundred-and-twenty-seventh round) |
 | SV-2h: the new Grades says when late answers wait for the teacher (frame lane at `abeafd8335c0`) | `c96c8f1c17de…` | landing file 92 of the places cut `20ead4e02`, tree `f3b77b7868c7` (files 51 to 92 applied here; checksums and trees as the README) | `50727c59072e` (matches) | **TAKE.** Two program files of the new view, no new words, no CSS. The chip comes first only where nothing is recorded; the sentence shows in the open grade. Three faults planted, each red. Switched-off build identical to the tree before and to #1015's head (825 files). Ledger 0, lint 0. No test name removed (hundred-and-twenty-sixth round) |
@@ -7885,6 +7886,30 @@ browser driver. No program file. Lint 0.
 
 **Not checked:** the workflow run on GitHub; any driver run here (the lane: second half 11 of 11); whether
 each half fits in 30 minutes, which only a run shows; the other 44 workflow-reading test files.
+
+## Hundred-and-twenty-ninth round, 26 December: a second CI job divided in two
+
+CI repair lane at `79e5efd47`, `slice-patches/polish-screens-divided.patch`, `00beeb3cdaeb…`, on the tree
+of round 128 (`7aea60c2e23a`): tree `8426c14454f5`, as stated. The workflow, its test, and one comment
+line in `scripts/lib/ciAreas.mjs`. No program file. Lint 0.
+
+1. **The same 59 drivers, each once.** Parsed and compared by whole step, as in round 128. The old job had
+   62 steps: checkout, setup, the teacher harness, 59 drivers. The first half has those three and 28
+   drivers, the second the three and 31. None in neither half, none new, only the three setup steps in
+   both, old order kept. No other job differs.
+2. **Harness.** Each half starts the teacher harness once before its first driver; the old job used no
+   other.
+3. **The test.** No test name removed; 118 of 118. The rows that pin a driver to its job now name the half
+   that runs it.
+4. **`only` and the gate.** As in round 128: nothing more is needed.
+5. **A floor on each half's count, not a list.** I tried what a list would catch. A driver dropped from the
+   first half: 2 red. Dropped from the second: 2 red. Moved from the first to the second: 2 red. Run in
+   both: 1 red. The rows that pin each driver to its job do the work, so the floor is enough.
+
+**TAKE.**
+
+**Not checked:** the workflow run on GitHub; any driver run here (the lane: 28 of 28 and 31 of 31); the
+other 44 workflow-reading test files.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
