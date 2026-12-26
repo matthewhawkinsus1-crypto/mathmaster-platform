@@ -4,6 +4,17 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 26 Dec 14:27 UTC: Safari lane on main `f92c3c2183ee`
+
+| Patch | Verdict | Tree |
+| --- | --- | --- |
+| Break it down in sight `b57b802769e2` (final cut) | TAKE once the owner says yes | `5bf63b4e193d` |
+| Drag selects no words `f3a7e49ea949` (ledger records only) | TAKE | `ec4a1141ef31` |
+| Keeps the download `42eb71fdec0b` | TAKE | `f6994ff600eb` |
+| No countdown `bbc020ed2e0a` | TAKE once the owner says yes | `35a3a6c87c30` |
+
+All four `b5ebfd75dacf`, ledger 0. **Break it down:** the card gives the keypad its room back 0.3 seconds after the tap. By the lane's counts, pressing at the worst moments on purpose, 5 of 135 first keys were wrong and 1 of 135 opening taps typed something; 0.2 and 0.5 seconds were worse. The owner's question has to say so, and that the answer box starts 71 to 162px lower. **Ran:** its tests, the touch test and the ledger test, 33 of 33; without the delay its own test is red. **Not run by me:** the browser on this last cut (I drove 0.5 seconds), the suite and the jobs; the lane's are running.
+
 ### 26 Dec 14:15 UTC: student walk on main `f92c3c2183ee`
 
 The seven, unchanged, tree `4423f655ceda`: **TAKE**. 10 `fbe3dd49ea10` (ledger records only), 11, 12, 13 and 14 (unchanged): **TAKE once the owner says yes.** With 15, which audit two reads, all thirteen are `9e9eca06ae87`. Ledger 0 over each set. **Not run by me on this base:** tests and browser jobs; the lane's one run on `4423f655ceda` is going.
