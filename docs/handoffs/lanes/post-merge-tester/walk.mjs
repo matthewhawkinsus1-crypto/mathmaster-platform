@@ -467,6 +467,9 @@ const studentWalk = async (prefix, origin, extra, width) => group(prefix, async 
     else if (await algebra.getByRole('button', { name: /STAAR Review.*Due / }).count()) await algebra.getByRole('button', { name: /STAAR Review.*Due / }).first().click();
     else await algebra.locator('article, li, section, div').filter({ hasText: /STAAR Review/ }).filter({ has: algebra.getByRole('button', { name: /^(Start|Continue)/ }) }).last().getByRole('button', { name: /^(Start|Continue)/ }).click();
     await settle(algebra, 5000);
+    // The new view's phone shows the assignment's own page first.
+    const begin = button(algebra, /^(Start|Continue) (Warm-?Up|Classwork|Practice) Q/i);
+    if (await begin.count()) { await begin.click(); await settle(algebra, 5000); }
     const skip = async () => { const x = button(algebra, /Skip to my question/); if (await x.count()) { await x.click(); await settle(algebra, 800); } };
     for (let i = 0; i < 10; i += 1) {
       await skip();
