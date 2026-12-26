@@ -25,6 +25,11 @@ The lanes lead settled the order: the fourth set lands first. Base: its end tree
 
 **What ran on the end tree:** ledger exit 0 at each step, lint 0. Near tests of 1,329 files: 12,600 of 12,600, none skipped. The set's eight browser jobs once, 88 commands, all exit 0, no alarm (`polish-screens`, `polish-screens-2`, `teacher-new-view`, `teacher-case-review`, `district-id`, `teams-family-emails`, `live-challenge-option-b`, `pass3-secure-screens`). The student driver `newStudentViewScreens.mjs`, which no job runs, whole: exit 0.
 
+**Audit one, 17:01 UTC: take, on the owner's yes, each and as a whole.** Two things are left for one last cut, made once the fourth set is on `main`:
+
+1. The ledger is clean measured from today's `main`. Measured from the fourth set, four hunks need their records again (`AssignmentLibraryBase.jsx` twice, `ProctorLiveMonitor.jsx`, `GradeTransferCenter.jsx`).
+2. A student with a period on record but no class: Home says "You are not in a class yet", Grades says nothing has been assigned to "your class yet". Work is given by class only, so Grades will say Home's sentence (`inNoClass` in `studentGradeCenterModel.js`, with a test). No new words.
+
 ### Before: the cut on `main` `f92c3c218`, 14:35 UTC
 
 The guard alone on `main`: tree `fdd73ad447ee`. The other five on `main` with 437, 417 and the guard: end tree `add61ff9c1b8`; those files are in this branch's history at `90a25ef79`.
