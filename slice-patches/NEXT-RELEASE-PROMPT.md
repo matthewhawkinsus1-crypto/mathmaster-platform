@@ -362,11 +362,11 @@ It is finished when `labels.log` ends `ALL LABELLED: … collections`, the numbe
 . ~/mathmaster-next-release/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true > "$NOTES/ready-after.txt" ; grep -vE '^READY +3\.' "$NOTES/ready-after.txt"
 ```
 
-- Still without a district: at most the nine, and perhaps a few in `authThrottle` (sign-in attempts). STOP on any other. (If somebody made a lesson since step 5, `assignments` shows it: tell me, and go on.)
+- Still without a district: at most the nine, and perhaps a few in `authThrottle` (sign-in attempts). STOP on any other. (Records a browser made since step 5 also show, in `assignments`, `assignmentAuthoringDrafts`, `modelingLabDefinitions`, `assignmentReviewScreenshots`, `parentContactLogs`, `studentSupportEvents`, `pathHistory` or `liveSpotlightRequests`: tell me, and go on.)
 - Readiness: 1, 2, **4**, 8, 9, **13** and both `5. switch …` read READY. 11 and 12 read READY or NOTED: four of the nine hold old records. Line 3 is NOT READY only for those same collections. 15 is as before the release. The rest are NOTED. Exit 1 while one of the nine holds a record: expected.
 - Ask me to open one class, one lesson and the bell schedule: they look as before.
 
-**Lessons made after this have no label yet.** A teacher's browser writes a new lesson without a district until later releases. So the count runs again just before R2, and what appeared is labelled then.
+**What browsers save after this is not covered yet.** Until later releases a teacher's browser writes new lessons, drafts, contact logs and the like without a district, and saves the bell schedule, course levels, folders, grading periods, pacing, weekly goals and skill overrides to the shared document only. So just before R2 the count **and the settings copy's dry run** run again. New records are labelled then. A setting that `differs` then is expected, and copying it again is that prompt's own step and yes.
 
 **The way back**, only on a new yes. The copies: I delete them in the console under `districts/tx-desoto`, never `settings/policy`. Nothing reads them yet. The labels: leave them. They harm nothing, and the undo tool refuses while labelling of new records is on.
 
