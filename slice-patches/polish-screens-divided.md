@@ -113,3 +113,11 @@ ends near 10 and a half minutes of its 30.
   harness in the second half; the harness started twice; a driver at night
   only; a later driver without `!cancelled()`; `needs`; the wrong name in `only`.
 - Not run: the workflow itself; any full suite; CI's Playwright 1.55.
+
+## Audit eleven: TAKE, nothing owed (its page, round 129)
+
+Tree confirmed; 62 steps before (3 setup, 59 drivers), the halves hold 28 and
+31, each once, old order kept, each with its own checkout, setup and teacher
+harness; no other job differs; no test name removed. The floor on each half's
+count is enough: a driver dropped from either half, moved across or run in
+both went red. Not checked by it: the workflow on GitHub, any driver run.
