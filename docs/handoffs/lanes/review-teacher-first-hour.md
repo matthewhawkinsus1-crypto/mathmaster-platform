@@ -867,6 +867,8 @@ The fourth set (`claude/lane-polish-fixes-assignments-library` at `cb83a9a5b6`, 
 
 Ledger in one step 0, order 0 after each, lint 0. 1,975 tests in 177 platform files pass, 0 fail. First load by content: -793, -810, -750 bytes. 
 
+**RE-BASED, 26 December, 22:54 UTC.** Main is `7205e19b49f0` (District R1, #869). The fourth set was rejoined on it (`a6d6a54bd4`, end tree `88e52fb3442d`, rebuilt here to the same tree). **All fifteen files apply unchanged: END TREE `a343da5c2797`.** Ledger in one step 0, from the set and from main; order 0 after each; lint 0; 1,975 tests in 177 platform files pass, 0 fail. No file under `functions/`, no rule, no district file, no server write and no new callable: Grade Export calls `reviewLateAnswers`, which is on main. Browser jobs wait for the lead's word; the results below are for the old main.
+
 **READY, 26 December, 16:14 UTC.** The fourth set's own end tree is now `a03ea60b50c3` (one browser check mended, no app line). All fifteen apply unchanged on it: **END TREE `8e892d1c24da`,** ledger in one step 0, order 0 after each. The order, with full checksums: `slice-patches/FIFTEEN-AFTER-THE-FOURTH-SET.sha256`; apply from top to bottom.
 
 - **Audit three, 14:52 UTC: CONFIRMED** on `c0bcdfeb412b`, the same fifteen files.
