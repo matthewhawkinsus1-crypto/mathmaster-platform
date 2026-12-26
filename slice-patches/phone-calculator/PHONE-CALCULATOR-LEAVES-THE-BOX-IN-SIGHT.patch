@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/new-view-phone-calculator-keeps-the-box.md b/docs/plans/switch-ledger/notes/new-view-phone-calculator-keeps-the-box.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..a60ffce416808c000d69b4fba53900e0387f893f
+index 0000000000000000000000000000000000000000..3bf77ca262637649c608971243ad3f5e4fca586b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/new-view-phone-calculator-keeps-the-box.md
 @@ -0,0 +1,11 @@
@@ -8,13 +8,13 @@ index 0000000000000000000000000000000000000000..a60ffce416808c000d69b4fba53900e0
 +
 +Box (a), waiting for the owner's yes: the new student view only, on an upright phone. Polish row 483, second half.
 +
-+The keypad calculator was 500 tall and opened over the answer box and its keys, on a 360 by 740 phone and shorter. A student closed it to see where the number goes, and opened it again for the next one. Now it is 292 tall: the same keys in the same order, the numbers in their usual places, 42 tall. The answer box is brought into sight above it when it opens, when the cursor goes to a box, and when the next part of the question comes. A calculator the student has moved stays where it was put, and nothing scrolls for it.
++The keypad calculator was 500 tall and opened over the answer box and its keys, on a 360 by 740 phone and shorter. A student closed it to see where the number goes, and opened it again for the next one. Now it is 292 tall: the same keys in the same order, the numbers in their usual places, 42 tall, and 38 on a phone under 700 tall. The answer box is brought into sight above it when it opens, when the cursor goes to a box, when the next part of the question comes, and when a result with a line more makes the calculator taller. The box's name shows over it where both fit. A calculator the student has moved stays where it was put, and nothing scrolls for it.
 +
 +- `src/components/student/next/studentQuestion.css`, `src/app/student/next/questionCalculatorPlace.js`, `src/app/student/next/StudentQuestionFrame.jsx`, and one folded line in `src/components/CalculatorPanel.jsx`
 +
 +Not changed: today's student view, laptops, a phone on its side, STAAR sections, secure Tests, the graphing calculator, who is offered a calculator, and what is graded, saved or sent.
 +
-+Held by `tests/browser/newStudentViewQuestion.mjs` (the tools part, three phones) and `tests/platform/studentQuestionFrame.test.mjs`.
++Held by `tests/browser/newStudentViewQuestion.mjs` (the tools part, four phones) and `tests/platform/studentQuestionFrame.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
 index e71b9c0c58469428502902763836635190ba2458..816f0b77a40d7c2b2cdbe809b85fd8162b82e518 100644
 --- a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
@@ -27,7 +27,7 @@ index e71b9c0c58469428502902763836635190ba2458..816f0b77a40d7c2b2cdbe809b85fd816
 +{"key":"c69e432e2c8a4cd2","at":"+273,3","box":"b","what":"Polish row 483, the new student view on an upright phone only: the keypad calculator is short there, and the answer box is brought above it. Behind NEW_STUDENT_VIEW, which is false: not in the build. tests/platform/studentQuestionFrame.test.mjs, tests/browser/newStudentViewQuestion.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/questionCalculatorPlace.js.json b/docs/plans/switch-ledger/src/app/student/next/questionCalculatorPlace.js.json
-index d9188f54a4fffe68aaef4528af2fdd52ce207575..5c645307693878e7f89501148ab9494f8e510252 100644
+index d9188f54a4fffe68aaef4528af2fdd52ce207575..a2e56f02bfda48e912b8d68b4e0966fa32ba537a 100644
 --- a/docs/plans/switch-ledger/src/app/student/next/questionCalculatorPlace.js.json
 +++ b/docs/plans/switch-ledger/src/app/student/next/questionCalculatorPlace.js.json
 @@ -1,3 +1,6 @@
@@ -35,7 +35,7 @@ index d9188f54a4fffe68aaef4528af2fdd52ce207575..5c645307693878e7f89501148ab9494f
 -{"key":"7947eb13bb1952e9","at":"+1,42 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
 +{"key":"5da19016be1e1acf","at":"+40,2","box":"b","what":"Polish row 483, the new student view on an upright phone only: the keypad calculator is short there, and the answer box is brought above it. Behind NEW_STUDENT_VIEW, which is false: not in the build. tests/platform/studentQuestionFrame.test.mjs, tests/browser/newStudentViewQuestion.mjs"},
 +{"key":"7947eb13bb1952e9","at":"+1,42 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
-+{"key":"7fff5584b2c319d7","at":"+46,53","box":"b","what":"Polish row 483, the new student view on an upright phone only: the keypad calculator is short there, and the answer box is brought above it. Behind NEW_STUDENT_VIEW, which is false: not in the build. tests/platform/studentQuestionFrame.test.mjs, tests/browser/newStudentViewQuestion.mjs"},
++{"key":"d4c13497ae60d816","at":"+46,59","box":"b","what":"Polish row 483, the new student view on an upright phone only: the keypad calculator is short there, and the answer box is brought above it. Behind NEW_STUDENT_VIEW, which is false: not in the build. tests/platform/studentQuestionFrame.test.mjs, tests/browser/newStudentViewQuestion.mjs"},
 +{"key":"f0a16181be8d381a","at":"+32","box":"b","what":"Polish row 483, the new student view on an upright phone only: the keypad calculator is short there, and the answer box is brought above it. Behind NEW_STUDENT_VIEW, which is false: not in the build. tests/platform/studentQuestionFrame.test.mjs, tests/browser/newStudentViewQuestion.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json
@@ -51,15 +51,14 @@ index 4ef2998ea39bfd92149208fa650b9c0aaac10d2f..a0cf993616167ea7c691e57d42df156c
  {"key":"bfbcd43e8f649057","at":"+70","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
  {"key":"e33e4cf02529b9b0","at":"+297","box":"a","what":"NEEDS THE OWNER'S YES. Both student views: the scientific calculator stays below the pinned name bar, and in a window under 623px tall its keys share the room so the last row is whole. Taller windows: it only cannot be dragged under the bar."},
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
-index e9ce5e40f5d0c528dc3e5c6270dce53fc559ceea..5c6183e683b74e8f7280bdb596549a9833f2834f 100644
+index e9ce5e40f5d0c528dc3e5c6270dce53fc559ceea..0e8810318efa579006c61cb50c87416fc5baeca9 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
 @@ -1,4 +1,5 @@
  [
  {"key":"063ea129772aba60","at":"+129,9","box":"b","what":"New student view only (NEW_STUDENT_VIEW, off): on a window 760px tall or less the calculator beside the work gives its keys less height, so every one is in sight."},
--{"key":"a2a42966801f91ca","at":"+1,236 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
-+{"key":"a2a42966801f91ca","at":"+1,236 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
-+{"key":"baf7738d06b7dde8","at":"+138,25","box":"b","what":"Polish row 483, the new student view on an upright phone only: the keypad calculator is short there, and the answer box is brought above it. Behind NEW_STUDENT_VIEW, which is false: not in the build. tests/platform/studentQuestionFrame.test.mjs, tests/browser/newStudentViewQuestion.mjs"}
++{"key":"11afaeeede26ee27","at":"+138,27","box":"b","what":"Polish row 483, the new student view on an upright phone only: the keypad calculator is short there, and the answer box is brought above it. Behind NEW_STUDENT_VIEW, which is false: not in the build. tests/platform/studentQuestionFrame.test.mjs, tests/browser/newStudentViewQuestion.mjs"},
+ {"key":"a2a42966801f91ca","at":"+1,236 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
  ]
 diff --git a/src/app/student/next/StudentQuestionFrame.jsx b/src/app/student/next/StudentQuestionFrame.jsx
 index fec0a4bc77a121cd41ababee46c0ded30d72f30a..1b1a4bdb7e201f015d4f532db29d35724592ebb7 100644
@@ -85,7 +84,7 @@ index fec0a4bc77a121cd41ababee46c0ded30d72f30a..1b1a4bdb7e201f015d4f532db29d3572
    // theirs per change of what they show, not one per draw of the workspace.
    const { backLabel, hasPrevious, hasNext, collapsed } = host;
 diff --git a/src/app/student/next/questionCalculatorPlace.js b/src/app/student/next/questionCalculatorPlace.js
-index b19c65276d72c38ead437338973d3e9e6d7653d9..98effeef441c75ae4be16841b0e9c3e0a1e04505 100644
+index b19c65276d72c38ead437338973d3e9e6d7653d9..8fc59297219d2b493642fffb3096fc7099cb31de 100644
 --- a/src/app/student/next/questionCalculatorPlace.js
 +++ b/src/app/student/next/questionCalculatorPlace.js
 @@ -29,6 +29,7 @@ export const calculatorBox = ({ left, top, width, windowHeight }) => {
@@ -96,7 +95,7 @@ index b19c65276d72c38ead437338973d3e9e6d7653d9..98effeef441c75ae4be16841b0e9c3e0
  
  export const calculatorPlace = {
    /** The graphing calculator's box, or null for today's place. In Work View, which fills the window, it is today's. */
-@@ -36,7 +37,62 @@ export const calculatorPlace = {
+@@ -36,7 +37,68 @@ export const calculatorPlace = {
    /** Where the student last left the keypad calculator. */
    get position() { return box ? moved : null; },
    set position(next) { if (box) moved = next; },
@@ -118,8 +117,11 @@ index b19c65276d72c38ead437338973d3e9e6d7653d9..98effeef441c75ae4be16841b0e9c3e0
 + */
 +const BOXES = 'math-field, textarea, select, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"])';
 +
-+/** How far down (up: negative) the work scrolls for the box to stand at `top`, its own keys under it. 0: it is whole between `top` and `bottom` now. */
-+export const boxScroll = ({ box, top, bottom }) => (box.top >= top && box.bottom <= bottom ? 0 : Math.round(box.top - top));
++const NAME = 54;
++
++/** How far down (up: negative) the work scrolls for the box to stand under `top`, with its name over it where both fit. 0: it is whole between `top` and `bottom` now. */
++export const boxScroll = ({ box, top, bottom }) => (box.top >= top && box.bottom <= bottom ? 0
++  : Math.round(box.top - top - Math.max(0, Math.min(NAME, bottom - top - (box.bottom - box.top)))));
 +
 +const drawn = (element) => Boolean(element?.isConnected && element.getClientRects().length);
 +
@@ -154,8 +156,11 @@ index b19c65276d72c38ead437338973d3e9e6d7653d9..98effeef441c75ae4be16841b0e9c3e0
 +    soon();
 +    // The next part of the question has a box of its own, and the cursor may stay in the calculator.
 +    const parts = new MutationObserver(() => { if (boxNow() !== shown) soon(); });
++    // "Exact: 1/8" and what it could not read are a line more, and it stands on the dock, so it grows up.
++    const taller = new ResizeObserver(soon);
++    taller.observe(element);
 +    parts.observe(document.querySelector('.mathmaster-question-stage') || document.body, { childList: true, subtree: true });
-+    return () => { panel = null; parts.disconnect(); cancelAnimationFrame(frame); };
++    return () => { panel = null; parts.disconnect(); taller.disconnect(); cancelAnimationFrame(frame); };
 +  };
 +  return () => { phone = null; cancelAnimationFrame(frame); document.removeEventListener('focusin', remember); };
 +};
@@ -173,10 +178,10 @@ index a765820d0a173829a65c2a623921103cd4adcce8..214539a0db2cba0cc2e6d3c780bae0bf
  
    useEffect(() => {
 diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
-index 791bbdb98712fdc18a7cb0f2d35012b263e3f46e..bcf9d8197bf8121e0cd27198f1533f880a3f749b 100644
+index 791bbdb98712fdc18a7cb0f2d35012b263e3f46e..85398dfc6ebc53edc8c8ce3c6a33c937f1f4fe5c 100644
 --- a/src/components/student/next/studentQuestion.css
 +++ b/src/components/student/next/studentQuestion.css
-@@ -135,6 +135,31 @@ html[data-question-layout='columns']:not(:has(.solver-workspace-active)) .mathma
+@@ -135,6 +135,33 @@ html[data-question-layout='columns']:not(:has(.solver-workspace-active)) .mathma
    }
    html[data-question-layout='columns']:not(:has(.solver-workspace-active)) .mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'] [data-calculator-expression] { padding-block: 4px !important; margin-bottom: 8px !important; }
  }
@@ -203,37 +208,40 @@ index 791bbdb98712fdc18a7cb0f2d35012b263e3f46e..bcf9d8197bf8121e0cd27198f1533f88
 +html[data-question-layout='phone'] .mathmaster-calculator-panel [data-calculator-expression] ~ div:not(:has(> :nth-child(28))) > :nth-child(4n + 3):nth-child(n + 5):nth-child(-n + 20) { grid-column: 4; }
 +html[data-question-layout='phone'] .mathmaster-calculator-panel [data-calculator-expression] ~ div:not(:has(> :nth-child(28))) > :nth-child(4n + 4):nth-child(n + 5):nth-child(-n + 20) { grid-column: 5; }
 +html[data-question-layout='phone'] .mathmaster-calculator-panel [data-calculator-expression] ~ div:not(:has(> :nth-child(28))) > :nth-child(21) { grid-column: 6; grid-row: 1 / span 4; }
++/* A phone 640 tall has 73px for the box, which is 69: a result with a line more, "Exact: 1/8", takes its room from the keys. */
++@media (max-height: 700px) { html[data-question-layout='phone'] .mathmaster-calculator-panel { --mm-calculator-key: 38px; } }
 +/* The room to bring the last box of a question above it. */
 +html[data-question-layout='phone']:has(.mathmaster-calculator-panel) .math-tool-workspace { padding-bottom: 60dvh; }
  html[data-question-layout='columns'] [data-graphing-calculator='docked'] > header { border-radius: 11px 11px 0 0; }
  html[data-question-layout='columns'] [data-graphing-calculator='docked'] .gc-work { border-radius: 0 0 11px 11px; overflow: hidden; }
  html[data-question-layout='columns']:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked'])) .mathmaster-desktop-question-content:not(.solver-workspace-active),
 diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
-index cfb2fbdaa93d7261f7ff2c799452276e701fdeb3..5a39b577bcafdd576b1a3e6daa1410fa8ebf6f59 100644
+index cfb2fbdaa93d7261f7ff2c799452276e701fdeb3..ab623503d9287a4e9ed2778e914dd70658766bf5 100644
 --- a/tests/browser/newStudentViewQuestion.mjs
 +++ b/tests/browser/newStudentViewQuestion.mjs
-@@ -343,6 +343,56 @@ const tools = () => [['laptop', LAPTOP], ['phone', PHONE]].flatMap(([device, opt
+@@ -343,6 +343,66 @@ const tools = () => [['laptop', LAPTOP], ['phone', PHONE]].flatMap(([device, opt
      check(errors.length === 0, `${at}: no page error`, errors.join('; '));
      await close();
    }],
 +  // A small phone, by touch (polish row 483): the calculator is short and stands on the dock, and the answer box is in sight
-+  // above it when it opens, on the next part of the question, and after a sum. Every key of it is inside it and 40px or more.
-+  ...[['scientific', 28, 360, 740], ['scientific', 28, 360, 640], ['basic', 21, 360, 740]].map(([mode, count, width, height]) => [`tools: the ${mode} calculator and the answer box, ${width} by ${height}`, async () => {
++  // above it when it opens, on the next part of the question, and after a sum. Every key of it is inside it and 40px or more,
++  // 38 tall on a phone 640 tall. There what it says of a sum it cannot do, two lines, may cover the foot of the box.
++  ...[['scientific', 28, 360, 740], ['scientific', 28, 360, 640], ['basic', 21, 360, 740], ['scientific', 28, 390, 844]].map(([mode, count, width, height]) => [`tools: the ${mode} calculator and the answer box, ${width} by ${height}`, async () => {
 +    const at = `tools: the ${mode} calculator and the answer box, ${width} by ${height}`;
 +    const { page, errors, close } = await openQuestion('classwork/1', { device: { viewport: { width, height }, isMobile: true, hasTouch: true }, settings: { question: { calculatorPolicy: mode } } });
-+    const look = (name) => page.evaluate((label) => {
++    const look = (name) => page.evaluate(({ label, least }) => {
 +      const rect = (element) => element.getBoundingClientRect();
 +      const box = document.querySelector(`.math-tool-workspace math-field[aria-label="${label}"]`);
 +      const panel = document.querySelector('.mathmaster-calculator-panel');
-+      const inSight = [0.1, 0.5, 0.9].every((part) => { const { left, top, width: wide, height: tall } = rect(box); const over = document.elementFromPoint(left + wide / 2, top + tall * part); return over === box || box.contains(over); });
++      const [inSight, upperHalf] = [[0.1, 0.5, 0.95], [0.1, 0.5]].map((parts) => parts.every((part) => { const { left, top, width: wide, height: tall } = rect(box); const over = document.elementFromPoint(left + wide / 2, top + tall * part); return over === box || box.contains(over); }));
 +      const keys = panel ? [...panel.querySelectorAll('[data-calculator-expression] ~ div button')] : [];
 +      const outer = panel && rect(panel);
 +      return {
-+        inSight, box: [rect(box).top, rect(box).bottom].map(Math.round), panel: outer && [outer.top, outer.bottom].map(Math.round), dock: Math.round(rect(document.querySelector('.portrait-action-bar')).top), keys: keys.length,
-+        poor: keys.filter((key) => { const { left, right, top, bottom } = rect(key); return right - left < 40 || bottom - top < 40 || left < outer.left || right > outer.right || top < outer.top || bottom > outer.bottom || key !== document.elementFromPoint((left + right) / 2, (top + bottom) / 2); }).map((key) => key.textContent),
++        inSight, upperHalf, box: [rect(box).top, rect(box).bottom].map(Math.round), panel: outer && [outer.top, outer.bottom].map(Math.round), dock: Math.round(rect(document.querySelector('.portrait-action-bar')).top), keys: keys.length,
++        poor: keys.filter((key) => { const { left, right, top, bottom } = rect(key); return right - left < 40 || bottom - top < least || left < outer.left || right > outer.right || top < outer.top || bottom > outer.bottom || key !== document.elementFromPoint((left + right) / 2, (top + bottom) / 2); }).map((key) => key.textContent),
 +        pad: ['7', '8', '9', '4', '5', '6', '1', '2', '3', '0'].map((digit) => rect(keys.find((key) => key.textContent.trim() === digit) || box)).map(({ left, top }) => [Math.round(left), Math.round(top)]),
 +      };
-+    }, name);
++    }, { label: name, least: height > 700 ? 40 : 38 });
 +    await page.locator('[data-question-tools]').tap();
 +    await page.locator('.sv-q-sheet__tools button', { hasText: 'Calculator' }).tap();
 +    await page.locator('.mathmaster-calculator-panel').waitFor();
@@ -242,7 +250,7 @@ index cfb2fbdaa93d7261f7ff2c799452276e701fdeb3..5a39b577bcafdd576b1a3e6daa1410fa
 +    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `calculator-${mode}-${width}x${height}.png`) });
 +    check(first.inSight, `${at}: it opens with the answer box in sight`, JSON.stringify(first));
 +    check(first.panel[1] <= first.dock, `${at}: it stands above the dock`, JSON.stringify(first));
-+    check(first.keys === count && first.poor.length === 0, `${at}: every key is in sight and 40px or more`, JSON.stringify(first));
++    check(first.keys === count && first.poor.length === 0, `${at}: every key is in sight and large enough to press`, JSON.stringify(first));
 +    const [seven, eight, , four, , , one, , , zero] = first.pad;
 +    check(seven[0] < eight[0] && seven[1] === eight[1] && [four, one, zero].every(([left], row) => left === seven[0] && [four, one, zero][row][1] > [seven, four, one][row][1]), `${at}: the numbers stand as on any calculator`, JSON.stringify(first.pad));
 +    const tapKey = (name) => page.locator('.mathmaster-calculator-panel').getByRole('button', { name, exact: true }).tap();
@@ -250,6 +258,15 @@ index cfb2fbdaa93d7261f7ff2c799452276e701fdeb3..5a39b577bcafdd576b1a3e6daa1410fa
 +    await page.waitForTimeout(300);
 +    check(await page.evaluate(() => document.querySelector('[data-calculator-expression]').value) === '56', `${at}: 7 times 8 is 56`);
 +    check((await look('Slope')).inSight, `${at}: the box is still in sight after a sum`);
++    // "Exact: 1/8", and what it says of a sum it cannot do, are a line more: it grows up toward the box.
++    for (const [sum, line] of [[['Clear', '1', 'Divide', '8', 'Equals'], '[data-calculator-exact]'], [['Clear', '1', 'Divide', '0', 'Equals'], '[data-calculator-error]']]) {
++      for (const name of sum) await tapKey(name);
++      await page.waitForTimeout(400);
++      const grown = await look('Slope');
++      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `calculator-${mode}-${width}x${height}-${sum[3]}.png`) });
++      check(await opened(page, line) && grown.panel[0] < first.panel[0] && (height <= 700 && sum[3] === '0' ? grown.upperHalf : grown.inSight), `${at}: and after 1 divided by ${sum[3]}, which makes it taller`, JSON.stringify(grown));
++    }
++    await tapKey('Clear');
 +    await page.locator('.math-tool-workspace math-field[aria-label="Slope"]').tap();
 +    await page.keyboard.type('56');
 +    await page.waitForTimeout(500);
@@ -270,10 +287,10 @@ index cfb2fbdaa93d7261f7ff2c799452276e701fdeb3..5a39b577bcafdd576b1a3e6daa1410fa
      await Promise.all([['laptop', LAPTOP], ['phone', PHONE]].map(async ([device, options]) => {
        const { page, close } = await openQuestion('classwork/2', { device: options });
 diff --git a/tests/platform/studentQuestionFrame.test.mjs b/tests/platform/studentQuestionFrame.test.mjs
-index 7067b95914d06177e63690cce9ee308aa5c13c7e..72b0609cdaeb649dd8cae186c8934bf33f3ec28f 100644
+index 7067b95914d06177e63690cce9ee308aa5c13c7e..8ccbce28e6e22db8051fe64c55fbd103df27dec4 100644
 --- a/tests/platform/studentQuestionFrame.test.mjs
 +++ b/tests/platform/studentQuestionFrame.test.mjs
-@@ -238,6 +238,70 @@ test('a calculator opens beside the work, and what the student moved is theirs',
+@@ -238,6 +238,84 @@ test('a calculator opens beside the work, and what the student moved is theirs',
    }
  });
  
@@ -281,12 +298,14 @@ index 7067b95914d06177e63690cce9ee308aa5c13c7e..72b0609cdaeb649dd8cae186c8934bf3
 +  const { boxScroll, calculatorPlace, keepBoxAboveCalculator } = await import('../../src/app/student/next/questionCalculatorPlace.js');
 +  const room = { top: 235, bottom: 368 };
 +  assert.equal(boxScroll({ box: { top: 240, bottom: 309 }, ...room }), 0, 'whole in the room: nothing moves');
-+  assert.equal(boxScroll({ box: { top: 413, bottom: 482 }, ...room }), 178, 'under the calculator: down, to the top of the room');
-+  assert.equal(boxScroll({ box: { top: 330, bottom: 399 }, ...room }), 95, 'half under it');
-+  assert.equal(boxScroll({ box: { top: 148, bottom: 217 }, ...room }), -87, 'under the task: back down');
++  assert.equal(boxScroll({ box: { top: 413, bottom: 482 }, ...room }), 124, 'under the calculator: down, with its name over it');
++  assert.equal(boxScroll({ box: { top: 330, bottom: 399 }, ...room }), 41, 'half under it');
++  assert.equal(boxScroll({ box: { top: 148, bottom: 217 }, ...room }), -141, 'under the task: back down');
++  assert.equal(boxScroll({ box: { top: 413, bottom: 482 }, top: 195, bottom: 268 }), 214, 'a short phone: only the room there is');
++  assert.equal(boxScroll({ box: { top: 413, bottom: 582 }, top: 195, bottom: 268 }), 218, 'no room for all of it: its top is in sight');
 +
 +  assert.equal(calculatorPlace.opened({}), undefined, 'no phone frame: the calculator opening does nothing');
-+  const names = ['document', 'window', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame', 'MutationObserver'];
++  const names = ['document', 'window', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame', 'MutationObserver', 'ResizeObserver'];
 +  const before = names.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
 +  const heard = new Map();
 +  const moved = [];
@@ -297,8 +316,10 @@ index 7067b95914d06177e63690cce9ee308aa5c13c7e..72b0609cdaeb649dd8cae186c8934bf3
 +  const second = part({ top: 600, bottom: 669 }, { parentElement: work });
 +  work.querySelectorAll = () => [first, second];
 +  let changed = null;
++  let grown = null;
 +  const stand = {
 +    MutationObserver: class { constructor(run) { changed = run; } observe() {} disconnect() { changed = null; } },
++    ResizeObserver: class { constructor(run) { grown = run; } observe() {} disconnect() { grown = null; } },
 +    document: { addEventListener: (type, run) => heard.set(type, run), removeEventListener: (type) => heard.delete(type), querySelectorAll: () => [work], querySelector: () => null, body: {} },
 +    window: { scrollBy: () => moved.push('page') }, getComputedStyle: (element) => ({ overflowY: element.overflowY || 'visible' }),
 +    requestAnimationFrame: (run) => draws.push(run), cancelAnimationFrame: () => { draws.length = 0; },
@@ -313,25 +334,35 @@ index 7067b95914d06177e63690cce9ee308aa5c13c7e..72b0609cdaeb649dd8cae186c8934bf3
 +    assert.deepEqual(moved, [], 'no calculator: a box used is remembered and nothing scrolls');
 +    const closed = calculatorPlace.opened(panel);
 +    settle();
-+    assert.deepEqual(moved.splice(0), [365], 'the box used last, in the work\'s own scroller');
++    assert.deepEqual(moved.splice(0), [311], 'the box used last, in the work\'s own scroller');
 +    heard.get('focusin')({ target: first });
 +    settle();
-+    assert.deepEqual(moved.splice(0), [178], 'the box the cursor goes to while it is open');
++    assert.deepEqual(moved.splice(0), [124], 'the box the cursor goes to while it is open');
 +    changed();
 +    settle();
 +    assert.deepEqual(moved, [], 'the same box: a change in the question scrolls nothing');
 +    first.isConnected = false;
 +    changed();
 +    settle();
-+    assert.deepEqual(moved.splice(0), [365], 'the next part has its own box, with no cursor in it yet');
++    assert.deepEqual(moved.splice(0), [311], 'the next part has its own box, with no cursor in it yet');
 +    first.isConnected = true;
++    const [was, calculator] = [second.getBoundingClientRect, panel.getBoundingClientRect];
++    second.getBoundingClientRect = () => ({ top: 279, bottom: 348 });
++    heard.get('focusin')({ target: second });
++    settle();
++    assert.deepEqual(moved, [], 'in sight above it');
++    panel.getBoundingClientRect = () => ({ top: 349, bottom: 668 });
++    grown();
++    settle();
++    assert.deepEqual(moved.splice(0), [7], 'a result with a line more makes it taller: the box is brought up again');
++    [second.getBoundingClientRect, panel.getBoundingClientRect] = [was, calculator];
 +    panel.style.left = '20px';
 +    heard.get('focusin')({ target: second });
 +    settle();
 +    assert.deepEqual(moved, [], 'the student moved the calculator: nothing scrolls for it');
 +    panel.style.left = '';
 +    closed();
-+    assert.equal(changed, null, 'closed: nothing is watched');
++    assert.deepEqual([changed, grown], [null, null], 'closed: nothing is watched');
 +    heard.get('focusin')({ target: second });
 +    settle();
 +    assert.deepEqual(moved, [], 'closed: nothing scrolls');

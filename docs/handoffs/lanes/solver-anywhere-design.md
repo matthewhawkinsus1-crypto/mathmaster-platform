@@ -25,7 +25,8 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 - **Row 483: BUILT, 17:23 UTC, OWNER-GATED.** `slice-patches/phone-calculator/`, `28c013bbc7fd`, tree `feb891da3615` after the heights lane's two patches; ledger 0. Its README has the owner's question and the limits.
   - Its phone check: 30 of 30 on the patch; on the code before it, 12 of 21 and it stops there, as it should.
   - Browser jobs asked 3, ran 3, 3 pass, no alarm; heights check passes. **These ran before one last line was put back** (`return;` in `CalculatorPanel.jsx`, which a near test reads); after it: near tests 803 of 803 (the first run was 802, that one red), first load exit 0 with no file's content different, and the phone check again.
-  - Next: an audit, then the owner's yes.
+  - **SECOND CUT, 18:06 UTC: `dc7621e31afd`, tree `5231fa8cb04d`** (heights file only: `c76ebcb991b7`). Audit three: TAKE WITH CHANGES on the first; the calculator grew over the box after a fraction or an error. Mended. Phone check 48 of 48, the whole tools part 112 of 112, near tests 803 of 803, first load exit 0 and no file's content different, ledger 0. The three browser jobs ran on the first cut only.
+  - Next: audit three's confirmation, then the owner's yes.
 
 ## The free survey rows, looked at on `a03ea60b50c3`, 26 December, 16:20 UTC: one list, nothing built
 
