@@ -295,6 +295,27 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Teacher settings, step 1 (`TEACHING_SETTINGS`, off; the owner's Q562)
+
+`01-teacher-settings-step-1.patch`, sha256 `02bb0bd3cf09a5f1`, on `8c0fd06e`: tree `59f7cba6a988`, as stated. **TAKE WITH CHANGES: two things owed before the switch goes on.** Off, neither can reach anyone.
+
+**Owed**
+
+1. **"No late work" shortens a new Test's Corrections and Retest.** Their window ends at the lesson's late date, or at the due date when there is none (`defaultFollowUpClose`, `functions/shared/testCycleAvailability.mjs`). A Test made 7 October and given on the 8th: today they stay open to 14 October. With "Late work is taken for: 0" they close on the 8th at 11:59 pm, and the next day the window is closed. With 180 days they stay open to 5 April. The box is on the review and can be changed, but nothing there or on the settings page speaks of Corrections. Either a lesson with a Test keeps MathMaster's usual late date, or both places say it. A test should hold whichever is chosen.
+2. **Two levels can leave a new lesson with no sections.** Class: Classwork off (saved). Then all classes: Warm-Up, Practice and Exit ticket off (saved). Each save is checked without the other level's later change, and `resolveTeachingSettings` mends the dates but not this. Create and Assign then starts with every section off and refuses ("Turn on at least one assignment section."), and the class's page refuses every other change until a section is on. A class that changes teacher can get there with nobody choosing it. No broken lesson can be made.
+
+**What was asked**
+
+- **Who can read or write:** only the callable; the rules close all four paths to every browser. A class's settings: its teacher of record. All my classes: the caller's own verified email. Tried in the store: another teacher (refused, and a class they ask to open is left out), a former teacher of the class (refused; the new teacher sees the changes without the old one's address), text for a number, unknown settings, `__proto__`, a path as a class id. A student and the main administrator are refused; another district's teacher is refused with nothing read (the isolation check, on the emulator).
+- **What a setting can touch:** 28 settings, all of them starting values. None for accommodations, the calculator or a stored grade; the server refuses any other name. Secure Tests: only item 1. A lesson being updated is never filled.
+- **Off build:** the same 825 files as the base.
+- **Bad or missing stored values:** 13 kinds tried; every one gives today's own object back.
+- **Deletion, export, merge, purge:** the four paths are in the inventory, the data map and the deletion list. Export and purge 6 of 6, account merge 16 of 16, on the emulator. A merge joins students, and these records hold none.
+
+**Joins:** on `07714767a9ef` it applies plainly, tree `41ab3a8da607`, ledger 0. With files 21 to 47 of the places lane, plain in both orders and the same tree, `59e4ddd275b3`, ledger 0 each way. One file is in both, a generated page, and it merges.
+
+**Run:** 1,310 related platform tests, 0 fail; rules 21 of 21; callable isolation 5 of 5; the lane's browser journey with the switch on, laptop and phone, all pass; lint 0; ledger 0; workflow jobs 98 of 98, one step more; no test name removed. Nine faults of mine, each red. **Not run:** the full suite, the rest of the rules tests, the joined tree's tests, first load with the switch on.
+
 ### New student view: the strip's status is whole (`48-05-J`, question frame lane, switch off)
 
 **The second cut, `03c02fbcd403` (tree `ae5b6218933c`, same base): TAKE, nothing owed.** What follows it is about the first cut, `a7d476b460c7`, which is void.
