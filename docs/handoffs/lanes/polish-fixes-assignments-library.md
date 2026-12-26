@@ -2,6 +2,29 @@
 
 Newest first.
 
+## 2026-12-26, 20:45 UTC: row 277 is built: Move to Folder says so when the save is refused
+
+`slice-patches/assignments-library/MOVE-TO-FOLDER-SAYS-IF-IT-FAILED.patch`, sha256 `ef22689b968a048f3e6a87342b84d8ab22d684635f23fc9c2380440d0f990914`.
+
+| On | Tree | Joining |
+| --- | --- | --- |
+| **Its base: the fourth set's end tree** `a03ea60b50c375b462d625d2dcf92d77ac0adfd1` | `3bed98f75bdcf7abdf54c3285e60dbf3863a622d` | none |
+| after `HELD-LIBRARY-OPENS-ITS-LESSON` and `AFTER-THE-FOURTEEN-PLANE-SPACE-NAMED` | `96156880366661347f6db838c2bd2121400bb6f0` | two ledger records, no code |
+| after `AFTER-THE-FOURTH-SET-THREE` | `2eec903ec56a805e9dc26b2cf48a92ae1ea2d34d` | the same two |
+
+- **Before:** a move the database refused said nothing. **After:** "The lesson was not moved. Something went wrong on our side. Try again in a moment.", and in Assignments the folder box stays open with the choice. A move that is saved looks as it did.
+- **Both ways of moving:** the card's menu in Assignments, and a lesson dropped on a folder in the Library.
+- **Tests:** 4 new, each red with its part of the change taken out; 224 near files, 2,383 of 2,383; lint 0; ledger 0 in one step.
+- **First load, by content, against its base:** sign-in 0, student Home 0, teacher Home 1 byte smaller. The first cut put the words in the shared teacher code and added 29 bytes; they are now in the two screens, which load on demand.
+- **Seen** in the sealed rig, the repository's made-up teacher page, a press on ⋮, Move to Folder, Save Folder with the next save refused: 1366 by 768 and 390 by 844, today's view and the new one. The Library drop at 1366 by 768, both views. The same steps without the patch: no word on the screen.
+- **Server functions:** none. **Rules:** none.
+- **Not run:** the whole unit suite, CI's browser jobs, the emulator suites. No audit yet.
+- **Not in it:** when the lesson could not be moved because the teacher may not change it, the words are the same general ones, as on the other refused controls.
+
+**The lead's ruling, 20:28 UTC, in full on the claims:** "NOT five. ONE AT A TIME, a fault before wording: take 277 only (Move to Folder says nothing when the save fails). 174, 198, 566 and 624 change words or layout a teacher sees today, so each is the owner's: for those send me one yes-or-no line each with before and after, and build none until I say. Usage is short and forty questions already wait for him." The four lines were sent at 20:33 UTC; none is built.
+
+**The two ready pieces, as the lead asked for them:** `HELD-LIBRARY-OPENS-ITS-LESSON` then `AFTER-THE-FOURTEEN-PLANE-SPACE-NAMED` on `a03ea60b50c3` give `f7331f47e2b0b7f7a6ce5f3fe442f5703ec15c75`, ledger 0. "The fourteen" are this lane's own (row 19), inside the fourth set, so the second waits for nothing else.
+
 ## 2026-12-26, 20:26 UTC: this lane's three pieces pass their browser jobs; five rows claimed
 
 On `2d45fa1771112e72485369d8edff9c8520368799` (the fourth set and `AFTER-THE-FOURTH-SET-THREE.patch`), in the sealed rig: **7 browser jobs asked, 7 passed, 0 red** (89 commands): `teacher`, `teacher-case-review`, `question-editor`, `honors-ccmr`, `polish-screens`, `polish-screens-2`, `teacher-new-view`.

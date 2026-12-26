@@ -1,0 +1,351 @@
+From dec8475b512b0ab444eaaf62f246a44b23421831 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 20:38:15 +0000
+Subject: [PATCH 1/2] Move to Folder says so when the save is refused
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../notes/move-to-folder-says-if-it-failed.md |  11 ++
+ src/AssignmentLibraryBase.jsx                 |  15 +-
+ src/app/teacher/assignmentsTabView.jsx        |  14 +-
+ .../controls/assignmentLibraryControls.js     |   3 +-
+ tests/platform/helpers/refusingFirestore.mjs  |  10 ++
+ .../moveToFolderSaysIfItFailed.test.mjs       | 128 ++++++++++++++++++
+ 6 files changed, 178 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/move-to-folder-says-if-it-failed.md
+ create mode 100644 tests/platform/helpers/refusingFirestore.mjs
+ create mode 100644 tests/platform/moveToFolderSaysIfItFailed.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/move-to-folder-says-if-it-failed.md b/docs/plans/switch-ledger/notes/move-to-folder-says-if-it-failed.md
+new file mode 100644
+index 0000000000..2366c33f98
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/move-to-folder-says-if-it-failed.md
+@@ -0,0 +1,11 @@
++# Move to Folder says so when the save is refused (lane: polish fixes, assignments and Library)
++
++Box **a**, a visible change with no switch, and new words in a pop-up. Row 277 of the polish walk, found by reading the code. A fault: nobody sees a difference unless a save is refused.
++
++**What was wrong:** when the database refused to move a lesson to a folder, nothing was said. In Assignments the folder box stayed open as if the button had not worked. In the Library a lesson dropped on a folder went back to where it was.
++
++**What changes:** a pop-up says "The lesson was not moved" with the reason in words. In Assignments the folder box stays open with the teacher's choice, to try again. A lesson that was moved is never called one that was not: reading the list again is no longer waited for. The words are in the two screens, which load on demand, so nothing is added to what a teacher downloads first.
++
++**What does not:** a move that is saved, and a move made with no internet, which says "Not sent yet." as before. Adding, renaming and removing a folder are another lane's (`SETTINGS-NOT-SAVED-OVER`).
++
++Held by `tests/platform/moveToFolderSaysIfItFailed.test.mjs`.
+diff --git a/src/AssignmentLibraryBase.jsx b/src/AssignmentLibraryBase.jsx
+index 150f85ed64..9ae5693d16 100644
+--- a/src/AssignmentLibraryBase.jsx
++++ b/src/AssignmentLibraryBase.jsx
+@@ -1,6 +1,8 @@
+ import { useEffect, useId, useMemo, useState } from 'react';
+ import Dialog from './ui/Dialog.jsx';
+ import { useEscapeThatAsks } from './ui/escapeAsksFirst.js';
++import { useToast } from './ui/Toast.jsx';
++import { studentErrorSentence } from './platform/student/studentErrorWords.js';
+ import {
+   UNCATEGORIZED,
+   assignmentFolderMatches,
+@@ -226,6 +228,7 @@ export default function AssignmentLibrary({
+   const folderTyped = Boolean(folderDialog) && folderDialog.mode !== 'delete'
+     && String(folderDialog.input || '').trim() !== (folderDialog.mode === 'rename' ? String(folderDialog.path || '').trim() : '');
+   const onFolderEscape = useEscapeThatAsks(folderTyped, closeDialog);
++  const { toastError } = useToast();
+ 
+   const submitDialog = () => {
+     if (!folderDialog) return;
+@@ -257,9 +260,19 @@ export default function AssignmentLibrary({
+     closeDialog();
+   };
+ 
++  // A lesson dropped on a folder: a refused save is said, since the lesson only goes back to where it was.
++  const moveToFolder = async (assignmentId, folderPath) => {
++    try {
++      await onMoveAssignment(assignmentId, folderPath);
++    } catch (error) {
++      console.error(error);
++      toastError('The lesson was not moved', studentErrorSentence(error, 'Something went wrong on our side. Try again in a moment.'));
++    }
++  };
++
+   const handleDropOnFolder = (folderPath) => {
+     setDragOverFolder(null);
+-    if (draggedAssignmentId) onMoveAssignment(draggedAssignmentId, folderPath);
++    if (draggedAssignmentId) moveToFolder(draggedAssignmentId, folderPath);
+     setDraggedAssignmentId(null);
+   };
+ 
+diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
+index ebaaa6bfaf..939a2819a3 100644
+--- a/src/app/teacher/assignmentsTabView.jsx
++++ b/src/app/teacher/assignmentsTabView.jsx
+@@ -25,6 +25,7 @@ import { getStoredAssignmentQuestions, getStoredAssignmentTypeProjection, getSto
+ import { contentVersionOf, contentVersionLabel, latestCurrentLibraryRelease } from '../../platform/assignments/assignmentContentVersion.js';
+ import { questionRepairLines } from '../../platform/assignments/repairedLessonStudents.js';
+ import { formatDueDate, formatLateDueDate } from '../student/assignmentRuntimeHelpers.js';
++import { studentErrorSentence } from '../../platform/student/studentErrorWords.js';
+ import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
+ import NewViewPart from './newViewPart.jsx';
+ import AssignmentCardMenu from '../../AssignmentCardMenu';
+@@ -103,6 +104,17 @@ export function renderAssignmentsTab(scope) {
+     visibleAssignmentIds,
+     visibleAssignments,
+   } = scope;
++  // A refused save says so, and the folder box stays open with its choice.
++  const saveFolder = (assignmentId) => async () => {
++    try {
++      await handleMoveAssignmentToFolder(assignmentId, movingFolderValue);
++    } catch (error) {
++      console.error(error);
++      toastError('The lesson was not moved', studentErrorSentence(error, 'Something went wrong on our side. Try again in a moment.'));
++      return;
++    }
++    setMovingFolderAssignmentId(null);
++  };
+   // The Library lesson being assigned belongs to no class yet, so the list of a
+   // selected class leaves it out; but its class and date boxes are drawn in its
+   // card. It stays on screen until its editor closes.
+@@ -337,7 +349,7 @@ export function renderAssignmentsTab(scope) {
+                             {assignmentFolderPaths.map((path) => <option key={path} value={path}>{path}</option>)}
+                           </select>
+                         </label>
+-                        <button onClick={async () => { await handleMoveAssignmentToFolder(assignment.id, movingFolderValue); setMovingFolderAssignmentId(null); }} style={{ padding: '10px 15px', background: '#188038', color: '#fff', border: 0, borderRadius: '7px', fontWeight: 'bold' }}>Save Folder</button>
++                        <button onClick={saveFolder(assignment.id)} style={{ padding: '10px 15px', background: '#188038', color: '#fff', border: 0, borderRadius: '7px', fontWeight: 'bold' }}>Save Folder</button>
+                         <button onClick={() => setMovingFolderAssignmentId(null)} style={{ padding: '10px 15px', background: 'var(--mm-surface)', border: '1px solid var(--mm-border)', borderRadius: '7px', fontWeight: 'bold' }}>Cancel</button>
+                       </div>
+                     )}
+diff --git a/src/app/teacher/controls/assignmentLibraryControls.js b/src/app/teacher/controls/assignmentLibraryControls.js
+index 5ec631f524..6ba75d1004 100644
+--- a/src/app/teacher/controls/assignmentLibraryControls.js
++++ b/src/app/teacher/controls/assignmentLibraryControls.js
+@@ -59,7 +59,8 @@ export function createAssignmentLibraryControls(
+ 
+   const handleMoveAssignmentToFolder = async (assignmentId, folderPath) => {
+     await sayIfNotSent(toastInfo, updateDoc(doc(db, 'assignments', assignmentId), { folder: folderPath ? normalizeFolderPath(folderPath) : null }));
+-    await fetchAssignments();
++    // Not waited for: the lesson has moved, whatever reading the list again does. The screen that asked says a refusal.
++    fetchAssignments();
+   };
+ 
+   /*
+diff --git a/tests/platform/helpers/refusingFirestore.mjs b/tests/platform/helpers/refusingFirestore.mjs
+new file mode 100644
+index 0000000000..099210e75a
+--- /dev/null
++++ b/tests/platform/helpers/refusingFirestore.mjs
+@@ -0,0 +1,10 @@
++// What 'firebase/firestore' resolves to under moveToFolderSaysIfItFailed.test.mjs: recordingFirebase.mjs, except that a
++// document names its path and an updateDoc is refused when the test says so. Nothing is connected.
++export * from './recordingFirebase.mjs';
++
++export const doc = (_db, ...segments) => ({ path: segments.join('/') });
++export const updateDoc = async (reference, data) => {
++  const { refuseWith = null, asked } = globalThis.__refusingFirestore;
++  asked.push([reference.path, data]);
++  if (refuseWith) throw refuseWith;
++};
+diff --git a/tests/platform/moveToFolderSaysIfItFailed.test.mjs b/tests/platform/moveToFolderSaysIfItFailed.test.mjs
+new file mode 100644
+index 0000000000..646d9525dc
+--- /dev/null
++++ b/tests/platform/moveToFolderSaysIfItFailed.test.mjs
+@@ -0,0 +1,128 @@
++// MOVE TO FOLDER, WHEN THE SAVE IS REFUSED.
++//
++// It said nothing: the lesson stayed where it was, and on the Assignments card the folder box stayed open with no word
++// why. The control runs as written, loaded as the bundler loads it, with a database that refuses on request; the two
++// screens' own handlers are run from their source. The words are the screens', which load on demand, so nothing is
++// added to what a teacher downloads first.
++import test, { after, before, beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { studentErrorSentence } from '../../src/platform/student/studentErrorWords.js';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const recorder = path.join(here, 'helpers/recordingFirebase.mjs');
++const refusing = path.join(here, 'helpers/refusingFirestore.mjs');
++
++let server;
++let library;
++before(async () => {
++  const { createServer } = await import('vite');
++  server = await createServer({
++    configFile: false,
++    root: path.resolve(here, '../..'),
++    server: { middlewareMode: true, hmr: false, watch: null },
++    appType: 'custom',
++    logLevel: 'silent',
++    optimizeDeps: { noDiscovery: true, include: [] },
++    resolve: {
++      alias: [
++        { find: /^firebase\/firestore$/, replacement: refusing },
++        { find: /^firebase\/.*$/, replacement: recorder },
++        { find: /^.*\/firebase(?:App)?(?:\.js)?$/, replacement: recorder },
++      ],
++    },
++  });
++  library = await server.ssrLoadModule('/src/app/teacher/controls/assignmentLibraryControls.js');
++});
++after(async () => {
++  await server?.close();
++  delete globalThis.__refusingFirestore;
++});
++
++/** The factory's controls by name, called with `given` by name and a do-nothing for the rest. */
++const controls = (factory, given) => {
++  const source = factory.toString();
++  const names = source.slice(source.indexOf('(') + 1, source.indexOf(')')).split(',').map((name) => name.trim()).filter(Boolean);
++  const made = factory(...names.map((name) => given[name] ?? (() => {})));
++  if (!Array.isArray(made)) return made;
++  const returned = source.slice(source.lastIndexOf('return [') + 8, source.lastIndexOf(']')).split(',').map((name) => name.trim()).filter(Boolean);
++  return Object.fromEntries(returned.map((name, index) => [name, made[index]]));
++};
++
++const refusal = () => Object.assign(new Error('Missing or insufficient permissions.'), { name: 'FirebaseError', code: 'permission-denied' });
++const quietly = async (work) => {
++  const { error } = console;
++  console.error = () => {};
++  try { return await work(); } finally { console.error = error; }
++};
++
++const moveWith = (fetchAssignments) => controls(library.createAssignmentLibraryControls, { fetchAssignments }).handleMoveAssignmentToFolder;
++beforeEach(() => { globalThis.__refusingFirestore = { asked: [], refuseWith: null }; });
++
++test('the control hands a refusal to the screen that asked, and reads no list', async () => {
++  let read = 0;
++  globalThis.__refusingFirestore.refuseWith = refusal();
++  await assert.rejects(moveWith(async () => { read += 1; })('lesson-5', 'Unit 2'), { code: 'permission-denied' });
++  assert.deepEqual(globalThis.__refusingFirestore.asked, [['assignments/lesson-5', { folder: 'Unit 2' }]]);
++  assert.equal(read, 0);
++});
++
++test('a move that is saved is done, and reads the list again without waiting for it', async () => {
++  let read = 0;
++  const move = moveWith(() => { read += 1; return new Promise(() => {}); });
++  const soon = (work) => Promise.race([work, new Promise((_, no) => { setTimeout(() => no(new Error('it waited for the list')), 2000); })]);
++  await soon(move('lesson-5', 'Unit 2'));
++  await soon(move('lesson-5', ''));
++  assert.deepEqual(globalThis.__refusingFirestore.asked, [['assignments/lesson-5', { folder: 'Unit 2' }], ['assignments/lesson-5', { folder: null }]]);
++  assert.equal(read, 2);
++});
++
++/** A handler lifted from a screen's own source, given what it reads there by name. */
++const lifted = (file, name, given) => {
++  const source = readFileSync(path.resolve(here, '../..', file), 'utf8');
++  const written = new RegExp(`\\n  const ${name} = ([\\s\\S]*?\\n  \\});?\\n`).exec(source)?.[1];
++  assert.ok(written, `${name} in ${file}`);
++  return new Function(...Object.keys(given), `return ${written}`)(...Object.values(given));
++};
++const screen = () => {
++  const told = [];
++  return { told, given: { studentErrorSentence, toastError: (title, message) => told.push([title, message]) } };
++};
++const SAID = [['The lesson was not moved', 'Something went wrong on our side. Try again in a moment.']];
++
++test('Assignments: a refusal is said in words and the folder box keeps its choice; a saved move closes it', async () => {
++  for (const [move, said, closed] of [
++    [async () => { throw refusal(); }, SAID, []],
++    [async () => {}, [], [null]],
++  ]) {
++    const { told, given } = screen();
++    const set = [];
++    const asked = [];
++    const saveFolder = lifted('src/app/teacher/assignmentsTabView.jsx', 'saveFolder', {
++      ...given,
++      handleMoveAssignmentToFolder: (...args) => { asked.push(args); return move(); },
++      movingFolderValue: 'Unit 2',
++      setMovingFolderAssignmentId: (next) => set.push(next),
++    });
++    await quietly(saveFolder('lesson-5'));
++    assert.deepEqual([asked, told, set], [[['lesson-5', 'Unit 2']], said, closed]);
++  }
++  assert.match(readFileSync(path.resolve(here, '../../src/app/teacher/assignmentsTabView.jsx'), 'utf8'), /<button onClick=\{saveFolder\(assignment\.id\)\}[^\n]*>Save Folder<\/button>/);
++});
++
++test('the Library: a lesson dropped on a folder and refused is said in words; a saved one is not', async () => {
++  for (const [move, said] of [[async () => { throw refusal(); }, SAID], [async () => {}, []]]) {
++    const { told, given } = screen();
++    const asked = [];
++    const moveToFolder = lifted('src/AssignmentLibraryBase.jsx', 'moveToFolder', { ...given, onMoveAssignment: (...args) => { asked.push(args); return move(); } });
++    const sent = [];
++    const drop = lifted('src/AssignmentLibraryBase.jsx', 'handleDropOnFolder', {
++      setDragOverFolder: () => {}, setDraggedAssignmentId: () => {}, draggedAssignmentId: 'lesson-5',
++      moveToFolder: (...args) => { sent.push(moveToFolder(...args)); },
++    });
++    await quietly(async () => { drop('Unit 2'); await Promise.all(sent); });
++    assert.deepEqual([asked, told], [[['lesson-5', 'Unit 2']], said]);
++  }
++});
+-- 
+2.43.0
+
+
+From 6a46cbdc37be9d93581fb33adafa52098627cc65 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 20:38:21 +0000
+Subject: [PATCH 2/2] Switch ledger: Move to Folder says so when the save is
+ refused
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json  | 4 ++++
+ .../src/app/teacher/assignmentsTabView.jsx.json              | 5 ++++-
+ .../app/teacher/controls/assignmentLibraryControls.js.json   | 3 ++-
+ 3 files changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
+index 13e4d49119..1f3028f0cd 100644
+--- a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
+@@ -2,6 +2,9 @@
+ {"key":"0c9d546257d4f5a5","at":"+434","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"2d5b02ccd7e6c539","at":"+17","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"311700ae13d836d9","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
++{"key":"34d3f68cb57102d8","at":"+4,2","box":"a","what":"A refused move to a folder says so in words, for the owner's yes (notes/move-to-folder-says-if-it-failed.md)"},
++{"key":"4da1a409a208010a","at":"+263,10","box":"a","what":"A refused move to a folder says so in words, for the owner's yes (notes/move-to-folder-says-if-it-failed.md)"},
++{"key":"580085c39bf9dbe4","at":"+231","box":"a","what":"A refused move to a folder says so in words, for the owner's yes (notes/move-to-folder-says-if-it-failed.md)"},
+ {"key":"59089effa6539e69","at":"+153,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"6efd27634841fec0","at":"+303","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
+ {"key":"8405ea9ad6454dd8","at":"+22,3","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
+@@ -9,6 +12,7 @@
+ {"key":"a330c0af5034ab6e","at":"+283,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"ab08e0da46a6e74e","at":"+290,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"c08e7d44464a5750","at":"+420,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
++{"key":"c344974c43905905","at":"+275","box":"a","what":"A refused move to a folder says so in words, for the owner's yes (notes/move-to-folder-says-if-it-failed.md)"},
+ {"key":"cc1d7cd4c599a8d8","at":"+418","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"cd397275125d6c01","at":"+157,4","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"d2aec5cf048a5b8f","at":"+78,11","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+index fea594d45e..de5f0707dc 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
+@@ -21,8 +21,11 @@
+ {"key":"c03d9008a4f2b142","at":"+72","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"c344a58e7493e872","at":"+187","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+ {"key":"c9291a8ba950f630","at":"+184","box":"a","what":"Q503, new teacher view only (classic is unchanged): \"Select all\" is plain, with the folded groups small beside it; notes/new-view-names-and-buttons.md"},
++{"key":"ca0f8763e9e61e62","at":"+352","box":"a","what":"A refused move to a folder says so in words, for the owner's yes (notes/move-to-folder-says-if-it-failed.md)"},
+ {"key":"cfb2bb48978f4f02","at":"+368","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+ {"key":"d381915e0a58ad66","at":"+267,4","box":"a","what":"Question repair, Q415: the Assignments list says who repaired a question, when and for how many, under the lesson. The owner's yes to Q550"},
+ {"key":"d52ec1485d2dfa89","at":"+26","box":"d","what":"Question repair, Q415: the import of the line's words"},
+-{"key":"d860a607c523aada","at":"+138,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"}
++{"key":"d860a607c523aada","at":"+138,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
++{"key":"e826e3d903cc7b06","at":"+28","box":"a","what":"A refused move to a folder says so in words, for the owner's yes (notes/move-to-folder-says-if-it-failed.md)"},
++{"key":"f780c67207c30231","at":"+107,11","box":"a","what":"A refused move to a folder says so in words, for the owner's yes (notes/move-to-folder-says-if-it-failed.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json b/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
+index 3127e034fb..f47803de44 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/controls/assignmentLibraryControls.js.json
+@@ -16,5 +16,6 @@
+ {"key":"ddbcbef9143b5623","at":"+213","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"e05f5a0979d12647","at":"+173","box":"a","what":"A refused setting or mark says so in words (notes/refused-settings-in-words.md)"},
+ {"key":"e450513ed8a71d2f","at":"+41","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+-{"key":"f2a500ef9fd0e20e","at":"+286","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
++{"key":"f2a500ef9fd0e20e","at":"+286","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"f4d082361839e3e2","at":"+62,2","box":"a","what":"A refused move to a folder says so in words, for the owner's yes (notes/move-to-folder-says-if-it-failed.md)"}
+ ]
+-- 
+2.43.0
+
