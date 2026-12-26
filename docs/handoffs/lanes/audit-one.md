@@ -2,6 +2,43 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-26 15:30 UTC: ON MAIN f92c3c2183ee: THE FOURTH SET TAKE AS A WHOLE; nineteen small patches read on its end tree
+
+**The fourth set.** claude/lane-polish-fixes-assignments-library at 2ded8493f9, slice-patches/fourth-set-on-main/, 82 commits on main f92c3c2183ee (tree ad62c9cc72ec). End tree a03ea60b50c375b462d625d2dcf92d77ac0adfd1, rebuilt by me, ledger 0 in one step. **TAKE AS A WHOLE.** Its browser jobs are the finisher's; I did not run them.
+
+- By script, each file adds and takes away the lines of its source, but for three, each read: 50 (a check moves to another job), 59 (one pinned fingerprint moves with an approved label: I made the output on both trees, and with the old words back it is main's byte for byte), 42 (one browser line looks for the heading the commit writes).
+- It edits existing tests under tests/platform and tests/integration. Every changed line was read: expectations move with approved words or new behavior, none is loosened.
+- On 25d7b23ae8eb, which differs in one browser file: platform 24,922 pass and 2 skipped of 24,924, tools 2,201 of 2,201, two emulator groups 154 and 864, none red. The other 37 emulator groups passed on 4bdbfb0cdd36, before main moved, and were not run again.
+- testsAffected.test.mjs is green in a clone with full history, on the bare base and on the set.
+
+**Small patches, each alone on a03ea60b50c3, ledger 0.** All but MASTERY-BAND and READINESS-GROUP-NOT-WORKED-OUT were also run in one stack: 6,616 of 6,616 near tests, 17 of 17 plain checks. "The yes" is the owner's.
+
+| Lane and patch | sha256 | Tree | Word |
+| --- | --- | --- | --- |
+| Goal, WEEKLY-PATH-SETTINGS-STAY-WITH-THEIR-CLASS | e3b380449bdf | 5f180e1ebf40 | TAKE |
+| Goal, WEEKLY-PATH-NO-EMPTY-CHOICE, on it | fe3984b095ae | 7af51d92b38c | TAKE |
+| Gate Rider lane, NOT-READ-IS-NOT-NONE-HOME-AND-STUDENTS | 3a112228179f | ab1f885b5323 | TAKE on the yes |
+| Gate Rider lane, A-LESSON-TWO-TEACHERS-SHARE | 3c740599bb19 | 3e802e2ff9db | TAKE on the yes |
+| Gate Rider lane, QUESTIONS-KEPT-CLOSED-IN-CLASS | 20909417ab59 | a322bbb6417d | TAKE on the yes |
+| Recovery, O80 | 68f3bab9b949 | 4cee01c679f2 | records only; the TAKE stands |
+| Recovery, fits a phone, after O80 and its test | 287a6581a866 | c7bd72621dba | records only; stands |
+| Recovery, plain words | b5184399d9fa | 98a7a9780124 | records only; stands |
+| Recovery, gradebook words | 2e9e88b2423e | ab399aaa7518 | one line joined by hand, read; stands |
+| Recovery, Export again stays | 169596f2d0ad | d6c7c0f11652 | TAKE on the yes |
+| Coordinator reports, SECOND-SCHOOL-TRUE-WORDS | a4977d88016b | d728133df5ab | stands |
+| Coordinator reports, READINESS-FITS-A-MIDDLE-SCHOOL | dbe188670211 | 5fa4945cd848 | joined by hand, read; stands |
+| Coordinator reports, DEMO-STUDENTS-ON-A-PHONE | 09ae18d5d172 | ebd87a5960b8 | TAKE on the yes |
+| Coordinator reports, SUPPORTS-HISTORY-WORDS | 30ff7866a0dc | ffe0ce0ae8fd | TAKE on the yes |
+| Coordinator reports, SEARCH-BOX-WITH-LARGE-TEXT | 9936680eb450 | 6dce6e142578 | TAKE on the yes |
+| Coordinator reports, READINESS-GROUP-NOT-WORKED-OUT | 0872affcc054 | cbd0d2d740cb | TAKE on the yes |
+| Coordinator walk, STUDENT-RECORDS-IN-WORDS | 6a7394299bad | 013bac80315e | records only; stands |
+| Coordinator walk, CASE-REVIEW-READS-CLEAR | 1f59dbc74b7f | 5ce2901e3b9b | records only; stands |
+| Coordinator walk, MASTERY-BAND-NEEDS-WORK | 4fc23c8c3ffe | dd835b0d4eb8 | records only; stands |
+
+**Row 40 against row 437.** Two patches cured one fault in the same lines of WeeklyPathControls.jsx. Driven with two classes: both keep each class's goal its own, but the first form of 437 left a refused choice on the screen. I ruled for row 40's screen code under 437's number. That is the form above; row 40, 3fc288f28262, is withdrawn.
+
+**Said before, on 1d0c8fcc1c88 (25 December, 22:50 to 23:01 UTC):** teacher-view walk set 1, 200d031e3947, tree c864f1931b21, TAKE; it is commit 31 of the fourth set. Set 2, ec95d5bfa16c, tree 32431b8a81ea, TAKE on the yes. The settings guard, b1689f4a11a3, tree 2d5914c56a68, TAKE on the yes: detail with the owner. It must be cut again on main.
+
 ## 2026-12-25 22:35 UTC: SET D TAKE as a whole; Recovery's phone patch, two coordinator-walk patches and the shared lesson TAKE on the yes
 
 Bases: 92c7fee40ce2 (tree 4332f4695177), then #1014 at 28507a816231 (tree 5510b7af0109) and at its newer head a76f6c2ec6d0 (tree 696029594ccb), which adds seven lines of one browser journey. Every tree was rebuilt by me; ledger 0 in one step from the base. "The yes" is the owner's, as the lanes lead's page records it.
