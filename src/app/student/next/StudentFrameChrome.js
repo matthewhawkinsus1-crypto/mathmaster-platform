@@ -39,6 +39,7 @@ import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student
 import { studentFrameLevelFor } from '../../../platform/student/nextView/studentFrameLevel.js';
 import { isStudentFramePlace, studentFrameCrumbs, studentFramePlaceFor, studentUpPlace } from '../../../platform/student/nextView/studentFramePlaces.js';
 import { studentFrameSupport } from '../../../platform/student/nextView/studentFrameSupport.js';
+import { useQuestionFrame } from './questionFrameStore.js';
 import '../../../components/student/next/studentNext.css';
 
 /** The bottom bar's real height on the page, written by the chrome while it draws the bar (studentNext.css reads it). */
@@ -88,6 +89,8 @@ export default function StudentFrameChrome({ frame = null }) {
     return () => { delete root.dataset.studentLayout; };
   }, [layout]);
 
+  // An open question's own way out, while its frame is drawn (slice 5, StudentQuestionFrame.jsx).
+  const question = useQuestionFrame();
   const view = studentFrameView(frame, layout);
   const drawsBar = Boolean(view && view.phone);
   // The phone's bottom bar grows with the student's text size (it wraps onto a second row when its places do not
@@ -123,7 +126,7 @@ export default function StudentFrameChrome({ frame = null }) {
     h(
       'header',
       { className: supportClass ? `sv-top ${supportClass}` : 'sv-top', 'data-student-frame-top': layout },
-      h(StudentUpPlace, { up: view.up, onUp: go }),
+      h(StudentUpPlace, question?.up ? { up: question.up, onUp: question.leave } : { up: view.up, onUp: go }),
       view.crumbs.length > 1 && h(StudentFrameBreadcrumb, { crumbs: view.crumbs, onOpen: go }),
       h('div', { className: 'sv-top__grow' }),
       view.save && h('span', { className: 'sv-saved', role: 'status', 'data-save-tone': view.save.tone }, view.save.text),
