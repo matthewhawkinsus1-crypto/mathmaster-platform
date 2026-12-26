@@ -1,6 +1,6 @@
-From a862161a083ab1e4b0a4a147764f5f15d720e487 Mon Sep 17 00:00:00 2001
+From 68377f77e93d6b20e35f7736a46c7869b85c40d5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sat, 26 Dec 2026 17:45:49 +0000
+Date: Sat, 26 Dec 2026 18:57:18 +0000
 Subject: [PATCH 1/2] One try is said in one short line, and a hint's cost once
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
@@ -109,7 +109,7 @@ index d6d4119b3b..97cf85c38f 100644
  
  /** The option's display text (an option may be a string or { value, label }). */
 diff --git a/tests/browser/afterLastMiss.mjs b/tests/browser/afterLastMiss.mjs
-index 06e2a0e60d..3a10bc6e19 100644
+index 06e2a0e60d..bf2e22a55b 100644
 --- a/tests/browser/afterLastMiss.mjs
 +++ b/tests/browser/afterLastMiss.mjs
 @@ -13,7 +13,7 @@
@@ -131,12 +131,12 @@ index 06e2a0e60d..3a10bc6e19 100644
 +    // What a hint costs is said once at a time: beside the button, then in the open Hint panel (polish walk, row 71).
 +    const costSaid = () => page.evaluate(() => (document.body.innerText.match(/Hints never lower your grade/g) || []).length);
 +    const costBefore = await costSaid();
-+    // By key: this page has no section list above, so the pinned question card sits over the button and takes a pointer's press.
-+    await notice.getByRole('button', { name: 'Show a hint' }).press('Enter');
++    // Opened from the bar, with no hint shown yet: the line used to keep its button and its cost over the panel's own.
++    await page.locator('[data-hint-control]:visible').first().click();
 +    await page.waitForTimeout(500);
 +    const costAfter = await costSaid();
-+    check(costBefore === 1 && costAfter === 1, `${device.name}: the hint's cost is said once before the hint and once with it`, `${costBefore}, then ${costAfter}`);
-+    check(await page.locator('[data-hint-panel]:visible').count() === 1 && (await notice.textContent()).trim() === 'This has one try.', `${device.name}: with the hint open the line only says the try`, await notice.textContent());
++    check(costBefore === 1 && costAfter === 1, `${device.name}: the hint's cost is said once, before the Hint panel opens and with it open`, `${costBefore}, then ${costAfter}`);
++    check(await page.locator('[data-hint-panel]:visible').count() === 1 && (await notice.textContent()).trim() === 'This has one try.', `${device.name}: with the Hint panel open the line only says the try`, await notice.textContent());
      const fields = await page.evaluate(() => window.__mmAnswers);
      const [first, ...rest] = fields;
      const wrongOption = first.options.find((option) => option !== first.answer);
@@ -213,7 +213,7 @@ index ed91c4e837..6f4b0e637e 100644
 2.43.0
 
 
-From 87f722f23a63d7e68a2124a0f33c4c57612fe400 Mon Sep 17 00:00:00 2001
+From 3b055252830e429c3425e27119feccfb13bdba24 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 00:05:28 +0000
 Subject: [PATCH 2/2] Ledger: one try said once, box a

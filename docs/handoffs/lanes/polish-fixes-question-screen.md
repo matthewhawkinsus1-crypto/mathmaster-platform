@@ -1,5 +1,12 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 26 Dec, 18:58 UTC: rows 70 and 71 are tested through and go to audit two; both wait for the owner
+
+- **On tree `a353fec45daf` (main, the fourth set, my six):** the whole platform and tools suites, 2,917 files, 27,135 tests, 0 red, 2 skipped as on main; lint exit 0; first load 0 bytes for sign-in, student home and teacher home; `phoneSaveLineJourneys` 95 of 95; `afterLastMiss` 332 of 332; no outside address reached.
+- **With the product change taken out:** row 70's two new lines are red. Row 71's first form was not good enough: two of its three new lines stayed green, because they opened the panel with the notice's own button, where today's page does not repeat itself. The repeat comes when a student opens the panel with **Hint** in the bar. The check now does that: 332 of 332 with the change, all three lines red without it, on a computer and a phone size.
+- **Row 71 is cut again for that one check, no product line moved:** `ONE-TRY-SAID-ONCE` `5cdbed2b54bcc20e4582bea2c0bc49fa30b031134cd3ad3de178fe2996c070a8`, tree `f26c85cbecf2` on `a03ea60b50c3`. `DRAFT-SAVED-ONLY-WHEN-TYPED` keeps `646d7d8bcc137cffca1c9db17758cf0235ab6211ee71ccff8212cce2dd867d5c`, tree `55c51b26154d`. Ledger 0. The whole suite was not run again for that browser file.
+- **The owner's question on row 71, said exactly:** today the cost is said a second time when a student opens the Hint panel from the bar before taking a hint.
+
 ## 26 Dec, 17:58 UTC: the eleven's tree is `23bc202a86d2`; the "Start over" clash is settled
 
 - **The lanes lead, 17:58 UTC, in short:** which tree is the eleven's on the fourth set's end tree `a03ea60b50c3`; the solver lane's Start over is now cut on top of the eleven (`c4666131b80c`), and its fourteen need one record file joined if the eleven land first (its 5C `8c2226350bcb`): "nothing for you to change."
@@ -1146,6 +1153,8 @@ Newest first.
 - **23:43 UTC, the lanes lead (kept here, out of order).** The Polish notes heading had gone from this page; put it and its table back, and add anything new from the walk of tools inside a Test and My Math Path. Done.
 
 ## Polish notes
+
+- **A question with one try, after its first hint:** where more hints are written, the Hint panel says "Try again with that hint — the next one opens after your next try." There is no next try. Read in the code (`HintPanel.jsx`, `waitingForAttempt`), not seen on a screen. Raised only.
 
 - 24 December, not fixed: in the lesson review's student preview, at 1366 by 768, "Open Work View" lies over the top right corner of an equation's answer box. Seen in the new teacher view; the classic view measures the same.
 
