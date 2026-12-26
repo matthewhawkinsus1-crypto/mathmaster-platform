@@ -96,6 +96,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 20:01 UTC, 26 December: sweep
+
+Main is still `f92c3c2183ee`; the integrator's pages read through `89f097990`, nothing newer. No lane is stopped on a question or a permission prompt. READY rows run to 63 (63 is new: the WORKFLOW cut that splits pass3-student-screens-2). Row 59, the fourth set, has all its browser jobs: 27 of 27 and three suites by hand. None of the merges is asked.
+
+**The fault on main of 19:11 (detail with the owner):** its repair is cut on bare main and in its long runs; audit two has read it and waits only for its own run of the whole suite. Three lanes have each built "main, then the repair, then the fourth set's 82 files as they are" and got the same tree, ledger 0 in one step. **So the order I shall list is: the repair first and alone; then row 59 unchanged; then the rest.** The forms of rows 39 and 42 for that order are cut (records only) and will go into their rows in the same push as the repair's row. **A second matter in the same file, also on main today and also with the owner, is with the same lane, to land second.** Until both are listed, no lane starts new work in `src/QuestionEngine.jsx`.
+
+**Since 19:02, waiting for the owner, audits in:** the Live Challenge follow-up (student walk 17): 7 of 7 browser jobs; order 5, 13, 17 in one step. Polish row 71 `5cdbed2b54bcc20e4582bea2c0bc49fa30b031134cd3ad3de178fe2996c070a8`: audit two TAKE on the yes. Polish row 528 `70990ed0158d353da2c6ca6242c26c03831369144736da95d893e1d434c4a732`: student polish audit TAKE on the yes. The undrawable question (row 257) in its form for the order above, `aad40ca3410beb2a703093c70c5931b7394d302e7e47a4e386d8ae59451b3b0a`: with audit two. With audit three: the balance's signs and gaps (row 99). Row 70: audit two NOT YET, until the repair is in.
+
+**Polish walk page:** row 132 is decided and stays (the owner's decision of 2 December, #666). Rows 66 and 99 are still real on the set's tree; 66 is claimed (question screen lane, after the repair), 99 is built.
+
+**Claims out:** the two pieces above in `QuestionEngine.jsx`; row 66 behind them. Every other lane is idle.
+
 ## 19:11 UTC, 26 December: FOR THE INTEGRATOR: a fault on main, detail with the owner
 
 **A fault on main `f92c3c2183ee`, found by audit two at 19:09 while reading other work, in what the website keeps of a student's unsubmitted answer when they move between questions. It can bear on a mark. Detail with the owner; none of it is on any page.** It is on main today and no unmerged patch causes it. The owner has it from me in chat. A repair is assigned (the question screen lane, website code only, one file; audit two reads it first of its queue); it will be cut on bare main so that it can land alone and first, and for after the fourth set. Forward only: no lane of mine looks at or touches anything stored. Whether anything already stored needs looking at is the owner's and yours to decide. I will post the patch's hash here the moment it is audited; please be ready to ask its merge by number ahead of the queue.
