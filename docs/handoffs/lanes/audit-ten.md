@@ -90,7 +90,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Its emulator suites are clean too: **final**. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
-| The one-off for the 27 left-behind sign-in accounts, `ce27640cfb10…`, and its prompt `f614fb474b48…`, at `9f040fd9d269` | **CHANGES**. Do not run it as it is: the last look before each deletion misses a person who became a teacher or a student meanwhile |
+| The one-off for the 27 left-behind sign-in accounts, `8362db3fe8e2…`, and its prompt `d0d96869ee7e…`, at `e52901e61bb3` | **TAKE**, once somebody other than me has read the fixes, which I wrote |
 | District R1 joined to main `f92c3c2183ee`: commit `b7b9d8177`, tree `3e2cb4993522` | **TAKE**. Both changes owed at `781c75a3a977` are made; five tests mended since |
 | #1016, the joining only, head `331d9694e526`, tree `2a67e105fa8f`, on main `2b184350aae7` | **TAKE**. Each part is the audited change and nothing more |
 | TESTS-REACH-OUT `6cfef640d6f7…` (student view frame lane), tests only, on main `e079f93ece87` | **TAKE**. Two test files no longer ask the live project, and prove as much as before |
@@ -1317,7 +1317,17 @@ It mends the fault it is for: `-f(x)` is wrong for `f(-x)`, and `4f(x)` for `f(4
 - **4 and 5 on one key:** 25,000 random keys with fractions, each letter in either case, seven answers each, checked by putting in numbers. No unequal answer became right. For `A/a+1`, `a/A+1` is wrong and `1+\frac{A}{a}` right, in lessons and in My Math Path. The few equal answers lost (229 of about 90,000) swap the case inside a fraction that cancels to 1. Not owed.
 - **Not run by me:** the full suite on either, the build, the emulator. My clean full run on 4 was on its third cut, without 5.
 
-## The one-off for the 27 left-behind accounts (26 December): CHANGES
+## The one-off for the 27 left-behind accounts, second look (26 December): TAKE
+
+At `e52901e61bb3`. The tool is `8362db3fe8e2…`, byte for byte the copy I fixed and tested, also at the commit the prompt names.
+
+- **Its emulator suite:** 7 of 7, run by me. The new tests change one account in the middle of a run in five ways (teacher record, roster row, directory record, label, use). Each time the run stops with that account still there. No earlier check was removed or loosened.
+- **The prompt:** everything owed is in. It now finds the live purge's folder by asking `live.sh`. I tried that line on five made-up homes: one answer when a folder fits, none when its name does not match, two when both fit; none and two are each a STOP.
+- **Not independent:** the 94 lines of fixes are mine, so my reading of them is not a second pair of eyes. A deletion that cannot be undone should have one: another session reads [the diff](audit-ten-leftover-accounts.diff) before the owner is given the page.
+- **Left as it is:** after `STOPPED after …`, an error with no code prints its own words. The tool's own reasons have no code and are meant to be read; the sign-in and database libraries give theirs one.
+- **Not run:** anything against Google.
+
+## The one-off for the 27 left-behind accounts, first look (26 December): CHANGES
 
 Read whole, with the purge's own files at `2bd2bc82a449`. Run on the emulators only, with made-up people. The fixes are written out in [audit-ten-leftover-accounts.diff](audit-ten-leftover-accounts.diff); it applies to `ce27640cfb10…`.
 
