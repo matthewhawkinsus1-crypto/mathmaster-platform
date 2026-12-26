@@ -78,7 +78,7 @@ function FullScreenButton({ full, className = '', onPressed = null }) {
   if (!full) return null;
   return (
     <button type="button" className={`sv-q-full ${className}`.trim()} data-student-full-screen="" data-question-full-screen={full.on ? 'on' : 'off'} onClick={() => { onPressed?.(); full.toggle(); }}>
-      <Icon name="full" /> {full.on ? 'Exit full screen' : 'Full screen'}
+      <Icon name="full" /> <span>{full.on ? 'Exit full screen' : 'Full screen'}</span>
     </button>
   );
 }

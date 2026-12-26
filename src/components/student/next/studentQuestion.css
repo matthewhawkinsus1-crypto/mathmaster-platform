@@ -133,6 +133,37 @@ html[data-question-full] :is(.sv-rail, .sv-top, .sv-bar, .mm-identity-bar) { dis
 html[data-question-full][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) { grid-template-columns: minmax(0, 1fr); }
 html[data-question-full][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { grid-column: 1; }
 
+/* References opens beside the page and leaves it about 790px of a 1366px laptop: the task is above the work then too, or the
+   work is 280px wide and its Open Work View button is on its own title. A calculator beside the work keeps its column. */
+html[data-question-layout='columns']:has([data-reference-sheet='drawer']):not(:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked']))) .mathmaster-desktop-question-content:not(.solver-workspace-active),
+html[data-question-layout='columns']:has([data-reference-sheet='drawer']):not(:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked']))) .mathmaster-desktop-question-content:not(.solver-workspace-active):has(> .mathmaster-desktop-question-anchor.is-collapsed) { grid-template-columns: 0 minmax(0, 1fr) 190px; }
+html[data-question-layout='columns']:has([data-reference-sheet='drawer']) .mathmaster-desktop-question-content:not(.solver-workspace-active) > .mathmaster-desktop-question-anchor { grid-column: 2; grid-row: auto; position: relative; top: auto; max-height: none; margin-bottom: 12px; }
+
+/* ------------------------------------------------------------ A short window: a laptop zoomed to 200% or more, a phone on its side */
+/* Under 500px the bars would leave the work a quarter of the window, so the places are one press away, behind the
+   strip's way out, as on an upright phone. The other side of COLUMNS_QUERY's height (questionFrameModel.js). */
+@media (max-height: 31.24em) {
+  html[data-question-layout='stack'] :is(.sv-rail, .sv-top, .sv-bar) { display: none !important; }
+  html[data-question-layout='stack'][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) { grid-template-columns: minmax(0, 1fr); }
+  html[data-question-layout='stack'][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { grid-column: 1; padding-bottom: 0; }
+  /* One row: the list beside it says which question too, so the title is for a screen reader only, and "More", the one way
+     to Log Out here, keeps its word. */
+  html[data-question-layout='stack'] .is-collapsed .mathmaster-collapsed-current-location { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html[data-question-layout='stack'] .mathmaster-assignment-screen .mathmaster-assignment-status-chip { min-width: max(68px, calc(68 * var(--mm-px))); }
+  /* More: the dates on one line, and it scrolls where the window is shorter than it. */
+  html[data-question-layout='stack'] .mathmaster-assignment-screen .mathmaster-assignment-status-panel { max-height: calc(100dvh - 90px); overflow-y: auto; }
+  html[data-question-layout='stack'] [data-question-header-lines] { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+  /* Where one row is still too wide (250%), a second line, and nothing leaves the screen. */
+  html[data-question-layout='stack'] .mathmaster-assignment-screen .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-assignment-unified-top { flex-wrap: wrap; row-gap: 4px; }
+}
+/* Beside a task the strip is one row of today's buttons with no room for this one's words: its picture stays, and its
+   name for a screen reader. */
+html[data-question-layout='stack'] .sv-q-full--strip > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The list gives up width first, so the strip stays one row for as long as it can. */
+html[data-question-layout='stack'] .is-collapsed .mathmaster-unified-question-controls { flex: 1 1 0; min-width: min-content; grid-template-columns: max-content minmax(90px, 1fr) max-content; }
+html[data-question-layout='stack'] .is-collapsed .mathmaster-collapsed-current-location { flex: 0 0 max-content; }
+html[data-question-layout='stack'] .sv-q-full--strip { position: relative; flex: 0 0 auto; }
+
 /* ------------------------------------------------------------ Phone (p04): the strip, the task, the work, and one dock */
 /* The places are one press away, behind the strip's way out; the question's own bar is the bottom of the screen. */
 html[data-question-layout='phone'] :is(.sv-top, .sv-bar) { display: none !important; }

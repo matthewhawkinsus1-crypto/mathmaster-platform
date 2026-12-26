@@ -598,6 +598,53 @@ const frame = () => [
     check(errors.length === 0, 'frame: the phone, no page error', errors.join('; '));
     await close();
   }],
+  ['frame: References open on a laptop', async () => {
+    const { page, errors, close } = await openQuestion('classwork/1');
+    await press(page, /References$/);
+    await page.waitForTimeout(2000);
+    const seen = await page.evaluate(() => {
+      const box = (element) => { const { left, top, right, bottom } = element.getBoundingClientRect(); return { left, top, right, bottom }; };
+      const title = [...document.querySelectorAll('.math-tool-workspace :is(h2, h3)')].find((element) => element.checkVisibility());
+      const words = document.createRange(); words.selectNodeContents(title);
+      const sheet = box(document.querySelector('[data-reference-sheet="drawer"]'));
+      return { title: box(words), opener: box(document.querySelector('.mathmaster-work-view-opener')), sheet, work: box(document.querySelector('.math-tool-workspace')), tools: box(document.querySelector('.mathmaster-desktop-action-bar')) };
+    });
+    const clear = (one, two) => one.right <= two.left || two.right <= one.left || one.bottom <= two.top || two.bottom <= one.top;
+    check(clear(seen.title, seen.opener), 'frame: with References open, Open Work View is not on the title', JSON.stringify(seen));
+    check(seen.work.right - seen.work.left >= 450 && clear(seen.work, seen.tools) && seen.tools.right <= seen.sheet.left, 'frame: with References open, the work has room and nothing is under the sheet', JSON.stringify(seen));
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'references-laptop.png') });
+    check(errors.length === 0, 'frame: with References open, no page error', errors.join('; '));
+    await close();
+  }],
+  // A 1366 by 768 laptop at 200% and at 250% zoom, and a phone on its side: the question has the window.
+  ...[['a laptop at 200%', 683, 384], ['a laptop at 250%', 546, 307], ['a phone on its side', 740, 360]].map(([name, width, height]) => [`frame: a short window, ${name}`, async () => {
+    const label = `frame: a short window, ${name}`;
+    const { page, errors, close } = await openQuestion('classwork/1', { device: { viewport: { width, height } } });
+    const seen = await page.evaluate(() => {
+      const shown = (element) => Boolean(element?.checkVisibility() && element.getBoundingClientRect().height);
+      const strip = document.querySelector('.mathmaster-assignment-unified-nav');
+      return {
+        bars: ['.sv-rail', '.sv-top', '.sv-bar'].filter((part) => [...document.querySelectorAll(part)].some(shown)),
+        cut: [...strip.querySelectorAll('button, select')].filter((element) => shown(element) && (element.getBoundingClientRect().right > innerWidth + 1 || element.getBoundingClientRect().left < 0)).map((element) => element.innerText || element.ariaLabel),
+        work: innerHeight - strip.getBoundingClientRect().bottom,
+        more: (({ scrollWidth, clientWidth }) => scrollWidth - clientWidth)(strip.querySelector('.mathmaster-assignment-status-chip')),
+        over: [...strip.querySelectorAll('button, select, strong')].filter((element) => shown(element) && getComputedStyle(element.parentElement).clipPath === 'none').flatMap((element, at, all) => all.slice(at + 1).filter((other) => {
+          const [a, b] = [element.getBoundingClientRect(), other.getBoundingClientRect()];
+          return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+        }).map((other) => `${element.innerText} and ${other.innerText}`)),
+      };
+    });
+    check(seen.bars.length === 0 && seen.work >= height * 0.5, `${label}, has no places and no top bar over the work`, JSON.stringify(seen));
+    check(seen.cut.length === 0, `${label}, no button of the strip is off the window`, seen.cut.join('; '));
+    check(seen.more <= 1 && seen.over.length === 0, `${label}, More says its whole word and nothing in the strip is over anything else`, JSON.stringify([seen.more, seen.over]));
+    check((await visibleWaysOut(page)).length === 1 && await sideways(page) <= 0, `${label}, has one way out and does not scroll sideways`);
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `short-${width}.png`) });
+    await page.locator('.mathmaster-unified-nav-back').focus(); await page.keyboard.press('Enter');
+    await page.waitForFunction(() => !document.documentElement.dataset.questionLayout);
+    check(await opened(page, '.sv-rail') || await opened(page, '.sv-bar'), `${label}, out of the question the places are back`);
+    check(errors.length === 0, `${label}, no page error`, errors.join('; '));
+    await close();
+  }]),
   ['frame: a narrow laptop', async () => {
     const { page, close } = await openQuestion('classwork/1', { device: { viewport: { width: 1024, height: 768 } } });
     check(await page.locator('html[data-question-layout="stack"]').count() === 1 && await sideways(page) <= 0, 'frame: a narrow window keeps the task above the work, and does not scroll sideways');
@@ -612,8 +659,8 @@ const frame = () => [
     }));
   }],
   ['frame: Hide task beside an open calculator', async () => {
-    // With one open the task is above the work: its button is on it, seen and pressed, and not under the tools.
-    await Promise.all([[/^\|?\|?.*Graphing calculator/, 'the graphing calculator']].map(async ([tool, name]) => {
+    // With a tool beside the page the task is above the work: its button is on it, seen and pressed, and not under the tools.
+    await Promise.all([[/^\|?\|?.*Graphing calculator/, 'the graphing calculator'], [/References/, 'References']].map(async ([tool, name]) => {
       const { page, close } = await openQuestion('classwork/1');
       await press(page, tool);
       await page.waitForTimeout(1200);
