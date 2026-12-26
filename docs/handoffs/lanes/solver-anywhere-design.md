@@ -11,6 +11,16 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## BASE NOW, 26 Dec, 14:05 UTC: main `f92c3c2183ee`, by the lead's word. Every lane stopped overnight on a usage limit
+
+- **On main already: the lost-work fix and the letter pair.** Dropped here.
+- **The fourteen:** `slice-patches/restack-f92c3c21/`, tree `082fdbcd8137`, in one step `7e6f6d469836`, ledger 0. 4, 5C and 5D cut again, no added or removed line differs. To audit three.
+- **Start over:** same file `0affa8e6c125`, tree `686eb0e32f9a`, ledger 0. Waits for the owner's word X1.
+- **Row 711:** same file `2ec3197a21fa`, tree `b4b416b35204`, ledger 0. Audit two TAKE; waits for the owner.
+- **Row 102, first half:** `slice-patches/split-message/`, `4b502b9bc1d1`, tree `0368e17127db`, ledger 0. OWNER-GATED. To audit three. **Row 103: not found; to be closed.**
+- **End tree of all: `90f5d073745d`** (`$S/r2`, tag `end-7`; main is `$S/r0`). **One run of each job:** `$S/ci/chain27.sh`, log `chain27.progress`, begun 14:18: five browser jobs (both halves of `polish-screens` and `pass3-student-journeys`, and `step-algebra-operand`), near tests (591 files), tool job, first load, ten emulator suites. **Then one report to the lead; no new claim before it.**
+- **On the third set `1d0c8fcc1c88`, end tree `85d747ba09a5`, finished before the stop:** browser 3 of 3 (23:34), near tests 6,311 of 6,311 in 572 files (00:03), tool job 21 of 21, first load exit 0 (00:08). Its emulator suites were lost and are not counted.
+
 ## CLAIM, 25 Dec, 23:37 UTC: polish rows 103 and 102, step-by-step algebra
 
 - **CLAIM: row 103,** the work panel changes width between moves on absolute-value and inequality steps, so the buttons slide; **and row 102, where the message of a refused step opens** (under the tool bar, a few words showing). File: `src/MultiRelationAlgebraCore.jsx` (first written here as `StepByStepAlgebraCore.jsx`, wrongly), cut on #1015's head. OWNER-GATED, by the lead's word of 23:37. To be seen on screen in the new view first, then built.

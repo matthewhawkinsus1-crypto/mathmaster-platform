@@ -1,0 +1,442 @@
+From 025f34cb4a53cb961768dfc806a193dc1a0ad8a6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 20:56:35 +0000
+Subject: [PATCH] Solver as a support, slice 4: the per-assignment setting in
+ Pre-Flight, drawn only with the switch on
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../notes/solver-support-slice4.md            |  16 ++
+ .../teacher/LessonPreflightModal.jsx.json     |   2 +
+ .../teacher/SolverSupportSetting.jsx.json     |   3 +
+ .../src/services/assignmentAiService.js.json  |   3 +-
+ .../teacher/LessonPreflightModal.jsx          |   2 +
+ .../teacher/SolverSupportSetting.jsx          |  94 ++++++++
+ src/services/assignmentAiService.js           |   3 +
+ .../platform/solverSupportPreflight.test.mjs  | 215 ++++++++++++++++++
+ 8 files changed, 337 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/solver-support-slice4.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/SolverSupportSetting.jsx.json
+ create mode 100644 src/components/teacher/SolverSupportSetting.jsx
+ create mode 100644 tests/platform/solverSupportPreflight.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/solver-support-slice4.md b/docs/plans/switch-ledger/notes/solver-support-slice4.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..1122cb04276fbf0940ec10131e6ef59bf7ece867
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/solver-support-slice4.md
+@@ -0,0 +1,16 @@
++# Solver as a support, slice 4: the teacher's switch in Pre-Flight (lane `claude/lane-solver-anywhere-design`)
++
++Design: `docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md` on that branch, section 3 and mock-up 14; owner Q65. The lanes lead's go of 2026-12-21. A patch only, on `main` `e281c2f33` + GOALS-0 + slice 0; records computed with `--base` at slice 0's head.
++
++Every hunk is **(b)**. `SolverSupportSetting.jsx` draws nothing unless `laterScreenOn('teacher.solverSupport')` (read in `assignmentAiService.js`, so the gate file keeps its one importer) is on, and it is off for every district. While it is off, Pre-Flight draws and saves exactly what it did: `tests/platform/solverSupportPreflight.test.mjs` holds the stored Assignment V5 of all 57 built-in lessons (`teacher-import-jsons`) by sha256, and the review's whole markup for three of them, to a golden made on the base.
++
++The setting is stored as `toolPolicy.solverSupport: true` only when the teacher turns it on. The schema writes no default, so an assignment saved without it carries no key and reads off. Turning it off removes the key, except over an assignment stored on, which is saved `false`. It is locked (shown, not settable) when the assignment has no Classwork or Independent Practice section. No server function changes: the record (slice 3) reads a plain `true`, and the role and secure checks are its own.
++
++**Once students have work in the lesson, the setting cannot be changed, on or off** (`src/platform/preflight/setupEditGuard.js`, #944, the owner's Q280). It is stored in `toolPolicy`, which that guard holds. What the teacher sees, in a district with the solver on:
++
++- The switch in Review / Edit Setup still moves; nothing beside it says it is held. Saving is refused, in the review, which stays open with every choice kept: "Nothing was saved. Students already have work in this lesson, so its calculator and tools cannot change. To use the new setup, duplicate the lesson and change the copy. To save anything else here, first put back what cannot change."
++- The words name "calculator and tools", not the solver. They are the guard's own and this slice adds none.
++- Setting the switch back lets a new title or date save. If MathMaster cannot check for work, a change to the switch is refused with the guard's other sentence.
++- So a teacher who turned it on cannot turn it off after the first student has work, and cannot add it to a lesson under way. Both follow the rule for the calculator: work already done keeps the rules it was done under.
++
++With no student work it can be changed freely. With the district switch off the setting is not drawn, so this never arises. Held by "students have work: the setting can be neither turned on nor off" in `tests/platform/solverSupportPreflight.test.mjs`, through the guard itself.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index a1990551e13ee8fe30f43bed7a786eaae40d5edd..1d1cbb9f90fa39a876c164e3b8b36ff34ccbd365 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -10,6 +10,7 @@
+ {"key":"1f0d5567bc507b44","at":"+100,2","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
+ {"key":"2276205b714ca510","at":"+2122,3","box":"a","what":"The review's title, dates and classes come before its advice, for the owner's yes (notes/review-asks-first.md)"},
+ {"key":"245ba472b6f4942b","at":"+341,2","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
++{"key":"247c3f757d6e09a4","at":"+1890","box":"b","what":"the import and the one render line of SolverSupportSetting, which returns nothing while the district switch is off (off for every district): the review's markup is the base's (golden, three lessons) and nothing is saved differently (57 lessons)"},
+ {"key":"24c86f7f7c825cc5","at":"+1635","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): -              {AI_BUILD_OFFERED && ("},
+ {"key":"35905732354578b5","at":"+253","box":"a","what":"NEEDS THE OWNER'S YES. F15b: each problem has an id its box points to"},
+ {"key":"3752c7af000c21d3","at":"+2124,15","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+@@ -60,6 +61,7 @@
+ {"key":"d52a9420236db237","at":"+2757,3","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
+ {"key":"e178cd2cdc0ed7f3","at":"+1416","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the title box is marked"},
+ {"key":"e5320605cb38df47","at":"+2646","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the ids on the last step's list"},
++{"key":"e535214ebab2949a","at":"+86","box":"b","what":"the import and the one render line of SolverSupportSetting, which returns nothing while the district switch is off (off for every district): the review's markup is the base's (golden, three lessons) and nothing is saved differently (57 lessons)"},
+ {"key":"e58a11e8cdf2b122","at":"+71","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"e65faa35f99db176","at":"+1577,3","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/SolverSupportSetting.jsx.json b/docs/plans/switch-ledger/src/components/teacher/SolverSupportSetting.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..7fa01833098ae71acb9e892c4a97ddc474ccd671
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/SolverSupportSetting.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e1a90f4a6673c733","at":"+1,94 (added)","box":"b","what":"new file, fetched later with Pre-Flight only (imported only by LessonPreflightModal.jsx, itself lazy): the teacher's solver-support switch. It draws nothing while the district switch is off (off for every district), so the review screen and what it saves are byte for byte the base's (solverSupportPreflight.test.mjs: 57 built-in lessons' stored V5 by sha256, and the review's markup for three)"}
++]
+diff --git a/docs/plans/switch-ledger/src/services/assignmentAiService.js.json b/docs/plans/switch-ledger/src/services/assignmentAiService.js.json
+index b91a862e284a1f72bb692c4ce3310d63389e9b23..5c0a103b47e2c41f1379db193c41cea4bafebd2c 100644
+--- a/docs/plans/switch-ledger/src/services/assignmentAiService.js.json
++++ b/docs/plans/switch-ledger/src/services/assignmentAiService.js.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"5555bb5849b83d20","at":"+60","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
+-{"key":"edafe713be716b7a","at":"+11,7","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +export const HONORS_AI_BUILDER_ON = false;"}
++{"key":"edafe713be716b7a","at":"+11,7","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +export const HONORS_AI_BUILDER_ON = false;"},
++{"key":"f5d75564020623f9","at":"+10,3","box":"b","what":"SOLVER_SUPPORT_OFFERED, the district gate for the Pre-Flight switch, read beside the AI gates so districtLaterScreens.js keeps one importer: false for every district. Fetched later, not in a first load (byte-exact first load unchanged)"}
+ ]
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index e66f30c3868a3da7f05d5bdc997a631ce4f35457..1241b60ec16c2810c9eff4cf2c132df4f9f4d2a7 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -89,6 +89,7 @@ import AdaptivePreview from './AdaptivePreview.jsx';
+ import { NO_TEKS, lessonTeks, questionTeksLine } from '../../platform/teacher/nextView/lessonTeksModel.js';
+ import { QUESTION_LOCK_WORDS } from './questionLockWords.js';
+ import { calculatorRuleLineFor } from './calculatorRuleLine.js';
++import SolverSupportSetting from './SolverSupportSetting.jsx';
+ import { ASSIGNMENT_CALCULATOR_SETTINGS, buildPreflightReviewedAssignmentV5, reviewedCalculatorSetting } from './preflightV5Review.js';
+ import { practicePassSwitchApplies } from '../../platform/rewards/practicePassPolicy.js';
+ import { LATE_PASS_CHOICE, latePassSwitchState } from '../../platform/rewards/latePassAssignmentPolicy.js';
+@@ -1979,6 +1980,7 @@ export const LessonPreflightModal = ({
+           Used for questions that set no calculator of their own; a question&apos;s own setting is kept. On an exit ticket, quiz or test it can only make a question&apos;s calculator stricter, never add one, and a skill assessed without a calculator stays without one. A student&apos;s calculator accommodation still applies.
+         </p>
+       </fieldset>
++      <SolverSupportSetting assignmentV5={workingAssignmentV5} draft={draft} setDraft={setDraft} fieldsetStyle={fieldsetStyle} legendStyle={legendStyle} checkboxStyle={checkboxStyle} />
+ 
+       <fieldset style={fieldsetStyle}>
+         <legend style={legendStyle}>Warm-Up timing</legend>
+diff --git a/src/components/teacher/SolverSupportSetting.jsx b/src/components/teacher/SolverSupportSetting.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..3b4ef0cc141fc0a3fd93a3835b3c066f526a2420
+--- /dev/null
++++ b/src/components/teacher/SolverSupportSetting.jsx
+@@ -0,0 +1,94 @@
++/*
++ * THE SOLVER AS A SUPPORT: THE TEACHER'S SWITCH IN PRE-FLIGHT (slice 4).
++ *
++ * Design: docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md,
++ * section 3 and mock-up 14 (branch claude/lane-solver-anywhere-design; the
++ * owner's Q65). One switch per assignment, stored as
++ * `toolPolicy.solverSupport: true`, which the server's record reads
++ * (functions/shared/solverSupportRecord.mjs, slice 3).
++ *
++ *   - Off by default, and an assignment that never had it reads off: the key
++ *     is written only when the teacher turns it on, so every assignment saved
++ *     without it is stored byte for byte as before.
++ *   - Drawn only when the district's switch is on (`teacher.solverSupport`,
++ *     off for every district): with it off this returns nothing, and the
++ *     review screen is the one it was.
++ *   - Locked (shown, not settable) unless the assignment has a Classwork or
++ *     an Independent Practice section: the only places the solver is offered.
++ *
++ * Fetched with Pre-Flight, never in a first load: it is imported only by
++ * LessonPreflightModal.jsx, which is itself loaded later (src/app/lazyScreens.js).
++ */
++import { SOLVER_SUPPORT_OFFERED } from '../../services/assignmentAiService.js';
++
++export const SOLVER_SUPPORT_SECTION_ROLES = Object.freeze(['classwork', 'practice']);
++
++const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++const own = (value, key) => isObject(value) && Object.prototype.hasOwnProperty.call(value, key);
++
++/** Whether the assignment has a section where the solver can be offered. */
++export const solverSupportSectionsPresent = (assignmentV5 = {}) => (Array.isArray(assignmentV5?.sections) ? assignmentV5.sections : [])
++  .some((section) => SOLVER_SUPPORT_SECTION_ROLES.includes(String(section?.role ?? '').trim().toLowerCase()));
++
++/** The setting as the review shows it: the teacher's choice, else the stored one; anything but true is off. */
++export const reviewedSolverSupport = (assignmentV5 = {}, draft = {}) => (
++  own(draft?.toolPolicy, 'solverSupport') ? draft.toolPolicy.solverSupport : assignmentV5?.toolPolicy?.solverSupport
++) === true;
++
++/**
++ * The draft after the teacher sets the switch. On writes `true`. Off removes
++ * the teacher's key, so an assignment that never had it is saved without it;
++ * only an assignment stored ON is saved with an explicit `false`.
++ */
++export const draftWithSolverSupport = (current = {}, assignmentV5 = {}, on = false) => {
++  const { solverSupport: _previous, ...toolPolicy } = isObject(current.toolPolicy) ? current.toolPolicy : {};
++  if (on) return { ...current, toolPolicy: { ...toolPolicy, solverSupport: true } };
++  if (assignmentV5?.toolPolicy?.solverSupport === true) return { ...current, toolPolicy: { ...toolPolicy, solverSupport: false } };
++  return { ...current, toolPolicy };
++};
++
++export const SOLVER_SUPPORT_SETTING_TEXT = Object.freeze({
++  legend: 'Tools for this assignment',
++  label: 'Solve it step by step on solving questions',
++  explanation: 'On questions that ask students to solve an equation, students may open the solver as a support: they write the equation, make every move, and the solver refuses a wrong one. Only in Classwork and Independent Practice sections.',
++  cost: 'Attempts made with it still earn their points but count as supported: they count less toward mastery, and ',
++  recovery: 'in Independent Practice they do not count toward unlocking Recovery',
++  recoveryAfter: ', so turning this on there can keep a student out of Recovery.',
++  storyQuestions: 'On story questions, writing the equation is part of what is measured: the solver checks moves, not the equation. Off by default.',
++  locked: '(locked off: this assignment has no Classwork or Independent Practice section)',
++});
++
++export default function SolverSupportSetting({
++  assignmentV5, draft, setDraft, fieldsetStyle, legendStyle, checkboxStyle, offered = SOLVER_SUPPORT_OFFERED,
++}) {
++  if (!offered) return null;
++  const text = SOLVER_SUPPORT_SETTING_TEXT;
++  const settable = solverSupportSectionsPresent(assignmentV5);
++  const on = settable && reviewedSolverSupport(assignmentV5, draft);
++  return (
++    <fieldset style={fieldsetStyle} data-preflight-solver-support>
++      <legend style={legendStyle}>{text.legend}</legend>
++      <label style={{
++        display: 'flex', gap: 10, alignItems: 'flex-start', minHeight: 58,
++        padding: 10, border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)',
++        opacity: settable ? 1 : 0.7,
++      }}>
++        <input
++          type="checkbox"
++          style={{ ...checkboxStyle, marginTop: 2 }}
++          checked={on}
++          disabled={!settable}
++          data-solver-support-switch
++          onChange={(event) => setDraft((current) => draftWithSolverSupport(current, assignmentV5, event.target.checked))}
++        />
++        <span>
++          <strong style={{ display: 'block', color: 'var(--mm-text-strong)' }}>{text.label}</strong>
++          {!settable && <span data-solver-support-locked style={{ display: 'block', marginTop: 2, color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))' }}>{text.locked}</span>}
++        </span>
++      </label>
++      <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>
++        {text.explanation} {text.cost}<strong data-solver-support-recovery style={{ color: 'var(--mm-warning-text)' }}>{text.recovery}</strong>{text.recoveryAfter} {text.storyQuestions}
++      </p>
++    </fieldset>
++  );
++}
+diff --git a/src/services/assignmentAiService.js b/src/services/assignmentAiService.js
+index a20ea4567d0007acfdd015d3e80f0cdeece15d1e..d005ae08d9c1ac8632098404309b425033c6d75d 100644
+--- a/src/services/assignmentAiService.js
++++ b/src/services/assignmentAiService.js
+@@ -7,6 +7,9 @@ import { laterScreenOn } from '../platform/district/districtLaterScreens.js';
+ // controls read the answer here, with the calls themselves.
+ export const AI_BUILD_OFFERED = laterScreenOn('teacher.authoring.aiBuild');
+ export const AI_REPAIR_OFFERED = laterScreenOn('teacher.authoring.aiRepair');
++// The teacher's solver-support switch in Pre-Flight (SolverSupportSetting.jsx).
++// Read here, not there, so the district gate stays one file imported once.
++export const SOLVER_SUPPORT_OFFERED = laterScreenOn('teacher.solverSupport');
+ 
+ // "Build Honors Depth with MathMaster AI" is off (the owner's AI-12 of
+ // 2026-12-22). Pre-Flight says so where the button was. The server has its own
+diff --git a/tests/platform/solverSupportPreflight.test.mjs b/tests/platform/solverSupportPreflight.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..8f342bc756a6ebe0b183c4e590414c8018d09065
+--- /dev/null
++++ b/tests/platform/solverSupportPreflight.test.mjs
+@@ -0,0 +1,215 @@
++// THE SOLVER AS A SUPPORT, SLICE 4: THE TEACHER'S SWITCH IN PRE-FLIGHT.
++//
++// Design: docs/plans/2026-12-20-solver-as-a-support-on-solving-questions.md,
++// section 3 and mock-up 14 (claude/lane-solver-anywhere-design; the owner's
++// Q65). The lanes lead's go of 2026-12-21, with its conditions, each held here:
++//   1. default off; an assignment that never had it reads off;
++//   2. locked (shown, not settable) unless the assignment has a Classwork or
++//      Independent Practice section; drawn only with the district switch on;
++//   3. district switch off: what Pre-Flight saves and what it draws are what
++//      they were. Pre-Flight's model and the schema are untouched (held
++//      below), so a lesson saved without the teacher turning it on is the
++//      same bytes; this file holds, for every built-in lesson, that untouched
++//      and on-then-off save the same bytes with no key, that on adds only
++//      the key, and that the review draws nothing of it. (The byte-for-byte
++//      comparison with the base tree, 57 lessons then, by sha256 and three reviews'
++//      whole markup, is in the slice's row: a golden of every lesson here
++//      would break on any later lesson edit.)
++//   4. the Recovery warning, as designed (mock-up 14);
++//   5. no server change: nothing under functions/ reads or validates it here
++//      (the record reads `toolPolicy.solverSupport === true`, slice 3);
++//   6. once students have work in the lesson the setting is held in place with
++//      the calculator, both ways, by the review's own guard (setupEditGuard.js,
++//      the owner's Q280): it is one of the rules their work was done under.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { readdirSync, statSync } from 'node:fs';
++import path from 'node:path';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const ROOT = fileURLToPath(new URL('../../', import.meta.url));
++const LESSONS = 'teacher-import-jsons';
++const lessonFiles = () => {
++  const out = [];
++  const walk = (dir) => {
++    for (const name of readdirSync(path.join(ROOT, dir)).sort()) {
++      const rel = path.join(dir, name);
++      if (statSync(path.join(ROOT, rel)).isDirectory()) walk(rel);
++      else if (name.endsWith('.json')) out.push(rel);
++    }
++  };
++  walk(LESSONS);
++  return out;
++};
++// One lesson of each shape, and the one built-in lesson with no Classwork or Practice section.
++const MODAL_SAMPLES = Object.freeze([
++  'teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review.json',
++  'teacher-import-jsons/algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json',
++  'teacher-import-jsons/algebra2-polynomials-radicals-honors/6_Unit_Test_Polynomials_Radicals_Honors.json',
++]);
++const read = (rel) => readFileSync(new URL(`../../${rel}`, import.meta.url), 'utf8');
++
++let server;
++let setting;
++test.before(async () => {
++  server = await createServer({ root: ROOT, server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  setting = await server.ssrLoadModule('/src/components/teacher/SolverSupportSetting.jsx');
++});
++
++/** Per lesson: what Pre-Flight builds and stores (buildPreflightReviewedAssignmentV5, canonicalV5PersistencePatch) with the draft given. */
++const storedScenarios = async (draftFor = () => ({})) => {
++  const { parseAssignmentBlueprintText } = await server.ssrLoadModule('/src/assignmentBlueprint.js');
++  const { buildPreflightReviewedAssignmentV5 } = await server.ssrLoadModule('/src/components/teacher/preflightV5Review.js');
++  const { canonicalV5PersistencePatch } = await server.ssrLoadModule('/src/platform/contract/storedAssignmentV5.js');
++  const out = {};
++  for (const file of lessonFiles()) {
++    const parsed = parseAssignmentBlueprintText(readFileSync(path.join(ROOT, file), 'utf8'));
++    const reviewed = buildPreflightReviewedAssignmentV5(parsed.assignmentV5, draftFor(parsed.assignmentV5));
++    out[file] = { assignmentV5: parsed.assignmentV5, reviewed: JSON.stringify(reviewed), stored: canonicalV5PersistencePatch(reviewed) };
++  }
++  return out;
++};
++test.after(async () => { await server?.close(); });
++
++const sections = (...roles) => ({ sections: roles.map((role, index) => ({ id: `s${index}`, role, questions: [] })), toolPolicy: { calculator: 'inherit', keyboard: 'auto' } });
++const render = (props) => renderToStaticMarkup(React.createElement(setting.default, { fieldsetStyle: {}, legendStyle: {}, checkboxStyle: {}, setDraft() {}, draft: {}, ...props }));
++const DESIGNED = 'On questions that ask students to solve an equation, students may open the solver as a support: they write the equation, make every move, and the solver refuses a wrong one. Only in Classwork and Independent Practice sections. Attempts made with it still earn their points but count as supported: they count less toward mastery, and in Independent Practice they do not count toward unlocking Recovery, so turning this on there can keep a student out of Recovery. On story questions, writing the equation is part of what is measured: the solver checks moves, not the equation. Off by default.';
++const textOf = (html) => html.replace(/<[^>]+>/g, '').replace(/&#x27;/g, "'").replace(/\s+/g, ' ').trim();
++
++test('every built-in lesson: saved untouched, or turned on and off again, the same bytes, with no key (no stored false)', async () => {
++  const untouched = await storedScenarios();
++  const onThenOff = await storedScenarios((assignmentV5) => setting.draftWithSolverSupport(setting.draftWithSolverSupport({}, assignmentV5, true), assignmentV5, false));
++  const files = Object.keys(untouched);
++  assert.ok(files.length >= 55, `${files.length} lessons`);
++  for (const file of files) {
++    assert.equal(onThenOff[file].reviewed, untouched[file].reviewed, `${file} reviewed`);
++    assert.equal(JSON.stringify(onThenOff[file].stored), JSON.stringify(untouched[file].stored), `${file} stored`);
++    assert.equal(Object.hasOwn(untouched[file].stored.toolPolicy || {}, 'solverSupport'), false, `${file}: no key`);
++    assert.doesNotMatch(untouched[file].reviewed, /solverSupport/, file);
++  }
++});
++
++test('district switch off: the Pre-Flight review draws nothing of it (sample lessons, the whole markup)', async () => {
++  const { LessonPreflightModal } = await server.ssrLoadModule('/src/components/teacher/LessonPreflightModal.jsx');
++  const { parseAssignmentBlueprintText } = await server.ssrLoadModule('/src/assignmentBlueprint.js');
++  for (const file of MODAL_SAMPLES) {
++    const parsed = parseAssignmentBlueprintText(readFileSync(path.join(ROOT, file), 'utf8'));
++    const html = renderToStaticMarkup(React.createElement(LessonPreflightModal, {
++      assignmentV5: parsed.assignmentV5, classes: [], classPeriods: [], courseProfiles: {}, sourceLabel: 'lesson.json',
++      sourceQuestions: [], onClose() {}, onConfirmPublish() {},
++    }));
++    assert.ok(html.includes('data-preflight-calculator'), `${file}: the review rendered`);
++    assert.doesNotMatch(html, /solver|data-preflight-solver-support|Tools for this assignment/i, file);
++  }
++});
++
++test('the modal asks the district (no `offered` passed), through the one gate file, and adds only the import and the one line', () => {
++  const modal = executableSource(read('src/components/teacher/LessonPreflightModal.jsx'));
++  assert.equal((modal.match(/<SolverSupportSetting\b/g) || []).length, 1);
++  assert.match(modal, /<SolverSupportSetting assignmentV5=\{workingAssignmentV5\} draft=\{draft\} setDraft=\{setDraft\} fieldsetStyle=\{fieldsetStyle\} legendStyle=\{legendStyle\} checkboxStyle=\{checkboxStyle\} \/>/);
++  assert.doesNotMatch(modal, /offered=/);
++  assert.match(read('src/services/assignmentAiService.js'), /export const SOLVER_SUPPORT_OFFERED = laterScreenOn\('teacher\.solverSupport'\);/);
++  assert.equal(setting.default({ offered: false }), null);
++});
++
++test('default off: an assignment that never had it reads off, and nothing but a plain true is on', () => {
++  for (const toolPolicy of [undefined, null, {}, { solverSupport: false }, { solverSupport: 'true' }, { solverSupport: 1 }, { solverSupport: null }]) {
++    assert.equal(setting.reviewedSolverSupport({ toolPolicy }, {}), false, JSON.stringify(toolPolicy));
++  }
++  assert.equal(setting.reviewedSolverSupport({ toolPolicy: { solverSupport: true } }, {}), true);
++  assert.equal(setting.reviewedSolverSupport({ toolPolicy: { solverSupport: true } }, { toolPolicy: { solverSupport: false } }), false, 'the teacher\'s choice first');
++  assert.equal(setting.reviewedSolverSupport({}, { toolPolicy: { solverSupport: true } }), true);
++});
++
++test('the draft: on writes true; off removes the key, except over a stored true, which is saved false', () => {
++  const plain = { toolPolicy: { calculator: 'inherit' } };
++  assert.deepEqual(setting.draftWithSolverSupport({ title: 'T' }, plain, true), { title: 'T', toolPolicy: { solverSupport: true } });
++  assert.deepEqual(setting.draftWithSolverSupport({ toolPolicy: { calculator: 'none', solverSupport: true } }, plain, false), { toolPolicy: { calculator: 'none' } });
++  assert.deepEqual(setting.draftWithSolverSupport({}, { toolPolicy: { solverSupport: true } }, false), { toolPolicy: { solverSupport: false } });
++  assert.deepEqual(setting.draftWithSolverSupport({ toolPolicy: { calculator: 'basic' } }, plain, true), { toolPolicy: { calculator: 'basic', solverSupport: true } }, 'the calculator choice is kept');
++});
++
++test('turned on, the saved assignment differs from the base\'s only by toolPolicy.solverSupport: true', async () => {
++  const on = await storedScenarios((assignmentV5) => setting.draftWithSolverSupport({}, assignmentV5, true));
++  const untouched = await storedScenarios();
++  for (const file of Object.keys(untouched)) {
++    const { solverSupport, ...rest } = on[file].stored.toolPolicy;
++    assert.equal(solverSupport, true, file);
++    assert.deepEqual({ ...on[file].stored, toolPolicy: rest }, untouched[file].stored, file);
++  }
++});
++
++test('students have work: the setting can be neither turned on nor off, the teacher is told so, and putting it back lets the rest save', async () => {
++  const load = (file) => server.ssrLoadModule(file);
++  const { heldSetupChanges, setupHeldMessage } = await load('/src/platform/preflight/setupEditGuard.js');
++  const { buildAssignmentV5PreflightModel } = await load('/src/platform/preflight/assignmentV5PreflightModel.js');
++  const { canonicalV5PersistencePatch, getStoredSectionVariantModes, storedAssignmentToV5 } = await load('/src/platform/contract/storedAssignmentV5.js');
++  const { prepareStoredAssignmentForReuse } = await load('/src/platform/assignments/libraryAssignmentReuse.js');
++  const { buildPreflightReviewedAssignmentV5 } = await load('/src/components/teacher/preflightV5Review.js');
++  const { parseAssignmentBlueprintText } = await load('/src/assignmentBlueprint.js');
++  const lesson = parseAssignmentBlueprintText(read('teacher-import-jsons/algebra2-honors-module1/L1_Day1_Interval_Domain_Range.json')).assignmentV5;
++  assert.equal(setting.solverSupportSectionsPresent(lesson), true, 'a lesson where the switch can be set');
++  // Stored as the setting leaves it, opened and changed as Review / Edit Setup does it (TeacherWorkspace.jsx), then judged.
++  const held = (stored, ...clicks) => {
++    const canonical = buildAssignmentV5PreflightModel({ ...lesson, toolPolicy: { ...lesson.toolPolicy, ...stored } }).assignmentV5;
++    const saved = JSON.parse(JSON.stringify({ id: 'a1', ...canonicalV5PersistencePatch(canonical) }));
++    assert.deepEqual(saved.toolPolicy.solverSupport, stored.solverSupport, 'stored as given');
++    const v5 = prepareStoredAssignmentForReuse(saved, { resetAssignmentKey: false }).assignmentV5;
++    const opened = { title: 'A new title', sectionVariantModes: getStoredSectionVariantModes(v5), toolPolicy: v5.toolPolicy };
++    const draft = clicks.reduce((current, on) => setting.draftWithSolverSupport(current, v5, on), opened);
++    return heldSetupChanges({
++      originalV5: storedAssignmentToV5(saved),
++      reviewedV5: buildAssignmentV5PreflightModel(buildPreflightReviewedAssignmentV5(v5, draft)).assignmentV5,
++      originalClassIds: ['c1'], reviewedClassIds: ['c1'], buildModel: buildAssignmentV5PreflightModel,
++    });
++  };
++  for (const stored of [{}, { solverSupport: false }]) {
++    assert.deepEqual(held(stored), [], `${JSON.stringify(stored)}: a new title alone saves`);
++    assert.deepEqual(held(stored, true), ['calculator and tools'], `${JSON.stringify(stored)}: turning it on is held`);
++    assert.deepEqual(held(stored, true, false), [], `${JSON.stringify(stored)}: put back off, the title saves`);
++  }
++  assert.deepEqual(held({ solverSupport: true }), [], 'stored on: a new title alone saves');
++  assert.deepEqual(held({ solverSupport: true }, false), ['calculator and tools'], 'turning it off is held too');
++  assert.deepEqual(held({ solverSupport: true }, false, true), [], 'put back on, the title saves');
++  assert.equal(setupHeldMessage(held({}, true)), 'Students already have work in this lesson, so its calculator and tools cannot change. To use the new setup, duplicate the lesson and change the copy. To save anything else here, first put back what cannot change.');
++});
++
++test('locked unless the assignment has a Classwork or Independent Practice section', () => {
++  for (const roles of [['classwork'], ['practice'], ['warmup', 'classwork', 'dol'], ['Practice'], [' classwork ']]) {
++    assert.equal(setting.solverSupportSectionsPresent(sections(...roles)), true, roles.join());
++    const html = render({ offered: true, assignmentV5: sections(...roles) });
++    assert.doesNotMatch(html, /disabled/, roles.join());
++    assert.doesNotMatch(html, /data-solver-support-locked/, roles.join());
++  }
++  for (const roles of [[], ['warmup'], ['dol'], ['quiz'], ['test'], ['review'], ['corrections'], ['warmup', 'dol', 'test']]) {
++    assert.equal(setting.solverSupportSectionsPresent(sections(...roles)), false, roles.join());
++    const html = render({ offered: true, assignmentV5: { ...sections(...roles), toolPolicy: { solverSupport: true } } });
++    assert.match(html, /disabled=""/, roles.join());
++    assert.doesNotMatch(html, /checked=""/, `${roles.join()}: shown off, even over a stored true`);
++    assert.match(textOf(html), /\(locked off: this assignment has no Classwork or Independent Practice section\)/);
++  }
++  assert.equal(setting.solverSupportSectionsPresent({}), false);
++});
++
++test('district switch on: the switch and the designed sentence, the Recovery warning marked, as mock-up 14', () => {
++  const html = render({ offered: true, assignmentV5: sections('classwork', 'practice') });
++  const text = textOf(html);
++  assert.ok(text.startsWith('Tools for this assignment'), text);
++  assert.ok(text.includes('Solve it step by step on solving questions'));
++  assert.ok(text.endsWith(DESIGNED), text);
++  assert.match(html, /<strong data-solver-support-recovery[^>]*>in Independent Practice they do not count toward unlocking Recovery<\/strong>/);
++  assert.doesNotMatch(html, /checked=""/, 'off by default');
++  assert.match(render({ offered: true, assignmentV5: sections('classwork'), draft: { toolPolicy: { solverSupport: true } } }), /checked=""/);
++});
++
++test('no server change: nothing under functions/ names the Pre-Flight switch, and the record reads only a plain true', () => {
++  const record = read('functions/shared/districtFeatures.mjs');
++  assert.match(record, /solverSupport/, 'the district switch exists (slice 0)');
++  assert.equal(read('src/components/teacher/preflightV5Review.js').includes('solverSupport'), false, 'the preflight model is the base\'s');
++  assert.equal(read('src/platform/contract/assignmentSchemaV5.js').includes('solverSupport'), false, 'the schema writes no default: old assignments carry no key');
++});
+-- 
+2.43.0
+

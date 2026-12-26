@@ -1,0 +1,198 @@
+From c3be436e942c5a003a74d6653114cc63bdb1340e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:25:42 +0000
+Subject: [PATCH] Solver as a support: the setting is locked once students have
+ work, and says so (the owner's O9, second half)
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
+---
+ .../notes/solver-support-setting-locked.md    | 13 ++++++++
+ .../teacher/LessonPreflightModal.jsx.json     |  1 +
+ .../teacher/SolverSupportSetting.jsx.json     | 10 +++++-
+ .../teacher/LessonPreflightModal.jsx          |  2 +-
+ .../teacher/SolverSupportSetting.jsx          | 31 ++++++++++++++++---
+ .../platform/solverSupportPreflight.test.mjs  | 31 ++++++++++++++++++-
+ 6 files changed, 81 insertions(+), 7 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/solver-support-setting-locked.md
+
+diff --git a/docs/plans/switch-ledger/notes/solver-support-setting-locked.md b/docs/plans/switch-ledger/notes/solver-support-setting-locked.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a8367ca2d27bb123b0d8d4542ec2ef37766b931f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/solver-support-setting-locked.md
+@@ -0,0 +1,13 @@
++# Solver as a support: the setting is locked once students have work (lane `claude/lane-solver-anywhere-design`)
++
++**The owner's yes:** O9, second half, in the lanes lead's chat, 25 December 2026, 16:02 UTC. The yes to merge is asked by number. Every hunk is **(b)**: seen only in a district with the solver on, and it is off for every district.
++
++**The sentence, under "Solve it step by step on solving questions" in Pre-Flight:** "(locked: students have work in this lesson. To change it, duplicate the lesson and change the copy.)"
++
++**What was there:** the save already refused the change (`src/platform/preflight/setupEditGuard.js`, #944), but the switch still moved and nothing beside it said it was held.
++
++**Now:** once MathMaster knows that students have work, the switch stands as the lesson is stored and cannot be pressed. If a teacher moved it before the answer came, it goes back to what is stored: a locked switch that still held the change would have every save refused, with no way to put it back.
++
++**As before:** while MathMaster does not know yet, or could not check, the switch moves and the save decides. A lesson with no Classwork or Independent Practice section says only that.
++
++**One expectation of this chain's own test changes** (`solverSupportPreflight.test.mjs`): the one line the review draws now hands over `studentsHaveWork`. Held by the two tests added there.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index c355ee6b5c4901566a89cd0516c5528b1ecee231..e9e23a0eb18dddac9019857eb96f1a2c000be69a 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -26,6 +26,7 @@
+ {"key":"749422a9c4b8c64d","at":"+691,18","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+ {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
+ {"key":"76e7abb1ef1bebe3","at":"+271,5","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"79dc3abfb5a24784","at":"+1952","box":"b","what":"The solver setting stands as stored and cannot be pressed once students have work in the lesson, with one sentence that says so (the owner's O9, second half, yes of 25 December 2026); drawn only in a district with the solver on (off for every district): notes/solver-support-setting-locked.md"},
+ {"key":"7cf34a3e5696ea30","at":"+1145,5","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
+ {"key":"871d6cc4903f6fb8","at":"+1633","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
+ {"key":"8852182dd292f3c3","at":"+1799","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Guided Notes should teach the mathematics, not narrate the interface. Automatic uses authored notes when present and otherwise "},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/SolverSupportSetting.jsx.json b/docs/plans/switch-ledger/src/components/teacher/SolverSupportSetting.jsx.json
+index 7fa01833098ae71acb9e892c4a97ddc474ccd671..6070168b232b9b51c4b3e5d8081efd59a1893e51 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/SolverSupportSetting.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/SolverSupportSetting.jsx.json
+@@ -1,3 +1,11 @@
+ [
+-{"key":"e1a90f4a6673c733","at":"+1,94 (added)","box":"b","what":"new file, fetched later with Pre-Flight only (imported only by LessonPreflightModal.jsx, itself lazy): the teacher's solver-support switch. It draws nothing while the district switch is off (off for every district), so the review screen and what it saves are byte for byte the base's (solverSupportPreflight.test.mjs: 57 built-in lessons' stored V5 by sha256, and the review's markup for three)"}
++{"key":"0c37b7e4306dddba","at":"+92","box":"b","what":"The solver setting stands as stored and cannot be pressed once students have work in the lesson, with one sentence that says so (the owner's O9, second half, yes of 25 December 2026); drawn only in a district with the solver on (off for every district): notes/solver-support-setting-locked.md"},
++{"key":"260becc2f7eb3192","at":"+66,14","box":"b","what":"The solver setting stands as stored and cannot be pressed once students have work in the lesson, with one sentence that says so (the owner's O9, second half, yes of 25 December 2026); drawn only in a district with the solver on (off for every district): notes/solver-support-setting-locked.md"},
++{"key":"54cc6bb8348b34bc","at":"+109","box":"b","what":"The solver setting stands as stored and cannot be pressed once students have work in the lesson, with one sentence that says so (the owner's O9, second half, yes of 25 December 2026); drawn only in a district with the solver on (off for every district): notes/solver-support-setting-locked.md"},
++{"key":"5905cbb545dc28b6","at":"+63","box":"b","what":"The solver setting stands as stored and cannot be pressed once students have work in the lesson, with one sentence that says so (the owner's O9, second half, yes of 25 December 2026); drawn only in a district with the solver on (off for every district): notes/solver-support-setting-locked.md"},
++{"key":"75db11bc47ee32eb","at":"+25","box":"b","what":"The solver setting stands as stored and cannot be pressed once students have work in the lesson, with one sentence that says so (the owner's O9, second half, yes of 25 December 2026); drawn only in a district with the solver on (off for every district): notes/solver-support-setting-locked.md"},
++{"key":"86b850feb6f1061d","at":"+18,3","box":"b","what":"The solver setting stands as stored and cannot be pressed once students have work in the lesson, with one sentence that says so (the owner's O9, second half, yes of 25 December 2026); drawn only in a district with the solver on (off for every district): notes/solver-support-setting-locked.md"},
++{"key":"e1a90f4a6673c733","at":"+1,94 (added)","box":"b","what":"new file, fetched later with Pre-Flight only (imported only by LessonPreflightModal.jsx, itself lazy): the teacher's solver-support switch. It draws nothing while the district switch is off (off for every district), so the review screen and what it saves are byte for byte the base's (solverSupportPreflight.test.mjs: 57 built-in lessons' stored V5 by sha256, and the review's markup for three)"},
++{"key":"e39890b96f22b852","at":"+85,5","box":"b","what":"The solver setting stands as stored and cannot be pressed once students have work in the lesson, with one sentence that says so (the owner's O9, second half, yes of 25 December 2026); drawn only in a district with the solver on (off for every district): notes/solver-support-setting-locked.md"},
++{"key":"f59d258048185e1f","at":"+81","box":"b","what":"The solver setting stands as stored and cannot be pressed once students have work in the lesson, with one sentence that says so (the owner's O9, second half, yes of 25 December 2026); drawn only in a district with the solver on (off for every district): notes/solver-support-setting-locked.md"}
+ ]
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 516d1e686351d6a8b8a89aaf96c150d6871e9a40..32fd3fd8a2486712375f7659de439d7b82bc95df 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -1949,7 +1949,7 @@ export const LessonPreflightModal = ({
+           Used for questions that set no calculator of their own; a question&apos;s own setting is kept. On an exit ticket, quiz or test it can only make a question&apos;s calculator stricter, never add one, and a skill assessed without a calculator stays without one. A student&apos;s calculator accommodation still applies.
+         </p>
+       </fieldset>
+-      <SolverSupportSetting assignmentV5={workingAssignmentV5} draft={draft} setDraft={setDraft} fieldsetStyle={fieldsetStyle} legendStyle={legendStyle} checkboxStyle={checkboxStyle} />
++      <SolverSupportSetting assignmentV5={workingAssignmentV5} draft={draft} setDraft={setDraft} fieldsetStyle={fieldsetStyle} legendStyle={legendStyle} checkboxStyle={checkboxStyle} studentsHaveWork={!allowQuestionRepair && questionLock === 'work'} />
+ 
+       <fieldset style={fieldsetStyle}>
+         <legend style={legendStyle}>Warm-Up timing</legend>
+diff --git a/src/components/teacher/SolverSupportSetting.jsx b/src/components/teacher/SolverSupportSetting.jsx
+index 3b4ef0cc141fc0a3fd93a3835b3c066f526a2420..bdcb1abc06683015b8fd2e90232f85ed8df4e30e 100644
+--- a/src/components/teacher/SolverSupportSetting.jsx
++++ b/src/components/teacher/SolverSupportSetting.jsx
+@@ -15,10 +15,14 @@
+  *     review screen is the one it was.
+  *   - Locked (shown, not settable) unless the assignment has a Classwork or
+  *     an Independent Practice section: the only places the solver is offered.
++ *   - Locked as it stands once students have work in the lesson (the owner's
++ *     yes, 25 December 2026): the save refuses that change too
++ *     (src/platform/preflight/setupEditGuard.js).
+  *
+  * Fetched with Pre-Flight, never in a first load: it is imported only by
+  * LessonPreflightModal.jsx, which is itself loaded later (src/app/lazyScreens.js).
+  */
++import { useEffect } from 'react';
+ import { SOLVER_SUPPORT_OFFERED } from '../../services/assignmentAiService.js';
+ 
+ export const SOLVER_SUPPORT_SECTION_ROLES = Object.freeze(['classwork', 'practice']);
+@@ -56,17 +60,36 @@ export const SOLVER_SUPPORT_SETTING_TEXT = Object.freeze({
+   recoveryAfter: ', so turning this on there can keep a student out of Recovery.',
+   storyQuestions: 'On story questions, writing the equation is part of what is measured: the solver checks moves, not the equation. Off by default.',
+   locked: '(locked off: this assignment has no Classwork or Independent Practice section)',
++  lockedByWork: '(locked: students have work in this lesson. To change it, duplicate the lesson and change the copy.)',
+ });
+ 
++/** The draft with the switch as the lesson is stored. */
++export const draftWithStoredSolverSupport = (current = {}, assignmentV5 = {}) => draftWithSolverSupport(current, assignmentV5, reviewedSolverSupport(assignmentV5));
++
++/**
++ * The switch can be moved before MathMaster knows whether students have work. If they do, it goes back to what is stored:
++ * a locked switch that still held the change would have every save refused, with no way to put it back.
++ */
++function PutStoredSettingBack({ assignmentV5, setDraft }) {
++  useEffect(() => {
++    setDraft((current) => draftWithStoredSolverSupport(current, assignmentV5));
++  }, [assignmentV5, setDraft]);
++  return null;
++}
++
+ export default function SolverSupportSetting({
+-  assignmentV5, draft, setDraft, fieldsetStyle, legendStyle, checkboxStyle, offered = SOLVER_SUPPORT_OFFERED,
++  assignmentV5, draft, setDraft, fieldsetStyle, legendStyle, checkboxStyle, studentsHaveWork = false, offered = SOLVER_SUPPORT_OFFERED,
+ }) {
+   if (!offered) return null;
+   const text = SOLVER_SUPPORT_SETTING_TEXT;
+-  const settable = solverSupportSectionsPresent(assignmentV5);
+-  const on = settable && reviewedSolverSupport(assignmentV5, draft);
++  const present = solverSupportSectionsPresent(assignmentV5);
++  const settable = present && !studentsHaveWork;
++  const stored = reviewedSolverSupport(assignmentV5);
++  const reviewed = reviewedSolverSupport(assignmentV5, draft);
++  const on = present && (studentsHaveWork ? stored : reviewed);
+   return (
+     <fieldset style={fieldsetStyle} data-preflight-solver-support>
++      {studentsHaveWork && reviewed !== stored && <PutStoredSettingBack assignmentV5={assignmentV5} setDraft={setDraft} />}
+       <legend style={legendStyle}>{text.legend}</legend>
+       <label style={{
+         display: 'flex', gap: 10, alignItems: 'flex-start', minHeight: 58,
+@@ -83,7 +106,7 @@ export default function SolverSupportSetting({
+         />
+         <span>
+           <strong style={{ display: 'block', color: 'var(--mm-text-strong)' }}>{text.label}</strong>
+-          {!settable && <span data-solver-support-locked style={{ display: 'block', marginTop: 2, color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))' }}>{text.locked}</span>}
++          {!settable && <span data-solver-support-locked style={{ display: 'block', marginTop: 2, color: 'var(--mm-text-muted)', fontSize: 'calc(11.5 * var(--mm-px))' }}>{present ? text.lockedByWork : text.locked}</span>}
+         </span>
+       </label>
+       <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>
+diff --git a/tests/platform/solverSupportPreflight.test.mjs b/tests/platform/solverSupportPreflight.test.mjs
+index 6386ce84cd0ced9e0fe4bd78a3e70f38a252d0a4..21f6365ba4f23b81008c25a1958cc9eb94de2cf8 100644
+--- a/tests/platform/solverSupportPreflight.test.mjs
++++ b/tests/platform/solverSupportPreflight.test.mjs
+@@ -111,7 +111,7 @@ test('district switch off: the Pre-Flight review draws nothing of it (sample les
+ test('the modal asks the district (no `offered` passed), through the one gate file, and adds only the import and the one line', () => {
+   const modal = executableSource(read('src/components/teacher/LessonPreflightModal.jsx'));
+   assert.equal((modal.match(/<SolverSupportSetting\b/g) || []).length, 1);
+-  assert.match(modal, /<SolverSupportSetting assignmentV5=\{workingAssignmentV5\} draft=\{draft\} setDraft=\{setDraft\} fieldsetStyle=\{fieldsetStyle\} legendStyle=\{legendStyle\} checkboxStyle=\{checkboxStyle\} \/>/);
++  assert.match(modal, /<SolverSupportSetting assignmentV5=\{workingAssignmentV5\} draft=\{draft\} setDraft=\{setDraft\} fieldsetStyle=\{fieldsetStyle\} legendStyle=\{legendStyle\} checkboxStyle=\{checkboxStyle\} studentsHaveWork=\{!allowQuestionRepair && questionLock === 'work'\} \/>/);
+   assert.doesNotMatch(modal, /offered=/);
+   assert.match(read('src/services/assignmentAiService.js'), /export const SOLVER_SUPPORT_OFFERED = laterScreenOn\('teacher\.solverSupport'\);/);
+   assert.equal(setting.default({ offered: false }), null);
+@@ -196,6 +196,35 @@ test('locked unless the assignment has a Classwork or Independent Practice secti
+   assert.equal(setting.solverSupportSectionsPresent({}), false);
+ });
+ 
++test('students have work: the switch stands as stored and cannot be pressed, with one sentence that says why', () => {
++  const says = '(locked: students have work in this lesson. To change it, duplicate the lesson and change the copy.)';
++  const worked = (stored, draft = {}) => render({ offered: true, studentsHaveWork: true, draft, assignmentV5: { ...sections('classwork'), toolPolicy: stored } });
++  for (const [stored, draft, on] of [[{}, {}, false], [{ solverSupport: true }, {}, true], [{}, { toolPolicy: { solverSupport: true } }, false], [{ solverSupport: true }, { toolPolicy: { solverSupport: false } }, true]]) {
++    const html = worked(stored, draft);
++    assert.match(html, /disabled=""/);
++    assert.equal(/checked=""/.test(html), on, `${JSON.stringify([stored, draft])}: as stored`);
++    assert.ok(textOf(html).includes(says), textOf(html));
++  }
++  assert.ok(!textOf(render({ offered: true, assignmentV5: sections('classwork') })).includes('locked'), 'no work, or not known yet: as before');
++  const none = textOf(render({ offered: true, studentsHaveWork: true, assignmentV5: sections('dol') }));
++  assert.ok(none.includes('(locked off: this assignment has no Classwork') && !none.includes(says), 'no section for it: that sentence, not both');
++  assert.equal(setting.default({ offered: false, studentsHaveWork: true }), null, 'district switch off: nothing');
++});
++
++test('moved before the answer came that students have work: it goes back to what is stored, and nothing else in the review does', () => {
++  const chosen = { title: 'A new title', toolPolicy: { calculator: 'basic', solverSupport: true } };
++  assert.deepEqual(setting.draftWithStoredSolverSupport(chosen, { toolPolicy: { calculator: 'inherit' } }), { title: 'A new title', toolPolicy: { calculator: 'basic' } });
++  for (const [stored, moved] of [[{}, true], [{ solverSupport: false }, true], [{ solverSupport: true }, false]]) {
++    const assignmentV5 = { toolPolicy: stored };
++    const back = setting.draftWithStoredSolverSupport(setting.draftWithSolverSupport({}, assignmentV5, moved), assignmentV5);
++    assert.equal(setting.reviewedSolverSupport(assignmentV5, back), stored.solverSupport === true, JSON.stringify(stored));
++    assert.deepEqual({ ...stored, ...back.toolPolicy }, stored, `${JSON.stringify(stored)}: saved as it was stored`);
++  }
++  const source = executableSource(read('src/components/teacher/SolverSupportSetting.jsx'));
++  assert.match(source, /useEffect\(\(\) => \{\s*setDraft\(\(current\) => draftWithStoredSolverSupport\(current, assignmentV5\)\);\s*\}, \[assignmentV5, setDraft\]\);/);
++  assert.match(source, /\{studentsHaveWork && reviewed !== stored && <PutStoredSettingBack /);
++});
++
+ test('district switch on: the switch and the designed sentence, the Recovery warning marked, as mock-up 14', () => {
+   const html = render({ offered: true, assignmentV5: sections('classwork', 'practice') });
+   const text = textOf(html);
+-- 
+2.43.0
+
