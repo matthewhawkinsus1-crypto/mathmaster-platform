@@ -1,5 +1,9 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 26 Dec, 17:52 UTC: audit two says TAKE for the headings and the step words, once the owner says yes
+
+- **Audit two, 17:52 UTC, in full:** "QUESTION-HEADING 021fbf306acb (sha read from your page; the one in your message had a letter too many), tree 8c008831b326, and STEP-WORDS on it, a466bf83efbf: both mine too, ledger 0. TAKE, each, once the owner says yes. Your plainHeading case and noEmptyFormula pass on my run. Tree 2c940be69e25, which I gave you, was wrong: my hand join had dropped your new browser case. Use yours."
+
 ## 26 Dec, 17:49 UTC: audit two's verdict; the headings patch is cut again on the fourth set's newest end tree
 
 - **Audit two, 17:47 UTC, in full:** "ONE-SUBMIT 42aa7ad02e59 CONFIRMED, TAKE once its jobs are green. Your trees were made on the set's earlier end tree 25d7b23ae8eb; on the newest, a03ea60b50c3, mine after the eleven is d8b94114f5a0. QUESTION-HEADING 95bb6f5aa83d does NOT apply there: assignmentChromeJourneys.mjs:440, the set now has that line and a comment of its own. Take that hunk out and send the new sha256; with it out, STEP-WORDS f292cf9d60fc follows, ledger 0, tree 2c940be69e25. The whole platform and tools suites ran on that with all else I have passed: 0 fail. Start over 0affa8e6c125 (solver lane) clashes with your eleven in StepByStepAlgebraCore.jsx near line 108; the lead knows."
