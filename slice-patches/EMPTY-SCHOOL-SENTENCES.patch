@@ -22,20 +22,30 @@ index fd7afd7ae..fcebcfc55 100644
  {"key":"bfff4049a73379d5","at":"+973","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
  {"key":"c5dfa67d218f617b","at":"+968","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
 diff --git a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
-index 6d0d962f7..07756b8ae 100644
+index 13e4d4911..0d4657ff1 100644
 --- a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
 +++ b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
-@@ -2,7 +2,10 @@
+@@ -1,10 +1,12 @@
+ [
++{"key":"020e270c0bda5d08","at":"+380,3","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
  {"key":"0c9d546257d4f5a5","at":"+434","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
  {"key":"2d5b02ccd7e6c539","at":"+17","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
  {"key":"311700ae13d836d9","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
-+{"key":"409148d436788282","at":"+21","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
-+{"key":"47d5df81e7109649","at":"+158","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
++{"key":"47d5df81e7109649","at":"+164","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
  {"key":"59089effa6539e69","at":"+153,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
-+{"key":"768e310927f179b2","at":"+373","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
+ {"key":"6efd27634841fec0","at":"+303","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
+-{"key":"8405ea9ad6454dd8","at":"+22,3","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
++{"key":"79c772351931425d","at":"+21,4","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
+ {"key":"89154a2fd686198c","at":"+437","box":"a","what":"For the owner's yes: a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
  {"key":"a330c0af5034ab6e","at":"+283,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
  {"key":"ab08e0da46a6e74e","at":"+290,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
- {"key":"c08e7d44464a5750","at":"+420,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+@@ -12,6 +14,5 @@
+ {"key":"cc1d7cd4c599a8d8","at":"+418","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"cd397275125d6c01","at":"+157,4","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ {"key":"d2aec5cf048a5b8f","at":"+78,11","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
+-{"key":"d491e603cbf4c0d0","at":"+366,2","box":"a","what":"The Library's filters say which is on and how many lessons are left, to a screen reader; a folder with none inside has no dead button"},
+ {"key":"f7322c1a9a5b5099","at":"+280,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/app/shell/useAssignmentListeners.js.json b/docs/plans/switch-ledger/src/app/shell/useAssignmentListeners.js.json
 new file mode 100644
 index 000000000..41fd7cfbf
@@ -81,10 +91,10 @@ index 000000000..0d8288469
 +{"key":"d41c30a5d74f8477","at":"+1,21 (added)","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
-index f86ba12bc..3113b885d 100644
+index a07b196fa..9c5ef734f 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
-@@ -5,8 +5,12 @@
+@@ -6,8 +6,12 @@
  {"key":"4880ebf79165813b","at":"+77,4","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
  {"key":"4eb40c5b1535392c","at":"+83,7","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
  {"key":"5ccf37628c387eab","at":"+87,8","box":"a","what":"NEEDS THE OWNER'S YES. F17: the sentence a filter says (WCAG 4.1.3)"},
@@ -98,19 +108,22 @@ index f86ba12bc..3113b885d 100644
  {"key":"e4540ba71f478da5","at":"+132","box":"a","what":"NEEDS THE OWNER'S YES. F17: each filter button says it"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
-index 8432b140c..7e8cca082 100644
+index e2b206031..f59624c9e 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
-@@ -1,9 +1,9 @@
+@@ -1,12 +1,12 @@
  [
+ {"key":"0954c783780192db","at":"+32","box":"a","what":"New teacher view only: on a phone the row of tabs slides to the chosen one (notes/walk-tab-in-sight.md)"},
  {"key":"0e22047a9cf21e60","at":"+27","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
 -{"key":"191c0acf570afb42","at":"+18","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
  {"key":"20810ff389747018","at":"+25","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
  {"key":"2b2085ab17fbfc33","at":"+16","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
+ {"key":"4cca9be7e5ba3fdc","at":"+66,13","box":"a","what":"New teacher view only: on a phone the row of tabs slides to the chosen one (notes/walk-tab-in-sight.md)"},
+ {"key":"63271ec4a9a766b0","at":"+99","box":"a","what":"New teacher view only: on a phone the row of tabs slides to the chosen one (notes/walk-tab-in-sight.md)"},
  {"key":"9f0e779ab390d022","at":"+28","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
  {"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
--{"key":"e7e26ba725518922","at":"+121","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
-+{"key":"bd5a3c1781af2e4c","at":"+122,2","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
+-{"key":"e7e26ba725518922","at":"+135","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"}
++{"key":"bd5a3c1781af2e4c","at":"+136,2","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"},
 +{"key":"e145213f49565924","at":"+18,2","box":"a","what":"NEEDS THE OWNER'S YES: an empty list says it is empty, not that a filter matched nothing (notes/empty-school-sentences.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/failedReads.js.json b/docs/plans/switch-ledger/src/platform/teacher/failedReads.js.json
@@ -136,7 +149,7 @@ index 44d670b60..6c7029cfe 100644
      querySnapshot.forEach((assignmentDoc) => {
        fetchedAssignments.push({ id: assignmentDoc.id, ...assignmentDoc.data() });
 diff --git a/src/AssignmentLibraryBase.jsx b/src/AssignmentLibraryBase.jsx
-index 0b6a8bbd9..9a4393dc9 100644
+index 150f85ed6..a2f9e1549 100644
 --- a/src/AssignmentLibraryBase.jsx
 +++ b/src/AssignmentLibraryBase.jsx
 @@ -18,6 +18,7 @@ import {
@@ -145,9 +158,9 @@ index 0b6a8bbd9..9a4393dc9 100644
  } from './platform/assignments/assignmentContentVersion.js';
 +import { useAssignmentsUnread } from './components/teacher/AssignmentsUnread.jsx';
  
- const dialogOverlayStyle = {
-   position: 'fixed',
-@@ -154,6 +155,7 @@ export default function AssignmentLibrary({
+ // Where a lesson stands, in the words of the filters above the list.
+ const LIFECYCLE_WORDS = { onTime: 'active', late: 'late window', scheduled: 'scheduled', closed: 'closed' };
+@@ -160,6 +161,7 @@ export default function AssignmentLibrary({
    nv = null,
    extraAction = null,
  }) {
@@ -155,10 +168,10 @@ index 0b6a8bbd9..9a4393dc9 100644
    const [selectedFolder, setSelectedFolder] = useState(nv?.libraryNavigation?.folder || '');
    const [smartView, setSmartView] = useState(nv?.libraryNavigation?.smartView || '');
    const keepFilter = nv?.setLibraryNavigation;
-@@ -368,7 +370,7 @@ export default function AssignmentLibrary({
-         </div>}
- 
+@@ -377,7 +379,7 @@ export default function AssignmentLibrary({
          <div style={{ flex: '1 1 320px', minWidth: '260px' }}>
+           {/* The new length, said when a filter, a folder or the search changes the list. */}
+           <span className="mm-sr-only" role="status">{filteredAssignments.length === 1 ? '1 lesson' : `${filteredAssignments.length} lessons`}</span>
 -          {filteredAssignments.length === 0 && <p style={{ color: 'var(--mm-text-subtle)' }}>No assignments match this filter.</p>}
 +          {filteredAssignments.length === 0 && <p style={{ color: 'var(--mm-text-subtle)' }}>{assignments.length ? 'No assignments match this filter.' : assignmentsUnread ? 'Your assignments could not be read.' : 'No assignments yet. Create one under Assignments and it shows here.'}</p>}
            {filteredAssignments.map((assignment) => {
@@ -239,7 +252,7 @@ index 000000000..330e8e7ab
 +  );
 +}
 diff --git a/src/components/teacher/GradebookAssignmentBar.jsx b/src/components/teacher/GradebookAssignmentBar.jsx
-index 9cec2604b..73f97020b 100644
+index 3fdaa2dd0..4886b13e0 100644
 --- a/src/components/teacher/GradebookAssignmentBar.jsx
 +++ b/src/components/teacher/GradebookAssignmentBar.jsx
 @@ -3,6 +3,7 @@ import { formatDateTime } from '../../assignmentLifecycle.js';
@@ -277,7 +290,7 @@ index 9cec2604b..73f97020b 100644
              {progressFilter !== 'all' && <> Showing {stats.find((stat) => stat.key === progressFilter)?.label.toLowerCase()} only · <button type="button" className="tw-link" onClick={() => filterBy('all')}>show everyone</button></>}
            </div>
 diff --git a/src/components/teacher/next/TeacherTopBar.jsx b/src/components/teacher/next/TeacherTopBar.jsx
-index 01db02573..f69622759 100644
+index 4242efe6e..6e7f1211d 100644
 --- a/src/components/teacher/next/TeacherTopBar.jsx
 +++ b/src/components/teacher/next/TeacherTopBar.jsx
 @@ -15,6 +15,7 @@
@@ -288,7 +301,7 @@ index 01db02573..f69622759 100644
  import NoConnectionLine from './NoConnectionLine.jsx';
  import '../teacherWorkspace.css';
  import './teacherNext.css';
-@@ -119,6 +120,7 @@ export default function TeacherTopBar({
+@@ -133,6 +134,7 @@ export default function TeacherTopBar({
          </details>
        </div>
        <NoConnectionLine activeTab={activeTab} />
@@ -309,10 +322,10 @@ index 2b8cc3af5..75f7d3340 100644
   * is shown as not read, and is never saved over (app/teacher/unreadSetting.js).
   */
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 696b8e238..3f9b79b1c 100644
+index be1a31c8f..248dcfc51 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -547,6 +547,28 @@ const JOURNEYS = [
+@@ -605,6 +605,28 @@ const JOURNEYS = [
      await room.getByRole('button', { name: 'Try again' }).click();
      await counts.waitFor({ timeout: WAIT });
    }, BASE.replace('&p3Over=1', '&holdReads=presence')],

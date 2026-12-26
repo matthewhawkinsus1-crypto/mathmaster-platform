@@ -1,10 +1,10 @@
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 9acd80814..95332c20f 100644
+index d91ffeeca..57ac697eb 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -55,6 +55,33 @@ const JOURNEYS = [
-     await page.getByRole('main').getByText(/Quill Unplaced|Unplaced, Quill/).first().waitFor({ timeout: WAIT });
-     await done('students');
+@@ -113,6 +113,33 @@ const JOURNEYS = [
+     await page.locator('.tn-tabs [aria-current="page"]', { hasText: 'Sync' }).waitFor({ timeout: WAIT });
+     await page.locator('[data-teams-sync-class]').filter({ hasText: 'Not linked to TEAMS' }).first().getByRole('textbox').waitFor({ timeout: WAIT });
    }],
 +  ['weeklyGoalOfItsClass', 'Weekly Path shows and saves the chosen class\'s own goal', async (page, done) => {
 +    const goal = (id) => page.evaluate((classId) => window.__mmHarnessStore.get('settings/weeklyPathGoals')?.byClass?.[classId] || null, id);

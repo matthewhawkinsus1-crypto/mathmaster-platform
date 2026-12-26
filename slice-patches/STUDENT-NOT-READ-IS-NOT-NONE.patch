@@ -139,15 +139,18 @@ index 43f710822..c5778f9be 100644
 +{"key":"cd52137b89fd7f09","at":"+72","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
-new file mode 100644
-index 000000000..ff4afe137
---- /dev/null
+index 0ded6a908..4abc3ef49 100644
+--- a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
 +++ b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"c26c6b6159bb6f21","at":"+819,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
-+{"key":"cf69360e58464bbb","at":"+823,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"}
-+]
+@@ -5,5 +5,7 @@
+ {"key":"a63e303df33f6efa","at":"+760","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
+ {"key":"b4c80535af8aee40","at":"+721","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
+ {"key":"b77992b073a97993","at":"+712","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
+-{"key":"bef003a6936a18aa","at":"+725,2","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"}
++{"key":"bef003a6936a18aa","at":"+725,2","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
++{"key":"c26c6b6159bb6f21","at":"+820,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
++{"key":"cf69360e58464bbb","at":"+824,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"}
+ ]
 diff --git a/src/app/shell/SessionGate.jsx b/src/app/shell/SessionGate.jsx
 index 0004038ff..b6dd59305 100644
 --- a/src/app/shell/SessionGate.jsx
@@ -478,10 +481,10 @@ index 70f855d09..87a538d41 100644
          </div>
  
 diff --git a/src/platform/student/studentGradeCenterModel.js b/src/platform/student/studentGradeCenterModel.js
-index 57900dabc..ca0bbda80 100644
+index 6f1485b54..88fcebcb6 100644
 --- a/src/platform/student/studentGradeCenterModel.js
 +++ b/src/platform/student/studentGradeCenterModel.js
-@@ -816,8 +816,12 @@ export const buildStudentGradeCenter = ({
+@@ -817,8 +817,12 @@ export const buildStudentGradeCenter = ({
      groups.flatMap((group) => group.entries).map((entry) => [entry.assignmentId, entry]),
    );
  
@@ -496,7 +499,7 @@ index 57900dabc..ca0bbda80 100644
      periodGroups: groups,
      currentPeriod: currentGroup?.period || null,
 diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
-index d44e36ab1..c80469851 100644
+index bd9867486..d10a6e4f8 100644
 --- a/tests/browser/newStudentViewScreens.mjs
 +++ b/tests/browser/newStudentViewScreens.mjs
 @@ -17,7 +17,8 @@
@@ -509,7 +512,7 @@ index d44e36ab1..c80469851 100644
   *
   *   node tests/browser/newStudentViewScreens.mjs [--shots=<dir>]
   *
-@@ -264,8 +265,47 @@ const estimate = async () => {
+@@ -269,8 +270,47 @@ const estimate = async () => {
    await context.close();
  };
  

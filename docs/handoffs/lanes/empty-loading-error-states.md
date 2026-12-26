@@ -2,18 +2,32 @@
 
 Branch `claude/lane-empty-loading-error-states`. Audit: audit one. What every screen of the new teacher view and the new student view says when there is nothing, when a read is slow, refused, or has no connection, and when a save fails. Newest entry on top.
 
-## 26 December 2026, 14:35 UTC: everything on `main` `f92c3c218`; it waits for the owner's E1 to E6
+## 26 December 2026, 15:40 UTC: everything cut to follow the fourth set; it waits for the owner's E1 to E6
 
-Base: `main` `f92c3c2183ee5547309746815f2a1fe81f87eb3c`, tree `ad62c9cc72ec`. Nothing of this lane is on `main` yet. The guard applies on it alone; the trees below stand on the goal lane's 437 (`e3b380449bdf`) and 417 (`fe3984b095ae`), which apply unchanged (tree `4d3c4b8e3766`). They apply in this order.
+The lanes lead settled the order: the fourth set lands first. Base: its end tree `a03ea60b50c3`, then the goal lane's 437 (`e3b380449bdf`, tree `5f180e1ebf40`) and 417 (`fe3984b095ae`, tree `7af51d92b38c`), both unchanged. Nothing of this lane is on `main` yet. They apply in this order.
 
 | Patch | sha256 | Tree after |
 | --- | --- | --- |
-| `slice-patches/SETTINGS-NOT-SAVED-OVER.patch` (the settings guard: detail with the owner. **Alone, first**; alone on `main` its tree is `fdd73ad447ee`) | `4cebbb979b4f2ab57f4f02a637fc39335e3dcbffc5041590a677143423112211` | `109eb36c1f789f00f74b36040373377eed2aab13` |
-| `slice-patches/if-437-lands/WEEKLY-GOAL-JOURNEY.patch` (tests only: the journey for the goal lane's 437) | `b61a0992d714e0f3be8ef3b36fefd71abeba073756ec346eb8d6406c651629d9` | `ea161dff3852e118e165046750d82c4ea152a67b` |
-| `slice-patches/NOT-READ-IS-NOT-NONE.patch` (teacher's screens) | `de18e24ba5ed1e6bdd1ac3ef3712243eb899fa0a51d09706ba9cd6b98deb8ae5` | `18eec83f526618d3a8a1588476b85a02e65d9a8a` |
-| `slice-patches/STUDENT-NOT-READ-IS-NOT-NONE.patch` (student's screens, sign-in) | `101f926cb0c2e4bbc84e5a7b26b75e49681bb3e5c47b271821c26d0c61d09bbc` | `5b0ed35418376ec3fcc1e1c1763ebe63fd6d032f` |
-| `slice-patches/REFUSED-SAVES-SAID-PLAINLY.patch` (refused saves, no connection) | `4e54e41c3351e96721817996612f9d7cca97f8ca5b3526e8146775ce4195548b` | `f4a1d16e64a6ca6d9e78e30b0cc00759918144e5` |
-| `slice-patches/EMPTY-SCHOOL-SENTENCES.patch` (empty Library and Gradebook, assignments not read) | `535787173da4ac28cd831958a81c4e9984beae887c9248f3d43ebd9c85433eb2` | `add61ff9c1b8452d662fb6338898a01b7bf9753d` |
+| `slice-patches/SETTINGS-NOT-SAVED-OVER.patch` (the settings guard: detail with the owner. **Alone, first**; unchanged since the cut on `main`) | `4cebbb979b4f2ab57f4f02a637fc39335e3dcbffc5041590a677143423112211` | `80463124a6a6d9b8db6f9cb01962cc07eed4e70d` |
+| `slice-patches/if-437-lands/WEEKLY-GOAL-JOURNEY.patch` (tests only: the journey for the goal lane's 437) | `3c5eb8064dee59d0b1849b376533aa1ddfb2ae6d190f83e8ba911354d8cc66a8` | `06be18636ce3c7b59f5a3f2c4a37974daef4e29e` |
+| `slice-patches/NOT-READ-IS-NOT-NONE.patch` (teacher's screens) | `254c5a3319b10cff758337d1a6ca47e040edf89e68762813668335b17266b943` | `c9fe3decc961fd5b943ff4be91f1253cc02bbab5` |
+| `slice-patches/STUDENT-NOT-READ-IS-NOT-NONE.patch` (student's screens, sign-in) | `303466b0734012fcf5920d051841b8dc4cd6d5bcdcffb94c7b4a65f3d4477891` | `db8d438280ad7a595a725e85fcb9bc8ab9c5363c` |
+| `slice-patches/REFUSED-SAVES-SAID-PLAINLY.patch` (refused saves, no connection) | `1ce7b080e60f97d0506dd1fbe7d8386bf85263f9d534934a16e03d98e22d32b8` | `095ba2143560a7f7ded58dc7d53e0447cc0434c4` |
+| `slice-patches/EMPTY-SCHOOL-SENTENCES.patch` (empty Library and Gradebook, assignments not read) | `17d76aa318e978c8ea600ee68259e2db2153259f94a7597d1b31384584980b52` | `d904719d4babe02d4417d5e38b864016b4390487` |
+
+**What moved in this cut.** Line for line, the code and tests these six add and take away are the same as in the cut on `main`, but for one line. Three places were joined:
+
+- `ProctorLiveMonitor.jsx`, the `return` line: the fourth set's sentence "See who is testing now. You can pause a test, add 5 minutes to a timed one, or submit it." and this lane's line for a list that is empty, not read, or still being read.
+- `GradeTransferCenter.jsx`: two import lines on one spot, both kept (`transferReasonWords`, `teacherErrorSentence`).
+- `newTeacherViewParityJourneys.mjs`: the fourth set's journeys `tabInSight`, `left` and `unlinked` stand before `weeklyGoalOfItsClass`.
+
+`workspaceAssignmentActions.js` needed no join by hand: the fourth set adds the notice about exit ticket timing (`exitTicketReturnsUntimed`, two places in the save of a lesson's questions); `REFUSED-SAVES-SAID-PLAINLY` changes one import and the words of six error messages elsewhere in the file (create twice, duplicate, repair, Preflight, added class). No line is in both.
+
+**What ran on the end tree:** ledger exit 0 at each step, lint 0. Near tests of 1,329 files and the set's browser jobs, once each: RUNNING.
+
+### Before: the cut on `main` `f92c3c218`, 14:35 UTC
+
+The guard alone on `main`: tree `fdd73ad447ee`. The other five on `main` with 437, 417 and the guard: end tree `add61ff9c1b8`; those files are in this branch's history at `90a25ef79`.
 
 **What moved in this cut.** The guard: ledger records and one import line of the test harness; its screen code is the same. Patches 3, 5 and 6: ledger records and where the tests stand. **Patch 4 has new code**, because the new student Home came to `main` meanwhile and did not have its words: a student in no class now reads the same sentence on the new Home and on Grades, and neither says "Unassigned" (`StudentNextHome.jsx`, `StudentGradeCenter.jsx`, `studentGradeCenterModel.js`; pictures `28`, `29`). No new words.
 
@@ -21,7 +35,7 @@ Base: `main` `f92c3c2183ee5547309746815f2a1fe81f87eb3c`, tree `ad62c9cc72ec`. No
 
 **Before this, on the third set, all green:** the guard alone (tree `2d5914c56a68`): near tests 9,986 of 9,986, `polish-screens` 59 commands, `teacher-new-view` 3; audit one: take. The whole set (tree `c1f3fadbd5fe`, and `29402a7610f4` for `teacher-case-review`): near tests 11,995 of 11,995 and seven browser jobs, 86 commands, all exit 0, no alarm.
 
-**Files the fourth set or the teacher walk's sets also change** (not cut for; the order of landing is not known). Fourth set: `AssignmentLibraryBase.jsx`, `workspaceAssignmentActions.js`, `ProctorLiveMonitor.jsx`, `TeacherSecureExamDashboard.jsx`, `GradeTransferCenter.jsx`, `GradebookAssignmentBar.jsx`, `IncompleteAssignmentRepairCenter.jsx`, `ParentContactCenter.jsx`, `TeamsSyncClassCard.jsx`, `TeacherTopBar.jsx`, `teacherNext.css`, `studentGradeCenterModel.js`, `newStudentViewScreens.mjs`, `newTeacherViewParityJourneys.mjs`. Teacher walk: `ClassesWorkspace.jsx`, `SignInAccess.jsx`, `TeacherWorkspace.jsx`, `assignmentsTabView.jsx`, `GradeTransferCenter.jsx`, `StudentExtraTimeControl.jsx`, `WeeklyPathControls.jsx`, `teacherNext.css`, `newTeacherViewParityJourneys.mjs`. The guard itself meets them only in `TeacherWorkspace.jsx` and the journeys file. `NOT-READ-IS-NOT-NONE-HOME-AND-STUDENTS` (`a614ab5c6c13`, another lane) stands on neighbouring lines of `NewTeacherHome.jsx`: keep both.
+**Files the fourth set or the teacher walk's sets also change** (cut for the fourth set above; not for the teacher walk). Fourth set: `AssignmentLibraryBase.jsx`, `workspaceAssignmentActions.js`, `ProctorLiveMonitor.jsx`, `TeacherSecureExamDashboard.jsx`, `GradeTransferCenter.jsx`, `GradebookAssignmentBar.jsx`, `IncompleteAssignmentRepairCenter.jsx`, `ParentContactCenter.jsx`, `TeamsSyncClassCard.jsx`, `TeacherTopBar.jsx`, `teacherNext.css`, `studentGradeCenterModel.js`, `newStudentViewScreens.mjs`, `newTeacherViewParityJourneys.mjs`. Teacher walk: `ClassesWorkspace.jsx`, `SignInAccess.jsx`, `TeacherWorkspace.jsx`, `assignmentsTabView.jsx`, `GradeTransferCenter.jsx`, `StudentExtraTimeControl.jsx`, `WeeklyPathControls.jsx`, `teacherNext.css`, `newTeacherViewParityJourneys.mjs`. The guard itself meets them only in `TeacherWorkspace.jsx` and the journeys file. `NOT-READ-IS-NOT-NONE-HOME-AND-STUDENTS` (`a614ab5c6c13`, another lane) stands on neighbouring lines of `NewTeacherHome.jsx`: keep both.
 
 **One check edited (named up front):** `tests/platform/teamsSyncPanel.test.mjs` line 121. Old: `ready={stateLoaded}`. New: `ready={stateLoaded && recordsRead}`. Stricter: nothing is sent to TEAMS before the students' grades are read, as well as the export history. `main`'s own copy of that check is red on the patched app at that one line.
 
