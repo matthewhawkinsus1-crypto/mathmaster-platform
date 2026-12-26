@@ -51,17 +51,17 @@ Each was checked against the server's own function in the emulator, and each has
 | Patch | Goes on | Tree after | sha256 | State |
 |---|---|---|---|---|
 | `ASVAB-1-ON-CONTENT-FIXES-2.patch` | `main` | `aa22c6abeb4b` | `81a3d17c6556563cb39b4b4d820a0a68cfe9e38734ab15a56464114147a913ca` | unchanged. Audit: CONFIRMED. The owner said yes (O5, O42) |
-| `ASVAB-5-LEAST-NEGATIVE-ON-F92C3C21.patch` | ASVAB-1 | `181375002df2` | `9f7211474ccb0257a16355797d053cb5915e5c32951d8f60ff340970d151ad24` | records only. The owner said yes (O42) |
-| `ASVAB-WATER-LEVEL-ON-F92C3C21.patch` | ASVAB-5 | `8f53c1039372` | `2d46199d26f4e63ac89c2628f70c70bedb164799056d79f213446eb272afbec9` | records only. The owner said yes (O41) |
-| `WHOLE-BANK-CHECKER-ON-F92C3C21.patch` | the water level | `e3963f0fd09d` | `a0628a2327378cb9732a693499525cdd5e29d20f1bb4c13ba8d5863d1ca8d92f` | cut again, see below. No screen |
+| `ASVAB-5-LEAST-NEGATIVE-ON-F92C3C21.patch` | ASVAB-1 | `181375002df2` | `9f7211474ccb0257a16355797d053cb5915e5c32951d8f60ff340970d151ad24` | records only. Audit: CONFIRMED. The owner said yes (O42) |
+| `ASVAB-WATER-LEVEL-ON-F92C3C21.patch` | ASVAB-5 | `8f53c1039372` | `2d46199d26f4e63ac89c2628f70c70bedb164799056d79f213446eb272afbec9` | records only. Audit: CONFIRMED. The owner said yes (O41) |
+| `WHOLE-BANK-CHECKER-ON-F92C3C21.patch` | the water level | `e3963f0fd09d` | `a0628a2327378cb9732a693499525cdd5e29d20f1bb4c13ba8d5863d1ca8d92f` | cut again, see below. Audit: CONFIRMED. No screen |
 | `REPORT-SAVED-PATH-SETTINGS-AFTER-988.patch` | `main` alone | `141cf4a549ea` | `49de86155e806a4e60308aa178f285847711d1661f31f05c75b896e89d580437` | unchanged. Audit: TAKE. No screen |
-| `STORED-RECORDS-FIT-ON-F92C3C21.patch` | `main` alone | `ea285181c73d` | `461fed8e016383bcb30c00a4aa1690ad644b323754cb54ad7118b0b483f78274` | cut again, see below. A test only |
-| `ASVAB-2-SECOND-DRUM-ON-F92C3C21.patch` | the water level | `f01be8628ffb` | `ce8f4dddec754f9885fbaddbb2cd7a7dfb41f9b3077cb0e07117151a991df063` | records only. **Waits for the owner** |
-| `ASVAB-3-FRACTION-QUOTIENT-ON-F92C3C21.patch` | ASVAB-2 | `bc4cde37d18e` | `9549c838707fef215087f2ba4cdee00661bfe7986306e2fcdf36e9acc475eadb` | records only. **Waits for the owner** |
-| `ASVAB-6-ANGLE-BESIDE-ON-F92C3C21.patch` | ASVAB-3 | `fe9675cbc6f1` | `aa5bd0a440a78a603b2cf3ec49e5a8b22ab58415d1de853ce2ba7c669e038062` | records only. **Waits for the owner** |
-| `EXAM-PRACTICE-COMES-LATER-ON-F92C3C21.patch` | `main` alone | `82c63bf6a5b5` | `bcbd6834915ad7aa74e2939a4fd1df8e4cabe79df059f0e5962f0b9a52d0c888` | records only. **Waits for the owner**, and no use without PATH-B |
+| `STORED-RECORDS-FIT-ON-F92C3C21.patch` | `main` alone | `ea285181c73d` | `461fed8e016383bcb30c00a4aa1690ad644b323754cb54ad7118b0b483f78274` | cut again, see below. Audit: CONFIRMED. A test only |
+| `ASVAB-2-SECOND-DRUM-ON-F92C3C21.patch` | the water level | `f01be8628ffb` | `ce8f4dddec754f9885fbaddbb2cd7a7dfb41f9b3077cb0e07117151a991df063` | records only. Audit: CONFIRMED. **Waits for the owner** |
+| `ASVAB-3-FRACTION-QUOTIENT-ON-F92C3C21.patch` | ASVAB-2 | `bc4cde37d18e` | `9549c838707fef215087f2ba4cdee00661bfe7986306e2fcdf36e9acc475eadb` | records only. Audit: CONFIRMED. **Waits for the owner** |
+| `ASVAB-6-ANGLE-BESIDE-ON-F92C3C21.patch` | ASVAB-3 | `fe9675cbc6f1` | `aa5bd0a440a78a603b2cf3ec49e5a8b22ab58415d1de853ce2ba7c669e038062` | records only. Audit: CONFIRMED. **Waits for the owner** |
+| `EXAM-PRACTICE-COMES-LATER-ON-F92C3C21.patch` | `main` alone | `82c63bf6a5b5` | `bcbd6834915ad7aa74e2939a4fd1df8e4cabe79df059f0e5962f0b9a52d0c888` | records only. Audit: CONFIRMED. **Waits for the owner**, and no use without PATH-B |
 
-- **"Records only"** means every line of code, question and test is the same as in the audited cut. Only rows of the switch ledger moved. A new cut still goes to audit two.
+- **"Records only"** means every line of code, question and test is the same as in the audited cut. Only rows of the switch ledger moved.
 - **ASVAB-5 no longer needs ASVAB-2 and ASVAB-3 under it.** The owner has said yes to 1, 5 and the water level, and has not been asked about 2, 3 and 6. So the three with a yes come first, and the other three go on top.
 - **The owner's yes** is a yes to build, given in the lanes lead's chat on 25 December (group 5, 16:02 UTC). The yes to merge is asked by the integrator.
 - **The two SECURE-TEST patches are on `main`.** The checker no longer needs them named.
@@ -73,7 +73,17 @@ Each was checked against the server's own function in the emulator, and each has
 - **STORED-RECORDS-FIT, why it is cut again:** `main` now knows its administrator another way, so the old cut was refused before it counted anything. The new cut signs in with `main`'s own stand-in administrator, as its other tests do. Nothing else changed. It passes: the largest record has 27,498 index entries, and the limit is 40,000. With the test's own limit lowered, it goes red.
 - **PATH-B: DO NOT TAKE**, not tried.
 
-**One run is under way** on tree `67976ca412b7`: the first six rows of the table together.
+**What ran, once, on tree `67976ca412b7`:** ASVAB-1, ASVAB-5, the water level, the checker, the settings report and the older cut of STORED-RECORDS-FIT together.
+
+- **Platform tests that name the ASVAB or Path banks, the checker, the report or the operator tools:** 176 files, 2,214 pass, 0 fail. The full platform suite did not run.
+- **Ledger, writing check, lint, answer-acceptance audit:** exit 0.
+- **The My Math Path emulator suite:** 54 pass, 1 fail. The red was the older STORED-RECORDS-FIT. Its new cut passes, run alone on `main`; audit two then ran the whole suite with it, 54 of 54.
+- **Browser, rig `308fa23a5` with the made-up administrator cure:** 7 jobs asked, 7 ran, 7 pass, 9 commands, no request reached outside. They are the 7 CI's planner picks for these files.
+- **The three patches that wait for the owner, with the three that do not:** 44 of 44 of their own tests pass. No browser job.
+- **First load:** not measured here. No file of these patches is one the app loads, except in EXAM-PRACTICE-COMES-LATER, which waits.
+- **At release:** the ASVAB fixes need a functions deploy. My Math Path then needs an administrator to press "Refresh ASVAB release". Copies already in assignments keep the old question.
+- **Audit two:** every new cut CONFIRMED on this `main`, 26 December. It worked all 49 changed answers and found none wrong.
+- **For later, not a condition:** for a question answered in a tool, `--accept-keys` prints an empty answer. It should print the tool's part (`readingsFor` in `keyRecord.mjs`).
 
 ### On `main` `8397800f1` (#988, 24 December): one new cut, the rest apply as they are
 
