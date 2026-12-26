@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-26, 15:39 UTC: STUDENTS-INTRO-WORDS is ready to land after the fourth set; rows 630 and 631 claimed
+
+- **`STUDENTS-INTRO-WORDS` (`b7f5799a13366a593e9126c27d851c8d400103b58684c3614549ff2519a6ccd7`)** on `5f707efdc0c1cb24744276430ccd4e5f36c49cfb` (main `f92c3c2183ee`, the fourth set's `a03ea60b50c3`, then this file): 3 browser jobs asked, 3 ran, 3 pass, no alarm: `polish-screens` 666 s, `polish-screens-2` 712 s, `teacher-new-view` 692 s. Ledger 0; 15 of 15. Not run: the whole platform suite on this tree, first load.
+- **This lane owes nothing else on listed work.**
+- **CLAIMED: rows 630 and 631** (Analytics' "Intensive support" is always empty; Home cannot alert about gaps from earlier grades). To be checked on main before anything is built.
+
 ## 2026-12-26, 15:03 UTC: the fourth set's emulator suites on main: 43 of 43 pass
 
 **Tree `25d7b23ae8eb345ff7c2b68bdc46b3617f16ccd7`** on main `f92c3c2183ee`: 43 asked, 43 ran, 43 pass, 2,108 tests, 0 fail, 0 skipped. They count for the set's newer end tree `a03ea60b50c375b462d625d2dcf92d77ac0adfd1` too: rebuilt here, it differs only in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
