@@ -44,9 +44,26 @@ Each was checked against the server's own function in the emulator, and each has
 - One line is added to a safety list, `tests/platform/operatorToolDefaults.test.mjs`: the tool refuses when run with no flags.
 - No server function and no page changes. First load: 0 bytes, since nothing the app loads is touched.
 
-### On `main` `f92c3c218` (26 December): what to take now
+### On `main` `7205e19b4` (District R1, 26 December): every patch applies as it is
 
-**This table is the one to use; every older one is history.** Base `f92c3c2183ee5547309746815f2a1fe81f87eb3c`, tree `ad62c9cc72ec`. Each patch was applied from scratch in this order, and the ledger exits 0 at every step.
+**Nothing is cut again. Every file and sha256 in the `f92c3c218` table below stands; only the trees differ.** `main` is `7205e19b49f0f362d16bf3020dc7cd93d21679dd`, tree `3e2cb4993522`. No patch here touches a file it changed. The ledger exits 0 at every step.
+
+| Patch | Tree on `7205e19b4` |
+|---|---|
+| ASVAB-1, then ASVAB-5, then the water level | `c03418702ee8`, `4d2b08d8f8eb`, `0029bf6398a8` |
+| on them, WHOLE-BANK-CHECKER | `21ec2e6e2fb1` |
+| REPORT-SAVED-PATH-SETTINGS, alone | `4910dd76d683` |
+| STORED-RECORDS-FIT, alone | `fbfad5d64194` |
+| Waiting for the owner, on the water level: ASVAB-2, 3, 6 | `31d95641f0c5`, `c2296a759bd1`, `6002b3098b7d` |
+| Waiting, alone: EXAM-PRACTICE-COMES-LATER | `e550e5d0e9af` |
+
+- **Ran on tree `a5ff4da9fc7b`, the first six patches together:** 2,214 near platform tests pass, 0 fail, in 176 files. The My Math Path emulator suite: 56 pass, 0 fail. Ledger, writing check and lint exit 0.
+- **The four that wait:** 48 of 48 of their own tests pass.
+- **Not run on this `main`:** any browser job, and the full platform suite.
+
+### On `main` `f92c3c218` (26 December): what to take
+
+**The files and sha256 to use are in this table; the newest trees are above.** Base `f92c3c2183ee5547309746815f2a1fe81f87eb3c`, tree `ad62c9cc72ec`. Each patch was applied from scratch in this order, and the ledger exits 0 at every step.
 
 | Patch | Goes on | Tree after | sha256 | State |
 |---|---|---|---|---|
