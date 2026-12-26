@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **First, alone, on main `f92c3c2183ee`:** question screen lane, ANSWER-KEPT-FOR-ITS-QUESTION `721e2925d01f…`, tree `131f2e8dae36`; the same bytes on the fourth set `a03ea60b50c3`, tree `6667355f7da7` | **TAKE**, once the lane's browser and emulator jobs are green on this cut. My whole unit suite is green on it. Replaces `73acb57870cf`, `86492909d063` and `beb4b85626e9`, all void |
 | **On the fourth set `a03ea60b50c3`, after the step words:** question screen, row 71, ONE-TRY-SAID-ONCE `5cdbed2b54bc…`, tree `f26c85cbecf2` | **TAKE**, once the owner says yes |
 | **After that one:** row 70, DRAFT-SAVED-ONLY-WHEN-TYPED `646d7d8bcc13…`, tree `55c51b26154d` | **NOT YET.** One matter went to the lane by message |
 | **On main `f92c3c2183ee`:** secure Test squeeze lane, row 257, QUESTION-NOT-DRAWN-OFFERS-NOTHING `c46362c33437…`, tree `d8f1a288faea`; after the eleven, `6b55c7d4082f…`, tree `e363b82c6cfc` | **CONFIRMED: TAKE**, one of the two, once the owner says yes. My line of test is in; nothing else differs from `c6961f111469` |
@@ -342,6 +343,23 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## 26 December, evening: ANSWER-KEPT-FOR-ITS-QUESTION, final cut (question screen lane)
+
+**COVERS** branch `claude/lane-polish-fixes-question-screen` at `068f884fac`; patch sha256 `721e2925d01f4f234087ebd741238d076a2e4ed8752be0ebca34d2f7a008aae4`; base main `f92c3c2183ee`. My tree, applied from scratch, is `131f2e8dae36`, the lane's. The same bytes on the fourth set `a03ea60b50c3` give `6667355f7da7`. Ledger 0 on both.
+
+**VERDICT: TAKE,** once the lane's browser jobs and its emulator jobs are green on this cut.
+
+What it enforces: an answer is kept only for the question it was typed on. The answer carries its own assignment, place, version and section, and App uses those alone.
+
+- **Whole unit suite on this tree, mine:** 24,706 platform tests, 0 fail, 2 skipped by main's own files and not by this patch; 2,165 tool tests, 0 fail.
+- **In a browser,** 1366 by 768, the real App with a made-up school, every outside request blocked: the lane's case K, 12 of 12, and the rest of that file. By ways of my own, each at once and after a pause: Next, back and Next again, the Warm-Up, the browser's Back, Log Out, and the close. Each kept the answer for its own question and no other. Opened from the student's Home, as a student does.
+- **My breaks:** the place, the assignment or the version taken from anywhere but the answer turns its tests red. Three breaks stay green in the unit tests I ran against them: the class and period left out of the close, the same left out of the record, and the wait for a generated question's own numbers. I read all three lines; they are right. A check on them would be welcome and is no condition.
+- **First load by content, names held still:** student Home and teacher Home 22 bytes less, sign-in 0.
+- **No visible change and no word changed.** Classic view and new view use the same lines.
+- **Not run by me:** the lane's other browser jobs, the emulator jobs, and the way to the Exit Ticket, which was locked in my made-up lesson.
+
+`86492909d063` is void: `studentWorkRecovery.test.mjs:505` is red on it. The lane found that before my suite reached it.
 
 ## The question screen's rows 71 and 70, 26 December, 19:40 UTC
 
