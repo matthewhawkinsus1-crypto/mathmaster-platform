@@ -1,0 +1,41 @@
+diff --git a/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json b/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
+index fe41d474a..8f17165bc 100644
+--- a/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/analytics/DistrictAnalyticsView.jsx.json
+@@ -1,9 +1,7 @@
+ [
+ {"key":"1a85167bb5065374","at":"+10","box":"a","what":"for the owner's yes: Readiness leaves out the exam cards for Grades 6 to 8 (notes/readiness-fits-a-middle-school.md)"},
+-{"key":"50705e712b01bef9","at":"+12","box":"a","what":"for the owner's yes: Readiness leaves out the exam cards for Grades 6 to 8 (notes/readiness-fits-a-middle-school.md)"},
+-{"key":"570d1735bde498b2","at":"+11","box":"a","what":"Analytics says how many students a number is about, words for the owner's yes (notes/analytics-words.md)"},
++{"key":"50fef260cd887e3f","at":"+12","box":"a","what":"for the owner's yes: a second school is told nothing that is not so, beside the fourth set's own lines (notes/second-school-true-words.md, notes/readiness-fits-a-middle-school.md)"},
+ {"key":"69904a8c0547ecbf","at":"+8,2","box":"a","what":"Two changes on one line, each approved by itself; the reasons are in the two notes"},
+ {"key":"6dcade4487c7024c","at":"+5","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"},
+-{"key":"7d1332b755b37aec","at":"+5,2","box":"a","what":"Analytics says how many students a number is about, words for the owner's yes (notes/analytics-words.md)"},
+-{"key":"fd2cdffc0c13651f","at":"+7","box":"a","what":"for the owner's yes: Readiness leaves out the exam cards for Grades 6 to 8 (notes/readiness-fits-a-middle-school.md)"}
++{"key":"ef9f5d909539d92c","at":"+5,3","box":"a","what":"for the owner's yes: a second school is told nothing that is not so, beside the fourth set's own lines (notes/second-school-true-words.md, notes/readiness-fits-a-middle-school.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+index cac66fca7..f22351006 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentLearningProfileView.jsx.json
+@@ -3,12 +3,10 @@
+ {"key":"2dc3ef93e660cc9b","at":"+89","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"},
+ {"key":"2f4627afb0f2e3a7","at":"+52,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
+ {"key":"3299234584edfc47","at":"+47","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
+-{"key":"39ebe0bea9f281af","at":"+115","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
+ {"key":"3c57d9aa8671bf69","at":"+173,4","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
+ {"key":"3f610fdc575cd388","at":"+201,0","box":"a","what":"The Foundation gaps tile is taken off, since nothing works the number out; the owner's ask, Q460 (notes/foundation-gaps-not-shown.md)"},
+ {"key":"4257b59526c00895","at":"+131","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
+ {"key":"44910f724ff7735e","at":"+81,27","box":"a","what":"Why MathMaster chose a session, said to the teacher (row 321), with no claim of recent work a student has not done, the owner's words, Q442 (notes/review-claims-no-recent-work.md)"},
+-{"key":"4ae4e6a3f8c638e2","at":"+81,3","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"},
+ {"key":"4cb6f1003dcf976f","at":"+95,2","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
+ {"key":"4fb52e8fcf8127ed","at":"+206,4","box":"d","what":"A fix: the list on the Learning Profile and the student drawer is planned now, and says so instead of 'This week' (for the owner's yes)."},
+ {"key":"5bb3f04a96451811","at":"+120","box":"a","what":"NEEDS THE OWNER'S YES: This week, said to the teacher (row 321)"},
+@@ -21,5 +19,6 @@
+ {"key":"bf82da1b2115bc5c","at":"+159,2","box":"d","what":"a fix, no switch: the learning profile fits a phone (notes/learning-profile-fits-a-phone.md)"},
+ {"key":"eadb228f191c0daf","at":"+171","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
+ {"key":"f2933d6dd5d6d398","at":"+229","box":"a","what":"A skill's name beside its code, for the owner's yes (notes/planned-skills-are-named.md)"},
+-{"key":"f9f9e016a0e01be3","at":"+128","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"}
++{"key":"f9f9e016a0e01be3","at":"+128","box":"a","what":"for the owner's yes: a second school is told nothing that is not so (notes/second-school-true-words.md)"},
++{"key":"fbcca74ac0f24338","at":"+112,4","box":"a","what":"for the owner's yes: a second school is told nothing that is not so, beside the fourth set's own lines (notes/second-school-true-words.md, notes/readiness-fits-a-middle-school.md)"}
+ ]

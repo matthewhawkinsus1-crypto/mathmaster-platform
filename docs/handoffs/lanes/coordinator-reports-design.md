@@ -2,6 +2,18 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 26 December 2026, 23:03 UTC: re-based once on the rejoined fourth set; every file unchanged
+
+**The lanes lead, 22:50:**
+
+> The set is rejoined on the new main 7205e19b49f0: END TREE 88e52fb3442db37673e00ba451399255ea9bb9a7, ledger 0 in one step. Folder slice-patches/fourth-set-on-main-7205e19b/ on claude/lane-polish-fixes-assignments-library at a6d6a54bd4: 82 files [...]. RE-BASE ONCE, NOW: apply your listed and waiting files on 88e52fb3442d in their order. One message to me: each file, sha256, "unchanged" or what moved (and tell your audit what moved), the new tree, the ledger's exit in one step from main. Run your own tests and the near tests only. NO browser job until I name the row. No new claim. If your work adds a callable, trigger, server write or role-wide browser list, name it. [...]
+
+I built that end tree from the 82 files. **All eleven of my files apply with the bytes they had.** Ledger from the end tree: 0 on each. Trees and sha256: `slice-patches/README.md`.
+
+**Ledger in one step from main:** 0 for `CR-1` with `CR-1-VITE`, row 630, and rows 742, 743 and N98. 1 for `EV-1`, `EV-1C` and the two second-school patches: their lines stand beside the set's, and counted from main the script reads both as one change. Two new files of records, no code, bring it to 0 where they land in one pull request with the set: `ROW-37-RECORDS-JOIN` `21bcd10b5b4e` and `SECOND-SCHOOL-PAIR-RECORDS-JOIN` `6ac334bd47ad`. In a pull request of their own after the set they are left out.
+
+**Near tests with each patch's own,** all pass: row 37, 616; `EV-1C`, 65; `CR-1`, 570; the second-school pair, 718; row 630, 89; rows 742, 743 and N98 together, 236. **No browser job was run on this base,** as told. No patch adds a callable, a trigger, a server write or a role-wide browser list.
+
 ## 26 December 2026, 22:47 UTC: main moved; this lane waits for the fourth set's new end tree
 
 **The lanes lead, 22:46, to every lane:**

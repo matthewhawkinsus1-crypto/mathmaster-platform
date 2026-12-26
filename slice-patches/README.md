@@ -2,25 +2,27 @@
 
 **HELD. Nothing here is on `main` or in a pull request.** Each needs the owner's yes by number.
 
-## As it stands, 26 December 2026, 15:01 UTC, on the fourth set's end tree: `a03ea60b50c3`
+## As it stands, 26 December 2026, 23:03 UTC, on the fourth set's end tree: `88e52fb3442d`
 
-**Nothing here is on main.** The base is main `f92c3c2183ee` with the 82 patches of `slice-patches/fourth-set-on-main/` on `claude/lane-polish-fixes-assignments-library` at `bd30b7bb8`. That set is not READY yet; if it changes, these are checked again. Apply with `git apply --index`, in the order given. Every row: switch ledger from the end tree in one step exit 0, and `switchLedger.test.mjs`. For bare main see this page at `f01ff210a`; for the set's end tree before this one, `25d7b23ae8eb`, at `c58f8da5c`.
+**Nothing here is on main.** The base is main `7205e19b49f0` with the 82 patches of `slice-patches/fourth-set-on-main-7205e19b/` on `claude/lane-polish-fixes-assignments-library` at `a6d6a54bd4`. Every file here applies there with the bytes it had. Apply with `git apply --index`, in the order given. Every row: switch ledger from the end tree exit 0, and `switchLedger.test.mjs`. For the old main see this page at `8525cb69c`.
+
+**In one pull request WITH the set,** the ledger from main also needs a file of records, no code: `EV-1` with `EV-1-VITE` then `ROW-37-RECORDS-JOIN` (tree `b505aaa0dc0b`, exit 0); the two second-school patches then `SECOND-SCHOOL-PAIR-RECORDS-JOIN` (tree `2324f8852584`, exit 0). Without it, those exit 1 from main, because their lines stand right beside the set's and the script reads them as one change. In a pull request of their own after the set, leave the joins out. `CR-1`, row 630 and rows 742, 743 and N98 exit 0 both ways. `EV-1C`, `SECOND-SCHOOL` alone and `READINESS` alone exit 1 from main too; no join is cut for them.
 
 | Patch | sha256 | Tree after it | State |
 | --- | --- | --- | --- |
 | `LEARNING-PROFILE-FITS-A-PHONE` (row 508) | `361d9b948e39b307378ddf03ab71a982eb447f630114d0a89b2c809b2b0acfce` | in the end tree | **In the fourth set** (its files 0040, 0041 and 0050): not to be landed from here |
 | `DOK-NUMBER-ON-ONE-LINE` | `33c8543595dd74d19ad82a85bf1bbae6cd99173a3adab1ed787a687e057647d9` | in the end tree | **In the fourth set** (its files 0040, 0041 and 0050): not to be landed from here |
-| `EV-1`, first | `ca06dcfe95cc9a67a6afd90e55d81af599b26e685b446ca8ba3d3093191fe276` | `80b060266c0a` | Row 37, switched off, with `EV-1-VITE`. **Cut again** after audit three confirmed `c63b8bafaa7e`: the three exam cards are written another way, so that a test of the set's passes. Both builds are the same byte for byte. Audit three: CONFIRMED, 26 December, 15:15 UTC. **READY** |
-| `EV-1-VITE`, on `EV-1` | `4982cfe205d6a689c863de8ee193e21cc807c8d641e237bb46e83f02227ed0b1` | `93f532830919` | Audit three: CONFIRMED, same bytes |
-| `EV-1C`, on both | `b363870270e27c090a24d805a963355a5a4d9a1bdd5d59178230cbd30f45fcee` | `626aac47f85c` | Audit three: CONFIRMED, same bytes. OWNER-GATED (O23 b) |
-| `CR-1`, alone | `7e5e36b40999e3d02c7964ef2b03d3e79743ea40de848986aad903cce8f5e8b4` | `ee732684d06b` | Switched off. Audit three: CONFIRMED, same bytes |
-| `CR-1-VITE`, on `CR-1` | `92dbce13d6374cc65471b1d9a94f0f8b9cba5b9f835bb16971e59c4dc633da69` | `b9f07eb6c705` | The same |
-| `SECOND-SCHOOL-TRUE-WORDS`, alone | `a4977d88016bb3d155c9b3c0904cec869ccaebf87a6e25b3bafd3f2bcef4ea7e` | `d728133df5ab` | OWNER-GATED (N31). **Cut again:** same lines, one function line beside the set's new one. Audit one to compare |
-| `READINESS-FITS-A-MIDDLE-SCHOOL`, alone | `dbe1886702113e097e92095db841c522eb54f493f243ca5bdd2353a6b995190c` | `5fa4945cd848` | OWNER-GATED (N32). **Cut again by hand:** the set changed the words inside the same three cards. Audit one to compare. Both second-school patches together: `6667c300dd4c` |
-| `DEMO-STUDENTS-ON-A-PHONE` (row 742), alone | `09ae18d5d17259117e21859d43667f6b63738cb9c79e1b58e559fafa14bf53e8` | `ebd87a5960b8` | OWNER-GATED (N69). Same bytes. Audit one asked |
-| `SUPPORTS-HISTORY-WORDS` (row 743), alone | `30ff7866a0dcf14dbe87a118d967370c04b4a3a81ea5c731c3fe0f0ebe8fc5a0` | `ffe0ce0ae8fd` | OWNER-GATED (N70). Same bytes. Audit one asked |
-| `SEARCH-BOX-WITH-LARGE-TEXT` (row N98), alone | `9936680eb450ec4b0ba47a82dec286dc3e8d4c55a77fba7baba08fd361258e26` | `6dce6e142578` | OWNER-GATED. Same bytes as on main. Audit one asked. These three together: `76b8f9e33475` |
-| `READINESS-GROUP-NOT-WORKED-OUT` (row 630), on the coordinator walk's `READINESS-BASELINE-SAID-ONCE` `18c1416ed6c2` | `0872affcc0545d5c60c3c0e3b2f2f3cb196a4731482a2ff0f3eab5f1d7c77f45` | `cbd0d2d740cb` | New. OWNER-GATED: seen today, no switch. On bare main `f92c3c2183ee` after the same patch, same bytes: `682500137572`. Audit to come |
+| `EV-1`, first | `ca06dcfe95cc9a67a6afd90e55d81af599b26e685b446ca8ba3d3093191fe276` | `137d37fd9d4e` | Row 37, switched off, with `EV-1-VITE`. **Cut again** after audit three confirmed `c63b8bafaa7e`: the three exam cards are written another way, so that a test of the set's passes. Both builds are the same byte for byte. Audit three: CONFIRMED, 26 December, 15:15 UTC. **READY** |
+| `EV-1-VITE`, on `EV-1` | `4982cfe205d6a689c863de8ee193e21cc807c8d641e237bb46e83f02227ed0b1` | `b19985917a81` | Audit three: CONFIRMED, same bytes |
+| `EV-1C`, on both | `b363870270e27c090a24d805a963355a5a4d9a1bdd5d59178230cbd30f45fcee` | `7b9325fac2ad` | Audit three: CONFIRMED, same bytes. OWNER-GATED (O23 b) |
+| `CR-1`, alone | `7e5e36b40999e3d02c7964ef2b03d3e79743ea40de848986aad903cce8f5e8b4` | `c38e5c8b01f5` | Switched off. Audit three: CONFIRMED, same bytes |
+| `CR-1-VITE`, on `CR-1` | `92dbce13d6374cc65471b1d9a94f0f8b9cba5b9f835bb16971e59c4dc633da69` | `831e5d77f548` | The same |
+| `SECOND-SCHOOL-TRUE-WORDS`, alone | `a4977d88016bb3d155c9b3c0904cec869ccaebf87a6e25b3bafd3f2bcef4ea7e` | `c38d8cff601b` | OWNER-GATED (N31). **Cut again:** same lines, one function line beside the set's new one. Audit one to compare |
+| `READINESS-FITS-A-MIDDLE-SCHOOL`, alone | `dbe1886702113e097e92095db841c522eb54f493f243ca5bdd2353a6b995190c` | `71b6c0034511` | OWNER-GATED (N32). **Cut again by hand:** the set changed the words inside the same three cards. Audit one to compare. Both second-school patches together: `b7db1c59080b` |
+| `DEMO-STUDENTS-ON-A-PHONE` (row 742), alone | `09ae18d5d17259117e21859d43667f6b63738cb9c79e1b58e559fafa14bf53e8` | `739160f80c4b` | OWNER-GATED (N69). Same bytes. Audit one asked |
+| `SUPPORTS-HISTORY-WORDS` (row 743), alone | `30ff7866a0dcf14dbe87a118d967370c04b4a3a81ea5c731c3fe0f0ebe8fc5a0` | `68eb002ac3b0` | OWNER-GATED (N70). Same bytes. Audit one asked |
+| `SEARCH-BOX-WITH-LARGE-TEXT` (row N98), alone | `9936680eb450ec4b0ba47a82dec286dc3e8d4c55a77fba7baba08fd361258e26` | `3eb0756940e7` | OWNER-GATED. Same bytes as on main. Audit one asked. These three together: `765f1d5c7763` |
+| `READINESS-GROUP-NOT-WORKED-OUT` (row 630), on the coordinator walk's `READINESS-BASELINE-SAID-ONCE` `18c1416ed6c2` | `0872affcc0545d5c60c3c0e3b2f2f3cb196a4731482a2ff0f3eab5f1d7c77f45` | `106c5d4b4391` | New. OWNER-GATED: seen today, no switch. Audit to come |
 
 **Where two meet:** `DEMO-STUDENTS-ON-A-PHONE` and either `SECOND-SCHOOL-TRUE-WORDS` or `CR-1` add records to one ledger file, `DemoExperience.jsx.json`; the second to land keeps both sides' records. `READINESS-FITS-A-MIDDLE-SCHOOL` and `EV-1` change the same three cards in `DistrictAnalyticsView.jsx`; whichever lands second is joined by hand, by this lane. `READINESS-FITS-A-MIDDLE-SCHOOL` also meets the two patches of row 630's pair in `TeacherAnalyticsDashboard.jsx` and its ledger file; this lane joins that too.
 
