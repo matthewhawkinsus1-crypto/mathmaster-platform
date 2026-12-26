@@ -30,6 +30,24 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+/*
+ * AGAINST AN EMULATOR, NOBODY ASKS THE CLOUD WHO THEY ARE.
+ *
+ * The Admin SDK, finding no credentials, asks the cloud metadata service
+ * (169.254.169.254, metadata.google.internal) for some. Against an emulator it
+ * needs none, and on a runner that address belongs to the host. 36 of the 40
+ * emulator suites measured asked it, once for each process (24 December 2026).
+ * This is the SDK's own switch for not asking; the programs a suite starts
+ * inherit it. Outside an emulator nothing is set.
+ */
+export const EMULATOR_VARIABLES = ['FIRESTORE_EMULATOR_HOST', 'FIREBASE_AUTH_EMULATOR_HOST', 'FIREBASE_STORAGE_EMULATOR_HOST', 'STORAGE_EMULATOR_HOST'];
+export function doNotAskCloudMetadata(env = process.env) {
+  if (!EMULATOR_VARIABLES.some((name) => env[name])) return false;
+  env.METADATA_SERVER_DETECTION ||= 'none';
+  return true;
+}
+doNotAskCloudMetadata();
+
 export const EMULATOR_CLOSED_TRANSACTION_ATTEMPTS = 5;
 
 export const isEmulatorClosedTransaction = (error) => error?.code === 3
