@@ -1,5 +1,28 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 26 Dec, 20:28 UTC: `ANSWER-KEPT-FOR-ITS-QUESTION` cut again twice, my faults; a second small patch goes on it
+
+- **CLAIM, the lanes lead, 19:44 UTC: a question that has not changed keeps what the student typed.** `UNCHANGED-QUESTION-KEEPS-WORK`. It lands second, alone, on the first. Row 66 waits behind both.
+- **VOID, do not land: `86492909d063`** (one red in the whole suite, `studentWorkRecovery.test.mjs:505`: App.jsx must itself ask whether an answer can be kept; the line is back as on main) **and `beb4b85626e9`** (27 bytes more on the first load by the real build). `73acb57870cf` is void with them.
+- **The new cuts, in landing order. NOT READY, the long runs are going now:**
+
+  | Patch | sha256 | Tree after it | |
+  | --- | --- | --- | --- |
+  | `ANSWER-KEPT-FOR-ITS-QUESTION` | `721e2925d01f4f234087ebd741238d076a2e4ed8752be0ebca34d2f7a008aae4` | `131f2e8dae36` | first, on main |
+  | `UNCHANGED-QUESTION-KEEPS-WORK` | `618d6dcd545663d629fbce1f3e51a23f62f583def10a68f8e4031ef016f07684` | `6db59cfa232c` | second |
+  | `the fourth set, 82 files` |  | `320303cd45ec` | same bytes |
+  | `QUESTION-SCREEN-SET-OF-ELEVEN-AFTER-ANSWER-KEPT` | `116dc19acbfa36f790f84850a62fbff988d86bb70a21d1689f30650a80a4616a` | `9ff6abd181bd` | same bytes |
+  | `ONE-SUBMIT-AFTER-THE-ELEVEN` | `42aa7ad02e5995f262c6b5d883a02543b21f383aa06d7541c4a447d568693454` | `c66eb0494e2d` | same bytes |
+  | `QUESTION-HEADING-NOT-TOOL-NAME` | `021fbf306acb09512e6526bd17ae6c40508e2e8fcb1c235d8b4e8332186bc2e0` | `4f0437b36d9e` | same bytes |
+  | `STEP-WORDS-ABOUT-THE-MATH` | `f292cf9d60fc306f1e1455a4c375da7d6c6faa08c55107cd99a1b43e25f2e302` | `4af7d9d44ae9` | same bytes |
+  | `ONE-TRY-SAID-ONCE` | `5cdbed2b54bcc20e4582bea2c0bc49fa30b031134cd3ad3de178fe2996c070a8` | `dcb44f385bb9` | same bytes |
+  | `DRAFT-SAVED-ONLY-WHEN-TYPED` | `069fb8da6a8fc12d8b5b0d8c40ba3989508016d03c3d36e99eacfaf9d0e6db9e` | `18ee322b7796` | records joined |
+
+  The fourth set there is the 82 files of `a03ea60b50c3`, as they are. Ledger 0 over each of the two new patches. The eleven's form is for after both.
+- **First load, by the real build, on main `f92c3c2183ee`:** the first 22 bytes less, the second 0; sign-in 0.
+- **Ran on both together, tree `6db59cfa232c`:** every unit test that reads a file they touch, 6,052 tests, 1 red that is not theirs: `lessonDraftFunction.test.mjs`, the server's lesson drafts, red on bare main too in a work folder whose packages are linked, 17 of 17 where they are installed.
+- **Audit two, 19:48 UTC, in short:** the eleven `8e9f4881261b` CONFIRMED, records only. It was cut again since for both patches: `116dc19acbfa`, records only.
+
 ## 26 Dec, 19:30 UTC: `ANSWER-KEPT-FOR-ITS-QUESTION` lands first, alone; final cut; the others are cut behind it
 
 - **The lanes lead, 19:29 UTC, in short:** the patch lands FIRST, alone, on bare main. Enough for READY: the whole unit suite and the 17 browser jobs on the final form, and the emulator suites for the end of a section. The eleven get a form for after it.
