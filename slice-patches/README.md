@@ -20,8 +20,9 @@
 | `DEMO-STUDENTS-ON-A-PHONE` (row 742), alone | `09ae18d5d17259117e21859d43667f6b63738cb9c79e1b58e559fafa14bf53e8` | `ebd87a5960b8` | OWNER-GATED (N69). Same bytes. Audit one asked |
 | `SUPPORTS-HISTORY-WORDS` (row 743), alone | `30ff7866a0dcf14dbe87a118d967370c04b4a3a81ea5c731c3fe0f0ebe8fc5a0` | `ffe0ce0ae8fd` | OWNER-GATED (N70). Same bytes. Audit one asked |
 | `SEARCH-BOX-WITH-LARGE-TEXT` (row N98), alone | `9936680eb450ec4b0ba47a82dec286dc3e8d4c55a77fba7baba08fd361258e26` | `6dce6e142578` | OWNER-GATED. Same bytes as on main. Audit one asked. These three together: `76b8f9e33475` |
+| `READINESS-GROUP-NOT-WORKED-OUT` (row 630), on the coordinator walk's `READINESS-BASELINE-SAID-ONCE` `18c1416ed6c2` | `0872affcc0545d5c60c3c0e3b2f2f3cb196a4731482a2ff0f3eab5f1d7c77f45` | `cbd0d2d740cb` | New. OWNER-GATED: seen today, no switch. On bare main `f92c3c2183ee` after the same patch, same bytes: `682500137572`. Audit to come |
 
-**Where two meet:** `DEMO-STUDENTS-ON-A-PHONE` and either `SECOND-SCHOOL-TRUE-WORDS` or `CR-1` add records to one ledger file, `DemoExperience.jsx.json`; the second to land keeps both sides' records. `READINESS-FITS-A-MIDDLE-SCHOOL` and `EV-1` change the same three cards in `DistrictAnalyticsView.jsx`; whichever lands second is joined by hand, by this lane.
+**Where two meet:** `DEMO-STUDENTS-ON-A-PHONE` and either `SECOND-SCHOOL-TRUE-WORDS` or `CR-1` add records to one ledger file, `DemoExperience.jsx.json`; the second to land keeps both sides' records. `READINESS-FITS-A-MIDDLE-SCHOOL` and `EV-1` change the same three cards in `DistrictAnalyticsView.jsx`; whichever lands second is joined by hand, by this lane. `READINESS-FITS-A-MIDDLE-SCHOOL` also meets the two patches of row 630's pair in `TeacherAnalyticsDashboard.jsx` and its ledger file; this lane joins that too.
 
 `EV-1-VITE` must land with `EV-1`, and `CR-1-VITE` with `CR-1`. `EV-1` goes on top of row 508, because row 508 now does for everyone the layout `EV-1` used to do behind its switch.
 

@@ -1,0 +1,92 @@
+diff --git a/docs/plans/switch-ledger/notes/readiness-group-not-worked-out.md b/docs/plans/switch-ledger/notes/readiness-group-not-worked-out.md
+new file mode 100644
+index 000000000..15c6dc22f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/readiness-group-not-worked-out.md
+@@ -0,0 +1,8 @@
++# Readiness leaves out the group nothing works out
++
++Polish row 630. **Box a**, for the owner's yes. No switch; both teacher views.
++
++- **Before:** "Intensive support 0" stood first among the suggested groups, for every class. The group is for confirmed gaps from earlier courses, and no code works that number out, so nobody could ever be in it. It read as "nobody needs this".
++- **After:** the card is drawn only when a student is in it, which today is never. The other four groups stay as they were, empty ones too. No new words.
++- Who is placed where does not change. If the owner builds the foundation gaps design and it fills that number, the card comes back by itself, first.
++- Held by `tests/platform/readinessIntensiveNotChecked.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json b/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
+index fc9ff4c50..b2e616c5d 100644
+--- a/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/components/analytics/TeacherAnalyticsDashboard.jsx.json
+@@ -1,11 +1,13 @@
+ [
+ {"key":"110faf4ffb28e6ab","at":"+90,2","box":"a","what":"Readiness says once why nobody in the baseline group is placed, names across the page; for the owner's yes (notes/readiness-baseline-said-once.md)"},
+ {"key":"39e231c7309aaa2c","at":"+59,6","box":"a","what":"Analytics shows Algebra I strands only to a class with Algebra I in it, for the owner's yes (notes/analytics-fits-the-class.md)"},
++{"key":"5b8ea769638523b4","at":"+71,2","box":"a","what":"for the owner's yes: Readiness leaves out the Intensive support card while nothing works it out (notes/readiness-group-not-worked-out.md, row 630)"},
+ {"key":"6f3f84776230230b","at":"+100","box":"a","what":"Readiness says once why nobody in the baseline group is placed, names across the page; for the owner's yes (notes/readiness-baseline-said-once.md)"},
+ {"key":"7957e2a2d399d84a","at":"+110","box":"a","what":"Readiness says once why nobody in the baseline group is placed, names across the page; for the owner's yes (notes/readiness-baseline-said-once.md)"},
+ {"key":"86ff9e2944756610","at":"+36,6","box":"a","what":"Readiness says once why nobody in the baseline group is placed, names across the page; for the owner's yes (notes/readiness-baseline-said-once.md)"},
+ {"key":"b075646b5d9e1a86","at":"+98","box":"a","what":"Readiness says once why nobody in the baseline group is placed, names across the page; for the owner's yes (notes/readiness-baseline-said-once.md)"},
+ {"key":"b0b99f2f2dfd385f","at":"+71,2","box":"a","what":"Polish groups 1 to 4, joined with the lines the queue changed; the words and looks are each group's own (approved 23 December 2026)"},
++{"key":"b477a6714d66bad4","at":"+74,2","box":"a","what":"for the owner's yes: Readiness leaves out the Intensive support card while nothing works it out (notes/readiness-group-not-worked-out.md, row 630)"},
+ {"key":"c222f59b9633605d","at":"+93","box":"a","what":"Readiness says once why nobody in the baseline group is placed, names across the page; for the owner's yes (notes/readiness-baseline-said-once.md)"},
+ {"key":"e3248c526a0fbd84","at":"+66","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"}
+ ]
+diff --git a/src/components/analytics/TeacherAnalyticsDashboard.jsx b/src/components/analytics/TeacherAnalyticsDashboard.jsx
+index 14f03a14a..6dc24b87e 100644
+--- a/src/components/analytics/TeacherAnalyticsDashboard.jsx
++++ b/src/components/analytics/TeacherAnalyticsDashboard.jsx
+@@ -68,8 +68,11 @@ export const TeacherAnalyticsDashboard = ({
+   const algebraOne = !courses.length || courses.includes('algebra1')
+     || Object.values(analytics.strandAverages).some((strand) => strand.evidenceCount > 0);
+ 
++  // "Intensive support" is for confirmed gaps from earlier courses, which nothing works out yet: every student has 0. A card
++  // that is always empty reads as "nobody needs this", so it is drawn only when a student is in it.
+   const groups = useMemo(
+-    () => buildInstructionalGroups({ students, profilesByStudentId: learningProfilesByStudentId }),
++    () => buildInstructionalGroups({ students, profilesByStudentId: learningProfilesByStudentId })
++      .filter(({ group, students: members }) => group !== GROUP.INTENSIVE || members.length > 0),
+     [students, learningProfilesByStudentId],
+   );
+ 
+diff --git a/tests/platform/readinessIntensiveNotChecked.test.mjs b/tests/platform/readinessIntensiveNotChecked.test.mjs
+new file mode 100644
+index 000000000..d8c6210d3
+--- /dev/null
++++ b/tests/platform/readinessIntensiveNotChecked.test.mjs
+@@ -0,0 +1,37 @@
++// READINESS DOES NOT SAY "INTENSIVE SUPPORT 0" WHILE NOTHING WORKS THAT GROUP OUT (polish walk row 630).
++//
++// The group is for confirmed gaps from earlier courses. No code gives a student that number, so the card was empty for every
++// class and read as "nobody needs this". It is drawn once a student is in it.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { GROUP_LABEL, GROUP } from '../../src/platform/teacher/instructionalGroups.js';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++
++let loader;
++before(async () => { loader = await startAppModuleLoader(); });
++after(async () => { await loader?.close(); });
++
++const profile = (overrides) => ({ courseId: 'algebra1', instructionalBand: 'onLevel', foundationGapDepth: 0, dokProfile: {}, engagement: 'onTrack', baseline: { established: true, events: 14, requirement: { events: 12 } }, ...overrides });
++const page = async (profiles) => {
++  const { default: Dashboard } = await loader.ssrLoadModule('/src/components/analytics/TeacherAnalyticsDashboard.jsx');
++  const students = profiles.map((_, index) => ({ id: `s${index}`, firstName: 'Made', lastName: `Up ${index}` }));
++  return renderToStaticMarkup(React.createElement(Dashboard, { students, masteryProfilesByStudentId: {}, learningProfilesByStudentId: Object.fromEntries(profiles.map((entry, index) => [`s${index}`, entry])) }));
++};
++const OTHERS = [GROUP.TARGETED, GROUP.CORE, GROUP.EXTENSION, GROUP.BASELINE].map((group) => GROUP_LABEL[group]);
++
++test('nobody in it: no Intensive support card, and the other four stay, empty ones too', async () => {
++  for (const profiles of [[], [profile()], [profile({ baseline: { established: false, events: 0, requirement: { events: 12 } } })]]) {
++    const html = await page(profiles);
++    assert.ok(!html.includes(GROUP_LABEL[GROUP.INTENSIVE]), JSON.stringify(profiles));
++    OTHERS.forEach((label) => assert.ok(html.includes(`>${label}</strong>`), label));
++  }
++});
++
++test('the day a student has a confirmed gap the card is back, first, with the student and the reason', async () => {
++  const html = await page([profile(), profile({ foundationGapDepth: 2 })]);
++  const at = html.indexOf(`>${GROUP_LABEL[GROUP.INTENSIVE]}</strong>`);
++  assert.ok(at > 0 && at < html.indexOf(`>${GROUP_LABEL[GROUP.TARGETED]}</strong>`));
++  assert.match(html.slice(at), /Up 1.*Confirmed gaps 2 levels below this course/s);
++});

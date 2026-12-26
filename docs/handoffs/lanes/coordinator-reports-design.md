@@ -2,6 +2,19 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 26 December 2026, 15:05 UTC: row 630 is built, for the owner's yes
+
+**The lanes lead, 15:02:**
+
+> Recorded; row 37 holds for audit three's word on EV-1 ca06dcfe95cc. Yes, go on with row 630, that one row: base a03ea60b50c3 plus the coordinator walk's READINESS-BASELINE-SAID-ONCE 18c1416ed6c2 (give a form for bare main after it too, if only ledger rows differ), check open pull requests and main first, one run of each job, any new wording to me as a question while you build. No other claim.
+
+`READINESS-GROUP-NOT-WORKED-OUT`, sha256 `0872affcc0545d5c60c3c0e3b2f2f3cb196a4731482a2ff0f3eab5f1d7c77f45`, on that base: tree `cbd0d2d740cb`. **The same file goes on bare main** after the same patch: tree `682500137572`. Ledger 0 on both. No open pull request changes its file, and main's newest commit is still `f92c3c2183ee`.
+
+- **Before:** "Intensive support 0" stood first among Readiness's suggested groups for every class. The group is for confirmed gaps from earlier courses; no code works that number out, so nobody could be in it. **After:** the card is drawn only when a student is in it. The other four stay, empty ones too. No new words. [Before and after](../../../slice-patches/pictures/readiness-group-not-worked-out.jpg), new view, Grading, Readiness, 1366 by 768, the harness's made-up school.
+- **If the owner builds the foundation gaps design** and it fills that number, the card comes back by itself, first.
+- **Its check,** `readinessIntensiveNotChecked.test.mjs`, is red with the card always drawn, with it never drawn, and with every empty group left out.
+- **Ran:** 89 platform tests that read these files, 89 pass; lint 0; at 390 by 844 the page does not slide sideways. **Running once:** first load, then `polish-screens`, `polish-screens-2`, `teacher-new-view` and `browser-accessibility-new-teacher-view`.
+
 ## 26 December 2026, 15:01 UTC: EV-1 has run on the fourth set; one fault of mine found and mended
 
 **`EV-1` with `EV-1-VITE` on the fourth set's newest end tree, `a03ea60b50c3`:** `EV-1` sha256 `ca06dcfe95cc9a67a6afd90e55d81af599b26e685b446ca8ba3d3093191fe276`, tree `80b060266c0a`; `EV-1-VITE` `4982cfe205d6`, end tree `93f532830919`.
