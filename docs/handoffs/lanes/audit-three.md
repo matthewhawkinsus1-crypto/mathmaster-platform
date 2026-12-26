@@ -2,6 +2,16 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 26 December 2026, 20:21 UTC: the balance's signs and gaps, second cut: TAKE once the owner says yes
+
+**Covers:** `BALANCE-SIGNS-AND-GAPS`, row 99, sha256 `082c66a011246ccdabb7a17bbee190604446a620c45e912b864415beb2492770` (replaces `797213f61f69`), on `8a0eeabb4c04`. My tree is the lane's, `14faacdc60e3`. Ledger 0. The form after Start over, `769d2d913858108fe07bcb0ebd7700b73b582c86c26eb886c5b45a61cbbdb482`, has the same product, test and note lines; I did not build its tree.
+
+Only the minus rule, its comment, its test and the note changed. The rule is the one I tried, with one difference, and the lane is right in it: "l = (P-2w)/2" keeps its sign, which my form lost.
+
+I ran the new rule myself over the same 27,006 texts: none of the 795 signs is lost, and 15 are gained, all before ∞. Every phrase of my table stays as typed, and all of them are now in the test. 899 of 899 near tests pass, and the drawing of the balance is as I drove it.
+
+The owner's question stands as written in the entry below. The three browser jobs ran on the first cut; since then only which hyphens are drawn as minus signs has changed, which the unit test holds, so I do not ask for them again. Not run by me: those jobs.
+
 ## 26 December 2026, 20:10 UTC: the balance's signs and gaps: TAKE WITH CHANGES, then the owner's yes
 
 **Covers:** `BALANCE-SIGNS-AND-GAPS`, walk row 99, `claude/lane-solver-anywhere-design`, `slice-patches/balance-signs/`, sha256 `797213f61f69eeddbf08215bc0e8eee5a2f4b430e5d6efecd99febcad1b90db6`. On `8a0eeabb4c04`, built by me from main `f92c3c2183ee`, `ANSWER-KEPT-FOR-ITS-QUESTION` `86492909d063`, the fourth set's 82 commits and the question screen's eleven `8e9f4881261b`: my tree is the lane's, `acbb1a987272`. Without the first of those: `7e8691f85831`, the lane's too. Ledger 0 on both. The form after Start over has the same product and test lines; I did not build its tree. Both student views, no switch.
