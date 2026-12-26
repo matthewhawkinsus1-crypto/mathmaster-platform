@@ -96,7 +96,7 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
-## 14:52 UTC, 26 December: row 22 does not apply on main; Gate Rider's four; the co-teacher hash is replaced
+## 14:51 UTC, 26 December: row 22 does not apply on main; Gate Rider's four; the co-teacher hash is replaced
 
 - **Row 22 (settings guard):** by the Gate Rider lane's trial, its cut does not apply on main `f92c3c2183ee`. Marked in the row; its lane is asked for a new cut. It still waits for E4 too.
 - **Gate Rider lane on main** (`claude/lane-build-gate-rider`, `df21b0e70`). Set D is commits 66 to 82 of the fourth set, no line changed. Three more stand on the fourth set's end tree, together tree `a69c9255641c` on `25d7b23ae8eb`, ledger 0 in one step, 4,310 near tests pass; all three wait for the owner, so not listed:
