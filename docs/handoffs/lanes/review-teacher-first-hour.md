@@ -865,7 +865,14 @@ The fourth set (`claude/lane-polish-fixes-assignments-library` at `cb83a9a5b6`, 
 
 **Rows 2 to 16 of the table below, in that order, on `25d7b23ae8eb`. END TREE `c0bcdfeb412b`.** Fourteen files unchanged. Row 2 is cut again, ledger records only: `export-says-late-answers-wait-3-after-fourth-set` `12e45d1d746f`; every line outside `docs/` is the same by program.
 
-Ledger in one step 0, order 0 after each, lint 0. 1,975 tests in 177 platform files pass, 0 fail. First load by content: -793, -810, -750 bytes. Browser jobs on this tree, once each, running: `teacher`, `polish-screens`, `polish-screens-2`, `app-urls`, `teacher-new-view`; then `pass3-student-journeys` and `pass3-student-journeys-2`.
+Ledger in one step 0, order 0 after each, lint 0. 1,975 tests in 177 platform files pass, 0 fail. First load by content: -793, -810, -750 bytes. 
+
+**READY, 26 December, 16:14 UTC.** The fourth set's own end tree is now `a03ea60b50c3` (one browser check mended, no app line). All fifteen apply unchanged on it: **END TREE `8e892d1c24da`,** ledger in one step 0, order 0 after each. The order, with full checksums: `slice-patches/FIFTEEN-AFTER-THE-FOURTH-SET.sha256`; apply from top to bottom.
+
+- **Audit three, 14:52 UTC: CONFIRMED** on `c0bcdfeb412b`, the same fifteen files.
+- **Browser jobs, rig `308fa23a5` with the audited fix: 7 asked, 7 run, 7 pass,** 0 alarms. On `c0bcdfeb412b`: `teacher`, `polish-screens`, `polish-screens-2`, `app-urls`, `teacher-new-view`. On `8e892d1c24da`: `pass3-student-journeys`, `pass3-student-journeys-2`. The two trees differ only in `assignmentChromeJourneys.mjs`, which none of the first five runs.
+- **On bases before this one,** also passed: `teacher-case-review`, `district-id`, `browser-accessibility-ratchet`, `browser-accessibility-new-teacher-view`, `pass3-secure-screens`, `pass3-student-screens-2`.
+- **Not run:** the full platform suite and the emulator suites on this tree. No rule, index or function changes.
 
 ## THE SIXTEEN NOW: on the third joined set `1d0c8fcc1c88`, 25 December, 22:52 UTC
 

@@ -1,0 +1,15 @@
+12e45d1d746fafae86699553c082c0ec63d1297eaf3fbe78bfdd30772309b14d  export-says-late-answers-wait-3-after-fourth-set.patch
+bb3c03f9e486447f71e022173b292fad306b88cad23f2b05838c321467373366  gradebook-with-no-lessons-over-1004.patch
+61d8e3f971b534a3bf31abf92a58bab89a6fd95d78f9f9f18ba617a98cb5a946  case-skills-plain-words-2.patch
+21b79b2b11f3fce71da073c4cb07d8597f3b2294720be13b5e4719547189a4af  sign-in-no-firebase-text.patch
+4f27de66ba391b3bc108092d0f3dec7975c14a5c5872e98052bd6ee57003f42e  sign-in-numeric-error-code.patch
+e0599dcfd75055549cd9d7b6143f677f2b09b6a32f182999a8ad711a55ed7a19  teacher-form-after-failed-sign-in-over-1015.patch
+81031426f5a4e4afa327a961b7b13df8457a1c81d96b5be8b1386f9a1cd7837a  slow-sign-in-way-on-over-925.patch
+b63964745b5a6cb41c6600d54a5728bf34eb42080ce6899f32533cbf0e34516a  password-reset-no-connection-over-1004.patch
+b922eaafcbb245c75baf47c0aa91a5570640f72ee8eedbbd05f74fe79ad75f22  sign-in-storage-refused-over-1015.patch
+6a351deb1af242ec228ce5264b7920668f68f7a4ffd6bfdd41b027c88299d35d  weekly-path-no-class-words-over-1004.patch
+5be0a3b0ee79ac8e73936b38e9cba5b69ae41db904cdce91df93db6d851f1fd8  bell-times-not-in-use-over-1015.patch
+57e54b3a390cf7faa0f89c87e88f1ee2e7001c27853232dae783f8efa7b1e06e  new-view-no-class-says-why-BAR-over-1013.patch
+442a894b8557cbff91319283670575b34988baba4ba02c92197eb0e940a06164  open-administration-form-f-rest-over-1013.patch
+7f54b6c6884a056bc42aa4db87bbe4998eb715c5d28d17bf1eae2893b5d13cee  student-record-opens-on-lessons-3-over-1015.patch
+3ac335cfe6eaf4be5ea434beee64b056be3097480154117ff180ae0b8d6e2ac3  grades-caught-up-over-1013.patch
