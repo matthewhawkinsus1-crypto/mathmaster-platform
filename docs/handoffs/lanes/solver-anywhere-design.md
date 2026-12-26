@@ -11,6 +11,12 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## Rows looked at after the report, 26 December, 16:15 UTC: nothing to build in them
+
+- **Row 397, claimed 15:59 and given back: GONE on the base `a03ea60b50c3`.** In a Solver Race the two letter terms can be crossed out: three rounds with a negative number and one with a positive one, hints on and off, driven on the race test page. The marking engine still does not pair 5*x with 5x, which is what I had reproduced and claimed on, but the board pairs them itself. A patch was written and is not delivered: it would change nothing a student meets. **Lesson: see it on the screen before the CLAIM line.**
+- **Row 260: GONE in the new student view.** On a two-part question with the first part typed and the device's storage refusing, "Your work is not being saved on this device: its storage is full. ..." shows whole at the foot of the screen (1366 by 768), and a second line stands at the top. In today's view the same line is still below the window; the new view replaces that screen.
+- **Row 474:** true in the code by the page's own reading, but no question in the lessons and seed banks was found that offers a bare open interval such as (0, 5) as a choice. Left.
+
 ## BASE NOW, 26 Dec, 14:05 UTC: main `f92c3c2183ee`, by the lead's word. Every lane stopped overnight on a usage limit
 
 - **On main already: the lost-work fix and the letter pair.** Dropped here.
