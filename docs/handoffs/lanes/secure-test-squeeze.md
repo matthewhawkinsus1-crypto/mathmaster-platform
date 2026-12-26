@@ -1,6 +1,6 @@
 # Secure Test: the question beside the calculator and the reference sheet
 
-- **On the new main, 27 December.** Main is `7205e19b49f0`; the fourth set on it ends at `88e52fb3442d`. All three patches go on after it, in this order, with the same sha256. Nothing in them moved. Every older tree below is void.
+- **On the new main, 26 December, 23:13 UTC.** Main is `7205e19b49f0`; the fourth set on it ends at `88e52fb3442d`. All three patches go on after it, in this order, with the same sha256. Nothing in them moved. Every older tree below is void.
 
 | | Patch | sha256 | Tree after | Waits for |
 | --- | --- | --- | --- | --- |

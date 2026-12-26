@@ -1,6 +1,6 @@
 # Secure Test squeeze lane: patches
 
-**27 December: on the new main `7205e19b49f0`, after the fourth set (`88e52fb3442d`), all three go on unchanged:** scratchpad, four sheets, then `QUESTION-NOT-DRAWN-OFFERS-NOTHING`. [Trees and what each waits for](../docs/handoffs/lanes/secure-test-squeeze.md). Trees below are on the old main and void.
+**26 December, 23:13 UTC: on the new main `7205e19b49f0`, after the fourth set (`88e52fb3442d`), all three go on unchanged:** scratchpad, four sheets, then `QUESTION-NOT-DRAWN-OFFERS-NOTHING`. [Trees and what each waits for](../docs/handoffs/lanes/secure-test-squeeze.md). Trees below are on the old main and void.
 
 **26 December: two patches are ready, in this order, on main `f92c3c2183ee`:** `TEST-SCRATCHPAD-KEEPS-DRAWING` (sha256 `2d6b9f928f42`, tree `fdf241a9e3f2`), then `ASSIGNMENT-SHEET-FOUR-JOINED` (sha256 `5aec4bd0007f`, tree `3d95fc6218e0`). Every check owed on that main is green: [the table](../docs/handoffs/lanes/secure-test-squeeze.md). Take no other file here. Everything below is older.
 
