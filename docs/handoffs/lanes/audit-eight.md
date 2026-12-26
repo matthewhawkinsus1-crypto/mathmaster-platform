@@ -308,6 +308,15 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 
 ### Teacher settings, step 1 (`TEACHING_SETTINGS`, off; the owner's Q562)
 
+**The recut, sha256 `3014b74f2a00`, on the Warm-Up fix (tree `dacec77c59e2`): tree `850446ed32b8`. TAKE, both in one pull request.** What follows it is about the first cut, `02bb0bd3cf09`, which is void.
+
+- **One thing for whoever lands it: the switch ledger.** Measured from `07714767a9ef`, with both patches, it is 0. Measured from the Warm-Up fix's end it is 1: the line beside that fix has no record of its own. So land the two together, or cut that one record again if the Warm-Up fix goes first.
+- **Tests, mended:** a lesson with a Test section, or a Test Cycle, opens with today's dates and minutes whatever was chosen, and the review and the settings page say so. Create and Assign's own Test settings (on, questions, version) stay; they set no date.
+- **No sections, mended:** a save or an undo is judged on both levels, for each of the teacher's classes still going, and names the class. Where it is stored anyway, a new lesson has the usual four, the page says so, and other changes still save.
+- **Warm-Up may open at 0**, "as class starts".
+- **Run:** 1,397 related platform tests, 0 fail; callable isolation on the emulator 5 of 5; the browser journey with the switch on, 102 of 102; off build the base's (825 files); lint 0; workflow jobs 98 of 98, one step more; no test name removed. Six faults of mine in the new parts, each red. Not run: the full suite (the lane's: 0 fail), the rules tests again (no rule changed since), the joined tree's tests, first load with the switch on.
+- **Join:** files 21 to 47 of the places lane go on after both, plain: tree `5e5ba6fafe81`, ledger 0 for all of it from `07714767a9ef`.
+
 `01-teacher-settings-step-1.patch`, sha256 `02bb0bd3cf09a5f1`, on `8c0fd06e`: tree `59f7cba6a988`, as stated. **TAKE WITH CHANGES: two things owed before the switch goes on.** Off, neither can reach anyone.
 
 **Owed**
