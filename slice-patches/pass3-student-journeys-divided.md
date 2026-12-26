@@ -77,8 +77,8 @@ about 15 min 15 s, so each half ends near 16 minutes of its 30.
 
 - Here, on harnesses started cold for the job: the second half's 11 drivers,
   11 of 11 exit 0, 805 s. Its first driver now meets a cold server, which it
-  did not before; it passed. The first half is unchanged in its start and
-  order and was not finished here when this was written.
+  did not before; it passed. The first half, run the same way after this page
+  was first written: 8 of 8 exit 0, 834 s.
 - `pass3BrowserDriversInCi.test.mjs` and `ciPlan.test.mjs`: 140 of 140. The
   45 platform test files that read workflows: 527 of 527. Lint 0.
 - Faults 17 of 17 red: a driver dropped from either half; one in both; one
@@ -93,3 +93,11 @@ about 15 min 15 s, so each half ends near 16 minutes of its 30.
 
 `polish-screens` (20 of its 30 minutes) is cut the same way as a second patch
 on top of this one.
+
+## Audit eleven: TAKE, nothing owed (its page, round 128)
+
+Tree confirmed; 23 steps before (4 setup, 19 drivers), the halves hold 8 and
+11, each once, old order kept, no other job differs; both harnesses once in
+each half before the first driver; no test name removed; `only` and the gate
+need nothing more. Not checked by it: the workflow on GitHub, any driver run,
+whether each half fits in 30 minutes.
