@@ -13,15 +13,15 @@ Base: that end tree. Files are in `slice-patches/walk-new-teacher-view/on-fourth
 | `SET-2.patch` | `6b29cf8ff810` | the file the audit took | W3, W4, W5, W6 | `9a7cc73f3dbd7fa69e272c17a81ff08e6a5b80d064e3c5515788280dbb4fb4fe` |
 | `SET-3-AFTER-SET-2.patch` | `9ff88f16804b` | the file the audit took | W7, W8 | `6d1f07c1ca6e872429901aa03e9077d2051e82cf0160bf167b166676733b4a58` |
 | `SET-4-AFTER-SETS-2-AND-3.patch` | `22524ce32ac7` | the file the audit took | W9, W10, W11 | `9f21a21414b75eec669012740cf46e5ce7e6f90bcfc7ea19a3c777550f6f27ab` |
-| `SET-5-AFTER-SETS-2-TO-4.patch` | `1af96d7c2243` | new cut: every changed line is the same, a ledger row beside them moved | W12, W13 | `475ed147095f0f3fbb3ddc83324fa6a85eb1f44e537228e5269e7762640fc06a` |
+| `SET-5-AFTER-SETS-2-TO-4.patch` | `1af96d7c2243` | new cut: every changed line is the same, two ledger rows beside them moved | W12, W13 | `475ed147095f0f3fbb3ddc83324fa6a85eb1f44e537228e5269e7762640fc06a` |
 | `SET-6-AFTER-SETS-2-TO-5.patch` | `ea6a93f7e827` | the file the audit took | W14, W15 | `881af193eeff3dad99e9c4b742c8138e03106aae466a41b1ece8bee52e733c22` |
 | `SETS-2-TO-5.patch` | `1af96d7c2243` | the four in one file | W3 to W13 | `608f7d70bd24b114565ed7fc6e575b24e36fde080a10c24c699909e0be0b91ad` |
 | `SETS-2-TO-6.patch` | `ea6a93f7e827` | the five in one file | W3 to W15 | `3fce944ebe324e7e5f17488b12f4d8e25c7f43b71c0ff66057d5c3b2c37ef1a8` |
 
 - **Ledger, one step each from that end tree, exit 0:** set 2 alone; sets 2 to 5; sets 2 to 6.
-- **Worksheet audit, final word: ALL TAKE** on sets 2 to 6 on the earlier fourth set, on the owner's yes to W3 to W15. It has not read the new cut of set 5.
+- **Worksheet audit, final word: ALL TAKE** on sets 2 to 6 on the earlier fourth set, on the owner's yes to W3 to W15. **Confirmed on this cut too:** it rebuilt all five trees, and they equal these.
 - **Edited existing check, one in all:** `tests/platform/assignmentLibrary.test.mjs`, line 191, in patch 10.
-- **Running now:** 577 near platform test files on `ea6a93f7e827`. A run on bare `main` was stopped and counts for nothing.
+- **Near platform tests** on `ea6a93f7e827`, 577 files, ended 14:16: 5,582 tests, 0 fail. A run on bare `main` was stopped and counts for nothing.
 - **Not run on this tree:** any browser job, by the lead's order: the sets wait for the owner.
 
 ## 2026-12-26 14:08 UTC: all six sets are cut on the new main; set 1 is NOT on main
