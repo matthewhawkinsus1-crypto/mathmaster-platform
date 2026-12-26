@@ -24,14 +24,11 @@ const endOfDay = (nowValue, days) => {
 };
 
 /**
- * The values for this lesson. A Test Cycle keeps the usual late date: its
- * Corrections and Retest end then (testCycleAvailability.mjs), so "no late
- * work" would close them on the due date, and a long one months later.
+ * The values for this lesson. No setting reaches a lesson with a Test: its
+ * Corrections and Retest end on its last late day (testCycleAvailability.mjs),
+ * so it starts with today's dates and minutes, whatever was chosen.
  */
-export const startingValuesForLesson = (values, { testCycle = false } = {}) => {
-  const lateDays = Math.max(TODAY.lateDays, values.dueDays + 1);
-  return !testCycle || values.lateDays === lateDays ? values : { ...values, lateDays };
-};
+export const startingValuesForLesson = (values, { hasTest = false } = {}) => (hasTest ? TODAY : values);
 
 /** The two dates of a lesson made at `nowValue`. No late work is a blank last late day, as it is on a lesson. */
 export const startingDateInputs = (values, nowValue = Date.now()) => (values === TODAY
@@ -105,13 +102,13 @@ export const filledSettings = (draft, last, today, roles = []) => REVIEW_BOXES
   .filter(({ path, setting, role }) => (!role || roles.includes(role)) && last[setting] !== today[setting] && String(at(draft, path)) === String(last[setting]))
   .map(({ setting }) => setting);
 
+/** Do two sets of values start this lesson's review differently? */
+export const reviewDiffers = (values, other, roles = []) => REVIEW_BOXES.some(({ setting, role }) => (!role || roles.includes(role)) && values[setting] !== other[setting]);
+
 /** The classes on a lesson that start differently from the first, in the boxes this lesson has. */
 export const classesStartingDifferently = (classIds, valuesOf, roles = []) => {
   const [first, ...others] = classIds;
   if (!first) return [];
   const own = valuesOf(first);
-  return others.filter((classId) => {
-    const values = valuesOf(classId);
-    return REVIEW_BOXES.some(({ setting, role }) => (!role || roles.includes(role)) && values[setting] !== own[setting]);
-  });
+  return others.filter((classId) => reviewDiffers(valuesOf(classId), own, roles));
 };

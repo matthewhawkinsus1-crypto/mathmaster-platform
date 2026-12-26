@@ -9,9 +9,10 @@ import { TEACHER_EMAIL } from './fixture.js';
 
 const snapshot = (path) => { const data = harnessStore.get(path); return { id: path.split('/').pop(), exists: Boolean(data), data: () => data }; };
 const documentAt = (path) => ({ id: path.split('/').pop(), path, get: async () => snapshot(path), collection: (name) => collectionAt(`${path}/${name}`) });
-// Only what the store asks of a list: the newest first, so many.
+// Only what the store asks of a list: one equality, or the newest first, so many.
 const collectionAt = (path) => ({
   doc: (id) => documentAt(`${path}/${id}`),
+  where: (field, _is, value) => ({ get: async () => ({ docs: harnessStore.paths(`${path}/`).filter((at) => at.split('/').length === 2).map(snapshot).filter((entry) => entry.data()[field] === value) }) }),
   orderBy: (field) => ({
     limit: (count) => ({
       get: async () => ({

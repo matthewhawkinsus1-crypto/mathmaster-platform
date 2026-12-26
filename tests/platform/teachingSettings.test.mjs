@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { TEACHING_SETTINGS, teachingSettingsOn } from '../../functions/shared/teachingSettingsSwitch.mjs';
 import {
   TEACHING_SETTINGS_LIST, TEACHING_SETTING_GROUPS, TEACHING_SETTING_LEVELS, TEACHING_SETTING_SECTIONS, TODAY,
-  resolveTeachingSettings, teachingSetting, teachingSettingAllows, teachingSettingLevel, teachingSettingWords, teachingSettingsProblem,
+  resolveTeachingSettings, teachingSetting, teachingSettingAllows, teachingSettingLevel, teachingSettingWords, teachingSettingsMended, teachingSettingsProblem,
 } from '../../functions/shared/teachingSettings.mjs';
 import { resolveDolWindow, resolveWarmupClose } from '../../functions/shared/sectionDeadline.mjs';
 import { CREATOR_SECTION_DEFAULTS } from '../../src/components/teacher/assignmentCreatorPlan.js';
@@ -134,28 +134,22 @@ test('late work never ends on or before the due date', () => {
 const sectionsOn = (choices) => { const values = resolveTeachingSettings(choices); return TEACHING_SETTING_SECTIONS.map(({ role }) => role).filter((role) => values[`${role}On`]); };
 const OTHERS_OFF = { warmupOn: false, practiceOn: false, dolOn: false };
 
-test('two levels that together leave no section: a new lesson still has one, and the class keeps what it chose', () => {
-  assert.deepEqual(sectionsOn({ class: { classworkOn: false }, teacher: OTHERS_OFF }), ['warmup', 'practice', 'dol']);
-  assert.deepEqual(sectionsOn({ class: { ...OTHERS_OFF }, teacher: { classworkOn: false } }), ['classwork']);
-  // The class turned off all of today's, beside a quiz for all classes that is then taken away.
-  const none = { ...OTHERS_OFF, classworkOn: false };
-  assert.deepEqual(sectionsOn({ class: none, teacher: { quizOn: true } }), ['quiz']);
-  assert.deepEqual(sectionsOn({ class: none, teacher: {} }), ['warmup', 'classwork', 'practice', 'dol']);
-  // One level alone, or two that do go together, are left as chosen.
-  assert.deepEqual(sectionsOn({ teacher: OTHERS_OFF }), ['classwork']);
-  assert.deepEqual(sectionsOn({ class: { classworkOn: false, testOn: true }, teacher: OTHERS_OFF }), ['test']);
+test("stored choices that together leave no section: a new lesson has today's four, and the page says so", () => {
+  const empty = { class: { classworkOn: false }, teacher: OTHERS_OFF };
+  assert.deepEqual(sectionsOn(empty), ['warmup', 'classwork', 'practice', 'dol']);
+  assert.match(teachingSettingsMended(empty), /^No section is on for this class/);
+  // Two levels that do go together are left as chosen.
+  assert.deepEqual(sectionsOn({ class: { classworkOn: false, quizOn: true }, teacher: OTHERS_OFF }), ['quiz']);
+  assert.equal(teachingSettingsMended({ teacher: OTHERS_OFF }), null);
+  assert.match(teachingSettingsMended({ class: { dueDays: 6 }, teacher: { lateDays: 4 } }), /^Late work would end by the due date/);
 });
 
-test('a clash that was already there stops no other change, and a new one is refused', () => {
-  const teacher = OTHERS_OFF;
-  const before = { class: { classworkOn: false }, teacher };
-  const change = (values, was = before) => teachingSettingsProblem({ class: { ...was.class, ...values }, teacher: was.teacher }, was);
-  assert.equal(change({ dueDays: 3 }), null);
-  // The class now starts with Warm-Up, Practice and an exit ticket: it may turn one off, and not all three.
-  assert.equal(change({ dolOn: false }), null);
-  assert.match(change({ warmupOn: false, practiceOn: false, dolOn: false }), /at least one section/);
-  assert.match(change({ classworkOn: false }, { class: {}, teacher }), /at least one section/, 'made by this change');
-  assert.match(change({ dueDays: 9 }), /Late work has to end/, 'another clash is a new one');
+test('the levels are judged together, and what was already wrong stops no other change', () => {
+  const change = (values, was) => teachingSettingsProblem({ class: { ...was.class, ...values }, teacher: was.teacher }, was, 'Period 2');
+  assert.equal(change({ classworkOn: false }, { class: {}, teacher: OTHERS_OFF }), 'Period 2 would have no sections in a new lesson. Keep at least one.');
+  const empty = { class: { classworkOn: false }, teacher: OTHERS_OFF };
+  assert.equal(change({ dueDays: 3 }, empty), null);
+  assert.match(change({ dueDays: 9 }, empty), /Late work has to end/, 'another fault is a new one');
   const dates = { class: { dueDays: 6 }, teacher: { lateDays: 4 } };
   assert.equal(change({ quizOn: true }, dates), null);
   assert.match(change({ dueDays: 5 }, dates), /Late work has to end/);

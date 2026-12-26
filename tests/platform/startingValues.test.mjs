@@ -2,12 +2,13 @@
 // (src/platform/assignments/startingValues.js): only the boxes nobody touched.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
-import { TODAY, resolveTeachingSettings } from '../../functions/shared/teachingSettings.mjs';
+import { TEACHING_SETTINGS_LIST, TODAY, resolveTeachingSettings } from '../../functions/shared/teachingSettings.mjs';
 import { buildAssignmentCreatorRequest, defaultAssignmentCreatorPlan } from '../../src/components/teacher/assignmentCreatorPlan.js';
 import { defaultFollowUpClose } from '../../functions/shared/testCycleAvailability.mjs';
 import { defaultAssignmentDateInputs } from '../../src/platform/assignments/assignmentDateDefaults.js';
-import { classesStartingDifferently, fillPlan, fillReview, filledSettings, planFilling, reviewFilling, startingDateInputs, startingValuesForLesson } from '../../src/platform/assignments/startingValues.js';
+import { classesStartingDifferently, fillPlan, fillReview, filledSettings, planFilling, reviewDiffers, reviewFilling, startingDateInputs, startingValuesForLesson } from '../../src/platform/assignments/startingValues.js';
 
 const NOW = new Date(2026, 9, 7, 10, 15).getTime(); // a Wednesday
 const draft = (patch = {}) => ({
@@ -84,23 +85,25 @@ test('the classes that start differently are named, for what this lesson has', (
   assert.deepEqual(classesStartingDifferently([], valuesOf, ALL), []);
 });
 
-test('a Test Cycle keeps the usual late date: Corrections and the Retest end as they do today, whatever was chosen', () => {
-  const closes = (values, testCycle) => {
-    const { record } = fillReview(draft(), today, reviewFilling(startingValuesForLesson(values, { testCycle }), NOW));
-    const stored = (value) => (value ? new Date(value).toISOString() : null);
-    return defaultFollowUpClose({ dueAt: stored(record.dueAt), lateDueAt: stored(record.lateDueAt) });
-  };
-  const usual = closes(TODAY, true);
-  assert.equal(usual, new Date(2026, 9, 14, 23, 59).getTime());
-  for (const lateDays of [0, 2, 180]) {
-    const values = resolveTeachingSettings({ class: { lateDays } });
-    assert.equal(closes(values, true), usual, `${lateDays} days`);
-    assert.notEqual(closes(values, false), usual, 'any other lesson takes the choice');
+test('no setting reaches a lesson with a Test: Corrections and the Retest end as they do today, whatever was chosen', () => {
+  const opened = (values, hasTest) => fillReview(draft(), today, reviewFilling(startingValuesForLesson(values, { hasTest }), NOW)).record;
+  const stored = (value) => (value ? new Date(value).toISOString() : null);
+  const closes = (record) => defaultFollowUpClose({ dueAt: stored(record.dueAt), lateDueAt: stored(record.lateDueAt) });
+  const usual = opened(TODAY, true);
+  assert.equal(closes(usual), new Date(2026, 9, 14, 23, 59).getTime());
+  // Every setting of the review, one by one, at every end of what it allows.
+  for (const { id, kind, min, max, options } of TEACHING_SETTINGS_LIST) {
+    for (const value of kind === 'number' ? [min, max] : options.map((option) => option.value)) {
+      const record = opened(resolveTeachingSettings({ class: { [id]: value } }), true);
+      assert.deepEqual(record, usual, `${id}: ${value}`);
+    }
   }
-  // Due after the usual late date: the day after it is due, the earliest a lesson accepts.
-  assert.equal(startingValuesForLesson(resolveTeachingSettings({ class: { dueDays: 10, lateDays: 0 } }), { testCycle: true }).lateDays, 11);
-  assert.equal(startingValuesForLesson(TODAY, { testCycle: true }), TODAY);
-  // Two classes that differ only in late work start a Test Cycle alike.
-  const valuesOf = (id) => startingValuesForLesson(resolveTeachingSettings({ class: id === 'a' ? { lateDays: 0 } : {} }), { testCycle: true });
-  assert.deepEqual(classesStartingDifferently(['a', 'b'], valuesOf, ALL), []);
+  for (const lateDays of [0, 180]) assert.notEqual(closes(opened(resolveTeachingSettings({ class: { lateDays } }), false)), closes(usual), 'any other lesson takes the choice');
+  // The review asks for a Test Cycle and for a Test section alike.
+  assert.match(readFileSync(new URL('../../src/components/teacher/LessonPreflightModal.jsx', import.meta.url), 'utf8'), /hasTest=\{activityRoles\.includes\('test'\) \|\| isTestCycleAssignment\(effectiveAssignmentV5\)\}/);
+});
+
+test('what a lesson with a Test does not take is known, for the sections it has', () => {
+  assert.equal(reviewDiffers(resolveTeachingSettings({ class: { lateDays: 0 } }), TODAY, ['review', 'test']), true);
+  assert.equal(reviewDiffers(resolveTeachingSettings({ class: { exitTicketMinutes: 5, quizOn: true } }), TODAY, ['review', 'test']), false);
 });

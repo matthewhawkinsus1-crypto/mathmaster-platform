@@ -11,8 +11,13 @@ const ME = { email: 'Rowan.Teacher@example.test' };
 const OTHER = { email: 'other.teacher@example.test' };
 const NOW = Date.parse('2026-10-07T15:00:00Z');
 
+/** One equality, over what the stand-in lists. */
+const withWhere = (list) => Object.assign(list, { where: (field, _is, value) => ({ get: async () => { const found = await list.get(); return { docs: found.docs.filter((entry) => entry.data()[field] === value) }; } }) });
+
 /** The stand-in, with transactions: reads first, writes together at the end or not at all. */
 class Db extends FakeFirestore {
+  collection(name) { return withWhere(super.collection(name)); }
+
   async runTransaction(work) {
     const writes = [];
     const answer = await work({
@@ -125,17 +130,34 @@ test('undo does nothing when the setting was changed again since', async () => {
   assert.equal(db.counters.writes, before);
 });
 
-test('two saves, each right by itself, that leave no section: the class can still be changed, and undone', async () => {
+test('a save that would leave any class with no sections is refused, and names the class', async () => {
   const db = await world();
+  const forAll = (values, baseRevision, extra = {}) => saveTeachingSettings(db, { level: 'teacher', values, baseRevision, teacher: ME, nowMs: NOW, ...extra });
+  const OTHERS_OFF = { warmupOn: false, practiceOn: false, dolOn: false };
+  await db.doc('classes/c1').set({ teacherOfRecord: 'rowan.teacher@example.test', status: 'active', name: 'Algebra, Period 2' });
   await save(db, { classworkOn: false });
-  await saveTeachingSettings(db, { level: 'teacher', values: { warmupOn: false, practiceOn: false, dolOn: false }, baseRevision: 0, teacher: ME, nowMs: NOW });
-  const changed = await save(db, { dueDays: 3 }, { baseRevision: 1 });
-  assert.deepEqual(changed.values, { dueDays: 3, classworkOn: false });
-  const undone = await undoTeachingSettings(db, { level: 'class', classId: 'c1', changeId: changed.changeId, teacher: ME, nowMs: NOW });
-  assert.deepEqual(undone.values, { classworkOn: false });
-  // A class with no choice of its own cannot be left without a section by its own save.
-  await db.doc('classes/c3').set({ teacherOfRecord: 'rowan.teacher@example.test', status: 'active' });
-  await assert.rejects(save(db, { classworkOn: false }, { classId: 'c3' }), refused('failed-precondition', /at least one section/));
+  // For all classes: right by itself, and wrong for that class.
+  const writes = db.counters.writes;
+  await assert.rejects(forAll(OTHERS_OFF, 0), refused('failed-precondition', /^Algebra, Period 2 would have no sections in a new lesson/));
+  assert.equal(db.counters.writes, writes, 'nothing is written');
+  // An archived class, or another teacher's, is not in the way.
+  await db.doc('classTeachingSettings/old').set({ values: { classworkOn: false, warmupOn: false }, revision: 1 });
+  await db.doc('classTeachingSettings/c2').set({ values: { classworkOn: false, warmupOn: false }, revision: 1 });
+  await forAll({ practiceOn: false, dolOn: false }, 0);
+  // Then the class: the last one it has.
+  await assert.rejects(save(db, { warmupOn: false }, { baseRevision: 1 }), refused('failed-precondition', /^Algebra, Period 2 would have no sections/));
+  // Undo is a save too: taking back the quiz that made it right is refused.
+  const quiz = await save(db, { quizOn: true }, { baseRevision: 1 });
+  await save(db, { warmupOn: false }, { baseRevision: 2 });
+  await assert.rejects(undoTeachingSettings(db, { level: 'class', classId: 'c1', changeId: quiz.changeId, teacher: ME, nowMs: NOW }), refused('failed-precondition', /^Algebra, Period 2 would have no sections/));
+});
+
+test('a class that came with no section left can still be changed, and does not stop its new teacher', async () => {
+  const db = await world();
+  await db.doc('classTeachingSettings/c1').set({ values: { warmupOn: false, classworkOn: false, practiceOn: false, dolOn: false }, revision: 1 });
+  assert.equal((await save(db, { dueDays: 3 }, { baseRevision: 1 })).outcome, 'saved');
+  assert.equal((await saveTeachingSettings(db, { level: 'teacher', values: { exitTicketMinutes: 8 }, baseRevision: 0, teacher: ME, nowMs: NOW })).outcome, 'saved');
+  assert.equal((await save(db, { classworkOn: true }, { baseRevision: 2 })).outcome, 'saved');
 });
 
 test('a class that changed hands: the new teacher sees the changes, not whose they were', async () => {

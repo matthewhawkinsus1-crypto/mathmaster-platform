@@ -19,9 +19,9 @@
 //     nothing of how they were filled;
 //   - a class that starts differently is named; "usual values" puts them back;
 //   - the changes are listed and undone, and lessons already made are as they were;
-//   - a Test Cycle keeps the usual late date and says why;
-//   - two saves that together leave no section are said, stop no other change,
-//     and a new lesson still has sections;
+//   - a lesson with a Test keeps the usual dates and says so;
+//   - a save that would leave a class with no sections is refused by name;
+//     stored choices that already do are said, and stop no other change;
 //   - choices that cannot load say so, and Try again reads them.
 //
 // Exit code 1 on any finding.
@@ -206,8 +206,8 @@ const walk = async (device) => {
     await page.getByText('Assignment read').waitFor({ timeout: SLOW });
     while (await notices.count()) { await notices.first().click(); await page.waitForTimeout(400); }
     await step(/Classes/);
-    await filled.getByText('This is a Test Cycle').waitFor({ timeout: SLOW });
-    check(!/Late work is taken for/.test(await filled.innerText()), say('a Test Cycle is not said to take the chosen late days'), await filled.innerText());
+    await filled.getByText('Tests keep their own dates').waitFor({ timeout: SLOW });
+    check(!/Filled in from/.test(await filled.innerText()), say('a lesson with a Test is not said to be filled in'), await filled.innerText());
     await passes('the review of a Test Cycle', '[data-starting-values="review"]');
     await filled.scrollIntoViewIfNeeded();
     await shot('test-cycle');
@@ -242,26 +242,39 @@ const walk = async (device) => {
     check(await box('dueDays').inputValue() === '2', say('and the boxes show it'));
     await passes('the changes', '.nls-page');
 
-    // Two saves, each right by itself, that leave a new lesson with no section.
+    // A class's choice and one for all classes that together leave no section.
+    check(/Tests keep their own dates/.test(await dialog.innerText()), say('the page says Tests keep their own dates'));
     await box('classworkOn').selectOption('false');
     await saveButton.click();
     await saved();
     await dialog.getByLabel('These are for').selectOption('');
     for (const id of ['warmupOn', 'practiceOn', 'dolOn']) await box(id).selectOption('false');
-    await saveButton.click();
-    await saved();
+    const no = dialog.getByRole('alert').filter({ hasText: 'would have no sections' });
+    await no.waitFor();
+    check((await no.innerText()).startsWith(first.name) && await saveButton.isDisabled(), say('a save that leaves a class with no sections is refused, by name'), await no.innerText());
+    await shot('refused');
+    await dialog.getByRole('button', { name: 'Cancel changes' }).click();
+    // Stored that way all the same: the class came from another teacher.
+    await page.evaluate((id) => { const store = window.__mmHarnessStore; const at = `classTeachingSettings/${id}`; store.update(at, { values: { warmupOn: false, classworkOn: false, practiceOn: false, dolOn: false } }); }, first.id);
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'detached' });
+    await choose.click();
+    await box('dueDays').waitFor();
     await dialog.getByLabel('These are for').selectOption(first.id);
-    const clash = dialog.locator('[data-clash]');
-    await clash.waitFor();
-    check(/Keep at least one section/.test(await clash.innerText()) && await box('warmupOn').inputValue() === 'true' && await box('classworkOn').inputValue() === 'false', say('choices that leave no section are said, with what a new lesson has instead'), await clash.innerText());
-    check(/Not your choice for all classes/.test(await row('warmupOn').innerText()), say('and the box that differs says so'));
-    await clash.scrollIntoViewIfNeeded();
-    await shot('clash');
-    await passes('the clash', '.nls-page');
+    const mended = dialog.locator('[data-mended]');
+    await mended.waitFor();
+    check(/usual four/.test(await mended.innerText()) && await box('warmupOn').inputValue() === 'false', say('stored choices that leave no section are said, with what a new lesson has instead'), await mended.innerText());
+    await mended.scrollIntoViewIfNeeded();
+    await shot('mended');
+    await passes('the page saying so', '.nls-page');
     await box('dueDays').fill('4');
     await saveButton.click();
     await saved();
     check((await get(`classTeachingSettings/${first.id}`)).values.dueDays === 4, say('and another change for the class is still saved'));
+    await box('warmupOn').selectOption('true');
+    await saveButton.click();
+    await saved();
+    check(await mended.count() === 0, say('and turning one on settles it'));
   } catch (error) {
     check(false, say('the walk ran to the end'), error.message.split('\n').slice(0, 3).join(' '));
     await shot('stopped');

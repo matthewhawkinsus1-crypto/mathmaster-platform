@@ -16,7 +16,9 @@
  * A save and its line in the record are one transaction, and a save names the
  * revision it was made from: if someone saved in between, nothing is written.
  */
-import { TEACHING_SETTINGS_LIST, teachingSetting, teachingSettingAllowedWords, teachingSettingAllows, teachingSettingsProblem } from './teachingSettings.mjs';
+import {
+  TEACHING_SETTINGS_LIST, classLeftWithoutSections, teachingSetting, teachingSettingAllowedWords, teachingSettingAllows, teachingSettingsProblem,
+} from './teachingSettings.mjs';
 import { districtStamper } from './districtTenancy.mjs';
 
 export const CLASS_TEACHING_SETTINGS = 'classTeachingSettings';
@@ -108,6 +110,23 @@ export async function listTeachingSettingsChanges(db, { level, classId, teacher 
   };
 }
 
+const nameOf = (data) => String(data?.name || data?.period || '').trim() || 'One of your classes';
+/**
+ * Why these values cannot be stored: the levels are judged together, never the
+ * one save alone. Values for all classes are tried on each of the teacher's.
+ */
+const refusal = async (db, transaction, { at, email, classSnapshot, own, before, next }) => {
+  if (at.level === 'class') {
+    const teacher = shown(own).values;
+    return teachingSettingsProblem({ class: next, teacher }, { class: before, teacher }, nameOf(classSnapshot.data()));
+  }
+  const problem = teachingSettingsProblem({ teacher: next }, { teacher: before });
+  if (problem) return problem;
+  const mine = (await transaction.get(db.collection('classes').where('teacherOfRecord', '==', email))).docs.filter((entry) => entry.data()?.status !== 'archived');
+  const records = await Promise.all(mine.map((entry) => transaction.get(db.collection(CLASS_TEACHING_SETTINGS).doc(entry.id))));
+  return classLeftWithoutSections({ classes: mine.map((entry, index) => ({ name: nameOf(entry.data()), values: shown(records[index]).values })), teacher: next, teacherBefore: before });
+};
+
 /** Write the new values and their line in the record. `null` takes a choice away. */
 const write = (transaction, { at, email, stored: held, changes, nowMs, undoes = null }) => {
   const record = held.exists ? held.data() || {} : {};
@@ -147,7 +166,8 @@ export async function saveTeachingSettings(db, { level, classId, values, baseRev
   }
   return db.runTransaction(async (transaction) => {
     // Whose class it is first: a caller who is refused has had nothing else read.
-    checkClass(at, at.classRef && await transaction.get(at.classRef), email);
+    const classSnapshot = at.classRef && await transaction.get(at.classRef);
+    checkClass(at, classSnapshot, email);
     const [stored, own] = await Promise.all([
       transaction.get(at.ref),
       at.level === 'class' ? transaction.get(db.collection(TEACHER_TEACHING_SETTINGS).doc(email)) : null,
@@ -160,8 +180,7 @@ export async function saveTeachingSettings(db, { level, classId, values, baseRev
     if (!changes.length) return { outcome: 'unchanged', ...before };
     const next = { ...before.values };
     changes.forEach(({ id, to }) => { if (to === null) delete next[id]; else next[id] = to; });
-    const above = own ? { teacher: shown(own).values } : {};
-    const problem = teachingSettingsProblem({ [at.level]: next, ...above }, { [at.level]: before.values, ...above });
+    const problem = await refusal(db, transaction, { at, email, classSnapshot, own, before: before.values, next });
     if (problem) fail('failed-precondition', problem);
     return { outcome: 'saved', ...write(transaction, { at, email, stored, changes, nowMs }) };
   });
@@ -175,7 +194,8 @@ export async function undoTeachingSettings(db, { level, classId, changeId: asked
   if (!id) fail('invalid-argument', 'Choose the change to undo.');
   const lineRef = at.ref.collection(TEACHING_SETTINGS_CHANGES).doc(id);
   return db.runTransaction(async (transaction) => {
-    checkClass(at, at.classRef && await transaction.get(at.classRef), email);
+    const classSnapshot = at.classRef && await transaction.get(at.classRef);
+    checkClass(at, classSnapshot, email);
     const [stored, line, own] = await Promise.all([
       transaction.get(at.ref),
       transaction.get(lineRef),
@@ -193,8 +213,7 @@ export async function undoTeachingSettings(db, { level, classId, changeId: asked
     const changes = lines.map(({ id: setting, from, to }) => ({ id: setting, from: to ?? null, to: from !== null && teachingSettingAllows(setting, from) ? from : null }));
     const next = { ...now };
     changes.forEach(({ id: setting, to }) => { if (to === null) delete next[setting]; else next[setting] = to; });
-    const above = own ? { teacher: shown(own).values } : {};
-    const problem = teachingSettingsProblem({ [at.level]: next, ...above }, { [at.level]: now, ...above });
+    const problem = await refusal(db, transaction, { at, email, classSnapshot, own, before: now, next });
     if (problem) fail('failed-precondition', `${problem} Nothing was undone.`);
     const saved = write(transaction, { at, email, stored, changes, nowMs, undoes: id });
     transaction.update(lineRef, { undoneBy: saved.changeId });

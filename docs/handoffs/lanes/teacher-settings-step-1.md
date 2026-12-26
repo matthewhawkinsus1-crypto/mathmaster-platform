@@ -1,6 +1,6 @@
 # Lane: Teacher settings, step 1: starting values for a new lesson
 
-Branch `claude/lane-teacher-settings-step-1`, on `claude/pr-third-set-next` `8c0fd06e`. The owner's yes to build it: Q562, 25 December 2026. The design: `docs/plans/teacher-settings-design.md` on `claude/lane-teacher-settings-design`, step 1 of part 7. **It ships switched off. Turning it on is its own question.**
+Branch `claude/lane-teacher-settings-step-1`. The patch is cut on `07714767a9ef`. The owner's yes to build it: Q562, 25 December 2026. The design: `docs/plans/teacher-settings-design.md` on `claude/lane-teacher-settings-design`, step 1 of part 7. **It ships switched off. Turning it on is its own question.**
 
 ## What a teacher gets, once it is on
 
@@ -41,8 +41,9 @@ New collections. No browser reads or writes them: the callable does.
 
 - Assignment Review fills only a **new** lesson, and only a box the teacher has not changed. It says what it filled, and one button puts MathMaster's usual values back.
 - A lesson already assigned is never touched, and neither is its review.
-- **A Test Cycle keeps the usual late date** (7 days, or the day after it is due if that is later), because its Corrections and Retest end then. Assignment Review and the settings page both say so.
-- **Two saves can clash, each right by itself:** no section left on, or late work ending before the due date. A new lesson still gets a section and dates that work, keeping what the class chose. The page says what does not go together, and the clash stops no other change.
+- **No setting reaches a lesson with a Test.** Its Corrections and Retest end on its last late day, so Assignment Review opens it with today's dates and minutes, whatever was chosen. The teacher can still change them there. The settings page says Tests keep their own dates.
+- **The levels are judged together.** A save, or an undo, that would leave any of the teacher's classes with no section is refused, and the class is named. Where a class has none all the same (it came from another teacher), a new lesson has today's four sections, the page says so, and other changes still save.
+- Create and Assign has a Test section too, off to begin with. Its three settings (on, questions, version) only fill the request a teacher copies out. They set no date and no window.
 - The minutes when a Warm-Up closes (S26) have no box today. With the switch on, Assignment Review gets one.
 - S17, S18 and S22 are choices about building a lesson, so they fill Create and Assign. A lesson brought in as a file keeps the sections and versions in the file.
 

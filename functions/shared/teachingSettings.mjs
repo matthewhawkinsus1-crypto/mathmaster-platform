@@ -56,7 +56,7 @@ const pick = (id, inventory, group, name, sentence, today, options, touchesGrade
 });
 
 export const TEACHING_SETTING_GROUPS = Object.freeze([
-  Object.freeze({ id: 'dates', title: 'Dates' }),
+  Object.freeze({ id: 'dates', title: 'Dates', note: 'Tests keep their own dates: a lesson with a Test starts with MathMaster’s usual dates and minutes.' }),
   Object.freeze({ id: 'sections', title: 'Sections and questions' }),
   Object.freeze({ id: 'opening', title: 'Classwork and Practice' }),
   Object.freeze({ id: 'minutes', title: 'Warm-Up and exit ticket minutes' }),
@@ -66,7 +66,7 @@ export const TEACHING_SETTINGS_LIST = Object.freeze([
   number('dueDays', 'S1', 'dates', 'Days until it is due', 'A new lesson is due this many days after the day you make it, at 11:59 pm.', 1, {
     min: 0, max: 60, unit: 'days', touchesGrade: false, zero: 'the same day',
   }),
-  number('lateDays', 'S2', 'dates', 'Late work is taken for', 'Late work is taken until this many days after the day you make the lesson, at 11:59 pm; a Test Cycle keeps the usual 7 days, so Corrections and the Retest do not end early.', 7, {
+  number('lateDays', 'S2', 'dates', 'Late work is taken for', 'Late work is taken until this many days after the day you make the lesson, at 11:59 pm.', 7, {
     min: 0, max: 180, unit: 'days', touchesGrade: true, zero: 'no late work',
   }),
   ...SECTIONS.flatMap(([role, label, on, count, version]) => [
@@ -128,8 +128,8 @@ const chosen = (values, id) => (values && Object.hasOwn(values, id) && teachingS
 /** Which level a value comes from: 'class', 'teacher', or 'today'. */
 export const teachingSettingLevel = (id, choices = {}) => TEACHING_SETTING_LEVELS.find((level) => chosen(choices[level], id) !== undefined) || 'today';
 
-/** The levels combined as they stand, before the dates are made to agree. */
-const combine = (choices) => {
+/** The levels combined as they stand, before anything is mended: what the settings page shows. */
+export const combineTeachingSettings = (choices) => {
   let result = TODAY;
   for (const { id } of TEACHING_SETTINGS_LIST) {
     const level = teachingSettingLevel(id, choices);
@@ -141,40 +141,36 @@ const combine = (choices) => {
 };
 
 const SECTION_IDS = Object.freeze(SECTIONS.map(([role]) => `${role}On`));
-const DATE_IDS = Object.freeze(['dueDays', 'lateDays']);
-
-/** Why these values cannot stand together: the settings it is about, and a teacher's words. Null when they can. */
-const together = (values) => {
-  if (values.lateDays !== 0 && values.lateDays <= values.dueDays) {
-    return { ids: DATE_IDS, words: `Late work has to end after the due date. The lesson is due after ${teachingSettingWords('dueDays', values.dueDays)}, so choose more than ${values.dueDays}, or 0 for no late work.` };
-  }
-  if (!SECTION_IDS.some((id) => values[id])) return { ids: SECTION_IDS, words: 'Keep at least one section in a new lesson.' };
-  return null;
-};
-/** The class's own sections over today's, without the choices for all classes. */
-const ownSections = (choices) => Object.fromEntries(SECTION_IDS.map((id) => [id, chosen(choices.class, id) ?? TODAY[id]]));
+const noSections = (values) => !SECTION_IDS.some((id) => values[id]);
+const lateTooSoon = (values) => values.lateDays !== 0 && values.lateDays <= values.dueDays;
 
 /**
- * What is wrong with these choices, in a teacher's words; null when nothing is.
- *
- * `before` is what was stored: a clash already there (made at the other level,
- * or by the class's teacher before) never stops a change that is not about it.
- * With no section on, resolveTeachingSettings answers the class's own over
- * today's, so a class is then judged by those.
+ * Why these choices cannot be saved, in a teacher's words; null when they can.
+ * `before` is what was stored: something already wrong there (a class can come
+ * from another teacher) never stops a change that is not about it. `name` is
+ * the class the choices are for.
  */
-export const teachingSettingsProblem = (choices = {}, before = null) => {
-  const values = combine(choices);
-  const problem = together(values);
-  if (!problem) return null;
-  const had = before && combine(before);
-  if (had && together(had)?.ids === problem.ids) {
-    const [own, ownBefore] = [ownSections(choices), ownSections(before)];
-    const settled = problem.ids === SECTION_IDS
-      ? SECTION_IDS.some((id) => own[id]) || SECTION_IDS.every((id) => own[id] === ownBefore[id])
-      : DATE_IDS.every((id) => had[id] === values[id]);
-    if (settled) return null;
+export const teachingSettingsProblem = (choices = {}, before = null, name = '') => {
+  const values = combineTeachingSettings(choices);
+  const had = before && combineTeachingSettings(before);
+  if (lateTooSoon(values) && !(had && had.dueDays === values.dueDays && had.lateDays === values.lateDays)) {
+    return `Late work has to end after the due date. The lesson is due after ${teachingSettingWords('dueDays', values.dueDays)}, so choose more than ${values.dueDays}, or 0 for no late work.`;
   }
-  return problem.words;
+  if (noSections(values) && !(had && noSections(had))) return name ? `${name} would have no sections in a new lesson. Keep at least one.` : 'Keep at least one section in a new lesson.';
+  return null;
+};
+
+/** The sentence for the first of a teacher's classes that new choices for all classes would leave with no section; null for none. */
+export const classLeftWithoutSections = ({ classes = [], teacher, teacherBefore }) => {
+  const left = classes.find(({ values }) => noSections(combineTeachingSettings({ class: values, teacher })) && !noSections(combineTeachingSettings({ class: values, teacher: teacherBefore })));
+  return left ? `${left.name} would have no sections in a new lesson, because of what you chose for that class. Keep at least one that it uses, or change that class first.` : null;
+};
+
+/** What stored choices have wrong together, and what a new lesson does about it; null when nothing is. */
+export const teachingSettingsMended = (choices = {}) => {
+  const values = combineTeachingSettings(choices);
+  if (noSections(values)) return 'No section is on for this class, so a new lesson starts with MathMaster’s usual four. Turn on the ones you want.';
+  return lateTooSoon(values) ? 'Late work would end by the due date, so a new lesson takes it until the day after it is due.' : null;
 };
 
 /**
@@ -186,17 +182,13 @@ export const teachingSettingsProblem = (choices = {}, before = null) => {
  * for the class, late work for seven in all classes): the due date is kept and
  * late work ends the day after it, the earliest a lesson accepts.
  *
- * Or on the sections: Classwork off for the class, every other one off for all
- * classes. A new lesson has to have one, so what the class chose is kept over
- * today's sections; if that leaves none either, they are today's.
+ * No section at all is refused when it is saved. Where it is stored anyway (a
+ * class came from another teacher), a new lesson has today's sections.
  */
 export const resolveTeachingSettings = (choices = {}) => {
-  const values = combine(choices);
+  const values = combineTeachingSettings(choices);
   if (values === TODAY) return values;
-  if (values.lateDays !== 0 && values.lateDays <= values.dueDays) values.lateDays = values.dueDays + 1;
-  if (!SECTION_IDS.some((id) => values[id])) {
-    const own = ownSections(choices);
-    SECTION_IDS.forEach((id) => { values[id] = Object.values(own).some(Boolean) ? own[id] : TODAY[id]; });
-  }
+  if (lateTooSoon(values)) values.lateDays = values.dueDays + 1;
+  if (noSections(values)) SECTION_IDS.forEach((id) => { values[id] = TODAY[id]; });
   return values;
 };
