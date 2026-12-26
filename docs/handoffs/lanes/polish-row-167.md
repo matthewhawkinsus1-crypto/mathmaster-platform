@@ -2,33 +2,33 @@
 
 **The owner said yes to four rows here on 24 December, 00:37 UTC (Q347):** 167, 446 for the Bell Schedule, 475, and 476 as option A. I read it in `docs/commercial/owner-decisions.md` at `24cc8422e` and on the page answered, `docs/commercial/owner-polish-eight-groups.md` at `dd806fbbd`, with the long list it links to. **It is a yes to merge once checks are clean. It is not a release.** The integrator merges.
 
-## After the fourth set, on main `f92c3c2183ee`: 26 December, 16:20 UTC
+## After the fourth set, on main `f92c3c2183ee`: 26 December, 17:00 UTC
 
-Base: the fourth set's end tree `a03ea60b50c375b462d625d2dcf92d77ac0adfd1`, rebuilt here. **Five patches; the sixth is withdrawn.** Ledger 0 at each step, near tests 3,378 of 3,378 (339 files, every platform test that names `tests/browser` among them). None of the five is on main yet.
+Base: the fourth set's end tree `a03ea60b50c375b462d625d2dcf92d77ac0adfd1`, rebuilt here. **Five patches; the sixth is withdrawn.** Ledger 0 at each step, near tests 3,351 of 3,351 (every platform test that names `tests/browser` among them). None of the five is on main yet.
 
 | # | Patch in `slice-patches/` | sha256 | Tree after it | What moved |
 | --- | --- | --- | --- | --- |
 | 1 | A, `VERDICT-READABLE-IN-DARK-ON-1d0c8fcc1` | `fd29aef5e669bffe59e57421a1bfc6c955e15b7587a092da68d3b49f61a32d65` | `a42cbc6cb525` | nothing |
 | 2 | B, `VERDICT-IN-SIGHT-ON-A-PHONE-AFTER-SET-4` | `88a72d2991867009e66b177c3f3de9a2558cd1d8e39b701abc9bc10f1716b741` | `2ae1d71ef168` | one ledger record |
-| 3 | `BELL-SCHEDULE-PHONE-AFTER-SET-4-2` | `52a0c4b53dbf1ecb54e3d8cc84b8659289c3f15298829b8b5eaf6711fc00d973` | `830dc2e8cab4` | **code:** the heading row, joined with the teacher walk's set 1; **and one check of main's,** below |
-| 4 | L, `VERDICT-IN-THE-LAST-TRY-LINE-ON-1d0c8fcc1-AFTER-A` | `fbef39a8718f5a540312f41e9d2982626bbef9041ac410405f1fad043b15175f` | `03ab123a1faa` | nothing |
-| 5 | Bar, `BAR-CLEAR-OF-THE-LAST-TRY-LINE-AFTER-SET-4-AND-B` | `18129a103fb551054f76e44493124edb7742059fc5fcfcfb8bf766397a5fe046` | **`4d7dffe52d2d040c12980098e7499eb5aa5f4a30`** | one ledger record |
+| 3 | `BELL-SCHEDULE-PHONE-AFTER-SET-4-3` | `3fff83be75b5db7322c97c7f1894050690b317bc221c916b7e9833e33fa3e192` | `b93c9682ef4b` | **code:** the heading row, joined with the teacher walk's set 1; **and one check of main's,** below |
+| 4 | L, `VERDICT-IN-THE-LAST-TRY-LINE-ON-1d0c8fcc1-AFTER-A` | `fbef39a8718f5a540312f41e9d2982626bbef9041ac410405f1fad043b15175f` | `c4cc5079f8c9` | nothing |
+| 5 | Bar, `BAR-CLEAR-OF-THE-LAST-TRY-LINE-AFTER-SET-4-AND-B` | `18129a103fb551054f76e44493124edb7742059fc5fcfcfb8bf766397a5fe046` | **`32786021760a7b1b21d26eed1513ea6826878251`** | one ledger record |
 
 - **They land as a pull request after the fourth set, not inside it:** the Bell Schedule rewrites a line that set recorded, so in one step from bare main the ledger fails.
 - **Withdrawn: `NEW-VIEW-SAYS-WHERE-ON-A-QUESTION-2`, `dc63cf64e4c1`. Do not land it.** Main now has the new student view's own question screen, which lays that row out itself. The worksheet lane measured main alone: 58 of 72 places right, 6 with no such row and 7 with the words kept for a screen reader, all by design, and one small overlap left (769 by 1024, larger text and browser text at 200%: "Question" touches Overview). It withdrew its patch on top of mine too.
-- **`BELL-SCHEDULE-PHONE-AFTER-SET-4`, `95e6a8969b88`, must not land: it turns the `teacher-new-view` job red.** The teacher walk's set 1 brought a check that each bell-time heading stands over its boxes, at 1366 and at 390. On a phone this patch draws cards and no heading row, so that check has nothing to measure. The new cut keeps it as it was from 768 up and, below that, checks the cards: no heading row drawn, "Meets", "Start" and "End" each in its own box, each at the left, each whole on the screen. Seven breaks made on purpose each turn it red (one word gone, one word wrong, words centred, heading row drawn, all words gone, table wide again, and a heading at the left on a laptop). No product line differs from the first cut.
+- **`BELL-SCHEDULE-PHONE-AFTER-SET-4`, `95e6a8969b88`, must not land: it turns the `teacher-new-view` job red.** The teacher walk's set 1 brought a check that each bell-time heading stands over its boxes, at 1366 and at 390. On a phone this patch draws cards and no heading row, so that check has nothing to measure. The new cut keeps it as it was from 768 up and, below that, checks the cards: no heading row drawn, "Meets", "Start" and "End" each in its own box, each at the left, each whole on the screen, and each box starting within 4 pixels of where its cell's contents start (or, for the tick box beside its word, of where the word ends). The audit asked for that last measure; the cut before it, `52a0c4b53dbf`, is replaced. Nine breaks made on purpose each turn it red (a time box or the tick box moved 20 pixels, one word gone, one word wrong, words centred, heading row drawn, all words gone, table wide again, and a heading at the left on a laptop). No product line differs from the first cut.
 
 | Run once, sealed rig `308fa23a5` with the audited cure, proved | Tree | Result |
 | --- | --- | --- |
 | `keyboard-and-names`, `student-runtime-2`, `submit-and-finish`, `polish-screens`, `polish-screens-2`, `student` | `17870806cb88` | 6 of 6 jobs pass |
 | `teacher-new-view` | `17870806cb88` | 3 of 4 commands pass; the fourth fails only at the check above |
-| that check, as cut again, 1366 and 390, light and dark | the product lines of `4d7dffe52d2d` | 4 of 4 |
+| that check, as cut again, 1366 and 390, light and dark | the product lines of `32786021760a` | 4 of 4 |
 | `closedVerdictChip` | `17870806cb88` | 142 of 142 |
 | `bellSchedulePhone` | `17870806cb88` | all 7 settings |
 | `closedVerdictInSight`, today's student view | `17870806cb88` | all pass |
 | the same, new student view | `17870806cb88` | 148 of 148, on the second run |
 
-The first run of that last line had 16 time-outs: my copy of the script waited for "Log Out" on the page, which the new view keeps in the account panel. It now waits for the signed-in page. `17870806cb88` and `4d7dffe52d2d` differ in one file, the teacher-view check. First load was not measured on this base; it was 0 / 0 / 0 on the three before it, and the only code change since is attributes on the bell-time heading row.
+The first run of that last line had 16 time-outs: my copy of the script waited for "Log Out" on the page, which the new view keeps in the account panel. It now waits for the signed-in page. `17870806cb88` and `32786021760a` differ in one file, the teacher-view check. First load was not measured on this base; it was 0 / 0 / 0 on the three before it, and the only code change since is attributes on the bell-time heading row.
 
 ## The third joined set, `1d0c8fcc1c88` (tree `8ef06aa10ad9`, pull request #1015), told 22:38 UTC on 25 December
 

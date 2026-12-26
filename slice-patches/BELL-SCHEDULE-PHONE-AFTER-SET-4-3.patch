@@ -1,4 +1,4 @@
-From 37d01d32a6cbd3a013e84498d23c2c44fcd537c5 Mon Sep 17 00:00:00 2001
+From 419d3d4eb9f9dbbd87987830da1acf0f319a5b33 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:47:52 +0000
 Subject: [PATCH] The bell schedule's times are on the screen on a phone
@@ -15,9 +15,9 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNbVUnWVwL3FwMPm7U
  .../teacher/ClassScheduleSettings.jsx.json    |   7 +
  .../teacher/ClassScheduleSettings.jsx         |  43 ++++--
  .../teacherWorkflow/bellSchedulePhone.mjs     | 124 ++++++++++++++++++
- .../newTeacherViewParityJourneys.mjs          |  13 +-
+ .../newTeacherViewParityJourneys.mjs          |  29 +++-
  tests/platform/bellSchedulePhone.test.mjs     |  58 ++++++++
- 6 files changed, 243 insertions(+), 13 deletions(-)
+ 6 files changed, 259 insertions(+), 13 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/bell-schedule-phone.md
  create mode 100644 tests/browser/teacherWorkflow/bellSchedulePhone.mjs
  create mode 100644 tests/platform/bellSchedulePhone.test.mjs
@@ -267,23 +267,39 @@ index 000000000..315474f43
 +console.log(`passed: ${passed.join(', ') || 'none'}`);
 +if (findings.length) { console.log(`${findings.length} finding(s):\n${findings.join('\n')}`); process.exit(1); }
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index ffbcab568..d5c5fea43 100644
+index ffbcab568..80269485f 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -90,7 +90,18 @@ const JOURNEYS = [
+@@ -90,7 +90,34 @@ const JOURNEYS = [
        if (centred.length) throw new Error(`${name} centres ${JSON.stringify(centred)}`);
        // A column's heading stays over its boxes: a browser centres one by itself only while nothing around it says left.
        if (name !== 'Schedule') continue;
 -      const apart = await page.getByRole('region', { name: 'Class period schedule' }).first().evaluate((box) => {
 +      const times = page.getByRole('region', { name: 'Class period schedule' }).first();
-+      // On a phone each period is a card: no heading row is drawn, and each box has its own word, at the card's left.
++      // On a phone each period is a card: no heading row is drawn, and each box has its own word, at the card's left. The
++      // box starts where its cell's contents start, under its word, or, drawn in the word's own line, where the word ends.
 +      if (page.viewportSize().width < 768) {
 +        const cards = await times.evaluate((box) => {
 +          const row = box.querySelector('thead').getBoundingClientRect();
-+          return { row: row.width <= 1 && row.height <= 1, cells: [...box.querySelectorAll('tbody td')].map((cell) => { const at = cell.getBoundingClientRect(); return [getComputedStyle(cell, '::before').content.split('"')[1]?.trim() || '', getComputedStyle(cell).textAlign, at.left >= 0 && at.right <= window.innerWidth]; }) };
++          return { row: row.width <= 1 && row.height <= 1, cells: [...box.querySelectorAll('tbody td')].map((cell) => {
++            const at = cell.getBoundingClientRect();
++            const style = getComputedStyle(cell);
++            const word = getComputedStyle(cell, '::before').content.split('"')[1] || '';
++            const inputs = cell.querySelectorAll('input');
++            let off = null;
++            if (inputs.length === 1) {
++              const ruler = cell.appendChild(document.createElement('span'));
++              ruler.style.cssText = 'position: absolute; white-space: pre';
++              ruler.textContent = word;
++              const beside = getComputedStyle(inputs[0]).display.startsWith('inline') ? ruler.getBoundingClientRect().width : 0;
++              ruler.remove();
++              off = Math.round(inputs[0].getBoundingClientRect().left - at.left - parseFloat(style.borderLeftWidth) - parseFloat(style.paddingLeft) - beside);
++            }
++            return [word.trim(), style.textAlign, at.left >= 0 && at.right <= window.innerWidth, off];
++          }) };
 +        });
 +        const words = ['', 'Meets', 'Start', 'End'];
-+        if (!cards.row || !cards.cells.length || cards.cells.some(([word, side, whole], index) => word !== words[index % 4] || side !== 'left' || !whole)) throw new Error(`the bell times' cards are ${JSON.stringify(cards)}`);
++        if (!cards.row || !cards.cells.length || cards.cells.some(([word, side, whole, off], index) => word !== words[index % 4] || side !== 'left' || !whole || (index % 4 ? off === null || Math.abs(off) > 4 : off !== null))) throw new Error(`the bell times' cards are ${JSON.stringify(cards)}`);
 +        continue;
 +      }
 +      const apart = await times.evaluate((box) => {
