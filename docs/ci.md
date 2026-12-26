@@ -253,6 +253,19 @@ Figures are from main's run of 2026-12-07 (85 jobs, 757 runner minutes), plus
 the two jobs this change added by splitting the two longest, plus the twelve
 added on 2026-12-19 (below).
 
+## Before you move the Playwright version
+
+CI installs one Playwright version, written in `.github/actions/setup/action.yml`
+(`playwright@1.55.0` today). Moving it moves the browser every browser job runs.
+
+One page of the forced-colours self-test (`tests/browser/forcedColorsSelfTest.mjs`,
+the page `math-fixed-colour`) shows its defect only on the browser that version
+brings. A newer browser draws that page correctly, and the self-test then says
+`FAIL math-fixed-colour light found nothing` although nothing is broken. That
+page is a must-find and is not to be loosened or removed without the owner's
+decision. Read the note beside `math-part-fixed-colour` in that file first; that
+second page proves the same rule on any browser.
+
 ## The longest jobs are split, never trimmed
 
 A run takes as long as its longest job, and the queue is shared, so a job that
