@@ -6,7 +6,7 @@ Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its 
 
 They stand on main `7205e19b49f0`, since the files are unchanged. **O80 `68f3bab9b949`: TAKE stands** (records only), its test-only patch too. **Export again `169596f2d0ad`: TAKE on the owner's yes.** Phone `287a6581a866`, plain words `b5184399d9fa`, gradebook words `2e9e88b2423e`: the earlier words stand. The join `8e9869c84dac`: read right, **only for one pull request with the fourth set**; if the set merges first, leave it out (with it the ledger is then 1).
 
-**No audit has read sign-in asks first `374fd5320529`** (row 177): audit one says that row went to the worksheet audit. Asked of the lead.
+**Sign-in asks first `374fd5320529`** (row 177): the worksheet audit's TAKE of 25 December stands, by the lead's word; it waits only for the owner (N26). **The plan for the gradebook words:** the fourth set first, then the patch alone, without the join. **No browser job until the lead names the row.**
 
 ## 2026-12-26, 23:27 UTC: everything held on main `7205e19b49f0` and on the fourth set's new end tree `88e52fb3442d`
 
