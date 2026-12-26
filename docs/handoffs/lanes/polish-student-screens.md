@@ -968,6 +968,16 @@ Base: main `f92c3c2183ee`, tree `ad62c9cc72ec`. **None of this lane's patches is
 
 The secure Test squeeze lane had claimed it first (`claude/lane-secure-test-squeeze`, 16:13 UTC, `QUESTION-NOT-DRAWN-OFFERS-NOTHING`). This lane had searched only the branches it had already fetched. Its cut is left for that lane to read, `slice-patches/student-screens/withdrawn/28-ROW-257-NOT-DRAWN-OFFERS-NOTHING.patch` (`a10ae9b2c045`); its CI jobs and nearby tests were stopped before they ended, so they count for nothing.
 
+### 28, new, row 528: a question opened from Overview by keyboard takes the keyboard with it. OWNER-GATED (26 December)
+
+`on-main-f92c3c2183ee/waits-for-the-owner/28-ROW-528-OVERVIEW-BY-KEYBOARD.patch`, sha256 `07894ae427b8913a1052d5338c46a9f33a75cfb533d555387ab277df37498a0f`. On the fourth set, 11 to 20 and 20b (`3f66a1305426`), tree `6793495ddf23`; ledger 0 from there and from main. It applies after 21 to 27 too.
+
+- **Today,** on a laptop, Enter on a question in "Overview" leaves the keyboard on the page itself, unless the question has one answer box to take it. **Proposed:** the question area takes it, and the next Tab is inside the question. A person who uses the keyboard sees an outline around the question area until then. With a mouse nothing changes; phones have no Overview.
+- Files: `src/platform/interaction/overviewArrival.js` (new) and the Overview's button in `src/app/student/assignmentWorkspaceView.jsx`. `questionNavigation.js` is not touched: no line that saves is.
+- **Tests:** `overviewArrival.test.mjs`, 4 of 4. `assignmentChromeJourneys.mjs`, new part `overviewKeyboard`: exit 0; on the old lines exit 1, at the one check. No check is edited; the part is added, in CI's job `pass3-student-journeys`.
+- Picture, today at the left: `pictures/row-528-laptop-today-and-proposed.jpg`.
+- **STILL RUNNING:** the jobs `pass3-student-journeys` and `submit-and-finish`, and the nearby tests. Not with the audit yet.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
