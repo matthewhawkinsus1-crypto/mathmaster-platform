@@ -36,9 +36,9 @@ This one lands first. The teacher settings patch is cut on its tree.
 | Patch | sha256 | Tree |
 |---|---|---|
 | (the base: patch 01's tree) | | `dacec77c59e276e9d264c17c3f5476febc696f69` |
-| `02-follow-up-needs-the-owners-yes.patch` | `22df0d5f4577d289991ee734be6e5e3e705504a0543e762eaa5502eb643ecf27` | `21fde6570d2f591c2deaab7bf9251ed8e6e06583` |
+| `02-follow-up-needs-the-owners-yes.patch` | `89b2f065884d8b8904ac128e5346be5e3640a0880fd866b489041eb5e60178ec` | `8196df5163ec5e019b554a85472b80831857cdc6` |
 
-It also applies after the teacher settings patch (tree `674a05196c609ea5badae508f84e779a649e26c2`).
+It also applies after the teacher settings patch (tree `3a0b89cfaf00ca50f6f81e48ca8b4bc8de827a39`).
 
 | | Before | After |
 |---|---|---|
@@ -52,4 +52,4 @@ No stored lesson is changed. With teacher settings switched **on**, a lesson who
 | `warmupZeroLeadKept.test.mjs` | 6 pass; the 2 new ones fail without the change |
 | `npm run test:platform` | Not finished when this was pushed; the result follows |
 | Switch ledger; lint | 0, box d; exit 0 |
-| First load, gzip bytes, patch 01 to 02 | Sign-in 137,462 to 137,456; Student Home 665,669 to 665,670; Teacher Home 784,136 to 784,119 |
+| First load, gzip bytes, patch 01 to 02 | Sign-in 137,462 to 137,456; Student Home 665,669 to 665,656; Teacher Home 784,136 to 784,117 |
