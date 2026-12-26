@@ -977,7 +977,7 @@ The secure Test squeeze lane had claimed it first (`claude/lane-secure-test-sque
 - **The first cut, `07894ae427b8`, is withdrawn:** it passed its checks but added 256 bytes to each Home's first load. The question listens now, not the Overview.
 - **Tests:** `overviewArrival.test.mjs`, 6 of 6, red without the wait for the new question. `assignmentChromeJourneys.mjs`, new part `overviewKeyboard`: exit 0; on the old lines exit 1, at the one check. No check is edited; the part is added, in CI's job `pass3-student-journeys`.
 - Picture, today at the left: `pictures/row-528-laptop-today-and-proposed.jpg`.
-- **STILL RUNNING on this cut:** the jobs `pass3-student-journeys`, `student` and `submit-and-finish`, the nearby tests and the first load. Not with the audit yet.
+- **On this cut:** jobs `pass3-student-journeys`, `student` and `submit-and-finish`, 3 asked, 3 ran, 3 passed; nearby tests 7,433 of 7,433 (679 files); first load of sign-in and each Home unchanged, 0 bytes. With the student-polish audit since 26 December, 19:10 UTC; the question for the owner is with the lanes lead.
 
 ## Polish notes
 
