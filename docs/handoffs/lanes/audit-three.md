@@ -2,6 +2,50 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 26 December 2026, 14:11 UTC: the recuts on the third set, held Enter's second cut, and two new owner-gated patches
+
+**Covers:** the files below, each applied by me from scratch on `1d0c8fcc1c88` (tree `8ef06aa10ad9`). Every tree is the lane's. Work stopped for fourteen hours on a usage limit, so main is now `f92c3c2183ee` (tree `ad62c9cc72ec`); the last column says what I found there. None of these patches' product files that I drove changed between the two, where the patch still applies.
+
+| Patch | sha256 | Tree on `1d0c8fcc1c88` | Word | On main `f92c3c2183ee` |
+|---|---|---|---|---|
+| `HELD-ENTER-ONE-SUBMIT`, second cut | `917bf5edc868d2b1fbd3ecc45883c5e8666f17c16acee18d0762cab011aca345` | `4ec853331d6f` | **TAKE** | applies, `361109e41238`, ledger 0 |
+| `HELD-OWN-NUMBERS-KEEP-THE-ANSWER` | `f12bf472ee1d3864ed41073b668cb900922e7a8aa67ace0a95adc2f91b2a6697` | `79e66285db82` | **CONFIRMED** | applies, `ec453f54626c`, ledger 0 |
+| Accessibility, the seven (01 `cee768f6f631`, 04 `69ac51e81315` are the new cuts) | on the lane's page | `784b55404871` | **CONFIRMED** | apply, `3af5d7ebe4be`, ledger 0 in one step |
+| Projector and medal, rows 34 to 36, on the contacts set | `c384ed976a263ea7fcba03dd57dab86b821b681e1f5165ff7086c207c60f51e0` | `46e151464815` | **CONFIRMED** | applies, `2dc3979d6377`, ledger 0 |
+| `PATH-UNREAD-IS-NOT-ZERO`, row 711 | `2ec3197a21fa` | `15393e91c13b` | **TAKE once the owner says yes** | applies, `b4b416b35204`, ledger 0 |
+| `CASE-REVIEW-FOUND-AND-SAID-ONCE`, rows 614, 694, 615 | `119b1cbe8a4da621010484b3eac8d7035d5614071773fdca119bb1c70e4c446f` | `2025c780f871` | **TAKE once the owner says yes** | ledger records clash; a new cut is owed |
+| The solver fourteen, `restack-1d0c8fcc` | last tree `342a6a70b987`, one step `076f73e7622b` | | **CONFIRMED** | not tried by me |
+| Row 21's file 9, `NOT-ENOUGH-WORK-YET-WORDS` | `261b1811a9d345c472130f614b2b7b45bb4a9c82d01309c37edca415a6ee4db0` | inside the fourth set, `1b5c06bf98b3` | **CONFIRMED** | goes with the fourth set |
+| `EV-1`, `EV-1-VITE`, switched off | `eda868267002`, `360f6b6026b9` | `67e2a7803ef5`, `5cbf9cf3876b` | **CONFIRMED** | code clash; new cuts are owed |
+| `CR-1-VITE` on `CR-1`, switched off | `92dbce13d637` | `d1e11e25252b` | **CONFIRMED** | `CR-1` clashes in code; a new cut is owed |
+| First-hour sixteen, four new cuts among them | on the lane's page | `d4513af9d293` | **CONFIRMED** | `5be0a3b0ee79`, `e0599dcfd750`, `7f54b6c6884a` apply alone; `b922eaafcbb2` alone clashes in code |
+| Keyboard five, 5 with my change in it | `a55402e6b621` for 5 | `18b3c3704fc6` | 1 to 4 **CONFIRMED**; 5 **TAKE once the owner says yes** | they wait for the fourth set; new cuts are owed |
+| The first-hour button cure for #1013, set B's commit 30 | `4ac2274ce442fbebd08f4c52de509569d73ccb002a90fb669885f7c2b58b6e9a` | on `c87620a6588f`: `3ba76a041fb0` | **CONFIRMED**: the lines are those of `806312391fd9` | goes with the fourth set |
+
+**Held Enter, second cut.** My change is in it, word for word in what it does. I held a real key again with every processor busy: 32 holds, 16 on a relation mapping's Submit (one try each) and 16 in an exit ticket's last box (none used). A click, an Enter and a Space straight after a hold each submit once. `afterLastMiss.mjs`: 334 checks, exit 0. First load 0.
+
+**Own numbers.** Its lines are those I took. The base's question-dialog fix asks whether the same work is still on the page; this one asks whether a question handed back is word for word the one shown. They do not meet: a question built again keeps its work's name, so an open dialog still acts on it, and another problem still starts clean. Its own browser test: 21 of 21.
+
+**Accessibility 01 and 04.** One added argument in each test, because the base's handler takes one more. 04 leaves the ledger at 1 alone and 0 with 01, so they land together. The base's "Not sent yet." is a separate message, said once for changes made together; the one-message rule neither takes it down nor counts it. Read, not driven. Journey P9 passes at 1366.
+
+**Row 21's file 9: does the pinned digest move for the words alone? Yes.** I wrote out what every reader says for the 600 made-up students before the file and after it. 1,200 lines differ, all of them the two labels, "Establishing Baseline" to "Not enough work yet"; with the old words put back the two are the same bytes. The reason is written beside the pin.
+
+**The solver fourteen.** Ten files are the same bytes; in the four new cuts only ledger rows moved, and the lines around one import. Ledger 0 at each of the fourteen and in one step. The judgment I was asked about is right: an entry kept back for a teacher's release is a copy of the whole entry, so "used the solver" stays on it (run by me with a made-up entry, held, held again and released). 292 of 292 of its own tests. Whether a right answer reached with the solver should count toward "Mastered needs a harder right answer" is still open, as the lane says; both are off.
+
+**EV-1 and CR-1 off:** each built site is, file by file, the one without them (EV-1 against the two patches it stands on). The base's change to the student list's file, a teacher's own way to fetch the answers, sits beside EV-1's lines and is not touched by them.
+
+**Projector.** I drew the final podium, the round results and a running round with a table in it, at 1366, 1920 and 390 wide, with made-up names full of g, y, p and j: every tail shows, a long name ends in dots, nothing runs sideways, and the new table, the wrapped skill name and the title do not meet. The end-game question covers the whole screen by its own rule; read, not opened.
+
+**Row 711, a student's record that could not be read.** Driven at 1366 in both student views and in the teacher's read-only view: the page's own sentence stays, and none of the Path, the list of topics or the Mastery Overview says "0 mastered", "Not Enough Evidence" or "You haven't practised this yet". My Progress, CCMR and Practice History do not say it either. The lane's first cut had a browser test that stopped at the teacher's page; the second is right. First load 0. My breaks: the wheel drawn again, the count put back, and a past read forgotten each go red. **One break stays green:** "Coming up next" not told that the record was not read. Not needed for the take; one line that counts the sections told would close it. **For the owner:** "When a student's record cannot be read, may My Math Path leave out '0 of 48 skills mastered' and the empty wheel, and show only the message it already has?"
+
+**Case review.** Driven at 1366 in both teacher views: the button is on the student's page, opens that student's case review by keyboard, and Close puts the keyboard back on it; the notice is said once in Supports; the sentence is on Trends, and it is true of how the figure is made (past the final date, not excused, and not completed or completed late). In `TeacherWorkspace.jsx` the shorter lookups are the same: both places ask only whether there is a student. Everyone but a teacher is still refused the button. My three breaks go red. First load 0. **For the owner:** "May a student's own page have a button to their case review, may 'No support profile is recorded' be said once instead of twice, and may Trends say that an assignment never finished counts as not completed on time?"
+
+**Keyboard five.** In 5, the start screen has one main area from a Test's card and from Tests, in both views (the lane's new step, run by me: 88 checks at 1366). First load of the five: 0, 0 and +16 on the teacher's Home, which waits for the owner with 2. The lane also cut them after the fourth set: I rebuilt that set (82 commits, `1b5c06bf98b3`) and the lane's end tree `1d9189854a0e`; the lines are the same, 1,686 near tests pass, and `newStudentViewBarText.mjs` passes with the other two lanes' steps in it. That form was replaced a few minutes later and must be cut again for the set as it now stands, so I give no word on its files.
+
+**Also run by me, once, on one scratch tree** of the keyboard five, accessibility seven, own numbers, contacts, projector, row 711, case review and held Enter together: 6,223 of 6,223 platform tests that name a changed file; `caseReviewJourneys.mjs`, `supportEvidenceJourneys.mjs` and `liveChallengeProjectorEquation.mjs` pass.
+
+**Not run by me:** `tests/tools`, CI's plain checks, the other CI browser jobs, anything in a browser on the new main, and a real Chromebook or screen reader. On the new main I ran only each patch's own tests and the ledger.
+
 ## 25 December 2026, 22:49 UTC: one hold of Enter is one submit: TAKE WITH CHANGES
 
 **Covers:** `HELD-ENTER-ONE-SUBMIT`, `claude/lane-review-accessibility`, sha256 `fc8fde11630680d9f4e8c4ee4ec957f5ee5bf4ad1b8e35a1e524c5b4373e92a3` on `28507a816231`, and its cut on the third set, `c03a0d89f754f1ac80ba6327cb153b3d8cf1ad8c8b8797ebe3cff4a3351c484d` on `1d0c8fcc1c88` (same code, test and note lines). My trees are the lane's, `489dbbb4ea87` and `cae9bed9c8aa`. Ledger 0 for each; 18 of 18 on the first.
