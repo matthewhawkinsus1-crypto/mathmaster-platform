@@ -2,6 +2,12 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-26, 23:29 UTC: audit one's words on everything but one file
+
+They stand on main `7205e19b49f0`, since the files are unchanged. **O80 `68f3bab9b949`: TAKE stands** (records only), its test-only patch too. **Export again `169596f2d0ad`: TAKE on the owner's yes.** Phone `287a6581a866`, plain words `b5184399d9fa`, gradebook words `2e9e88b2423e`: the earlier words stand. The join `8e9869c84dac`: read right, **only for one pull request with the fourth set**; if the set merges first, leave it out (with it the ledger is then 1).
+
+**No audit has read sign-in asks first `374fd5320529`** (row 177): audit one says that row went to the worksheet audit. Asked of the lead.
+
 ## 2026-12-26, 23:27 UTC: everything held on main `7205e19b49f0` and on the fourth set's new end tree `88e52fb3442d`
 
 Every file applies unchanged on both. The set's folder: `claude/lane-polish-fixes-assignments-library` at `a6d6a54bd4`. "Ledger" is one step from main `7205e19b49f0`. "Tests" are the platform tests that name a changed file, and the ledger's order test; every run exit 0. No browser job (the lead's order).
