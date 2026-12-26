@@ -4,11 +4,14 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On the fourth set `a03ea60b50c3`, with its files 1 to 4:** goal lane, row 26, WEEKLY-PATH-PRACTICE-EXISTS `8b17625d3b03…`, tree `de19b4aa56c3`; alone after they have merged `fe58b7a1da11…`, tree `dbb8fe5b2b16` | **TAKE**, once the owner says yes (N71). All three faults are mended. Replaces `d64762d85f8c` |
+| **On that tree:** heights lane, row 245, TEST-NOTICE-HIDES-NOTHING `ae34bf490498…`, tree `a3a9ce85e2b9` | **TAKE**, once the owner says yes and the lane's jobs are green |
+| **On that tree:** chance failures, D8 `e2aec1a8308f…`, tree `786039621fa5` (`135b44d5caec` on main), tests only | **TAKE** |
+| **On main and the eleven:** question screen, ONE-SUBMIT-AFTER-THE-ELEVEN `42aa7ad02e59…`, tree `48db6b59d655`; on the fourth set and the eleven `d8b94114f5a0` | **CONFIRMED: TAKE**, once its jobs are green. `e4daadda0fd1` is void: one of main's tests is red on it, and I had not run it |
+| **After that one:** QUESTION-HEADING-NOT-TOOL-NAME `95bb6f5aa83d…` | **TAKE WITH CHANGES**, one: it does not apply on the fourth set's newest end tree. STEP-WORDS-ABOUT-THE-MATH `f292cf9d60fc` stands as before |
 | **On the fourth set `a03ea60b50c3`, in order:** school heights, NEW-VIEWS-SCHOOL-HEIGHTS `6793c52d6efd…`, tree `027834aa0b31`; its CI step `d0784914aeff…`, `87028eccf9ae`; LIVE-CHALLENGE-LOCK-IN-SIGHT `e8613c59bdd2…`, `e713769a7486`; SUBMIT-PUTS-THE-KEYPAD-AWAY `60a43348fc3f…`, `e1c53971eb2e` | **TAKE** the first, my change is in, and the last, each once the owner says yes and the lane's jobs are green. The other two **CONFIRMED**, conditions as before. The banner, left box and records files are withdrawn |
-| **On that tree, with its files 1 to 4:** goal lane, WEEKLY-PATH-PRACTICE-EXISTS `d64762d85f8c…`, tree `082290588bca` | **NOT YET.** Two of main's own checks go red with it, not named. The app code reads right |
 | **On that tree:** survey lane, BLANK-SUBMIT-INEQUALITY-REWRITE `eadf7b724f84…`, tree `29ed52de4762`; NUMBER-BOX-KEEPS-TYPED-WORDS-CI `97b8fb2d3812…`, tree `c55c80e1df4f` | **CONFIRMED: TAKE**, both. The first moved records only (Q522). The second has the same lines as `f3568bda05f1`; its check passes; the integrator's word, for two CI files |
 | **On main `f92c3c2183ee`:** walk lane, 15-TEST-ONE-WAY-TO-REVIEW `eab14ca24433…`, tree `c40cf32b552d`; after the scratchpad patch `03f3a81b0754…`, tree `cb0654b9aa9d` | **TAKE**, once the owner says yes (N78). Its first cut `7ebaebce8f69` turned one of main's checks red; this one does not, 700 of 700 |
-| **On main:** question screen, ONE-SUBMIT-AFTER-THE-ELEVEN `e4daadda0fd1…`, on the eleven, tree `1fafdda85ab3` | **CONFIRMED: TAKE**, once the lane's other jobs are green. **My word on `f90223a59a04` and `7f7c1913cb9e` is withdrawn:** both turn main's `blankSubmit` red, and I had not run it |
 | **On main,** after that one: QUESTION-HEADING-NOT-TOOL-NAME `27c62ab7c683…`, tree `3c03906c1e71`; STEP-WORDS-ABOUT-THE-MATH `f292cf9d60fc…`, tree `a1c65750577c` | **TAKE**, each, once the owner says yes (N1, N43) and the long runs the lane owes are in. My four repairs are in as I wrote them. Replaces `57be727a2641` and `6588776577e6` |
 | **On the fourth set's end tree `a03ea60b50c3`:** top twenty, contacts and follow-ups `b4cd2cf86389…`, tree `c411e26c9206`; the same on bare main `6e4e17ca19c5…`, tree `3260e0552733` | **CONFIRMED: TAKE**, once its jobs are green. Words only since `3c9606b080e6`, which I had read; no line of code differs from `acd0b7073d8a` |
 | **On that tree, third in order:** top twenty, row 330, the progress brief `6a176efab6a8…`, tree `4bf9478cab62` | **CONFIRMED: TAKE**, once the owner says yes. Records only since `7b9b90499940`; one row of its note is gone since `8e462a422676` |
@@ -336,6 +339,48 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
 
+## One run over everything, and five cuts, 26 December, 17:55 UTC
+
+Base: the fourth set's end tree `a03ea60b50c3`. Trees are mine and are the lanes', but where said. Ledger 0 on each. Browser runs in my sealed network, which first refused real Firebase addresses; nothing reached a real host.
+
+### The whole suites, over all I have passed
+
+Twice today a patch I had passed was red in a test of main's that I had not run. So I put what I have passed on one tree, on the fourth set, and ran the whole platform and tools suites once: **25,103 and 2,201 tests, 0 fail,** 2 skipped as on main. On it: the question screen's eleven, one Submit, the heading and the step words; contacts, rows 34 to 36 and 330; the scratchpad and the one review button; path unread; the regression and the robots' label; ASVAB-1, 5, the water level, the checker and the stored records; D3 to D7; the goal lane's 1 to 4; the heights lane's four; the survey's two. Tree `a9a3484e3c95`, scratch only: the heading was joined by hand, and one goal file went on without its ledger record. On the same tree `blankSubmit.mjs`, the one-Submit and formula-box cases and all of `secureExamNavigation.mjs` (700) pass.
+
+**Not on it:** START-OVER `0affa8e6c125` and the eleven change the same lines of `StepByStepAlgebraCore.jsx` (near 108). Each goes on the fourth set alone; together one must be cut again. TEACHER-SEES-NO-COUNT `92e732f06b3f` and PATH-UNREAD `2ec3197a21fa` share a ledger file, as said before.
+
+### WEEKLY-PATH-PRACTICE-EXISTS (row 26): TAKE, once the owner says yes
+
+**Covers:** `claude/lane-goal-setting-build` at `068613218`. `8b17625d3b037d7cf97d85881a1265f6787f6925cb7343d59aeb905dd8ddb2da`, tree `de19b4aa56c3`, for one pull request with files 1 to 4; `fe58b7a1da11650e0d8d80ca84772a8e4343c8bf9de976708406d3c93439032b`, tree `dbb8fe5b2b16`, for one of its own after them. Same code, test and note lines.
+
+- **The digest test is main's, untouched, and green.** The plan carries one function in place of two fields.
+- **CI's `weeklyPathReadySkills.mjs` is changed and named.** Read and run: 13 lines on a laptop, 13 on a phone, all pass. A new week has four sessions that can start. A week already given keeps the skill, and every old line on its card runs as it was. It is stricter than before, not looser.
+- Both guards for a change of course are now held by a test. 1,372 platform tests that name the weekly path, 0 fail. The lane ran the whole suite: 0 fail.
+- **For the owner (N71):** "When a skill has no practice yet, may the week leave it out even where the teacher chose it, and tell the teacher so?"
+
+### TEST-NOTICE-HIDES-NOTHING (row 245): TAKE, once the owner says yes
+
+**Covers:** `claude/lane-chromebook-heights-new-views`, sha256 `ae34bf490498e2be1983d63317cf522f09e25df93eb598f2f684e4e3bc2fe75f`, tree `a3a9ce85e2b9`.
+
+- In a secure Test the "Stay in the test window" notice now has a place of its own above the header. Before, it lay over the clock and three buttons on a Chromebook, and over the whole header on a phone.
+- **Measured** at 1366 by 633 and on a phone, a practice test opened from the student's Tests, against the base:
+  - At the top of the page nothing is covered. The question moves down by the notice's height, 185 pixels on the Chromebook, and back when it is closed.
+  - Scrolled, with the cursor in the answer box: the box does not move at all. On a phone the notice then lies over what is left of the header, as today.
+  - With the graphing calculator open: the drawer moves down with the toolbar, covers none of it, and is shorter by the same height. The box in use stays in sight.
+- `secureExamToolFocus.mjs` passes. `secureExamNavigation.mjs`: the journeys not cut off by my own time limit in a first run (655, no fault) were run again and pass. 251 platform tests that read the screen, 0 fail.
+- **For the owner:** "In a Test, may the 'Stay in the test window' notice push the test down while it shows, in place of lying over the test's name and clock?"
+
+Not run: Safari, which does not hold the page still as Chrome does; first load.
+
+### D8, the notices journey: TAKE
+
+**Covers:** `claude/lane-chance-failures`, sha256 `e2aec1a8308fd58192be844a8f19da43038d0f6161aa19f6ec56de2b993c862a`. Tests only. The journey now sends the event the app hears. I put a wait of 9 seconds after it: the notice is still there and the journey passes. With the old event and the same wait it is red at all three sizes. No check is looser.
+
+### The question screen's two cuts
+
+- **ONE-SUBMIT-AFTER-THE-ELEVEN** `42aa7ad02e5995f262c6b5d883a02543b21f383aa06d7541c4a447d568693454`: one mark moved on one line, and that line's record. `transformationsLabSharedGrading.test.mjs` was red on `e4daadda0fd1`; it is green, unedited.
+- **QUESTION-HEADING-NOT-TOOL-NAME** `95bb6f5aa83dbca106051f4bf76c4fe684b23622e4e51045b5dde0b956eea0c5` goes on the set's earlier end tree `25d7b23ae8eb` (tree `8ed46e256fb5`) and not on `a03ea60b50c3`. **The one change:** take out its hunk at `assignmentChromeJourneys.mjs` line 440, which the set now makes itself. Tried: the rest applies, STEP-WORDS after it, ledger 0, tree `2c940be69e25`, and the suites above ran on that. The lane's trees for these two were on the earlier end tree.
+
 ## On the fourth set, 26 December, 16:10 UTC
 
 Base: the fourth set's end tree `a03ea60b50c3`, rebuilt from its 82 files. Every tree is mine and is the lane's. Ledger 0 on each, but where said. Browser runs in my sealed network, which first refused real Firebase addresses; nothing reached a real host. The platform suite ran once on all of these together (tree `002e00fb945a`): see the end.
@@ -400,6 +445,8 @@ Base, unless another is named: main `f92c3c2183ee5547309746815f2a1fe81f87eb3c`, 
 Not run: the whole platform suite, `secureSaveRetry` to its end.
 
 ### ONE-SUBMIT-AFTER-THE-ELEVEN, new cut: CONFIRMED, and my earlier word withdrawn
+
+**Void since: `e4daadda0fd1` is replaced by `42aa7ad02e59` (above).**
 
 **Covers:** `claude/lane-polish-fixes-question-screen`, sha256 `e4daadda0fd1de4272e0b16997ccb200a4776030a1f52dd85bdb3bd6c3586ba7`, on the eleven `ffce9dddcbb5` (tree `6d658f7a7ac9`), tree `1fafdda85ab3`.
 
