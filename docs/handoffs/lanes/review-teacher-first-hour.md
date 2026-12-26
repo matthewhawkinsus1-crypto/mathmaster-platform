@@ -886,6 +886,8 @@ Ledger in one step 0, order test 0 after each, lint 0. **1,966 tests pass, 0 fai
 
 **#1015's head moved to `07714767a9ef`** (two test files, no app line): all sixteen apply unchanged, end tree `54193342ee04`.
 
+**On main `f92c3c2183ee`** (#1015 to #1017, tree `ad62c9cc72ec`), 26 December, 14:12 UTC: none of the sixteen is on main yet, and all apply unchanged. **End tree `2b58d388875d`.** Ledger in one step 0, order 0 after each, lint 0; 1,966 tests in 176 files pass, 0 fail; first load -793, -810, -752 bytes. Browser jobs, once each: `teacher`, `polish-screens`, `polish-screens-2`, `app-urls`, `teacher-new-view` are running; then the two halves of `pass3-student-journeys`. Audit three's word on the four cuts of 25 December is owed.
+
 ## The sixteen on the second joined set `92c7fee40ce2`, 25 December, 20:08 UTC
 
 Base branch `claude/pr-second-set-25-december`, tree `4332f4695177`; it holds main `c87620a6588f` (#1013) and sets A, C and E. **End tree `e082f8458d87`.** Same order as the table below. Fifteen files apply unchanged. **Row 1 is cut again, ledger records only: `new-view-keeps-shared-button-look-over-92c7fee40` `052182002c60`,** tree alone `e3b78c262cf9`; every line outside `docs/` is the same by program.
