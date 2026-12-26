@@ -4,11 +4,11 @@
 
 ## The answer
 
-**The path works from end to end, and the way back leaves district one byte for byte as it was. The demo is not ready to show on 15 January without the four patches on this branch and three decisions.**
+**The path works from end to end, and the way back leaves district one byte for byte as it was. The demo is not ready to show on 15 January without the three patches on this branch and answers to questions 1 and 2 below.**
 
 - The demo district was created, filled with people, used for a lesson, a Live Challenge and reports, then removed the same day. All tool runs together take under a minute of machine time.
-- Teachers and students of the two districts reached none of each other's records, with one kind of exception listed in the gaps (row 8).
-- Four faults were found that would have hurt on the day. Each has a patch and tests on this branch.
+- Teachers and students of the two districts reached none of each other's records, with one kind of exception listed in the gaps (row 9).
+- Three faults were found that would have hurt on the day. Each has a patch and tests on this branch.
 - **The demo cannot have its own administrator yet.** Nothing on `main` gives anyone that role.
 
 ## What was switched on, and how
@@ -107,6 +107,8 @@ About 8 seconds of tools; allow 20 minutes to read each plan, and the hour befor
 
 ## The gaps, most serious first
 
+The times are my estimates.
+
 | # | Gap | Who closes it | How long |
 |---|---|---|---|
 | 1 | **A demo teacher could change district one's bell schedule, marking periods, Library folders, course profiles, pacing, weekly goals and skill settings.** They are one shared copy, and the rules let any teacher save them | **Patched here** (`firestore.rules.district-draft`: a demo district's people read them and save none). The rules lane carries it into PR #880 | Review: 1 hour |
@@ -116,13 +118,14 @@ About 8 seconds of tools; allow 20 minutes to read each plan, and the hour befor
 | 5 | **Tools that are off are still in the menu,** and two open on a red error | The browser lane | See below: about 1 day |
 | 6 | **People can be added once.** A second run is refused | The people-writer lane | See below: about 1 day |
 | 7 | The demo shows district one's bells, marking periods and folders, since it has none of its own | The settings lane | See below |
-| 8 | Four callables tell a student whether another district's lesson id exists, and nothing more. A Classroom launch link gives anyone who has it the lesson's title and due date, by design | The server lane, later | Small |
-| 9 | People still signed in can save for up to an hour after the end | Step 17 above. Nothing to build | None |
-| 10 | District one's administrator who types a demo address that has no staff record yet makes a district one teacher of it | Operator's care: use only the people tool | A small check later |
-| 11 | A sign-in account on the demo domain that never had a staff record is not deleted | By hand in the console | Minutes |
-| 12 | Nothing on the screen says "this is the demo" | The browser lane, with gap 5 | Hours |
-| 13 | The Library is empty: no lesson and no sample work | The lessons are chosen (Q188) and the sample work is being designed (Q199). Someone must load them by hand | 1 hour by hand |
-| 14 | `write-district-record` does not look at the rules' flag. Written too early, the demo would stand under one-district rules | R4's branch closes it. Until then, step 3's `--expect enforced=true` | Done in R4 |
+| 8 | Once R5 is on, an administrator whose own staff record names no district is refused everywhere | The operator checks that record in the console before R5 | Minutes |
+| 9 | Four callables tell a student whether another district's lesson id exists, and nothing more. A Classroom launch link gives anyone who has it the lesson's title and due date, by design | The server lane, later | Small |
+| 10 | People still signed in can save for up to an hour after the end | Step 17 above. Nothing to build | None |
+| 11 | District one's administrator who types a demo address that has no staff record yet makes a district one teacher of it | Operator's care: use only the people tool | A small check later |
+| 12 | A sign-in account on the demo domain that never had a staff record is not deleted | By hand in the console | Minutes |
+| 13 | Nothing on the screen says "this is the demo" | The browser lane, with gap 5 | Hours |
+| 14 | The Library is empty: no lesson and no sample work | The lessons are chosen (Q188) and the sample work is being designed (Q199). Someone must load them by hand | 1 hour by hand |
+| 15 | `write-district-record` does not look at the rules' flag. Written too early, the demo would stand under one-district rules | R4's branch closes it. Until then, step 3's `--expect enforced=true` | Done in R4 |
 
 ### The larger ones
 
