@@ -2,6 +2,26 @@
 
 Branch `claude/lane-walk-coordinator-admin`. A walk of `main` as an instructional coordinator and as a school administrator from another district, at 1366 x 768 and 390 x 844. Audit: audit one.
 
+## 26 December 2026, 22:50 UTC: all eight on the new `main` and on the rejoined fourth set, unchanged
+
+`main` is `7205e19b49f0f362d16bf3020dc7cd93d21679dd` (District R1 merged). The fourth set is rejoined on it; rebuilt here from its 82 files to its own end tree `88e52fb3442d`. No file of mine was cut again. The trees below follow one another down each column.
+
+| Patch, in `slice-patches/` | sha256 begins | Tree on bare `main` | Tree on the fourth set |
+| --- | --- | --- | --- |
+| `READINESS-BASELINE-SAID-ONCE` | `18c1416ed6c2` | `d04da1440f4e` | `a5194e0bc6d5` |
+| `TEACHER-ACCOUNTS-FIRST` | `10546a471db6` | `45c108b92c07` | `052ac8bdd6a6` |
+| `ADMINISTRATION-READS-LEFT` | `78b82f9ca593` | `ffab0d01289b` | `a8e70344ec69` |
+| `ADMINISTRATION-SAYS-WHAT-HAPPENED` | `11afe234df54` | `396355291b9d` | `8ec150488695` |
+| `REPORT-EMPTY-WORDS` | `6775a5d517e4` | `330fe81f6d02` | `ac502a3ba0c8` |
+| `after-fourth-set/STUDENT-RECORDS-IN-WORDS` | `6a7394299bad` | not for bare main | `2260a256ae9f` |
+| `after-fourth-set/CASE-REVIEW-READS-CLEAR` | `1f59dbc74b7f` | not for bare main | `cfc91c4d05a5` |
+| `after-fourth-set/MASTERY-BAND-NEEDS-WORK` | `4fc23c8c3ffe` | not for bare main | `c37c14d0588e` |
+
+- **Ledger in one step from `main`:** exit 0 with the first two, with the first five, and with the fourth set and all eight. `switchLedger.test.mjs` 14 of 14 and lint exit 0 on both end trees.
+- **Platform tests that name a changed screen or file, own tests included:** 1,274 pass, 0 fail with the five on bare `main`; 1344 pass, 0 fail with the eight on the fourth set.
+- **Browser jobs: none on this `main`,** by the lanes lead's order. Those of 14:54 UTC were on the old one.
+- No callable, trigger, server write or role-wide list is added, and no file under `functions/`, `src/platform/district/` or the rules is touched.
+
 ## 26 December 2026, 14:11 UTC: after the fourth set
 
 The fourth set (`claude/lane-polish-fixes-assignments-library` at `cb83a9a5b6`, 82 commits, rebuilt here to its own end tree `25d7b23ae8eb`) lands before my work. It touches none of the files of the first five patches, the two listed ones among them: **those stand on bare `main` and apply on its end tree unchanged.** It shares files with the other three, which are cut again on its end tree: **ledger records only, every code and test line the same.**
