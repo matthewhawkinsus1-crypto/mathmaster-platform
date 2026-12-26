@@ -3,7 +3,7 @@
 /**
  * THE PIN SIGN-IN'S DISTRICT, decided from the student's own roster record
  * before the sign-in writes anything (docs/plans/2026-12-11-callers-district-design.md,
- * piece 3, rule 3), behind the switch requestDistrictFromAccount, off.
+ * piece 3, rule 3), behind the switch requestDistrictFromAccount (on since R2).
  *
  * Kept apart from the request wrapper's own require in accountsFunctions.js:
  * the backend is read as text with the wrapper taken out

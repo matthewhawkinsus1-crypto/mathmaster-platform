@@ -446,7 +446,7 @@ export const stampDistrict = (place, record, districtId, options = {}) => {
  * the answer with the request; this asks for it. `auth` is the caller's
  * sign-in when the asker has it, or nothing.
  *
- * Switch `requestDistrictFromAccount` off (as shipped): callerDistrictId(auth),
+ * Switch `requestDistrictFromAccount` off (as shipped before R2): callerDistrictId(auth),
  * exactly, wherever it is asked. On: inside a request the wrapper decided,
  * that request's district (a sign-in whose district could not be worked out
  * is refused here, as callerDistrictId refuses it); outside any request (a

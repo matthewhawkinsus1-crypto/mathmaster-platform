@@ -167,7 +167,7 @@ function withCallerDistrict(name, handler) {
     }
     // A district refusal from a writer that stamps without going through districtStampFor (the shared
     // stores call districtStamper() themselves) reaches the browser as the refusal it is, not as a bare
-    // "INTERNAL". No such refusal arises with the tenancy switches as shipped; every other error is the
+    // "INTERNAL". No such refusal arose with every tenancy switch off; every other error is the
     // handler's own object, unchanged. Not awaited here: an await would add this function to the stack of
     // every error a handler logs, and the wrapper adds none (tests/platform/helpers/wrappedFunctionsProof.mjs).
     const asRefusal = (error) => {

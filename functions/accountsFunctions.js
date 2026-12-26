@@ -434,7 +434,7 @@ exports.resolveSignedInRole = onCall(withCallerDistrict("resolveSignedInRole", a
       ? { role: "teacher", admin: true, rootAdmin: true }
       : { role: "teacher", assignmentRepairer };
     // The teacher's own staff record says whose they are. With the district
-    // claim switched off (as shipped) `wanted` is nextClaims and names none.
+    // claim switched off (as shipped before R2) `wanted` is nextClaims and names none.
     const staffRecord = teacherDirectory.data() ?? null;
     // A first sign-in (no district, no role yet: KG14) is in the district of this staff record, settled before
     // the stamp is used; a record naming another district than the sign-in's is refused. Off: nothing.

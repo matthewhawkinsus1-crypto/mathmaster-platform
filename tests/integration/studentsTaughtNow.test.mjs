@@ -17,6 +17,8 @@ import path from 'node:path';
 import { accountId } from '../../functions/shared/classPoints.mjs';
 import { db, patchGradeCalls, repo, resetClassroomCalls, runClassroomSync } from './canonicalPersistenceHarness.mjs';
 import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
+import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const fromFunctions = createRequire(path.join(repo, 'functions/index.js'));
 const fns = fromFunctions('./index.js');
@@ -254,6 +256,31 @@ test('the stored TEAMS copy: a student who left is taken out; one MathMaster doe
   assert.deepEqual(section.mirror.unrouted.map((entry) => entry.sisStudentId), stay);
   const { sections: [forRoot] } = await fns.getTeamsSyncMirror.run(asRoot({ classId: CLASS_A }));
   assert.equal(forRoot.copy.gradebook.students.length, 4);
+});
+
+/** The district numbers of the stored copy `asA` is given, while another district's student has the same number as one A's TEAMS section holds. */
+const copyBesideAnotherDistrict = async (sectionRef) => {
+  const SAME = '7300088';
+  const theirs = db.collection('grades').doc(`${RUN}-other-district`);
+  await theirs.set({ [DISTRICT_FIELD]: 'another-district', classId: `${RUN}-other-class`, assignedTeacherEmail: B, status: 'active', sisStudentId: SAME });
+  const classRef = db.collection('teamsSyncClasses').doc(CLASS_A);
+  await classRef.set({ sections: [{ sectionRef }] });
+  await classRef.collection('gradebook').doc(teamsDocId(CLASS_A, sectionRef)).set({
+    readAt: 'r', copy: JSON.stringify({ version: 1, sectionRef, columns: [], students: [SIS[STAYS], SAME].map((sis) => ({ sis, average: 80, grades: {} })) }),
+  });
+  const { sections: [section] } = await fns.getTeamsSyncMirror.run(asA({ classId: CLASS_A }));
+  await theirs.delete();
+  return section.copy.gradebook.students.map((entry) => (entry.sis === SAME ? 'same number' : entry.sis));
+};
+
+test('the stored TEAMS copy: another district\'s student with the same number does not take a student out (R2)', async () => {
+  assert.deepEqual(await copyBesideAnotherDistrict('sec-r2'), [SIS[STAYS], 'same number']);
+  standInDistrictTenancyForTest({ requestDistrictFromAccount: false, issueDistrictClaim: false });
+  try {
+    assert.deepEqual(await copyBesideAnotherDistrict('sec-off'), [SIS[STAYS]], 'with R2 off, as before it');
+  } finally {
+    standInDistrictTenancyForTest(null);
+  }
 });
 
 /* --- Google Classroom ------------------------------------------------------ */
