@@ -1,0 +1,236 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-live-nobody-scored.md b/docs/plans/switch-ledger/notes/walk-live-nobody-scored.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..1ddb26dd4edc1e2e75e1a42a2d447fc08095c1ff
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-live-nobody-scored.md
+@@ -0,0 +1,16 @@
++# A Live Challenge in which nobody has scored gives nobody a place (lane: walk of the new student view, patch 17)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.** It goes on patch 5, "A Live Challenge round answered for no points is not dressed up as a place", and with or without patch 13.
++
++**Where:** Live Challenge, the student's own screens, both student views.
++
++| | Today, with patch 5 | Proposed |
++| --- | --- | --- |
++| Between rounds, nobody in the class has scored in the game yet | Overall: tied for 1st · 0 correct answers | Overall: 0 correct answers |
++| The end, nobody scored in the whole game | Your place: tied for 1st of 2 | the line is not shown |
++| The student's own row on both boards, then | T-1 (read out: tied for 1st) | — (read out: not placed) |
++| A wrong answer in a game scored by correct answers | No points this round. | No correct answer this round. |
++
++**What does not change:** once anybody has scored, every place is said as before, a student with nothing included ("Overall: 2nd · 0 correct answers"). The scores, the order, the teacher's list and the projector do not change.
++
++Held by `tests/platform/liveChallengeNobodyScored.test.mjs`. No existing check is changed.
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json
+index 7a010283cf0f57bfab70930915fbb74915b5605d..acaed5696ca7cca70f3046d19271b8a607801ff5 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json
+@@ -1,8 +1,11 @@
+ [
+ {"key":"0472c2d97199c04d","at":"+243,2","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
++{"key":"119548114a1b0df9","at":"+4","box":"a","what":"NEEDS THE OWNER'S YES: no place is said while nobody in the class has scored, and \"No correct answer this round.\" in a game scored by correct answers (notes/walk-live-nobody-scored.md)"},
+ {"key":"13ce850231aa9e1a","at":"+161","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
++{"key":"2af69bd894a8becb","at":"+164,2","box":"a","what":"NEEDS THE OWNER'S YES: no place is said while nobody in the class has scored, and \"No correct answer this round.\" in a game scored by correct answers (notes/walk-live-nobody-scored.md)"},
+ {"key":"43d15c540cf628e6","at":"+268,0","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
+ {"key":"62582a86d77ef6aa","at":"+230","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
++{"key":"6e2dd0eb9f14b81d","at":"+159,3","box":"a","what":"NEEDS THE OWNER'S YES: no place is said while nobody in the class has scored, and \"No correct answer this round.\" in a game scored by correct answers (notes/walk-live-nobody-scored.md)"},
+ {"key":"9394a2c94ebeb00a","at":"+255,13","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
+ {"key":"db4c902ad5811633","at":"+216,7","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
+ {"key":"e0ec04d774adab40","at":"+246","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"}
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
+index 2b3cc29b2617f23f22d1d9955316a25fe4718894..e2c5586ad142d5ed377fb9bf0b2e3420d7b6ee0b 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
+@@ -1,8 +1,10 @@
+ [
+ {"key":"3dd4dbc0e5e71484","at":"+274","box":"a","what":"NEEDS THE OWNER'S YES. F24: \"Challenge complete\" is a heading and takes focus if it was lost (WCAG 2.4.3)"},
+ {"key":"5b583d572af95b63","at":"+223,10","box":"a","what":"NEEDS THE OWNER'S YES. F24: takeLostFocus: only when focus is nowhere"},
+-{"key":"b71565c87406c53a","at":"+161","box":"a","what":"NEEDS THE OWNER'S YES: \"No points this round.\" in place of \"You placed 1st of 1\" after an answer that earned nothing (notes/walk-live-round-no-points.md)"},
++{"key":"5d41952b18e6bc2b","at":"+161,3","box":"a","what":"NEEDS THE OWNER'S YES: no place is said while nobody in the class has scored, and \"No correct answer this round.\" in a game scored by correct answers (notes/walk-live-nobody-scored.md; the rest of the line, if any, is notes/walk-live-round-no-points.md)"},
++{"key":"6ac4baa925730793","at":"+195","box":"a","what":"NEEDS THE OWNER'S YES: no place is said while nobody in the class has scored, and \"No correct answer this round.\" in a game scored by correct answers (notes/walk-live-nobody-scored.md; the rest of the line, if any, is notes/walk-live-round-no-points.md)"},
++{"key":"8b0f87b7ee14a9c3","at":"+3","box":"a","what":"NEEDS THE OWNER'S YES: no place is said while nobody in the class has scored, and \"No correct answer this round.\" in a game scored by correct answers (notes/walk-live-nobody-scored.md; the rest of the line, if any, is notes/walk-live-round-no-points.md)"},
++{"key":"90aa5e0cb5b813a8","at":"+259","box":"a","what":"NEEDS THE OWNER'S YES: no place is said while nobody in the class has scored, and \"No correct answer this round.\" in a game scored by correct answers (notes/walk-live-nobody-scored.md; the rest of the line, if any, is notes/walk-live-round-no-points.md)"},
+ {"key":"c8a586bfc74c7a19","at":"+175","box":"a","what":"NEEDS THE OWNER'S YES: \"No points this round.\" in place of \"You placed 1st of 1\" after an answer that earned nothing (notes/walk-live-round-no-points.md)"},
+-{"key":"cef3887e6024cdcb","at":"+117","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+-{"key":"def27e61b14143b1","at":"+3","box":"a","what":"NEEDS THE OWNER'S YES: \"No points this round.\" in place of \"You placed 1st of 1\" after an answer that earned nothing (notes/walk-live-round-no-points.md)"}
++{"key":"cef3887e6024cdcb","at":"+117","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json
+index 2eeac912b4ce4ec93fbd92c92976a0988a7b6795..980c186b8517d25afa24ee964a6856c641138baf 100644
+--- a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json
+@@ -2,5 +2,6 @@
+ {"key":"12b6a313ce5a8734","at":"+404,8","box":"a","what":"NEEDS THE OWNER'S YES for the line \"You were the only one to answer.\" (notes/walk-live-round-alone.md); the rest of the hunk is notes/walk-live-round-no-points.md"},
+ {"key":"20f370b252c4fcd9","at":"+404","box":"a","what":"Live Challenge rows 76 and 381: the class screen's tags have names, and a round's place says of how many who answered; note live-challenge-named-tags-and-who-answered.md"},
+ {"key":"73c11fb6738dc914","at":"+414,2","box":"a","what":"NEEDS THE OWNER'S YES for the line \"You were the only one to answer.\" (notes/walk-live-round-alone.md); the rest of the hunk is notes/walk-live-round-no-points.md"},
+-{"key":"a1a39d9f08881e0c","at":"+408","box":"a","what":"Live Challenge rows 76 and 381: the class screen's tags have names, and a round's place says of how many who answered; note live-challenge-named-tags-and-who-answered.md"}
++{"key":"a1a39d9f08881e0c","at":"+408","box":"a","what":"Live Challenge rows 76 and 381: the class screen's tags have names, and a round's place says of how many who answered; note live-challenge-named-tags-and-who-answered.md"},
++{"key":"f7b71b838ced0018","at":"+184,3","box":"a","what":"NEEDS THE OWNER'S YES: no place is said while nobody in the class has scored, and \"No correct answer this round.\" in a game scored by correct answers (notes/walk-live-nobody-scored.md)"}
+ ]
+diff --git a/src/components/liveChallenge/ChallengeShellParts.jsx b/src/components/liveChallenge/ChallengeShellParts.jsx
+index bdc06365f2aed65313896e42bb565fa031b9871f..bae0ac2314554077e3915f373e31e5650192910d 100644
+--- a/src/components/liveChallenge/ChallengeShellParts.jsx
++++ b/src/components/liveChallenge/ChallengeShellParts.jsx
+@@ -1,7 +1,7 @@
+ import { useRef } from 'react';
+ import { challengeClock, formatChallengeClock, stageHasOpenRound } from '../../platform/liveChallenge/challengeShellModel.js';
+ import { usePrefersReducedMotion, useTicker } from '../../platform/liveChallenge/challengeHooks.js';
+-import { formatPoints, standingsWindow } from '../../platform/liveChallenge/challengeStandingsModel.js';
++import { formatPoints, nobodyHasScored, placeLabel, standingsWindow } from '../../platform/liveChallenge/challengeStandingsModel.js';
+ import { SHELL_CSS } from './challengeShellCss.js';
+ import StartLights from './StartLights.jsx';
+ import Dialog from '../../ui/Dialog.jsx';
+@@ -156,11 +156,13 @@ export function ChallengeCountdown({ clock, look = 'projector', title = '', deta
+  * hidden span's: a label on a bare <strong> is not read (AX18).
+  */
+ function RankCell({ row, style, look }) {
+-  const medal = look !== 'console' && row.rank === 1 ? style.gold : null;
++  const unplaced = look === 'student' && nobodyHasScored(row);
++  const medal = look !== 'console' && row.rank === 1 && !unplaced ? style.gold : null;
++  const place = unplaced ? placeLabel() : row.place;
+   return (
+     <strong style={{ textAlign: 'center', color: medal || style.text, fontVariantNumeric: 'tabular-nums', ...(look === 'console' ? { flex: 'none', minWidth: 42 } : null) }}>
+-      <span aria-hidden="true">{row.place.short}</span>
+-      <span style={SR_ONLY_STYLE}>{row.place.spoken}</span>
++      <span aria-hidden="true">{place.short}</span>
++      <span style={SR_ONLY_STYLE}>{place.spoken}</span>
+     </strong>
+   );
+ }
+diff --git a/src/components/liveChallenge/ChallengeStudentShell.jsx b/src/components/liveChallenge/ChallengeStudentShell.jsx
+index d8bbaa2e9357cc0ed33df0136736bcf9776d7aff..884b0055ed2822ecc83f38ef537b333304f68eea 100644
+--- a/src/components/liveChallenge/ChallengeStudentShell.jsx
++++ b/src/components/liveChallenge/ChallengeStudentShell.jsx
+@@ -1,6 +1,6 @@
+ import { LINE_GRAPH_FORMAT, lineGraphFormatOfMode } from '../../../functions/shared/lineGraphRules.mjs';
+ import { QUESTION_SET_GAME, arenaGameTitle, arenaTagline, isRushGame, questionSetGameOf, rushGameWords } from '../../platform/liveChallenge/challengeShellModel.js';
+-import { amountText, ordinal, rewardSummaryLines, roundEarnedNothing, roundMedalPlace, roundPlacementSentence } from '../../platform/liveChallenge/challengeStandingsModel.js';
++import { amountText, nobodyHasScored, ordinal, rewardSummaryLines, roundEarnedNothing, roundMedalPlace, roundPlacementSentence } from '../../platform/liveChallenge/challengeStandingsModel.js';
+ import { finalPlaceIsPrivate, gameGradeSentence, recapHasContent, RESULT_TONE } from '../../platform/liveChallenge/challengeRecapModel.js';
+ import { publicStandingsRows } from '../../platform/liveChallenge/liveChallengeProjectorModel.js';
+ import { RoundResultsTable, StandingsBoard } from './ChallengeShellParts.jsx';
+@@ -158,7 +158,9 @@ export function StudentRoundResultsCard({ view, presentation, guidance, rushRoun
+   const completed = self ? (self.completed ?? 0) : null;
+   const headline = ownItems && self && !participated
+     ? `No ${units.many} completed this round.`
+-    : roundPlacementSentence(self, view.fieldSize, { earnedNothing: roundEarnedNothing(view) });
++    : presentation.strategyId === 'correctCount' && roundEarnedNothing(view) // This game is scored by correct answers, not points.
++      ? 'No correct answer this round.'
++      : roundPlacementSentence(self, view.fieldSize, { earnedNothing: roundEarnedNothing(view) });
+   return (
+     <div style={{ display: 'grid', gap: 16 }}>
+       <section aria-live="polite" data-mm-student-results={participated ? 'played' : 'none'} className={CARD} style={card}>
+@@ -190,7 +192,7 @@ export function StudentRoundResultsCard({ view, presentation, guidance, rushRoun
+         )}
+         {standing && (
+           <div style={{ marginTop: 14, fontWeight: 900, color: '#eef2ff' }}>
+-            Overall: {standing.place.spoken} · {amountText(standing.score, presentation.total)}
++            Overall: {nobodyHasScored(standing) ? '' : `${standing.place.spoken} · `}{amountText(standing.score, presentation.total)}
+             {standing.movement && standing.movement.direction !== 'same' && (
+               <span style={{ marginLeft: 8, color: standing.movement.direction === 'up' ? '#45ff8a' : '#ff8fa3' }}>
+                 <span aria-hidden="true">{standing.movement.text}</span>
+@@ -254,7 +256,7 @@ export function StudentFinalCard({ selfRow, presentation, totalPlayers = 0, rows
+   const podium = Boolean(selfRow) && headline === true;
+   // "Only you see this" is said only when no class-wide board shows the row.
+   const placeIsPrivate = Boolean(selfRow) && finalPlaceIsPrivate({ rank: selfRow.rank, fullStandings });
+-  const placeWords = selfRow && selfRow.rank !== null
++  const placeWords = selfRow && selfRow.rank !== null && !nobodyHasScored(selfRow)
+     ? `${selfRow.tied ? `tied for ${ordinal(selfRow.rank)}` : ordinal(selfRow.rank)} of ${totalPlayers}`
+     : null;
+   // What the game's items are called: graphs or inequalities (a rush), lines.
+diff --git a/src/platform/liveChallenge/challengeStandingsModel.js b/src/platform/liveChallenge/challengeStandingsModel.js
+index f6f25018db66b65fca8836521363d0e9bf24ad20..45eaea89f4756a60e294066b8c710e19c5f18f2c 100644
+--- a/src/platform/liveChallenge/challengeStandingsModel.js
++++ b/src/platform/liveChallenge/challengeStandingsModel.js
+@@ -181,6 +181,9 @@ export const standingsRows = (standings = [], { movement = null, selfKey = null
+     .sort((left, right) => (left.rank ?? Number.MAX_SAFE_INTEGER) - (right.rank ?? Number.MAX_SAFE_INTEGER) || left.position - right.position)
+ );
+ 
++/** Everyone in the match is still on nothing: 1st with no score is a tie of the whole class, not a place. Asked of one standings row. */
++export const nobodyHasScored = (row) => row?.rank === 1 && row.score === 0;
++
+ /** "4th", "T-2nd": a place short enough for a header. Null when unranked. */
+ export const shortPlaceText = (row) => {
+   const rank = integerOr(row?.rank, null);
+diff --git a/tests/platform/liveChallengeNobodyScored.test.mjs b/tests/platform/liveChallengeNobodyScored.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c7bb8d4a74ba3ed8507b5728f36ea600e22c24b6
+--- /dev/null
++++ b/tests/platform/liveChallengeNobodyScored.test.mjs
+@@ -0,0 +1,77 @@
++// A LIVE CHALLENGE IN WHICH NOBODY HAS SCORED GIVES NOBODY A PLACE.
++//
++// With no right answer in the class, each student read "Overall: tied for 1st · 0 correct answers", and at the end
++// "Your place: tied for 1st of 2" with "T-1" on the board. The cards are drawn here as the app draws them.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { nobodyHasScored, roundResultsView, scorePresentation, standingsRows } from '../../src/platform/liveChallenge/challengeStandingsModel.js';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const words = (markup) => markup.replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
++
++// Owl is the student; `scores` are owl's and one classmate's.
++const placed = (scores) => scores.map((score, index) => {
++  const rank = 1 + scores.filter((other) => other > score).length;
++  return { playerKey: index ? 'fox' : 'owl', alias: index ? 'Fox' : 'Owl', rank, position: index, tied: scores.filter((other) => other === score).length > 1, participated: true, score, roundPoints: score, correctCount: score ? 1 : 0, roundsAnswered: 1, matchPointsAwarded: 0 };
++});
++
++test('nobody has scored only while the class shares 1st on nothing', () => {
++  assert.equal(nobodyHasScored({ rank: 1, score: 0 }), true);
++  assert.equal(nobodyHasScored({ rank: 1, score: 1 }), false);
++  assert.equal(nobodyHasScored({ rank: 2, score: 0 }), false, 'behind someone who has scored, the place is said');
++  assert.equal(nobodyHasScored(null), false);
++});
++
++test('the round card and the final card give no place while nobody has scored, and every place after that', async () => {
++  const loader = await createServer({ configFile: false, root, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' } });
++  try {
++    const { StudentRoundResultsCard, StudentFinalCard } = await loader.ssrLoadModule('/src/components/liveChallenge/ChallengeStudentShell.jsx');
++    const { StandingsBoard } = await loader.ssrLoadModule('/src/components/liveChallenge/ChallengeShellParts.jsx');
++    const draw = (scores, scoringStrategyId) => {
++      const presentation = scorePresentation({ scoringStrategyId });
++      const standings = placed(scores);
++      const view = roundResultsView({ summary: { roundIndex: 0, scoringStrategyId, fieldSize: scores.length, standings, standingsAfterRound: standings }, selfKey: 'owl' });
++      const rows = standingsRows(standings, { selfKey: 'owl' });
++      return {
++        round: words(renderToStaticMarkup(React.createElement(StudentRoundResultsCard, { view, presentation }))),
++        final: words(renderToStaticMarkup(React.createElement(StudentFinalCard, { selfRow: rows.find((row) => row.isSelf), presentation, totalPlayers: scores.length, rows, selfKey: 'owl', lastRank: Math.max(...rows.map((row) => row.rank)) }))),
++        console: words(renderToStaticMarkup(React.createElement(StandingsBoard, { rows, presentation, look: 'console' }))),
++      };
++    };
++
++    for (const scores of [[0, 0], [0]]) {
++      const nothing = draw(scores, 'correctCount');
++      assert.match(nothing.round, /\|No correct answer this round\.\|/);
++      assert.doesNotMatch(nothing.round, /No points/, 'a game scored by correct answers does not say points here');
++      assert.match(nothing.round, /\|Overall: 0 correct answers\|/);
++      assert.match(nothing.final, /\|0 correct answers\|/);
++      for (const card of [nothing.round, nothing.final]) {
++        assert.doesNotMatch(card, /1st|T-1|\|1\|/);
++        assert.match(card, /\|—\|not placed\|Owl\|you\|/, 'the board still lists the student');
++      }
++      assert.doesNotMatch(nothing.final, /Your place:/);
++      assert.match(nothing.console, scores.length > 1 ? /\|T-1\|tied for 1st\|/ : /\|1\|1st\|/, 'the teacher\'s own list is as it was');
++    }
++
++    const points = draw([0, 0], 'accuracyFirst').round;
++    assert.match(points, /\|No points this round\.\|/);
++    assert.match(points, /\|Overall: 0 points\|/);
++
++    const behind = draw([0, 1], 'correctCount');
++    assert.match(behind.round, /\|No correct answer this round\.\|/);
++    assert.match(behind.round, /\|Overall: 2nd · 0 correct answers\|/);
++    assert.match(behind.final, /\|Your place: 2nd of 2/);
++    const level = draw([1, 1], 'correctCount');
++    assert.match(level.round, /\|You tied for 1st of the 2 who answered\|/);
++    assert.match(level.round, /\|Overall: tied for 1st · 1 correct answer\|/);
++    assert.match(level.final, /\|Your place: tied for 1st of 2/);
++    assert.match(level.final, /\|T-1\|tied for 1st\|Owl\|/);
++  } finally {
++    await loader.close();
++  }
++});
