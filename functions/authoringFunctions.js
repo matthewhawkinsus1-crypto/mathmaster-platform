@@ -1890,6 +1890,7 @@ exports.repairCollapsedQuestions = onCall(withCallerDistrict("repairCollapsedQue
   const shared = await collapsedQuestionRepair();
   const eventRef = db.collection("assignmentVersionEvents").doc();
   const districtStamp = await districtStampFor(request.auth);
+  const currentDistrict = (await import("./shared/districtProfile.mjs")).resolveDistrictProfile().id;
 
   try {
     return await db.runTransaction(async (transaction) => {
@@ -1941,7 +1942,8 @@ exports.repairCollapsedQuestions = onCall(withCallerDistrict("repairCollapsedQue
         throw new HttpsError("not-found", "The assignment named as the source no longer exists.");
       }
       const source = { id: sourceSnapshot.id, ...sourceSnapshot.data() };
-      if ((lesson.district ?? null) !== (source.district ?? null)) {
+      // A record with no label is the current district's (a lesson made in the browser, or before labels began).
+      if ((lesson.district ?? currentDistrict) !== (source.district ?? currentDistrict)) {
         throw new HttpsError("permission-denied", "The assignment named as the source is not one of this assignment's district.");
       }
 

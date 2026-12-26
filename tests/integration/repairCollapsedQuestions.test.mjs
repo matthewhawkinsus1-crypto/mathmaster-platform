@@ -38,6 +38,7 @@ import path from 'node:path';
 
 import { db, fns, refusal, repo, studentRequest, teacherRequest } from './canonicalPersistenceHarness.mjs';
 
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { emptyQuestionRecord } from '../../functions/shared/attemptPolicy.mjs';
 import { RUN_AUDIT_ACTION, RestoreRefused, countLines, restoreRepairCopies } from '../../scripts/lib/questionRepairRestore.mjs';
 import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
@@ -180,7 +181,7 @@ test('a shared lesson: the teacher of one class repairs it for every student of 
   assert.deepEqual({ ...after.events[0], createdAt: 'x' }, {
     eventType: 'collapsedQuestionRepair', assignmentId: world.lessonId, sourceAssignmentId: world.sourceId, actorUid: `uid-${T1}`, actorEmail: T1,
     actorAuthorizationType: 'teacherOfOneClass', fromAssignmentRevision: 3, toAssignmentRevision: 4, repairedQuestionIds: ['g1'], repairedQuestionIndices: [1],
-    affectedStudentCount: 2, copiesKept: 2, createdAt: 'x',
+    affectedStudentCount: 2, copiesKept: 2, createdAt: 'x', district: resolveDistrictProfile().id,
   });
 
   // A second run finds nothing collapsed: refused, and no record is emptied twice.
@@ -220,6 +221,23 @@ test('refused, and nothing written: who', async () => {
   const archived = await seed('archived', { classes: { [`${P}archived-class-a`]: { teacherOfRecord: T1, status: 'archived' }, [`${P}archived-class-b`]: { teacherOfRecord: T2 } } });
   await refusedAndNothingWritten(archived, teacherRequest(data(archived), T1), 'permission-denied');
   assert.equal((await call(teacherRequest(data(archived), T2))).applied, true);
+});
+
+test('a lesson or a source with no district label is the current district\'s: every mix of the two repairs, and another district\'s never does', async () => {
+  const own = { district: resolveDistrictProfile().id };
+  const mixes = { none: [{}, {}], both: [own, own], 'lesson-only': [own, {}], 'source-only': [{}, own] };
+  for (const [name, [lesson, source]] of Object.entries(mixes)) {
+    // eslint-disable-next-line no-await-in-loop
+    const world = await seed(`mix-${name}`, { lesson, source });
+    // eslint-disable-next-line no-await-in-loop
+    assert.equal((await call(teacherRequest(data(world), T1))).applied, true, name);
+  }
+  for (const [name, lesson] of [['none', {}], ['own', own]]) {
+    // eslint-disable-next-line no-await-in-loop
+    const world = await seed(`mix-other-${name}`, { lesson, source: { district: 'district-two' } });
+    // eslint-disable-next-line no-await-in-loop
+    await refusedAndNothingWritten(world, teacherRequest(data(world), T1), 'permission-denied', /district/);
+  }
 });
 
 test('refused, and nothing written: what', async () => {
