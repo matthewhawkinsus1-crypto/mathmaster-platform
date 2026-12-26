@@ -9,7 +9,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | **On main,** after that one: QUESTION-HEADING-NOT-TOOL-NAME `27c62ab7c683…`, tree `3c03906c1e71`; STEP-WORDS-ABOUT-THE-MATH `f292cf9d60fc…`, tree `a1c65750577c` | **TAKE**, each, once the owner says yes (N1, N43) and the long runs the lane owes are in. My four repairs are in as I wrote them. Replaces `57be727a2641` and `6588776577e6` |
 | **On main:** school heights, LIVE-CHALLENGE-LOCK-IN-SIGHT `3096c9610c50…`, tree `76de3bb6799d`; the CI step `d0784914aeff…`, tree `0a3a7e6b7b76` | **CONFIRMED**, both, with the conditions they had. No app line moved: a block of the check, and a line of the CI list, are in another place. Replaces `c18df4f7d70e` and `e06c99ea34fd` |
 | **On the fourth set's end tree `25d7b23ae8eb`:** top twenty, contacts and follow-ups `3c9606b080e6…`, tree `dd5cc7272910` | **CONFIRMED: TAKE**, once its jobs are green. No line of code differs from `acd0b7073d8a`; words only |
-| **On that tree, third in order:** top twenty, row 330, the progress brief `8e462a422676…`, tree `11223733f856` | **TAKE**, once the owner says yes |
+| **On that tree, third in order:** top twenty, row 330, the progress brief `7b9b90499940…`, tree `97e5b6b87438` | **CONFIRMED: TAKE**, once the owner says yes. One row of its note is gone since `8e462a422676`, which I read; no code or test line |
 | **On main, in this order:** whole-bank lane, ASVAB-1 `81a3d17c6556…`, ASVAB-5 `9f7211474ccb…`, ASVAB-WATER-LEVEL `2d46199d26f4…`, WHOLE-BANK-CHECKER `a0628a232737…`. Trees `aa22c6abeb4b`, `181375002df2`, `8f53c1039372`, `e3963f0fd09d` | **CONFIRMED: TAKE**, each. The first is unchanged, the next two moved records only. The checker's 49 changed answers I worked myself: all right |
 | **On main:** the same lane's ASVAB-2 `ce8f4dddec75…`, ASVAB-3 `9549c838707f…`, ASVAB-6 `aa5bd0a440a7…` (in that order on the water level), and EXAM-PRACTICE-COMES-LATER `bcbd6834915a…` | **CONFIRMED**, records only; each still waits for the owner |
 | **On main:** STORED-RECORDS-FIT `461fed8e0163…`, tree `ea285181c73d`, tests only | **CONFIRMED: TAKE.** Replaces `bc9d194df5cf`, which is red on this main |
@@ -382,7 +382,7 @@ Not run: the 19 browser jobs and the whole suites the lane says it owes; first l
 
 ### Row 330, the student progress brief: TAKE, once the owner says yes
 
-**Covers:** the same branch, `3-row-330-progress-brief.patch`, sha256 `8e462a4226763db9eaa9243c468b77faf3a39ed2c7461596e5cada0a4263b9d4`, after the contacts patch and rows 34 to 36. Tree `11223733f856`.
+**Covers:** the same branch, `3-row-330-progress-brief.patch`, sha256 `8e462a4226763db9eaa9243c468b77faf3a39ed2c7461596e5cada0a4263b9d4`, after the contacts patch and rows 34 to 36. Tree `11223733f856`. **Now `7b9b904999401a54391ad73abf10267d1f2245d2fcec424244d1c9882f5d8d28`, tree `97e5b6b87438`:** one row of the note is gone and nothing else differs. Ledger 0. What follows holds for it.
 
 - The brief now says it is the teacher's and not the family's, above it and in its second line, so in a copy as well. It is shown only for the student it was made for. The line saying there is no class context goes. What the brief holds is unchanged. Nothing else in the app uses its text.
 - **In a browser** at 1366 by 768 and at 390 wide, made-up school, Parent Contacts from the teacher's menu, classic and new view: 12 of 12. 172 platform tests near it, 0 fail. Four faults of mine, each red.
