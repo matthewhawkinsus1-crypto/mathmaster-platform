@@ -1,5 +1,12 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 26 Dec, 22:54 UTC: main moved to `7205e19b49f0`; both new patches go on unchanged, their runs start again there
+
+- **The lanes lead, 22:45 UTC, in short:** #869 is merged, main is `7205e19b49f0f362d16bf3020dc7cd93d21679dd`, tree `3e2cb4993522`. On it, once each: the whole unit suite, the browser proof, the 17 jobs, the two emulator suites, for the first patch; then the second the same way. The eleven and the rest wait until the fourth set is joined again on the new main.
+- **Applied there, same bytes:** `ANSWER-KEPT-FOR-ITS-QUESTION` `721e2925d01f`, tree `821bbb2bceac0ccda534d6c9639b166f5ac2bf10`, ledger exit 0. `UNCHANGED-QUESTION-KEEPS-WORK` `618d6dcd5456` on it, tree `b49f4a3f7462b34cfc71e39ac5ddd8e83a3a7512`, ledger exit 0; it gets one browser case more, so its hash will move.
+- **On record for the old base `f92c3c2183ee` only:** the first patch's whole suite (26,871 tests, 0 red), its browser proof, and 8 of the 17 jobs, all clean: `question-family-cases-browser`, `restored-draft-focus`, `submit-and-finish`, `teacher-drafts`, `step-algebra-operand`, `pass3-student-journeys`, `pass3-student-screens`, `pass3-student-screens-2`.
+- **Audit two, 21:22 UTC:** the eleven `116dc19acbfa` CONFIRMED for after both, on the old base.
+
 ## 26 Dec, 21:22 UTC: `ANSWER-KEPT-FOR-ITS-QUESTION` `721e2925d01f`: the whole suite is green, audit two says TAKE once its jobs are
 
 - **Audit two, 21:22 UTC, in full on this patch:** "ANSWER-KEPT-FOR-ITS-QUESTION 721e2925d01f, my tree 131f2e8dae36, the same as yours: TAKE, once your browser and emulator jobs are green on this cut. My whole suite is green on it: 24,706 and 2,165, 0 fail. Case K 12 of 12, first load 22 bytes less."
