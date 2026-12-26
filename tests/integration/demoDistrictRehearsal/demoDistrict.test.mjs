@@ -53,6 +53,9 @@ const D1 = Object.freeze({
   teacher: 'teacher.one@district-one.example', classId: 'one-class-1', students: ['123456', '123457'], assignment: 'one-assignment-1', pin: '1357',
 });
 
+/** The settings documents any teacher may write from the browser, one copy for the whole deployment. */
+const SHARED = ['classSchedule', 'courseProfiles', 'gradingPeriods', 'assignmentFolders', 'classPacing', 'weeklyPathGoals', 'skillOverrides'];
+
 /* ---- helpers ------------------------------------------------------------ */
 
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'demo-district-rehearsal-'));
@@ -260,6 +263,10 @@ test('0. the switches of R2 to R7 read on here, and district one is stamped, sig
     put(`studentCredentials/${id}`, stamped({ studentIdKey: id, ...authLib.hashPasscode(D1.pin), resetRequired: false }));
   });
   for (const item of await bankOfChoices()) put(`pathQuestionBank/${item.id}${SUFFIX}`, { ...item, id: `${item.id}${SUFFIX}`, courseId: 'algebra1', active: true, alignmentKeys: [...item.alignmentKeys, `texas:${STANDARD}`] });
+  // The settings the whole deployment shares, as district one's teachers keep them.
+  for (const name of SHARED) put(`settings/${name}`, { keptBy: 'district one' });
+  put('settings/serverGrading', { enabled: true });
+  put('disciplineStatus/teamsNotices', { mode: 'on' });
   await batch.commit();
 });
 
@@ -280,6 +287,10 @@ test('1. district one\'s own record, the count, the readiness report and the rul
   const flagDry = ok(tool('set-district-rules-flag', ['--project', PROJECT, '--district', ONE, '--readiness', file]));
   ok(tool('set-district-rules-flag', ['--project', PROJECT, '--district', ONE, '--readiness', file, '--execute', '--confirm-project', PROJECT, '--plan', fingerprint(flagDry), ...OPERATOR, '--out', newOut('flag'), '--i-understand-this-writes']));
   assert.equal((await db.doc('platformFlags/districtTenancy').get()).data().enforced, true);
+  // District one's copy of the shared settings. The tool takes it only while district one's record is the only one.
+  const copy = ['--project', PROJECT, '--district', ONE];
+  const copyDry = ok(tool('copy-district-settings', copy));
+  ok(tool('copy-district-settings', ['--execute', ...copy, '--confirm-project', PROJECT, '--plan', /--plan ([0-9a-f]+)|ingerprint:? ([0-9a-f]+)/.exec(copyDry.stdout).slice(1).find(Boolean), ...OPERATOR, '--out', newOut('settings-copy')]));
 });
 
 /* ---- DO 1. the profile file and the record -------------------------------- */
@@ -303,6 +314,8 @@ test('2. the demo district\'s profile file and its record: dry run, refused with
   ok(tool('write-district-record', [...write, '--completeness', count, '--out', newOut('record-demo')]));
   const record = (await db.doc(`districts/${DEMO}`).get()).data();
   assert.deepEqual([record.status, record.demo, record.retention.purgeAfterEndDays], ['active', true, 0]);
+  const late = tool('copy-district-settings', ['--project', PROJECT, '--district', ONE]);
+  saw('2 the settings copy once the demo record exists', { exit: late.status, says: printed(late).split('\n').filter((line) => /REFUSE|only one|other district/i.test(line)).slice(0, 4) });
   // The names a teacher of the demo would see for the tools it does not have, and what is on that the file did not name.
   saw('2 the record', { features: record.features, connectors: record.connectors });
   clearDistrictRecordCache();
@@ -511,6 +524,8 @@ test('9. nothing of district one in the demo, or the reverse: the callables, the
     }
     rows[who] = row;
   }
+  rows['demo teacher'].sharedSettings = {};
+  for (const name of SHARED) rows['demo teacher'].sharedSettings[name] = `${await outcomeOf(getDoc(doc(S.files1, `settings/${name}`)))}, ${await outcomeOf(setDoc(doc(S.files1, `settings/${name}`), { keptBy: 'the demo' }))}`;
   const now = await everything();
   const moved = [...new Set([...Object.keys(before), ...Object.keys(now)])].filter((docPath) => before[docPath]?.text !== now[docPath]?.text);
   saw('9 isolation', { ...rows, recordsThatMoved: moved.map((docPath) => `${docPath}: district ${before[docPath]?.data.district ?? 'none'} to ${now[docPath]?.data.district ?? 'none'}`) });
@@ -581,4 +596,26 @@ test('10. the way back, the same day: nothing of the demo is left and district o
   const after = await leftovers('purge');
   const later = await everything();
   saw('10 people still signed in after both purges', { ...after, recordsTheyLeft: demoPaths(later).filter((docPath) => !docPath.startsWith('districts/')), others: changed(S.oneBefore, notDemo(later)) });
+});
+
+test('11. what was written after the purge is cleared by the same steps again, and the emptied district is opened and filled again', async () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const exportDir = newOut('export');
+  ok(tool('export-district-data', ['--district', DEMO, '--execute', '--project', PROJECT, '--out', exportDir, ...OPERATOR]));
+  const purged = ok(tool('purge-district-data', ['--district', DEMO, '--export', exportDir, '--execute', '--project', PROJECT, '--i-understand-this-deletes', ...OPERATOR, '--out', newOut('purged')]));
+  assert.deepEqual(demoPaths(await everything()).filter((docPath) => !docPath.startsWith('districts/')), []);
+  const receipt = fs.readdirSync(S.markOut).find((name) => name.endsWith('.json'));
+  mark(['--undo', '--receipt', path.join(S.markOut, receipt)], 'unended');
+  const input = privateFile('demo-people-again.json', JSON.stringify(inputOf()));
+  const common = ['--input', input, '--project', PROJECT, '--confirm-project', PROJECT, '--operator-email', 'operator@example.org', '--readiness', readinessFile('readiness-again.json')];
+  const dry = ok(tool('write-demo-people', [...common, '--out', newOut('people-plan')]));
+  ok(tool('write-demo-people', [...common, '--out', newOut('people-run'), '--execute', '--plan', fingerprint(dry), ...OPERATOR, '--confirm', 'WRITE 7 DEMO PEOPLE TO mathmaster-demo']));
+  clearDistrictRecordCache();
+  const again = await signedIn({ label: 'demo-1-again', email: `one@${DOMAIN}` });
+  assert.equal(again.claims.district, DEMO);
+  await wayBack(today);
+  const all = await everything();
+  assert.deepEqual(changed(S.oneBefore, notDemo(all)), []);
+  assert.deepEqual(demoPaths(all).sort(), [`districts/${DEMO}`, `districts/${DEMO}/settings/policy`]);
+  saw('11 again', { secondPurge: purged.stdout.trim().split('\n')[0], refilledAndEmptied: true });
 });

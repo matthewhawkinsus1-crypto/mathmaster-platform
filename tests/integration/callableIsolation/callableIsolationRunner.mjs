@@ -201,7 +201,7 @@ export const SWITCHES_MEASURED = Object.freeze({ stampNewWrites: false, dualWrit
 
 /*
  * `switches`, `labelled` and `stands` are for a measurement other than the baseline (demoDistrictRehearsal/
- * callableSweep.rehearsal.mjs): the switches laid over the checkout's, every sign-in carrying its district, and the
+ * callableSweep.test.mjs): the switches laid over the checkout's, every sign-in carrying its district, and the
  * documents that must stand in both worlds (the two districts' records).
  */
 export const runCallableIsolation = async ({ cases, onCallable = () => {}, switches = SWITCHES_MEASURED, labelled = false, stands = [] }) => {

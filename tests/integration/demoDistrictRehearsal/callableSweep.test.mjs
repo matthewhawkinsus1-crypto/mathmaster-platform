@@ -19,7 +19,7 @@ const { DISTRICT_A, DISTRICT_B } = await import('../callableIsolation/callableIs
 const { runCallableIsolation } = await import('../callableIsolation/callableIsolationRunner.mjs');
 const { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } = await import('../../../functions/shared/districtProfileData.mjs');
 const { buildDistrictProfile } = await import('../../../functions/shared/districtProfile.mjs');
-// Last: a tool's library refuses a program that loads Google's packages after it (operatorLoadGuard.mjs).
+
 const { districtRecordWrites } = await import('../../../scripts/lib/districtRecordWriter.mjs');
 
 const file = path.join(path.dirname(fileURLToPath(import.meta.url)), 'callableSweep.expected.json');
