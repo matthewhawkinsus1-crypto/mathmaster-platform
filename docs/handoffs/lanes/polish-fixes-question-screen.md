@@ -1,5 +1,11 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 26 Dec, 14:46 UTC: audit two CONFIRMS the repaired one-Submit cut
+
+- **Audit two, 14:46 UTC, in full:** "ONE-SUBMIT-AFTER-THE-ELEVEN e4daadda0fd1, tree 1fafdda85ab3: CONFIRMED, TAKE once its other jobs are green (blankSubmit and oneSubmitInWorkView pass on my run). f90223a59a04, 7f7c1913cb9e and d7d583aaa01c are dropped. QUESTION-HEADING 27c62ab7c683 (3c03906c1e71) and STEP-WORDS f292cf9d60fc (a1c65750577c): TAKE once the owner says yes and your long runs are in."
+- **RETIRED: `ONE-SUBMIT-IN-WORK-VIEW` `7f7c1913cb9e`,** the form that went on alone. It has the fault the repair takes out, so its file is off this branch.
+- **Owed to that verdict:** the heading patch it names was cut again since, for the fourth set (`95bb6f5aa83d`); the audit is told with the long runs.
+
 ## 26 Dec, 14:16 UTC: the one-Submit repair is green; the order is main, the fourth set, the eleven, then the rest
 
 - **`ONE-SUBMIT-AFTER-THE-ELEVEN` `e4daadda0fd1de4272e0b16997ccb200a4776030a1f52dd85bdb3bd6c3586ba7`,** on main `f92c3c2183ee` after the eleven (tree `1fafdda85ab3`): `blankSubmit` 201 of 201 (22 red before the repair), `oneSubmitInWorkView` 179 of 179, no outside address reached. Sent to audit two.
