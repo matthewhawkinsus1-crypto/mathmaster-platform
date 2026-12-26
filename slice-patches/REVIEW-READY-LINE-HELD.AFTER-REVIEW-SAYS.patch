@@ -1,0 +1,182 @@
+From c3805d56e216729564926b7fc9836cdb262c65fe Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 15:42:47 +0000
+Subject: [PATCH 1/2] The review's foot does not say "Ready" when a save was
+ refused or a Test is held
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../notes/review-ready-line-held.md           | 14 +++++
+ .../teacher/LessonPreflightModal.jsx          |  5 +-
+ .../teacherWorkflow/setupGuardJourneys.mjs    |  5 ++
+ tests/platform/reviewReadyLineHeld.test.mjs   | 56 +++++++++++++++++++
+ 4 files changed, 79 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/review-ready-line-held.md
+ create mode 100644 tests/platform/reviewReadyLineHeld.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/review-ready-line-held.md b/docs/plans/switch-ledger/notes/review-ready-line-held.md
+new file mode 100644
+index 0000000000..90b89ee890
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/review-ready-line-held.md
+@@ -0,0 +1,14 @@
++# The review's foot does not say "Ready" when it is not (lane: polish fixes, teacher data; rows 545 and 598)
++
++Box **a**, a fault cured, with no switch. No sentence is added or changed: a line that was untrue is not shown.
++
++**Where:** the review before a lesson or a Test is created, and Review / Edit Setup. The same in both teacher views.
++
++| When | Today | Now |
++| --- | --- | --- |
++| A save was refused | A red box says "Nothing was saved", and under it the foot says "Ready to save. These reviewed choices will update this assignment." | The red box alone |
++| The server is still checking a Test, or holds it back | The foot says "Ready to create" while the button is off | The Test's own checks alone, above the foot |
++
++Everything else at the foot is as it was: the things still to fix, the answer keys' line and its Retry, the button and the words under it. On a wide screen the line keeps its place, so the buttons do not move.
++
++Held by `tests/platform/reviewReadyLineHeld.test.mjs`, and on a laptop and a phone by one new step in `tests/browser/teacherWorkflow/setupGuardJourneys.mjs`.
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 0bd478c702..3a78a34547 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -1238,6 +1238,9 @@ export const LessonPreflightModal = ({
+     && (!testCyclePreview || (serverCyclePreflight?.loading === false && serverCyclePreflight.blocked !== true))
+     // A box that asks for a form: its keys are read once the rule is in.
+     && !answerFormGate.blocked;
++  // "Ready to create" is hidden while the server's own check of a Test holds Create back, and "Ready to save" under a
++  // save that was refused. What is wrong is said above, in the Test's checks and in the red box.
++  const readyLineHeld = readiness.total === 0 && !answerFormGate.blocked && !busy && (!canCreate || Boolean(saveProblem));
+   // The button says which of the two actions it performs. A teacher who has
+   // selected no class is saving to the library, and the label should not
+   // promise them an assignment their students will receive.
+@@ -2856,7 +2859,7 @@ export const LessonPreflightModal = ({
+         )}
+         <footer ref={saveProblem ? null : noticesAboveFooter} style={{ padding: isNarrow ? '10px 14px calc(10px + env(safe-area-inset-bottom))' : '13px 18px', borderTop: '1px solid var(--mm-border)', background: 'var(--mm-surface-sunken)', display: 'flex', flexDirection: isNarrow ? 'column' : 'row', justifyContent: 'space-between', alignItems: isNarrow ? 'stretch' : 'center', gap: 10 }}>
+           {/* On a phone "Ready to create" waits for the step that creates: on every step it made the bar a fifth of the screen. */}
+-          {(!isNarrow || isLastStep || readiness.total > 0 || answerFormGate.blocked) && <span role={readiness.total === 0 && answerFormGate.blocked ? (answerFormGate.retry ? 'alert' : 'status') : undefined} style={{ fontSize: 'calc(12 * var(--mm-px))', color: readiness.total === 0 && !answerFormGate.retry ? 'var(--mm-text-muted)' : 'var(--mm-error-text)', textAlign: isNarrow ? 'center' : 'left' }}>
++          {(!isNarrow || isLastStep || readiness.total > 0 || answerFormGate.blocked) && <span role={readiness.total === 0 && answerFormGate.blocked ? (answerFormGate.retry ? 'alert' : 'status') : undefined} style={{ ...(readyLineHeld ? (isNarrow ? { display: 'none' } : { visibility: 'hidden' }) : {}), fontSize: 'calc(12 * var(--mm-px))', color: readiness.total === 0 && !answerFormGate.retry ? 'var(--mm-text-muted)' : 'var(--mm-error-text)', textAlign: isNarrow ? 'center' : 'left' }}>
+             {readiness.total === 0
+               // While the form gate holds Create back, its line, never "Ready to create".
+               ? reviewReadyLine({ mode: action.mode, isUpdateMode, gate: answerFormGate })
+diff --git a/tests/browser/teacherWorkflow/setupGuardJourneys.mjs b/tests/browser/teacherWorkflow/setupGuardJourneys.mjs
+index 8b246522fd..eb93f8a8c8 100644
+--- a/tests/browser/teacherWorkflow/setupGuardJourneys.mjs
++++ b/tests/browser/teacherWorkflow/setupGuardJourneys.mjs
+@@ -141,6 +141,9 @@ const run = async (page, device, expect) => {
+     expect(journey, await review.count() === 1, 'the review stays open');
+     expect(journey, shown.startsWith('Nothing was saved') && shown.includes(words), `it says why ("${shown}")`);
+     expect(journey, (await problem.getAttribute('role').catch(() => null)) === 'alert', 'and says it aloud');
++    // Polish walk, row 545: "Ready to save" stood right under it. innerText leaves out what is hidden.
++    const foot = (await review.locator('footer').innerText()).replace(/\s+/g, ' ');
++    expect(journey, foot.includes('Save Setup') && !foot.includes('Ready to save'), `and the foot does not say it is ready ("${foot}")`);
+     const box = await problem.boundingBox();
+     const { width, height } = page.viewportSize();
+     expect(journey, box && box.x >= 0 && box.y >= 0 && box.x + box.width <= width + 1 && box.y + box.height <= height + 1, `the reason is on the screen (${JSON.stringify(box)})`);
+@@ -152,6 +155,8 @@ const run = async (page, device, expect) => {
+   await openSetup();
+   const first = await get(lesson);
+   await setCalculator();
++  if (phone) await step('Check');
++  expect('G1', (await review.locator('footer').innerText()).includes('Ready to save'), 'before a save is refused the foot says it is ready');
+   await save();
+   await saved('G1', 'with no work in the lesson, a new calculator rule is saved');
+   const second = await get(lesson);
+diff --git a/tests/platform/reviewReadyLineHeld.test.mjs b/tests/platform/reviewReadyLineHeld.test.mjs
+new file mode 100644
+index 0000000000..baa37a55ff
+--- /dev/null
++++ b/tests/platform/reviewReadyLineHeld.test.mjs
+@@ -0,0 +1,56 @@
++// THE FOOT OF THE REVIEW NEVER SAYS "READY" WHILE IT IS NOT (polish walk rows 545 and 598).
++//
++// The review is drawn as TeacherWorkspace draws it. "Ready to save" is not shown under a save that was refused, nor
++// "Ready to create" while the server's own check of a Test holds Create back. A review that is ready still says so.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { openedByIntake, reviewOpener } from './helpers/preflightOpenPaths.mjs';
++
++const LESSON = readFileSync('teacher-import-jsons/algebra2-honors-module1/L1_Day1_Interval_Domain_Range.json', 'utf8');
++const TEST = readFileSync('teacher-import-jsons/algebra2-polynomials-radicals-honors/6_Unit_Test_Polynomials_Radicals_Honors.json', 'utf8');
++// Which of its sentences the line says is another matter (gradingContract.js, preflightSteps.js); this is about when.
++const READY = /^Ready to (create|save)\b/;
++const REFUSED = { title: 'Nothing was saved', message: 'Students already have work in this lesson.' };
++let vite = null; let open = null; let Review = null;
++before(async () => {
++  const { createServer } = await import('vite');
++  vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  open = await reviewOpener(vite);
++  Review = (await vite.ssrLoadModule('/src/components/teacher/LessonPreflightModal.jsx')).default;
++});
++after(async () => { await vite?.close(); });
++
++const foot = (text, props = {}) => {
++  const state = openedByIntake(open, text);
++  const html = renderToStaticMarkup(React.createElement(Review, { assignmentV5: state.assignmentV5, initialDraft: state.initialDraft, sourceQuestions: state.questions, authoringWarnings: state.authoringWarnings, classes: [], onClose() {}, onConfirmPublish() {}, ...props }));
++  const footer = html.slice(html.lastIndexOf('<footer'));
++  const line = footer.match(/<span style="([^"]*)">(Ready to [^<]*|[^<]*still to fix[^<]*)/);
++  const button = footer.match(/<button type="button"( disabled="")?[^>]*>(?:Save Setup|Save to Library|Assign[^<]*|Create[^<]*)<\/button>/);
++  return { line: line?.[2] || null, hidden: /visibility:hidden|display:none/.test(line?.[1] || ''), off: Boolean(button?.[1]), refusal: html.includes(REFUSED.message) };
++};
++
++test('a lesson that is ready says so', () => {
++  const create = foot(LESSON);
++  assert.match(create.line, READY);
++  assert.deepEqual([create.hidden, create.off], [false, false]);
++  const save = foot(LESSON, { reviewMode: 'update' });
++  assert.match(save.line, READY);
++  assert.equal(save.hidden, false);
++});
++
++test('under a save that was refused, "Ready to save" is not shown', () => {
++  const save = foot(LESSON, { reviewMode: 'update', saveProblem: REFUSED });
++  assert.equal(save.refusal, true);
++  assert.match(save.line, READY);
++  assert.equal(save.hidden, true);
++});
++
++test('while the server\'s check of a Test holds Create back, "Ready to create" is not shown', () => {
++  const create = foot(TEST);
++  assert.equal(create.off, true, 'Create is off');
++  assert.match(create.line, READY);
++  assert.equal(create.hidden, true);
++});
+-- 
+2.43.0
+
+
+From ac15a967816a6447ff04e5baf9fdaad81e1f8314 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 15:43:08 +0000
+Subject: [PATCH 2/2] Ledger: the review's foot does not say "Ready" when it is
+ not
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
+---
+ .../src/components/teacher/LessonPreflightModal.jsx.json        | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index f90b5989d2..8b095607b5 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -41,6 +41,7 @@
+ {"key":"6331fe89ec19854f","at":"+2046","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"63b1a60559318f29","at":"+11","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"64fe0ce0f3e2a7e9","at":"+2149,2","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
++{"key":"674938836621ac24","at":"+2862","box":"a","what":"The review's foot does not say \"Ready\" under a refused save or while the server holds a Test, a fault cured, rows 545 and 598 (notes/review-ready-line-held.md)"},
+ {"key":"67ffa0fa18a154ce","at":"+1639,10","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
+ {"key":"6a113312d3e479ba","at":"+980","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"6c61154700d3920d","at":"+1641","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+@@ -72,6 +73,7 @@
+ {"key":"b2b98cfd8a1d7b5f","at":"+1991,0","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
+ {"key":"bbf40ba3f0b88ad8","at":"+2609","box":"a","what":"The heading before publishing and the sentence beside held-back buttons, the owner's yes O28 (notes/test-checks-headings.md)"},
+ {"key":"bddd1f9a3eacc65b","at":"+1786","box":"a","what":"The review asks only about sections the lesson has, and says things in a teacher's words, for the owner's yes (notes/review-says-what-the-lesson-has.md)"},
++{"key":"bdf20a1959997161","at":"+1241,3","box":"a","what":"The review's foot does not say \"Ready\" under a refused save or while the server holds a Test, a fault cured, rows 545 and 598 (notes/review-ready-line-held.md)"},
+ {"key":"be983e2394c5f506","at":"+1578","box":"a","what":"A class tick box does not repeat its period, for the owner's yes (notes/period-once-in-choices.md)"},
+ {"key":"bfec095e95371f03","at":"+735","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"c1c9e187ec1c3138","at":"+732","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
+-- 
+2.43.0
+

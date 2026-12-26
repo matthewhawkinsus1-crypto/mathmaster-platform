@@ -2,6 +2,17 @@
 
 Newest first.
 
+## 2026-12-26, 15:46 UTC: rows 545 and 598, two forms; `4274b6dd2cb8` is dead
+
+| Form | Under it | sha256 | Tree |
+| --- | --- | --- | --- |
+| `REVIEW-READY-LINE-HELD.AFTER-REVIEW-SAYS.patch` (the lead's order) | the fourth set `a03ea60b50c3`, then the assignments lane's `87c8c07a5df2` (tree `09287fe52f74`) | `ba1e4d2bd1398d1bd9a151c6f44cfda6be184283626ef4f51210216586ab483d` | `468b433bca01a29e45169bec4eda978618e0cd87` |
+| `REVIEW-READY-LINE-HELD.patch` | the fourth set alone | `257960ed81e4f0f55534565b7217e0e33b9ffe42a459d5c558fff71edeeeab8a` | `99883dee5343a5c2612219c59385554f84f0214e` |
+
+- **The product lines are the same in both.** The first cut's own test looked for one wording, which the assignments lane's patch changes when no class is chosen; it now accepts either. No other line changed.
+- **The assignments lane's patch waits for the owner.** If he says no, or later, the second form lands without it.
+- **Ran on the first form:** ledger 0; 42 of 42 in the six files that read the foot. **Running there, once each:** near tests, `pass3-student-journeys-2`, `polish-screens`, `honors-ccmr`, first load. The run begun on the dead cut was stopped with no result.
+
 ## 2026-12-26, 15:43 UTC: rows 545 and 598 built: the review's foot does not say "Ready" when it is not
 
 `slice-patches/REVIEW-READY-LINE-HELD.patch`, sha256 `4274b6dd2cb85623bb6b24307ea5f60bd4c252796fc08c4ce882f55217b90b95`, on the fourth set's end tree `a03ea60b50c3` (main `f92c3c2183ee`): tree `8f0e33fc9ebc3e3f3e14ce03ac5dfaa6d1d1527f`. **With audit three; browser jobs running.**

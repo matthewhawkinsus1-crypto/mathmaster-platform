@@ -1,4 +1,4 @@
-From 6d2819a153bca2c44c382e9a11e888b550d17e38 Mon Sep 17 00:00:00 2001
+From 9ef2abb1dc2a2127862ba3ccfb76b3e676e32e60 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 15:42:47 +0000
 Subject: [PATCH 1/2] The review's foot does not say "Ready" when a save was
@@ -9,8 +9,8 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPhQxCjQrp9ZKtRvn4
  .../notes/review-ready-line-held.md           | 14 +++++
  .../teacher/LessonPreflightModal.jsx          |  5 +-
  .../teacherWorkflow/setupGuardJourneys.mjs    |  5 ++
- tests/platform/reviewReadyLineHeld.test.mjs   | 54 +++++++++++++++++++
- 4 files changed, 77 insertions(+), 1 deletion(-)
+ tests/platform/reviewReadyLineHeld.test.mjs   | 56 +++++++++++++++++++
+ 4 files changed, 79 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/notes/review-ready-line-held.md
  create mode 100644 tests/platform/reviewReadyLineHeld.test.mjs
 
@@ -82,10 +82,10 @@ index 8b246522fd..eb93f8a8c8 100644
    const second = await get(lesson);
 diff --git a/tests/platform/reviewReadyLineHeld.test.mjs b/tests/platform/reviewReadyLineHeld.test.mjs
 new file mode 100644
-index 0000000000..f50316208d
+index 0000000000..baa37a55ff
 --- /dev/null
 +++ b/tests/platform/reviewReadyLineHeld.test.mjs
-@@ -0,0 +1,54 @@
+@@ -0,0 +1,56 @@
 +// THE FOOT OF THE REVIEW NEVER SAYS "READY" WHILE IT IS NOT (polish walk rows 545 and 598).
 +//
 +// The review is drawn as TeacherWorkspace draws it. "Ready to save" is not shown under a save that was refused, nor
@@ -99,6 +99,8 @@ index 0000000000..f50316208d
 +
 +const LESSON = readFileSync('teacher-import-jsons/algebra2-honors-module1/L1_Day1_Interval_Domain_Range.json', 'utf8');
 +const TEST = readFileSync('teacher-import-jsons/algebra2-polynomials-radicals-honors/6_Unit_Test_Polynomials_Radicals_Honors.json', 'utf8');
++// Which of its sentences the line says is another matter (gradingContract.js, preflightSteps.js); this is about when.
++const READY = /^Ready to (create|save)\b/;
 +const REFUSED = { title: 'Nothing was saved', message: 'Students already have work in this lesson.' };
 +let vite = null; let open = null; let Review = null;
 +before(async () => {
@@ -120,31 +122,31 @@ index 0000000000..f50316208d
 +
 +test('a lesson that is ready says so', () => {
 +  const create = foot(LESSON);
-+  assert.match(create.line, /^Ready to create\./);
++  assert.match(create.line, READY);
 +  assert.deepEqual([create.hidden, create.off], [false, false]);
 +  const save = foot(LESSON, { reviewMode: 'update' });
-+  assert.match(save.line, /^Ready to save\./);
++  assert.match(save.line, READY);
 +  assert.equal(save.hidden, false);
 +});
 +
 +test('under a save that was refused, "Ready to save" is not shown', () => {
 +  const save = foot(LESSON, { reviewMode: 'update', saveProblem: REFUSED });
 +  assert.equal(save.refusal, true);
-+  assert.match(save.line, /^Ready to save\./);
++  assert.match(save.line, READY);
 +  assert.equal(save.hidden, true);
 +});
 +
 +test('while the server\'s check of a Test holds Create back, "Ready to create" is not shown', () => {
 +  const create = foot(TEST);
 +  assert.equal(create.off, true, 'Create is off');
-+  assert.match(create.line, /^Ready to create\./);
++  assert.match(create.line, READY);
 +  assert.equal(create.hidden, true);
 +});
 -- 
 2.43.0
 
 
-From 5273a46f0218c1e3b9451b784584804651c6f5c1 Mon Sep 17 00:00:00 2001
+From 1ebfea3d47e781a7466daea5495c12faba8fa104 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 15:43:08 +0000
 Subject: [PATCH 2/2] Ledger: the review's foot does not say "Ready" when it is
