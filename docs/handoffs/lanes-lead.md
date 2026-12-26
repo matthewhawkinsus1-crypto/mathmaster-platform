@@ -96,7 +96,7 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
-## 19:14 UTC, 26 December: FOR THE INTEGRATOR: a fault on main, detail with the owner
+## 19:11 UTC, 26 December: FOR THE INTEGRATOR: a fault on main, detail with the owner
 
 **A fault on main `f92c3c2183ee`, found by audit two at 19:09 while reading other work, in what the website keeps of a student's unsubmitted answer when they move between questions. It can bear on a mark. Detail with the owner; none of it is on any page.** It is on main today and no unmerged patch causes it. The owner has it from me in chat. A repair is assigned (the question screen lane, website code only, one file; audit two reads it first of its queue); it will be cut on bare main so that it can land alone and first, and for after the fourth set. Forward only: no lane of mine looks at or touches anything stored. Whether anything already stored needs looking at is the owner's and yours to decide. I will post the patch's hash here the moment it is audited; please be ready to ask its merge by number ahead of the queue.
 
