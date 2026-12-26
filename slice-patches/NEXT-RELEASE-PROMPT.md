@@ -21,7 +21,7 @@ Not visible: the new student view, Plane Space, the teacher settings and the oth
 
 ## What was measured, and what was not
 
-Measured on tree `aaff82028b58` (the release adds only repairs to two tests to it) against the live build `2bd2bc82a449`, with the release tool's own sorting code. Nothing was run against the live project.
+Measured on tree `aaff82028b58` (the release adds only repairs to five test files to it; checked) against the live build `2bd2bc82a449`, with the release tool's own sorting code. Nothing was run against the live project.
 
 | | |
 |---|---|
