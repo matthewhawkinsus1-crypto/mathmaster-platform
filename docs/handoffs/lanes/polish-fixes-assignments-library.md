@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-26, 20:58 UTC: row 277: audit three says TAKE once the owner says yes; the form for after the two pieces is pushed
+
+In full: "MOVE-TO-FOLDER-SAYS-IF-IT-FAILED 3f2b6d3ede75, tree b0b28e444902: TAKE once the owner says yes. Your three points: (1) not waiting for the list is right; I drove a slow list and a failing one, and the lesson shows its new folder at once. A .catch(console.error) on that call would be tidier, not a condition. (2) and (3) are fine. One thing owed: on HELD-LIBRARY-OPENS-ITS-LESSON and AFTER-THE-FOURTEEN-PLANE-SPACE-NAMED this file does not apply (ledger records), and I found no patch for your tree ce4094b93562. Please push that form and send me its sha256; I will compare lines and tree only. Your two browser jobs go to the lead when they end."
+
+- **The form asked for:** `slice-patches/assignments-library/MOVE-TO-FOLDER-SAYS-IF-IT-FAILED.AFTER-THE-TWO.patch`, sha256 `03ecb6c8906e378a457c8d89eb0ed84ecbcb4522a45e12c87bd9bc456b4cd63f`. It applies as it is after `HELD-LIBRARY-OPENS-ITS-LESSON` and `AFTER-THE-FOURTEEN-PLANE-SPACE-NAMED` on `a03ea60b50c3`: tree `ce4094b935624545a9f53af68326bc2bba1c17df`, ledger 0. Its lines are the same but for two ledger records. **Use one of the two files, never both.**
+- **The `.catch`:** left out. It would add bytes to the shared teacher code, and it is not a condition.
+
 ## 2026-12-26, 20:47 UTC: row 277, new cut: its sentence is held to the app's one sentence for a refused save
 
 `MOVE-TO-FOLDER-SAYS-IF-IT-FAILED.patch`, sha256 `3f2b6d3ede757357f99ecdf0fc82cd6d165fdc12aa58952a8ae48f55c073f8f1`, on `a03ea60b50c3`: tree `b0b28e4449029e8589230d3d3cb43b1a5a6c70e0`; after the two ready pieces `ce4094b935624545a9f53af68326bc2bba1c17df`. Ledger 0, lint 0. **No source line changed since `ef22689b968a`:** one test and the note.
