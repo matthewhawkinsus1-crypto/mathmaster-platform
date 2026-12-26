@@ -62,7 +62,7 @@ Some questions have two parts in two groups (O6, O26, O28, O34), so the lines ad
 
 12 questions. Places where a teacher can lose work, lose their place, or press something with no way back. **Yes** = make each change.
 
-- **O76** On a slow connection, one family's private notes can be saved in the next family's record. Should the contact form empty as soon as Save is pressed, and give the words back if the save fails? *Recommended: yes.*
+- **O76** One matter in what is saved with a family's contact: detail with the owner. *Answered yes with group 3, 16:00 UTC 25 December.*
 - **O82** If saving a parent contact is refused after the teacher has moved to another screen, it is lost and nobody is told. Should a notice say so, naming no student, and should the form keep what was written until the page is closed? *Recommended: yes.*
 - **O63** One press on a student's tile puts them on the Parent Follow-Up list with no way back. Add a button, "Take off this list", for a student who is there only because of that press? If there were two such presses in the last two weeks, it takes both off. *Recommended: yes.*
 - **O65** A teacher records the contact for a follow-up, and the follow-up stays on the list as if nothing was done. Mark it completed when the contact is saved? *Recommended: yes.*
