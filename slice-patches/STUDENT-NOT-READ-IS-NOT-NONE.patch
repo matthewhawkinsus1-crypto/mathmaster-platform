@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/student-not-read-is-not-none.md b/docs/plans/switch-ledger/notes/student-not-read-is-not-none.md
 new file mode 100644
-index 000000000..8d6e3df60
+index 000000000..50b539c33
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/student-not-read-is-not-none.md
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,13 @@
 +# A student is not told "0" or "nothing" of what was not read (lane: empty, loading and error states)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
@@ -15,6 +15,8 @@ index 000000000..8d6e3df60
 +**What does not:** the numbers once read, what is stored, the way out to sign in, My Math Path.
 +
 +Held by `tests/platform/emptyLoadingErrorStatesStudent.test.mjs` and the `unread` check of `newStudentViewScreens.mjs`.
++
++**The new student Home and Grades (on `main` since this was first cut):** a student in no class reads the same sentence there, "You are not in a class yet, so there is no work to show. Ask your teacher to add you to their class.", and no class is named "Unassigned".
 diff --git a/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json b/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json
 index e2af64165..4639e9097 100644
 --- a/docs/plans/switch-ledger/src/app/shell/SessionGate.jsx.json
@@ -67,14 +69,14 @@ index 000000000..5caf9a8ef
 +{"key":"441a29c0a6b53b59","at":"+18,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
-index a690890f0..977154d06 100644
+index c9b6f277f..95e1e7102 100644
 --- a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
-@@ -3,10 +3,12 @@
- {"key":"2844acab48add891","at":"+385","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+@@ -4,10 +4,12 @@
+ {"key":"32622dd9fcc68c62","at":"+460,4","box":"b","what":"one folded statement before today's return: with NEW_STUDENT_VIEW off it is dropped"},
  {"key":"3561210073c516e5","at":"+389","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
  {"key":"432059c867eb569a","at":"+581","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
-+{"key":"5154d0a31b0fcda7","at":"+625,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
++{"key":"5154d0a31b0fcda7","at":"+629,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
  {"key":"593f6630480654c6","at":"+193,3","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
  {"key":"69e71a6890efb797","at":"+179,7","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
  {"key":"6ab2b9084701c069","at":"+337,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
@@ -82,8 +84,20 @@ index a690890f0..977154d06 100644
  {"key":"99839744bcf67668","at":"+410","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
 -{"key":"b7264bc2fa81b679","at":"+42,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
 +{"key":"b7264bc2fa81b679","at":"+42,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
-+{"key":"b933191082391003","at":"+628,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"}
++{"key":"b933191082391003","at":"+632,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"}
  ]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
+index 9bb02267e..8df588850 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"13331a30acdc1b71","at":"+340,4","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"188219da875ebf3b","at":"+323","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
++{"key":"261545e820ebcb04","at":"+699,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
+ {"key":"275082f2d4e9ea61","at":"+100,4","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+ {"key":"41a95c35b9066732","at":"+156","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+ {"key":"4fdeba7dbc24ae26","at":"+609,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentIdentityBar.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentIdentityBar.jsx.json
 index cb7698898..af9aefab0 100644
 --- a/docs/plans/switch-ledger/src/components/student/StudentIdentityBar.jsx.json
@@ -92,6 +106,17 @@ index cb7698898..af9aefab0 100644
  [
 +{"key":"5524d950ca708f4e","at":"+18","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
  {"key":"ceeb749c1a424ebe","at":"+129","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json b/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
+index 36654af58..1b090b12d 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/next/StudentNextHome.jsx.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"542c3ed744def011","at":"+1,294 (added)","box":"b","what":"Changed by SV-4-2b-estimate, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
++{"key":"09487fefdd1db015","at":"+133,5","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
++{"key":"542c3ed744def011","at":"+1,294 (added)","box":"b","what":"Changed by SV-4-2b-estimate, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"b2b9a1ab86158639","at":"+63,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/rewards/StudentRewardsCenter.jsx.json
 index 43f710822..c5778f9be 100644
@@ -113,6 +138,16 @@ index 43f710822..c5778f9be 100644
 +{"key":"b784cf5b88585cf9","at":"+85","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
 +{"key":"cd52137b89fd7f09","at":"+72","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"}
  ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
+new file mode 100644
+index 000000000..ff4afe137
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"c26c6b6159bb6f21","at":"+819,3","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"},
++{"key":"cf69360e58464bbb","at":"+823,2","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/student-not-read-is-not-none.md)"}
++]
 diff --git a/src/app/shell/SessionGate.jsx b/src/app/shell/SessionGate.jsx
 index 0004038ff..b6dd59305 100644
 --- a/src/app/shell/SessionGate.jsx
@@ -274,10 +309,10 @@ index 3e255cf3b..f0c2522f4 100644
              <>
                <div className="rw-count rw-count--points">{totals.balance}<small>points</small></div>
 diff --git a/src/components/student/StudentDashboardView.jsx b/src/components/student/StudentDashboardView.jsx
-index 97724c6b8..60d78214d 100644
+index e6293ad7d..d3fc938df 100644
 --- a/src/components/student/StudentDashboardView.jsx
 +++ b/src/components/student/StudentDashboardView.jsx
-@@ -622,9 +622,12 @@ export default function StudentDashboardView({
+@@ -626,9 +626,12 @@ export default function StudentDashboardView({
  
          {visibleAssignments.length === 0 ? (
            <EmptyState
@@ -292,6 +327,21 @@ index 97724c6b8..60d78214d 100644
            />
          ) : (
            <>
+diff --git a/src/components/student/StudentGradeCenter.jsx b/src/components/student/StudentGradeCenter.jsx
+index 22b05f44a..45522f769 100644
+--- a/src/components/student/StudentGradeCenter.jsx
++++ b/src/components/student/StudentGradeCenter.jsx
+@@ -696,7 +696,9 @@ export default function StudentGradeCenter({
+           <EmptyState
+             icon="📊"
+             title="No grades yet"
+-            message="Nothing has been assigned to your class yet. Anything your teacher publishes shows up here with its grade as soon as you start it."
++            message={gradeCenter?.inNoClass
++              ? 'You are not in a class yet, so there is no work to show. Ask your teacher to add you to their class.'
++              : 'Nothing has been assigned to your class yet. Anything your teacher publishes shows up here with its grade as soon as you start it.'}
+           />
+         )}
+ 
 diff --git a/src/components/student/StudentIdentityBar.jsx b/src/components/student/StudentIdentityBar.jsx
 index ad8f6bb49..292d4c7cc 100644
 --- a/src/components/student/StudentIdentityBar.jsx
@@ -304,6 +354,32 @@ index ad8f6bb49..292d4c7cc 100644
 +  if (!period || /^unassigned$/i.test(period)) return '';
    return /^period\b/i.test(period) ? period : `Period ${period}`;
  };
+ 
+diff --git a/src/components/student/next/StudentNextHome.jsx b/src/components/student/next/StudentNextHome.jsx
+index 3d7754701..62835d419 100644
+--- a/src/components/student/next/StudentNextHome.jsx
++++ b/src/components/student/next/StudentNextHome.jsx
+@@ -60,6 +60,8 @@ export default function StudentNextHome({
+   const week = nextHomeRows(toDo, { nowValue, most: phone ? HOME_ROWS.phone : HOME_ROWS.wide });
+   const grade = nextHomeGrade({ gradeCenter: next?.gradeCenter || null, teams: teams.grades, classId: next?.student?.classId || null });
+   const ways = nextHomeWays({ ways: next?.ways || [], windows: latePass.windows, hideCountdowns, nowValue });
++  // `classId: null` is a student the roster has in no class; left out, the caller did not say (StudentDashboardView.jsx).
++  const noClass = student?.classId === null || student?.classId === '';
+   const path = nextHomePath(next?.weeklyPath || null, { hideCountdowns });
+   const updates = whatChangedPanel ? whatChangedUpdatesLabel(whatChangedUnseenCount) : null;
+ 
+@@ -128,7 +130,11 @@ export default function StudentNextHome({
+     </span>
+   );
+   const meter = path && <span className="svn-meter" aria-hidden="true"><span className="svn-meter__fill" style={{ width: `${Math.round((path.done / path.of) * 100)}%` }} /></span>;
+-  const empty = <p className="svn-empty">{toDo.length ? 'Nothing is due this week.' : 'Nothing to do right now.'}</p>;
++  const empty = (
++    <p className="svn-empty">
++      {toDo.length ? 'Nothing is due this week.' : noClass ? 'You are not in a class yet, so there is no work to show. Ask your teacher to add you to their class.' : 'Nothing to do right now.'}
++    </p>
++  );
+   // A goal, when goals are on: the one place kept for it. Draws nothing until App hands it a card.
+   const goal = next?.goalCard || null;
  
 diff --git a/src/components/student/rewards/StudentRewardsCenter.jsx b/src/components/student/rewards/StudentRewardsCenter.jsx
 index 70f855d09..87a538d41 100644
@@ -401,11 +477,29 @@ index 70f855d09..87a538d41 100644
            />
          </div>
  
+diff --git a/src/platform/student/studentGradeCenterModel.js b/src/platform/student/studentGradeCenterModel.js
+index 57900dabc..ca0bbda80 100644
+--- a/src/platform/student/studentGradeCenterModel.js
++++ b/src/platform/student/studentGradeCenterModel.js
+@@ -816,8 +816,12 @@ export const buildStudentGradeCenter = ({
+     groups.flatMap((group) => group.entries).map((entry) => [entry.assignmentId, entry]),
+   );
+ 
++  // The roster's word for a student in no class: never a class's name, and there is then no class to be given work.
++  const named = (label) => (/^unassigned$/i.test(clean(label)) ? '' : clean(label));
++
+   return {
+-    courseLabel: clean(courseLabel) || clean(classPeriod),
++    courseLabel: named(courseLabel) || named(classPeriod),
++    inNoClass: !classId && /^unassigned$/i.test(clean(classPeriod)),
+     settings,
+     periodGroups: groups,
+     currentPeriod: currentGroup?.period || null,
 diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
-index 0ddbe8bc3..aeb2b4a0a 100644
+index d44e36ab1..c80469851 100644
 --- a/tests/browser/newStudentViewScreens.mjs
 +++ b/tests/browser/newStudentViewScreens.mjs
-@@ -16,7 +16,8 @@
+@@ -17,7 +17,8 @@
   * it was left on), and Late Pass: the list's button opens today's confirm
   * step, and a closed section's "Review" opens Review My Work. The harness has
   * no answers service, so that it asks about the pass before any solution is
@@ -415,7 +509,7 @@ index 0ddbe8bc3..aeb2b4a0a 100644
   *
   *   node tests/browser/newStudentViewScreens.mjs [--shots=<dir>]
   *
-@@ -190,8 +191,40 @@ const latePass = async () => {
+@@ -264,8 +265,47 @@ const estimate = async () => {
    await context.close();
  };
  
@@ -446,23 +540,30 @@ index 0ddbe8bc3..aeb2b4a0a 100644
 +  await page.getByText('You are not in a class yet, so there is no work to show.').waitFor({ timeout: 60000 });
 +  check('In no class: no period is named', !/Unassigned/i.test(await page.locator('body').innerText()));
 +  await inspect('home-no-class');
++  for (const place of ['grades', 'assignments']) {
++    await go(place);
++    await page.waitForTimeout(1200);
++    check(`In no class, ${place}: no class is named "Unassigned"`, !/Unassigned/i.test(await page.locator('body').innerText()));
++    if (place === 'grades') await page.getByText('You are not in a class yet, so there is no work to show.').waitFor({ timeout: 15000 });
++    await inspect(`${place}-no-class`);
++  }
 +  await go('rewards');
 +  await page.getByText('Passes belong to a class. You are not in a class yet.').waitFor({ timeout: 15000 });
 +  await context.close();
 +};
 +
  // Three at a time: each page runs the whole app.
--const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['row', () => rowPress(false)], ['row, as Safari', () => rowPress(true)], ['late pass', latePass]];
-+const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ['row', () => rowPress(false)], ['row, as Safari', () => rowPress(true)], ['late pass', latePass], ['unread', unread]];
+-const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ...['assignments', 'home'].flatMap((screen) => [[`row, ${screen}`, () => rowPress(false, screen)], [`row, ${screen}, as Safari`, () => rowPress(true, screen)]]), ['home', homeJourney], ['home after paint', homeAfterPaint], ['estimate', estimate], ['late pass', latePass]];
++const jobs = [...SIZES.map((size) => [size.name, () => look(size)]), ['keyboard', keyboard], ...['assignments', 'home'].flatMap((screen) => [[`row, ${screen}`, () => rowPress(false, screen)], [`row, ${screen}, as Safari`, () => rowPress(true, screen)]]), ['home', homeJourney], ['home after paint', homeAfterPaint], ['estimate', estimate], ['late pass', latePass], ['unread', unread]];
  const worker = async () => {
    for (let job = jobs.shift(); job; job = jobs.shift()) {
      const [name, run] = job;
 diff --git a/tests/platform/emptyLoadingErrorStatesStudent.test.mjs b/tests/platform/emptyLoadingErrorStatesStudent.test.mjs
 new file mode 100644
-index 000000000..59e11d32d
+index 000000000..c2a519d79
 --- /dev/null
 +++ b/tests/platform/emptyLoadingErrorStatesStudent.test.mjs
-@@ -0,0 +1,77 @@
+@@ -0,0 +1,87 @@
 +// WHAT A STUDENT'S SCREEN SAYS WHEN SOMETHING IS EMPTY, SLOW, OR COULD NOT BE READ.
 +//
 +// A read that failed, or has not answered, is not an empty answer: "0 available" and
@@ -539,4 +640,14 @@ index 000000000..59e11d32d
 +  const failed = mount(Gate, { authStatus: 'ready', hydrationError: Object.assign(new Error('Missing or insufficient permissions.'), { code: 'permission-denied', name: 'FirebaseError' }) }).output;
 +  assert.doesNotMatch(text(failed), /insufficient permissions/);
 +  assert.ok(button(failed, 'Try again') && button(failed, 'Return to sign in'));
++});
++
++test('a student in no class: Grades names no class, and says why there is no work', async () => {
++  const { buildStudentGradeCenter } = await load('/src/platform/student/studentGradeCenterModel.js');
++  // As App.jsx asks for it: the server's word for no class is the period "Unassigned".
++  const none = buildStudentGradeCenter({ classId: null, classPeriod: 'Unassigned', courseLabel: 'Unassigned', studentId: 's1' });
++  assert.deepEqual([none.courseLabel, none.inNoClass], ['', true]);
++  const some = buildStudentGradeCenter({ classId: 'c1', classPeriod: 'Period 3', courseLabel: 'Algebra II', studentId: 's1' });
++  assert.deepEqual([some.courseLabel, some.inNoClass], ['Algebra II', false]);
++  assert.equal(buildStudentGradeCenter({ classId: 'c1', classPeriod: 'Period 3' }).courseLabel, 'Period 3');
 +});

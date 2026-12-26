@@ -12,10 +12,10 @@ index 000000000..889135196
 +
 +Held by `tests/platform/settingsNotSavedOver.test.mjs` and the journey `settingsUnread` of `newTeacherViewParityJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
-index 2ea2bda52..3ac89c847 100644
+index 61c9a1dce..fd7afd7ae 100644
 --- a/docs/plans/switch-ledger/src/App.jsx.json
 +++ b/docs/plans/switch-ledger/src/App.jsx.json
-@@ -7,23 +7,32 @@
+@@ -7,24 +7,33 @@
  {"key":"1237da6f8a4f1d0b","at":"+4646,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
  {"key":"13d5da5f262bbe58","at":"+3779","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
  {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
@@ -32,6 +32,7 @@ index 2ea2bda52..3ac89c847 100644
  {"key":"4aa1d1a8c62d3a64","at":"+3386","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
  {"key":"4fb0db3b3588ebcf","at":"+2141","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"58469fbe0dafc722","at":"+4642","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
 +{"key":"59fc871ec49a6bec","at":"+2109","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"61402dc61b05c98a","at":"+317","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
 +{"key":"67870e5da9675749","at":"+2125","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
@@ -48,7 +49,7 @@ index 2ea2bda52..3ac89c847 100644
  {"key":"a9620510474bde7f","at":"+3725,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
  {"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
  {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
-@@ -35,11 +44,15 @@
+@@ -36,11 +45,15 @@
  {"key":"bfff4049a73379d5","at":"+973","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
  {"key":"c5dfa67d218f617b","at":"+968","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
  {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
@@ -66,37 +67,38 @@ index 2ea2bda52..3ac89c847 100644
 +{"key":"f21df9decd8c4cb4","at":"+344","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index fab873744..4fdea1b4a 100644
+index 7d6a112f3..efb7ff0ea 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-@@ -19,14 +19,18 @@
+@@ -19,15 +19,19 @@
  {"key":"359d1cfb0230dbd5","at":"+1531","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
  {"key":"366680614c42f5bc","at":"+1134","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
  {"key":"39ade014fa5382c6","at":"+1006","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
-+{"key":"3a2866ca13c40485","at":"+1231","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
-+{"key":"3a2866ca13c40485#2","at":"+1245","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"3a2866ca13c40485","at":"+1232","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"3a2866ca13c40485#2","at":"+1246","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"3a2fe65de03a72eb","at":"+1170","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"3a691883d6f46644","at":"+541,2","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
  {"key":"40834356a72ac9f7","at":"+1350","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
-+{"key":"454e66f94cd20a5a","at":"+1550","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"454e66f94cd20a5a","at":"+1551","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"4729c7a30106a569","at":"+1096,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"4c5dc58995cd16f8","at":"+29","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"4ed5cb4978c3821f","at":"+35","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
  {"key":"508216c92457de3d","at":"+1127","box":"a","what":"NEEDS THE OWNER'S YES. F23: the status line: opening, then open (WCAG 4.1.3)"},
+ {"key":"524a816be566ebcc","at":"+486","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
  {"key":"5294f7a9a0865d0e","at":"+985","box":"c","what":"The same view, read from the object already made: no behaviour change"},
-+{"key":"52bab3a1b53ba839","at":"+1235","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"52bab3a1b53ba839","at":"+1236","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"551221c0d99c8853","at":"+530,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"55c7165acadf2aa0","at":"+705","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"5a6b1ebc24cba36d","at":"+605","box":"d","what":"Administration's Log Out goes through the same sign-out"},
-@@ -41,6 +45,7 @@
+@@ -42,6 +46,7 @@
  {"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
  {"key":"7b2cd94dd415eb82","at":"+33","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
  {"key":"7d8d826f45881edf","at":"+1588","box":"a","what":"THE OWNER'S YES IS Q487. Both teacher views. F23: a class chosen in the gradebook while another screen opens is that screen's class (WCAG 2.4.3)"},
-+{"key":"7de39a19ae2f8a5c","at":"+1213","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"7de39a19ae2f8a5c","at":"+1214","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"7e7cd094349ab93f","at":"+742,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
  {"key":"7eab4a5093b7a01f","at":"+916","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"821bd4ae533a8f39","at":"+582","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
-@@ -48,6 +53,7 @@
+@@ -49,6 +54,7 @@
  {"key":"848a38301eed0a56","at":"+783","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
  {"key":"851da03042c646f8","at":"+1003,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
  {"key":"8774abfeae0f1872","at":"+656","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
@@ -104,11 +106,11 @@ index fab873744..4fdea1b4a 100644
  {"key":"8a4a5a8c5cba2aad","at":"+704","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"8b8a6db8efe9577e","at":"+1090,2","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
  {"key":"8d63ed0fbeaed80b","at":"+318,8","box":"d","what":"a teacher's sign-out, and a student who has left, delete the records this browser keeps for them (storedCopy.js), but never over anything typed on this visit to Home; a student's browser is as it was"},
-@@ -76,6 +82,7 @@
+@@ -77,6 +83,7 @@
  {"key":"b5854f133b51cc50","at":"+1192","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"b93f15b82b369b22","at":"+52","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
  {"key":"b9ceec5c1ba29401","at":"+56,0","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
-+{"key":"bc7ac57c4ce65d43","at":"+1543,2","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
++{"key":"bc7ac57c4ce65d43","at":"+1544,2","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"bcfa67dcb2312714","at":"+1690","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
  {"key":"be85bc3edd9cf4f4","at":"+611,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
  {"key":"c965fc614a7a385a","at":"+1316","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
@@ -237,7 +239,7 @@ index 000000000..f07ed6dfd
 +{"key":"006d186cd2f60ed8","at":"+1,26 (added)","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"}
 +]
 diff --git a/src/App.jsx b/src/App.jsx
-index d24433fc0..241b6c6e2 100644
+index 6953d3786..44d670b60 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
 @@ -341,6 +341,7 @@ import { useStudentClassPoints } from './app/student/useStudentClassPoints.js';
@@ -315,7 +317,7 @@ index d24433fc0..241b6c6e2 100644
        setAssignmentFolderPaths([]);
        return [];
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index e13d623c4..5c490b8bb 100644
+index 2c9d8aa48..dd09c1209 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -47,6 +47,7 @@ import { followStoredCopy, logOutAndDelete, prefetchTeacherPanels, visitHome } f
@@ -326,7 +328,7 @@ index e13d623c4..5c490b8bb 100644
  import { compareStudentsByName, formatStudentName } from '../../platform/studentName';
  import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
  import { practicePassesAllowed } from '../../platform/rewards/practicePassPolicy.js';
-@@ -1209,7 +1210,7 @@ export default function TeacherWorkspace({
+@@ -1210,7 +1211,7 @@ export default function TeacherWorkspace({
            )}
  
            {teacherTab === 'weeklyPath' && !noClassOfTheirs && (
@@ -335,7 +337,7 @@ index e13d623c4..5c490b8bb 100644
                classes={classes}
                selectedClassId={activeClass.classId || classes[0]?.classId || null}
                goalsByClass={weeklyGoalsByClass}
-@@ -1227,11 +1228,11 @@ export default function TeacherWorkspace({
+@@ -1228,11 +1229,11 @@ export default function TeacherWorkspace({
                onOpenStudent={setProfileDrawerStudentId}
                saving={weeklyGoalBusy}
                now={now}
@@ -349,7 +351,7 @@ index e13d623c4..5c490b8bb 100644
                classes={classes}
                assignments={assignments}
                courseProfiles={courseProfiles}
-@@ -1241,7 +1242,7 @@ export default function TeacherWorkspace({
+@@ -1242,7 +1243,7 @@ export default function TeacherWorkspace({
                onSaveOverrides={handleSaveOverrides}
                busy={pacingBusy}
                activeClassId={activeClass.classId}
@@ -358,7 +360,7 @@ index e13d623c4..5c490b8bb 100644
            )}
  
            {teacherTab === 'simulator' && (
-@@ -1539,14 +1540,14 @@ export default function TeacherWorkspace({
+@@ -1540,14 +1541,14 @@ export default function TeacherWorkspace({
            {teacherTab === 'classes' && !nv?.view && (
              <div>
                <h2 style={{ marginTop: 0 }}>Class & Bell Schedule Settings</h2>
@@ -651,7 +653,7 @@ index 000000000..752de14c9
 +export const failedRead = (name) => failures.get(name) || null;
 +export const subscribeFailedReads = (listener) => { listeners.add(listener); return () => listeners.delete(listener); };
 diff --git a/tests/browser/teacherWorkflow/fakeFirestore.js b/tests/browser/teacherWorkflow/fakeFirestore.js
-index c6bc2ddef..911b5a957 100644
+index 4f21af1ff..78e0f9d92 100644
 --- a/tests/browser/teacherWorkflow/fakeFirestore.js
 +++ b/tests/browser/teacherWorkflow/fakeFirestore.js
 @@ -22,6 +22,7 @@
@@ -662,7 +664,7 @@ index c6bc2ddef..911b5a957 100644
  
  const STORAGE_KEY = 'mm-teacher-workflow-harness-db-v1';
  
-@@ -461,6 +462,7 @@ export const getDoc = async (ref) => {
+@@ -463,6 +464,7 @@ export const getDoc = async (ref) => {
    traceCall('getDoc', ref.path);
    // `?pathCoverageFails=1`: the check of which practice is published fails (weeklyPathReadySkills.mjs).
    if (harnessParams.get('pathCoverageFails') && ref.path.startsWith('pathCoverage/')) throw Object.assign(new Error('Failed to get document because the client is offline.'), { code: 'unavailable' });
@@ -670,7 +672,7 @@ index c6bc2ddef..911b5a957 100644
    await draftNetwork(ref.path);
    // `?weeklySettingsMs=N`: the class's weekly Path settings answer late (weeklyCountAsSetJourneys.mjs).
    if (ref.path === 'settings/weeklyPathGoals') await new Promise((done) => { setTimeout(done, Number(harnessParams.get('weeklySettingsMs')) || 0); });
-@@ -469,8 +471,10 @@ export const getDoc = async (ref) => {
+@@ -471,8 +473,10 @@ export const getDoc = async (ref) => {
    else billDocuments(ref.path, [ref.path]);
    return docSnapshot(ref.path);
  };
@@ -682,7 +684,7 @@ index c6bc2ddef..911b5a957 100644
    const paths = queryPaths(target);
    const result = querySnapshot(paths);
    bump(stats.queries, targetPath(target));
-@@ -481,7 +485,7 @@ export const getDocs = async (target) => {
+@@ -483,7 +487,7 @@ export const getDocs = async (target) => {
  };
  
  // The harness has no cache: every read is the server's (the new teacher view's waiting reads ask for that).
@@ -691,7 +693,7 @@ index c6bc2ddef..911b5a957 100644
  
  export const onSnapshot = (target, ...rest) => {
    const handlers = rest.filter((entry) => typeof entry === 'function');
-@@ -550,7 +554,17 @@ export const onSnapshot = (target, ...rest) => {
+@@ -552,7 +556,17 @@ export const onSnapshot = (target, ...rest) => {
    bump(stats.subscriptions, targetPath(target));
    if (!listener.sharesWith) bump(stats.targetsOpened, targetPath(target));
    traceCall('onSnapshot', targetPath(target));
@@ -710,7 +712,7 @@ index c6bc2ddef..911b5a957 100644
    return () => listeners.delete(listener);
  };
  
-@@ -625,30 +639,34 @@ const refusedWrite = (path) => {
+@@ -627,30 +641,34 @@ const refusedWrite = (path) => {
  export const setDoc = async (ref, data, options) => {
    await held;
    refusedWrite(ref.path);
@@ -750,7 +752,7 @@ index c6bc2ddef..911b5a957 100644
        ops.forEach((op) => op());
        notify();
      },
-@@ -656,26 +674,32 @@ export const writeBatch = () => {
+@@ -658,26 +676,32 @@ export const writeBatch = () => {
  };
  
  export const runTransaction = async (_db, fn) => {
@@ -787,18 +789,18 @@ index c6bc2ddef..911b5a957 100644
    set: (path, data) => { put(path, clone(data)); notify(); },
    update: (path, patch) => { writeUpdate(new DocumentReference(path), [patch]); notify(); },
 diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
-index c6a4bb838..85c03c268 100644
+index 887ed83f5..e8a39e5a7 100644
 --- a/tests/browser/teacherWorkflow/fakeFunctions.js
 +++ b/tests/browser/teacherWorkflow/fakeFunctions.js
-@@ -16,6 +16,7 @@ import { extensionReasonsByAssignment } from '../../../functions/shared/extensio
- import { collapsedQuestionRepairs, emptiedRecordsOf, lessonWithRepairs } from '../../../functions/shared/collapsedQuestionRepair.mjs';
+@@ -17,6 +17,7 @@ import { collapsedQuestionRepairs, emptiedRecordsOf, lessonWithRepairs } from '.
  import { arrayRemove, deleteField, harnessStore, recordHarnessCallable, Timestamp } from './fakeFirestore.js';
  import { TEACHER_EMAIL } from './fixture.js';
+ import { teachingSettings } from './fakeTeachingSettings.js';
 +import { callAllowed } from './readFaults.js';
  import {
    DisciplineInputError,
    disciplineDateKey,
-@@ -1793,6 +1794,7 @@ export const httpsCallable = (_functions, name) => async (data) => {
+@@ -1796,6 +1797,7 @@ export const httpsCallable = (_functions, name) => async (data) => {
      recordHarnessCallable(name, null);
      throw rejection('unavailable', 'The server could not be reached.');
    }
