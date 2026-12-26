@@ -11,6 +11,11 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## CLAIM, 26 December, 16:21 UTC: polish row 483, the calculator over the answer box on a phone
+
+- **CLAIM: row 483,** by the lead's word of 16:22 UTC: on a 360-wide phone the open Calculator covers the answer box and the number keys. Cut on `a03ea60b50c3`, after the heights lane's `NEW-VIEWS-SCHOOL-HEIGHTS` `6793c52d6efd` and `SUBMIT-PUTS-THE-KEYPAD-AWAY` `60a43348fc3f`. New view only; wording and pictures to the lead.
+- **Row 678: not built.** The owner's line and a failing test are to be kept here as files; it waits for the integrator's written yes and the owner's.
+
 ## The free survey rows, looked at on `a03ea60b50c3`, 26 December, 16:20 UTC: one list, nothing built
 
 "New" and "today" are the two student views. Laptop is 1366 by 768, phone is 360 by 740. A row says SEEN only where it was on a screen; CODE means read or run without a screen.
