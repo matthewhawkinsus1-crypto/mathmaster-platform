@@ -4,9 +4,9 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 ## READY ON MAIN
 
-Base: the fourth set's end tree `25d7b23ae8eb`. Folder `slice-patches/polish-top-twenty/on-fourth-set/`; the table there has every hash, tree, yes and verdict.
+Base: the fourth set's end tree `a03ea60b50c3`. Folder `slice-patches/polish-top-twenty/on-fourth-set/`; the table there has every hash, tree, yes and verdict.
 
-CI's jobs are running once on the end tree of patches 1 and 2, `7d911fa4c3a9`. Until they are in, neither is READY. Patch 3 (row 330) is OWNER-GATED.
+CI's jobs are running once on the end tree of patches 1 and 2, `7d911fa4c3a9`; patch 1 has since changed in words only. Until they are in, neither is READY. Patch 3 (row 330) is OWNER-GATED.
 
 ## 2026-12-26, 14:17 UTC: on the fourth set
 

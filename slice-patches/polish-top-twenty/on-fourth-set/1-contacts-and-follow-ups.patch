@@ -1,6 +1,6 @@
-From 2abbbd5abd6f4b5b48569920ab6dd4c591047fc1 Mon Sep 17 00:00:00 2001
+From f063af8f4e966968b7c3a5ef975f76b6d396636b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sat, 26 Dec 2026 14:14:09 +0000
+Date: Sat, 26 Dec 2026 14:50:42 +0000
 Subject: [PATCH] Parent contacts and follow-ups: each saved once, with its own
  words, and kept
 
@@ -12,14 +12,14 @@ taken back (O63); the Gradebook keeps its lesson (O62).
 
 Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
 ---
- ...top-twenty-contact-closes-its-follow-up.md |  23 +++
- ...wenty-contact-form-empties-at-the-press.md |  15 ++
+ ...top-twenty-contact-closes-its-follow-up.md |  17 ++
+ ...wenty-contact-form-empties-at-the-press.md |  11 ++
  ...wenty-contact-form-keeps-the-next-words.md |   9 +
  ...sh-top-twenty-contact-refused-elsewhere.md |  19 ++
- ...h-top-twenty-gradebook-keeps-its-lesson.md |  15 ++
- .../polish-top-twenty-mark-contacted-once.md  |  11 ++
- .../polish-top-twenty-save-contact-once.md    |   9 +
- ...lish-top-twenty-support-cards-one-press.md |  14 ++
+ ...h-top-twenty-gradebook-keeps-its-lesson.md |  11 ++
+ .../polish-top-twenty-mark-contacted-once.md  |   9 +
+ .../polish-top-twenty-save-contact-once.md    |   7 +
+ ...lish-top-twenty-support-cards-one-press.md |   9 +
  ...-top-twenty-take-off-the-follow-up-list.md |  32 ++++
  .../src/app/teacher/TeacherWorkspace.jsx.json |   8 +-
  .../src/app/teacher/gradebookTabView.jsx.json |   4 +-
@@ -43,16 +43,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
  .../teacher/StudentSupportDashboard.jsx       |  73 +++-----
  src/platform/teacher/gradebookLastLesson.js   |  18 ++
  src/platform/teacher/parentContactCenter.js   |  15 ++
- tests/platform/contactClosesFollowUp.test.mjs | 163 +++++++++++++++++
+ tests/platform/contactClosesFollowUp.test.mjs | 162 ++++++++++++++++
  .../contactFormEmptiesAtThePress.test.mjs     | 123 +++++++++++++
  .../contactFormKeepsNextWords.test.mjs        |  58 ++++++
  .../platform/contactRefusedElsewhere.test.mjs | 173 ++++++++++++++++++
- .../platform/gradebookKeepsItsLesson.test.mjs |  46 +++++
- tests/platform/markContactedOnce.test.mjs     |  35 ++++
- tests/platform/parentFollowUpUndo.test.mjs    |  93 ++++++++++
+ .../platform/gradebookKeepsItsLesson.test.mjs |  45 +++++
+ tests/platform/markContactedOnce.test.mjs     |  34 ++++
+ tests/platform/parentFollowUpUndo.test.mjs    |  92 ++++++++++
  tests/platform/saveContactOnce.test.mjs       |  61 ++++++
- .../platform/supportCardsDoubleClick.test.mjs |  75 ++++++++
- 40 files changed, 1248 insertions(+), 67 deletions(-)
+ .../platform/supportCardsDoubleClick.test.mjs |  72 ++++++++
+ 40 files changed, 1218 insertions(+), 67 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-contact-closes-its-follow-up.md
  create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-empties-at-the-press.md
  create mode 100644 docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-keeps-the-next-words.md
@@ -81,39 +81,33 @@ Claude-Session: https://claude.ai/code/session_01L3q7PP4H3o3fhM6ZCjQWoY
 
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-contact-closes-its-follow-up.md b/docs/plans/switch-ledger/notes/polish-top-twenty-contact-closes-its-follow-up.md
 new file mode 100644
-index 000000000..3c0ae447e
+index 000000000..33900f440
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-contact-closes-its-follow-up.md
-@@ -0,0 +1,23 @@
+@@ -0,0 +1,17 @@
 +# A contact recorded for a parent follow-up closes it (lane: polish top twenty)
 +
 +Box **a**, a visible change with no switch. **The owner's yes to build: 25 December, 16:00 UTC, group 3, O65.** The yes to merge is asked by number. Found while looking at row 6 of the coordinator's first hour.
 +
 +**Where:** Parent Contacts, opened from a follow-up: in the Action Center, or in the new view from To review or Families.
 +
-+**What was wrong:** A teacher opens the follow-up, saves the contact, and is told it was recorded. The follow-up stays on the list as owed, and saving again does not help.
++**What is enforced now:** a contact saved for a parent follow-up completes that follow-up, and it leaves the list. Only that one: the form names it only for the student it was opened for, and is open for it only until the contact is saved or the teacher leaves the screen. Opened again from the menu, the form is empty.
 +
-+| Today | Proposed |
-+| --- | --- |
-+| The follow-up stays open | It is completed, and leaves the list |
-+| Left without saving, and Parent Contacts opened again by the menu: the form is still filled in for that student | The form is empty, so a contact recorded later about something else does not close the follow-up |
-+| Opened for one student, saved for another chosen in the form: that other student's history says "Parent follow-up completed by recorded parent contact." | Nothing is said about a follow-up, and the first student's stays open |
++**Two files:** `src/app/teacher/TeacherWorkspace.jsx`: the follow-up is named in `evidence`, the field the support log saves. `src/components/teacher/ParentContactCenter.jsx`, the contact form: what is enforced above.
 +
-+**Two files:** `src/app/teacher/TeacherWorkspace.jsx`: the support log saves the field `evidence`, not the two fields used before. `src/components/teacher/ParentContactCenter.jsx`, the contact form: it names the follow-up only for the student it was opened for, and forgets it when the teacher leaves the screen.
++**What it saves:** one document in `studentSupportEvents`, with `evidence.resolvesEventId`. No rule, index or server function changes.
 +
-+**What it saves:** the same document as today in `studentSupportEvents`, with `evidence.resolvesEventId` filled in. No rule, index or server function changes.
-+
-+**Nothing stored is repaired:** a follow-up answered before this stays open until a contact is saved for it again.
++**Nothing stored is changed.**
 +
 +**What does not change:** every word and button, and the contact itself. A follow-up that is a date on an earlier contact still asks first, or has "Mark complete".
 +
 +**So that a teacher's first load does not grow,** two other lines of `TeacherWorkspace.jsx` say the same thing shorter: opening Grade Export from an Action Center row, and a student's Gradebook from their drawer. Neither behaves differently: what each left out is done again by the function it calls, or by the line below.
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-empties-at-the-press.md b/docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-empties-at-the-press.md
 new file mode 100644
-index 000000000..6d09e6e60
+index 000000000..1a719ece5
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-empties-at-the-press.md
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,11 @@
 +# The contact form empties when Save is pressed (lane: polish top twenty)
 +
 +Box **a**, a visible change with no switch. **The owner's yes to build: 25 December, 16:00 UTC, group 3, O76.** The yes to merge is asked by number. It goes on top of `contact-form-keeps-the-next-words.patch`.
@@ -122,22 +116,18 @@ index 000000000..6d09e6e60
 +
 +**What is enforced now:** a contact is saved with its own words only.
 +
-+| Today | Proposed |
-+| --- | --- |
-+| The form empties when the server answers | It empties at the press |
-+| A save that fails: the words are still in the form, with the reason | The same, if the form was left alone |
-+| | If the form has gone on by then (another family, words, or another date, method or reason): "The contact for (name) was not saved." with the reason, beside the form, and a button "Put it back in the form", which can be pressed once the form is empty |
++The form empties at the press. A save that fails gives the words back, with the reason. If the form has gone on by then (another family, words, or another date, method or reason): "The contact for (name) was not saved." with the reason, beside the form, and a button "Put it back in the form", which can be pressed once the form is empty.
 +
-+**What does not change:** what is saved, who may save it, and every other word. The second press of a double click is not taken, so the browser does not ask for an outcome in the form just emptied. **Nothing stored is repaired.**
++**What does not change:** what is saved, who may save it, and every other word. The second press of a double click is not taken, so the browser does not ask for an outcome in the form just emptied. **Nothing stored is changed.**
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-keeps-the-next-words.md b/docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-keeps-the-next-words.md
 new file mode 100644
-index 000000000..ae64bf864
+index 000000000..aeb0f2451
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-contact-form-keeps-the-next-words.md
 @@ -0,0 +1,9 @@
 +# The contact form keeps what is being written (lane: polish top twenty)
 +
-+Box **d**, a fault on main mended. No word, look or control changes. It goes on top of `save-contact-once.patch`.
++Box **d**. No word, look or control changes. It goes on top of `save-contact-once.patch`.
 +
 +**Where:** Parent Contacts, the form "Record contact", in both teacher views.
 +
@@ -146,105 +136,92 @@ index 000000000..ae64bf864
 +Each of the three boxes (notes, outcome, follow-up date) empties only if it still holds what was saved. A normal save empties all three as before.
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-contact-refused-elsewhere.md b/docs/plans/switch-ledger/notes/polish-top-twenty-contact-refused-elsewhere.md
 new file mode 100644
-index 000000000..8755f8722
+index 000000000..3c73cd595
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-contact-refused-elsewhere.md
 @@ -0,0 +1,19 @@
-+# A contact the server refuses is not lost without a word (lane: polish top twenty)
++# A contact the server refuses is told, and its words are kept (lane: polish top twenty)
 +
 +Box **a**, a visible change with no switch. **The owner's yes to build: 25 December, 16:00 UTC, group 3, O82.** The yes to merge is asked by number. It goes on top of `contact-form-empties-at-the-press.patch`.
 +
 +**Where:** a notice on any teacher screen, and Parent Contacts, the form "Record contact"; both teacher views.
 +
-+**What was wrong:** a teacher pressed Save and went to another screen. If the server then refused the contact, nobody was told, the contact went from the history, and its words were gone. One way it happens: the student moves to another teacher while the contact waits for a connection.
++**What is enforced now:** the teacher who pressed Save is told when a contact was not saved, wherever they are, and what they wrote is kept.
 +
-+| When | Today | Proposed |
-+| --- | --- | --- |
-+| A save fails while the form is out of sight: another screen, or "Message a family" or "Failure notices" open over it | Nothing is said | The app's own error notice there: "A parent contact was not saved." and "What you wrote is beside the contact form until this page is closed or loaded again." It names no student and gives no reason: the screen may be on the board |
-+| Beside the form, the server had refused it | Nothing; the words are gone | "The contact for (name) was not saved: the student may have moved to another class or teacher.", what was written, and the button "Remove this message" |
-+| Beside the form, refused, and the list now has the student in another class of this teacher | Nothing; the words are gone | "The contact for (name) was not saved: the student is in another class now." and "Put it back in the form"; saving it then uses the new class |
-+| Beside the form, any other failure | Nothing; the words are gone | The line and the button of the patch before, "Put it back in the form" |
-+| The server refuses while the teacher is still on the form | The words, and "Missing or insufficient permissions." | The second or third row of this table |
++| When | What is shown |
++| --- | --- |
++| A save fails while the form is out of sight: another screen, or "Message a family" or "Failure notices" open over it | The app's own error notice there: "A parent contact was not saved." and "What you wrote is beside the contact form until this page is closed or loaded again." It names no student and gives no reason: the screen may be on the board |
++| Beside the form, the server had refused it | "The contact for (name) was not saved: the student may have moved to another class or teacher.", what was written, and the button "Remove this message" |
++| Beside the form, refused, and the list now has the student in another class of this teacher | "The contact for (name) was not saved: the student is in another class now." and "Put it back in the form"; saving it then uses the new class |
++| Beside the form, any other failure | The line and the button of the patch before, "Put it back in the form" |
++| The server refuses while the teacher is still on the form | The second or third row of this table, in place of the server's own words |
 +
 +**Home waits:** a teacher's Home loads the page again by itself when a student has left them, to delete what the browser keeps (`app/teacher/storedCopy.js`). It does not while such words are kept; the delete stays owed, to the next Home or the sign-out.
 +
-+**What it cannot do:** the words are kept in the page's memory only. If the page is closed or loaded again before the server answers, nobody is told, as today. Nothing new is stored. Another account that signs in on the same page is shown none of it.
++**What it cannot do:** the words are kept in the page's memory only. If the page is closed or loaded again before the server answers, they are gone. Nothing new is stored. Another account that signs in on the same page is shown none of it.
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-gradebook-keeps-its-lesson.md b/docs/plans/switch-ledger/notes/polish-top-twenty-gradebook-keeps-its-lesson.md
 new file mode 100644
-index 000000000..a7ce2ec2e
+index 000000000..7a5e41ee9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-gradebook-keeps-its-lesson.md
-@@ -0,0 +1,15 @@
+@@ -0,0 +1,11 @@
 +# The Gradebook keeps the lesson a teacher chose (lane: polish top twenty)
 +
 +Box **a**, a visible change with no switch. **The owner's yes to build: 25 December, 16:00 UTC, group 3, O62.** The yes to merge is asked by number. From row 10 of the coordinator's first hour.
 +
 +**Where:** Gradebook, both teacher views.
 +
-+**What was wrong:** A teacher chose a lesson, looked at Students or Export grades, and came back. The Gradebook was on another lesson, and nothing said so.
-+
-+| Today | Proposed |
-+| --- | --- |
-+| It opens on the lesson it picks itself, every time | It opens on the lesson this class was on when the teacher left it, until the page is loaded again |
++**What is enforced now:** the Gradebook opens on the lesson this class was on when the teacher left it, until the page is loaded again.
 +
 +**What does not change:** No word, button or grade. The first time a class is opened, the Gradebook picks the lesson as before. Another class has its own lesson. A student who was open is closed, as before.
 +
-+**Two small things that follow:** pressing Grades while already on it, and choosing "Choose an assignment…" in the list, leave the lesson as it is. Today both go to the lesson the Gradebook picks.
++**Two small things that follow:** pressing Grades while already on it, and choosing "Choose an assignment…" in the list, leave the lesson as it is.
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-mark-contacted-once.md b/docs/plans/switch-ledger/notes/polish-top-twenty-mark-contacted-once.md
 new file mode 100644
-index 000000000..f2e7f9821
+index 000000000..090152a93
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-mark-contacted-once.md
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,9 @@
 +# A double click on "Mark contacted" is for one family (lane: polish top twenty)
 +
-+Box **d**, a fault on main mended. No word, look or control changes. Found by audit three.
++Box **d**. No word, look or control changes. Found by audit three.
 +
 +**Where:** the Parent Follow-Up card: classic Home, under Live Class; in the new view, Grading, To review, "Productivity review and notes".
 +
-+**What was wrong:** the student's row goes as "Mark contacted" is pressed, and the next student moves up under the pointer. The second press of a double click marked that family contacted too, and kept the student off the list for a week. Nothing said so.
-+
-+**Now:** the second press of a double click does nothing. A single press, and the keyboard, are as before.
++**What is enforced now:** one press marks one family contacted: the second press of a double click does nothing. A single press, and the keyboard, are as before.
 +
 +**In the code:** one choice written twice in the same file, for a teacher's note, is written once, so the first load does not grow.
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-save-contact-once.md b/docs/plans/switch-ledger/notes/polish-top-twenty-save-contact-once.md
 new file mode 100644
-index 000000000..fe4759664
+index 000000000..fdacf23af
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-save-contact-once.md
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,7 @@
 +# "Save contact" pressed twice saves one contact (lane: polish top twenty)
 +
-+Box **d**, a fault on main mended. No word, look or control changes. Found by audit three.
++Box **d**. No word, look or control changes. Found by audit three.
 +
 +**Where:** Parent Contacts, the form "Record contact", in both teacher views.
 +
-+**What was wrong:** the form stays filled in until the server has answered, so a double click put the same contact in the family's history twice.
-+
-+**Now:** while a contact is being saved, pressing Save for the same one does nothing. Another contact is saved as before, also with no connection, when the first waits for its answer. A save that failed can be pressed again.
++**What is enforced now:** one press saves one contact: while a contact is being saved, pressing Save for the same one does nothing. Another contact is saved as before, also with no connection, when the first waits for its answer. A save that failed can be pressed again.
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-support-cards-one-press.md b/docs/plans/switch-ledger/notes/polish-top-twenty-support-cards-one-press.md
 new file mode 100644
-index 000000000..883c10283
+index 000000000..91e4b0887
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-support-cards-one-press.md
-@@ -0,0 +1,14 @@
+@@ -0,0 +1,9 @@
 +# A double click on a Student Support card is one press (lane: polish top twenty)
 +
-+Box **d**, a fault on main mended. No word, look or control changes. It goes on top of `mark-contacted-once.patch`.
++Box **d**. No word, look or control changes. It goes on top of `mark-contacted-once.patch`.
 +
 +**Where:** the Student Support cards: classic Home, under Live Class; in the new view, Grading, To review, "Productivity review and notes".
 +
-+**What was wrong,** each seen on main:
-+
-+- "Close review", "Dismiss" and "Dismiss / legitimate" also acted on the **next student**, whose row had moved up under the pointer. A closed integrity review no longer holds back a raised grade in TEAMS Sync.
-+- "Log for review", "Check-in done" and "Observed, okay" saved the same thing twice for one student.
-+
-+**Now:** of a run of quick clicks in one place, the cards take the first. A single press, and the keyboard, are as before.
++**What is enforced now:** a double click on a card's button is one press, for one student: of a run of quick clicks in one place, the cards take the first. A single press, and the keyboard, are as before.
 +
 +**In the code:** one guard on the section that holds the cards, not one on each button. So that a teacher's first load does not grow, the note form and "Save group" below say the same things shorter; a test draws the cards and holds what each saves.
 diff --git a/docs/plans/switch-ledger/notes/polish-top-twenty-take-off-the-follow-up-list.md b/docs/plans/switch-ledger/notes/polish-top-twenty-take-off-the-follow-up-list.md
 new file mode 100644
-index 000000000..d3e6c385b
+index 000000000..2fb100c9b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/polish-top-twenty-take-off-the-follow-up-list.md
 @@ -0,0 +1,32 @@
@@ -254,7 +231,7 @@ index 000000000..d3e6c385b
 +
 +**Where:** the Parent Follow-Up card: classic Home, under Live Class; in the new view, Grading, To review, "Productivity review and notes".
 +
-+**What was wrong:** One press on "Parent follow-up", on a student's tile, puts the student on the parent list. Nothing is asked first, and nothing on the page takes it back.
++**What is enforced now:** a student put on the list by one press on their tile can be taken off it again.
 +
 +| Today | Proposed |
 +| --- | --- |
@@ -262,7 +239,7 @@ index 000000000..d3e6c385b
 +
 +**When it is there:** only for a student listed by that press alone. Not for a day the teacher confirmed, a note they wrote, or an integrity incident. It answers that student's presses of the last 14 days, which is what the list counts: an older follow-up, still owed, is not touched. If the student was pressed twice in those 14 days, once on purpose, the button takes both off.
 +
-+**It goes on top of** `mark-contacted-once.patch`, a fault on main in the same rows: the second press of a double click does nothing, on either button.
++**It goes on top of** `mark-contacted-once.patch`: the second press of a double click does nothing, on either button.
 +
 +**What it saves:** one new document in the collection `studentSupportEvents`, by the function that saves every support event today (`recordStudentSupportEvent`). Nothing is edited or deleted, so the first record stays. The Action Center then counts the follow-up as completed.
 +
@@ -392,20 +369,20 @@ index 000000000..41082951e
 +{"key":"ea1edfb038c12db7","at":"+1,12 (added)","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O62): the Gradebook keeps the lesson a teacher chose"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
-index 7a7a1d050..ca6abc6c6 100644
+index 7a7a1d050..51269161e 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
 @@ -1,10 +1,23 @@
  [
 +{"key":"0386965a2e00f92e","at":"+29,4","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76): the contact form empties when Save is pressed; a contact is saved with its own words only"},
  {"key":"09742774eba75a11","at":"+158","box":"a","what":"Parent Contacts says what a teacher needs to know, words for the owner's yes (notes/parent-contacts-words.md)"},
-+{"key":"0f2cfb0d407e1b2c","at":"+90,13","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O65): a contact saved for a follow-up closes it, and only that one"},
-+{"key":"0f6b550d1ba991f0","at":"+38,4","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65), with two faults mended: a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
++{"key":"0f6b550d1ba991f0","at":"+38,4","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65): a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
  {"key":"1babe835fa6e1f3e","at":"+157","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
-+{"key":"27d59d87328129fd","at":"+49,14","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65), with two faults mended: a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
++{"key":"1bcd196ce290b228","at":"+90,13","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O65): a contact saved for a follow-up closes it, and only that one"},
++{"key":"339f2496b9da769f","at":"+49,14","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65): a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
 +{"key":"38b3d8937d638e6d","at":"+15,2","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O82): a contact the server refuses is told on the screen the teacher is on, and what was written is kept beside the contact form"},
 +{"key":"424ec1757576b3fd","at":"+261","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76): the contact form empties when Save is pressed; a contact is saved with its own words only"},
-+{"key":"446e51efbcf93763","at":"+118,4","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65), with two faults mended: a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
++{"key":"446e51efbcf93763","at":"+118,4","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65): a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
  {"key":"6ac73071acc84356","at":"+163,7","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
 +{"key":"8110e0a5993701f4","at":"+161,5","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O65): a contact saved for a follow-up closes it, and only that one"},
 +{"key":"85095533c44d8dc2","at":"+123,22","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65): a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
@@ -414,35 +391,35 @@ index 7a7a1d050..ca6abc6c6 100644
 +{"key":"b1ad6f21ed26423f","at":"+2","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O65): a contact saved for a follow-up closes it, and only that one"},
  {"key":"b91a89787ad30e2b","at":"+142","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
  {"key":"b91a89787ad30e2b#2","at":"+150","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
-+{"key":"d8260c185d7b29b4","at":"+153,6","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65), with two faults mended: a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
++{"key":"d8260c185d7b29b4","at":"+153,6","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65): a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
  {"key":"e6df69f9bb762020","at":"+139","box":"a","what":"Q503, new teacher view only (classic is unchanged): Contact's buttons do not repeat the Failure notices tab; notes/new-view-names-and-buttons.md"},
-+{"key":"eb309b7d22d80a63","at":"+243,9","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65), with two faults mended: a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
++{"key":"eb309b7d22d80a63","at":"+243,9","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65): a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
  {"key":"f8fb4a0b5df6947c","at":"+27,3","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentFollowUpRows.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentFollowUpRows.jsx.json
 new file mode 100644
-index 000000000..d74570fa0
+index 000000000..f2745a891
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/ParentFollowUpRows.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"7afd83b6cd89a45f","at":"+1,44 (added)","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O63): a parent follow-up pressed by mistake can be taken off the list"}
++{"key":"3e5a11df60fd0986","at":"+1,44 (added)","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O63): a parent follow-up pressed by mistake can be taken off the list"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json
-index 495a41ea1..ff57abb75 100644
+index 495a41ea1..0f56b209b 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentSupportDashboard.jsx.json
 @@ -1,6 +1,16 @@
  [
-+{"key":"2314e81af3f28c85","at":"+250,0","box":"d","what":"Faults mended: the second press of a double click on Mark contacted, Close review, Dismiss and the other support buttons no longer acts on the next student"},
-+{"key":"25eef5056160df9d","at":"+275","box":"d","what":"Faults mended: the second press of a double click on Mark contacted, Close review, Dismiss and the other support buttons no longer acts on the next student"},
-+{"key":"43b7d80019bc5c61","at":"+253,4","box":"d","what":"Faults mended: the second press of a double click on Mark contacted, Close review, Dismiss and the other support buttons no longer acts on the next student"},
-+{"key":"50a787a36a7ecc90","at":"+244,2","box":"d","what":"Faults mended: the second press of a double click on Mark contacted, Close review, Dismiss and the other support buttons no longer acts on the next student"},
++{"key":"2314e81af3f28c85","at":"+250,0","box":"d","what":"A double click on a button of the Student Support cards is one press, for one student"},
++{"key":"25eef5056160df9d","at":"+275","box":"d","what":"A double click on a button of the Student Support cards is one press, for one student"},
++{"key":"43b7d80019bc5c61","at":"+253,4","box":"d","what":"A double click on a button of the Student Support cards is one press, for one student"},
++{"key":"50a787a36a7ecc90","at":"+244,2","box":"d","what":"A double click on a button of the Student Support cards is one press, for one student"},
  {"key":"527666eca3abb2dd","at":"+333","box":"a","what":"PROPOSED, Q349: where grades were not read, Suggested Small Groups says 'Not checked here' instead of saying no pattern was found"},
 +{"key":"661721016c812c01","at":"+136,5","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O63): a parent follow-up pressed by mistake can be taken off the list"},
-+{"key":"847052b070ba0df0","at":"+265,8","box":"d","what":"Faults mended: the second press of a double click on Mark contacted, Close review, Dismiss and the other support buttons no longer acts on the next student"},
++{"key":"847052b070ba0df0","at":"+265,8","box":"d","what":"A double click on a button of the Student Support cards is one press, for one student"},
 +{"key":"8749d131d88a5ba5","at":"+143","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O63): a parent follow-up pressed by mistake can be taken off the list"},
-+{"key":"a67065f43a50cd5a","at":"+336,2","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O63), with a fault mended: a double click acts once, and a follow-up pressed by mistake can be taken back"},
++{"key":"a67065f43a50cd5a","at":"+336,2","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O63): a double click acts once, and a follow-up pressed by mistake can be taken back"},
  {"key":"a6d12cd997f92399","at":"+49,2","box":"a","what":"PROPOSED, Q349: where grades were not read, Suggested Small Groups says 'Not checked here' instead of saying no pattern was found"},
 +{"key":"bce9cf894610a4c4","at":"+146","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O63): a parent follow-up pressed by mistake can be taken off the list"},
 +{"key":"d500b630134761e0","at":"+19","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O63): a parent follow-up pressed by mistake can be taken off the list"},
@@ -451,12 +428,12 @@ index 495a41ea1..ff57abb75 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/gradebookLastLesson.js.json b/docs/plans/switch-ledger/src/platform/teacher/gradebookLastLesson.js.json
 new file mode 100644
-index 000000000..0a1a194f2
+index 000000000..4bae2801f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/gradebookLastLesson.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"19515a33c8c18015","at":"+1,18 (added)","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O62): the Gradebook keeps the lesson a teacher chose"}
++{"key":"c83d282f01229267","at":"+1,18 (added)","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O62): the Gradebook keeps the lesson a teacher chose"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/parentContactCenter.js.json b/docs/plans/switch-ledger/src/platform/teacher/parentContactCenter.js.json
 new file mode 100644
@@ -612,7 +589,7 @@ index 000000000..c5830278b
 +  return null;
 +}
 diff --git a/src/components/teacher/ParentContactCenter.jsx b/src/components/teacher/ParentContactCenter.jsx
-index 2a461dc6d..a0c75a221 100644
+index 2a461dc6d..b6ba85a02 100644
 --- a/src/components/teacher/ParentContactCenter.jsx
 +++ b/src/components/teacher/ParentContactCenter.jsx
 @@ -1,16 +1,19 @@
@@ -662,8 +639,8 @@ index 2a461dc6d..a0c75a221 100644
    const [briefText, setBriefText] = useState('');
    // The contact waiting on the teacher's answer to "does this complete the follow-up?" (null: not asking).
    const [asking, setAsking] = useState(null);
-+  // Until the server has answered the form is still filled in, and a second press saved the same contact again. Only the
-+  // same one is refused: with no connection the answer waits for the device to be back, and another contact is saved meanwhile.
++  // One press saves one contact: while it is being saved, a second press for the same one is not taken. Only the
++  // same one: with no connection the answer waits for the device to be back, and another contact is saved meanwhile.
 +  const [press] = useState({ saving: null });
 +  // The form as last drawn, for a save that is answered later. `shown`: "Message a family" or "Failure notices" is not open over it.
 +  press.form = { draft, studentId, shown: view === 'contacts' };
@@ -683,8 +660,8 @@ index 2a461dc6d..a0c75a221 100644
        outcome: current.outcome || 'Parent contact completed.',
      }));
    }, [sourceAction]);
-+  // What the form was opened for ends when the teacher leaves the screen: a contact recorded later, about something else,
-+  // does not answer that follow-up (nextView/familiesModel.js does the same for a dated one). Only what it was opened for:
++  // What the form was opened for ends when the teacher leaves the screen; a later contact is its own
++  // (nextView/familiesModel.js does the same for a dated one). Only what it was opened for:
 +  // a hand-off made meanwhile stays. The wait is for React's development check, which leaves and returns at once.
 +  const here = useRef(false);
 +  const openedFor = useRef(null);
@@ -782,7 +759,7 @@ index 2a461dc6d..a0c75a221 100644
        <div><h3 style={{ marginTop: 0 }}>History by student</h3>{!groups.length && <p>No contacts recorded yet.</p>}{groups.map((group) => <details key={group.studentId} open={group.studentId === studentId} style={{ borderBottom: '1px solid var(--mm-border-soft)', padding: 10 }}><summary><strong>{group.nameMissing ? formatStudentLabel(group.studentId) : group.studentName}</strong> · {group.contacts.length} contact{group.contacts.length === 1 ? '' : 's'}</summary>{group.contacts.map((entry) => <article key={entry.id || `${entry.occurredAt}:${entry.method}`} style={{ margin: '10px 0', paddingLeft: 12, borderLeft: '3px solid var(--mm-tint-border)' }}><strong>{new Date(entry.occurredAt).toLocaleString()} · {label(entry.method)} · {label(entry.category)}</strong><div>{entry.outcome}</div>{entry.notes && <div>{entry.notes}</div>}{entry.followUpDate && <div>Follow up: {entry.followUpDate} {entry.followUpCompleted ? '· Completed' : <button type="button" style={button} onClick={() => onCompleteFollowUp(entry)}>Mark complete</button>}</div>}</article>)}</details>)}</div>
 diff --git a/src/components/teacher/ParentFollowUpRows.jsx b/src/components/teacher/ParentFollowUpRows.jsx
 new file mode 100644
-index 000000000..4f986ac0a
+index 000000000..90db34c67
 --- /dev/null
 +++ b/src/components/teacher/ParentFollowUpRows.jsx
 @@ -0,0 +1,44 @@
@@ -791,7 +768,7 @@ index 000000000..4f986ac0a
 +/*
 + * The students on the Parent Follow-Up list (StudentSupportDashboard.jsx), drawn only while there is one.
 + *
-+ * "Parent follow-up" on a Live tile lists a student with one press and asks nothing first, so a press by mistake can be
++ * "Parent follow-up" on a Live tile lists a student with one press, and a press by mistake can be
 + * taken back here. Only that press: not a day the teacher confirmed, a note they wrote, or an integrity incident. The
 + * history is append-only and keeps both records; the later one names the earlier. Its kind is one the new view reads from
 + * the server (nextView/waitingReads.js); its stage is not "resolved", which would also end the student's Watch Practice.
@@ -800,7 +777,7 @@ index 000000000..4f986ac0a
 +  // What put the student on the list, of the 14 days the list counts (buildParentFollowUpCandidates): an older one, still owed, is not what this button shows.
 +  const pressesOf = ({ studentId }) => events.filter((event) => event.studentId === studentId && event.kind === SUPPORT_EVENT_KIND.PARENT_FOLLOW_UP && event.stage === SUPPORT_EVENT_STAGE.TEACHER_CONFIRMED && nowValue - Date.parse(event.createdAt) <= 14 * 86400000);
 +  const onlyPressed = (entry) => !entry.confirmedProductivityDays.length && pressesOf(entry).every((event) => event.source === 'liveMonitor');
-+  // A row goes as it is pressed and the next moves up under the pointer: the second press of a double click is not for them.
++  // One press is for one student: the second press of a double click is not taken.
 +  return entries.map((entry) => (
 +    <div key={entry.studentId} style={{ borderTop: '1px solid var(--mm-border-soft)', padding: '8px 0' }}>
 +      <button type="button" onClick={() => onOpenStudent?.(entry.studentId)} style={{ border: 0, padding: 0, background: 'transparent', fontWeight: 900, cursor: 'pointer', textAlign: 'left' }}>{labelFor(entry.studentId, entry.studentName)}</button>
@@ -957,16 +934,16 @@ index f266e4a7f..43879c887 100644
          <div style={cardStyle}>
 diff --git a/src/platform/teacher/gradebookLastLesson.js b/src/platform/teacher/gradebookLastLesson.js
 new file mode 100644
-index 000000000..dd061bef2
+index 000000000..c7ae1c2b7
 --- /dev/null
 +++ b/src/platform/teacher/gradebookLastLesson.js
 @@ -0,0 +1,18 @@
 +/*
 + * THE LESSON THE GRADEBOOK WAS LAST ON, FOR EACH CLASS.
 + *
-+ * The navigation clears the Gradebook's lesson on every tab change, so a
-+ * teacher who chose one, looked at another screen and came back was on the
-+ * lesson the Gradebook picks itself, and nothing said so. Kept here, in the
++ * The navigation clears the Gradebook's lesson on every tab change. A teacher
++ * who looks at another screen and comes back is on the lesson this class was
++ * on, not on one the Gradebook picks itself. Kept here, in the
 + * Gradebook's own code, until the page is loaded again: ids only.
 + */
 +const last = new Map();
@@ -1004,16 +981,15 @@ index ff53ac1d9..347a23c98 100644
 +export const watchUnsavedContacts = (watcher) => { watchers.add(watcher); return () => watchers.delete(watcher); };
 diff --git a/tests/platform/contactClosesFollowUp.test.mjs b/tests/platform/contactClosesFollowUp.test.mjs
 new file mode 100644
-index 000000000..920ce5160
+index 000000000..3c2d7ae54
 --- /dev/null
 +++ b/tests/platform/contactClosesFollowUp.test.mjs
-@@ -0,0 +1,163 @@
+@@ -0,0 +1,162 @@
 +/*
 + * A CONTACT RECORDED FOR A PARENT FOLLOW-UP CLOSES IT.
 + *
-+ * A teacher opened a follow-up from the Action Center, saved the contact, was
-+ * told it was recorded, and the follow-up stayed owed: which follow-up the
-+ * contact answers was handed over in fields the support log does not save.
++ * The saved contact names the follow-up it answers, and no other: the one the
++ * form was opened for, for that student.
 + * These run what the form hands over (ParentContactCenter.jsx) and the page's own
 + * save (TeacherWorkspace.jsx) over the real support log (studentSupportStore.js),
 + * with the last step, the write, caught.
@@ -1366,15 +1342,15 @@ index 000000000..70945ed2f
 +});
 diff --git a/tests/platform/contactRefusedElsewhere.test.mjs b/tests/platform/contactRefusedElsewhere.test.mjs
 new file mode 100644
-index 000000000..ea0c0fce9
+index 000000000..b30689079
 --- /dev/null
 +++ b/tests/platform/contactRefusedElsewhere.test.mjs
 @@ -0,0 +1,173 @@
 +/*
-+ * A CONTACT THE SERVER REFUSES IS NOT LOST WITHOUT A WORD.
++ * A CONTACT THE SERVER REFUSES IS TOLD, AND ITS WORDS ARE KEPT.
 + *
-+ * A teacher pressed Save and went to another screen. When the server then
-+ * refused the contact, nobody was told, and its words were gone. The form is
++ * The teacher who pressed Save is told where they are, and what they wrote is
++ * kept beside the form. The form is
 + * drawn, left and drawn again, as going to another screen and back does.
 + */
 +import test from 'node:test';
@@ -1545,16 +1521,15 @@ index 000000000..ea0c0fce9
 +});
 diff --git a/tests/platform/gradebookKeepsItsLesson.test.mjs b/tests/platform/gradebookKeepsItsLesson.test.mjs
 new file mode 100644
-index 000000000..30aca60ca
+index 000000000..5b57910d1
 --- /dev/null
 +++ b/tests/platform/gradebookKeepsItsLesson.test.mjs
-@@ -0,0 +1,46 @@
+@@ -0,0 +1,45 @@
 +/*
 + * THE GRADEBOOK KEEPS THE LESSON A TEACHER CHOSE.
 + *
-+ * Going to another screen and back opened the Gradebook on the lesson it picks
-+ * itself, and nothing said so: a teacher reading one lesson's grades was then
-+ * reading another's.
++ * After another screen and back, a class opens on the lesson it was on when the
++ * teacher left it.
 + */
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
@@ -1597,16 +1572,15 @@ index 000000000..30aca60ca
 +});
 diff --git a/tests/platform/markContactedOnce.test.mjs b/tests/platform/markContactedOnce.test.mjs
 new file mode 100644
-index 000000000..837f8b345
+index 000000000..e5d8d88a5
 --- /dev/null
 +++ b/tests/platform/markContactedOnce.test.mjs
-@@ -0,0 +1,35 @@
+@@ -0,0 +1,34 @@
 +/*
 + * A DOUBLE CLICK ON "MARK CONTACTED" IS FOR ONE FAMILY.
 + *
-+ * The student's row goes as it is pressed and the next student's moves up
-+ * under the pointer, so the second press of a double click marked that family
-+ * contacted as well, and kept the student off the list for a week.
++ * One press marks one family contacted. The second press of a double click is
++ * not taken.
 + */
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
@@ -1638,16 +1612,15 @@ index 000000000..837f8b345
 +});
 diff --git a/tests/platform/parentFollowUpUndo.test.mjs b/tests/platform/parentFollowUpUndo.test.mjs
 new file mode 100644
-index 000000000..a18452f7a
+index 000000000..822a0ac56
 --- /dev/null
 +++ b/tests/platform/parentFollowUpUndo.test.mjs
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,92 @@
 +/*
 + * A PARENT FOLLOW-UP PRESSED BY MISTAKE CAN BE TAKEN BACK.
 + *
-+ * One press on a live tile put a student on the Parent Follow-Up list, with
-+ * nothing asked and no way back. "Take off this list" stands beside the
-+ * student there. It writes a second record that answers the first: the history
++ * "Take off this list" stands beside a student whom one press on a live tile
++ * put on the Parent Follow-Up list. It writes a second record that answers the first: the history
 + * is append-only and keeps both.
 + */
 +import test from 'node:test';
@@ -1721,7 +1694,7 @@ index 000000000..a18452f7a
 +  assert.match(dashboard, /<ParentFollowUpRows [^>]*nowValue=\{nowValue\}/);
 +});
 +
-+test('the second press of a double click does nothing: the next student has moved up under the pointer', () => {
++test('the second press of a double click does nothing', () => {
 +  const press = rows.slice(0, rows.indexOf('}>Take off this list</button>')).split('onClick={').pop();
 +  const taken = (detail) => {
 +    const recorded = [];
@@ -1737,15 +1710,15 @@ index 000000000..a18452f7a
 +});
 diff --git a/tests/platform/saveContactOnce.test.mjs b/tests/platform/saveContactOnce.test.mjs
 new file mode 100644
-index 000000000..5211ae452
+index 000000000..c97cea817
 --- /dev/null
 +++ b/tests/platform/saveContactOnce.test.mjs
 @@ -0,0 +1,61 @@
 +/*
 + * "SAVE CONTACT" PRESSED TWICE SAVES ONE CONTACT.
 + *
-+ * The form stays filled in until the server has answered, so a double click
-+ * put the same call in the family's history twice. The form itself is drawn.
++ * While a contact is being saved, a second press for the same one is not taken.
++ * The form itself is drawn.
 + */
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
@@ -1779,7 +1752,7 @@ index 000000000..5211ae452
 +  write('Another family.');
 +  const second = submit(); submit();
 +  assert.deepEqual(saved, [['s-1', 'Parent contact completed.'], ['s-2', 'Another family.']], 'both, and the second once');
-+  answers[0]({}); await first; write('Another family.'); submit(); // the first answer empties the form, as on main
++  answers[0]({}); await first; write('Another family.'); submit(); // the first answer empties the form
 +  assert.equal(saved.length, 2, 'the first answer does not let the second be saved again');
 +  answers[1]({}); await second;
 +});
@@ -1804,18 +1777,15 @@ index 000000000..5211ae452
 +});
 diff --git a/tests/platform/supportCardsDoubleClick.test.mjs b/tests/platform/supportCardsDoubleClick.test.mjs
 new file mode 100644
-index 000000000..38c9b81a1
+index 000000000..59f7f1bb5
 --- /dev/null
 +++ b/tests/platform/supportCardsDoubleClick.test.mjs
-@@ -0,0 +1,75 @@
+@@ -0,0 +1,72 @@
 +/*
 + * A DOUBLE CLICK ON A STUDENT SUPPORT CARD IS ONE PRESS.
 + *
-+ * A row that goes as it is pressed lets the next student's move up under the
-+ * pointer, so the second press closed that student's integrity review, or
-+ * dismissed their signal, as well; on a row that stays it saved the same
-+ * thing twice. The cards now let the first press of a run of clicks through
-+ * and no other. The component itself is drawn here.
++ * The cards let the first press of a run of clicks through and no other. The
++ * component itself is drawn here.
 + */
 +import test from 'node:test';
 +import assert from 'node:assert/strict';

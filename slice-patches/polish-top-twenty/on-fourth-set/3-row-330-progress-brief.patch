@@ -1,4 +1,4 @@
-From 2d0a75f80e4e57f80ffe8ae538edf539ee3ddea5 Mon Sep 17 00:00:00 2001
+From 7ae2b5643a59e9232956be0012fc0480040964b3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 14:46:33 +0000
 Subject: [PATCH] The Student Progress Brief says it is the teacher's, not the
@@ -41,7 +41,7 @@ index 000000000..e96311b32
 +
 +What the brief holds is not changed.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
-index ca6abc6c6..bc42946f7 100644
+index 51269161e..6eac922a2 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
 @@ -14,10 +14,14 @@
@@ -52,9 +52,9 @@ index ca6abc6c6..bc42946f7 100644
  {"key":"b91a89787ad30e2b","at":"+142","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
  {"key":"b91a89787ad30e2b#2","at":"+150","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
 +{"key":"c9716f6da29ee713","at":"+46,2","box":"a","what":"NEEDS THE OWNER'S YES: the Student Progress Brief says it is for the teacher and not for the family, and is shown only for the student it was made for (row 330)"},
- {"key":"d8260c185d7b29b4","at":"+153,6","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65), with two faults mended: a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
+ {"key":"d8260c185d7b29b4","at":"+153,6","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65): a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
  {"key":"e6df69f9bb762020","at":"+139","box":"a","what":"Q503, new teacher view only (classic is unchanged): Contact's buttons do not repeat the Failure notices tab; notes/new-view-names-and-buttons.md"},
- {"key":"eb309b7d22d80a63","at":"+243,9","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65), with two faults mended: a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
+ {"key":"eb309b7d22d80a63","at":"+243,9","box":"a","what":"The owner's yes to build, 25 December, 16:00 UTC, group 3 (O76, O82, O65): a contact is saved with its own words only, a refused contact is told and kept, and a contact closes its follow-up"},
 -{"key":"f8fb4a0b5df6947c","at":"+27,3","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"}
 +{"key":"f8fb4a0b5df6947c","at":"+27,3","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
 +{"key":"fb8f277174249f1b","at":"+267","box":"a","what":"NEEDS THE OWNER'S YES: the Student Progress Brief says it is for the teacher and not for the family, and is shown only for the student it was made for (row 330)"},
@@ -72,7 +72,7 @@ index 6bb10459e..652633813 100644
 +{"key":"f14bc9235685aae1","at":"+150","box":"a","what":"NEEDS THE OWNER'S YES: the Student Progress Brief says it is for the teacher and not for the family, and is shown only for the student it was made for (row 330)"}
  ]
 diff --git a/src/components/teacher/ParentContactCenter.jsx b/src/components/teacher/ParentContactCenter.jsx
-index a0c75a221..8c1b102a1 100644
+index b6ba85a02..be749855b 100644
 --- a/src/components/teacher/ParentContactCenter.jsx
 +++ b/src/components/teacher/ParentContactCenter.jsx
 @@ -43,7 +43,8 @@ export default function ParentContactCenter({ students = [], classes = [], assig
@@ -84,7 +84,7 @@ index a0c75a221..8c1b102a1 100644
 +  const [brief, setBrief] = useState(null);
    // The contact waiting on the teacher's answer to "does this complete the follow-up?" (null: not asking).
    const [asking, setAsking] = useState(null);
-   // Until the server has answered the form is still filled in, and a second press saved the same contact again. Only the
+   // One press saves one contact: while it is being saved, a second press for the same one is not taken. Only the
 @@ -185,7 +186,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
      const gradeMap = student.gradesByAssignment || {};
      const gradeEntries = projectProgressBriefGrades({ student, assignments, practicePassKeys });
