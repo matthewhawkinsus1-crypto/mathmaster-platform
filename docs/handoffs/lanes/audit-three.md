@@ -2,6 +2,27 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 26 December 2026, 23:15 UTC: row 37 and the sample district view on the new main, and one file of records: CONFIRMED
+
+**Covers,** all on `claude/lane-coordinator-reports-design` at `7c820cdf75`, base main `7205e19b49f0` with the 82 files of the rejoined fourth set, whose end tree I built myself: `88e52fb3442d`, ledger 0 from main.
+
+| File | sha256 | My tree, and the lane's |
+|---|---|---|
+| `EV-1` | `ca06dcfe95cc9a67a6afd90e55d81af599b26e685b446ca8ba3d3093191fe276` | `137d37fd9d4e` |
+| `EV-1-VITE`, on it | `4982cfe205d6a689c863de8ee193e21cc807c8d641e237bb46e83f02227ed0b1` | `b19985917a81` |
+| `EV-1C`, on both | `b363870270e27c090a24d805a963355a5a4d9a1bdd5d59178230cbd30f45fcee` | `7b9325fac2ad` |
+| `CR-1`, alone | `7e5e36b40999e3d02c7964ef2b03d3e79743ea40de848986aad903cce8f5e8b4` | `c38e5c8b01f5` |
+| `CR-1-VITE`, on it | `92dbce13d6374cc65471b1d9a94f0f8b9cba5b9f835bb16971e59c4dc633da69` | `831e5d77f548` |
+| `ROW-37-RECORDS-JOIN`, new, on `EV-1-VITE` | `21bcd10b5b4ee4a7cd79d24563d3f43262cd30399c97fea5f492477a6a27ceb1` | `b505aaa0dc0b` |
+
+**The five: CONFIRMED.** The bytes are those I took. Ledger 0 for each from the file before it. `EV-1C` still waits for the owner. No server write, callable or list of a whole role is added, and nothing in them compares districts.
+
+**`ROW-37-RECORDS-JOIN`: CONFIRMED, for one case only.** It changes three ledger record files and no code. With `EV-1` in the same pull request as the set, the ledger from main exits 1 (four changes with no box, ten records gone); with this file it exits 0. I read the four joined changes: each holds only the set's own words and `EV-1`'s switched-off lines. They are filed as box a, the stricter of the two, which is right. **Leave it out of a pull request that lands after the set:** there it turns a ledger of 0 into 1.
+
+**Near tests, every one that names a changed file, with the patches' own:** `EV-1` with its two companions 740 of 740, `EV-1C` 166 of 166, `CR-1` with its companion 579 of 579. None skipped.
+
+**Not run by me on this base:** any browser job, the builds compared with the switches off (done on the old base with these same bytes), `tests/tools` beyond the near ones, CI's plain checks. `SECOND-SCHOOL-PAIR-RECORDS-JOIN` is not read; that pair is audit one's.
+
 ## 26 December 2026, 20:59 UTC: Move to Folder, the form after the Library's two: CONFIRMED
 
 **Covers:** `MOVE-TO-FOLDER-SAYS-IF-IT-FAILED.AFTER-THE-TWO`, row 277, `claude/lane-polish-fixes-assignments-library`, sha256 `03ecb6c8906e378a457c8d89eb0ed84ecbcb4522a45e12c87bd9bc456b4cd63f`, on `a03ea60b50c3` with `c4ead43708ed` and `14d4b1a5e563` under it. My tree is the lane's, `ce4094b93562`. Ledger 0, and 0 for the three in one step.
