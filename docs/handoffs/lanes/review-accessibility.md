@@ -2328,6 +2328,10 @@ Pictures, before on the left, in the classic view: [Path, laptop](review-accessi
 
 What ran: `F38-pages`, new, passes with the patch and fails without it; the job browser-accessibility-ratchet passed with it on `1d0c8fcc1c88` (1 of 1, 3 commands). Its platform test 3 of 3, four deliberate breaks each turn it red. First load +0 on `1d0c8fcc1c88`.
 
+# The base of 26 December, 22:26 UTC: main `7205e19b49f0` (tree `3e2cb4993522`)
+
+Re-based at 22:48 UTC: HELD-ENTER-ONE-SUBMIT `917bf5edc868` applies unchanged, tree `8cc130c7b90d`, ledger 0, 459 of 459 near platform tests. PATH-PAGES-HIGH-CONTRAST `2d057cb9e6d8` (waits for the owner) applies unchanged, tree `056c76f05dd4`, ledger 0, 436 of 436. No browser job, as the lead asked. The seven, ONE-HOLD and DISCIPLINE 2 and 3 wait for the fourth set's new end tree.
+
 # The base of 26 December: main `f92c3c2183ee` (tree `ad62c9cc72ec`), and the fourth set on it (tree `25d7b23ae8eb`)
 
 Nothing of what follows was on main at 14:06 UTC. Files are in `slice-patches/on-1015/` unless said. Ledger 0 for each tree.
