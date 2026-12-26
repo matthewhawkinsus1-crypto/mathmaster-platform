@@ -58,4 +58,7 @@ Any other number reads as it did. No stored lesson is changed. With teacher sett
 | Switch ledger; lint | 0, measured from `07714767a9ef` over all three patches; exit 0. If the first two land before it, its records may have to be cut again. Box d, and b for the part behind `TEACHING_SETTINGS` |
 | First load, gzip bytes, base to end | Sign-in 137,462 to 137,459; Student Home 665,669 to 665,722; Teacher Home 784,136 to 784,220 |
 
-The new words were not looked at in a browser: they are checked by the test. No server code is touched, so no emulator group was run.
+**Audit eight: TAKE.** It read the review in a browser, laptop and phone, at 7, 0, empty and 12. The student's new sentence and the teacher's notice did not come up there; the test holds them by their source.
+
+**It clashes with the places lane's file 44, in one switch list only:** `docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json`, two records at one spot. The code goes on cleanly. Keep both records; whichever lands second recuts that file.
+ No server code is touched, so no emulator group was run.
