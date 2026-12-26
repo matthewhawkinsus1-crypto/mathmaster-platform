@@ -40,6 +40,12 @@ test('a new lesson takes the values of its class, on the calendar of the day it 
   assert.deepEqual(filledSettings(record, last, today, ['classwork']), ['dueDays', 'lateDays']);
 });
 
+test('a Warm-Up that opens as class starts fills 0, and says so', () => {
+  const { record, last } = fillReview(draft(), today, reviewFilling(resolveTeachingSettings({ class: { warmupOpensBefore: 0 } }), NOW));
+  assert.equal(record.warmupMinutesBeforeStart, 0);
+  assert.deepEqual(filledSettings(record, last, today, ALL), ['warmupOpensBefore']);
+});
+
 test('no late work leaves the last late day blank', () => {
   assert.equal(startingDateInputs(resolveTeachingSettings({ class: { lateDays: 0 } }), NOW).lateDueAt, '');
 });

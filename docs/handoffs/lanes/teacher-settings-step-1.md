@@ -1,6 +1,6 @@
 # Lane: Teacher settings, step 1: starting values for a new lesson
 
-Branch `claude/lane-teacher-settings-step-1`. The patch is cut on `07714767a9ef`. The owner's yes to build it: Q562, 25 December 2026. The design: `docs/plans/teacher-settings-design.md` on `claude/lane-teacher-settings-design`, step 1 of part 7. **It ships switched off. Turning it on is its own question.**
+Branch `claude/lane-teacher-settings-step-1`. The patch is cut on the Warm-Up 0 minutes patch (tree `dacec77c59e2`). The owner's yes to build it: Q562, 25 December 2026. The design: `docs/plans/teacher-settings-design.md` on `claude/lane-teacher-settings-design`, step 1 of part 7. **It ships switched off. Turning it on is its own question.**
 
 ## What a teacher gets, once it is on
 
@@ -69,8 +69,6 @@ Neither blocks the build. Each is built as recommended.
 - One line: `TEACHING_SETTINGS` in `functions/shared/teachingSettingsSwitch.mjs`. The website and the functions both read it, so both are deployed. Functions first: until they are, the page says the choices could not load and new lessons have today's values.
 - The rules for the new collections are the closed default written out: no browser reads or writes them.
 
-## Found on the way, not changed here
+## Found on the way
 
-Editing a lesson whose Warm-Up opens 0 minutes before class saves it as 7 (`Math.max(0, Number(draft.warmupMinutesBeforeStart) || 7)`, `src/app/teacher/workspaceAssignmentActions.js`). It is on the base too. So that a starting value cannot be changed by it, "Warm-Up opens before class" starts at 1.
-
-It is fixed in its own patch, `slice-patches/warmup-opens-at-zero/`. Once that lands, the setting may start at 0: change its `min` in `functions/shared/teachingSettings.mjs`.
+Editing a lesson whose Warm-Up opens 0 minutes before class saved it as 7. It is fixed in its own patch, `slice-patches/warmup-opens-at-zero/`, which lands first. This patch is cut on it, so "Warm-Up opens before class" starts at 0: as class starts.

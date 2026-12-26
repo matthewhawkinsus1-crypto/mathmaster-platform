@@ -107,6 +107,8 @@ test('a value is allowed or it is not: nothing is read into it', () => {
   assert.equal(teachingSetting('passingScore'), null);
   assert.equal(teachingSettingWords('dueDays', 1), '1 day');
   assert.equal(teachingSettingWords('lateDays', 0), 'no late work');
+  assert.ok(teachingSettingAllows('warmupOpensBefore', 0));
+  assert.equal(teachingSettingWords('warmupOpensBefore', 0), 'as class starts');
 });
 
 test('the class wins over all classes, and today is last', () => {

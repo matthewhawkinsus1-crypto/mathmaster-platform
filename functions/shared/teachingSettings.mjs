@@ -78,8 +78,7 @@ export const TEACHING_SETTINGS_LIST = Object.freeze([
     pick(`${role}Door`, 'S23', 'opening', `${label} starts`, `Whether ${label} is open when the lesson opens, or waits for you to open it in class.`, 'open', DOORS, false))),
   ...[['classwork', 'Classwork', 'automatic'], ['practice', 'Practice', 'off']].map(([role, label, today]) => (
     pick(`${role}Tips`, 'S24', 'opening', `Tips in ${label}`, `Whether students see tips beside ${label} questions.`, today, TIPS, false))),
-  // From 1: Assignment Review saves a 0 here as 7 when a lesson is edited later.
-  number('warmupOpensBefore', 'S25', 'minutes', 'Warm-Up opens before class', 'The Warm-Up opens this many minutes before class starts.', 7, { min: 1, max: 30, unit: 'minutes', touchesGrade: false }),
+  number('warmupOpensBefore', 'S25', 'minutes', 'Warm-Up opens before class', 'The Warm-Up opens this many minutes before class starts.', 7, { min: 0, max: 30, unit: 'minutes', touchesGrade: false, zero: 'as class starts' }),
   number('warmupClosesAfter', 'S26', 'minutes', 'Warm-Up closes after class starts', 'The Warm-Up closes this many minutes after class starts.', 10, { min: 1, max: 60, unit: 'minutes', touchesGrade: true }),
   number('exitTicketMinutes', 'S27', 'minutes', 'Time for the exit ticket', 'Students have this many minutes to work on the exit ticket.', 10, { min: 1, max: 20, unit: 'minutes', touchesGrade: true }),
   number('exitTicketClosesBefore', 'S28', 'minutes', 'Exit ticket closes before the bell', 'The exit ticket closes this many minutes before the bell.', 5, { min: 0, max: 15, unit: 'minutes', touchesGrade: true, zero: 'at the bell' }),
