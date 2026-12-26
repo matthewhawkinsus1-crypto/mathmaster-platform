@@ -96,6 +96,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 14:18 UTC, 26 December: the fourth set has one red of its own, found before its run; a one-line cure is being cut
+
+- **What:** in the job pass3-student-journeys, `assignmentChromeJourneys.mjs` (line 308) looks for a heading that reads exactly "Literal Equations" on an equation question. The set's commit 42 (walk row 24, the student screens lane, the owner's approved words) changes that heading to "Your answer". The app is right; the check is behind. It is not chance and not the base: on bare main the heading is still the old one.
+- **How it was found:** before the stop the teacher walk lane's run on the earlier fourth set failed that one command; the finisher traced it by reading. Neither has run it on the new end tree yet.
+- **So rows 8 and 41 as listed earlier would have failed that job:** no lane had run pass3-student-journeys on them. The cure is one line of that check, in the student screens lane's own file, with its reason; it goes in as commit 42, and the fourth set's end tree moves from `25d7b23ae8eb` by that one browser file. The finisher found no other place that expects the old words. Both halves of pass3-student-journeys run first among its browser jobs.
+- The teacher walk's sets 2 to 6 on the rejoined fourth set: same files but SET-5 `475ed147095f…` (ledger rows only); 5,582 near tests, 0 fail; no browser jobs until the owner answers W3 to W15.
+- The student walk's seven on main: tree `4423f655ceda`, the student polish audit's TAKE; one run of tests and jobs there is owed.
+
 ## 14:13 UTC, 26 December: audit three's words on main `f92c3c2183ee`
 
 - **Apply unchanged on main, ledger 0, audit's word in (its own tests run there; no browser job on the new main yet):** the held-Enter second cut `917bf5edc868…` TAKE, tree `361109e41238` (not listed: its browser jobs were lost in the stop and run once on main; the owner's N54 is open); row 47 own numbers, tree `ec453f54626c`; row 34 the accessibility seven, end tree `3af5d7ebe4be`; the projector rows 34 to 36 `c384ed976a26` on the contacts set, tree `2dc3979d6377`.
