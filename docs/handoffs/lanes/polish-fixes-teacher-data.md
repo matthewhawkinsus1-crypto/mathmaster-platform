@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-26, 22:46 UTC: main moved to `7205e19b49f0`; every tree on this page is on the old main; this lane waits
+
+**The lanes lead, 22:46 UTC, in full on what binds this lane:** "MAIN MOVED at 22:26: District R1 (#869) is merged. main is 7205e19b49f0f362d16bf3020dc7cd93d21679dd, tree 3e2cb4993522dea684bded04eda8e32eee6b2082. Every tree I hold for you is on the old main and no longer counts. [...] 2. If your work lands AFTER THE FOURTH SET: do nothing yet. The finisher is rejoining the set on the new main; I send its new end tree; then you re-base once. 3. Browser jobs are run again only when I say, row by row. 4. No new claim. Finish nothing new in src/QuestionEngine.jsx. [...] Nothing merges to main until the release of 27 December is done."
+
+- **All of this lane's work is in the fourth set or lands after it**, so nothing is re-based yet: row 21 (in the set); then `STUDENTS-INTRO-WORDS` `b7f5799a1336`, `REVIEW-READY-LINE-HELD` (`354f8157906e` or `c8796fd0b778`), `TEST-CHECK-FAILURE-SAID` `a2be3b32436b` (owner-gated).
+- **None of it adds** a callable, a trigger, a server write or a role-wide browser list.
+- **Audit three on row 599, 26 December, 16:45 UTC, in full:** "TEST-CHECK-FAILURE-SAID a2be3b32436b, tree 9c0041650098: TAKE once the owner says yes. Your new test is right. I measured first load on this cut, 0 on all three pages, so you need not. If the owner chooses other words, send me the cut and I will compare the sentence only."
+
 ## 2026-12-26, 16:44 UTC: row 599 cut again as audit three asked: the keyboard keeps its place, and the answer is said aloud
 
 `slice-patches/TEST-CHECK-FAILURE-SAID.patch`, sha256 `a2be3b32436bc62ec92e65b942ab7e61811ecdeb02c81ffe17f366a4e9d52fcd`, on `602d4a21c7a8`: tree `9c0041650098c3b57c970b28cb12a8ab90ab3cd4`. **Do not use `f7828c56ec7f`.** OWNER-GATED, and with audit three again.
