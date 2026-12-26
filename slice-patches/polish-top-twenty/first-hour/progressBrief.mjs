@@ -1,5 +1,5 @@
-// Parent Contacts, "Generate progress brief", both teacher views, 1366 and 390: does it say whose it is, on the screen and in what is
-// copied, and does it stay when another student is chosen? Made-up school. Run as firstHour.mjs is. STAGE names the pictures.
+// Parent Contacts, "Generate progress brief", both teacher views, 1366 and 390: it says whose it is, on the screen and in what is
+// copied. Made-up school. Run as firstHour.mjs is. STAGE names the pictures.
 import path from 'node:path';
 import { mkdirSync } from 'node:fs';
 const { newSchoolContext } = await import(path.join(process.env.RIG_TREE, 'tests/browser/teacherWorkflow/schoolClock.mjs'));

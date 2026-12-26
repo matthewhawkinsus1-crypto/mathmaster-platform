@@ -18,7 +18,7 @@ Nothing of these is on main yet. Patch 1 is cut again for its words only: it now
 
 ## 2026-12-25, 23:57 UTC: the contacts set is READY
 
-CLAIM: row 330, the Student Progress Brief says nowhere that it is the teacher's own and not for the family (privacy). Files: `ParentContactCenter.jsx`, `parentContactCenter.js`, their tests.
+CLAIM: row 330, words on the Student Progress Brief: whose it is. Files: `ParentContactCenter.jsx`, `parentContactCenter.js`, their tests.
 
 ## 2026-12-25, 22:43 UTC: on the third set
 
@@ -26,7 +26,7 @@ The contacts set applies unchanged (`acd0b7073d8a`); rows 34 to 36 cut again for
 
 ## 2026-12-25, 20:06 UTC: on the second joined set; a collision mended
 
-`1-contacts-and-follow-ups`, now `acd0b7073d8a` (`188b0b0d653d` cost 10 and 3 bytes; audit two's change is in): new code, because the base's own clean-up of a teacher's browser loaded the page again over words the form had just kept. Why, in that folder's README. `2-rows-34-35-36` applies unchanged. On #1013's head, before: this lane's browser checks 0 wrong, `polish-screens` PASS; the other jobs were stopped there when the base moved.
+`1-contacts-and-follow-ups`, now `acd0b7073d8a` (`188b0b0d653d` cost 10 and 3 bytes; audit two's change is in), with new code beside the base's own. `2-rows-34-35-36` applies unchanged. On #1013's head, before: this lane's browser checks 0 wrong, `polish-screens` PASS; the other jobs were stopped there when the base moved.
 
 ## 2026-12-25, 18:30 UTC: both cut again on the head of #1013
 
@@ -36,174 +36,14 @@ Records only: `c01f18eaad5c` (contacts and follow-ups) and `a9a4302e2e0c` (rows 
 
 Read at the source: `docs/handoffs/lanes-lead.md` on `claude/lanes-lead`, "OWNER'S ANSWERS", group 3. A yes to build; the yes to merge is asked by number. All five and the four faults mended without a word changed are one set now. Eight older rows are on main already. The table of the rest: `slice-patches/polish-top-twenty/on-main/README.md`.
 
-## 2026-12-24, 16:14 UTC: `contact-refused-elsewhere`, second cut. Audit two: TAKE once the owner says yes
+## 2026-12-24, 08:46 to 16:14 UTC: the first-hour rows, in short
 
-sha256 `1a525ef7476e58c8da0d6fa8deb8b358c268506991cd35bb5815887a4eeac229`, same place, tree `c34c77d5966a`. **HELD (O82).** It replaces `16b72069b880`, on which audit two said NOT YET: do not take that one. Both its changes and the lanes lead's ruling on the notice are in: the notice names no student and gives no reason. Browser, both views: the base 12 wrong, the patch 0 of 18. Bytes 0, 0, 0. The question and every word are in the first-hour README.
+The cuts of that day are all replaced; take none of them. What they do is in `slice-patches/polish-top-twenty/first-hour/README.md`, and the cuts to take are in `on-fourth-set/`.
 
-## 2026-12-24, 15:46 UTC: `contact-refused-elsewhere`, held draft, with audit two
-
-sha256 `16b72069b880475cee1234fee8b9dde5f32970d347720871d91e89b967b65a05`, on the firm base `0ebb70319175` on top of the contact form's three, tree `c618ea5ebd9b`. Lost work, both teacher views; claimed. **Waits for the owner's yes;** the question and every new word are in the first-hour README, with pictures at 1366 and 390. Browser: the base 8 wrong, the patch 0. Bytes 0, 0, 0. No full suite, by the lead's order.
-
-## 2026-12-24, 15:33 UTC: the firm-base cuts confirmed; a connection that returns; a contact lost without a word
-
-- **Audit two: the contact form's three firm-base cuts CONFIRMED.** Browser there, both views: the base alone 6 wrong, all five patches 0; double clicks 0. Bytes 0, 0, 0; all five 0, 0, -1.
-- **A connection that comes back:** the contact is stored once. If the page was closed, only when MathMaster is opened again in that browser.
-- **Lost work, on main, both views:** a contact the server refuses after the teacher has left the screen is gone, and nobody is told. Claim with the lanes lead; no patch published.
-
-## 2026-12-24, 15:11 UTC: the suite is clean; the firm base `0ebb70319175` tried; the contact form's three cut again on it
-
-**Full platform suite,** main `8397800f19fe`, the four and `contact-form-empties-at-the-press`, tree `f572de59252f`: **23,061 tests, 23,059 pass, 0 fail, 2 skipped;** `tests/tools` 2,051 of 2,051; every other step exit 0.
-
-**On the firm base,** tree `62ee00308b54` (apply, ledger, order test, own tests):
-
-| Patch | There |
-| --- | --- |
-| `mark-contacted-once`, `support-cards-one-press`, row 6 | same sha256; trees `1942fb04d390`, `70a879d05ae5`, `c57b70d94ae9` |
-| Row 36 `tied-medal`; Google sign-in; AI check words; course table; Math Tools list | same sha256; trees `077374708049`, `c0943ff1f9b7`, `1386b4cc634f`, `2d2e4376fe7c`, `97374c2bbcb3` |
-| **The contact form's three** | **cut again** (first-hour README, `firm-base/`): `6eb84675e965`, `220321e2bc94`, `0095829a2357`; the code lines are the same |
-| Integrity box, demo words, section shares, this week for a teacher | **already in set A.** Nothing to do |
-| Rows 34 and 35, row 374, row 10, reset PIN | needs a new cut, ledger records only |
-| Row 159, `contact-closes-its-follow-up` | needs a new cut, code and records: set A changed lines beside theirs |
-
-Nothing else is cut, by the lead's order.
-
-## 2026-12-24, 14:54 UTC: main is now `0949942742b6`: every waiting patch applies; no new cuts before the firm base
-
-Main `0949942742b644b9d49d8a0f545cdcea1683df93`, its checks not finished. Cheap check only (`git apply`, ledger, `switchLedger.test.mjs`, own tests): all 22 patches and stacks green with the same sha256. **None needs a new cut.** No build, browser or suite on it, by the lead's rule.
-
-Trees: `mark-contacted-once` `60919bb6451a`; on it `support-cards-one-press` `111e913d6ece` and row 6 `51497b29e812`; `save-contact-once` `42eac83d2edf`; on it `contact-form-keeps-the-next-words` `ccc14dcb7dbb`; on that `contact-form-empties-at-the-press` `635b46be509e`; row 10 `a10ba2ded038`; the contact patch `95ccf7e58ade`; rows 34 to 36 together `5eff95514be5`; row 159 `b45e466dd716`; row 374 `17cd0be694ce`.
-
-**Stopped:** older copies and rows waiting for the owner get nothing but this check. No other work is looked for.
-
-## 2026-12-24, 14:09 UTC: `contact-form-empties-at-the-press`, second cut
-
-sha256 `cbd7033ae5603ec012919f2c3f880738fc2fdecfb6b177a6af8c574e024f9d13`, tree on main `8397800f19fe` `ad8a8cf6c788`. **HELD, waits for the owner's yes (O76). Audit two: CONFIRMED;** its two changes are in. It replaces `f76277a103dc`: do not take that one. Browser, both views: main 4 wrong, this 0. Bytes 0, 0, 0.
-
-**With the connection really cut,** the saved contact is in the history at once and stays after the page is loaded again, so no "Saving..." draft. Limits are in the first-hour README, with pictures at 1366 and 390.
-
-**Running since 14:09 UTC:** the full platform suite on main `8397800f19fe`, the four that need no owner's yes and this one, records joined, tree `f572de59252f`.
-
-**Next, after the suite:** a connection that comes back, on the emulator with the repository's own rules (`really-offline/returns.mjs`); and a contact refused after the teacher has left the screen (`failureElsewhere.mjs`), on main first. Both scripts are written and not yet run.
-
-## 2026-12-24, 13:18 UTC: main is now `8397800f19fe` (#988): every patch unchanged
-
-Tree `e27e20318380`; its own CI had not finished. Each patch: `git apply`, ledger, `switchLedger.test.mjs`, own tests: all green with the same sha256. #988 changes no app file of these patches. No browser and no build on this main yet.
-
-Trees: `mark-contacted-once` `6f6c132cb1a1`; on it `support-cards-one-press` `54b304602141` and row 6 `ba229e5a350b`; `save-contact-once` `821d7b176ef6`; on it `contact-form-keeps-the-next-words` `43ac968edf55`; row 10 `2dece85c9fb0`; the contact patch `e7e2f44ff06e`; rows 34 to 36 together `debf9d926855`; row 159 `cef4da0deb17`; row 162 `dba7c0640507`; row 374 `07aa14571785`. The two older copies, rows 153 and 152/160, are left as they are.
-
-**Audit two:** `contact-form-keeps-the-next-words`, second cut `46450bfe11c0`: CONFIRMED.
-
-## 2026-12-24, 12:07 UTC: the first-hour six: full suite clean, and checked on main `45f9341d7e24`
-
-**Full platform suite,** main `96734c77e0d3`, all six together, tree `2660b7125bd3`: **22,926 tests, 22,924 pass, 0 fail, 2 skipped** (they need an emulator); `tests/tools` 2,035 of 2,035; every other step exit 0. `save-contact-once` was in it in its first cut only.
-
-**On main `45f9341d7e24`** (its own CI green), rig `ea9fbd901`: all six apply unchanged; their browser checks, together, both views, 0 wrong; no first load grows. Trees and bytes are in the first-hour README.
-
-| Patch | Audit | Waits for |
-| --- | --- | --- |
-| `mark-contacted-once` `3ca14b47114b` | two: TAKE | CI's browser jobs |
-| `support-cards-one-press` `f280d896f381`, after it | two: TAKE | CI's browser jobs |
-| `save-contact-once` `e0ddd0c62c34` | two: CONFIRMED | CI's browser jobs |
-| row 6, `fb8a449a61f5`, after the first | two: CONFIRMED | the owner's yes |
-| row 10, `26b0d27b17d4` | three: CONFIRMED | the owner's yes |
-| contact, `d0a0b423989b` | three: TAKE | the owner's yes |
-
-**Rows 159 and 374,** new cuts `6d8cbf8fd7ad` and `24e3a52fd64f`: audit three CONFIRMED both on `45f9341d7e24`.
-
-## 2026-12-24, 11:23 UTC: main is now `45f9341d7e24` (#954): two patches cut again, for the ledger record only
-
-Tree `91a552ff0ea1`; its own CI had not finished. Each patch: `git apply`, ledger, `switchLedger.test.mjs`, own tests. No browser and no build on this main yet.
-
-- **Unchanged, all green:** the first-hour six (row 6 and `support-cards-one-press` on top of `mark-contacted-once`); rows 34 to 36, alone and together (`8dc5b95765e3`); rows 162, 203, 423, 471, 473; and four older copies (339, 320, 143, 321).
-- **Cut again, app code and tests the same lines:** row 159, `classes-before-repairs`, now `6d8cbf8fd7ad`, tree `d0311654cd4a`; row 374, `graded-means-finished`, now `24e3a52fd64f`, tree `8e83b42ee83c`.
-- **Not cut again:** rows 153 and 152/160 (`no-skip-link-on-paper`, `path-coverage-words`) no longer apply, for their ledger records. They are the older copies; the polish fixes lane's `15-OLDER-GROUPS` stands for them.
-- **App files here that #954 changed:** `ClassesAdmin.jsx` (159), `StudentGradeCenter.jsx` (374), `SignInAccess.jsx` (471), `PathCoverageAudit.jsx` and `index.css` (the two older copies). Also the browser check `accessibilityTeacherScreens.mjs`, which row 162 edits.
-- **Audit two confirmed `save-contact-once`'s second cut,** `e0ddd0c62c34`, bytes and double click included.
-
-## 2026-12-24, 11:11 UTC: audit two on the double clicks; `save-contact-once` cut again
-
-- `support-cards-one-press` `f280d896f381`: **TAKE.**
-- `save-contact-once`: **TAKE WITH CHANGES,** now in. sha256 `e0ddd0c62c34f58f935eb2b82d3374864cd3f426dc05b20eb42731f8af330a24`, tree `cfe4e892f3ca1a96760db206608eef2fbc794158`. **Take not `76b731996c83`:** with no connection the first save has no answer, and another contact was thrown away without a word. Own tests 4 of 4, four breaks red, ledger exit 0. **Its byte count and browser check on this cut wait for the full suite to end.**
-
-## 2026-12-24, 11:00 UTC: the other double clicks, two patches for main
-
-By the lead's order: reported first, then cut. Main `96734c77e0d3`, rig `ea9fbd901`. Faults on main; no word changes; nothing of the owner's to answer.
-
-| Patch | sha256 | Tree | What it mends |
-| --- | --- | --- | --- |
-| `support-cards-one-press`, on top of `mark-contacted-once` | `f280d896f38185b9cd26dbc2bd39b7a3d13daf79c395f7d2752d4922bce3cad9` | `2c4e72a989a2` | a double click on the seven other card buttons; three of them also acted on the next student |
-| `save-contact-once` | `76b731996c833f5a2e9138e5ade74de2fe76c5e2e6eff94a7a7a703ac643263b` | `10b9b3772c53` | two contacts saved for one |
-
-Browser check, both views: main 7 and 5 wrong, patched 0. First load 0, 0, 0 each. Ledger exit 0. **With audit two,** by the lead's word. Landing order, and the pairs that turn the ledger red in one pull request: the first-hour README.
-
-**The full platform suite** is running on all six first-hour patches together on this main, tree `2660b7125bd3`. A first start was stopped within minutes: its joined ledger record was not joined.
-
-## 2026-12-24, 10:45 UTC: the first hour on main `96734c77e0d3`; the full suite is clean
-
-**The full platform suite** on the four first-hour patches together, main `df50a21a8c9c`, tree `a9a181a3c50d`: **22,917 tests, 22,915 pass, 0 fail, 2 skipped** (they need an emulator); `tests/tools` 2,035 of 2,035; plain checks, builds, lint and ledger exit 0.
-
-| Order | Patch, on `96734c77e0d3` | sha256 | Audit |
-| --- | --- | --- | --- |
-| 1 | `mark-contacted-once` | `3ca14b47114b`, unchanged | two: TAKE |
-| 2 | `take-off-the-follow-up-list` (row 6), on 1 | `fb8a449a61f5`, unchanged | two: CONFIRMED, on the owner's yes |
-| 3 | `gradebook-keeps-its-lesson` (row 10) | `26b0d27b17d4`, **new cut**, ledger record only | three: CONFIRMED, on the owner's yes |
-| 4 | `contact-closes-its-follow-up` | `d0a0b423989b`, **new cut**, with audit three's change | three: TAKE, on the owner's yes; its full suite is running |
-
-Browser checks on all four together, both views, rig `ea9fbd901`: 0 wrong. First load 0, 0, -14 bytes. The suite above ran with the contact patch's earlier cut; the new one has 1,081 related tests green, not the full suite. Row 13 is mended on main by #928.
-
-**The other double clicks, on main:** seven of eight buttons act twice. "Close review", "Dismiss" and "Dismiss / legitimate" also act on the next student. The table is in the first-hour README. No patch yet: reported first, by the lead's order.
-
-## 2026-12-24, 09:46 UTC: main is now `96734c77e0d3` (#928): seventeen patches unchanged, two to cut again
-
-Tree `445bad634391`; its own CI had not finished. Each patch alone: `git apply`, ledger, `switchLedger.test.mjs` and its own platform tests. No browser and no build on this main yet.
-
-- **Unchanged, all green:** the fifteen older patches; `mark-contacted-once` (tree `213fff3239b3`); row 6 on top of it (`de51f15f4d94`). Rows 34 to 36 together: `3eba8dc4810e`.
-- **To cut again, for the ledger record only:** `gradebook-keeps-its-lesson` (row 10) and `contact-closes-its-follow-up`. Their code goes on as it is.
-- **#928 changes two files used here:** `gradebookTabView.jsx` and `TeacherWorkspace.jsx`. #928 also mends row 13.
-
-**Audit two:** `mark-contacted-once` `3ca14b47114b` TAKE; row 6's fourth cut `fb8a449a61f5` CONFIRMED, on the owner's yes. Both wait for the platform suite and CI's browser jobs. **They are two pull requests, the second after the first has merged:** in one, the ledger is red.
-
-Next, when the suite under way ends: both cuts on the newest main, their bytes and browser checks, then the double click on the other cards.
-
-## 2026-12-24, 09:40 UTC: a double click on the Parent Follow-Up card: main's fault mended, row 6 cut again on top
-
-Base `df50a21a8c9c`, rig `ea9fbd901`. README in `slice-patches/polish-top-twenty/first-hour/`.
-
-| Order | Patch | sha256 | Tree after it | Waits for |
-| --- | --- | --- | --- | --- |
-| 1 | `mark-contacted-once`, new | `3ca14b47114b42ec4c3ef4b4b85f926f5cf010a2d4dc2ae09ea2c77ed8d1e64a` | `085ef92ff7f4` | audit three. A fault on main; no new word |
-| 2 | `take-off-the-follow-up-list` (row 6), fourth cut | `fb8a449a61f5390d621fc7ea9b89cf56c07ea3f763ec98bc0f020e8381312605` | `c04b5e34bff7` | audit three, then the owner's yes |
-| 3 | `gradebook-keeps-its-lesson` (row 10) | `e97be90828d13467bdc4139e2157b4dff38e6eaa2add2288fc7d697cc6f8332c` | `732aecaa137a` | the owner's yes; both audits: TAKE |
-| 4 | `contact-closes-its-follow-up` | `f7fbff3d1e2129c01e9a0e8a369532347dac6b55b9f3e8a03d9f285f9060d4c1` | `a9a181a3c50d` | audit three, then the owner's yes |
-
-Rows 10 and the contact patch also stand alone on main. **Row 6 does not: it goes on patch 1.** Take no earlier cut of row 6 (`00dd47f07df9`, `a313aa46e030`, `cfeab1826ad4`).
-
-**Checks:** the double click, both views: 2 wrong on main, 0 with the patches. Row 6, row 10 and the contact check on all four together: 0 wrong. Ledger exit 0, each against the one before it. First load of all four: 0, 0, -16 bytes.
-
-**The full platform suite** on all four together, tree `a9a181a3c50d1862503d11ef0581ca3fcdb6da2e`, is running. Three earlier runs were stopped for new cuts and gave no counts.
-
-## 2026-12-24, 09:24 UTC: row 6, third cut; a draft for the follow-up that stays open
-
-Base `df50a21a8c9c`, rig `ea9fbd901`. All held, all wait for the owner's yes. README in `slice-patches/polish-top-twenty/first-hour/`.
-
-| Patch | sha256 | Tree | Audit |
-| --- | --- | --- | --- |
-| `gradebook-keeps-its-lesson` (row 10) | `e97be90828d13467bdc4139e2157b4dff38e6eaa2add2288fc7d697cc6f8332c` | `0b1416bf4f53` | two and three: TAKE, on the owner's yes |
-| `take-off-the-follow-up-list` (row 6), third cut | `cfeab1826ad4cb8bb56c5d4c7bfa9904b65fe9364ee589bf591a03f19eb14feb` | `940e2613e97f` | two: TAKE WITH CHANGES on the second cut; both changes are in this one |
-| `contact-closes-its-follow-up`, new | `f7fbff3d1e2129c01e9a0e8a369532347dac6b55b9f3e8a03d9f285f9060d4c1` | `51e96e0ae3bc` | not read yet |
-
-All three together: tree `c6a2da86181d96846f62b8d9ef5f662e60a615ea`; ledger exit 0; first load 0, 0, -7 bytes; the browser checks green in both views. **Do not take row 6's earlier cuts,** `00dd47f07df9` and `a313aa46e030`.
-
-Row 6's third cut is replaced: section above.
-
-## 2026-12-24, 09:00 UTC: row 6 cut again; the open follow-up reproduced
-
-**Row 6, second cut:** `take-off-the-follow-up-list.patch`, sha256 `a313aa46e03074492973fa6743a983be3ab1bcd47688f95b2c256f19a8283307`, tree `c8f3c509aa2deff41089a432c3a552743fde9161`. The first cut, below, is **not to be taken**: about a week later a follow-up taken off the list would have come back as owed in the new view. Found here, before any audit answered. Rows 10 and 6 together: tree `590aac5778a04fc7c00b4f00b53c4e91e4562ea0`. Checks again: own tests 6 of 6, five breaks red, ledger exit 0, 0, 0 and -8 bytes, the browser check green in both views. No rule, index or server function changes.
-
-**Reproduced, no patch: a contact saved for a parent follow-up leaves it open.** Both views. A teacher fills in the contact, saves it, is told it was recorded, and the follow-up is still owed. Detail in the first-hour README.
-
-**Row 10, audit three: TAKE** once the owner says yes (`e97be90828d1`). Added to its question, at their word: the Gradebook also stays on a lesson it picked itself, so one that opens later that day is not shown until the teacher picks it or loads the page again.
-
+- **Full platform suite,** main `8397800f19fe`, five of the patches, tree `f572de59252f`: 23,061 tests, 23,059 pass, 0 fail, 2 skipped; `tests/tools` 2,051 of 2,051; every other step exit 0. Two earlier runs that day, on `df50a21a8c9c` and `96734c77e0d3`, were clean too.
+- **Main moved four times** (`96734c77e0d3`, `45f9341d7e24`, `8397800f19fe`, `0949942742b6`): every waiting patch applied, some cut again for the ledger record only.
+- **Audits:** every patch of the set was read by audit two or three, and their changes are in.
+- **Left to other copies:** rows 153 and 152/160; the polish fixes lane's `15-OLDER-GROUPS` stands for them. Row 13 is mended by #928.
 
 ## 2026-12-24, 08:46 UTC: the coordinator's first hour: two held drafts, one row already mended
 
@@ -219,8 +59,6 @@ Base `df50a21a8c9c`, rig `ea9fbd901`. Everything is in `slice-patches/polish-top
 
 - **Row 3** ("23 need you", then nothing is waiting). Two counts share one name. The red number counts students in the live room (`NewTeacherHome.jsx:177`). "Needs you" at the foot counts reviews, follow-ups and questions (`needsYouEmptyLine`, `homeModel.js`). Each is right by its own rule. A different name for either would end it. The sentence that Home does not check who is behind is true; the teacher view lane's `teacher-home-truth` 01 is about that.
 - **Row 14** ("All 9 questions" over six). `describeDeliveredRigor` (`gradeEvidence.js`) counts one for each saved try. The other sentence there, "N of M questions were adapted", has the same slip. Row 466's patch, `RECEIVED-COUNTS-QUESTIONS`, changes `AdaptationReport.jsx` only, so it does not mend this one. Its way of telling questions apart, by lesson and question number, would do here too.
-
-**One thing seen on the way, read in the code and not reproduced:** when a contact is recorded for a parent follow-up, the workspace hands over which follow-up it answers (`TeacherWorkspace.jsx:1429`), but `recordStudentSupportEvent` does not save that. The follow-up may then stay open in the Action Center.
 
 The full platform suite on this pair was stopped before a result: section above.
 

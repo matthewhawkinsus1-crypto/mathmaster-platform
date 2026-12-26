@@ -1,4 +1,4 @@
-// A contact the server refuses after the teacher has left the screen, both teacher views, the whole made-up school. As the real
+// A contact the server refuses is told, and its words are kept: both teacher views, the whole made-up school. As the real
 // library does, the stand-in shows the contact at once and takes it back at the refusal. Printed: what Home says, and what is left on return.
 import path from 'node:path';
 import { mkdirSync } from 'node:fs';
