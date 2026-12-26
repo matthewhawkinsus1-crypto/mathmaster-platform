@@ -21,6 +21,8 @@ Nothing of this list is on main yet. Ledger 0 for each.
 All that does not wait for the owner, on the fourth set: tree `c19e15946859`. After 4D and 22, 24.R2 and 25 need their ledger records joined.
 
 - **Platform tests,** everything of the table together on the fourth set, tree `4d78002e6dfd`: 399 files, 4,156 tests, 0 fail.
+- **Browser:** `pass3-student-screens`, with the new step, on what does not wait for the owner, tree `c19e15946859` on the fourth set: asked 1, ran 1, passed, 8 of 8 commands, 1,602 s. The new step took 105.
+- **First load,** the table together against the fourth set: 0 bytes at sign-in, student Home and teacher Home, file names held still.
 - **After 4D and 22,** in `worksheet-after-4d-and-22/`, records and a note joined, no line of code changed: `WORKSHEET-24-AFTER-4D-AND-22` `ffc3d843b9bef91f698c1311109c227bd573d603dda5fd29a629f1d0c9a3db12`, tree `a8d03fcaff16`; then `WORKSHEET-25-AFTER-24` `c87a4efeef957f71b5c800b3f5a6eb1eb4c743ec0160ef0e6637a5ea7ad50400`, tree `6c010fb496aa`. The second also applies without the first: `0686ae4029fb`. Ledger 0 for each route.
 - **The worksheet audit, 26 December, 14:53:** its words stand for 4D, 22.R8 and 24.R2; TAKE for WORKFLOW `62ae933e`; TAKE for 25 `9d4d0e14` on the owner's yes.
 - **N38 is still a fault on main.** The view's own frame now scrolls a new page to its top, but before App has written its history entry. Measured on main alone: Back from an assignment puts the list at its top (0 px, left at 57) on a tablet and a laptop, and a Recovery opens 57 to 523 px down. With the patch, which takes the place of that scroll: all right, on a phone too.
