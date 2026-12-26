@@ -41,6 +41,24 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 | New teacher view, Goals page. Needs goals on | The button says "Back to TEKS & Mastery"; the tab says "Mastery" | no | teacher | this lane's, E3 (`GoalEvidencePage.jsx:211`) | harness school |
 | My goal panel, first card. Needs goals on | "Set a goal" and "Not now" look the same, so the main action does not stand out; its buttons also use the browser's font | no | student, visitor | this lane's, E2 (`MyGoalPanel.jsx:196`) | harness school |
 
+
+## 2026-12-26 23:02 UTC: all five re-based on the fourth set on the new main
+
+Base: main `7205e19b49f0`, then the fourth set's 82 files, end tree `88e52fb3442db37673e00ba451399255ea9bb9a7` (rebuilt here, the same). **All five files are unchanged**: each applies in order as it is. The merge of 22:26 UTC touched none of the code or test files they change. No callable, trigger, server write or role-wide browser list is added.
+
+| | Row | sha256 | New tree, in order | Ledger, one step from main |
+|---|---|---|---|---|
+| 1 | 437 | `e3b380449bdf` | `3f9c53bbb000ad41366cc8915a376ef04a082b9e` | not run alone |
+| 2 | 417 | `fe3984b095ae` | `d0a63a46571c05939ce12155037171f2008c688c` | not run alone |
+| 3 | O44 | `92e732f06b3f` | `9a7b3068ed8b1ecd8f3a0aef901a5fb49ded300f` | 0 |
+| 4 | 156, owner-gated | `fdff737600b1` | `184eb810aca38ce1d9a1477f68a06f978e29e94a` | 0 |
+| 5 | 26, owner-gated | `8b17625d3b03` | `b44eb54066d64dd5bb6f3706f880af16cff3aa30` | 0 |
+| 5b | 26, once 1 to 4 are on main | `fe58b7a1da11` | `4000e5b81b8f5d8087cea4c3f76edb646652a44a` | 0, measured from 1 to 4 |
+
+- **Tests**, with 1 to 5 on: own and near, 87 files, 814 tests, 809 pass. The other 5 are all of `tests/rules/studentMasteryHistoryRules.test.mjs`, which needs the rules emulator; my list should not have held it, and none was running. The runner now refuses that folder. These files change no rules.
+- A first, much wider list (359 files) was stopped at its time limit and is not counted.
+- No browser job, no whole suite, no first-load measure on this base.
+
 ## 2026-12-26 16:18 UTC: row 26, what audit two asked for; its runs are under way
 
 Audit two said NOT YET to `d64762d85f8c`: two of main's own checks went red, and this lane had said none changed. It was right; the first was missed because this lane's list of near tests was picked by file name. Both forms sit on the fourth set's end tree `a03ea60b50c3` with 1 to 4.
