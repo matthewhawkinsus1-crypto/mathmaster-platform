@@ -144,11 +144,11 @@ test('the end mark\'s undo: putting a district back to active is refused while a
     const db = database({ records: [{ profile: CURRENT, status: current }, { profile: NORTH }], flag });
     return db;
   };
-  // The mark: NORTH ended (never makes a district active), then its undo.
+  // The mark, dated the day it is made (a real district is given no earlier day): NORTH ended (never makes a district active), then its undo.
   const markThenUndo = async (db) => {
     const { record, settings } = districtRecordFromProfile(NORTH);
-    const plan = planEnd({ project: PROJECT, district: NORTH.id, found: { record: { ...record, ...(await db.doc(`districts/${NORTH.id}`).get()).data() }, settings }, endedAt: '2026-10-30', today: '2026-12-11' });
-    await run(db, { action: 'end', endedAt: '2026-10-30', fingerprint: plan.fingerprint });
+    const plan = planEnd({ project: PROJECT, district: NORTH.id, found: { record: { ...record, ...(await db.doc(`districts/${NORTH.id}`).get()).data() }, settings }, endedAt: '2026-12-11', today: '2026-12-11' });
+    await run(db, { action: 'end', endedAt: '2026-12-11', fingerprint: plan.fingerprint });
     assert.equal((await db.doc(`districts/${NORTH.id}`).get()).data().status, 'ended', 'the mark is never refused');
     const receipt = { kind: END_MARK_RECEIPT_KIND, action: 'end', status: 'written', project: PROJECT, district: NORTH.id, before: plan.before, after: plan.after };
     const { planUndo } = await import('../../scripts/lib/districtEndMark.mjs');

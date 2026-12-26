@@ -18,6 +18,8 @@ import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -61,7 +63,8 @@ const family = (index) => ({
 });
 const FAMILIES = [1, 2, 3].map(family);
 await Promise.all(FAMILIES.map((entry) => db.collection('pathQuestionBank').doc(entry.id).set(entry)));
-await db.collection('classes').doc(CLASS_ID).set({ teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '5', name: 'Box options' });
+// Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+await db.collection('classes').doc(CLASS_ID).set({ [DISTRICT_FIELD]: resolveDistrictProfile().id, teacherOfRecord: TEACHER, status: 'active', course: 'algebra1', period: '5', name: 'Box options' });
 await Promise.all([S1, S2].map((studentId) => db.collection('grades').doc(studentId).set({
   studentId, assignedTeacherEmail: TEACHER, classId: CLASS_ID, classPeriod: '5', firstName: 'Box', lastName: 'Student',
 })));

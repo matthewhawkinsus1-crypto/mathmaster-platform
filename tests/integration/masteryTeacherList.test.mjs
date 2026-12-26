@@ -14,6 +14,8 @@
  */
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const { db, fns, studentRequest } = await import('./canonicalPersistenceHarness.mjs');
 const { buildSubmissionEnvelope } = await import('../../functions/shared/submissionEnvelope.mjs');
@@ -39,7 +41,8 @@ const student = (classId, teacher) => ({
 });
 
 before(async () => {
-  const record = (teacher) => ({ name: 'Synthetic', course: 'algebra1', courseLevel: 'standard', period: 'Period 1', teacherOfRecord: teacher, status: 'active' });
+  // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+  const record = (teacher) => ({ [DISTRICT_FIELD]: resolveDistrictProfile().id, name: 'Synthetic', course: 'algebra1', courseLevel: 'standard', period: 'Period 1', teacherOfRecord: teacher, status: 'active' });
   await db.collection('classes').doc(CLASS_A).set(record(TEACHER_A));
   await db.collection('classes').doc(CLASS_B).set(record(TEACHER_B));
   await db.collection('assignments').doc(ASSIGNMENT_ID).set({
