@@ -308,7 +308,11 @@ test('the intake says it is authored now; the Library and setup-edit paths do no
   const intake = region(workspace, 'const handleAssignmentJsonReady = async', '\n  };\n', 'the intake');
   const intakeOpens = intake.match(/openAssignmentPreflight\([\s\S]*?\);/g) || [];
   assert.equal(intakeOpens.length, 2, 'the salvage preview and the clean open');
-  for (const call of intakeOpens) assert.match(call, /\{ incompleteDraftId, authoredNow: true \}\s*,?\s*\)/, call);
+  for (const call of intakeOpens) assert.match(call, /\{ incompleteDraftId, authoredNow: true(?:, keptNowhere: !incompleteDraftId)? \}\s*,?\s*\)/, call);
+  // Leaving Review loses a lesson that passed the checks and came from no draft; the salvaged one is kept (AssignmentIntake.jsx).
+  assert.doesNotMatch(intakeOpens[0], /keptNowhere/, 'the salvage preview');
+  assert.match(intakeOpens[1], /keptNowhere: !incompleteDraftId/, 'the clean open');
+  assert.equal((workspace.match(/keptNowhere:/g) || []).length, 1, 'and no other opener says so');
   // Library reuse (a class given a Library assignment, or another class added) never does.
   const reuse = region(workspace, 'const openStoredAssignmentForPreflight = async', '\n  };\n', 'Library reuse');
   assert.match(reuse, /openAssignmentPreflight\(/);
@@ -319,6 +323,8 @@ test('the intake says it is authored now; the Library and setup-edit paths do no
   assert.match(workspace, /reviewMode=\{assignmentPreflight\.mode \|\| 'create'\}\s*authoredNow=\{assignmentPreflight\.authoredNow === true\}/);
   const controls = executableSource(readFileSync(path.join(repo, 'src/app/teacher/controls/assignmentPreflightControls.js'), 'utf8'));
   assert.match(controls, /authoredNow: reviewOptions\.authoredNow === true,/);
+  assert.match(controls, /keptNowhere: reviewOptions\.keptNowhere === true,/);
+  assert.match(workspace, /keptNowhere=\{assignmentPreflight\.keptNowhere\}/);
 });
 
 const LESSON_FILE = 'teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json';

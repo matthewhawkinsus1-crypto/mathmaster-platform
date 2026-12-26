@@ -401,11 +401,11 @@ export const roundMedalPlace = (view) => {
   return rank;
 };
 
-/** "You placed 4th of 22" / "You tied for 2nd of 22" / "No answer this round". */
+/** "You placed 4th of the 22 who answered" / "You tied for …" / "No answer this round". The field is who answered, not who joined. */
 export const roundPlacementSentence = (row, fieldSize) => {
   if (!row) return 'You will play from the next round.';
   if (!row.participated || row.rank === null) return 'No answer this round.';
-  const of = Number(fieldSize) > 0 ? ` of ${fieldSize}` : '';
+  const of = Number(fieldSize) > 0 ? ` of the ${fieldSize} who answered` : '';
   return row.tied ? `You tied for ${ordinal(row.rank)}${of}` : `You placed ${ordinal(row.rank)}${of}`;
 };
 

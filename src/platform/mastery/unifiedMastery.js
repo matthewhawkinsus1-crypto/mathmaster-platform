@@ -20,11 +20,15 @@
 // its inputs: the live app passes the server document, the Teacher Path
 // Simulator passes none, and both go through the same code.
 
+import { heldResultsWaitOn } from '../../../functions/shared/learningDesignSwitches.mjs';
+import { gradesForSkills } from '../../../functions/shared/heldResults.mjs';
 import { buildStudentMasteryProfile, collectStudentEvidence } from '../../masteryEngine.js';
 import { toDisplayCode } from '../../utils/teksUtils.js';
-import { adaptLegacyMasteryToPhase5, retentionSignal } from '../profile/legacyMasteryAdapter.js';
+import { adaptLegacyMasteryToPhase5, retentionSignal, rightByDokOfRows } from '../profile/legacyMasteryAdapter.js';
 import { teksSkillId } from '../path/skillGraph.js';
+import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from '../../../functions/shared/learningDesignSwitches.mjs';
 import {
+  HARDER_RIGHT,
   MASTERY_STATUS,
   classifyMasteryStatus,
   masteryFactsFromProfile,
@@ -93,6 +97,16 @@ export const mergeMasteryProfile = (fallback = {}, server = {}, schedule = {}, r
 };
 
 /**
+ * The student as their skills read them: a Quiz or Test answer that waits for
+ * its teacher's release is not in their grade record yet (HELD_RESULTS_WAIT,
+ * functions/shared/heldResults.mjs). Off, the student as given. The build
+ * knows the switch and leaves this out; the server's weekly plan asks for it.
+ */
+export const studentForSkills = (student, assignments) => ((globalThis.__HELD_RESULTS_WAIT__ ?? heldResultsWaitOn()) && student?.gradesByAssignment
+  ? { ...student, gradesByAssignment: gradesForSkills(student.gradesByAssignment, assignments) }
+  : student);
+
+/**
  * Display-code → profile, for one student. `serverProfiles` is the `profiles`
  * map of the student's studentMasteryProfiles document (or {} when there is
  * none, as for a simulated learner).
@@ -107,8 +121,8 @@ export const buildUnifiedMasteryProfiles = ({
   // Hosting loads. Only the rescoring backfill's baseline asks for it.
   favourable = true,
 } = {}) => {
-  const safeStudent = student && typeof student === 'object' ? student : {};
   const safeAssignments = Array.isArray(assignments) ? assignments : [];
+  const safeStudent = student && typeof student === 'object' ? studentForSkills(student, safeAssignments) : {};
   const legacyProfile = buildStudentMasteryProfile({ student: safeStudent, assignments: safeAssignments });
   const evidenceRows = collectStudentEvidence({ student: safeStudent, assignments: safeAssignments });
   const fallbackProfiles = adaptLegacyMasteryToPhase5({ legacyProfile, evidenceRows, retentionSchedulesByTEKS });
@@ -130,6 +144,15 @@ export const buildUnifiedMasteryProfiles = ({
   });
   const server = serverProfiles && typeof serverProfiles === 'object' ? serverProfiles : {};
   const codes = new Set([...Object.keys(fallbackProfiles), ...Object.keys(server)].map(toDisplayCode).filter(Boolean));
+  // A skill the server has no record of is judged on its assignment answers, by the same rule: a DOK-3 one right.
+  if ((globalThis.__RECORD_RIGHT_BY_DOK__ ?? RECORD_RIGHT_BY_DOK) === true
+    && (globalThis.__MASTERED_NEEDS_HARDER_RIGHT__ ?? MASTERED_NEEDS_HARDER_RIGHT) === true) {
+    codes.forEach((code) => {
+      if (!fallbackProfiles[code] || server[code] || server[`texas:${code}`]) return;
+      const rightByDok = rightByDokOfRows(evidenceRows.filter((row) => toDisplayCode(row.teks) === code));
+      fallbackProfiles[code].accumulator = { rightByDok, harderRight: HARDER_RIGHT.REQUIRED };
+    });
+  }
   const recordByCode = {};
   Object.entries(legacyProfile?.teks || {}).forEach(([rawCode, summary]) => {
     const record = assignmentRecordFor(summary);

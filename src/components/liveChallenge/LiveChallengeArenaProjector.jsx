@@ -4,6 +4,7 @@ import { useModalDialog } from '../../ui/Dialog.jsx';
 import { RushRaceBoard, rushBadges, rushSettingsLine } from './GraphFeatureRushHost.jsx';
 import { lineSettingsLine } from './LineGraphHost.jsx';
 import RevealedLine from './RevealedLine.jsx';
+import RoundQuestionMaterial from './RoundQuestionMaterial.jsx';
 import {
   ChallengeClockText,
   ChallengeCountdown,
@@ -223,7 +224,9 @@ function ArenaBadge({ children, accent = '#7aa8ff' }) {
       fontSize: 'clamp(calc(12 * var(--mm-px)), calc(1.1vw * var(--mm-text-scale, 1)), calc(16 * var(--mm-px)))',
       fontWeight: 900,
       letterSpacing: '.035em',
-      whiteSpace: 'nowrap',
+      // A long skill name wraps on a phone: on one line it widened the panel past the screen.
+      maxWidth: '100%',
+      boxSizing: 'border-box',
     }}>
       {children}
     </span>
@@ -580,7 +583,10 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
   const liveRows = standingsRows(leaderboard);
   const liveBoard = publicStandingsRows(room, liveRows, { spaceForRows: rows });
   const prompt = String(room?.currentQuestion?.prompt || '');
-  const promptSize = prompt.length > 220 ? 'clamp(calc(20 * var(--mm-px)), calc(3vh * var(--mm-text-scale, 1)), calc(30 * var(--mm-px)))' : prompt.length > 120 ? 'clamp(calc(24 * var(--mm-px)), calc(3.8vh * var(--mm-text-scale, 1)), calc(38 * var(--mm-px)))' : 'clamp(calc(28 * var(--mm-px)), calc(5vh * var(--mm-text-scale, 1)), calc(48 * var(--mm-px)))';
+  // A question with a table, a graph or steps under it is written at the long question's size, so both are on screen.
+  const promptSize = prompt.length > 220 || room?.currentQuestion?.stimulus ? 'clamp(calc(20 * var(--mm-px)), calc(3vh * var(--mm-text-scale, 1)), calc(30 * var(--mm-px)))' : prompt.length > 120 ? 'clamp(calc(24 * var(--mm-px)), calc(3.8vh * var(--mm-text-scale, 1)), calc(38 * var(--mm-px)))' : 'clamp(calc(28 * var(--mm-px)), calc(5vh * var(--mm-text-scale, 1)), calc(48 * var(--mm-px)))';
+  // A graph stands beside the words, where the screen has its height; under them only its top showed.
+  const graphBeside = Boolean(room?.currentQuestion?.stimulus?.graph || room?.currentQuestion?.stimulus?.panels?.length);
   const answeredShare = joinedCount > 0 ? Math.min(100, Math.round((answeredCount / joinedCount) * 100)) : 0;
   return (
     <div className="mm-arena-running-grid" style={{ height: '100%', minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0,1.45fr) minmax(min(100%, 320px),.85fr)', gap: 'clamp(12px, 1.6vw, 20px)' }}>
@@ -594,7 +600,8 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
         {/* A long question scrolls in this box, and on a phone the column around it scrolls, and neither held anything
             Tab could reach (TT27, fifth slice; axe scrollable-region-focusable on a phone): a named region the keyboard
             can reach and scroll from. */}
-        <div role="region" aria-label="Question" tabIndex={0} style={{ minHeight: 0, overflow: 'auto' }}>
+        <div role="region" aria-label="Question" tabIndex={0} style={{ minHeight: 0, overflow: 'auto', ...(graphBeside ? { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 16, alignItems: 'start' } : null) }}>
+          <div>
           <div style={labelStyle}>{finishing ? 'Finishing up' : locked ? 'Time is up' : 'Solve now'}</div>
           <MathText
             as="div"
@@ -602,6 +609,8 @@ function RunningView({ room, clock, clockOffsetMs, leaderboard, presentation, jo
           >
             {room?.currentQuestion?.prompt}
           </MathText>
+          </div>
+          <RoundQuestionMaterial question={room?.currentQuestion} projector />
         </div>
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 'clamp(calc(14 * var(--mm-px)), calc(1.4vw * var(--mm-text-scale, 1)), calc(19 * var(--mm-px)))', fontWeight: 900, color: 'rgba(236,241,255,.78)' }}>
@@ -693,6 +702,16 @@ const LINE_FORMAT_LABELS = Object.freeze({
   [LINE_GRAPH_FORMAT.RUSH]: 'Rush',
 });
 
+// What a Classic round asks, from the room's settings. The room's public card
+// does not say whether THIS round is drawn or named, so a game with both says
+// both: "Place two points" stood over a round answered by choosing an equation.
+export const lineTaskWords = ({ itemTypes = [], nameStyle } = {}) => {
+  const kinds = Array.isArray(itemTypes) ? itemTypes : [];
+  if (!kinds.includes('name')) return 'Place two points — let go to check.';
+  if (kinds.includes('graph')) return 'Draw it or name it, as your screen asks.';
+  return nameStyle === 'build' ? 'Build its equation.' : 'Choose its equation.';
+};
+
 // `finishing`: past the class's buzzer while students with extended time
 // finish their set (Classic, Sprint) — the room's neutral "still finishing",
 // never who. Their lines after the buzzer never move the race board.
@@ -712,9 +731,9 @@ function LineRunningView({ room, clock, clockOffsetMs, players, joinedCount, row
   const raceBoard = publicStandingsRows(room, rushRaceRanked(race), { spaceForRows: rows });
   let headline = 'Everyone has their own lines. Graph as many as you can!';
   if (locked) headline = 'Saving the last answers — results next.';
-  else if (together) headline = 'Everyone has the same line. Place two points — let go to check.';
+  else if (together) headline = `Everyone has the same line. ${lineTaskWords(config)}`;
   else if (format === LINE_GRAPH_FORMAT.SPRINT) headline = `Everyone works through ${config.sprintLength || 'their'} lines. Accuracy breaks ties.`;
-  else if (format === LINE_GRAPH_FORMAT.CLASSIC) headline = 'Everyone has their own line. Place two points — let go to check.';
+  else if (format === LINE_GRAPH_FORMAT.CLASSIC) headline = `Everyone has their own line. ${lineTaskWords(config)}`;
   return (
     <div className="mm-arena-running-grid" data-mm-line-running={format || 'line'} style={{ height: '100%', minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0,1.2fr) minmax(min(100%, 320px),1fr)', gap: 'clamp(12px, 1.6vw, 20px)' }}>
       <section style={{ ...glassPanel, padding: 'clamp(16px, 2.4vw, 32px)', display: 'grid', gridTemplateRows: 'auto minmax(0,1fr) auto', gap: 14, overflow: 'hidden' }}>
@@ -1034,7 +1053,7 @@ export default function LiveChallengeArenaProjector({
     try { if (document.fullscreenElement) await document.exitFullscreen?.(); } catch { /* CSS viewport remains active */ }
   };
   const stage = room ? clock.stage : null;
-  const presentation = presentationProp || scorePresentation({ scoringStrategyId: room?.scoringStrategyId, questionSet: roomRunsQuestionSets(room), itemPoints: isRushGame(questionSetGameOf(room)) });
+  const presentation = presentationProp || scorePresentation({ scoringStrategyId: room?.scoringStrategyId, questionSet: roomRunsQuestionSets(room), itemPoints: globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ ? isRushGame(questionSetGameOf(room)) || Boolean(room?.lineGraph?.config?.guessRule) : isRushGame(questionSetGameOf(room)) });
   const gameLabel = room ? projectorGameLabel(room) : 'Live Challenge';
   const accent = familyAccent(room);
   const title = room?.title || 'MathMaster Live Challenge';
@@ -1079,6 +1098,9 @@ export default function LiveChallengeArenaProjector({
           mask-image: linear-gradient(to bottom, rgba(0,0,0,.8), transparent 85%);
         }
         .mm-arena-shell > * { position: relative; z-index: 1; min-width: 0; }
+        /* The question before a game or a round is ended covers the screen, as on the console. As one more row of the
+           stage (the rule above) it opened under the controls and squeezed the results out of their panels. */
+        .mm-arena-shell > .mm-shell-dialog-backdrop { position: fixed; z-index: 20000; }
         .mm-arena-shell button:focus-visible, .mm-arena-shell select:focus-visible, .mm-arena-shell [role="region"]:focus-visible { outline: 3px solid #8ab4f8; outline-offset: 2px; }
         .mm-arena-pulse {
           width: 9px;

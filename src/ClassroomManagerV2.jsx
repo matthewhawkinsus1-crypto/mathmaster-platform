@@ -300,7 +300,7 @@ export default function ClassroomManagerV2({
     setMaterials(authoredLinks.length ? authoredLinks.map((item) => ({ title: item.title || '', url: item.url || '' })) : [{ title: '', url: '' }]);
     setSelectedCourseIds(matchingCoursesForAssignment(selectedAssignment, mappings, classes));
     if (notes?.enabled) {
-      setStatus(`AI prepared ${notes.title || 'student notes'} (${Number(notes.targetPages) === 1 ? 1 : 2} page target) and Classroom publishing information.`);
+      setStatus(`Ready: ${notes.title || 'student notes'} (${Number(notes.targetPages) === 1 ? 1 : 2} page target) and the Google Classroom post.`);
     }
   }, [selectedAssignment?.id, mappings, classes]);
 
@@ -521,7 +521,7 @@ export default function ClassroomManagerV2({
       materials: resourcesEnabled && resourceMode === 'attach' ? dedupedLinks : [],
     });
     const summary = response.summary || {};
-    setStatus(`Published/connected ${Number(summary.published || 0) + Number(summary.alreadyPublished || 0)} Classroom assignment post(s)${dedupedLinks.length ? ' with the AI-prepared resources package' : ''}.`);
+    setStatus(`Published/connected ${Number(summary.published || 0) + Number(summary.alreadyPublished || 0)} Classroom assignment post(s)${dedupedLinks.length ? ' with its resources' : ''}.`);
     setLinks((await listPublishedAssignments()).links || []);
     applyGradeSyncResult(await listClassroomGradeSyncs());
   });
@@ -897,7 +897,7 @@ export default function ClassroomManagerV2({
             const notes = notesPdfSummary(selectedAssignment.lessonResources?.notesPdf || {});
             return (
               <div style={{ marginTop: 10, padding: '10px 12px', borderRadius: 9, background: 'var(--mm-primary-subtle)', border: '1px solid var(--mm-tint-border)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>
-                <strong style={{ color: 'var(--mm-primary-text)' }}>AI-prepared publishing package</strong>
+                <strong style={{ color: 'var(--mm-primary-text)' }}>Google Classroom post and notes</strong>
                 <div>Topic: {topicName || selectedAssignment.classroomPackage?.topic?.name || 'MathMaster will infer it'}</div>
                 <div>Classroom instructions: {selectedAssignment.classroomPackage?.assignmentPost?.instructions ? 'prepared' : 'MathMaster default'}</div>
                 <div>Student notes PDF: {notes.enabled ? `${notes.title || 'prepared'} · ${notes.targetPages} page target · ${notes.sectionCount} section${notes.sectionCount === 1 ? '' : 's'}` : 'not requested'}</div>

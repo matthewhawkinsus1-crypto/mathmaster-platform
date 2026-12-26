@@ -1,6 +1,8 @@
 [
+{"key":"1686728b8846d521","at":"+158,2","box":"d","what":"An account merge moves a student's repair copies with the lesson's other work (notes/question-repair-on-the-server.md)"},
 {"key":"53662301c651c66a","at":"+216,19","box":"b","what":"the goals' entry in what a merge leaves with the retired account, shown only when studentGoals is on for the caller's district (collectionsThatStayFor; off, COLLECTIONS_THAT_STAY itself)"},
 {"key":"55622ee1c9c3c40b","at":"+768,9","box":"d","what":"Combining two accounts, and undoing it: the undo record also holds signInOff and the joining time, and the way back puts both on the retired account again, so it is exactly as it was. Nothing on any screen changes. Q444, Q445 and Q475; live only with a functions release the owner approves"},
+{"key":"86dd22e549b8300a","at":"+154,2","box":"c","what":"combining accounts names the new collection, empty while HELD_RESULTS_WAIT is off"},
 {"key":"ed5e666ee85cee9d","at":"+791,5","box":"c","what":"a comment only (S1c; the S1b audit's note): the undo steps do not undo the goals' handling at a merge; UNDO_STEPS itself, stored in every merge record, is unchanged"},
 {"key":"f00f667780f00448","at":"+811","box":"d","what":"Combining two accounts, and undoing it: the undo record also holds signInOff and the joining time, and the way back puts both on the retired account again, so it is exactly as it was. Nothing on any screen changes. Q444, Q445 and Q475; live only with a functions release the owner approves"}
 ]

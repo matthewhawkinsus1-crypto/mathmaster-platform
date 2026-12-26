@@ -78,6 +78,7 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
       const said = flat(await room.innerText());
       check(/No active assignments for/.test(said), `${label}: the class has no lesson open`, said.slice(0, 200));
       check(!/need a look/.test(said), `${label}: nobody "needs a look"`, said.slice(0, 200));
+      check(/\b0 of 8 present students working/.test(said), `${label}: and nobody is working`, said.slice(0, 200));
       check(!/Lesson [23]|Disconnected|Ask to Present/.test(said), `${label}: no tile shows yesterday's lesson`, said.slice(0, 600));
       check(!/Not started|Check the device/.test(said), `${label}: nobody is late for a lesson that is not there`, said.slice(0, 600));
       const tiles = await room.locator('[data-live-tile]').count();

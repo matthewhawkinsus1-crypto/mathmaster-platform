@@ -1,6 +1,9 @@
 [
 {"key":"030e02b5bc4ca9ba","at":"+501","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
+{"key":"12653972071fa70e","at":"+1054","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: the boards count a stamped line room in points. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
 {"key":"200d21d68cf01e57","at":"+471","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
+{"key":"52b80fb64d403efb","at":"+734","box":"d","what":"Graph the Line projector: says what the round asks"},
+{"key":"5ef32cfa12b3ac30","at":"+601,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
 {"key":"6c6ef5c433e6de23","at":"+464,2","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
 {"key":"78984d433d5ef50c","at":"+439,5","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
 {"key":"79d1a11f0a856889","at":"+312,0","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
@@ -9,7 +12,14 @@
 {"key":"9c7b26a4d2397698","at":"+504,5","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
 {"key":"a3c14a4015760a34","at":"+456","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
 {"key":"b4deac53c4f6078a","at":"+521,5","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
+{"key":"b828576327d2e645","at":"+732","box":"d","what":"Graph the Line projector: says what the round asks"},
+{"key":"c19b151785b047a5","at":"+227,3","box":"a","what":"Live Challenge rows 76 and 381: the class screen's tags have names, and a round's place says of how many who answered; note live-challenge-named-tags-and-who-answered.md"},
+{"key":"c39bdd04a07589f8","at":"+7","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
 {"key":"d150faf7e9040078","at":"+458","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
+{"key":"d651f18f52b3d659","at":"+610,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
 {"key":"d6f1b76c63b80f37","at":"+1133","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
-{"key":"dfa35df0b731e54d","at":"+519,0","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"}
+{"key":"d8ba4c7fbcc63e16","at":"+703,10","box":"d","what":"Graph the Line projector: says what the round asks"},
+{"key":"df708b733701511e","at":"+584,4","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+{"key":"dfa35df0b731e54d","at":"+519,0","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
+{"key":"e3518190b1f36ca8","at":"+1099,3","box":"d","what":"Projector: the End Game and End Round question opens over the whole screen"}
 ]

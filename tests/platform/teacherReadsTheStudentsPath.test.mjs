@@ -166,6 +166,13 @@ test('a session whose practice is being prepared: both are told so, neither is o
     assert.equal(teacher.student.filter((part) => words(part) === `What the student reads ${PREPARED}`).length, 1);
     assert.ok(!said(teacher.rest).includes(PREPARED), 'said nowhere else');
   }
+  // The check itself failed: said as that, to both, and still no Start.
+  const NOT_CHECKED = 'We could not check which practice is ready. Open this page again.';
+  const unchecked = one({ practiceReady: false, practiceNotChecked: true });
+  assert.ok(words(html(c.Week, unchecked)).includes(NOT_CHECKED));
+  assert.ok(!words(html(c.Week, unchecked)).includes(PREPARED));
+  assert.deepEqual(buttons(html(c.Week, unchecked)).filter((label) => STARTS.test(label)), []);
+  assert.equal(parts(html(c.Week, { ...unchecked, teacherView: true })).student.filter((part) => words(part) === `What the student reads ${NOT_CHECKED}`).length, 1);
   // Ready: the student is offered it.
   assert.equal(buttons(html(c.Week, one({ practiceReady: true }))).filter((label) => STARTS.test(label)).length, 1);
 });

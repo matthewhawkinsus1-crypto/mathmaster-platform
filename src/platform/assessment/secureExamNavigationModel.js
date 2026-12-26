@@ -584,7 +584,7 @@ export function resultsTimingText(session) {
 }
 
 /** The finished screen: what happened, and whether the results can be opened now. */
-export function finishedSummary(session, { courseTest = false } = {}) {
+export function finishedSummary(session, { courseTest = false, unsavedAtEnd = false } = {}) {
   const status = String(session?.status || '');
   const released = session?.feedbackReleased === true;
   const navigation = readNavigation(session);
@@ -604,6 +604,10 @@ export function finishedSummary(session, { courseTest = false } = {}) {
     : status === SESSION_STATUS.FORCE_SUBMITTED
       ? 'Your saved answers were turned in.'
       : 'Your answers are turned in.';
+  // The page never heard that the last answer was saved. It says "may": the server could have it and the reply be lost.
+  const unsaved = unsavedAtEnd && status === SESSION_STATUS.TIME_EXPIRED
+    ? ' Your last answer may not have reached MathMaster in time. Tell your teacher.'
+    : '';
   const counts = total ? ` You answered ${answered} of ${plural(total, 'question')}.` : '';
   const results = released
     ? ' Your results are ready.'
@@ -612,7 +616,7 @@ export function finishedSummary(session, { courseTest = false } = {}) {
       : courseTest
         ? ' Your score appears after your teacher releases results.'
         : ' Your teacher will release your results.';
-  return { title, message: `${lead}${counts}${results}`, canSeeResults: released };
+  return { title, message: `${lead}${unsaved}${counts}${results}`, canSeeResults: released };
 }
 
 /**

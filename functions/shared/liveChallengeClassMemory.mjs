@@ -50,6 +50,8 @@ import { SYSTEMS_ROUND_LIMITS, normalizeSystemsRushConfig } from './systemsRush.
 import { DEFAULT_SPRINT_LENGTH, LINE_ROUND_LIMITS, LINE_SPRINT_LENGTHS, normalizeLineGraphConfig } from './lineGraphConfig.mjs';
 import { DEFAULT_LINE_TRIES, LINE_FORM_LABELS, LINE_GRAPH_FORMAT, LINE_GRAPH_FORMAT_IDS, LINE_GRAPH_MODE_IDS, lineGraphFormatOfMode } from './lineGraphRules.mjs';
 import { CHALLENGE_MODE_ID, CLASSIC_SETUP_CHOICES } from './liveChallengeModes.mjs';
+import { PACE_LABEL, PACE_SETTING_SECONDS, isClockPace, paceLabelOf, paceOf, paceOfSetting } from './liveChallengePace.mjs';
+import { LIVE_CHALLENGE_PACE_SHOWN } from './liveChallengeSwitches.mjs';
 import { canonicalSolverRaceDifficulty, canonicalSolverRaceFocus } from './solverRace.mjs';
 
 export const CLASS_MEMORY_COLLECTION = 'liveChallengeClassMemory';
@@ -287,7 +289,7 @@ const GAMES = Object.freeze({
     ladder: SOLVER_RACE_LADDER,
     limitsOf: () => CLASSIC_LIMITS,
     configOf: ({ room }) => (room && typeof room === 'object'
-      ? { focus: room.solverRaceFocus, difficulty: room.solverRaceDifficulty, timingMode: room.timingMode }
+      ? { focus: room.solverRaceFocus, difficulty: room.solverRaceDifficulty, timingMode: room.timingMode, ...(globalThis.__LIVE_CHALLENGE_PACE__ !== false && room.clockPace ? { clockPace: room.clockPace } : {}) }
       : null),
     facts: (report) => {
       const joined = joinedOf(report);
@@ -304,11 +306,20 @@ const GAMES = Object.freeze({
       focus: canonicalSolverRaceFocus(config.focus),
       difficulty: canonicalSolverRaceDifficulty(config.difficulty),
       timingMode: config.timingMode === 'pace' ? 'pace' : 'timed',
+      // The pace the room was made with; none for a game played before it had one.
+      ...(globalThis.__LIVE_CHALLENGE_PACE__ !== false && isClockPace(config.clockPace) ? { clockPace: config.clockPace } : {}),
     }),
     atDifficulty: (settings, difficulty) => ({ ...settings, difficulty }),
     // A Pace Race has no clock: nothing to shorten or lengthen.
     hasClock: (settings) => settings.timingMode !== 'pace',
-    clockPhrase: (settings) => (settings.timingMode === 'pace' ? `${settings.roundCount} rounds, Pace Race` : clock(settings)),
+    clockPhrase: (settings) => ((globalThis.__LIVE_CHALLENGE_PACE__ ?? LIVE_CHALLENGE_PACE_SHOWN)
+      ? `${settings.roundCount} questions · ${paceLabelOf(settings)}`
+      : settings.timingMode === 'pace' ? `${settings.roundCount} rounds, Pace Race` : clock(settings)),
+    // While the setup offers a pace, a memory is read as one: a game saved at
+    // 20 or 30 seconds was Regular. The record itself is never rewritten.
+    ...((globalThis.__LIVE_CHALLENGE_PACE__ ?? LIVE_CHALLENGE_PACE_SHOWN)
+      ? { pacedSettings: (settings) => ({ ...settings, clockPace: paceOf(settings), roundSeconds: PACE_SETTING_SECONDS[paceOf(settings)] }) }
+      : {}),
     detailPrefix: (settings) => SOLVER_RACE_FOCUS_LABEL[settings.focus] || null,
   }),
 });
@@ -434,7 +445,7 @@ export const suggestNextSettings = (memory) => {
   const game = getClassMemoryGame(memory?.game);
   const accuracy = memory?.results?.accuracyPercent;
   if (!game || !memory?.settings || accuracy === null || accuracy === undefined || !Number.isFinite(Number(accuracy))) return null;
-  const last = playable(game, memory.settings);
+  const last = playable(game, (globalThis.__LIVE_CHALLENGE_PACE__ ?? LIVE_CHALLENGE_PACE_SHOWN) && game.pacedSettings ? game.pacedSettings(memory.settings) : memory.settings);
   if (!last) return null;
   const { harder, easier, labels } = game.ladder;
   const repeat = suggestion('repeat', last, 'run it again');
@@ -442,6 +453,7 @@ export const suggestNextSettings = (memory) => {
     const up = harder[last.difficulty] ? playable(game, game.atDifficulty(last, harder[last.difficulty])) : null;
     if (up) return suggestion('stepUp', up, `try ${labels[harder[last.difficulty]]}`);
     const shorter = clockNotch(game, last, -1);
+    if ((globalThis.__LIVE_CHALLENGE_PACE__ ?? LIVE_CHALLENGE_PACE_SHOWN) && shorter && game.pacedSettings) return suggestion('faster', { ...last, clockPace: paceOfSetting(shorter), roundSeconds: shorter }, `try ${PACE_LABEL[paceOfSetting(shorter)]}`);
     if (shorter) return suggestion('faster', { ...last, roundSeconds: shorter }, `try ${shorter} s rounds`);
     return repeat;
   }
@@ -455,6 +467,7 @@ export const suggestNextSettings = (memory) => {
     if (dropped) return suggestion('drop', dropped, `try it without ${game.dropped(weakest)}`);
   }
   const longer = clockNotch(game, last, 1);
+  if ((globalThis.__LIVE_CHALLENGE_PACE__ ?? LIVE_CHALLENGE_PACE_SHOWN) && longer && game.pacedSettings) return suggestion('slower', { ...last, clockPace: paceOfSetting(longer), roundSeconds: longer }, `try ${PACE_LABEL[paceOfSetting(longer)]}`);
   if (longer) return suggestion('slower', { ...last, roundSeconds: longer }, `try ${longer} s rounds`);
   return repeat;
 };
@@ -471,7 +484,7 @@ export const setupFromMemory = (gameId, settings = {}) => {
   if (!game) return null;
   const own = game.settingsOf(settings);
   const { minRounds, maxRounds, defaultRounds, roundOptions, secondsOptions } = game.limitsOf(own);
-  const seconds = Number(settings.roundSeconds);
+  const seconds = Number(((globalThis.__LIVE_CHALLENGE_PACE__ ?? LIVE_CHALLENGE_PACE_SHOWN) && game.pacedSettings ? game.pacedSettings(settings) : settings).roundSeconds);
   const rounds = Math.max(minRounds, Math.min(maxRounds, Math.round(Number(settings.roundCount) || defaultRounds)));
   return {
     ...own,

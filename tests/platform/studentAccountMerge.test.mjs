@@ -169,6 +169,7 @@ const retireAccount = (overrides = {}) => ({
       { id: 'shared', data: { studentId: RETIRE, assignmentId: 'shared', questions: { 0: { detailRef: 'r0' } } } },
     ],
     evidenceEvents: [evidence(RETIRE, 'shared', 'ev-retire-1'), evidence(RETIRE, 'september', 'ev-retire-2'), { id: 'ev-path', data: { studentId: RETIRE, source: { kind: 'path' } } }],
+    heldEvidenceEvents: [evidence(RETIRE, 'september', 'ev-retire-held')],
     engagementMinutes: [{ id: 'september__20340', data: { studentId: RETIRE, assignmentId: 'september', utcDay: 20340, minutes: [5] } }],
   },
 });
@@ -212,6 +213,12 @@ test('an assignment only the retired account has: all of its work is copied, ren
   assert.equal(copiedEvidence.data.studentId, KEEP, 'a copy names the kept account');
   assert.deepEqual(copiedEvidence.data.source, { assignmentId: 'september' });
   assert.deepEqual(copiedEvidence.data.authorizedTeacherEmails, ['old.teacher@example.test', 'teacher.p6@example.test'], 'and the kept account\'s teacher can read it');
+  // A Quiz answer still waiting for its release waits on the kept account too.
+  const copiedHeld = docWrite(result, 'heldEvidenceEvents', 'ev-retire-held').data;
+  assert.equal(copiedHeld.studentId, KEEP);
+  assert.deepEqual(copiedHeld.source, { assignmentId: 'september' });
+  assert.deepEqual(copiedHeld.authorizedTeacherEmails, copiedEvidence.data.authorizedTeacherEmails);
+  assert.equal(docWrite(result, 'evidenceEvents', 'ev-retire-held'), undefined);
   assert.equal(docWrite(result, 'engagementMinutes', 'september__20340').data.studentId, KEEP);
   assert.equal(docWrite(result, 'evidenceEvents', 'ev-path'), undefined, 'My Math Path evidence belongs to no assignment and stays');
 

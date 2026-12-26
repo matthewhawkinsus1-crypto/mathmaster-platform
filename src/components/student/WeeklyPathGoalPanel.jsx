@@ -3,7 +3,7 @@ import { PURPOSE } from '../../platform/path/recommendationV2.js';
 import { describeSlotChoice, weeklyGoalOffersSwap } from '../../platform/path/weeklyPathChoice.js';
 import { FRAMEWORK_LABELS } from '../../platform/ccmr/assessmentCrosswalk.js';
 import { describeWeeklyGradeForStudent, publishedWeeklyGoal } from '../../platform/path/weeklyPathGoal.js';
-import { PRACTICE_BEING_PREPARED } from '../../platform/path/pathMap.js';
+import { PRACTICE_BEING_PREPARED, PRACTICE_NOT_CHECKED } from '../../platform/path/pathMap.js';
 import { weeklyStartLabel } from '../../platform/path/pathSessionLaunch.js';
 import StudentReads from './StudentReads.jsx';
 
@@ -297,7 +297,7 @@ function SessionCard({ session, done, active = null, onStart, onChoose, disabled
         </div>}
 
         <StudentReads on={teacherView && (notReady || Boolean(session.studentExplanation))}>
-          <div data-clutter={notReady ? undefined : 'hide'} style={MUTED}>{notReady ? PRACTICE_BEING_PREPARED : session.studentExplanation}</div>
+          <div data-clutter={notReady ? undefined : 'hide'} style={MUTED}>{notReady ? (session.practiceNotChecked ? PRACTICE_NOT_CHECKED : PRACTICE_BEING_PREPARED) : session.studentExplanation}</div>
         </StudentReads>
 
         {done ? (

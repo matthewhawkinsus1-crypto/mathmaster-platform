@@ -51,8 +51,44 @@ export const MOVING_EXPLANATIONS = false;
  */
 export const CLASSWORK_NOTES = false;
 
+/*
+ * HELD_RESULTS_WAIT: the evidence record of an answer to a Quiz or Test
+ * question whose results the teacher still holds waits for the release, then
+ * counts (functions/lib/heldResults.js; the owner's Q482, 2026-12-24). OFF as
+ * shipped. The server asks heldResultsWaitOn; the teacher's pages, which then
+ * read the waiting records too, ask globalThis.__HELD_RESULTS_WAIT__, which
+ * vite.config.js defines from it. Off, no answer waits and no page reads more
+ * than it did. Records already written are never moved by turning it on.
+ * tests/platform/heldResults.test.mjs and tests/integration/heldResults.test.mjs
+ * hold both states.
+ */
+export const HELD_RESULTS_WAIT = false;
+export const heldResultsWaitOn = () => (globalThis.__HELD_RESULTS_WAIT__ ?? HELD_RESULTS_WAIT) === true;
+
 /** For server code and tests (never folded by a build): is the feature on? */
 export const calculatorTechniquesOn = () => (globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) === true;
+
+/*
+ * MASTERED NEEDS A HARDER QUESTION RIGHT (the owner, 2026-12-22;
+ * docs/handoffs/lanes/mastered-needs-right.md). Two switches, both OFF as
+ * shipped, each one line, read by the server and (vite.config.js) by the build.
+ *
+ *   RECORD_RIGHT_BY_DOK   the scorer also records how many questions were
+ *                         answered right at each DOK level. No level, number
+ *                         or screen changes.
+ *   MASTERED_NEEDS_HARDER_RIGHT   Mastered needs a DOK-3 question RIGHT, not
+ *                         only answered (masteryRule.mjs). It does nothing
+ *                         unless RECORD_RIGHT_BY_DOK is on too.
+ */
+export const RECORD_RIGHT_BY_DOK = false;
+export const MASTERED_NEEDS_HARDER_RIGHT = false;
+
+/** Is the scorer recording right answers by DOK level? */
+export const recordRightByDokOn = () => (globalThis.__RECORD_RIGHT_BY_DOK__ ?? RECORD_RIGHT_BY_DOK) === true;
+
+/** Does Mastered need a DOK-3 question right? Only ever with the recording on. */
+export const masteredNeedsHarderRightOn = () => (globalThis.__RECORD_RIGHT_BY_DOK__ ?? RECORD_RIGHT_BY_DOK) === true
+  && (globalThis.__MASTERED_NEEDS_HARDER_RIGHT__ ?? MASTERED_NEEDS_HARDER_RIGHT) === true;
 
 export const CALCULATOR_TECHNIQUE_TOOL = 'calculatorTechnique';
 

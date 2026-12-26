@@ -151,10 +151,14 @@ export const ASSIGNMENT_WORK_SUBCOLLECTIONS = Object.freeze([
   workSubcollection('responseDetail', null),
   // Immutable attempt evidence (attemptEvidenceEvent.mjs).
   workSubcollection('evidenceEvents', 'source.assignmentId'),
+  // The same, for Quiz and Test answers waiting for their release (lib/heldResults.js).
+  workSubcollection('heldEvidenceEvents', 'source.assignmentId'),
   // Exact submitted responses and grader snapshots (Response Inspector).
   workSubcollection('responseInspectionEvidence', 'assignmentId'),
   // The audit of each teacher grade correction.
   workSubcollection('gradeOverrideAudits', 'assignmentId'),
+  // What a question repair emptied, kept so it can be put back (repairCollapsedQuestions).
+  workSubcollection('questionRepairCopies', 'assignmentId'),
   // Section Recovery misconception evidence.
   workSubcollection('misconceptionEvidence', 'source.assignmentId'),
   // The events behind profile.workloadCorrections (retroactive accommodation).

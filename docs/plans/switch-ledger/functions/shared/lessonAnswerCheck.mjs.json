@@ -1,3 +1,6 @@
 [
-{"key":"b1800a5da008bf34","at":"+1,929 (added)","box":"c","what":"The answer check of an AI-written lesson (slice A5). No page and no function loads it yet"}
+{"key":"2134bbb2acefe1f3","at":"+720,3","box":"a","what":"EXACT-ENDS (docs/plans/switch-ledger/notes/lesson-answer-check.md): an end or candidate is named by its exact value, not a rounded one; nothing loads the check yet"},
+{"key":"2823728971229a7b","at":"+44","box":"a","what":"EXACT-ENDS (docs/plans/switch-ledger/notes/lesson-answer-check.md): an end or candidate is named by its exact value, not a rounded one; nothing loads the check yet"},
+{"key":"478ef5f37f48b658","at":"+829,2","box":"a","what":"EXACT-ENDS (docs/plans/switch-ledger/notes/lesson-answer-check.md): an end or candidate is named by its exact value, not a rounded one; nothing loads the check yet"},
+{"key":"b55e97ec0d98e095","at":"+709,0","box":"a","what":"EXACT-ENDS (docs/plans/switch-ledger/notes/lesson-answer-check.md): an end or candidate is named by its exact value, not a rounded one; nothing loads the check yet"}
 ]

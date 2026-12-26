@@ -22,7 +22,7 @@ import { firestoreClient, putDocument, resetFirestoreClient } from './helpers/fi
 
 register('./helpers/firestoreClientIsolation.mjs', import.meta.url);
 const coverageService = await import('../../src/platform/path/pathCoverageService.js');
-const { fetchPathCoverage, fetchSessionPathCoverage, forgetSessionPathCoverage } = coverageService;
+const { fetchPathCoverage, fetchSessionPathCoverage, forgetSessionPathCoverage, sessionPathCoverageFailed } = coverageService;
 
 const ALGEBRA_2 = 'pathCoverage/algebra2';
 const ALGEBRA_1 = 'pathCoverage/algebra1';
@@ -71,6 +71,18 @@ test('a failed read fails closed and is not kept: the next visit reads again', a
   assert.equal(readsOf(ALGEBRA_2), 2, 'and keeps it');
 });
 
+test('a failed read is told apart from an index never built, until the next read', async () => {
+  fresh();
+  firestoreClient.failReads = 1;
+  await quietly(() => fetchSessionPathCoverage('algebra2'));
+  assert.equal(sessionPathCoverageFailed('algebra2'), true);
+  assert.equal(sessionPathCoverageFailed('algebra1'), false, 'that course alone');
+  await fetchSessionPathCoverage('algebra2');
+  assert.equal(sessionPathCoverageFailed('algebra2'), false, 'read again, and found');
+  assert.equal(await fetchSessionPathCoverage('grade8'), null);
+  assert.equal(sessionPathCoverageFailed('grade8'), false, 'never built is not a failure');
+});
+
 test('an index never built is null for the session; a new sign-in reads again', async () => {
   fresh();
   assert.equal(await fetchSessionPathCoverage('grade8'), null);
@@ -112,7 +124,7 @@ test('Home\'s recommendations and My Math Path read the session\'s index', () =>
   assert.match(recommended, /fetchSessionPathCoverage\(courseId\)\.then\(/);
   assert.doesNotMatch(recommended, /fetchPathCoverage\(/);
   const mathPath = source('src/components/student/MyMathPathApp.jsx');
-  assert.match(mathPath, /import \{ fetchSessionPathCoverage \} from '\.\.\/\.\.\/platform\/path\/pathCoverageService\.js';/);
+  assert.match(mathPath, /import \{ fetchSessionPathCoverage, sessionPathCoverageFailed \} from '\.\.\/\.\.\/platform\/path\/pathCoverageService\.js';/);
   assert.match(mathPath, /fetchSessionPathCoverage\(courseId\)\.then\(/);
   assert.doesNotMatch(mathPath, /fetchPathCoverage\(/);
 });

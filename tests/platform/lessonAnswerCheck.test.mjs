@@ -296,6 +296,37 @@ test('an inequality, and an absolute value, in the step solver', () => {
   says(relation('x - 4 < 3', { algebraPrompts: [{ id: 'a' }] }), 'needsYourLook', '', /more than the solution/);
 });
 
+// The check once wrote 11/3 as 3.6667. The marking rightly refuses that, so a good question was called unusable.
+test('an end that is a fraction with an endless decimal is exact: over many made-up ends, no good question is refused', () => {
+  const [rows, ends] = [[], new Set()];
+  const add = (question) => { const { status, answer } = checkQuestionAnswer(question); rows.push(status); if (status !== 'checked') assert.fail(`${JSON.stringify(question)} ${status} ${answer}`); ends.add(answer); };
+  const signed = (number) => (number < 0 ? `- ${-number}` : `+ ${number}`);
+  for (const times of [-9, -7, -6, -3, 2, 3, 6, 7, 9, 11, 13]) {
+    for (const more of [-5, 1, 4]) {
+      const inside = `${times}x ${signed(more)}`;
+      for (const sign of ['<', '<=', '>', '>=']) for (const other of [-8, 6]) add(relation(`${inside} ${sign} ${other}`));
+      for (const sign of ['<', '>=', '=']) for (const size of [5, 17]) add(relation(`|${inside}| ${sign} ${size}`));
+      if (times > 0) add(relation(`-6 < ${inside} <= 17`));
+    }
+  }
+  for (const below of [3, 6, 7, 9, 11]) for (const above of [-20, -8, 5, 16]) for (const ask of [['graph'], ['graph', 'interval'], ['graph', 'inequality'], ['graph', 'interval', 'inequality']]) {
+    add({ type: 'intervalNumberLine', ask, prompt: `Graph x > ${above}/${below} on the number line.`, intervals: [{ min: above / below, max: null, minClosed: false, maxClosed: false }] });
+  }
+  assert.equal(rows.length, 563); // 462 one-sided and absolute values, 21 between two ends, 80 graphs.
+  assert.ok(ends.size > 250, `only ${ends.size} different answers`);
+  assert.ok([...ends].filter((one) => /\/(?:3|6|7|9|11|13)\b/.test(one)).length > 200, 'most ends must have an endless decimal');
+  // More than 1000 below the line: every digit is kept, not four.
+  const small = checkQuestionAnswer(relation('1237x > 100'));
+  assert.equal(small.status, 'checked');
+  assert.ok(Math.abs(Number(small.answer.replace('x > ', '')) - 100 / 1237) < 1e-12, small.answer);
+});
+
+test('a key that holds the rounded end is still refused', () => {
+  const line = (min) => ({ type: 'intervalNumberLine', ask: ['graph', 'interval'], prompt: 'Graph x ≥ 11/3 on the number line.', intervals: [{ min, max: null, minClosed: true, maxClosed: false }] });
+  says(line(11 / 3), 'checked', 'x ≥ 11/3');
+  says(line(3.6667), 'couldNotBeUsed', 'x ≥ 11/3', /did not take the answer/);
+});
+
 test('an inequality to graph: the words are solved, and the key must be that graph', () => {
   const line = (prompt, intervals, rest = {}) => ({ type: 'intervalNumberLine', ask: ['graph', 'interval'], prompt, intervals, ...rest });
   const from = (min, minClosed, max = null, maxClosed = false) => ({ min, max, minClosed, maxClosed });

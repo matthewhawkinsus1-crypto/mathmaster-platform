@@ -163,7 +163,9 @@ export default function SystemsRushSetup({ setup, onChange, classSize = 0, onPra
         {setup.scoringStrategyId === 'grandPrix' ? (
           <>
             <div style={{ fontWeight: 800 }}>
-              Each round ranks students by points — a point for every intercept or solution found, or answer pressed right (a wrong answer costs 1/20 of a system) — then accuracy, then who finished first.
+              {globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__
+                ? 'Each round ranks students by points — two points for every intercept or solution found, or answer pressed right, and one on the second try (an answer button has one try, and nothing is ever taken off) — then accuracy. Equal on both is a tie.'
+                : 'Each round ranks students by points — a point for every intercept or solution found, or answer pressed right (a wrong answer costs 1/20 of a system) — then accuracy. Equal on both is a tie.'}
               {classSize ? ` With ${Math.max(2, classSize)} players:` : ' With 24 players:'}
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
@@ -176,7 +178,7 @@ export default function SystemsRushSetup({ setup, onChange, classSize = 0, onPra
             <p style={{ margin: '8px 0 0', fontSize: 'calc(13 * var(--mm-px))' }}>A student who finds nothing in a round earns nothing for it; ties share a place.</p>
           </>
         ) : (
-          <div style={{ fontWeight: 800 }}>One point per intercept or solution found, or answer pressed right, added up over every round. Ties are broken by accuracy.</div>
+          <div style={{ fontWeight: 800 }}>{globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ ? 'Two points for every intercept or solution found, or answer pressed right, and one on the second try, added up over every round. Nothing is ever taken off. Ties are broken by accuracy.' : 'One point per intercept or solution found, or answer pressed right, added up over every round. Ties are broken by accuracy.'}</div>
         )}
       </section>
 

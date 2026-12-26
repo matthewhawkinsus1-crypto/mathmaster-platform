@@ -64,12 +64,15 @@ import {
   RUSH_LIMITS,
   RUSH_REVEAL_PAUSE_MS,
   RUSH_SKIP_PAUSE_MS,
+  fairMissEnds,
+  fairRevealMs,
   isNumberLineQuestion,
   isSystemQuestion,
   rushAutoSkipMisses,
   rushLockoutMs,
   rushPressAnswer,
   rushQuestionWeight,
+  secondTryPoints,
 } from '../../../functions/shared/graphFeatureRushRules.mjs';
 import { INEQUALITY_ITEM, NO_SOLUTION_MISS, inequalityAnswerText, inequalityHint, isInequalityQuestion } from '../../../functions/shared/inequalityRush.mjs';
 import {
@@ -247,7 +250,10 @@ const shareOf = (question, foundBefore) => {
 const applyHit = (session, question, targetId, nowMs, extra = {}) => {
   const found = Object.freeze([...session.found, String(targetId)]);
   const completes = found.length >= Math.max(1, integerOr(question.targetCount, 1));
-  const earned = shareOf(question, session.found.length);
+  // Where guessing does not pay (liveChallengeFairGuessing.mjs), an answer after a miss earns half.
+  const earned = globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ && question.guessRule && session.missesOnGraph > 0
+    ? secondTryPoints(shareOf(question, session.found.length))
+    : shareOf(question, session.found.length);
   const counts = Object.freeze({
     ...session.counts,
     attempts: session.counts.attempts + 1,
@@ -272,6 +278,11 @@ const applyHit = (session, question, targetId, nowMs, extra = {}) => {
   });
 };
 
+// The press a miss was, from what it says of itself, or null for a tap or a check.
+const pressOfMiss = ({ press, doesNotExist, offScreenPress }) => press
+  || (doesNotExist ? RUSH_ATTEMPT_KIND.DOES_NOT_EXIST : null)
+  || (offScreenPress ? RUSH_ATTEMPT_KIND.OFF_SCREEN : null);
+
 // A miss: a cooldown from the second in a row, and the graph is skipped on
 // the last allowed miss — as the server records it in the same transaction:
 // the eighth on a tap question, the third wrong check of a set,
@@ -280,14 +291,17 @@ const applyMiss = (session, nowMs, extra = {}) => {
   const question = currentQuestion(session);
   const missesInARow = session.missesInARow + 1;
   const missesOnGraph = session.missesOnGraph + 1;
-  const autoSkip = missesOnGraph >= rushAutoSkipMisses(question);
+  // Where guessing does not pay, an item has two tries, and one press.
+  const autoSkip = globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ && question.guessRule ? fairMissEnds(question, missesOnGraph, pressOfMiss(extra)) : missesOnGraph >= rushAutoSkipMisses(question);
   // A number line shows its answer as it moves on: long enough to read. So
   // does a system: its reveal says where the solution, or the intercepts, were.
-  const skipPause = isNumberLineQuestion(question) || isSystemQuestion(question) ? RUSH_REVEAL_PAUSE_MS : RUSH_SKIP_PAUSE_MS;
+  const skipPause = globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ && question.guessRule
+    ? fairRevealMs(question, pressOfMiss(extra))
+    : isNumberLineQuestion(question) || isSystemQuestion(question) ? RUSH_REVEAL_PAUSE_MS : RUSH_SKIP_PAUSE_MS;
   const counts = Object.freeze({
     ...session.counts,
     // The server's skip is a record of its own.
-    attempts: session.counts.attempts + (autoSkip ? 2 : 1),
+    attempts: session.counts.attempts + (autoSkip && !(globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ && question.guessRule) ? 2 : 1),
     skipped: session.counts.skipped + (autoSkip ? 1 : 0),
   });
   const next = Object.freeze({
@@ -697,6 +711,18 @@ export const setTapTipMessage = (feedback, question) => {
   }
 };
 
+/*
+ * The answer to a tapped feature, said as the item moves on after its last try
+ * (where guessing does not pay, every item ends with its answer): the points,
+ * marked on the graph too, or that there is none, or where it is past the edge.
+ */
+const pointRevealWords = (question) => {
+  if (isOffScreen(question)) return `It is off the screen, at ${offScreenPlaces(question)}. Next graph.`;
+  const places = (question?.targets || []).map(formatTarget);
+  if (!places.length) return 'It does not exist on this graph. Next graph.';
+  return places.length < 2 ? `The answer is ${places[0]}. Next graph.` : `The answers are ${places.slice(0, -1).join(', ')} and ${places[places.length - 1]}. Next graph.`;
+};
+
 export const NO_SOLUTION_RIGHT = 'Correct — no solution: no number makes it true.';
 
 /*
@@ -770,6 +796,7 @@ export const feedbackMessage = (feedback, question) => {
         return said ? `${word[0].toUpperCase()}${word.slice(1)}: ${said}. Next graph.` : `It is never ${word}. Next graph.`;
       }
       if (answer) return `The ${feature?.shortLabel || 'answer'} is ${bothNotations(answer, setVariableOf(question)).join(' · ')}. Next graph.`;
+      if (globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ && question?.guessRule) return pointRevealWords(question);
       return 'Too many misses on this one — moving on.';
     }
     case RUSH_FEEDBACK.RESYNCED:
@@ -821,6 +848,10 @@ const pointLines = (featureId, { offScreen }) => {
     said.push({ kind: RUSH_FEEDBACK.COMPLETE, doesNotExist: true }, { kind: RUSH_FEEDBACK.MISS, doesNotExist: true }, { kind: RUSH_FEEDBACK.MISS, doesNotExist: true, offScreen: true });
   }
   if (offScreen) said.push({ kind: RUSH_FEEDBACK.COMPLETE, offScreenPress: true }, { kind: RUSH_FEEDBACK.MISS, offScreenPress: true });
+  // Where an item ends with its answer, the most points one can name: a cubic's three zeros.
+  if (globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__) {
+    return [...said.map((feedback) => feedbackMessage(feedback, question)), pointRevealWords({ ...question, offScreen: false, targets: [target, target, target] }), pointRevealWords({ ...question, targets: [] })];
+  }
   return said.map((feedback) => feedbackMessage(feedback, question));
 };
 

@@ -5,7 +5,7 @@
 // withRecordDistrict (functions/lib/districtRequest.js) runs each document trigger as a request of the
 // district the record itself names. A browser can write that field on some records (grades, assignments),
 // so the value is not to be trusted (the lead's order of 2026-12-12; the design is in
-// docs/handoffs/lanes/export-purge.md). This suite runs each of the seven real triggers on a record whose
+// docs/handoffs/lanes/export-purge.md). This suite runs each of the eight real triggers on a record whose
 // `district` is
 //
 //   (i)   absent,
@@ -128,7 +128,7 @@ const withDistrict = (data, value) => {
   return value === undefined ? rest : { ...rest, [DISTRICT_FIELD]: value };
 };
 
-/* --- The seven triggers, each on a record of the case's district -------------------------------- */
+/* --- The eight triggers, each on a record of the case's district -------------------------------- */
 
 const gradePath = `grades/${ISO.student}`;
 const assignmentPath = `assignments/${ISO.classroomAssignment}`;
@@ -169,6 +169,7 @@ const TRIGGERS = Object.freeze({
   queueReleasedAssessmentGrades: { fn: () => fns.queueReleasedAssessmentGrades, event: assignmentEvent },
   absorbSharedStudentControls: { fn: () => fns.absorbSharedStudentControls, event: assignmentEvent },
   expediteCheckpointsOnSectionClose: { fn: () => fns.expediteCheckpointsOnSectionClose, event: assignmentEvent },
+  countReleasedResults: { fn: () => fns.countReleasedResults, event: assignmentEvent },
   updateMyMathPathMasteryFromEvidence: { fn: () => fns.updateMyMathPathMasteryFromEvidence, event: evidenceEvent },
   archiveStudentPresenceSession: { fn: () => fns.archiveStudentPresenceSession, event: presenceEvent },
 });
@@ -215,9 +216,9 @@ before(async () => {
 });
 after(() => { globalThis.fetch = fetchEmulator; });
 
-test('the seven triggers wrapped by withRecordDistrict are the seven this suite runs', () => {
+test('the eight triggers wrapped by withRecordDistrict are the eight this suite runs', () => {
   const wrapped = Object.keys(TRIGGERS).sort();
-  assert.equal(wrapped.length, 7);
+  assert.equal(wrapped.length, 8);
   for (const name of wrapped) assert.equal(typeof TRIGGERS[name].fn()?.run, 'function', `${name} is a deployed trigger`);
 });
 
@@ -311,6 +312,20 @@ const OUTCOMES = {
       otherKnown: { ranAs: "not run", error: null, wrote: [] },
     },
   },
+  countReleasedResults: {
+    shipped: {
+      absent: { ranAs: "A", error: null, wrote: [] },
+      unknown: { ranAs: "unknown", error: null, wrote: [] },
+      misCased: { ranAs: "A in capitals", error: null, wrote: [] },
+      otherKnown: { ranAs: "B", error: null, wrote: [] },
+    },
+    requestDistrictOn: {
+      absent: { ranAs: "A", error: null, wrote: [] },
+      unknown: { ranAs: "not run", error: null, wrote: [] },
+      misCased: { ranAs: "not run", error: null, wrote: [] },
+      otherKnown: { ranAs: "not run", error: null, wrote: [] },
+    },
+  },
   updateMyMathPathMasteryFromEvidence: {
     shipped: {
       absent: { ranAs: "A", error: null, wrote: [] },
@@ -373,7 +388,7 @@ const runWith = async (switches, fn, event) => {
 
 for (const [name, path, eventOf, others] of [
   ['syncGradeToClassroom', gradePath, gradeEvent, ['syncSectionGradeToClassroom']],
-  ['absorbSharedStudentControls', assignmentPath, assignmentEvent, ['queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose']],
+  ['absorbSharedStudentControls', assignmentPath, assignmentEvent, ['queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'countReleasedResults']],
 ]) {
   test(`${name}: an unstamped record is stamped once from its anchor, and the stamp's own write does nothing new`, async () => {
     await clearEmulator();
@@ -439,6 +454,7 @@ test('K2: a published assignment (its classes, no owner) runs as its classes\' d
   const triggers = {
     queueReleasedAssessmentGrades: TRIGGERS.queueReleasedAssessmentGrades.fn(),
     expediteCheckpointsOnSectionClose: TRIGGERS.expediteCheckpointsOnSectionClose.fn(),
+    countReleasedResults: TRIGGERS.countReleasedResults.fn(),
     shadowAssignmentKeys: fns.shadowAssignmentKeys ?? functionsRequire('./entry.js').shadowAssignmentKeys,
     absorbSharedStudentControls: TRIGGERS.absorbSharedStudentControls.fn(),
   };

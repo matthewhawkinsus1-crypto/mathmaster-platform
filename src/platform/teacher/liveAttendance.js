@@ -173,6 +173,30 @@ export const calmWhenNothingOpen = (summary, nothingOpen) => { // true, or 'test
 };
 
 /*
+ * ONE COUNT OF THE ROOM. The classic Live Class and the new Home count a live row by this one rule: by a
+ * rule each, one class at one minute read "4 working, 22 need a look" and "3 working, 23 need you". It is
+ * here for the reason above. `row` is summarizeLiveClass's, calmed if nothing is open.
+ */
+/** Until then after the bell, "not started" is counted and nobody is late. */
+export const NOT_STARTED_GRACE_MS = 5 * 60 * 1000;
+
+export const liveRowGroup = ({ flags, severity, leftLesson, nothingOpen }, inGrace) => {
+  const has = (flag) => flags.includes(LIVE_FLAGS[flag]);
+  const excused = has('NOT_STARTED') && inGrace; // at the bell nobody is late to start
+  return has('HELP_REQUESTED') || has('STUCK') || (!excused && severity === LIVE_SEVERITY.ALERT) ? 'needsYou'
+    : has('NOT_STARTED') ? 'notStarted'
+      // Worked in this class and left the lesson, or nothing for the class to open: neither working nor not started.
+      : leftLesson || nothingOpen ? 'all' : 'working';
+};
+
+/** The classic Live Class's two numbers. `period` is the class's bell times today, or null: with no bell, "not started" always needs a look. */
+export const liveRoomCounts = (rows, period, now) => {
+  const inGrace = period && now >= period.start && now - period.start < NOT_STARTED_GRACE_MS;
+  const count = (group) => rows.filter((row) => liveRowGroup(row, inGrace) === group).length;
+  return { working: count('working'), needsYou: count('needsYou') };
+};
+
+/*
  * WHILE THE CLASS SITS A TEST. A student in a Test sends no live record, so Home called every
  * one of them late. When it is a Test's own class time now, this is the line Home says instead.
  * `assignments` are those open to the class; `period` is its bell times today ({ start, end }, or

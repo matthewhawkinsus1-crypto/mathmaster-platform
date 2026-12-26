@@ -1079,7 +1079,7 @@ export default function LineGraphRound({
               ) : <div style={{ width: side, height: side, borderRadius: 12, background: 'var(--mm-graph-bg)' }} />}
               {transition?.kind === LINE_FEEDBACK.CORRECT && <div key={transition.questionIndex} className="mm-line-flash" aria-hidden="true" />}
               {/* A gold +1 rises off a right line, inside the flash's own time. */}
-              {transition?.kind === LINE_FEEDBACK.CORRECT && <span key={`plus-${transition.questionIndex}`} className="mm-gp-plus" aria-hidden="true">+1</span>}
+              {transition?.kind === LINE_FEEDBACK.CORRECT && <span key={`plus-${transition.questionIndex}`} className="mm-gp-plus" aria-hidden="true">{globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ && config.guessRule && !session.missesOnItem ? '+2' : '+1'}</span>}
               {overlay && <div className="mm-line-overlay">{overlay}</div>}
               {/* Mounted once, at the start; faded out and hidden after (CSS). */}
               {started && sawCountdown && (

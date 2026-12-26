@@ -432,6 +432,39 @@ const JOURNEYS = [
     if (!phone && screens > 2) throw new Error(`Home is ${screens.toFixed(2)} screens`);
     await done('strip');
   }, IN_CLASS],
+  ['counts', 'the same class at the same minute has one count of who is working and who needs the teacher, in both views', async (page, done) => {
+    const box = (label) => page.locator('.tn-now button', { hasText: label }).first();
+    const read = async (label) => Number(/\d+/.exec(await box(label).innerText())[0]);
+    // The live statuses arrive after the lesson: until then every student is listed as not started.
+    await page.waitForFunction(() => [...document.querySelectorAll('.tn-now button')].some((button) => /^[1-9]\d*\s*working$/.test(button.textContent.trim())), null, { timeout: WAIT });
+    const next = { working: await read('working'), needsYou: await read('need you') };
+    await done('counts-new');
+    await page.locator('summary[aria-label="Account menu"]').click();
+    await page.getByRole('button', { name: 'Classic view', exact: true }).click();
+    const line = page.getByText(/\d+ of \d+ present students working/).first();
+    await line.waitFor({ timeout: WAIT });
+    const said = await line.innerText();
+    const classic = { working: Number(/^\d+/.exec(said)[0]), needsYou: Number(/(\d+) need a look/.exec(said)?.[1] || 0) };
+    await done('counts-classic');
+    if (JSON.stringify(classic) !== JSON.stringify(next)) throw new Error(`the classic view says ${JSON.stringify(classic)}, the new view ${JSON.stringify(next)}`);
+  }, AT_SCALE.replace('p3Over=1', 'conduct=1&p3StartMin=20')],
+  ['elsewhere', 'the Live room counts out of the same students on every tab, and says who is on another lesson', async (page, done) => {
+    await page.goto(page.url().replace(/#.*/, ''), { waitUntil: 'domcontentloaded' });
+    await page.locator('.tn-now button', { hasText: 'Live room' }).first().click();
+    const line = page.getByText(/\d+ of \d+ present students working/).first();
+    await page.waitForFunction(() => /[1-9]\d* of \d+ present students working/.test(document.body.innerText), null, { timeout: WAIT });
+    const out = async () => Number(/of (\d+) present/.exec(await line.innerText())[1]);
+    const room = await out();
+    if (/on another lesson/.test(await line.innerText())) throw new Error('the Room shows every lesson, so nobody is on another');
+    await page.getByRole('tab', { name: /^Walkthrough/ }).click();
+    const monitored = page.getByText(/\d+ present students monitored/).first();
+    await monitored.waitFor({ timeout: WAIT });
+    const said = await line.innerText();
+    await done('elsewhere');
+    const there = Number(/^\d+/.exec((await monitored.innerText()).trim())[0]);
+    if (await out() !== room || there !== room) throw new Error(`the Room is out of ${room}, the Walkthrough out of ${await out()}, and it monitors ${there}`);
+    if (!/· [1-9]\d* on another lesson/.test(said)) throw new Error(`the student on another lesson is not said: ${said}`);
+  }, AT_SCALE.replace('p3Over=1', 'conduct=1&p3StartMin=20')],
   ['taps', 'on a phone every button, chooser and fold is 32 px high or more, and nothing is under 24', async (page) => {
     if (page.viewportSize().width >= 500) return;
     // [place, tabs]: the screens whose own buttons were 21 to 31 px high.

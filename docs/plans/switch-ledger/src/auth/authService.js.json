@@ -1,5 +1,6 @@
 [
 {"key":"26c9bccbbaa0bbc5","at":"+366,2","box":"d","what":"Fix: the page waits as long as the server has for a deletion, in place of 70 seconds."},
+{"key":"523a28ee671d7f7c","at":"+295,3","box":"d","what":"The browser's name for the new callable repairCollapsedQuestions (notes/question-repair-on-the-server.md)"},
 {"key":"8bb523f3dc3c8868","at":"+34","box":"d","what":"The caller helper takes options, so one call can wait longer; every other call is as it was."},
 {"key":"a21f8e30bff256fe","at":"+384","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 {"key":"e04b00da6f8b56cd","at":"+28","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."}

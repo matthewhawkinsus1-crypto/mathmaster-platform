@@ -30,6 +30,7 @@
  * Pure: tested in node.
  */
 
+import { paceLabelOf } from '../../../functions/shared/liveChallengePace.mjs';
 import { lineGraphFormatOfMode } from '../../../functions/shared/lineGraphRules.mjs';
 import { normalizeStandingsDisplay } from '../../../functions/shared/liveChallengePrivacy.mjs';
 import { QUESTION_SET_GAME, questionSetGameOf } from './challengeShellModel.js';
@@ -118,6 +119,7 @@ export const replayRequestFromRoom = (room = {}, { rewardPolicy = null } = {}) =
       solverRaceFocus: text(room.solverRaceFocus),
       solverRaceDifficulty: text(room.solverRaceDifficulty),
       timingMode: text(room.timingMode) || 'timed',
+      ...(globalThis.__LIVE_CHALLENGE_PACE__ ? { clockPace: room.clockPace } : {}),
       // Null is the teacher's "Off"; a room without the field keeps the server default.
       roundClosingThreshold: room.roundClosingThreshold,
       secondChanceMode: room.secondChanceMode === 'automatic' ? 'automatic' : 'off',
@@ -153,5 +155,8 @@ export const replaySummary = (room = {}) => {
     room.timingMode === 'pace' ? 'Pace Race' : (integerOr(room.roundSeconds, 0) ? `${room.roundSeconds}s each` : null),
     room.scoringStrategyId === 'grandPrix' ? 'Grand Prix' : room.scoringStrategyId === 'correctCount' ? 'Correct Count' : null,
   ];
+  // With the clock from the question, a shared question's rounds are not "45s each".
+  if (globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ && !game && room.timingMode !== 'pace' && parts[2]) parts[2] = 'time fitted to each question';
+  if (globalThis.__LIVE_CHALLENGE_PACE__ && !game) parts[2] = paceLabelOf(room);
   return parts.filter(Boolean).join(' · ');
 };

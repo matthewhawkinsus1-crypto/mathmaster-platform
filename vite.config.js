@@ -8,13 +8,16 @@ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitc
 import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
 import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
 import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
+import { HELD_RESULTS_WAIT } from './functions/shared/learningDesignSwitches.mjs'
 import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
 import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
 import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
 import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
 import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
+import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLENGE_PACE_SHOWN } from './functions/shared/liveChallengeSwitches.mjs'
 import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
 import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
+import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/shared/learningDesignSwitches.mjs'
 
 /*
  * A BUILD MUST BE ABLE TO NAME ITSELF.
@@ -78,6 +81,15 @@ export default defineConfig(() => {
       'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
       // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.
       'globalThis.__PLANE_SPACE__': JSON.stringify(PLANE_SPACE),
+      // A Live Challenge round's clock from its question (functions/shared/liveChallengeSwitches.mjs), OFF as shipped.
+      'globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__': JSON.stringify(LIVE_CHALLENGE_CAREFUL_CLOCK),
+      'globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__': JSON.stringify(LIVE_CHALLENGE_FAIR_GUESSING),
+      'globalThis.__LIVE_CHALLENGE_PACE__': JSON.stringify(LIVE_CHALLENGE_PACE_SHOWN),
+      // Mastered needs a harder question right (the same module), both OFF as shipped.
+      'globalThis.__RECORD_RIGHT_BY_DOK__': JSON.stringify(RECORD_RIGHT_BY_DOK),
+      'globalThis.__MASTERED_NEEDS_HARDER_RIGHT__': JSON.stringify(MASTERED_NEEDS_HARDER_RIGHT),
+      // Held Quiz and Test results wait for the release (the same module), OFF as shipped: folded out.
+      'globalThis.__HELD_RESULTS_WAIT__': JSON.stringify(HELD_RESULTS_WAIT),
     },
     build: {
       // dist/.vite/manifest.json: what each chunk loads, for the student

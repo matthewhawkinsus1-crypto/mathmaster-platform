@@ -7,6 +7,7 @@ import {
   gradeChallengeDryRunResponse,
   swapChallengeDryRunRound,
 } from '../../platform/liveChallenge/liveChallengeService.js';
+import { paceOfSetting } from '../../../functions/shared/liveChallengePace.mjs';
 import { solverRaceFamilyLabel } from '../../../functions/shared/solverRaceCourse.mjs';
 import { teacherErrorSentence } from '../../platform/teacher/teacherErrorWords.js';
 
@@ -89,7 +90,7 @@ export default function ChallengeDryRun({ courseId, standardCode, questionStyle 
     let cancelled = false;
     setBusy('create');
     setError('');
-    createChallengeDryRun({ courseId, standardCode, questionStyle, challengeMode, solverRaceFocus, solverRaceDifficulty, roundCount, roundSeconds, timingMode })
+    createChallengeDryRun({ courseId, standardCode, questionStyle, challengeMode, solverRaceFocus, solverRaceDifficulty, roundCount, roundSeconds, timingMode, ...(globalThis.__LIVE_CHALLENGE_PACE__ ? { clockPace: paceOfSetting(roundSeconds) } : {}) })
       .then((result) => {
         if (cancelled) return;
         setDryRun(result);
@@ -152,7 +153,8 @@ export default function ChallengeDryRun({ courseId, standardCode, questionStyle 
   const round = dryRun.rounds[roundIndex];
   const isLast = roundIndex >= dryRun.rounds.length - 1;
   const paceMode = (dryRun.timingMode || timingMode) === 'pace';
-  const roundEndsAt = paceMode ? null : roundStartedAt + (dryRun.roundSeconds * 1000);
+  // With the clock from the question, each round has its own (functions/shared/liveChallengeSwitches.mjs).
+  const roundEndsAt = paceMode ? null : roundStartedAt + ((globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ ? round?.roundSeconds || dryRun.roundSeconds : dryRun.roundSeconds) * 1000);
   const remainingMs = roundEndsAt == null ? 0 : Math.max(0, roundEndsAt - now);
   const elapsedMs = Math.max(0, now - roundStartedAt);
 
@@ -274,8 +276,8 @@ export default function ChallengeDryRun({ courseId, standardCode, questionStyle 
         </div>
         <p style={{ margin: 0, color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>
           {paceMode
-            ? 'In a real Pace Race, Next Round stays locked until everyone submits or the closing threshold starts and its countdown finishes. Here it is always available, because there is nobody to wait for.'
-            : 'In a real Timed Race, Next Round stays locked until everyone who joined has answered or the timer reaches zero. Here it is always available, because there is nobody to wait for.'}
+            ? globalThis.__LIVE_CHALLENGE_PACE__ ? 'In a real game with no clock, Next Round stays locked until everyone who joined has answered. Here it is always available, because there is nobody to wait for.' : 'In a real Pace Race, Next Round stays locked until everyone submits or the closing threshold starts and its countdown finishes. Here it is always available, because there is nobody to wait for.'
+            : globalThis.__LIVE_CHALLENGE_PACE__ ? 'In a real game, Next Round stays locked until everyone who joined has answered or the clock reaches zero. Here it is always available, because there is nobody to wait for.' : 'In a real Timed Race, Next Round stays locked until everyone who joined has answered or the timer reaches zero. Here it is always available, because there is nobody to wait for.'}
         </p>
       </div>
     );

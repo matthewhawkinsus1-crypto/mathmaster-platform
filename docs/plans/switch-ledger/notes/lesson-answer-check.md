@@ -78,3 +78,15 @@
 **Box c.** Nothing loads these files yet, so no teacher or student sees a change.
 
 **The proof.** The same three test files. 23 more faults were put in one at a time, and each turned a test red.
+
+## EXACT-ENDS (25 December): an end such as 11/3 is written exactly
+
+**The fault.** The check solved the inequality rightly and then wrote its end to four places: [3.6667, ∞) for x ≥ 11/3. The marking rightly refuses that. So a good question was reported as "the marking did not take the answer". Of 2,000 made-up one-sided inequalities, 674 were refused. An absolute value equation had a like fault: its answer −23/5 was held as -4.6000000000000005, and the screen says -4.6.
+
+**What it does.** The interval and the inequality are written with `typedNumber`, as the rest of the file does. A candidate is named by the value of the student's own last line, as the screen names it. Students were always marked rightly, and no bad question got through.
+
+**The other files.** `lessonHalfPlanes`, `lessonPolynomials`, `lessonSecondWay`, `lessonBoxes` and `lessonRadicals` do not round this way. Made-up questions through them, and through the systems, gave no wrong refusal.
+
+**Box c.** Nothing loads these files yet.
+
+**The proof.** A test over 563 made-up questions, and one that a key of 3.6667 is still refused. The low end, the high end and the candidate were each put back as they were, one at a time, and each turned a test red. The inequality in words did not: the marking takes a rounded one there.

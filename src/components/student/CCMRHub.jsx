@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { PRACTICE_NOT_CHECKED } from '../../platform/path/pathMap.js';
 import {
   ASSESSMENT_FRAMEWORKS, FRAMEWORK_LABELS, READINESS,
   explainAssessmentRecommendation, getAssessmentRecommendations,
@@ -288,6 +289,8 @@ export default function CCMRHub({
   assessmentEvidence = {},
   directIndex = null,
   coverage = undefined,
+  // The check of what is published failed (MyMathPathApp).
+  notChecked = false,
   goals = [],
   // The student's saved CCMR plan (goals, test date) and where saving it
   // stands. Both optional: without them the hub still lists and ranks.
@@ -417,8 +420,7 @@ export default function CCMRHub({
 
       {!offered.length ? (
         <p style={{ padding: 16, borderRadius: 12, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)', color: 'var(--mm-text-muted)', lineHeight: 1.6, margin: 0 }}>
-          None of the skills you are ready for are matched to these assessments yet. This will fill in
-          as your class moves through the year.
+          {notChecked ? PRACTICE_NOT_CHECKED : 'None of the skills you are ready for are matched to these assessments yet. This will fill in as your class moves through the year.'}
         </p>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))', gap: 10, marginBottom: 18 }}>

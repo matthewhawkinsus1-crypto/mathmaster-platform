@@ -705,6 +705,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/secureExamNavigation.mjs
+      - name: A Test answer whose save failed is tried again
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/secureSaveRetry.mjs
       - name: Start the stubbed harness server
         if: ${{ !cancelled() }}
         run: |

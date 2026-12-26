@@ -13,6 +13,7 @@
  * reports as a finding. Give the harness a fake when a journey needs one.
  */
 import { extensionReasonsByAssignment } from '../../../functions/shared/extensionReasons.mjs';
+import { collapsedQuestionRepairs, emptiedRecordsOf, lessonWithRepairs } from '../../../functions/shared/collapsedQuestionRepair.mjs';
 import { arrayRemove, deleteField, harnessStore, recordHarnessCallable, Timestamp } from './fakeFirestore.js';
 import { TEACHER_EMAIL } from './fixture.js';
 import {
@@ -351,6 +352,32 @@ const handlers = {
     changes: [{ questionId: 'q-1', classification: 'clarificationOnly', beforePrompt: 'Solve the system.', afterPrompt: 'Solve the system x + y = 5, x − y = 1.' }],
   }),
   commitAssignmentContentUpgrade: () => ({ contentVersion: 2, alreadyUpgraded: false }),
+  // The server's repair of a question saved collapsed, with the server's own module deciding which questions
+  // and which records (functions/shared/collapsedQuestionRepair.mjs): the lesson and every record of its
+  // classes with work on it, in one step. What it is sent is kept in `harness.collapsedRepairRequests`.
+  repairCollapsedQuestions: (data) => {
+    (harness.collapsedRepairRequests ||= []).push(JSON.parse(JSON.stringify(data)));
+    const lesson = harnessStore.get(`assignments/${data.assignmentId}`);
+    const source = harnessStore.get(`assignments/${data.sourceAssignmentId}`);
+    if (!lesson || !source) throw rejection('not-found', 'That assignment no longer exists.');
+    const repairs = collapsedQuestionRepairs(lesson, source);
+    if (!repairs.length) throw rejection('failed-precondition', 'No question of this assignment is the collapsed form of one in that source. Nothing was changed.');
+    const indices = repairs.map((repair) => repair.index);
+    const classIds = Array.isArray(lesson.assignedClassIds) ? lesson.assignedClassIds : [];
+    const rows = harnessStore.paths('grades/').filter((key) => /^grades\/[^/]+$/.test(key)).map((key) => ({ key, row: harnessStore.get(key) }))
+      .filter(({ row }) => classIds.includes(row.classId) && row.gradesByAssignment?.[data.assignmentId] !== undefined);
+    harnessStore.update(`assignments/${data.assignmentId}`, {
+      sections: lessonWithRepairs(lesson, repairs),
+      assignmentRevision: Number(lesson.assignmentRevision || 1) + 1,
+      questionRepairs: [...(lesson.questionRepairs || []), { eventId: `fake-${Date.now()}`, at: new Date().toISOString(), byUid: 'harness-teacher', byName: 'Ms. Harness', sourceAssignmentId: data.sourceAssignmentId, questionIds: repairs.map((repair) => repair.questionId), questionIndices: indices, students: rows.length }],
+    });
+    rows.forEach(({ key, row }) => {
+      const classwork = { ...row.classworkGradesByAssignment };
+      delete classwork[data.assignmentId];
+      harnessStore.set(key, { ...row, gradesByAssignment: { ...row.gradesByAssignment, [data.assignmentId]: emptiedRecordsOf(row.gradesByAssignment[data.assignmentId], indices).tracker }, classworkGradesByAssignment: classwork });
+    });
+    return { applied: true, assignmentId: data.assignmentId, sourceAssignmentId: data.sourceAssignmentId, repairedQuestionIds: repairs.map((repair) => repair.questionId), affectedStudentCount: rows.length };
+  },
   // Assignment Review's Honors version (tests/browser/honorsCcmrPreflight.mjs).
   // The audited bank ships with the Functions, so the driver runs the REAL
   // server selection (functions/lib/ccmrAssignmentBank.js) in node on exactly

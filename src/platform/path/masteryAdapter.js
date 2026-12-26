@@ -14,7 +14,9 @@
 import { teksSkillId } from './skillGraph.js';
 import { buildStudentMasteryProfile } from '../../masteryEngine.js';
 import { buildUnifiedMasteryProfiles, masteryBySkillFromProfiles } from '../mastery/unifiedMastery.js';
+import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from '../../../functions/shared/learningDesignSwitches.mjs';
 import { MASTERY_STATUS, classifyMasteryStatus } from '../../../functions/shared/masteryRule.mjs';
+import { studentForSkills } from '../mastery/unifiedMastery.js';
 
 // Weighted evidence at which the path engine treats mastery as trustworthy.
 // Matches CONFIDENT_ATTEMPTS in the recommendation engine.
@@ -83,6 +85,11 @@ const better = (a, b) => (a == null ? b : (b == null ? a : Math.max(a, b)));
  * locks on unproven. So such a record adds its Mastered verdict but never a
  * lock and never a lower readiness (`gate: false`).
  *
+ * WITH MASTERED_NEEDS_HARDER_RIGHT ON the assignment record alone is Secure at
+ * most (masteryRule.mjs): the number below still wins, the Mastered verdict
+ * comes from the evidence only, and the engine is told so rather than left to
+ * its own 0.9 cut-off.
+ *
  * EVIDENCE TOO THIN TO JUDGE NEVER CLOSES A DOOR (MP25). When neither record
  * can be judged by the one rule ("Not Enough Evidence": one assignment
  * question, and fewer than two Path questions or under 1.1 of weight) and the
@@ -124,6 +131,8 @@ const recordStatus = (old) => classifyMasteryStatus({
   effectiveWeight: Number(old.attempts) || 0,
 });
 export const favourableMasteryBySkill = ({ legacy = {}, unified = {} } = {}) => {
+  const secureAtMost = (globalThis.__RECORD_RIGHT_BY_DOK__ ?? RECORD_RIGHT_BY_DOK) === true
+    && (globalThis.__MASTERED_NEEDS_HARDER_RIGHT__ ?? MASTERED_NEEDS_HARDER_RIGHT) === true;
   const result = {};
   new Set([...Object.keys(legacy || {}), ...Object.keys(unified || {})]).forEach((skillId) => {
     const old = legacy?.[skillId] || null;
@@ -131,10 +140,11 @@ export const favourableMasteryBySkill = ({ legacy = {}, unified = {} } = {}) => 
     if (!now) {
       const thin = old && Number(old.mastery) < LEGACY_MASTERED && recordStatus(old) === MASTERY_STATUS.NOT_ENOUGH_EVIDENCE;
       result[skillId] = thin ? { ...old, lock: false } : old;
+      if (secureAtMost && Number(old?.mastery) >= LEGACY_MASTERED) result[skillId] = { ...old, mastered: false, status: MASTERY_STATUS.SECURE };
       return;
     }
     if (!old) { result[skillId] = now.mastered ? now : { ...now, gate: false }; return; }
-    const mastered = now.mastered === true || Number(old.mastery) >= LEGACY_MASTERED;
+    const mastered = now.mastered === true || (!secureAtMost && Number(old.mastery) >= LEGACY_MASTERED);
     const oldLeads = Number(old.mastery) > Number(now.mastery);
     // Too thin to judge on both records: the unified status ranks each side
     // and is "Not Enough Evidence" only when neither can be judged.
@@ -149,7 +159,7 @@ export const favourableMasteryBySkill = ({ legacy = {}, unified = {} } = {}) => 
       mastered,
       // The shared rule's band for the number shown; only the verdict above
       // may say Mastered.
-      status: mastered ? MASTERY_STATUS.MASTERED : (oldLeads ? recordStatus(old) : now.status),
+      status: mastered ? MASTERY_STATUS.MASTERED : (oldLeads && !(secureAtMost && Number(old.mastery) >= LEGACY_MASTERED) ? recordStatus(old) : now.status),
       ...(thin ? { lock: false } : {}),
     };
   });
@@ -163,7 +173,7 @@ export const favourableMasteryBySkill = ({ legacy = {}, unified = {} } = {}) => 
  * studentMasteryProfiles map; a simulated learner has none and passes nothing.
  */
 export const buildMasteryBySkillForStudent = ({ student, assignments = [], serverProfiles = {} }) => favourableMasteryBySkill({
-  legacy: buildMasteryBySkill(buildStudentMasteryProfile({ student, assignments })),
+  legacy: buildMasteryBySkill(buildStudentMasteryProfile({ student: studentForSkills(student, assignments), assignments })),
   unified: masteryBySkillFromProfiles(buildUnifiedMasteryProfiles({ student, assignments, serverProfiles })),
 });
 

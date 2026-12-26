@@ -11,6 +11,7 @@ import { getDOLState, localDateKey } from '../../../assignmentLifecycle';
 import { assignmentFeedbackWasReleased, assignmentUsesTeacherReleasePolicy } from '../../student/assignmentRuntimeHelpers.js';
 import { formatStudentName } from '../../../platform/studentName';
 import { refusedInWords } from '../refusedInWords.js';
+import { sayIfNotSent } from '../sayIfNotSent.js';
 
 export function createDolClassControls(
   confirmAction, toastError, toastInfo, toastSuccess, toastWarning, user, classes, activeClass, allStudents,
@@ -48,11 +49,11 @@ export function createDolClassControls(
     setFeedbackReleaseBusyId(assignment.id);
     try {
       const releasedAt = new Date().toISOString();
-      await updateDoc(doc(db, 'assignments', assignment.id), {
+      await sayIfNotSent(toastInfo, updateDoc(doc(db, 'assignments', assignment.id), {
         feedbackReleased: true,
         feedbackReleasedAt: releasedAt,
         updatedAt: releasedAt,
-      });
+      }));
       toastSuccess('Feedback released', `Students in ${assignment.title} can now see their results.`);
     } catch (error) {
       console.error(error);
@@ -165,7 +166,7 @@ export function createDolClassControls(
       });
 
       // Only the class's DOL fields this opening changed; never a student's grant.
-      await updateDoc(doc(db, 'assignments', assignment.id), { ...requireTeacherKit().classDolFieldPatch(assignment.dol, opening.dol, { deleteValue: deleteField() }), updatedAt: openedAt });
+      await sayIfNotSent(toastInfo, updateDoc(doc(db, 'assignments', assignment.id), { ...requireTeacherKit().classDolFieldPatch(assignment.dol, opening.dol, { deleteValue: deleteField() }), updatedAt: openedAt }));
       if (recoveryNow) {
         toastSuccess('DOL reopened', `${assignment.title} has a fresh ${durationMinutes}-minute recovery window for ${classLabel}. Existing work and attempt history were preserved.`);
       } else if (canRestart) {
@@ -208,7 +209,7 @@ export function createDolClassControls(
         now: nowMs,
       });
       // The class grant only (`dol.attemptGrantsByClassId`, its audit entry).
-      await updateDoc(doc(db, 'assignments', assignment.id), { ...requireTeacherKit().classDolFieldPatch(assignment.dol, dol, { deleteValue: deleteField() }), updatedAt: changedAt });
+      await sayIfNotSent(toastInfo, updateDoc(doc(db, 'assignments', assignment.id), { ...requireTeacherKit().classDolFieldPatch(assignment.dol, dol, { deleteValue: deleteField() }), updatedAt: changedAt }));
       toastSuccess('Extra DOL attempt granted', `${classLabel} now has ${Math.min(20, currentBonus + 1)} teacher-granted extra DOL attempt${Math.min(20, currentBonus + 1) === 1 ? '' : 's'}.`);
     } catch (error) {
       console.error(error);
@@ -376,7 +377,7 @@ export function createDolClassControls(
     setDolControlBusyKey(busyKey);
     try {
       const { dol } = build();
-      await updateDoc(doc(db, 'assignments', assignment.id), { ...requireTeacherKit().classDolFieldPatch(assignment.dol, dol, { deleteValue: deleteField() }), updatedAt: new Date().toISOString() });
+      await sayIfNotSent(toastInfo, updateDoc(doc(db, 'assignments', assignment.id), { ...requireTeacherKit().classDolFieldPatch(assignment.dol, dol, { deleteValue: deleteField() }), updatedAt: new Date().toISOString() }));
       toastSuccess(success[0], success[1]);
     } catch (error) {
       console.error(error);

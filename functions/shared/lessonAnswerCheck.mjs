@@ -41,7 +41,7 @@ import { relationSourceFromQuestion, resolveStepAlgebraMode } from './serverGrad
 import { buildToolResponse } from './serverGrading/toolResponseContract.mjs';
 import { withPromptRelationSource } from './runtime/stepAlgebraRelationRouting.mjs';
 import { studentBuildInequalityEnabled, studentBuildInequalityTask } from './toolMath/systemsWorkspace/inequalityBuilderAdapter.mjs';
-import { intervalsToInequality, intervalsToNotation, parseFlexibleIntervalNotation, sameIntervals } from './toolMath/intervalNumberLine/intervalMath.mjs';
+import { parseFlexibleIntervalNotation, sameIntervals } from './toolMath/intervalNumberLine/intervalMath.mjs';
 
 const list = (value) => (Array.isArray(value) ? value : []);
 const text = (value) => String(value ?? '').trim();
@@ -707,7 +707,6 @@ const oneThingWrong = (pieces) => {
   if (first.max !== null) return [{ ...first, maxClosed: !first.maxClosed }, ...rest];
   return [];
 };
-const numberLineWork = (unknown, pieces) => ({ intervals: pieces, notation: intervalsToNotation(pieces), inequality: intervalsToInequality(pieces, unknown) });
 const setText = (unknown, pieces) => {
   if (!pieces.length) return 'no solution';
   if (pieces[0].min === null && pieces[0].max === null) return 'all real numbers';
@@ -718,6 +717,9 @@ const setText = (unknown, pieces) => {
     return `${sideText(piece.min)} ${piece.minClosed ? '≤' : '<'} ${unknown} ${piece.maxClosed ? '≤' : '<'} ${sideText(piece.max)}`;
   }).join(' or ');
 };
+const setNotation = (pieces) => (pieces.length ? pieces.map(({ min, max, minClosed, maxClosed }) => `${minClosed ? '[' : '('}${sideText(min) ?? '−∞'}, ${sideText(max) ?? '∞'}${maxClosed ? ']' : ')'}`).join(' ∪ ') : '∅');
+/** What a student types beside the graph. Each end is exact, 11/3: the marking rightly refuses 3.6667. */
+const numberLineWork = (unknown, pieces) => ({ intervals: pieces, notation: setNotation(pieces), inequality: setText(unknown, pieces) });
 
 /*
  * AN EQUATION WITH ONE ROOT, in the step solver or in the sign-and-solution tool. How the words tell the student to work must fit
@@ -824,7 +826,8 @@ const solveRelationQuestion = (question) => {
   const work = (set) => ({
     relation: finishedRelation(unknown, set),
     awaitingSymbolDecision: false,
-    candidateChecks: equation ? set.filter(isPoint).map(({ min }) => ({ candidate: String(min), choice: 'valid' })) : [],
+    // The screen names a candidate by its value in the student's own last line: −23/5 is "-4.6", not "-4.6000000000000005".
+    candidateChecks: equation ? set.filter(isPoint).map(({ min }) => ({ candidate: String(evaluate(typedNumber(min), {})), choice: 'valid' })) : [],
     representation: equation ? null : numberLineWork(unknown, set),
   });
   return solveAndMark({ question, toolId: 'stepAlgebra', right: work(pieces), wrong: work(oneThingWrong(pieces)), answer });

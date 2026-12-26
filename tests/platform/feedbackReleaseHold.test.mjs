@@ -8,6 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { refusedInWords } from '../../src/app/teacher/refusedInWords.js';
+import { sayIfNotSent } from '../../src/app/teacher/sayIfNotSent.js';
 import { register } from 'node:module';
 import {
   describeFeedbackRelease,
@@ -184,8 +185,8 @@ test('App asks before releasing, with the still-working list, from what the teac
     const written = [];
     const asked = [];
     const told = [];
-    const build = new Function('assignmentUsesTeacherReleasePolicy', 'assignmentFeedbackWasReleased', 'doc', 'updateDoc', 'db', 'refusedInWords', `${executableSource(dolControls).replace(/^import [^;]*;$/gm, '').replace(/^export /m, '')}\nreturn createDolClassControls;`)(
-      () => true, () => false, (_db, ...path) => path.join('/'), async (path, patch) => { written.push({ path, patch }); }, {}, refusedInWords,
+    const build = new Function('assignmentUsesTeacherReleasePolicy', 'assignmentFeedbackWasReleased', 'doc', 'updateDoc', 'db', 'refusedInWords', 'sayIfNotSent', `${executableSource(dolControls).replace(/^import [^;]*;$/gm, '').replace(/^export /m, '')}\nreturn createDolClassControls;`)(
+      () => true, () => false, (_db, ...path) => path.join('/'), async (path, patch) => { written.push({ path, patch }); }, {}, refusedInWords, sayIfNotSent,
     );
     const given = {
       confirmAction: async (question) => { asked.push(question); return proceeds; },

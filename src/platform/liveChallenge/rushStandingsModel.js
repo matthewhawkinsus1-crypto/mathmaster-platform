@@ -9,8 +9,9 @@
  *                                    batch of their taps)
  *   rushRoundPoints                  that round's points: each item worth
  *                                    the taps its answer takes, the race's
- *                                    order (Graph the Line's items are worth
- *                                    one each, so its count is its points)
+ *                                    order (without the guessing rule, Graph
+ *                                    the Line's items are worth one each: its
+ *                                    count is its points, and has no field)
  *   rushRoundFinished                they have worked through every item of
  *                                    that round (Graph the Line's Classic and
  *                                    Sprint, which use the same race fields;

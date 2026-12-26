@@ -221,6 +221,19 @@ test('a skill with no practice content is visible, marked, and not a door', () =
   });
 });
 
+test('when the check of what is published failed, every door stays closed and the card says that, never that practice is missing', () => {
+  const map = buildPathMap(optionsFor(), { isCovered: () => null });
+  const nodes = [...map.focus, ...map.branches, ...map.comingUp, ...map.needsSupport, ...map.challenge];
+  assert.ok(nodes.length > 0);
+  nodes.forEach((node) => {
+    assert.equal(node.selectable, false, `${node.skillId} must not be clickable`);
+    assert.equal(node.contentPending, true);
+    assert.equal(node.statusLabel, 'Not checked');
+    assert.equal(node.reason, 'We could not check which practice is ready. Open this page again.');
+    assert.deepEqual(node.evidence, []);
+  });
+});
+
 test('coverage can only close a door, never open one', () => {
   // Everything covered: the map is exactly what the pedagogy said.
   const covered = buildPathMap(optionsFor(), { isCovered: () => true });

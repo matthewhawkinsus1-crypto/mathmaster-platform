@@ -69,7 +69,7 @@ import {
 } from '../../platform/teacher/testCycleFamilyRegistration.js';
 import Dialog from '../../ui/Dialog.jsx';
 import { noticesAboveFooter } from '../../ui/noticesAboveFooter.js';
-import { useEscapeThatAsks } from '../../ui/escapeAsksFirst.js';
+import { ESCAPE_ASK, LEAVE_LESSON_ASK, useEscapeThatAsks } from '../../ui/escapeAsksFirst.js';
 import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
 import RepresentationAudit from './RepresentationAudit';
 import RecoveryReadinessPanel from './RecoveryReadinessPanel.jsx';
@@ -285,6 +285,8 @@ export const LessonPreflightModal = ({
   busy = false,
   reviewMode = 'create',
   authoredNow = false,
+  // A new lesson that is kept nowhere yet, neither in the Library nor in Incomplete Assignments: leaving loses it.
+  keptNowhere = false,
   allowQuestionRepair = true,
   // Why repairs are locked, while they are: 'work' (students have some), or the
   // answer is not in yet ('checking') or could not be had ('unknown').
@@ -336,7 +338,8 @@ export const LessonPreflightModal = ({
   const openedDraftRef = useRef(null);
   if (openedDraftRef.current === null) openedDraftRef.current = JSON.stringify(draft);
   const reviewTyped = JSON.stringify(draft) !== openedDraftRef.current || workingAssignmentV5 !== assignmentV5 || repairInstruction.trim() !== '';
-  const onReviewEscape = useEscapeThatAsks(reviewTyped, onClose);
+  const onReviewEscape = useEscapeThatAsks(keptNowhere || reviewTyped, onClose, keptNowhere ? LEAVE_LESSON_ASK : ESCAPE_ASK);
+  const leaveReview = useEscapeThatAsks(keptNowhere, onClose, LEAVE_LESSON_ASK);
   const [repairBusy, setRepairBusy] = useState(false);
   const [repairMessage, setRepairMessage] = useState('');
   // THE HONORS VERSION (canonicalCcmrHydration.js): the server's ranked plan of
@@ -1424,7 +1427,7 @@ export const LessonPreflightModal = ({
       </div>
 
       <div style={{ padding: '12px 14px', marginBottom: 16, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', border: '1px solid var(--mm-primary-border)', borderRadius: 9, fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
-        <strong>AI-prepared Classroom and notes package.</strong> MathMaster carries the AI-written topic, post text, grade-passback settings, and two-page student-notes plan into the saved lesson. The teacher still chooses classes and dates here before anything is published.
+        <strong>Google Classroom post and student notes.</strong> MathMaster saves the topic, post, grade settings and notes plan with this lesson. You still choose the classes and dates before anything is published.
         {(publishingIntent.classroomPackage || publishingIntent.lessonResources?.notesPdf) && (
           <div style={{ marginTop: 9, padding: '9px 10px', borderRadius: 8, background: 'var(--mm-surface)', border: '1px solid var(--mm-tint-border)', color: 'var(--mm-text)' }}>
             <div><strong>Classroom topic:</strong> {publishingIntent.classroomPackage?.topic?.name || 'MathMaster will infer this from the folder.'}</div>
@@ -2780,7 +2783,7 @@ export const LessonPreflightModal = ({
               {draft.title || 'Untitled assignment'}{sourceLabel ? ` · ${sourceLabel}` : ''}
             </span>
           </div>
-          <button type="button" aria-label="Close pre-flight" onClick={onClose} disabled={busy} style={{ '--mm-focus': '#fff', background: 'transparent', border: 'none', color: '#fff', fontSize: 'calc(24 * var(--mm-px))', cursor: 'pointer', minHeight: 44, minWidth: 44, flexShrink: 0 }}>✕</button>
+          <button type="button" aria-label="Close pre-flight" onClick={leaveReview} disabled={busy} style={{ '--mm-focus': '#fff', background: 'transparent', border: 'none', color: '#fff', fontSize: 'calc(24 * var(--mm-px))', cursor: 'pointer', minHeight: 44, minWidth: 44, flexShrink: 0 }}>✕</button>
         </header>
 
         {/* The step rail doubles as the blocker summary: a step with an unresolved
@@ -2862,10 +2865,10 @@ export const LessonPreflightModal = ({
               <button type="button" onClick={() => goToStep(PREFLIGHT_STEPS[currentIndex - 1].id)} disabled={busy} style={{ flex: 1, minHeight: 48, padding: '10px 16px', fontWeight: 700 }}>Back</button>
             )}
             {isNarrow && currentIndex === 0 && (
-              <button type="button" onClick={onClose} disabled={busy} style={{ flex: 1, minHeight: 48, padding: '10px 16px', fontWeight: 700 }}>Cancel</button>
+              <button type="button" onClick={leaveReview} disabled={busy} style={{ flex: 1, minHeight: 48, padding: '10px 16px', fontWeight: 700 }}>Cancel</button>
             )}
             {!isNarrow && (
-              <button type="button" onClick={onClose} disabled={busy} style={{ minHeight: 44, padding: '9px 16px' }}>{isUpdateMode ? 'Cancel' : 'Back to Creator'}</button>
+              <button type="button" onClick={leaveReview} disabled={busy} style={{ minHeight: 44, padding: '9px 16px' }}>{isUpdateMode ? 'Cancel' : 'Back to Creator'}</button>
             )}
 
             {isNarrow && !isLastStep ? (

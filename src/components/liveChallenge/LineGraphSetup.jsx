@@ -118,7 +118,9 @@ export default function LineGraphSetup({ setup, onChange, classSize = 0, onPract
             </label>
           ))}
         </div>
-        {naming && (
+        {globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ && naming && setup.format !== LINE_GRAPH_FORMAT.CLASSIC ? (
+          <p style={{ ...hint, marginTop: 10 }} data-mm-line-build-only="">Name it: students build the equation in its boxes. Choosing from four stays in Classic. Horizontal and vertical lines are only drawn.</p>
+        ) : naming && (
           <div style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }} role="radiogroup" aria-label="How students name a line">
             {LINE_NAME_STYLE_OPTIONS.map((option) => (
               <label key={option.id} style={{ ...chip(setup.nameStyle === option.id), display: 'inline-flex', alignItems: 'center', gap: 7 }} title={option.description}>
@@ -156,10 +158,10 @@ export default function LineGraphSetup({ setup, onChange, classSize = 0, onPract
           <span style={hint}>{LINE_DIFFICULTY_OPTIONS.find((option) => option.id === setup.difficulty)?.description}</span>
         </label>
         <label style={{ fontWeight: 800 }}>Tries for each line
-          <select value={setup.triesPerItem} onChange={(event) => update({ triesPerItem: Number(event.target.value) })} style={field}>
-            {LINE_TRIES_OPTIONS.map((tries) => <option key={tries} value={tries}>{triesLabel(tries)}</option>)}
+          <select value={globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ && setup.triesPerItem !== 1 ? 2 : setup.triesPerItem} onChange={(event) => update({ triesPerItem: Number(event.target.value) })} style={field}>
+            {(globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ ? [1, 2] : LINE_TRIES_OPTIONS).map((tries) => <option key={tries} value={tries}>{triesLabel(tries)}</option>)}
           </select>
-          <span style={hint}>A wrong line gets a hint and stays on the grid to fix. After the last try the line is shown and the next one appears.{setup.triesPerItem === 0 ? ' "Until right" still moves a student on after 8 misses.' : ''}</span>
+          <span style={hint}>A wrong line gets a hint and stays on the grid to fix. After the last try the line is shown and the next one appears.{globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ ? ' The second try is worth half.' : setup.triesPerItem === 0 ? ' "Until right" still moves a student on after 8 misses.' : ''}</span>
         </label>
         {setup.format === LINE_GRAPH_FORMAT.SPRINT && (
           <label style={{ fontWeight: 800 }}>Lines in a Sprint
@@ -217,7 +219,9 @@ export default function LineGraphSetup({ setup, onChange, classSize = 0, onPract
         {setup.scoringStrategyId === 'grandPrix' ? (
           <>
             <div style={{ fontWeight: 800 }}>
-              Each round ranks students by lines right (a wrong check costs 1/20 of a line), then accuracy, then who finished first.
+              {globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__
+                ? 'Each round ranks students by lines right (the second try is worth half, and nothing is ever taken off), then accuracy. Equal on both is a tie.'
+                : 'Each round ranks students by lines right (a wrong check costs 1/20 of a line), then accuracy. Equal on both is a tie.'}
               {classSize ? ` With ${Math.max(2, classSize)} players:` : ' With 24 players:'}
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
@@ -229,7 +233,7 @@ export default function LineGraphSetup({ setup, onChange, classSize = 0, onPract
             </div>
           </>
         ) : (
-          <div style={{ fontWeight: 800 }}>One point per line right, added up over every round. Ties are broken by accuracy.</div>
+          <div style={{ fontWeight: 800 }}>{globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ ? 'Two points for a line right the first time, one on the second try, added up over every round. Nothing is ever taken off. Ties are broken by accuracy.' : 'One point per line right, added up over every round. Ties are broken by accuracy.'}</div>
         )}
       </section>
 

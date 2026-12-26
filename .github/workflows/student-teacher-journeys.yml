@@ -244,7 +244,8 @@ name: Student and Teacher Journeys
 #                          card opens the work; with the grades unavailable or
 #                          the window over, nothing says "reopened";
 #                          Chromebook and phone)
-#   pass 3 student journeys (job pass3-student-journeys; they ran by hand
+#   pass 3 student journeys (jobs pass3-student-journeys and
+#                          pass3-student-journeys-2; they ran by hand
 #                          only until wave 7):
 #                          tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 #                          (the assignment chrome; the lobby invite inside a
@@ -366,6 +367,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/recoveryDraftCrossDeviceJourneys.mjs
+      - name: A collapsed question is repaired from its original by the server, and the screen says the count
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/repairFromOriginalJourneys.mjs
       - name: Teacher signals — facts only, not conclusive, in Live view, the assignment's results and the case review
         if: ${{ !cancelled() }}
         env:
@@ -504,6 +510,21 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/questionEditorSupersession.mjs
+      - name: The 3-2-1 before a Live Challenge round stays inside its box
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/countdownInItsBoxJourneys.mjs
+      - name: The projector shows every Solver Race equation
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/liveChallengeProjectorEquation.mjs
+      - name: A teacher's phone shows every name in the final standings
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/finalStandingsNames.mjs
 
   # Failure notices through TEAMS (docs/plans/2026-12-04-teams-failure-notices.md):
   # the TEAMS Sync extension's Email Parents page steps against fake HTML of
@@ -824,6 +845,7 @@ jobs:
 
   # Teacher and student screens the polish walk mended, on their own runner:
   # with these in app-urls, its 25 minutes ran out with nineteen checks unrun.
+  # Two jobs since 25 December 2026: polish-screens-2 runs the second half.
   polish-screens:
     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',polish-screens,') }}
     runs-on: ubuntu-24.04
@@ -979,6 +1001,23 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/noSearchNoMatchJourneys.mjs
+
+  # The second half of polish-screens, on a runner of its own: one job ran 20 of
+  # its 30 minutes, and each mended screen adds a check. Divided where the
+  # measured time is half (9 minutes 13 seconds and 9 minutes 29, 25 December 2026).
+  polish-screens-2:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',polish-screens-2,') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with: { browser: "true" }
+      - name: Start the teacher harness
+        run: |
+          npx vite --config tests/browser/teacherWorkflow/vite.config.mjs >/tmp/teacher-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/teacher-harness.log; exit 1
       - name: Find finds a page with "&" in its name
         if: ${{ !cancelled() }}
         env:
@@ -1592,6 +1631,7 @@ jobs:
   # Student pass 3's journeys in the real App. Their own job: the teacher job
   # is near its limit. About 7 minutes locally, and about 10 since the matrices
   # lesson on a phone joined them (2.6 minutes of its own, 2026-11-08).
+  # Two jobs since 25 December 2026: pass3-student-journeys-2 runs the second half.
   pass3-student-journeys:
     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',pass3-student-journeys,') }}
     runs-on: ubuntu-24.04
@@ -1656,6 +1696,32 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/phoneSaveLineJourneys.mjs
+
+  # The second half of pass3-student-journeys, on a runner of its own: one job
+  # took 27 minutes 17 seconds of its 30, and the next run was cancelled at 30
+  # with one step to go and nothing failed. Divided where the measured time is
+  # half (15 minutes 11 seconds and 14 minutes 27, 25 December 2026).
+  pass3-student-journeys-2:
+    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',pass3-student-journeys-2,') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with: { browser: "true" }
+      - name: Start the teacher harness
+        run: |
+          npx vite --config tests/browser/teacherWorkflow/vite.config.mjs >/tmp/teacher-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5188/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/teacher-harness.log; exit 1
+      # The accessibility App harness: the same App and fixture, with snapshot
+      # metadata filled in so a Live Challenge screen renders. Ask my teacher
+      # runs on it.
+      - name: Start the accessibility App harness
+        run: |
+          TEACHER_HARNESS_PORT=5189 npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs >/tmp/accessibility-app-harness.log 2>&1 &
+          for i in {1..120}; do curl -fsS http://127.0.0.1:5189/tests/browser/teacherWorkflow/index.html >/dev/null && exit 0; sleep 1; done
+          cat /tmp/accessibility-app-harness.log; exit 1
       - name: The line under a question when MathMaster cannot be reached
         if: ${{ !cancelled() }}
         env:
@@ -1677,6 +1743,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/teacherWorkflow/setupGuardJourneys.mjs
+      - name: Leaving a lesson that is not saved asks first
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/teacherWorkflow/leaveUnsavedLessonJourneys.mjs
       - name: Edit Setup says the lesson's title once
         if: ${{ !cancelled() }}
         env:

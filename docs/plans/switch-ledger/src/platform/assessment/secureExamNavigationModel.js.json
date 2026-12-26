@@ -1,6 +1,9 @@
 [
+{"key":"10a2eae3691dba46","at":"+590","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+{"key":"1b4cda962170be95","at":"+558","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
 {"key":"2e28925a103ad8cc","at":"+363,3","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
 {"key":"38814e08df0bc446","at":"+526","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
+{"key":"5798da567570f947","at":"+578,4","box":"a","what":"the finished screen says when the last answer may be missing; the owner said yes, O24 (retry-a-failed-save)"},
 {"key":"7a3bb62fc1e07401","at":"+628","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
 {"key":"8c02dda00ee9ca34","at":"+427,9","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
 {"key":"c037a05f49bd779a","at":"+374,3","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},

@@ -28,7 +28,7 @@ const LIST = 'authorizedTeacherEmails';
  */
 export const RECORDS_WITH_READERS = Object.freeze([
   ...['supportProfileRevisions', 'supportEvidence', 'supportServiceLog', 'sisGradebookSnapshots', 'attendanceExtensionGrants',
-    'evidenceEvents', 'scratchpads', 'assignmentOverrideEvents'].map((name) => ({ name, student: 'under the roster row' })),
+    'evidenceEvents', 'heldEvidenceEvents', 'scratchpads', 'assignmentOverrideEvents'].map((name) => ({ name, student: 'under the roster row' })),
   ...['studentSupportEvents', 'studentSessionSummaries', 'parentContactLogs', 'studentAssignmentOverrides',
     'classPointAccounts', 'classPointTransactions', 'classRewardRequests', 'rewardGrants', 'latePassUses'].map((name) => ({ name, student: 'in a field' })),
   ...['studentMasteryProfiles', 'studentMasteryHistory', 'studentRetentionSchedules', 'studentCcmrPlans'].map((name) => ({ name, student: 'in its id' })),

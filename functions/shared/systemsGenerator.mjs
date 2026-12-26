@@ -780,6 +780,15 @@ export const systemsBlockTiers = (difficulty, blockIndex) => {
   return ['standard', 'challenge', 'standard', 'challenge', 'challenge', 'standard'];
 };
 
+/*
+ * NO BUTTON IS RIGHT MORE THAN ONE TIME IN FOUR (LC-4), in a room where
+ * guessing does not pay: each special kind is asked for its solution at most
+ * once in a round's first six systems and twice in the next six, and so on.
+ */
+const isPressSlot = (slot) => slot.question === SYSTEM_QUESTION.SOLUTION && !CROSSING_KINDS.includes(slot.kind);
+const pressSlotAllowed = (slot, chosen, blockIndex) => !isPressSlot(slot)
+  || chosen.filter((entry) => isPressSlot(entry) && entry.kind === slot.kind).length < (blockIndex % 2 ? 2 : 1);
+
 /**
  * The block every student in a round shares: six slots drawn with the room's
  * secret, a (question, kind) not yet used in the block where the catalog
@@ -788,12 +797,14 @@ export const systemsBlockTiers = (difficulty, blockIndex) => {
 export const systemsBlockTemplate = ({ seed, roundIndex, blockIndex, config }) => {
   const rng = createRng(`${seed}|sys-template|r${roundIndex}|b${blockIndex}|v${SYSTEMS_GENERATOR_VERSION}`);
   const used = new Set();
+  const drawn = [];
   return systemsBlockTiers(config.difficulty, blockIndex).map((tier) => {
-    const catalog = systemsSlotCatalog(config, tier);
+    const catalog = systemsSlotCatalog(config, tier).filter((slot) => !config.guessRule || pressSlotAllowed(slot, drawn, blockIndex));
     const fresh = catalog.filter((slot) => !used.has(`${slot.question}|${slot.kind}`));
     const chosen = rng.weighted(fresh.length ? fresh : catalog);
     if (!chosen) return null;
     used.add(`${chosen.question}|${chosen.kind}`);
+    drawn.push(chosen);
     return Object.freeze({ question: chosen.question, kind: chosen.kind, variant: chosen.variant, tier: chosen.tier });
   });
 };

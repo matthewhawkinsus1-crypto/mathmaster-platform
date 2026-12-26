@@ -31,7 +31,7 @@ export default function ClassMemoryCard({ memory, onUse, onAnnounce = null }) {
   const sentence = classMemorySentence(memory, next);
   // A Solver Race card names an Algebra II focus with its course (SOLVER-RACE-AV-LABEL).
   const detail = solverRaceMemoryDetail(memory, classMemoryDetail(memory));
-  const offerSuggestion = Boolean(next) && !sameSettings(next.settings, memory.settings);
+  const offerSuggestion = Boolean(next) && (globalThis.__LIVE_CHALLENGE_PACE__ && memory.game === 'solverRace' ? next.kind !== 'repeat' : !sameSettings(next.settings, memory.settings));
   const use = (settings, words) => {
     const setup = setupFromMemory(memory.game, settings);
     onUse(setup);

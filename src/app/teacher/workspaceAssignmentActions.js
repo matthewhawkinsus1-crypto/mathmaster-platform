@@ -25,7 +25,8 @@ import { classDolFieldPatch } from '../../platform/assessment/dolAttemptGrantCli
 import { exitTicketTimingSaved } from '../../platform/assessment/exitTicketTimingSetting.js';
 import { updateAssignmentClassroomPublications } from '../../classroomApi';
 import { districtScreenOn } from '../../platform/district/districtProfile.js';
-import { emptyQuestionRecord } from '../../attemptPolicy';
+import { freshAttemptsSentence } from '../../platform/assignments/repairedLessonStudents.js';
+import { teacherAdmin } from '../../auth/authService.js';
 import { hydrateAssignmentCcmr } from '../../services/assignmentCcmrService.js';
 import { auditAlignmentSpecificity, validateAlignments } from '../../platform/contract/alignments';
 import { assignmentIsForStudent, localDateKey, resolveDOLQuestionIndex, questionIsIncluded } from '../../assignmentLifecycle';
@@ -260,7 +261,7 @@ export function createAssignmentActions(scope) {
       }
       return { ...salvageResult, previewOpened: true, ccmrAudit };
     }
-    const opened = openAssignmentPreflight({ ...result.parsed, authoringWarnings: warnings }, sourceName, {}, { incompleteDraftId, authoredNow: true });
+    const opened = openAssignmentPreflight({ ...result.parsed, authoringWarnings: warnings }, sourceName, {}, { incompleteDraftId, authoredNow: true, keptNowhere: !incompleteDraftId });
     if (opened !== true) {
       return { ok: false, errors: [opened?.error || 'Could not build Assignment Review from this assignment.'], warnings, sourceSchemaVersion: result.sourceSchemaVersion, compilerDefect: false };
     }
@@ -1294,6 +1295,7 @@ export function createAssignmentActions(scope) {
         unpublishedAt: _unpublishedAt,
         unpublishedBy: _unpublishedBy,
         lifecycleHistory: _lifecycleHistory,
+        questionRepairs: _questionRepairs,
         assessmentPolicyHistory: _assessmentPolicyHistory,
         contentLineage: _contentLineage,
         contentUpgrade: _contentUpgrade,
@@ -1382,54 +1384,20 @@ export function createAssignmentActions(scope) {
     if (!proceed) return;
 
     try {
-      const repair = buildSafeLibraryContentRepair(assignment, inspection.source);
-      const currentQuestions = getStoredAssignmentQuestions(assignment);
-      const repairedIndices = repair.repairedQuestionIds
-        .map((questionId) => currentQuestions.findIndex((question) => question?.questionId === questionId))
-        .filter((index) => index >= 0);
-      const studentsWithThisAssignment = allStudents.filter((student) => (
-        student?.id && student.gradesByAssignment?.[assignment.id]
-      ));
-
-      // The assignment itself and the repaired-question attempt reset are one
-      // Firestore batch. Students keep every other answer/score. Only work on a
-      // question that MathMaster rendered incorrectly is cleared, because
-      // carrying an "expired" attempt record into the restored workflow would
-      // leave the repaired question impossible to answer.
-      if (studentsWithThisAssignment.length > 450) {
-        throw new Error('This assignment has too many active student grade records for one safe atomic repair. Contact the platform administrator before repairing it.');
-      }
-      const repairedAt = new Date().toISOString();
-      const batch = writeBatch(db);
-      batch.update(doc(db, 'assignments', assignment.id), {
-        sections: repair.sections,
-        contentRepair: {
-          kind: 'libraryCanonicalWorkflowRestore',
-          sourceAssignmentId: inspection.source.id,
-          repairedQuestionIds: repair.repairedQuestionIds,
-          repairedQuestionIndices: repairedIndices,
-          repairedAt,
-          studentQuestionAttemptsReset: true,
-        },
+      // The browser's own check that the repaired lesson is sound, before the server is asked. Its result
+      // is not sent: the server finds the collapsed questions for itself and does the whole repair in one
+      // step (repairCollapsedQuestions), the question and every student's record on it together.
+      buildSafeLibraryContentRepair(assignment, inspection.source);
+      const result = await teacherAdmin.repairCollapsedQuestions({
+        assignmentId: assignment.id,
+        sourceAssignmentId: inspection.source.id,
       });
-      studentsWithThisAssignment.forEach((student) => {
-        const gradePatch = {};
-        repairedIndices.forEach((questionIndex) => {
-          gradePatch[`gradesByAssignment.${assignment.id}.${questionIndex}`] = emptyQuestionRecord();
-        });
-        // Classwork completion is a derived summary. The student's other
-        // question records remain untouched, and the summary will be earned
-        // again from the repaired content rather than retaining a score based
-        // on the broken renderer.
-        gradePatch[`classworkGradesByAssignment.${assignment.id}`] = deleteField();
-        batch.update(doc(db, 'grades', student.id), gradePatch);
-      });
-      await batch.commit();
+      const repaired = Array.isArray(result?.repairedQuestionIds) ? result.repairedQuestionIds.length : 0;
 
       await fetchAssignments();
       toastSuccess(
         'Assignment repaired without restarting students',
-        `Restored ${repair.repairedQuestionIds.length} corrupted question${repair.repairedQuestionIds.length === 1 ? '' : 's'} in place. Students keep all other work and receive fresh attempts only on the repaired question${repair.repairedQuestionIds.length === 1 ? '' : 's'}.`,
+        `Restored ${repaired} corrupted question${repaired === 1 ? '' : 's'} in place. ${freshAttemptsSentence(Number(result?.affectedStudentCount) || 0, repaired)}`,
       );
     } catch (error) {
       console.error(error);

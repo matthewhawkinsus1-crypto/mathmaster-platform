@@ -87,7 +87,7 @@ The mode is a declaration in `liveChallengeModes.mjs`:
 
 | Contract | Graph Feature Rush |
 | --- | --- |
-| round structure | `questionSet`: many questions per round against the clock; ranked by work score, then accuracy, then the time of the last correct completion |
+| round structure | `questionSet`: many questions per round against the clock; ranked by work score, then accuracy; equal on both is a tie |
 | question source | `graphFeatureGenerator` — the planner stores a private seed and generator version, contributes public room fields (`graphFeatureRush.config`), and opens each round with a card ("find the features on your own graphs"), never a graph |
 | question issue | `perPlayer` — each student's questions are their own; a round's question specs are read from that student's receipts (`questionSpecsFromReceipts`) |
 | question spec | `allTargets`; each question records its own `targetCount` on its receipts |
@@ -480,8 +480,7 @@ rounds ranks first).
 
 ### Grand Prix
 
-Each round ranks the field by work score, then accuracy, then the earliest
-last correct completion. Placement earns championship points on a curve sized
+Each round ranks the field by work score, then accuracy. Placement earns championship points on a curve sized
 to the class: a straight line from 11 at the top of the field down to 3 for
 last (rounded half up), with a one-point winner's bonus that makes 1st worth
 12. Ties share the place's points, and a player with no credit earns nothing:
@@ -507,8 +506,8 @@ include a five-player match where raw totals would crown one student and the
 championship goes to another. The match ranks by championship points, then
 round wins, then raw work.
 
-**Final ranking rule.** Round: work score ↓, accuracy ↓, last correct
-completion time ↑; equal on all three is a tie (shared rank). Match (Grand
+**Final ranking rule.** Round: work score ↓, accuracy ↓; equal on both
+is a tie (shared rank), however fast either was. Match (Grand
 Prix): championship points ↓, round wins ↓, raw score ↓. Match (Correct
 Count): graphs ↓, accuracy ↓, rounds played ↑. Never by name, device or
 arrival order. (↓: higher first; ↑: lower first.)

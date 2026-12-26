@@ -16,7 +16,7 @@ import { RUSH_MODE_ID } from '../../../functions/shared/graphFeatureRushRules.mj
 
 export const RUSH_SCORING_OPTIONS = Object.freeze([
   Object.freeze({ id: 'grandPrix', label: 'Grand Prix', description: 'Each round ranks the class; placement earns championship points (1st 12, last 3), so every round is a fresh race and comebacks are real.' }),
-  Object.freeze({ id: 'correctCount', label: 'Correct Count', description: 'One point for every graph completed. Simple and cumulative; accuracy breaks ties.' }),
+  Object.freeze({ id: 'correctCount', label: 'Correct Count', description: globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ ? 'Every right answer adds points, and the second try is worth half. Simple and cumulative; accuracy breaks ties.' : 'One point for every graph completed. Simple and cumulative; accuracy breaks ties.' }),
 ]);
 
 /** A full setup from a preset. */

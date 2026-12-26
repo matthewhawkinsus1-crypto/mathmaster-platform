@@ -429,6 +429,8 @@ export const CI_AREAS = {
     'tests/browser/toolChoiceGroups*',
     'tests/browser/secureResults*',
     'tests/browser/secureExamNavigation*',
+    // A Test answer whose save failed is tried again; it opens secureExamNavigation's page.
+    'tests/browser/secureSaveRetry*',
     'tests/browser/secureAccessParity*',
     // secureExamToolFocus opens the practice test of the app harness's
     // `&innerScreens=1` school.
@@ -516,7 +518,7 @@ export const CI_AREAS = {
     'package.json',
     'package-lock.json',
     'firebase.json',
-    // Polish row 659: its own page, served by the teacher harness (job polish-screens).
+    // Polish row 659: its own page, served by the teacher harness (job polish-screens-2).
     'tests/browser/caseTimelineClosedDays*',
   ],
   'systems-substitution-browser': [

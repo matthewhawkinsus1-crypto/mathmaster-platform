@@ -1,5 +1,6 @@
 [
 {"key":"1d92ab29544c5b36","at":"+113","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+{"key":"9a076e01b401197e","at":"+946","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: the page's half of the rule: tries, the wait, half on the second, the answer shown. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
 {"key":"a86cf427ad2e7554","at":"+9","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 {"key":"be6dd2789203b151","at":"+517","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 {"key":"dfa4150a342387bf","at":"+497,2","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
