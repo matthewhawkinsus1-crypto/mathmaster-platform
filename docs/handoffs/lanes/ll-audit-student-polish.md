@@ -4,6 +4,12 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 26 Dec 18:48 UTC: student walk 17, nobody scored, no place: TAKE once the owner says yes
+
+On 5: `0b617fe48b10`, tree `6f833259ec29`. On 5 and 13: `540860d34e41`, tree `9ddaf7cca463`. Both on `a03ea60b50c3` with the seven. It goes in one step with 5 (and 13): ledger 0 over the whole, 1 alone. Today's student view too. While nobody in the class has scored, no student reads "tied for 1st"; after that every place is said as before. Scores never go below 0 and more is always better, so 1st on 0 is never a real place. **Ran:** Live Challenge tests 2,901 of 2,901. **Owed:** its browser jobs. I did not open it in a browser.
+
+**Student walk 16,** by the lane's word: 4 of 4 browser jobs, 3,187 tests, first load 0. Nothing is owed on it.
+
 ### 26 Dec 17:40 UTC: row 167's five and row 583, the owed job is in
 
 By the lane's word `teacher-new-view` passed whole, 4 of 4, on `32786021760a` (the five) and on `5fb997d7371e` (with row 583, whose first load adds 0). The TAKE on the five stands with no job owed; their own first load is not measured on this base. Row 583 waits only for the owner.
