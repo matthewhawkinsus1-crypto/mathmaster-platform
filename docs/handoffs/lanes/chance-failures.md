@@ -4,20 +4,22 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 
 ## Deliveries
 
-**THE BASE NOW (from 22:38): the integrator's third set, #1015, `1d0c8fcc1c88495a7b2b5031a8b34150ae78fa4a`** (tree `8ef06aa10ad9`). **D1 and D2 are on main** since #1014.
+**THE BASE NOW (26 December, 17:05): main `f92c3c2183ee5547309746815f2a1fe81f87eb3c`** (tree `ad62c9cc72ec`). D1 and D2 are on it. None of the other six is. Each applies unchanged on main and on the fourth set's end tree `a03ea60b50c3` (rebuilt here from its 82 files, the same tree); that set changes none of the files these patches touch.
 
-| Patch | sha256 | Tree on that base, alone | Audit two | State |
+| Patch | sha256 | Tree on main, alone | Tree on the fourth set, alone | Audit two |
 |---|---|---|---|---|
-| D3 `teams-unlink-journey-waits-for-focus-to-settle.patch` | `ab985cbd55e3…` | `c9f52b1a2533` | TAKE | **READY** |
-| D4 `practice-check-press-that-missed-is-made-again-2.patch` | `bc55ca198373…` | `ae3b83640c17` | TAKE | **READY** |
-| D5 `secure-test-views-read-after-the-notice-has-gone-2.patch` | `573448a2eeda…` | `922782f6cedb` | TAKE | Also waits for the question screen lane's four runs |
-| D6 `work-view-turn-finding-names-what-changed.patch` | `d20ac2f2205d…` | `bd56c0647f8a` | TAKE | **READY** |
-| D7 `rush-finish-that-ended-no-game-says-what-was-heard.patch` | `58072d77b664…` | `92f43a66c7a9` | TAKE | **READY** |
-| D8 `notices-journey-holds-its-notice-open.patch` | `e2aec1a8308f…` | `fcae098d83e0` | Not read yet | Also waits for one `polish-screens` run |
+| D3 `teams-unlink-journey-waits-for-focus-to-settle.patch` | `ab985cbd55e3…` | `33a9b6a2526c` | `22c3e3e97642` | TAKE |
+| D4 `practice-check-press-that-missed-is-made-again-2.patch` | `bc55ca198373…` | `24aced9baf3d` | `ab9849edb853` | TAKE |
+| D5 `secure-test-views-read-after-the-notice-has-gone-2.patch` | `573448a2eeda…` | `b5169799be3d` | `d37db7d72d69` | TAKE |
+| D6 `work-view-turn-finding-names-what-changed.patch` | `d20ac2f2205d…` | `19639909b3c3` | `8d816d62fd35` | TAKE |
+| D7 `rush-finish-that-ended-no-game-says-what-was-heard.patch` | `58072d77b664…` | `70e1eecbd5cd` | `095092289dd6` | TAKE |
+| D8 `notices-journey-holds-its-notice-open.patch` | `e2aec1a8308f…` | `135b44d5caec` | `786039621fa5` | Not on its page yet |
 
-**D3 to D7 together on it** (tree `c6237f720008a560af64da31006d3972ad878276`): near platform and tools tests 3,610 pass, 0 fail; lint and ledger 0; CI's jobs `pass3-graph-feature-rush`, `pass3-student-screens-2`, `district-id`, `polish-screens` and `certify/android-landscape` all green, 22:45 to 23:50. Before that on `92c7fee40ce2` with D3, D4 and D6: 3,637 near tests pass; `pass3-student-screens-2`, `district-id`, `polish-screens`, `certify/android-landscape` green.
+All six together: on main `aecf8172cf8d1e07a369fa30b24d572b94d01606`, on the fourth set `a9c70845a3bbfb5f50757c74381cf0f1941a7e28`. Ledger 0 on both, in one step from main; lint 0 on main. **Running once on main with the six:** the near tests and CI's jobs `pass3-student-screens-2`, `pass3-graph-feature-rush`, `district-id`, both halves of `polish-screens`, `certify/android-landscape`.
 
-**#1015's head since 23:38 is `07714767a9ef`** (two test files changed, neither of them mine). Trees there, each alone: D3 `a9ebdc4683bb`, D4 `0991c56e0651`, D5 `d61445e23ca2`, D6 `2a6c14544b17`, D7 `646855129d2f`, D8 `efdc618f36f9`; all six together `c75cbe291f1c7ee845389fc0ab24fc2be9de4955`, lint and ledger 0. Running on it: `polish-screens` with all six in.
+**D5's last condition is met:** the question screen lane ran the second cut alone, four times, on its own machine: 4 of 4 clean, where the first cut was red once in each of 2 runs.
+
+Before that, on the third set: D3 to D7 together (tree `c6237f720008`), 3,610 near tests pass and five CI jobs green; all six on `07714767a9ef` (tree `c75cbe291f1c`), `polish-screens` green, 26 December 00:15.
 
 ### D8, 25 December 2026, 23:31: the notices journey holds its notice open with the event the app hears (tests only)
 
@@ -35,7 +37,7 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 | With the patch; 12 s added; 25 s added | 0, 0, 0 | 0 |
 | With the patch, 12 s added, the notice laid low over the dialog (planted) | 1 | 2 |
 
-- **What ran:** its unit test, red with the old event; lint and ledger 0. **Not run:** the whole `polish-screens` job with this patch. **Owner:** Q288.
+- **What ran:** its unit test, red with the old event; lint and ledger 0. The whole `polish-screens` job with it: green, 26 December 00:15. **Owner:** Q288.
 - **For the owner, see the question below.** The notice in this check has 28 words of instructions and stays 5 s.
 
 ### D7, 25 December 2026, 21:35: a rush "Finish" press that ended no game says what the page heard (tests only)
@@ -176,16 +178,10 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 | 1, 2 | main `bbd2fce5a9fd` | `pass3-test-cycle-lifecycle`, `student-runtime-3`, `pass3-student-screens-2`, `pass3-secure-screens`, `teacher`, `private-controls` | 0 of 12 |
 | 3 | the same | the first four; stopped there to free the machine | 0 of 4 |
 | 4 | main `c87620a6588f` | `browser-keyboard-sweep/chromebook-1`, `-2`, `-3`, `pass3-test-cycle-lifecycle`, `pass3-live-challenge-shell`, `pass3-graph-feature-rush`, `district-id`, `every-question-renders`, `certify/android-landscape` | 0 of 9 |
+| 5 | main `e079f93ece87` | `browser-keyboard-sweep/phone-1`, `-2`, `-3`; the rest was lost when the machine stopped | 0 of 3 |
 
-Round 5 (the same nine) is running.
+28 jobs in all, none red.
 
-## Emulator and integration suites, here, on main `bbd2fce5a9fd` alone
+## Emulator and integration suites, here
 
-Each suite as CI's `full-platform-suite.yml` runs it, one at a time, in a sealed network of its own.
-
-- Round 1, `test:live-challenge-launch:emulator`: exit 0, 11 tests, 0 fail
-- Round 1, `test:challenge-finish`: exit 0, 754 tests, 0 fail
-- Round 1, `test:demo-people-writer:emulator`: exit 0, 21 tests, 0 fail
-- Round 1, `test:rules`: exit 0, 481 tests, 0 fail
-- Round 1, `test:path-release:emulator`: exit 0, 4 tests, 0 fail
-- Round 1, `test:identity-repair:emulator`: exit 0, 4 tests, 0 fail
+All 38 suites of CI's `full-platform-suite.yml` that use the emulators, one at a time, each in a sealed network of its own, on main `c87620a6588f` alone: **three whole rounds, 114 runs, none red** (25 December 21:26 to 26 December). Before that 9 of them once on main `bbd2fce5a9fd`, none red. So no chance failure was found in them here; those CI has shown are in the table above.
