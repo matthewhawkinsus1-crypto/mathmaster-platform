@@ -12,7 +12,7 @@
  */
 import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
 import { openDatabase } from './lib/districtDataCli.mjs';
-import { PLATFORM_JOBS, SCHEDULED_JOBS, WEEK_HOURS, scheduledRunRows, scheduledRunText } from './lib/scheduledRunReport.mjs';
+import { NIGHT_HOURS, PLATFORM_JOBS, SCHEDULED_JOBS, scheduledRunRows, scheduledRunText } from './lib/scheduledRunReport.mjs';
 
 const args = process.argv.slice(2);
 const valuesOf = (flag) => args.flatMap((arg, index) => (arg === flag && args[index + 1] ? [args[index + 1]] : []));
@@ -28,14 +28,13 @@ if (!districts.length) refuse('--district <id> is needed: a district with no rec
 
 const { db } = openDatabase(project);
 const nowMs = Date.now();
-const read = async (job, hours) => (await db.collection('scheduledJobRuns')
-  .where('startedAt', '>=', new Date(nowMs - hours * 60 * 60 * 1000))
-  .orderBy('startedAt')
-  .select('job', 'district', 'startedAt', 'outcome', 'counts', 'errorCode')
-  .get()).docs.map((doc) => doc.data()).filter(job);
-// One day or so of every job; the weekly job's run is looked for over its own window.
-const night = await read((record) => record.job !== 'publishWeeklyPathGrades', 26);
-const week = await read((record) => record.job === 'publishWeeklyPathGrades', WEEK_HOURS);
+const FIELDS = ['job', 'district', 'startedAt', 'outcome', 'counts', 'errorCode'];
+const runs = db.collection('scheduledJobRuns');
+const read = async (query) => (await query.select(...FIELDS).get()).docs.map((doc) => doc.data());
+// The last 26 hours of every job; the weekly job's runs by name (14 days are kept, so there are one or two).
+const night = (await read(runs.where('startedAt', '>=', new Date(nowMs - NIGHT_HOURS * 60 * 60 * 1000))))
+  .filter((record) => record.job !== 'publishWeeklyPathGrades');
+const week = await read(runs.where('job', '==', 'publishWeeklyPathGrades'));
 
 let allOk = true;
 const platformDistrict = resolveDistrictProfile().id;
