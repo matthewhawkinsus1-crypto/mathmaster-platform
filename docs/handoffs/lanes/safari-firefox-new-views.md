@@ -2,6 +2,24 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-26, 15:42 UTC: DONE ON MAIN `f92c3c2183ee`. Two READY, two wait only for the owner
+
+The audit says TAKE for all four in these files; the last two once the owner says yes.
+
+| Patch | File, sha256 | Alone on main | Alone after the fourth set (`a03ea60b50c3`) | State |
+|---|---|---|---|---|
+| SAFARI-KEEPS-THE-DOWNLOAD | `on-third-set/`, `42eb71fdec0b`; after the fourth set `after-fourth-set/`, `8b2bedea2827` | `f6994ff600eb` | `98c6eb61ee1e` | **READY** |
+| SAFARI-DRAG-SELECTS-NO-WORDS | `on-main-f92c/`, `f3a7e49ea949` | `ec4a1141ef31` | `9b6691ba8c69` | **READY** |
+| NO-COUNTDOWN-IS-KEPT | `on-main-f92c/`, `09fc4f09b260` | `f034e6387680` | `7efa04a335a5` | N59, no yes yet |
+| BREAK-IT-DOWN-IN-SIGHT | `on-main-f92c/`, `b57b802769e2` | `5bf63b4e193d` | `90c2d60e3658` | N58, no yes yet |
+
+All four: main `1f327a8931fb`, after the fourth set `ce350c3e1580`; ledger 0 on both.
+
+- **Browser jobs, on the two READY ones together (`c7175f91ab20`): asked 5, ran 5, passed 5**, 79 commands, 0 alarms: `pass3-live-challenge-shell`, `student-runtime`, `polish-screens`, `polish-screens-2`, `student`.
+- **The whole platform suite, on all four (`b5ebfd75dacf`): 24,706 tests, 24,703 pass, 1 fail, 2 skipped.** The one is NO-COUNTDOWN's own test, mended since in the test file alone; that file passes on `1f327a8931fb`, and the suite was not run again whole.
+- **Not run on this main:** the `teacher` job, which holds BREAK-IT-DOWN's new phone journey (the journey itself passed by hand); CI's other browser jobs; first load. Nothing was run after the fourth set.
+- Nobody has seen any of these in a real Safari or Firefox.
+
 ## 2026-12-26, 15:27 UTC: NO-COUNTDOWN-IS-KEPT cut again, its test only
 
 `slice-patches/on-main-f92c/NO-COUNTDOWN-IS-KEPT.patch`, sha256 `09fc4f09b260a1315aec91d99051c9b3368d26d12a27d3fd9c0f2a06ee90cb90`, tree alone on main `f92c3c2183ee` `f034e6387680`, after the fourth set `c4fe7cda72f3`; ledger 0. `bbc020ed2e0a` is void: it applies, but its own test is red on this main. The app's code is the same, line for line. Owner-gated, N59.
