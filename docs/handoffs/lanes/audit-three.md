@@ -2,6 +2,12 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 26 December 2026, 20:59 UTC: Move to Folder, the form after the Library's two: CONFIRMED
+
+**Covers:** `MOVE-TO-FOLDER-SAYS-IF-IT-FAILED.AFTER-THE-TWO`, row 277, `claude/lane-polish-fixes-assignments-library`, sha256 `03ecb6c8906e378a457c8d89eb0ed84ecbcb4522a45e12c87bd9bc456b4cd63f`, on `a03ea60b50c3` with `c4ead43708ed` and `14d4b1a5e563` under it. My tree is the lane's, `ce4094b93562`. Ledger 0, and 0 for the three in one step.
+
+Every line is that of `3f2b6d3ede75`; ledger records only. Near tests pass on this tree (166). It takes that file's place there, never beside it. My word in the entry below carries over: **TAKE once the owner says yes.** The lane left the `.catch` out, to add no bytes; it was not a condition.
+
 ## 26 December 2026, 20:58 UTC: Move to Folder says if it failed: TAKE once the owner says yes
 
 **Covers:** `MOVE-TO-FOLDER-SAYS-IF-IT-FAILED`, walk row 277, `claude/lane-polish-fixes-assignments-library` at `ad07bdff22`, sha256 `3f2b6d3ede757357f99ecdf0fc82cd6d165fdc12aa58952a8ae48f55c073f8f1`, on the fourth set's end tree `a03ea60b50c3`. My tree is the lane's, `b0b28e444902`. Ledger 0. Both teacher views, no switch.
