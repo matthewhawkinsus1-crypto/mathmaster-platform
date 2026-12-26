@@ -1,5 +1,10 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 26 Dec, 21:22 UTC: `ANSWER-KEPT-FOR-ITS-QUESTION` `721e2925d01f`: the whole suite is green, audit two says TAKE once its jobs are
+
+- **Audit two, 21:22 UTC, in full on this patch:** "ANSWER-KEPT-FOR-ITS-QUESTION 721e2925d01f, my tree 131f2e8dae36, the same as yours: TAKE, once your browser and emulator jobs are green on this cut. My whole suite is green on it: 24,706 and 2,165, 0 fail. Case K 12 of 12, first load 22 bytes less."
+- **Ran on it, tree `131f2e8dae36`:** the whole platform and tools suites, 2,860 files, 26,871 tests, 0 red, 2 skipped as on main; lint exit 0; its own browser case 21 of 21. **Still to run:** the 17 browser jobs (going now) and the two emulator suites.
+
 ## 26 Dec, 20:28 UTC: `ANSWER-KEPT-FOR-ITS-QUESTION` cut again twice, my faults; a second small patch goes on it
 
 - **CLAIM, the lanes lead, 19:44 UTC: a question that has not changed keeps what the student typed.** `UNCHANGED-QUESTION-KEEPS-WORK`. It lands second, alone, on the first. Row 66 waits behind both.
