@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 22:51:25 +0000
+Subject: [PATCH] Ledger records joined, if the fourth set and this lane's
+ patches are one pull request
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQyoEHkHyTVvSRPPcQ
+---
+ .../src/components/teacher/next/teacherNext.css.json           | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+index 057aad7d93..0224d2e65d 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+@@ -1,5 +1,5 @@
+ [
+-{"key":"052cd1e535aebc50","at":"+437,27","box":"a","what":"NEEDS THE OWNER'S YES: between a phone and a laptop a gradebook row of the new teacher view is two lines high, not three (notes/gradebook-rows-on-a-tablet.md)"},
++{"key":"06859f8e774075ad","at":"+450,32","box":"a","what":"NEEDS THE OWNER'S YES: between a phone and a laptop a gradebook row of the new teacher view is two lines high, not three (notes/gradebook-rows-on-a-tablet.md) / New teacher view: on Tests and TEKS & Mastery, a button that wears the teacher screens' shared classes keeps their look, so the chosen Mastery tab is marked and Submit is drawn in the danger colour, as in the classic view"},
+ {"key":"09a2bd68aa18d0cd","at":"+50,3","box":"d","what":"a fix: the rail scrolls where its eight places are taller than the window (a phone held sideways, large text), and is as tall as what Safari shows. Where they fit, nothing changes"},
+ {"key":"145e686805c262ad","at":"+266","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+ {"key":"1c256aa4ce3b8e2b","at":"+268","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+@@ -10,7 +10,6 @@
+ {"key":"70aa0f523ee26043","at":"+302,159","box":"a","what":"The new view only, and only where the system asks for less motion: Opening shows at once"},
+ {"key":"71ec545ff7bdf173","at":"+446,15","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
+ {"key":"805c2d1a37aee137","at":"+15,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
+-{"key":"9374f0058bdc9021","at":"+438,5","box":"a","what":"New teacher view: on Tests and TEKS & Mastery, a button that wears the teacher screens' shared classes keeps their look, so the chosen Mastery tab is marked and Submit is drawn in the danger colour, as in the classic view"},
+ {"key":"9b7a6181357459a8","at":"+487,10","box":"d","what":"a fix, on an iPhone only, by the device's own name: the new teacher view's boxes are 16px there, so a tap does not zoom the page. No other device's boxes change, an iPad's included"},
+ {"key":"9e5eee662ae191a1","at":"+437","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
+ {"key":"cb4b195fe4331516","at":"+434,0","box":"a","what":"NEEDS THE OWNER'S YES: between a phone and a laptop a gradebook row of the new teacher view is two lines high, not three (notes/gradebook-rows-on-a-tablet.md)"},

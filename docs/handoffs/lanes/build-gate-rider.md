@@ -10,6 +10,8 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 The page is corrected.
 
+**26 December, 23:20 UTC. Re-based once, on the fourth set as joined on the new main (`88e52fb3442d`): `slice-patches/ON-MAIN-7205e19b.md`.** All five files unchanged; end tree `e9ff76d9afeb`; 4,345 of 4,345 own and near tests. The trees there count; those on other pages are of older mains.
+
 **26 December, 22:46 UTC. Main moved: `7205e19b49f0`, tree `3e2cb4993522` (District R1, #869).** The lanes lead: work that lands after the fourth set waits; the finisher joins the set again, its end tree is sent, then each lane re-bases once. Browser jobs only when the lead says, row by row. No new claim; nothing new in `src/QuestionEngine.jsx`; keep clear of `functions/shared/districtTenancy.mjs`, `functions/accountsFunctions.js`, `firestore.rules` and `src/platform/district/`. A test that means every switch off names the switch. A new callable, trigger, server write or role-wide list follows the district helpers and is named to the lead. Nothing merges until the release of 27 December is done.
 
 **This lane:** all five patches and set D land with or after the fourth set, so nothing is re-based yet and every tree on this page is of the old main. None adds a callable, a trigger, a server write or a role-wide list; none touches those files.
