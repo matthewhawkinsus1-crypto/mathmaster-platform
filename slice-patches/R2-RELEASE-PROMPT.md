@@ -1,0 +1,413 @@
+# R2, the district label on every sign-in: the prompt for the owner's terminal
+
+**This page is not a yes.** It labels the few records made since the last labels, releases R2, tries it with a made-up class, and reads the log the next morning. Each writing step asks for its own typed yes. Not run by anybody yet.
+
+**It is not ready to paste.** The integrator fills in every `<…>` below once R2 is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
+
+It comes on a later day than the last release and its labels (`NEXT-RELEASE-PROMPT.md`, both parts done), and before R3, which is again another day. **Two days are needed:** an evening, and the next morning after 07:35.
+
+## For the owner: what changes
+
+- When somebody signs in, their sign-in is marked with the district. What they ask of the server is answered for the district of their own record: a teacher's staff record, a student's class.
+- With one district, nobody should notice anything.
+- What could go wrong is a refusal: a record with no label, or a student whose record names another teacher than their class does, would be turned away. That is why everything is counted and labelled again just before, and tried with made-up people first.
+- **No real student gets a class code until the made-up class has passed.**
+
+## What the integrator fills in
+
+| | |
+|---|---|
+| R2's commit and tree | `<R2_COMMIT>`, `<R2_TREE>` |
+| Pull requests since the live build, in order | `<R2_PULL_REQUESTS>` (without 880 and 840: the two-district rules must not be in it) |
+| Functions | `<FUNCTIONS_BEFORE>` live, `<FUNCTIONS_AFTER>` now; added: `<ADDED>` |
+| Groups, and the tool's own estimate | `<GROUPS>`, `<MINUTES>` |
+| Rules and index | `<RULES_AND_INDEX>`. R2's own change touches neither. If another pull request does, this page needs one more stage before it is pasted |
+| First load, before and after | `<FIRST_LOAD>` |
+| Path admin | its own yes, later: `<PATH_ADMIN_COMMIT>` is what it runs today. The tool names it as a target here too, and it is left out |
+
+## What was tried, and what was not
+
+Tried on R2's branch as it stood on 26 December (R2 on top of the live build, nothing else): the two switches read `true`; the functions' definitions are the same; the label commands and the readiness report ran on the test emulators with made-up documents, and the lines quoted below are what they printed. `night.sh` ran against a stand-in for `gcloud`, with a good night and a bad one. The words to look for in the log were read out of the code of all 17 jobs.
+
+Not tried: anything against the real project. So these are not known: the exact look of Google's own columns, and whether its log keeps a line for every run (step 3 of part three says what to do if not).
+
+---
+
+You are helping me, the owner of MathMaster, in my own terminal, on the LIVE project. Part one counts, labels and releases. Part two is a made-up class. Part three is the next morning.
+
+## Rules
+
+- One step at a time. If anything is not as written here, STOP: run nothing more, show me what it said word for word, and wait. Do not repair, retry or work around it.
+- Until I type the yes a step names, run only the steps before it. A yes covers that one thing, once.
+- Release only through `scripts/release-firebase.mjs`, with exactly the flags written here. Never a raw `firebase deploy`. The only exceptions are the finishing commands of part one, step 6.
+- **Never set any `MATHMASTER_DEPLOY_ALLOW_…` variable**, not even when the tool or its report prints a command with one. Never set an emulator variable.
+- No commit, no push, no edit of a tracked file, no force. No rollback without a new yes from me.
+- **Never touch `~/mathmaster-purge-2` or `~/mathmaster-live-purge-20261226`**: no command in them, nothing moved, nothing read.
+- Not in this prompt, each its own yes: the Path admin release, the My Math Path publish, "Paste a list", any other switch, the labels on the accounts that exist already, the rules that enforce the district, R3.
+- The TEAMS rules stay: automatic sync OFF in the browser extension, and nobody presses Run now or a preview.
+- Never print a student's or a teacher's name, an account's address or the project's id in a public place.
+- My computer stays on, awake and online.
+
+# Part one: count, label, release
+
+## 1. Look (reads only)
+
+Ask me to confirm, and wait: nobody is working on the site for the next three hours; no Live Challenge round is open; nobody merges to `main` until part one is done; automatic TEAMS sync is off everywhere; no real student has a class code.
+
+```
+mkdir -m 700 ~/mathmaster-r2
+command -v gcloud ; command -v node ; node --version
+env | grep -E 'EMULATOR|MATHMASTER_|FIREBASE_'
+```
+
+Expect a path for each, Node 22, and **nothing** from `env`. Write `~/mathmaster-r2/names.sh`; GCLOUD_DIR is the folder of the path `gcloud` printed. Do not add a `umask`: the files sent to Google must stay readable there.
+
+```
+export PATH="GCLOUD_DIR:$PATH"
+export NOTES="$HOME/mathmaster-r2"
+export CHECKOUT="$HOME/mathmaster-platform"
+export OLD=7205e19b49f0f362d16bf3020dc7cd93d21679dd
+export NEW='<R2_COMMIT>'
+export DISTRICT=tx-desoto
+cd "$CHECKOUT" || return 1
+export LIVE="$(node -p 'JSON.parse(require("fs").readFileSync(".firebaserc", "utf8")).projects.default')"
+[ "${#NEW}" = 40 ] && [ -n "$LIVE" ] || { echo "STOP: a name is missing"; return 1; }
+command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
+[ -z "$(env | grep -E '^MATHMASTER_|EMULATOR|^FIREBASE_')" ] || { echo "STOP: a variable is set that must not be"; return 1; }
+```
+
+**Every command below starts with `. ~/mathmaster-r2/names.sh &&`.** If it says STOP, stop.
+
+**a. The commit.**
+
+```
+. ~/mathmaster-r2/names.sh && git status --porcelain --untracked-files=no && git fetch origin && git checkout main && git pull --ff-only origin main
+. ~/mathmaster-r2/names.sh && git rev-parse HEAD origin/main 'HEAD^{tree}' && echo "$NEW"
+. ~/mathmaster-r2/names.sh && git log --first-parent --reverse --format='%h %s' "$OLD..HEAD"
+. ~/mathmaster-r2/names.sh && git log --format='%s' "$OLD..HEAD" | grep -E '#(880|840)([^0-9]|$)'
+```
+
+Expect: nothing from `status`. HEAD, origin/main and `<R2_COMMIT>` are the same, and the tree starts `<R2_TREE>`. The third shows exactly `<R2_PULL_REQUESTS>`. **The last prints nothing.** STOP on any difference.
+
+**b. The switches.**
+
+```
+. ~/mathmaster-r2/names.sh && node --input-type=module -e "const {DISTRICT_TENANCY:t}=await import('./functions/shared/districtTenancy.mjs');for(const k of Object.keys(t).filter((k)=>typeof t[k]==='boolean'))console.log(k+'='+t[k])"
+. ~/mathmaster-r2/names.sh && git grep -hE '^(export )?const (BROWSER_CARRIES_DISTRICT|QUERIES_ASK_BY_DISTRICT|PASTED_LIST_ROSTERING|NEW_STUDENT_VIEW) = ' -- src functions
+. ~/mathmaster-r2/names.sh && test -f functions/shared/assignmentAnchors.mjs && echo "K2 present"
+```
+
+Expect: **four** `true`: `stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`. The other five `false`, `claimRequired` and `knownDistrictsFromRecords` above all. The second prints four lines that end `= false;`. The third prints `K2 present`: without that file the jobs refuse every published lesson. STOP on any difference, whatever anyone says.
+
+**c. What is live, and the jobs.**
+
+```
+. ~/mathmaster-r2/names.sh && npm ci && npm ci --prefix functions && npm ci --prefix functions-path-admin
+. ~/mathmaster-r2/names.sh && npx firebase login:list
+. ~/mathmaster-r2/names.sh && node scripts/release-firebase.mjs --whats-live
+. ~/mathmaster-r2/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
+```
+
+Expect: Hosting and Functions both `7205e19b49f0`. Path admin may be older. 17 jobs, all `ENABLED`. STOP if anything else is live: if it is older, the last release was turned back, and it and its labels come first again.
+
+## 2. Count again (reads only)
+
+Since the last labels, every lesson made in a teacher's browser has none. With R2 a record without a label can be refused, so nothing may be left over.
+
+```
+. ~/mathmaster-r2/names.sh && node scripts/backfill-district.mjs | tail -1
+. ~/mathmaster-r2/names.sh && node scripts/backfill-district.mjs --count-all --project "$LIVE" --district "$DISTRICT" --out "$NOTES/labels-before.json" > "$NOTES/labels-before.txt"
+. ~/mathmaster-r2/names.sh && grep -E ' records, [1-9][0-9]* without' "$NOTES/labels-before.txt"
+. ~/mathmaster-r2/names.sh && grep -vE ", 0 another district's$" "$NOTES/labels-before.txt"
+```
+
+- The first ends `Stamping of new records is ON.`
+- The last shows only the heading and the closing lines. STOP if it shows a collection: that one holds another district's records.
+
+Make the list of what gets a label tonight. Ten are left out: nine wait for R3, and `authThrottle` (sign-in attempts) may have none. `assignments` and `grades` go last:
+
+```
+. ~/mathmaster-r2/names.sh && cd "$NOTES" && grep -E ' records, [1-9][0-9]* without' labels-before.txt | awk '{print $1}' | grep -vxE 'askTeacherQuestions|assignmentQuestionReviews|helpAcknowledgements|liveSpotlightFrames|presence|studentResponseCheckpoints|studentWorkspaceDrafts|teacherPreferences|walkthroughSessions|authThrottle' > all.txt
+. ~/mathmaster-r2/names.sh && cd "$NOTES" && { grep -vxE 'assignments|grades' all.txt ; grep -xE 'assignments|grades' all.txt ; } > labels.txt ; cat labels.txt
+```
+
+**Empty: nothing to label.** Go to step 4. Lessons (`assignments`) are expected here. For any other collection, tell me: the server should have labelled it by itself, and the integrator wants to know which one before R2 goes out. STOP for that.
+
+## 3. Label them (this writes, on its own yes)
+
+Show me the list with how many records of each. Ask for my full name for the reports. Then wait until I type exactly:
+
+`yes, label these <number of lines in labels.txt> collections again`
+
+Write `labels.sh` in the notes folder. It is the same as last time:
+
+```
+# bash labels.sh PROJECT "FULL NAME"   : one collection after another, from labels.txt. Stops at the first surprise.
+P="$1"; WHO="$2"; HERE="$PWD"; cd "${CHECKOUT:?}" && cd "$HERE" || exit 1
+[ -n "$P" ] && [ -n "$WHO" ] && [ -s labels.txt ] || { echo "STOP: project, name or labels.txt is missing"; exit 1; }
+[ ! -e labels.log ] || { echo "STOP: labels.log is there already"; exit 1; }
+tool() { ( cd "$CHECKOUT" && node scripts/backfill-district.mjs "$@" ) ; }
+while read -r N; do
+  echo "== $N"; date -u
+  tool --count --project "$P" --collection "$N" --district tx-desoto < /dev/null || { echo "STOP at $N: the count before"; exit 1; }
+  tool --execute --project "$P" --confirm-project "$P" --district tx-desoto --collection "$N" --operator "$WHO" --out "$HERE/label-$N" --i-understand-this-writes < /dev/null || { echo "STOP at $N: not COMPLETE"; exit 1; }
+  tool --count --project "$P" --collection "$N" --district tx-desoto < /dev/null | tee last-count.txt
+  grep -q ' already carry the district, 0 carry none, 0 carry another district' last-count.txt || { echo "STOP at $N: some are left"; exit 1; }
+done < labels.txt > labels.log 2>&1
+echo "ALL LABELLED: $(wc -l < labels.txt) collections" >> labels.log
+```
+
+```
+. ~/mathmaster-r2/names.sh && tmux new-session -d -s labels
+tmux send-keys -t labels '. ~/mathmaster-r2/names.sh && cd "$NOTES" && bash labels.sh "$LIVE" "MY FULL NAME"' Enter
+```
+
+It is finished when `labels.log` ends `ALL LABELLED: … collections`, the number of my yes. If it says `STOP at …` or was cut off: STOP, and show me the last 20 lines. What was labelled stays as it is. Do not start it again by yourself.
+
+Then count once more. **From here until the release is over, nobody makes or changes a lesson:**
+
+```
+. ~/mathmaster-r2/names.sh && node scripts/backfill-district.mjs --count-all --project "$LIVE" --district "$DISTRICT" --out "$NOTES/labels-after.json" > "$NOTES/labels-after.txt" ; grep -E ' records, [1-9][0-9]* without' "$NOTES/labels-after.txt"
+```
+
+Expect only collections of the ten. STOP on any other.
+
+## 4. Is the platform ready for R2? (reads only)
+
+```
+. ~/mathmaster-r2/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true > "$NOTES/ready-before.txt" ; echo "exit $?"
+. ~/mathmaster-r2/names.sh && grep -vE '^READY +3\.' "$NOTES/ready-before.txt"
+```
+
+| Line | Must read |
+|---|---|
+| 1, 2, 4, 8, 9, 13, 20, 21 | READY |
+| 5, the four `switch …` lines | READY |
+| **12** grades in no class | READY. Every student is in a class |
+| **19** roster rows not naming their class's teacher | READY. Each student it counts could not sign in |
+| 3 | NOT READY only for collections of the nine: **expected**, they wait for R3. STOP on any other, `classes`, `classJoinCodes` and `teacherDirectory` above all: a class would vanish, a class code be refused, or a teacher be refused |
+| **6** staff, students | staff NOT READY: **expected**. Existing accounts have no label yet, and R2 gives it at the next sign-in. But both lines must say **`0 carry another district's`** |
+| 7 | NOTED: `platformFlags/districtTenancy does not exist`, or not enforced. STOP if it is enforced |
+| 11, 14, 22, 23, 24 | READY or NOTED |
+| 5 (the list), 10, 15 | NOTED |
+
+Exit 1 is expected. Any other NOT READY: STOP. Show me every line that is not READY.
+
+## 5. The plan, and my yes (reads only)
+
+Two old, untracked files make the compare print every function as changed. Move them aside ("No such file" is fine):
+
+```
+. ~/mathmaster-r2/names.sh && mv functions/deploy-provenance.json "$NOTES/old-functions.json"
+. ~/mathmaster-r2/names.sh && mv functions-path-admin/deploy-provenance.json "$NOTES/old-path-admin.json"
+. ~/mathmaster-r2/names.sh && node scripts/functions-manifest.mjs --compare "$OLD"
+. ~/mathmaster-r2/names.sh && git diff --stat "$OLD" HEAD -- firestore.rules firestore.indexes.json database.rules.json
+. ~/mathmaster-r2/names.sh && node scripts/check-deploy-provenance.mjs ; echo "exit $?"
+. ~/mathmaster-r2/names.sh && node scripts/release-firebase.mjs --only functions,hosting | tee "$NOTES/plan.txt"
+```
+
+Expect:
+
+- Functions: `<FUNCTIONS_BEFORE>` and `<FUNCTIONS_AFTER>`, added `<ADDED>`, nothing removed. With nothing added: `Every function's definition is identical.`
+- Rules and index: the `git diff` prints **nothing**. STOP if it prints a file.
+- `Contains main: yes`, `CI gate: passed`, `Provenance OK`, exit 0. If GitHub answers 401, run `export GH_TOKEN="$(gh auth token)"` and try again in the same shell. If the checks are still running, wait and tell me.
+- The plan, under `Steps, in order:`: functions in `<GROUPS>` groups, the two checks before the last group, `hosting` last. **No `path-admin`, no rules, no index, no `database`.** The `because` lines above may name `path-admin`: that is what changed, not what is sent. It ends `Plan only.`
+
+STOP here. Tell me: the commit; the pull requests; how many functions; the two switches that turn on; the readiness lines that are not READY; the time now, and about how long it takes (`<MINUTES>` by the tool's estimate). Then wait until I type exactly:
+
+`yes, release R2 (Q14)`
+
+## 6. The release (this changes the live site)
+
+```
+. ~/mathmaster-r2/names.sh && tmux new-session -d -s release2 -c "$CHECKOUT" && tmux pipe-pane -t release2 "cat >> $NOTES/release.log"
+. ~/mathmaster-r2/names.sh && date -u +%Y-%m-%dT%H:%M:%SZ | tee "$NOTES/release-start.txt"
+tmux send-keys -t release2 '. ~/mathmaster-r2/names.sh && node scripts/release-firebase.mjs --execute --only functions,hosting' Enter
+```
+
+If the session needs it, set `GH_TOKEN` inside it first, as in step 5. It prints the plan again and asks for the project's id. Read the plan. If it is the one I said yes to, type the id. Then touch nothing.
+
+Expect `Release complete: functions, hosting.`, `Functions verified`, `Browser access verified`, and one of these two: `Live site started cleanly.`, or `Live-site check skipped: … Playwright is not installed here.` (then the private window in part two is that check). **STOP on `Live site did NOT start cleanly`.** Then write down the end:
+
+```
+. ~/mathmaster-r2/names.sh && date -u +%Y-%m-%dT%H:%M:%SZ | tee "$NOTES/release-end.txt"
+```
+
+**If it stops part-way.** The website goes last, so people still have the old site, which works with the new functions.
+
+- It printed `Finish with:` → run that command exactly, once, in the same session.
+- It printed `Release INCOMPLETE.` and `Failed step:` with the website, and **no** `Finish with:` → STOP and show me. After my word, once, in the same session: `node scripts/release-firebase.mjs --execute --only hosting`.
+- The terminal was cut off → make sure with `tmux ls` and `ps` that no release still runs. Open the newest file in `release-reports/`. Run its `resumeCommand` only if `inProgress` is `true`, `headSha` is `<R2_COMMIT>`, and `resumeCommand` is not empty: once, in tmux, after `names.sh`. Otherwise STOP.
+- It stops a second time, or a printed command holds `MATHMASTER_DEPLOY_ALLOW_` or `path-admin` → STOP. Show me the last 40 lines and the report's name.
+- `Provenance` refused because `main` moved → STOP. Nobody deploys around it: the integrator decides.
+
+## 7. Is it right? (reads only)
+
+```
+. ~/mathmaster-r2/names.sh && node scripts/release-firebase.mjs --whats-live
+. ~/mathmaster-r2/names.sh && npm run verify:deployed-build ; echo "exit $?"
+. ~/mathmaster-r2/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | diff "$NOTES/jobs-before.txt" - && echo "JOBS SAME"
+```
+
+Expect: Hosting and Functions the new commit, `= local HEAD`; Path admin as before; exit 0; `JOBS SAME`. Go on to part two the same evening.
+
+# Part two: the made-up class
+
+I do this; you write down what I see. **Made-up people only.** I need: my own teacher account; a second Google account of mine that is on nobody's roster, for the student; and a TEST course in Google Classroom that my teacher account owns and that this second account has joined. **If a step refuses, STOP there:** write the message word for word, and the time.
+
+| | What I do | What I should see |
+|---|---|---|
+| 1 | In a private window I open the site | The sign-in screen |
+| 2 | As a teacher I sign out, and sign in again with Google | Home, and all my classes are there |
+| 3 | I make a class called `R2 check`, connect it to the TEST course, and add two made-up students with made-up IDs | The class and both students are listed, and it has a class code |
+| 4 | **By PIN.** In another private window: student one's ID, `First time here?`, the class code, a PIN twice, `Set my PIN and sign in`. Then sign out, and in again with the ID and PIN alone | Student Home, both times |
+| 5 | **By Google.** In a third private window the second Google account signs in. It says the account is not connected yet and asks for student two's ID and the class code. Then sign out, and in again with Google alone | Student Home, both times. The second time it asks for nothing |
+| 6 | As the teacher I assign a small lesson to `R2 check`, post it to the TEST course, and make it due **tonight**, late work included | Both students see it |
+| 7 | Student two answers one question and submits it | Feedback, as always |
+| 8 | The teacher looks at student two's grade, and at the TEST course a few minutes later | The grade is in MathMaster, and in Classroom |
+| 9 | Student one, and student two on another question, **type an answer and do not submit it**, wait until it is saved, and close the window | Nothing more. The night turns these in |
+
+Then I look in the Firebase console. `district` = `tx-desoto` must be on: `classes`, the new class; `grades`, both students; `assignments`, the new lesson. Then you run:
+
+```
+. ~/mathmaster-r2/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true > "$NOTES/ready-after.txt" ; grep -vE '^READY +3\.' "$NOTES/ready-after.txt"
+```
+
+Expect as in step 4. Lines 12 and 19 are still READY. In line 6 the number before `carry the district's label` is now at least 1 for staff and at least 2 for students, and both still say `0 carry another district's`.
+
+Write `night.sh` in the notes folder. It only reads the log, and hides addresses and long numbers in what it shows:
+
+```
+# bash night.sh PROJECT START_UTC   : reads the log from START_UTC until now. Changes nothing.
+P="$1"; START="$2"; END="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; cd "${NOTES:?}" || exit 1
+[ -n "$P" ] && [[ "$START" =~ ^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$ ]] || { echo "STOP: project or start time is missing"; exit 1; }
+[[ "$START" < "$END" ]] || { echo "STOP: the start is in the future"; exit 1; }
+JOBS="closeoverduelivechallengerounds deleteexpiredstudentspotlightframes drainclassroompushqueue expireaskteacherquestions expirestalestudentpresence finalizeabandonedsecureexams finalizestudentresponsecheckpoints finishaccessmoves pruneplatformhealth publishteamssynctargetsonschedule publishweeklypathgrades purgeexpiredlessonimports queueclassroomgradecheckpoints queueclassroomsectiongradecheckpoints reducestudentanswerhistory retrylivechallengeachievementjobs submitdisciplineformsonschedule"
+TRIGGERS="syncgradetoclassroom syncsectiongradetoclassroom queuereleasedassessmentgrades shadowassignmentkeys"
+any() { printf 'resource.labels.service_name=('; printf '%s' "$(echo $* | sed 's/ / OR /g')"; printf ')'; }
+hide() { sed -E 's/[[:alnum:]._%+-]+@[[:alnum:].-]+/[address]/g; s#grades/[^ ),]+#grades/[id]#g; s/student [^ ,]+,/student [id],/g; s/[0-9]{6,}/[n]/g'; }
+TIME="timestamp>=\"$START\" AND timestamp<=\"$END\""
+read_log() { gcloud logging read "$TIME AND $1" --project "$P" --limit 50000 --format="$2"; }
+read_log 'severity>=WARNING AND (resource.type="cloud_run_revision" OR resource.type="cloud_function" OR resource.type="cloud_scheduler_job")' 'value(timestamp,severity,resource.labels.service_name,httpRequest.status,textPayload,jsonPayload.message)' > night-errors.txt || { echo "STOP: the log could not be read"; exit 1; }
+read_log "resource.type=\"cloud_run_revision\" AND log_id(\"run.googleapis.com/requests\") AND $(any $JOBS)" 'value(resource.labels.service_name,httpRequest.status)' > night-requests.txt || { echo "STOP: the log could not be read"; exit 1; }
+read_log "resource.type=\"cloud_run_revision\" AND severity<WARNING AND NOT log_id(\"run.googleapis.com/requests\") AND $(any $JOBS $TRIGGERS)" 'value(timestamp,resource.labels.service_name,textPayload,jsonPayload.message)' > night-words.txt || { echo "STOP: the log could not be read"; exit 1; }
+read_log 'resource.type="cloud_run_revision" AND log_id("run.googleapis.com/requests") AND httpRequest.status=403' 'value(resource.labels.service_name)' > night-403.txt || { echo "STOP: the log could not be read"; exit 1; }
+echo "From $START to $END"
+echo "== RUNS: how many, which job, the answer"
+for J in $JOBS; do awk -v j="$J" '$1 == j {n[$2]++; all++} END {if (!all) printf "%6d  %s  NO RUN\n", 0, j; for (s in n) printf "%6d  %s  %s\n", n[s], j, s}' night-requests.txt; done
+echo "== WARNINGS AND ERRORS: $(wc -l < night-errors.txt) lines"; hide < night-errors.txt | head -60
+echo "== REFUSED FOR ITS DISTRICT"; grep -iE 'district|did not run|nothing was done|not checkpointed' night-errors.txt | hide > night-refused.txt; if [ -s night-refused.txt ]; then cat night-refused.txt; else echo "none"; fi
+echo "== A PERSON WAS REFUSED (403): how many, which function"; sort night-403.txt | uniq -c
+echo "== WORDS: how many, which function, the first words"; cut -f2- night-words.txt | hide | cut -c1-110 | sort | uniq -c
+```
+
+```
+. ~/mathmaster-r2/names.sh && bash "$NOTES/night.sh" "$LIVE" "$(cat "$NOTES/release-end.txt")"
+```
+
+It is run now for its refusals; the 17 jobs are judged tomorrow. Expect:
+
+- `REFUSED FOR ITS DISTRICT`: `none`. **Any line: STOP.** The table at the end says what each means.
+- `WARNINGS AND ERRORS`: show me each line. A number that starts with 4 and no words is usual here: a first sign-in that still needed its class code. Words, or a number that starts with 5: STOP.
+- `A PERSON WAS REFUSED (403)`: nothing. If a function is listed, tell me which and how often; a mistyped class code can do it. I say whether it was me. If not, STOP.
+- `WORDS`: `Synced … grade` from `syncgradetoclassroom`: the grade went to Classroom.
+
+**It passed when all nine rows and these lines are right.** Only then may real students get class codes. Keep `R2 check` until the morning is done.
+
+**The way back** (only on a new yes, after the integrator has been told). If people are refused, or the site is broken: STOP. The integrator prepares a release with R2's two switches off and the older two on, through `main` and its checks. The labels on records and sign-ins stay; the older code ignores them. Do not roll back the website alone: the refusals come from the functions. Do not run a printed command with `MATHMASTER_DEPLOY_ALLOW_…`.
+
+# Part three: the morning after (reads only)
+
+After **07:35** Chicago time, so that the two morning jobs have run too.
+
+## 1. Still R2, and the jobs
+
+```
+. ~/mathmaster-r2/names.sh && node scripts/release-firebase.mjs --whats-live
+. ~/mathmaster-r2/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="table(name.basename(),schedule,timeZone,state,lastAttemptTime,status.code)" | tee "$NOTES/jobs-morning.txt"
+. ~/mathmaster-r2/names.sh && bash "$NOTES/night.sh" "$LIVE" "$(cat "$NOTES/release-end.txt")" | tee "$NOTES/night.txt"
+```
+
+Expect: `<R2_COMMIT>` live. 17 jobs, all `ENABLED`; the last column empty or 0; `lastAttemptTime` within the last few minutes for those that run every 1, 5 or 15 minutes.
+
+## 2. What a good night looks like
+
+- `REFUSED FOR ITS DISTRICT`: `none`.
+- `WARNINGS AND ERRORS`: nothing newer than the made-up class. A line with only a number that starts with 4 is a request that was refused or not complete: a wrong PIN, a first sign-in without a class code, a stranger's visit. Show me every line there is, and do not explain one away. **Any line with words, or a number that starts with 5: STOP.**
+- `RUNS`: every job has the answer `200` and no other, as often as the table says. **`NO RUN` is not a pass.** Most jobs write no word when they had nothing to do, so the runs are the proof.
+- `WORDS`: the lines in bold below are there. **They are the proof that the night's work was really done.**
+
+| Job, and when (Chicago) | Runs | Words when all is well | Words that mean trouble |
+|---|---|---|---|
+| `finalizeStudentResponseCheckpoints`, every minute | about 60 an hour | **`Deadline response checkpoint batch complete`, at least once: the answers left unsubmitted**. Also `Recovery turn-in batch complete`. Else silent | `Could not finalize a response checkpoint`, `Could not turn in a Recovery's saved answers`, `Could not look for Recoveries whose time has ended` |
+| `drainClassroomPushQueue`, every minute | about 60 an hour | **`Classroom push queue`, at least once**. Else silent | any error |
+| `closeOverdueLiveChallengeRounds`, every minute | about 60 an hour | silent, or `liveChallenge.serverSweep` | `liveChallenge.serverSweep.failed`, `….roomFailed`, `….rescheduleFailed`. Also tell me of `….disabled`: that sweep is switched off |
+| `queueClassroomGradeCheckpoints`, every 5 minutes | about 12 an hour | **`Queued Classroom grade checkpoints`, at least once: the lesson that came due**. Else silent | `… assignment(s) were not checkpointed.`, `Whole-assignment checkpoint scan stopped at its limit` or `… is near its limits` |
+| `queueClassroomSectionGradeCheckpoints`, every 5 minutes | about 12 an hour | silent | `… assignment(s) were not checkpointed.`, `Section checkpoint scan stopped at its limit` or `… is near its limits` |
+| `finalizeAbandonedSecureExams`, every 5 minutes | about 12 an hour | silent, or `Abandoned secure exam batch complete` | `Could not finalize an abandoned secure exam`, `Could not defer an abandoned secure exam` |
+| `finishAccessMoves`, every 5 minutes | about 12 an hour | silent, or `Student records moved to their current teachers` | `Moving a student's records to their teacher failed; it will be tried again` |
+| `expireStaleStudentPresence`, every 5 minutes | about 12 an hour | silent, or `Expired stale student presence documents` | any error |
+| `deleteExpiredStudentSpotlightFrames`, every 5 minutes | about 12 an hour | silent, or `Deleted expired Student Spotlight frames` | any error |
+| `retryLiveChallengeAchievementJobs`, every 15 minutes | about 4 an hour | silent | `liveChallenge.finalization.…` or `liveChallenge.classPoints.…` with `failed`, `queryFailed`, `abandoned` or `recoveryMissingPrivateState` |
+| `purgeExpiredLessonImports`, 03:17 | 1 | **`Lesson import retention sweep`**, always | `A lesson import could not be purged; it will be tried again tomorrow.` |
+| `expireAskTeacherQuestions`, 03:17 | 1 | **`Ask my teacher questions past their retention removed`**, always, also when it removed 0 | any error |
+| `prunePlatformHealth`, 03:41 | 1 | **`Platform health retention sweep`**, always | any error |
+| `reduceStudentAnswerHistory`, 04:23 | 1 | silent: no school year it knows has ended | any error |
+| `publishTeamsSyncTargetsOnSchedule`, every 30 minutes, 06:00 to 22:00 | 3 or 4 since 06:00, and those of last evening | **`TEAMS sync scheduled publish`**, every run | `TEAMS sync: the target builder is not deployed; nothing was published.` |
+| `submitDisciplineFormsOnSchedule`, every 10 minutes, 07:00 to 18:00 | 3 or 4 since 07:00 | **`Discipline forms on schedule`**, every run, if the tracker is on | `Discipline: the district form changed or could not be read; nothing was sent.` |
+| `publishWeeklyPathGrades`, Mondays 07:00 | 1 on a Monday; on another day `NO RUN` is right | On a Monday, **`Weekly Path grade publishing: no classes have it enabled`**, or `… starting` and then `Weekly Path grades published` | `Weekly Path grade publishing failed for one class` |
+
+**The four that run when a record is saved:**
+
+| Function | Words when all is well | Words that mean trouble |
+|---|---|---|
+| `syncGradeToClassroom` | **`Synced … grade`** | `Grade passback failed`; `Grades saved in Classroom but not returned` |
+| `syncSectionGradeToClassroom` | silent | `Section grade passback failed`; `Section grades saved in Classroom but not returned` |
+| `queueReleasedAssessmentGrades` | silent, or `Queued released assessment grade passback for …` | any error |
+| `shadowAssignmentKeys` | **`Assignment answer-key shadow copy changed`** for the new lesson: look for it in last evening's part | `Assignment answer keys could not be stored in shadow` |
+
+**The words of a refused district.** `night.sh` looks for them in every function, not only in these. `NAME` is the function. Any one of them: STOP.
+
+| The log says | What it means |
+|---|---|
+| `NAME: nothing the browser cannot write gives this record's district (…); the trigger did not run.` | The record's class has no label, or the student is in no class. Their grade did not go to Classroom |
+| `NAME: the record names "…", but what the browser cannot write (…) says "…"; the trigger did not run.` | The record and its class name two different districts |
+| `NAME: the record names "…", which is not a known active district; …` or `NAME: what the browser cannot write (…) names "…", which is not a known active district; …` | A label is misspelt, or the district is not active |
+| `NAME: the list of districts could not be read; nothing was done.`, `NAME: the list of districts is not a list of district ids.`, `NAME: no district to run for; nothing was done.` | That job did nothing at all in that run |
+| `NAME: … is not a known district; its pass was not run` | The same, for one district |
+| `NAME failed for one district; the others still run.`, `NAME failed for … of … district(s)` | Cannot appear with one district. If it does, there are two |
+| `District records marked active are left out of the scheduled jobs' districts.`, `District records could not be read; …`, `A district's record could not be read; …` | The district's own record is wrong, or could not be read for a moment |
+| `…: no district from what the student cannot write (…); left unstamped.`, `…: the record named "…"; its student's class says "…". Overwritten.` | A new record got no label, or a wrong one was put right |
+
+**What the log does not say.** A person who is refused leaves a `403` and no words. On their screen it reads `This account is not assigned to a district.`, `That record belongs to another district.`, `This student's class is not assigned to a district yet. Ask your teacher.` or `This student's roster record and class name different districts. Ask your teacher.` Two more messages leave an error line with `503`: `Your account's record could not be read just now. Try again.` and `This student's roster record names a class taught by a different teacher, …`
+
+## 3. If the RUNS part is empty
+
+If **every** job says `NO RUN`, but `jobs-morning.txt` shows fresh attempts with an empty or 0 last column, Google's log does not keep the runs. Then that list is the proof of each job's last run, and the bold words are the proof of the night. Tell me so. If only **some** say `NO RUN`: STOP.
+
+## 4. By hand
+
+Ask me:
+
+1. Were the two answers left unsubmitted turned in, and are they graded in MathMaster?
+2. Did the grades reach the TEST course?
+3. Does a teacher still see all their classes this morning?
+
+Report, then STOP:
+
+```
+Commit, tree, pull requests:              Switches as printed; K2 present:
+Labelled again: collections, records:     Still without a district, by collection:
+Readiness before, lines not READY:        Line 6 before / after:
+My yeses, word for word, and their times:
+Release: start, end UTC, last line:       Finish or resume needed (which, how often):
+--whats-live rows:                        verify:deployed-build exit:        Jobs the same:
+Made-up class, rows 1 to 9:               The three labels in the console:
+Evening log: refused / 403 / errors:
+Morning: runs, job by job, with the answer:
+Morning: each bold word found (yes/no):   Refused / 403 / warnings and errors:
+By hand 1 / 2 / 3:                        Report files' names:
+Every STOP or surprise, word for word:
+```
+
+Leave out names, project ids and addresses. What to do with `R2 check` afterwards is the integrator's word. Next is R3, on another day and another yes.
