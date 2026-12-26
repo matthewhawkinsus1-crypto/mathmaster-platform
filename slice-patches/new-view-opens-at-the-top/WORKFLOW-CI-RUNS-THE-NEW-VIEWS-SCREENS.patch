@@ -1,29 +1,28 @@
+From 3813c3aecc42dbab6cd670e3836c5ff53e70c7a3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 14:17:27 +0000
+Subject: [PATCH] WORKFLOW: CI runs the new student view's screens check
+
+tests/browser/newStudentViewScreens.mjs was named among the files that start
+the job, and no job ran it. It is now a step of pass3-student-screens, which
+took 19 to 25 of its 35 minutes on main; the check takes two to three.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
+---
+ .github/workflows/student-runtime-browser-gates.yml | 5 +++++
+ scripts/lib/ciAreas.mjs                             | 5 ++++-
+ tests/platform/pass3BrowserDriversInCi.test.mjs     | 6 ++++++
+ 3 files changed, 15 insertions(+), 1 deletion(-)
+
 diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
-index 96a5b268d9300fab3d50724df38acf0fbb470f4e..b25fbe8e05b2795d2fb2f3516473150d3d0f25b3 100644
+index 5c2ccd0ace..43279a875e 100644
 --- a/.github/workflows/student-runtime-browser-gates.yml
 +++ b/.github/workflows/student-runtime-browser-gates.yml
-@@ -503,8 +503,9 @@ jobs:
+@@ -556,6 +556,11 @@ jobs:
+         env:
            PLAYWRIGHT_MODULE: playwright
-         run: node tests/browser/mathFontsProduction.mjs
- 
--  # Student pass 3's drivers on the plain dev server, in two jobs of about seven
--  # minutes (one runner took 14 minutes for them all).
-+  # Student pass 3's drivers on the plain dev server, in two jobs. The first took
-+  # 9 minutes on CI in December and the second 23 to 27 of its 35, so the new
-+  # student view's bar and screens, each on a server of its own, are in the first.
-   pass3-student-screens:
-     runs-on: ubuntu-24.04
-     timeout-minutes: 35
-@@ -546,6 +547,16 @@ jobs:
-           PLAYWRIGHT_MODULE: playwright
-           AUDIT_ORIGIN: "http://127.0.0.1:5199"
-         run: node tests/browser/day2NonuniqueJourneys.mjs
-+      - name: The new student view's phone bar at 100 to 200 percent text (the build switch forced on for this test only)
-+        if: ${{ !cancelled() }}
-+        env:
-+          PLAYWRIGHT_MODULE: playwright
-+        run: node tests/browser/newStudentViewBarText.mjs
-+      - name: The new student view's Assignments list and assignment page (the build switch forced on for this test only)
+         run: node tests/browser/newStudentViewFrame.mjs
++      - name: The new student view's Home, Assignments list and assignment page (the build switch forced on for this test only)
 +        if: ${{ !cancelled() }}
 +        env:
 +          PLAYWRIGHT_MODULE: playwright
@@ -31,72 +30,42 @@ index 96a5b268d9300fab3d50724df38acf0fbb470f4e..b25fbe8e05b2795d2fb2f3516473150d
  
    # Student pass 3's drivers, continued (see pass3-student-screens).
    pass3-student-screens-2:
-@@ -667,11 +678,6 @@ jobs:
-           PLAYWRIGHT_MODULE: playwright
-           AUDIT_ORIGIN: "http://127.0.0.1:5199"
-         run: node tests/browser/toolChoiceGroups.mjs
--      - name: The new student view's phone bar at 100 to 200 percent text (the build switch forced on for this test only)
--        if: ${{ !cancelled() }}
--        env:
--          PLAYWRIGHT_MODULE: playwright
--        run: node tests/browser/newStudentViewBarText.mjs
-       - name: A secure Test in the new student view, with today's ways out and no other (the build switch forced on for this test only)
-         if: ${{ !cancelled() }}
-         env:
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index dabf287f057b0d5176d827488e21049b165ef318..3b00a4a35ddd14fae7cf1c001489334825288e53 100644
+index e7e2cffd14..e22cff8776 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
-@@ -309,15 +309,18 @@ export const CI_AREAS = {
-   ],
-   'student-runtime-browser-gates': [
-     'src/**',
--    // The new student view's phone bar at large text (pass3-student-screens-2) and its harness, the switch forced on.
-+    // The new student view's phone bar at large text (pass3-student-screens) and its harness, the switch forced on.
-     'tests/browser/newStudentViewBarText.mjs',
--    // A secure Test in it (the same job), and what the harness's Test Cycle card is made of.
-+    // A secure Test in it (pass3-student-screens-2), and what the harness's Test Cycle card is made of.
-     'tests/browser/newStudentViewSecureTest.mjs',
-     'tests/browser/support/newStudentViewHarness.mjs',
+@@ -318,8 +318,11 @@ export const CI_AREAS = {
      'tests/browser/teacherWorkflow/fakeTestCycleService.js',
      'tests/browser/teacherWorkflow/innerScreensFixture.js',
--    // Its Assignments list and assignment page (slice 3), on the same harness.
-+    // Its Assignments list and assignment page (slice 3, pass3-student-screens), on the same harness.
+     // Its Assignments list and assignment page (slice 3), on the same harness.
+-    // Its Home, Assignments list and assignment page (slices 3 and 4), on the same harness.
++    // Its Home, Assignments list and assignment page (slices 3 and 4, pass3-student-screens), on the same harness.
      'tests/browser/newStudentViewScreens.mjs',
 +    'tests/browser/accessibilityAudit.mjs',
 +    'tests/browser/teacherWorkflow/recoveryFixture.js',
 +    'tests/browser/teacherWorkflow/schoolClock.mjs',
      // Submit on an untouched tool, both student views and the teacher's preview, on the same harness.
      'tests/browser/blankSubmit.mjs',
-     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
+     // Its question frame by keyboard, every answer format and tool (the same job), and the lesson it answers.
 diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
-index dd48957c2aa90b9c03ed22ffcc28aa423e9f5aab..a7435ed3bb0cafdae558234cb76041791a8e5724 100644
+index 2f483421f4..d2f75ebb0d 100644
 --- a/tests/platform/pass3BrowserDriversInCi.test.mjs
 +++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
-@@ -37,7 +37,7 @@ const SERVERS = {
- };
- 
- const DRIVERS = [
--  // Two jobs of about seven minutes: one runner took fourteen for them all.
-+  // Two jobs: one runner took fourteen minutes for them all, and they have grown.
-   ['student-runtime-browser-gates.yml', 'pass3-student-screens', 'plain', [
-     'submitNotQueued', 'toolDraftSyncSweep', 'matrixLabFeedback', 'day1SystemsJourney', 'day2NonuniqueJourneys',
-   ]],
-@@ -57,6 +57,8 @@ const DRIVERS = [
+@@ -56,6 +56,8 @@ const DRIVERS = [
+     // College and Career's plan and search box (polish walk row 480), by hand only until then.
      'ccmrPlanHub',
    ]],
++  // The new student view's screens, on a server of its own. The check had stood only among the files that start jobs.
++  ['student-runtime-browser-gates.yml', 'pass3-student-screens', 'self', ['newStudentViewScreens']],
    ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'self', ['secureResults', 'secureExamNavigation', 'secureSaveRetry']],
-+  // The new student view's bar and screens, each on its own server. The screens' check had stood only among the files that start jobs.
-+  ['student-runtime-browser-gates.yml', 'pass3-student-screens', 'self', ['newStudentViewBarText', 'newStudentViewScreens']],
    // CI10: the M2 T2 lessons' every question, laptop and phone, and their tries.
    ['student-runtime-browser-gates.yml', 'student-runtime-2', 'plain', ['algebra1Module2Topic2']],
-   // WCAG 1.4.13: the plane's hover readout and the wheels' detail close on Escape.
-@@ -390,6 +392,10 @@ test('a pull request that changes one of these drivers, or a page it opens, runs
+@@ -457,6 +459,10 @@ test('a pull request that changes one of these drivers, or a page it opens, runs
      'functions/shared/pathSessionRecap.mjs'].forEach((file) => {
      assert.ok(runsOnPullRequest(gates, file), `a change to ${file} runs the gates`);
    });
-+  // The new student view's two, and what they load.
-+  ['newStudentViewBarText.mjs', 'newStudentViewScreens.mjs', 'accessibilityAudit.mjs', 'teacherWorkflow/recoveryFixture.js', 'teacherWorkflow/innerScreensFixture.js', 'teacherWorkflow/schoolClock.mjs', 'teacherWorkflow/newStudentView.vite.config.mjs'].forEach((file) => {
++  // The new student view's screens, and what they load.
++  ['newStudentViewScreens.mjs', 'accessibilityAudit.mjs', 'teacherWorkflow/recoveryFixture.js', 'teacherWorkflow/innerScreensFixture.js', 'teacherWorkflow/schoolClock.mjs', 'teacherWorkflow/newStudentView.vite.config.mjs'].forEach((file) => {
 +    assert.ok(runsOnPullRequest(gates, `tests/browser/${file}`), `a change to ${file} runs the gates`);
 +  });
    // toolChoiceGroups (W7-2) opens the keyboard sweep's page.

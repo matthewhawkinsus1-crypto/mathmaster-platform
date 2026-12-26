@@ -1,6 +1,6 @@
-From 129a113fb477c5baefc0c7d537b4f6d4e443fd2f Mon Sep 17 00:00:00 2001
+From 9bb76be69ea9d13be1814f2bf4b1d2807f7df53d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 23:08:23 +0000
+Date: Sat, 26 Dec 2026 14:16:54 +0000
 Subject: [PATCH] A page's heading in the new student view wears our focus ring
 
 A student who opens a page from the keyboard has the focus put on its heading,
@@ -13,13 +13,12 @@ Polish walk row N29.
 Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
 ---
  docs/plans/switch-ledger/notes/heading-wears-our-ring.md | 9 +++++++++
- .../src/components/student/next/studentNext.css.json     | 3 +++
+ .../src/components/student/next/studentNext.css.json     | 1 +
  src/components/student/next/studentNext.css              | 2 ++
  tests/browser/newStudentViewScreens.mjs                  | 2 ++
  tests/platform/newStudentViewFrameStyles.test.mjs        | 7 +++++++
- 5 files changed, 23 insertions(+)
+ 5 files changed, 21 insertions(+)
  create mode 100644 docs/plans/switch-ledger/notes/heading-wears-our-ring.md
- create mode 100644 docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
 
 diff --git a/docs/plans/switch-ledger/notes/heading-wears-our-ring.md b/docs/plans/switch-ledger/notes/heading-wears-our-ring.md
 new file mode 100644
@@ -37,19 +36,21 @@ index 0000000000..5d305a1f07
 +
 +Held by `tests/platform/newStudentViewFrameStyles.test.mjs`, and in a browser by `tests/browser/newStudentViewScreens.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
-new file mode 100644
-index 0000000000..0241dbe48f
---- /dev/null
+index e6811c40d0..33818fd48d 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"d6471a2cede96b05","at":"+95,2","box":"b","what":"the new student view's own sheet, loaded only with its frame: with NEW_STUDENT_VIEW off it is not in the build. A page's heading reached from the keyboard wears the product's focus ring (walk row N29)"}
-+]
+@@ -12,5 +12,6 @@
+ {"key":"98d7f886e177737d","at":"+44,29","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"cafdb5c6bfa9d2de","at":"+169","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"cdb61983577de4ed","at":"+241,6","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"d6471a2cede96b05","at":"+125,2","box":"b","what":"the new student view's own sheet, loaded only with its frame: with NEW_STUDENT_VIEW off it is not in the build. A page's heading reached from the keyboard wears the product's focus ring (walk row N29)"},
+ {"key":"ed39e0280cf695f8","at":"+23","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"}
+ ]
 diff --git a/src/components/student/next/studentNext.css b/src/components/student/next/studentNext.css
-index 123f6836cf..180ee4400a 100644
+index 167ee280d2..9951b566b4 100644
 --- a/src/components/student/next/studentNext.css
 +++ b/src/components/student/next/studentNext.css
-@@ -92,6 +92,8 @@ html[data-student-layout='phone'] .sv-top { grid-column: 1; padding: 4px 8px; ga
+@@ -122,6 +122,8 @@ html[data-student-layout='phone'] .sv-top { grid-column: 1; padding: 4px 8px; ga
  }
  .sv-up:hover { background: var(--mm-surface-hover); }
  .sv-up:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
@@ -59,10 +60,10 @@ index 123f6836cf..180ee4400a 100644
  .sv-up--place:hover { background: transparent; }
  .sv-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: calc(13 * var(--mm-px)); color: var(--mm-text-muted); }
 diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
-index 0ddbe8bc35..77965a7aab 100644
+index d44e36ab1e..850dc4d9a6 100644
 --- a/tests/browser/newStudentViewScreens.mjs
 +++ b/tests/browser/newStudentViewScreens.mjs
-@@ -166,6 +166,8 @@ const keyboard = async () => {
+@@ -181,6 +181,8 @@ const keyboard = async () => {
    await page.waitForSelector('[data-student-next="assignment"]');
    await page.waitForFunction(() => document.activeElement?.localName === 'h1', null, { timeout: 5000 }).catch(() => {});
    check('keyboard: Enter opens the page, with focus on its title', /Lesson 2/.test(await focused()), await focused());
@@ -72,10 +73,10 @@ index 0ddbe8bc35..77965a7aab 100644
    await page.waitForSelector('[data-student-next="assignments"]');
    check('Back returns to the tab that was open', await page.getByRole('tab', { name: /Done/ }).getAttribute('aria-selected') === 'true');
 diff --git a/tests/platform/newStudentViewFrameStyles.test.mjs b/tests/platform/newStudentViewFrameStyles.test.mjs
-index a719cea6fa..04451f73ac 100644
+index 32b4398f8f..cd02daf815 100644
 --- a/tests/platform/newStudentViewFrameStyles.test.mjs
 +++ b/tests/platform/newStudentViewFrameStyles.test.mjs
-@@ -68,6 +68,13 @@ test('the top bar is not pinned: today\'s identity bar stays the one pinned bar
+@@ -87,6 +87,13 @@ test('today\'s sticky things read the top bar\'s height, by the names the chrome
    }
  });
  

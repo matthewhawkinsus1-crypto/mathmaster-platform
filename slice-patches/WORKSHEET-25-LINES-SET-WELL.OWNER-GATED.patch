@@ -1,6 +1,6 @@
-From 5931fd14584e2eaa424c84f4f785b5e3b654eeb9 Mon Sep 17 00:00:00 2001
+From b624d438b0499440d8677aa8b57b3608c4753340 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 23:51:57 +0000
+Date: Sat, 26 Dec 2026 14:17:37 +0000
 Subject: [PATCH] Printed sheets: a mark stays with its formula, and the title
  is set as written
 
@@ -80,14 +80,14 @@ index e564e7af99..e073217c64 100644
  {"key":"a3ae0cc2b03158c1","at":"+339,96","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
  {"key":"ac2eb01ffef3e9b8","at":"+612,11","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
 diff --git a/docs/plans/switch-ledger/src/platform/resources/worksheetLongContent.js.json b/docs/plans/switch-ledger/src/platform/resources/worksheetLongContent.js.json
-index af81c4e34c..1ed3eaffb0 100644
+index af81c4e34c..d9caee20fb 100644
 --- a/docs/plans/switch-ledger/src/platform/resources/worksheetLongContent.js.json
 +++ b/docs/plans/switch-ledger/src/platform/resources/worksheetLongContent.js.json
 @@ -1,3 +1,4 @@
  [
 -{"key":"63410c125bc6e5a2","at":"+1,104 (added)","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."}
 +{"key":"63410c125bc6e5a2","at":"+1,104 (added)","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
-+{"key":"6387664d5bb1c29e","at":"+105,18","box":"a","what":"Printed sheets and keys: no line starts with the mark that closed a formula, and none holds one short word; the title is set as written and the instruction runs across the page (walk row 505)"}
++{"key":"bcea1ffa801751e7","at":"+105,18","box":"a","what":"Printed sheets and keys: no line starts with the mark that closed a formula, and none holds one short word; the title is set as written and the instruction runs across the page (walk row 505)"}
  ]
 diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
 index 0a82ebd8d9..cb9535a3e5 100644
@@ -166,7 +166,7 @@ index 0a82ebd8d9..cb9535a3e5 100644
      content.appendChild(meta);
    } else {
 diff --git a/src/platform/resources/worksheetLongContent.js b/src/platform/resources/worksheetLongContent.js
-index 058bad5376..d0c91da815 100644
+index 058bad5376..17b8a418fb 100644
 --- a/src/platform/resources/worksheetLongContent.js
 +++ b/src/platform/resources/worksheetLongContent.js
 @@ -102,3 +102,21 @@ export const picturesNotPrinted = (question = {}) => {
@@ -187,12 +187,12 @@ index 058bad5376..d0c91da815 100644
 +    held.style.whiteSpace = 'nowrap';
 +    held.dataset.withMark = '';
 +    after.textContent = after.textContent.slice(marks.length);
-+    formula.replaceWith(held);
++    formula.parentNode.replaceChild(held, formula);
 +    held.append(formula, marks);
 +  });
 +};
 diff --git a/tests/platform/worksheetLongContent.test.mjs b/tests/platform/worksheetLongContent.test.mjs
-index 87311d738a..c2c0d0daeb 100644
+index 87311d738a..e5be30beba 100644
 --- a/tests/platform/worksheetLongContent.test.mjs
 +++ b/tests/platform/worksheetLongContent.test.mjs
 @@ -8,7 +8,7 @@ import test from 'node:test';
@@ -211,10 +211,10 @@ index 87311d738a..c2c0d0daeb 100644
 +test('a mark that closes a formula stays on its line, said once; a formula shown on its own line is left', () => {
 +  // A paragraph as the drawing makes it, without a browser: texts and formulas in order.
 +  const paragraph = (...parts) => {
-+    const line = { nodes: [] };
++    const line = { nodes: [], replaceChild(other, node) { line.nodes[line.nodes.indexOf(node)] = other; } };
 +    const next = (node) => line.nodes[line.nodes.indexOf(node) + 1] ?? null;
 +    parts.forEach((part) => {
-+      const node = typeof part === 'string' ? { textContent: part } : { textContent: part.formula, dataset: { formula: part.formula }, style: { display: part.display || 'inline-block' }, replaceWith(other) { line.nodes[line.nodes.indexOf(node)] = other; } };
++      const node = typeof part === 'string' ? { textContent: part } : { textContent: part.formula, dataset: { formula: part.formula }, style: { display: part.display || 'inline-block' }, parentNode: line };
 +      Object.defineProperty(node, 'nextSibling', { get: () => next(node) });
 +      line.nodes.push(node);
 +    });
