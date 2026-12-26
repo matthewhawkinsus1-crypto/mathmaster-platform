@@ -1,0 +1,49 @@
+diff --git a/tests/platform/helpers/inertFirebase.mjs b/tests/platform/helpers/inertFirebase.mjs
+index 259d3d56f..a65feee6f 100644
+--- a/tests/platform/helpers/inertFirebase.mjs
++++ b/tests/platform/helpers/inertFirebase.mjs
+@@ -29,6 +29,8 @@ export const orderBy = handle;
+ export const limit = handle;
+ // A listener that never reports: a screen that listens stays at its first answer.
+ export const onSnapshot = () => () => {};
++// A read refuses in words, as a callable does: a screen shows what it shows when a read fails.
++export const getDoc = refuses('The read getDoc');
+ export const serverTimestamp = handle;
+ export const db = {};
+ export const app = {};
+diff --git a/tests/platform/lateAnswersOnResults.test.mjs b/tests/platform/lateAnswersOnResults.test.mjs
+index 5f9e3f6fe..c4ea00fff 100644
+--- a/tests/platform/lateAnswersOnResults.test.mjs
++++ b/tests/platform/lateAnswersOnResults.test.mjs
+@@ -174,7 +174,12 @@ let React;
+ let createRoot;
+ test.before(async () => {
+   const { createServer } = await import('vite');
+-  server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null } });
++  // Nothing is connected: Home and Grades read as they open, and with the app's own Firebase that asks the live project.
++  const inert = path.join(root, 'tests/platform/helpers/inertFirebase.mjs');
++  server = await createServer({
++    configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null },
++    resolve: { alias: [{ find: /^firebase\/.*$/, replacement: inert }, { find: /^.*\/firebase(?:App)?(?:\.js)?$/, replacement: inert }] },
++  });
+   restoreDom = installMinimalDom({});
+   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+   React = (await import('react')).default;
+diff --git a/tests/platform/studentNextScreens.test.mjs b/tests/platform/studentNextScreens.test.mjs
+index d787ca1fd..8abd632bc 100644
+--- a/tests/platform/studentNextScreens.test.mjs
++++ b/tests/platform/studentNextScreens.test.mjs
+@@ -27,7 +27,12 @@ let createRoot;
+ const phoneWas = { phone: false };
+ test.before(async () => {
+   const { createServer } = await import('vite');
+-  server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null } });
++  // Nothing is connected: these screens listen for the student's late answers, and with the app's own Firebase that asks the live project.
++  const inert = path.join(root, 'tests/platform/helpers/inertFirebase.mjs');
++  server = await createServer({
++    configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null },
++    resolve: { alias: [{ find: /^firebase\/.*$/, replacement: inert }, { find: /^.*\/firebase(?:App)?(?:\.js)?$/, replacement: inert }] },
++  });
+   restoreDom = installMinimalDom({});
+   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+   React = (await import('react')).default;

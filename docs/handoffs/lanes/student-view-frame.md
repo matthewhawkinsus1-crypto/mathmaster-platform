@@ -22,7 +22,10 @@ today's students see, and the owner said yes to it.
 - **25 December, SV-2h: the new Grades says when late answers wait for the teacher.** `slice-patches/SV-2h-late-answers-on-grades.patch`, sha256 `c96c8f1c17de1e10ea9c6ed85bcb0da03ea49c74d27d322a6a08f1a5c65567c2`, on landing file 92 (tree `f3b77b7868c7`, places lane 20ead4e02): tree `50727c59072ee32195d1ffdf9d2a1d3c97249abe`. With audit eleven.
   Closed work with nothing recorded says "Waiting for your teacher" on its row; the open grade says how many wait. Today's words, no new ones. A new test draws both Grades from the same data and holds them to the same words; six planted faults, six caught.
   Ledger 0, lint 0, browser checks 139 of 139 (50 are new). Switch off: the build is byte-identical to the one under it. Switch on: Home's first load 4 bytes more as written, 36 as downloaded. No full run. Six tests of the AI provider fail in this container with and without it.
-- **A fault in a test on `main`: `tests/platform/lateAnswersOnResults.test.mjs` starts the real Firebase library,** and its Home asks the live project for the My Math Path index. The request carries no sign-in and is refused, so nothing is read. It needs a stand-in for Firebase; #977's guard is there to stop this. Not this lane's file.
+- **Two tests on `main` asked the live project; the fix is cut, tests only.** `slice-patches/TESTS-REACH-OUT.patch`, sha256 `6cfef640d6f7972c3966a286730827c7abd82e4e7401c12d7a6204f60a72b022`, on main `e079f93ece87`: tree `0039479faa90f0527131f3d6ca69186f645cc51a`. With audit ten.
+  `lateAnswersOnResults` (the My Math Path index; the TEAMS grades function) and `studentNextScreens` (the late-answers listener) now load the stand-in other screen tests use. No request was signed in. No assertion changed, 0 test names removed.
+  Under #977's guard: 31 of 33 and 13 of 15 before, all pass after. All of `tests/platform` on main under it (24,445): no other file reaches out. `tests/tools` (2,165) is clean. Third set `07714767a`, its 66 changed test files and these two: 896 pass. The emulator folders were not run under it.
+  The six AI provider failures above are this container's: its `functions/node_modules` lacks a package main needs.
 
 ## First, on `main` 4d3a1e29f, before every other slice
 
