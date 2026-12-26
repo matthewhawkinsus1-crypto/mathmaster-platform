@@ -512,6 +512,7 @@ const NOT_A_DRAWING = [
   ['src/tools/responseFormats/ResponseFormats.jsx', 'viewBox="0 0 10 14"', 'a drop-down\'s up/down chevron beside its words, in currentColor'],
   ['src/components/calculator/graphing/calcIcons.jsx', 'data-gc-icon', 'the graphing calculator\'s button icons, in currentColor; each button has its name'],
   ['src/app/student/next/StudentFrameParts.jsx', 'className="sv-icon"', 'the new student view\'s place icons, in currentColor, aria-hidden beside each place\'s name'],
+  ['src/app/student/next/StudentQuestionFrame.jsx', 'className="sv-q-icon"', 'the question frame\'s button icons, in currentColor, aria-hidden; each button has its name'],
 ];
 
 test('every other drawing names itself as the last attribute of its tag, and one drawn over the page as an overlay', () => {

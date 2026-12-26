@@ -483,6 +483,7 @@ export default function TeacherWorkspace({
         assignedClassPeriods: [...(assignment.assignedClassPeriods || [])],
         warmupEnabled: assignment.warmup?.enabled !== false,
         warmupMinutesBeforeStart: assignment.warmup?.minutesBeforeStart ?? 7,
+        ...(globalThis.__TEACHING_SETTINGS__ ? { warmupCloseMinutesAfterStart: assignment.warmup?.closeMinutesAfterStart ?? 10 } : {}),
         warmupInstructionDate: assignment.warmup?.instructionDate || '',
         warmupInstructionDatesByClassPeriod: assignment.warmup?.instructionDatesByClassPeriod || {},
         ...exitTicketTimingShown(assignment, canonicalV5.sections.some((section) => section.role === 'dol')),

@@ -10,7 +10,8 @@
  *   - the saved words on the page are today's;
  *   - the browser's Back and Forward, a typed address (the browser asks, and No stays), the new view's own link written
  *     into the address, and the keys that might open something all leave the student in the Test;
- *   - there are as many integrity events as in today's view.
+ *   - there are as many integrity events as in today's view, also when the student was in the new view's full screen
+ *     before the test: taking the frame away must not leave it, which would count as one.
  * No place is there in either view: today's navigation is not drawn over a test (App.jsx, Tests & Exams). When it is
  * turned in the frame is back.
  *
@@ -86,6 +87,9 @@ const play = async ({ view, width, kind }) => {
   // Asking to start a test that is under way changes nothing and answers with it.
   const events = async () => (await exam(page, 'startSecureExamSession', { examSessionId: id })).session.violationCount;
 
+  // The new view's full screen, on before the test: a laptop's own button, on the practice test only.
+  if (!today && width === '1366' && kind === 'practice') { await page.locator('[data-student-full-screen]').click(); await page.waitForTimeout(400); }
+  seen.fullFirst = await page.evaluate(() => Boolean(document.fullscreenElement));
   // The frame's own way there (a place, or one inside More) where it has one; today's navigation where it does not.
   const go = async (place, words) => {
     const ours = page.locator(`a[data-place="${place}"], button[data-place="${place}"]`);
@@ -185,7 +189,8 @@ const play = async ({ view, width, kind }) => {
   await exam(page, 'proctorExamAction', { examSessionId: id, action: 'forceSubmit' });
   seen.finished = await waitFor(page, async () => await page.locator('[data-secure-finished]').count() > 0);
   await page.waitForTimeout(500);
-  seen.after = (await frameParts(page)).length > 0;
+  // One bar: the frame's, with today's identity bar hidden beside it.
+  seen.after = (await frameParts(page)).length > 0 && await page.evaluate(() => ![...document.querySelectorAll('.mm-identity-bar')].some((node) => node.getClientRects().length));
   seen.errors = errors;
   await context.close();
   return seen;
@@ -199,6 +204,7 @@ const compare = async (width, kind) => {
   const at = `${kind === 'course' ? 'a course Test' : 'a practice test'} at ${width}`;
   try {
     const [now, next] = await Promise.all([play({ view: 'today', width, kind }), play({ view: 'new', width, kind })]);
+    if (width === '1366' && kind === 'practice') check(next.fullFirst, `${at}: the new view was in full screen before it`);
     for (const [view, seen] of [['today', now], ['new', next]]) {
       check(seen.started && seen.teacherPaused && seen.integrityPaused && seen.finished, `${at}, ${view}: started, paused twice and turned in`, [seen.started, seen.teacherPaused, seen.integrityPaused, seen.finished]);
       check(seen.back.every(Boolean) && seen.held, `${at}, ${view}: the browser's Back and Forward stay in the Test and say so`, [seen.back, seen.held]);

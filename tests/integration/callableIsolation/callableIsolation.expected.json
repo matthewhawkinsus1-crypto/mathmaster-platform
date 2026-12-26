@@ -8547,6 +8547,58 @@
       },
       "class": "onlyAdministrator"
     },
+    "teachingSettings": {
+      "module": "teachingSettingsFunctions.js",
+      "takes": [
+        "classId"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": false,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "refusedToAll"
+    },
     "teamsNoticeOutbox": {
       "module": "parentNoticeFunctions.js",
       "takes": [

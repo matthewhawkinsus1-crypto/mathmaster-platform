@@ -78,6 +78,12 @@ test('the rail draws the six places as links, marks the current one, and opens a
     const ctrl = await press(links[3], { ctrlKey: true });
     assert.equal(ctrl.defaultPrevented, false);
     assert.deepEqual(opened, [LEVEL.HOME]);
+    // From what is open below it (a Test Cycle in Assignments) the current place's own link leads back to it.
+    for (const variant of ['rail', 'bar']) {
+      await draw(React.createElement(parts.StudentFramePlaces, { variant, current: LEVEL.ASSIGNMENTS, onPlaceItself: false, onOpen: (id) => opened.push(id) }));
+      await press(find(container, withAttr('data-place', LEVEL.ASSIGNMENTS))[0]);
+    }
+    assert.deepEqual(opened.splice(1), [LEVEL.ASSIGNMENTS, LEVEL.ASSIGNMENTS]);
   });
 });
 
@@ -143,5 +149,88 @@ test('Log Out asks first while work is unsent, and never blocks: "Log out anyway
     await press(buttonSaying(container, 'Log Out'));
     assert.equal(loggedOut, 2);
     assert.equal(find(container, withAttr('data-logout-confirm', 'open')).length, 0);
+  });
+});
+
+test('the phone\'s bar ends in More, a button for the places it has no room for, and current while the student is in one', async () => {
+  await withParts(async ({ React, parts, draw, press, container }) => {
+    let pressed = 0;
+    const bar = (extra) => React.createElement(parts.StudentFramePlaces, { variant: 'bar', current: LEVEL.HOME, onMore: () => { pressed += 1; }, ...extra });
+    await draw(bar({}));
+    const more = () => find(container, withAttr('data-place', 'more'))[0];
+    assert.equal(more().localName, 'button');
+    assert.ok(find(container, withAttr('data-place')).at(-1) === more(), 'it is the last one');
+    assert.deepEqual([more().getAttribute('aria-expanded'), more().getAttribute('aria-current')], ['false', null]);
+    await press(more());
+    assert.equal(pressed, 1);
+    for (const id of [LEVEL.REWARDS, LEVEL.SECURE_EXAMS]) {
+      await draw(bar({ current: id, moreOpen: true }));
+      assert.deepEqual([more().getAttribute('aria-expanded'), more().getAttribute('aria-current')], ['true', 'page'], id);
+    }
+    // The rail has room for every place, so it has no More.
+    await draw(React.createElement(parts.StudentFramePlaces, { current: LEVEL.HOME, onMore: () => {} }));
+    assert.equal(Boolean(more()), false);
+  });
+});
+
+test('the More sheet has every place the bar lacks, the account, the save status and Log Out, which still asks first', async () => {
+  await withParts(async ({ React, parts, draw, press, container }) => {
+    const events = [];
+    const sheet = (extra) => React.createElement(parts.StudentMoreSheet, {
+      name: 'Riley Moreno', context: 'Algebra I · Period 2', save: { tone: 'saved', text: 'All work saved' }, notes: { [LEVEL.REWARDS]: '240 Class Points' }, pathFor: studentPathFor,
+      onOpen: (id) => events.push(id), onClose: () => events.push('close'), onLogout: () => events.push('logout'), ...extra,
+    });
+    await draw(sheet({ logoutRisk: { message: LOGOUT_RISK_MESSAGE } }));
+    const [dialog] = find(container, withAttr('data-student-more', 'open'));
+    assert.equal(dialog.getAttribute('role'), 'dialog');
+    const rows = find(dialog, withAttr('data-place'));
+    assert.deepEqual(rows.map((row) => row.getAttribute('data-place')), [LEVEL.REWARDS, LEVEL.SECURE_EXAMS]);
+    for (const row of rows) assert.equal(row.getAttribute('href'), studentPathFor({ dashboardMode: STUDENT_DESTINATION_DASHBOARD_MODE[row.getAttribute('data-place')] }));
+    assert.match(dialog.textContent, /240 Class Points/);
+    assert.match(dialog.textContent, /Riley Moreno.*Algebra I · Period 2 · ✓ All work saved/);
+    await press(rows[1]);
+    assert.deepEqual(events.splice(0), ['close', LEVEL.SECURE_EXAMS]);
+    await draw(sheet({ current: LEVEL.SECURE_EXAMS, logoutRisk: { message: LOGOUT_RISK_MESSAGE } }));
+    await press(find(container, withAttr('data-place', LEVEL.SECURE_EXAMS))[0]);
+    assert.deepEqual(events.splice(0), ['close'], 'on Tests itself, Tests only closes the sheet');
+    await draw(sheet({ current: LEVEL.SECURE_EXAMS, onPlaceItself: false, logoutRisk: { message: LOGOUT_RISK_MESSAGE } }));
+    await press(find(container, withAttr('data-place', LEVEL.SECURE_EXAMS))[0]);
+    assert.deepEqual(events.splice(0), ['close', LEVEL.SECURE_EXAMS], 'and leads back to it from what is open below it');
+    await press(buttonSaying(container, 'Log Out'));
+    assert.deepEqual(events, [], 'with work unsent, it asks first');
+    await press(buttonSaying(container, 'Log out anyway'));
+    assert.deepEqual(events.splice(0), ['logout']);
+    await press(find(container, withAttr('class', 'sv-scrim'))[0]);
+    assert.deepEqual(events.splice(0), ['close'], 'a press outside closes it');
+    // Work that is not saved is said in its own words, with no tick.
+    await draw(sheet({ save: { tone: 'attention', text: 'Not saved yet' } }));
+    assert.doesNotMatch(container.textContent, /✓/);
+  });
+});
+
+test('the live chip names the section and its time, leaves the time out when asked, and is no button on that section', async () => {
+  await withParts(async ({ React, parts, draw, press, container }) => {
+    const live = { kind: 'warmup', label: 'Warm-Up', endsAt: new Date(Date.now() + 500_000), assignmentId: 'a1', questionIndex: 0, here: false };
+    const went = [];
+    const chip = (extra) => React.createElement(parts.StudentLiveChip, { live, onOpen: (section) => went.push(section.assignmentId), ...extra });
+    const drawn = () => find(container, withAttr('data-student-live'))[0];
+    await draw(chip({}));
+    assert.equal(drawn().localName, 'button');
+    assert.match(drawn().textContent, /Warm-Up open.*8:\d\d.*left/);
+    await press(drawn());
+    assert.deepEqual(went, ['a1']);
+    await draw(chip({ showTime: false }));
+    assert.match(drawn().textContent, /Warm-Up open/);
+    assert.doesNotMatch(drawn().textContent, /\d|left/);
+    await draw(chip({ live: { ...live, here: true } }));
+    assert.equal(drawn().localName, 'span');
+    // On a phone the time stands alone for the eye; without a time the words stay, or the chip would be a dot.
+    const forTheEye = (node) => node.childNodes.filter((child) => child.getAttribute?.('class') !== 'mm-visually-hidden').map((child) => child.textContent).join('');
+    await draw(chip({ compact: true }));
+    assert.match(forTheEye(drawn()), /^8:\d\d$/);
+    await draw(chip({ compact: true, showTime: false }));
+    assert.equal(forTheEye(drawn()), 'Warm-Up open');
+    await draw(chip({ live: null }));
+    assert.equal(Boolean(drawn()), false);
   });
 });

@@ -55,6 +55,8 @@ import QuestionChooser from './QuestionChooser.jsx';
 import { db } from '../../firebase.js';
 import { notePlatformLinkOpened } from '../../platform/signals/signalPageNotes.js';
 import { districtSetting } from '../../platform/district/districtSettings.js';
+import { studentViewOptedIn } from './next/studentFrameSlot.js';
+import { StudentQuestionSlot } from './next/studentQuestionSlot.js';
 
 // No Recovery is open on this assignment: no closed section's tab leads anywhere.
 const NO_SECTION_DOORS = Object.freeze([]);
@@ -1448,7 +1450,23 @@ export function createAssignmentWorkspaceView(
               && <div style={{ display: 'inline-block', margin: '6px 8px', padding: '5px 10px', borderRadius: 999, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 950, letterSpacing: '0.08em' }}><span style={SR_ONLY_STYLE}>Instructional phase: </span>{({ iDo: 'I DO', weDo: 'WE DO', youDo: 'YOU DO' })[questions[currentQuestionIndex].instructionalPhase]}</div>}
             {/* "Ask my teacher" answers, on any question of this assignment —
                 one closed since it was asked keeps its answer here. */}
-            {!preview && <TeacherAnswersList questions={askMyTeacher.questions} compact />}
+            {/* THE NEW STUDENT VIEW'S QUESTION FRAME (next/studentQuestionSlot.js) is drawn before them, and before the question,
+                which it never holds. Off, the build folds this to the answers alone. */}
+            {globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id) ? (
+              <StudentQuestionSlot host={{
+                title: assignment.title, sectionLabel: currentSectionMeta.label, number: currentSectionQuestionNumber, count: currentSectionQuestionCount,
+                backLabel: studentAssignmentBackLabel, leave: leaveAssignment, hasPrevious: Boolean(previousQuestionEntry), hasNext: Boolean(nextQuestionEntry),
+                previous: () => changeQuestion(previousQuestionEntry.index), next: () => changeQuestion(nextQuestionEntry.index),
+                collapsed: assignmentNavigationCollapsed, toggleNavigator: toggleAssignmentNavigation, saveText: studentSaveLine || '', studentId: user?.id,
+                // What only the lesson's header says, which this layout does not draw.
+                statusOpen: assignmentStatusOpen, late: lifecycle.isLate, dates: renderMemo('dueDateLines', [assignment, lifecycle], () => studentDueDateLines(assignment, lifecycle)),
+                classroomGrade: !assignmentFeedbackHeld && classroomReceipt && classroomReceiptGrade != null && classroomReceiptStudentVisible ? { grade: classroomReceiptGrade, final: classroomReceiptFinal, current: classroomReceiptCurrent } : null,
+                dailyClasswork: assignmentHasClasswork ? classworkGradesByAssignment?.[assignment.id] || {} : null,
+              }}
+              >
+                {!preview && <TeacherAnswersList questions={askMyTeacher.questions} compact />}
+              </StudentQuestionSlot>
+            ) : !preview && <TeacherAnswersList questions={askMyTeacher.questions} compact />}
             {familyEngineLoading || familyPinPending ? <p role="status" style={{ padding: 24, margin: 0 }}>Loading this question…</p> : <QuestionEngine
               key={`${activeAssignmentId}-${currentQuestionIndex}-${currentRecord.variantIndex}-${preview ? `preview-${previewSessionId}` : lifecycle.status}-draft${workspaceDraftGeneration}`}
               // Each one function for App's life, calling this render's

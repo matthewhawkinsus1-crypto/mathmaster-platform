@@ -220,6 +220,8 @@ const WIRED = Object.freeze({
   'functions/entry.js': ['liveChallengeRooms', 'assignmentAiAudit'],
   'functions/functionsCommon.js': ['adminAuditLog'],
   'functions/classroomSectionForceEntry.js': [],
+  // How new lessons start, for a class or for all a teacher's classes, and its record of changes.
+  'functions/shared/teachingSettingsStore.mjs': ['classTeachingSettings', 'teacherTeachingSettings'],
   'functions/shared/studentAssignmentOverrideStore.mjs': ['studentAssignmentOverrides', 'assignmentOverrideArchives'],
   'functions/lib/auth.js': ['authThrottle'],
   'functions/lib/assignmentKeyShadow.js': ['assignmentKeys'],

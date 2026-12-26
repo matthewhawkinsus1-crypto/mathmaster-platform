@@ -118,3 +118,30 @@ imports).
   It stays hidden while a teacher has paused the test, which is still in
   progress then, and returns when the test is turned in. The navigation
   had been there since `5b3c74387` (7 October). No stored work is touched.
+
+## Slice 1c: every hunk is (b)
+
+Lane `claude/lane-student-view-frame`, from main `32a5b9bb4`.
+
+- **`src/platform/student/nextView/studentFullScreen.js`**,
+  **`studentLiveSection.js`**: new later files, imported only by the chrome.
+  Off, they are not emitted. The first keeps one choice on the device
+  (`mathmaster:studentView:fullScreen:<student id>` in `localStorage`); it is
+  written only when a student presses the full-screen button.
+- **`StudentFrameChrome.js`**, **`StudentFrameParts.jsx`**,
+  **`studentNext.css`**: changed; each is still reached only through the
+  slot's folded `lazy()`, and off none is emitted.
+- **`src/app/student/studentShellViews.jsx`**: the folded return's `frame`
+  gains the skip link, the account, what the live chip reads, and
+  `observeThenPublish`; one more import, read only inside the fold. Off, the
+  build drops both: the off build is `main`'s by `diff -r` of two exact
+  builds.
+- **Functions handed over, not imported.** The chrome is handed
+  `observeThenPublish`, `questionRecordView` and
+  `assignmentIsExcusedForStudent` by the shell, which has them already. When
+  the frame's files imported them, the build with the switch on split
+  `publishAfterResize`, `workloadReceipt` and `logoutGuard` out of files the
+  first load already had: two more files and about 700 more gzip bytes on
+  the student's home. Handed over, no first-load path has a file more.
+- **`studentFrameAccount.js`**: a new later file, read by nothing until the
+  question's strip draws Log Out (05-E). It keeps nothing on the device.

@@ -28,6 +28,7 @@ import { StudentNavAttention } from '../../components/student/StudentGlobalNav.j
 import { assignmentIsExcusedForStudent } from '../../platform/student/studentGradeCenterModel.js';
 import { StudentFrameSlot, studentViewOptedIn } from './next/studentFrameSlot.js';
 import { studentPathFor } from '../routes/appUrl.js';
+import { observeThenPublish } from '../../platform/layout/publishAfterResize.js';
 
 export function createStudentShellViews(
   user, studentClassPoints, studentRequiredFor, activeView, assignments, activeAssignmentId, tracker,
@@ -405,6 +406,16 @@ export function createStudentShellViews(
           support: getStudentSupportPresentation(user?.profile),
           saveStatus: studentSaveStatusNow(),
           lateOrMissing: studentLateOrMissingNow(),
+          skipLink: <SkipToContent />, observeThenPublish,
+          account: {
+            studentId: user?.id, student: { ...studentRecord, ...user }, period: user?.classPeriod, course: user?.profile?.course,
+            classPoints: studentClassPoints, onLogout: handleLogout, logoutRisk: studentShellLogoutRisk,
+          },
+          live: {
+            warmup: studentActiveWarmup(), assignments, schedule: classSchedule, tracker, now, requiredFor: studentRequiredFor, recordView: questionRecordView, isExcused: assignmentIsExcusedForStudent,
+            classContext: { classId: user?.classId || null, classPeriod: user?.classPeriod }, activeAssignmentId, currentQuestionIndex,
+            open: (assignmentId, questionIndex) => { setStudentDashboardMode('assignments'); startAssignment(assignmentId, questionIndex); },
+          },
         }}
       >
         {today}

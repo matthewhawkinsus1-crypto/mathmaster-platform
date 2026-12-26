@@ -6,7 +6,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 
 ## Summary
 
-- **174 collections** in all: **159 belong to a district** and **15 belong to the platform**.
+- **178 collections** in all: **163 belong to a district** and **15 belong to the platform**.
 - **112 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 109; student work or activity in 36; grades, scores or points in 54; messages or free-text notes in 19.
 - **No platform collection holds a student's personal data.** A test fails if that stops being true.
 - A district's collections are what a district export contains and what a district deletion removes. The platform's are in neither. See [data-export-and-deletion.md](data-export-and-deletion.md).
@@ -18,7 +18,7 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 - **(to confirm)** after a name means the description was read from the security rules or a code comment, not from the code that writes the record. It errs on the side of saying data is present.
 - **Kept how long** says what the software does today. It is not a promise to a district; the agreement with the district is.
 
-## A district's collections (159)
+## A district's collections (163)
 
 | Collection | What one record is | Student data | Other personal or sensitive data | Kept how long |
 | --- | --- | --- | --- | --- |
@@ -52,6 +52,8 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 | `classPointTransactions` | One line of a student's Class Points ledger: points awarded, spent or reversed, with the reason and who issued it. Record id: random id. | ID, grades | teacher uid and email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `classRewardCatalogs` | The list of rewards (label, description, point cost) a teacher offers in one class. Record id: class id. | none | teacher email of last editor | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `classRewardRequests` | One student's request to buy a class reward with points, and whether the teacher approved or declined it. Record id: derived request id. | name, ID, grades | student display label; teacher emails; teacher decline reason | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+| `classTeachingSettings` | How one class's new lessons start, where its teacher chose something: days until due and of late work, sections, questions and minutes. Written only by the server, only while the TEACHING_SETTINGS switch is on (off as shipped). Record id: class id. | none | teacher email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+| `classTeachingSettings/changes` | One change to those choices: when, who, the old and new values, and whether it was undone. Record id: revision number, under the class id. | none | teacher email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `classes` | One class: its name, period, course and the teacher of record. Record id: random id for new classes; period-1..period-8 for migrated ones. | none | teacher email (teacherOfRecord) | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `classes/classPointAnnouncements` | A class-wide announcement that a student earned points, showing only a "First L." label, the amount and the reason. Record id: random id. | name, grades | shortened student name only, no student id | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `classroomCourseMappings` | A link between one teacher's Google Classroom course and a MathMaster class. Record id: hash of teacher uid + Google course id. | none | teacher uid and email; Google course id and name | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
@@ -163,6 +165,8 @@ This page lists every collection (a kind of record) in the MathMaster database. 
 | `teacherDirectory` | One teacher account: email, access level, active flag and last sign-in. Record id: teacher email. | none | teacher email and Firebase uid | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `teacherIntegrations` | One teacher's Google Classroom connection: the Google OAuth tokens and Google account email. Record id: teacher Firebase uid (legacy: default). | none | OAuth tokens (access and refresh); teacher Google account email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `teacherPreferences` | One teacher's display preference for Google Classroom topic names. Record id: teacher Firebase uid. | none | teacher uid | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+| `teacherTeachingSettings` | The same choices, for all of one teacher's classes. Record id: teacher email. | none | teacher email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+| `teacherTeachingSettings/changes` | One change to those choices: when, who, the old and new values, and whether it was undone. Record id: revision number, under the teacher email. | none | teacher email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `teamsNoticeJobs` | One queued email to families through the teacher's TEAMS: the students it covers, their averages, subject and body. Record id: derived job id (per class section and batch). | name, ID, grades, messages | district SIS id; teacher email; message subject and body | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `teamsNoticeSettings` | One teacher's saved default text for TEAMS failure notices and class messages. Record id: teacher email. | none | teacher email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 | `teamsSyncClasses` | One class's TEAMS gradebook sync state: linked TEAMS sections, sync settings and student matches. Record id: class id. | ID, grades | teacher emails and uid; district student numbers; Practice Pass and make-up grades raised per student; the grade rows of the last sync step | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |

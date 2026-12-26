@@ -53,6 +53,8 @@ export const WRAPPED = Object.freeze([
   'repairAssignmentQuestionWithAI',
   // functions/lessonImportFunctions.js: three callables and the daily purge (Create from my lesson, first slice).
   'discardLessonImport', 'draftAssignmentFromLesson', 'purgeExpiredLessonImports', 'startLessonImport',
+  // functions/teachingSettingsFunctions.js: one callable (a teacher's starting values for a new lesson).
+  'teachingSettings',
   // functions/disciplineFunctions.js: fourteen callables and the scheduled form submission.
   'familyMessageOutbox', 'getDisciplineSettings', 'listDisciplineIncidents', 'loadStudentConductEvidence', 'queueFamilyMessages',
   'recordDisciplineIncident', 'recordPrincipalReportSent', 'resolveDisciplineFormState', 'resolveFamilyMessage', 'saveDisciplineSettings',
@@ -189,7 +191,7 @@ test('every deployed function, its kind, and whether it runs under the request w
     if (wrapper) byKind[kind].wrapped += 1;
   });
   assert.deepEqual(byKind, {
-    callable: { functions: 255, wrapped: 255 },
+    callable: { functions: 256, wrapped: 256 },
     event: { functions: 10, wrapped: 9 },
     schedule: { functions: 17, wrapped: 17 },
     https: { functions: 3, wrapped: 1 },

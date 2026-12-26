@@ -59,6 +59,7 @@ export const DRIVER_LESSONS = [
   'teacher-import-jsons/algebra2-polynomials-radicals-honors/1_Factoring_Polynomials_Honors.json',
   'teacher-import-jsons/algebra2-polynomials-radicals-honors/3_Radical_Expressions_Honors.json',
   'teacher-import-jsons/algebra2-polynomials-radicals-honors/5_Solving_Radical_Equations_Honors_Step_Algebra.json',
+  'teacher-import-jsons/algebra2-polynomials-radicals-honors/6_Unit_Test_Polynomials_Radicals_Honors.json',
   'teacher-import-jsons/algebra2-polynomials-radicals/1_Factoring_Polynomials.json',
   'teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json',
   'teacher-import-jsons/algebra2-polynomials-radicals/3_Radical_Expressions.json',
@@ -317,9 +318,15 @@ export const CI_AREAS = {
     'tests/browser/teacherWorkflow/fakeTestCycleService.js',
     'tests/browser/teacherWorkflow/innerScreensFixture.js',
     // Its Assignments list and assignment page (slice 3), on the same harness.
+    // Its Home, Assignments list and assignment page (slices 3 and 4), on the same harness.
     'tests/browser/newStudentViewScreens.mjs',
     // Submit on an untouched tool, both student views and the teacher's preview, on the same harness.
     'tests/browser/blankSubmit.mjs',
+    // Its question frame by keyboard, every answer format and tool (the same job), and the lesson it answers.
+    'tests/browser/newStudentViewQuestion.mjs',
+    'tests/browser/teacherWorkflow/questionFormatsLesson.js',
+    'tests/browser/newStudentViewFrame.mjs',
+    'tests/browser/support/newStudentViewHarness.mjs',
     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
     'functions/shared/**',
     'tests/browser/mathEntryContract*',

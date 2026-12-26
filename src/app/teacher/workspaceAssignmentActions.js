@@ -424,6 +424,7 @@ export function createAssignmentActions(scope) {
           enabled: warmupEnabled,
           minutesBeforeStart: warmupMinutesBeforeStart,
           closeMinutesAfterStart: 10,
+          ...(globalThis.__TEACHING_SETTINGS__ ? { closeMinutesAfterStart: Math.max(1, Math.round(Number(teacherReview.warmupCloseMinutesAfterStart)) || 10) } : {}),
           instructionDate: warmupInstructionDate,
           instructionDatesByClassPeriod: warmupInstructionDatesByClassPeriod,
           closedByClassId: {},
@@ -838,6 +839,9 @@ export function createAssignmentActions(scope) {
       draft.latePassChoice,
     );
 
+    // 0 is a choice: the Warm-Up opens as class starts. An empty box, or one that is not a number, is the usual 7.
+    const warmupLeadMinutes = String(draft.warmupMinutesBeforeStart ?? '').trim() ? Number(draft.warmupMinutesBeforeStart) : NaN;
+
     const patch = {
       ...persistence,
       title: model.assignmentV5.assignment.title,
@@ -868,7 +872,8 @@ export function createAssignmentActions(scope) {
       warmup: {
         ...(existing.warmup || {}),
         enabled: hasWarmup && draft.warmupEnabled !== false,
-        minutesBeforeStart: Math.max(0, Number(draft.warmupMinutesBeforeStart) || 7),
+        minutesBeforeStart: Math.max(0, Number.isFinite(warmupLeadMinutes) ? warmupLeadMinutes : 7),
+        ...(globalThis.__TEACHING_SETTINGS__ && draft.warmupCloseMinutesAfterStart != null ? { closeMinutesAfterStart: Math.max(1, Math.round(Number(draft.warmupCloseMinutesAfterStart)) || 10) } : {}),
         instructionDate: draft.warmupInstructionDate || existing.warmup?.instructionDate || null,
         instructionDatesByClassPeriod: draft.warmupInstructionDatesByClassPeriod || existing.warmup?.instructionDatesByClassPeriod || {},
       },

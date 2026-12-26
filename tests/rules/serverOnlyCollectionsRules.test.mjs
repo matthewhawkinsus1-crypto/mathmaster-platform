@@ -87,6 +87,8 @@ const SERVER_ONLY = [
   'disciplineStatus', // the last check of the district's violation form, and the SchoolStatus switch
   'familyMessages', // a family message queued for the extension to send through SchoolStatus
   'familyOutreachSettings', // the name a teacher signs family messages with, and their tutoring times
+  'classTeachingSettings', // how a class's new lessons start
+  'teacherTeachingSettings', // the same, for all of a teacher's classes
   'aiLessonImports', // a teacher's lesson import: the file's record, status and (later) the draft
   'aiUsageBudgets', // a district's monthly AI budget
   'aiUsageMonths', // what a district has reserved and spent on AI this month
@@ -141,6 +143,19 @@ test('the TEAMS gradebook mirror, a subcollection of grades, is server-only for 
     await refused(`${who} listing a class's mirrors`, getDocs(collection(db, 'teamsSyncClasses/seed/mirror')));
     await refused(`${who} writing a mirror`, setDoc(doc(db, path), { mirror: 'forged' }));
     await refused(`${who} deleting a mirror`, deleteDoc(doc(db, path)));
+  }
+});
+
+test('the record of changes to how new lessons start is server-only for everyone', async () => {
+  for (const changes of ['classTeachingSettings/seed/changes', 'teacherTeachingSettings/seed/changes']) {
+    const path = `${changes}/000001`;
+    await env.withSecurityRulesDisabled(async (context) => { await setDoc(doc(context.firestore(), path), { byEmail: TEACHER_A, revision: 1 }); });
+    for (const [who, db] of everyone()) {
+      await refused(`${who} reading a change`, getDoc(doc(db, path)));
+      await refused(`${who} listing the changes`, getDocs(collection(db, changes)));
+      await refused(`${who} writing a change`, setDoc(doc(db, path), { byEmail: 'forged' }));
+      await refused(`${who} deleting a change`, deleteDoc(doc(db, path)));
+    }
   }
 });
 

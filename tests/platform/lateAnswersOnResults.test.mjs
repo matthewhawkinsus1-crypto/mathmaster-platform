@@ -174,7 +174,12 @@ let React;
 let createRoot;
 test.before(async () => {
   const { createServer } = await import('vite');
-  server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null } });
+  // Nothing is connected: Home and Grades read as they open, and with the app's own Firebase that asks the live project.
+  const inert = path.join(root, 'tests/platform/helpers/inertFirebase.mjs');
+  server = await createServer({
+    configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null },
+    resolve: { alias: [{ find: /^firebase\/.*$/, replacement: inert }, { find: /^.*\/firebase(?:App)?(?:\.js)?$/, replacement: inert }] },
+  });
   restoreDom = installMinimalDom({});
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   React = (await import('react')).default;
