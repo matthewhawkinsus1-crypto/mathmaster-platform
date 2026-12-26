@@ -505,6 +505,61 @@ const frame = () => [
     check(await page.locator('[data-question-account]').count() === 0, 'frame: with the top bar in view, More does not repeat its Log Out');
     await close();
   }],
+  ['frame: Tab goes from the task to the work to the tools', async () => {
+    await Promise.all([1, 3].map(async (number) => {
+      const { page, close } = await openQuestion(`classwork/${number}`);
+      await page.evaluate(() => [...document.querySelectorAll('button')].find((button) => /^(Hide|Show) task/.test(button.innerText) && button.checkVisibility()).focus());
+      const went = [];
+      for (let press_ = 0; press_ < 14; press_ += 1) {
+        await page.keyboard.press('Tab');
+        went.push(await page.evaluate(() => (document.activeElement.closest('.math-tool-workspace') ? 'work' : document.activeElement.closest('.mathmaster-desktop-action-bar') ? 'tools' : 'other')));
+      }
+      check(went.indexOf('work') === 0 && went.indexOf('tools') > went.lastIndexOf('work'), `frame: Classwork ${number}, Tab reaches the work before the tools`, went.join(' '));
+      await close();
+    }));
+  }],
+  ['frame: the due time', async () => {
+    await Promise.all([['a laptop', LAPTOP], ['a phone', PHONE], ...[['a laptop at 200%', 683, 384], ['a laptop at 250%', 546, 307], ['a narrow laptop', 1000, 700]].map(([name, width, height]) => [name, { viewport: { width, height } }])].flatMap(([name, device]) => [true, false].map(async (set) => {
+      const { page, errors, close } = await openQuestion('classwork/1', { device, settings: { lesson: set ? { dueAt: '2027-06-01T23:59' } : { dueAt: null, lateDueAt: null }, question: {} } });
+      const seen = await page.evaluate(() => {
+        const due = document.querySelector('[data-question-due]');
+        if (!due) return null;
+        const box = due.getBoundingClientRect();
+        const over = [...due.parentElement.children].filter((part) => part !== due && part.checkVisibility()).some((part) => { const other = part.getBoundingClientRect(); return other.right > box.left + 1 && other.left < box.right - 1 && other.bottom > box.top + 1 && other.top < box.bottom - 1; });
+        const rows = new Set([...due.parentElement.children].filter((part) => part !== due && part.checkVisibility()).map((part) => { const at = part.getBoundingClientRect(); return Math.round((at.top + at.height / 2) / 24); })).size;
+        return { rows, list: due.parentElement.querySelector('select')?.getBoundingClientRect().width || 0, text: due.innerText, inside: box.left >= 0 && box.right <= window.innerWidth && box.top >= 0 && box.width > 0, over, sideways: document.documentElement.scrollWidth > window.innerWidth };
+      });
+      check(set ? /Due: .*11:59/.test(seen?.text) && seen.inside && !seen.over && !seen.sideways : seen === null, `frame: ${set ? 'the due time is on the screen, outside More' : 'with no due date nothing is said'}, on ${name}`, JSON.stringify(seen));
+      if (set && name === 'a narrow laptop') check(seen.rows === 1 && seen.list >= 150, 'frame: a narrow laptop keeps the strip\'s buttons in one row, and its list can be read', JSON.stringify(seen));
+      check(errors.length === 0, `frame: the due time (${set ? 'set' : 'none'}) on ${name}, no page error`, errors.join('; '));
+      if (SHOTS && set) await page.screenshot({ path: path.join(SHOTS, `due-${device.viewport.width}.png`) });
+      await close();
+    })));
+  }],
+  ['frame: the last day for late work', async () => {
+    const { page, close } = await openQuestion('classwork/1', { device: { viewport: { width: 1200, height: 700 } }, settings: { lesson: { dueAt: '2025-01-06T23:59', lateDueAt: '2027-06-01T23:59' }, question: {} } });
+    const seen = await page.evaluate(() => {
+      const due = document.querySelector('[data-question-due]');
+      const row = due?.parentElement;
+      const cut = [...row.querySelectorAll('button')].filter((button) => button.checkVisibility() && [button, ...button.querySelectorAll('*')].some((part) => part.scrollWidth > part.clientWidth + 1 && getComputedStyle(part).overflowX !== 'visible')).map((button) => button.innerText);
+      return due && { text: due.innerText, inside: due.getBoundingClientRect().right <= window.innerWidth, cut };
+    });
+    check(/Late work accepted until: .*11:59/.test(seen?.text) && seen.inside && seen.cut.length === 0, 'frame: after the due time, the last day for late work is on the screen', JSON.stringify(seen));
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'due-late.png') });
+    await close();
+  }],
+  ['frame: a long heading', async () => {
+    const { page, close } = await openQuestion('classwork/1');
+    const covers = await page.evaluate(() => {
+      const heading = document.querySelector('.mathmaster-multipart-heading');
+      heading.textContent = 'Find the slope and the y-intercept of the line through both points';
+      const words = document.createRange(); words.selectNodeContents(heading);
+      const button = document.querySelector('.mathmaster-work-view-opener').getBoundingClientRect();
+      return [...words.getClientRects()].some((line) => line.right > button.left && line.left < button.right && line.bottom > button.top && line.top < button.bottom);
+    });
+    check(!covers, 'frame: Open Work View does not cover a long heading');
+    await close();
+  }],
   ['frame: the question opens in view', async () => {
     await Promise.all([3, 7, 8].map(async (number) => {
       const { page, close } = await openQuestion(`classwork/${number}`);

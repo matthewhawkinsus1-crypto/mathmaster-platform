@@ -18,6 +18,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useModalDialog } from '../../../ui/Dialog.jsx';
+import { DUE_WORDS } from '../../../platform/student/studentWords.js';
 import { revealBelowSticky } from '../../../platform/layout/stickyReveal.js';
 import { useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
 import { StudentLogOut } from './StudentFrameParts.jsx';
@@ -300,6 +301,9 @@ export default function StudentQuestionFrame({ host, touched }) {
   const [strip, setStrip] = useState(null);
   useLayoutEffect(() => { setStrip(document.querySelector('.mathmaster-assignment-unified-top')); }, []);
 
+  // Due times are always kept on the screen (the owner's Q191); the rest of the header's lines are in More.
+  const due = (host.late && host.dates?.finalLine) || (host.dates?.dueLine !== DUE_WORDS.noDue && host.dates?.dueLine) || null;
+
   return (
     <>
       {/* The page's heading, for a screen reader: the lesson's header, which held it, is not drawn in this layout. */}
@@ -313,6 +317,7 @@ export default function StudentQuestionFrame({ host, touched }) {
         </>,
         panel,
       )}
+      {strip && due && createPortal(<span className="sv-q-due" data-question-due="">{due}</span>, strip)}
       {strip && (layout !== QUESTION_LAYOUT.PHONE || full.on) && createPortal(
         <>
           {full.on && host.saveText && <span className="sv-q-saved">{host.saveText}</span>}
