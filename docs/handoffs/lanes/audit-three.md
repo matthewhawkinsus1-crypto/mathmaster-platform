@@ -2,6 +2,19 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 26 December 2026, 14:23 UTC: three lanes' cuts on the new main and after the fourth set: CONFIRMED
+
+**Covers:** each applied by me from scratch on main `f92c3c2183ee` (tree `ad62c9cc72ec`), or on the fourth set as rejoined on it (82 commits, my end tree `25d7b23ae8eb`, the integrator's too). Every tree below is the lane's.
+
+| Lane | Files | End tree | Word |
+|---|---|---|---|
+| First-hour | the sixteen, unchanged, on main | `2b58d388875d` | **CONFIRMED.** `b922eaafcbb2` clashes only when it is put on alone; in its place in the order it applies. No new cut is owed, whatever the entries below say |
+| Demo evidence screens | `CASE-REVIEW-FOUND-AND-SAID-ONCE` `e379e3604d82273893003da738b07cbd3efc34a8e4c9bdffe2dff5eb7a5fc401`, on main | `d169635c27d9` | **CONFIRMED** as the file I read, same lines, records moved: still TAKE once the owner says yes |
+| Accessibility | the seven after the fourth set; 03 `6cff75d198e8e0fc2587a4286f08509b4966b417b408ac3ffa5f1bdd3dabf463`, 05 `7e8aca1e97e88df34b2890109c22bbe80251d3f947f9e3094cc71b7851938395`, 06 `2df897ea6269cae8d03507076d7063680b544a08be937970e30636b9a4064e9c` cut again, records only | `2c3284653a4e` | **CONFIRMED** |
+| Accessibility | `HELD-ENTER-ONE-SUBMIT` `917bf5edc868`, unchanged, on the fourth set alone | `b03a25b4d9d5` | the TAKE stands |
+
+Ledger 0 for each and in one step for each chain, but for accessibility 04, which leaves 1 alone and 0 with 01, as before. Each patch's own tests pass. Not run by me: near tests and browser jobs on these trees.
+
 ## 26 December 2026, 14:15 UTC: EV-1 and CR-1 on the new main: CONFIRMED, switched off
 
 **Covers:** `claude/lane-coordinator-reports-design`, on main `f92c3c2183ee` (tree `ad62c9cc72ec`), each applied by me from scratch. This answers the "new cuts are owed" for these files in the entry below.
