@@ -27,7 +27,12 @@ let createRoot;
 const phoneWas = { phone: false };
 test.before(async () => {
   const { createServer } = await import('vite');
-  server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null } });
+  // Nothing is connected: these screens listen for the student's late answers, and with the app's own Firebase that asks the live project.
+  const inert = path.join(root, 'tests/platform/helpers/inertFirebase.mjs');
+  server = await createServer({
+    configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null },
+    resolve: { alias: [{ find: /^firebase\/.*$/, replacement: inert }, { find: /^.*\/firebase(?:App)?(?:\.js)?$/, replacement: inert }] },
+  });
   restoreDom = installMinimalDom({});
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   React = (await import('react')).default;
