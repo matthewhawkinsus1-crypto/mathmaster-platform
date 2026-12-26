@@ -255,8 +255,8 @@ test('ten grades and ten assignments are backfilled: the district added and noth
         // The shipped trigger is the shadow's own body, which first reaches for its copy...
         assert.deepEqual([result.log, result.error], [['collection(assignmentKeys)'], null], `${name} on ${documentPath}: it reaches first for its own copy`);
         // ...and that body, given the real database to read, reads its copy once, finds it current, and stops:
-        // with stamping off (as shipped) AND with it on (as during a real backfill), where a copy it would
-        // make now would carry the district but the old one does not. MEASURED: it does not rewrite the old copy.
+        // with stamping off (as before release R1) AND with it on (as shipped since R1, and during a backfill),
+        // where a copy it would make now would carry the district but the old one does not. MEASURED: it does not rewrite the old copy.
         for (const stampNewWrites of [false, true]) {
           const restore = standInDistrictTenancyForTest({ stampNewWrites });
           try {

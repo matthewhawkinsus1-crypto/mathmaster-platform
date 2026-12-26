@@ -22,6 +22,10 @@
  * it: on the code that compared an address and on the code that compares a
  * fingerprint, the same byte for byte.
  *
+ * Since district R1 the server labels what it creates (stampNewWrites), and the
+ * record is from before that: the switches R1 turned on are stood in off here,
+ * so the record stays the one made before the check.
+ *
  * WHEN THE STORED LESSON IS CORRECTED, make the record again, and make it
  * twice: with this folder and the corrected lesson on the code before the
  * check (cbd6565cf^), and on this tree. The two must be the same, byte for
@@ -42,11 +46,13 @@ import {
   PLAIN_QUESTION, ROOT_ADMIN_EMAIL, fullAudit, normalized, plainSeedItems, questionOf, reworded, storedLesson,
 } from './answerFormKeyFixture.mjs';
 
+const { standInDistrictTenancyForTest } = await import('../../../functions/shared/districtTenancy.mjs');
 const { adminAuth, changesBetween, db, projectSnapshot, repo, shutdown, signedIn } = await import('./callableHost.mjs');
 
 const EXPECTED = new URL('./answerFormKeyServerUnchanged.expected.json', import.meta.url);
 const EMAILS = ['answer-form-unchanged.teacher@example.test', ROOT_ADMIN_EMAIL];
 const IDS = { repair: 'answer-form-unchanged-repair', audit: 'answer-form-unchanged-audit', release: 'answer-form-unchanged-release' };
+let restoreTenancy;
 let teacher;
 let administrator;
 const record = {};
@@ -75,6 +81,7 @@ const recorded = async (run) => {
 
 before(async () => {
   installTouchCounter(repo);
+  restoreTenancy = standInDistrictTenancyForTest({ stampNewWrites: false, dualWriteDistrictSettings: false });
   await removeAccounts();
   teacher = await signedIn({ label: 'answer-form-unchanged-teacher', email: EMAILS[0], claims: { role: 'teacher' } });
   administrator = await signedIn({ label: 'answer-form-unchanged-administrator', email: EMAILS[1], claims: { role: 'teacher', admin: true, rootAdmin: true } });
@@ -85,6 +92,7 @@ before(async () => {
 });
 
 after(async () => {
+  restoreTenancy?.();
   const added = (await projectSnapshot());
   await Promise.all([...added.keys()].filter((path) => /^(assignments|assignmentRepairAudits|assignmentRepairHistory|assignmentVersionEvents|assignmentPlatformIssues|pathQuestionBank|adminAuditLog)\//.test(path))
     .map((path) => db.doc(path).delete()));

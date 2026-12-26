@@ -313,7 +313,10 @@ test('two districts through the test hook: B\'s teacher is judged by B\'s featur
     assert.equal(judged.enabled, false, 'B\'s own switch: a new district has family messaging off');
     assert.deepEqual(judged.refused, { refused: 'failed-precondition: This is not turned on for your district.' }, 'a function behind it refuses B');
     assert.equal(judged.outreachProfile, B);
-    assert.deepEqual(judged.stamp, {}, 'stamping is off: nothing stamped, whoever asks');
+    assert.deepEqual(judged.stamp, { [DISTRICT_FIELD]: B }, 'stamping is on as shipped: B\'s teacher\'s record says B, not A');
+    // With stamping off (the undo: a release with it off): nothing stamped, whoever asks.
+    const unstamped = await withSwitches({ stampNewWrites: false }, () => withCallerDistrict('probe', (request) => districtStamper(request.auth)('grades/s1', {}))({ auth: bTeacher, data: {} }));
+    assert.deepEqual(unstamped, {}, 'stamping is off: nothing stamped, whoever asks');
     assert.equal(await withCallerDistrict('probe', (request) => districtFeatureEnabled(feature, request.auth))({ auth: aTeacher, data: {} }), true, 'A\'s teacher, A\'s switch');
     // And with the request's district on, a B teacher with no label is judged by their own record: B's features.
     const reader = recordsReader({ 'teacherDirectory/teacher@b.example.test': { [DISTRICT_FIELD]: B } });
@@ -386,8 +389,10 @@ test('the stamp and the stored record: off, nothing is checked; on, another dist
     }
     assert.deepEqual(stampDistrict(place, write, CURRENT), stamped, 'no stored record handed in: as before, no check');
   });
-  // Off (as shipped): the record itself, whatever is stored.
-  for (const [label, [stored]] of Object.entries(cases)) {
-    assert.equal(stampDistrict(place, write, CURRENT, { stored }), write, `${label}, switch off`);
-  }
+  // Off (a stand-in: the undo, a release with stamping off): the record itself, whatever is stored.
+  await withSwitches({ stampNewWrites: false }, () => {
+    for (const [label, [stored]] of Object.entries(cases)) {
+      assert.equal(stampDistrict(place, write, CURRENT, { stored }), write, `${label}, switch off`);
+    }
+  });
 });

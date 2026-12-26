@@ -4,7 +4,7 @@
 // The deployed backend, on a small database that answers reads and refuses (and counts) any write. Proves:
 //   - as shipped (studentGoals off), every caller is refused before the database is read, and nothing is written;
 //   - a teacher is refused as the wrong role, switch on or off;
-//   - with the switch on, the district must be KNOWN, not assumed: with stamping off (as shipped), with no
+//   - with the switch on, the district must be KNOWN, not assumed: with stamping off (as it shipped before R1), with no
 //     district on the sign-in, or with a class of another district, each call is refused and nothing is written;
 //   - with the switch on and the district known, the suggestions are read from the student's own records only,
 //     with the bounded read of their evidence (the last six weeks, at most 200), and nothing is written.
@@ -142,10 +142,10 @@ test('a teacher is refused as the wrong role, with the switch on or off', async 
   }
 });
 
-test('switch on, district not known: stamping off (as shipped), no district on the sign-in, or a class of another district, each refused with nothing written', async () => {
+test('switch on, district not known: stamping off, no district on the sign-in, or a class of another district, each refused with nothing written', async () => {
   const unavailable = 'Goals are not available for your class yet.';
   for (const name of NAMES) {
-    const stampingOff = await call(name, student(), GOAL, { switches: GOALS_ON, tenancy: null });
+    const stampingOff = await call(name, student(), GOAL, { switches: GOALS_ON, tenancy: { stampNewWrites: false } });
     assert.deepEqual([stampingOff.error?.code, stampingOff.error?.message, stampingOff.writes], ['failed-precondition', unavailable, 0], `${name}: stamping off`);
     const noClaim = await call(name, student(null), GOAL, { switches: GOALS_ON, tenancy: KNOWN });
     assert.deepEqual([noClaim.error?.code, noClaim.error?.message, noClaim.writes], ['failed-precondition', unavailable, 0], `${name}: no district on the sign-in`);

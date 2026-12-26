@@ -22,6 +22,8 @@ import { fileURLToPath } from 'node:url';
 
 import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
 import { monthDocId } from '../../../functions/shared/aiLessonImportPolicy.mjs';
+import { standInDistrictProfilesForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } from '../../../functions/shared/districtProfileData.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-lesson-import';
@@ -94,36 +96,49 @@ test('the kill switch and the budget, as real documents: absent allows and defau
 
 test('one district never reads, discards or purges another\'s import; the records carry their district; the purge runs its own district\'s query', async () => {
   await clear();
-  const stamp = await districtStampFor({ uid: 'uid-a', token: { role: 'teacher' } });
-  const a = await store.startImport({ db, stamp, files, district: A, uid: 'uid-a', input: START, nowMs: NOW });
-  const b = await store.startImport({ db, stamp, files, district: B, uid: 'uid-b', input: START, nowMs: NOW });
-  assert.match(a.uploadUrl, new RegExp(`lessonImports/${A}/${a.importId}/lesson.pdf`));
-  assert.match(b.uploadUrl, new RegExp(`lessonImports/${B}/${b.importId}/lesson.pdf`));
-  assert.equal((await db.collection('aiLessonImports').doc(a.importId).get()).data().district, A);
-  // B's teacher (right uid, wrong district) and A's other teacher cannot discard A's import; nothing is deleted.
-  for (const who of [{ district: B, uid: 'uid-a' }, { district: A, uid: 'uid-b' }, { district: B, uid: 'uid-b' }]) {
-    // eslint-disable-next-line no-await-in-loop
-    await assert.rejects(store.discardImport({ db, files, ...who, importId: a.importId }), (error) => error.code === 'not-found');
+  // A and B are districts the platform knows (stood in, as the other two-district tests do), and each teacher's
+  // writes go through the real stamp for their own district, as startLessonImport hands the store
+  // requestDistrict(request.auth) and districtStampFor(request.auth) for the same caller. With stamping on (R1),
+  // one stamp for both districts would refuse B's record as another district's, as it must.
+  const restoreProfiles = standInDistrictProfilesForTest({
+    [A]: { ...DISTRICT_PROFILE_DATA[CURRENT_DISTRICT_ID], name: 'Lesson Import District A', shortName: 'Import A' },
+    [B]: { ...DISTRICT_PROFILE_DATA[CURRENT_DISTRICT_ID], name: 'Lesson Import District B', shortName: 'Import B' },
+  });
+  try {
+    const stamp = await districtStampFor({ uid: 'uid-a', token: { role: 'teacher', district: A } });
+    const stampB = await districtStampFor({ uid: 'uid-b', token: { role: 'teacher', district: B } });
+    const a = await store.startImport({ db, stamp, files, district: A, uid: 'uid-a', input: START, nowMs: NOW });
+    const b = await store.startImport({ db, stamp: stampB, files, district: B, uid: 'uid-b', input: START, nowMs: NOW });
+    assert.match(a.uploadUrl, new RegExp(`lessonImports/${A}/${a.importId}/lesson.pdf`));
+    assert.match(b.uploadUrl, new RegExp(`lessonImports/${B}/${b.importId}/lesson.pdf`));
+    assert.equal((await db.collection('aiLessonImports').doc(a.importId).get()).data().district, A);
+    // B's teacher (right uid, wrong district) and A's other teacher cannot discard A's import; nothing is deleted.
+    for (const who of [{ district: B, uid: 'uid-a' }, { district: A, uid: 'uid-b' }, { district: B, uid: 'uid-b' }]) {
+      // eslint-disable-next-line no-await-in-loop
+      await assert.rejects(store.discardImport({ db, files, ...who, importId: a.importId }), (error) => error.code === 'not-found');
+    }
+    assert.deepEqual(deleted, []);
+    assert.equal((await db.collection('aiLessonImports').doc(a.importId).get()).data().status, 'created');
+    // Five open at most, per teacher and district.
+    for (let n = 0; n < 4; n += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      await store.startImport({ db, stamp, files, district: A, uid: 'uid-a', input: START, nowMs: NOW });
+    }
+    await assert.rejects(store.startImport({ db, stamp, files, district: A, uid: 'uid-a', input: START, nowMs: NOW }), (error) => error.code === 'failed-precondition');
+    await store.startImport({ db, stamp, files, district: A, uid: 'uid-other', input: START, nowMs: NOW });
+    // Purge for A, thirty-one days on: all of A's go (files first), none of B's.
+    const later = NOW + 31 * 24 * 60 * 60 * 1000;
+    const summary = await store.purgeExpiredImports({ db, files, district: A, nowMs: later });
+    assert.deepEqual(summary, { purged: 6, failed: 0 });
+    assert.equal(deleted.length, 6);
+    assert.ok(deleted.every((objectPath) => objectPath.startsWith(`lessonImports/${A}/`)));
+    const left = await db.collection('aiLessonImports').get();
+    assert.deepEqual(left.docs.map((doc) => doc.id), [b.importId]);
+    // Discarding twice, by the owner, is fine.
+    assert.deepEqual(await store.discardImport({ db, files, district: B, uid: 'uid-b', importId: b.importId }), { discarded: true });
+    assert.deepEqual(await store.discardImport({ db, files, district: B, uid: 'uid-b', importId: b.importId }), { discarded: true });
+    assert.equal(deleted.filter((objectPath) => objectPath.includes(b.importId)).length, 1);
+  } finally {
+    restoreProfiles();
   }
-  assert.deepEqual(deleted, []);
-  assert.equal((await db.collection('aiLessonImports').doc(a.importId).get()).data().status, 'created');
-  // Five open at most, per teacher and district.
-  for (let n = 0; n < 4; n += 1) {
-    // eslint-disable-next-line no-await-in-loop
-    await store.startImport({ db, stamp, files, district: A, uid: 'uid-a', input: START, nowMs: NOW });
-  }
-  await assert.rejects(store.startImport({ db, stamp, files, district: A, uid: 'uid-a', input: START, nowMs: NOW }), (error) => error.code === 'failed-precondition');
-  await store.startImport({ db, stamp, files, district: A, uid: 'uid-other', input: START, nowMs: NOW });
-  // Purge for A, thirty-one days on: all of A's go (files first), none of B's.
-  const later = NOW + 31 * 24 * 60 * 60 * 1000;
-  const summary = await store.purgeExpiredImports({ db, files, district: A, nowMs: later });
-  assert.deepEqual(summary, { purged: 6, failed: 0 });
-  assert.equal(deleted.length, 6);
-  assert.ok(deleted.every((objectPath) => objectPath.startsWith(`lessonImports/${A}/`)));
-  const left = await db.collection('aiLessonImports').get();
-  assert.deepEqual(left.docs.map((doc) => doc.id), [b.importId]);
-  // Discarding twice, by the owner, is fine.
-  assert.deepEqual(await store.discardImport({ db, files, district: B, uid: 'uid-b', importId: b.importId }), { discarded: true });
-  assert.deepEqual(await store.discardImport({ db, files, district: B, uid: 'uid-b', importId: b.importId }), { discarded: true });
-  assert.equal(deleted.filter((objectPath) => objectPath.includes(b.importId)).length, 1);
 });

@@ -6,7 +6,8 @@
 // module is the switch for that, the district a write belongs to, and the
 // stamp itself.
 //
-// THE SWITCH IS OFF. While it is off `stampDistrict` hands back the very
+// THE SWITCH IS ON since release R1 (it shipped off before). While it is off
+// `stampDistrict` hands back the very
 // record it was given, so wiring a writer to it changes nothing that is
 // written. Turning it on writes a new field on live records, and is a
 // reviewed change of its own with these done first
@@ -49,10 +50,10 @@ import { isPlatformAdminClaims, roleSwitches, signInRoleClaims } from './platfor
 
 export { DISTRICT_FIELD };
 
-/** The tenancy switches as shipped. All off: nothing is stamped, no sign-in is given a district, and a caller needs no claim. */
+/** The tenancy switches as shipped. R1 turns on stampNewWrites and dualWriteDistrictSettings; the rest are off: no sign-in is given a district, and a caller needs no claim. */
 export const DISTRICT_TENANCY = Object.freeze({
   /** Add `district` to the records the wired writers create. */
-  stampNewWrites: false,
+  stampNewWrites: true,
   /**
    * Put `district` on the claims every sign-in path writes (signInClaims,
    * below). Off: an account's claims are exactly what they were. Turning it
@@ -96,7 +97,7 @@ export const DISTRICT_TENANCY = Object.freeze({
   /** Server: read a district's own copy of a shared settings document (districts/{id}/settings|status/{name}), falling back to the shared one (settings design, step 2). */
   readDistrictSettings: false,
   /** Server: write a shared settings document to the district's own copy and the shared one in one batch (settings design, step 4, the server's half). */
-  dualWriteDistrictSettings: false,
+  dualWriteDistrictSettings: true,
   /**
    * Scheduled jobs: limit each pass's walks to its own district
    * (docs/plans/2026-12-11-jobs-walk-their-own-district.md, decision 3). Off:

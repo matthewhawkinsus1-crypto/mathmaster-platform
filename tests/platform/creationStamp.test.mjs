@@ -51,8 +51,10 @@ test('one collection: ask-teacher questions, named by their studentId; the three
   });
 });
 
-test('off (as shipped, or with only one of the two switches): nothing read, nothing written', async () => {
-  for (const switches of [null, { requestDistrictFromAccount: true }, { stampNewWrites: true }]) {
+test('off (as shipped, with stamping on alone; with neither; or with only one of the two switches): nothing read, nothing written', async () => {
+  // As shipped (null: no stand-in) stamping is on and requestDistrictFromAccount off. Each stand-in sets both
+  // switches, so each case means what it says whatever ships.
+  for (const switches of [null, { requestDistrictFromAccount: false, stampNewWrites: false }, { requestDistrictFromAccount: true, stampNewWrites: false }, { requestDistrictFromAccount: false, stampNewWrites: true }]) {
     const reads = [];
     const restore = standInCreationAnchorReaderForTest(async (db, where) => { reads.push(where); return ROSTER[where] ?? null; });
     const db = fakeDb({ 'askTeacherQuestions/q1': question('s1') });

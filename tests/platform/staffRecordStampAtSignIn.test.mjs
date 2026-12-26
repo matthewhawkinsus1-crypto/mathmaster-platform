@@ -7,10 +7,11 @@
 // staff record of a later district not yet stamped would be stamped the
 // current district's for good. Held here, on a staff record written by the
 // real writer (setTeacherAccess, as the root administrator):
-//   - the switches as shipped, one district: what is written is what was
-//     written before;
-//   - stampNewWrites on, claimRequired off: a staff record naming no district
-//     is written as given; one that names its district keeps it;
+//   - stamping off (the undo of R1), one district: what is written is what
+//     was written before;
+//   - stampNewWrites on, claimRequired off (as shipped, R1): a staff record
+//     naming no district is written as given; one that names its district
+//     keeps it;
 //   - the option itself (districtStampFor's storedDecides): it stamps from
 //     the stored record, the record written, or claimRequired, and from
 //     nothing else.
@@ -35,10 +36,14 @@ const withSwitches = async (switches, run) => {
   try { return await run(); } finally { restore(); }
 };
 
-/** A school whose administrator added TEACHER with setTeacherAccess (the real writer), the switches as shipped: no district on it. */
+/**
+ * A school whose administrator added TEACHER with setTeacherAccess (the real writer) before R1, with stamping
+ * off: no district on it. With stamping on, the same writer stamps a new staff record, so a record with none is
+ * one written before the switch went on.
+ */
 const schoolWithAddedTeacher = async () => {
   const db = new FakeFirestore({ teacherDirectory: {} });
-  await runServerCallable('setTeacherAccess', { db, auth: fakeAdminAuth(), request: teacherRequest(ROOT_ADMIN_EMAIL, { email: TEACHER, active: true }, { rootAdmin: true }) });
+  await withSwitches({ stampNewWrites: false }, () => runServerCallable('setTeacherAccess', { db, auth: fakeAdminAuth(), request: teacherRequest(ROOT_ADMIN_EMAIL, { email: TEACHER, active: true }, { rootAdmin: true }) }));
   const added = db.docsOf('teacherDirectory').get(TEACHER);
   assert.deepEqual(Object.keys(added).sort(), ['accessLevel', 'active', 'email', 'updatedAt', 'updatedBy'], 'the real writer\'s shape');
   assert.equal(Object.hasOwn(added, DISTRICT_FIELD), false);
@@ -48,14 +53,16 @@ const signIn = (db) => runServerCallable('resolveSignedInRole', { db, auth: fake
 const staffRecord = (db) => db.docsOf('teacherDirectory').get(TEACHER);
 const withoutTimes = (record) => Object.fromEntries(Object.entries(record).filter(([key]) => !['lastSignInAt', 'updatedAt'].includes(key)));
 
-test('the switches as shipped, one district: the sign-in writes the staff record as it always did, with no district', async () => {
+test('with stamping off, one district: the sign-in writes the staff record as it always did, with no district', async () => {
   const db = await schoolWithAddedTeacher();
-  const answer = await signIn(db);
-  assert.deepEqual(answer, { role: 'teacher', email: TEACHER, accessLevel: 'teacher', rootAdmin: false, assignmentRepairer: false });
-  assert.deepEqual(withoutTimes(staffRecord(db)), { email: TEACHER, active: true, accessLevel: 'teacher', updatedBy: `uid-${ROOT_ADMIN_EMAIL}`, uid: 'uid-later' });
+  await withSwitches({ stampNewWrites: false }, async () => {
+    const answer = await signIn(db);
+    assert.deepEqual(answer, { role: 'teacher', email: TEACHER, accessLevel: 'teacher', rootAdmin: false, assignmentRepairer: false });
+    assert.deepEqual(withoutTimes(staffRecord(db)), { email: TEACHER, active: true, accessLevel: 'teacher', updatedBy: `uid-${ROOT_ADMIN_EMAIL}`, uid: 'uid-later' });
+  });
 });
 
-test('stampNewWrites on, claimRequired off: a staff record naming no district is not stamped the current district\'s at sign-in', async () => {
+test('stampNewWrites on (as shipped), claimRequired off: a staff record naming no district is not stamped the current district\'s at sign-in', async () => {
   const db = await schoolWithAddedTeacher();
   await withSwitches({ stampNewWrites: true }, async () => {
     await signIn(db);
@@ -77,7 +84,13 @@ test('stampNewWrites on: a staff record that names its district keeps it, stampe
 
 test('the option: a record is stamped from the stored record, the record written or claimRequired, and from nothing else', async () => {
   const outcomes = {};
-  for (const [mode, switches] of [['shipped', null], ['stamping', { stampNewWrites: true }], ['claim required', { stampNewWrites: true, claimRequired: true }]]) {
+  const modes = [
+    ['stamping off', { stampNewWrites: false }],
+    ['shipped', null],
+    ['stamping', { stampNewWrites: true }],
+    ['claim required', { stampNewWrites: true, claimRequired: true }],
+  ];
+  for (const [mode, switches] of modes) {
     // eslint-disable-next-line no-await-in-loop
     await withSwitches(switches, async () => {
       // A caller carrying the current district's claim (with claimRequired on, one with none is refused first).
@@ -93,7 +106,9 @@ test('the option: a record is stamped from the stored record, the record written
     });
   }
   assert.deepEqual(outcomes, {
-    shipped: { nothing: 'none', missingStored: 'none', storedNone: 'none', storedHere: 'none', writtenHere: HERE },
+    'stamping off': { nothing: 'none', missingStored: 'none', storedNone: 'none', storedHere: 'none', writtenHere: HERE },
+    // Stamping is on as shipped (R1), with claimRequired off.
+    shipped: { nothing: 'none', missingStored: 'none', storedNone: 'none', storedHere: HERE, writtenHere: HERE },
     stamping: { nothing: 'none', missingStored: 'none', storedNone: 'none', storedHere: HERE, writtenHere: HERE },
     'claim required': { nothing: HERE, missingStored: HERE, storedNone: HERE, storedHere: HERE, writtenHere: HERE },
   });

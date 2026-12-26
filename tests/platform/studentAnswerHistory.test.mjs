@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 
 import * as history from '../../functions/shared/studentAnswerHistory.mjs';
 import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 
 const require = createRequire(import.meta.url);
 const store = require('../../functions/lib/studentAnswerHistoryStore.js');
@@ -137,14 +138,20 @@ test('a switch is on only when it is exactly true', () => {
   assert.deepEqual(history.captureSwitchesFromFlag(null), history.CAPTURES_ALL_OFF);
 });
 
-test('stamping off (as shipped): the writer reads nothing and writes nothing, not even the switch', async () => {
+// Stamping (stampNewWrites) ships on since R1; "off" is named here, as it shipped before R1.
+const STAMPING_OFF = Object.freeze({ stampNewWrites: false });
+
+test('stamping off (as shipped before R1): the writer reads nothing and writes nothing, not even the switch', async () => {
   store.resetCaptureSwitchCache();
-  const db = fakeDb({ flag: { assignmentAnswerHistory: true, pathAnswerHistory: true } });
-  const outcome = await store.recordAnswerAttempt(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', base, attempt: attempt() });
-  assert.equal(outcome, 'off');
-  assert.deepEqual(db.calls, []);
-  assert.equal(await store.recordAnswerOverride(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', override: {} }), 'off');
-  assert.deepEqual(db.calls, []);
+  const restore = standInDistrictTenancyForTest(STAMPING_OFF);
+  try {
+    const db = fakeDb({ flag: { assignmentAnswerHistory: true, pathAnswerHistory: true } });
+    const outcome = await store.recordAnswerAttempt(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', base, attempt: attempt() });
+    assert.equal(outcome, 'off');
+    assert.deepEqual(db.calls, []);
+    assert.equal(await store.recordAnswerOverride(db, { capture: 'assignmentAnswerHistory', recordId: 'stu-1__a1__q0__v0', override: {} }), 'off');
+    assert.deepEqual(db.calls, []);
+  } finally { restore(); store.resetCaptureSwitchCache(); }
 });
 
 test('stamping on, switch off: one read of the switch and no write', async () => {
@@ -214,6 +221,9 @@ test('an override is recorded only beside an existing record; it never starts on
 });
 
 test('combining accounts copies the retired history into the kept account, in time order, once', async () => {
+  // The records are the current district's: stamping is on as shipped (R1), and a write never moves a record
+  // between districts (districtTenancy.mjs stampDistrict), so the copy is written in the district they name.
+  const D1 = resolveDistrictProfile().id;
   const db = fakeDb();
   const retired = history.appendHistoryAttempt(
     history.newHistoryRecord({ ...base, studentId: 'old', schoolYear: '2026-27', now: new Date(0) }),
@@ -223,15 +233,15 @@ test('combining accounts copies the retired history into the kept account, in ti
     history.newHistoryRecord({ ...base, studentId: 'new', schoolYear: '2026-27', now: new Date(0) }),
     history.buildHistoryAttempt(attempt({ submissionId: 'k1', occurredAt: '2026-12-01T10:00:00Z', attemptNumber: 1 })),
   );
-  db.docs.set('studentAnswerHistory/old__a1__q0__v0', { ...retired, district: 'd1' });
-  db.docs.set('studentAnswerHistory/new__a1__q0__v0', { ...kept, district: 'd1' });
-  db.docs.set('studentAnswerHistory/old__path__ps1__qi1', { ...history.newHistoryRecord({ kind: 'path', studentId: 'old', pathSessionId: 'ps1', questionInstanceId: 'qi1' }), district: 'd1' });
+  db.docs.set('studentAnswerHistory/old__a1__q0__v0', { ...retired, district: D1 });
+  db.docs.set('studentAnswerHistory/new__a1__q0__v0', { ...kept, district: D1 });
+  db.docs.set('studentAnswerHistory/old__path__ps1__qi1', { ...history.newHistoryRecord({ kind: 'path', studentId: 'old', pathSessionId: 'ps1', questionInstanceId: 'qi1' }), district: D1 });
   const first = await store.copyAnswerHistoryToKeptAccount(db, { keepStudentId: 'new', retireStudentId: 'old' });
   assert.deepEqual(first, { copied: 2, alreadyCopied: 0 });
   const combined = db.docs.get('studentAnswerHistory/new__a1__q0__v0');
   assert.deepEqual(combined.attempts.map((entry) => entry.submissionId), ['r1', 'k1'], 'the earliest attempt first');
   assert.equal(combined.studentId, 'new');
-  assert.equal(combined.district, 'd1');
+  assert.equal(combined.district, D1);
   assert.ok(db.docs.has('studentAnswerHistory/new__path__ps1__qi1'), 'Path history is copied too');
   assert.ok(db.docs.has('studentAnswerHistory/old__a1__q0__v0'), 'the retired record is left as it is');
   assert.deepEqual(await store.copyAnswerHistoryToKeptAccount(db, { keepStudentId: 'new', retireStudentId: 'old' }), { copied: 0, alreadyCopied: 2 });
@@ -338,15 +348,18 @@ test('the C1 writers do nothing, and read nothing, while stamping is off', async
   const db = fakeDb({ flag: { assignmentAnswerHistory: true } });
   const { calls } = db;
   store.resetCaptureSwitchCache();
-  assert.equal(await store.recordAssignmentAttempt(db, {
-    studentId: 's1', assignmentId: 'a1', questionIndex: 0, built: built(), response: { value: '1' },
-  }), 'off');
-  assert.equal(await store.recordRecoveryAttempts(db, {
-    studentId: 's1', assignmentId: 'a1', section: 'classwork', action: 'practice',
-    payload: { practiceIndex: 0, response: { value: '1' } }, outcome: { changed: true, response: { isCorrect: true } },
-  }), 'off');
-  assert.equal(await store.recordAssignmentOverride(db, { studentId: 's1', assignmentId: 'a1', questionIndex: 0, override: { kind: 'x' } }), 'off');
-  assert.deepEqual(calls, []);
+  const restore = standInDistrictTenancyForTest(STAMPING_OFF);
+  try {
+    assert.equal(await store.recordAssignmentAttempt(db, {
+      studentId: 's1', assignmentId: 'a1', questionIndex: 0, built: built(), response: { value: '1' },
+    }), 'off');
+    assert.equal(await store.recordRecoveryAttempts(db, {
+      studentId: 's1', assignmentId: 'a1', section: 'classwork', action: 'practice',
+      payload: { practiceIndex: 0, response: { value: '1' } }, outcome: { changed: true, response: { isCorrect: true } },
+    }), 'off');
+    assert.equal(await store.recordAssignmentOverride(db, { studentId: 's1', assignmentId: 'a1', questionIndex: 0, override: { kind: 'x' } }), 'off');
+    assert.deepEqual(calls, []);
+  } finally { restore(); store.resetCaptureSwitchCache(); }
 });
 
 /* ---------------------------------------------- C2: a My Math Path attempt */
@@ -375,8 +388,11 @@ test('the C2 writer does nothing, and reads nothing, while stamping is off; with
   const input = { studentId: 's1', sessionId: 'sess-1', questionInstanceId: 'qi-1', submissionId: 'sub-1', grading: { isCorrect: true, score: 1, attemptNumber: 1 }, response: {} };
   store.resetCaptureSwitchCache();
   const db = fakeDb({ flag: { pathAnswerHistory: true } });
-  assert.equal(await store.recordPathAttempt(db, input), 'off');
-  assert.deepEqual(db.calls, []);
+  const restoreOff = standInDistrictTenancyForTest(STAMPING_OFF);
+  try {
+    assert.equal(await store.recordPathAttempt(db, input), 'off');
+    assert.deepEqual(db.calls, []);
+  } finally { restoreOff(); store.resetCaptureSwitchCache(); }
   const restore = standInDistrictTenancyForTest({ stampNewWrites: true });
   try {
     store.resetCaptureSwitchCache();

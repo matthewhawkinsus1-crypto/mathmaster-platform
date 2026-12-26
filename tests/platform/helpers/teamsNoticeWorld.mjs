@@ -63,6 +63,18 @@ export const fakeDb = (seed) => {
     touches,
     collection,
     getAll: async (...refs) => refs.filter((entry) => entry?.path).map((entry) => snapshot(entry.path)),
+    // A batch, as real Firestore's: its writes are applied together at commit (each a document written), one
+    // result each.
+    batch: () => {
+      const writes = [];
+      return {
+        set(entry, data, options) { writes.push([entry.path, structuredClone(data), options]); return this; },
+        commit: async () => {
+          writes.forEach(([path, data, options]) => store.set(path, options?.merge ? { ...store.get(path), ...data } : data));
+          return writes.map(() => ({}));
+        },
+      };
+    },
     runTransaction: (fn) => {
       const run = queue.then(async () => {
         const writes = [];

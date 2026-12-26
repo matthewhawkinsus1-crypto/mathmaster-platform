@@ -15,7 +15,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 
-import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { documentDb, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
 import { CALLERS, CURRENT, RAN, WROTE, compareCase, dumpStore, modulesOf, proveIdentical, tableOf } from './helpers/wrappedFunctionsProof.mjs';
 import { buildInfoRequest } from '../../scripts/lib/releasePlan.mjs';
@@ -61,6 +61,22 @@ test('parentNoticeFunctions: the seven TEAMS email callables, wrapped, behave ex
   for (const [name, [inputs, setup]] of Object.entries(cases)) {
     // eslint-disable-next-line no-await-in-loop
     assert.deepEqual(tableOf(inputs, await proveIdentical(PARENT_NOTICE, name, inputs, setup)), expected[name], name);
+  }
+  // The switch, as shipped (dualWriteDistrictSettings on): written to the district's own copy too, the same.
+  const setSwitch = () => runOnce(modulesOf(PARENT_NOTICE).wrapped, 'setTeamsNoticeSwitch', { data: { mode: 'off' }, auth: CALLERS['root administrator'], rawRequest: { headers: {} } }, { makeDb: world, dump: dumpStore, nowMs: NOW });
+  const shipped = new Map((await setSwitch()).after);
+  assert.ok(shipped.has('disciplineStatus/teamsNotices'), 'the shared document is written');
+  assert.deepEqual(shipped.get(`districts/${CURRENT}/status/teamsNotices`), shipped.get('disciplineStatus/teamsNotices'), 'and the district\'s own copy, the same');
+  // With the dual write off (a release with it off is the undo): the same proof, and only the shared document.
+  const restore = standInDistrictTenancyForTest({ dualWriteDistrictSettings: false });
+  try {
+    const [inputs, setup] = cases.setTeamsNoticeSwitch;
+    assert.deepEqual(tableOf(inputs, await proveIdentical(PARENT_NOTICE, 'setTeamsNoticeSwitch', inputs, setup)), expected.setTeamsNoticeSwitch, 'setTeamsNoticeSwitch, the dual write off');
+    const undone = new Map((await setSwitch()).after);
+    assert.ok(undone.has('disciplineStatus/teamsNotices'), 'the shared document is written');
+    assert.ok(![...undone.keys()].some((docPath) => docPath.startsWith('districts/')), 'no district\'s copy');
+  } finally {
+    restore();
   }
   // The order of checks is today's: a student with an unknown district is
   // refused by the teacher check, a teacher with one by the district's.
