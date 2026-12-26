@@ -1,0 +1,149 @@
+# The demo district, rehearsed from start to way back
+
+**26 December 2026.** For the owner, the integrator and the owner's terminal agent. Everything here ran on the emulators with made-up names, on `main` at `7205e19b49f0` (release R1 merged). Nothing touched the live site or its data. "District one" is the first, real district; here it was a made-up stand-in.
+
+## The answer
+
+**The path works from end to end, and the way back leaves district one byte for byte as it was. The demo is not ready to show on 15 January without the four patches on this branch and three decisions.**
+
+- The demo district was created, filled with people, used for a lesson, a Live Challenge and reports, then removed the same day. All tool runs together take under a minute of machine time.
+- Teachers and students of the two districts reached none of each other's records, with one kind of exception listed in the gaps (row 8).
+- Four faults were found that would have hurt on the day. Each has a patch and tests on this branch.
+- **The demo cannot have its own administrator yet.** Nothing on `main` gives anyone that role.
+
+## What was switched on, and how
+
+Releases R2 to R7 are not on `main`. The hook `tests/integration/demoDistrictRehearsal/laterSwitchesOn.mjs` reads their switches as on, for the emulators only. `refuseInactiveDistrict` stayed off, as Q88 decided. The rules were `firestore.rules.district-draft` with its flag on.
+
+The same rehearsal also passed, 12 of 12, on a scratch merge of the real R2, R3 and R4 branches (`lane-district-r2-join` `c94a7aa06`, `lane-district-r3-r4-join` `e8d89870d`). R5, R6 and R7 were stand-ins in both.
+
+To run it again:
+
+| Command | What it does | Time |
+|---|---|---|
+| `npm run test:demo-district-rehearsal:emulator` | The whole path below, with the real tools. `DEMO_REHEARSAL_PRINT=1` prints everything the tools say | 1 minute |
+| `npm run test:demo-district-sweep:emulator` | 176 callables, asked by one district for the other's records | 11 minutes |
+| `npm run test:demo-district-browser:emulator` | The real app in a browser, as both districts' people | SWEEPBROWSERTIME |
+
+## The steps, in order
+
+Each `node scripts/<name>.mjs` has a dry run that prints a plan number, then a run with `--execute` that must repeat it. `<p>` is the project id, `<first>` is district one's id, `<private>` is a new folder outside the repository, `<you>` is the operator's name. Times are from the emulators with a few hundred records; the count and the readiness report will take longer on the real database.
+
+### 1. Before the demo exists
+
+| # | Command | What it printed | Time | By hand |
+|---|---|---|---|---|
+| 1 | `backfill-district --count-all --project <p> --district <first> --out <private>/count.json` | Every collection complete | 1.6 s | |
+| 2 | `copy-district-settings --project <p> --district <first>`, then `--execute --confirm-project <p> --plan <n> --operator "<you>" --out <private>/copy` | District one's shared settings copied under its own record | 0.7 + 0.8 s | The owner's yes. **Without it, readiness says NOT READY on line 4 as soon as real settings exist** |
+| 3 | `district-readiness --district <first> --project <p> --expect enforced=true` | READY | 1.6 s | Read each line |
+
+### 2. The profile file and the record
+
+The file is `tests/integration/demoDistrictRehearsal/demo-district.profile.json`: id `mathmaster-demo`, `demo: true`, every optional tool off, one made-up email domain. Put the real demo domain in a private copy.
+
+| # | Command | What it printed | Time | By hand |
+|---|---|---|---|---|
+| 4 | `write-district-record --profile <private>/demo-district.json --project <p>` | The record and its plan number. Nothing written | 0.3 s | Set the email domain in the file |
+| 5 | The same with `--execute --confirm-project <p> --plan <n> --operator "<you>" --out <private>/record`, and no count | **REFUSED.** "Another district already has a record… written only once the current district is complete" (exit 1) | 0.7 s | Expected |
+| 6 | `backfill-district --count-all …` again, for a fresh count | Complete | 1.2 s | |
+| 7 | Step 5 with `--completeness <private>/count-2.json` | Written: active, demo, 0-day wait | 0.8 s | Keep the receipt. Wait a minute: servers keep the district list that long |
+
+### 3. Its people
+
+| # | Command | What it printed | Time | By hand |
+|---|---|---|---|---|
+| 8 | `district-readiness --district <first> --project <p> --expect enforced=true --json` saved to a file | READY | 1.4 s | |
+| 9 | `write-demo-people --input <private>/people.json --project <p> --confirm-project <p> --operator-email <you@…> --readiness <file> --out <private>/plan` | 2 teachers, 2 classes, 5 students with made-up names, and the sentence to type | 0.8 s | Write the input file: teachers' addresses, classes, how many students in each |
+| 10 | The same with `--execute --plan <n> --operator "<you>" --confirm "WRITE 7 DEMO PEOPLE TO mathmaster-demo"` | Written, with 9 lines in the administrators' log | 0.9 s | Make each teacher's Google account on the demo domain |
+| 11 | Step 9 a week later, with one more teacher and class | **REFUSED.** "1 class id(s) are taken", "2 student id(s) are already on the roster" (exit 1) | 0.8 s | See gap 6 |
+
+### 4. Signing in and using it
+
+| What | What happened |
+|---|---|
+| Teacher | Signed in as a teacher of the demo. **Sees every class of the demo, not only their own** |
+| Student | ID, class code and a new PIN; after that ID and PIN only |
+| Someone on the demo domain with no staff record | Let in no further than "Connect your account" |
+| **Administrator** | **Not possible.** A staff record saying "district administrator" is a plain teacher on `main`. With the role switch stood in as on, the sign-in says administrator and all five administrator actions tried are still refused |
+| A lesson | Made in the browser's own way with the demo's district: saved. With no district, or district one's: refused. Two students answered; the server graded 100/100 and 100/0. The teacher gave credit for one answer and a zero to a third student: accepted |
+| Live Challenge | 3 students, 2 rounds, 8.6 s. Every record it made says the demo |
+| Reports that work | Gradebook, assignment evidence, match report, weekly path, late passes, one student's case evidence |
+| Tools that are off | TEAMS, discipline, Google Classroom, AI lesson writing and test item analysis answer "This is not turned on for your district." |
+
+In a real browser, the demo student saw only the demo lesson and opened it to a question. The demo teacher opened every place in the menu BROWSERPLACES. No name of district one appeared on any, and none of the demo's appeared for district one's teacher.
+
+**Two screens look bad to a visitor.** Discipline Tracker shows a red box: "Violations could not load: This is not turned on for your district." Grade Export offers "Automatic TEAMS sync". Both stay in the menu.
+
+### 5. Neither district sees the other
+
+- **Rules:** a teacher and a student of each district, and district one's administrator, each tried 20 reads, lists and writes on the other's records. All refused.
+- **Callables:** SWEEPRESULT
+- **District one's administrator** is one account that passes every teacher check. Before the patch it reached the demo through 83 of 176 callables: it could change a demo grade, reset a demo PIN and see live class codes. After the patch: SWEEPADMIN
+
+### 6. The way back, the same day
+
+| # | Command | What it printed | Time |
+|---|---|---|---|
+| 12 | `mark-district-ended --project <p> --district mathmaster-demo --ended-at <today>`, then with `--execute --confirm-project <p> --plan <n> --operator "<you>" --out <private>/ended --i-understand-this-writes` | Marked ended | 0.7 + 0.7 s |
+| 13 | `export-district-data --district mathmaster-demo --execute --project <p> --out <private>/export --operator "<you>"` | 80 records, complete | 1.3 s |
+| 14 | `verify-district-export <private>/export` | Whole | 0.3 s |
+| 15 | `purge-district-data --district mathmaster-demo --export <private>/export --project <p>`, then with `--execute --i-understand-this-deletes --operator "<you>" --out <private>/purged` | "Deleted 80 records" | 0.7 + 1.7 s |
+| 16 | `purge-district-accounts` with the same `--district`, `--export` and `--project`; then `--execute --bucket <bucket> --i-understand-this-deletes --delete-sign-in-accounts-and-files --operator "<you>" --out <private>/accounts`; then the same with `--plan <n>` | "Deleted 3 student and 3 teacher sign-in accounts and 0 stored files" | 0.9 + 0.8 + 0.8 s |
+| 17 | **An hour later:** steps 13, 14 and 15 again, into new folders | "Deleted 1 records" | 3 s |
+
+About 8 seconds of tools; allow 20 minutes to read each plan, and the hour before step 17.
+
+**After it:** only the demo's own ended record and its settings are left. Every district one record and sign-in account was unchanged, compared byte for byte.
+
+**Why step 17:** a teacher whose browser is still open can read and save for up to an hour after the end mark, even after the deletion. The server's callables refuse them at once; the database does not until their sign-in runs out. The rehearsal left one such lesson on purpose, and step 17 removed it.
+
+**To open it again:** `mark-district-ended --undo --receipt <private>/ended/district-end-receipt.json`, then steps 8 to 10. Rehearsed, and emptied a second time.
+
+## The gaps, most serious first
+
+| # | Gap | Who closes it | How long |
+|---|---|---|---|
+| 1 | **A demo teacher could change district one's bell schedule, marking periods, Library folders, course profiles, pacing, weekly goals and skill settings.** They are one shared copy, and the rules let any teacher save them | **Patched here** (`firestore.rules.district-draft`: a demo district's people read them and save none). The rules lane carries it into PR #880 | Review: 1 hour |
+| 2 | **District one's administrator could read and change the demo** through 83 callables, sometimes half-way: a refused "stop this teacher" had already locked the account | **Patched here** (`functions/lib/administratorDistrict.js`; the decision was Q40). Goes in with or after R2, before the demo's record | Review: half a day |
+| 3 | **The way back refused to run at all** once real shared settings exist: the export called itself incomplete, and the purge refuses an incomplete export | **Patched here** (`scripts/lib/districtExport.mjs`, for the demo only) | Review: 1 hour |
+| 4 | **No administrator is possible in the demo.** An instructional coordinator can be shown only a teacher's screens | The roles lane | See below |
+| 5 | **Tools that are off are still in the menu,** and one shows a red error | The browser lane | See below: about 1 day |
+| 6 | **People can be added once.** A second run is refused | The people-writer lane | See below: about 1 day |
+| 7 | The demo shows district one's bells, marking periods and folders, since it has none of its own | The settings lane | See below |
+| 8 | Four callables tell a student whether another district's lesson id exists, and nothing more. A Classroom launch link gives anyone who has it the lesson's title and due date, by design | The server lane, later | Small |
+| 9 | People still signed in can save for up to an hour after the end | Step 17 above. Nothing to build | None |
+| 10 | District one's administrator who types a demo address that has no staff record yet makes a district one teacher of it | Operator's care: use only the people tool | A small check later |
+| 11 | A sign-in account on the demo domain that never had a staff record is not deleted | By hand in the console | Minutes |
+| 12 | Nothing on the screen says "this is the demo" | The browser lane, with gap 5 | Hours |
+| 13 | The Library is empty: no lesson and no sample work | The lessons are chosen (Q188) and the sample work is being designed (Q199). Someone must load them by hand | 1 hour by hand |
+| 14 | `write-district-record` does not look at the rules' flag. Written too early, the demo would stand under one-district rules | R4's branch closes it. Until then, step 3's `--expect enforced=true` | Done in R4 |
+
+### The larger ones
+
+**4. An administrator for the demo.** The roles lane has finished and audited 17 patches (`slice-patches/main-94ba51c2b/` on `claude/lane-roles-district-admins`), which the integrator has still to open one at a time. This rehearsal shows that the label alone is not enough: with it on, the audit log, saving a class, creating and moving a student and staff access are all still refused, so those patches must also open the screens' callables to a district administrator. After that, someone must write the first administrator's staff record by hand, because no tool does. This cannot be promised for 15 January.
+
+**5. Screens that fit the district.** The app has district one's list of tools built into it (`src/platform/district/districtProfile.js`), and a browser may not read a district's record. The smallest way is for the sign-in answer (`resolveSignedInRole`) to carry the district's own list, and for the menu and those four screens to ask it. A "Demo" label can come the same way. Until it is built, tell visitors which screens to leave alone; the training guide does.
+
+**6. Adding people later.** The tool numbers its classes and students from the same start each time, so a second run collides with the first and is refused, safely. It needs to start after the last number used. Until then, create everyone in the first run (it takes up to 10 teachers, 10 classes and 200 students), or empty the demo and fill it again, which takes under half an hour.
+
+**7. Settings of its own.** The server can already read a district's own copy (`readDistrictSettings`, which no release turns on), but the browser reads and saves the shared copy. Until both halves are done the demo runs on district one's bells and marking periods, read only since patch 1. For a demo that is acceptable. **For a second real district it is not, and it must be closed first.**
+
+## Questions for the owner
+
+1. **May the demo open on 15 January with no administrator, showing coordinators the teacher's screens?** Recommended: yes. Show the administrator's view on a call from district one's made-up school until the roles work is in.
+2. **Should the tools that are off be hidden from the menu before any visitor signs in?** Recommended: yes. A red error box is the first thing a curious coordinator would find. About a day of work, plus review.
+3. **After patch 2 your own administrator account can no longer help a demo teacher or student. Is that right?** Recommended: yes; it follows your earlier answer (Q40). The demo teacher can reset a student's PIN, and the operator's tools do the rest.
+4. **May visitors from different districts share one demo at the same time?** They would see each other's class names and lessons. Recommended: one demo, with at most two visiting districts a week, emptied between groups.
+5. **How many people should the first run create?** Recommended: 6 teachers, 6 classes and 60 made-up students, so nobody needs adding later.
+6. **May the demo run on district one's bell schedule and marking periods for now?** Recommended: yes, for the demo only.
+
+## What was not tried
+
+- **The real project, and real sizes.** Every time above is from emulators.
+- **R5, R6 and R7 as they will be merged:** their switches were stand-ins.
+- **Signing in with Google.** The emulator stands in for it; in the browser the teacher was handed a sign-in.
+- **Automatic jobs and record triggers** (nightly jobs, late results). They do not run in this harness. The existing two-district suites measure them.
+- **Stored files.** The demo had none, so their deletion was not shown to work here.
+- **Uploading a lesson file through the teacher's screens,** a phone or tablet, the new teacher view, and a Live Challenge played on screen. The game was played through its callables.
+- **Two demo groups at once,** or more than 3 students in a game.
+- EIGHTCALLABLES

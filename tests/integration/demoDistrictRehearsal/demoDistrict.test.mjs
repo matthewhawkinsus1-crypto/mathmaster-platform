@@ -26,13 +26,15 @@ import path from 'node:path';
 import { signInWithCustomToken, signInWithEmailAndPassword } from 'firebase/auth';
 import { collection, connectFirestoreEmulator, doc, getDoc, getDocs, getFirestore, query, setDoc, updateDoc, where } from 'firebase/firestore';
 
-import { adminAuth, browser, db, refusalOf, repo, shutdown, signedIn } from '../callableBoundaries/callableHost.mjs';
-import { DISTRICT_TENANCY } from '../../../functions/shared/districtTenancy.mjs';
-import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
-import { buildSubmissionEnvelope } from '../../../functions/shared/submissionEnvelope.mjs';
-import { liveChallengeEligible } from '../../../functions/shared/liveChallenge.mjs';
-import { standInRoleSwitchesForTest } from '../../../functions/shared/platformRoles.mjs';
-import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from '../../../src/platform/district/browserCarriesDistrict.js';
+// Before anything reads a switch, so these are imported after it.
+await import('./laterSwitchesOn.mjs');
+const { adminAuth, browser, db, refusalOf, repo, shutdown, signedIn } = await import('../callableBoundaries/callableHost.mjs');
+const { DISTRICT_TENANCY } = await import('../../../functions/shared/districtTenancy.mjs');
+const { CURRENT_DISTRICT_ID } = await import('../../../functions/shared/districtProfileData.mjs');
+const { buildSubmissionEnvelope } = await import('../../../functions/shared/submissionEnvelope.mjs');
+const { liveChallengeEligible } = await import('../../../functions/shared/liveChallenge.mjs');
+const { standInRoleSwitchesForTest } = await import('../../../functions/shared/platformRoles.mjs');
+const { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } = await import('../../../src/platform/district/browserCarriesDistrict.js');
 
 const requireFunctions = createRequire(path.join(repo, 'functions/package.json'));
 const authLib = requireFunctions('./lib/auth.js');

@@ -70,6 +70,10 @@ const ADDED_SINCE = [
   ['test:storage-rules:emulator', 10],
   // The read-only count of stored empty attempts (scripts/count-blank-attempts.mjs).
   ['test:blank-attempts-count:emulator', 10],
+  // The demo district from its profile file to its way back, and what the callables let another district do, both with
+  // the later district releases read as on (tests/integration/demoDistrictRehearsal).
+  ['test:demo-district-rehearsal:emulator', 10],
+  ['test:demo-district-sweep:emulator', 20],
 ];
 const PINNED = [...BEFORE, ...ADDED_SINCE];
 

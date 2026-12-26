@@ -13,13 +13,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+await import('./laterSwitchesOn.mjs');
 await import('../callableIsolation/networkGuard.mjs');
 const { CALLABLES } = await import('../callableIsolation/callableIsolationCases.mjs');
 const { DISTRICT_A, DISTRICT_B } = await import('../callableIsolation/callableIsolationWorld.mjs');
 const { runCallableIsolation } = await import('../callableIsolation/callableIsolationRunner.mjs');
 const { CURRENT_DISTRICT_ID, DISTRICT_PROFILE_DATA } = await import('../../../functions/shared/districtProfileData.mjs');
 const { buildDistrictProfile } = await import('../../../functions/shared/districtProfile.mjs');
-
 const { districtRecordWrites } = await import('../../../scripts/lib/districtRecordWriter.mjs');
 
 const file = path.join(path.dirname(fileURLToPath(import.meta.url)), 'callableSweep.expected.json');
