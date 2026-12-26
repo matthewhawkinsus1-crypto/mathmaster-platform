@@ -2,6 +2,19 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 26 December 2026, 14:20 UTC: everything re-based on main `f92c3c2183ee`
+
+The lane stopped at 00:35 on the account's weekly usage limit.
+
+**The lanes lead, 14:05, to every lane** (shortened):
+
+> NEW BASE for everything not merged: main f92c3c2183ee, tree ad62c9cc72ec. [...] 1. Check what of yours is ALREADY ON MAIN [...]. 2. Everything of yours that is listed READY on my board, or has its audit's TAKE or CONFIRMED: show it applies on main [...] and give its tree there and ledger in one step. Where it does not apply, cut again [...]. 3. Run ONCE on that tree: your own tests, the near tests, and the browser jobs your work needs. polish-screens and pass3-student-journeys are each TWO jobs now (Q564): run both halves [...]. 4. NO NEW CLAIM from the walk page until your listed and audited work is re-based on main and reported. Work that waits only for the owner: re-base it, do not re-run its browser jobs until he answers. 5. Any job that was running when you stopped is lost: do not count it. [...] Report to me in ONE message when 2 and 3 are done [...]. Keep clear of workspaceAssignmentActions.js unless you name the clash to me.
+
+1. **None of mine is on main yet.**
+2. **Everything is on main's newest commit.** `EV-1`, `CR-1` and `SEARCH-BOX-WITH-LARGE-TEXT` are cut again; I compared each with its old file: every added and removed line is the same, and only the lines beside them moved. The rest applies with the same bytes. Trees and sha256: `slice-patches/README.md`.
+3. **Running once,** tree `5ac7eabaa9ff` (row 508, `DOK`, `EV-1` and `EV-1-VITE`, switch off, as it would land): builds, first load, near tests, lint, then `polish-screens`, `polish-screens-2`, `teacher`, `teacher-new-view`. For `CR-1`: near tests, and that its off build is main's byte for byte.
+4. **Row 630 is paused.** I claimed it at 00:05 (Readiness: "Intensive support" always reads 0, because the number behind it is never worked out). Nothing is written. The coordinator walk's `READINESS-BASELINE-SAID-ONCE` changes the same card, so mine would go after it.
+
 ## 26 December 2026, 00:01 UTC: row 37 runs on its new base; row N98 is built; 696 and 708 dropped
 
 **Row 37, `EV-1` with `EV-1-VITE`, switch on,** tree `5cbf9cf3876b` on `1d0c8fcc1c88`, rig `308fa23a5` with the made-up administrator, 23:54: 3 browser jobs asked, 3 ran, 3 pass: `polish-screens`, `teacher`, `teacher-new-view`.
@@ -19,7 +32,7 @@ I claimed 696 and 708 without searching the other lanes' patches first. Nothing 
 - **Ran:** 83 platform tests that read these files, 83 pass; lint 0; ledger 0.
 - **Walked,** with the fix in, all 32 tabs of the new view, text at 200% on a phone and plain at 1366 by 768: no box, list, button or heading in the page is past the right edge except inside something that slides.
 
-**First load for rows 742, 743 and N98 together,** by content with names held still: 0, 0 and 0 bytes. **Running now:** the four browser jobs for the three on `07714767a9ef`, tree `a394e69b87ad`.
+**First load for rows 742, 743 and N98 together,** by content with names held still: 0, 0 and 0 bytes. **CI browser jobs for the three together,** tree `a394e69b87ad` on `07714767a9ef`, finished 00:32, 26 December: 4 asked, 4 ran, 4 pass: `polish-screens`, `teacher`, `teacher-new-view`, `browser-accessibility-new-teacher-view`. N98's check ran there at its new place in the file.
 
 ### For the walk page
 
