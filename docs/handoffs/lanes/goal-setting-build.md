@@ -59,6 +59,7 @@ Audit two said NOT YET to `d64762d85f8c`: two of main's own checks went red, and
    - First load by content: sign-in 0, student Home −36 bytes, teacher Home −36 bytes.
    - Browser job app-urls: 1 asked, 1 ran, 1 passed; 19 commands, every one exit 0, no alarm.
 6. **Can it land apart from 1 to 4?** In one PR with them (`8b17625d3b03`), or after they have merged (`fe58b7a1da11`: same code, other ledger records, ledger 0; the runs above were on the first form's tree). A form that lands before or without 1 to 4 has not been cut or tried.
+7. **Audit two, 17:47 UTC:** TAKE on both forms once the owner says yes to N71. Audit one gave TAKE on 437 and 417 at 15:31 UTC; the lead lists them READY with O44.
 
 ## 2026-12-26 15:07 UTC: row 26 cut again so that it adds nothing to a first load
 
