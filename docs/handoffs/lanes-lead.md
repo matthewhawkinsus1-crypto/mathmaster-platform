@@ -96,6 +96,36 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 17:01 UTC, 26 December: sweep
+
+Main is still `f92c3c2183ee`; the integrator's pages have not moved since `564acc2db` (its last push to the spine was the merge of 09:46). No lane is stopped on a question or a permission prompt. **The fourth set still waits for its last browser jobs; the finisher is asked for their state.** The chance-failures lane (row 35) has not reported since the restart; asked.
+
+**READY rows as they stand (each says so in its first words).** On main: 31, 32, 33, 36, 38, 46, 47, 49, 51, 52, 54, 58. To land after the fourth set: 30, 34, 37, 42 with 43, 48, 53, 55, 56, 57. Waiting only for the owner: 22 (E4), 50 (N54). Not yet stated for main: 35, 39 (its last two browser jobs are running). None of these merges is asked.
+
+**Landing notes for the integrator:**
+- Row 48 early, please (detail with the owner).
+- Rows 30 and 50 meet in one ledger record: with 11 to 20b in first, the held-Enter file goes on without that one record and the student screens lane's join `25a` (`10554cc9b7cf…`, records only) completes it; with the held-Enter file in first, a join is not yet cut: say the order.
+- The Test-check words (below) and row 56 land after the fourth set is on main, not in one pull request with it.
+
+**Corrections to earlier entries today:**
+- 15:01 said TAKE for row 167's Bell Schedule cut `95e6a8969b88…`: that cut is void (it turns teacher-new-view red). The cut is now `3fff83be75b5db7322c97c7f1894050690b317bc221c916b7e9833e33fa3e192`: student polish audit TAKE; its edited check fails for everything main's failed for, shown by two planted faults. The five end at `32786021760a` on `a03ea60b50c3`; held until the whole teacher-new-view job is green there.
+- 16:22 said row 75 was gone: it is still real (by the code) and free. Row 286 has a patch already (survey lane).
+- 14:46 named the Live Challenge lock as confirmed: the cut to take is `e8613c59bdd2…` only; audit two took back its word on `3096c9610c50…`.
+
+**Since 16:01, waiting for the owner, audits in unless said:**
+- Goal lane's row 26: audit two NOT YET (two of main's checks go red in the whole suite); with the lane.
+- Test-check failure said in words, polish row 599: `a2be3b32436bc62ec92e65b942ab7e61811ecdeb02c81ffe17f366a4e9d52fcd`, tree `9c0041650098` on row 56's form (B); audit three TAKE on the yes.
+- A secure Test's notice hides nothing, row 245: `ae34bf490498e2be1983d63317cf522f09e25df93eb598f2f684e4e3bc2fe75f`; audit owed. Row 355 given back: cured on main on 23 Dec.
+- Submit puts the keypad away `60a43348fc3f…`: six CI jobs pass, audit two TAKE. The heights file `6793c52d6efd…`: audit two TAKE, its run is going.
+- No countdown is kept: `2f2c7038df156645e51c49d7fdd0f478f458a851787157105c63f31de8261210`, nothing added to a first load; student polish audit TAKE on the yes.
+- The new teacher view's top bar `dc93437f9f2e…`: audit one TAKE on the yes. Gradebook rows on a tablet (row N22): built, jobs running.
+- Student screens 25 `a4ce25c32c18` with `25a`: audit TAKE on the yes; it stands on row 50.
+- Empty-states (3) to (6) and its journey, cut for after the fourth set with 437, 417 and the guard: end tree `d904719d4babe02d4417d5e38b864016b4390487`, 12,600 near tests, 8 of 8 browser jobs; with audit one.
+- The one-Submit cut `42aa7ad02e59…` and the question heading's new cut `95bb6f5aa83d` are with audit two.
+- Library's three for after the set, `4fdc0c811981`, tree `2d45fa177111`: audit three CONFIRMED; one of them waits for the owner.
+
+**Claims out, one row each:** secure Test squeeze 257; solver 483 (and for 678 only the owner's line and a failing test kept as a file); student screens 528; student walk 428; Gate Rider N22; heights free after its run.
+
 ## 16:22 UTC, 26 December: free survey rows looked at on screen; four marking rows need the integrator's word
 
 The solver lane looked at the free survey rows on solver, tool and question screens on the fourth set's end tree `a03ea60b50c3`; nothing built. Its whole list is on its status page (`claude/lane-solver-anywhere-design`, `a39526664`).
