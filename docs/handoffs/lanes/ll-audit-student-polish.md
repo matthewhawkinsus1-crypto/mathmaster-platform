@@ -4,6 +4,12 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 26 Dec 16:38 UTC: row 167's Bell Schedule again, and student screens 25
+
+**Bell Schedule `52a0c4b53dbf`: TAKE,** in place of `95e6a8969b88`, which is void. I had passed that one without its browser job, and it turned `teacher-new-view` red. No product line moved. The new cut edits that check of main's and keeps it as strict: from 768 wide it is as it was; below, where the patch draws cards, it asks for each word, at the left, whole on the screen. The five end at `4d7dffe52d2d` on `a03ea60b50c3`, ledger 0. By the lane's word 6 of 7 jobs passed, and the seventh's failing check passes with this cut; the whole seventh job was not run again.
+
+**Student screens 25, an unchanged answer asks before it uses a try, `a4ce25c32c18`, with its records join `10554cc9b7cf`: TAKE once the owner says yes,** and only after the held-Enter patch `917bf5edc868`, which has its own audit. Trees `f927da47358f` and `9ce6b7956f1f`, ledger 0. **Ran:** `submitAndFinishJourneys.mjs`, all 87 checks; near tests 2,846 of 2,846. How a try is counted does not change.
+
 ### 26 Dec 16:06 UTC: no countdown `2f2c7038df15`: TAKE once the owner says yes
 
 In place of `09fc4f09b260`; app code changed. Trees `1e90eee55e8d` on main, `9cb236cf02bc` on `a03ea60b50c3`, ledger 0, 18 of 18. Two spare lines leave `DOLCountdown.jsx`; read, every clock draws the same. By the lane's word the first load no longer grows.
