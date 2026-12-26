@@ -1,0 +1,151 @@
+From 92b4b9f7765676cccde3b4cbf66f79f2724350bd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 19:14:10 +0000
+Subject: [PATCH] New student view: a question's tools have drawn pictures, not
+ emoji
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../student-screens-drawn-tool-pictures.md    | 15 +++++++++
+ .../student/next/studentQuestion.css.json     |  3 +-
+ .../student/next/studentQuestion.css          | 18 ++++++++++
+ tests/browser/newStudentViewQuestion.mjs      | 33 +++++++++++++++++++
+ tests/platform/studentQuestionFrame.test.mjs  | 17 ++++++++++
+ 5 files changed, 85 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-drawn-tool-pictures.md
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-drawn-tool-pictures.md b/docs/plans/switch-ledger/notes/student-screens-drawn-tool-pictures.md
+new file mode 100644
+index 000000000..2bbbd2383
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-drawn-tool-pictures.md
+@@ -0,0 +1,15 @@
++# The question's tools have drawn pictures, not emoji (lane: polish student screens, walk row 126)
++
++Box **b**: the new student view's own stylesheet, which today's view never loads. **Waits for the owner's yes.**
++
++**Where:** any question in the new student view, laptop, tablet and phone.
++
++| Button | Today | Proposed |
++| --- | --- | --- |
++| Notes, References, Hint, Read | emoji, beside a drawn Calculator and Full screen | drawn, in the button's own colour |
++| Vocabulary, Help me say it, Read aloud | emoji | drawn, the same way |
++| A raised hand, "Ask" | emoji | a drawn hand |
++
++**What does not change:** the words, their names for a screen reader, what a press does, and the size of a button. A student's device set to forced colours keeps the emoji, because a painted shape could be lost there. Today's view, the STAAR screen and a secure Test keep theirs. So does the side bar inside Work View.
++
++Held by `tests/platform/studentQuestionFrame.test.mjs` and `tests/browser/newStudentViewQuestion.mjs`, "tools: drawn pictures".
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+index bfc0bd173..89da33d22 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"a2a42966801f91ca","at":"+1,236 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"a2a42966801f91ca","at":"+1,236 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"f955aa4799edc52f","at":"+230,18","box":"b","what":"NEEDS THE OWNER'S YES: new student view: the question's tools have drawn pictures, not emoji (notes/student-screens-drawn-tool-pictures.md)"}
+ ]
+diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
+index 529eccfec..d3470ad8f 100644
+--- a/src/components/student/next/studentQuestion.css
++++ b/src/components/student/next/studentQuestion.css
+@@ -227,6 +227,24 @@ html[data-question-tools='open'] .mathmaster-question-stage { position: relative
+ .sv-q-sheet__foot { display: grid; gap: 8px; margin-top: 12px; }
+ .sv-q-sheet__foot .sv-q-full { width: 100%; min-height: 44px; font-size: calc(15 * var(--mm-px)); }
+ 
++/* ------------------------------------------------------------ The tools' pictures are drawn, not emoji (walk row 126) */
++/* Beside the drawn calculator and Full screen, Notes, Hint, Read and the language tools were emoji. Each button and its
++   words are today's: only the picture is painted, in the button's own colour, over the emoji it hides. Not in forced
++   colours, where a painted shape could be lost: there the emoji stays. */
++@media (forced-colors: none) {
++  html[data-question-layout] :is([data-notes-control], [data-hint-control], .mathmaster-work-bar-tool[aria-haspopup='dialog'], .mathmaster-work-bar-tool[aria-label='Read aloud'], [data-support-tool]:not([data-support-tool='translate']), [data-read-part]) > [aria-hidden='true']:first-child {
++    display: inline-block; flex: 0 0 auto; width: 1.05em; height: 1.05em; overflow: hidden; vertical-align: -0.15em; white-space: nowrap; text-indent: 3em;
++    background: currentColor; -webkit-mask: var(--sv-q-tool) center / contain no-repeat; mask: var(--sv-q-tool) center / contain no-repeat;
++  }
++  html[data-question-layout] [data-notes-control] { --sv-q-tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 1.75h7.5a1 1 0 0 1 1 1v10.5a1 1 0 0 1-1 1H4zM6.5 1.75v12.5M2.5 4.5H4M2.5 8H4M2.5 11.5H4M8.75 5h1.5M8.75 7.5h1.5'/%3E%3C/svg%3E"); }
++  html[data-question-layout] .mathmaster-work-bar-tool[aria-haspopup='dialog']:not([data-notes-control]) { --sv-q-tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 14V2.25L13.75 14zM2 5.5h1.75M2 8.5h1.75M5.5 14v-1.75M8.5 14v-1.75'/%3E%3C/svg%3E"); }
++  html[data-question-layout] [data-hint-control] { --sv-q-tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 11.5v-1C4.6 9.7 3.75 8.2 3.75 6.5a4.25 4.25 0 0 1 8.5 0c0 1.7-.85 3.2-2.25 4v1zM6.5 14.25h3'/%3E%3C/svg%3E"); }
++  html[data-question-layout] [data-hint-control]:is([data-hand-raised], [aria-label^='Ask']) { --sv-q-tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8.5V3.75a1 1 0 0 1 2 0V7.5M7 7V2.5a1 1 0 0 1 2 0V7M9 7.5V3.25a1 1 0 0 1 2 0V8M11 8V5.25a1 1 0 0 1 2 0V9.5c0 2.8-1.9 4.75-4.6 4.75-2 0-3.1-.8-4-2.4L2.5 9.2a1 1 0 0 1 1.7-1L5 9.5'/%3E%3C/svg%3E"); }
++  html[data-question-layout] :is(.mathmaster-work-bar-tool[aria-label='Read aloud'], [data-support-tool^='read'], [data-read-part]) { --sv-q-tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6v4h2.5L8 13V3L4.5 6zM10.5 5.75a3.2 3.2 0 0 1 0 4.5M12.5 3.75a6 6 0 0 1 0 8.5'/%3E%3C/svg%3E"); }
++  html[data-question-layout] [data-support-tool='vocabulary'] { --sv-q-tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 4C6.5 2.9 4.5 2.5 1.75 2.5v10C4.5 12.5 6.5 12.9 8 14c1.5-1.1 3.5-1.5 6.25-1.5v-10C11.5 2.5 9.5 2.9 8 4zM8 4v10'/%3E%3C/svg%3E"); }
++  html[data-question-layout] [data-support-tool='say-it'] { --sv-q-tool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h12v8H7.5l-3 2.75V11H2zM5 6h6M5 8.25h3.5'/%3E%3C/svg%3E"); }
++}
++
+ @media (forced-colors: active) { .sv-q-sheet { border: 2px solid CanvasText; } }
+ 
+ /* ------------------------------------------------------------ What focus scrolls into view stops below the strip (WCAG 2.4.11) */
+diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
+index cfb2fbdaa..8d7b5a3cc 100644
+--- a/tests/browser/newStudentViewQuestion.mjs
++++ b/tests/browser/newStudentViewQuestion.mjs
+@@ -368,6 +368,39 @@ const tools = () => [['laptop', LAPTOP], ['phone', PHONE]].flatMap(([device, opt
+     check(!usable(offered['910004 new']) && !usable(offered['910004 new phone']) && !usable(offered['910004 today']), 'tools: grade 6, no accommodation: no calculator, in either view', JSON.stringify(offered));
+     check(usable(offered['910005 today']) && usable(offered['910005 new']) && usable(offered['910005 new phone']), 'tools: grade 6, with a calculator accommodation: the calculator is there, as in today\'s view', JSON.stringify(offered));
+   }],
++  // Walk row 126: the tools' emoji are painted over by a picture in the button's own colour. The words, the names and what a
++  // press does are the button's own, and forced colours keep the emoji.
++  ['tools: drawn pictures', async () => {
++    const pictures = (page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.mathmaster-work-bar-tool, [data-support-tool]')].filter((button) => button.checkVisibility()).flatMap((button) => {
++      const picture = button.querySelector(':scope > [aria-hidden="true"]');
++      if (!picture || !/\p{Extended_Pictographic}/u.test(picture.textContent) || /^[✎↶]/u.test(picture.textContent.trim())) return [];
++      const style = getComputedStyle(picture); const box = picture.getBoundingClientRect(); const own = button.getBoundingClientRect();
++      const inside = box.width >= 12 && Math.abs(box.width - box.height) < 1 && box.left >= own.left && box.right <= own.right && box.top >= own.top && box.bottom <= own.bottom;
++      return [[button.textContent.trim(), { drawn: /^url\("data:image\/svg/.test(style.maskImage) && style.backgroundColor === getComputedStyle(button).color && parseFloat(style.textIndent) >= box.width * 2 && style.overflow === 'hidden', inside, shape: style.maskImage }]];
++    })));
++    const lessons = [['the class\'s', { where: 'classwork/1' }, ['📐 References', '💡 Hint']], ['a student\'s own supports', { where: 'classwork/1', assignment: 'a-eb', student: '910960', clock: 'eb=1' }, ['📖 Vocabulary', '📓 Notes', '🔊 Read']]];
++    await Promise.all(lessons.flatMap(([whose, { where, ...settings }, expected]) => [['laptop', LAPTOP], ['phone', PHONE]].map(async ([name, device]) => {
++      const at = `tools: drawn pictures, ${whose} tools on a ${name}`;
++      const { page, errors, close } = await openQuestion(where, { ...settings, device });
++      if (name === 'phone') await press(page, '[data-question-tools]');
++      const seen = await pictures(page);
++      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `pictures-${name}-${settings.student || 'class'}.png`) });
++      check(expected.every((words) => Object.keys(seen).some((text) => text.startsWith(words))), `${at}: the tools are there, with today's words`, Object.keys(seen).join(' | '));
++      check(Object.values(seen).every((picture) => picture.drawn && picture.inside), `${at}: no emoji is shown, and each picture is whole inside its button`, JSON.stringify(seen).slice(0, 600));
++      check(new Set(Object.values(seen).map(({ shape }) => shape)).size === new Set(Object.keys(seen).map((text) => text.split(' ')[0])).size, `${at}: each emoji has a picture of its own`);
++      if (expected[1] === '💡 Hint') {
++        const hint = page.locator('[data-hint-control]').filter({ visible: true }).first();
++        const shape = () => hint.locator(':scope > [aria-hidden="true"]').evaluate((picture) => getComputedStyle(picture).maskImage);
++        const bulb = await shape();
++        await hint.evaluate((button) => button.setAttribute('data-hand-raised', ''));
++        check(await shape() !== bulb && await shape() !== 'none', `${at}: a raised hand has a picture of its own`);
++      }
++      await page.emulateMedia({ forcedColors: 'active' });
++      check(Object.values(await pictures(page)).every(({ shape }) => shape === 'none'), `${at}: forced colours keep the emoji`);
++      check(errors.length === 0, `${at}: no page error`, errors.join('; '));
++      await close();
++    })));
++  }],
+   ['tools: the STAAR section', async () => {
+     const { page, errors, close } = await openQuestion('practice/1');
+     check(await opened(page, '[data-staar-shell]') && !await page.locator('html[data-question-layout]').count(), 'tools: a STAAR section keeps the STAAR screen, with no question frame');
+diff --git a/tests/platform/studentQuestionFrame.test.mjs b/tests/platform/studentQuestionFrame.test.mjs
+index 7067b9591..b35c7e1d0 100644
+--- a/tests/platform/studentQuestionFrame.test.mjs
++++ b/tests/platform/studentQuestionFrame.test.mjs
+@@ -338,6 +338,23 @@ test('the stylesheet cannot reach today\'s page, and stays under the restroom pa
+   }
+ });
+ 
++test('a tool drawn as an emoji has a drawn picture in the frame, and keeps the emoji in forced colours (walk row 126)', () => {
++  const rules = parseCss(raw('src/components/student/next/studentQuestion.css')).filter((rule) => '--sv-q-tool' in rule.declarations || /--sv-q-tool/.test(rule.declarations.mask?.value || ''));
++  assert.equal(rules.length, 8, 'where the picture goes, and seven pictures');
++  for (const rule of rules) assert.deepEqual(rule.atRules.map(squash), ['@media (forced-colors: none)'], rule.selectors[0]);
++  const pictures = rules.filter((rule) => '--sv-q-tool' in rule.declarations);
++  assert.equal(new Set(pictures.map((rule) => rule.declarations['--sv-q-tool'].value)).size, 7, 'no two alike');
++  // What the rules look for is on today's own buttons, just before the emoji. The browser check sees them painted.
++  const engine = squash(raw('src/QuestionEngine.jsx'));
++  for (const [hook, emoji] of [['data-notes-control=""', '📓'], ['className="mathmaster-work-bar-tool" aria-haspopup="dialog"', '📐'], ['data-hint-control=""', '💡'], ['className="mathmaster-work-bar-tool" aria-label="Read aloud"', '🔊']]) {
++    const from = engine.indexOf(hook);
++    assert.ok(from > 0 && engine.indexOf(emoji, from) < engine.indexOf('</button>', from) && engine.indexOf(emoji, from) > from, `${hook} is on the ${emoji} button`);
++  }
++  const tray = squash(raw('src/components/student/supportTools/SupportToolsTray.jsx'));
++  assert.match(tray, /data-support-tool=\{tool\.tool\}.{0,500}<span aria-hidden="true">\{ICON\[tool\.tool\]\}<\/span>/);
++  assert.match(tray, /data-read-part=\{part\.kind\}.{0,300}<span aria-hidden="true">🔊<\/span>/);
++});
++
+ test('the lesson the keyboard check answers has every answer format', () => {
+   // The formats' own titles table: one row for each way of answering.
+   const formats = [...raw('src/tools/responseFormats/ResponseFormats.jsx').matchAll(/^ {2}(\w+): \{ title: '/gm)].map((match) => match[1]);
+-- 
+2.43.0
+

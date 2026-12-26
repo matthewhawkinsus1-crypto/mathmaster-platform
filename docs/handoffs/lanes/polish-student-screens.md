@@ -979,6 +979,14 @@ The secure Test squeeze lane had claimed it first (`claude/lane-secure-test-sque
 - Picture, today at the left: `pictures/row-528-laptop-today-and-proposed.jpg`.
 - **On this cut:** jobs `pass3-student-journeys`, `student` and `submit-and-finish`, 3 asked, 3 ran, 3 passed; nearby tests 7,433 of 7,433 (679 files); first load of sign-in and each Home unchanged, 0 bytes. With the student-polish audit since 26 December, 19:10 UTC; the question for the owner is with the lanes lead.
 
+### Rows 132 and 126, given back (26 December, 19:15 UTC)
+
+- **132, no change.** "Start question over" is alone behind "More" by the owner's decision of 2 December (#666). The lanes lead marked it "decided, stays".
+- **126, parked, not claimed.** The lanes lead answered "not now", because `src/QuestionEngine.jsx` is held for a repair. The draft does not touch that file: the new student view's own stylesheet paints a drawn picture over the emoji of Notes, References, Hint, Read, Vocabulary and "Help me say it". Words, names and presses are as they were.
+  - `drafts/ROW-126-DRAWN-TOOL-PICTURES.patch`, `7a8bb7694b85`, on `3f66a1305426`, tree `e58f332bda43`; ledger 0. Pictures: `drafts/row-126-laptop-today-and-proposed.jpg` and `-phone-` (taken before the pictures were made slightly smaller and the References triangle was redrawn).
+  - **Checked:** `studentQuestionFrame.test.mjs` 17 of 17, red when the forced-colours rule is taken away.
+  - **NOT FINISHED:** its browser part last ran on the version before, 20 of 22 (the 2 expected Notes on a question that has none; the check was corrected, not run again). Its CI job was stopped. Nearby tests, the build comparison and an audit have not been done.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
