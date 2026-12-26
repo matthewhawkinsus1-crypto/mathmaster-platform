@@ -4,9 +4,13 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 ## READY ON MAIN
 
-Base: main `f92c3c2183ee`. Folder `slice-patches/polish-top-twenty/on-main-26-dec/`; the table there has every hash, tree, yes and verdict.
+Base: the fourth set's end tree `25d7b23ae8eb`. Folder `slice-patches/polish-top-twenty/on-fourth-set/`; the table there has every hash, tree, yes and verdict.
 
-Patches 1 and 2 apply; CI's jobs are running once on their end tree `92ebfc865acb`. Until those and the audits' words are in, neither is READY on this base. Patch 3 (row 330) is OWNER-GATED.
+CI's jobs are running once on the end tree of patches 1 and 2, `7d911fa4c3a9`. Until they are in, neither is READY. Patch 3 (row 330) is OWNER-GATED.
+
+## 2026-12-26, 14:17 UTC: on the fourth set
+
+It changes two files of patch 1, so 1 and 3 are cut again there, ledger records only. The run begun on bare main was stopped and is not counted.
 
 ## 2026-12-26, 14:12 UTC: on main `f92c3c2183ee`
 
