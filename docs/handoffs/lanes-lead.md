@@ -96,6 +96,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 16:20 UTC, 26 December: do not take the one-Submit cut `e4daadda0fd1…` either
+
+Its lane ran the whole unit suite on main with the fourth set and five of its patches (27,134 tests) and found one red of its own: a test that reads one tool's submit line in order; a marker of the patch sat in the middle of it. No screen was wrong; the marker moved, not the check. **New cut `42aa7ad02e5995f262c6b5d883a02543b21f383aa06d7541c4a447d568693454`**, tree `48db6b59d655` on main with row 39's eleven, `0479501e4162` with the fourth set; the 22 test files that read that tool or the marker pass, 248 of 248. Its two browser cases, the whole suite and audit two's word on this cut are owed. It was never a READY row; it still waits for the owner's word on the button's words. So no one-Submit cut before `42aa7ad02e59…` is to be taken: `7f7c1913cb9e`, `f90223a59a04`, `d7d583aaa01c`, `e4daadda0fd1`.
+
+Row 39's eleven: 5 of 7 browser jobs clean on `6d658f7a7ac9`, two running; first load 0.
+
 ## 16:01 UTC, 26 December: sweep
 
 Main is still `f92c3c2183ee`; the integrator's pages have not moved since `564acc2db`. No lane is stopped on a question or a permission prompt.
