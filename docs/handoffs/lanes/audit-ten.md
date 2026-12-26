@@ -90,6 +90,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | WRITE-IT-AS-A-ROOT `4417748bb759…`, on main `c9734b4b6bbe` | **TAKE**, the lane's full run on tree `ae21f48092f3`, which I built myself from the files I audited, is clean: 22,350 tests, 0 fail. Its emulator suites are clean too: **final**. A warning for teachers before publishing; no mark changes. The look of it is for the screen audit |
 | PR-1-FIX-RECORD `24b1162daedc…`, for pull request 941 (`4242f0328`) | **TAKE**. The test's new recording is right |
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
+| #1016, the joining only, head `331d9694e526`, tree `2a67e105fa8f`, on main `2b184350aae7` | **TAKE**. Each part is the audited change and nothing more |
 | TESTS-REACH-OUT `6cfef640d6f7…` (student view frame lane), tests only, on main `e079f93ece87` | **TAKE**. Two test files no longer ask the live project, and prove as much as before |
 | EXACT-ENDS `9f9ef8081877…` (built-in AI lane), on #1013 `6a770f227557` | **TAKE**. Inside #1013 nothing is owed; as its own pull request after #1013, its ledger records are written again |
 | Grades 6 to 8 on the place 7 series (`grades-6-8-series/` at `dd6ef7524`), patches 2 to 8 | **TAKE**, joins right, end tree `b6e4326dda71`. As a pull request after the nine: ready on my side. In one pull request with the nine: one ledger record owed. Patch 1 (row 641) is not my reading |
@@ -171,6 +172,7 @@ Done for every patch I hold: ten changed files, all read, no job lost. The same 
 
 ## Polish notes
 
+- **`scripts/lib/ciAreas.mjs` after #1016:** `newStudentViewHarness.mjs` is listed twice in one area (lines 317 and 329). Harmless.
 - **`blankSubmitSpendsNoTry.test.mjs`:** it asks that each tool has a closed Submit on some screen, not on every mode's screen. A mode whose button has plain words (I tried `Check` on Place a Point) stays green. Nothing in the series does this today.
 - **On main:** six tools use up a try when one box is empty and the rest are filled: composition, inverse, function investigation, transformations, own point in inequalities, function builder. The page tells the relationship model and the graphed system apart already. No lane has it.
 
@@ -1311,6 +1313,17 @@ It mends the fault it is for: `-f(x)` is wrong for `f(-x)`, and `4f(x)` for `f(4
 - **4** is a new file. Apart from one ledger record, every line is the third cut's. Ledger 0 from main, lint 0, 1,201 of 1,201 grading tests pass.
 - **4 and 5 on one key:** 25,000 random keys with fractions, each letter in either case, seven answers each, checked by putting in numbers. No unequal answer became right. For `A/a+1`, `a/A+1` is wrong and `1+\frac{A}{a}` right, in lessons and in My Math Path. The few equal answers lost (229 of about 90,000) swap the case inside a fraction that cancels to 1. Not owed.
 - **Not run by me:** the full suite on either, the build, the emulator. My clean full run on 4 was on its third cut, without 5.
+
+## #1016, the joining only (26 December): TAKE
+
+Read in place of audit eleven, at the integrator's word. The parts' own verdicts are eleven's, eight's and mine; I read only how they are joined.
+
+- **Each part:** sixteen commits, compared one by one with the patches that were audited: places files 21 to 47 as at `20ead4e02`, TESTS-REACH-OUT `6cfef640d6f7…`, the Warm-Up fix `ae5d13f6f916…`, teacher settings step 1 `3014b74f2a00…`. No program, test or document line differs, ledger records aside. The last commit only moves two browser steps, and the job's name in one comment.
+- **The two steps** (`newStudentViewQuestion`, `newStudentViewFrame`): once each, in `pass3-student-screens`. Both ran there on this head and passed.
+- **Workflows:** 10 and 28 jobs before and after; no job, step or job setting lost; three steps new.
+- **`ciAreas.mjs`:** lists both files and the lesson they use. **Data map:** the four new teacher settings collections are in the notes; its tests pass. **Ledger:** 0 from main.
+- **The two lost test names** checked the older design, where the top bar was a second bar and not pinned. The new one makes it the one bar. Their replacements check that it is the one pinned bar, that today's bar is hidden only where it is drawn, and its six parts in order. I broke three of these (not pinned, today's bar left showing, no points): each went red.
+- **Ran:** 578 of 578 in 67 test files at the seams, lint 0. GitHub: 103 checks passed, 3 skipped (the nightly ones). Teacher settings ships off. **Not run by me:** the full suite.
 
 ## TESTS-REACH-OUT (sha256 `6cfef640d6f7…`, 26 December): TAKE
 
