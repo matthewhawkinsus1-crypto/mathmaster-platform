@@ -107,11 +107,9 @@ try {
       if (index) {
         // The icon and the words are two elements: the words find the button.
         const button = page.locator('nav button, nav a, [role="tab"]').filter({ hasText: name.replace(/^[^\p{L}]+/u, '') }).first();
-        // Some places (Math Tools Lab) take the whole page, menu and all: start again from the first screen.
-        if (!(await button.isVisible())) {
-          await page.goto(`${school.origin}/`);
-          await button.waitFor({ timeout: 60_000 }).catch(() => {});
-        }
+        // Math Tools Lab opens its first tool over the whole page: close it to reach the menu.
+        const over = page.getByRole('button', { name: /^Close full screen/ }).first();
+        if (await over.isVisible()) await over.click();
         const opened = await button.click({ timeout: 8000 }).then(() => true, () => false);
         if (!opened) { check(false, `the ${who} teacher opens ${name}`); continue; }
         await page.waitForTimeout(1800);

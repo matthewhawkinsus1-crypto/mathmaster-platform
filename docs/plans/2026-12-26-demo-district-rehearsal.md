@@ -23,7 +23,7 @@ To run it again:
 |---|---|---|
 | `npm run test:demo-district-rehearsal:emulator` | The whole path below, with the real tools. `DEMO_REHEARSAL_PRINT=1` prints everything the tools say | 1 minute |
 | `npm run test:demo-district-sweep:emulator` | 176 callables, asked by one district for the other's records | 11 minutes |
-| `npm run test:demo-district-browser:emulator` | The real app in a browser, as both districts' people | SWEEPBROWSERTIME |
+| `npm run test:demo-district-browser:emulator` | The real app in a browser, as both districts' people | 4 minutes |
 
 ## The steps, in order
 
@@ -70,15 +70,21 @@ The file is `tests/integration/demoDistrictRehearsal/demo-district.profile.json`
 | Reports that work | Gradebook, assignment evidence, match report, weekly path, late passes, one student's case evidence |
 | Tools that are off | TEAMS, discipline, Google Classroom, AI lesson writing and test item analysis answer "This is not turned on for your district." |
 
-In a real browser, the demo student saw only the demo lesson and opened it to a question. The demo teacher opened every place in the menu BROWSERPLACES. No name of district one appeared on any, and none of the demo's appeared for district one's teacher.
+In a real browser, the demo student saw only the demo lesson and opened it to a question. The demo teacher opened all 23 places in the menu (the first, classic view). No name of district one appeared on any, and none of the demo's appeared for district one's teacher.
 
-**Two screens look bad to a visitor.** Discipline Tracker shows a red box: "Violations could not load: This is not turned on for your district." Grade Export offers "Automatic TEAMS sync". Both stay in the menu.
+**Three screens look bad to a visitor:**
+
+- **Google Classroom** opens on a red box that says "This is not turned on for your district" four times, above a blue **Connect Google Classroom** button.
+- **Discipline Tracker** shows a red box: "Violations could not load: This is not turned on for your district."
+- **Grade Export** offers "Automatic TEAMS sync".
+
+With patch 1, saving the bell schedule, a marking period or a new Library folder is refused for a demo teacher. Publishing a lesson does not save any of these.
 
 ### 5. Neither district sees the other
 
 - **Rules:** a teacher and a student of each district, and district one's administrator, each tried 20 reads, lists and writes on the other's records. All refused.
-- **Callables:** SWEEPRESULT
-- **District one's administrator** is one account that passes every teacher check. Before the patch it reached the demo through 83 of 176 callables: it could change a demo grade, reset a demo PIN and see live class codes. After the patch: SWEEPADMIN
+- **Callables:** 176 were asked by a teacher and by a student of one district, with the other's record ids. None changed or returned a record of the other district, apart from two that are open on purpose: a Classroom launch link, and signing in with a student's own ID and PIN. Four more tell a student only that a lesson id exists. Four Classroom publishing callables gave any teacher another district's lesson title; patch 2 closes them.
+- **District one's administrator** is one account that passes every teacher check. Before the patch it reached the demo through 83 of 176 callables: it could change a demo grade, reset a demo PIN and see live class codes. After the patch: none.
 
 ### 6. The way back, the same day
 
@@ -107,7 +113,7 @@ About 8 seconds of tools; allow 20 minutes to read each plan, and the hour befor
 | 2 | **District one's administrator could read and change the demo** through 83 callables, sometimes half-way: a refused "stop this teacher" had already locked the account | **Patched here** (`functions/lib/administratorDistrict.js`; the decision was Q40). Goes in with or after R2, before the demo's record | Review: half a day |
 | 3 | **The way back refused to run at all** once real shared settings exist: the export called itself incomplete, and the purge refuses an incomplete export | **Patched here** (`scripts/lib/districtExport.mjs`, for the demo only) | Review: 1 hour |
 | 4 | **No administrator is possible in the demo.** An instructional coordinator can be shown only a teacher's screens | The roles lane | See below |
-| 5 | **Tools that are off are still in the menu,** and one shows a red error | The browser lane | See below: about 1 day |
+| 5 | **Tools that are off are still in the menu,** and two open on a red error | The browser lane | See below: about 1 day |
 | 6 | **People can be added once.** A second run is refused | The people-writer lane | See below: about 1 day |
 | 7 | The demo shows district one's bells, marking periods and folders, since it has none of its own | The settings lane | See below |
 | 8 | Four callables tell a student whether another district's lesson id exists, and nothing more. A Classroom launch link gives anyone who has it the lesson's title and due date, by design | The server lane, later | Small |
@@ -122,7 +128,7 @@ About 8 seconds of tools; allow 20 minutes to read each plan, and the hour befor
 
 **4. An administrator for the demo.** The roles lane has finished and audited 17 patches (`slice-patches/main-94ba51c2b/` on `claude/lane-roles-district-admins`), which the integrator has still to open one at a time. This rehearsal shows that the label alone is not enough: with it on, the audit log, saving a class, creating and moving a student and staff access are all still refused, so those patches must also open the screens' callables to a district administrator. After that, someone must write the first administrator's staff record by hand, because no tool does. This cannot be promised for 15 January.
 
-**5. Screens that fit the district.** The app has district one's list of tools built into it (`src/platform/district/districtProfile.js`), and a browser may not read a district's record. The smallest way is for the sign-in answer (`resolveSignedInRole`) to carry the district's own list, and for the menu and those four screens to ask it. A "Demo" label can come the same way. Until it is built, tell visitors which screens to leave alone; the training guide does.
+**5. Screens that fit the district.** The app has district one's list of tools built into it (`src/platform/district/districtProfile.js`), and a browser may not read a district's record. The smallest way is for the sign-in answer (`resolveSignedInRole`) to carry the district's own list, and for the menu and those screens to ask it. A "Demo" label can come the same way. Until it is built, tell visitors which screens to leave alone; the training guide does.
 
 **6. Adding people later.** The tool numbers its classes and students from the same start each time, so a second run collides with the first and is refused, safely. It needs to start after the last number used. Until then, create everyone in the first run (it takes up to 10 teachers, 10 classes and 200 students), or empty the demo and fill it again, which takes under half an hour.
 
@@ -146,4 +152,4 @@ About 8 seconds of tools; allow 20 minutes to read each plan, and the hour befor
 - **Stored files.** The demo had none, so their deletion was not shown to work here.
 - **Uploading a lesson file through the teacher's screens,** a phone or tablet, the new teacher view, and a Live Challenge played on screen. The game was played through its callables.
 - **Two demo groups at once,** or more than 3 students in a game.
-- EIGHTCALLABLES
+- **Eight administrator callables and one switched-off one** were refused in the sweep even to people of the same district who were asked, so the sweep alone proves little about them. Five of those were tried by the real administrator in the rehearsal and refused with "That record belongs to another district."
