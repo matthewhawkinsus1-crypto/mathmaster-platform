@@ -33,12 +33,12 @@ This one lands first. The teacher settings patch is cut on its tree.
 
 ## The follow-up: patch 02, only with the owner's yes
 
-It lands third: the teacher settings patch changes the same line of the review.
+It is cut on the head of pull request 1016 (`bfe71b0be6cf`), which holds patch 01, teacher settings and places files 21 to 47. It replaces `ca58905a5b12` (audit eight: TAKE), which was cut before the places files. The code is the same; the ledger's list for the student screen now keeps both lanes' records.
 
 | Patch | sha256 | Tree |
 |---|---|---|
-| (the base: patch 01, then `slice-patches/teacher-settings-step-1/01`) | | `850446ed32b8973a893c593e7179d3cff2557eee` |
-| `02-follow-up-needs-the-owners-yes.patch` | `ca58905a5b1219ce0c86046fa3fa60d5367739d49e8ab2c542e998c87e9bf11c` | `4c201dc95e516fad8404b5e3229f290809597bb7` |
+| (the base: `bfe71b0be6cf`) | | `e478ff98f69623a281f7b55997ce06e9b7f97def` |
+| `02-follow-up-needs-the-owners-yes.patch` | `3d85d1d0cf436f06f46434148a981835ce480051f0f49dd854e43db81a2e3ba4` | `8236d078fafd247dd5fc0ab58270088433cd992e` |
 
 | | Before | After |
 |---|---|---|
@@ -54,11 +54,15 @@ Any other number reads as it did. No stored lesson is changed. With teacher sett
 | Check | Result |
 |---|---|
 | `warmupZeroLeadKept.test.mjs` | 7 pass; the 3 new ones fail without the change |
-| `npm run test:platform` | exit 0: 24,650 tests, 24,646 pass, 4 skipped (none of them new), 0 fail |
-| Switch ledger; lint | 0, measured from `07714767a9ef` over all three patches; exit 0. If the first two land before it, its records may have to be cut again. Box d, and b for the part behind `TEACHING_SETTINGS` |
+| `npm run test:platform` | Not finished when this was pushed; the result follows |
+| Switch ledger; lint | 0; exit 0. Box d, and b for the part behind `TEACHING_SETTINGS` |
 | First load, gzip bytes, base to end | Sign-in 137,462 to 137,459; Student Home 665,669 to 665,722; Teacher Home 784,136 to 784,220 |
 
-**Audit eight: TAKE.** It read the review in a browser, laptop and phone, at 7, 0, empty and 12. The student's new sentence and the teacher's notice did not come up there; the test holds them by their source.
+## The two lines on the screen
 
-**It clashes with the places lane's file 44, in one switch list only:** `docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json`, two records at one spot. The code goes on cleanly. Keep both records; whichever lands second recuts that file.
- No server code is touched, so no emulator group was run.
+`02-the-two-lines.png`: made-up data, laptop 1366 and phone 390, today's views, light. Each was also read at 7 minutes, where it says what it said before.
+
+- **The student's line.** A Warm-Up that has not opened is locked, so a student cannot walk into it: they are sent to Classwork. The line shows when the student is already in the Warm-Up and class moves later (the teacher changes today's bell times).
+- **The teacher's notice.** The Warm-Up is set for another day, and "Open today" is pressed before class starts. The notice names the class in full: "It opens as Algebra II — Period 3 starts."
+
+No server code is touched, so no emulator group was run.
