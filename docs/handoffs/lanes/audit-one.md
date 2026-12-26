@@ -2,6 +2,10 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-26 15:45 UTC: the settings guard, cut again on main: TAKE on the owner's yes
+
+SETTINGS-NOT-SAVED-OVER.patch, sha256 4cebbb979b4f2ab57f4f02a637fc39335e3dcbffc5041590a677143423112211, claude/lane-empty-loading-error-states at 90a25ef79c. Tree fdd73ad447ee on main f92c3c2183ee, 6d46f35f64ab on the fourth set's end tree a03ea60b50c3. Rebuilt by me, ledger 0 on both. No line of code, test or note differs from the form I took. 1,392 of 1,392 near tests, 17 of 17 plain checks, its journey 4 of 4. The settings guard: detail with the owner.
+
 ## 2026-12-26 15:30 UTC: ON MAIN f92c3c2183ee: THE FOURTH SET TAKE AS A WHOLE; nineteen small patches read on its end tree
 
 **The fourth set.** claude/lane-polish-fixes-assignments-library at 2ded8493f9, slice-patches/fourth-set-on-main/, 82 commits on main f92c3c2183ee (tree ad62c9cc72ec). End tree a03ea60b50c375b462d625d2dcf92d77ac0adfd1, rebuilt by me, ledger 0 in one step. **TAKE AS A WHOLE.** Its browser jobs are the finisher's; I did not run them.
