@@ -4,15 +4,22 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On main `f92c3c2183ee`:** walk lane, 15-TEST-ONE-WAY-TO-REVIEW `eab14ca24433…`, tree `c40cf32b552d`; after the scratchpad patch `03f3a81b0754…`, tree `cb0654b9aa9d` | **TAKE**, once the owner says yes (N78). Its first cut `7ebaebce8f69` turned one of main's checks red; this one does not, 700 of 700 |
+| **On main:** question screen, ONE-SUBMIT-AFTER-THE-ELEVEN `e4daadda0fd1…`, on the eleven, tree `1fafdda85ab3` | **CONFIRMED: TAKE**, once the lane's other jobs are green. **My word on `f90223a59a04` and `7f7c1913cb9e` is withdrawn:** both turn main's `blankSubmit` red, and I had not run it |
+| **On main,** after that one: QUESTION-HEADING-NOT-TOOL-NAME `27c62ab7c683…`, tree `3c03906c1e71`; STEP-WORDS-ABOUT-THE-MATH `f292cf9d60fc…`, tree `a1c65750577c` | **TAKE**, each, once the owner says yes (N1, N43) and the long runs the lane owes are in. My four repairs are in as I wrote them. Replaces `57be727a2641` and `6588776577e6` |
+| **On main:** school heights, LIVE-CHALLENGE-LOCK-IN-SIGHT `3096c9610c50…`, tree `76de3bb6799d`; the CI step `d0784914aeff…`, tree `0a3a7e6b7b76` | **CONFIRMED**, both, with the conditions they had. No app line moved: a block of the check, and a line of the CI list, are in another place. Replaces `c18df4f7d70e` and `e06c99ea34fd` |
+| **On the fourth set's end tree `25d7b23ae8eb`:** top twenty, contacts and follow-ups `3c9606b080e6…`, tree `dd5cc7272910` | **CONFIRMED: TAKE**, once its jobs are green. No line of code differs from `acd0b7073d8a`; words only |
+| **On that tree, third in order:** top twenty, row 330, the progress brief `8e462a422676…`, tree `11223733f856` | **TAKE**, once the owner says yes |
+| **On main, in this order:** whole-bank lane, ASVAB-1 `81a3d17c6556…`, ASVAB-5 `9f7211474ccb…`, ASVAB-WATER-LEVEL `2d46199d26f4…`, WHOLE-BANK-CHECKER `a0628a232737…`. Trees `aa22c6abeb4b`, `181375002df2`, `8f53c1039372`, `e3963f0fd09d` | **CONFIRMED: TAKE**, each. The first is unchanged, the next two moved records only. The checker's 49 changed answers I worked myself: all right |
+| **On main:** the same lane's ASVAB-2 `ce8f4dddec75…`, ASVAB-3 `9549c838707f…`, ASVAB-6 `aa5bd0a440a7…` (in that order on the water level), and EXAM-PRACTICE-COMES-LATER `bcbd6834915a…` | **CONFIRMED**, records only; each still waits for the owner |
+| **On main:** STORED-RECORDS-FIT `461fed8e0163…`, tree `ea285181c73d`, tests only | **CONFIRMED: TAKE.** Replaces `bc9d194df5cf`, which is red on this main |
+| **What else I took, tried on main `f92c3c2183ee`** (tree `ad62c9cc72ec`) | All apply unchanged but four of the heights set, which clash and are to be cut on the fourth set. Trees below |
 | **On `1d0c8fcc1c88`:** secure Test squeeze lane, TEST-SCRATCHPAD-KEEPS-DRAWING `2d6b9f928f42…`, tree `b7c758aaaedc` (row 413) | **CONFIRMED: TAKE**, once its jobs are green (owner's yes Q347). Records only. Replaces `2d9bd0073882` |
 | **On `1d0c8fcc1c88`:** solver lane, PATH-UNREAD-IS-NOT-ZERO `2ec3197a21fa…`, tree `15393e91c13b` (row 711) | **TAKE**, once the owner says yes and the lane's jobs are in. Both student views and the teacher's read-only view |
 | **On `1d0c8fcc1c88`:** goal lane, in this order: row 437 `60d4868a6cd9…`, row 417 `201bfb1fadaf…`, TEACHER-SEES-NO-COUNT `92e732f06b3f…`, PACING-TWO-SHORT-SENTENCES `fdff737600b1…`. Trees `8bed31d000ed`, `b34056421261`, `0e10b38c38e8`, `d03c17a21d79` | 437 and 417: **my words stand. Row 417 needs no cut: I was wrong to say so,** I had put it on without 437. The third: **CONFIRMED, TAKE** once its jobs are green (owner's yes O44). The fourth: **TAKE**, once the owner says yes to the words and its jobs are green |
-| **On `1d0c8fcc1c88`:** ONE-SUBMIT-AFTER-THE-ELEVEN `f90223a59a04…`, on the eleven, tree `927d3321fad1` | **CONFIRMED: TAKE**, once a browser job has run on that tree. Only a ledger file differs from `7f7c1913cb9e`; use this form after the eleven, that one without it |
 | **On `1d0c8fcc1c88`:** survey lane's records file for the regression and the robots' label, `2c5251dd8e2c…`, tree `178f53dc841a` with both | **TAKE**, last, only if both are in one pull request: ledger 0 in one step |
 | **On `1d0c8fcc1c88`:** NEW-VIEWS-SCHOOL-HEIGHTS `b95dcbfd36c4…`, unchanged, tree `ac6fab2aebf6` | **CONFIRMED: TAKE**, once the owner says yes (N20) and the lane's jobs are green |
 | **On `1d0c8fcc1c88`:** NEW-VIEWS-SCHOOL-HEIGHTS-CI-STEP, moved to another job, `e06c99ea34fd…`, tree `16d557d99be0` on the heights patch | **CONFIRMED: TAKE**, with the integrator's word, once that job has run green with it. Replaces `e9df9fe90e84` and `a41064b233fc` |
-| **On `1d0c8fcc1c88`:** question screen, QUESTION-HEADING-NOT-TOOL-NAME `57be727a2641…`, tree `413d4dd1cc72` (rows 65, 68, 123) | **TAKE WITH CHANGES**, three; then once the owner says yes (N1). The app code is right for students. **Two of main's own browser checks go red with it, and the lane did not name them** |
-| **On `1d0c8fcc1c88`:** question screen, STEP-WORDS-ABOUT-THE-MATH `6588776577e6…`, tree `62c49917e7d3` (rows 69, 101) | **TAKE WITH CHANGES**, one; then once the owner says yes (N43). **Two of main's own platform tests go red with it, not named** |
 | **On the third set `1d0c8fcc1c88`:** question screen, SET-OF-ELEVEN `ffce9dddcbb5…`, tree `5df24bbbb7d5`; SET-OF-FIFTEEN `6b4cad6aa25c…`, tree `aa3f15cc7ce9`; LOADING-THE-TOOL alone `65a0b4bef456…`, tree `95a7a2f97e33` | **CONFIRMED**, records only. The eleven: **TAKE**, once polish-screens is green on this tree. The fifteen: TAKE, once its jobs are green and the owner has answered on the four. LOADING-THE-TOOL is inside both: take it alone only if neither goes in. Replaces `7a7205889ec4` and `83136ce69e2b`. **Since then:** the lane has retired the fifteen; the order is the eleven, then ONE-SUBMIT-AFTER-THE-ELEVEN. Its polish-screens is reported green on the eleven's tree |
 | **The base is now `1d0c8fcc1c88`** (the third set, #1015), tree `8ef06aa10ad9` | Of what I took and is not in it, **all applies unchanged but the question screen's eleven and fifteen**, where one ledger file clashes. The lost-work fix is in it, line for line. ~~Row 417 still needs its cut.~~ Wrong: it goes on after 437, unchanged. Trees below |
 | **On `a76f6c2ec6d0`:** survey lane, BLANK-SUBMIT-INEQUALITY-REWRITE `95e9757c70fc…`, tree `64515304585b` (`05f380424b0b` on `28507a816231`) | **TAKE**, once CI's own browser job is green. The rule is the one the owner said yes to (Q522). I found no real work it calls blank |
@@ -21,7 +28,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 | **On `28507a816231`:** chance failures, D5, second cut `573448a2eeda…`, tree `76f32bb37e2d`, tests only | **TAKE.** It mends both reds. It still goes red on an extra event and on a missing one, and its wait ends after 5 seconds. Replaces `093d2450c456` |
 | **On `28507a816231`:** chance failures, D7 `58072d77b664…`, tree `106044c4e502`, tests only | **TAKE.** It finds no cause and says so. (D5's first cut, read with it, is void) |
 | **On `28507a816231`:** survey lane, COMPARE-ROBOTS-UNIT `8100db9699ef…`, tree `a0f44fa506ca` | **TAKE**, once the owner says yes (N57: one label a student reads, and "3 feet" marked right). **It and the regression patch do not go on together as cut:** both write the Path release's name. Whichever is second needs a new cut |
-| **On `28507a816231`:** question screen, SET-OF-FIFTEEN `83136ce69e2b…`, tree `2c1041b7286d`, and ONE-SUBMIT-IN-WORK-VIEW `7f7c1913cb9e…`, tree `b12f4cda2cb9` | **CONFIRMED: TAKE**, once its browser jobs are green and the owner has answered on the four. Both my changes are in. Replaces `35d47925a1e7` and `23c42c90662f` |
+| **On `28507a816231`:** question screen, SET-OF-FIFTEEN `83136ce69e2b…`, tree `2c1041b7286d`, and ONE-SUBMIT-IN-WORK-VIEW `7f7c1913cb9e…`, tree `b12f4cda2cb9` | **The second is withdrawn, 26 December: red in `blankSubmit`.** As written then: **CONFIRMED: TAKE**, once its browser jobs are green and the owner has answered on the four. Both my changes are in. Replaces `35d47925a1e7` and `23c42c90662f` |
 | **On `28507a816231`:** question screen, SET-OF-ELEVEN `7a7205889ec4…`, the same file, tree `c3348112db7b` | **CONFIRMED: TAKE**, once its browser jobs are green there |
 | **On the second joined set `692792e8d1e6`:** contacts and follow-ups `acd0b7073d8a…`, tree `1cc36835faf1` | **CONFIRMED: TAKE**, once its jobs are green. My change is in, as I stated it. Replaces `188b0b0d653d` |
 | **On the second joined set `692792e8d1e6`:** LIVE-CHALLENGE-LOCK-IN-SIGHT, second cut `c18df4f7d70e…`, tree `e6e3a8f5eb00` | **TAKE**, once the owner says yes and the lane's jobs are green. Both things I asked for are done. Replaces `2206bc0e6ad0`. **At 20:55 I wrote "NOT YET, the cut I read before". That was wrong: it is a new cut, and I had not read it** |
@@ -326,6 +333,84 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## On main after the third set, 26 December, 14:50 UTC
+
+Base, unless another is named: main `f92c3c2183ee5547309746815f2a1fe81f87eb3c`, tree `ad62c9cc72ec`. Every tree is mine, applied from scratch, and is the lane's. Ledger 0 on each, the last table apart. Browser runs were in my sealed network, which first showed that it refuses real Firebase addresses; nothing reached a real host.
+
+### 15-TEST-ONE-WAY-TO-REVIEW: TAKE, once the owner says yes
+
+**Covers:** `claude/lane-walk-new-student-view`, sha256 `eab14ca244336df5fbb8d461cdbc0e7136c799a4e9c981227c523110cca9685c`, tree `c40cf32b552d`; and the form that follows TEST-SCRATCHPAD-KEEPS-DRAWING, `03f3a81b0754d48321d94e03498f0c825ffb3b1663fb6797a2b3bddba98a38a3`, tree `cb0654b9aa9d`. The two have the same code and note lines. Use one, not both.
+
+- **What it does.** On a Test's last question the button on the right says "Review and submit" and opens the review. The second button, which did the same, is not drawn. The question list keeps its own.
+- **The first cut, `7ebaebce8f69`, had a fault the lane found as I did:** `secureExamNavigation.mjs`, offline journey, presses Next until the review opens, and on the last question there is no Next. Main alone 10 of 10; with that cut 2 red. The lane's repair presses the button on the right. It is as strict: what is checked after it is untouched.
+- **Run on this cut:** all of `secureExamNavigation.mjs`, 700 of 700, a Chromebook at 1366 by 768 and a phone. Its tests 15 of 15; the 296 platform tests near it, 0 fail. On the first cut, whose app code is the same: `secureTestSavesWhatIsShown` and `newStudentViewSecureTest` pass. `secureSaveRetry` was still running at my own time limit, with no red.
+- **First load,** two builds, names held still: 0, 0, 0; no file's content changed.
+- **For the owner (N78):** "On a Test's last question, may there be one button, 'Review and submit', in place of two that open the same page, 'Review answers' and 'Review and submit'?"
+
+Not run: the whole platform suite, `secureSaveRetry` to its end.
+
+### ONE-SUBMIT-AFTER-THE-ELEVEN, new cut: CONFIRMED, and my earlier word withdrawn
+
+**Covers:** `claude/lane-polish-fixes-question-screen`, sha256 `e4daadda0fd1de4272e0b16997ccb200a4776030a1f52dd85bdb3bd6c3586ba7`, on the eleven `ffce9dddcbb5` (tree `6d658f7a7ac9`), tree `1fafdda85ab3`.
+
+- **What I missed.** I said TAKE to `7f7c1913cb9e` and `f90223a59a04` without running `blankSubmit.mjs`, one of CI's own checks. It is red on them by the lane's run: with Work View closed, its hidden Submit made a second status line on the page, and in Work View the words were said behind the open window. Do not land either, nor `d7d583aaa01c`.
+- **The repair** is four code lines in `EnlargeableFigure.jsx`: the side list's Submit closes for a blank answer only while Work View is open. The rest of the difference is one line of `submitAndFinish.test.mjs`, the lane's own browser case and its note. The browser case now also presses the written answer's Submit while the work is shut: it says why, uses no try and records nothing.
+- **Run by me on this tree:** `blankSubmit.mjs`, all passed; `oneSubmitInWorkView`, all passed; its tests 158 of 158. First load 0, 0, 0 against main, the eleven with it.
+
+Not run: the lane's other browser jobs, the whole platform suite.
+
+### The two sets of student words, cut again: TAKE, once the owner says yes
+
+**Covers:** QUESTION-HEADING-NOT-TOOL-NAME `27c62ab7c68372e4f53f69cbbfa09f19cb5048567e40e219f1d9951aa8e017c9`, tree `3c03906c1e71`; STEP-WORDS-ABOUT-THE-MATH `f292cf9d60fc306f1e1455a4c375da7d6c6faa08c55107cd99a1b43e25f2e302`, tree `a1c65750577c`. After the two above, in that order.
+
+- My repairs are in as I wrote them, and both notes name every edited check, old and new. Beyond them, one thing: Answer Formats keeps its four tags in a teacher's Math Tools and loses them only in a student's question, so what the owner is asked (N1) is true.
+- **Run on the last tree:** `radicalWorkshop.mjs`, every journey; `algebraicSystems3x3.mjs`, the two 3 by 3 journeys; the platform tests of both, and those that name these words, 0 fail.
+
+Not run: the 19 browser jobs and the whole suites the lane says it owes; first load.
+
+### School heights, two files moved: CONFIRMED
+
+**Covers:** `claude/lane-chromebook-heights-new-views` at `a764793dd8`. LIVE-CHALLENGE-LOCK-IN-SIGHT `3096c9610c50eec49ca979224383a0843f916cfbfcc681b0908937a4acffd1f6`, tree `76de3bb6799d`: the same check, a few lines earlier. `liveChallengeChoiceKeyboard.mjs` passes, the three heights included. The CI step `d0784914aeffc18dfc90d3cea8f7a0ea274062acfefde4c6701bf12d28270b1e`, tree `0a3a7e6b7b76`: one line of `ciAreas.mjs` in another place of the same list; 252 tests that read that file pass. Their conditions stand: the owner's yes (N36) for the first, the integrator's word for the second.
+
+### Contacts and follow-ups, words only: CONFIRMED
+
+**Covers:** `claude/lane-polish-top-twenty` at `e7d960b2d`, sha256 `3c9606b080e6904ba291bd7509bf93046ed2d303ad7520ffc5881c3417d78277`, on the fourth set's end tree `25d7b23ae8eb`, which I rebuilt from its 82 files. Tree `dd5cc7272910`.
+
+- Compared by script with `acd0b7073d8a`: in `src` one comment, no code. In the tests two headings, three names and one message; every value checked is the same, and none was taken out. Two notes, and three ledger reasons.
+- The form for bare main, `324af95b4efa`, has the same code, test and note lines. 77 tests near it pass.
+
+### Row 330, the student progress brief: TAKE, once the owner says yes
+
+**Covers:** the same branch, `3-row-330-progress-brief.patch`, sha256 `8e462a4226763db9eaa9243c468b77faf3a39ed2c7461596e5cada0a4263b9d4`, after the contacts patch and rows 34 to 36. Tree `11223733f856`.
+
+- The brief now says it is the teacher's and not the family's, above it and in its second line, so in a copy as well. It is shown only for the student it was made for. The line saying there is no class context goes. What the brief holds is unchanged. Nothing else in the app uses its text.
+- **In a browser** at 1366 by 768 and at 390 wide, made-up school, Parent Contacts from the teacher's menu, classic and new view: 12 of 12. 172 platform tests near it, 0 fail. Four faults of mine, each red.
+- **For the owner:** "The student progress brief can hold integrity actions and support history. May it say, above it and in its own second line, that it is for the teacher and not for the family?" It changes both teacher views.
+
+Not run: the lane's jobs, first load (the lane says 0).
+
+### The whole-bank lane, six files: CONFIRMED
+
+**Covers:** `claude/lane-whole-bank-checker` at `a54199576` and after. Full sha256s are in its README's first table; I checked each file against it.
+
+- **ASVAB-5, the water level, ASVAB-2, 3, 6 and EXAM-PRACTICE-COMES-LATER:** every line of code, question, test and note is the one I took. Only ledger places moved; no reason or box changed.
+- **ASVAB-5 no longer stands on 2 and 3.** Its question and test are the same, and it applies and passes without them. The owner's yes to 1, 5 and the water level is in the lead's record (group 5, 25 December).
+- **The checker:** the code is the same. Two faults leave its list, because ASVAB-1 and 5 mend them. One count in `operatorToolsOneOpener.test.mjs` follows main's. I ran the full check: 7 known faults, 0 new, nothing unread. I worked the 49 changed answers by hand: 5 are ones a rule also works out; **no key is wrong**. Its tests 72 of 72.
+- **Small, not a condition:** for a question answered in a tool, `--accept-keys` prints the question and an empty answer, though its help says every changed answer is printed in full. Nine of the 49 were like that: seven lines to graph and two regressions. I read those in the bank. `readingsFor` in `keyRecord.mjs` could print the tool's own part.
+- **STORED-RECORDS-FIT** `461fed8e016383bcb30c00a4aa1690ad644b323754cb54ad7118b0b483f78274`: only the made-up administrator's sign-in differs. Its own emulator command: 54 of 54; the largest record 27,498 of 40,000.
+
+### Everything else I took, on this main, unchanged
+
+| Patch | Tree, alone unless said |
+| --- | --- |
+| The blank inequality `95e9757c70fc`; Start over `0affa8e6c125`; path unread `2ec3197a21fa` | `73a636bfbb10`; `686eb0e32f9a`; `b4b416b35204` |
+| No count `92e732f06b3f`; pacing words `fdff737600b1`; row 437 `60d4868a6cd9`, then 417 `201bfb1fadaf` | `6032f945cba4`; `58e87478e80c`; `600cbd78fb19`, `db6e2b18a0e7` |
+| Test scratchpad `2d6b9f928f42` | `fdf241a9e3f2` |
+| Chance failures D3, D4, D5, D6, D7 | `33a9b6a2526c`; `24aced9baf3d`; `b5169799be3d`; `19639909b3c3`; `70e1eecbd5cd` |
+| Regression `f08f0574a3c7`; then the robots' label `2efc2991dd0f`; then the records file `2c5251dd8e2c` | `050598ecbb41`; `d4fc5aa3c1e6`; `3a2a5b68f435` |
+
+These were applied only: no ledger run and no test again on this main. NEW-VIEWS-SCHOOL-HEIGHTS, the Warm-Up banner, the left box and their records file clash on this main.
 
 ## Six files on the third set, 25 December, 23:25 UTC
 
