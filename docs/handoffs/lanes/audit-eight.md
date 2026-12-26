@@ -297,6 +297,8 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 
 ### The Warm-Up follow-up (`02-follow-up-needs-the-owners-yes`, no switch)
 
+**Recut on main `407ea33669e1`, sha256 `f21d9e7f2c45`: tree `ad62c9cc72ec`, as stated. TAKE, nothing owed; it waits for the owner's yes.** Compared by script, every line of `src` and `tests` it changes is the one I took below; only switch records differ, and the clash with file 44 is gone. Ledger from main 0, lint 0, 1,448 related platform tests, 0 fail. The two lines I had not seen in a browser are in the lane's picture, laptop and phone: "The Warm-Up opens as class starts." and "It opens as Algebra II — Period 3 starts." I looked at the picture and did not run it myself. Not run on this base: the build and its bytes, the full suite. What follows is about the cut before it, `ca58905a5b12`.
+
 sha256 `ca58905a5b12`, after the Warm-Up fix and teacher settings (tree `850446ed32b8`): tree `4c201dc95e51`, as stated. **TAKE, nothing owed in the patch. It needs the owner's yes: teachers and students would notice it.**
 
 - **What changes:** a new lesson saved with the "Open before class" box empty opens 7 minutes before and not at 0; a lesson given to one more class opens its review with its own number; and 0 reads "as class starts" in four places.
