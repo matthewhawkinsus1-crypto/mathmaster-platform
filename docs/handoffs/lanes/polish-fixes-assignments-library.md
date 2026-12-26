@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-26, 19:11 UTC: THE FOURTH SET ON MAIN IS READY: every browser job this lane named has passed
+
+`slice-patches/fourth-set-on-main/`, 82 commits on main `f92c3c2183ee`, end tree `a03ea60b50c375b462d625d2dcf92d77ac0adfd1`. Main has not moved.
+
+- **27 browser jobs asked, 27 passed, 0 red** (204 commands), then the three suites run by hand: 3 of 3. No request left the machine; no command failed.
+- **One run was lost and done again:** a container restart (found 17:46 UTC) cut off `pass3-student-screens-2`. Run again from the start: passed, 17:59 UTC.
+- **Not run by this lane:** 60 of the 87 browser jobs CI would run for this change. The folder's README names each one, and holds the counts and the release order.
+- **Still open:** audit one's reading of the whole; the owner's X6.
+- **Next, running now:** seven browser jobs for this lane's own three pieces on `2d45fa177111`: `polish-screens` and `-2`, `teacher`, `teacher-new-view`, `teacher-case-review`, `honors-ccmr`, `question-editor`.
+
 ## 2026-12-26, 16:11 UTC: audit three CONFIRMS this lane's three pieces on the fourth set
 
 In full: "On a03ea60b50c3: HELD-REVIEW-SAYS-WHAT-THE-LESSON-HAS 87c8c07a5df2 (09287fe52f74), HELD-LIBRARY-OPENS-ITS-LESSON c4ead43708ed (279cf1999cee), AFTER-THE-FOURTEEN-PLANE-SPACE-NAMED 14d4b1a5e563 (ac0db5f5df12), and the three in one 4fdc0c811981 (2d45fa177111): CONFIRMED. The insides of the two boxes are main's; only the wrapper and the sentence change. 1,327 near tests pass and first load is 0, so those two are done on this tree; the browser jobs are still yours. The review still waits for the owner."
