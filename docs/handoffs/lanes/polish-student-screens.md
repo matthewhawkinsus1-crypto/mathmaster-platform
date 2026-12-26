@@ -987,6 +987,20 @@ The secure Test squeeze lane had claimed it first (`claude/lane-secure-test-sque
   - **Checked:** `studentQuestionFrame.test.mjs` 17 of 17, red when the forced-colours rule is taken away.
   - **NOT FINISHED:** its browser part last ran on the version before, 20 of 22 (the 2 expected Notes on a question that has none; the check was corrected, not run again). Its CI job was stopped. Nearby tests, the build comparison and an audit have not been done.
 
+### Everything waiting, read again on the new main (26 December, 23:25 UTC)
+
+Main is `7205e19b49f0` (District R1). The fourth set on it ends at `88e52fb3442d` (`slice-patches/fourth-set-on-main-7205e19b/` on `claude/lane-polish-fixes-assignments-library`). **No file of mine changed**: the patches in `on-main-f92c3c2183ee/` apply as they are. The trees named further up are on the old main and no longer count.
+
+| After | Tree | Ledger from main, one step |
+| --- | --- | --- |
+| 11 to 20 | `cd4a42620ce1` | |
+| 20b | `cda6c86e3b76` | 0 |
+| then 21, 22, 23, 24, 26, 27, 26b | `9231ce8a617e` | |
+| then 28 | `d2e684dc8217` | 0 |
+| 20b, then held-Enter (`917bf5edc868`, without its ledger file), 25a, 25 | `dc07f93ceb21` | 0 |
+
+Unit tests, mine and the near ones: 4,405 of 4,405 on `d2e684dc8217`, 3,295 of 3,295 on `dc07f93ceb21`. **No browser job has run on the new main**; the lanes lead names the row first. Nothing here adds a callable, a trigger, a server write or a role-wide list.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
