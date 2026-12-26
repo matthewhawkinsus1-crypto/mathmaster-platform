@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | `LEARNING-PROFILE-FITS-A-PHONE` (row 508) | `361d9b948e39b307378ddf03ab71a982eb447f630114d0a89b2c809b2b0acfce` | in the end tree | **In the fourth set** (its files 0040, 0041 and 0050): not to be landed from here |
 | `DOK-NUMBER-ON-ONE-LINE` | `33c8543595dd74d19ad82a85bf1bbae6cd99173a3adab1ed787a687e057647d9` | in the end tree | **In the fourth set** (its files 0040, 0041 and 0050): not to be landed from here |
-| `EV-1`, first | `ca06dcfe95cc9a67a6afd90e55d81af599b26e685b446ca8ba3d3093191fe276` | `80b060266c0a` | Row 37, switched off, with `EV-1-VITE`. **Cut again** after audit three confirmed `c63b8bafaa7e`: the three exam cards are written another way, so that a test of the set's passes. Both builds are the same byte for byte. Audit three to confirm |
+| `EV-1`, first | `ca06dcfe95cc9a67a6afd90e55d81af599b26e685b446ca8ba3d3093191fe276` | `80b060266c0a` | Row 37, switched off, with `EV-1-VITE`. **Cut again** after audit three confirmed `c63b8bafaa7e`: the three exam cards are written another way, so that a test of the set's passes. Both builds are the same byte for byte. Audit three: CONFIRMED, 26 December, 15:15 UTC. **READY** |
 | `EV-1-VITE`, on `EV-1` | `4982cfe205d6a689c863de8ee193e21cc807c8d641e237bb46e83f02227ed0b1` | `93f532830919` | Audit three: CONFIRMED, same bytes |
 | `EV-1C`, on both | `b363870270e27c090a24d805a963355a5a4d9a1bdd5d59178230cbd30f45fcee` | `626aac47f85c` | Audit three: CONFIRMED, same bytes. OWNER-GATED (O23 b) |
 | `CR-1`, alone | `7e5e36b40999e3d02c7964ef2b03d3e79743ea40de848986aad903cce8f5e8b4` | `ee732684d06b` | Switched off. Audit three: CONFIRMED, same bytes |
