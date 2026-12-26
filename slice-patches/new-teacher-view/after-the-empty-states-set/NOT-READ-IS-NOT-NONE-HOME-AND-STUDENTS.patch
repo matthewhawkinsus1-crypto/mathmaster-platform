@@ -1,0 +1,424 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 00:00:44 +0000
+Subject: [PATCH] What was not read is not said to be none: new Home's classes,
+ the Students list's levels
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQyoEHkHyTVvSRPPcQ
+---
+ .../not-read-is-not-none-home-and-students.md | 21 +++++
+ .../teacher/StudentsRoster.jsx.json           |  4 +
+ .../teacher/next/ClassesNotRead.jsx.json      |  3 +
+ .../teacher/next/NewTeacherHome.jsx.json      |  3 +
+ src/components/teacher/StudentsRoster.jsx     | 11 ++-
+ .../teacher/next/ClassesNotRead.jsx           | 45 ++++++++++
+ .../teacher/next/NewTeacherHome.jsx           |  6 +-
+ .../newTeacherViewParityJourneys.mjs          | 37 ++++++++
+ .../newTeacherHomeClassesNotRead.test.mjs     | 85 +++++++++++++++++++
+ .../studentsListGradesNotRead.test.mjs        | 57 +++++++++++++
+ 10 files changed, 269 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/not-read-is-not-none-home-and-students.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/ClassesNotRead.jsx.json
+ create mode 100644 src/components/teacher/next/ClassesNotRead.jsx
+ create mode 100644 tests/platform/newTeacherHomeClassesNotRead.test.mjs
+ create mode 100644 tests/platform/studentsListGradesNotRead.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/not-read-is-not-none-home-and-students.md b/docs/plans/switch-ledger/notes/not-read-is-not-none-home-and-students.md
+new file mode 100644
+index 000000000..a2d6345eb
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/not-read-is-not-none-home-and-students.md
+@@ -0,0 +1,21 @@
++# New Home and the Students list: what was not read is not said to be none (polish rows N105 and 708, second half)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What was wrong:**
++
++- New teacher view, Home: when the class list was refused at sign-in, a teacher who has classes read "No classes yet" and "Only an administrator can create one."
++- Students: while the grades were on their way, or refused, every student read "Establishing Baseline", which is said of a student whose work was read and is too little.
++
++**What changes, in words that are new:**
++
++- Home: "Your classes could not be read. This does not mean that you have none. Try again. If it keeps happening, tell your administrator." with a button, "Try again", that loads the page again. It shows when no class arrived and either a student is in one or the browser was offline when Home was drawn. While it is offline: "Your classes could not be read. This computer is offline. When the connection is back, a button here reads them again.", and no button, because loading the page again would lose it.
++- Students, the list and one student's own page: "Grades have not been read yet. Mastery and Math Path show when they are." Until then Mastery and Math Path are a dash, and no level stands beside a name.
++
++**What does not:** a school with no classes, a teacher who has none, a student with too little work, and every level once the grades are read. Nothing more is read, and `App.jsx` is not touched.
++
++**Beside it:** the notes of the settings guard and `not-read-is-not-none.md`, which say the same of the bell schedule and the other screens. This one says it of the class list and of Students.
++
++**Limit:** a teacher whose class list was refused and whose classes have no students yet still reads "No classes yet", with the line that says to reload the page.
++
++Held by `tests/platform/newTeacherHomeClassesNotRead.test.mjs`, `tests/platform/studentsListGradesNotRead.test.mjs` and, in a browser, `unreadClasses` and `unreadGrades` in `newTeacherViewParityJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+index d2532a205..08f171234 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
+@@ -1,11 +1,15 @@
+ [
+ {"key":"01c3a9dc695f9977","at":"+21","box":"a","what":"PROPOSED, Q349: Students, a student, Assignments marks a lesson whose Practice was excused by a Practice Pass, as the student drawer does. One question to the server for the class, when that tab opens"},
++{"key":"0f9325151b7ff160","at":"+390,2","box":"a","what":"NEEDS THE OWNER'S YES: while the grades are not read, one line says so and no student is given a level (notes/not-read-is-not-none-home-and-students.md)"},
++{"key":"34a873c60b6e9a6b","at":"+320","box":"a","what":"NEEDS THE OWNER'S YES: while the grades are not read, one line says so and no student is given a level (notes/not-read-is-not-none-home-and-students.md)"},
+ {"key":"3515a9c62f963b29","at":"+154","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the open student's history also asks for waiting Quiz and Test records"},
+ {"key":"376ba2203517d81c","at":"+279","box":"a","what":"Class membership is managed in Administration is a line of text, for the owner's yes (notes/class-membership-is-text.md)"},
+ {"key":"485d2d81256f9b03","at":"+233","box":"a","what":"The Students list says \"Establishing baseline\" once a row, for the owner's yes (notes/students-list-reads-clear.md)"},
++{"key":"5cd221b263de35ca","at":"+324","box":"a","what":"NEEDS THE OWNER'S YES: while the grades are not read, one line says so and no student is given a level (notes/not-read-is-not-none-home-and-students.md)"},
+ {"key":"5f44d1a5e9545e1e","at":"+300","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"649dbebcbb079986","at":"+106,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"6983da5a5ac05e09","at":"+136,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
++{"key":"69f754abbaee4bd6","at":"+268,5","box":"a","what":"NEEDS THE OWNER'S YES: while the grades are not read, one line says so and no student is given a level (notes/not-read-is-not-none-home-and-students.md)"},
+ {"key":"801a0c7f3d66891b","at":"+1","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"850b1fc6e919a1ed","at":"+336","box":"a","what":"A student's empty Progress tab says what fills it and opens Assignments, for the owner's yes (notes/progress-tab-empty.md)"},
+ {"key":"8cef76c0a37453fe","at":"+110,0","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/ClassesNotRead.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/ClassesNotRead.jsx.json
+new file mode 100644
+index 000000000..165be94c1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/ClassesNotRead.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3d0cdb786f70b072","at":"+1,45","box":"a","what":"NEEDS THE OWNER'S YES: a class list that was not read is said to be not read, never \"No classes yet\" (notes/not-read-is-not-none-home-and-students.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+index 994320d20..6b40c5608 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"04562f27f8a89c84","at":"+75","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
++{"key":"0b48566e9492ff06","at":"+48","box":"a","what":"NEEDS THE OWNER'S YES: a class list that was not read is said to be not read, never \"No classes yet\" (notes/not-read-is-not-none-home-and-students.md)"},
++{"key":"11eb5bc376edd88a","at":"+88","box":"a","what":"NEEDS THE OWNER'S YES: a class list that was not read is said to be not read, never \"No classes yet\" (notes/not-read-is-not-none-home-and-students.md)"},
+ {"key":"12a493f0768f0415","at":"+37,4","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+ {"key":"16a096cbc81e6b4b","at":"+30","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+ {"key":"16d2384a77864f86","at":"+332","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
+@@ -26,6 +28,7 @@
+ {"key":"6dd7f35773bd6518","at":"+394","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"70bbe7a257c3edbe","at":"+96,15","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+ {"key":"718e158c66699602","at":"+28","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
++{"key":"73500f632a838d58","at":"+237,3","box":"a","what":"NEEDS THE OWNER'S YES: a class list that was not read is said to be not read, never \"No classes yet\" (notes/not-read-is-not-none-home-and-students.md)"},
+ {"key":"7761ff4518dcb214","at":"+50,9","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"7ec3eb4529c2b028","at":"+359","box":"a","what":"The list at the foot of Home has a name of its own; owner Q474 (notes/home-foot-list-has-its-own-name.md)"},
+ {"key":"8577a14a437b459b","at":"+33","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
+diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
+index f2c183262..15288a85f 100644
+--- a/src/components/teacher/StudentsRoster.jsx
++++ b/src/components/teacher/StudentsRoster.jsx
+@@ -265,6 +265,11 @@ export default function StudentsRoster({
+     profile: learningProfiles[student.id],
+   });
+   const pathLabel = (student) => pathPosture(student).label;
++  // A row that is still the short list's (teacherRosterSummary.js marks it with `nameMissing`), with no mastery beside it:
++  // this student's grades are on their way or were refused. Nothing is known of their work, so nothing is said of it;
++  // "Establishing Baseline" is for a student whose work was read and is too little.
++  const gradesNotRead = (student) => student.nameMissing !== undefined && !masteryProfilesByStudentId[student.id];
++  const notReadLine = (shown) => (shown.some(gradesNotRead) ? <p role="status" data-grades-not-read className="tw-muted" style={{ color: 'var(--mm-text-muted)', margin: '0 0 10px' }}>Grades have not been read yet. Mastery and Math Path show when they are.</p> : null);
+ 
+   if (selected) {
+     const mastery = masterySummary(selected);
+@@ -312,10 +317,11 @@ export default function StudentsRoster({
+             <button type="button" onClick={() => onGenerateIEPReport(selected)} style={{ padding: '9px 13px', border: '1px solid #6f2da8', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Support evidence report</button>
+           </div>
+         </div>
++        {notReadLine([selected])}
+         <StudentDetailTabs active={detailTab} onSelect={setDetailTab} />
+ 
+         <div id={STUDENT_DETAIL_PANEL_ID} role="tabpanel" aria-labelledby={studentDetailTabId(detailTab)}>
+-        {detailTab === 'overview' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>Overview</h3><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: 10 }}><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Academic profile</div><StudentPerformanceBadge profile={learningProfiles[selected.id]} studentName={formatStudentName(selected)} onClick={() => setDetailTab('profile')} /></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Evidence confidence</div><strong>{confidenceLabel(learningProfiles[selected.id])}</strong></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Supports</div><strong>{supportStatusLabel(selected.profile)}</strong></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Adaptive path</div><strong>{pathLabel(selected)}</strong></div></div></section>}
++        {detailTab === 'overview' && <section style={{ padding: 18, border: '1px solid var(--mm-border)', borderRadius: 10 }}><h3 style={{ marginTop: 0 }}>Overview</h3><div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: 10 }}><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Academic profile</div>{gradesNotRead(selected) ? '—' : <StudentPerformanceBadge profile={learningProfiles[selected.id]} studentName={formatStudentName(selected)} onClick={() => setDetailTab('profile')} />}</div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Evidence confidence</div><strong>{gradesNotRead(selected) ? '—' : confidenceLabel(learningProfiles[selected.id])}</strong></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Supports</div><strong>{supportStatusLabel(selected.profile)}</strong></div><div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>Adaptive path</div><strong>{gradesNotRead(selected) ? '—' : pathLabel(selected)}</strong></div></div></section>}
+ 
+         {detailTab === 'profile' && (
+           <StudentLearningProfileView
+@@ -381,7 +387,8 @@ export default function StudentsRoster({
+           </select>
+         </label>
+       </div></div>
+-      <div role="region" aria-label="Students" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 11 }}>Student</th><th style={{ textAlign: 'left' }}>Class</th><th style={{ padding: '0 8px' }}>Mastery</th><th style={{ padding: '0 8px' }}>Supports</th><th style={{ textAlign: 'left', padding: '0 8px', whiteSpace: 'nowrap' }}>Math Path</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{filtered.map((student) => { const rowContext = courseContextFor(student); return <tr key={student.id} style={{ borderTop: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 11 }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={learningProfiles[student.id]} onOpen={onOpenProfileDrawer || ((id) => { setSelectedId(id); setDetailTab('profile'); })} /><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></td><td><div>{classesById[student.classId]?.name || student.classPeriod || 'Unassigned'}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{courseLabel(rowContext.courseId)}{rowContext.courseLevel === 'honors' ? ' · Honors' : ''}</div></td><td style={{ textAlign: 'center' }}><StudentPerformanceBadge profile={learningProfiles[student.id]} size="small" studentName={formatStudentName(student)} onClick={() => { setSelectedId(student.id); setDetailTab('profile'); }} /></td><td style={{ textAlign: 'center' }}>{hasActiveSupports(student.profile) ? <span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>{supportStatusLabel(student.profile)}</span> : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', padding: '0 8px' }}>{/* No posture yet: Mastery, two columns back, says so already. */ pathPosture(student).established ? pathLabel(student) : '—'}</td><td style={{ textAlign: 'right', paddingRight: 10 }}><button type="button" onClick={() => { setSelectedId(student.id); setDetailTab('overview'); }} style={{ padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Open</button></td></tr>; })}</tbody></table></div>
++      {notReadLine(filtered)}
++      <div role="region" aria-label="Students" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 11 }}>Student</th><th style={{ textAlign: 'left' }}>Class</th><th style={{ padding: '0 8px' }}>Mastery</th><th style={{ padding: '0 8px' }}>Supports</th><th style={{ textAlign: 'left', padding: '0 8px', whiteSpace: 'nowrap' }}>Math Path</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{filtered.map((student) => { const rowContext = courseContextFor(student); return <tr key={student.id} style={{ borderTop: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 11 }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={gradesNotRead(student) ? undefined : learningProfiles[student.id]} onOpen={onOpenProfileDrawer || ((id) => { setSelectedId(id); setDetailTab('profile'); })} /><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></td><td><div>{classesById[student.classId]?.name || student.classPeriod || 'Unassigned'}</div><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>{courseLabel(rowContext.courseId)}{rowContext.courseLevel === 'honors' ? ' · Honors' : ''}</div></td><td style={{ textAlign: 'center' }}>{gradesNotRead(student) ? '—' : <StudentPerformanceBadge profile={learningProfiles[student.id]} size="small" studentName={formatStudentName(student)} onClick={() => { setSelectedId(student.id); setDetailTab('profile'); }} />}</td><td style={{ textAlign: 'center' }}>{hasActiveSupports(student.profile) ? <span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>{supportStatusLabel(student.profile)}</span> : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', padding: '0 8px' }}>{/* No posture yet: Mastery, two columns back, says so already. */ pathPosture(student).established ? pathLabel(student) : '—'}</td><td style={{ textAlign: 'right', paddingRight: 10 }}><button type="button" onClick={() => { setSelectedId(student.id); setDetailTab('overview'); }} style={{ padding: '8px 11px', border: '1px solid #1a73e8', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Open</button></td></tr>; })}</tbody></table></div>
+       {!filtered.length && <p style={{ color: 'var(--mm-text-muted)' }}>No students match that search.</p>}
+     </div>
+   );
+diff --git a/src/components/teacher/next/ClassesNotRead.jsx b/src/components/teacher/next/ClassesNotRead.jsx
+new file mode 100644
+index 000000000..6747deec5
+--- /dev/null
++++ b/src/components/teacher/next/ClassesNotRead.jsx
+@@ -0,0 +1,45 @@
++/*
++ * NEW HOME: THE CLASS LIST WAS NOT READ (polish row N105).
++ *
++ * The list is read once, at sign-in (App.jsx, fetchClasses). Refused, or with
++ * no connection, it arrives as an empty one, and Home said "No classes yet" to
++ * a teacher who has classes. Two things tell the two apart, and nothing more
++ * is read: the students come from the server by another way, and one who is in
++ * a class says that there are classes; and a browser that was offline when
++ * Home was drawn has not been told that there are none.
++ *
++ * "Try again" loads the page again, so it is there only with a connection:
++ * offline, it would leave the browser's own "no internet" page.
++ */
++import { useState, useSyncExternalStore } from 'react';
++
++const subscribe = (onChange) => {
++  window.addEventListener('online', onChange);
++  window.addEventListener('offline', onChange);
++  return () => {
++    window.removeEventListener('online', onChange);
++    window.removeEventListener('offline', onChange);
++  };
++};
++const isOffline = () => globalThis.navigator?.onLine === false;
++
++/** null when the list was read, or there is truly none; else 'offline' or 'refused'. */
++export function useClassesNotRead({ allClasses = [], allStudents = [] }) {
++  const offline = useSyncExternalStore(subscribe, isOffline, () => false);
++  // Of when Home was drawn: the list is still that one once the connection is back.
++  const [drawnOffline] = useState(isOffline);
++  if (allClasses.length || !(drawnOffline || allStudents.some((student) => student.classId))) return null;
++  return offline ? 'offline' : 'refused';
++}
++
++export default function ClassesNotRead({ reason }) {
++  return (
++    <div className="tw-notice" data-tone="warning" data-class-list-unread={reason} role="alert">
++      <strong>Your classes could not be read.</strong>{' '}
++      {reason === 'offline'
++        ? 'This computer is offline. When the connection is back, a button here reads them again.'
++        : 'This does not mean that you have none. Try again. If it keeps happening, tell your administrator.'}
++      {reason !== 'offline' && <div style={{ marginTop: 10 }}><button type="button" className="tw-btn" onClick={() => window.location.reload()}>Try again</button></div>}
++    </div>
++  );
++}
+diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
+index c5b45249c..703edc2a9 100644
+--- a/src/components/teacher/next/NewTeacherHome.jsx
++++ b/src/components/teacher/next/NewTeacherHome.jsx
+@@ -45,6 +45,7 @@ import { listLateAnswers } from '../../../services/persistenceRecoveryService.js
+ import { lateAnswerStudentIds, lateWorkWaiting } from '../../../platform/teacher/lateAnswers.js';
+ import useRetestFollowUps from './useRetestFollowUps.js';
+ import TeacherOfflineNotice from '../TeacherOfflineNotice.jsx';
++import ClassesNotRead, { useClassesNotRead } from './ClassesNotRead.jsx';
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+ 
+@@ -84,6 +85,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+   const [filter, setFilter] = useState(ROOM_FILTER.NEEDS_YOU);
+   const [showAllNeeds, setShowAllNeeds] = useState(false);
+   const [awardStudent, setAwardStudent] = useState(null);
++  const classesNotRead = useClassesNotRead({ allClasses, allStudents });
+ 
+   // "Live view" from an assignment, a class page or the gradebook lands in the room.
+   useEffect(() => { if (liveFocus?.nonce) setRoom(true); }, [liveFocus?.nonce]);
+@@ -232,7 +234,9 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+         <span className="tw-muted tw-small">{now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</span>
+       </div>
+ 
+-      {!hasClass && (
++      {classesNotRead && <ClassesNotRead reason={classesNotRead} />}
++
++      {!hasClass && !classesNotRead && (
+         <section aria-labelledby="tn-no-class" className="tn-first">
+           <h3 id="tn-no-class" className="tn-needs__title">No classes yet</h3>
+           <p>Rosters, pacing, grades and weekly goals all belong to a class. Only an administrator can create one.</p>
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 3f9b79b1c..a716382ad 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -288,6 +288,43 @@ const JOURNEYS = [
+     if (await page.getByRole('button', { name: 'Send failure notices for this class' }).count()) throw new Error('a link for a class that does not exist');
+     await done('newcomer-teams');
+   }, BASE.replace(/\?.*/, '?reset=1&newcomer=none')],
++  ['unreadClasses', 'The class list refused at sign-in: Home says it was not read, never that there is no class; Try again brings the classes', async (page, done) => {
++    const said = page.locator('[data-class-list-unread]');
++    await said.waitFor({ timeout: WAIT });
++    const words = await page.locator('main').innerText();
++    if (!/Your classes could not be read\. This does not mean that you have none\./.test(words)) throw new Error(words);
++    if (/No classes yet|Only an administrator can create one/.test(words)) throw new Error(`says there is no class: ${words}`);
++    await done('unread-classes-home');
++    // No connection: a press would leave the browser's own page. There is none to press, and the page stays.
++    await page.context().setOffline(true);
++    await said.getByText('This computer is offline. When the connection is back, a button here reads them again.').waitFor({ timeout: WAIT });
++    if (await said.getByRole('button').count() || /administrator/.test(await said.innerText())) throw new Error(`offline: ${await said.innerText()}`);
++    await done('unread-classes-offline');
++    await page.context().setOffline(false);
++    await page.evaluate(() => window.history.replaceState(null, '', window.location.href.replace('&refuseReads=classes', '')));
++    await said.getByRole('button', { name: 'Try again' }).click();
++    await page.locator('.tn-day__class').first().waitFor({ timeout: 60_000 });
++    if (await said.count()) throw new Error('still says the classes were not read');
++  }, BASE.replace('&p3Over=1', '&refuseReads=classes')],
++  ['unreadGrades', 'The grades refused: Students says they were not read, once, and gives no student a level; read, the levels show', async (page, done) => {
++    const line = page.locator('[data-grades-not-read]');
++    const list = page.getByRole('region', { name: 'Students', exact: true });
++    await place(page, 'students');
++    await list.locator('tbody tr').first().waitFor({ timeout: WAIT });
++    await line.waitFor({ timeout: WAIT });
++    if (/Baseline|Not enough work yet/i.test(await list.innerText())) throw new Error(await list.innerText());
++    await done('unread-grades');
++    await list.getByRole('button', { name: 'Open', exact: true }).first().click();
++    await line.waitFor({ timeout: WAIT });
++    if (/Baseline|Not enough work yet|No evidence yet/i.test(await page.getByRole('tabpanel').innerText())) throw new Error(await page.getByRole('tabpanel').innerText());
++    await done('unread-grades-student');
++    await page.evaluate(() => window.history.replaceState(null, '', window.location.href.replace('&refuseReads=grades', '')));
++    await page.reload({ waitUntil: 'load' });
++    await page.locator('.tn-home').waitFor({ timeout: 60_000 });
++    await place(page, 'students');
++    await list.getByText(/Baseline|Not enough work yet/i).first().waitFor({ timeout: WAIT });
++    if (await line.count()) throw new Error('says the grades were not read once they were');
++  }, `${BASE}&refuseReads=grades`],
+   ['heldHome', 'With one Recovery held and nothing else waiting, Home says what it checked, not that nothing waits', async (page, done) => {
+     await page.locator('[data-job="grading"]', { hasText: 'No review, question or retest waiting' }).waitFor({ timeout: WAIT });
+     // The foot list has a name of its own: "need you" counts the students in the class now on.
+diff --git a/tests/platform/newTeacherHomeClassesNotRead.test.mjs b/tests/platform/newTeacherHomeClassesNotRead.test.mjs
+new file mode 100644
+index 000000000..e4864f642
+--- /dev/null
++++ b/tests/platform/newTeacherHomeClassesNotRead.test.mjs
+@@ -0,0 +1,85 @@
++// NEW HOME: "NO CLASSES YET" IS NOT SAID OF A CLASS LIST THAT WAS NOT READ (polish row N105).
++// A list refused at sign-in reached Home as an empty one: a teacher with four classes was told that they have none, and
++// that only an administrator can create one. In a browser: 'unreadClasses' in newTeacherViewParityJourneys.mjs.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { RERENDERING_SHIM } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let NewTeacherHome;
++let ClassesNotRead;
++before(async () => {
++  loader = await startAppModuleLoader({ components: true });
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  NewTeacherHome = (await loader.ssrLoadModule('/src/components/teacher/next/NewTeacherHome.jsx')).default;
++  ClassesNotRead = (await loader.ssrLoadModule('/src/components/teacher/next/ClassesNotRead.jsx')).default;
++});
++after(async () => { await loader?.close(); });
++
++const text = (node) => (node === null || node === undefined || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props?.children) : String(node));
++const find = (node, want) => (Array.isArray(node) ? node.reduce((found, child) => found || find(child, want), null) : !node || typeof node !== 'object' ? null : want(node) ? node : find(node.props?.children, want));
++// What Home says of the classes: its own words, and the notice drawn in its place.
++const open = (props) => {
++  const view = mount(NewTeacherHome, { homeProps: { classes: [], nowValue: new Date(2026, 11, 9, 12).getTime(), ...props }, onOpenTab: () => {} });
++  return () => {
++    const notice = find(view.output, (node) => node.type === ClassesNotRead);
++    const drawn = notice && mount(ClassesNotRead, notice.props).output;
++    return { home: text(view.output), notice: text(drawn), button: Boolean(find(drawn, (node) => node.type === 'button')) };
++  };
++};
++const connection = (t, on) => {
++  Object.defineProperty(globalThis.navigator, 'onLine', { value: on, configurable: true });
++  t.after(() => { delete globalThis.navigator.onLine; });
++};
++const REFUSED = 'Your classes could not be read. This does not mean that you have none. Try again. If it keeps happening, tell your administrator.Try again';
++const OFFLINE = 'Your classes could not be read. This computer is offline. When the connection is back, a button here reads them again.';
++const NONE = /No classes yet/;
++const IN_A_CLASS = [{ id: 's1', classId: null }, { id: 's2', classId: 'c3' }];
++
++test('no class arrived, and a student is in one: the list was not read, for a teacher and the administrator', () => {
++  for (const isRootAdmin of [false, true]) {
++    const said = open({ isRootAdmin, allStudents: IN_A_CLASS })();
++    assert.deepEqual([said.notice, said.button], [REFUSED, true]);
++    assert.doesNotMatch(said.home, NONE);
++  }
++});
++
++test('offline there is no button to lose the page with, and no administrator to tell', (t) => {
++  connection(t, false);
++  for (const allStudents of [[], IN_A_CLASS]) {
++    const said = open({ allStudents })();
++    assert.deepEqual([said.notice, said.button], [OFFLINE, false]);
++    assert.doesNotMatch(said.home, NONE);
++  }
++});
++
++test('the connection is back: the button is there, and Home still does not say that there is no class', (t) => {
++  connection(t, false);
++  const props = { classes: [], nowValue: 1, isRootAdmin: false };
++  const view = mount(NewTeacherHome, { homeProps: props, onOpenTab: () => {} });
++  connection(t, true);
++  view.update({ homeProps: { ...props, nowValue: 2 }, onOpenTab: () => {} });
++  assert.equal(find(view.output, (node) => node.type === ClassesNotRead)?.props.reason, 'refused');
++  assert.doesNotMatch(text(view.output), NONE);
++});
++
++test('a school with no classes, whose students are in none: as before', () => {
++  for (const allStudents of [[], [{ id: 's1', classId: null }]]) {
++    const said = open({ allStudents })();
++    assert.match(said.home, NONE);
++    assert.equal(said.notice, '');
++  }
++});
++
++test('the list was read, and this teacher has no class, or only archived ones: as before, offline too', (t) => {
++  for (const props of [{ allClasses: [{ classId: 'c9' }] }, { classes: [{ classId: 'c1', status: 'archived' }] }]) {
++    for (const on of [true, false]) {
++      connection(t, on);
++      const said = open({ ...props, allStudents: [{ id: 's1', classId: 'c9' }] })();
++      assert.match(said.home, NONE);
++      assert.equal(said.notice, '');
++    }
++  }
++});
+diff --git a/tests/platform/studentsListGradesNotRead.test.mjs b/tests/platform/studentsListGradesNotRead.test.mjs
+new file mode 100644
+index 000000000..bd03794c2
+--- /dev/null
++++ b/tests/platform/studentsListGradesNotRead.test.mjs
+@@ -0,0 +1,57 @@
++// THE STUDENTS LIST SAYS NOTHING OF WORK IT HAS NOT READ (polish row 708, its second half).
++// While the grades were on their way, or refused, every student read "Establishing Baseline": what is said of a student
++// whose work was read and is too little. In a browser: 'unreadGrades' in newTeacherViewParityJourneys.mjs.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Roster;
++let summary;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  Roster = (await loader.ssrLoadModule('/src/components/teacher/StudentsRoster.jsx')).default;
++  ({ normalizeTeacherRosterSummary: summary } = await loader.ssrLoadModule('/src/platform/teacher/teacherRosterSummary.js'));
++});
++after(async () => { await loader?.close(); });
++
++const all = (node, match, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, match, found));
++  else if (node && typeof node === 'object' && 'props' in node) { if (match(node)) found.push(node); all(node.props?.children, match, found); }
++  return found;
++};
++const words = (node) => (Array.isArray(node) ? node.map(words).join('') : node && typeof node === 'object' ? words(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++const LINE = 'Grades have not been read yet. Mastery and Math Path show when they are.';
++const line = (output) => all(output, (element) => 'data-grades-not-read' in element.props).map(words);
++const given = (output) => all(output, (element) => 'profile' in element.props && 'studentName' in element.props).map((element) => element.props.profile);
++const row = { studentId: 's1', displayName: 'Ada Aa', classId: 'a' };
++const roster = (students, masteryProfilesByStudentId = {}) => mount(Roster, { classes: [{ classId: 'a', name: 'Class A', course: 'algebra1' }], students, masteryProfilesByStudentId });
++
++test('a student known only from the short list: one line says the grades were not read, and no level is given', () => {
++  const { output } = roster([summary(row), summary({ ...row, studentId: 's2' })]);
++  assert.deepEqual(line(output), [LINE]);
++  assert.deepEqual(given(output), [undefined, undefined], 'each name has no level beside it, and there is no badge');
++  for (const cells of all(output, (element) => element.type === 'tbody')[0].props.children.map((entry) => all(entry, (element) => element.type === 'td'))) assert.deepEqual([cells[2], cells[4]].map(words), ['—', '—'], 'Mastery and Math Path');
++});
++
++test('grades read, with too little work: as before, and no line', () => {
++  // A whole record needs no mastery beside it to count as read.
++  for (const view of [roster([{ id: 's1', displayName: 'Ada Aa', classId: 'a', gradesByAssignment: {} }]), roster([{ id: 's1', displayName: 'Ada Aa', classId: 'a', gradesByAssignment: {} }], { s1: {} }), roster([summary(row)], { s1: {} })]) {
++    assert.deepEqual(line(view.output), []);
++    assert.equal(given(view.output).length, 2);
++    assert.ok(given(view.output).every((profile) => /baseline|not enough work yet/i.test(profile.instructionalBandLabel)));
++  }
++});
++
++test('one student\'s own page says it too, and does not call unread work no evidence', () => {
++  const view = roster([summary(row)]);
++  findElement(view.output, (element) => element.type === 'button' && words(element) === 'Open').props.onClick();
++  assert.deepEqual(line(view.output), [LINE]);
++  const overview = words(all(view.output, (element) => element.props.role === 'tabpanel')[0]);
++  assert.match(overview, /Academic profile—/);
++  assert.match(overview, /Evidence confidence—/);
++  assert.match(overview, /Adaptive path—/);
++  assert.doesNotMatch(overview, /baseline|not enough work yet|No evidence yet/i);
++});

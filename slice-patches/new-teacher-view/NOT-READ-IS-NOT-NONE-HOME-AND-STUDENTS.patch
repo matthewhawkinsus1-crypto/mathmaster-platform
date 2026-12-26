@@ -1,28 +1,32 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 23:00:31 +0000
+Date: Sat, 26 Dec 2026 14:07:57 +0000
 Subject: [PATCH] What was not read is not said to be none: new Home's classes,
  the Students list's levels
 
 Claude-Session: https://claude.ai/code/session_01L3q7PQyoEHkHyTVvSRPPcQ
 ---
- .../not-read-is-not-none-home-and-students.md | 19 +++++++
- .../teacher/StudentsRoster.jsx.json           |  4 ++
- .../teacher/next/NewTeacherHome.jsx.json      |  2 +
- src/components/teacher/StudentsRoster.jsx     | 11 +++-
- .../teacher/next/NewTeacherHome.jsx           | 12 +++-
- .../browser/teacherWorkflow/fakeFirestore.js  |  8 +++
- .../newTeacherViewParityJourneys.mjs          | 31 ++++++++++
- .../newTeacherHomeClassesNotRead.test.mjs     | 53 +++++++++++++++++
- .../studentsListGradesNotRead.test.mjs        | 57 +++++++++++++++++++
- 9 files changed, 194 insertions(+), 3 deletions(-)
+ .../not-read-is-not-none-home-and-students.md | 19 +++++
+ .../teacher/StudentsRoster.jsx.json           |  4 +
+ .../teacher/next/ClassesNotRead.jsx.json      |  3 +
+ .../teacher/next/NewTeacherHome.jsx.json      |  3 +
+ src/components/teacher/StudentsRoster.jsx     | 11 ++-
+ .../teacher/next/ClassesNotRead.jsx           | 45 ++++++++++
+ .../teacher/next/NewTeacherHome.jsx           |  6 +-
+ .../browser/teacherWorkflow/fakeFirestore.js  |  8 ++
+ .../newTeacherViewParityJourneys.mjs          | 37 ++++++++
+ .../newTeacherHomeClassesNotRead.test.mjs     | 85 +++++++++++++++++++
+ .../studentsListGradesNotRead.test.mjs        | 57 +++++++++++++
+ 11 files changed, 275 insertions(+), 3 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/not-read-is-not-none-home-and-students.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/next/ClassesNotRead.jsx.json
+ create mode 100644 src/components/teacher/next/ClassesNotRead.jsx
  create mode 100644 tests/platform/newTeacherHomeClassesNotRead.test.mjs
  create mode 100644 tests/platform/studentsListGradesNotRead.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/not-read-is-not-none-home-and-students.md b/docs/plans/switch-ledger/notes/not-read-is-not-none-home-and-students.md
 new file mode 100644
-index 000000000..44a1e2910
+index 000000000..7fd64fae9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/not-read-is-not-none-home-and-students.md
 @@ -0,0 +1,19 @@
@@ -37,7 +41,7 @@ index 000000000..44a1e2910
 +
 +**What changes, in words that are new:**
 +
-+- Home: "Your classes could not be read. This does not mean that you have none. Try again. If it keeps happening, tell your administrator." with a button, "Try again", that loads the page again. It shows when no class arrived and either a student is in one or the browser is offline.
++- Home: "Your classes could not be read. This does not mean that you have none. Try again. If it keeps happening, tell your administrator." with a button, "Try again", that loads the page again. It shows when no class arrived and either a student is in one or the browser was offline when Home was drawn. While it is offline: "Your classes could not be read. This computer is offline. When the connection is back, a button here reads them again.", and no button, because loading the page again would lose it.
 +- Students, the list and one student's own page: "Grades have not been read yet. Mastery and Math Path show when they are." Until then Mastery and Math Path are a dash, and no level stands beside a name.
 +
 +**What does not:** a school with no classes, a teacher who has none, a student with too little work, and every level once the grades are read. Nothing more is read, and `App.jsx` is not touched.
@@ -65,26 +69,35 @@ index d2532a205..08f171234 100644
  {"key":"801a0c7f3d66891b","at":"+1","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"850b1fc6e919a1ed","at":"+336","box":"a","what":"A student's empty Progress tab says what fills it and opens Assignments, for the owner's yes (notes/progress-tab-empty.md)"},
  {"key":"8cef76c0a37453fe","at":"+110,0","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/ClassesNotRead.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/ClassesNotRead.jsx.json
+new file mode 100644
+index 000000000..165be94c1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/next/ClassesNotRead.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3d0cdb786f70b072","at":"+1,45","box":"a","what":"NEEDS THE OWNER'S YES: a class list that was not read is said to be not read, never \"No classes yet\" (notes/not-read-is-not-none-home-and-students.md)"}
++]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
-index 1264f9f96..1771c57bf 100644
+index 1264f9f96..5705cfbb7 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
-@@ -17,6 +17,7 @@
- {"key":"427885c43ce686d1","at":"+214","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
- {"key":"551607a41f8eb59d","at":"+355,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
- {"key":"5ac1d921e5f4505b","at":"+95,2","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
-+{"key":"5b994e343f52adbf","at":"+227,8","box":"a","what":"NEEDS THE OWNER'S YES: a class list that was not read is said to be not read, never \"No classes yet\" (notes/not-read-is-not-none-home-and-students.md)"},
- {"key":"5e59b066fd60d10f","at":"+61,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home; and every class, for the not-on-a-roster row only"},
+@@ -1,5 +1,7 @@
+ [
+ {"key":"04562f27f8a89c84","at":"+75","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
++{"key":"0b48566e9492ff06","at":"+46","box":"a","what":"NEEDS THE OWNER'S YES: a class list that was not read is said to be not read, never \"No classes yet\" (notes/not-read-is-not-none-home-and-students.md)"},
++{"key":"11eb5bc376edd88a","at":"+81","box":"a","what":"NEEDS THE OWNER'S YES: a class list that was not read is said to be not read, never \"No classes yet\" (notes/not-read-is-not-none-home-and-students.md)"},
+ {"key":"12a493f0768f0415","at":"+37,4","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+ {"key":"16a096cbc81e6b4b","at":"+30","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+ {"key":"1f52dc29aeba56ee","at":"+100,5","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+@@ -21,6 +23,7 @@
  {"key":"6c0900521a343b61","at":"+300","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
  {"key":"70bbe7a257c3edbe","at":"+96,15","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
-@@ -25,6 +26,7 @@
+ {"key":"718e158c66699602","at":"+28","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
++{"key":"73500f632a838d58","at":"+226,3","box":"a","what":"NEEDS THE OWNER'S YES: a class list that was not read is said to be not read, never \"No classes yet\" (notes/not-read-is-not-none-home-and-students.md)"},
+ {"key":"7761ff4518dcb214","at":"+50,9","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
  {"key":"7ec3eb4529c2b028","at":"+359","box":"a","what":"The list at the foot of Home has a name of its own; owner Q474 (notes/home-foot-list-has-its-own-name.md)"},
  {"key":"8577a14a437b459b","at":"+33","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
- {"key":"93e47bfc18de2138","at":"+380,2","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
-+{"key":"9631f76f89b194db","at":"+197,3","box":"a","what":"NEEDS THE OWNER'S YES: a class list that was not read is said to be not read, never \"No classes yet\" (notes/not-read-is-not-none-home-and-students.md)"},
- {"key":"9d6c3907444000aa","at":"+96,3","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
- {"key":"a3a95d8c1aa7a21e","at":"+111,2","box":"a","what":"The new view only: Home says it does not know the held Recoveries"},
- {"key":"b8337566c35b5fe4","at":"+18,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
 diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
 index f2c183262..15288a85f 100644
 --- a/src/components/teacher/StudentsRoster.jsx
@@ -124,41 +137,93 @@ index f2c183262..15288a85f 100644
        {!filtered.length && <p style={{ color: 'var(--mm-text-muted)' }}>No students match that search.</p>}
      </div>
    );
+diff --git a/src/components/teacher/next/ClassesNotRead.jsx b/src/components/teacher/next/ClassesNotRead.jsx
+new file mode 100644
+index 000000000..6747deec5
+--- /dev/null
++++ b/src/components/teacher/next/ClassesNotRead.jsx
+@@ -0,0 +1,45 @@
++/*
++ * NEW HOME: THE CLASS LIST WAS NOT READ (polish row N105).
++ *
++ * The list is read once, at sign-in (App.jsx, fetchClasses). Refused, or with
++ * no connection, it arrives as an empty one, and Home said "No classes yet" to
++ * a teacher who has classes. Two things tell the two apart, and nothing more
++ * is read: the students come from the server by another way, and one who is in
++ * a class says that there are classes; and a browser that was offline when
++ * Home was drawn has not been told that there are none.
++ *
++ * "Try again" loads the page again, so it is there only with a connection:
++ * offline, it would leave the browser's own "no internet" page.
++ */
++import { useState, useSyncExternalStore } from 'react';
++
++const subscribe = (onChange) => {
++  window.addEventListener('online', onChange);
++  window.addEventListener('offline', onChange);
++  return () => {
++    window.removeEventListener('online', onChange);
++    window.removeEventListener('offline', onChange);
++  };
++};
++const isOffline = () => globalThis.navigator?.onLine === false;
++
++/** null when the list was read, or there is truly none; else 'offline' or 'refused'. */
++export function useClassesNotRead({ allClasses = [], allStudents = [] }) {
++  const offline = useSyncExternalStore(subscribe, isOffline, () => false);
++  // Of when Home was drawn: the list is still that one once the connection is back.
++  const [drawnOffline] = useState(isOffline);
++  if (allClasses.length || !(drawnOffline || allStudents.some((student) => student.classId))) return null;
++  return offline ? 'offline' : 'refused';
++}
++
++export default function ClassesNotRead({ reason }) {
++  return (
++    <div className="tw-notice" data-tone="warning" data-class-list-unread={reason} role="alert">
++      <strong>Your classes could not be read.</strong>{' '}
++      {reason === 'offline'
++        ? 'This computer is offline. When the connection is back, a button here reads them again.'
++        : 'This does not mean that you have none. Try again. If it keeps happening, tell your administrator.'}
++      {reason !== 'offline' && <div style={{ marginTop: 10 }}><button type="button" className="tw-btn" onClick={() => window.location.reload()}>Try again</button></div>}
++    </div>
++  );
++}
 diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
-index 5eb744c59..2e7fcc678 100644
+index 5eb744c59..aed485dd2 100644
 --- a/src/components/teacher/next/NewTeacherHome.jsx
 +++ b/src/components/teacher/next/NewTeacherHome.jsx
-@@ -194,6 +194,9 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
-   }
+@@ -43,6 +43,7 @@ import { listLateAnswers } from '../../../services/persistenceRecoveryService.js
+ import { lateAnswerStudentIds, lateWorkWaiting } from '../../../platform/teacher/lateAnswers.js';
+ import useRetestFollowUps from './useRetestFollowUps.js';
+ import TeacherOfflineNotice from '../TeacherOfflineNotice.jsx';
++import ClassesNotRead, { useClassesNotRead } from './ClassesNotRead.jsx';
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
  
-   const hasClass = classes.some((entry) => entry?.classId && entry.status !== 'archived');
-+  // The class list is read once, at sign-in (App.jsx, fetchClasses); refused, or with no connection, it arrives as an
-+  // empty one. The students come from the server by another way: one who is in a class says that there are classes.
-+  const classesNotRead = !allClasses.length && (globalThis.navigator?.onLine === false || allStudents.some((student) => student.classId));
-   // Not while a class is running: the class is what Home is for then.
-   const unbelled = current ? NO_CLASS_IDS : classesWithoutBells({ classes, classSchedule });
-   const elsewhere = (current && activeClassId && current.classId !== activeClassId && classes.find((entry) => entry.classId === activeClassId)) || null;
-@@ -221,7 +224,14 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+@@ -77,6 +78,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+   const [filter, setFilter] = useState(ROOM_FILTER.NEEDS_YOU);
+   const [showAllNeeds, setShowAllNeeds] = useState(false);
+   const [awardStudent, setAwardStudent] = useState(null);
++  const classesNotRead = useClassesNotRead({ allClasses, allStudents });
+ 
+   // "Live view" from an assignment, a class page or the gradebook lands in the room.
+   useEffect(() => { if (liveFocus?.nonce) setRoom(true); }, [liveFocus?.nonce]);
+@@ -221,7 +223,9 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
          <span className="tw-muted tw-small">{now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</span>
        </div>
  
 -      {!hasClass && (
-+      {classesNotRead && (
-+        <div className="tw-notice" data-tone="warning" data-class-list-unread role="alert">
-+          <strong>Your classes could not be read.</strong> This does not mean that you have none. Try again. If it keeps happening, tell your administrator.
-+          <div style={{ marginTop: 10 }}><button type="button" className="tw-btn" onClick={() => window.location.reload()}>Try again</button></div>
-+        </div>
-+      )}
++      {classesNotRead && <ClassesNotRead reason={classesNotRead} />}
 +
 +      {!hasClass && !classesNotRead && (
          <section aria-labelledby="tn-no-class" className="tn-first">
            <h3 id="tn-no-class" className="tn-needs__title">No classes yet</h3>
            <p>Rosters, pacing, grades and weekly goals all belong to a class. Only an administrator can create one.</p>
 diff --git a/tests/browser/teacherWorkflow/fakeFirestore.js b/tests/browser/teacherWorkflow/fakeFirestore.js
-index c6bc2ddef..0fbb79962 100644
+index 4f21af1ff..f6e0178e7 100644
 --- a/tests/browser/teacherWorkflow/fakeFirestore.js
 +++ b/tests/browser/teacherWorkflow/fakeFirestore.js
-@@ -469,8 +469,14 @@ export const getDoc = async (ref) => {
+@@ -471,8 +471,14 @@ export const getDoc = async (ref) => {
    else billDocuments(ref.path, [ref.path]);
    return docSnapshot(ref.path);
  };
@@ -173,7 +238,7 @@ index c6bc2ddef..0fbb79962 100644
    const paths = queryPaths(target);
    const result = querySnapshot(paths);
    bump(stats.queries, targetPath(target));
-@@ -505,6 +511,8 @@ export const onSnapshot = (target, ...rest) => {
+@@ -507,6 +513,8 @@ export const onSnapshot = (target, ...rest) => {
      emitNow: () => {
        // An unsubscribed listener hears nothing more, not even its first snapshot.
        if (!listeners.has(listener)) return;
@@ -183,10 +248,10 @@ index c6bc2ddef..0fbb79962 100644
          const paths = target.type === 'document' ? [target.path] : queryPaths(target);
          const signature = resultSignature(paths);
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 9acd80814..d9a4b90cf 100644
+index 9acd80814..85522b69c 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -261,6 +261,37 @@ const JOURNEYS = [
+@@ -261,6 +261,43 @@ const JOURNEYS = [
      if (await page.getByRole('button', { name: 'Send failure notices for this class' }).count()) throw new Error('a link for a class that does not exist');
      await done('newcomer-teams');
    }, BASE.replace(/\?.*/, '?reset=1&newcomer=none')],
@@ -197,6 +262,12 @@ index 9acd80814..d9a4b90cf 100644
 +    if (!/Your classes could not be read\. This does not mean that you have none\./.test(words)) throw new Error(words);
 +    if (/No classes yet|Only an administrator can create one/.test(words)) throw new Error(`says there is no class: ${words}`);
 +    await done('unread-classes-home');
++    // No connection: a press would leave the browser's own page. There is none to press, and the page stays.
++    await page.context().setOffline(true);
++    await said.getByText('This computer is offline. When the connection is back, a button here reads them again.').waitFor({ timeout: WAIT });
++    if (await said.getByRole('button').count() || /administrator/.test(await said.innerText())) throw new Error(`offline: ${await said.innerText()}`);
++    await done('unread-classes-offline');
++    await page.context().setOffline(false);
 +    await page.evaluate(() => window.history.replaceState(null, '', window.location.href.replace('&refuseRead=classes', '')));
 +    await said.getByRole('button', { name: 'Try again' }).click();
 +    await page.locator('.tn-day__class').first().waitFor({ timeout: 60_000 });
@@ -226,10 +297,10 @@ index 9acd80814..d9a4b90cf 100644
      // The foot list has a name of its own: "need you" counts the students in the class now on.
 diff --git a/tests/platform/newTeacherHomeClassesNotRead.test.mjs b/tests/platform/newTeacherHomeClassesNotRead.test.mjs
 new file mode 100644
-index 000000000..b4b8dbf5a
+index 000000000..e4864f642
 --- /dev/null
 +++ b/tests/platform/newTeacherHomeClassesNotRead.test.mjs
-@@ -0,0 +1,53 @@
+@@ -0,0 +1,85 @@
 +// NEW HOME: "NO CLASSES YET" IS NOT SAID OF A CLASS LIST THAT WAS NOT READ (polish row N105).
 +// A list refused at sign-in reached Home as an empty one: a teacher with four classes was told that they have none, and
 +// that only an administrator can create one. In a browser: 'unreadClasses' in newTeacherViewParityJourneys.mjs.
@@ -241,46 +312,78 @@ index 000000000..b4b8dbf5a
 +let loader;
 +let mount;
 +let NewTeacherHome;
++let ClassesNotRead;
 +before(async () => {
 +  loader = await startAppModuleLoader({ components: true });
 +  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
 +  NewTeacherHome = (await loader.ssrLoadModule('/src/components/teacher/next/NewTeacherHome.jsx')).default;
++  ClassesNotRead = (await loader.ssrLoadModule('/src/components/teacher/next/ClassesNotRead.jsx')).default;
 +});
 +after(async () => { await loader?.close(); });
 +
 +const text = (node) => (node === null || node === undefined || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props?.children) : String(node));
-+const home = (props) => text(mount(NewTeacherHome, { homeProps: { classes: [], nowValue: new Date(2026, 11, 9, 12).getTime(), ...props }, onOpenTab: () => {} }).output);
-+const NOT_READ = /Your classes could not be read\. This does not mean that you have none\. Try again\. If it keeps happening, tell your administrator\./;
++const find = (node, want) => (Array.isArray(node) ? node.reduce((found, child) => found || find(child, want), null) : !node || typeof node !== 'object' ? null : want(node) ? node : find(node.props?.children, want));
++// What Home says of the classes: its own words, and the notice drawn in its place.
++const open = (props) => {
++  const view = mount(NewTeacherHome, { homeProps: { classes: [], nowValue: new Date(2026, 11, 9, 12).getTime(), ...props }, onOpenTab: () => {} });
++  return () => {
++    const notice = find(view.output, (node) => node.type === ClassesNotRead);
++    const drawn = notice && mount(ClassesNotRead, notice.props).output;
++    return { home: text(view.output), notice: text(drawn), button: Boolean(find(drawn, (node) => node.type === 'button')) };
++  };
++};
++const connection = (t, on) => {
++  Object.defineProperty(globalThis.navigator, 'onLine', { value: on, configurable: true });
++  t.after(() => { delete globalThis.navigator.onLine; });
++};
++const REFUSED = 'Your classes could not be read. This does not mean that you have none. Try again. If it keeps happening, tell your administrator.Try again';
++const OFFLINE = 'Your classes could not be read. This computer is offline. When the connection is back, a button here reads them again.';
 +const NONE = /No classes yet/;
++const IN_A_CLASS = [{ id: 's1', classId: null }, { id: 's2', classId: 'c3' }];
 +
 +test('no class arrived, and a student is in one: the list was not read, for a teacher and the administrator', () => {
 +  for (const isRootAdmin of [false, true]) {
-+    const said = home({ isRootAdmin, allStudents: [{ id: 's1', classId: null }, { id: 's2', classId: 'c3' }] });
-+    assert.match(said, NOT_READ);
-+    assert.doesNotMatch(said, NONE);
++    const said = open({ isRootAdmin, allStudents: IN_A_CLASS })();
++    assert.deepEqual([said.notice, said.button], [REFUSED, true]);
++    assert.doesNotMatch(said.home, NONE);
 +  }
 +});
 +
-+test('no connection and no class: not read either', (t) => {
-+  Object.defineProperty(globalThis.navigator, 'onLine', { value: false, configurable: true });
-+  t.after(() => { delete globalThis.navigator.onLine; });
-+  assert.match(home({}), NOT_READ);
++test('offline there is no button to lose the page with, and no administrator to tell', (t) => {
++  connection(t, false);
++  for (const allStudents of [[], IN_A_CLASS]) {
++    const said = open({ allStudents })();
++    assert.deepEqual([said.notice, said.button], [OFFLINE, false]);
++    assert.doesNotMatch(said.home, NONE);
++  }
++});
++
++test('the connection is back: the button is there, and Home still does not say that there is no class', (t) => {
++  connection(t, false);
++  const props = { classes: [], nowValue: 1, isRootAdmin: false };
++  const view = mount(NewTeacherHome, { homeProps: props, onOpenTab: () => {} });
++  connection(t, true);
++  view.update({ homeProps: { ...props, nowValue: 2 }, onOpenTab: () => {} });
++  assert.equal(find(view.output, (node) => node.type === ClassesNotRead)?.props.reason, 'refused');
++  assert.doesNotMatch(text(view.output), NONE);
 +});
 +
 +test('a school with no classes, whose students are in none: as before', () => {
 +  for (const allStudents of [[], [{ id: 's1', classId: null }]]) {
-+    const said = home({ allStudents });
-+    assert.match(said, NONE);
-+    assert.doesNotMatch(said, NOT_READ);
++    const said = open({ allStudents })();
++    assert.match(said.home, NONE);
++    assert.equal(said.notice, '');
 +  }
 +});
 +
-+test('the list was read, and this teacher has no class, or only archived ones: as before', () => {
-+  const archived = { classId: 'c1', status: 'archived' };
-+  for (const props of [{ allClasses: [{ classId: 'c9' }] }, { classes: [archived] }]) {
-+    const said = home({ ...props, allStudents: [{ id: 's1', classId: 'c9' }] });
-+    assert.match(said, NONE);
-+    assert.doesNotMatch(said, NOT_READ);
++test('the list was read, and this teacher has no class, or only archived ones: as before, offline too', (t) => {
++  for (const props of [{ allClasses: [{ classId: 'c9' }] }, { classes: [{ classId: 'c1', status: 'archived' }] }]) {
++    for (const on of [true, false]) {
++      connection(t, on);
++      const said = open({ ...props, allStudents: [{ id: 's1', classId: 'c9' }] })();
++      assert.match(said.home, NONE);
++      assert.equal(said.notice, '');
++    }
 +  }
 +});
 diff --git a/tests/platform/studentsListGradesNotRead.test.mjs b/tests/platform/studentsListGradesNotRead.test.mjs

@@ -1,8 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 14:18:56 +0000
+Subject: [PATCH] A lesson two teachers share: each teacher's screens speak of
+ their own classes
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQyoEHkHyTVvSRPPcQ
+---
+ .../functions/functionsCommon.js.json         |  1 +
+ .../notes/a-lesson-two-teachers-share.md      | 10 +++++
+ .../src/app/teacher/TeacherWorkspace.jsx.json |  1 +
+ .../app/teacher/assignmentsTabView.jsx.json   |  2 +
+ .../components/teacher/AssignmentHub.jsx.json |  4 ++
+ .../teacher/LessonPreflightModal.jsx.json     |  1 +
+ .../teacher/sharedLessonWords.js.json         |  3 ++
+ .../teacher/teacherScreenClasses.js.json      |  1 +
+ functions/functionsCommon.js                  |  2 +-
+ src/app/teacher/TeacherWorkspace.jsx          |  1 +
+ src/app/teacher/assignmentsTabView.jsx        |  8 ++--
+ src/components/teacher/AssignmentHub.jsx      | 10 ++++-
+ .../teacher/LessonPreflightModal.jsx          |  3 +-
+ src/platform/teacher/sharedLessonWords.js     | 41 +++++++++++++++++++
+ src/platform/teacher/teacherScreenClasses.js  |  5 ---
+ .../colleagueClassJourneys.mjs                | 41 ++++++++++++++++++-
+ tests/platform/teacherScreenClasses.test.mjs  | 27 +++++++++++-
+ 17 files changed, 147 insertions(+), 14 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/a-lesson-two-teachers-share.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/sharedLessonWords.js.json
+ create mode 100644 src/platform/teacher/sharedLessonWords.js
+
 diff --git a/docs/plans/switch-ledger/functions/functionsCommon.js.json b/docs/plans/switch-ledger/functions/functionsCommon.js.json
-index 6fce151ab..5c6a99b4e 100644
+index 85e034a95..f30745e51 100644
 --- a/docs/plans/switch-ledger/functions/functionsCommon.js.json
 +++ b/docs/plans/switch-ledger/functions/functionsCommon.js.json
-@@ -5,6 +5,7 @@
+@@ -6,6 +6,7 @@
  {"key":"249ff227e8506bf3","at":"+1119,17","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
  {"key":"4eca9a1876311342","at":"+28","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
  {"key":"52159d139ca2da7a","at":"+224","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"},
@@ -27,7 +57,7 @@ index 000000000..21398b893
 +
 +Held by `tests/platform/teacherScreenClasses.test.mjs` and C13 to C15 of `tests/browser/teacherWorkflow/colleagueClassJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index c407f01cc..03487d10c 100644
+index 7d6a112f3..adda9dda1 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 @@ -6,6 +6,7 @@
@@ -39,17 +69,10 @@ index c407f01cc..03487d10c 100644
  {"key":"169479b2cb8adba8","at":"+408","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"246d1f69afdc2aae","at":"+647,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change as a transition, so the old screen and the navigation stay while the new one loads (WCAG 2.4.3); it takes the class to open on, and the class bar tells it"},
 diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
-index 04f6a65c5..b97646acd 100644
+index fea594d45..41ef01fc3 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
-@@ -1,5 +1,6 @@
- [
- {"key":"02a90ae2f492204a","at":"+32","box":"a","what":"NEEDS THE OWNER'S YES. G6: the keyboard goes to an assignment's dates and classes when they open, and back by the lesson when they close (WCAG 2.4.3)"},
-+{"key":"0cc88a33ef185dd5","at":"+19","box":"a","what":"PROPOSED, CT2: a shared lesson's Grades opens this teacher's own class, and a lesson none of their classes has offers no grades (notes/a-lesson-two-teachers-share.md)"},
- {"key":"0d67fd8462fcff4b","at":"+19","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
- {"key":"1145f569c042b182","at":"+283","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
- {"key":"12b2eb47de9b9df4","at":"+132","box":"a","what":"NEEDS THE OWNER'S YES. G6: the keyboard goes to an assignment's dates and classes when they open, and back by the lesson, or to the list's heading when the lesson has left the list, when they close (WCAG 2.4.3)"},
-@@ -7,6 +8,7 @@
+@@ -7,11 +7,13 @@
  {"key":"2190ff2ff0ba34db","at":"+345","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"281ce392a9ab0105","at":"+52","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"2c7843a5c6d73a00","at":"+255","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
@@ -57,8 +80,14 @@ index 04f6a65c5..b97646acd 100644
  {"key":"4a8740e4ba0e4153","at":"+27","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
  {"key":"4edb3e874d94b588","at":"+239,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
  {"key":"5596c889eb27a5d8","at":"+205,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"586a36377cbc7aed","at":"+180","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
+ {"key":"7757afd5a774cf46","at":"+329","box":"a","what":"NEEDS THE OWNER'S YES. G6: the keyboard goes to an assignment's dates and classes when they open, and back by the lesson when they close (WCAG 2.4.3)"},
++{"key":"7ab8d6161edc0499","at":"+19,2","box":"a","what":"PROPOSED, CT2 to CT4: what the assignment screens say of a lesson that two teachers' classes have, and the class its grades open on; in a file of its own, so that no first load carries it (notes/a-lesson-two-teachers-share.md)"},
+ {"key":"8ef23e9e3655817f","at":"+130","box":"a","what":"NEEDS THE OWNER'S YES, not yet given: a visible change. Library, Assign to class, with a class selected: the lesson being assigned stays in the Assignments list until its class and date boxes are closed, and is counted there; before, the list was empty. Test: tests/browser/teacherWorkflow/journeys.mjs, journey L"},
+ {"key":"940850bfe8c3c7c4","at":"+109","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
+ {"key":"95c9b416ebd0bdb1","at":"+245","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on: the shared filter, and plain words in place of internal badges. nv is null in the classic view, which draws the same card and filter line as before"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
-index ceb02d826..509d25358 100644
+index ceb02d826..d2b80b1ee 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
 @@ -1,5 +1,6 @@
@@ -72,7 +101,7 @@ index ceb02d826..509d25358 100644
  {"key":"49189bdecf423728","at":"+184,6","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
  {"key":"51b3a3b1818e3a79","at":"+189,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
  {"key":"5e7e016e056e4632","at":"+590","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
-+{"key":"8e57f2d62906c8d5","at":"+8","box":"a","what":"PROPOSED, CT3: a lesson only other teachers' classes have says whose it is, not that it is assigned to no class (notes/a-lesson-two-teachers-share.md)"},
++{"key":"71f9b1598d0386a4","at":"+8,2","box":"a","what":"PROPOSED, CT2 to CT4: what the assignment screens say of a lesson that two teachers' classes have, and the class its grades open on; in a file of its own, so that no first load carries it (notes/a-lesson-two-teachers-share.md)"},
  {"key":"c58e49db41290efe","at":"+241","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"},
  {"key":"d89335c2c2ce0e1b","at":"+131,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
 +{"key":"eb09a4d6a99d91d9","at":"+297,2","box":"a","what":"PROPOSED, CT3: a lesson only other teachers' classes have says whose it is, not that it is assigned to no class (notes/a-lesson-two-teachers-share.md)"},
@@ -81,19 +110,38 @@ index ceb02d826..509d25358 100644
 +{"key":"fbe79cb0487f5961","at":"+513,2","box":"a","what":"PROPOSED, CT3: a lesson only other teachers' classes have says whose it is, not that it is assigned to no class (notes/a-lesson-two-teachers-share.md)"},
  {"key":"fd4489b9afebcb4c","at":"+239","box":"a","what":"A closed lesson's Recovery reads \"Closed\", for the owner's yes (notes/closed-recovery-not-ready.md)"}
  ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index a1990551e..5fb0da2a1 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -21,6 +21,7 @@
+ {"key":"4aec79ea1f105a18","at":"+2778","box":"a","what":"A notice sits above a dialog's buttons, and above the reason a save was refused, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"4da4ade1fa26bfee","at":"+2475","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"52f0ecba86ed9246","at":"+724","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
++{"key":"53356ca8b4385109","at":"+107,2","box":"a","what":"PROPOSED, CT2 to CT4: what the assignment screens say of a lesson that two teachers' classes have, and the class its grades open on; in a file of its own, so that no first load carries it (notes/a-lesson-two-teachers-share.md)"},
+ {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
+ {"key":"5592a7db23f78766","at":"+240,7","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the ids and the box's attributes (WCAG 3.3.1)"},
+ {"key":"581a6104ec923618","at":"+1179,2","box":"d","what":"Fix, waiting for the owner: a Warm-Up set to open 0 minutes before class reads \"as class starts\" (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)."},
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/sharedLessonWords.js.json b/docs/plans/switch-ledger/src/platform/teacher/sharedLessonWords.js.json
+new file mode 100644
+index 000000000..36a05df74
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/sharedLessonWords.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c444db6a3bae3ed2","at":"+1,41","box":"a","what":"PROPOSED, CT2 to CT4: what the assignment screens say of a lesson that two teachers' classes have, and the class its grades open on; in a file of its own, so that no first load carries it (notes/a-lesson-two-teachers-share.md)"}
++]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/teacherScreenClasses.js.json b/docs/plans/switch-ledger/src/platform/teacher/teacherScreenClasses.js.json
-index c593cfd71..714f942f8 100644
+index c593cfd71..d1a5813e4 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/teacherScreenClasses.js.json
 +++ b/docs/plans/switch-ledger/src/platform/teacher/teacherScreenClasses.js.json
-@@ -1,3 +1,5 @@
+@@ -1,3 +1,4 @@
  [
--{"key":"f28018de6a5ebd62","at":"+1,44 (added)","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"}
-+{"key":"e90e110dab50bd49","at":"+39,11","box":"a","what":"PROPOSED, CT2 to CT4: the sentences for a lesson another class has, and which class its grades open on (notes/a-lesson-two-teachers-share.md)"},
-+{"key":"f28018de6a5ebd62","at":"+1,44 (added)","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
-+{"key":"f4ab7e3c74df3c52","at":"+51,20","box":"a","what":"PROPOSED, CT2 to CT4: the sentences for a lesson another class has, and which class its grades open on (notes/a-lesson-two-teachers-share.md)"}
++{"key":"f1a918dbf0fd27f4","at":"+38,0","box":"a","what":"PROPOSED, CT2 to CT4: what the assignment screens say of a lesson that two teachers' classes have, and the class its grades open on; in a file of its own, so that no first load carries it (notes/a-lesson-two-teachers-share.md)"},
+ {"key":"f28018de6a5ebd62","at":"+1,44 (added)","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"}
  ]
 diff --git a/functions/functionsCommon.js b/functions/functionsCommon.js
-index a4bfe3193..bc8647204 100644
+index ed5a7b01d..daa1a5db0 100644
 --- a/functions/functionsCommon.js
 +++ b/functions/functionsCommon.js
 @@ -220,7 +220,7 @@ async function assertTeacherMayManageAssignment(request, assignmentSnap) {
@@ -106,10 +154,10 @@ index a4bfe3193..bc8647204 100644
    }
    await assertTestRecordsAreOfTheirs(db, assignmentSnap, teacherEmail);
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 4484deced..2bf8782be 100644
+index 2c9d8aa48..d8b07332a 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
-@@ -896,6 +896,7 @@ export default function TeacherWorkspace({
+@@ -897,6 +897,7 @@ export default function TeacherWorkspace({
          assignment={assignmentHubTarget ? assignments.find((entry) => entry.id === assignmentHubTarget.assignmentId) || null : null}
          initialClassId={assignmentHubTarget?.classId || null}
          classes={classes}
@@ -118,19 +166,20 @@ index 4484deced..2bf8782be 100644
          presenceById={presenceById}
          classSchedule={classSchedule}
 diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
-index fcfecbbf6..0b8b41f2c 100644
+index ebaaa6bfa..42030c0d0 100644
 --- a/src/app/teacher/assignmentsTabView.jsx
 +++ b/src/app/teacher/assignmentsTabView.jsx
-@@ -16,7 +16,7 @@
+@@ -16,7 +16,8 @@
   * `scope` too: ../lazyScreens.js imported here as well would leave App's chunk
   * for a chunk of its own on every student's first load.
   */
 -import { otherTeachersClasses, otherTeachersClassesSentence } from '../../platform/teacher/teacherScreenClasses.js';
-+import { lessonClassToOpen, otherTeachersClasses, otherTeachersClassesSentence } from '../../platform/teacher/teacherScreenClasses.js';
++import { otherTeachersClasses } from '../../platform/teacher/teacherScreenClasses.js';
++import { lessonClassToOpen, otherTeachersClassesSentence } from '../../platform/teacher/sharedLessonWords.js';
  import { getAssignmentLifecycle, getCurrentContentQuestionIndices } from '../../assignmentLifecycle';
  import { resolveQuestionActivityRole } from '../../platform/policies/activityPolicies';
  import { SMART_VIEWS } from '../../assignmentSmartViews';
-@@ -269,8 +269,9 @@ export function renderAssignmentsTab(scope) {
+@@ -275,8 +276,9 @@ export function renderAssignmentsTab(scope) {
                          ariaLabel={`More actions for ${assignment.title}`}
                          items={[
                            { key: 'details', label: 'Open assignment details', onClick: () => openAssignmentHub(assignment.id) },
@@ -143,18 +192,19 @@ index fcfecbbf6..0b8b41f2c 100644
                            ] : []),
                            ...(isTestCycleAssignment(assignment) ? [{
 diff --git a/src/components/teacher/AssignmentHub.jsx b/src/components/teacher/AssignmentHub.jsx
-index 2935ef3af..6eeaa550b 100644
+index 2935ef3af..99d5b8692 100644
 --- a/src/components/teacher/AssignmentHub.jsx
 +++ b/src/components/teacher/AssignmentHub.jsx
-@@ -5,6 +5,7 @@ import { formatStudentLabel } from '../../platform/studentName.js';
+@@ -5,6 +5,8 @@ import { formatStudentLabel } from '../../platform/studentName.js';
  import { projectCurrentAssignmentContent } from '../../platform/assignments/currentContentProjection.js';
  import { resolveAssignmentGradingPeriod } from '../../platform/student/gradingPeriods.js';
  import { describeClassLesson } from '../../platform/teacher/classLessonControls.js';
-+import { assignedElsewhereSentence, otherTeachersClasses } from '../../platform/teacher/teacherScreenClasses.js';
++import { otherTeachersClasses } from '../../platform/teacher/teacherScreenClasses.js';
++import { assignedElsewhereSentence } from '../../platform/teacher/sharedLessonWords.js';
  import { notOpenedSentence } from '../../platform/assignments/classGradeRead.js';
  import { classGradeProgress, classLiveProgress, PASSING_DISPLAY_THRESHOLD } from '../../platform/teacher/assignmentProgress.js';
  import { AssignmentLessonRows } from './ClassLessonControls.jsx';
-@@ -293,6 +294,8 @@ export default function AssignmentHub({
+@@ -293,6 +295,8 @@ export default function AssignmentHub({
    assignment = null,
    initialClassId = null,
    classes = [],
@@ -163,7 +213,7 @@ index 2935ef3af..6eeaa550b 100644
    students = [],
    presenceById = {},
    classSchedule,
-@@ -390,7 +393,8 @@ export default function AssignmentHub({
+@@ -390,7 +394,8 @@ export default function AssignmentHub({
    const classContext = classRecord ? { classId: classRecord.classId, classPeriod: classRecord.period || null } : null;
    const classLabel = classRecord ? (classRecord.name || classRecord.period) : '';
    const lifecycle = getAssignmentLifecycle(assignment, nowValue);
@@ -173,7 +223,7 @@ index 2935ef3af..6eeaa550b 100644
    const period = resolveAssignmentGradingPeriod(assignment, gradingPeriodSettings || {});
    const roleCounts = projectCurrentAssignmentContent(assignment).entries.reduce((counts, entry) => ({ ...counts, [entry.logicalRole]: (counts[entry.logicalRole] || 0) + 1 }), {});
    const sections = SECTION_ORDER.filter(([key]) => roleCounts[key]).map(([key, label]) => `${label} ${roleCounts[key]}`);
-@@ -506,7 +510,8 @@ export default function AssignmentHub({
+@@ -506,7 +511,8 @@ export default function AssignmentHub({
              </details>
            </nav>
  
@@ -183,14 +233,35 @@ index 2935ef3af..6eeaa550b 100644
              <div className="tw-notice">This is a Library copy — it is not assigned to a class yet, so there are no students, grades or live activity. Use “Dates &amp; classes” to assign it.</div>
            )}
  
-diff --git a/src/platform/teacher/teacherScreenClasses.js b/src/platform/teacher/teacherScreenClasses.js
-index c8baafb21..207ddec7a 100644
---- a/src/platform/teacher/teacherScreenClasses.js
-+++ b/src/platform/teacher/teacherScreenClasses.js
-@@ -36,9 +36,37 @@ export const otherTeachersClasses = ({ assignedClassIds = [], classes = [], allC
-   return active(allClasses).filter((entry) => list(assignedClassIds).includes(entry.classId) && !offered.has(entry.classId));
- };
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index e66f30c38..6ae93e420 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -104,7 +104,8 @@ import {
+ } from '../../platform/preflight/preflightQuestionRepair.js';
+ import { scrollMotion } from '../../motionPreference.js';
+ import { lessonClassesAfterPick } from '../../platform/teacher/lessonClassSave.js';
+-import { otherTeachersClasses, otherTeachersClassesSentence } from '../../platform/teacher/teacherScreenClasses.js';
++import { otherTeachersClasses } from '../../platform/teacher/teacherScreenClasses.js';
++import { otherTeachersClassesSentence } from '../../platform/teacher/sharedLessonWords.js';
+ import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';
  
+ const ReviewStartingValues = globalThis.__TEACHING_SETTINGS__ ? lazy(() => import('./startingValues/ReviewStartingValues.jsx')) : null;
+diff --git a/src/platform/teacher/sharedLessonWords.js b/src/platform/teacher/sharedLessonWords.js
+new file mode 100644
+index 000000000..5181c4418
+--- /dev/null
++++ b/src/platform/teacher/sharedLessonWords.js
+@@ -0,0 +1,41 @@
++/*
++ * A LESSON THAT TWO TEACHERS' CLASSES HAVE: what the assignment screens say of it, and the class its grades open on.
++ *
++ * Which classes a teacher's screens offer is teacherScreenClasses.js, in everyone's first load. This is fetched with
++ * the screens that show a lesson, so its words are not.
++ */
++const list = (value) => (Array.isArray(value) ? value : []);
++const active = (records) => list(records).filter((entry) => entry?.classId && entry.status !== 'archived');
++
 +const named = (records) => records.map((entry) => entry.name || entry.period || 'a class').join(', ');
 +// A class can have no teacher yet: it is not then said to be another teacher's.
 +const whose = (records, start) => {
@@ -202,10 +273,7 @@ index c8baafb21..207ddec7a 100644
 +  ].filter(Boolean).join(' ');
 +};
 +
- /** What a class picker says about them; empty when there are none. */
--export const otherTeachersClassesSentence = (records) => (list(records).length
--  ? `Also assigned to ${list(records).map((entry) => entry.name || entry.period || 'a class').join(', ')}, taught by another teacher. Saving here keeps ${list(records).length === 1 ? 'that class' : 'those classes'} on this assignment.`
--  : '');
++/** What a class picker says about them; empty when there are none. */
 +export const otherTeachersClassesSentence = (records) => {
 +  if (!list(records).length) return '';
 +  const those = list(records).length === 1 ? 'that class' : 'those classes';
@@ -226,7 +294,19 @@ index c8baafb21..207ddec7a 100644
 +  const open = new Set(active(classes).map((entry) => entry.classId));
 +  return taught.includes(activeClassId) ? activeClassId : taught.find((classId) => open.has(classId)) || taught[0] || null;
 +};
+diff --git a/src/platform/teacher/teacherScreenClasses.js b/src/platform/teacher/teacherScreenClasses.js
+index c8baafb21..78fc0cc16 100644
+--- a/src/platform/teacher/teacherScreenClasses.js
++++ b/src/platform/teacher/teacherScreenClasses.js
+@@ -36,9 +36,4 @@ export const otherTeachersClasses = ({ assignedClassIds = [], classes = [], allC
+   return active(allClasses).filter((entry) => list(assignedClassIds).includes(entry.classId) && !offered.has(entry.classId));
+ };
  
+-/** What a class picker says about them; empty when there are none. */
+-export const otherTeachersClassesSentence = (records) => (list(records).length
+-  ? `Also assigned to ${list(records).map((entry) => entry.name || entry.period || 'a class').join(', ')}, taught by another teacher. Saving here keeps ${list(records).length === 1 ? 'that class' : 'those classes'} on this assignment.`
+-  : '');
+-
  export const NO_CLASS_OF_YOUR_OWN = 'You are not the teacher of any class yet. Ask your administrator to give you your class.';
 diff --git a/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs b/tests/browser/teacherWorkflow/colleagueClassJourneys.mjs
 index 2892cba85..67f544507 100644
@@ -288,19 +368,20 @@ index 2892cba85..67f544507 100644
 +console.log(findings.length ? `${findings.length} finding(s)` : 'C1 to C15 passed');
  process.exit(findings.length ? 1 : 0);
 diff --git a/tests/platform/teacherScreenClasses.test.mjs b/tests/platform/teacherScreenClasses.test.mjs
-index 6fe046854..ec2d44266 100644
+index 6fe046854..ef6c6296b 100644
 --- a/tests/platform/teacherScreenClasses.test.mjs
 +++ b/tests/platform/teacherScreenClasses.test.mjs
-@@ -7,7 +7,7 @@ import { studentsInClass } from '../../functions/shared/classModel.mjs';
+@@ -7,7 +7,8 @@ import { studentsInClass } from '../../functions/shared/classModel.mjs';
  import { inLessonClassOrder, lessonClassesAfterPick, lessonSaveRefusal } from '../../src/platform/teacher/lessonClassSave.js';
  import { readFile } from 'node:fs/promises';
  
 -import { classesOnTeacherScreens, otherTeachersClasses, otherTeachersClassesSentence, teachesNoClass } from '../../src/platform/teacher/teacherScreenClasses.js';
-+import { assignedElsewhereSentence, classesOnTeacherScreens, lessonClassToOpen, otherTeachersClasses, otherTeachersClassesSentence, teachesNoClass } from '../../src/platform/teacher/teacherScreenClasses.js';
++import { classesOnTeacherScreens, otherTeachersClasses, teachesNoClass } from '../../src/platform/teacher/teacherScreenClasses.js';
++import { assignedElsewhereSentence, lessonClassToOpen, otherTeachersClassesSentence } from '../../src/platform/teacher/sharedLessonWords.js';
  import { buildDestinationGroups } from '../../src/assignmentDestinations.js';
  import { executableSource } from './helpers/sourceContract.mjs';
  
-@@ -40,6 +40,30 @@ test('a shared lesson names the class the picker leaves out, and saving resolves
+@@ -40,6 +41,30 @@ test('a shared lesson names the class the picker leaves out, and saving resolves
    assert.throws(() => buildDestinationGroups({ assignedClassIds: ['mine', 'theirs'], classes: [mine] }), 'the premise: the short list refuses the save');
  });
  

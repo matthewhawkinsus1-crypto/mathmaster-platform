@@ -4,6 +4,20 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (25 December 2026)
 
+**26 December, 14:55 UTC. Everything is on the new main `f92c3c2183ee`.** Nothing of this lane's is on main yet: #1016 was other work, not the fourth set.
+
+| Work | Where it stands |
+| --- | --- |
+| Set D, Gate Rider switched off | in the fourth set as it is joined on main (`25d7b23ae8eb`); no line changed; `slice-patches/set-d-main/` |
+| The co-teacher patch | new form, `3c740599bb19`: 230 bytes of first load taken out; waits for CT2 to CT5 and audit one's look at the move |
+| Not read is not "none" | new form, `3a112228179f`, audit one's point mended; waits for its word and the owner |
+| Questions kept closed in class | unchanged, `20909417ab59`; waits for audit one's word and the owner |
+| The held switch-on patch | does not apply on the fourth set by one row of a table; not cut again, since nothing asks for it (the lanes lead, 25 December, 22:34) |
+
+Audit one, 23:59 UTC, on the not-read patch `a614ab5c6c13`, in full:
+
+> NOT YET, one thing. With no connection, Home's new button loses the page. I opened Home with the class list refused, turned the connection off and pressed "Try again": window.location.reload() left the browser's own "no internet" page, the app gone. #1015 now tells a teacher whose change is waiting offline "Keep this page open.", so this button would do the opposite. The words are also wrong there: offline, there is nothing to tell an administrator. Cure: while navigator.onLine is false, no button and no "tell your administrator"; say that this device is offline and that the classes show when it is back online. Online, as you have it. Add a check for it: offline, no button and nothing reloads. What you asked me to press on, and I find right: Home, "not read" from "none": the class list is awaited at sign-in before Home is drawn, so students arriving first cannot make it say this by mistake. The limit in your README is fair. Students: in full mode only students with a grades record are listed, and those rows never carry nameMissing, so a new student is not called unread for good. Your journeys unreadClasses, unreadGrades and newcomer: 6 of 6. A join to come with the empty-states lane's patches: whichever lands second must be cut again. QUESTIONS-KEPT-CLOSED-IN-CLASS 20909417ab59 reads right; my word follows its near tests.
+
 **00:00 UTC, 26 December. `NOT-READ-IS-NOT-NONE-HOME-AND-STUDENTS` is cut again after the empty-states lane's order**, by the lanes lead's ruling of 23:50 UTC: on goal lane 437 and 417, the settings guard, its journey, and that lane's four, tree `c1f3fadbd5fe` (rebuilt here, the same hash). New sha256 `54dd6f8b2597…`, tree `8a3f97c7ea05…`; N92's patch unchanged on top, `758364c125e6…`. Both sides' lines are kept; the test school's own refusing of reads is theirs, mine is dropped. It does not stand on `NO-STUDENTS-YET`. Its build, near tests and journeys are running; the file is pushed when they are in.
 
 **Row N17 looked at and not built** (new Home says a class is "Now" on a school holiday). The app has one calendar, and it is one district's. If Home hid classes by it, another district's class in session would be missing from Home on that district's day off, and a demo in a school break would show an empty Home. It needs a calendar for each district first. Recommended: leave the row until then.

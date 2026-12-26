@@ -6,7 +6,9 @@
 - **Against `../set-d-third/`:** no added or removed line differs in any file. 14 of the 17 files are the same bytes. Commits 1, 3 and 4 have new positions; only commit 4 failed to apply as it was, in the list in `scripts/lib/ciAreas.mjs`. Nothing was chosen by hand.
 - **What each commit is, the owner's yes and what a release needs:** `../set-d-second/README.md` and `../set-d-third/README.md`.
 
-**What ran on this base:** near tests and the built site are running; the counts come here. Browser and emulator tests: not run on this base; the fourth set's own run covers them.
+**What ran on this base:** 6,645 of 6,645 near tests in 550 files; the built site with the switch off is main's byte for byte, 825 files. Browser and emulator tests were not run here.
+
+**It is in the fourth set again:** `slice-patches/fourth-set-on-main/` on the assignments lane's branch at `cb83a9a5b6`, commits 66 to 82, end tree `25d7b23ae8eb`. Its one run covers this tool's browser jobs. Nothing in this folder needs taking by itself.
 
 ```
 f7c60303cdb7ba37a8a8e7e54aa11d7fc4f8233073603953dbad6957d182367c  0001-Gate-Rider-1-the-switch-off-as-shipped.patch
