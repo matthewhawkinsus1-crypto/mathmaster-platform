@@ -1,20 +1,36 @@
 # Lane: Teacher settings, step 2: the rules on the lesson
 
-Branch `claude/lane-teacher-settings-step-1`. The design: `docs/plans/teacher-settings-design.md` on `claude/lane-teacher-settings-design`, step 2 of part 7.
+Branch `claude/lane-teacher-settings-step-1`. The design: `docs/plans/teacher-settings-design.md` on `claude/lane-teacher-settings-design`, step 2 of part 7. The owner's yes to build it: Q576, 26 December 2026. **It ships switched off. Turning it on is its own question.**
 
-**State: waiting for the owner's answer (Q576).** His yes to step 1 (Q562) does not cover step 2. No product code of step 2 is written.
+**State: built, ready for its audit.** The patches and the check results: `slice-patches/teacher-settings-step-2/README.md`.
 
-## The question
+## What it does
 
-When a lesson is given to a class, the server writes that class's rules onto the lesson. A rule changed later applies to new lessons only (the design's T4).
+Nothing to see. When a lesson is given to a class, the server writes that class's rules onto the lesson. Everything that marks or shows work will read that copy, so a rule changed later applies to new lessons only (T4).
 
-## Built while it waits: tests only
+| Part | File |
+| --- | --- |
+| The switch, `LESSON_RULES`, off; server only | `functions/shared/teachingSettingsSwitch.mjs` |
+| The rules (S3 to S5, S9 to S11), today's value of each, and the one reader, `lessonRulesFor` | `functions/shared/lessonRules.mjs` |
+| Writing the copy | `functions/shared/lessonRulesStore.mjs`, asked by the trigger `writeLessonRules` (`functions/teachingSettingsFunctions.js`) |
+| No browser may write it | `firestore.rules`, as its own patch |
 
-`tests/platform/lessonRulesHeldToday.test.mjs` holds made-up saved lessons and what they are worth, allow and close at today, as plain numbers worked out by hand: the grade (on the server and on the screens), late work, tries, partial credit, Warm-Up and exit ticket minutes, and Recovery. Every later step must leave it green.
+The copy: `assignments/{id}.lessonRules.byClassId.{classId}` = `{ version, givenAt, rules }`.
 
-## If the answer is yes
+## What it decides
 
-- A server function writes the copy just after a lesson is given. A lesson without its copy reads as today's rules.
-- No browser can write the copy: one change to `firestore.rules`.
-- The lesson's own district is held on it. Nothing in `src/platform/district/` is touched.
-- Off by its own switch. A first load grows by 0 bytes while it is off; the measured number with it on goes to the owner before any switch.
+- **No copy is today's rules, for good.** The reader then answers the very object used for today. So a class with no choice costs no write.
+- **Written once.** Editing the lesson, or a second delivery of the same event, never replaces it.
+- **As it stood when given.** An event can arrive late. A choice changed after the lesson was given is put back from the record of changes before the copy is written.
+- **Taken off a class, then given again:** the lesson keeps the rules its work was done under. If it had none, "today" is written down when it is taken off.
+- **Copied:** the copy leaves the rules behind and takes those of the class it is given to.
+- **A lesson with a Test** gets no copy, and one is not read.
+- **Districts:** the lesson's own district is not touched, and a class of another district gives a lesson no rules. Nothing in `src/platform/district/` changed.
+
+## For steps 4 and 5
+
+Each adds its choices to the settings list with the same ids and limits as `LESSON_RULES_LIST`, and acts on `lessonRulesFor(assignment, classId)` behind its own switch. `classId` is the student's class when the answer is marked. `tests/platform/lessonRulesHeldToday.test.mjs` must stay green: made-up lessons and what they are worth today, worked out by hand.
+
+## Order of release
+
+The rules part first, or with it. Only then can the switch be turned on.
