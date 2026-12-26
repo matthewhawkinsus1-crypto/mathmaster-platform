@@ -18,7 +18,7 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 - **Start over:** same file `0affa8e6c125`, tree `686eb0e32f9a`, ledger 0. Waits for the owner's word X1.
 - **Row 711:** same file `2ec3197a21fa`, tree `b4b416b35204`, ledger 0. Audit two TAKE; waits for the owner.
 - **Row 102, first half:** `slice-patches/split-message/`, `4b502b9bc1d1`, tree `0368e17127db`, ledger 0. OWNER-GATED. To audit three. **Row 103: not found; to be closed.**
-- **End tree of all: `90f5d073745d`** (`$S/r2`, tag `end-7`; main is `$S/r0`). **One run of each job:** `$S/ci/chain27.sh`, log `chain27.progress`, begun 14:18: five browser jobs (both halves of `polish-screens` and `pass3-student-journeys`, and `step-algebra-operand`), near tests (591 files), tool job, first load, ten emulator suites. **Then one report to the lead; no new claim before it.**
+- **End tree of all: `90f5d073745d`** (`$S/r2`, tag `end-7`; main is `$S/r0`). **One run of each job:** `$S/ci/chain27.sh`, log `chain27.progress`, begun 14:21 (a first start at 14:18 was stopped: a shell mistake of mine had used up the memory, and nothing of it is counted): five browser jobs (both halves of `polish-screens` and `pass3-student-journeys`, and `step-algebra-operand`), near tests (591 files), tool job, first load, ten emulator suites. **Then one report to the lead; no new claim before it.**
 - **On the third set `1d0c8fcc1c88`, end tree `85d747ba09a5`, finished before the stop:** browser 3 of 3 (23:34), near tests 6,311 of 6,311 in 572 files (00:03), tool job 21 of 21, first load exit 0 (00:08). Its emulator suites were lost and are not counted.
 
 ## CLAIM, 25 Dec, 23:37 UTC: polish rows 103 and 102, step-by-step algebra
