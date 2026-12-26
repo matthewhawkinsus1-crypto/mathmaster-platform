@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On the fourth set `a03ea60b50c3`, after the step words:** question screen, row 71, ONE-TRY-SAID-ONCE `5cdbed2b54bc…`, tree `f26c85cbecf2` | **TAKE**, once the owner says yes |
+| **After that one:** row 70, DRAFT-SAVED-ONLY-WHEN-TYPED `646d7d8bcc13…`, tree `55c51b26154d` | **NOT YET.** One matter went to the lane by message |
 | **On main `f92c3c2183ee`:** secure Test squeeze lane, row 257, QUESTION-NOT-DRAWN-OFFERS-NOTHING `c46362c33437…`, tree `d8f1a288faea`; after the eleven, `6b55c7d4082f…`, tree `e363b82c6cfc` | **CONFIRMED: TAKE**, one of the two, once the owner says yes. My line of test is in; nothing else differs from `c6961f111469` |
 | **On the fourth set `a03ea60b50c3` and the eleven:** solver lane, START-OVER-AFTER-THE-ELEVEN `c4666131b80c…`, tree `f17d706a465c`; SOLVER-SUPPORT-5C `8c2226350bcb…`, the fourteen's last tree `bb50897da179`, in one step `6977232ef452` | **CONFIRMED**, both: records only. Start over still waits for the owner's word. It and STEP-WORDS share a ledger file: the second to land needs its records cut |
 | **On the fourth set `a03ea60b50c3`, with its files 1 to 4:** goal lane, row 26, WEEKLY-PATH-PRACTICE-EXISTS `8b17625d3b03…`, tree `de19b4aa56c3`; alone after they have merged `fe58b7a1da11…`, tree `dbb8fe5b2b16` | **TAKE**, once the owner says yes (N71). All three faults are mended. Replaces `d64762d85f8c` |
@@ -340,6 +342,32 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## The question screen's rows 71 and 70, 26 December, 19:40 UTC
+
+Base: the fourth set's end tree `a03ea60b50c3` with the eleven, one Submit, the headings and the step words (`a466bf83efbf`). `claude/lane-polish-fixes-question-screen`. Trees mine and the lane's; ledger 0 on each step and in one step from the set.
+
+### ONE-TRY-SAID-ONCE (row 71): TAKE, once the owner says yes
+
+**Covers:** `5cdbed2b54bcc20e4582bea2c0bc49fa30b031134cd3ad3de178fe2996c070a8`, tree `f26c85cbecf2e8dcd9b3474f4c0870bfa826f344`.
+
+- Before a choice question's only try the line is "This has one try.", then "Show a hint", then what a hint costs in small print. With the Hint panel open the button and the cost go from the line, because the panel has both. When a hint may be shown, and what is recorded, do not change.
+- **In a browser,** 1366 by 768: the cost is on the screen once before and once after. Pressed with Enter, the button goes, and the cursor is in the hint, as on the base. `afterLastMiss.mjs` 332 of 332.
+- The three checks it edits are named with old and new. They follow the words and are not looser: the offer is still held to "only while a hint can be given". Four faults of mine, each red. 118 platform tests that read the line, 0 fail.
+- **For the owner:** "Before a question's only try, may the line be 'This has one try.', with the hint button and its cost beside it, and both go while the Hint panel is open?" Both student views.
+
+### DRAFT-SAVED-ONLY-WHEN-TYPED (row 70): NOT YET
+
+**Covers:** `646d7d8bcc137cffca1c9db17758cf0235ab6211ee71ccff8212cce2dd867d5c`, tree `55c51b26154d731a511564abd6a135079e5faf6a`.
+
+One matter went to the lane by message, and its next cut answers it. The rest reads right:
+
+- The three functions it shortens in `saveStatusModel.js` give the same answers as before: 55,296 cases of mine, old against new, 0 differ.
+- **For the note and the owner's line:** after the page is loaded again, a question whose saved work comes back shows no "Draft saved" until something is typed in it again. Today it does.
+
+Not run by me: the whole platform suite on these two, `phoneSaveLineJourneys.mjs`.
+
+**The whole suites on the solver lane's fourteen, Start over and the question screen's four together** (said to be running above): 25,075 platform tests and 2,201 tools tests, 0 fail, 2 skipped as on main.
 
 ## QUESTION-NOT-DRAWN-OFFERS-NOTHING (row 257), 26 December, 19:00 UTC: TAKE WITH CHANGES, one line of test
 
