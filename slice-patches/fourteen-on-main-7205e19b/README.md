@@ -19,3 +19,5 @@ The fourth set rejoined: tree `88e52fb3442d`. **No file of this lane changed for
 `fourteen-after-answer-kept/` is VOID: it was cut on ANSWER-KEPT `86492909d063`, which its lane has withdrawn.
 
 **Near tests, once, on everything together** (the set, the eleven, the fourteen, Start over, 99, 711, 102, the heights file, 483; tree `b1ca09ca3991`): 7,483 of 7,483 in 701 files, 0 skipped, 26 December, 23:07 UTC. No browser job and no emulator suite yet.
+
+**Audit two, 23:09 UTC:** 5C `2b6f77197ba5` CONFIRMED, records only; its trees are the same. It holds while UNCHANGED is `618d6dcd5456`, which has no verdict yet. One pull request of the fourteen needs the ALTERNATIVE records file.
