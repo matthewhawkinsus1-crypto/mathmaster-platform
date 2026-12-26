@@ -1,8 +1,8 @@
 diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
-index 69e8c4e96..2777e39fe 100644
+index 5c2ccd0ac..d93aeb885 100644
 --- a/.github/workflows/student-runtime-browser-gates.yml
 +++ b/.github/workflows/student-runtime-browser-gates.yml
-@@ -687,6 +687,11 @@ jobs:
+@@ -556,6 +556,11 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
          run: node tests/browser/newStudentViewFrame.mjs
@@ -12,8 +12,8 @@ index 69e8c4e96..2777e39fe 100644
 +          PLAYWRIGHT_MODULE: playwright
 +        run: node tests/browser/newStudentViewGrades.mjs
  
-       - name: Submit on an untouched tool spends no try (both student views and the teacher's preview, keyboard only)
-         if: ${{ !cancelled() }}
+   # Student pass 3's drivers, continued (see pass3-student-screens).
+   pass3-student-screens-2:
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 index 6702bde03..56fd13de2 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
@@ -202,7 +202,7 @@ index 000000000..02ef1d4e9
 +{"key":"87cada89a7912da4","at":"+1,105 (added)","box":"b","what":"Slice 2b: the new view's Grades and its place in the frame, reached only through a fold of NEW_STUDENT_VIEW. Off, it is not in the build: two exact builds, before and after the slice, are identical (diff -r). tests/platform/newStudentViewFold.test.mjs, newStudentViewGrades.test.mjs, newStudentViewFrameRoutes.test.mjs."}
 +]
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 5e49ad181..f57623868 100644
+index 56ee2e975..7501741a1 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
 @@ -325,6 +325,9 @@ export const CI_AREAS = {
@@ -1385,7 +1385,7 @@ index 000000000..91e8ff28b
 +  </StudentFrameSlot>,
 +);
 diff --git a/tests/browser/newStudentViewFrame.mjs b/tests/browser/newStudentViewFrame.mjs
-index 7b5d683fe..9b3eb1ef0 100644
+index 9fc6ec700..ded14aaf5 100644
 --- a/tests/browser/newStudentViewFrame.mjs
 +++ b/tests/browser/newStudentViewFrame.mjs
 @@ -137,7 +137,10 @@ const scenes = {

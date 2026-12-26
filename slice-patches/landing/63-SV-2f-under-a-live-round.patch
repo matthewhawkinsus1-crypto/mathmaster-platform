@@ -163,7 +163,7 @@ index 167ee280d..38713eeae 100644
  /*
   * Today's own notices, drawn once and where they are, laid out as full-width rows: the pack-up line (which stays pinned
 diff --git a/tests/browser/newStudentViewFrame.mjs b/tests/browser/newStudentViewFrame.mjs
-index 9b3eb1ef0..2a892c47a 100644
+index ded14aaf5..bd47fb9d8 100644
 --- a/tests/browser/newStudentViewFrame.mjs
 +++ b/tests/browser/newStudentViewFrame.mjs
 @@ -9,6 +9,7 @@
@@ -176,7 +176,7 @@ index 9b3eb1ef0..2a892c47a 100644
   *   phone     More holds Rewards, Tests, the account and Log Out; Escape closes it and focus is back on More; no target
 @@ -21,7 +22,7 @@
   *
-  * CI runs it in student-runtime-browser-gates / pass3-student-screens-2.
+  * CI runs it in student-runtime-browser-gates / pass3-student-screens.
   */
 -import { mkdirSync } from 'node:fs';
 +import { mkdirSync, readFileSync } from 'node:fs';

@@ -1,8 +1,8 @@
 diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
-index 9b6423a7f..69e8c4e96 100644
+index 2e0b69e85..5c2ccd0ac 100644
 --- a/.github/workflows/student-runtime-browser-gates.yml
 +++ b/.github/workflows/student-runtime-browser-gates.yml
-@@ -682,6 +682,11 @@ jobs:
+@@ -551,6 +551,11 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
          run: node tests/browser/newStudentViewQuestion.mjs
@@ -12,8 +12,8 @@ index 9b6423a7f..69e8c4e96 100644
 +          PLAYWRIGHT_MODULE: playwright
 +        run: node tests/browser/newStudentViewFrame.mjs
  
-       - name: Submit on an untouched tool spends no try (both student views and the teacher's preview, keyboard only)
-         if: ${{ !cancelled() }}
+   # Student pass 3's drivers, continued (see pass3-student-screens).
+   pass3-student-screens-2:
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 index 0cc49ef33..6702bde03 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
@@ -225,7 +225,7 @@ index 000000000..24201738d
 +{"key":"eba811302b4920b0","at":"+1,66 (added)","box":"b","what":"Slice 1c, a new later file: the open Warm-Up or exit ticket for the live chip. Imported only by the chrome; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewLiveAndFullScreen.test.mjs, tests/browser/newStudentViewFrame.mjs"}
 +]
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index d7841f034..5e49ad181 100644
+index 35c0e4cf0..56ee2e975 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
 @@ -324,6 +324,8 @@ export const CI_AREAS = {
@@ -1320,7 +1320,7 @@ index 41423ef4c..536af2fcb 100644
        if (!p.inBar) problems.push(`"${p.label}" is outside the bar`);
 diff --git a/tests/browser/newStudentViewFrame.mjs b/tests/browser/newStudentViewFrame.mjs
 new file mode 100644
-index 000000000..7b5d683fe
+index 000000000..9fc6ec700
 --- /dev/null
 +++ b/tests/browser/newStudentViewFrame.mjs
 @@ -0,0 +1,362 @@
@@ -1345,7 +1345,7 @@ index 000000000..7b5d683fe
 + *
 + *   node tests/browser/newStudentViewFrame.mjs [--only=phone,full] [--shots=<dir>]
 + *
-+ * CI runs it in student-runtime-browser-gates / pass3-student-screens-2.
++ * CI runs it in student-runtime-browser-gates / pass3-student-screens.
 + */
 +import { mkdirSync } from 'node:fs';
 +import path from 'node:path';

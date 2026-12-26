@@ -1,19 +1,19 @@
 diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
-index 96a5b268d..9b6423a7f 100644
+index 96a5b268d..2e0b69e85 100644
 --- a/.github/workflows/student-runtime-browser-gates.yml
 +++ b/.github/workflows/student-runtime-browser-gates.yml
-@@ -677,6 +677,11 @@ jobs:
-         env:
+@@ -546,6 +546,11 @@ jobs:
            PLAYWRIGHT_MODULE: playwright
-         run: node tests/browser/newStudentViewSecureTest.mjs
+           AUDIT_ORIGIN: "http://127.0.0.1:5199"
+         run: node tests/browser/day2NonuniqueJourneys.mjs
 +      - name: The new student view's question frame, by keyboard (the build switch forced on for this test only)
 +        if: ${{ !cancelled() }}
 +        env:
 +          PLAYWRIGHT_MODULE: playwright
 +        run: node tests/browser/newStudentViewQuestion.mjs
  
-       - name: Submit on an untouched tool spends no try (both student views and the teacher's preview, keyboard only)
-         if: ${{ !cancelled() }}
+   # Student pass 3's drivers, continued (see pass3-student-screens).
+   pass3-student-screens-2:
 diff --git a/docs/handoffs/lanes/student-view-question-frame-calculator.jpg b/docs/handoffs/lanes/student-view-question-frame-calculator.jpg
 new file mode 100644
 index 0000000000000000000000000000000000000000..51f6023eba955fc6352d5cd62398b8e756623ea6
@@ -4388,7 +4388,7 @@ index dc9ec18cf..30553550d 100644
  {"key":"d03b4006757a864e","at":"+1,48 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
  ]
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index ed4d18bf3..d7841f034 100644
+index fb31e60a1..35c0e4cf0 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
 @@ -321,6 +321,9 @@ export const CI_AREAS = {
