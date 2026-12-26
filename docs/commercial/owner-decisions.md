@@ -474,6 +474,14 @@ Still to answer: no numbered question. What remains is the hands-on list above (
 
 **#867 merged on the owner's yes to Q100.** On 2026-12-21 at 18:05 UTC the integrator merged #867 (head `f84288e45e87`, the slice brought up to `main` by one merge commit that changes only ledger records, which his words of about 16:15 covered; read clean, both pages of checks with no failure, 99 passed) as `main` `f95d1ea51fb5c71b5d823672e8fb8317284ff867`, tree `2a3987a9273e` (the tree the integrator ran: ledger 0, lint 0, platform 21,777 passed, 0 failed). The switch `NEW_STUDENT_VIEW` stays off. Nothing deployed.
 
+**The live purge is complete (26 December 2026, 17:50 to 18:51 UTC; report about 20:00 UTC).** As the operator reports it: one run, 200 of 200 students finished, none failed, 195 sign-in accounts deleted, all 83 planned counts met. The check passes on every line, with the 34 accounts of Q571 left and acknowledged. No teacher's or administrator's account is gone, and no teacher's collection lost a record. The owner's checks by hand passed; the old test student was tried with a made-up PIN, because the old one was not at hand. The two paused jobs are back on.
+
+- **One count differed from the prompt:** answer key copies, 100 to 102. The site's own function made two that were missing when the purge edited their assignments; its log shows both. Accepted by the integrator.
+- **The Classroom queue's state record changed too:** a job rewrites it every minute, day and night. Nothing to look into.
+- **The browser extension's automatic TEAMS sync stays off** until the next classes are set up: one sync, or a preview, would copy the students' IDs and grades from TEAMS into MathMaster again.
+- **The backup is kept until 30 June 2027.** Its restore was never tried on the live site.
+- **Still to come, each on its own yes:** the 34 accounts, and the release of `main`.
+
 **Q547 and Q571 answered, and the live purge moved to the day (26 December 2026, about 17:50 UTC).** The owner's words: "I feel asleep and want to run the purge now", then "Yes to Q547 and Q571". The first night ended before the backup, with nothing deleted.
 
 - **Q570, by day.** Two scheduled jobs that work by day and not at night are paused until the purge is checked and the counts after it are taken: the one that writes the TEAMS grades and the one that sends the discipline forms. The clock limits of the prompt are replaced, for this day only, by a check that both are paused. The browser extension's automatic TEAMS sync is off until the integrator says otherwise. Put to the owner as Q570, "pasting this is your yes"; the operator reports both jobs paused.
