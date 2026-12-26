@@ -146,12 +146,12 @@ export async function saveTeachingSettings(db, { level, classId, values, baseRev
     if (value !== null && !teachingSettingAllows(id, value)) fail('invalid-argument', `${entry.name}: choose ${teachingSettingAllowedWords(id)}.`);
   }
   return db.runTransaction(async (transaction) => {
-    const [stored, own, classSnapshot] = await Promise.all([
+    // Whose class it is first: a caller who is refused has had nothing else read.
+    checkClass(at, at.classRef && await transaction.get(at.classRef), email);
+    const [stored, own] = await Promise.all([
       transaction.get(at.ref),
       at.level === 'class' ? transaction.get(db.collection(TEACHER_TEACHING_SETTINGS).doc(email)) : null,
-      at.classRef ? transaction.get(at.classRef) : null,
     ]);
-    checkClass(at, classSnapshot, email);
     const before = shown(stored);
     if (before.revision !== baseRevision) fail('aborted', 'These settings were changed somewhere else after you opened them. Nothing was saved. Here they are now.');
     const changes = TEACHING_SETTINGS_LIST.filter(({ id }) => Object.hasOwn(values, id))
@@ -174,13 +174,12 @@ export async function undoTeachingSettings(db, { level, classId, changeId: asked
   if (!id) fail('invalid-argument', 'Choose the change to undo.');
   const lineRef = at.ref.collection(TEACHING_SETTINGS_CHANGES).doc(id);
   return db.runTransaction(async (transaction) => {
-    const [stored, line, own, classSnapshot] = await Promise.all([
+    checkClass(at, at.classRef && await transaction.get(at.classRef), email);
+    const [stored, line, own] = await Promise.all([
       transaction.get(at.ref),
       transaction.get(lineRef),
       at.level === 'class' ? transaction.get(db.collection(TEACHER_TEACHING_SETTINGS).doc(email)) : null,
-      at.classRef ? transaction.get(at.classRef) : null,
     ]);
-    checkClass(at, classSnapshot, email);
     if (!line.exists) fail('not-found', 'That change was not found.');
     const change = line.data() || {};
     if (change.undoneBy) fail('failed-precondition', 'That change was already undone.');

@@ -4,7 +4,11 @@ Branch `claude/lane-teacher-settings-step-1`, on `claude/pr-third-set-next` `8c0
 
 ## What a teacher gets, once it is on
 
-A page, "Starting values for a new lesson". For one class, or for all of their classes, the teacher chooses how a new lesson starts: when it is due, how long late work is taken, which sections it has and how many questions in each, and the Warm-Up and exit ticket minutes. A new lesson then begins with those values. Every one can still be changed on the lesson.
+A page, "How new lessons start". For one class, or for all of their classes, the teacher chooses how a new lesson starts: when it is due, how long late work is taken, which sections it has and how many questions in each, and the Warm-Up and exit ticket minutes. A new lesson then begins with those values. Every one can still be changed on the lesson.
+
+It opens from Create and Assign in both teacher views, and from Setup, Class settings in the new view.
+
+**State: built, ready for its audit.** The patch and the check results are in `slice-patches/teacher-settings-step-1/README.md`.
 
 ## The plan
 
@@ -56,3 +60,12 @@ Neither blocks the build. Each is built as recommended.
 
 1. **A lesson given to several classes that start differently.** One lesson has one due date. *Recommended and built: it takes the values of the first class ticked, and says which other classes start differently.*
 2. **May the main administrator change another teacher's starting values?** *Recommended and built: no.*
+
+## For whoever turns it on
+
+- One line: `TEACHING_SETTINGS` in `functions/shared/teachingSettingsSwitch.mjs`. The website and the functions both read it, so both are deployed. Functions first: until they are, the page says the choices could not load and new lessons have today's values.
+- The rules for the new collections are the closed default written out: no browser reads or writes them.
+
+## Found on the way, not changed
+
+Editing a lesson whose Warm-Up opens 0 minutes before class saves it as 7 (`Math.max(0, Number(draft.warmupMinutesBeforeStart) || 7)`, `src/app/teacher/workspaceAssignmentActions.js`). It is on the base too. So that a starting value cannot be changed by it, "Warm-Up opens before class" starts at 1.
