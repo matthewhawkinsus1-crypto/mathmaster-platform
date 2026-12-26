@@ -17,6 +17,8 @@ With the co-teacher patch under them, all three on the fourth set: `a69c9255641c
 
 Pictures, 1366 by 768, in the repository's made-up test school with the reads refused by the harness: `pictures/`.
 
+**Audit one: TAKE on the owner's yes, both** (16:04 UTC, 26 December), on the fourth set `a03ea60b50c3`: `ab1f885b5323`, `a322bbb6417d`.
+
 ## The questions for the owner
 
 1. **When a teacher's class list could not be read, may Home say so?** Today it says "No classes yet. … Only an administrator can create one." to a teacher who has classes. New: "**Your classes could not be read.** This does not mean that you have none. Try again. If it keeps happening, tell your administrator." and a button, "Try again". Offline, in place of those two sentences and the button: "This computer is offline. When the connection is back, a button here reads them again." Recommended: yes.

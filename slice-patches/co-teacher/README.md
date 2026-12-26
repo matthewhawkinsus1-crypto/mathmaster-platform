@@ -4,6 +4,7 @@
 
 - **Cut on** main `f92c3c2183ee`; tree after `252db770a793c24a6be5dda37fe8640361913430`; ledger 0. On the fourth set (`25d7b23ae8eb`), unchanged: `f14deb1ae307253f03b9602791f90eb079882436`, ledger 0.
 - **What changed against `547e6974ee45`, which audit one had for its second look: where the code stands, not what it does.** The form before applied on this main, but its first load had never been measured, and it added 230 bytes to student Home and 231 to teacher Home. The words and the choice of class now stand in a file of their own, `src/platform/teacher/sharedLessonWords.js`, fetched with the assignment screens. First load against main: **0, -92, -81 bytes** (sign-in, student Home, teacher Home).
+- **Audit one: TAKE on the owner's yes** for this form (16:04 UTC, 26 December), on the fourth set `a03ea60b50c3`: `3e802e2ff9db`.
 - **What a teacher sees that is new:**
 
 | No. | Question for the owner | Recommendation |

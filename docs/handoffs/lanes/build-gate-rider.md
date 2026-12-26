@@ -4,6 +4,12 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (25 December 2026)
 
+**Audit one, 26 December, 16:04 UTC, in full:**
+
+> TOP-BAR-FOLLOWS-ITS-OWN-WIDTH dc93437f9f2e, tree 3b3ea27f18cf: TAKE on the owner's yes. Your two points: the account menu opens in the same place, whole and pressable, at every width I tried; 116 clears the two-line bar (113) up to 125% text. Please correct TOP-BAR.md's question: the second line comes at 110% text on 1280 and 1366, not only at "a quarter larger". At 110% there, and at 125% on 1366 and 1536, Grading's tabs fitted on one line before; the bar goes from 73 to 113. At 150% and 200% it is 119 and 145 high against 116 clear: a limit to write down, better than today's. Your other three have my word too, on the trees you name: ab1f885b5323, 3e802e2ff9db, a322bbb6417d, each TAKE on the yes.
+
+The page is corrected.
+
 **CLAIM, polish row N22** (the lanes lead's yes to one more row, 26 December, 16:00 UTC), built and in its checks: `slice-patches/new-teacher-view/GRADEBOOK-ROWS.md`. Row N7 was looked at first and is gone on the fourth set's tree: with the computer slowed six times, Home goes from "Loading your MathMaster workspace…" to a whole page.
 
 **26 December. Row N73 is built, OWNER-GATED, with audit one:** `slice-patches/new-teacher-view/TOP-BAR.md`, sha256 `dc93437f9f2e`. 8 of 8 browser jobs, 2,783 of 2,783 near tests, first load +0. The fault is not only beside the help panel: a teacher with text a quarter larger meets it today.
