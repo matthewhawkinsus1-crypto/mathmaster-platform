@@ -1,0 +1,185 @@
+/*
+ * THE NEW STUDENT VIEW'S QUESTION (the build's slice 5; mock-ups 04, 05, p04,
+ * p04b and p05). Loaded only with the question's frame
+ * (src/app/student/next/StudentQuestionFrame.jsx), a later file fetched on a
+ * device opted in while the build's switch is on.
+ *
+ * Every rule sits under <html data-question-layout>, which that frame sets
+ * while it is mounted: "columns" (task, work and tools side by side), "stack"
+ * (today's order, for a tablet or a narrow or short window) or "phone" (the
+ * dock and the Tools sheet). Colours are the theme's tokens only. The layers
+ * stay below 1000, the restroom timer's, as the frame's do (studentNext.css).
+ */
+
+.sv-q-icon { width: 20px; height: 20px; flex: 0 0 auto; }
+.sv-q-full {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 4px 12px;
+  border: 1px solid var(--mm-border); border-radius: 9px; background: var(--mm-surface); color: var(--mm-primary-text);
+  font: inherit; font-size: calc(13 * var(--mm-px)); font-weight: 850; white-space: nowrap; cursor: pointer;
+}
+.sv-q-full:hover { background: var(--mm-surface-hover); }
+.sv-q-full:focus-visible, .sv-q-dock:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
+.sv-q-saved { color: var(--mm-text-muted); font-size: calc(13 * var(--mm-px)); font-weight: 700; }
+
+/* ------------------------------------------------------------ Columns and phone: the strip is the only thing above the work */
+/* What the lesson's header and banners say is in the strip's status button ("More", or the most urgent line), as
+   today's phone has it. */
+html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen :is(.mathmaster-assignment-header, .mathmaster-assignment-banner, .mathmaster-warmup-banner) { display: none !important; }
+html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-assignment-status-chip { display: block; min-height: 40px; }
+html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-assignment-status-panel { display: grid; max-height: 60dvh; overflow-y: auto; }
+html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-narrow-support-tools { display: block; }
+/* One way out in view: the top bar's (StudentFrameChrome.js) while that is on screen, the strip's own after. */
+html[data-question-way-out='top']:not([data-question-full]):has(.sv-top [data-student-up='question']) .mathmaster-unified-nav-back { display: none; }
+html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-focus-view-button { display: none; }
+
+/* ------------------------------------------------------------ Columns (mock-up 04) */
+html[data-question-layout='columns'] {
+  /* The app brings the question under the strip while its file loads; the browser then must not move it to keep the
+     loading line in place, or the question opens with its first row under the strip. */
+  overflow-anchor: none;
+  /* Nothing is pinned above or below the work: the task and the tools are beside it. Measured by today's bars and
+     written on this element, so only !important can say so (stickyHeightRef.js, toastClearance.js). */
+  --mm-sticky-task-height: 0px !important; --mm-action-bar-height: 0px !important; --mm-action-bar-clearance: 0px !important;
+}
+html[data-question-layout='columns'][data-student-view='new'] #root { width: auto; }
+html[data-question-layout='columns'] .mathmaster-assignment-screen { padding: 12px 16px 20px !important; }
+html[data-question-layout='columns'] .mathmaster-assignment-shell { max-width: none !important; }
+html[data-question-layout='columns'] .mathmaster-assignment-unified-nav { margin-bottom: 12px; }
+html[data-question-layout='columns'] .mathmaster-assignment-unified-top { justify-content: flex-start; }
+html[data-question-layout='columns'] .mathmaster-section-tabs { justify-content: flex-start; }
+html[data-question-layout='columns'] :is(.mathmaster-section-tab, .mathmaster-overview-button, .mathmaster-question-number, .mathmaster-unified-question-controls button, .mathmaster-unified-question-controls select) { min-height: 40px; }
+html[data-question-layout='columns'] .mathmaster-question-stage { min-height: 0 !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; }
+
+html[data-question-layout='columns'] .mathmaster-desktop-question-content:not(.solver-workspace-active) {
+  display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) 190px; column-gap: 14px; align-items: start;
+  /* The middle column is as many rows as it has parts; the last row takes what is left when the task is the tallest. */
+  grid-template-rows: repeat(12, auto) minmax(0, 1fr);
+}
+html[data-question-layout='columns'] .mathmaster-desktop-question-content:not(.solver-workspace-active) > * { grid-column: 2; min-width: 0; }
+html[data-question-layout='columns'] .mathmaster-desktop-question-content:not(.solver-workspace-active):has(> .mathmaster-desktop-question-anchor.is-collapsed) { grid-template-columns: max-content minmax(0, 1fr) 190px; }
+
+/* The task: a card of its own, in view as the work scrolls. */
+html[data-question-layout='columns'] .mathmaster-desktop-question-content > .mathmaster-desktop-question-anchor {
+  grid-column: 1; grid-row: 1 / -1; position: sticky; top: var(--mm-sticky-task-top); z-index: 2; box-sizing: border-box;
+  max-width: none; max-height: calc(100dvh - var(--mm-sticky-task-top, 0px) - 12px); overflow-y: auto; margin: 0; padding: 12px;
+  border: 1px solid var(--mm-border-soft); border-radius: 12px; background: var(--mm-surface); text-align: left;
+}
+/* "Hide task" shares the line of the card's own "Your task". */
+html[data-question-layout='columns'] .mathmaster-desktop-question-anchor:not(.is-collapsed) .mathmaster-desktop-task-toggle-row { top: 6px; max-width: none; padding: 0 10px; }
+html[data-question-layout='columns'] .mathmaster-desktop-question-anchor .mathmaster-desktop-task-toggle-row button { min-height: 32px; font-size: calc(12 * var(--mm-px)); }
+html[data-question-layout='columns'] .mathmaster-desktop-question-anchor > .mathmaster-question-prompt {
+  max-width: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; background: transparent !important; text-align: left !important;
+}
+html[data-question-layout='columns'] .mathmaster-desktop-question-anchor > .mathmaster-question-prompt > div:first-child { display: flex; align-items: center; min-height: 40px; padding-right: 90px; }
+html[data-question-layout='columns'] .mathmaster-desktop-question-content .mathmaster-desktop-question-anchor .mathmaster-current-question { max-width: none; margin: 10px 0 0; box-shadow: none; }
+html[data-question-layout='columns'] .mathmaster-desktop-question-content > .mathmaster-desktop-question-anchor.is-collapsed { height: auto; padding: 0; border: 0; background: transparent; }
+html[data-question-layout='columns'] .mathmaster-desktop-question-anchor.is-collapsed .mathmaster-desktop-task-toggle-row { height: auto; padding: 0; }
+
+/* The work. */
+html[data-question-layout='columns'] .mathmaster-desktop-question-content:not(.solver-workspace-active) > .math-tool-workspace {
+  box-sizing: border-box; min-height: 470px; padding: 14px; border: 1px solid var(--mm-border-soft); border-radius: 12px; background: var(--mm-surface);
+}
+
+/* The learning goal alone gives the work the top of the column. A student whose own plan gives them language tools keeps
+   those above the work, a press nearer, as today; the page then opens scrolled past them, and the grid is that much
+   taller than the screen, so the tools beside the work do not scroll off with them. */
+html[data-question-layout='columns'] .mathmaster-desktop-question-content { reading-flow: grid-rows; }
+html[data-question-layout='columns'] .mathmaster-desktop-task-extras:not(:has(.mathmaster-question-support-tray)) { order: 1; margin-top: 10px; }
+html[data-question-layout='columns'] .mathmaster-question-support-tray--after { order: 2; }
+html[data-question-layout='columns'] .mathmaster-desktop-question-content:has(> .mathmaster-desktop-task-extras .mathmaster-question-support-tray) { min-height: calc(100dvh - var(--mm-sticky-task-top, 0px) + 72px); }
+
+/* Work that is not saved is never out of sight: the line under the question stays at the bottom of the window. */
+html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-question-stage-status:has([data-draft-save-problem], [data-save-line]:not([data-save-line-routine])) {
+  position: sticky; bottom: 0; z-index: 3; padding: 2px 8px 10px; border-radius: 10px 10px 0 0; background: var(--mm-surface); box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.12);
+}
+
+/* The tools: today's bar, stood up beside the work, Submit first. */
+html[data-question-layout='columns'] .mathmaster-desktop-question-content > .mathmaster-desktop-action-bar {
+  grid-column: 3; grid-row: 1 / -1; position: sticky; top: var(--mm-sticky-task-top); bottom: auto; z-index: 2; box-sizing: border-box;
+  flex-flow: column nowrap; align-items: stretch; justify-content: flex-start; gap: 8px; reading-flow: flex-visual;
+  max-width: none; max-height: calc(100dvh - var(--mm-sticky-task-top, 0px) - 12px); overflow-y: auto; margin: 0; padding: 10px;
+  border: 1px solid var(--mm-border-soft); border-radius: 12px; background: var(--mm-surface); box-shadow: none; backdrop-filter: none;
+}
+html[data-question-layout='columns'] .mathmaster-desktop-action-bar-primary { order: -1; flex-direction: column; align-items: stretch; gap: 8px; margin: 0; }
+html[data-question-layout='columns'] .mathmaster-desktop-action-bar-tools { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+html[data-question-layout='columns'] .mathmaster-desktop-action-bar-tools > button { justify-content: flex-start; border-radius: 9px !important; text-align: left; }
+/* The large-text accommodation's 120% applies twice to these buttons, 27px, too wide for a column; here it is once. */
+html[data-question-layout='columns'] .mathmaster-support-large-text .mathmaster-desktop-action-bar-tools > button { font-size: calc(17 * var(--mm-px)); }
+html[data-question-layout='columns'] .mathmaster-desktop-action-bar-primary > button { width: 100%; max-width: 100%; white-space: normal; }
+
+/* A calculator opens beside the work, over nothing (questionCalculatorPlace.js): it has the left column, and the task is
+   above the work while it is there. The keypad one is told from a moved one by its unmoved place, Work View's own names
+   (CalculatorPanel.jsx). */
+html[data-question-layout='columns']:not(:has(.solver-workspace-active)) .mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'] {
+  left: var(--sv-q-calculator-x) !important; right: auto !important; top: var(--sv-q-calculator-top) !important; bottom: auto !important;
+  max-height: calc(100dvh - var(--sv-q-calculator-top) - 8px) !important;
+}
+html[data-question-layout='columns'] [data-graphing-calculator='docked'] > header { border-radius: 11px 11px 0 0; }
+html[data-question-layout='columns'] [data-graphing-calculator='docked'] .gc-work { border-radius: 0 0 11px 11px; overflow: hidden; }
+html[data-question-layout='columns']:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked'])) .mathmaster-desktop-question-content:not(.solver-workspace-active),
+html[data-question-layout='columns']:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked'])) .mathmaster-desktop-question-content:not(.solver-workspace-active):has(> .mathmaster-desktop-question-anchor.is-collapsed) { grid-template-columns: var(--sv-q-calculator-width) minmax(0, 1fr) 190px; }
+html[data-question-layout='columns']:has(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right']) { --sv-q-calculator-width: 320px !important; }
+html[data-question-layout='columns']:has(:is(.mathmaster-calculator-panel[style*='--mm-work-view-calculator-right'], [data-graphing-calculator='docked'])) .mathmaster-desktop-question-content:not(.solver-workspace-active) > .mathmaster-desktop-question-anchor { grid-column: 2; grid-row: auto; position: relative; top: auto; max-height: none; margin-bottom: 12px; }
+
+/* ------------------------------------------------------------ Full screen (mock-ups 05 and p05): the strip, the task, the work and the tools */
+html[data-question-full] :is(.sv-rail, .sv-top, .sv-bar, .mm-identity-bar) { display: none !important; }
+html[data-question-full][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) { grid-template-columns: minmax(0, 1fr); }
+html[data-question-full][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { grid-column: 1; }
+
+/* ------------------------------------------------------------ Phone (p04): the strip, the task, the work, and one dock */
+/* The places are one press away, behind the strip's way out; the question's own bar is the bottom of the screen. */
+html[data-question-layout='phone'] :is(.sv-top, .sv-bar) { display: none !important; }
+html[data-question-layout='phone'][data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { padding-bottom: 0; }
+html[data-question-layout='phone'] .mathmaster-assignment-unified-nav.is-collapsed .mathmaster-focus-inline-controls { display: none; }
+
+.sv-q-dock {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 0 0 auto !important; min-width: 44px; min-height: 44px; padding: 4px 10px;
+  border: 1px solid var(--mm-border); border-radius: 10px; background: var(--mm-surface); color: var(--mm-primary-text);
+  font: inherit; font-size: calc(14 * var(--mm-px)); font-weight: 850; cursor: pointer;
+}
+.mathmaster-support-large-text .sv-q-dock { font-size: calc(17 * var(--mm-px)); }
+.sv-q-dock:disabled { color: var(--mm-text-subtle); background: var(--mm-surface-control); cursor: not-allowed; }
+.sv-q-dock--tools { position: relative; }
+/* What a tool in the closed sheet is asking for shows on Tools: a dot, and the words for a screen reader. */
+.sv-q-note { display: none; }
+.portrait-action-bar:has(.sv-q-sheet [data-hand-raised]) .sv-q-note[data-note='hand'],
+.portrait-action-bar:has(.sv-q-sheet [data-notes-nudge]) .sv-q-note[data-note='notes'] {
+  display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.portrait-action-bar:has(.sv-q-sheet :is([data-hand-raised], [data-notes-nudge])) .sv-q-dock--tools::after {
+  content: ''; position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border: 2px solid var(--mm-surface); border-radius: 999px; background: var(--mm-accent-text);
+}
+
+/* ------------------------------------------------------------ The Tools sheet (p04b) */
+/* The bar is a layer inside the question; while the sheet is open that layer is over the strip and the task. */
+html[data-question-tools='open'] .portrait-action-bar { z-index: 900 !important; }
+html[data-question-tools='open'] .mathmaster-question-stage { position: relative; z-index: 900; }
+.sv-q-scrim { position: fixed; inset: 0; z-index: 1; background: rgba(15, 23, 42, 0.45); }
+.sv-q-scrim[hidden], .sv-q-sheet[hidden] { display: none; }
+.sv-q-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; box-sizing: border-box; max-height: 80dvh; overflow-y: auto;
+  padding: 10px 14px max(14px, env(safe-area-inset-bottom)); border-top: 1px solid var(--mm-border); border-radius: 18px 18px 0 0;
+  background: var(--mm-surface); color: var(--mm-text); box-shadow: var(--mm-shadow-lg); text-align: left;
+}
+.sv-q-sheet::before { content: ''; display: block; width: 40px; height: 4px; margin: 0 auto 8px; border-radius: 999px; background: var(--mm-border-strong); }
+.sv-q-sheet:focus { outline: none; }
+.sv-q-sheet__title { margin: 0 0 10px; color: var(--mm-text-strong); font-size: calc(17 * var(--mm-px)); font-weight: 850; letter-spacing: normal; }
+.sv-q-sheet__tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(76px, calc(80 * var(--mm-px))), 1fr)); gap: 8px; }
+/* The question's own buttons, as tiles: the icon above its word. Their looks are written on them, hence !important. */
+.sv-q-sheet .sv-q-sheet__tools > button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; min-width: 0; max-width: none; min-height: 72px !important; margin: 0;
+  padding: 6px 4px !important; border-radius: 12px !important; font-size: calc(13 * var(--mm-px)); line-height: 1.2; text-align: center; white-space: normal; overflow-wrap: anywhere;
+}
+.sv-q-sheet .sv-q-sheet__tools > button > [aria-hidden='true'] { font-size: calc(20 * var(--mm-px)); line-height: 1; }
+.mathmaster-question-container.mode-portrait .portrait-action-bar .sv-q-sheet .sv-q-sheet__tools .mathmaster-action-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
+.sv-q-sheet .sv-q-sheet__tools > button:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
+.sv-q-sheet__foot { display: grid; gap: 8px; margin-top: 12px; }
+.sv-q-sheet__foot .sv-q-full { width: 100%; min-height: 44px; font-size: calc(15 * var(--mm-px)); }
+
+@media (forced-colors: active) { .sv-q-sheet { border: 2px solid CanvasText; } }
+
+/* ------------------------------------------------------------ What focus scrolls into view stops below the strip (WCAG 2.4.11) */
+/* The frame's own padding clears its top bar only (studentNext.css), which let Shift+Tab stop a button under the strip. */
+html[data-question-layout][data-student-view='new']:not([data-question-layout='phone']) {
+  scroll-padding-top: calc(var(--mm-sticky-task-top, 208px) + var(--mm-sticky-task-height, 84px) + 16px);
+}

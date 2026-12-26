@@ -321,6 +321,9 @@ export const CI_AREAS = {
     'tests/browser/newStudentViewScreens.mjs',
     // Submit on an untouched tool, both student views and the teacher's preview, on the same harness.
     'tests/browser/blankSubmit.mjs',
+    // Its question frame by keyboard, every answer format and tool (the same job), and the lesson it answers.
+    'tests/browser/newStudentViewQuestion.mjs',
+    'tests/browser/teacherWorkflow/questionFormatsLesson.js',
     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
     'functions/shared/**',
     'tests/browser/mathEntryContract*',

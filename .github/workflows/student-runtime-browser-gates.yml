@@ -677,6 +677,11 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: playwright
         run: node tests/browser/newStudentViewSecureTest.mjs
+      - name: The new student view's question frame, by keyboard (the build switch forced on for this test only)
+        if: ${{ !cancelled() }}
+        env:
+          PLAYWRIGHT_MODULE: playwright
+        run: node tests/browser/newStudentViewQuestion.mjs
 
       - name: Submit on an untouched tool spends no try (both student views and the teacher's preview, keyboard only)
         if: ${{ !cancelled() }}
