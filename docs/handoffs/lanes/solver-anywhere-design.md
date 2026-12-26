@@ -11,6 +11,12 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 **The lead's question: the third skipped test in my platform runs.** It is `tests/platform/kGrading_classroomRegradePlan.test.mjs:507`, "the stored shapes and the old verdicts are the pre-K code's own". It is skipped with "commit 4dc216e is not in this clone": it checks its fixtures against that old commit (`PRE_K_COMMIT`, `tests/platform/helpers/classroomRegradeFixtures.mjs:34`), and this container's clone is shallow (`git rev-parse --is-shallow-repository` is `true`; `git cat-file -t 4dc216e` fails). It is the environment, not the slice: the same three skips appear in every one of my runs (3a, 3b and slice 4). The other two are `real callable transaction: approved grade, canonical export, receipt, reversal and denial agree` and `real callable uses canonical Challenge credit without attempts and preserves a fully waived missing grade`, which are presumably the two your runs also skip.
 
+## ANSWER-KEPT LANDS FIRST, 26 December, 19:33 UTC (the polish lane, on the lead's word, 19:30)
+
+- `ANSWER-KEPT-FOR-ITS-QUESTION` `86492909d063` on main `f92c3c2183ee`; then the fourth set, then the eleven's new form `8e9f4881261b`. Tree of all: `8a0eeabb4c04`.
+- **Mine on it:** Start over `c4666131b80c` (tree `c84d763bb400`), 711, 102 and 483 (after the heights file) go on as they are. **The fourteen: 5C cut again, records only,** `slice-patches/fourteen-after-answer-kept/`, last tree `f9b4b8fdd41a`, one step `f00602352101`, ledger 0.
+- **Row 99: built, `slice-patches/balance-signs/`, `797213f61f69`, tree `acbb1a987272`, ledger 0; its one run is going.** A first run was stopped after its near tests (1 red, mine: a test reads the line I had changed; the line is back) and because the base changed.
+
 ## CLAIM, 26 December, 19:09 UTC: polish row 99, the balance's signs and gaps
 
 - **CLAIM: row 99,** by the lead's word of 19:10: "4x +7" and "-3x -7" on the balance (a gap before the sign, none after), and short hyphens in a task typed as plain text. Cut on `a03ea60b50c3` + the eleven `ffce9dddcbb5`. Spacing and the sign's character only; nothing compared or stored changes. OWNER-GATED: it shows in today's view.

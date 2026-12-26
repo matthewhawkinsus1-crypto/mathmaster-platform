@@ -1,0 +1,247 @@
+diff --git a/docs/plans/switch-ledger/notes/balance-signs-and-gaps.md b/docs/plans/switch-ledger/notes/balance-signs-and-gaps.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..9aba64d4638d81a6838334429c7963fda99ef2a8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/balance-signs-and-gaps.md
+@@ -0,0 +1,9 @@
++# The balance's signs and gaps
++
++Box (a), waiting for the owner's yes: both student views, every width. Polish row 99.
++
++The balance drew "4x +7" and "−3x −7": a gap before the sign and none after, under a task that reads "4x + 7". Now the gap is on both sides. A term that is pressed on its own, to cross it out or choose it, keeps its sign tight, as before. A task typed as plain text, "-3x - 7 = -16", is drawn with true minus signs; a word's hyphen, a range, a date and a dash stay as typed.
++
++- `src/AlgebraTermRow.jsx`, `src/StepByStepAlgebraCore.jsx`, `src/QuestionPrompt.jsx`, and two new files, `src/platform/algebra/boardTermLatex.js` and `src/platform/content/taskMinusSigns.js`
++
++Drawing only: the equation, each term's text, what is read aloud, the stored prompt, what is saved, sent and marked do not change. Held by `tests/platform/balanceSignsAndGaps.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/AlgebraTermRow.jsx.json b/docs/plans/switch-ledger/src/AlgebraTermRow.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..009f07e0e13c917bff2024294c75ea2884d15a25
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/AlgebraTermRow.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"31ddc05c64914f63","at":"+112","box":"a","what":"The balance reads \"4x + 7\", with a gap on both sides of the sign, and a task typed as plain text has true minus signs; drawing only; waits for the owner's yes (notes/balance-signs-and-gaps.md)"},
++{"key":"5a21fa309e8a1818","at":"+2","box":"a","what":"The balance reads \"4x + 7\", with a gap on both sides of the sign, and a task typed as plain text has true minus signs; drawing only; waits for the owner's yes (notes/balance-signs-and-gaps.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/QuestionPrompt.jsx.json b/docs/plans/switch-ledger/src/QuestionPrompt.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..35c3eafca18d69af27d960b97a1c5a61f60a06e4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/QuestionPrompt.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"638aabecf5c8c823","at":"+6","box":"a","what":"The balance reads \"4x + 7\", with a gap on both sides of the sign, and a task typed as plain text has true minus signs; drawing only; waits for the owner's yes (notes/balance-signs-and-gaps.md)"},
++{"key":"d978efc09d3965c2","at":"+11,3","box":"a","what":"The balance reads \"4x + 7\", with a gap on both sides of the sign, and a task typed as plain text has true minus signs; drawing only; waits for the owner's yes (notes/balance-signs-and-gaps.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+index d219b1411ed5689f4a0f34354758ae1eb4b90b66..2c971dc0b722d99b8d9025f09dcb23d69c83f0cd 100644
+--- a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
++++ b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+@@ -2,7 +2,9 @@
+ {"key":"2172b456099a01e7","at":"+1152,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"21fb4d85a22d2614","at":"+731,13","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (the owner's yes, Q8) (notes/step-solver-keeps-the-keyboard.md)"},
+ {"key":"2e63ef630f2a672b","at":"+2744","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
++{"key":"3404d94a4eb636f8","at":"+109","box":"a","what":"The balance reads \"4x + 7\", with a gap on both sides of the sign, and a task typed as plain text has true minus signs; drawing only; waits for the owner's yes (notes/balance-signs-and-gaps.md)"},
+ {"key":"34d9da2321128897","at":"+2737","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
++{"key":"50b832ae7b26bd64","at":"+2478","box":"a","what":"The balance reads \"4x + 7\", with a gap on both sides of the sign, and a task typed as plain text has true minus signs; drawing only; waits for the owner's yes (notes/balance-signs-and-gaps.md)"},
+ {"key":"6199c73c5b27f0e5","at":"+107","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (the owner's yes, Q8) (notes/step-solver-keeps-the-keyboard.md)"},
+ {"key":"63031f4db2a8a7f2","at":"+1651","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (the owner's yes, Q8) (notes/step-solver-keeps-the-keyboard.md)"},
+ {"key":"6384ca34ab8f54d9","at":"+2367","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs (these lines: a closed question is not told its letter is not alone yet)"},
+diff --git a/docs/plans/switch-ledger/src/platform/algebra/boardTermLatex.js.json b/docs/plans/switch-ledger/src/platform/algebra/boardTermLatex.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c69271aabd56a1eb532be969b24a4d088a1da6b4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/algebra/boardTermLatex.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f26812aa0484a109","at":"+1,12 (added)","box":"a","what":"The balance reads \"4x + 7\", with a gap on both sides of the sign, and a task typed as plain text has true minus signs; drawing only; waits for the owner's yes (notes/balance-signs-and-gaps.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/content/taskMinusSigns.js.json b/docs/plans/switch-ledger/src/platform/content/taskMinusSigns.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1e5f905afa8d6e925fb49d6e8cd97e8d5c1536f4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/content/taskMinusSigns.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a6fbef917975d52e","at":"+1,29 (added)","box":"a","what":"The balance reads \"4x + 7\", with a gap on both sides of the sign, and a task typed as plain text has true minus signs; drawing only; waits for the owner's yes (notes/balance-signs-and-gaps.md)"}
++]
+diff --git a/src/AlgebraTermRow.jsx b/src/AlgebraTermRow.jsx
+index 4652ea95f343037c0e38c1508806d2d35281b451..01fbdf9abfb0fed8e7dd649ff210d36b85b9b815 100644
+--- a/src/AlgebraTermRow.jsx
++++ b/src/AlgebraTermRow.jsx
+@@ -1,4 +1,5 @@
+ import MathDisplay from './MathDisplay';
++import { boardTermLatex } from './platform/algebra/boardTermLatex.js';
+ import { spokenMathLabel } from './platform/language/mathSpeechLabel.js';
+ 
+ // A substituted group is stored as the unit product 1(…) so it stays one term,
+@@ -108,7 +109,7 @@ export default function AlgebraTermRow({
+               minWidth: clickable ? '32px' : undefined,
+             }}
+           >
+-            <MathDisplay value={term.latex} format="latex" inline style={{ fontSize: 'inherit' }} ariaLabel={spokenTermText(term.text)} />
++            <MathDisplay value={clickable ? term.latex : boardTermLatex(term.latex, index)} format="latex" inline style={{ fontSize: 'inherit' }} ariaLabel={spokenTermText(term.text)} />
+             {crossed && (
+               <span
+                 aria-hidden="true"
+diff --git a/src/QuestionPrompt.jsx b/src/QuestionPrompt.jsx
+index 5b7627d765d82424f69f6974594fd458385c5a24..6945aed2a8d4f1fc5ed11ae858c33cf82d1a2d40 100644
+--- a/src/QuestionPrompt.jsx
++++ b/src/QuestionPrompt.jsx
+@@ -3,11 +3,14 @@ import {
+   isMathSegment, normalizePlainMathTypography, splitMathSegments, splitProseFractionRuns, unwrapMathSegment,
+ } from './components/common/mathSegments.js';
+ import { studentSafePromptText } from './platform/content/studentFacingTextSafety.js';
++import { taskMinusSigns } from './platform/content/taskMinusSigns.js';
+ import { proseLines, withoutOuterLineBreaks } from './components/common/promptLines.js';
+ 
+ // Prose with the author's line breaks drawn as breaks (promptLines.js): a
+ // prompt written as a list keeps its lines. Text with none is returned as is.
+-const withLineBreaks = (text, key) => {
++// A typed hyphen that is a minus sign is drawn as one (taskMinusSigns.js).
++const withLineBreaks = (typed, key) => {
++  const text = taskMinusSigns(typed);
+   const lines = proseLines(text);
+   if (lines.length === 1) return text;
+   return lines.flatMap((line, index) => (index ? [<br key={`${key}-br-${index}`} />, line] : [line]));
+diff --git a/src/StepByStepAlgebraCore.jsx b/src/StepByStepAlgebraCore.jsx
+index 0543d16a2d71f214f47ad6ea552005d4b417bf04..50c64b94d060a9f4fc15c561f65933129da34eda 100644
+--- a/src/StepByStepAlgebraCore.jsx
++++ b/src/StepByStepAlgebraCore.jsx
+@@ -106,6 +106,7 @@ import { isStepNotQueued } from './platform/student/submissionNotQueued.js';
+ import { focusForEnter, resolveToolEnterAction } from './platform/interaction/answerEntryUx.js';
+ import { useDeferredFocusHost } from './platform/interaction/answerFocusPolicy.js';
+ import { focusEquationBoard, focusFellToPage, operationTileAfterStep, operationTileKeyAction, typeAheadIntoOperand } from './platform/algebra/boardFocus.js';
++import { boardTermLatex } from './platform/algebra/boardTermLatex.js';
+ import { START_OVER } from './platform/student/studentWords.js';
+ import { SR_ONLY_STYLE } from './ui/srOnly.js';
+ 
+@@ -2474,7 +2475,7 @@ export default function StepByStepAlgebra({
+           if (sideTermIndex !== distributionState.sideTermIndex) {
+             return (
+               <span key={`ordinary-${sideTermIndex}`} className="algebra-inline-ordinary-term">
+-                <MathDisplay value={sideTerm.latex || expressionToLatex(sideTerm.text)} format="latex" inline style={{ fontSize: 'inherit' }} />
++                <MathDisplay value={boardTermLatex(sideTerm.latex || expressionToLatex(sideTerm.text), sideTermIndex)} format="latex" inline style={{ fontSize: 'inherit' }} />
+               </span>
+             );
+           }
+diff --git a/src/platform/algebra/boardTermLatex.js b/src/platform/algebra/boardTermLatex.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..8ee0befaadf71a1016fb9daf97d76b7c9ab4bdce
+--- /dev/null
++++ b/src/platform/algebra/boardTermLatex.js
+@@ -0,0 +1,12 @@
++/**
++ * A term of the balance as it is drawn after another: "4x + 7", with a gap on
++ * both sides of its sign (polish row 99). Each term is typeset on its own, so
++ * its "+" or "−" was set as the sign of a number, tight against it: "4x +7".
++ * The first term keeps its sign tight: "−3x". So does a term that is pressed
++ * on its own, to cross it out or choose it: "−7" is the whole of its tile, and
++ * the row does not ask for a gap there (AlgebraTermRow.jsx). Drawing only: the term's text,
++ * what is spoken of it and the equation are not touched.
++ */
++export const boardTermLatex = (latex, index) => (index > 0
++  ? String(latex ?? '').replace(/^\s*([+-])\s*(?=\S)/, '$1\\;')
++  : latex);
+diff --git a/src/platform/content/taskMinusSigns.js b/src/platform/content/taskMinusSigns.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..16235d1d096ad558271a84a5d20a80c843941aa6
+--- /dev/null
++++ b/src/platform/content/taskMinusSigns.js
+@@ -0,0 +1,29 @@
++/*
++ * A TASK TYPED AS PLAIN TEXT SHOWS A MINUS SIGN (polish row 99).
++ *
++ * "Solve -3x - 7 = -16." is typed with the keyboard's hyphen, and stood in the
++ * task card over a balance with true minus signs. Only a hyphen that can be
++ * nothing else is drawn as "−":
++ *   the sign of a number, a letter or a bracket      -3x, (-4, 2), = -y
++ *   taken away beside a letter term                  3x - 7, 9 - 2n, x-5
++ *   taken away from a bracket or a power              (x-2)²-5, |x|-3
++ *   taken away in a piece with =, <, >, ≤, ≥ or ≠     12 - 5 = 7
++ * A word's hyphen (x-axis, two-step), a range (3-5, 3 - 5), a date and a dash
++ * between words stay as typed. Drawing only: the stored prompt, its reading
++ * aloud and its translation are not touched.
++ */
++const SIGN = /(^|[\s([{,;:=<>≤≥≠|/])-(?=\d|\.\d|[(√]|[a-z](?![A-Za-z]))/g;
++const AFTER_LETTER = /((?<![A-Za-z])[a-z][²³⁰-⁹]*\)?\s?)-(?=\s?(?:[\d.(√|]|[a-z](?![A-Za-z])))/g;
++const BEFORE_LETTER = /([\d)|]\s?)-(?=\s?\d*\.?\d*[a-z](?![A-Za-z]))/g;
++const AFTER_GROUP = /([)|²³⁰-⁹])-(?=[\d.(√|]|[a-z](?![A-Za-z]))/g;
++const IN_A_RELATION = /([\d)|²³⁰-⁹]\s)-(?=\s[\d.(√|])|(\d|\([A-Z])-(?=\d+[(A-Za-z)])/g;
++const RELATION = /[=<>≤≥≠]/;
++
++export const taskMinusSigns = (value) => String(value ?? '')
++  // A piece ends where a sentence, a list item or a line does: an equation in one does not speak for a range in the next.
++  .split(/((?<=[.?!;])\s+|,\s+|\n)/)
++  .map((piece) => {
++    const signed = piece.replace(AFTER_LETTER, '$1−').replace(BEFORE_LETTER, '$1−').replace(AFTER_GROUP, '$1−').replace(SIGN, '$1−');
++    return RELATION.test(piece) ? signed.replace(IN_A_RELATION, (hyphen) => hyphen.replace('-', '−')) : signed;
++  })
++  .join('');
+diff --git a/tests/platform/balanceSignsAndGaps.test.mjs b/tests/platform/balanceSignsAndGaps.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..53c92300357c017da306d9ccc9d7cbe87b61ebde
+--- /dev/null
++++ b/tests/platform/balanceSignsAndGaps.test.mjs
+@@ -0,0 +1,61 @@
++/*
++ * THE BALANCE'S SIGNS AND GAPS (polish row 99).
++ *
++ * The balance drew "4x +7": a gap before the sign and none after. A task typed as plain text stood over it with the
++ * keyboard's short hyphens, "-3x - 7 = -16". Both are drawn as mathematics now, and only drawn: what the equation is,
++ * what is read of it, and what a prompt says are the same characters as before.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { splitAdditiveTerms } from '../../functions/shared/algebra/algebraAstEngine.mjs';
++import { boardTermLatex } from '../../src/platform/algebra/boardTermLatex.js';
++import { taskMinusSigns } from '../../src/platform/content/taskMinusSigns.js';
++
++const drawn = (expression) => splitAdditiveTerms(expression).map((term, index) => boardTermLatex(term.latex, index));
++
++test('a term after another has a gap on both sides of its sign, and the first keeps its sign tight', () => {
++  assert.deepEqual(drawn('4*x+7'), ['4x', '+\\;7']);
++  assert.deepEqual(drawn('-3*x-7'), ['-3x', '-\\;7']);
++  assert.deepEqual(drawn('5-2*x'), ['5', '-\\;2x']);
++  assert.deepEqual(drawn('1/2*x-3/4'), ['\\frac{1}{2}x', '-\\;\\frac{3}{4}']);
++  assert.equal(boardTermLatex('2x', 1), '2x', 'a term with no sign is as it was');
++  assert.equal(boardTermLatex('+', 1), '+', 'a sign alone is as it was');
++});
++
++test('a hyphen that is a minus sign is drawn as one', () => {
++  for (const [typed, shown] of [
++    ['Solve -3x - 7 = -16.', 'Solve −3x − 7 = −16.'], ['Solve 3x-7=-16', 'Solve 3x−7=−16'], ['Find 12 - 5 = 7', 'Find 12 − 5 = 7'],
++    ['(-4, 2) and (0, -3)', '(−4, 2) and (0, −3)'], ['9 - 2n', '9 − 2n'], ['x² - 4x + 4', 'x² − 4x + 4'], ['f(x) = -2(x-3)²-5', 'f(x) = −2(x−3)²−5'],
++    ['Is |x - 3| < 5?', 'Is |x − 3| < 5?'], ['aₙ=4-3(n-1)', 'aₙ=4−3(n−1)'], ['C=5(F-32)/9', 'C=5(F−32)/9'], ['y = -x', 'y = −x'],
++  ]) assert.equal(taskMinusSigns(typed), shown);
++});
++
++test('a word\'s hyphen, a range, a date and a dash stay as typed', () => {
++  for (const typed of ['the x-axis and the y-intercept', 'a two-step, non-negative answer', 'grades 3-5', 'pages 3 - 5', 'x = 3, pages 4 - 6', '2026-12-18',
++    'Part A - 5 points', 'Question 3 - 5 points; x = 2', 'Solve for x - show work', 'I have a - well, some', 'a degree-3 product', 'the base-10 log', '4x + 7 = 31', '−3x − 7', '']) assert.equal(taskMinusSigns(typed), typed);
++});
++
++test('drawing only: the term\'s text, its spoken words and the stored prompt are what they were', async () => {
++  const { createServer } = await import('vite');
++  const server = await createServer({ configFile: false, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' } });
++  try {
++    const { createElement } = await import('react');
++    const { renderToStaticMarkup } = await import('react-dom/server');
++    const { default: AlgebraTermRow } = await server.ssrLoadModule('/src/AlgebraTermRow.jsx');
++    const { default: QuestionPrompt } = await server.ssrLoadModule('/src/QuestionPrompt.jsx');
++    const terms = splitAdditiveTerms('-3*x-7');
++    const before = JSON.stringify(terms);
++    const row = renderToStaticMarkup(createElement(AlgebraTermRow, { terms, side: 'left', onTermClick: () => {} }));
++    assert.equal(JSON.stringify(terms), before, 'the terms are not changed');
++    assert.deepEqual([...row.matchAll(/data-term-text="([^"]*)"/g)].map(([, text]) => text), terms.map((term) => term.text));
++    assert.match(row, />-3x<\/math-span>[\s\S]*>- ?7<\/math-span>/, 'a term pressed on its own keeps its sign tight');
++    const plain = renderToStaticMarkup(createElement(AlgebraTermRow, { terms, side: 'left' }));
++    assert.match(plain, />-3x<\/math-span>[\s\S]*>-\\;7<\/math-span>/, 'the balance as it is read has the gap');
++    assert.deepEqual([...plain.matchAll(/data-term-text="([^"]*)"/g)].map(([, text]) => text), terms.map((term) => term.text));
++    assert.deepEqual([...row.matchAll(/aria-label="([^"]*)"/g)].map(([, name]) => name), ['negative 3 times x, select to cancel', 'negative 7, select to cancel']);
++    assert.doesNotMatch(plain.replace(/<math-span[\s\S]*?<\/math-span>/g, ''), /\\;/, 'the gap is in the drawing and in nothing that is read');
++    const card = renderToStaticMarkup(createElement(QuestionPrompt, null, 'Solve -3x - 7 = -16 on the two-step board. $x-1$'));
++    assert.match(card, /Solve −3x − 7 = −16 on the two-step board\./);
++    assert.match(card, />x-1<\/math-span>/, 'mathematics the author marked is typeset from what they wrote');
++  } finally { await server.close(); }
++});
