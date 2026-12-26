@@ -19,7 +19,7 @@
  *
  *   node tests/browser/newStudentViewFrame.mjs [--only=phone,full] [--shots=<dir>]
  *
- * CI runs it in student-runtime-browser-gates / pass3-student-screens-2.
+ * CI runs it in student-runtime-browser-gates / pass3-student-screens.
  */
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
