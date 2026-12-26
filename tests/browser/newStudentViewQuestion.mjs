@@ -113,6 +113,8 @@ const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new', 
       lesson.sections.forEach((section) => {
         section.questions.forEach((question) => Object.assign(question, set.question));
       });
+      // `only`: a lesson of this one question, so it is the last.
+      if (set.only) lesson.sections = lesson.sections.filter((section) => section.role === set.only[0]).map((section) => ({ ...section, questions: [section.questions[set.only[1] - 1]] }));
       localStorage.setItem(store, JSON.stringify(records));
     }, { id: assignment, set: settings });
   }
@@ -565,6 +567,27 @@ const frame = () => [
     check(/Late work accepted until: .*11:59/.test(seen?.text) && seen.inside && seen.cut.length === 0, 'frame: after the due time, the last day for late work is on the screen', JSON.stringify(seen));
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'due-late.png') });
     await close();
+  }],
+  ['frame: the way on is whole', async () => {
+    // The button that takes Submit's place once a question is closed (the polish walk's row N72, "Continue to your re").
+    const WINDOWS = [['a laptop', LAPTOP], ['a laptop, larger text', LAPTOP, '910005'], ['the narrowest columns', { viewport: { width: 1200, height: 700 } }], ['a small window', { viewport: { width: 1000, height: 700 } }], ['a short window', { viewport: { width: 683, height: 384 } }], ['a phone', PHONE]];
+    const LESSONS = [[/^Continue to your results/, ['classwork', 2]], [/^Next question/, null]];
+    await pool(WINDOWS.flatMap(([name, device, student]) => LESSONS.map(([words, only]) => [`frame: the way on, ${name}`, async () => {
+      const { page, close } = await openQuestion(only ? 'classwork/1' : 'classwork/2', { device, student, ...(only ? { settings: { lesson: {}, question: {}, only } } : {}) });
+      await FORMATS[1][2](page);
+      const button = page.locator('.mathmaster-bar-continue:visible').first();
+      await button.waitFor({ timeout: 10_000 }).catch(() => {});
+      const seen = await button.evaluate((way) => {
+        const text = document.createRange(); text.selectNodeContents(way);
+        const box = way.getBoundingClientRect(); const bar = (way.closest('.mathmaster-desktop-action-bar, .portrait-action-bar') || way.parentElement).getBoundingClientRect();
+        // A word cut inside the button, past its edge, or past the bar that holds it.
+        const out = [...text.getClientRects()].filter((line) => line.width > 1 && (line.right > Math.min(box.right, bar.right, window.innerWidth) + 1 || line.left < box.left - 1)).length;
+        return { name: way.getAttribute('aria-label'), shows: way.innerText, out, cut: way.scrollWidth - way.clientWidth, high: Math.round(box.height), wide: Math.round(box.width) };
+      }).catch((error) => ({ error: error.message.slice(0, 200) }));
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `way-on-${name.replace(/\W+/g, '-')}-${only ? 'results' : 'next'}.png`) });
+      check(words.test(seen.name) && seen.out === 0 && seen.cut <= 1, `frame: on ${name}, "${words.source.slice(1)}" is whole`, JSON.stringify(seen));
+      await close();
+    }])), 4);
   }],
   ['frame: More keeps its word', async () => {
     // 620 by 384 is where the row is tightest before it takes a second line.
