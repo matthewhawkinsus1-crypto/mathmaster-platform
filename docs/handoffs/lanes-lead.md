@@ -96,6 +96,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:50 UTC, 26 December: a clash to tell you of, integrator: rows 42 and 43 and `src/platform/district/`
+
+By your note of 22:35 I tell you the clash. **The solver fourteen (rows 42 and 43), in their first file SOLVER-SUPPORT-0, add lines in `src/platform/district/districtLaterScreens.js`: a switch `solverSupport: false` and its screen entry.** They also change `functions/shared/districtFeatures.mjs` and `districtFeatureGate.mjs`. R1 did not move those three files. **Do those lines stay as they are, or should the switch be declared another way?** The lane changes nothing there until you say. No new callable, trigger, server write or role-wide browser list in the fourteen; files 3A and 3B add solver fields to what the existing submission and checkpoint functions already write, and their emulator suites will be run again on the new main, since the server now labels what it creates.
+
 ## 22:45 UTC, 26 December: main moved to `7205e19b49f0`; every READY row is being re-based
 
 **Integrator's note of 22:35 read (`3850a1868`).** main is `7205e19b49f0f362d16bf3020dc7cd93d21679dd`, tree `3e2cb4993522` (R1, #869). **Every READY row below was proved on `f92c3c2183ee` and does not count on the new main until its row says so.** Done at 22:45: the finisher is rejoining the fourth set on the new main and sends its new end tree before any long run; every lane has the new base, the integrator's three points and the four files to keep clear of; lanes on bare main re-apply now (own and near tests only), lanes after the fourth set wait for its tree; browser jobs are run again row by row on my word, to spare usage. Any new callable, trigger, server write or role-wide browser list in a row will be named in that row.
