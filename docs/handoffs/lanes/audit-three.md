@@ -2,6 +2,77 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 26 December 2026, 20:10 UTC: the balance's signs and gaps: TAKE WITH CHANGES, then the owner's yes
+
+**Covers:** `BALANCE-SIGNS-AND-GAPS`, walk row 99, `claude/lane-solver-anywhere-design`, `slice-patches/balance-signs/`, sha256 `797213f61f69eeddbf08215bc0e8eee5a2f4b430e5d6efecd99febcad1b90db6`. On `8a0eeabb4c04`, built by me from main `f92c3c2183ee`, `ANSWER-KEPT-FOR-ITS-QUESTION` `86492909d063`, the fourth set's 82 commits and the question screen's eleven `8e9f4881261b`: my tree is the lane's, `acbb1a987272`. Without the first of those: `7e8691f85831`, the lane's too. Ledger 0 on both. The form after Start over has the same product and test lines; I did not build its tree. Both student views, no switch.
+
+**The balance is right.** I drove three equations at 1366 by 768 and 360 by 740, before and after: "−3x − 7", "−3x − 7 + 12x − 45", "4x − 7 − 9 = 5 − 2x". The gap stands on both sides, each side keeps its width, and nothing runs sideways that did not.
+
+**The minus rule is right on the lesson files and wrong on some ordinary words.** I ran it as the task card does, over every prompt, scenario and direction in the repository's lesson, draft and seed files: 27,006 texts, 10,667 different ones. It changes 291 of them, 795 signs. I passed the plain cases (a sign after a bracket or a relation, a term taken from a power or a term) by a filter and read the other 295 places one by one: **no wrong change.** It leaves "(-∞, −3)" with one short and one true minus.
+
+Then I gave it words a teacher may write that are not in those files. These it changes and must not:
+
+| Typed | Drawn |
+|---|---|
+| the x-y plane, the x-y table | x−y plane |
+| a 3-d shape, a 2-d figure | 3−d shape |
+| grades k-5; ages 5-x | k−5 |
+| problem 3-a, Room 2-b | 3−a |
+| a 5-m rope, a 10-g sample, a 3-h trip | 5−m rope |
+| Part a - 5 points | Part a − 5 points |
+| x = 5 (pages 3-5); t = 0 on the first day (2026-12-18) | 3−5; 2026-12−18 |
+| Use rows 3 - 5 when n = 2 | rows 3 − 5 |
+
+**The change, in `src/platform/content/taskMinusSigns.js`:** a hyphen set tight beside a single letter is a word's unless what it stands in is plainly mathematics; one between two numbers needs a relation reached through nothing but signs, numbers and single letters; and `∞` takes a sign. This is what I tried, whole, in place of what stands below the file's opening comment:
+
+```js
+const SIGN = /(^|[\s([{,;:=<>≤≥≠|/])-(?=\d|\.\d|[(√∞]|[a-z](?![A-Za-z]))/g;
+const AFTER_LETTER = /((?<![A-Za-z])[a-z][²³⁰-⁹]*\)?\s?)-(?=\s?(?:[\d.(√|]|[a-z](?![A-Za-z])))/g;
+const BEFORE_LETTER = /([\d)|]\s?)-(?=\s?\d*\.?\d*[a-z](?![A-Za-z]))/g;
+const AFTER_GROUP = /([)|²³⁰-⁹])-(?=[\d.(√|]|[a-z](?![A-Za-z]))/g;
+const IN_A_RELATION = /([\d)|²³⁰-⁹]\s)-(?=\s[\d.(√|])|\d-(?=\d+[(A-Za-z])|\([A-Z]-(?=\d+\))/g;
+// Only signs, numbers and single letters between here and a relation: "12 - 5 = 7", not "rows 3 - 5 when n = 2".
+const REACHES_RELATION = [/^(?:(?![A-Za-z]{2})[^=<>≤≥≠])*[=<>≤≥≠]/, /[=<>≤≥≠](?:(?![A-Za-z]{2})[^=<>≤≥≠])*$/];
+// A tight hyphen beside one letter is a word's ("x-y plane", "3-d", "k-5", "5-m rope") unless what it stands in is mathematics.
+const MATHS = /[=<>≤≥≠+()|²³⁰-⁹^√/−]|\d[a-z](?![A-Za-z])|(?<![A-Za-z])[xyz]-\d/;
+const LABEL = /(?:^|\s)[A-Za-z]{3,}\s[a-e]\s$/;
+
+const besideLetter = (piece) => (hyphen, before, at) => {
+  const here = at + before.length;
+  const spaced = /\s$/.test(before) || /\s/.test(piece[here + 1] || '');
+  if (spaced) return LABEL.test(piece.slice(0, here)) && !/[=<>≤≥≠+]/.test(piece) ? hyphen : `${before}−`;
+  const start = piece.slice(0, here).search(/\S*$/);
+  const chunk = piece.slice(start).match(/^\S*/)[0].replace(/[.,?!:;]+$/, '').replace(/^\((.*)\)$/, '$1');
+  return MATHS.test(chunk) ? `${before}−` : hyphen;
+};
+
+export const taskMinusSigns = (value) => String(value ?? '')
+  .split(/((?<=[.?!;])\s+|,\s+|\n)/)
+  .map((piece) => {
+    let text = piece;
+    text = text.replace(AFTER_LETTER, (all, before, at) => besideLetter(piece)(all, before, at));
+    text = text.replace(BEFORE_LETTER, (all, before, at) => besideLetter(piece)(all, before, at));
+    text = text.replace(AFTER_GROUP, '$1−').replace(SIGN, '$1−');
+    return text.replace(IN_A_RELATION, (all, _before, at) => (REACHES_RELATION[0].test(piece.slice(at + all.length)) || REACHES_RELATION[1].test(piece.slice(0, at)) ? all.replace('-', '−') : all));
+  })
+  .join('');
+```
+
+**What I tried with it:** the same 27,006 texts: not one of the 795 signs is lost, and only signs before `∞` are gained, 15 of them. Every line of the table above stays as typed. The lane's own examples all hold, 4 of 4 of its tests; 899 of 899 near tests; first load 0 on all three pages. The table's lines, and "(−∞, 3]", should go into the lane's test. The comment above the rule must say what the rule now is.
+
+**What is read, copied and marked.**
+
+- **Read aloud:** the balance's spoken words are the same before and after, by the page's own labels. The task's reading aloud and its translation use the stored prompt. A screen reader reads the card's own text, which now has the true minus sign; not heard by me.
+- **Copied:** a student who copies from the card now gets the true minus sign. I gave the server's marking that sign in place of the hyphen for a number, a fraction, an expression, an equation, a pair, an interval, a list of numbers and a system: each is marked right, as the hyphen is. Pasting itself into an answer box I could not make happen in my browser, before the patch or after.
+- **Compared with an answer:** nothing in the app reads the task card's drawn text back.
+- **Stored and sent:** the terms and their text are not touched. Breaks of mine, the drawing put into the stored term, into the term's text, and into mathematics an author marked, each turn the lane's test red.
+
+**Should the balance be cut alone?** No need, with the change above. If the owner would rather not touch every task card, the balance alone is safe as it is: it is `AlgebraTermRow.jsx`, `StepByStepAlgebraCore.jsx` and `boardTermLatex.js`.
+
+**For the owner:** "May the balance read '4x + 7', with a gap on both sides of the sign, and may a task typed with short hyphens show true minus signs in every question?"
+
+**Not run by me:** CI's browser jobs, `tests/tools` beyond the near ones, the prompts the app writes for itself while it runs, and a real screen reader.
+
 ## 26 December 2026, 18:12 UTC: the phone calculator, second cut: TAKE once the owner says yes
 
 **Covers:** `PHONE-CALCULATOR-LEAVES-THE-BOX-IN-SIGHT`, row 483, `claude/lane-solver-anywhere-design`, sha256 `dc7621e31afd40880c0f07b05d0bface9c9cf8aa185788d4aaf60a45cea16e1d` (replaces `28c013bbc7fd`), on `a03ea60b50c3` with the heights file `6793c52d6efd`: tree `c76ebcb991b7`; with `60a43348fc3f` too, `5231fa8cb04d`. Both are the lane's. Ledger 0.
