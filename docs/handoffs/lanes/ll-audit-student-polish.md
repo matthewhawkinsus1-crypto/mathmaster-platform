@@ -4,6 +4,10 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 26 Dec 17:40 UTC: row 167's five and row 583, the owed job is in
+
+By the lane's word `teacher-new-view` passed whole, 4 of 4, on `32786021760a` (the five) and on `5fb997d7371e` (with row 583, whose first load adds 0). The TAKE on the five stands with no job owed; their own first load is not measured on this base. Row 583 waits only for the owner.
+
 ### 26 Dec 17:27 UTC: row 583, how the late answers list looks `f9eabcce2147`: TAKE once the owner says yes
 
 Teacher views, today's too. Tree `5fb997d7371e` after row 167's five, `1291ce2bfccc` on the fourth set alone, ledger 0. Looks only: the two buttons side by side, the three times under the student and the lesson, each whole. The code that decides, counts and moves the focus is not touched. I looked at the lane's pictures, phone and laptop; I did not open it myself. Its checks are added, none loosened; one made-up lesson has a longer name. **Owed:** `teacher-new-view`, whole, on `5fb997d7371e`, which also answers for the five; first load.
