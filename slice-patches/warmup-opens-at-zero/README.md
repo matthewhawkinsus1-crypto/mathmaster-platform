@@ -54,7 +54,7 @@ Any other number reads as it did. No stored lesson is changed. With teacher sett
 | Check | Result |
 |---|---|
 | `warmupZeroLeadKept.test.mjs` | 7 pass; the 3 new ones fail without the change |
-| `npm run test:platform` | Not finished when this was pushed; the result follows |
+| `npm run test:platform` | exit 0: 24,700 tests, 24,696 pass, 4 skipped (none of them new), 0 fail |
 | Switch ledger; lint | 0; exit 0. Box d, and b for the part behind `TEACHING_SETTINGS` |
 | First load, gzip bytes, base to end | Sign-in 137,462 to 137,459; Student Home 665,669 to 665,722; Teacher Home 784,136 to 784,220 |
 
@@ -65,4 +65,4 @@ Any other number reads as it did. No stored lesson is changed. With teacher sett
 - **The student's line.** A Warm-Up that has not opened is locked, so a student cannot walk into it: they are sent to Classwork. The line shows when the student is already in the Warm-Up and class moves later (the teacher changes today's bell times).
 - **The teacher's notice.** The Warm-Up is set for another day, and "Open today" is pressed before class starts. The notice names the class in full: "It opens as Algebra II — Period 3 starts."
 
-No server code is touched, so no emulator group was run.
+**Audit eight: TAKE.** No server code is touched, so no emulator group was run.
