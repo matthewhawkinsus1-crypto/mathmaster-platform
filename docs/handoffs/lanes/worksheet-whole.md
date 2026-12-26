@@ -2,7 +2,32 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
-## 2026-12-26, 00:00 UTC: the lines of a printed sheet (walk row 505)
+## 2026-12-26, 14:50 UTC: on main `f92c3c2183ee`, and on the fourth set `25d7b23ae8eb`
+
+Nothing of this list is on main yet. Ledger 0 for each.
+
+| Patch | sha256 | Tree on main | Tree on the fourth set | State |
+| --- | --- | --- | --- | --- |
+| 4D, then 22.R8 | `382750f9`, `c6e06b67`, same files | `7fb5475cada7`, then `09b3db42c541` | `2642c58ef3dc`, `0a7dbaf0264c` | TAKE; land after the fourth set |
+| `NEW-VIEW-PAGE-OPENS-AT-ITS-TOP` (N38) | **cut again, code changed:** `0be8d24bd73f89f9a3622f07093b501f4ef08fb89d158c12acb876fc0029630c` | `f5b7bc06fbb9` | `f6788b65d16f` | to be read again |
+| WORKFLOW | **cut again, smaller:** `62ae933edd469309c83813c537dbe7968f28c9047d5ebc41af96a0b7b226ed5c` | `5d9b18ff6850` | `ba1915aa908c` | to be read again |
+| `GRADE-CARD-SAYS-IT-ONCE` | `5dbf8648` on main; `.ON-FOURTH-SET` `c88e6fcc` | `7569081aa3bb` | `77cd568f8cff` | records only between the two |
+| `HEADING-WEARS-OUR-RING` | **cut again, records only:** `372e0a1ec17b1c5d7b00bdb31bb0243e6c2ad0e1e80233020754af45dd580e5c` | `a6fe0075a239` | `9f9e7e22ff0e` | |
+| `CAN-REOPEN-NEEDS-A-PASS` | `582bdfe7`, same file | `e8dec358215b` | `fe1bf1e05fb0` | waits for the owner |
+| `WHY-THIS-STEP-INSIDE-ITS-BOX` | `8998b952`, same file | `f5316880767d` | `e7c79f711b1e` | waits for the owner |
+| 24.R2 | `680fbd93`, same file | `76cbf22fbed9` | `c0fd6296c027` | waits for the owner |
+| `WORKSHEET-25-LINES-SET-WELL` (row 505) | **cut again, one line of code:** `9d4d0e14204de85c26aa82e8aa363110566fbe4968fdb671d0b14838c6b9e446` | `64ace12add94` | `4f7a59e54fa8` | waits for the owner |
+
+All that does not wait for the owner, on the fourth set: tree `c19e15946859`. After 4D and 22, 24.R2 and 25 need their ledger records joined.
+
+- **N38 is still a fault on main.** The view's own frame now scrolls a new page to its top, but before App has written its history entry. Measured on main alone: Back from an assignment puts the list at its top (0 px, left at 57) on a tablet and a laptop, and a Recovery opens 57 to 523 px down. With the patch, which takes the place of that scroll: all right, on a phone too.
+- **WORKFLOW** now adds one step only, `newStudentViewScreens.mjs` in `pass3-student-screens`, which took 19 to 25 of its 35 minutes in CI today. The bar check stays where main has it.
+- **WITHDRAWN: the question row at larger text** (`eff158cd` and its join, in `withdrawn/`). Main's new question frame cures the row. Of 72 places measured on main alone, one real overlap is left: 769x1024, the large-text student, browser text at 200%. With the row 167 lane's `dc63cf64` and this patch on top, a new overlap came. That lane is told.
+- **Row 505's first cut (`55f7485b`) was red** in two tests of `worksheetPagesAsRead.test.mjs`: it used a call the tests' page does not have. The new cut uses a plainer one, with the same result in a browser. Its last whole pass, before that one line: 171 sheets, 3,069 pages to 3,066, nothing over a foot, no line that starts with a mark.
+- **Row 497 is gone,** read on all 171 sheets.
+- `student-teaching` on tree `07ee6e7c5f5f` ended red: one step, `referenceCards.mjs`, a first page that did not load in 15 seconds. No verdict; it was run for "Why this step?", which waits for the owner, so it is owed then. `polish-screens` passed on that tree.
+
+## 2026-12-25, 23:52 UTC: the lines of a printed sheet (walk row 505)
 
 `WORKSHEET-25-LINES-SET-WELL.OWNER-GATED.patch`, `55f7485bfe007b77ca949c5a3f955b485c523cbb9a708273852f13addde522c7`, tree `27fced8c155f` on `07714767a9ef` (the third set's new head), `d7ed269b4024` on the fourth set. **OWNER-GATED:** every printed sheet. No server function, no new words. Ledger 0.
 
