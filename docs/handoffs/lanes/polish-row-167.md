@@ -10,7 +10,7 @@
 - **What changes:** the buttons stand side by side while they fit; the three times stand under the student and the lesson, a little smaller, each one whole; a little more room in a row; 16 pixels before the next card on the classic Home.
 - **What does not:** any word, what a button does, the order of decisions, what is counted, and where a decided row's line stands (the accessibility lane's change, on main).
 - **Pictures, made-up students:** [phone, before and after](polish-row-167/late-answers-phone-before-after.jpg), [laptop](polish-row-167/late-answers-laptop-before-after.jpg).
-- **Checked:** both teacher views at 390, 768 and 1366, and at 390, 360 and 1366 with text at 200%: no page slides sideways. Four breaks made on purpose each turn the `late` journey red (buttons squeezed, a date broken, no room under the buttons, Cancel alone). Near tests 3,497 of 3,497. Ledger 0. The `teacher-new-view` job and the first load are running.
+- **Checked:** both teacher views at 390, 768 and 1366, and at 390, 360 and 1366 with text at 200%: no page slides sideways. Four breaks made on purpose each turn the `late` journey red (buttons squeezed, a date broken, no room under the buttons, Cancel alone). Near tests 3,497 of 3,497. Ledger 0. First load by content: 0 on sign-in, student Home and teacher Home. The `teacher-new-view` job, whole, once, on `5fb997d7371e`: 4 of 4 commands pass, no alarm. The audit: TAKE once the owner says yes.
 
 ## After the fourth set, on main `f92c3c2183ee`: 26 December, 17:01 UTC
 
