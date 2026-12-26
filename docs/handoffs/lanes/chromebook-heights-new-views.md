@@ -2,6 +2,23 @@
 
 Lane `chromebook-heights-new-views`, branch `claude/lane-chromebook-heights-new-views`. Newest entry on top.
 
+## 26 December 2026, 15:37 UTC: the heights file for larger text, and this lane's four files in order
+
+Audit two found that at 125% text and 633 tall my own patch cut the calculator's bottom row in half in the new view, where main showed it whole. Right, and mended: the panel's heading and entry line grow with the text, so the keys now give way by as much. The same for a student whose "larger text" support is on, where = was still cut at 681.
+
+Base: the fourth set, `a03ea60b50c3`. **One heights file only; the cuts `501253cdd3ca` and `96f143a6e330` are dead.**
+
+| File, in this order | sha256 | Tree after |
+| --- | --- | --- |
+| `NEW-VIEWS-SCHOOL-HEIGHTS` (OWNER-GATED, N20), **new** | `6793c52d6efd230bb502c56c90f3b508b3d780e43f595a1beaab24c777fd15f6` | `027834aa0b3176c4e1e6f661b9c3e76498778c87` |
+| `NEW-VIEWS-SCHOOL-HEIGHTS-CI-STEP` (WORKFLOW) | `d0784914aeff` | `87028eccf9ae48ed246c7c1fd228d1082ee211d2` |
+| `LIVE-CHALLENGE-LOCK-IN-SIGHT` (OWNER-GATED, N36), audit two: CONFIRMED | `e8613c59bdd2` | `e713769a748656a19242fba37d47ce51b4b295bf` |
+| `SUBMIT-PUTS-THE-KEYPAD-AWAY` (OWNER-GATED, question 4) | `60a43348fc3f` | `e1c53971eb2e2580b18d3f1bf3d3db0be3b9414b` |
+
+- **Changed in the heights file:** two style rules, the check (eight lines more: 633 and 600 at 125% text, both student views), one optional setting in the check's harness, one unit test line.
+- **Ran:** the check 38 of 38; on main all eight new lines are red. The "larger text" support by hand in the new view at 768, 681, 633, 600 and 560: every key whole. Ledger 0 in one step; first load 0.
+- **Known limits, for the owner's line:** at 200% text the calculator's last rows still need a scroll at 600 and 633, as on main. In today's view at 768 with 200% text that is new: main shows them, with the panel's top under the name bar (audit two's measurement).
+
 ## 26 December 2026, 15:27 UTC: walk row 122, the phone's number keypad over the result
 
 **Seen on main and on the fourth set, both in today's question screen:** on a phone, type in the regression calculator's table and press its Submit. The result opened at 620 to 692 with the keypad on it from 570 to 836, until Done ([before and after](chromebook-heights-new-views/shots/11-keypad-over-the-result-phone.jpg)). Any tool whose own Submit stands in the question does this.
