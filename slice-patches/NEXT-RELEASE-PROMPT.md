@@ -1,8 +1,8 @@
 # The next release, and the labels right after it: the prompt for the owner's terminal
 
-**This page is not a yes, and it is not finished:** the commit and tree are still blank. Part one releases everything on `main` since the live build, with district R1. Part two copies the settings and labels the old records. Each asks for its own typed yes. Not run by anybody yet.
+**This page is not a yes.** Part one releases everything on `main` since the live build, with district R1. Part two copies the settings and labels the old records. Each asks for its own typed yes. Not run by anybody yet.
 
-**For the integrator, before it is pasted:** replace `<RELEASE_COMMIT>` **everywhere** with the full 40-character merge of pull request 869, and `<TREE>` with the first 12 characters of its tree (it changes with the last test repairs in 869). **Nothing may be merged to `main` from the paste until part one is done:** each of its three stages checks again that the checkout holds all of `main`, and a merge in between stops the release halfway. It is pasted **after the 27 December check**, so that a difference found there has one possible cause.
+The commit is `7205e19b49f0f362d16bf3020dc7cd93d21679dd`, the merge of pull request 869, tree `3e2cb4993522`. **Nothing may be merged to `main` from the paste until part one is done:** each of its three stages checks again that the checkout holds all of `main`, and a merge in between stops the release halfway. It is pasted **after the 27 December check**, so that a difference found there has one possible cause.
 
 ## For the owner: what people will notice
 
@@ -78,7 +78,7 @@ export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-next-release"
 export CHECKOUT="$HOME/mathmaster-platform"
 export OLD=2bd2bc82a4496bc877672c108650da6ec64af565
-export NEW=<RELEASE_COMMIT>
+export NEW=7205e19b49f0f362d16bf3020dc7cd93d21679dd
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
 export LIVE="$(node -p 'JSON.parse(require("fs").readFileSync(".firebaserc", "utf8")).projects.default')"
@@ -97,7 +97,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-next-release/names.sh && git log --first-parent --reverse --format='%h %s' "$OLD..HEAD"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `<RELEASE_COMMIT>` are the same, and the tree starts `<TREE>`. The log has 20 lines, these pull requests in this order: 960, 962, 996, 995, 997, 1000, 998, 1001, 999, 1002, 1004, 961, 1006, 1007, 1013, 1014, 1015, 1016, 1017, and **869**. STOP on another tree or another pull request.
+Expect: nothing from `status`. HEAD, origin/main and `7205e19b49f0f362d16bf3020dc7cd93d21679dd` are the same, and the tree starts `3e2cb4993522`. The log has 20 lines, these pull requests in this order: 960, 962, 996, 995, 997, 1000, 998, 1001, 999, 1002, 1004, 961, 1006, 1007, 1013, 1014, 1015, 1016, 1017, and **869**. STOP on another tree or another pull request.
 
 **b. The switches.**
 
@@ -189,7 +189,7 @@ The NOTE "not mapped to a target" names `firestore.rules.district-draft` and ten
 
 STOP here. Tell me: the commit; the 20 pull requests; the three stages; 286 functions; that a teacher may read one new, empty place; the readiness lines that are not READY; the time now, and that it takes about two hours. Then wait until I type exactly:
 
-`yes, release <first 12 characters of the commit>: rules and index, functions, website`
+`yes, release 7205e19b49f0: rules and index, functions, website`
 
 That yes covers the three stages below, and one finishing command if a stage is cut off or a step fails, as step 4 says.
 
@@ -233,7 +233,7 @@ Expect `Release complete: functions, hosting.`, `Functions verified`, `Browser a
 
 - It printed `Finish with:` → run that command exactly, once, in the same session.
 - It printed `Release INCOMPLETE.` and `Failed step:` with the website, the rules or the index, and **no** `Finish with:` → STOP and show me. After my word, once, in the same session: `node scripts/release-firebase.mjs --execute --only hosting` for the website, or `node scripts/release-firebase.mjs --execute --only indexes,rules` for the rules or the index.
-- The terminal was cut off → make sure with `tmux ls` and `ps` that no release still runs. Open the newest file in `release-reports/`: it may be an older stage's. Run its `resumeCommand` only if `inProgress` is `true`, `headSha` is `<RELEASE_COMMIT>`, and `resumeCommand` is not empty: once, in tmux, after `names.sh`. Otherwise STOP.
+- The terminal was cut off → make sure with `tmux ls` and `ps` that no release still runs. Open the newest file in `release-reports/`: it may be an older stage's. Run its `resumeCommand` only if `inProgress` is `true`, `headSha` is `7205e19b49f0f362d16bf3020dc7cd93d21679dd`, and `resumeCommand` is not empty: once, in tmux, after `names.sh`. Otherwise STOP.
 - It stops a second time, or a printed command holds `MATHMASTER_DEPLOY_ALLOW_` or `path-admin` → STOP. Show me the last 40 lines and the report's name.
 - `Provenance` refused because `main` moved → STOP. Nobody deploys around it: the integrator decides.
 
@@ -287,7 +287,7 @@ Right after part one, or any later day before R2. It writes to the live database
 . ~/mathmaster-next-release/names.sh && node scripts/backfill-district.mjs | tail -1
 ```
 
-Expect: HEAD, Hosting and Functions all `<RELEASE_COMMIT>`, a clean tree, and `Stamping of new records is ON.` STOP otherwise: labels written before the release is live are followed by records without one.
+Expect: HEAD, Hosting and Functions all `7205e19b49f0f362d16bf3020dc7cd93d21679dd`, a clean tree, and `Stamping of new records is ON.` STOP otherwise: labels written before the release is live are followed by records without one.
 
 ## 2. The dry run (reads only)
 
