@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| pass3-student-journeys divided in two (CI repair lane at `48393c549`; workflow and its test, no program file) | `657de32a8941…` | `07714767a9ef` (#1015's head) | `7aea60c2e23a` (matches) | **TAKE.** By parsed YAML the old job's 23 steps are 4 of setup and 19 drivers; the halves hold 8 and 11 drivers, every one once, none new, order kept, each half with its own checkout, setup and both harnesses. Both limits 30, as before. No other job changed. No test name removed. A driver dropped from the second half: red. Its limit raised to 45: red. Lint 0 (hundred-and-twenty-eighth round) |
 | SV-4-6-LATE-ANSWERS-ON-HOME: the new Home's "Waiting for your teacher" card (screens lane at `385e4e7bd`) | `cb7d47c050a2…` | landing file 92 of the places cut `20ead4e02`, tree `f3b77b7868c7` | `9fa3b527559b` (matches) | **TAKE once the owner says yes to the bytes.** Switched-off build identical to the base (825 files). Switch on, by my measure: student first load +41 bytes gzip with file names normalised (the lane: +39), sign-in 0, teacher 0; within budget. Four faults planted, each red. Screens check here 114 pass, 0 red. Ledger 0, lint 0. No test name removed (hundred-and-twenty-seventh round) |
 | SV-2h: the new Grades says when late answers wait for the teacher (frame lane at `abeafd8335c0`) | `c96c8f1c17de…` | landing file 92 of the places cut `20ead4e02`, tree `f3b77b7868c7` (files 51 to 92 applied here; checksums and trees as the README) | `50727c59072e` (matches) | **TAKE.** Two program files of the new view, no new words, no CSS. The chip comes first only where nothing is recorded; the sentence shows in the open grade. Three faults planted, each red. Switched-off build identical to the tree before and to #1015's head (825 files). Ledger 0, lint 0. No test name removed (hundred-and-twenty-sixth round) |
 | #1015, two tests-only commits: `1d0c8fcc1c88..07714767a9ef` (asked by the integrator) | n/a | `1d0c8fcc1c88` | `8ef84cfa0259` (read here) | **TAKE; neither check is looser.** Two browser-test files, no program line. The Live Challenge check's pattern now asks for more words, not fewer. The accessibility sweep's `asks` marking is used once, on the lesson review; for it the sweep adds three checks and still demands that the dialog closes; every other dialog runs as before. Run here for the lesson review: 62 checks pass; with Escape made to close at once, two `escape-asks` findings (hundred-and-twenty-fifth round) |
@@ -7856,6 +7857,34 @@ the row titles are set larger than the titles in the table just above.
 
 **Not checked:** the card by keyboard and at 390 wide by my own hand; the lane's 3,192 related tests;
 polish-screens; a full suite.
+
+## Hundred-and-twenty-eighth round, 26 December: a CI job divided in two
+
+CI repair lane at `48393c549`, `slice-patches/pass3-student-journeys-divided.patch`, `657de32a8941…`, on
+#1015's head `07714767a9ef`: tree `7aea60c2e23a`, as stated. Three files: the workflow
+`student-teacher-journeys.yml`, its test `pass3BrowserDriversInCi.test.mjs`, and one comment line in a
+browser driver. No program file. Lint 0.
+
+1. **The same 19 drivers, each once.** I parsed the workflow before and after and compared whole steps. The
+   old job had 23 steps: checkout, setup, two harness starts, 19 drivers. The first half has those four and
+   8 drivers; the second has the four and 11. No old step is in neither half; no step is new; only the four
+   setup steps are in both; the order within each half is the old order. No other job of the workflow
+   differs.
+2. **Each half has its harnesses.** Both start the teacher harness and the accessibility App harness, once,
+   before the first driver.
+3. **The test.** No test name removed. The three table rows that named the old job now name the half that
+   runs those drivers. The new test fixes each half's list and order, the limit at no more than 30, its own
+   checkout and setup, and that no driver step is skipped or allowed to fail. 117 of 117. With one driver
+   taken out of the second half: 1 red. With the second half's limit raised to 45: 1 red.
+4. **`only` and the gate.** The new job's condition is the old one with its own name; the commas around
+   the name keep `pass3-student-journeys` from matching the second. The only part of this workflow that CI
+   calls by name is `every-question-renders`, and CI's gate needs the workflow as a whole, so nothing more
+   is needed.
+
+**TAKE.**
+
+**Not checked:** the workflow run on GitHub; any driver run here (the lane: second half 11 of 11); whether
+each half fits in 30 minutes, which only a run shows; the other 44 workflow-reading test files.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
