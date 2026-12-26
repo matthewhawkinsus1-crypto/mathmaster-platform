@@ -2,6 +2,19 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 26 December 2026, 15:01 UTC: EV-1 has run on the fourth set; one fault of mine found and mended
+
+**`EV-1` with `EV-1-VITE` on the fourth set's newest end tree, `a03ea60b50c3`:** `EV-1` sha256 `ca06dcfe95cc9a67a6afd90e55d81af599b26e685b446ca8ba3d3093191fe276`, tree `80b060266c0a`; `EV-1-VITE` `4982cfe205d6`, end tree `93f532830919`.
+
+- **Browser jobs, switch on:** 4 asked, 4 ran, 4 pass: `polish-screens`, `polish-screens-2`, `teacher`, `teacher-new-view`. Rig `308fa23a5` with the made-up administrator. They ran on the cut before this one, on the set's end tree `25d7b23ae8eb`. The site built with the switch on is the same byte for byte now, and the set's one changed file since is a browser check that none of my patches touches.
+- **The fault:** that cut turned three platform tests of the set's own red (`analyticsWords.test.mjs`), which look for the set's exact lines in `DistrictAnalyticsView.jsx`. My own tests did not show it; the near tests did. The three cards are now written so that the set's lines stay as they are. No test was changed for it.
+- **On this cut:** near tests 616, 616 pass; ledger 0; lint 0. Off: the set's site, byte for byte. On, first load: sign-in 0, Student Home 16 bytes more, Teacher Home 18 fewer. Own browser check, both views, 65 of 65, on the cut before.
+- **Audit three, 14:52,** on `25d7b23ae8eb`: `EV-1` `c63b8bafaa7e`, `EV-1-VITE`, `EV-1C`, `CR-1` and `CR-1-VITE` CONFIRMED, "The hand join is right, and with the switch off the built site is the fourth set's, file by file." It had confirmed all five on bare main at 14:15. It has yet to see the new `EV-1`.
+- **The two second-school patches together:** near tests 704, 704 pass; lint 0; first load 0, 4 fewer, 4 fewer. No browser job until the owner answers.
+- **`CR-1` with `CR-1-VITE`:** near tests 570, 570 pass. **Rows 742, 743 and N98 together:** near tests 222, 222 pass.
+- Every patch applies on `a03ea60b50c3`; trees in `slice-patches/README.md`.
+- **Not run:** the full platform suite on these cuts, the emulator suites, `tests/tools`, Safari, Firefox.
+
 ## 26 December 2026, 14:20 UTC: everything re-based again, on the fourth set's end tree
 
 **The lanes lead, 14:11, to every lane:**
