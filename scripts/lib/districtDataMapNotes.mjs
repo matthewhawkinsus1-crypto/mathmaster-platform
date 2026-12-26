@@ -40,6 +40,7 @@ export const RETENTION_NOTES = Object.freeze({
   platformHealthDaily: 'Kept 30 days, then deleted automatically (prunePlatformHealth).',
   platformHealthReporters: 'Kept 2 days, then deleted automatically (prunePlatformHealth).',
   presence: 'Deleted automatically a few minutes after the student stops being active (expireStaleStudentPresence).',
+  scheduledJobRuns: 'Kept 14 days (expireAt), then deleted by a time-to-live policy. The policy is deployed apart from the code (firestore.indexes.json); until it is, records are kept.',
   studentGoalWords: 'Deleted when the goal ends: by the server when the goal is ended, settled or listed, and by a time-to-live policy on expireAt (the goal\'s end), which Google states typically deletes within 24 hours of that time. Typed words may not be turned on for any district until that policy is active (readiness line 14).',
 });
 
@@ -1189,6 +1190,14 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     studentData: ['ids', 'work'],
     other: 'teacher emails of who may see it; the teacher who suggested or ended it',
     readFrom: 'the studentGoals functions only; nobody reads it from a browser (firestore.rules)',
+    confirmed: true,
+  },
+  scheduledJobRuns: {
+    holds: 'One run of one scheduled job: its name, when it started and ended, how it ended, and counts of what it did. No name, id of a person, answer or error message. Written only by the server, only while recordScheduledRuns is on (off as shipped).',
+    keyedBy: 'random id',
+    studentData: [],
+    other: '',
+    readFrom: 'scripts/scheduled-runs-report.mjs (an operator); nobody reads it from a browser (firestore.rules)',
     confirmed: true,
   },
   studentCredentials: {

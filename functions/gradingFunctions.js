@@ -9,6 +9,7 @@ const { getSharedSetting } = require("./lib/sharedSettings");
 const { districtStampFor, refuseUnissuedDistrict } = require("./lib/districtStamp");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { countRun, runIsOff } = require("./lib/scheduledRunRecord");
 const { jobWalkDistrict, withDistrictField } = require("./lib/jobWalkScope");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
@@ -634,7 +635,10 @@ exports.finalizeStudentResponseCheckpoints = onSchedule(
     };
     // Recoveries first, and apart: neither can stop the other's run.
     await turnInDueSectionRecoveries({ db, now, walkDistrict, readSchedule })
-      .catch((error) => logger.error("Could not look for Recoveries whose time has ended", { message: error?.message }));
+      .catch((error) => {
+        logger.error("Could not look for Recoveries whose time has ended", { message: error?.message });
+        countRun(() => ({ failed: 1 }));
+      });
     const checkpoints = walkDistrict ? db.collection(CHECKPOINT_COLLECTION).where("district", "==", walkDistrict) : db.collection(CHECKPOINT_COLLECTION);
     const due = await checkpoints
       .where("status", "==", CHECKPOINT_STATUS_ACTIVE)
@@ -682,6 +686,7 @@ exports.finalizeStudentResponseCheckpoints = onSchedule(
       }
     }
     logger.info("Deadline response checkpoint batch complete", { examined: due.size + unhinted.size, unhinted: unhinted.size, ...outcomes });
+    countRun(() => ({ examined: due.size + unhinted.size, ...outcomes }));
   }),
 );
 
@@ -4825,7 +4830,7 @@ exports.publishTeamsSyncTargetsOnSchedule = onSchedule({
   timeZone: "America/Chicago",
   timeoutSeconds: 300,
 }, withEachDistrict("publishTeamsSyncTargetsOnSchedule", undefined, async () => {
-  if (!(await districtFeatureEnabled("gradebookSync"))) return;
+  if (!(await districtFeatureEnabled("gradebookSync"))) return runIsOff();
   const db = getFirestore();
   const module = await loadTeamsSyncServer();
   const { publishScheduledTeamsSyncTargets } = require("./lib/teamsSyncScheduledTargets");
@@ -4837,6 +4842,7 @@ exports.publishTeamsSyncTargetsOnSchedule = onSchedule({
     publish: ({ classId, email, targetsInput, publishedBy }) => writeTeamsSyncTargets({ db, module, classId, email, targetsInput, publishedBy, walkDistrict }),
     walkDistrict,
   });
+  countRun(() => ({ published: result.published.length, skipped: result.skipped.length, failed: result.failed.length }));
   logger.info("TEAMS sync scheduled publish", {
     builder: result.builder,
     published: result.published.map((entry) => ({ classId: entry.classId, targets: entry.published, changed: entry.changed, droppedRows: entry.droppedRows, reviewHolds: entry.reviewHolds, makeupRules: entry.makeupRules, practicePasses: entry.practicePasses })),

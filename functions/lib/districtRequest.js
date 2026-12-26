@@ -42,6 +42,7 @@
 const logger = require("firebase-functions/logger");
 const { HttpsError } = require("firebase-functions/v2/https");
 const { runWithDistrictRequest, currentRequestIdentity, settleRequestDistrict } = require("./districtGuard");
+const { recordRefusedPass, recordedPass } = require("./scheduledRunRecord");
 
 const DISTRICT_FIELD = "district";
 let platformRolesModule = null;
@@ -708,9 +709,10 @@ function withEachDistrict(name, listDistricts, handler) {
       const refused = unknown(districts[0]);
       if (refused) {
         logger.error(refused.message, { name, district: districts[0] });
+        await recordRefusedPass({ job: name, district: districts[0] });
         throw refused;
       }
-      return runWithDistrictRequest({ district: districts[0], name }, () => handler.call(this, event, ...rest));
+      return runWithDistrictRequest({ district: districts[0], name }, () => recordedPass({ job: name, district: districts[0] }, () => handler.call(this, event, ...rest)));
     }
     const failures = [];
     for (const district of districts) {
@@ -718,11 +720,13 @@ function withEachDistrict(name, listDistricts, handler) {
       if (refused) {
         failures.push({ district, error: refused });
         logger.error(refused.message, { name, district });
+        // eslint-disable-next-line no-await-in-loop
+        await recordRefusedPass({ job: name, district });
         continue;
       }
       try {
         // eslint-disable-next-line no-await-in-loop
-        await runWithDistrictRequest({ district, name }, () => handler.call(this, event, ...rest));
+        await runWithDistrictRequest({ district, name }, () => recordedPass({ job: name, district }, () => handler.call(this, event, ...rest)));
       } catch (error) {
         failures.push({ district, error });
         logger.error(`${name} failed for one district; the others still run.`, { name, district, message: String(error?.message ?? error).slice(0, 300) });

@@ -8,6 +8,7 @@ const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const logger = require("firebase-functions/logger");
 const { withCallerDistrict, withEachDistrict, withRecordDistrict } = require("./lib/districtRequest");
+const { countRun, runIsOff } = require("./lib/scheduledRunRecord");
 const { jobWalkDistrict, withDistrictField } = require("./lib/jobWalkScope");
 const { ownedMappings } = require("./lib/classroomMappingOwnership");
 const { requireDistrictFeature, districtFeatureEnabled } = require("./functionsCommon");
@@ -1422,7 +1423,7 @@ const queueClassroomSectionGradeCheckpoints = onSchedule({
   // carries on without CPU and overlaps the next one (Oct 14, 2026).
   timeoutSeconds: 300,
 }, withEachDistrict("queueClassroomSectionGradeCheckpoints", undefined, async () => {
-  if (!(await districtFeatureEnabled("lmsSync"))) return;
+  if (!(await districtFeatureEnabled("lmsSync"))) return runIsOff();
   const db = getFirestore();
   const now = Date.now();
   const cutoff = now - SECTION_CHECKPOINT_LOOKBACK_MS;
@@ -1556,6 +1557,7 @@ const queueClassroomSectionGradeCheckpoints = onSchedule({
     });
   }
   // An assignment refused or failed above was set aside so the others still ran: the run fails naming it.
+  countRun(() => ({ examined: existingAssignments.length, refused: refused.length }));
   classroomCheckpointScan.failIfAnyRefused(logger, "queueClassroomSectionGradeCheckpoints", refused);
 }));
 
@@ -1565,9 +1567,10 @@ const drainClassroomPushQueue = onSchedule({
   invoker: "private",
   timeoutSeconds: 120,
 }, withEachDistrict("drainClassroomPushQueue", undefined, async () => {
-  if (!(await districtFeatureEnabled("lmsSync"))) return;
+  if (!(await districtFeatureEnabled("lmsSync"))) return runIsOff();
   // With scopeJobWalks on, this district's pushes, under its own lease (the jobs design, decision 1).
   const result = await classroomPushQueue.drainClassroomPushQueue(getFirestore(), { walkDistrict: await jobWalkDistrict() });
+  countRun(() => ({ examined: result.due, released: result.released, held: result.held, missingGradeRecords: result.missingGradeRecords }));
   if (result.due) logger.info("Classroom push queue", result);
 }));
 

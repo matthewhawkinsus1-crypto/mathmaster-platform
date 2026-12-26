@@ -264,6 +264,7 @@ export const ISOLATION_SEEDS = Object.freeze({
   liveChallengeClassMemory: record({ id: CLASS_A, data: () => ({ classId: CLASS_A, teacherEmail: T_A, games: 1 }) }),
   liveChallengeAchievementJobs: generic(SERVER_ONLY),
   accessMoves: generic(SERVER_ONLY),
+  scheduledJobRuns: generic(SERVER_ONLY),
   liveChallengeDryRuns: generic(SERVER_ONLY),
   liveChallengeMatchResults: generic(SERVER_ONLY),
   liveChallengePrivate: generic(SERVER_ONLY),
