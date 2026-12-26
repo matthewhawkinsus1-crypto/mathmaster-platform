@@ -1,5 +1,23 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 26 Dec, 14:16 UTC: the one-Submit repair is green; the order is main, the fourth set, the eleven, then the rest
+
+- **`ONE-SUBMIT-AFTER-THE-ELEVEN` `e4daadda0fd1de4272e0b16997ccb200a4776030a1f52dd85bdb3bd6c3586ba7`,** on main `f92c3c2183ee` after the eleven (tree `1fafdda85ab3`): `blankSubmit` 201 of 201 (22 red before the repair), `oneSubmitInWorkView` 179 of 179, no outside address reached. Sent to audit two.
+- **The lanes lead, 14:11 UTC, in short:** the fourth set is on main (`claude/lane-polish-fixes-assignments-library` at `cb83a9a5b6`, end tree `25d7b23ae8eb`, not READY yet) and lands before everything else of ours; what touches a file it changes is cut on that end tree.
+- **The eleven share no file with the fourth set** and go on unchanged with it or without it.
+- **`QUESTION-HEADING-NOT-TOOL-NAME` is cut again on it, `95bb6f5aa83dbca106051f4bf76c4fe684b23622e4e51045b5dde0b956eea0c5`:** the fourth set already makes one of its changes in the same words ("Your answer" over the equation box, row 24), so that line is out of mine. Nothing else moved.
+
+  | In landing order, on the fourth set | sha256 | Tree after it |
+  | --- | --- | --- |
+  | `QUESTION-SCREEN-SET-OF-ELEVEN` | `ffce9dddcbb5` | `a649f4c7f00c` |
+  | `ONE-SUBMIT-AFTER-THE-ELEVEN` | `e4daadda0fd1` | `551e62a6615b` |
+  | `QUESTION-HEADING-NOT-TOOL-NAME` | `95bb6f5aa83d` | `46e525b3e72a` |
+  | `STEP-WORDS-ABOUT-THE-MATH` | `f292cf9d60fc` | `cf29c0150929` |
+  | `ONE-TRY-SAID-ONCE` | `77efbe9ca51d` | `9c90b8794bae` |
+
+  Ledger 0 over the five, ledger test and the five patches' own unit tests 60 of 60.
+- **Running now, once each:** the whole platform and tools suites, lint and first load on tree `9c90b8794bae`; then the eleven's seven browser jobs on main and the eleven alone (tree `6d658f7a7ac9`).
+
 ## 26 Dec, 14:09 UTC: on the new main; `ONE-SUBMIT-AFTER-THE-ELEVEN` was red in one of CI's checks and is changed
 
 - **The lanes lead, 14:05 UTC, in short:** the lane had stopped on the account's weekly limit; #1015, #1016 and #1017 are merged; the base is main `f92c3c2183ee`, tree `ad62c9cc72ec`. Re-base what is listed or audited, one run of each job, no new claim until that is reported, and no browser job again for work that waits only for the owner.

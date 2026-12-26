@@ -1,16 +1,15 @@
-From e7983dabc0b381dc0dac86c23c15cf4671ce84a8 Mon Sep 17 00:00:00 2001
+From f4804f0ea5c4d82042cbbc2de43ad771ea083670 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 23:21:25 +0000
+Date: Sat, 26 Dec 2026 14:10:29 +0000
 Subject: [PATCH 1/2] A question is headed "Your work" or "Your answer", not
  with our tool's name
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- .../notes/question-heading-not-tool-name.md   | 22 +++++++
+ .../notes/question-heading-not-tool-name.md   | 24 ++++++++
  src/FractionGrader.jsx                        |  2 +-
  src/GraphLine.jsx                             |  2 +-
  src/GraphScenarioMatch.jsx                    |  2 +-
- src/LiteralGrader.jsx                         |  2 +-
  src/NumberLine.jsx                            |  2 +-
  src/OrderedPairGrader.jsx                     |  2 +-
  src/SystemGrader.jsx                          |  2 +-
@@ -23,16 +22,16 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../assignmentChromeJourneys.mjs              | 39 ++++++++++++-
  .../graphScenarioVisualMatchBoard.test.mjs    |  3 +-
  .../questionHeadingNotToolName.test.mjs       | 58 +++++++++++++++++++
- 17 files changed, 165 insertions(+), 22 deletions(-)
+ 16 files changed, 166 insertions(+), 21 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/question-heading-not-tool-name.md
  create mode 100644 tests/platform/questionHeadingNotToolName.test.mjs
 
 diff --git a/docs/plans/switch-ledger/notes/question-heading-not-tool-name.md b/docs/plans/switch-ledger/notes/question-heading-not-tool-name.md
 new file mode 100644
-index 0000000000..3cfd4ea6e1
+index 0000000000..b8e3ab52c2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/question-heading-not-tool-name.md
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,24 @@
 +# A question is headed "Your work" or "Your answer", not with our tool's name (lane: polish fixes, question screen; polish walk rows 65, 68 and 123)
 +
 +Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
@@ -40,6 +39,8 @@ index 0000000000..3cfd4ea6e1
 +**What was wrong:** the heading over a student's work was the name of our tool or of a question format: "Polynomial Workshop", "Systems Workspace", "Literal Equations", with a tag such as "Algebra II · Factoring" or "Multiselect". None of it says what to do.
 +
 +**What changes, inside a question:** a tool's name becomes "Your work", an older answer box's heading becomes "Your answer", and the tag goes with the name. The four response formats keep their headings ("Select the answers") and lose the tag there only; in Math Tools they keep it.
++
++**The equation box is not in this patch any more.** The fourth set already heads it "Your answer" (`student-screens-your-answer.md`, walk row 24).
 +
 +**What does not:** a heading that says the task ("Find the Missing Term") and its tag; "Many correct answers" on the function builder; "Complete Each Part"; a teacher's Math Tools, where a tool keeps its name and tag. Marking, tries, what is saved. The fold "About this tool" is remembered as before.
 +
@@ -94,19 +95,6 @@ index c2ccc8b6c6..3c3d68afcd 100644
            <p className="graph-scenario-match-subtitle">Keep the graphs and stories side by side while you compare them.</p>
          </div>
          <div className="graph-scenario-match-progress" aria-live="polite">
-diff --git a/src/LiteralGrader.jsx b/src/LiteralGrader.jsx
-index b707dc4798..609ee76068 100644
---- a/src/LiteralGrader.jsx
-+++ b/src/LiteralGrader.jsx
-@@ -43,7 +43,7 @@ export default function LiteralGrader({ question, onStateChange, onUndoStateChan
- 
-   return (
-     <div>
--      <h2 className="mathmaster-grader-heading" style={{ color: 'var(--mm-text-strong)', marginTop: 0 }}>Literal Equations</h2>
-+      <h2 className="mathmaster-grader-heading" style={{ color: 'var(--mm-text-strong)', marginTop: 0 }}>Your answer</h2>
-       <QuestionPrompt>{prompt || (displayedSolveFor ? `Given the formula below, solve for $${displayedSolveFor}$.` : 'Given the formula below, rearrange it as the question asks.')}</QuestionPrompt>
-       {/* Only a question with a formula of its own: with none, this drew an empty pale square. */}
-       {displayedFormula ? (
 diff --git a/src/NumberLine.jsx b/src/NumberLine.jsx
 index a08aaab9aa..724c1edf2c 100644
 --- a/src/NumberLine.jsx
@@ -250,10 +238,10 @@ index e43c033737..dcabc22a2d 100644
      expect(journey, observed.originals === 3, `expected three original equations in the reference column, saw ${observed.originals}`);
      expect(journey, !(await page.locator('button', { hasText: 'Elimination' }).count()), 'elimination was offered on a 3×3 system');
 diff --git a/tests/browser/radicalWorkshop.mjs b/tests/browser/radicalWorkshop.mjs
-index 076a75f4b9..1e4d3fe3c4 100644
+index 4d58bd0170..0065ecc86a 100644
 --- a/tests/browser/radicalWorkshop.mjs
 +++ b/tests/browser/radicalWorkshop.mjs
-@@ -95,7 +95,8 @@ const session = async (viewport, { support = '', run = journey } = {}) => {
+@@ -96,7 +96,8 @@ const session = async (viewport, { support = '', run = journey } = {}) => {
    const go = async (id) => {
      await page.evaluate((questionId) => window.__radicalWorkshop.go(questionId), id);
      await page.waitForSelector(`[data-question-id="${id}"]`);
@@ -264,10 +252,10 @@ index 076a75f4b9..1e4d3fe3c4 100644
    };
    const tool = () => page.locator('.mathmaster-tool-shell, [data-question-id]').first();
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 040cb049d2..e22b825101 100644
+index 6e81d3365c..b6a7881f15 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-@@ -407,7 +407,7 @@ if (wanted('noEmptyFormula')) {
+@@ -440,7 +440,7 @@ if (wanted('noEmptyFormula')) {
        await setHeight(page, height);
        // Every box between the heading and the answer that has a background of its own: its words, if any.
        const boxes = await page.evaluate(() => {
@@ -276,7 +264,7 @@ index 040cb049d2..e22b825101 100644
          return [...heading.parentElement.children]
            .filter((element) => element !== heading && !element.querySelector('math-field') && element.getBoundingClientRect().height > 8 && getComputedStyle(element).backgroundColor !== 'rgba(0, 0, 0, 0)')
            .map((element) => element.textContent.trim());
-@@ -999,6 +999,43 @@ if (wanted('statusChip')) {
+@@ -1032,6 +1032,43 @@ if (wanted('statusChip')) {
    await desktop.context.close();
  }
  
@@ -402,9 +390,9 @@ index 0000000000..56d7e11842
 2.43.0
 
 
-From cb6c310c39ba2922e8e6f369717662eb9823f6fb Mon Sep 17 00:00:00 2001
+From 1d10e89e2422f3a3dcc631c7642d962feb01af42 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 23:21:30 +0000
+Date: Sat, 26 Dec 2026 14:10:35 +0000
 Subject: [PATCH 2/2] Ledger: a question is headed "Your work" or "Your
  answer", box a
 
@@ -413,7 +401,6 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  docs/plans/switch-ledger/src/FractionGrader.jsx.json           | 3 +++
  docs/plans/switch-ledger/src/GraphLine.jsx.json                | 3 +++
  docs/plans/switch-ledger/src/GraphScenarioMatch.jsx.json       | 3 +++
- docs/plans/switch-ledger/src/LiteralGrader.jsx.json            | 3 ++-
  docs/plans/switch-ledger/src/NumberLine.jsx.json               | 3 +++
  docs/plans/switch-ledger/src/OrderedPairGrader.jsx.json        | 3 +++
  docs/plans/switch-ledger/src/SystemGrader.jsx.json             | 3 +++
@@ -421,7 +408,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../ConstraintFunctionBuilder.jsx.json                         | 1 +
  .../src/tools/responseFormats/ResponseFormats.jsx.json         | 1 +
  docs/plans/switch-ledger/src/tools/shared/ToolShell.jsx.json   | 3 +++
- 11 files changed, 28 insertions(+), 1 deletion(-)
+ 10 files changed, 26 insertions(+)
  create mode 100644 docs/plans/switch-ledger/src/FractionGrader.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/GraphLine.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/GraphScenarioMatch.jsx.json
@@ -458,17 +445,6 @@ index 0000000000..6ff9a8ebc9
 +[
 +{"key":"4b225575d97578b4","at":"+242","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"}
 +]
-diff --git a/docs/plans/switch-ledger/src/LiteralGrader.jsx.json b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
-index a517a95503..a8d2f1fcfe 100644
---- a/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
-+++ b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
-@@ -1,4 +1,5 @@
- [
- {"key":"31b2a2303d27e911","at":"+48,6","box":"a","what":"The formula box is drawn only when the question has a formula (waits for the owner's yes) (notes/no-empty-formula-box.md)"},
--{"key":"4f4c9c2fc44a321d","at":"+58,5","box":"a","what":"On an equation question the variable stands beside its answer box, for the owner's yes (notes/label-beside-its-box.md)"}
-+{"key":"4f4c9c2fc44a321d","at":"+58,5","box":"a","what":"On an equation question the variable stands beside its answer box, for the owner's yes (notes/label-beside-its-box.md)"},
-+{"key":"e5190fbc454965a5","at":"+46","box":"a","what":"A question is headed Your work or Your answer, not with our tool's name (waits for the owner's yes) (notes/question-heading-not-tool-name.md)"}
- ]
 diff --git a/docs/plans/switch-ledger/src/NumberLine.jsx.json b/docs/plans/switch-ledger/src/NumberLine.jsx.json
 new file mode 100644
 index 0000000000..8a938b805f
