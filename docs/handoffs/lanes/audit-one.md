@@ -2,6 +2,15 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-26 16:04 UTC: the top bar follows its own width: TAKE on the owner's yes
+
+Gate Rider lane, slice-patches/new-teacher-view/TOP-BAR-FOLLOWS-ITS-OWN-WIDTH.patch, sha256 dc93437f9f2e7231514a625cf1af8627f3eacdb522b8a513d9cd11d50d0bb94c, tree 3b3ea27f18cf on the fourth set's end tree a03ea60b50c3, rebuilt by me, ledger 0.
+
+- 273 of 273 near tests, 17 of 17 plain checks, its journey and tabInSight 8 of 8. No existing check is edited.
+- Measured before and after: at ordinary text nothing moves at 1280, 1366 and 1536. The account menu stays where it was.
+- The second line comes sooner than the lane's page says: at 110% text on 1280 and 1366, where Grading's tabs had fitted on one. The bar goes from 73 to 113 pixels. Told to the lane and the lead for the owner's question.
+- Limit: at 150% and 200% text the bar is higher (119 and 145) than the 116 kept clear for Tab. Today the gap is larger.
+
 ## 2026-12-26 15:45 UTC: the settings guard, cut again on main: TAKE on the owner's yes
 
 SETTINGS-NOT-SAVED-OVER.patch, sha256 4cebbb979b4f2ab57f4f02a637fc39335e3dcbffc5041590a677143423112211, claude/lane-empty-loading-error-states at 90a25ef79c. Tree fdd73ad447ee on main f92c3c2183ee, 6d46f35f64ab on the fourth set's end tree a03ea60b50c3. Rebuilt by me, ledger 0 on both. No line of code, test or note differs from the form I took. 1,392 of 1,392 near tests, 17 of 17 plain checks, its journey 4 of 4. The settings guard: detail with the owner.
