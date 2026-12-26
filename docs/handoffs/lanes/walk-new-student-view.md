@@ -2,7 +2,21 @@
 
 Lane of the lanes lead. Branch `claude/lane-walk-new-student-view`. Audit: the student polish audit. Rules: `lane-rules.md` and `brief-2026-12-25.md` on `claude/lanes-lead`.
 
-## Now (26 December 2026, 16:50 UTC): the seven are READY on main. 10 to 15 wait for the owner
+## Now (26 December 2026, 23:30 UTC): on the new main `7205e19b49f0`. Every file applies UNCHANGED
+
+No file of this lane was cut again, so every sha256 below stands. Main changed none of the files these patches touch.
+
+| On | Tree | Ledger in one step from main | Nearby platform tests |
+| --- | --- | --- | --- |
+| Bare new main, the seven | `f7235784e2076bb34b02990ba5bb75f557fa0c63` | 0 | 3,849 of 3,849 |
+| The rejoined fourth set `88e52fb3442d`, the seven | `f141909ccb7a75ec6e272eaee5ceabcc8ed9a831` | 0 | with 16, next row |
+| the seven and 16 | `655208bb755e4a7ff49d5559d5b6c492c138b024` | 0 | 6,117 of 6,117 |
+| the seven, the worksheet lane's R3 (`6c803a93f735`), then `16-…-AFTER-PAGE-TOP` | `2a04ac352e327bda5070a78ff49bdba6ed20f9e6` | 0 | not run |
+| the seven, 16, 10 to 15, `17-…-ON-5-AND-13` | `e1b107846463fd09c33a1a69743125273c97dd6e` | 0 | 6,126 of 6,126 |
+
+**No browser job has run on the new main;** the lanes lead names the rows. The browser results below are from the old main. Not tried on the new main: the three forms that follow other lanes' patches (12 on row 261, 14 and 15 after the scratchpad). Everything under this line was written on the old main `f92c3c2183ee`.
+
+## 26 December 2026, 16:50 UTC: the seven are READY on main. 10 to 15 wait for the owner
 
 - **Base:** main `f92c3c2183ee5547309746815f2a1fe81f87eb3c`, tree `ad62c9cc72ec`. Nothing of this lane is on it yet.
 - **The seven together:** tree `4423f655cedac1f61b992a272099c084022b61e5`, byte for byte the patches the audit took. Ledger exit 0 in one step. Own tests and `switchLedger.test.mjs`, 58 of 58. **With 10 to 15:** tree `9e9eca06ae87`. They apply in any order, but for two: 9 needs 6 first, and 13 needs 5. Server functions touched: none.
