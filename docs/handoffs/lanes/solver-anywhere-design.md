@@ -16,6 +16,8 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 - The question screen lane's eleven, `ffce9dddcbb5`, on `a03ea60b50c3`: tree `23bc202a86d2`.
 - **Start over on top of them:** `slice-patches/start-over-after-the-eleven/`, `c4666131b80c`, tree `f17d706a465c`, ledger 0, near tests 1,080 of 1,080, no browser run. The old cut `0affa8e6c125` stays for a base without the eleven. Waits for X1.
 - **The fourteen on top of them:** 5C clashed in one record file, cut again; the other thirteen are the same files. `slice-patches/fourteen-after-the-eleven/`, last tree `bb50897da179`, one step `6977232ef452`, ledger 0. With Start over too: `be010cdd7c45`.
+- **Audit two, 18:01: both CONFIRMED,** Start over `c4666131b80c` and 5C `8c2226350bcb`, every tree the same. It runs the whole suites once on all of it and writes only if something is red.
+- **For later:** Start over and the question screen lane's STEP-WORDS `f292cf9d60fc` clash in one record file (`StepByStepAlgebraCore.jsx.json`). Whichever lands second is cut again, records only. The fourteen go on after it as they are.
 - Rows 711, 102 and 483 each apply on the eleven as they are (483 with the heights file first).
 
 ## CLAIM, 26 December, 16:21 UTC: polish row 483, the calculator over the answer box on a phone
