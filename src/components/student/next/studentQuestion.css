@@ -27,9 +27,16 @@
 html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen :is(.mathmaster-assignment-header, .mathmaster-assignment-banner, .mathmaster-warmup-banner) { display: none !important; }
 html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-assignment-status-chip { display: block; min-height: 40px; }
 html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-assignment-status-panel { display: grid; max-height: 60dvh; overflow-y: auto; }
+/* Where the frame's own bars are not drawn, Log Out is in the strip's More (a phone, a short window, full screen). */
+.sv-q-account { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.sv-q-account > .sv-button { flex: 0 0 auto; }
+html[data-question-layout] .sv-q-account .sv-button:not(.sv-button--primary) { border: 2px solid var(--mm-border); background: var(--mm-surface); color: var(--mm-text); font-weight: 800; }
+/* Its question, asked while work is unsent, is placed in the window and over everything: the strip's blur would hold it inside the strip. */
+html[data-question-layout] .mathmaster-assignment-unified-nav:has([data-logout-confirm]) { z-index: 900; background: var(--mm-surface); backdrop-filter: none; }
 html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-assignment-screen .mathmaster-narrow-support-tools { display: block; }
-/* One way out in view: the top bar's (StudentFrameChrome.js) while that is on screen, the strip's own after. */
-html[data-question-way-out='top']:not([data-question-full]):has(.sv-top [data-student-up='question']) .mathmaster-unified-nav-back { display: none; }
+/* One way out: the top bar's, which is pinned, while it has one (StudentFrameChrome.js); the strip's own otherwise. A rule and
+   not a script, so it does not matter which of the two arrives first. */
+html[data-question-layout='columns']:not([data-question-full]):has(.sv-top [data-student-up='question']) .mathmaster-unified-nav-back { display: none; }
 html:is([data-question-layout='columns'], [data-question-full]) .mathmaster-focus-view-button { display: none; }
 
 /* ------------------------------------------------------------ Columns (mock-up 04) */

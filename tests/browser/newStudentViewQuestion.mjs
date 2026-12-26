@@ -427,6 +427,84 @@ const frame = () => [
       await close();
     }));
   }],
+  ['frame: full screen is remembered', async () => {
+    // One saved choice for the whole view (studentFullScreen.js): closing a question ends full screen and keeps it.
+    const { page, errors, close } = await openQuestion('classwork/1');
+    const state = () => page.evaluate(() => ({ full: Boolean(document.fullscreenElement), saved: Object.entries(localStorage).filter(([key]) => key.startsWith('mathmaster:studentView:fullScreen:')).map(([, value]) => value).join() }));
+    const back = () => page.locator('.mathmaster-unified-nav-back').filter({ visible: true }).first();
+    await page.locator('[data-question-full-screen="off"]').filter({ visible: true }).first().click();
+    await page.waitForTimeout(800);
+    const chosen = await state();
+    await back().click();
+    await page.waitForFunction(() => !document.documentElement.dataset.questionLayout);
+    await page.waitForTimeout(800);
+    const closed = await state();
+    check(chosen.full && chosen.saved === 'on' && !closed.full && closed.saved === 'on', 'frame: closing a question ends full screen and keeps the choice', JSON.stringify([chosen, closed]));
+    await page.goBack();
+    await page.waitForSelector('html[data-question-layout]');
+    await page.waitForTimeout(1500);
+    const before = await state();
+    await page.locator('.math-tool-workspace').first().click({ position: { x: 5, y: 5 } });
+    await page.waitForTimeout(800);
+    const again = await state();
+    check(!before.full && again.full, 'frame: the next question is full screen again from the first press', JSON.stringify([before, again]));
+    await page.locator('[data-question-full-screen="on"]').filter({ visible: true }).first().click();
+    await page.waitForTimeout(800);
+    const ended = await state();
+    check(!ended.full && ended.saved === '' && errors.length === 0, 'frame: the button ends it and forgets the choice', JSON.stringify([ended, errors]));
+    await close();
+  }],
+  ['frame: Log Out from an open question', async () => {
+    // Where the frame's own bars are not drawn, it is in the strip's More: the frame's button, with its question.
+    await Promise.all([['a phone', PHONE, false], ['a short window', { viewport: { width: 683, height: 384 } }, false], ['a laptop in full screen', LAPTOP, true]].map(async ([name, device, full]) => {
+      const { page, errors, close } = await openQuestion('classwork/1', { device });
+      if (full) await press(page, /Full screen$/);
+      await press(page, '.mathmaster-assignment-status-chip');
+      const button = page.locator('[data-question-account] button').filter({ visible: true });
+      const line = await page.locator('[data-question-account]').innerText().catch(() => '');
+      check(/Late work accepted until/.test(await page.locator('.mathmaster-assignment-status-panel').innerText()), `frame: on ${name}, More has the dates of the lesson's header`);
+      check(/Devon Mercer/.test(line) && /Log Out/.test(line), `frame: on ${name}, More says who is signed in and has Log Out`, line);
+      const box = await button.boundingBox();
+      check(box && box.y >= 0 && box.y + box.height <= device.viewport.height && box.height >= 44, `frame: on ${name}, Log Out is on the screen and 44px tall`, JSON.stringify(box));
+      await button.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => !document.querySelector('.math-tool-workspace'), null, { timeout: 10_000 }).catch(() => {});
+      const after = await page.evaluate(() => ({ question: Boolean(document.querySelector('.math-tool-workspace')), full: Boolean(document.fullscreenElement), layout: document.documentElement.dataset.questionLayout || '' }));
+      check(!after.question && !after.full && after.layout === '' && errors.length === 0, `frame: on ${name}, it logs out and leaves nothing of the question behind`, JSON.stringify([after, errors]));
+      await close();
+    }));
+    // Work not sent yet: it asks first, in the window and over everything, and Escape stays.
+    await Promise.all([['a phone', PHONE, false], ['a short window', { viewport: { width: 683, height: 384 } }, false], ['a laptop in full screen', LAPTOP, true]].map(async ([name, device, full]) => {
+      const { page, close } = await openQuestion('classwork/1', { device, lesson: 'questions=real', prepare: installDeviceStorageFault });
+      await setDeviceStorageFull(page, true);
+      await typeIn(page, '.mathmaster-question-stage math-field', '8');
+      await page.locator('[data-save-line]').waitFor({ state: 'attached', timeout: 15_000 });
+      if (full) await press(page, /Full screen$/);
+      await press(page, '.mathmaster-assignment-status-chip');
+      await page.locator('[data-question-account] > button').focus();
+      await page.keyboard.press('Enter');
+      await page.locator('[data-logout-confirm]').waitFor({ timeout: 5_000 }).catch(() => {});
+      const asked = await page.evaluate(() => {
+        const box = document.querySelector('[data-logout-confirm]');
+        if (!box) return null;
+        const { top, bottom, left, right } = box.getBoundingClientRect();
+        const seen = [...box.querySelectorAll('button')].filter((button) => { const at = button.getBoundingClientRect(); return button.contains(document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2)); }).length;
+        const fixed = document.createElement('div'); fixed.style.cssText = 'position:fixed;inset:0;visibility:hidden'; box.parentElement.append(fixed);
+        const window_ = fixed.getBoundingClientRect(); fixed.remove();
+        return { inside: top >= 0 && left >= 0 && bottom <= innerHeight + 1 && right <= innerWidth + 1, window: Math.round(window_.height) === innerHeight, seen, focus: document.activeElement.innerText };
+      });
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `logout-asks-${device.viewport.width}.png`) });
+      check(asked?.inside && asked.window && asked.seen === 2 && /Stay/.test(asked.focus), `frame: on ${name}, with work not sent, Log Out asks first, in the window`, JSON.stringify(asked));
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(300);
+      check(await page.locator('[data-logout-confirm]').count() === 0 && await page.evaluate(() => /Log Out/.test(document.activeElement.innerText) && Boolean(document.querySelector('.math-tool-workspace'))), `frame: on ${name}, Escape stays, back on Log Out`);
+      await close();
+    }));
+    const { page, close } = await openQuestion('classwork/1');
+    await press(page, '.mathmaster-assignment-status-chip');
+    check(await page.locator('[data-question-account]').count() === 0, 'frame: with the top bar in view, More does not repeat its Log Out');
+    await close();
+  }],
   ['frame: the question opens in view', async () => {
     await Promise.all([3, 7, 8].map(async (number) => {
       const { page, close } = await openQuestion(`classwork/${number}`);

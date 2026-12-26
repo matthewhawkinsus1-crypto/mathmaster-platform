@@ -19,9 +19,12 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSy
 import { createPortal } from 'react-dom';
 import { useModalDialog } from '../../../ui/Dialog.jsx';
 import { revealBelowSticky } from '../../../platform/layout/stickyReveal.js';
+import { useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
+import { StudentLogOut } from './StudentFrameParts.jsx';
+import { useStudentFrameAccount } from './studentFrameAccount.js';
 import { setCalculatorRoom } from './questionCalculatorPlace.js';
 import { setQuestionFrame, useQuestionFrame } from './questionFrameStore.js';
-import { COLUMNS_QUERY, PHONE_QUERY, QUESTION_LAYOUT, questionLayout, questionUp, toolPressClosesSheet } from './questionFrameModel.js';
+import { COLUMNS_QUERY, PHONE_QUERY, QUESTION_LAYOUT, SHORT_QUERY, questionLayout, questionUp, toolPressClosesSheet } from './questionFrameModel.js';
 import '../../../components/student/next/studentQuestion.css';
 
 const useMedia = (query) => {
@@ -50,32 +53,31 @@ const Icon = ({ name }) => (
  * browser that has no full screen for a page (an iPhone), or that refuses it,
  * still gives the question the whole window, and the same button leaves it: a
  * button that went away when pressed would drop the student's focus. Escape
- * leaves the browser's own, as the browser says on screen.
+ * leaves the browser's own, as the browser says on screen. The browser's own
+ * full screen and the saved choice are the whole view's, shared with the top
+ * bar (studentFullScreen.js); only the window filled without it is ours.
  */
-function useFullScreen() {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    const follow = () => setOn(Boolean(document.fullscreenElement));
-    follow();
-    document.addEventListener('fullscreenchange', follow);
-    return () => {
-      document.removeEventListener('fullscreenchange', follow);
-      if (document.fullscreenElement === document.documentElement) document.exitFullscreen?.()?.catch?.(() => {});
-    };
-  }, []);
-  const toggle = useCallback(() => {
-    const root = document.documentElement;
-    if (document.fullscreenElement) { document.exitFullscreen?.()?.catch?.(() => {}); return; }
-    if (on || typeof root.requestFullscreen !== 'function') { setOn(!on); return; }
-    root.requestFullscreen().catch(() => setOn(true));
-  }, [on]);
-  return { on, toggle };
+function useFullScreen(studentId) {
+  const { offered, on, toggle: ask, leave } = useStudentFullScreen({ studentId });
+  const [filled, setFilled] = useState(false);
+  // Closing the question is not the student ending full screen: their choice stays for the next one.
+  useEffect(() => () => leave({ keep: true }), [leave]);
+  const toggle = useCallback(async () => {
+    if (on || filled) {
+      setFilled(false);
+      if (on) await ask();
+      return;
+    }
+    if (offered) await ask();
+    if (!document.fullscreenElement) setFilled(true);
+  }, [offered, on, filled, ask]);
+  return { on: on || filled, toggle };
 }
 
 function FullScreenButton({ full, className = '', onPressed = null }) {
   if (!full) return null;
   return (
-    <button type="button" className={`sv-q-full ${className}`.trim()} data-question-full-screen={full.on ? 'on' : 'off'} onClick={() => { onPressed?.(); full.toggle(); }}>
+    <button type="button" className={`sv-q-full ${className}`.trim()} data-student-full-screen="" data-question-full-screen={full.on ? 'on' : 'off'} onClick={() => { onPressed?.(); full.toggle(); }}>
       <Icon name="full" /> {full.on ? 'Exit full screen' : 'Full screen'}
     </button>
   );
@@ -153,18 +155,26 @@ export function QuestionDock({ children }) {
  * open. The words are the header's own (assignmentWorkspaceView.jsx).
  */
 function HeaderLines({ host }) {
-  const [panel, setPanel] = useState(null);
-  useLayoutEffect(() => { setPanel(host.statusOpen ? document.getElementById('mathmaster-assignment-status-panel') : null); }, [host.statusOpen]);
-  if (!panel) return null;
   const { dates, classroomGrade, dailyClasswork } = host;
-  return createPortal(
+  return (
     <div className="mathmaster-assignment-status-line" data-question-header-lines="">
       {dates?.dueLine && <span>{dates.dueLine}</span>}
       {dates?.finalLine && <span>{dates.finalLine}</span>}
       {classroomGrade && <span>Google Classroom shows {classroomGrade.grade}%{classroomGrade.final ? ' (final)' : ' (not final yet)'}{!classroomGrade.final && !classroomGrade.current ? '. Classroom will catch up with your newer grade.' : ''}</span>}
       {dailyClasswork && <span>Daily classwork: {dailyClasswork.score === 100 ? 'Done — 100%' : 'In progress'}</span>}
-    </div>,
-    panel,
+    </div>
+  );
+}
+
+/** Who is signed in, and the frame's own Log Out (it asks first while work is unsent), where its bars are not drawn. */
+function AccountLine() {
+  const account = useStudentFrameAccount();
+  if (!account) return null;
+  return (
+    <div className="mathmaster-assignment-status-line sv-q-account" data-question-account="">
+      <strong>{account.name}</strong>
+      <StudentLogOut onLogout={account.onLogout} logoutRisk={account.logoutRisk} />
+    </div>
   );
 }
 
@@ -186,8 +196,9 @@ const opensInView = () => {
 export default function StudentQuestionFrame({ host, touched }) {
   const columns = useMedia(COLUMNS_QUERY);
   const phone = useMedia(PHONE_QUERY);
+  const short = useMedia(SHORT_QUERY);
   const layout = questionLayout({ columns, phone });
-  const full = useFullScreen();
+  const full = useFullScreen(host.studentId);
   const { on, toggle } = full;
   const latest = useRef(host);
   useLayoutEffect(() => { latest.current = host; });
@@ -282,23 +293,12 @@ export default function StudentQuestionFrame({ host, touched }) {
     if (wantsCollapsed !== null && wantsCollapsed !== collapsed) latest.current.toggleNavigator();
   }, [wantsCollapsed, collapsed]);
 
+  // The strip's More: what the lesson's header and the frame's bars say, where they are not drawn.
+  const [panel, setPanel] = useState(null);
+  useLayoutEffect(() => { setPanel(host.statusOpen ? document.getElementById('mathmaster-assignment-status-panel') : null); }, [host.statusOpen]);
   // The full-screen button ends the strip. The strip is the workspace's own <nav>, so the button is put in its row.
   const [strip, setStrip] = useState(null);
   useLayoutEffect(() => { setStrip(document.querySelector('.mathmaster-assignment-unified-top')); }, []);
-
-  // ONE WAY OUT IN VIEW, ALWAYS. It is the top bar's while that is on screen. The page opens scrolled to the work, and
-  // the top bar scrolls away with it, so then it is the strip's own Back, which stays.
-  useEffect(() => {
-    const top = layout === QUESTION_LAYOUT.COLUMNS ? document.querySelector('[data-student-frame-top]') : null;
-    if (!top || typeof IntersectionObserver !== 'function') return undefined;
-    const { dataset } = document.documentElement;
-    const observer = new IntersectionObserver((entries) => {
-      if (entries[entries.length - 1].intersectionRatio >= 0.95) dataset.questionWayOut = 'top';
-      else delete dataset.questionWayOut;
-    }, { threshold: [0, 0.95, 1] });
-    observer.observe(top);
-    return () => { observer.disconnect(); delete dataset.questionWayOut; };
-  }, [layout]);
 
   return (
     <>
@@ -306,7 +306,13 @@ export default function StudentQuestionFrame({ host, touched }) {
       {layout !== QUESTION_LAYOUT.STACK && (
         <h1 className="mm-visually-hidden" data-question-heading="">{`${host.title}: ${host.sectionLabel}, question ${host.number} of ${host.count}`}</h1>
       )}
-      {(layout !== QUESTION_LAYOUT.STACK || full.on) && <HeaderLines host={host} />}
+      {panel && createPortal(
+        <>
+          {(layout !== QUESTION_LAYOUT.STACK || short || full.on) && <HeaderLines host={host} />}
+          {(layout === QUESTION_LAYOUT.PHONE || short || full.on) && <AccountLine />}
+        </>,
+        panel,
+      )}
       {strip && (layout !== QUESTION_LAYOUT.PHONE || full.on) && createPortal(
         <>
           {full.on && host.saveText && <span className="sv-q-saved">{host.saveText}</span>}
