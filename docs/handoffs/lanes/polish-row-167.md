@@ -2,6 +2,21 @@
 
 **The owner said yes to four rows here on 24 December, 00:37 UTC (Q347):** 167, 446 for the Bell Schedule, 475, and 476 as option A. I read it in `docs/commercial/owner-decisions.md` at `24cc8422e` and on the page answered, `docs/commercial/owner-polish-eight-groups.md` at `dd806fbbd`, with the long list it links to. **It is a yes to merge once checks are clean. It is not a release.** The integrator merges.
 
+## After the fourth set, on main `f92c3c2183ee`: 26 December, 14:55 UTC
+
+Base: the fourth set's end tree `a03ea60b50c375b462d625d2dcf92d77ac0adfd1`, rebuilt here. **Five patches; the sixth is withdrawn.** Ledger 0 at each step, near tests 201 of 201. None of the five is on main yet.
+
+| # | Patch in `slice-patches/` | sha256 | Tree after it | What moved |
+| --- | --- | --- | --- | --- |
+| 1 | A, `VERDICT-READABLE-IN-DARK-ON-1d0c8fcc1` | `fd29aef5e669bffe59e57421a1bfc6c955e15b7587a092da68d3b49f61a32d65` | `a42cbc6cb525` | nothing |
+| 2 | B, `VERDICT-IN-SIGHT-ON-A-PHONE-AFTER-SET-4` | `88a72d2991867009e66b177c3f3de9a2558cd1d8e39b701abc9bc10f1716b741` | `2ae1d71ef168` | one ledger record |
+| 3 | `BELL-SCHEDULE-PHONE-AFTER-SET-4` | `95e6a8969b88e1faead9749d7dac17b7257bbf52ef195b05a27690ecb080720a` | `202ea77b9f74` | **code:** the heading row, joined with the teacher walk's set 1 |
+| 4 | L, `VERDICT-IN-THE-LAST-TRY-LINE-ON-1d0c8fcc1-AFTER-A` | `fbef39a8718f5a540312f41e9d2982626bbef9041ac410405f1fad043b15175f` | `6c59bf7e877a` | nothing |
+| 5 | Bar, `BAR-CLEAR-OF-THE-LAST-TRY-LINE-AFTER-SET-4-AND-B` | `18129a103fb551054f76e44493124edb7742059fc5fcfcfb8bf766397a5fe046` | **`17870806cb88f7c3ff1dd5aa02b6f80eea311a75`** | one ledger record |
+
+- **They land as a pull request after the fourth set, not inside it:** the Bell Schedule rewrites a line that set recorded, so in one step from bare main the ledger fails.
+- **Withdrawn: `NEW-VIEW-SAYS-WHERE-ON-A-QUESTION-2`, `dc63cf64e4c1`. Do not land it.** Main now has the new student view's own question screen, which lays that row out itself. The worksheet lane measured main alone: 58 of 72 places right, 6 with no such row and 7 with the words kept for a screen reader, all by design, and one small overlap left (769 by 1024, larger text and browser text at 200%: "Question" touches Overview). It withdrew its patch on top of mine too.
+
 ## The third joined set, `1d0c8fcc1c88` (tree `8ef06aa10ad9`, pull request #1015), told 22:38 UTC on 25 December
 
 **A and L are cut again, for the ledger record of `QuestionEngine.jsx` only; the other four apply unchanged.** Ledger 0 at each step and over the six. Own tests, `touchSurvivesScreenshots`, `pass3BrowserDriversInCi` and `switchLedger`: 205 of 205.
