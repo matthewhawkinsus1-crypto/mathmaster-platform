@@ -1,4 +1,4 @@
-From e5a3224a6a080ff89d96dcc48e0c349fc8ecad56 Mon Sep 17 00:00:00 2001
+From eedfb9115ea9588e19f7a56216ca013327ee06ec Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 21:49:14 +0000
 Subject: [PATCH 1/2] Case review is found from the student's page, and says a
@@ -40,10 +40,10 @@ index 0000000000..bf6c7df9c3
 +
 +Held by `tests/platform/caseReviewFoundAndSaidOnce.test.mjs`.
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index e13d623c45..1463a65fdc 100644
+index 2c9d8aa480..4974558cdf 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
-@@ -977,9 +977,7 @@ export default function TeacherWorkspace({
+@@ -978,9 +978,7 @@ export default function TeacherWorkspace({
        {/* Above the drawer it was opened from (closing it returns to the
            student) and below the Support Evidence Report, which it can open. */}
        {(() => {
@@ -54,7 +54,7 @@ index e13d623c45..1463a65fdc 100644
          if (!caseStudent) return null;
          return (
            <Suspense fallback={null}>
-@@ -1001,9 +999,7 @@ export default function TeacherWorkspace({
+@@ -1002,9 +1000,7 @@ export default function TeacherWorkspace({
        })()}
  
        {(() => {
@@ -65,7 +65,7 @@ index e13d623c45..1463a65fdc 100644
          return (
            <SupportEvidenceReportView
              open={Boolean(reportStudent)}
-@@ -1365,6 +1361,7 @@ export default function TeacherWorkspace({
+@@ -1366,6 +1362,7 @@ export default function TeacherWorkspace({
                onOpenProfileDrawer={setProfileDrawerStudentId}
                onOpenAssignment={openAssignmentHub}
                onOpenStudentWork={handOff.openGradebookFor}
@@ -233,9 +233,9 @@ index 0000000000..40521d89c5
 2.43.0
 
 
-From 03148d72e7d63d51dfabddf7ea1c82f4039cd589 Mon Sep 17 00:00:00 2001
+From 52658cbea9b46e73e211f1545e9b7ff476a00baa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 22:47:56 +0000
+Date: Sat, 26 Dec 2026 14:08:55 +0000
 Subject: [PATCH 2/2] Ledger: Case review is found from the student's page, and
  says a thing once
 
@@ -250,30 +250,30 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
  6 files changed, 14 insertions(+), 3 deletions(-)
 
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index fab8737448..91a5d99cdd 100644
+index 7d6a112f3d..758f6774a1 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 @@ -26,6 +26,7 @@
  {"key":"4c5dc58995cd16f8","at":"+29","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"4ed5cb4978c3821f","at":"+35","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
  {"key":"508216c92457de3d","at":"+1127","box":"a","what":"NEEDS THE OWNER'S YES. F23: the status line: opening, then open (WCAG 4.1.3)"},
-+{"key":"51da4a27e4708293","at":"+980","box":"a","what":"Case review is found from the student's page, and says a thing once; for the owner's yes (notes/case-review-found-and-said-once.md)"},
++{"key":"51da4a27e4708293","at":"+981","box":"a","what":"Case review is found from the student's page, and says a thing once; for the owner's yes (notes/case-review-found-and-said-once.md)"},
+ {"key":"524a816be566ebcc","at":"+486","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
  {"key":"5294f7a9a0865d0e","at":"+985","box":"c","what":"The same view, read from the object already made: no behaviour change"},
  {"key":"551221c0d99c8853","at":"+530,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
- {"key":"55c7165acadf2aa0","at":"+705","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-@@ -65,6 +66,7 @@
+@@ -66,6 +67,7 @@
  {"key":"a213bdcc3cbd03cd","at":"+919","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"a24946a3a57f3e0d","at":"+469,0","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
  {"key":"a2abe7296e738a2c","at":"+1091","box":"d","what":"the classic header's Log Out goes through the same sign-out"},
-+{"key":"a4a0f625f802e017","at":"+1002","box":"a","what":"Case review is found from the student's page, and says a thing once; for the owner's yes (notes/case-review-found-and-said-once.md)"},
++{"key":"a4a0f625f802e017","at":"+1003","box":"a","what":"Case review is found from the student's page, and says a thing once; for the owner's yes (notes/case-review-found-and-said-once.md)"},
  {"key":"a630878cd6cb7316","at":"+1020","box":"a","what":"NEEDS THE OWNER'S YES. F23: the end of the wrapped change"},
  {"key":"a6597a97949e3be3","at":"+1147,3","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
  {"key":"a71d49343542a32d","at":"+914","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
-@@ -90,6 +92,7 @@
+@@ -91,6 +93,7 @@
  {"key":"dac028bf44b35d11","at":"+761","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
  {"key":"df6f5838a2fde08f","at":"+1195","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
  {"key":"e40196165c06f3ea","at":"+306,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change is a transition (WCAG 2.4.3); a class for the screen on its way"},
-+{"key":"e611d2b16b9990cc","at":"+1364","box":"a","what":"Case review is found from the student's page, and says a thing once; for the owner's yes (notes/case-review-found-and-said-once.md)"},
++{"key":"e611d2b16b9990cc","at":"+1365","box":"a","what":"Case review is found from the student's page, and says a thing once; for the owner's yes (notes/case-review-found-and-said-once.md)"},
  {"key":"e73b04259e33d048","at":"+498","box":"a","what":"Edit Setup says the title once, for the owner's yes (notes/setup-title-once.md)"},
  {"key":"e7aedeacaa22a896","at":"+997","box":"a","what":"NEEDS THE OWNER'S YES. F23: the sidebar's change is wrapped; it takes the class to open on"},
  {"key":"e7d62d926a78a2b9","at":"+1470","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},

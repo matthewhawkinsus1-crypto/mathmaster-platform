@@ -2,6 +2,20 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## BASE: `main` `f92c3c2183ee` (26 December 2026, 14:11 UTC)
+
+`main` is `f92c3c2183ee5547309746815f2a1fe81f87eb3c`, tree `ad62c9cc72ec`. **Nothing of this lane's is on it yet.** Tried there, each: ledger exit 0, order test 14 of 14, own tests green. One file is cut again, ledger records only.
+
+| File | sha256 | Tree on this `main` | Where it stands |
+| --- | --- | --- | --- |
+| Row 18, in order | `ff2571ef8708`, `f72d06e5f022`, `1cc54879a805`, unchanged | `1bdb7fe12f8d`, `21323a9c6378`, `5988f3209441` | In the fourth set; its finisher runs the jobs |
+| `CASE-REVIEW-SUPPORT-LINE`, on row 18 | `47bddc72e3cb`, unchanged | `b012eac8c3f6` | In the fourth set |
+| `TEKS-FILES-TEXT-COLUMNS`, alone | `4c6ae39ee4dd`, unchanged | `87c25322199c` | READY; 147 of 147 near tests; `teacher-new-view`, `polish-screens` and `polish-screens-2` running once on this tree |
+| `SET-2-OWNER-GATED-AFTER-ROW-18`, on row 18 and the support line | `ef332599a6cd`, unchanged | `1b62db95473a` | Waits for the owner; not to land in this form; no job run |
+| `CASE-REVIEW-FOUND-AND-SAID-ONCE`, alone | **`e379e3604d82273893003da738b07cbd3efc34a8e4c9bdffe2dff5eb7a5fc401`**, was `119b1cbe8a4d` | `d169635c27d9` | Waits for audit three and the owner; no product or test line differs; 1,822 of 1,822 near tests; no job run again |
+
+First load on this `main`, by content: 0 for the text columns and for the last one.
+
 ## BASE: pull request 1015, `1d0c8fcc1c88` (25 December 2026, 22:49 UTC)
 
 The second set merged: `main` is `e079f93ece87`. The base for what is not delivered is 1015's head `1d0c8fcc1c88495a7b2b5031a8b34150ae78fa4a`. Set B, with row 18, is not in it. On it, for each file: ledger exit 0, order test 14 of 14, own tests green. **One file is cut again, for ledger records only.**
