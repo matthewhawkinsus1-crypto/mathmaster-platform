@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-26, 23:44 UTC: the fourth set on main `7205e19b49f0`: 43 of 43 emulator suites pass
+
+**Tree `88e52fb3442db37673e00ba451399255ea9bb9a7`**, rebuilt here from the 82 files: 43 asked, 43 ran, 43 pass, 2,116 tests, 0 fail, 0 skipped. No suite was red, so none was run on bare main. CI's 39 are among them; `test:real-rules-browser:emulator` and `test:stored-copy-browser:emulator` are not.
+
+`test:rules` 495, `test:challenge-finish` 865, `test:live-challenge-launch:emulator` 11, `test:line-graph-launch:emulator` 4, `test:test-cycle-certification` 41, `test:secure-exam-navigation` 26, `test:secure-exam-auto-finalize` 11, `test:district-messaging-switches:emulator` 17, `test:path-release:emulator` 4, `test:path-choice-report:emulator` 5, `test:classroom-regrade-report:emulator` 7, `test:identity-repair:emulator` 4, `test:canonical-persistence` 35, `test:warmup-reopen:emulator` 1, `test:grade-authority` 14, `test:lesson-import:emulator` 6, `test:storage-rules:emulator` 8, `test:district-records:emulator` 6, `test:student-deletion:emulator` 78, `test:student-purge:emulator` 49, `test:roster-link-deleted-student:emulator` 20, `test:my-path-journey:emulator` 54, `test:district-jobs:emulator` 17, `test:demo-people-writer:emulator` 21, `test:classroom-push-drain:emulator` 6, `test:record-district:emulator` 14, `test:district-guard:emulator` 11, `test:district-backfill:emulator` 11, `test:district-settings-copy:emulator` 9, `test:district-readiness:emulator` 9, `test:blank-attempts-count:emulator` 2, `test:unverified-teacher-sign-ins:emulator` 4, `test:outside-ids:emulator` 12, `test:teacher-tokens:emulator` 4, `test:schools:emulator` 7, `test:district-settings-read:emulator` 9, `test:district-backfill-undo:emulator` 3, `test:district-end-mark:emulator` 7, `test:district-export-purge:emulator` 6, `test:account-merge:emulator` 16, `test:two-district-rehearsal:emulator` 28, `test:callable-boundaries:emulator` 154, `test:callable-isolation:emulator` 5.
+
 ## 2026-12-26, 22:55 UTC: re-based on the fourth set over main `7205e19b49f0`; every file is unchanged
 
 The set's end tree is `88e52fb3442db37673e00ba451399255ea9bb9a7` (`fourth-set-on-main-7205e19b/`, `claude/lane-polish-fixes-assignments-library` at `a6d6a54bd4`; rebuilt here to the same tree). The lanes lead, 22:50 UTC: "RE-BASE ONCE, NOW [...] Run your own tests and the near tests only. NO browser job until I name the row. No new claim."
