@@ -2,12 +2,14 @@
 
 Lane of the lanes lead. Branch `claude/lane-walk-new-student-view`. Audit: the student polish audit. Rules: `lane-rules.md` and `brief-2026-12-25.md` on `claude/lanes-lead`.
 
-## Now (26 December 2026, 14:11 UTC): the seven are on MAIN, audited, their one run going. NOT READY until it ends
+## Now (26 December 2026, 16:50 UTC): the seven are READY on main. 10 to 15 wait for the owner
 
 - **Base:** main `f92c3c2183ee5547309746815f2a1fe81f87eb3c`, tree `ad62c9cc72ec`. Nothing of this lane is on it yet.
 - **The seven together:** tree `4423f655cedac1f61b992a272099c084022b61e5`, byte for byte the patches the audit took. Ledger exit 0 in one step. Own tests and `switchLedger.test.mjs`, 58 of 58. **With 10 to 15:** tree `9e9eca06ae87`. They apply in any order, but for two: 9 needs 6 first, and 13 needs 5. Server functions touched: none.
 - **The student polish audit (`5deb1b446`):** TAKE for the seven, with 1 as `842632059494` and 5 as `bbdba141ac79`; TAKE for 10, 11, 12 and 13 once the owner says yes.
-- **Running once on `4423f655ceda`:** the platform tests that read a changed file, and CI's 19 jobs that open the changed screens.
+- **Ran once on `4423f655ceda` (14:10 to 16:47 UTC), everything passed:** the platform tests that read a changed file, 3,848 of 3,848; CI's 19 browser jobs that open the changed screens, 19 of 19: `pass3-live-challenge-shell`, `live-challenge-option-b`, `polish-screens` and `-2`, `pass3-student-journeys` and `-2`, `student-runtime` and `-2` to `-4`, `pass3-student-screens` and `-2`, `pass3-secure-screens`, `pass3-test-cycle-rich-tools`, `response-formats`, `submit-and-finish`, `student-teaching`, `every-question-renders`, `student-grade-journeys`. First load was not measured again on this tree.
+- **On the fourth set's END TREE `25d7b23ae8eb`:** the seven apply unchanged and share no file with it, tree `7906253ace24`. No job was run there.
+- **Audit two:** TAKE for 15 in both forms once the owner says yes (N78). It ran all of `secureExamNavigation` on `eab14ca24433`: 700 of 700; first load 0. **Still owed after the owner's answers:** 14's browser look and first load; 15's look in both kinds of Test at both sizes; the browser jobs on 10 to 15.
 - **Folder:** `slice-patches/student-walk/`.
 
 | Patch | Full sha256 | Tree, alone | Owner |
