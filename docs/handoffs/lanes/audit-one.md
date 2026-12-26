@@ -2,6 +2,24 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-26 17:01 UTC: the empty-states patches, cut for after the fourth set: TAKE on the owner's yes, each and as a whole
+
+claude/lane-empty-loading-error-states at 5cfff318f9, on the fourth set's end tree a03ea60b50c3 with the goal lane's two patches on it (7af51d92b38c). Rebuilt by me in this order; end tree d904719d4bab.
+
+| Patch | sha256 | Tree after |
+| --- | --- | --- |
+| SETTINGS-NOT-SAVED-OVER (detail with the owner) | 4cebbb979b4f2ab57f4f02a637fc39335e3dcbffc5041590a677143423112211 | 80463124a6a6 |
+| WEEKLY-GOAL-JOURNEY, a test only | 3c5eb8064dee59d0b1849b376533aa1ddfb2ae6d190f83e8ba911354d8cc66a8 | 06be18636ce3 |
+| NOT-READ-IS-NOT-NONE | 254c5a3319b10cff758337d1a6ca47e040edf89e68762813668335b17266b943 | c9fe3decc961 |
+| STUDENT-NOT-READ-IS-NOT-NONE | 303466b0734012fcf5920d051841b8dc4cd6d5bcdcffb94c7b4a65f3d4477891 | db8d438280ad |
+| REFUSED-SAVES-SAID-PLAINLY | 1ce7b080e60f97d0506dd1fbe7d8386bf85263f9d534934a16e03d98e22d32b8 | 095ba2143560 |
+| EMPTY-SCHOOL-SENTENCES | 17d76aa318e978c8ea600ee68259e2db2153259f94a7597d1b31384584980b52 | d904719d4bab |
+
+- **The ledger depends on how they land.** From main f92c3c2183ee it is 0 at every step. From the fourth set's end tree it is red: 4 hunks with no box, in the third, fifth and sixth. If the fourth set merges first, those records must be cut again. No code changes with it.
+- Against the cuts of 25 December, only two files differ in code: one joined line in the third, read, and new code in the fourth, read line by line. A student in no class reads the same sentence on the new Home and in Grades.
+- Small, not a stop: for a student with a period and no class record, Home and Grades still say it differently.
+- 3,827 of 3,827 near tests, 17 of 17 plain checks, newStudentViewScreens whole, seven journeys 14 of 14. One existing test is edited, teamsSyncPanel.test.mjs, and it is stricter. The lane's eight browser jobs were not repeated by me.
+
 ## 2026-12-26 16:04 UTC: the top bar follows its own width: TAKE on the owner's yes
 
 Gate Rider lane, slice-patches/new-teacher-view/TOP-BAR-FOLLOWS-ITS-OWN-WIDTH.patch, sha256 dc93437f9f2e7231514a625cf1af8627f3eacdb522b8a513d9cd11d50d0bb94c, tree 3b3ea27f18cf on the fourth set's end tree a03ea60b50c3, rebuilt by me, ledger 0.
