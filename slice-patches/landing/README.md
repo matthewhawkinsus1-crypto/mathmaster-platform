@@ -2,19 +2,21 @@
 
 Cut on **`1d0c8fcc1` of `claude/pr-third-set-next`** (`main` with #1014, and the third set; the lead's choice), 25 December. Plain `git apply --index`, in this order, one group per pull request. The switch `NEW_STUDENT_VIEW` stays off.
 
-- **STATUS: GROUPS 2 TO 4 ARE CUT AGAIN AND BEING CHECKED; 5 TO 9 ARE NOT READY.** The owner said yes to merging groups 2 to 4, switched off, with the two workflow changes (Q560, as the lead passed it on).
-  Groups 2 to 4 here: ledger 0; the platform tests they change 144 of 144; browser checks pass: Screens 78, Question 289, Frame 100, SecureTest 193, BarText, and the third set's `blankSubmit`. Running: `polish-screens`, off build and lint. Whole set: ledger 0 each against the group before; platform tests 422 of 422.
+- **STATUS: GROUPS 2 TO 4 (`21` TO `47`) ARE READY; 5 TO 9 ARE NOT.** The owner said yes to merging groups 2 to 4, switched off, with the two workflow changes (Q560, as the lead passed it on). Audit eleven: TAKE on this cut (its page, round 124).
+  They also go on clean at `07714767a` (the same branch, two browser checks later), ledger 0, tree `0f3f77504887de3ae6ba8d23e0b8e219c719f488`.
+  Run on groups 2 to 4 here: ledger 0, lint 0, off build identical (825 files); full suite 24,659 tests, 24,657 pass, 2 skipped, none red (13 that commit with git were run apart, see below); `polish-screens` 59 of 59; Screens 78, Question 289, Frame 100, SecureTest 193, BarText, `blankSubmit`. The browser checks ran before the new Home test was added, the one difference from this tree.
+- **One test on `main` calls the live project.** `lateAnswersOnResults.test.mjs` opens Firestore and calls `getMyTeamsGrades`, with no sign-in and no data. It needs a stand-in. The full suite was run with no outside network for that reason, so the 13 tests that make signed commits were run apart: 47 of 47 in their three files.
 - **Groups 2 to 4 are ONE pull request of their own, after the third set merges; not #950.** (Alone, group 2 fails CI: with the switch on, a phone loses its way to Tests until group 4.)
 - **`71`, one browser driver only, differs from the audited file (audit eleven took the change).** `main` no longer offers a Start for a skill with no practice, so the check that a refused Start says why where the student is looking had no button to press. It now holds back the read of what is ready, as on a slow connection, and waits for that notice; with the style rule it guards taken out, it fails. The count of reads now waits for the late-answer listener, which differed by chance. Earlier: the button named "Save answer".
 - **Outside the ledger's records every other patch is, line for line, the one its audit took** (compared by script). `72` and `91` sit next to one import line `main` has added; `main`'s line is kept.
 - **Audits:** eleven took the set of 23 December; eight took `46` and `47`. Eleven also took groups 2 to 4 and file `71` as cut on `ec2d0ec5700a`, and matched every checksum and tree. Eleven took this cut on `c87620a6588f` too: groups 2 to 4, `950-join.diff`, the change in `31`, `67` and `68`, and matched every tree and checksum. Eight took `69` (`05-J`), which came after; it moves the trees from group 6 on, and no other file.
 - **The records** (`docs/plans/switch-ledger/src/`) are cut for each group against the group before it, because the ledger compares a pull request with the `main` it goes on. Every hunk is in box (b).
-- **What this base changed (not yet read by an audit).**
+- **What this base changed (audit eleven took `21` to `47`; `53`, `81` and `91` are not read yet).**
   - `21`: #1014 made a list row open by a press on the row itself, and took away the button stretched over it. The new Home's rows used that button, so its row now does the same. New node test in `studentNextHome.test.mjs`.
   - `22`, `23`: `newStudentViewScreens.mjs` keeps #1014's `rowPress`, now for Assignments and for Home, beside `homeJourney`. `31`: `ciAreas.mjs` keeps both sides' lines.
   - `53`: the corner "Hide" on the phone's Home is placed by `.svn-prow + *`, because #1014's test reads any placed `.svn-button` rule as one in a table row. The look is the same.
   - `81`, `91`: import lines and the list of checks, both sides kept; `91` also carries the new Home test.
-- **Owed before the switch goes on:** today's Home and Grades now say when a student's late answers wait for the teacher (the third set). The new Assignments list says it; the new Home and Grades do not yet.
+- **New: `93` and `94`.** Today's Home and Grades say when a student's late answers wait for the teacher (the third set). `93` (the frame lane's `SV-2h`, audit eleven took it) says it on the new Grades; `94` (the screens lane's `SV-4-6`, audit under way) on the new Home. The switch must not go on without them.
 - **`31`, one browser driver only, also differs from the audited file (audit eleven took the change).** `main` now gives focus to the work's own heading when an example closes on work that takes no cursor. `newStudentViewQuestion.mjs` expects that, and holds Hint and Tools, the older places, with the heading's mark taken off.
 - **New: `67` and `68`**, the frame lane's `SV-2e` and the question lane's `05-G`, held until larger text grew at the page's root on `main`. Without them the new view's words grow twice for a student with larger text. The switch must not go on without them. `69`, the question lane's `05-J`, holds those sizes in a check and keeps a long status whole.
 - **Land the groups in order, and check the next one again if `main` moved.** If the switch list or `vite.config.js`'s imports clash, run `slice-patches/make-room.mjs`.
@@ -27,7 +29,7 @@ Cut on **`1d0c8fcc1` of `claude/pr-third-set-next`** (`main` with #1014, and the
 | 6 | Late Passes, the way out, live rounds, a refused full screen, larger text once | 9 | 43 files, 1019 added, 105 removed | `a30ea6c424c48055316a2ac0f2ac5a6e9033aefa` |
 | 7 | My Path, Recovery, Test Cycle, Tests, Rewards | 2 | 40 files, 1429 added, 33 removed | `aef988914d86519a2f40a61883925b9d7b4cfc04` |
 | 8 | Home on demand, the first-load check, Live Challenge | 4 | 35 files, 805 added, 56 removed | `c7a19c0535da087a9b2b5993cc8b721d96628706` |
-| 9 | The new Home under the first-load limit | 2 | 44 files, 837 added, 226 removed | `f3b77b7868c7d9cdf530a24adc3821dd8fdb632c` |
+| 9 | The new Home under the first-load limit | 4 | 56 files, 1096 added, 250 removed | `fa51d0714a31bd749b5ca768c450d48b9a689a7f` |
 
 ## Group 2 to 4: Home, the question frame, the frame and one full screen
 
@@ -90,3 +92,5 @@ Cut on **`1d0c8fcc1` of `claude/pr-third-set-next`** (`main` with #1014, and the
 | --- | --- | --- |
 | `91-SV-4-4-first-load.patch` | `69c6b29c7b1bd27acd3b7132e14d3c8078266acf55699a95ca5d940bcb8eeb2c` | `2d62fb0ba552` |
 | `92-SV-4-5-never-mounted-again.patch` | `23a800ab2fca3dca0b32dac41e3e588053edd205197723be11c315d4edd548c2` | `f3b77b7868c7` |
+| `93-SV-2h-late-answers-on-grades.patch` | `c96c8f1c17de1e10ea9c6ed85bcb0da03ea49c74d27d322a6a08f1a5c65567c2` | `50727c59072e` |
+| `94-SV-4-6-late-answers-on-home.patch` | `ac779113edc97ce94e1ea04cc8b3039f2f4bfd842a3076e62e75e08dc4d7c5d7` | `fa51d0714a31` |
