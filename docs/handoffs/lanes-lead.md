@@ -96,6 +96,29 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 18:01 UTC, 26 December: sweep
+
+Main is still `f92c3c2183ee`; the integrator's pages have not moved since `564acc2db` (its last push to the spine: the merge of 09:46). No lane is stopped on a question or a permission prompt. Most lanes are now idle: what they have is listed, or waits for the owner.
+
+**READY rows (each says so in its first words).** First: 59, the fourth set, on main. On main, any order unless a row says: 31, 32, 33, 35, 36, 38, 39, 46, 47, 49, 51, 52, 54, 58. After the fourth set: 30, 34, 37, 42 with 43, 48, 53, 55, 56, 57, 60. Waiting only for the owner: 22 (E4), 50 (N54). **None of these merges is asked: integrator, please put them to the owner by number; row 48 early.**
+
+**Where ready rows meet, for the landing:**
+- Rows 39 and 42: if the eleven land first, the fourteen's 5C comes from `fourteen-after-the-eleven/` (in row 42).
+- Rows 30 and 50: one ledger record; the join `25a` covers "11 to 20b first" (17:01 entry).
+- Row 47 on the fourth set with rows 30, 34, 48 and 57: one ledger record to join, found by the Chromebook lane's stacked tree `c6c9d6f60185`.
+- Rows 51 and 22 before the empty-states cuts: measure the ledger again (17:20 entry).
+- Audit two stacked every patch it has passed on the fourth set and ran the whole platform and tools suites once: 25,103 and 2,201 tests, 0 fail. Not on that tree: the solver's Start over, which meets row 39 in `StepByStepAlgebraCore.jsx`; it is now cut on top of the eleven, `c4666131b80ca2c9fc7c166c73f75f53ceaa9e1a9f6709fee1559f339b34b694` (waits for the owner).
+
+**A warning on CI time:** main put `newStudentViewQuestion.mjs` into pass3-student-screens: the job took 27 of its 35 minutes on a lane's machine (22 on GitHub before that check). Row 45 adds about one more. Nothing further should go into it; a new step belongs in the shorter half or another job.
+
+**The fourth set's further browser jobs:** 17 of 27 passed, none red; a container restart cost one run of pass3-student-screens-2, started once more.
+
+**Since 17:01, built and audited, waiting for the owner** (short hashes; full ones on each lane's page): the goal lane's row 26 (`8b17625d3b03…` with its 1 to 4, or `fe58b7a1da11…` after them): audit two TAKE on the yes, the whole suite clean. The heights lane's five on the set (`83f2c3f7b8f4`): 5 of 5 CI jobs, audit two's word on each. The late answers' look, polish row 583, `f9eabcce2147…` after row 60: audit TAKE on the yes. The question heading `021fbf306acb…` and the step words `f292cf9d60fc…`: audit two TAKE on the yes. The one-Submit cut `42aa7ad02e59…`: audit two CONFIRMED, its jobs green. The Test-check words `a2be3b32436b…`: audit three TAKE on the yes. Still with their audits or being cut once more: the phone calculator (polish row 483; audit three: TAKE WITH CHANGES), the gradebook rows on a tablet (N22; a last cut is coming), the new student view's no-connection words (row 428; audit TAKE, jobs running), polish rows 70 and 71.
+
+**Built, no owner word needed, listed when its jobs are in:** the answer box clear of "Open Work View" (found on the walk), `86ffcfcf2e43`, audit three TAKE.
+
+**Claims out:** secure Test squeeze 257; student screens 528. Nothing else.
+
 ## 17:20 UTC, 26 December: the new student view walked on the fourth set with five rows on top; and how the empty-states cuts land
 
 **The walk (Chromebook lane, nothing built; its page `STATUS.md` at `159302337`).** Tree `c6c9d6f60185`: the fourth set, then rows 30, 34, 48, 57 and 47 stacked. No code clash; only row 47 needed one ledger record joined (its lane will say which, for the landing); ledger 0 in one step from main. Real lessons and server functions on emulators; the lane used its own rig and reports that nothing went outside (I have asked it to state what its block covers). At 1366 by 768 and 390 by 844 all five work and no work was lost: an open Warm-Up (a miss, a right answer, saved, on to Classwork); the exit ticket (saved); a Test (start, three answers, review, submit); Live Challenge with two players (lobby, round, results, final screen); a My Math Path session.
