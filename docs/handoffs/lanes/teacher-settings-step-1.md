@@ -8,7 +8,7 @@ A page, "How new lessons start". For one class, or for all of their classes, the
 
 It opens from Create and Assign in both teacher views, and from Setup, Class settings in the new view.
 
-**State: built, ready for its audit.** The patch and the check results are in `slice-patches/teacher-settings-step-1/README.md`.
+**State: built. Audit eight: TAKE.** The patch and the check results are in `slice-patches/teacher-settings-step-1/README.md`.
 
 ## The plan
 

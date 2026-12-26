@@ -55,7 +55,7 @@ Any other number reads as it did. No stored lesson is changed. With teacher sett
 |---|---|
 | `warmupZeroLeadKept.test.mjs` | 7 pass; the 3 new ones fail without the change |
 | `npm run test:platform` | Not finished when this was pushed; the result follows |
-| Switch ledger; lint | 0; exit 0. Box d, and b for the part behind `TEACHING_SETTINGS` |
+| Switch ledger; lint | 0, measured from `07714767a9ef` over all three patches; exit 0. If the first two land before it, its records may have to be cut again. Box d, and b for the part behind `TEACHING_SETTINGS` |
 | First load, gzip bytes, base to end | Sign-in 137,462 to 137,459; Student Home 665,669 to 665,722; Teacher Home 784,136 to 784,220 |
 
 The new words were not looked at in a browser: they are checked by the test. No server code is touched, so no emulator group was run.

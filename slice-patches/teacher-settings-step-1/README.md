@@ -24,7 +24,7 @@ The tree is `git write-tree` after `git apply --index`.
 | `npm run test:platform` | exit 0: 24,647 tests, 24,643 pass, 4 skipped (none of them new), 0 fail |
 | Emulator: callable isolation | exit 0: 5 pass, 0 fail |
 | Browser, switch on (`startingValuesJourneys.mjs`): laptop 1366 light, phone 390 dark, both teacher views | exit 0: 102 checks, 0 findings |
-| Switch ledger; lint | 0; exit 0. Every hunk is box b, but the one beside the Warm-Up fix's line, which is that fix's d |
+| Switch ledger; lint | 0, measured from `07714767a9ef` over the Warm-Up fix and this together; exit 0. Measured from `dacec77c59e2` it exits 1: if the Warm-Up fix lands alone first, the record of `workspaceAssignmentActions.js` +876 has to be cut again. Every hunk is box b, but the one beside the Warm-Up fix's line, which is that fix's d |
 | Build, switch off | All 825 files are byte for byte the base's |
 | Broken on purpose, the new parts | 8 of 8 caught |
 
