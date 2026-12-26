@@ -54,7 +54,7 @@ Any other number reads as it did. No stored lesson is changed. With teacher sett
 | Check | Result |
 |---|---|
 | `warmupZeroLeadKept.test.mjs` | 7 pass; the 3 new ones fail without the change |
-| `npm run test:platform` | Not finished when this was pushed; the result follows |
+| `npm run test:platform` | exit 0: 24,650 tests, 24,646 pass, 4 skipped (none of them new), 0 fail |
 | Switch ledger; lint | 0, measured from `07714767a9ef` over all three patches; exit 0. If the first two land before it, its records may have to be cut again. Box d, and b for the part behind `TEACHING_SETTINGS` |
 | First load, gzip bytes, base to end | Sign-in 137,462 to 137,459; Student Home 665,669 to 665,722; Teacher Home 784,136 to 784,220 |
 
