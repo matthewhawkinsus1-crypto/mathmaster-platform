@@ -2,6 +2,24 @@
 
 Branch `claude/lane-keyboard-names-new-views`. Audit: audit three. Newest entry on top.
 
+## 26 December 2026, 23:08 UTC: all five cut again on main `7205e19b` and the fourth set as rejoined there (tree `88e52fb3442d`). No browser job has run on this base
+
+They stand directly on the fourth set: main `7205e19b49f0f362d16bf3020dc7cd93d21679dd`, then its 82 files (branch `claude/lane-polish-fixes-assignments-library`, `a6d6a54bd4`). The two other lanes' patches and records join the last cut stood on are withdrawn and are not beneath. This replaces the entry below. Each is applied with `git apply --index`, in order.
+
+| File in `slice-patches/` | sha256 | Tree after it | Since the last cut |
+| --- | --- | --- | --- |
+| `1-NEW-VIEWS-KEEP-KEYBOARD-PLACE.patch` | `7098ca1ca44061bb624e68171fff16ead0fe3a57f70b1ecaadb0c1962671396f` | `52510407ac24` | **Code moved: smaller** |
+| `2-NEW-VIEWS-NAMES-SAY-WHO.patch` | `a5a14b2c51a60a1bb61518e2fa834c80902c61ff466653f8e92e4ad1f8a6b52e` | `55a48bd2aba0` | Same file |
+| `3-NEW-VIEWS-FIND-HEARD.patch` | `e2de1f7093a021f534523bbefcfddc8bd8ed4d73497981d5a0922a7b56f75434` | `40c53eaa52fa` | Same file |
+| `4-NEW-TEACHER-VIEW-PAGE-TITLES.patch` | `82a4fdee48bbb35ff17305d450b5ba8a58290885afc2ba763713c6344a8c6cb1` | `ceec424fe02a` | Ledger records and positions only |
+| `5-NEW-VIEWS-STUDENT-HEARD.patch` | `4eeb704a7174200a46b1f31840e4ff632f8b8c6b0c6575e109c8d06514732ee9` | `71a6644760a9` | Ledger records and positions only |
+
+- **What moved in patch 1.** Main now draws the student's "Skip to main content" first itself (slice 1c), so **row N30 is cured on main** and this patch's own skip link, its import and its CSS rules are taken out. What is left in the student's chrome is one import and one effect, under main's `drawsTop`; the platform test reads that name. The browser steps for the skip link stay, as a guard. KN1's question to the owner is not changed.
+- **Ran on the end tree `71a6644760a9`:** ledger 0 in one step from main `7205e19b`; order test 14 of 14; 1,734 of 1,734 in the 169 platform test files that name a changed file; lint 0.
+- **Not run on it:** every browser job (they wait for the lanes lead's word, row by row), first load, tests/tools.
+- **No callable, trigger, server write or role-wide browser list is added.**
+- **The last cut's seven browser jobs all passed** (tree `44889154eb4e`, finished 26 December 01:26 UTC, no alarm): `pass3-student-screens` 550 s, `pass3-student-screens-2` 2,984 s, `polish-ratchet` 1,439 s, `pass3-secure-screens` 1,205 s, `polish-screens` 1,758 s, `app-urls` 1,558 s, `teacher-new-view` 825 s. That base is gone, so they are evidence for the code of 2 to 5, not for this tree. `pass3-student-screens-2` was over CI's 35 minutes there with the withdrawn lanes' steps in it; this lane's own steps add about a minute.
+
 ## 25 December 2026, 23:56 UTC: all five cut to land AFTER the fourth set, two other lanes' patches and THEIR records join, at the lanes lead's word (23:57)
 
 This replaces the entry of a few minutes before (`231e55ece`), whose own records join is DROPPED: the worksheet lane had one already, audited.

@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/keyboard-place.md b/docs/plans/switch-ledger/notes/keyboard-place.md
 new file mode 100644
-index 000000000..9b03f28fb
+index 000000000..ca0a9e426
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/keyboard-place.md
 @@ -0,0 +1,13 @@
@@ -8,7 +8,7 @@ index 000000000..9b03f28fb
 +
 +Box (a) for every hunk.
 +
-+Nothing graded, saved or sent changes. New views only: the watcher starts with the new teacher view's top bar and the new student view's frame, and the classic views never load it. The student's "Skip to main content" comes before the places (row N30).
++Nothing graded, saved or sent changes. New views only: the watcher starts with the new teacher view's top bar and the new student view's frame, and the classic views never load it.
 +
 +- `src/platform/interaction/keyboardPlace.js`
 +- `src/components/teacher/next/teacherNext.css`
@@ -18,107 +18,98 @@ index 000000000..9b03f28fb
 +
 +Held by `tests/browser/accessibilityFixes/cases/new-views-place.mjs`, each case red on the code before it.
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
-index a2480dbde..809ec8ea0 100644
+index bbd8880e3..0c7683a9b 100644
 --- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
 +++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
-@@ -1,3 +1,7 @@
- [
--{"key":"87c5bb91bcf330b1","at":"+49,2","box":"b","what":"The frame stops for any secure exam (the shell sends its id, not `true`). In the new view's later file: off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewSecureTest.mjs"}
-+{"key":"08f45587693e72a8","at":"+95,3","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"},
-+{"key":"4ad4b7043ecc3656","at":"+43","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"},
-+{"key":"6d618e1bdbb4129c","at":"+125,2","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"},
-+{"key":"87c5bb91bcf330b1","at":"+49,2","box":"b","what":"The frame stops for any secure exam (the shell sends its id, not `true`). In the new view's later file: off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewSecureTest.mjs"},
-+{"key":"8b1b8bb34cc7c387","at":"+37","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"}
+@@ -3,6 +3,7 @@
+ {"key":"3dd7d4252a31f342","at":"+65,4","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"3f1292e10ee2b445","at":"+54,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"3f5be7be17d14024","at":"+32,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"4ad4b7043ecc3656","at":"+62","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now (rows N81, N88)"},
+ {"key":"50187acf5943cf4e","at":"+233","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"5a8e4e5b701b72ad","at":"+44,9","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"73f9f917b54bba0e","at":"+235,10","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+@@ -21,6 +22,7 @@
+ {"key":"d415856928636ff9","at":"+139,8","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"d65f9b105cf71e46","at":"+226,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"e551e8468dcb7377","at":"+235","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"e62a8d965db49c14","at":"+165,2","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now (rows N81, N88)"},
+ {"key":"ed7c36aa9659c5f4","at":"+220","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"f07296262dc19827","at":"+206","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
-index 4acea5d9d..b285fc20e 100644
+index e6811c40d..dc296d3bb 100644
 --- a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
 +++ b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
-@@ -1,3 +1,5 @@
- [
--{"key":"742bb5d9c9c5e4c4","at":"+39,31","box":"b","what":"only the new student view loads this sheet, and its switch is off: where a student is on a question is not under Previous, at any text size (notes/new-view-question-row.md)"}
-+{"key":"742bb5d9c9c5e4c4","at":"+39,31","box":"b","what":"only the new student view loads this sheet, and its switch is off: where a student is on a question is not under Previous, at any text size (notes/new-view-question-row.md)"},
-+{"key":"d3b2243d7d077609","at":"+100,2","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"},
-+{"key":"eb5c4d47039a55e1","at":"+194,3","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"}
+@@ -12,5 +12,6 @@
+ {"key":"98d7f886e177737d","at":"+44,29","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"cafdb5c6bfa9d2de","at":"+169","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"cdb61983577de4ed","at":"+241,6","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"d3b2243d7d077609","at":"+99,2","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now (rows N81, N88)"},
+ {"key":"ed39e0280cf695f8","at":"+23","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
-index e29383273..b02962b89 100644
+index e29383273..3582fff27 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
 @@ -3,8 +3,10 @@
  {"key":"0e22047a9cf21e60","at":"+27","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
  {"key":"20810ff389747018","at":"+25","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
  {"key":"2b2085ab17fbfc33","at":"+16","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
-+{"key":"3655bf2fdd52c77f","at":"+18","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"},
++{"key":"3655bf2fdd52c77f","at":"+18","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now (rows N81, N88)"},
  {"key":"4cca9be7e5ba3fdc","at":"+66,13","box":"a","what":"New teacher view only: on a phone the row of tabs slides to the chosen one (notes/walk-tab-in-sight.md)"},
  {"key":"63271ec4a9a766b0","at":"+99","box":"a","what":"New teacher view only: on a phone the row of tabs slides to the chosen one (notes/walk-tab-in-sight.md)"},
  {"key":"9f0e779ab390d022","at":"+28","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
 -{"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"}
 +{"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
-+{"key":"efdab41e857349e1","at":"+52,2","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"}
++{"key":"efdab41e857349e1","at":"+52,2","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now (rows N81, N88)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
-index 7fcaad160..7622a3423 100644
+index 7fcaad160..ded04f567 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
 @@ -1,5 +1,6 @@
  [
  {"key":"09a2bd68aa18d0cd","at":"+50,3","box":"d","what":"a fix: the rail scrolls where its eight places are taller than the window (a phone held sideways, large text), and is as tall as what Safari shows. Where they fit, nothing changes"},
-+{"key":"0fac1fcc25a935d1","at":"+199,2","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"},
++{"key":"0fac1fcc25a935d1","at":"+199,2","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now (rows N81, N88)"},
  {"key":"145e686805c262ad","at":"+266","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
  {"key":"1c256aa4ce3b8e2b","at":"+268","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
  {"key":"1fa6ecd8310daad5","at":"+109,7","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/keyboardPlace.js.json b/docs/plans/switch-ledger/src/platform/interaction/keyboardPlace.js.json
 new file mode 100644
-index 000000000..37388d8ab
+index 000000000..0b32c60b2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/interaction/keyboardPlace.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"cec125f7237269e5","at":"+1,192 (added)","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now; the student's skip link comes before the places (rows N30, N81, N88)"}
++{"key":"cec125f7237269e5","at":"+1,192 (added)","box":"a","what":"NEEDS THE OWNER'S YES. New views only: a press that takes its own button away leaves the keyboard on what stands there now (rows N81, N88)"}
 +]
 diff --git a/src/app/student/next/StudentFrameChrome.js b/src/app/student/next/StudentFrameChrome.js
-index bfc21b3c8..fe82d3a11 100644
+index c4ed6acaa..fe4b15504 100644
 --- a/src/app/student/next/StudentFrameChrome.js
 +++ b/src/app/student/next/StudentFrameChrome.js
-@@ -34,11 +34,13 @@
-  */
- import { Fragment, createElement as h, useEffect } from 'react';
- import { StudentFrameBreadcrumb, StudentFramePlaces, StudentUpPlace } from './StudentFrameParts.jsx';
-+import { SkipToContent } from '../../../components/common/pageChrome.jsx';
- import { LEVEL } from '../../../platform/student/navigationModel.js';
- import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
- import { studentFrameLevelFor } from '../../../platform/student/nextView/studentFrameLevel.js';
- import { isStudentFramePlace, studentFrameCrumbs, studentFramePlaceFor, studentUpPlace } from '../../../platform/student/nextView/studentFramePlaces.js';
+@@ -59,6 +59,7 @@ import { isStudentFramePlace, studentFrameCrumbs, studentFramePlaceFor, studentU
  import { studentFrameSupport } from '../../../platform/student/nextView/studentFrameSupport.js';
+ import { useQuestionFrame } from './questionFrameStore.js';
+ import { useTellFrameAccount } from './studentFrameAccount.js';
 +import { startKeyboardPlace } from '../../../platform/interaction/keyboardPlace.js';
  import '../../../components/student/next/studentNext.css';
  
  /** The bottom bar's real height on the page, written by the chrome while it draws the bar (studentNext.css reads it). */
-@@ -90,6 +92,9 @@ export default function StudentFrameChrome({ frame = null }) {
- 
-   const view = studentFrameView(frame, layout);
-   const drawsBar = Boolean(view && view.phone);
+@@ -161,6 +162,8 @@ export default function StudentFrameChrome({ frame = null }) {
+   // Today's sticky things (the question list, the task, a phone's toasts) sit below the pinned stack: the top bar, with
+   // the pack-up line under it while there is one. Measured before paint and whenever either changes size.
+   const drawsTop = Boolean(view);
 +  // The keyboard's place, when a press takes its own button away (keyboardPlace.js). Not in a secure exam, which keeps its own.
-+  const drawsFrame = Boolean(view);
-+  useEffect(() => (drawsFrame ? startKeyboardPlace() : undefined), [drawsFrame]);
-   // The phone's bottom bar grows with the student's text size (it wraps onto a second row when its places do not
-   // fit), so the page's bottom padding follows the bar's real height, measured here, never a fixed number.
-   useEffect(() => {
-@@ -117,6 +122,8 @@ export default function StudentFrameChrome({ frame = null }) {
-   return h(
-     Fragment,
-     null,
-+    // First on the page, before the places it is there to skip: today's own comes after them, and is not drawn beside this one (studentNext.css).
-+    h('div', { className: 'sv-skip' }, h(SkipToContent)),
-     // A pass that must stay on screen on every page has its place here (the design check, section 4). Empty in 1b.
-     h('div', { className: 'sv-pinned', 'data-student-frame-pinned': '' }),
-     !view.phone && places('rail'),
++  useEffect(() => (drawsTop ? startKeyboardPlace() : undefined), [drawsTop]);
+   // publishAfterResize.js's, handed over by the shell: imported here, the build split it out of App's own file.
+   const observeThenPublish = frame?.observeThenPublish;
+   const [packUpNow, setPackUpNow] = useState(null);
 diff --git a/src/components/student/next/studentNext.css b/src/components/student/next/studentNext.css
-index b79d0ca15..378a648ed 100644
+index 167ee280d..e0413ab6c 100644
 --- a/src/components/student/next/studentNext.css
 +++ b/src/components/student/next/studentNext.css
-@@ -97,6 +97,8 @@ html[data-student-layout='phone'] .sv-pinned { grid-column: 1; }
+@@ -96,6 +96,8 @@ html[data-student-view='new'][data-student-notices='one'] [data-authenticated-st
  .sv-place:hover { background: var(--mm-surface-hover); color: var(--mm-text-strong); }
  .sv-place[aria-current='page'] { background: var(--mm-primary-soft); color: var(--mm-primary-text); }
  .sv-place:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: -2px; }
@@ -127,13 +118,6 @@ index b79d0ca15..378a648ed 100644
  .sv-badge {
    position: absolute; top: 5px; right: 10px; min-width: 18px; min-height: calc(18 * var(--mm-px)); padding: 0 5px; box-sizing: border-box;
    border-radius: 999px; background: var(--mm-danger); color: var(--mm-on-primary);
-@@ -189,3 +191,6 @@ html[data-student-layout='phone'] .sv-crumbs { display: none; }
- 
- /* The frame has no animation it needs: nothing here slides. */
- @media (prefers-reduced-motion: reduce) { .sv-rail *, .sv-top *, .sv-bar * { transition: none !important; animation: none !important; } }
-+
-+/* The frame's own "Skip to main content" stands first on the page; today's, which comes after the places, is not drawn beside it. */
-+.sv-skip ~ * .mm-skip-link { display: none; }
 diff --git a/src/components/teacher/next/TeacherTopBar.jsx b/src/components/teacher/next/TeacherTopBar.jsx
 index 4b46132e8..670eaa570 100644
 --- a/src/components/teacher/next/TeacherTopBar.jsx
@@ -441,7 +425,7 @@ index 000000000..c343d3c42
 +  },
 +];
 diff --git a/tests/browser/newStudentViewBarText.mjs b/tests/browser/newStudentViewBarText.mjs
-index 06bbdb86a..d1f3fc2c7 100644
+index 536af2fcb..71dc665f3 100644
 --- a/tests/browser/newStudentViewBarText.mjs
 +++ b/tests/browser/newStudentViewBarText.mjs
 @@ -15,6 +15,9 @@
@@ -454,7 +438,7 @@ index 06bbdb86a..d1f3fc2c7 100644
   *   node tests/browser/newStudentViewBarText.mjs [--shots=<dir>]
   *
   * It starts its own harness (tests/browser/teacherWorkflow/newStudentView.vite.config.mjs, the switch forced on
-@@ -207,10 +210,37 @@ for (const [who, studentId] of [['default', '910001'], ['large-text', '910005']]
+@@ -143,10 +146,37 @@ for (const [who, studentId, scales] of STUDENTS) for (const [width, height] of P
    await context.close();
  }
  
@@ -495,7 +479,7 @@ index 06bbdb86a..d1f3fc2c7 100644
  process.exit(0);
 diff --git a/tests/platform/newViewsKeepKeyboardPlace.test.mjs b/tests/platform/newViewsKeepKeyboardPlace.test.mjs
 new file mode 100644
-index 000000000..d60aa800f
+index 000000000..b89306b1e
 --- /dev/null
 +++ b/tests/platform/newViewsKeepKeyboardPlace.test.mjs
 @@ -0,0 +1,239 @@
@@ -735,6 +719,6 @@ index 000000000..d60aa800f
 +  const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
 +  assert.match(read('src/components/teacher/next/TeacherTopBar.jsx'), /useEffect\(\(\) => startKeyboardPlace\(\), \[\]\);/);
 +  const chrome = read('src/app/student/next/StudentFrameChrome.js');
-+  assert.match(chrome, /const drawsFrame = Boolean\(view\);/);
-+  assert.match(chrome, /useEffect\(\(\) => \(drawsFrame \? startKeyboardPlace\(\) : undefined\), \[drawsFrame\]\);/);
++  assert.match(chrome, /const drawsTop = Boolean\(view\);/);
++  assert.match(chrome, /useEffect\(\(\) => \(drawsTop \? startKeyboardPlace\(\) : undefined\), \[drawsTop\]\);/);
 +});

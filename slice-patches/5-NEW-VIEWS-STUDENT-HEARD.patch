@@ -137,10 +137,10 @@ index 0b92a4410..4d32dd528 100644
          examType="courseTest"
          studentSupportProfile={studentProfile}
 diff --git a/tests/browser/newStudentViewBarText.mjs b/tests/browser/newStudentViewBarText.mjs
-index d1f3fc2c7..38e7df072 100644
+index 71dc665f3..ce072893e 100644
 --- a/tests/browser/newStudentViewBarText.mjs
 +++ b/tests/browser/newStudentViewBarText.mjs
-@@ -234,6 +234,31 @@ for (const [who, studentId] of [['default', '910001'], ['large-text', '910005']]
+@@ -170,6 +170,31 @@ for (const [who, studentId, scales] of STUDENTS) for (const [width, height] of P
    await page.keyboard.press('Enter');
    await page.waitForFunction(() => /Elimination/.test(document.title) && document.activeElement?.closest('main'), null, { timeout: 12000 }).catch(() => {});
    check('an assignment opened leaves the keyboard on it', await page.evaluate(() => /Elimination/.test(document.title) && Boolean(document.activeElement?.closest('main'))), await focused());
@@ -173,10 +173,10 @@ index d1f3fc2c7..38e7df072 100644
  }
  
 diff --git a/tests/browser/newStudentViewSecureTest.mjs b/tests/browser/newStudentViewSecureTest.mjs
-index 0c5fc3a2b..7a298c25d 100644
+index 6c1604c83..dfe59fb15 100644
 --- a/tests/browser/newStudentViewSecureTest.mjs
 +++ b/tests/browser/newStudentViewSecureTest.mjs
-@@ -96,6 +96,15 @@ const play = async ({ view, width, kind }) => {
+@@ -100,6 +100,15 @@ const play = async ({ view, width, kind }) => {
      if (!await link.isVisible()) await page.locator('.mm-student-nav button').first().click();
      await link.click();
    };
@@ -192,7 +192,7 @@ index 0c5fc3a2b..7a298c25d 100644
    const places = today ? [] : await page.evaluate(() => [...document.querySelectorAll('.sv-place')].map((node) => { const r = node.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }));
    if (kind === 'course') {
      await page.evaluate((examSessionId) => window.__mmHarnessStore.set('harness/openTest', { examSessionId }), id);
-@@ -109,7 +118,7 @@ const play = async ({ view, width, kind }) => {
+@@ -113,7 +122,7 @@ const play = async ({ view, width, kind }) => {
      if (!await start.count()) await onPage.first().click();
      // The card's own button, then the start screen's.
      await page.getByRole('button', { name: 'Start Test' }).first().click();
@@ -201,7 +201,7 @@ index 0c5fc3a2b..7a298c25d 100644
      
      await page.getByRole('button', { name: 'Start Test' }).first().click();
    } else {
-@@ -117,6 +126,7 @@ const play = async ({ view, width, kind }) => {
+@@ -121,6 +130,7 @@ const play = async ({ view, width, kind }) => {
      await page.evaluate(() => window.__mmHarnessStore.remove('assignments/a-unit4-test-cycle'));
      await go('secureExams', /^Tests/);
      await page.locator('[data-secure-session-status="not_started"]').getByRole('button', { name: 'Start' }).click();
