@@ -4,10 +4,12 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On the fourth set `a03ea60b50c3`, in order:** school heights, NEW-VIEWS-SCHOOL-HEIGHTS `6793c52d6efd…`, tree `027834aa0b31`; its CI step `d0784914aeff…`, `87028eccf9ae`; LIVE-CHALLENGE-LOCK-IN-SIGHT `e8613c59bdd2…`, `e713769a7486`; SUBMIT-PUTS-THE-KEYPAD-AWAY `60a43348fc3f…`, `e1c53971eb2e` | **TAKE** the first, my change is in, and the last, each once the owner says yes and the lane's jobs are green. The other two **CONFIRMED**, conditions as before. The banner, left box and records files are withdrawn |
+| **On that tree, with its files 1 to 4:** goal lane, WEEKLY-PATH-PRACTICE-EXISTS `d64762d85f8c…`, tree `082290588bca` | **NOT YET.** Two of main's own checks go red with it, not named. The app code reads right |
+| **On that tree:** survey lane, BLANK-SUBMIT-INEQUALITY-REWRITE `eadf7b724f84…`, tree `29ed52de4762`; NUMBER-BOX-KEEPS-TYPED-WORDS-CI `97b8fb2d3812…`, tree `c55c80e1df4f` | **CONFIRMED: TAKE**, both. The first moved records only (Q522). The second has the same lines as `f3568bda05f1`; its check passes; the integrator's word, for two CI files |
 | **On main `f92c3c2183ee`:** walk lane, 15-TEST-ONE-WAY-TO-REVIEW `eab14ca24433…`, tree `c40cf32b552d`; after the scratchpad patch `03f3a81b0754…`, tree `cb0654b9aa9d` | **TAKE**, once the owner says yes (N78). Its first cut `7ebaebce8f69` turned one of main's checks red; this one does not, 700 of 700 |
 | **On main:** question screen, ONE-SUBMIT-AFTER-THE-ELEVEN `e4daadda0fd1…`, on the eleven, tree `1fafdda85ab3` | **CONFIRMED: TAKE**, once the lane's other jobs are green. **My word on `f90223a59a04` and `7f7c1913cb9e` is withdrawn:** both turn main's `blankSubmit` red, and I had not run it |
 | **On main,** after that one: QUESTION-HEADING-NOT-TOOL-NAME `27c62ab7c683…`, tree `3c03906c1e71`; STEP-WORDS-ABOUT-THE-MATH `f292cf9d60fc…`, tree `a1c65750577c` | **TAKE**, each, once the owner says yes (N1, N43) and the long runs the lane owes are in. My four repairs are in as I wrote them. Replaces `57be727a2641` and `6588776577e6` |
-| **On main:** school heights, LIVE-CHALLENGE-LOCK-IN-SIGHT `3096c9610c50…`, tree `76de3bb6799d`; the CI step `d0784914aeff…`, tree `0a3a7e6b7b76` | **CONFIRMED**, both, with the conditions they had. No app line moved: a block of the check, and a line of the CI list, are in another place. Replaces `c18df4f7d70e` and `e06c99ea34fd` |
 | **On the fourth set's end tree `a03ea60b50c3`:** top twenty, contacts and follow-ups `b4cd2cf86389…`, tree `c411e26c9206`; the same on bare main `6e4e17ca19c5…`, tree `3260e0552733` | **CONFIRMED: TAKE**, once its jobs are green. Words only since `3c9606b080e6`, which I had read; no line of code differs from `acd0b7073d8a` |
 | **On that tree, third in order:** top twenty, row 330, the progress brief `6a176efab6a8…`, tree `4bf9478cab62` | **CONFIRMED: TAKE**, once the owner says yes. Records only since `7b9b90499940`; one row of its note is gone since `8e462a422676` |
 | **On main, in this order:** whole-bank lane, ASVAB-1 `81a3d17c6556…`, ASVAB-5 `9f7211474ccb…`, ASVAB-WATER-LEVEL `2d46199d26f4…`, WHOLE-BANK-CHECKER `a0628a232737…`. Trees `aa22c6abeb4b`, `181375002df2`, `8f53c1039372`, `e3963f0fd09d` | **CONFIRMED: TAKE**, each. The first is unchanged, the next two moved records only. The checker's 49 changed answers I worked myself: all right |
@@ -334,6 +336,53 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
 
+## On the fourth set, 26 December, 16:10 UTC
+
+Base: the fourth set's end tree `a03ea60b50c3`, rebuilt from its 82 files. Every tree is mine and is the lane's. Ledger 0 on each, but where said. Browser runs in my sealed network, which first refused real Firebase addresses; nothing reached a real host. The platform suite ran once on all of these together (tree `002e00fb945a`): see the end.
+
+### NEW-VIEWS-SCHOOL-HEIGHTS: TAKE, once the owner says yes (N20)
+
+**Covers:** `claude/lane-chromebook-heights-new-views`, sha256 `6793c52d6efd230bb502c56c90f3b508b3d780e43f595a1beaab24c777fd15f6`, tree `027834aa0b31`. Replaces `b95dcbfd36c4`, and `501253cdd3ca` and `96f143a6e330`, which I read as TAKE WITH CHANGES.
+
+- **New since the cut I took:** main's new student frame mended two of its three student faults, so those hunks are gone. In their place the calculator's keys share the height that is left under the question's own bar, in the new student view.
+- **My change:** the lane asked about larger text, and it was a fault. At 125% text and 633 tall, a school height, the row 0 . a/b = was cut in half in the new view, where main shows it whole. The space for the heading and entry line was a fixed 208 pixels; it now grows with the text. I tried it at 100, 125 and 150%, at 600, 633 and 768, both views: every key whole, none under 32 pixels. It is in this cut, with the same for the new view's own rule, and in its check.
+- **Its own check on this cut,** 1366 by 768 down to 560, both student views and the new teacher view: all pass.
+- **What is left:** at 200% text the last rows need a scroll at 600 and 633, as on main. In today's view at 768 that is new: main shows the row there, with the panel's top under the name bar.
+- First load 0, 0, 0, the four together.
+
+### LIVE-CHALLENGE-LOCK-IN-SIGHT and the CI step: CONFIRMED
+
+`e8613c59bdd2e4628cb2df97483de6c5997858978dddda531abf2b35966ed037`, tree `e713769a7486` after the two above. One line of app style differs from `3096c9610c50`: a height of 640 pixels is written 40em, the same at the usual text size. `chromebookLayout.test.mjs` was red on that cut, and I had not run it: **do not land `3096c9610c50`.** Its check passes at 633, 600 and 560. The CI step `d0784914aeff` is the file I took.
+
+### SUBMIT-PUTS-THE-KEYPAD-AWAY (row 122): TAKE, once the owner says yes
+
+**Covers:** `60a43348fc3f453f1730626eeee35c2dac25e9e472dc2c2f4941fbb9a9f0d68e`, tree `797a3e3e50ed` alone, `e1c53971eb2e` after the three above.
+
+- On a phone, a tool's own Submit now closes the number keypad, as Done does, so the result is not under it. A Submit still closed for want of an answer leaves it open.
+- `toolOutcomeReach.mjs` passes, and its two new lines are red with the app code of the base, on both phone sizes.
+- **The branch only a unit test held:** I pressed Submit with the cursor left in the box, as an iPhone does. The keypad goes, the result shows, and a touch on the same box opens it again and types.
+- **It also closes on a "Check" inside a tool with several parts,** because those buttons carry the same mark. The student touches the next box to go on. That is what Done does today, and the result of the check is then in sight.
+- **For the owner:** "On a phone, may Submit close the number keypad, so the result is seen without pressing Done?" Both student views.
+
+### WEEKLY-PATH-PRACTICE-EXISTS (row 26): NOT YET
+
+**Covers:** `claude/lane-goal-setting-build`, `slice-patches/on-fourth-set/5-WEEKLY-PATH-PRACTICE-EXISTS.patch`, sha256 `d64762d85f8cb00a979d17bf207fed6792bb8b882409c077b71731868a6b185c`, after the lane's files 1 to 4 (tree `acf7581d75c3`), tree `082290588bca`. My word on its older cuts is withdrawn with it.
+
+1. **`assignmentAverageSecureAtMost.test.mjs` is red.** It holds a digest of what every reader says, and the plan now carries two more fields, `inputs` and `remake`. With those two lines out the digest is main's again, so nothing else in the plan moved. The test must leave them out, or the number move with that proof beside it.
+2. **CI's `weeklyPathReadySkills.mjs` is red,** 8 lines, laptop and phone; green without the patch. It expects the skill with no practice in the week, with a card that says so. A new week now leaves it out. The check must change, and be named: a new week has four sessions that can all be started (I tried that line: green), and a week given earlier still shows that card. My way of setting up the second half did not work; it is the lane's.
+3. **Ledger:** 0 in one pull request with files 1 to 4; 1 alone after they have merged. It waits for the owner and they mostly do not, so a records form is owed for that order.
+
+**Read, and right:** the rule is fetched with the index, and the week waits for both. If it cannot be fetched nothing is left out. The defaults taken out of `weeklyPathPlan.js` are the ones the two functions it calls hold. A teacher who changes course sees the plan as made until the new index is read. A student's course is set at sign-in and does not change under them. First load, measured: 0, −34, −34. Its tests 34 of 34; `myMathPathProgress` and `myPathFreezeFailure` pass.
+
+### The survey lane's two: CONFIRMED
+
+- `eadf7b724f840a37f8bb50f69ef0676c5870793dbaf5d8bb121ac44dd742e4bb`, tree `29ed52de4762`: code, tests and note are those of `95e9757c70fc`; the reasons now name Q522, which is true. `blankSubmit.mjs` passes. On bare main use `95e9757c70fc`.
+- `97b8fb2d381267ed6fc4f289ef8a6b30038426b9cba75ae02d75c1a9826041fb`, tree `c55c80e1df4f`: a step in CI and three lines of its list, the same lines as `f3568bda05f1`. `numberBoxWords.mjs`, the check it adds, passes.
+
+### The platform suite on all of these together
+
+24,961 tests: 24,958 pass, 2 are skipped as on the base (no patch here adds a skip), **1 fails: the digest in WEEKLY-PATH-PRACTICE-EXISTS above,** which passes on the goal lane's files 1 to 4 and on the heights patches without it. Not run: `tests/tools`, CI's other browser jobs.
+
 ## On main after the third set, 26 December, 14:50 UTC
 
 Base, unless another is named: main `f92c3c2183ee5547309746815f2a1fe81f87eb3c`, tree `ad62c9cc72ec`. Every tree is mine, applied from scratch, and is the lane's. Ledger 0 on each, the last table apart. Browser runs were in my sealed network, which first showed that it refuses real Firebase addresses; nothing reached a real host.
@@ -370,6 +419,8 @@ Not run: the lane's other browser jobs, the whole platform suite.
 Not run: the 19 browser jobs and the whole suites the lane says it owes; first load.
 
 ### School heights, two files moved: CONFIRMED
+
+**Since then: `3096c9610c50` is replaced by `e8613c59bdd2`; do not land it (above).**
 
 **Covers:** `claude/lane-chromebook-heights-new-views` at `a764793dd8`. LIVE-CHALLENGE-LOCK-IN-SIGHT `3096c9610c50eec49ca979224383a0843f916cfbfcc681b0908937a4acffd1f6`, tree `76de3bb6799d`: the same check, a few lines earlier. `liveChallengeChoiceKeyboard.mjs` passes, the three heights included. The CI step `d0784914aeffc18dfc90d3cea8f7a0ea274062acfefde4c6701bf12d28270b1e`, tree `0a3a7e6b7b76`: one line of `ciAreas.mjs` in another place of the same list; 252 tests that read that file pass. Their conditions stand: the owner's yes (N36) for the first, the integrator's word for the second.
 
