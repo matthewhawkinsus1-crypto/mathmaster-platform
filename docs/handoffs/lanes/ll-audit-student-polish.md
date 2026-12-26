@@ -4,6 +4,19 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 26 Dec 15:35 UTC: the worksheet lane's four for the new student view (switch off)
+
+| Patch | Verdict | On main `f92c3c2183ee` | On the fourth set `25d7b23ae8eb` |
+| --- | --- | --- | --- |
+| A page opens at its top `0be8d24bd73f` (new cut, code changed) | TAKE | `f5b7bc06fbb9` | `f6788b65d16f` |
+| The grade card says it once `5dbf8648affb`; on the set `c88e6fcc0a6b` | TAKE | `7569081aa3bb` | `77cd568f8cff` |
+| A heading wears our ring `372e0a1ec17b` | TAKE | `a6fe0075a239` | `9f9e7e22ff0e` |
+| "Can reopen" needs a pass `582bdfe7555c` | TAKE once the owner says yes | `e8dec358215b` | `fe1bf1e05fb0` |
+
+All four on `a03ea60b50c3`: `45d3fc2a21dd`, ledger 0, source-wide and near tests 3,349 of 3,349.
+
+**A page opens at its top, driven on main and with it,** a list of 47 at four sizes: on main, Back from Grades or an assignment put the list at its top, on phones too. With it, Back and Forward return to the pixel, also when pressed at once, and every pressed page opens at 0. A half answered question keeps its answer at 820 and 1366. Its own check, 105 of 105. **Not seen:** the half answered question on a phone (my script stopped before it); the other three patches in a browser. **Open on both, not this patch's:** Back from My Path puts the list at its top.
+
 ### 26 Dec 14:51 UTC: on the rejoined fourth set, `a03ea60b50c3` (82 commits on main `f92c3c2183ee`, with student screens 01 in its new cut)
 
 I built that tree from the lane's files. Ledger 0 over each set below.
