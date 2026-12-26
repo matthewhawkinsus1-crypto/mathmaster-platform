@@ -98,7 +98,7 @@ Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, 
 
 ## 18:01 UTC, 26 December: sweep
 
-Main is still `f92c3c2183ee`; the integrator's pages have not moved since `564acc2db` (its last push to the spine: the merge of 09:46). No lane is stopped on a question or a permission prompt. Most lanes are now idle: what they have is listed, or waits for the owner.
+Main is still `f92c3c2183ee`. The integrator's pages read through `89f097990` (17:44: its decisions page, Q547 and Q571: the live purge is being run by day with the owner; nothing is released before its last step; no lane of mine touches it). No lane is stopped on a question or a permission prompt. Most lanes are now idle: what they have is listed, or waits for the owner.
 
 **READY rows (each says so in its first words).** First: 59, the fourth set, on main. On main, any order unless a row says: 31, 32, 33, 35, 36, 38, 39, 46, 47, 49, 51, 52, 54, 58. After the fourth set: 30, 34, 37, 42 with 43, 48, 53, 55, 56, 57, 60. Waiting only for the owner: 22 (E4), 50 (N54). **None of these merges is asked: integrator, please put them to the owner by number; row 48 early.**
 
