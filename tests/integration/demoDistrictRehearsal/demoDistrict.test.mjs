@@ -434,6 +434,15 @@ test('5. an administrator of the demo district: what is there today', async () =
     assert.match(root[name], /That record belongs to another district/, name);
   }
   assert.deepEqual([root.accountsChanged, root.demoLinesInHisAuditList], [[], 1], 'the one line is his own act below');
+  // The administrator-only callables the sweep has no control for: refused for whose record it is, and nothing written.
+  const texts = (all) => Object.fromEntries(Object.entries(all).map(([docPath, entry]) => [docPath, entry.text]));
+  const kept = texts(await everything());
+  for (const [name, data] of [
+    ['assignStudentToTeacher', { studentId: demoKid, teacherEmail: D1.teacher }], ['combineStudentAccounts', { keepStudentId: D1.students[0], retireStudentId: demoKid }],
+    ['permanentlyDeleteStudent', { studentId: demoKid }], ['setAssignmentRepairerAccess', { email: `two@${DOMAIN}`, enabled: true }],
+    ['setClassStatus', { classId: demoClass, status: 'archived' }], ['setStudentAccountStatus', { studentId: demoKid, status: 'disabled' }],
+  ]) assert.match(await callOutcome(S.root, name, data), /That record belongs to another district/, name);
+  assert.deepEqual(changed(kept, texts(await everything())), []);
   // What is left (the page's table): an address nobody has yet says no district, so his new staff record is district one's.
   assert.deepEqual(root.changed.filter((line) => !line.startsWith('adminAuditLog/')), [`teacherDirectory/later@${DOMAIN} (district ${ONE})`]);
 });

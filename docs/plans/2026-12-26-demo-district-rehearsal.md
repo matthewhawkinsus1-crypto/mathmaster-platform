@@ -84,7 +84,7 @@ With patch 1, saving the bell schedule, a marking period or a new Library folder
 
 - **Rules:** a teacher and a student of each district, and district one's administrator, each tried 20 reads, lists and writes on the other's records. All refused.
 - **Callables:** 176 were asked by a teacher and by a student of one district, with the other's record ids. None changed or returned a record of the other district, apart from two that are open on purpose: a Classroom launch link, and signing in with a student's own ID and PIN. Four more tell a student only that a lesson id exists. Four Classroom publishing callables gave any teacher another district's lesson title; patch 2 closes them.
-- **District one's administrator** is one account that passes every teacher check. Before the patch it reached the demo through 83 of 176 callables: it could change a demo grade, reset a demo PIN and see live class codes. After the patch: none.
+- **District one's administrator** is one account that passes every teacher check. Before the patch it reached the demo through 83 of 176 callables: it could change a demo grade, reset a demo PIN and see live class codes. After the patch: none. Ten administrator-only callables, which the sweep cannot judge, were tried by the real administrator on the demo's people and refused with nothing written.
 
 ### 6. The way back, the same day
 
@@ -152,4 +152,4 @@ About 8 seconds of tools; allow 20 minutes to read each plan, and the hour befor
 - **Stored files.** The demo had none, so their deletion was not shown to work here.
 - **Uploading a lesson file through the teacher's screens,** a phone or tablet, the new teacher view, and a Live Challenge played on screen. The game was played through its callables.
 - **Two demo groups at once,** or more than 3 students in a game.
-- **Eight administrator callables and one switched-off one** were refused in the sweep even to people of the same district who were asked, so the sweep alone proves little about them. Five of those were tried by the real administrator in the rehearsal and refused with "That record belongs to another district."
+- `listClassTechniqueStages`, which is switched off.
