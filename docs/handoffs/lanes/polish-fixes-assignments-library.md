@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-26, 14:17 UTC: THE FOURTH SET: one browser check is behind the set's words
+
+- **Told by the lead, 14:18 UTC:** `pass3-student-journeys` was red for the teacher walk lane, on the earlier fourth set with its own patches on top: no heading "Literal Equations" on a student's question.
+- **It is the set's, found by reading, not run yet.** Commit 42 (row 24) changes that heading to "Your answer", as approved. `assignmentChromeJourneys.mjs`, line 308, still looks for the old one. The app is right; the check is behind. No other browser check or test expects the old heading or the old "type expression for". The student screens lane is asked for a new cut of its file: one line of that check, with its reason.
+- **From the teacher data lane, on the old tree `1b5c06bf98b3`:** 43 emulator suites asked, 43 ran, 43 pass, 2,107 tests; first load 0, −6, −1,883 bytes. It runs them again on main's tree.
+- **Row 23's second file (commit 63) needs no new cut:** git joins it, and the result is read line by line. Its browser check, `newStudentViewScreens.mjs`, is in no CI job and now measures the new Home at 1024 wide for the first time; this lane runs it in the sealed rig.
+- **Set D:** that lane's own cut for main has the same added and removed lines as commits 66 to 82, all 17.
+- **The browser jobs wait** for the new cut, so that they run once; both halves of `pass3-student-journeys` go first. The unit suite, tools tests and first load go on.
+
 ## 2026-12-26, 14:07 UTC: THE FOURTH SET ON MAIN
 
 **The lead, 14:05 UTC, in short:** the lane had stopped on the weekly usage limit. #1015, #1016 and #1017 are merged. Join the fourth set on main `f92c3c2183ee` (tree `ad62c9cc72ec`), in the same order; drop what main has; name any clash in `workspaceAssignmentActions.js`. On the new end tree, once: the whole unit suite, the tools tests, first load, both halves of `polish-screens`, the browser jobs. The teacher data lane runs the emulator suites again. Audit one reads the whole.
