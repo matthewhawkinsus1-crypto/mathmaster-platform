@@ -1321,7 +1321,7 @@ Tests only. Trees match on both bases: `0039479faa90` on main `e079f93ece87`, `f
   - I kept what every mounted screen held at its end, words, roles and labels, before and after: 64 screens, 0 differ.
   - Seven faults planted in the app on both sides, with a copy of the guard that refuses but does not fail the test: the same tests go red each time (14, 4, 1, 2, 2, 5 and 2).
   - The one thing no longer run here is the real query for waiting answers. No assertion in these files read it, and `tests/rules/securityRules.test.mjs` runs it.
-- **Ran:** 165 of 165 in the 17 test files that name the helper or its loader; ledger 0; lint 0; no test name removed, no assertion changed. **Not run by me:** the full suite.
+- **Ran:** 165 of 165 in the 17 test files that name the helper or its loader; ledger 0; lint 0; no test name removed, no assertion changed. The same 165, and ledger 0, on the third set too. **Not run by me:** the full suite.
 
 ## EXACT-ENDS (sha256 `9f9ef8081877…`, 25 December): TAKE
 
