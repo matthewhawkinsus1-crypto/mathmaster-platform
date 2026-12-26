@@ -1,5 +1,15 @@
 # Secure Test: the question beside the calculator and the reference sheet
 
+- **On the new main, 27 December.** Main is `7205e19b49f0`; the fourth set on it ends at `88e52fb3442d`. All three patches go on after it, in this order, with the same sha256. Nothing in them moved. Every older tree below is void.
+
+| | Patch | sha256 | Tree after | Waits for |
+| --- | --- | --- | --- | --- |
+| 1 | `TEST-SCRATCHPAD-KEEPS-DRAWING` | `2d6b9f928f42` | `42a424c688ad275b18e3b013321b456c38ea6f7f` | its browser jobs on this main, when the lead names them |
+| 2 | `ASSIGNMENT-SHEET-FOUR-JOINED` | `5aec4bd0007f` | `e07140e220d88a9058e1f7e9da7df5c7f7072f4f` | the same |
+| 3 | `QUESTION-NOT-DRAWN-OFFERS-NOTHING` (walk row 257) | `c46362c33437` | `e3fbfdb69bac608a9ff656865e7c46004fac0e3d` | the owner's yes, and a cut of its ledger records behind the question screen lane's patches, once those stand on this main |
+
+  Switch ledger in one step from main: exit 0 after each. On the last tree, own and near tests: 5,707 of 5,707 (548 files). No browser job and no first-load measure on this main yet. No callable, trigger, server write or role-wide browser list is added.
+
 - **Walk row 257, 26 December: built and tested; waits for audit two's word on this cut and the owner's yes.** A question that could not be displayed still offered Hint and Submit, and pressing Submit used a try. Now it offers neither, unless its code only failed to download: then Hint stays, as main intends, and Submit goes. [Today above, with the patch below](secure-test-squeeze/shots/18-question-not-drawn.jpg)
   - Patch `QUESTION-NOT-DRAWN-OFFERS-NOTHING`, sha256 `c46362c33437a2d22e81dca87804c50290c69d0e41c111980ce28ec5b77ed93a`, on main `f92c3c2183ee`, tree after `d8f1a288faea18f5267e3e34ea659dd2739c0aef`. On the fourth set with this lane's two: applies clean, tree `d7d1349d77f2aa67e743bbc1dc7b6f51b1dd1842`. Server functions: none. It replaces `c6961f111469` and `f7ff8db59d60`.
   - **The form to take, in the order set on 26 December, 19:34 UTC:** `QUESTION-NOT-DRAWN-AFTER-ANSWER-KEPT-AND-THE-ELEVEN`, sha256 `aad40ca3410beb2a703093c70c5931b7394d302e7e47a4e386d8ae59451b3b0a`, records only. Base: main, `ANSWER-KEPT-FOR-ITS-QUESTION`, the fourth set, then `QUESTION-SCREEN-SET-OF-ELEVEN-AFTER-ANSWER-KEPT` (`8e9f4881261b`), tree `8a0eeabb4c04`. Tree after `3e9dd702f1b5d16a041ef25fdcd3073024891b85`; with this lane's two approved patches before it, `6f735a51e94b847b27933623afdb9df8c721c537` (those two apply as they are). Ledger exit 0 on both; four test files, 45 of 45 on the last tree; no browser job. The three other forms below are only for another order.

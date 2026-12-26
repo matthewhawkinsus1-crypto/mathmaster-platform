@@ -1,5 +1,7 @@
 # Secure Test squeeze lane: patches
 
+**27 December: on the new main `7205e19b49f0`, after the fourth set (`88e52fb3442d`), all three go on unchanged:** scratchpad, four sheets, then `QUESTION-NOT-DRAWN-OFFERS-NOTHING`. [Trees and what each waits for](../docs/handoffs/lanes/secure-test-squeeze.md). Trees below are on the old main and void.
+
 **26 December: two patches are ready, in this order, on main `f92c3c2183ee`:** `TEST-SCRATCHPAD-KEEPS-DRAWING` (sha256 `2d6b9f928f42`, tree `fdf241a9e3f2`), then `ASSIGNMENT-SHEET-FOUR-JOINED` (sha256 `5aec4bd0007f`, tree `3d95fc6218e0`). Every check owed on that main is green: [the table](../docs/handoffs/lanes/secure-test-squeeze.md). Take no other file here. Everything below is older.
 
 **Not to take yet:** `QUESTION-NOT-DRAWN-OFFERS-NOTHING` (walk row 257, sha256 `c46362c33437`, tree `d8f1a288faea` on main `f92c3c2183ee`). **The form to take is `QUESTION-NOT-DRAWN-AFTER-ANSWER-KEPT-AND-THE-ELEVEN`** (sha256 `aad40ca3410b`); the rest are for another order. On `ANSWER-KEPT-FOR-ITS-QUESTION` without the eleven, take `QUESTION-NOT-DRAWN-AFTER-ANSWER-KEPT` (sha256 `ffece43c3913`; records only differ). After the question screen lane's eleven, take `QUESTION-NOT-DRAWN-AFTER-THE-ELEVEN` instead (sha256 `6b55c7d4082f`; records only differ). Its checks are green; it waits for audit two's word on this cut and the owner's yes. [Results](../docs/handoffs/lanes/secure-test-squeeze.md)
