@@ -2,6 +2,15 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-26 23:29 UTC: two files of ledger records, READ RIGHT for one case only
+
+Both are needed only if their patch lands in one pull request with the fourth set (88e52fb3442d on main 7205e19b49f0). Then the ledger from main is 0 with the file and 1 without. If the set merges first, leave the file out: from the set's end tree it is 1 with it and 0 without. No line of code or test is in either; each joins two records into one and keeps both reasons.
+
+| Lane and file | sha256 | Goes after |
+| --- | --- | --- |
+| Recovery, RECORDS-ONLY-join-AFTER-gradebook-words | 8e9869c84dac5dd586a4f8fb0520079126de37c5143050d18b83e4f396956d54 | gradebook words 2e9e88b2423e; tree 0ee143c35818 |
+| Gate Rider lane, LEDGER-JOIN-IF-ONE-PULL-REQUEST-WITH-THE-FOURTH-SET | 4c8d4ca76c1f897f4c3325212243768ecc24d58ac21527d851fe4d9533799668 | gradebook rows 04cf5b94b440; tree 5c8d0c1a7ff6 |
+
 ## 2026-12-26 23:06 UTC: ON THE NEW MAIN 7205e19b49f0 (#869): the fourth set, TAKE AS A WHOLE stands; the coordinator reports lane's files stand
 
 **The fourth set.** claude/lane-polish-fixes-assignments-library at a6d6a54bd4, slice-patches/fourth-set-on-main-7205e19b/, 82 files. End tree 88e52fb3442db37673e00ba451399255ea9bb9a7, rebuilt by me, ledger 0. No added or removed line differs from the 82 I took on f92c3c2183ee.
