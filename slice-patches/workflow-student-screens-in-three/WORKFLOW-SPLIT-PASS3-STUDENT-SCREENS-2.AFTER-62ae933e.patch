@@ -1,0 +1,213 @@
+From 16312f0fbb7d42c1e5731f805a2c5f30c16ed495 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 19:03:39 +0000
+Subject: [PATCH] WORKFLOW: the student screens' second job is two jobs, every
+ step kept
+
+pass3-student-screens-2 took 39 minutes for its 22 drivers on the fourth set,
+of the 35 a run is given. Five of them, 19 minutes, are now
+pass3-student-screens-3, with its own checkout, browser and server; the other
+17 stay, 20 minutes. Every command
+runs once. ciLongJobSplits.test.mjs holds all 22 by name and command, and
+neither half may have more than 35 minutes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
+---
+ .../student-runtime-browser-gates.yml         | 30 ++++++++++++----
+ scripts/lib/ciAreas.mjs                       |  2 +-
+ tests/browser/blankSubmit.mjs                 |  2 +-
+ tests/browser/newStudentViewBarText.mjs       |  2 +-
+ tests/browser/newStudentViewSecureTest.mjs    |  2 +-
+ tests/platform/ciLongJobSplits.test.mjs       | 34 +++++++++++++++++++
+ .../platform/pass3BrowserDriversInCi.test.mjs |  5 ++-
+ 7 files changed, 65 insertions(+), 12 deletions(-)
+
+diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
+index d6b47a5bec..57ed60c2b4 100644
+--- a/.github/workflows/student-runtime-browser-gates.yml
++++ b/.github/workflows/student-runtime-browser-gates.yml
+@@ -148,7 +148,9 @@ name: Student Runtime Browser Gates
+ # Student pass 3's own drivers, each in a job of its own size (they ran by
+ # hand only until wave 7):
+ #
+-#   pass3-student-screens and pass3-student-screens-2 (plain Vite, 5199)
++#   pass3-student-screens, pass3-student-screens-2 and pass3-student-screens-3
++#   (plain Vite, 5199; the new student view's drivers, gateRider and blankSubmit
++#   each start their own)
+ #     submitNotQueued, toolDraftSyncSweep, matrixLabFeedback, afterLastMiss,
+ #     day1SystemsJourney, day2NonuniqueJourneys, assignmentMobile,
+ #     studentHomeToday, studentGradesRaise, studentResultUpNext,
+@@ -670,18 +672,33 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           AUDIT_ORIGIN: "http://127.0.0.1:5199"
+         run: node tests/browser/toolOutcomeReach.mjs
+-      - name: Feedback reasons, part 2
++      - name: Tool choices are radio groups
+         if: ${{ !cancelled() }}
+         env:
+           PLAYWRIGHT_MODULE: playwright
+           AUDIT_ORIGIN: "http://127.0.0.1:5199"
+-        run: node tests/browser/feedbackReasons2.mjs
+-      - name: Tool choices are radio groups
+-        if: ${{ !cancelled() }}
++        run: node tests/browser/toolChoiceGroups.mjs
++
++  # The second half of pass3-student-screens-2, which one runner no longer finished in its 35 minutes: 39 for its 22
++  # drivers on 26 December 2026, two of them ten and eight (gateRider, stepAlgebraFirstOperand). About 20 minutes of
++  # drivers each. A half that outgrows its time is divided again, not given more.
++  pass3-student-screens-3:
++    runs-on: ubuntu-24.04
++    timeout-minutes: 35
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++        with: { browser: "true" }
++      - name: Start the harness server
++        run: |
++          npx vite --host 127.0.0.1 --port 5199 --strictPort >/tmp/pass3-student-vite.log 2>&1 &
++          for i in {1..60}; do curl -fsS http://127.0.0.1:5199/tests/browser/toolOpenAudit.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/pass3-student-vite.log; exit 1
++      - name: Feedback reasons, part 2
+         env:
+           PLAYWRIGHT_MODULE: playwright
+           AUDIT_ORIGIN: "http://127.0.0.1:5199"
+-        run: node tests/browser/toolChoiceGroups.mjs
++        run: node tests/browser/feedbackReasons2.mjs
+       - name: The new student view's phone bar at 100 to 200 percent text (the build switch forced on for this test only)
+         if: ${{ !cancelled() }}
+         env:
+@@ -697,7 +714,6 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/gateRider.mjs
+-
+       - name: Submit on an untouched tool spends no try (both student views and the teacher's preview, keyboard only)
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index ef83b3ffdd..6eccec5ae4 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -310,7 +310,7 @@ export const CI_AREAS = {
+   ],
+   'student-runtime-browser-gates': [
+     'src/**',
+-    // The new student view's phone bar at large text (pass3-student-screens-2) and its harness, the switch forced on.
++    // The new student view's phone bar at large text (pass3-student-screens-3) and its harness, the switch forced on.
+     'tests/browser/newStudentViewBarText.mjs',
+     // A secure Test in it (the same job), and what the harness's Test Cycle card is made of.
+     'tests/browser/newStudentViewSecureTest.mjs',
+diff --git a/tests/browser/blankSubmit.mjs b/tests/browser/blankSubmit.mjs
+index e6990e7383..e0de3cfbf4 100644
+--- a/tests/browser/blankSubmit.mjs
++++ b/tests/browser/blankSubmit.mjs
+@@ -21,7 +21,7 @@
+  * It starts its own harness (teacherWorkflow/newStudentView.vite.config.mjs:
+  * the new view is opened only where the address asks for it) on port 5290 and
+  * stops it at the end; BLANK_SUBMIT_HARNESS_ORIGIN names one already running.
+- * CI runs it in student-runtime-browser-gates / pass3-student-screens-2.
++ * CI runs it in student-runtime-browser-gates / pass3-student-screens-3.
+  */
+ import { spawn } from 'node:child_process';
+ import { mkdirSync } from 'node:fs';
+diff --git a/tests/browser/newStudentViewBarText.mjs b/tests/browser/newStudentViewBarText.mjs
+index 536af2fcbf..c90786f9ed 100644
+--- a/tests/browser/newStudentViewBarText.mjs
++++ b/tests/browser/newStudentViewBarText.mjs
+@@ -20,7 +20,7 @@
+  * It starts its own harness (tests/browser/teacherWorkflow/newStudentView.vite.config.mjs, the switch forced on
+  * for this test only) on port 5289 and stops it at the end, as secureResults.mjs does. With
+  * NEW_STUDENT_VIEW_HARNESS_ORIGIN set, it uses that server instead. CI runs it in
+- * student-runtime-browser-gates / pass3-student-screens-2.
++ * student-runtime-browser-gates / pass3-student-screens-3.
+  *
+  * Fonts: CI draws system-ui in DejaVu Sans, wider than Inter. Where system-ui is Inter, run with
+  * FONTCONFIG_FILE="$PWD/tests/browser/support/ciFonts.conf" (an absolute path) to measure what CI measures.
+diff --git a/tests/browser/newStudentViewSecureTest.mjs b/tests/browser/newStudentViewSecureTest.mjs
+index 6c1604c835..0618fe596d 100644
+--- a/tests/browser/newStudentViewSecureTest.mjs
++++ b/tests/browser/newStudentViewSecureTest.mjs
+@@ -20,7 +20,7 @@
+  *
+  *   node tests/browser/newStudentViewSecureTest.mjs [--only=1366,course,own]
+  *
+- * CI runs it in student-runtime-browser-gates / pass3-student-screens-2.
++ * CI runs it in student-runtime-browser-gates / pass3-student-screens-3.
+  */
+ import { isDeepStrictEqual } from 'node:util';
+ import { arg, startNewStudentView } from './support/newStudentViewHarness.mjs';
+diff --git a/tests/platform/ciLongJobSplits.test.mjs b/tests/platform/ciLongJobSplits.test.mjs
+index ddb8b4295f..1261b2cde6 100644
+--- a/tests/platform/ciLongJobSplits.test.mjs
++++ b/tests/platform/ciLongJobSplits.test.mjs
+@@ -41,6 +41,39 @@ const SPLITS = [
+       ['A production build serves the math fonts', 'node tests/browser/mathFontsProduction.mjs'],
+     ],
+   },
++  {
++    // 39 minutes for 22 drivers on 26 December 2026, of the 35 a run is given: two jobs of about 20.
++    workflow: 'student-runtime-browser-gates.yml',
++    was: 'pass3-student-screens-2',
++    jobs: ['pass3-student-screens-2', 'pass3-student-screens-3'],
++    servers: ['Start the harness server'],
++    // What the one job had. A half that needs more is divided again.
++    limit: 35,
++    steps: [
++      ['After the last miss, through the real QuestionEngine (Batch 4)', 'node tests/browser/afterLastMiss.mjs'],
++      ['Composed questions on a phone', 'node tests/browser/assignmentMobile.mjs'],
++      ['Home — one primary action, honest cards, the right question', 'node tests/browser/studentHomeToday.mjs'],
++      ['My Math Path\'s weekly panel — a half-done session is Resume, not done, and the grade so far; the skill card', 'node tests/browser/pathProgressTruth.mjs'],
++      ['A Path session\'s end — the next weekly session or the week reached, skills that moved, what was missed', 'node tests/browser/pathSessionEnd.mjs'],
++      ['My Progress — the weeks hit, past weeks and their grades; Practice History', 'node tests/browser/myMathPathProgress.mjs'],
++      ['College and Career, a saved plan and the search box', 'node tests/browser/ccmrPlanHub.mjs'],
++      ['My Math Path — a week freeze that fails is asked for once, not on every render', 'node tests/browser/myPathFreezeFailure.mjs'],
++      ['Grades — Start on open work, ways to raise it, how it is figured', 'node tests/browser/studentGradesRaise.mjs'],
++      ['The Assignments Center and the result follow the one "Today" rule', 'node tests/browser/studentResultUpNext.mjs'],
++      ['What changed since the last visit, and the one Log Out', 'node tests/browser/studentWhatChanged.mjs'],
++      ['The Grade Center and the result on a 390px phone', 'node tests/browser/gradeCenterMobile.mjs'],
++      ['A Step Algebra step the device could not queue is not submitted', 'node tests/browser/stepNotQueued.mjs'],
++      ['The first operand typed on a fresh Step Algebra stage is kept, on a Chromebook and a phone', 'node tests/browser/stepAlgebraFirstOperand.mjs'],
++      ['Enter in a composed question\'s step never submits it, resets nothing, and stays on the step', 'node tests/browser/workflowStepEnter.mjs'],
++      ['A tool\'s outcome box can be reached on every screen', 'node tests/browser/toolOutcomeReach.mjs'],
++      ['Feedback reasons, part 2', 'node tests/browser/feedbackReasons2.mjs'],
++      ['Tool choices are radio groups', 'node tests/browser/toolChoiceGroups.mjs'],
++      ['The new student view\'s phone bar at 100 to 200 percent text (the build switch forced on for this test only)', 'node tests/browser/newStudentViewBarText.mjs'],
++      ['A secure Test in the new student view, with today\'s ways out and no other (the build switch forced on for this test only)', 'node tests/browser/newStudentViewSecureTest.mjs'],
++      ['Gate Rider by mouse and by keyboard alone (the build switch forced on for this test only)', 'node tests/browser/gateRider.mjs'],
++      ['Submit on an untouched tool spends no try (both student views and the teacher\'s preview, keyboard only)', 'node tests/browser/blankSubmit.mjs'],
++    ],
++  },
+   {
+     workflow: 'accessibility-certification.yml',
+     was: 'browser-accessibility-math-tools-lab',
+@@ -72,6 +105,7 @@ for (const split of SPLITS) {
+     const found = [];
+     for (const job of split.jobs) {
+       assert.ok(jobs[job], `${split.workflow} has a job ${job}`);
++      if (split.limit) assert.ok(Number(jobs[job].match(/^ {4}timeout-minutes: (\d+)$/m)?.[1]) <= split.limit, `${job}: ${split.limit} minutes at most`);
+       const steps = stepsOf(jobs[job]);
+       // The servers its steps call, started before the first of them.
+       const firstTest = steps.findIndex((step) => split.steps.some(([name]) => name === nameOf(step)));
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 6a1d7f3d15..8b4e5814cd 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -43,7 +43,7 @@ const DRIVERS = [
+   ]],
+   ['student-runtime-browser-gates.yml', 'pass3-student-screens-2', 'plain', [
+     'afterLastMiss', 'assignmentMobile', 'studentHomeToday', 'studentGradesRaise', 'studentResultUpNext',
+-    'studentWhatChanged', 'gradeCenterMobile', 'stepNotQueued', 'toolOutcomeReach', 'feedbackReasons2',
++    'studentWhatChanged', 'gradeCenterMobile', 'stepNotQueued', 'toolOutcomeReach',
+     'toolChoiceGroups',
+     // #386 R12: the first operand on a fresh Step Algebra stage is kept.
+     // #386 R5: Enter in a composed question's step never submits it.
+@@ -56,6 +56,9 @@ const DRIVERS = [
+     // College and Career's plan and search box (polish walk row 480), by hand only until then.
+     'ccmrPlanHub',
+   ]],
++  // The job above in two since 26 December 2026 (39 minutes of its 35); ciLongJobSplits.test.mjs holds every step.
++  ['student-runtime-browser-gates.yml', 'pass3-student-screens-3', 'plain', ['feedbackReasons2']],
++  ['student-runtime-browser-gates.yml', 'pass3-student-screens-3', 'self', ['newStudentViewBarText', 'newStudentViewSecureTest', 'gateRider', 'blankSubmit']],
+   // The new student view's screens, on a server of its own. The check had stood only among the files that start jobs.
+   ['student-runtime-browser-gates.yml', 'pass3-student-screens', 'self', ['newStudentViewScreens']],
+   ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'self', ['secureResults', 'secureExamNavigation', 'secureSaveRetry']],

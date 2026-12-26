@@ -2,6 +2,19 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-26, 19:15 UTC: WORKFLOW, `pass3-student-screens-2` in two
+
+`workflow-student-screens-in-three/WORKFLOW-SPLIT-PASS3-STUDENT-SCREENS-2.AFTER-62ae933e.patch`, `244fc55bb47cf5bf2011d3c6547ceb90de3a9f6671bf84e5f0f73d0b82b00b7e`. On the fourth set `a03ea60b50c3` with `62ae933edd46` before it: tree `87b82c2b8f88`, ledger 0. Tests and the workflow only. It does not apply without `62ae933e`, nor on bare main: Gate Rider's step comes with the set. **It needs the integrator's word.**
+
+| Job | Drivers | Seconds, the Chromebook lane's run on tree `056678f60a8b` |
+| --- | --- | --- |
+| `pass3-student-screens-2` | the other 17, `stepAlgebraFirstOperand` (504) among them | 1,192 |
+| `pass3-student-screens-3`, new | `feedbackReasons2`, `newStudentViewBarText`, `newStudentViewSecureTest`, `gateRider` (605), `blankSubmit` | 1,157 |
+
+- Each has its own checkout, browser and server, and 35 minutes as before. The 79 `run: node` lines of the file are the same before and after. The planner names both.
+- `ciLongJobSplits.test.mjs` now holds all 22 by name and command, once each, and neither half above 35 minutes. Four planted faults red: a step dropped, a step in both, 45 minutes, no server.
+- 44 test files that read the workflows or the areas: 550 tests, 0 fail. The jobs were not run: the commands and their order within each half are the ones that passed.
+
 ## 2026-12-26, 16:05 UTC: Back from My Path and Tests; the fourth set's newer end tree
 
 **`new-view-opens-at-the-top/NEW-VIEW-PAGE-OPENS-AT-ITS-TOP.R3.patch`,** `6c803a93f735b50e55b11ab3a34512265ad7091738fabc9befa3bbee3368d9af`, tree `2a9a52325e65` on main `f92c3c2183ee`, `a40d59ce3780` on the fourth set `a03ea60b50c3`. Ledger 0. **It takes the place of `0be8d24bd73f` and of R2 `507f804170fc`,** which both had the student polish audit's TAKE. Behind `NEW_STUDENT_VIEW`, which is off.
