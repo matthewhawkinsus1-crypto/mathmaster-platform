@@ -38,6 +38,13 @@ const run = (extra) => {
 };
 const dry = () => { const done = run(); assert.equal(done.status, 0, done.stderr); return done.stdout.match(/FINGERPRINT: (\w+)/)[1]; };
 const execute = (fingerprint, out = path.join(work, `run-${nth += 1}`)) => ['--execute', '--fingerprint', fingerprint, '--type', 'DELETE 27 SIGN-IN ACCOUNTS', '--operator', 'Made Up', '--out', out];
+const signIn = async (id) => {
+  const token = await auth.createCustomToken(id);
+  const answer = await fetch(`http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=made-up`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token, returnSecureToken: true }) });
+  assert.equal(answer.status, 200);
+};
+/** The account as it was at first: made again, never used, no label. */
+const again = async (n) => { await auth.deleteUser(uid(n)).catch(() => {}); await auth.createUser({ uid: uid(n), email: address(n) }); };
 const refused = async (extra, reason) => {
   const before = await count();
   const done = run(extra);
@@ -103,10 +110,13 @@ test('refused: somebody on the list is staff, was linked, or is a student again'
   await db.doc('teacherDirectory/other@example.test').set({ uid: uid(6) });
   await refused([], /1 of them belong to a teacher/);
   await db.doc('teacherDirectory/other@example.test').delete();
-  for (const claims of [{ role: 'teacher' }, { role: 'student', studentId: 's9' }, { districtAdmin: true }]) {
+  for (const claims of [{ role: 'teacher' }, { role: 'student', studentId: 's9' }, { districtAdmin: true }, { platformAdmin: true }, { admin: true }, { rootAdmin: true }, { assignmentRepairer: true }]) {
     await auth.setCustomUserClaims(uid(7), claims);
     await refused([], /1 of them carry a role/);
   }
+  // The district alone is no role: every sign-in may carry it.
+  await auth.setCustomUserClaims(uid(7), { district: CURRENT_DISTRICT_ID });
+  dry();
   await auth.setCustomUserClaims(uid(7), null);
   await db.doc('grades/s8').set({ classId: 'c1' });
   await refused([], /1 record\(s\) of a purged student are back/);
@@ -123,9 +133,67 @@ test('the seven are shown only in a window of the owner\'s, and nothing is delet
   assert.match(shown.stdout, /7 of 7: Nobody 47, made\.up\.47@example\.test/);
   assert.match(shown.stdout, /\x1b\[3J/);
   assert.doesNotMatch(shown.stdout, /made\.up\.5@/);
+  // Ctrl-C in place of Enter, once the seven stand there: the window is wiped all the same.
+  const cut = spawn('script', ['-qec', line, '/dev/null'], { stdio: ['pipe', 'pipe', 'ignore'] });
+  let window = ''; let step = 0;
+  cut.stdout.on('data', (part) => {
+    window += part;
+    if (step === 0 && window.includes('I AM ALONE\r\n> ')) { step = 1; cut.stdin.write('I AM ALONE\n'); }
+    if (step === 1 && window.includes('Press Enter to clear')) { step = 2; cut.stdin.write('\x03'); }
+  });
+  const slow = setTimeout(() => cut.kill('SIGKILL'), 30000);
+  await new Promise((done) => { cut.on('close', done); });
+  clearTimeout(slow);
+  assert.match(window, /7 of 7: Nobody 47[\s\S]*\x1b\[3J/);
   const no = spawnSync('script', ['-qec', line, '/dev/null'], { encoding: 'utf8', input: 'yes\n' });
   assert.doesNotMatch(no.stdout, /@example/);
   assert.equal(await count(), 35);
+});
+
+test('refused: a receipt inside a checkout, and an account used since the dry run; the switched-off are counted', async () => {
+  await refused(execute(dry(), path.join(CHECKOUT, 'leftover-run')), /not a private place outside the repository/);
+  assert.equal(fs.existsSync(path.join(CHECKOUT, 'leftover-run')), false);
+  await auth.updateUser(uid(3), { disabled: true });
+  assert.match(run().stdout, /Used since the purge ended: 0\. Switched off \(disabled\): 1\./);
+  await auth.updateUser(uid(3), { disabled: false });
+  const fingerprint = dry();
+  await signIn(uid(4));
+  assert.match(run().stdout, /Used since the purge ended: 1\. Switched off \(disabled\): 0\./);
+  await refused(execute(fingerprint), /fingerprint is not/);
+  await again(4);
+});
+
+test('stopped in the middle: somebody on the list becomes staff, a student, or uses the account while it runs', async () => {
+  const who = 27;
+  for (const [change, undo, reason] of [
+    [() => db.doc(`teacherDirectory/${address(who)}`).set({ name: 'x' }), () => db.doc(`teacherDirectory/${address(who)}`).delete(), /belong to a teacher/],
+    [() => db.doc('grades/new2').set({ classId: 'c1', googleEmail: address(who) }), () => db.doc('grades/new2').delete(), /now name one/],
+    [() => db.doc(`studentDirectory/${address(who)}`).set({ studentId: 'new3', uid: uid(who) }), () => db.doc(`studentDirectory/${address(who)}`).delete(), /now name one/],
+    [() => auth.setCustomUserClaims(uid(who), { assignmentRepairer: true }), () => {}, /carry a role/],
+    [() => signIn(uid(who)), () => {}, /somebody used one of these accounts/],
+  ]) {
+    const out = path.join(work, `middle-${nth += 1}`);
+    const child = spawn(process.execPath, args(execute(dry(), out)), { stdio: ['ignore', 'pipe', 'pipe'] });
+    let said = '';
+    for (const stream of [child.stdout, child.stderr]) stream.on('data', (part) => { said += part; });
+    const ended = new Promise((done) => { child.on('close', done); });
+    const receipt = () => { try { return JSON.parse(fs.readFileSync(path.join(out, 'receipt.json'), 'utf8')); } catch { return { deleted: [] }; } };
+    while (receipt().deleted.length < 3 && child.exitCode === null) await new Promise((done) => { setTimeout(done, 20); });
+    await change();
+    assert.equal(await ended, 1, said);
+    assert.match(said, /STOPPED after \d+ deleted: /);
+    assert.match(said, reason);
+    assert.doesNotMatch(said, /@example|\bg\d\d\b|made\.up/);
+    assert.ok(await auth.getUser(uid(who)), 'that account is still there');
+    const { status, deleted } = receipt();
+    assert.equal(status, 'stopped');
+    // The last one on the list is the changed one: a run that looked only at the account in hand would delete 26.
+    assert.ok(deleted.length >= 3 && deleted.length < (/used one/.test(said) ? 27 : 20), `${deleted.length} deleted`);
+    assert.ok(!deleted.includes(uid(who)));
+    await undo();
+    for (let n = 1; n <= 27; n += 1) await again(n);
+    assert.equal(await count(), 35);
+  }
 });
 
 test('cut off, then a second run finishes; the seven and the teacher stay; the purge check says 0 tied', async () => {
@@ -140,9 +208,9 @@ test('cut off, then a second run finishes; the seven and the teacher stay; the p
   assert.ok(left < 35 && left > 8, `cut off half-way: ${left}`);
   assert.equal(receipt().status, 'pending');
   await refused(execute(fingerprint), /fingerprint is not/);
-  const again = run(execute(dry()));
-  assert.equal(again.status, 0, again.stderr);
-  assert.match(again.stdout, /DONE: \d+ deleted, 0 gone meanwhile, 0 of the 27 left\. With no owner, still there: 7 of 7\./);
+  const second = run(execute(dry()));
+  assert.equal(second.status, 0, second.stderr);
+  assert.match(second.stdout, /DONE: \d+ deleted, 0 gone meanwhile, 0 of the 27 left\. With no owner, still there: 7 of 7\./);
   assert.equal(await count(), 8);
   assert.ok(await auth.getUser('t1'));
   const third = run();

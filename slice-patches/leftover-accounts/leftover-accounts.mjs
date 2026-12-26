@@ -47,10 +47,15 @@ if (!given.execute && (given.fingerprint || given.type || given.out || given.ope
 if (given.execute && fs.existsSync(given.out)) stop('--out is there already: a new folder each time.');
 
 // 1. THE LIST, as the purge wrote it: the plan by its sha256, the dry-run file by its own, and the list by the one in it.
-const { openAccountsAndDatabase } = await import(`${CHECKOUT}/scripts/lib/districtDataCli.mjs`);
+const { openAccountsAndDatabase, outputPlaceProblem } = await import(`${CHECKOUT}/scripts/lib/districtDataCli.mjs`);
 const { reviewedPlan } = await import(`${CHECKOUT}/scripts/lib/studentPurge.mjs`);
 const { findLeftoverAccounts } = await import(`${CHECKOUT}/scripts/lib/studentPurgeLeftovers.mjs`);
 const rules = createRequire(`${CHECKOUT}/scripts/`)(`${CHECKOUT}/functions/lib/auth.js`);
+// An error's own words can hold the project or an account's id: its code only.
+const quiet = (error) => { console.error(`STOPPED: ${error?.code ?? error?.name ?? 'error'}. Make a new dry run to see what is left.`); process.exit(1); };
+process.on('uncaughtException', quiet);
+process.on('unhandledRejection', quiet);
+if (given.execute && outputPlaceProblem(given.out)) stop('--out is not a private place outside the repository.');
 const read = (name) => fs.readFileSync(path.join(purge, name), 'utf8');
 let plan; let dryText; let listText; let receipt;
 try {
@@ -86,6 +91,8 @@ if (given['show-the-seven']) {
   if (!process.stdin.isTTY || !process.stdout.isTTY) stop('This shows people\'s addresses. The owner runs it, in a window of their own.');
   const ask = createInterface({ input: process.stdin, output: process.stdout });
   if ((await ask.question('This shows 7 people\'s addresses on this screen. If you are alone, type: I AM ALONE\n> ')).trim() !== 'I AM ALONE') stop('Not confirmed.');
+  // However it ends (Enter, Ctrl-C, an error), the window is wiped.
+  process.on('exit', () => process.stdout.write('\x1b[2J\x1b[3J\x1b[H'));
   for (const [index, uid] of seven.entries()) {
     const user = await auth.getUser(uid).catch((error) => { if (error.code === 'auth/user-not-found') return null; throw error; });
     console.log(`\n${index + 1} of ${UNOWNED}: ${user ? [user.displayName, user.email].filter(Boolean).join(', ') || 'no name and no address' : 'no longer there'}`);
@@ -93,18 +100,20 @@ if (given['show-the-seven']) {
   }
   await ask.question('\nNothing was deleted or saved. Press Enter to clear this window. ').catch(() => {});
   ask.close();
-  process.stdout.write('\x1b[2J\x1b[3J\x1b[H');
   process.exit(0);
 }
 
 // 3. EACH ACCOUNT AS IT IS NOW.
+const now = async (uid) => auth.getUser(uid).catch((error) => { if (error.code === 'auth/user-not-found') return null; throw error; });
+const lastUse = (user) => user.metadata.lastRefreshTime ?? user.metadata.lastSignInTime ?? '';
+// The whole look, made again before every single deletion.
+const look = async () => {
 const teachers = (await db.collection('teacherDirectory').get()).docs;
 const teacherEmails = new Set(teachers.map((doc) => low(doc.id)));
 const teacherUids = new Set(teachers.map((doc) => doc.data()?.uid).filter(Boolean));
 const addresses = (user) => [...new Set([user.email, ...(user.providerData ?? []).map((entry) => entry.email)].map(low).filter(Boolean))];
 const staff = (user) => teacherUids.has(user.uid) || addresses(user).some((email) => teacherEmails.has(email) || rules.isRootAdminEmail(email) || rules.bootstrapTeacherEmails().includes(email));
-const labelled = (user) => ['role', 'studentId', 'districtAdmin', 'platformAdmin'].some((name) => user.customClaims?.[name] !== undefined && user.customClaims[name] !== null && user.customClaims[name] !== false);
-const now = async (uid) => auth.getUser(uid).catch((error) => { if (error.code === 'auth/user-not-found') return null; throw error; });
+const labelled = (user) => Object.entries(user.customClaims ?? {}).some(([name, value]) => name !== 'district' && value !== undefined && value !== null && value !== false);
 
 const users = [];
 for (const uid of uids) users.push(await now(uid));
@@ -128,13 +137,16 @@ none(back, 'record(s) of a purged student are back.');
 none(used, 'student record(s) now name one of these accounts.');
 none(there.filter((user) => !stillTied.has(user.uid)).length, 'of them are not left-behind accounts by the purge check\'s own rule.');
 none(counted.tied.filter((entry) => !uids.includes(entry.uid)).length, 'other account(s) are tied to a purged student and are not on the list.');
+return { there, found };
+};
+const { there, found } = await look();
 if (found.length) stop(...found);
 
 const since = there.filter((user) => Date.parse(user.metadata.lastRefreshTime ?? user.metadata.lastSignInTime ?? 0) > Date.parse(receipt.finishedAt)).length;
-const fingerprint = sha(JSON.stringify([project, sha(listText), there.map((user) => user.uid).sort()])).slice(0, 16);
+const fingerprint = sha(JSON.stringify([project, sha(listText), there.map((user) => [user.uid, lastUse(user)]).sort()])).slice(0, 16);
 console.log(`On the list: ${TIED} tied by their address, all to purged students. ${UNOWNED} with no owner: NOT touched.`);
 console.log(`Of the ${TIED}: ${there.length} there now, ${TIED - there.length} already gone. None is staff's, none has a role, no student's record names one.`);
-console.log(`Used since the purge ended: ${since}.`);
+console.log(`Used since the purge ended: ${since}. Switched off (disabled): ${there.filter((user) => user.disabled).length}.`);
 if (!there.length) { console.log('NOTHING LEFT TO DELETE.'); process.exit(0); }
 if (!given.execute) {
   console.log(`FINGERPRINT: ${fingerprint}\nDry run: nothing was deleted.`);
@@ -148,10 +160,13 @@ const result = { status: 'pending', project, planSha256: given['plan-sha'], list
 const save = () => { const file = path.join(given.out, 'receipt.json'); fs.writeFileSync(`${file}.next`, `${JSON.stringify(result, null, 2)}\n`, { mode: 0o600 }); fs.renameSync(`${file}.next`, file); };
 save();
 try {
-  for (const { uid } of there) {
-    const user = await now(uid);
+  for (const was of there) {
+    const { uid } = was;
+    const again = await look();
+    if (again.found.length) throw new Error(`since the dry run, ${again.found.join(' ')}`);
+    const user = again.there.find((entry) => entry.uid === uid);
     if (!user) { result.goneMeanwhile += 1; save(); continue; }
-    if (staff(user) || labelled(user)) throw new Error('an account got a role while this ran');
+    if (lastUse(user) !== lastUse(was)) throw new Error('somebody used one of these accounts while this ran');
     await auth.deleteUser(uid);
     result.deleted.push(uid);
     save();
@@ -167,6 +182,6 @@ try {
 } catch (error) {
   result.status = 'stopped';
   save();
-  console.error(`STOPPED after ${result.deleted.length} deleted: ${error.code ?? error.message}. The rest are untouched.`);
+  console.error(`STOPPED after ${result.deleted.length} deleted: ${error.code ?? error.message}. At most one more may be gone; the rest are untouched.`);
   process.exit(1);
 }
