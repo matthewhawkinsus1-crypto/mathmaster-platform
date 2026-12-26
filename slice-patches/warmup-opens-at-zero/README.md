@@ -33,12 +33,12 @@ This one lands first. The teacher settings patch is cut on its tree.
 
 ## The follow-up: patch 02, only with the owner's yes
 
-It is cut on the head of pull request 1016 (`bfe71b0be6cf`), which holds patch 01, teacher settings and places files 21 to 47. It replaces `ca58905a5b12` (audit eight: TAKE), which was cut before the places files. The code is the same; the ledger's list for the student screen now keeps both lanes' records.
+It is cut on main `407ea33669e1`, after pull request 1016 (patch 01, teacher settings and places files 21 to 47) merged. It replaces `ca58905a5b12` (audit eight: TAKE) and `3d85d1d0cf43`. The code is the same in all three; only the switch ledger's records differ.
 
 | Patch | sha256 | Tree |
 |---|---|---|
-| (the base: `bfe71b0be6cf`) | | `e478ff98f69623a281f7b55997ce06e9b7f97def` |
-| `02-follow-up-needs-the-owners-yes.patch` | `3d85d1d0cf436f06f46434148a981835ce480051f0f49dd854e43db81a2e3ba4` | `8236d078fafd247dd5fc0ab58270088433cd992e` |
+| (the base: main `407ea33669e1`) | | `2a67e105fa8f617f08981df1b7e3aa98f41b203d` |
+| `02-follow-up-needs-the-owners-yes.patch` | `f21d9e7f2c45421f9460e88333654c8de2bb49e67d178696f90f46d613495bff` | `ad62c9cc72ec74d416ee14c58ff19a5d9511f7b0` |
 
 | | Before | After |
 |---|---|---|
