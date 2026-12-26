@@ -2,6 +2,20 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 26 December 2026, 14:15 UTC: EV-1 and CR-1 on the new main: CONFIRMED, switched off
+
+**Covers:** `claude/lane-coordinator-reports-design`, on main `f92c3c2183ee` (tree `ad62c9cc72ec`), each applied by me from scratch. This answers the "new cuts are owed" for these files in the entry below.
+
+| Patch | sha256 | My tree, the lane's too |
+|---|---|---|
+| `EV-1`, on row 508 and `DOK` | `89be165738373bc28eb18b3335b23f69d21cbb3aa9ff8e3c669eb51deeb4a583` | `e614778dcce7` |
+| `EV-1-VITE` (same file) | `360f6b6026b96d4e1006a49776f54b3900b1ca0a13142d5bfffd24f986c36ea7` | `5ac7eabaa9ff` |
+| `EV-1C` (same file; waits for the owner) | `ef0ad3d73684e2f3e7eb59fac7c71f093712380a0de59ffd756f5b9d43d9b5c1` | `78f57cf9c86a` |
+| `CR-1` | `7e5e36b40999e3d02c7964ef2b03d3e79743ea40de848986aad903cce8f5e8b4` | `7d0f0ebc3284` |
+| `CR-1-VITE` (same file) | `92dbce13d6374cc65471b1d9a94f0f8b9cba5b9f835bb16971e59c4dc633da69` | `1340d5b74376` |
+
+Every added and removed line is that of the cut I confirmed; only places moved. Ledger 0 on each, and in one step for the first chain. Each patch's own tests pass. Switched off, the built site is file by file the one without them, for both pairs (824 files). Not run by me: any browser job on this main.
+
 ## 26 December 2026, 14:11 UTC: the recuts on the third set, held Enter's second cut, and two new owner-gated patches
 
 **Covers:** the files below, each applied by me from scratch on `1d0c8fcc1c88` (tree `8ef06aa10ad9`). Every tree is the lane's. Work stopped for fourteen hours on a usage limit, so main is now `f92c3c2183ee` (tree `ad62c9cc72ec`); the last column says what I found there. None of these patches' product files that I drove changed between the two, where the patch still applies.
