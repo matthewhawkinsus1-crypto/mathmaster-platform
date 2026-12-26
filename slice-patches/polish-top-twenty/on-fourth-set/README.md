@@ -4,9 +4,9 @@ In order (`git am`). **These are the cuts to take:** the fourth set lands first,
 
 | # | Patch | sha256 | Tree after | Owner's yes | Audit |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `1-contacts-and-follow-ups.patch` | `b4cd2cf86389fdac5d7f62b46ad53b976584c71ade4643d91a45b253651b9986` | `c411e26c92060beff2096a3ef40a2955808cee19` | to build: 25 December, 16:00 UTC, group 3: O62, O63, O65, O76, O82 | two: CONFIRMED, TAKE once the jobs are green, on `3c9606b080e6`; asked for the words of this cut |
+| 1 | `1-contacts-and-follow-ups.patch` | `b4cd2cf86389fdac5d7f62b46ad53b976584c71ade4643d91a45b253651b9986` | `c411e26c92060beff2096a3ef40a2955808cee19` | to build: 25 December, 16:00 UTC, group 3: O62, O63, O65, O76, O82 | two: this cut CONFIRMED, TAKE once the jobs are green |
 | 2 | `2-rows-34-35-36-projector-and-medal.patch`, unchanged | `c384ed976a263ea7fcba03dd57dab86b821b681e1f5165ff7086c207c60f51e0` | `d4d6e19bb5ba2333f6588d6a82e24fbaf67d647f` | 23 December, group 8 | three: CONFIRMED |
-| 3 | `3-row-330-progress-brief.patch` | `6a176efab6a882d5595149a632833dcc8bef7ba5d898b40bda2b316fa0439b0e` | `4bf9478cab6233cef5ff94117930a2b382685975` | **OWNER-GATED** | two: TAKE once the owner says yes (on `8e462a422676`; since then its note is a line shorter and the ledger lines around its own differ, code the same) |
+| 3 | `3-row-330-progress-brief.patch` | `6a176efab6a882d5595149a632833dcc8bef7ba5d898b40bda2b316fa0439b0e` | `4bf9478cab6233cef5ff94117930a2b382685975` | **OWNER-GATED** | two: this cut CONFIRMED, TAKE once the owner says yes |
 
 - **1 is cut again for its words only:** notes, comments, test headers and ledger lines. Read as the parser reads them, without comments, its source and tests are the same as in `3c9606b080e6`, but for one test's name. So the browser runs and first-load bytes on `7d911fa4c3a9` stand for it. On this tree: own tests and the order test 77 of 77; seven fixes taken out one at a time, each red.
 - On the set's earlier end tree `25d7b23ae8eb` the same patches give `24027d752639`, `50595c7f9d3f`, `505b4583ef5d`.
