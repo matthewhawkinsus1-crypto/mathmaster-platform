@@ -6,8 +6,9 @@ Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher vi
 
 - **Row N18 as written is gone on this base.** I looked at 1366 and 390 wide: the app does not slide the heading under the top bar, and one button at a time says "Give extra time". It is in the Gradebook, on a student's details, not on Home.
 - **What was left:** each press takes its own button away and the keyboard's place with it, to the top of the page. On a laptop the form's own button opened below the screen. Both are cured.
-- `slice-patches/walk-new-teacher-view/on-fourth-set-on-main/SET-7-AFTER-SETS-2-TO-6.patch`, one patch (17), sha256 `0ecc17f3213e29d0182b2ad9ae7c6233b0e806bb83b8aa8b61d12e1c09486675`, tree `2079bf627649`, OWNER-GATED (W16). File: `src/components/teacher/StudentExtraTimeControl.jsx`.
+- `slice-patches/walk-new-teacher-view/on-fourth-set-on-main/SET-7-AFTER-SETS-2-TO-6.patch`, one patch (17), sha256 `978250501af2a71ec8aa05f6d3ef8b2634c05a9d4e1ee2f309a94de7cd614819`, tree `4ae04895612d`, OWNER-GATED (W16). File: `src/components/teacher/StudentExtraTimeControl.jsx`.
 - **Ran:** `extraTimeKeepsPlace`, light and dark, 1366 and 390, passes; without the patch it fails at both sizes. 562 near tests, 0 fail. Ledger over sets 2 to 7 in one step: exit 0. No existing check is edited.
+- **A limit:** pressed in the first moment, while the lines above are still being read, a late line can push the form down again, by 58 pixels when I tried it. The first cut of this set (`0ecc17f3213e`) had a check that missed this; it is void. The check waits for the page now, and looks again at the end. The app's code is the same in both.
 - **With another lane:** `REFUSED-SAVES-SAID-PLAINLY` (empty, loading and error states) changes the import lines and one other line of the same file. Not tried together.
 - **Not run:** CI's jobs, `privateControlsJourneys.mjs`, which presses this control too. **Audit:** not read yet.
 

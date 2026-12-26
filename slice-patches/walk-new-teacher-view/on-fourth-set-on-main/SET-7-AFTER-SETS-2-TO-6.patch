@@ -92,10 +92,10 @@ index 503ac7c0464e4c086248dee70c141cce5216149d..f7f7382667fbe40497833501d186fde3
          </form>
        )}
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 4e2572f5c460ff22b2084c41797af373d2b11c0f..873e9a2da4115b2af5a075ba18b1892caf855ced 100644
+index 4e2572f5c460ff22b2084c41797af373d2b11c0f..08e0bc2330b0c9682033dcb5b6ea28d7052188bb 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -280,6 +280,31 @@ const JOURNEYS = [
+@@ -280,6 +280,38 @@ const JOURNEYS = [
      }
      await done('tool-seen');
    }],
@@ -108,15 +108,22 @@ index 4e2572f5c460ff22b2084c41797af373d2b11c0f..873e9a2da4115b2af5a075ba18b1892c
 +    await start.waitFor({ timeout: WAIT });
 +    const form = page.locator('[data-extra-time-form]');
 +    const at = () => page.evaluate(() => { const on = document.activeElement; return on.closest('[data-extra-time-form]') ? 'form' : on.matches('[data-extra-time-start]') ? 'button' : on.tagName; });
++    // The lines above it are read a moment later than the details, and push them down.
++    await settleForAudit(page);
++    await page.waitForTimeout(1000);
 +    // Pressed at the foot of the screen, where the form has the least room.
 +    await start.evaluate((node) => { node.scrollIntoView({ block: 'end' }); });
 +    await start.click();
 +    await form.waitFor({ timeout: WAIT });
 +    if (await at() !== 'form') throw new Error(`the form opened and the keyboard is on ${await at()}`);
-+    const give = await form.getByRole('button', { name: 'Give extra time' }).boundingBox();
 +    const foot = page.viewportSize().height - (page.viewportSize().width < 600 ? 60 : 0);
-+    if (give.y < 0 || give.y + give.height > foot) throw new Error(`the form's own button is at ${Math.round(give.y)} of ${foot}`);
++    const inSight = async () => {
++      const give = await form.getByRole('button', { name: 'Give extra time' }).boundingBox();
++      if (give.y < 0 || give.y + give.height > foot) throw new Error(`the form's own button is at ${Math.round(give.y)} of ${foot}`);
++    };
++    await inSight();
 +    await done('extra-time-form');
++    await inSight();
 +    await form.getByRole('button', { name: 'Cancel' }).click();
 +    if (await at() !== 'button') throw new Error(`cancelled, and the keyboard is on ${await at()}`);
 +    await start.click();
