@@ -2,6 +2,18 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## BASE: the fourth set's end tree moved to `a03ea60b50c3` (26 December 2026, 14:50 UTC)
+
+Against `25d7b23ae8eb` only one browser check of the fourth set's own differs, `assignmentChromeJourneys.mjs`. The three files below apply **unchanged**, ledger exit 0 for each. No test or browser job was run again.
+
+| File | sha256 | Tree on `a03ea60b50c3` |
+| --- | --- | --- |
+| `TEKS-FILES-TEXT-COLUMNS` | `28c4a6f51ebe` | `8d2d576df2e6` |
+| `SET-2-OWNER-GATED-AFTER-ROW-18`, on the text columns | `685b2d439e78` | `c5cfc57d11f0` |
+| `CASE-REVIEW-FOUND-AND-SAID-ONCE`, alone | `5b84528a594c` | `0c7c3fa602d6` |
+
+No new claim: the lead has this lane wait for audit three and the owner.
+
 ## BASE: the fourth set's end tree, `25d7b23ae8eb`, on `main` `f92c3c2183ee` (26 December 2026, 14:30 UTC)
 
 The fourth set lands before everything else, so what is left here is cut on its end tree `25d7b23ae8eb345ff7c2b68bdc46b3617f16ccd7` (82 commits on `f92c3c2183ee`, from `slice-patches/fourth-set-on-main/` on the assignments lane's branch). **Nothing of this lane's is on `main` yet.** Row 18 and the support line are inside the fourth set.
