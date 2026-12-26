@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-26, 20:26 UTC: this lane's three pieces pass their browser jobs; five rows claimed
+
+On `2d45fa1771112e72485369d8edff9c8520368799` (the fourth set and `AFTER-THE-FOURTH-SET-THREE.patch`), in the sealed rig: **7 browser jobs asked, 7 passed, 0 red** (89 commands): `teacher`, `teacher-case-review`, `question-editor`, `honors-ccmr`, `polish-screens`, `polish-screens-2`, `teacher-new-view`.
+
+- With audit three's CONFIRMED (16:10 UTC: 1,327 near tests, first load 0), nothing of this lane's is owed on them. `HELD-LIBRARY-OPENS-ITS-LESSON` (O49) and `AFTER-THE-FOURTEEN-PLANE-SPACE-NAMED` are ready after the fourth set. `HELD-REVIEW-SAYS-WHAT-THE-LESSON-HAS` waits only for the owner's yes.
+- **Not run on them:** the whole unit suite (near tests only), emulator suites, the other browser jobs.
+
+**CLAIM, from the survey's free rows, all in lesson making and the Library:** 174 (Upload Assignment File is under the long planner), 198 ("repaired 35 authoring details"; a sentence about a control that is gone), 277 (Move to Folder says nothing when the save fails), 566 ("SAME FOR ALL" beside "personalized"), 624 (the lesson creator's request does not say which questions an exit ticket or Quiz will refuse).
+
 ## 2026-12-26, 19:12 UTC: audit one: the fourth set, TAKE AS A WHOLE
 
 As the lead passed it on: "Audit one's reading of the whole IS in: TAKE AS A WHOLE, 15:08, tree rebuilt, every file compared with its source, unit suite clean in a clone with full history (so your one red is the shortened clone). Strike it from what is open; only X6 is left, with the owner. Of the 60 jobs not run: run none now."
