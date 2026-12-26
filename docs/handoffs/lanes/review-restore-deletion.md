@@ -42,7 +42,7 @@ Trees are on `main` at `c874fbe1d`. Full `npm run test:platform`, 0 fail each: p
 | 5 | SERIOUS | A finished Live Challenge room keeps a deleted student's name; `--verify` does not see it | SHOWN |
 | 6 | SERIOUS | A combined (retired) second account survives a one-student deletion and a class purge | SHOWN |
 | 7 | SERIOUS | Sign-in accounts have no routine backup; teacher accounts have none at all | READ |
-| 8 | MINOR | A teacher can write an address that makes a later deletion remove an unlinked account's sign-in record | SHOWN (rules) / READ |
+| 8 | MINOR | Closed on `main` (a rules change) | READ |
 | 9 | MINOR | After a partial failure the receipt calls a short account count exact | SHOWN |
 | 10 | MINOR | A district purge can orphan uploaded lesson PDFs in Storage | READ |
 | 11 | MINOR | The data map and the deletion's coverage test disagree with the code in places | SHOWN / READ |
@@ -186,17 +186,9 @@ The admin screen's one-student deletion runs the same rule and has no `--verify`
 
 **Smallest fix.** Export accounts on the same schedule as the database backups, to a locked bucket with the same lifetime. (The file holds names, addresses and teachers' password hashes: it is a deletion-promise item too, and must expire.)
 
-## 8. MINOR: a teacher can write the address a later deletion acts on (for the rules lane)
+## 8. MINOR: closed on `main`
 
-1. `firestore.rules` line 606, `serverOwnedIdentityFields()`, does not list `linkedEmail`; the `grades` update and create rules (from line 985) therefore let a teacher write it.
-2. Shown in the rules emulator: a teacher of record sets `grades/{own student}.linkedEmail` to any address, and creates a row holding one (both ALLOWED); a student is refused.
-3. Deleting that student (one-student button or purge tool: **same code**, `permanentlyDeleteStudent` through `studentDeletionBatch.js`) looks the address up and deletes the sign-in account it finds.
-4. `main` (`aa7812203`) already skips an address whose `studentDirectory` entry names another student; a teacher record, bootstrap teacher or root address is also skipped.
-5. What is deleted takes **all** of: the address is an existing Authentication account in this project; it has no `studentDirectory` entry and no teacher record; a teacher writes it; that row is then deleted.
-6. Who has such an account: anyone who ever pressed "Sign in with Google" here and was never linked (a student waiting, a parent, a staff member not yet added); a student a teacher unlinked (unlinking keeps the account); READ, not checked: a teacher whose directory record was removed.
-7. What is lost: the project's sign-in record, **not their Google account**. Signing in again makes a new one with a new uid.
-8. So MINOR: it needs a teacher's deliberate or mistaken write, and signing in repairs it. It would rank higher if anything that matters were kept under the old uid (not checked).
-9. **Fix (a rules change, left to the rules lane):** add `linkedEmail` to the fields no browser may write, keeping the server's writes. `src/` was not searched for a browser write that would break.
+The rules change this asked for is on `main`: `linkedEmail` is now a field no browser may write. Nothing is left to do.
 
 ## 9. MINOR: "exact" count that is short
 
