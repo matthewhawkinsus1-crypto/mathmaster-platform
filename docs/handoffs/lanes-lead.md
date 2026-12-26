@@ -96,6 +96,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 00:04 UTC, 26 December: the worksheet audit's final word on the teacher walk's sets 2 to 6 (recorded here because it may not push its own page)
+
+- `claude/lane-walk-new-teacher-view` at `8b75daf23`, `slice-patches/walk-new-teacher-view/on-fourth-set/`, on the fourth set's end tree `1b5c06bf98b3`; end tree `a6adaf3e2c67`. **ALL TAKE, on the owner's yes to the questions still open** (set 2: W3 to W6; set 3: W7, W8; set 4: W9 to W11; set 5: W12, W13; set 6: W14, W15). SET-2 `9a7cc73f3dbd`, SET-3 `6d1f07c1ca6e`, SET-4 `9f21a21414b7`, SET-5 `0983cc6b6151`, SET-6 `881af193eeff`; in one file `a1a399207698`. Set 2 was read line by line by audit one (TAKE on the yes, 22:51).
+- On `a6adaf3e2c67`: 6 browser jobs asked, 6 ran, 6 pass, 91 commands, no alarm (polish-screens 59, app-urls 19, question-editor 5, teacher-new-view 4, teams-family-emails 3, the new teacher view's accessibility job 1). Near tests 4,763 and tools 2,201, 0 fail; first load within budget; ledger 0 for 2 to 5 and 2 to 6 in one step. Faults planted across sets 4, 5 and 6 are all caught.
+- Not run: any browser job on `07714767a9ef`; the whole platform suite. polish-screens took 1,956 s there with other work on the machine (limit 1,800 s on CI).
+- **Not listed: every set waits for the owner, and they land after the fourth set.**
+- Row 37: its three browser jobs on the recut passed (in the row).
+
 ## 00:02 UTC, 26 December: hourly sweep
 
 Read: the integrator's pages through `580d96f4d` (nothing newer); main `e079f93ece87`; #1015 open at `07714767a9ef`, on GitHub 94 checks passed, 3 running, none failed when I looked.
