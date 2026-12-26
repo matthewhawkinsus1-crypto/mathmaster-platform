@@ -1545,7 +1545,7 @@ export function createAssignmentWorkspaceView(
                   : !preview && currentIsWarmup && warmupState.status === 'ended'
                     ? 'This class period has ended. Your Warm-Up is available for review only.'
                     : !preview && currentIsWarmup && warmupState.status === 'waiting'
-                      ? `The Warm-Up opens ${warmupState.minutesBeforeStart} minutes before your class begins.`
+                      ? `The Warm-Up opens ${warmupState.minutesBeforeStart ? `${warmupState.minutesBeforeStart} minutes before your class begins` : 'as class starts'}.`
                       : !preview && currentIsWarmup
                         ? 'The Warm-Up is only available on its instructional day during your class window.'
                         : currentSectionManuallyLocked

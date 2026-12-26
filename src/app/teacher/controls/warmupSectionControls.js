@@ -50,7 +50,7 @@ export function createWarmupSectionControls(
       return;
     }
     if (state.opensAt && nowMs < state.opensAt.getTime()) {
-      toastInfo('Warm-Up has not opened yet', `It opens ${state.minutesBeforeStart} minutes before ${classLabel} begins.`);
+      toastInfo('Warm-Up has not opened yet', `It opens ${state.minutesBeforeStart ? `${state.minutesBeforeStart} minutes before ${classLabel} begins` : `as ${classLabel} starts`}.`);
       return;
     }
     if (state.status === 'ended') {
