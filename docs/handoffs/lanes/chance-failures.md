@@ -15,7 +15,7 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 | D7 `rush-finish-that-ended-no-game-says-what-was-heard.patch` | `58072d77b664…` | `70e1eecbd5cd` | `095092289dd6` | TAKE |
 | D8 `notices-journey-holds-its-notice-open.patch` | `e2aec1a8308f…` | `135b44d5caec` | `786039621fa5` | Not on its page yet |
 
-All six together: on main `aecf8172cf8d1e07a369fa30b24d572b94d01606`, on the fourth set `a9c70845a3bbfb5f50757c74381cf0f1941a7e28`. Ledger 0 on both, in one step from main; lint 0 on main. **Running once on main with the six:** the near tests and CI's jobs `pass3-student-screens-2`, `pass3-graph-feature-rush`, `district-id`, both halves of `polish-screens`, `certify/android-landscape`.
+All six together: on main `aecf8172cf8d1e07a369fa30b24d572b94d01606`, on the fourth set `a9c70845a3bbfb5f50757c74381cf0f1941a7e28`. Ledger 0 on both, in one step from main, each measured as a commit; lint 0 on main. (The ledger tool reads the last commit. My earlier "ledger 0" entries were run on uncommitted trees and measured only the base; no patch here touches `src/` or `functions/`.) **Running once on main with the six:** the near tests and CI's jobs `pass3-student-screens-2`, `pass3-graph-feature-rush`, `district-id`, both halves of `polish-screens`, `certify/android-landscape`.
 
 **D5's last condition is met:** the question screen lane ran the second cut alone, four times, on its own machine: 4 of 4 clean, where the first cut was red once in each of 2 runs.
 
@@ -184,4 +184,4 @@ Before that, on the third set: D3 to D7 together (tree `c6237f720008`), 3,610 ne
 
 ## Emulator and integration suites, here
 
-All 38 suites of CI's `full-platform-suite.yml` that use the emulators, one at a time, each in a sealed network of its own, on main `c87620a6588f` alone: **three whole rounds, 114 runs, none red** (25 December 21:26 to 26 December). Before that 9 of them once on main `bbd2fce5a9fd`, none red. So no chance failure was found in them here; those CI has shown are in the table above.
+All 38 suites of CI's `full-platform-suite.yml` that use the emulators, one at a time, each in a sealed network of its own, on main `c87620a6588f` alone: **three whole rounds, 114 runs, none red** (25 December 21:26 to 26 December). Before that 10 of them once on main `bbd2fce5a9fd`, none red. So no chance failure was found in them here; those CI has shown are in the table above.
