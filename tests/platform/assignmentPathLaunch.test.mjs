@@ -6,9 +6,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createServer } from 'vite';
 
 import { pathSkillForTeks, resolveAssignmentPathLaunch } from '../../src/platform/path/assignmentPathLaunch.js';
 import { executableSource, region } from './helpers/sourceContract.mjs';
+import { buildScreens } from './fixtures/studentTodayScreens.mjs';
 import { appFactorySeam, appFactorySource } from './helpers/appScreens.mjs';
 
 const app = readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8');
@@ -149,16 +153,45 @@ test('a Path skill is a non-process standard the skill graph knows, from any cou
 
 /* ---------------------------------------------------------------- wiring */
 
-test('App imports the resolver it calls on the assignment result', () => {
-  // App.jsx is JSX: no test imports it and the build does not resolve free
-  // identifiers, so a call without its import is a runtime ReferenceError on
-  // the button. The import is asserted next to the call.
-  assert.match(
-    executableSource(app),
-    /import \{ resolveAssignmentPathLaunch \} from '\.\/platform\/path\/assignmentPathLaunch\.js';/,
-  );
-  const route = region(app, "if (user.role === 'student' && activeView === 'assignmentResult' && assignmentResultRoute) {", 'return renderStudentIdentityShell(', 'assignment result route');
-  assert.match(executableSource(route), /const resultPathLaunch = resolveAssignmentPathLaunch\(\{/);
+test('the result page imports the resolver it calls, and App does not carry it', () => {
+  // The page is JSX: the build does not resolve free identifiers, so a call
+  // without its import is a runtime ReferenceError on the page. App asks on no
+  // screen of its own, and the resolver's code must not come with Home.
+  const page = executableSource(readFileSync(new URL('../../src/components/student/StudentAssignmentResult.jsx', import.meta.url), 'utf8'));
+  assert.match(page, /import \{ resolveAssignmentPathLaunch \} from '\.\.\/\.\.\/platform\/path\/assignmentPathLaunch\.js';/);
+  assert.match(page, /resolveAssignmentPathLaunch\(practiceSkillFor\)/);
+  assert.doesNotMatch(executableSource(app), /assignmentPathLaunch\.js'|resolveAssignmentPathLaunch\(/);
+});
+
+test('"Practice this skill" is on the page only when the assignment teaches a Path skill, and opens that skill', async () => {
+  const server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'silent' });
+  try {
+    const { default: Page } = await server.ssrLoadModule('/src/components/student/StudentAssignmentResult.jsx');
+    const screens = buildScreens();
+    const opened = [];
+    const buttonFor = (props) => {
+      let found = null;
+      const Watch = () => {
+        const walk = (node) => {
+          if (Array.isArray(node)) return node.forEach(walk);
+          if (!node?.props) return undefined;
+          if ('data-result-practice-skill' in node.props) found = node;
+          return walk(node.props.children);
+        };
+        const page = Page({ entry: screens.gradeEntryOf('closed'), onPracticeSkill: (code) => opened.push(code), ...props });
+        walk(page);
+        return page;
+      };
+      renderToStaticMarkup(createElement(Watch));
+      return found;
+    };
+    buttonFor({ practiceSkillFor: { assignment: LESSON, questionIndex: 0, sectionKey: null } }).props.onClick({ type: 'click' });
+    assert.deepEqual(opened, ['A.5A'], 'the skill, and never the press itself');
+    assert.equal(buttonFor({ practiceSkillFor: { assignment: LESSON, questionIndex: 0, sectionKey: 'practice' } }), null, 'a split post\'s section');
+    assert.equal(buttonFor({ practiceSkillFor: { assignment: { questions: [{ prompt: 'x' }] } } }), null, 'no Path skill');
+    assert.equal(buttonFor({ practiceSkillFor: { assignment: null } }), null, 'the assignment is gone');
+    assert.equal(buttonFor({}), null);
+  } finally { await server.close(); }
 });
 
 /*
@@ -173,7 +206,7 @@ test('the result offers the resolved skill as its own button, and its retry reop
   // The resolver reads THIS assignment, at the route's question, scoped to the
   // same section the retry is scoped to — so a split section post resolves to
   // nothing and keeps only its section retry.
-  const call = region(route, 'const resultPathLaunch = resolveAssignmentPathLaunch({', '});', 'resolver call');
+  const call = region(route, 'const resultPracticeSkillFor = {', '};', 'what the skill is read from');
   assert.match(call, /assignment: recoveryAssignment,/);
   assert.match(route, /const recoveryAssignment = assignments\.find\(\(item\) => item\.id === assignmentResultRoute\.assignmentId\) \|\| null;/);
   assert.match(call, /questionIndex: assignmentResultRoute\.questionIndex/);
@@ -181,8 +214,9 @@ test('the result offers the resolved skill as its own button, and its retry reop
 
   const result = region(route, '<StudentAssignmentResult', '\n        />', 'Assignment Result render');
   // "Practice this skill": launches the Path on the skill, or is not offered.
-  const skill = region(result, 'onPracticeSkill={resultPathLaunch ? () => {', '} : null}', 'skill handler');
-  assert.match(skill, /setPathLaunchTeks\(resultPathLaunch\.teksCode\);/);
+  assert.match(result, /practiceSkillFor=\{resultPracticeSkillFor\}/);
+  const skill = region(result, 'onPracticeSkill={(teksCode) => {', '}}', 'skill handler');
+  assert.match(skill, /setPathLaunchTeks\(teksCode\);/);
   assert.match(skill, /openStudentDashboardMode\('mathPath'\);/);
   // "Try these questions again": reopens the assignment, scoped and returning here; never the Path.
   const retry = region(result, 'onPractice={(assignmentId) => startAssignment(assignmentId, assignmentResultRoute.questionIndex, {', '})}', 'retry handler');

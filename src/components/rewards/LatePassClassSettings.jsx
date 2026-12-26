@@ -100,7 +100,7 @@ function SettingsBody({ classId, className, onSaved }) {
 
   return (
     <section aria-labelledby={`${formId}-heading`} className="rw-card" data-qa="late-pass-class-settings">
-      <h2 id={`${formId}-heading`}>⏰ Late Passes{className ? ` — ${className}` : ''}</h2>
+      <h2 id={`${formId}-heading`}><span className="mm-classic-only">⏰ </span>Late Passes{className ? ` — ${className}` : ''}</h2>
       <p className="rw-text">A Late Pass reopens one closed assignment for 24 hours. Never a quiz or test. Not sold for Class Points: passes come from you.</p>
       {status === 'loading' && <p className="rw-muted" role="status">Loading…</p>}
       {status === 'error' && <p className="rw-feedback rw-feedback--info" role="status">The Late Pass settings could not load. Check again in a minute.</p>}

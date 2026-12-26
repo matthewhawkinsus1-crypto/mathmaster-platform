@@ -36,6 +36,7 @@ import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import readline from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
+import { currentTeacherList } from '../functions/shared/authorizationContext.mjs';
 import {
   INTEGRITY_INCIDENT_COLLECTION,
   INTEGRITY_OVERRIDE_TEACHER_ONLY_FIELDS,
@@ -47,7 +48,7 @@ const functionsRequire = createRequire(new URL('../functions/package.json', impo
 
 export const GRADES_COLLECTION = 'grades';
 export const MIGRATION_AUDIT_ACTION = 'integrity_override_notes_migration';
-const READ_FIELDS = Object.freeze(['teacherGradeOverridesByAssignment', 'assignedTeacherEmail', 'classId']);
+const READ_FIELDS = Object.freeze(['teacherGradeOverridesByAssignment', 'assignedTeacherEmail', 'classId', 'mergedInto']);
 
 const USAGE = `Move integrity-zero notes, actors and participant roles off student-readable grade docs.
 
@@ -144,6 +145,14 @@ const readIncidents = async (read, db, ids) => {
   return found;
 };
 
+/** Who may read an incident created here: the student's teacher now, whoever gave the zero. A combined account has none. */
+const readersOf = async (read, db, gradeData) => {
+  if (gradeData.mergedInto) return [];
+  const classId = String(gradeData.classId ?? '').trim();
+  const [entry] = classId ? await read([db.collection('classes').doc(classId)]) : [];
+  return currentTeacherList({ student: gradeData, classRecord: entry?.exists ? { ...entry.data(), classId } : null });
+};
+
 /*
  * Plan one student from what `read` returns. The plan may name incidents to
  * CREATE under a deterministic id; those are read too, and if one exists
@@ -151,12 +160,13 @@ const readIncidents = async (read, db, ids) => {
  */
 const planStudent = async ({ db, read, studentId, gradeData, nowIso }) => {
   const incidentsById = await readIncidents(read, db, linkedIncidentIds(gradeData));
-  let plan = planIntegrityOverrideNoteMigration({ studentId, gradeData, incidentsById, nowIso });
+  const currentTeachers = await readersOf(read, db, gradeData);
+  let plan = planIntegrityOverrideNoteMigration({ studentId, gradeData, incidentsById, currentTeachers, nowIso });
   const createIds = plan.incidentWrites.filter((write) => write.op === 'create' && !(write.incidentId in incidentsById))
     .map((write) => write.incidentId);
   const existing = await readIncidents(read, db, createIds);
   if (Object.keys(existing).length) {
-    plan = planIntegrityOverrideNoteMigration({ studentId, gradeData, incidentsById: { ...incidentsById, ...existing }, nowIso });
+    plan = planIntegrityOverrideNoteMigration({ studentId, gradeData, incidentsById: { ...incidentsById, ...existing }, currentTeachers, nowIso });
   }
   return plan;
 };

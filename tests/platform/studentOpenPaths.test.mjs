@@ -185,7 +185,7 @@ test('NAV-8: the result page names its two practices apart', () => {
   assert.equal(PRACTICE_SKILL_LABEL, 'Practice this skill');
   const page = executableSource(read('src/components/student/StudentAssignmentResult.jsx'));
   assert.match(page, /data-result-try-again[^>]*onClick=\{\(\) => onPractice\?\.\(entry\.assignmentId\)\}>\s*\{resultTryAgainLabel\(sectionLabel\)\}/);
-  assert.match(page, /onPracticeSkill && \(\s*<button[^>]*data-result-practice-skill[^>]*onClick=\{\(\) => onPracticeSkill\(\)\}>\s*\{PRACTICE_SKILL_LABEL\}/);
+  assert.match(page, /practiceSkill && \(\s*<button[^>]*data-result-practice-skill[^>]*onClick=\{\(\) => onPracticeSkill\(practiceSkill\.teksCode\)\}>\s*\{PRACTICE_SKILL_LABEL\}/);
   // A paused lesson offers nothing that would bounce straight back.
   assert.match(page, /entry\.practiceAvailable && step\.kind !== RESULT_STEP\.EXCUSED && !closedByTeacher && \(/);
   // Back names and opens the same place.

@@ -7,6 +7,49 @@
   "notYetSeeded": {},
   "refusedOnlyForTheStamp": {},
   "collections": {
+    "accessMoves": {
+      "scope": "district",
+      "get": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "list": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "create": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "update": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "delete": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      }
+    },
     "activePathLocks": {
       "scope": "district",
       "get": {
@@ -939,7 +982,7 @@
       "update": {
         "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
         "teacher": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
-        "administrator": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
         "districtAdministrator": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
         "rootAdministrator": { "districtA": "allowed", "districtB": "refused" },
         "signedOut": { "districtA": "refused", "districtB": "refused" }
@@ -1270,6 +1313,92 @@
         "administrator": { "districtA": "allowedWithoutTheRecord", "districtB": "allowedWithoutTheRecord", "districtBOther": "allowedWithoutTheRecord" },
         "districtAdministrator": { "districtA": "allowedWithoutTheRecord", "districtB": "allowedWithoutTheRecord", "districtBOther": "allowedWithoutTheRecord" },
         "rootAdministrator": { "districtA": "allowed", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "create": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "update": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "delete": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      }
+    },
+    "classTeachingSettings": {
+      "scope": "district",
+      "get": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "list": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "create": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "update": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "delete": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      }
+    },
+    "classTeachingSettings/changes": {
+      "scope": "district",
+      "get": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "list": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
         "signedOut": { "districtA": "refused", "districtB": "refused" }
       },
       "create": {
@@ -2802,6 +2931,49 @@
         "signedOut": { "districtA": "refused", "districtB": "refused" }
       }
     },
+    "grades/heldEvidenceEvents": {
+      "scope": "district",
+      "get": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "allowed", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "list": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "allowedWithoutTheRecord", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "allowedWithoutTheRecord", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "allowed", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "create": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "update": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "delete": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      }
+    },
     "grades/latePassSolutionUnlocks": {
       "scope": "district",
       "get": {
@@ -2846,6 +3018,49 @@
       }
     },
     "grades/misconceptionEvidence": {
+      "scope": "district",
+      "get": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "list": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "create": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "update": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "delete": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      }
+    },
+    "grades/questionRepairCopies": {
       "scope": "district",
       "get": {
         "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
@@ -5382,6 +5597,49 @@
         "signedOut": { "districtA": "refused", "districtB": "refused" }
       }
     },
+    "secureTestQuestions": {
+      "scope": "platform",
+      "get": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "list": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "create": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "update": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "delete": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      }
+    },
     "settings": {
       "scope": "districtSettings",
       "get": {
@@ -6529,6 +6787,92 @@
       "update": {
         "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
         "teacher": { "districtA": "allowed", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "delete": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      }
+    },
+    "teacherTeachingSettings": {
+      "scope": "district",
+      "get": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "list": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "create": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "update": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "delete": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      }
+    },
+    "teacherTeachingSettings/changes": {
+      "scope": "district",
+      "get": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "list": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "create": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
+        "signedOut": { "districtA": "refused", "districtB": "refused" }
+      },
+      "update": {
+        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
+        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
         "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
         "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
         "rootAdministrator": { "districtA": "refused", "districtB": "refused" },

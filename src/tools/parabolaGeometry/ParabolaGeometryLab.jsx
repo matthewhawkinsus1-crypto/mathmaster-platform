@@ -2,7 +2,7 @@ import React from 'react';
 import usePersistentToolState from '../shared/usePersistentToolState.js';
 import ToolShell, { Panel, ToolSplit, ResultPill, TaskCard, HintPanel } from '../shared/ToolShell';
 import CoordinatePlane from '../shared/CoordinatePlane';
-import { round } from '../shared/toolMath';
+import { decimalTolerance, round, roundForScreen } from '../shared/toolMath';
 import useToolSubmission from '../shared/useToolSubmission';
 import { UNANSWERED } from '../shared/judgmentChoices.js';
 import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
@@ -18,6 +18,13 @@ import { SubmitText } from '../shared/ToolRuntimeContext';
 
 const inputStyle={width:'100%',padding:9,border:'1px solid var(--mm-tint-border)',borderRadius:8,boxSizing:'border-box'};
 const actionStyle={marginTop:14,padding:'10px 16px',border:0,borderRadius:8,background:'#1a73e8',color:'#fff',fontWeight:800,cursor:'pointer'};
+
+// Rounded for the screen, or to four significant figures where a copy of the
+// rounded number would be marked wrong (0.001 for 0.00137).
+const shown = (value, places) => {
+  const few = round(value, places);
+  return Math.abs(few - value) <= decimalTolerance(value) ? few : roundForScreen(value);
+};
 
 export default function ParabolaGeometryLab({ questionData = {}, onAction }) {
   const mode=questionData.mode || 'features';
@@ -71,7 +78,7 @@ function Equidistance({questionData,feedback,submit,onAction}){
     const result=gradeToolCheck(parabolaGeometryGrader,questionData,work);
     submit({ isCorrect: result.isCorrect, score: result.score },work,{mode:'equidistance',parts:result.parts});
   };
-  return <ToolShell title="Parabola Geometry Lab" subtitle="Explore how the points of a parabola relate to its focus and directrix." badge="Algebra II · Geometric Definition"><TaskCard question={questionData} task='Measure how far P is from the focus and from the directrix, then decide whether P is on the parabola.' steps={['Use the distance formula from P to the focus.', 'The distance to the directrix is measured straight down (or across) — it is a perpendicular distance.', 'If the two distances match, P is on the parabola.']} /><ToolSplit><Panel title="Point-distance model"><ParabolaVisual spec={spec} point={point}/><p>Investigate P = <strong>({round(point[0],2)}, {round(point[1],2)})</strong>.</p></Panel><Panel title="Measure and decide"><label>Distance P → focus<input value={focusDistance} onChange={e=>setFocusDistance(e.target.value)} style={inputStyle}/></label><label style={{display:'block',marginTop:10}}>Perpendicular distance P → directrix<input value={directrixDistance} onChange={e=>setDirectrixDistance(e.target.value)} style={inputStyle}/></label><label style={{display:'block',marginTop:10}}>Is P on the parabola?<select value={onCurve} onChange={e=>setOnCurve(e.target.value)} style={inputStyle}><option value={UNANSWERED}>Choose…</option><option value="yes">Yes</option><option value="no">No</option></select></label><button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check equidistance</SubmitText></button>{feedback?<div style={{marginTop:12}}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect?'The two distances verify the parabola definition.':'A point is on the parabola only when the focus and directrix distances match.'}</ResultPill></div>:null}<HintPanel hints={['A parabola is defined as the set of points equally far from the focus and from the directrix.', 'Distance to a horizontal directrix y = c is just |y − c|; no square root needed.', 'Compare your two numbers. If they are equal, the point is on the curve; if not, it is off it.']} onHintUsed={() => onAction?.("HINT_USED")} /></Panel></ToolSplit></ToolShell>;
+  return <ToolShell title="Parabola Geometry Lab" subtitle="Explore how the points of a parabola relate to its focus and directrix." badge="Algebra II · Geometric Definition"><TaskCard question={questionData} task='Measure how far P is from the focus and from the directrix, then decide whether P is on the parabola.' steps={['Use the distance formula from P to the focus.', 'The distance to the directrix is measured straight down (or across) — it is a perpendicular distance.', 'If the two distances match, P is on the parabola.']} /><ToolSplit><Panel title="Point-distance model"><ParabolaVisual spec={spec} point={point}/><p>Investigate P = <strong>({shown(point[0],2)}, {shown(point[1],2)})</strong>.</p></Panel><Panel title="Measure and decide"><label>Distance P → focus<input value={focusDistance} onChange={e=>setFocusDistance(e.target.value)} style={inputStyle}/></label><label style={{display:'block',marginTop:10}}>Perpendicular distance P → directrix<input value={directrixDistance} onChange={e=>setDirectrixDistance(e.target.value)} style={inputStyle}/></label><label style={{display:'block',marginTop:10}}>Is P on the parabola?<select value={onCurve} onChange={e=>setOnCurve(e.target.value)} style={inputStyle}><option value={UNANSWERED}>Choose…</option><option value="yes">Yes</option><option value="no">No</option></select></label><button data-mm-enter-action="submit" type="button" onClick={check} style={actionStyle}><SubmitText>Check equidistance</SubmitText></button>{feedback?<div style={{marginTop:12}}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect?'The two distances verify the parabola definition.':'A point is on the parabola only when the focus and directrix distances match.'}</ResultPill></div>:null}<HintPanel hints={['A parabola is defined as the set of points equally far from the focus and from the directrix.', 'Distance to a horizontal directrix y = c is just |y − c|; no square root needed.', 'Compare your two numbers. If they are equal, the point is on the curve; if not, it is off it.']} onHintUsed={() => onAction?.("HINT_USED")} /></Panel></ToolSplit></ToolShell>;
 }
 
 function FromGeometry({questionData,feedback,submit,onAction}){

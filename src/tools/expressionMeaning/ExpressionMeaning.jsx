@@ -11,7 +11,7 @@ import expressionMeaningGrader, {
   expressionMeaningDimensionChecks,
   expressionMeaningWork,
 } from '../../../functions/shared/serverGrading/tools/expressionMeaning.mjs';
-import { SubmitText } from '../shared/ToolRuntimeContext';
+import { SubmitText, SubmitButton } from '../shared/ToolRuntimeContext';
 import usePhoneWidth from '../../platform/layout/usePhoneWidth.js';
 
 // A saved row of meanings is a map of the choices made for one expression
@@ -216,7 +216,7 @@ export default function ExpressionMeaning({ questionData = {}, onAction }) {
       ) : null}
 
       <div style={{ marginTop: 18, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-        <button
+        <SubmitButton
           data-primary-answer-action="true"
           type="button"
           onClick={check}
@@ -224,7 +224,7 @@ export default function ExpressionMeaning({ questionData = {}, onAction }) {
           style={{ ...button, background: allComplete ? '#1a73e8' : '#dadce0', color: allComplete ? '#fff' : 'var(--mm-text-muted)', border: 0 }}
         >
           <SubmitText>Check meaning map</SubmitText>
-        </button>
+        </SubmitButton>
         {feedback ? <ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? 'Every connection is correct' : 'Some connections need another look'}</ResultPill> : null}
       </div>
       {feedback && !feedback.isCorrect && wrongParts.length ? (

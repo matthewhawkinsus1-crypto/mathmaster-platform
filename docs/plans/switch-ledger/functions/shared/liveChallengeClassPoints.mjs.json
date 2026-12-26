@@ -1,0 +1,12 @@
+[
+{"key":"0345f806f4acac90","at":"+400","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
+{"key":"19d57321176b841a","at":"+561,3","box":"d","what":"A rewards job is read and written in one transaction when a student is deleted, so a write to it in between is kept; what is done to the job is the same, as a pure function."},
+{"key":"27d6932fc6debc3d","at":"+345","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
+{"key":"33938ade6b5e240d","at":"+610,0","box":"d","what":"A rewards job is read and written in one transaction when a student is deleted, so a write to it in between is kept; what is done to the job is the same, as a pure function."},
+{"key":"4f80e8f55b84ee79","at":"+605","box":"d","what":"Speed only: a student's rewards jobs are cleaned several at a time, each in its own transaction."},
+{"key":"83f7de4a42a4ce14","at":"+616,2","box":"d","what":"Speed only: a student's rewards jobs are cleaned several at a time, each in its own transaction."},
+{"key":"8d3091d3d2079a40","at":"+590,0","box":"d","what":"A rewards job is read and written in one transaction when a student is deleted, so a write to it in between is kept; what is done to the job is the same, as a pure function."},
+{"key":"a63806e21e55a6b5","at":"+615,6","box":"d","what":"A rewards job loses the student whether its awards or only its list names them, one transaction a job; nobody else's award is touched."},
+{"key":"b88e07de237bfbd5","at":"+619,6","box":"d","what":"Speed only: a student's rewards jobs are cleaned several at a time, each in its own transaction."},
+{"key":"d082a010dd03eb19","at":"+565,42","box":"d","what":"A rewards job loses the student whether its awards or only its list names them, one transaction a job; nobody else's award is touched."}
+]

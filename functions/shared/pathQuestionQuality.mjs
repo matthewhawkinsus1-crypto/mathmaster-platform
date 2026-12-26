@@ -24,6 +24,8 @@
 // finished.
 
 import { hintRevealsAnswer } from './pathSolutionSupport.mjs';
+import { PATH_DATA_DISPLAYS } from './dataDisplaySwitch.mjs';
+import { PLACE_A_POINT } from './placePointSwitch.mjs';
 
 const list = (value) => (Array.isArray(value) ? value : []);
 const text = (value) => String(value ?? '').trim();
@@ -90,6 +92,8 @@ const ANSWER_BEARING_KEYS = [
 ];
 
 const hasExpectedAnswer = (question = {}) => {
+  // Points placed on a number line: where each belongs is the key.
+  if ((globalThis.__PLACE_A_POINT__ ?? PLACE_A_POINT) && text(question.mode) === 'placePoint' && list(question.points).length > 0) return true;
   const tool = text(question.pathToolId || question.toolId || question.type);
   const serverDerivableToolAnswer = (
     tool === 'systemsWorkspace'
@@ -149,6 +153,7 @@ export const hasStimulus = (question = {}) => {
   if (!stimulus || typeof stimulus !== 'object') return false;
   return Boolean(
     stimulus.graph
+    || (PATH_DATA_DISPLAYS && stimulus.display)
     || stimulus.table?.rows?.length
     || list(stimulus.orderedPairs).length
     || list(stimulus.steps).length

@@ -61,7 +61,7 @@ const PINNED = Object.freeze({
   'functions/shared/recoveryContent.mjs': 1,
   'functions/shared/reducedWorkload.mjs': 2,
   'functions/shared/supportProfileModel.mjs': 1,
-  'functions/shared/texasStandards.mjs': 4,
+  'functions/shared/texasStandardFacts.mjs': 4,
   'functions/shared/toolMath/responseFormats/responseFormatsModel.mjs': 1,
   'functions/shared/weeklyPathCompletion.mjs': 1,
   'functions/shared/weeklyPathGrade.mjs': 1,
@@ -145,7 +145,7 @@ test('the scan counts a decision made by a Texas word, in each shape, and nothin
 test('the scan reads the program that runs for a district, and does find Texas in its logic today', () => {
   assert.deepEqual(TEXAS_SCANNED_ROOTS, ['src', 'functions', 'functions-path-admin', 'extensions']);
   assert.ok(Object.keys(found).length > 0, 'the scan sees something (otherwise an empty table would pass)');
-  assert.ok(found['functions/shared/texasStandards.mjs'] > 0, 'the Texas standards module itself is read and counted');
+  assert.ok(found['functions/shared/texasStandardFacts.mjs'] > 0, 'the Texas standards module itself is read and counted');
 });
 
 test('no program file outside the table decides anything by a Texas word', () => {

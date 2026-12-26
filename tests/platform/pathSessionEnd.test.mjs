@@ -95,6 +95,18 @@ test('slots already done are skipped, and a slot the student already opened is r
   assert.equal(describeWeeklySessionEnd({ goal: swapped, completions: [completion(2)], finishedSession: pathSession(1) }).nextSession.studentLabel, 'Graphing lines');
 });
 
+test('the next session offered is one whose practice is published', () => {
+  // MyMathPathApp marks each slot once coverage has loaded (practiceReady).
+  const marked = (...ready) => ({ ...goal, sessions: goal.sessions.map((session) => ({ ...session, practiceReady: ready.includes(session.slot) })) });
+  const end = (value) => describeWeeklySessionEnd({ goal: value, completions: [], finishedSession: pathSession(1), now: MON + 2000 });
+  assert.equal(end(goal).nextSession.slot, 2, 'not marked yet: the next slot, as before');
+  assert.equal(end(marked(1, 3)).nextSession.slot, 3, 'slot 2 has no practice yet');
+  const none = end(marked(1));
+  assert.equal(none.nextSession, null);
+  assert.equal(none.goalComplete, false, 'the week is not called done');
+  assert.equal(none.remaining, end(goal).remaining, 'what the week counts is unchanged');
+});
+
 test('the session that finishes the week says so — and a paused one never does', () => {
   const last = describeWeeklySessionEnd({ goal, completions: [completion(1), completion(2)], finishedSession: pathSession(3) });
   assert.equal(last.goalComplete, true);

@@ -399,6 +399,6 @@ test('what the player is handed: a picture with a name in words, and the same mo
   assert.match(region, /stroke="none"/);
   assert.doesNotMatch(region, /strokeWidth|strokeOpacity|stroke="currentColor"/);
   const imports = [...source.matchAll(/^import [^;]*? from '([^']+)';/gms)].map((match) => match[1]);
-  assert.deepEqual(imports, ['react', './exampleSlides.js']);
+  assert.deepEqual(imports, ['react', './exampleSlides.js', './MovingBoard.jsx']);
   assert.deepEqual([...read('src/platform/supports/workedExample/exampleSlides.js').matchAll(/^import /gm)], []);
 });

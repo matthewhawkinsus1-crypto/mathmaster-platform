@@ -23,6 +23,16 @@
 // valid, and would still be valid after the change; and, for the undo, the
 // record is still exactly what the receipt says the mark made it.
 //
+// THE DAY (the owner's Q138). The purge counts the retention period from
+// endedAt, so a day typed in the past shortens it. The day must be TODAY, the
+// UTC calendar day of the run: a later day is refused (not ended yet) and so
+// is an earlier one. Only the made-up demo district may be given an earlier
+// day: its record says demo: true, its id is the demo's, and the program's own
+// list does not hold it. There is no flag that sets this aside. The district's
+// own time zone is not asked: a United States district's local day is the UTC
+// day or the one before it, and typing the UTC day only counts the retention
+// period from later, never from earlier.
+//
 // Every write leaves a receipt (JSON and a short text) in the new directory.
 // The undo is given the mark's receipt; it restores the two fields to what
 // they were. It is for a mark made by mistake, before any purge: it does not
@@ -33,7 +43,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { DISTRICT_STATUSES, districtRecordProblems } from '../../functions/shared/districtRecord.mjs';
-import { DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION } from './districtRecordWriter.mjs';
+import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
+import {
+  DEMO_DISTRICT_ID, DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION,
+} from './districtRecordWriter.mjs';
 import { READ_AGAIN_NOTE } from './readAgainNote.mjs';
 
 export const END_MARK_RECEIPT_FILE = 'district-end-receipt.json';
@@ -109,11 +122,17 @@ const finish = ({ action, project, district, found, after, reasons }) => {
   return { action, project, district, reasons: [], before, after, fingerprint: planFingerprint({ action, project, district, before, after }) };
 };
 
+/** The one district that may be given an earlier end day: the made-up one, on all three counts. */
+const isTheDemo = (district, record, programIds) => district === DEMO_DISTRICT_ID && record?.demo === true && !programIds.includes(district);
+
 /**
- * What marking `district` ended on `endedAt` (YYYY-MM-DD, not after `today`)
- * would change. `found` is { record, settings } as read, or null.
+ * What marking `district` ended on `endedAt` (YYYY-MM-DD: `today`, or earlier for the demo district alone)
+ * would change. `found` is { record, settings } as read, or null. `programIds` is the program's own list
+ * (a test stands in another).
  */
-export const planEnd = ({ project, district, found, endedAt, today = new Date().toISOString().slice(0, 10) }) => {
+export const planEnd = ({
+  project, district, found, endedAt, today = new Date().toISOString().slice(0, 10), programIds = programDistrictIds(),
+}) => {
   const reasons = [];
   if (!isText(project)) reasons.push('The project id is needed, typed out (--project).');
   if (!isText(district)) reasons.push('The district is needed, typed out (--district).');
@@ -122,6 +141,9 @@ export const planEnd = ({ project, district, found, endedAt, today = new Date().
   if (!reasons.length) reasons.push(...recordReasons(district, found));
   if (!reasons.length && found.record.status === 'ended') {
     reasons.push(`The district is already marked ended (on ${found.record.endedAt}). Nothing to change.`);
+  }
+  if (!reasons.length && endedAt < today && !isTheDemo(district, found.record, programIds)) {
+    reasons.push(`The day the contract ended (${endedAt}) is earlier than today (${today}, UTC). A real district is marked ended with today's date: the retention period is counted from the day typed, and an earlier day would let its records be deleted sooner. Only the made-up demo district may be given an earlier day.`);
   }
   return finish({ action: 'end', project, district, found, after: { status: 'ended', endedAt }, reasons });
 };

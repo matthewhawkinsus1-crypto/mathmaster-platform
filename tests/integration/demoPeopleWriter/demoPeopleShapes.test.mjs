@@ -9,6 +9,7 @@
 // with the callable's, field for field: the same field names, and the same value wherever a value is not the
 // server's own time or the caller's uid. A callable that gains, drops or renames a field turns this red.
 
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -18,7 +19,6 @@ import { adminAuth, db, repo, shutdown, signedIn } from '../callableBoundaries/c
 import { aliasShape, auditShape, classShape, rosterShape, teacherShape } from '../../../scripts/lib/demoPeopleWriter.mjs';
 
 const requireFunctions = createRequire(path.join(repo, 'functions/package.json'));
-const { ROOT_ADMIN_EMAIL } = requireFunctions('./shared/rolePolicyIdentity.cjs');
 
 const AT = Symbol('the server time');
 const BY = Symbol('the caller');

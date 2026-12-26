@@ -11,13 +11,39 @@ import os from 'node:os';
 
 const WORKER_URL = new URL('./deviceFarmWorker.mjs', import.meta.url);
 
+/**
+ * A TRANSPORT FAULT: the SDK's report of a Listen stream that died on a
+ * mis-framed gRPC message — "RESOURCE_EXHAUSTED: Received message larger than
+ * max (N vs 17825792)", where N is four bytes from inside a message read as
+ * its length (CI, 20 and 21 Dec 2026: 1970168680 is ASCII "unch"). The device
+ * is then deaf through the SDK's maximum backoff, about 60 s. That is this
+ * harness's own transport (grpc-js in Node; a screen in a browser uses
+ * WebChannel), so it is reported as the test's fault, never the product's.
+ * Any other SDK warning (a refused connection, an offline device) is not one.
+ */
+export const isTransportFault = (message) => /RPC 'Listen' stream/.test(String(message))
+  && /RESOURCE_EXHAUSTED: Received message larger than max/.test(String(message));
+
 export async function createDeviceFarm({ workers = Math.max(2, Math.min(4, os.availableParallelism?.() || os.cpus().length)) } = {}) {
+  // Transport faults the workers reported (deviceFarmWorker.mjs), and who is
+  // waiting to hear of one (onTransportFault).
+  const transportFaults = [];
+  const faultListeners = new Set();
+  let workerSeq = 0;
   const pool = await Promise.all(Array.from({ length: workers }, () => new Promise((resolve, reject) => {
     const worker = new Worker(WORKER_URL, { env: process.env });
+    const workerIndex = workerSeq;
+    workerSeq += 1;
     const pending = new Map();
     let seq = 0;
     worker.on('message', (message) => {
       if (message.ready) { resolve(handle); return; }
+      if (message.transportFault) {
+        const fault = { worker: workerIndex, ...message.transportFault };
+        transportFaults.push(fault);
+        faultListeners.forEach((listener) => listener(fault));
+        return;
+      }
       const waiter = pending.get(message.id);
       if (!waiter) return;
       pending.delete(message.id);
@@ -84,6 +110,13 @@ export async function createDeviceFarm({ workers = Math.max(2, Math.min(4, os.av
         return sum;
       }, { room: 0, standings: 0, self: 0, summary: 0, players: 0, invite: 0, total: 0 });
     },
+    /**
+     * Every listener still open, named: its kind, device, path, when it was
+     * opened and whether its device had already been shut down by then.
+     */
+    async openListenerList() {
+      return (await everyWorker('openListenerList', {})).flat();
+    },
     /** Heap used across the farm's workers after a forced GC, in MB. */
     async heapMb() {
       const bytes = await everyWorker('heap', {});
@@ -95,6 +128,21 @@ export async function createDeviceFarm({ workers = Math.max(2, Math.min(4, os.av
     /** Each worker's event loop since its last sample: how busy the harness itself was. */
     async load() {
       return everyWorker('load', {});
+    },
+    /** Transport faults reported so far: a device's Listen stream that died on a mis-framed message. */
+    transportFaults: () => transportFaults.slice(),
+    /**
+     * Call `listener(fault)` on a transport fault — at once for one already
+     * reported. Returns the function that stops listening.
+     */
+    onTransportFault(listener) {
+      transportFaults.forEach((fault) => listener(fault));
+      faultListeners.add(listener);
+      return () => faultListeners.delete(listener);
+    },
+    /** The client SDK's own warnings and errors in each worker, with when (the last few per worker). */
+    async sdkLog() {
+      return (await everyWorker('sdkLog', {})).flatMap((entries, worker) => entries.map((entry) => ({ worker, ...entry })));
     },
     /** Every device's standings/answer trace (devices with `trace` in their profile). */
     async traces(studentIds = null) {

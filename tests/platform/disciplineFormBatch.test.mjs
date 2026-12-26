@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { requestDistrict } from '../../functions/shared/districtTenancy.mjs';
 
 const require = createRequire(import.meta.url);
 const { submitDisciplineForms, districtDisciplineForm, newIncidentFormState, SENDING_STALE_MS, MAX_RETRIES } = require('../../functions/lib/disciplineFormBatch.js');
@@ -20,25 +21,40 @@ const fakeDb = (seed) => {
   const valueAt = (data, field) => field.split('.').reduce((value, key) => value?.[key], data);
   const snapshot = (path) => {
     const data = store.get(path);
-    return { id: path.split('/')[1], exists: data !== undefined, data: () => structuredClone(data), ref: ref(path) };
+    return { id: path.split('/').at(-1), exists: data !== undefined, data: () => structuredClone(data), ref: ref(path) };
   };
+  const write = (path, data, options) => { store.set(path, options?.merge ? { ...store.get(path), ...structuredClone(data) } : structuredClone(data)); };
+  // A document's subcollections, as real Firestore has them (a district's own copy of a shared settings
+  // document lives at districts/{id}/status/{name}).
+  const collectionAt = (prefix) => ({
+    doc: (id) => ref(`${prefix}/${id}`),
+    where: (field, op, value) => ({
+      get: async () => ({
+        docs: [...store.keys()]
+          .filter((path) => path.startsWith(`${prefix}/`) && path.split('/').length === prefix.split('/').length + 1 && valueAt(store.get(path), field) === value)
+          .map(snapshot),
+      }),
+    }),
+  });
   const ref = (path) => ({
     path,
-    id: path.split('/')[1],
+    id: path.split('/').at(-1),
     get: async () => snapshot(path),
-    set: async (data, options) => { store.set(path, options?.merge ? { ...store.get(path), ...structuredClone(data) } : structuredClone(data)); },
+    set: async (data, options) => { write(path, data, options); },
+    collection: (name) => collectionAt(`${path}/${name}`),
   });
   let queue = Promise.resolve();
   const db = {
     store,
-    collection: (name) => ({
-      doc: (id) => ref(`${name}/${id}`),
-      where: (field, op, value) => ({
-        get: async () => ({
-          docs: [...store.keys()].filter((path) => path.startsWith(`${name}/`) && valueAt(store.get(path), field) === value).map(snapshot),
-        }),
-      }),
-    }),
+    collection: (name) => collectionAt(name),
+    // A batch, as real Firestore's: the writes are applied together at commit, one result each.
+    batch: () => {
+      const writes = [];
+      return {
+        set(entry, data, options) { writes.push([entry.path, structuredClone(data), options]); return this; },
+        commit: async () => { for (const [path, data, options] of writes) write(path, data, options); return writes.map(() => ({})); },
+      };
+    },
     getAll: async (...refs) => refs.filter((entry) => entry?.path).map((entry) => snapshot(entry.path)),
     // Transactions run one at a time, as Firestore's contention makes them.
     runTransaction: (fn) => {
@@ -72,7 +88,7 @@ const incident = (id, overrides = {}) => {
   const occurredAtMs = overrides.occurredAtMs ?? at('08:05');
   return {
     classId: 'alg1-p1', classPeriod: 'Period 1', studentId: 'u-ada', type: 'tardy', detail: '',
-    occurredAtMs, dateKey: '2026-11-30', teacherOfRecord: 'teacher@desotoisd.org',
+    occurredAtMs, dateKey: '2026-11-30', teacherOfRecord: 'teacher@example.com',
     form: { state: 'pending', attempts: 0 }, ...overrides,
   };
 };
@@ -83,7 +99,7 @@ const world = (incidents) => fakeDb({
     'u-ben': { classId: 'alg1-p1', displayName: 'Ortiz, Ben', sisStudentId: '1500102' },
     'u-dee': { classId: 'alg1-p1', firstName: 'Dee', lastName: 'Park' },
   },
-  classes: { 'alg1-p1': { period: 'Period 1', teacherOfRecord: 'teacher@desotoisd.org' } },
+  classes: { 'alg1-p1': { period: 'Period 1', teacherOfRecord: 'teacher@example.com' } },
   settings: {
     classSchedule: {
       version: 2,
@@ -148,6 +164,8 @@ test('a changed district form stops the batch and says why; nothing is guessed',
   assert.equal(forms.posts.length, 0);
   assert.match(summary.formProblems[0], /no longer offers: Electronic Device Collected/);
   assert.equal(db.store.get('disciplineStatus/form').ok, false);
+  // The district's own copy is written with it, the same (dualWriteDistrictSettings, on as shipped).
+  assert.deepEqual(db.store.get(`districts/${requestDistrict()}/status/disciplineForm`), db.store.get('disciplineStatus/form'));
   assert.equal(stateOf(db, 't1').state, 'pending', 'still waiting, to go once the form is fixed');
   // A sign-in page instead of the form: also stopped.
   const signIn = fakeForms({ page: '<html>Sign in</html>' });
@@ -180,6 +198,22 @@ test('a form that answers 503 is tried again on later runs, then reported', asyn
   const dns = fakeForms({ reply: () => ({ throws: 'fetch failed', code: 'ENOTFOUND' }) });
   await run(offline, dns, at('09:41'));
   assert.equal(stateOf(offline, 't1').state, 'pending');
+});
+
+test('a teacher\'s Send now leaves out a student they no longer teach, whose tap waits for the scheduled run', async () => {
+  const db = world({ t1: incident('t1'), t2: incident('t2', { studentId: 'u-ben' }) });
+  db.store.get('grades/u-ben').classId = 'geo-p2';
+  db.store.set('classes/geo-p2', { period: 'Period 2', teacherOfRecord: 'another.teacher@example.test' });
+  const forms = fakeForms();
+  const teacher = incident('t1').teacherOfRecord;
+  const scope = { teacherEmail: teacher, taughtBy: teacher };
+  const summary = await run(db, forms, at('08:20'), { force: true, scope });
+  assert.deepEqual(forms.posts.map((post) => /entry\.53561676=(\d+)/.exec(post.body)[1]), ['1500101']);
+  assert.doesNotMatch(JSON.stringify(summary), /u-ben|Ortiz|1500102/, 'nor does the answer name them');
+  assert.equal(stateOf(db, 't2').state, 'pending');
+  // The administrator's send, and the scheduled one, are for the class as it was.
+  await run(db, forms, at('09:41'));
+  assert.equal(stateOf(db, 't2').state, 'submitted');
 });
 
 test('a refusal, or a redirect to a sign-in, is reported and not retried', async () => {
@@ -236,10 +270,10 @@ test('Send now for one class and one day leaves the rest alone', async () => {
     t1: incident('t1'),
     t2: incident('t2', { classId: 'alg1-p5', classPeriod: 'Period 5' }),
     t3: incident('t3', { dateKey: '2026-11-19', occurredAtMs: at('08:05', '2026-11-19') }),
-    t4: incident('t4', { teacherOfRecord: 'other@desotoisd.org' }),
+    t4: incident('t4', { teacherOfRecord: 'other@example.com' }),
   });
   const forms = fakeForms();
-  await run(db, forms, at('08:20'), { force: true, scope: { teacherEmail: 'teacher@desotoisd.org', classIds: ['alg1-p1'], dateKey: '2026-11-30' } });
+  await run(db, forms, at('08:20'), { force: true, scope: { teacherEmail: 'teacher@example.com', classIds: ['alg1-p1'], dateKey: '2026-11-30' } });
   assert.deepEqual(['t1', 't2', 't3', 't4'].map((id) => stateOf(db, id).state), ['submitted', 'pending', 'pending', 'pending']);
 });
 

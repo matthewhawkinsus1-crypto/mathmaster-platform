@@ -239,6 +239,14 @@ const ON_MAIN_SHA256 = Object.freeze({
   'pr860.json': '2b7693cc8c7519ce6a5e1b0b5d62464765be4bb5aa0910b0f160d07415b39805',
   'pr861.json': '6722e343adfc009cdc942428f586f2385108ef5d62d71a64bdc3dfd3260df11e',
   'pr857.json': '97df90b6bc067e8e3fcfef772bf272b9a5e56bc03a94ec76ea8e501a86e5fee6',
+  'pr864.json': '92b722816e216c5ca962e2a075d8895ef81647800f30189122f94dd292a3a5a2',
+  'pr867.json': 'e7cecec5d593c29ed8d39cf0e81ca82691c9cac7a64b742fc967e2d5af90e4f5',
+  'pr866.json': 'c64fbde55ce22604b96cf5aed18d0f30a3fb0c06cf32d1f304a159cadd98cc34',
+  'pr862.json': 'cd64a3258abd7b4a675b3e3f5ec1ad4807e1ac0210dc3147f828b9192b92524c',
+  'pr875.json': 'c993b8e9a516497354493cee4a64ad1cf67726ea3a07b9ed8ff93becfe17cfc4',
+  'pr876.json': 'fd51079b4b41e1672b4197433ad52b00a8b829255409cb380eb81fe490c82ed2',
+  'pr878.json': '041bc66176fd97f0a40142afc36579c140b27f4fab81c0efdfb1944533a06744',
+  'pr879.json': '647db7ee589f339360328d0899cbd7febdfcf580ec4e728c9abf7f1eb7123462',
 });
 
 test('the records of pull requests already on main are byte for byte what was recorded when each merged', () => {

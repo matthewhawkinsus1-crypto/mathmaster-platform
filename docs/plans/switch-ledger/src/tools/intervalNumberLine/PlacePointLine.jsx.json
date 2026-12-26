@@ -1,0 +1,3 @@
+[
+{"key":"78ae416d2d1e785c","at":"+1,189 (added)","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
+]

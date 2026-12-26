@@ -88,7 +88,7 @@ test('the migration reports what it found, not just what it did', () => {
   ]));
   assert.equal(report.studentsScanned, 3);
   assert.equal(report.activeStudentsScanned, 2);
-  assert.equal(report.classesCreated, 8);
+  assert.equal(report.classesCreated, 2, 'Period 1 and Period 2: a class for each period a student is in, and no other');
   assert.equal(report.studentsAssigned, 2, 'the two with a real period get a class; "Unassigned" is not a period');
   // S2 has no period to place from; S1 and S3 land in migrated classes that
   // nobody teaches yet. Both are reasons an administrator must resolve.
@@ -100,6 +100,20 @@ test('the migration reports what it found, not just what it did', () => {
   // which is precisely what must block the scoped rule.
   assert.equal(report.readyForScopedRule, false);
   assert.deepEqual(report.activeStudentsMissingTeacherAfterMigration.sort(), ['S1', 'S2']);
+});
+
+test('a school with one class is not given empty classes for the rest of the day', () => {
+  const classes = [{ classId: 'c-1', period: 'Period 2', teacherOfRecord: 'a@d.org' }];
+  const placed = { id: 'S1', classId: 'c-1', classPeriod: 'Period 2', assignedTeacherEmail: 'a@d.org', status: 'active' };
+  assert.deepEqual(planPeriodMigration({ students: [placed], classes }).classesToCreate, []);
+  assert.deepEqual(planPeriodMigration({ students: [], classes: [] }).classesToCreate, [], 'nor is a school with nobody in it');
+  // A period only its own class explains is not one to create another class for.
+  const elsewhere = { ...placed, id: 'S2', classPeriod: 'Period 5' };
+  assert.deepEqual(planPeriodMigration({ students: [placed, elsewhere], classes }).classesToCreate, []);
+  // A student with a period and no class still gets one.
+  const plan = planPeriodMigration({ students: [placed, { id: 'S3', classPeriod: 'Period 4', status: 'active' }], classes });
+  assert.deepEqual(plan.classesToCreate.map((entry) => entry.period), ['Period 4']);
+  assert.equal(plan.studentUpdates.find((update) => update.studentId === 'S3').fields.classPeriod, 'Period 4');
 });
 
 test('a student whose period has no class is reported unresolved, not guessed at', () => {

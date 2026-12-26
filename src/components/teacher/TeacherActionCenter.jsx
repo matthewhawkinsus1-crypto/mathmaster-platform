@@ -22,6 +22,7 @@ const workflowLabel = (item) => {
   if (item.kind === TEACHER_ACTION_KIND.RETEST_RECOVERY) return 'Open retest workflow';
   return 'Open Parent Contacts';
 };
+const cell = { padding: '10px 11px', verticalAlign: 'top' };
 const button = { padding: '7px 10px', border: '1px solid var(--mm-border)', borderRadius: 7, background: 'var(--mm-surface)', fontWeight: 800, cursor: 'pointer' };
 const displayActionDate = (value) => {
   if (!value) return '—';
@@ -52,6 +53,8 @@ export default function TeacherActionCenter({ students = [], classes = [], assig
   // named from the roster by id — projected items may carry no name — and a
   // student with no name on file reads "Name unavailable" with the id beneath.
   const identityIndex = useMemo(() => studentIdentityIndexFor(students), [students]);
+  // Which lesson a row is about: without it, every grade export of a class read the same.
+  const lessonTitles = useMemo(() => new Map(assignments.map((assignment) => [String(assignment.id), assignment.title])), [assignments]);
   const studentCell = (item) => {
     if (!item.studentId) return <strong>{item.studentName || 'Class-wide'}</strong>;
     const name = resolveRosterStudentName({ studentId: item.studentId, index: identityIndex, historicalName: item.studentName });
@@ -61,7 +64,7 @@ export default function TeacherActionCenter({ students = [], classes = [], assig
     </>;
   };
 
-  return <section aria-labelledby="teacher-action-heading" style={{ padding: 22 }}>
+  return <section aria-labelledby="teacher-action-heading" style={{ padding: 22, textAlign: 'left' }}>
     <h2 id="teacher-action-heading" style={{ margin: 0 }}>Action Center</h2>
     <p style={{ color: 'var(--mm-text-muted)' }}>What needs attention across your classes. Each row links back to its authoritative workflow.</p>
     {/* The other rows are here at once; grade exports follow when every
@@ -69,18 +72,18 @@ export default function TeacherActionCenter({ students = [], classes = [], assig
         grade exports from last time show until then (gradeExportsStale). */}
     {gradeExportsLoading && <p role="status" data-action-grade-exports-loading style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: 0 }}>{gradeExportsStale ? 'Updating grade exports…' : 'Checking grade exports…'}</p>}
     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
-      <label style={{ maxWidth: '100%' }}>Class <select style={{ maxWidth: '100%' }} value={classId} onChange={(event) => setClassId(event.target.value)}><option value="">All classes</option>{classes.map((record) => <option key={record.classId || record.id} value={record.classId || record.id}>{record.name || record.period || record.classId}</option>)}</select></label>
-      <label style={{ maxWidth: '100%' }}>Action type <select style={{ maxWidth: '100%' }} value={kind} onChange={(event) => setKind(event.target.value)}><option value="">All action types</option>{Object.entries(kindLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-      <label style={{ maxWidth: '100%' }}>Status <select style={{ maxWidth: '100%' }} value={status} onChange={(event) => setStatus(event.target.value)}><option value="open">Open</option><option value="completed">Completed</option></select></label>
+      <label style={{ maxWidth: '100%' }}>Class <select className="tw-select" style={{ maxWidth: '100%' }} value={classId} onChange={(event) => setClassId(event.target.value)}><option value="">All classes</option>{classes.map((record) => <option key={record.classId || record.id} value={record.classId || record.id}>{record.name || record.period || record.classId}</option>)}</select></label>
+      <label style={{ maxWidth: '100%' }}>Action type <select className="tw-select" style={{ maxWidth: '100%' }} value={kind} onChange={(event) => setKind(event.target.value)}><option value="">All action types</option>{Object.entries(kindLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+      <label style={{ maxWidth: '100%' }}>Status <select className="tw-select" style={{ maxWidth: '100%' }} value={status} onChange={(event) => setStatus(event.target.value)}><option value="open">Open</option><option value="completed">Completed</option></select></label>
     </div>
     {/* Not "none" while grade exports may still add rows to these filters. */}
-    {!visible.length ? (gradeExportsLoading && status === 'open' && (!kind || kind === TEACHER_ACTION_KIND.GRADE_UPLOAD) ? null : <p>No {status} actions match these filters.</p>) : <div role="region" aria-label="Teacher actions" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse' }}>
-      <thead><tr><th>Student</th><th>Class / period</th><th>Reason</th><th>Date / due</th><th>Status</th><th>Authoritative workflow</th></tr></thead>
+    {!visible.length ? (gradeExportsLoading && status === 'open' && (!kind || kind === TEACHER_ACTION_KIND.GRADE_UPLOAD) ? null : !classId && !kind && status === 'open' ? <p>No open actions to show right now.</p> : <p>No {status} actions match these filters.</p>) : <div role="region" aria-label="Teacher actions" tabIndex={0} style={{ overflowX: 'auto', border: '1px solid var(--mm-border)', borderRadius: 10 }}><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(14 * var(--mm-px))' }}>
+      <thead><tr style={{ background: 'var(--mm-surface-sunken)' }}>{['Student', 'Class / period', 'Reason', 'Date / due', 'Status', 'Authoritative workflow'].map((label) => <th key={label} style={{ ...cell, textAlign: 'left', fontSize: 'calc(13 * var(--mm-px))' }}>{label}</th>)}</tr></thead>
       <tbody>{visible.map((item) => <tr key={item.id} style={{ borderTop: '1px solid var(--mm-border)' }}>
-        <td style={{ padding: 10 }}>{studentCell(item)}</td><td>{item.classLabel || '—'}</td>
-        <td><strong>{item.title}</strong><div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{item.summary}</div>{item.context?.map((entry) => <div key={entry} style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-warning-text)' }}>{entry}</div>)}</td>
-        <td>{displayActionDate(item.dueAt || item.createdAt)}</td><td>{item.status}</td>
-        <td style={{ padding: 8 }}><button type="button" style={button} onClick={() => onOpenWorkflow?.(item)}>{workflowLabel(item)}</button>{item.availableActions.includes('resolveReturnCheckIn') && <button type="button" style={{ ...button, marginLeft: 6, background: 'var(--mm-success-bg)' }} onClick={() => onResolveReturnCheckIn?.(returnCheckIns.find((candidate) => candidate.key === item.sourceId))}>Resolve check-in</button>}</td>
+        <td style={cell}>{studentCell(item)}</td><td style={cell}>{item.classLabel || '—'}</td>
+        <td style={cell}><strong>{item.title}</strong>{item.assignmentId && lessonTitles.get(String(item.assignmentId)) ? <div data-action-lesson>{lessonTitles.get(String(item.assignmentId))}</div> : null}<div style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{item.summary}</div>{item.context?.map((entry) => <div key={entry} style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-warning-text)' }}>{entry}</div>)}</td>
+        <td style={cell}>{displayActionDate(item.dueAt || item.createdAt)}</td><td style={cell}>{item.status}</td>
+        <td style={cell}><button type="button" style={button} onClick={() => onOpenWorkflow?.(item)}>{workflowLabel(item)}</button>{item.availableActions.includes('resolveReturnCheckIn') && <button type="button" style={{ ...button, marginLeft: 6, background: 'var(--mm-success-bg)' }} onClick={() => onResolveReturnCheckIn?.(returnCheckIns.find((candidate) => candidate.key === item.sourceId))}>Resolve check-in</button>}</td>
       </tr>)}</tbody>
     </table></div>}
   </section>;

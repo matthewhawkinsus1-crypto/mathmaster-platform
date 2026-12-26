@@ -38,6 +38,7 @@ import {
 } from '../../src/platform/supports/workedExample/classworkCoverage.js';
 import { workedExampleFor } from '../../src/platform/supports/workedExample/examplePlayer.js';
 import { asQuestionEngineReceivesIt, lessonFiles, measureClassworkExampleCoverage } from '../../scripts/lib/classworkExampleCoverageReport.mjs';
+import { testLessonFiles } from './helpers/testLessons.mjs';
 import { componentSource, executableSource, region } from './helpers/sourceContract.mjs';
 import { chainTo, repo, teacherFirstLoadGraph } from './helpers/firstLoadGraph.mjs';
 
@@ -194,7 +195,7 @@ test('the built-in check is kept per question, so Pre-Flight can ask again on ev
 
 let measured = null;
 const realMeasurement = () => {
-  measured ||= measureClassworkExampleCoverage({ root: repo });
+  measured ||= measureClassworkExampleCoverage({ root: repo, files: [...lessonFiles(repo), ...testLessonFiles()] });
   return measured;
 };
 
@@ -318,7 +319,7 @@ test('the real lessons: every uncovered question has a fill hint, and generator 
   // An answer box is a generator's only where a support family claims it (and
   // has no sibling for it yet); otherwise the lesson writes the example.
   const questionsById = new Map();
-  for (const file of lessonFiles(repo)) {
+  for (const file of [...lessonFiles(repo), ...testLessonFiles()]) {
     compileAuthoringIntentV5(JSON.parse(readFileSync(path.join(repo, file), 'utf8'))).package.sections
       .forEach((section) => section.questions.forEach((question) => questionsById.set(`${file}#${question.questionId}`, question)));
   }
@@ -336,7 +337,7 @@ test('Pre-Flight\'s view of a question gives the same answer as the student\'s s
   // They agree for every real Classwork question, so the panel and the report
   // never disagree.
   const byFile = new Map(realMeasurement().lessons.map((lesson) => [lesson.file, lesson.questions]));
-  for (const file of lessonFiles(repo)) {
+  for (const file of [...lessonFiles(repo), ...testLessonFiles()]) {
     if (!byFile.has(file)) continue;
     const compiled = compileAuthoringIntentV5(JSON.parse(readFileSync(path.join(repo, file), 'utf8')));
     assert.deepEqual(classworkExampleCoverage(compiled).questions, byFile.get(file), file);

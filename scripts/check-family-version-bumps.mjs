@@ -14,8 +14,10 @@
  * WHAT. For every bank item in both the base commit and the working tree with
  * the same id and the same version (`familyVersion`, else `version`), each
  * response field present in both must ask for the same kind of answer: the
- * same `inputProfile`, `answerFormat`, `equivalence`, `notation` and
- * `toolProfile`, read from the stored (compiled) document. A variant with its
+ * same `inputProfile`, `answerFormat`, `equivalence`, `notation`,
+ * `toolProfile` and `answerForm` (the form a box asks for on top of the value:
+ * a box that gains or drops one takes other answers; the owner's Q51 and Q52),
+ * read from the stored (compiled) document. A variant with its
  * own responseFields asks its own questions, so each of its fields is
  * compared too (CI04, Codex on #507: 1,024 such variants were never read). A
  * key's text may change at the same version (the sweep checks the old
@@ -53,7 +55,7 @@ const canonical = (value) => {
 /** What kind of answer a field asks for. */
 export const fieldKind = (field) => JSON.stringify(canonical([
   field?.inputProfile || null, field?.answerFormat || null, field?.equivalence || null,
-  field?.notation ?? null, field?.toolProfile ?? null,
+  field?.notation ?? null, field?.toolProfile ?? null, field?.answerForm ?? null,
 ]));
 // The document's own fields by id, and each variant's own fields as
 // `variants[<coverageKey or position>].<id>`.

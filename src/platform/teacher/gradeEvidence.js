@@ -336,38 +336,4 @@ export const rigorComparability = ({ evidenceByStudentId = {}, assignmentId = nu
   };
 };
 
-/**
- * What one student was given, in the words a teacher would use.
- *
- * The per-student half of the same question. Returns null when the evidence
- * says nothing was adapted, because "you got what was assigned" needs no
- * explanation.
- */
-export const describeDeliveredRigor = (events = [], assignmentId = null) => {
-  const relevant = list(events).filter((event) => (
-    !assignmentId || String(event?.source?.assignmentId || '') === String(assignmentId)
-  ));
-  const adapted = relevant.filter((event) => event?.questionSnapshot?.adapted);
-  if (!relevant.length) return null;
-  if (!adapted.length) {
-    return {
-      adaptedCount: 0,
-      total: relevant.length,
-      summary: `All ${relevant.length} question${relevant.length === 1 ? '' : 's'} were delivered exactly as authored.`,
-      reasons: [],
-    };
-  }
-  // Reasons are deduplicated: five questions moved for the same reason is one
-  // thing a teacher needs to read, not five.
-  const reasons = [...new Set(adapted
-    .map((event) => event?.adaptation?.reason)
-    .filter(Boolean))];
-  return {
-    adaptedCount: adapted.length,
-    total: relevant.length,
-    summary: `${adapted.length} of ${relevant.length} questions were adapted for this student. The assigned standard was preserved every time.`,
-    reasons,
-  };
-};
-
 export default splitGrade;

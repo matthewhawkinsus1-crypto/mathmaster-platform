@@ -6,6 +6,7 @@ import {
   setupFromMemory,
   suggestNextSettings,
 } from '../../../functions/shared/liveChallengeClassMemory.mjs';
+import { solverRaceMemoryDetail } from '../../../functions/shared/solverRaceCourse.mjs';
 import { CONSOLE_ANNOUNCEMENT } from '../../platform/liveChallenge/consoleAnnouncements.js';
 
 /*
@@ -28,8 +29,9 @@ export default function ClassMemoryCard({ memory, onUse, onAnnounce = null }) {
   const next = useMemo(() => suggestNextSettings(memory), [memory]);
   if (!memory?.settings || typeof onUse !== 'function') return null;
   const sentence = classMemorySentence(memory, next);
-  const detail = classMemoryDetail(memory);
-  const offerSuggestion = Boolean(next) && !sameSettings(next.settings, memory.settings);
+  // A Solver Race card names an Algebra II focus with its course (SOLVER-RACE-AV-LABEL).
+  const detail = solverRaceMemoryDetail(memory, classMemoryDetail(memory));
+  const offerSuggestion = Boolean(next) && (globalThis.__LIVE_CHALLENGE_PACE__ && memory.game === 'solverRace' ? next.kind !== 'repeat' : !sameSettings(next.settings, memory.settings));
   const use = (settings, words) => {
     const setup = setupFromMemory(memory.game, settings);
     onUse(setup);

@@ -70,13 +70,12 @@ test('existing setup preserves Standard and Honors destination identity', () => 
 });
 
 test('existing student evidence blocks historical policy or audience rewrites', () => {
-  assert.match(app, /const hasStudentData = allStudents\.some/);
-  assert.match(app, /const historicalFields = \[/);
-  assert.match(app, /'variantPolicy'/);
-  assert.match(app, /'gradingPolicy'/);
-  assert.match(app, /'evidencePolicy'/);
-  assert.match(app, /To preserve historical evidence/);
-  assert.match(app, /Duplicate the assignment for a new delivery policy or question rewrite instead/);
+  // Asked of the server, never read off this screen's gradeless roster; the
+  // rules, and that an untouched save passes, are run in setupEditGuard.test.mjs.
+  assert.doesNotMatch(app, /const hasStudentData = allStudents\.some/);
+  assert.match(app, /hasStudentData = await lessonHasStudentWork\(\{ assignmentId: existing\.id, loaded: allStudents, ask: askEveryStudentForWork \}\);/);
+  assert.match(app, /if \(hasStudentData\) throw new Error\(setupHeldMessage\(heldChanges\)\);/);
+  assert.ok(app.indexOf('throw new Error(setupHeldMessage(heldChanges))') < app.indexOf('...patchWithoutDol,'), 'refused before anything is written');
 });
 
 test('safe existing updates preserve Classroom due-date synchronization', () => {

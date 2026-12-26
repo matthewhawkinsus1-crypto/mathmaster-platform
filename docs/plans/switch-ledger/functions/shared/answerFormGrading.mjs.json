@@ -1,0 +1,3 @@
+[
+{"key":"98d3bf559ed0307f","at":"+31,2","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, 2026-12-20 18:03 UTC): Pre-Flight's key-in-form check reads the keys and judges them by the function the server shares (functions/shared/answerFormKeyCheck.mjs, re-exported by answerFormGrading.mjs, the chunk Pre-Flight already loads); its sentences, the survey and the probe are byte-identical. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
+]

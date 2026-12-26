@@ -53,6 +53,8 @@ export const SupportEvidenceReportView = closedPanel(() => import('../../compone
 export const promptMath = onDemandCode(() => import('../../components/common/MathText.jsx'));
 // The Spotlight's projector view (components/teacher/LiveClassMonitor.jsx).
 export const StudentSpotlightView = drawnPanel(() => import('../../components/teacher/StudentSpotlightView.jsx'), "This device is offline. The Spotlight shows when it is back online.");
+// A Live tile's line of the question's prompt, its formulas read as signs (components/teacher/LiveClassMonitor.jsx). A line that cannot load is left out: it is no reason to lose Home.
+export const PromptLine = drawnPanel(() => import('../../components/teacher/PromptLine.jsx').catch(() => ({ default: () => null })), "");
 // "Worth a conversation" on a Live tile (components/teacher/LiveClassMonitor.jsx), drawn only for a student whose attempts raised a fact.
 export const WorthAConversationTile = drawnPanel(() => import('../../components/teacher/WorthAConversation.jsx'), "This device is offline. Worth a conversation shows when it is back online.");
 // A student's signals beside each question of an assignment's results (app/teacher/TeacherWorkspace.jsx, the gradebook's student view).
@@ -68,6 +70,8 @@ export const LiveAttendancePanel = drawnPanel(() => import('../../components/tea
 export const ClassPointsHistoryPanel = drawnPanel(() => import('../../components/teacher/ClassPointsHistoryPanel.jsx'), "This device is offline. Class points activity shows when it is back online.");
 // Submission recovery's panel (src/TeacherHome.jsx), mounted again for each class and assignment chosen.
 export const StudentPersistenceRecoveryPanel = drawnPanel(() => import('../../components/teacher/StudentPersistenceRecoveryPanel.jsx'), "This device is offline. Submission recovery shows when it is back online.");
+// Answers that arrived after the close (src/TeacherHome.jsx, components/teacher/next/ToReview.jsx).
+export const LateAnswersPanel = drawnPanel(() => import('../../components/teacher/LateAnswersPanel.jsx'), "");
 // The gradebook's JSX, under the Grades screen's heading (app/teacher/TeacherWorkspace.jsx, ./gradebookTabView.jsx).
 export const gradebookView = onDemandCode(() => import('./gradebookTabView.jsx'));
 // The root administrator's screen (app/teacher/TeacherWorkspace.jsx, ./administrationView.jsx), asked for as the workspace draws for that account.

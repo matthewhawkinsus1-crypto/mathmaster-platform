@@ -4,8 +4,8 @@
 //   npx vite --host 127.0.0.1 --port 5199 --strictPort &
 //   AUDIT_ORIGIN=http://127.0.0.1:5199 node tests/browser/divisionReplay.mjs
 //
-// Three published Algebra II lessons (Dividing Polynomials, the Remainder and
-// Factor Theorems, Rational Exponents), in the real QuestionEngine (the
+// Our own Polynomial Division test lesson and two published Algebra II lessons
+// (the Remainder and Factor Theorems, Rational Exponents), in the real QuestionEngine (the
 // feedbackTeaches harness), through rendered controls only, at 1366×768 and
 // on a 390×844 touch phone:
 //
@@ -14,7 +14,7 @@
 //                 set up, bring down, one slide per column, read the bottom
 //                 row, the answer; each with the table so far, drawn as a
 //                 table with named rows, and the move in words with its why;
-//   scaled        a divisor 2y − 1: the example divides through by 2 first;
+//   scaled        a divisor 2k − 1: the example divides through by 2 first;
 //   faded         the next division on the skill: the first move only, no
 //                 quotient and no remainder;
 //   long          long division: divide, multiply back, subtract, per round;
@@ -156,7 +156,7 @@ for (const device of DEVICES) {
   const first = await slideState(page);
   check(first.format === 'replay' && !first.faded && first.kind === 'problem', `${where}: a replay, whole`, JSON.stringify({ format: first.format, kind: first.kind, count: first.count }));
   check(/New skill/.test(first.openedText), `${where}: it says why it opened`, first.openedText);
-  check(/Use synthetic division/.test(first.text) && !first.text.replace(/\s+/g, '').includes('x^3-4x^2+6x-4') && !/x3−4x2\+6x−4/.test(first.text.replace(/\s+/g, '')), `${where}: the problem is a sibling, not the student's division`, first.text.slice(0, 90));
+  check(/Use synthetic division/.test(first.text) && !first.text.replace(/\s+/g, '').includes('5y^2+13y-6') && !/5y2\+13y−6/.test(first.text.replace(/\s+/g, '')), `${where}: the problem is a sibling, not the student's division`, first.text.slice(0, 90));
   const seen = await walk(page, where, { table: true, shots: { column: `${device.name}-column.png`, read: `${device.name}-read.png` } });
   check(/^setUp bringDown (column )+remainder read answer$/.test(operations(seen)), `${where}: set up, bring down, a slide per column, the remainder, read the row, the answer`, operations(seen));
   const tables = seen.filter((state) => state.table);
@@ -174,7 +174,7 @@ for (const device of DEVICES) {
 /* ------------------------------------------- scaled: divide through by a first */
 {
   const { page, context } = await open(DESKTOP, 'q=divisionscale&role=classwork&newskill=1');
-  const where = 'desktop classwork, a divisor 2y − 1';
+  const where = 'desktop classwork, a divisor 2k − 1';
   await page.locator('[data-hint-control]').first().click().catch(() => {});
   await page.waitForTimeout(300);
   const offer = page.locator('.mathmaster-hint-panel button', { hasText: 'Try a similar one' });

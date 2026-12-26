@@ -166,7 +166,7 @@ test('a Retest that stood in for a missed Test is told apart from a Test that wa
 
 const server = executableSource(functionsBackendSource());
 
-test('the server reads a Retest\'s mistakes only for the teacher of record, only once it is turned in, and never fails the panel', () => {
+test('the server reads a Retest\'s mistakes only for the student\'s teacher, only once it is turned in, and never fails the panel', () => {
   const helper = region(server, 'async function retestMistakesFor(', '\n}\n', 'retestMistakesFor');
   // The session must be this student's, for this assignment, and finished.
   assert.match(helper, /String\(session\.studentId \|\| ""\) !== studentId/);
@@ -180,7 +180,8 @@ test('the server reads a Retest\'s mistakes only for the teacher of record, only
   // A failure is logged and the plans beside it still open.
   assert.match(helper, /\} catch \(error\) \{[\s\S]*return null;\s*\}/);
   const plans = topLevelDeclaration(server, 'exports.getTeacherTestCyclePlans');
-  assert.match(plans, /await assertTeacherMayManageAssignment\(request, assignmentSnapshot\);/, 'the teacher of record');
+  // Who that lets in is run for real in tests/integration/studentMovedTest.test.mjs.
+  assert.match(plans, /await teacherForStudentTest\(db, request, \{ assignmentSnapshot, studentId: request\.data\?\.studentId \}\);/, 'the student\'s teacher');
   assert.match(plans, /retestMistakes: await retestMistakesFor\(db, \{ studentId, assignmentId, policy, blueprint, record, retestPlan \}\),/);
 });
 

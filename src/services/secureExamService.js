@@ -399,6 +399,7 @@ export const getStudentSecureExamReview = async ({ examSessionId }) => {
 
 export const startSecureExamSession = async ({ examSessionId = null, examType = 'digitalSAT' } = {}) => {
   if (isMock()) {
+    globalThis.__secureSandboxStarted?.();
     let session = examSessionId ? mockSessions.get(examSessionId) : null;
     if (!session) {
       // The sandbox has no teacher to create the session first.
@@ -422,6 +423,7 @@ export const startSecureExamSession = async ({ examSessionId = null, examType = 
 export const issueSecureExamQuestion = async ({ examSessionId, position = undefined, closeModule = false } = {}) => {
   const target = Number.isInteger(position) ? { position } : {};
   if (isMock()) {
+    await globalThis.__secureSandboxBeforeIssue?.();
     const session = mockSessionFor(examSessionId);
     assertMockInProgress(session);
     const resolved = mockTarget(session, target.position, closeModule === true);
@@ -452,13 +454,18 @@ export const issueSecureExamQuestion = async ({ examSessionId, position = undefi
  * flag. `flagged` alone leaves the saved answer untouched. Nothing is graded.
  *   → { success, recorded, navigation, answeredQuestions }
  */
-export const saveSecureExamDraft = async ({ examSessionId, questionInstanceId, responsePayload = undefined, supportUsage = {}, flagged = undefined, draftWriter = undefined, draftRevision = undefined } = {}) => {
+export const saveSecureExamDraft = async ({ examSessionId, questionInstanceId, responsePayload = undefined, supportUsage = {}, flagged = undefined, draftWriter = undefined, draftRevision = undefined, lastSeenDraft = undefined } = {}) => {
   const hasPayload = responsePayload !== undefined && responsePayload !== null;
   const flag = typeof flagged === 'boolean' ? { flagged } : {};
   // This page's stamp on an answer draft: the server writes no older revision
   // from the same page over a newer one (SecureExamContainer, serialDraftSaves.js).
   const stamp = hasPayload && typeof draftWriter === 'string' && Number.isSafeInteger(draftRevision) ? { draftWriter, draftRevision } : {};
+  // A save tried again says which draft the server held when it asked (null: none), for the server to
+  // refuse it if another page has written since. The server does not read it yet (saveAttempt.js).
+  const seen = hasPayload && lastSeenDraft !== undefined ? { lastSeenDraft } : {};
   if (isMock()) {
+    // Sandbox only: a harness can make a save fail after a moment, hang, answer late, or be refused.
+    await globalThis.__secureSandboxBeforeSave?.(mockError, seen);
     const session = mockSessionFor(examSessionId);
     assertMockInProgress(session);
     if (!hasPayload && !('flagged' in flag)) throw mockError('invalid-argument', 'Send an answer draft or a review flag.');
@@ -467,13 +474,13 @@ export const saveSecureExamDraft = async ({ examSessionId, questionInstanceId, r
       throw mockError('failed-precondition', 'That question is no longer active.');
     }
     if (hasPayload) {
-      session.issued[questionInstanceId].draftResponse = { responsePayload: clone(responsePayload), supportUsage: clone(supportUsage || {}) };
+      session.issued[questionInstanceId].draftResponse = { responsePayload: clone(responsePayload), supportUsage: clone(supportUsage || {}), ...stamp };
       entry.hasWork = mockHasWork(responsePayload);
     }
     if ('flagged' in flag) entry.flagged = flag.flagged;
     return { success: true, recorded: true, navigation: mockPublicNavigation(session), answeredQuestions: mockAnsweredCount(session) };
   }
-  return call('saveSecureExamDraft', { examSessionId, questionInstanceId, ...(hasPayload ? { responsePayload, supportUsage } : {}), ...stamp, ...flag });
+  return call('saveSecureExamDraft', { examSessionId, questionInstanceId, ...(hasPayload ? { responsePayload, supportUsage } : {}), ...stamp, ...seen, ...flag });
 };
 
 /*
@@ -543,6 +550,7 @@ export const recordSecureExamIntegrityEvent = async ({ examSessionId, eventId, t
 /** Submit (or, at the verified deadline, time out) the test. Grades every open draft. */
 export const finalizeSecureExam = async ({ examSessionId, reason = 'studentSubmit' }) => {
   if (isMock()) {
+    await globalThis.__secureSandboxBeforeFinalize?.(mockError);
     const session = mockSessionFor(examSessionId);
     if (TERMINAL.has(session.status)) return { success: true, session: publicMockSession(session) };
     if (session.status === 'not_started') throw mockError('failed-precondition', 'Start the exam before submitting it.');

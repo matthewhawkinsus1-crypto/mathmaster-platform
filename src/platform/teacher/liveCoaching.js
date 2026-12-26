@@ -52,7 +52,7 @@ export const suggestMove = ({ row = null, profile = null } = {}) => {
 
   // Not a teaching problem. A student who is not in the room does not need a
   // different question; they need to be here.
-  if (has(row, LIVE_FLAGS.OFFLINE)) return null;
+  if (has(row, LIVE_FLAGS.OFFLINE) || row.leftLesson) return null;
 
   if (has(row, LIVE_FLAGS.NOT_STARTED)) {
     return {

@@ -1,0 +1,138 @@
+{
+ "about": "ON MAIN SINCE 2026-12-21. The box of every hunk pull request #864 changed (merged as c451f27ec, its head 5b1e37e5e), against the main it was merged into (24d7d7f39): its 20 entries still in the live records on main at 68a1347a1, moved here byte for byte on 2026-12-22. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "5b1e37e5e",
+ "base": "24d7d7f39",
+ "files": {
+  "functions/accountsFunctions.js": [
+   {
+    "key": "09b7b4d3ba0b5490",
+    "at": "+3861,2",
+    "box": "b",
+    "what": "R5-PRE2, behind claimRequired (off): combineStudentAccounts, finishing a merge already committed, asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/callerWithoutDistrictWritesNothing.test.mjs)"
+   },
+   {
+    "key": "2a3fa28a8c2ace1f",
+    "at": "+1236,2",
+    "box": "b",
+    "what": "R5-PRE, behind claimRequired (off): setClassStatus asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/adminWithoutDistrictWritesNothing.test.mjs)"
+   },
+   {
+    "key": "7369ff7f867625f8",
+    "at": "+2061,2",
+    "box": "b",
+    "what": "R5-PRE, behind claimRequired (off): setStudentAccountStatus asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/adminWithoutDistrictWritesNothing.test.mjs)"
+   },
+   {
+    "key": "7369ff7f867625f8#2",
+    "at": "+2242,2",
+    "box": "b",
+    "what": "R5-PRE, behind claimRequired (off): setAssignmentRepairerAccess asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/adminWithoutDistrictWritesNothing.test.mjs)"
+   },
+   {
+    "key": "7369ff7f867625f8#3",
+    "at": "+2470,2",
+    "box": "b",
+    "what": "R5-PRE, behind claimRequired (off): resetPreproductionTestData asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/adminWithoutDistrictWritesNothing.test.mjs)"
+   },
+   {
+    "key": "7369ff7f867625f8#4",
+    "at": "+3167,2",
+    "box": "b",
+    "what": "R5-PRE, behind claimRequired (off): permanentlyDeleteStudent asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/adminWithoutDistrictWritesNothing.test.mjs)"
+   },
+   {
+    "key": "d076e57f7181e5f4",
+    "at": "+2199,2",
+    "box": "b",
+    "what": "R5-PRE, behind claimRequired (off): setTeacherAccess asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/adminWithoutDistrictWritesNothing.test.mjs)"
+   }
+  ],
+  "functions/gradingFunctions.js": [
+   {
+    "key": "1efb86fcdcaa4f09",
+    "at": "+9",
+    "box": "c",
+    "what": "R5-PRE2: the import of refuseUnissuedDistrict beside districtStampFor, for the one call below; loading the name changes nothing"
+   },
+   {
+    "key": "92fdfc90b6030f4e",
+    "at": "+1086,2",
+    "box": "b",
+    "what": "R5-PRE2, behind claimRequired (off): ingestStudentSubmissions asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/callerWithoutDistrictWritesNothing.test.mjs)"
+   }
+  ],
+  "functions/lib/districtStamp.js": [
+   {
+    "key": "362084eb280b632c",
+    "at": "+60,7",
+    "box": "b",
+    "what": "R5-PRE, behind claimRequired (off): the guess counter's stamp is refused only with claimRequired on, so the catch never runs as shipped (tests/platform/studentSignInIdNotOnRoster.test.mjs: the counter with every switch off, and with R1 and R2 on, is as before)"
+   },
+   {
+    "key": "69e0042abfb18efc",
+    "at": "+122",
+    "box": "b",
+    "what": "R5-PRE, behind claimRequired (off): asked with onlyWhenClaimRequired, the early refusal returns at once while claimRequired is off; asked without it, as before (tests/platform/adminWithoutDistrictWritesNothing.test.mjs; tests/platform/unissuedDistrictRefusedFirst.test.mjs)"
+   },
+   {
+    "key": "87ca2f4dc22d89e0",
+    "at": "+88,6",
+    "box": "b",
+    "what": "R5-PRE, behind claimRequired (off): the sign-in's stamp (beforeSignIn) for a request that nothing gives a district waits to refuse until it is used; a stamp is refused for want of a district only with claimRequired on. Every other refusal is thrown as before (tests/platform/studentSignInIdNotOnRoster.test.mjs, the table of stamps)"
+   },
+   {
+    "key": "95f36e44bcba8525",
+    "at": "+49,6",
+    "box": "b",
+    "what": "R5-PRE, behind claimRequired (off): the comment and the opening of the same guess-counter branch (tests/platform/studentSignInIdNotOnRoster.test.mjs)"
+   },
+   {
+    "key": "ad37bd3f03251375",
+    "at": "+112,6",
+    "box": "c",
+    "what": "R5-PRE: a comment only, what onlyWhenClaimRequired is for"
+   },
+   {
+    "key": "b773da7d699ee79e",
+    "at": "+23,10",
+    "box": "b",
+    "what": "R5-PRE: requestHasNoDistrictYet, asked only where a stamp has been refused, which for want of a district is only with claimRequired on (off), and true only with requestDistrictFromAccount on as well (off); and the option's name in the signature, which changes nothing until a caller passes it (tests/platform/studentSignInIdNotOnRoster.test.mjs)"
+   },
+   {
+    "key": "bf616ea4b26d0696",
+    "at": "+86",
+    "box": "c",
+    "what": "R5-PRE: the catch of the plain stamp written as two statements: an error that is not a district refusal is rethrown as it was, and a district refusal is thrown as the same HttpsError (tests/platform/studentSignInIdNotOnRoster.test.mjs, the table of stamps; tests/platform/districtStamping.test.mjs)"
+   },
+   {
+    "key": "ec3cff5198c88317",
+    "at": "+119",
+    "box": "c",
+    "what": "R5-PRE: the option's name in the early refusal's signature; without the option every call is as before (tests/platform/unissuedDistrictRefusedFirst.test.mjs)"
+   }
+  ],
+  "functions/shared/districtTenancy.mjs": [
+   {
+    "key": "721892c69d481bb1",
+    "at": "+466,3",
+    "box": "b",
+    "what": "R5-PRE, behind claimRequired (off): requestNamesUnknownDistrict reads the request's own identity, and is asked only by requestHasNoDistrictYet (tests/platform/studentSignInIdNotOnRoster.test.mjs, the table of stamps)"
+   }
+  ],
+  "functions/testCycleFunctions.js": [
+   {
+    "key": "53bd539b330e2f37",
+    "at": "+5016,2",
+    "box": "b",
+    "what": "R5-PRE2, behind claimRequired (off): updateTestCycleAudience asks refuseUnissuedDistrict with onlyWhenClaimRequired before its first write; with claimRequired off that decides nothing, so every call is as before (tests/platform/callerWithoutDistrictWritesNothing.test.mjs)"
+   },
+   {
+    "key": "d4300184d3c45046",
+    "at": "+9",
+    "box": "c",
+    "what": "R5-PRE2: the import of refuseUnissuedDistrict beside districtStampFor, for the one call below; loading the name changes nothing"
+   }
+  ]
+ }
+}

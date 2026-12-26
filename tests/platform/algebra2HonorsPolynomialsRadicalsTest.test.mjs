@@ -45,6 +45,7 @@ import { hintRevealsAnswer, buildPrivateSupport, buildAttemptSupportPayload } fr
 import { buildSecureIssuancePlan, planRequiresLiveGeneration } from '../../functions/shared/testCycleIssuance.mjs';
 import { buildPerformanceProfile, buildCorrectionPlan } from '../../functions/shared/testCycleCorrections.mjs';
 import { buildRetestBlueprint } from '../../functions/shared/testCycleRetest.mjs';
+import { TEST_ON_HOLD } from '../../functions/shared/heldSecureQuestions.mjs';
 import { close, read, SCOPES, segmentsOf } from './helpers/plainMathReader.mjs';
 
 const require = createRequire(import.meta.url);
@@ -114,7 +115,7 @@ const CHECKS = {
     assert.ok(sameInX((x) => P({ x }), (x) => (x - r) * Q({ x }) + R), 'P = (x − r)Q + R');
     assert.ok(close(P({ x: r }), R), 'the remainder is P(r)');
     if (stateValue) assert.ok(close(Number(field(version, 'value')), P({ x: r })));
-    else assert.equal(field(version, 'factor'), R === 0 ? 'Yes' : 'No');
+    else assert.equal(field(version, 'factor'), R === 0 ? 'yes' : 'no', 'keyed by the option\'s id');
   },
   factorFindK(version) {
     const segments = segmentsOf(version.prompt);
@@ -313,7 +314,11 @@ test('the secure grader accepts every key and refuses the unfactored or unsimpli
     for (const { template } of generation.effectivePathVariants(family)) {
       const question = { ...template, id: family.id };
       const grading = mathPath.privateGradingDefinition(question);
-      const right = Object.fromEntries(question.responseFields.map((entry) => [entry.id, entry.expected]));
+      // A choice is answered with the id the server sends for the option, never with the stored key.
+      const sent = mathPath.buildSanitizedQuestion(question, { questionInstanceId: 'key' });
+      const right = Object.fromEntries(question.responseFields.map((entry, index) => [entry.id, entry.choices
+        ? sent.responseFields[index].choices[entry.choices.findIndex((choice) => choice.id === entry.expected)]?.id
+        : entry.expected]));
       const verdict = await mathPath.gradeResponse(grading, { responses: right });
       assert.equal(verdict.isCorrect, true, `${family.id}: ${question.prompt} → ${JSON.stringify(right)}`);
       for (const box of question.responseFields.filter((entry) => ['factoredForm', 'simplestRadicalForm'].includes(entry.equivalence))) {
@@ -391,7 +396,7 @@ test('supports teach without telling: hints, feedback and misconception messages
   }
 });
 
-test('the server preflight passes, resolving the families as a fresh install does (the bundled seed)', async () => {
+test('the server preflight finds one thing against it, the hold on published questions, resolving the families as a fresh install does (the bundled seed)', async () => {
   const parsed = parseAssignmentBlueprintText(assignmentText);
   const assignment = parsed.assignmentV5;
   const shared = await testCycleLib.shared();
@@ -401,8 +406,9 @@ test('the server preflight passes, resolving the families as a fresh install doe
   const db = { collection: () => ({ doc: (id) => ({ id }) }), getAll: async (...refs) => refs.map((ref) => ({ id: ref.id, exists: false, data: () => null })) };
   const { families: resolved, result } = await common.runTestCyclePreflight(db, { assignment, policy, blueprint, shared });
   assert.equal(resolved.length, 32);
-  assert.equal(result.blocked, false, JSON.stringify(result.errors));
-  assert.deepEqual(result.errors, []);
+  // On hold until its questions have new numbers (the owner, 23 December 2026).
+  assert.equal(result.blocked, true);
+  assert.deepEqual(result.errors, [TEST_ON_HOLD]);
   assert.deepEqual(result.warnings, []);
   assert.ok(result.checks.every((check) => check.passed), JSON.stringify(result.checks.filter((check) => !check.passed)));
 });

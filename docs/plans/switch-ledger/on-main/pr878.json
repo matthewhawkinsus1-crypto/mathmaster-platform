@@ -1,0 +1,78 @@
+{
+ "about": "ON MAIN SINCE 2026-12-22. The box of every hunk pull request #878 changed (merged as 332df1095, its head 3c0b321a1), against the main it was merged into (fadc4f06e): its 10 entries still in the live records on main at 68a1347a1, moved here byte for byte on 2026-12-22. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "3c0b321a1",
+ "base": "fadc4f06e",
+ "files": {
+  "functions/shared/solverRaceCourse.mjs": [
+   {
+    "key": "a4c42f106ff3670d",
+    "at": "+1,110 (added)",
+    "box": "d",
+    "what": "solverRaceCourse.mjs (new): each family's TEKS code; course and name from texasStandards.mjs; the picker line, the mixed hint, the projector suffix and the card label; imports nothing of the first load's it did not already share (solver-race-fixes, SOLVER-RACE-AV-LABEL)"
+   }
+  ],
+  "src/components/liveChallenge/ChallengeDryRun.jsx": [
+   {
+    "key": "6acfa6d2eb952ef5",
+    "at": "+187",
+    "box": "d",
+    "what": "dry run: the family's label (with its course) in place of the raw family id (solver-race-fixes, SOLVER-RACE-AV-LABEL)"
+   },
+   {
+    "key": "dfe4868decd89432",
+    "at": "+10",
+    "box": "d",
+    "what": "dry run: imports the family label (teacher-side, lazy) (solver-race-fixes, SOLVER-RACE-AV-LABEL)"
+   }
+  ],
+  "src/components/liveChallenge/ClassMemoryCard.jsx": [
+   {
+    "key": "3bc425546668f093",
+    "at": "+9",
+    "box": "d",
+    "what": "class memory card: imports the course label helper (teacher-side, lazy) (solver-race-fixes, SOLVER-RACE-AV-LABEL)"
+   },
+   {
+    "key": "a85ef663aa4bba21",
+    "at": "+32,2",
+    "box": "d",
+    "what": "class memory card: its line through solverRaceMemoryDetail, an Algebra II focus named with its course; liveChallengeClassMemory.mjs untouched (first load) (solver-race-fixes, SOLVER-RACE-AV-LABEL)"
+   }
+  ],
+  "src/components/liveChallenge/LiveChallengeArenaProjector.jsx": [
+   {
+    "key": "44cba70b5cd6db3a",
+    "at": "+567",
+    "box": "d",
+    "what": "projector: the round's family label with \" · Algebra II\" when its course is not Algebra I (solver-race-fixes, SOLVER-RACE-AV-LABEL)"
+   },
+   {
+    "key": "d4762a65e16ff8ef",
+    "at": "+37",
+    "box": "d",
+    "what": "projector: imports the course suffix (teacher-side, lazy) (solver-race-fixes, SOLVER-RACE-AV-LABEL)"
+   }
+  ],
+  "src/components/liveChallenge/LiveChallengeTeacher.jsx": [
+   {
+    "key": "1e1e36575700780d",
+    "at": "+23",
+    "box": "d",
+    "what": "launch screen: imports the line under the focus picker (teacher-side, lazy) (solver-race-fixes, SOLVER-RACE-AV-LABEL)"
+   },
+   {
+    "key": "3203a423905d4188",
+    "at": "+1282,4",
+    "box": "d",
+    "what": "launch screen: the two absolute-value focus options under an \"Algebra II\" heading; their text, and every other option, unchanged; nothing hidden or disabled (solver-race-fixes, SOLVER-RACE-AV-LABEL)"
+   },
+   {
+    "key": "c7fb42e0f1d61312",
+    "at": "+1288",
+    "box": "d",
+    "what": "launch screen: the line under the focus picker: a chosen absolute-value focus's course and TEKS, or Mixed's Algebra II rounds from solverRaceFamilyPlan (solver-race-fixes, SOLVER-RACE-AV-LABEL)"
+   }
+  ]
+ }
+}

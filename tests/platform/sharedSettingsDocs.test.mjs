@@ -12,10 +12,13 @@
 //     options handed in;
 //   - ref() is the document reference itself, for a transaction's read;
 //   - an unknown name is refused before anything is reached;
-//   - the CommonJS wrapper does the same;
+//   - the CommonJS wrapper does the same with the dual write off, and, as
+//     shipped (dualWriteDistrictSettings on), writes the district's own copy
+//     and the shared document in one batch;
 //   - sharedSettingsPath answers the shared document, always (a district's
 //     own copy, its fallback and the dual write are the server's, behind two
-//     switches that are off: tests/platform/sharedSettingsStep3.test.mjs).
+//     switches, the read one off as shipped:
+//     tests/platform/sharedSettingsStep3.test.mjs).
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -24,6 +27,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { requestDistrict, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import {
   SHARED_SETTINGS_DOCS, SHARED_SETTINGS_NAMES, SharedSettingsError, sharedSettingsDocs, sharedSettingsPath,
 } from '../../functions/shared/sharedSettingsDocs.mjs';
@@ -54,12 +58,26 @@ const recordingDb = () => {
     path: `${collection}/${id}`,
     get: (...args) => { calls.push(['get', `${collection}/${id}`, args]); return Promise.resolve({ id, exists: true, data: () => ({ from: `${collection}/${id}` }) }); },
     set: (...args) => { calls.push(['set', `${collection}/${id}`, args]); return Promise.resolve('written'); },
+    // A document's subcollections, as real Firestore has them (a district's own copy lives at
+    // districts/{id}/settings|status/{name}).
+    collection: (sub) => collectionAt(`${collection}/${id}/${sub}`, sub),
   });
+  const collectionAt = (collection, named = collection) => {
+    calls.push(['collection', named, []]);
+    return { doc: (id) => { calls.push(['doc', id, []]); return docRef(collection, id); } };
+  };
   return {
     calls,
-    collection: (collection) => {
-      calls.push(['collection', collection, []]);
-      return { doc: (id) => { calls.push(['doc', id, []]); return docRef(collection, id); } };
+    collection: (collection) => collectionAt(collection),
+    // A batch, as real Firestore's: each set recorded with its very arguments, then the commit, which answers
+    // one result per write.
+    batch: () => {
+      const writes = [];
+      const batch = {
+        set: (reference, ...args) => { writes.push(reference.path); calls.push(['batch.set', reference.path, args]); return batch; },
+        commit: () => { calls.push(['batch.commit', writes.join(' + '), []]); return Promise.resolve(writes.map(() => 'written')); },
+      };
+      return batch;
     },
   };
 };
@@ -112,14 +130,48 @@ test('an error the database gives is the error the caller gets', async () => {
 });
 
 test('the CommonJS wrapper reaches the same documents the same way', async () => {
+  // With the dual write off (a release with it off is the undo): exactly today's calls.
+  const restore = standInDistrictTenancyForTest({ dualWriteDistrictSettings: false });
+  try {
+    const db = recordingDb();
+    const snap = await getSharedSetting(db, 'courseProfiles');
+    assert.deepEqual(snap.data(), { from: 'settings/courseProfiles' });
+    const value = { mode: 'live' };
+    await setSharedSetting(db, 'familyMessaging', value);
+    assert.deepEqual(db.calls.at(-1), ['set', 'disciplineStatus/familyMessaging', [value]]);
+    await setSharedSetting(db, 'familyMessaging', value, { merge: true });
+    assert.deepEqual(db.calls.at(-1), ['set', 'disciplineStatus/familyMessaging', [value, { merge: true }]]);
+    await assert.rejects(getSharedSetting(db, 'policy'), SharedSettingsError);
+    assert.equal((await sharedSettingRef(db, 'teamsNotices')).path, 'disciplineStatus/teamsNotices', 'the reference, for a transaction');
+  } finally {
+    restore();
+  }
+});
+
+test('the CommonJS wrapper, as shipped (dual write on): a write sets the district\'s own copy and the shared document in one batch, with the very value and options', async () => {
   const db = recordingDb();
+  const own = `districts/${requestDistrict()}/status/familyMessaging`;
+  // Reads are today's: readDistrictSettings is off as shipped.
   const snap = await getSharedSetting(db, 'courseProfiles');
   assert.deepEqual(snap.data(), { from: 'settings/courseProfiles' });
+  assert.deepEqual(db.calls.at(-1), ['get', 'settings/courseProfiles', []]);
   const value = { mode: 'live' };
-  await setSharedSetting(db, 'familyMessaging', value);
-  assert.deepEqual(db.calls.at(-1), ['set', 'disciplineStatus/familyMessaging', [value]]);
-  await setSharedSetting(db, 'familyMessaging', value, { merge: true });
-  assert.deepEqual(db.calls.at(-1), ['set', 'disciplineStatus/familyMessaging', [value, { merge: true }]]);
+  assert.equal(await setSharedSetting(db, 'familyMessaging', value), 'written');
+  assert.deepEqual(db.calls.slice(-3), [
+    ['batch.set', own, [value]],
+    ['batch.set', 'disciplineStatus/familyMessaging', [value]],
+    ['batch.commit', `${own} + disciplineStatus/familyMessaging`, []],
+  ]);
+  assert.ok(db.calls.slice(-3, -1).every(([, , args]) => args[0] === value), 'the very value, to both');
+  const options = { merge: true };
+  await setSharedSetting(db, 'familyMessaging', value, options);
+  assert.deepEqual(db.calls.slice(-3), [
+    ['batch.set', own, [value, options]],
+    ['batch.set', 'disciplineStatus/familyMessaging', [value, options]],
+    ['batch.commit', `${own} + disciplineStatus/familyMessaging`, []],
+  ]);
+  assert.ok(db.calls.slice(-3, -1).every(([, , args]) => args[1] === options), 'the very options, to both');
+  assert.ok(!db.calls.some(([op]) => op === 'set'), 'nothing written outside the batch');
   await assert.rejects(getSharedSetting(db, 'policy'), SharedSettingsError);
   assert.equal((await sharedSettingRef(db, 'teamsNotices')).path, 'disciplineStatus/teamsNotices', 'the reference, for a transaction');
 });

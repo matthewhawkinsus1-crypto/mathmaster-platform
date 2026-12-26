@@ -51,7 +51,7 @@ export default function PracticePassLimitSetting({ classId, className = '' }) {
   return (
     <section aria-labelledby={`practice-pass-limit-${classId}`} className="rw-card" data-qa="practice-pass-limit" data-practice-pass-limit={classId}>
       <h2 id={`practice-pass-limit-${classId}`}>Practice Passes{className ? ` — ${className}` : ''}</h2>
-      <p className="rw-text">How many Practice Passes a student may use in one marking period. This applies whether or not the class sends grades to TEAMS.</p>
+      <p className="rw-text">How many Practice Passes a student may use in one marking period. This applies whether or not the class sends grades to a gradebook.</p>
       {failed && <p className="rw-feedback rw-feedback--info" role="status">The setting could not load. Check again in a minute.</p>}
       {limit === null && !failed && <p className="rw-muted" role="status">Loading…</p>}
       {limit !== null && (

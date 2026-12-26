@@ -59,6 +59,20 @@ test('the default assignment is the current marking period\'s open one due soone
   assert.equal(suggestGradebookAssignmentId([closedOld, closedRecent, lastPeriodOpen], settings, WEDNESDAY_10_30), 'closed-recent');
 });
 
+test('with the grades known, the first in that order that anyone has begun is opened (row 439)', () => {
+  const at = (days) => new Date(WEDNESDAY_10_30.getTime() + days * 86_400_000).toISOString();
+  const pastDueNobody = { id: 'past-due-nobody', dueAt: at(-1), lateDueAt: at(2) };
+  const openBegun = { id: 'open-begun', dueAt: at(1), lateDueAt: at(3) };
+  const closedNobody = { id: 'closed-nobody', dueAt: at(-6), lateDueAt: at(-2) };
+  const closedBegun = { id: 'closed-begun', dueAt: at(-10), lateDueAt: at(-8) };
+  const all = [closedBegun, openBegun, closedNobody, pastDueNobody];
+  const pick = (list, begun) => suggestGradebookAssignmentId(list, null, WEDNESDAY_10_30, begun && ((assignment) => begun.includes(assignment.id)));
+  assert.equal(pick(all, null), 'past-due-nobody', 'the grades are not known yet');
+  assert.equal(pick(all, ['open-begun', 'closed-begun']), 'open-begun', 'an open one before a closed one');
+  assert.equal(pick(all, ['closed-begun']), 'closed-begun');
+  assert.equal(pick(all, []), 'past-due-nobody', 'nobody has begun anything: as before');
+});
+
 test('the Grades tab asks which class when none is chosen, instead of a disabled picker', () => {
   // The Grades tab is the teacher's screen, its own module since G2.
   const app = teacherWorkspaceSource();

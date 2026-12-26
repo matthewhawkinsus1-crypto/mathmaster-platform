@@ -8,6 +8,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import {
   BULK_ACTION,
@@ -28,7 +29,6 @@ import {
 } from '../../src/platform/teacher/testCycleTeacherTools.js';
 import { TEACHER_BUCKET_LABEL, TEACHER_BUCKET_ORDER, describeTeacherRow, teacherActionsForRow } from '../../src/platform/teacher/testCycleTeacherRows.js';
 import { normalizeBulkOperationId, bulkOperationView, newBulkOperation, withBulkResult } from '../../functions/shared/testCycleBulk.mjs';
-import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 
 const row = (studentId, extra = {}) => ({
   studentId, stage: 'review', review: { attempted: 0, total: 4 }, test: { state: 'none', examSessionId: null }, retest: { state: 'none', examSessionId: null },
@@ -224,16 +224,21 @@ test('the root administrator is offered every class, as the server allows', () =
   // administrator. A list that hid the classes they are not teacher of record
   // for left them unable to add a class the server would have accepted.
   const classes = [
-    { classId: 'c1', name: 'Algebra I — 1st', teacherOfRecord: ROOT_ADMIN_EMAIL },
+    { classId: 'c1', name: 'Algebra I — 1st', teacherOfRecord: 'admin@school.org' },
     { classId: 'c2', name: 'AI QA — Algebra II', teacherOfRecord: 'qa.teacher@school.org' },
     { classId: 'c3', name: 'Algebra I — 4th', teacherOfRecord: '' },
     { classId: 'c4', name: 'Old class', teacherOfRecord: 'qa.teacher@school.org', status: 'archived' },
   ];
-  const asAdmin = audienceCandidates({ classes, students: [], audienceClassIds: ['c1'], rows: [], teacherEmail: ROOT_ADMIN_EMAIL.toUpperCase() });
+  const asAdmin = audienceCandidates({ classes, students: [], audienceClassIds: ['c1'], rows: [], teacherEmail: 'ADMIN@school.org', canAdminister: true });
   assert.deepEqual(asAdmin.classes.map((entry) => entry.classId), ['c2', 'c3'], 'every class that is not assigned already and not archived');
   // Any other teacher still sees only their own.
   const asTeacher = audienceCandidates({ classes, students: [], audienceClassIds: [], rows: [], teacherEmail: 'qa.teacher@school.org' });
   assert.deepEqual(asTeacher.classes.map((entry) => entry.classId), ['c2']);
+  // The offer follows the server's answer, not the address.
+  const notNamed = audienceCandidates({ classes, students: [], audienceClassIds: ['c1'], rows: [], teacherEmail: 'ADMIN@school.org' });
+  assert.deepEqual(notNamed.classes, []);
+  const dashboard = readFileSync(new URL('../../src/app/teacher/TeacherWorkspace.jsx', import.meta.url), 'utf8');
+  assert.match(dashboard, /<TeacherSecureExamDashboard[\s\S]{0,600}?canAdminister=\{rootAdminUiEligible\}/);
 });
 
 test('what was added is said without counting what was not', () => {

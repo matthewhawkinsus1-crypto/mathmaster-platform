@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { requestDistrict } from '../../functions/shared/districtTenancy.mjs';
 import { DEFAULT_TEAMS_NOTICE_TEXT, TEAMS_NOTICE_LIMITS } from '../../functions/shared/teamsNotices.mjs';
 import {
   at, CLASS_ID, contactsIn, copyOf, extension, INCLUSION, jobsIn, outbox, queue, SECTION, serverTimestamp, TEACHER, TEXT, world,
@@ -66,6 +67,8 @@ test('the switch is TEAMS notices\' own: SchoolStatus live (or test) does not tu
   const on = await outbox.setTeamsNoticeSwitch({ db, mode: 'on', byEmail: 'Owner@x.org', nowMs: at('08:30') });
   assert.deepEqual(on, { mode: 'on', updatedAtMs: at('08:30') });
   assert.deepEqual(db.store.get('disciplineStatus/teamsNotices'), { mode: 'on', updatedAtMs: at('08:30'), updatedByEmail: 'owner@x.org' });
+  // The district's own copy is written with it, the same (dualWriteDistrictSettings, on as shipped).
+  assert.deepEqual(db.store.get(`districts/${requestDistrict()}/status/teamsNotices`), { mode: 'on', updatedAtMs: at('08:30'), updatedByEmail: 'owner@x.org' });
   assert.deepEqual(db.store.get('disciplineStatus/familyMessaging'), { mode: 'live', testDistrictIds: ['1500101'] }, 'SchoolStatus untouched');
   assert.equal((await queue(db)).mode, 'on');
   await assert.rejects(outbox.setTeamsNoticeSwitch({ db, mode: 'test', byEmail: 'o', nowMs: 0 }), /off or on/);
@@ -166,6 +169,21 @@ test('claim → start → sent: one record per student TEAMS sent to, in the sam
   await ext.release(next.job, at('09:08'));
   const again = await ext.claim(at('09:09'));
   assert.notEqual(again.job.jobId, handout.jobId);
+});
+
+test('one student changed class after it was queued: that contact is their teacher now\'s to read, the others are unchanged', async () => {
+  const db = world();
+  await queue(db);
+  const ext = extension(db);
+  const { job } = await ext.claim(at('09:05'));
+  await ext.start(job, at('09:06'));
+  db.store.set('classes/moved-to', { teacherOfRecord: 'next.teacher@example.test' });
+  db.store.set('grades/u-cal', { ...db.store.get('grades/u-cal'), classId: 'moved-to' });
+  await ext.report(job, 'sent', at('09:07'), sentReport(job));
+  assert.deepEqual(
+    Object.fromEntries(contactsIn(db).map((contact) => [contact.studentId, contact.authorizedTeacherEmails])),
+    { 'u-ada': [TEACHER], 'u-cal': ['next.teacher@example.test'] },
+  );
 });
 
 test('a replayed sent report is refused and writes nothing twice', async () => {
@@ -269,10 +287,10 @@ test('a job waiting more than 3 days is cancelled, not sent late', async () => {
 test('only the teacher who queued it: another teacher\'s extension is given nothing and cannot report', async () => {
   const db = world();
   await queue(db, { studentIds: ['u-ada'], familyCount: 1 });
-  const other = await outbox.claimNextTeamsNotice({ db, teacherEmail: 'other@desotoisd.org', runnerId: 'ext-other', nowMs: at('09:05') });
+  const other = await outbox.claimNextTeamsNotice({ db, teacherEmail: 'other@example.com', runnerId: 'ext-other', nowMs: at('09:05') });
   assert.equal(other.job, null);
   const { job } = await extension(db).claim(at('09:05'));
-  await assert.rejects(outbox.reportTeamsNotice({ db, teacherEmail: 'other@desotoisd.org', jobId: job.jobId, attemptId: job.attemptId, outcome: 'failed', reason: 'x', nowMs: at('09:06'), serverTimestamp }), /Only the teacher who queued/);
+  await assert.rejects(outbox.reportTeamsNotice({ db, teacherEmail: 'other@example.com', jobId: job.jobId, attemptId: job.attemptId, outcome: 'failed', reason: 'x', nowMs: at('09:06'), serverTimestamp }), /Only the teacher who queued/);
 });
 
 test('teacher: It was sent writes a record for every approved student; Send again re-queues; cancel only before Send', async () => {

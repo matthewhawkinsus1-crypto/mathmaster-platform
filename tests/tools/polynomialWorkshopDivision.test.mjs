@@ -25,7 +25,7 @@ import { executableSource, region } from '../platform/helpers/sourceContract.mjs
 
 /*
  * POLYNOMIAL WORKSHOP: LONG DIVISION AND SYNTHETIC DIVISION (Algebra II
- * Honors, "Dividing Polynomials", A2.7C).
+ * Honors, A2.7C).
  *
  * The `division` view asked for the quotient and the remainder as coefficient
  * lists — exactly what a solver prints. These two views ask for the work:
@@ -62,7 +62,7 @@ const grade = (question, work) => {
 };
 const wrongIds = (result) => result.parts.filter((part) => !part.isCorrect).map((part) => part.id);
 
-// Plain arithmetic: "x^3-4x+2" as a function of its one letter.
+// Plain arithmetic: "2x^3+6x-5" as a function of its one letter.
 const valueAt = (text, x) => Function('v', `return ${String(text)
   .replace(/[−–]/g, '-')
   .replace(/\s+/g, '')
@@ -78,18 +78,18 @@ const divides = (dividend, divisor, quotient, remainder) => POINTS.every((x) => 
 
 /* ------------------------------------------------------------ the keys */
 
-// The slides' and the textbook's divisions, with the answers they print.
+// Our own lesson's divisions, and two small ones for a fraction and for a missing power, each worked out by hand.
 const LONG = [
-  ['x^2-2x-15', 'x-5', 'x + 3', '0'],
-  ['x^3-4x+2', 'x+3', 'x² − 3x + 5', '−13'],
-  ['a^2-5a+3', '-a+2', '−a + 3', '−3'],
-  ['y^4-3y^3+2y^2-20', 'y^2+y-5', 'y² − 4y + 11', '−31y + 35'],
-  ['12b^2+23b+15', '3b+8', '4b − 3', '39'],
-  ['6a^2-3a+9', '3a-2', '2a + 1/3', '29/3'],
-  ['x^4+2x^2+1', 'x^2+1', 'x² + 1', '0'],
+  ['x^2-3x-28', 'x-7', 'x + 4', '0'],
+  ['2x^3+6x-5', 'x+2', '2x² − 4x + 14', '−33'],
+  ['-2r^2+11r-9', '-r+4', '2r − 3', '3'],
+  ['2y^4-3y^3+3y^2+13y-7', 'y^2-2y+4', '2y² + y − 3', '3y + 5'],
+  ['6t^2+7t-8', '3t-1', '2t + 3', '−5'],
+  ['4x^2+3x+2', '2x+1', '2x + 1/2', '3/2'],
+  ['x^4+3x^2+2', 'x^2+1', 'x² + 2', '0'],
 ];
 
-test('long division: the quotient and remainder are the textbook’s, and divisor × quotient + remainder is the dividend', () => {
+test('long division: the quotient and remainder are the ones worked by hand, and divisor × quotient + remainder is the dividend', () => {
   for (const [dividend, divisor, quotient, remainder] of LONG) {
     const key = longDivisionKey(long(dividend, divisor));
     assert.ok(key, `${dividend} ÷ ${divisor} can be drawn`);
@@ -101,29 +101,31 @@ test('long division: the quotient and remainder are the textbook’s, and diviso
 });
 
 test('long division: one round per nonzero quotient term — divide, multiply back, subtract and bring down one term', () => {
-  const work = divisionKeyWork(long('x^3-4x+2', 'x+3'));
-  // The textbook's lines (TEKS review example): x³ + 0x² − 4x + 2.
+  const work = divisionKeyWork(long('2x^3+6x-5', 'x+2'));
+  // The lines written with the missing power held: 2x³ + 0x² + 6x − 5.
   assert.deepEqual(work, {
-    terms: ['x^2', '-3x', '5'],
-    products: ['x^3+3x^2', '-3x^2-9x', '5x+15'],
-    differences: ['-3x^2-4x', '5x+2', '-13'],
-    quotient: 'x^2-3x+5',
-    remainder: '-13',
+    terms: ['2x^2', '-4x', '14'],
+    products: ['2x^3+4x^2', '-4x^2-8x', '14x+28'],
+    differences: ['-4x^2+6x', '14x-5', '-33'],
+    quotient: '2x^2-4x+14',
+    remainder: '-33',
   });
-  // A power with nothing left in it adds no round: x⁴ + 2x² + 1 has no x³ to divide.
-  assert.equal(longDivisionKey(long('x^4+2x^2+1', 'x^2+1')).rounds.length, 2);
+  // A power with nothing left in it adds no round: x⁴ + 3x² + 2 has no x³ to divide.
+  assert.equal(longDivisionKey(long('x^4+3x^2+2', 'x^2+1')).rounds.length, 2);
 });
 
 const SYNTHETIC = [
   // dividend, divisor, r, coefficient row, bottom row, quotient, remainder over the divisor
-  ['x^3-4x^2+6x-4', 'x-2', '2', '1, −4, 6, −4', '1, −2, 2, 0', 'x² − 2x + 2', '0'],
-  ['x^2+8x+7', 'x+1', '−1', '1, 8, 7', '1, 7, 0', 'x + 7', '0'],
-  ['g^4-3g^2-18', 'g-2', '2', '1, 0, −3, 0, −18', '1, 2, 1, 2, −14', 'g³ + 2g² + g + 2', '−14'],
-  // The slides' Example 5 and its Check Your Progress: divide through by 2 first.
-  ['4y^3-6y^2+4y-1', '2y-1', '1/2', '2, −3, 2, −1/2', '2, −2, 1, 0', '2y² − 2y + 1', '0'],
-  ['8y^3-12y^2+4y+10', '2y+1', '−1/2', '4, −6, 2, 5', '4, −8, 6, 2', '4y² − 8y + 6', '4'],
-  // Textbook 8: (10x² + 15x + 20) ÷ (5x + 5) = 2x + 1 + 3/(x + 1) = 2x + 1 + 15/(5x + 5).
-  ['10x^2+15x+20', '5x+5', '−1', '2, 3, 4', '2, 1, 3', '2x + 1', '15'],
+  ['2x^3-7x^2-10x+24', 'x-4', '4', '2, −7, −10, 24', '2, 1, −6, 0', '2x² + x − 6', '0'],
+  ['5y^2+13y-6', 'y+3', '−3', '5, 13, −6', '5, −2, 0', '5y − 2', '0'],
+  ['g^4-12g^2+20', 'g+3', '−3', '1, 0, −12, 0, 20', '1, −3, −3, 9, −7', 'g³ − 3g² − 3g + 9', '−7'],
+  // Divide through by the divisor's first coefficient first: 2, then 3.
+  ['4k^3+10k^2-14k+4', '2k-1', '1/2', '2, 5, −7, 2', '2, 6, −4, 0', '2k² + 6k − 4', '0'],
+  ['9w^3-3w^2+12w+27', '3w+2', '−2/3', '3, −1, 4, 9', '3, −3, 6, 5', '3w² − 3w + 6', '15'],
+  // A coefficient that becomes a fraction: (2x² + 5x + 4) ÷ (2x + 1) = x + 2 + 2/(2x + 1).
+  ['2x^2+5x+4', '2x+1', '−1/2', '1, 5/2, 2', '1, 2, 1', 'x + 2', '2'],
+  // A whole-number r after dividing through: (6x² + 10x + 8) ÷ (2x + 2) = 3x + 2 + 2/(x + 1) = 3x + 2 + 4/(2x + 2).
+  ['6x^2+10x+8', '2x+2', '−1', '3, 5, 4', '3, 2, 2', '3x + 2', '4'],
 ];
 
 test('synthetic division: r, the coefficient row with its zeros, the bottom row, the quotient and the remainder over the divisor', () => {
@@ -147,7 +149,7 @@ test('synthetic division: r, the coefficient row with its zeros, the bottom row,
 /* ------------------------------------------------------- the grading */
 
 test('long division: the key work is right, and every box is a part — a pasted quotient and remainder earn 2 of 11', () => {
-  const question = long('x^3-4x+2', 'x+3');
+  const question = long('2x^3+6x-5', 'x+2');
   const work = divisionKeyWork(question);
   const right = grade(question, work);
   assert.deepEqual([right.graded, right.isCorrect, right.isComplete, right.score], [true, true, true, 1]);
@@ -164,34 +166,34 @@ test('long division: the key work is right, and every box is a part — a pasted
 });
 
 test('long division: a slip is marked where it happens', () => {
-  const question = long('x^3-4x+2', 'x+3');
+  const question = long('2x^3+6x-5', 'x+2');
   const work = divisionKeyWork(question);
-  // Subtracting −9x as −9x (only the first sign changed): −4x − 9x.
-  const slip = grade(question, { ...work, differences: ['-3x^2-4x', '-13x+2', '-13'] });
+  // Subtracting −8x as −8x (only the first sign changed): 6x − 8x.
+  const slip = grade(question, { ...work, differences: ['-4x^2+6x', '-2x-5', '-33'] });
   assert.deepEqual(wrongIds(slip), ['round-2-difference']);
   // A product left as a product has not been multiplied back.
-  assert.deepEqual(wrongIds(grade(question, { ...work, products: ['x^2(x+3)', ...work.products.slice(1)] })), ['round-1-product']);
+  assert.deepEqual(wrongIds(grade(question, { ...work, products: ['2x^2(x+2)', ...work.products.slice(1)] })), ['round-1-product']);
   // The quotient and remainder are answers: simplest form, no placeholder.
-  assert.deepEqual(wrongIds(grade(question, { ...work, quotient: 'x^2+0x-3x+5' })), ['quotient']);
+  assert.deepEqual(wrongIds(grade(question, { ...work, quotient: '2x^2+0x-4x+14' })), ['quotient']);
 });
 
 test('long division: bring down one term as on paper, or more — but not none — and a 0 may hold a place', () => {
-  const question = long('x^3-8', 'x-2');
+  const question = long('x^3-27', 'x-3');
   const work = divisionKeyWork(question);
-  assert.deepEqual(work.differences, ['2x^2', '4x-8', '0']);
+  assert.deepEqual(work.differences, ['3x^2', '9x-27', '0']);
   const id = 'round-1-difference';
   const verdict = (line) => grade(question, { ...work, differences: [line, ...work.differences.slice(1)] }).parts.find((part) => part.id === id).isCorrect;
-  assert.equal(verdict('2x^2+0x'), true, 'the 0x brought down holds its place');
-  assert.equal(verdict('2x^2-8'), true, 'everything brought down');
-  assert.equal(verdict('2x^2+0x-8'), true);
-  assert.equal(verdict('2x^2-2x'), false);
-  // x³ + 0x² − 4x + 2 ÷ (x + 3): bringing nothing down leaves −3x², which the next round cannot use.
-  const textbook = long('x^3-4x+2', 'x+3');
-  const textbookWork = divisionKeyWork(textbook);
-  const line = (value) => grade(textbook, { ...textbookWork, differences: [value, ...textbookWork.differences.slice(1)] }).parts.find((part) => part.id === id).isCorrect;
-  assert.equal(line('-3x^2-4x'), true);
-  assert.equal(line('-3x^2-4x+2'), true);
-  assert.equal(line('-3x^2'), false, 'nothing brought down');
+  assert.equal(verdict('3x^2+0x'), true, 'the 0x brought down holds its place');
+  assert.equal(verdict('3x^2-27'), true, 'everything brought down');
+  assert.equal(verdict('3x^2+0x-27'), true);
+  assert.equal(verdict('3x^2-3x'), false);
+  // 2x³ + 0x² + 6x − 5 ÷ (x + 2): bringing nothing down leaves −4x², which the next round cannot use.
+  const missing = long('2x^3+6x-5', 'x+2');
+  const missingWork = divisionKeyWork(missing);
+  const line = (value) => grade(missing, { ...missingWork, differences: [value, ...missingWork.differences.slice(1)] }).parts.find((part) => part.id === id).isCorrect;
+  assert.equal(line('-4x^2+6x'), true);
+  assert.equal(line('-4x^2+6x-5'), true);
+  assert.equal(line('-4x^2'), false, 'nothing brought down');
 });
 
 test('a working line may hold a 0 in a power’s place; an answer may not', () => {
@@ -203,8 +205,8 @@ test('a working line may hold a 0 in a power’s place; an answer may not', () =
   assert.equal(readTypedPolynomial('0x^2+2*3x', { allowZeroTerms: true }).problem, 'product', 'a placeholder excuses only itself');
 });
 
-test('synthetic division: the key work is right, every number is a part, and the textbook’s errors are marked where they happen', () => {
-  const question = synthetic('g^4-3g^2-18', 'g-2');
+test('synthetic division: the key work is right, every number is a part, and the usual errors are marked where they happen', () => {
+  const question = synthetic('g^4-12g^2+20', 'g+3');
   const work = divisionKeyWork(question);
   const right = grade(question, work);
   assert.deepEqual([right.isCorrect, right.isComplete, right.score], [true, true, 1]);
@@ -212,25 +214,27 @@ test('synthetic division: the key work is right, every number is a part, and the
   assert.equal(right.parts.some((part) => part.id === 'remainder'), false, 'x − r: the last bottom number is the remainder');
   const pasted = grade(question, { quotient: work.quotient });
   assert.ok(Math.abs(pasted.score - 1 / 16) < 1e-9, `the quotient alone scores ${pasted.score}`);
-  // Leaving out the zeros: 1, −3, −18 in the first three columns.
-  const noZeros = grade(question, { ...work, coefficients: ['1', '-3', '-18', '', ''] });
+  // Leaving out the zeros: 1, −12, 20 in the first three columns.
+  const noZeros = grade(question, { ...work, coefficients: ['1', '-12', '20', '', ''] });
   assert.deepEqual(wrongIds(noZeros).filter((id) => id.startsWith('coefficient')), ['coefficient-2', 'coefficient-3', 'coefficient-4', 'coefficient-5']);
-  // Error analysis (textbook 43): r = −3 for x − 3 divides by x + 3.
-  const sharon = synthetic('2x^3-4x^2+3x-1', 'x-3');
-  const jamal = grade(sharon, { ...divisionKeyWork(synthetic('2x^3-4x^2+3x-1', 'x+3')), quotient: divisionKeyWork(sharon).quotient });
-  assert.ok(wrongIds(jamal).includes('r'));
-  assert.equal(divisionKeyWork(sharon).sums.at(-1), '26');
+  // Error analysis (our lesson's Practice 7): r = 3 for x + 3 divides by x − 3.
+  const friend = synthetic('x^3+2x^2-5x+4', 'x+3');
+  const omar = grade(friend, { ...divisionKeyWork(synthetic('x^3+2x^2-5x+4', 'x-3')), quotient: divisionKeyWork(friend).quotient });
+  assert.ok(wrongIds(omar).includes('r'));
+  assert.equal(divisionKeyWork(friend).sums.at(-1), '10');
 });
 
 test('synthetic division with a divisor ax + b: divide through by a, and the remainder goes back over ax + b', () => {
-  const question = synthetic('8y^3-12y^2+4y+10', '2y+1');
+  const question = synthetic('9w^3-3w^2+12w+27', '3w+2');
   const work = divisionKeyWork(question);
-  assert.deepEqual(work, { r: '-1/2', coefficients: ['4', '-6', '2', '5'], products: ['-2', '4', '-3'], sums: ['4', '-8', '6', '2'], quotient: '4y^2-8y+6', remainder: '4' });
+  assert.deepEqual(work, { r: '-2/3', coefficients: ['3', '-1', '4', '9'], products: ['-2', '2', '-4'], sums: ['3', '-3', '6', '5'], quotient: '3w^2-3w+6', remainder: '15' });
   assert.equal(grade(question, work).isCorrect, true);
-  // Fractions and decimals both read: −0.5 is −1/2.
-  assert.equal(grade(question, { ...work, r: '-0.5', coefficients: ['4', '-6', '2', '5'] }).isCorrect, true);
-  // The table's remainder, 2, is over y + 1/2 — not over 2y + 1.
-  assert.deepEqual(wrongIds(grade(question, { ...work, remainder: '2' })), ['remainder']);
+  // Fractions and decimals both read: 0.5 is 1/2, and −0.5 is −1/2.
+  for (const [half, typed] of [[synthetic('4k^3+10k^2-14k+4', '2k-1'), '0.5'], [synthetic('2x^2+5x+4', '2x+1'), '-0.5']]) {
+    assert.equal(grade(half, { ...divisionKeyWork(half), r: typed }).isCorrect, true, typed);
+  }
+  // The table's remainder, 5, is over w + 2/3 — not over 3w + 2.
+  assert.deepEqual(wrongIds(grade(question, { ...work, remainder: '5' })), ['remainder']);
 });
 
 test('a question the workshop cannot draw is not graded against the student', () => {
@@ -240,7 +244,7 @@ test('a question the workshop cannot draw is not graded against the student', ()
     long('x^7+1', 'x+1'), // past the degree the view draws
     long('x^2+0.5x', 'x+1'), // not whole-number coefficients
     long('x^2+1', '3'), // a constant divisor
-    synthetic('x^3-4x+2', 'x^2+3'), // synthetic division needs a linear divisor
+    synthetic('2x^3+6x-5', 'x^2+3'), // synthetic division needs a linear divisor
     { type: TYPE, mode: 'longDivision' },
   ]) {
     const result = grade(question, { quotient: 'x' });
@@ -250,8 +254,8 @@ test('a question the workshop cannot draw is not graded against the student', ()
 });
 
 test('Pre-Flight accepts the new modes; the existing coefficient-list division view is unchanged', () => {
-  assert.deepEqual(validateToolQuestion(long('x^3-4x+2', 'x+3')).errors, []);
-  assert.deepEqual(validateToolQuestion(synthetic('4y^3-6y^2+4y-1', '2y-1')).errors, []);
+  assert.deepEqual(validateToolQuestion(long('2x^3+6x-5', 'x+2')).errors, []);
+  assert.deepEqual(validateToolQuestion(synthetic('4k^3+10k^2-14k+4', '2k-1')).errors, []);
   const old = { type: TYPE, mode: 'division', dividend: [1, -4, -7, 10], divisor: [1, -2] };
   assert.deepEqual(validateToolQuestion(old).errors, []);
   assert.equal(grade(old, { quotient: '1, -2, -11', remainder: '-12' }).isCorrect, true);
@@ -266,20 +270,20 @@ test('a V5 lesson compiles the new actions with the dividend and divisor as writ
     sections: [{
       id: 'classwork', role: 'classwork', title: 'Classwork', recommendedMinutes: 10, feedbackMode: 'immediate', hintsAllowed: true, attemptsAllowed: 3,
       questions: [
-        { questionId: 'long', standard: 'A2.7C', studentActions: ['longDivision'], dok: 2, difficultyBand: 2, prompt: 'Use long division to find $(x^3 - 4x + 2) \\div (x + 3)$.', polynomial: { dividend: 'x^3-4x+2', divisor: 'x+3' }, hints: ['Divide the leading terms.', 'Multiply back and subtract.'] },
-        { questionId: 'synthetic', standard: 'A2.7C', studentActions: ['synthetic division'], dok: 2, difficultyBand: 2, prompt: 'Use synthetic division to find $(x^3 - 4x^2 + 6x - 4) \\div (x - 2)$.', polynomial: { dividend: 'x^3-4x^2+6x-4', divisor: 'x-2' }, hints: ['r = 2.', 'Bring down, multiply, add.'] },
+        { questionId: 'long', standard: 'A2.7C', studentActions: ['longDivision'], dok: 2, difficultyBand: 2, prompt: 'Use long division to find $(2x^3 + 6x - 5) \\div (x + 2)$.', polynomial: { dividend: '2x^3+6x-5', divisor: 'x+2' }, hints: ['Divide the leading terms.', 'Multiply back and subtract.'] },
+        { questionId: 'synthetic', standard: 'A2.7C', studentActions: ['synthetic division'], dok: 2, difficultyBand: 2, prompt: 'Use synthetic division to find $(2x^3 - 7x^2 - 10x + 24) \\div (x - 4)$.', polynomial: { dividend: '2x^3-7x^2-10x+24', divisor: 'x-4' }, hints: ['r = 4.', 'Bring down, multiply, add.'] },
       ],
     }],
   };
   const { model, questions } = compileTeacherImport(JSON.stringify(lesson));
   assert.deepEqual(model.errors, []);
   const byId = Object.fromEntries(questions.map((question) => [question.questionId, question]));
-  assert.deepEqual([byId.long.type, byId.long.mode, byId.long.dividend, byId.long.divisor], [TYPE, 'longDivision', 'x^3-4x+2', 'x+3']);
-  assert.deepEqual([byId.synthetic.mode, byId.synthetic.dividend, byId.synthetic.divisor], ['syntheticDivision', 'x^3-4x^2+6x-4', 'x-2']);
+  assert.deepEqual([byId.long.type, byId.long.mode, byId.long.dividend, byId.long.divisor], [TYPE, 'longDivision', '2x^3+6x-5', 'x+2']);
+  assert.deepEqual([byId.synthetic.mode, byId.synthetic.dividend, byId.synthetic.divisor], ['syntheticDivision', '2x^3-7x^2-10x+24', 'x-4']);
 });
 
 test('the worked solution after the last try states the key the grader accepts, and the answer key prints every step', () => {
-  for (const question of [long('x^3-4x+2', 'x+3'), long('y^4-3y^3+2y^2-20', 'y^2+y-5'), synthetic('8y^3-12y^2+4y+10', '2y+1'), synthetic('g^4-3g^2-18', 'g-2')]) {
+  for (const question of [long('2x^3+6x-5', 'x+2'), long('2y^4-3y^3+3y^2+13y-7', 'y^2-2y+4'), synthetic('9w^3-3w^2+12w+27', '3w+2'), synthetic('g^4-12g^2+20', 'g+3')]) {
     const review = buildPolynomialWorkshopReview(question);
     assert.ok(review, `${question.dividend} ÷ ${question.divisor} has a worked solution`);
     assert.ok(review.steps.length >= 3 && review.steps.length <= 12);
@@ -287,23 +291,23 @@ test('the worked solution after the last try states the key the grader accepts, 
     const lines = polynomialWorkshopAnswerLines(question);
     assert.ok(lines.length >= 4, `${question.dividend} ÷ ${question.divisor} prints its steps`);
   }
-  const review = buildPolynomialWorkshopReview(long('x^3-4x+2', 'x+3'));
-  assert.match(review.steps[0], /x\^\{3\}\+0x\^\{2\}-4x\+2/, 'the placeholder is written out');
-  assert.match(review.steps[1], /\(x\^\{3\}\+0x\^\{2\}\) - \(x\^\{3\}\+3x\^\{2\}\) = -3x\^\{2\}/);
-  assert.deepEqual(polynomialWorkshopAnswerLines(synthetic('8y^3-12y^2+4y+10', '2y+1')), [
-    'r = −1/2 (dividend and divisor divided by 2 first)',
-    'Coefficient row: 4, −6, 2, 5',
-    'Products row: −2, 4, −3',
-    'Bottom row: 4, −8, 6, 2 (remainder 2)',
-    'Quotient: 4y² − 8y + 6',
-    'Remainder over 2y + 1: 4',
+  const review = buildPolynomialWorkshopReview(long('2x^3+6x-5', 'x+2'));
+  assert.match(review.steps[0], /2x\^\{3\}\+0x\^\{2\}\+6x-5/, 'the placeholder is written out');
+  assert.match(review.steps[1], /\(2x\^\{3\}\+0x\^\{2\}\) - \(2x\^\{3\}\+4x\^\{2\}\) = -4x\^\{2\}/);
+  assert.deepEqual(polynomialWorkshopAnswerLines(synthetic('9w^3-3w^2+12w+27', '3w+2')), [
+    'r = −2/3 (dividend and divisor divided by 3 first)',
+    'Coefficient row: 3, −1, 4, 9',
+    'Products row: −2, 2, −4',
+    'Bottom row: 3, −3, 6, 5 (remainder 5)',
+    'Quotient: 3w² − 3w + 6',
+    'Remainder over 3w + 2: 15',
   ]);
 });
 
 test('the workload: long division counts its rounds, synthetic division its columns', () => {
   const units = (question) => estimateQuestionValue(question).units;
-  assert.ok(units(long('x^3-4x+2', 'x+3')) > units({ type: TYPE, mode: 'division', dividend: [1, 0, -4, 2], divisor: [1, 3] }), 'more than the answer-only view');
-  assert.ok(units(synthetic('g^4-3g^2-18', 'g-2')) >= units(synthetic('x^2+8x+7', 'x+1')));
+  assert.ok(units(long('2x^3+6x-5', 'x+2')) > units({ type: TYPE, mode: 'division', dividend: [2, 0, 6, -5], divisor: [1, 2] }), 'more than the answer-only view');
+  assert.ok(units(synthetic('g^4-12g^2+20', 'g+3')) >= units(synthetic('5y^2+13y-6', 'y+3')));
 });
 
 // TL10: a full degree-6 dividend has seven terms, but the six-term text cap

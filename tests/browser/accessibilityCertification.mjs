@@ -101,6 +101,13 @@ const openStudentApp = async (page, origins) => {
   await page.locator('nav[aria-label="Student navigation"]').first().waitFor({ timeout: 180_000 });
 };
 
+// My Math Path's week offers a Start only for a skill with published practice, so its screen opens with it published
+// (fixture.js `&practice=published`): the scene reads the Start buttons, not only the cards that say it is on its way.
+const openStudentAppWithPractice = async (page, origins) => {
+  await page.goto(`${appUrl(origins)}&practice=published`, { timeout: 180_000 });
+  await page.locator('nav[aria-label="Student navigation"]').first().waitFor({ timeout: 180_000 });
+};
+
 // The student nav, clicked programmatically as darkModeCertification does
 // (on a phone the nav can sit under a sticky bar).
 const studentTab = (name, ready) => async (page) => {
@@ -164,7 +171,7 @@ const uxQuestion = (questionId, ready) => async (page, origins, { first }) => {
   await page.waitForTimeout(2500);
 };
 
-// An empty math box with its placeholder showing ("for example -4"). MathLive
+// An empty math box with its placeholder showing (an author's own hint). MathLive
 // paints that hint #bdbdbd, which axe measured at 1.66:1 (pass 3, A11Y-7) while
 // no scene rendered one, so nothing could fail (AX17). The scene waits for the
 // placeholder itself: a box that stopped drawing it cannot pass by being absent.
@@ -241,7 +248,7 @@ export const SCREENS = [
       { id: 'math-box-placeholder', run: openMathBoxPlaceholder },
     ],
   },
-  studentAppScreen('my-math-path', 'My Math Path', 'Your Weekly Math Path'),
+  { ...studentAppScreen('my-math-path', 'My Math Path', 'Your Weekly Math Path'), open: openStudentAppWithPractice },
   {
     id: 'secure-exam',
     harness: 'audit',

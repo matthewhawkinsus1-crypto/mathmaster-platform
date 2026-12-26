@@ -388,7 +388,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.12C:v2-error-term-number-as-value",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -518,7 +518,7 @@
               "The inputs are term numbers 1,2,3,4,5.",
               "The graph uses ordered pairs $(n,a_n)$ and remains discrete."
             ],
-            "answerSummary": "Five generated terms with domain {1,2,3,4,5}."
+            "answerSummary": "The terms are {{a1}}, {{a2}}, {{a3}}, {{a4}}, {{a5}}. The domain is $\\{1,2,3,4,5\\}$."
           },
           "attemptFeedback": [
             "Apply the negative ratio one step at a time and keep term number separate from term value."

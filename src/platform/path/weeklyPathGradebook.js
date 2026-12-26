@@ -80,9 +80,10 @@ export const weeklyPathGradebookRows = ({
 } = {}) => buildTeacherWeeklyView(
   list(students).map((student) => ({
     studentId: student.id,
-    // The resolved human name (googleName and first/last included), or
-    // "Name unavailable" — never the id. The row keeps studentId beside it.
-    studentName: formatStudentName(student, { lastFirst: false }),
+    // Last name first, as the assignment rows beside it write it. The resolved
+    // human name (googleName and first/last included), or "Name unavailable"
+    // — never the id. The row keeps studentId beside it.
+    studentName: formatStudentName(student),
     goal: goalsByStudentId[student.id]
       // A student whose plan has not been built yet still needs a row, so the
       // teacher sees "not started" rather than a student who has vanished.

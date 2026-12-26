@@ -21,6 +21,7 @@
 // setStudentSisId refuses 118122 to jordan.sample; the merge fixes that, keeps
 // the higher grade per assignment, and can be undone from its snapshot.
 
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -56,8 +57,9 @@ let db;
 let auth;
 let Timestamp;
 let FieldValue;
-let ROOT_ADMIN_EMAIL;
 let merge;
+let districtTenancy;
+let CURRENT_DISTRICT_ID;
 
 const rootRequest = (data) => ({
   auth: { uid: 'uid-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } },
@@ -195,8 +197,9 @@ before(async () => {
   ({ Timestamp, FieldValue } = fromFunctions('firebase-admin/firestore'));
   db = admin.firestore();
   auth = fromFunctions('firebase-admin/auth').getAuth();
-  ({ ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs')));
   merge = await import('../../../functions/shared/studentAccountMerge.mjs');
+  ({ districtTenancy } = await import('../../../functions/shared/districtTenancy.mjs'));
+  ({ CURRENT_DISTRICT_ID } = await import('../../../functions/shared/districtProfileData.mjs'));
 });
 
 after(async () => {
@@ -265,6 +268,7 @@ test('combining jordan.sample and 118122: dry run, refusals, the merge, the reti
 
   // THE MERGE.
   const done = await call({ dryRun: false, planDigest: dry.planDigest });
+  assert.equal((await db.collection('accessMoves').doc(RETIRE).get()).exists, true, 'a job was written with the merge, so its records leave their old teacher even if the call stopped there');
   assert.equal(done.combined, true);
   assert.equal(done.afterCommit.failures.length, 0, done.afterCommit.failures.join('\n'));
 
@@ -297,7 +301,7 @@ test('combining jordan.sample and 118122: dry run, refusals, the merge, the reti
   const evidence = await subDocs(KEEP, 'evidenceEvents');
   assert.deepEqual(Object.keys(evidence).sort(), ['ev-keep-daily', 'ev-retire-september', 'ev-retire-shared']);
   assert.equal(evidence['ev-retire-shared'].studentId, KEEP);
-  assert.deepEqual([evidence['ev-retire-shared'].classId, evidence['ev-retire-shared'].authorizedTeacherEmails], [CLASS, [OTHER_TEACHER, TEACHER]], 'KEEP\'s teacher can read the copied evidence');
+  assert.deepEqual([evidence['ev-retire-shared'].classId, evidence['ev-retire-shared'].authorizedTeacherEmails], [CLASS, [TEACHER]], 'KEEP\'s teacher, and nobody else, can read the copied evidence');
   assert.deepEqual(Object.keys(await subDocs(KEEP, 'engagementMinutes')), ['lesson-september__20341']);
 
   // RETIRE: kept, retired, holding no number; its records not rewritten, and
@@ -310,7 +314,7 @@ test('combining jordan.sample and 118122: dry run, refusals, the merge, the reti
   const retireEvidence = await subDocs(RETIRE, 'evidenceEvents');
   for (const [id, data] of Object.entries(original[`${RETIRE}/evidenceEvents`])) {
     assert.deepEqual(access(retireEvidence[id]), access(data), `${id} is not rewritten`);
-    assert.deepEqual([retireEvidence[id].classId, retireEvidence[id].authorizedTeacherEmails], [null, [OTHER_TEACHER]], `${id} leaves the old class's view`);
+    assert.deepEqual([retireEvidence[id].classId, retireEvidence[id].authorizedTeacherEmails], [null, []], `${id} leaves the old class's view`);
   }
   assert.equal((await db.collection('studentAliases').doc(RETIRE).get()).exists, true, 'identity stays with RETIRE');
   assert.equal((await auth.getUser(GOOGLE_UID)).disabled, true, 'its Google sign-in user is disabled');
@@ -330,6 +334,7 @@ test('combining jordan.sample and 118122: dry run, refusals, the merge, the reti
   assert.deepEqual(snapshot.keepFieldsBefore.sisStudentId, { value: TYPO });
   assert.ok(snapshot.keepFieldsBefore.sisStudentIdVerifiedAt.value instanceof Timestamp, 'a Timestamp comes back a Timestamp');
   assert.deepEqual(snapshot.retireFieldsBefore.deactivatedAt, { absent: true });
+  assert.deepEqual(snapshot.retireFieldsBefore.classJoinedAt, { absent: true }, 'the retired account had no join time: the way back deletes the one setStudentClass stamps');
 
   // The number is the kept account's now: the retired record blocks nothing.
   const confirmed = await fns.setStudentSisId.run(rootRequest({ studentId: KEEP, sisStudentId: DISTRICT }));
@@ -344,7 +349,7 @@ test('combining jordan.sample and 118122: dry run, refusals, the merge, the reti
   assert.equal((await db.collection('studentAccountMerges').get()).size, 1);
 
   // THE WAY BACK, following UNDO_STEPS: the snapshot, then two existing callables.
-  assert.equal(merge.UNDO_STEPS.length, 6);
+  assert.equal(merge.UNDO_STEPS.length, 7);
   const fieldPath = (segments) => new (fromFunctions('firebase-admin/firestore').FieldPath)(...segments);
   const keepUndo = [];
   snapshot.keepRootBefore.forEach((entry) => keepUndo.push(fieldPath(entry.path), entry.absent ? FieldValue.delete() : entry.value));
@@ -358,11 +363,27 @@ test('combining jordan.sample and 118122: dry run, refusals, the merge, the reti
   await gradeRef(RETIRE).update({ mergedInto: FieldValue.delete(), mergedAt: FieldValue.delete(), mergedBy: FieldValue.delete(), mergeId: FieldValue.delete() });
   await fns.setStudentAccountStatus.run(rootRequest({ studentId: RETIRE, active: true }));
   await fns.setStudentClass.run(rootRequest({ studentId: RETIRE, classId: snapshot.retireFieldsBefore.classId.value }));
+  // setStudentClass stamped classJoinedAt (decision 65, F2); the last step puts it back.
+  assert.ok((await gradeRef(RETIRE).get()).data().classJoinedAt, 'setStudentClass stamps the time it put the student back');
+  const joinedBefore = snapshot.retireFieldsBefore.classJoinedAt;
+  // So does setStudentAccountStatus with the time sign-in was off (Q475).
+  assert.equal((await gradeRef(RETIRE).get()).data().signInOff.length, 1, 'turning sign-in back on keeps the time it was off');
+  const offBefore = snapshot.retireFieldsBefore.signInOff;
+  await gradeRef(RETIRE).update({
+    classJoinedAt: joinedBefore.absent ? FieldValue.delete() : joinedBefore.value,
+    signInOff: offBefore.absent ? FieldValue.delete() : offBefore.value,
+  });
 
   const restored = await everything();
   const withoutStamps = ({ updatedAt: _updated, deactivatedAt, ...rest }) => (deactivatedAt === null || deactivatedAt === undefined ? rest : { ...rest, deactivatedAt });
   assert.deepEqual(withoutStamps(restored.grades[KEEP]), keepBefore, 'the kept account is exactly as it was');
-  assert.deepEqual(withoutStamps(restored.grades[RETIRE]), retireBefore, 'the retired account is exactly as it was');
+  // As shipped, stampNewWrites is on (R1), and the way back saves the retired
+  // account by merging (setStudentAccountStatus, setStudentClass), so it gains
+  // the district of the caller: here no claim, which reads as the current
+  // district. That one field is the only difference; the seeded account had
+  // none. The kept account is put back by a plain update and gains nothing.
+  assert.equal(districtTenancy().stampNewWrites, true, 'as shipped, new writes are stamped');
+  assert.deepEqual(withoutStamps(restored.grades[RETIRE]), { ...retireBefore, district: CURRENT_DISTRICT_ID }, 'the retired account is exactly as it was, with the current district added');
   for (const id of [KEEP, RETIRE]) {
     for (const name of ['responseDetail', 'evidenceEvents', 'engagementMinutes']) {
       assert.deepEqual(restored[`${id}/${name}`], original[`${id}/${name}`], `grades/${id}/${name} is exactly as it was`);
@@ -522,4 +543,21 @@ test('answer history: the kept account gets the combined list; each account\'s d
   assert.deepEqual(await ids(), [`${KEEP}__lesson-shared__q0__v0`, `${KEEP}__path__ps-1__qi-1`, 'someone.else__lesson-shared__q0__v0'], 'deleting the retired account removes its own copies only');
   await fns.permanentlyDeleteStudent.run(rootRequest({ studentId: KEEP, confirmation: `DELETE ${KEEP}` }));
   assert.deepEqual(await ids(), ['someone.else__lesson-shared__q0__v0'], 'deleting the kept student removes everything of theirs');
+});
+
+test('the class a student leaves is kept with its times, and two moves at once both keep theirs (Q445)', { skip: SKIP }, async () => {
+  await seedWorld();
+  const move = (classId) => fns.setStudentClass.run(rootRequest({ studentId: KEEP, classId }));
+  const stored = async () => (await gradeRef(KEEP).get()).data();
+  await move(RETIRE_CLASS);
+  const moved = await stored();
+  assert.deepEqual(moved.pastClasses.map((entry) => [entry.classId, entry.from]), [[CLASS, null]]);
+  assert.ok(moved.pastClasses[0].to instanceof Timestamp, 'a time in a list is stored as a time');
+  assert.ok(moved.pastClasses[0].to.isEqual(moved.classJoinedAt), 'left one class and joined the other at one time');
+  await Promise.all([move(null), move(CLASS)]);
+  const after = await stored();
+  // In either order: each class left is there once, and no entry is lost.
+  const left = after.pastClasses.map((entry) => entry.classId);
+  assert.deepEqual(left, after.classId === null ? [CLASS, RETIRE_CLASS, CLASS] : [CLASS, RETIRE_CLASS]);
+  assert.ok(after.pastClasses[1].from.isEqual(moved.classJoinedAt));
 });

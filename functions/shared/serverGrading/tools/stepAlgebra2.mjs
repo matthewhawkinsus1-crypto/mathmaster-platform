@@ -34,7 +34,7 @@
  * Pure.
  */
 import declaration from '../declarations/stepAlgebra2.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import { gradedResult, ungradedResult } from '../gradingResult.mjs';
 import { TOOL_RESPONSE_LIMITS } from '../toolResponseContract.mjs';
 import { exactFractionText, nearlyEqual } from '../../toolMath/shared/toolMath.mjs';

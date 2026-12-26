@@ -162,7 +162,7 @@ const backend = {
 Module._load = loadModule;
 const TRIGGERS = Object.freeze({
   grades: ['syncGradeToClassroom', 'syncSectionGradeToClassroom'],
-  assignments: ['absorbSharedStudentControls', 'queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'shadowAssignmentKeys'],
+  assignments: ['absorbSharedStudentControls', 'queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'countReleasedResults', 'shadowAssignmentKeys'],
 });
 /** Run a shipped trigger on one write, and say what it touched. */
 const wake = async (name, before, after, params) => {
@@ -255,8 +255,8 @@ test('ten grades and ten assignments are backfilled: the district added and noth
         // The shipped trigger is the shadow's own body, which first reaches for its copy...
         assert.deepEqual([result.log, result.error], [['collection(assignmentKeys)'], null], `${name} on ${documentPath}: it reaches first for its own copy`);
         // ...and that body, given the real database to read, reads its copy once, finds it current, and stops:
-        // with stamping off (as shipped) AND with it on (as during a real backfill), where a copy it would
-        // make now would carry the district but the old one does not. MEASURED: it does not rewrite the old copy.
+        // with stamping off (as before release R1) AND with it on (as shipped since R1, and during a backfill),
+        // where a copy it would make now would carry the district but the old one does not. MEASURED: it does not rewrite the old copy.
         for (const stampNewWrites of [false, true]) {
           const restore = standInDistrictTenancyForTest({ stampNewWrites });
           try {
@@ -293,6 +293,7 @@ test('control: on these same records, the change each trigger exists for does re
     absorbSharedStudentControls: [a, { ...a, studentOverrides: { [GRADE_IDS[0]]: { lateDueAt: '2026-12-20' } } }, assignment.ref.path],
     queueReleasedAssessmentGrades: [{ ...a, feedbackReleased: false, feedbackReleasedAt: null }, a, assignment.ref.path],
     expediteCheckpointsOnSectionClose: [a, { ...a, warmup: { closedByClassId: { [`${DISTRICT}-class-1`]: { closedAt: '2026-12-09T14:00:00.000Z' } } } }, assignment.ref.path],
+    countReleasedResults: [{ ...a, feedbackReleased: false, feedbackReleasedAt: null }, a, assignment.ref.path],
   };
   for (const [name, [beforeData, afterData, documentPath]] of Object.entries(changed)) {
     // eslint-disable-next-line no-await-in-loop

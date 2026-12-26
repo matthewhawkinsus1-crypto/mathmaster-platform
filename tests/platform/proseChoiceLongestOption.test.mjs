@@ -23,6 +23,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { testLessonFiles } from './helpers/testLessons.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const LESSONS = path.join(ROOT, 'teacher-import-jsons');
@@ -34,7 +35,8 @@ const lessonFiles = () => {
     else if (name.endsWith('.json')) files.push(path.relative(LESSONS, full).split(path.sep).join('/'));
   });
   walk(LESSONS);
-  return files;
+  // Our own test lessons are held to the same rule.
+  return [...files, ...testLessonFiles().map((file) => `../${file}`)];
 };
 
 /** Characters as a student counts them: ⁴√ is two, not a code unit count. */
@@ -94,8 +96,8 @@ const INEQUALITIES = [
 // in all before their rewrite.
 const ALGEBRA2 = [
   'algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices.json',
-  'algebra2-honors-module2/L1_Operations_on_Polynomials.json',
-  'algebra2-honors-module2/L2_Dividing_Polynomials.json',
+  '../tests/fixtures/lessons/Polynomial_Operations.json',
+  '../tests/fixtures/lessons/Polynomial_Division.json',
   'algebra2-polynomials-radicals/1_Factoring_Polynomials.json',
   'algebra2-polynomials-radicals/3_Radical_Expressions.json',
   ...['1_Factoring_Polynomials', '2_Remainder_and_Factor_Theorems', '3_Radical_Expressions', '4_Rational_Exponents', '5_Solving_Radical_Equations']
@@ -180,7 +182,7 @@ test('ten Algebra II lessons on matrices, polynomials and radicals: no reasoning
 test('the Algebra I lessons in ALGEBRA1: no reasoning choice gives its key away by length, but the ones named', () => {
   // Each distractor is a claim with a reason, wrong in one way ("No — their
   // slopes differ, so they cross once" beside "No — they are parallel lines
-  // 2 units apart"), so the key no longer stands out among bare claims.
+  // 2 units above the other"), so the key no longer stands out among bare claims.
   Object.entries(ALGEBRA1).forEach(([file, kept]) => {
     const prose = choicesOf(JSON.parse(readFileSync(path.join(LESSONS, file), 'utf8'))).filter(isProse);
     assert.ok(prose.length > 0, `${file}: its prose choices are read`);

@@ -19,11 +19,11 @@ Related: [data-map.md](data-map.md) lists every kind of record the platform stor
 
 ## 2. What an export contains
 
-**Every record in every collection that belongs to a district.** Today that is 145 of the platform's 159 collections (the full list is in [data-map.md](data-map.md)). They include, for every student of the district: the roster entry and gradebook, every answer and attempt, drafts and scratch work, test sessions and submissions, mastery history, accommodations and support records, discipline records, questions to the teacher, messages to families, rewards and points, and the teacher's own assignments, question banks, class settings and integrations. The full list, collection by collection, is in [data-map.md](data-map.md).
+**Every record in every collection that belongs to a district.** Today that is 163 of the platform's 178 collections (the full list is in [data-map.md](data-map.md)). They include, for every student of the district: the roster entry and gradebook, every answer and attempt, drafts and scratch work, test sessions and submissions, mastery history, accommodations and support records, discipline records, questions to the teacher, messages to families, rewards and points, and the teacher's own assignments, question banks, class settings and integrations. The full list, collection by collection, is in [data-map.md](data-map.md).
 
 It also contains the district's own account record (its name, settings and feature switches).
 
-**Not in an export, on purpose:** the 14 collections that belong to the platform and are the same for every district (the shared My Math Path question bank, the platform's own health counters, switches and bookkeeping for the whole deployment). They hold no student's personal data. A test in the code fails if that ever stops being true.
+**Not in an export, on purpose:** the 15 collections that belong to the platform and are the same for every district (the shared My Math Path question bank, the platform's own health counters, switches and bookkeeping for the whole deployment). They hold no student's personal data. A test in the code fails if that ever stops being true.
 
 ### The format
 
@@ -54,7 +54,7 @@ An export also states whether it is **complete**. It says "not complete" if it m
 
 The deletion tool removes, from the live database, **exactly the records listed in the district's export**. Before it deletes anything it checks all of the following and refuses, listing every reason, if any is false:
 
-1. The district's account record says its status is **ended**, and says the date its contract ended.
+1. The district's account record says its status is **ended**, and says the date it was recorded as ended (on or after the day its contract ended).
 2. The district's **waiting period has passed**. The period is a number of days in the district's own account record (default **30**, decided 2026-12-10), counted from the end date. One district's agreement can set a different number without any change to the software.
 3. A **complete export** of that same district, from that same database, is supplied, and reads back clean.
 4. **The database still holds exactly what the export holds**: the same records, each unchanged. If anything was written after the export, the tool stops and asks for a fresh export.
@@ -78,7 +78,7 @@ The tool writes a deletion certificate as a readable page and as a data file: th
 
 - **The tools have not been run on the live database.** They are tested against stand-in databases and against the local emulator of the real database, including a full export, then deletion, of a made-up district sitting beside a second made-up district.
 - **Records do not yet say which district they belong to.** That labelling is being built separately. Until it is done, the tools have a mode that treats every district-owned record as belonging to the one current district. That is correct while there is one district, the export's cover sheet records that it was assumed, and the tools refuse the assumption for any other district or once a second district exists. **Before a second district goes live, the labelling must be finished.** The tools already work with labelled records and that path is tested.
-- **The district's account record has no "contract ended on" field yet.** The deletion tool requires one and refuses without it. Adding it to the record is a small change in another part of the project.
+- **The district's account record says when its contract ended** (`endedAt`, set by `scripts/mark-district-ended.mjs`). The deletion tool requires it and refuses without it.
 - **Three housekeeping gaps in the list of collections** were found while building this (one collection not yet classified, two filed under the wrong parent). No data is missed because of them, but a real export will report itself "not complete" until the unclassified one is classified. They are reported to the lead of the district work.
 
 ---
@@ -132,7 +132,7 @@ Every command **does nothing** until `--execute` is added. Run it without first 
 
 ### B. A district's contract ends
 
-1. **Switch the district off and record the end date.** Its account record is set to status `ended` with the date the contract ended. (This is done by the lead's district tools, not by these scripts. Teachers and students of the district must no longer be able to sign in, so that nothing is written after the export.)
+1. **Switch the district off and record the end date.** Its account record is set to status `ended` with the date of that day: the tool accepts today's date (UTC) only, so the waiting period is never shortened by an earlier date being typed. (This is done by the lead's district tools, not by these scripts. Teachers and students of the district must no longer be able to sign in, so that nothing is written after the export.)
 2. **Export and verify**, as in part A, steps 1 to 3.
 3. **Hand the export to the district** and get their confirmation that they have it and can read it.
 4. **Wait** until the waiting period in the district's record has passed.

@@ -20,6 +20,7 @@
 //     AND on the account, and a teacher or a Google student is given it once
 //     and not again.
 
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -29,7 +30,6 @@ import { fileURLToPath } from 'node:url';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { FakeFirestore, authLib, fakeAdminAuth, runServerCallable, teacherRequest } from './helpers/serverCallableHarness.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 import {
   DISTRICT_FIELD, DISTRICT_TENANCY, DistrictTenancyError, accountDistrictId, signInClaims, standInDistrictTenancyForTest,
 } from '../../functions/shared/districtTenancy.mjs';

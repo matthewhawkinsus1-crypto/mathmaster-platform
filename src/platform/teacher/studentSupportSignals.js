@@ -527,3 +527,39 @@ export const SUPPORT_EVENT_LABEL = Object.freeze({
 export const liveRowNeedsAttention = (row = {}) => (
   row.severity === LIVE_SEVERITY.ALERT || row.severity === LIVE_SEVERITY.WATCH
 );
+
+/**
+ * `[{ key, studentId, studentName, assignmentId, assignmentTitle, markedAt }]`, newest mark first, for the reviews `open` names
+ * (integrityReviewHolds.mjs openIntegrityReviews; handed in, so this file does not bring that one to every student's page). */
+export const integrityReviewRows = (supportEvents, open) => {
+  const events = Array.isArray(supportEvents) ? supportEvents : [];
+  return open.map(({ studentId, assignmentId }) => {
+    const marks = events
+      .filter((event) => event?.kind === SUPPORT_EVENT_KIND.INTEGRITY_REVIEW && clean(event.studentId) === studentId && clean(event.assignmentId) === assignmentId)
+      .sort((left, right) => clean(right.createdAt).localeCompare(clean(left.createdAt)));
+    return {
+      key: `${studentId}|${assignmentId}`,
+      studentId,
+      studentName: marks[0]?.studentName || null,
+      assignmentId,
+      assignmentTitle: clean(marks.find((event) => clean(event.assignmentTitle))?.assignmentTitle),
+      markedAt: clean(marks[0]?.createdAt),
+    };
+  }).sort((left, right) => right.markedAt.localeCompare(left.markedAt) || left.key.localeCompare(right.key));
+};
+
+/**
+ * The event that closes a review with no consequence. It names the
+ * assignment and no work session, so it closes every mark of that student's
+ * work on the assignment.
+ */
+export const closeIntegrityReviewEvent = (review) => ({
+  kind: SUPPORT_EVENT_KIND.SIGNAL_DISMISSED,
+  stage: SUPPORT_EVENT_STAGE.DISMISSED,
+  studentId: review.studentId,
+  studentName: review.studentName,
+  assignmentId: review.assignmentId,
+  assignmentTitle: review.assignmentTitle || null,
+  sessionKey: null,
+  summary: 'Teacher closed the integrity review with no consequence.',
+});

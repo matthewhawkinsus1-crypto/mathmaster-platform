@@ -105,6 +105,10 @@
               "Draw the line through both points."
             ],
             "commonError": "Starting at the slope on the y-axis instead of at the y-intercept."
+          },
+          "constructionPolicy": {
+            "strategy": "formAware",
+            "requiredAnchor": "yIntercept"
           }
         },
         {
@@ -450,12 +454,12 @@
               "label": "Reasonable domain in the situation",
               "type": "choice",
               "options": [
-                "Whole numbers of student tickets from 0 to 600",
+                "Even whole numbers of student tickets from 0 to 600",
                 "All real numbers, since s can be any number of tickets",
-                "Whole numbers of student tickets from 0 to 300",
-                "Whole numbers of student tickets greater than 600"
+                "Even whole numbers of student tickets from 0 to 300",
+                "Even whole numbers of student tickets greater than 600"
               ],
-              "answer": "Whole numbers of student tickets from 0 to 600"
+              "answer": "Even whole numbers of student tickets from 0 to 600"
             },
             {
               "id": "realRange",
@@ -583,15 +587,15 @@
             },
             {
               "id": "money",
-              "label": "Can you read the total money collected from either graph?",
+              "label": "What do all the points on both lines have in common?",
               "type": "choice",
               "options": [
-                "Yes — every point on either line raises exactly $3,000.",
-                "No — neither graph shows money, since both axes count tickets.",
-                "Only from Ethan’s graph, because his axes are switched.",
-                "Only at the intercepts, where one kind of ticket raises it all."
+                "Each one is a pair of ticket numbers that raises exactly $3,000.",
+                "Each one has the same number of student and adult tickets.",
+                "Each one shows only one kind of ticket being sold.",
+                "Nothing, because switching the axes changes the amount of money."
               ],
-              "answer": "Yes — every point on either line raises exactly $3,000."
+              "answer": "Each one is a pair of ticket numbers that raises exactly $3,000."
             }
           ],
           "hints": [
@@ -743,7 +747,9 @@
             "yMin": 0,
             "yMax": 500,
             "xStep": 50,
-            "yStep": 50
+            "yStep": 50,
+            "xSnapStep": 50,
+            "ySnapStep": 25
           },
           "interaction": "construct",
           "equationLabels": [
@@ -1014,7 +1020,9 @@
             "yMin": 0,
             "yMax": 160,
             "xStep": 1,
-            "yStep": 10
+            "yStep": 10,
+            "xSnapStep": 1,
+            "ySnapStep": 5
           },
           "interaction": "construct",
           "equationLabels": [
@@ -1082,7 +1090,9 @@
             "yMin": 0,
             "yMax": 160,
             "xStep": 1,
-            "yStep": 10
+            "yStep": 10,
+            "xSnapStep": 1,
+            "ySnapStep": 2
           },
           "interaction": "construct",
           "equationLabels": [
@@ -1145,7 +1155,9 @@
             "yMin": 0,
             "yMax": 160,
             "xStep": 1,
-            "yStep": 10
+            "yStep": 10,
+            "xSnapStep": 1,
+            "ySnapStep": 5
           },
           "interaction": "construct",
           "equationLabels": [
@@ -1823,7 +1835,9 @@
             "yMin": 0,
             "yMax": 140,
             "xStep": 1,
-            "yStep": 10
+            "yStep": 10,
+            "xSnapStep": 1,
+            "ySnapStep": 2
           },
           "interaction": "construct",
           "equationLabels": [
@@ -2122,7 +2136,7 @@
             },
             {
               "id": "b2",
-              "label": "y-intercept of 6x − 2y = −4",
+              "label": "y-intercept, b, of 6x − 2y = −4",
               "answer": "2"
             },
             {

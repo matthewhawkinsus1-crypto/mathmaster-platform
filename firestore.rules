@@ -764,7 +764,8 @@ service cloud.firestore {
      *
      * The canonical name (firstName, lastName, displayName), every legacy and
      * Google Classroom copy the name resolver reads, the Google identity a
-     * Classroom link copies, and the provenance of a correction or backfill are
+     * Classroom link copies, the address the student signs in with (`linkedEmail`: a
+     * permanent deletion removes the sign-in account it names), and the provenance of a correction or backfill are
      * written only by audited Admin SDK callables (createStudentAccount,
      * setStudentName, the Classroom link callables, the identity backfill),
      * which bypass these rules. A browser that could rewrite them could rename
@@ -778,7 +779,7 @@ service cloud.firestore {
     function serverOwnedIdentityFields() {
       return [
         'firstName', 'lastName', 'displayName', 'googleName', 'name', 'studentName',
-        'googleEmail', 'googleUserId', 'identityBackfill', 'nameUpdatedAt', 'nameUpdatedBy'
+        'googleEmail', 'googleUserId', 'linkedEmail', 'identityBackfill', 'nameUpdatedAt', 'nameUpdatedBy'
       ];
     }
 
@@ -1320,7 +1321,7 @@ service cloud.firestore {
       }
 
       match /scratchpads/{scratchpadId} {
-        allow read: if (adminOfParent(/databases/$(database)/documents/grades/$(studentId)) || ownsStudent(studentId) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
+        allow read: if (adminOfParent(/databases/$(database)/documents/grades/$(studentId)) || ownsStudent(studentId) || authorizedTeacher() || teachesPresenceStudent(studentId)) && (rosterInCallerDistrict(studentId));
         allow create, update: if (adminOfParent(/databases/$(database)/documents/grades/$(studentId)) || (ownsStudent(studentId) && studentRowExists(studentId)) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
         allow delete: if (adminOfParent(/databases/$(database)/documents/grades/$(studentId)) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
       }
@@ -1335,8 +1336,17 @@ service cloud.firestore {
       // arbitrary teacher onto their mastery profile. The only client writer
       // was dead code and has been removed, so creation is now closed.
       match /evidenceEvents/{eventId} {
-        allow read: if (adminOfParent(/databases/$(database)/documents/grades/$(studentId)) || ownsStudent(studentId) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
+        allow read: if (adminOfParent(/databases/$(database)/documents/grades/$(studentId)) || ownsStudent(studentId) || teachesPresenceStudent(studentId) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
         allow create, update, delete: if false;
+      }
+
+      // The same records for Quiz and Test answers waiting for the teacher's
+      // release (functions/lib/heldResults.js). The teachers who may read
+      // evidenceEvents may read these; the student may not. The server moves
+      // each one to evidenceEvents at the release.
+      match /heldEvidenceEvents/{eventId} {
+        allow read: if (adminOfParent(/databases/$(database)/documents/grades/$(studentId)) || teachesPresenceStudent(studentId) || authorizedTeacher()) && (rosterInCallerDistrict(studentId));
+        allow write: if false;
       }
 
       // Misconception evidence from Section Recovery and Recovery Practice
@@ -2246,6 +2256,12 @@ service cloud.firestore {
         // could otherwise drop or swap the content a student's Recovery pins
         // were dealt from.
         'recoveryContent',
+        // The record of a question repair: who ran it, when, and for how many
+        // students. Written only by repairCollapsedQuestions, which decides
+        // for itself what was repaired. A browser that could write it could
+        // name another teacher as the one who emptied students' records, or
+        // remove the entry that says it was done.
+        'questionRepairs',
       ];
     }
 
@@ -2305,6 +2321,49 @@ service cloud.firestore {
         || assignmentId in row.get('testCycleGrades', {});
     }
 
+    /*
+     * WHO MAY CHANGE AN ASSIGNMENT FROM A BROWSER: A TEACHER OF ONE OF ITS
+     * CLASSES. The app used to be the only thing that kept a teacher to their
+     * own lessons: any teacher account could re-date, close or re-word a
+     * lesson of a class it does not teach, or move it to a class it does.
+     *
+     *   - An assignment with no class (a Library copy, or one from before
+     *     class records) belongs to nobody yet: any teacher, as before.
+     *   - Filing (`folder`, nothing else) stays any teacher's: the folder list
+     *     is the school's, and renaming a folder files every lesson in it in
+     *     one batch, which is refused whole if one lesson is.
+     *   - Which classes it is assigned to is what gives a teacher the rights
+     *     above and, on the server, a Test's records. Only the teacher of its
+     *     FIRST class changes that.
+     *
+     * A class has one teacher of record; there is no co-teacher field to read.
+     * The rules language has no loop and allows ten reads a request, some of
+     * them spent on the switches, so six classes can be looked at. On a lesson
+     * of more than six, the edits of the first kind stay any teacher's, as
+     * before: refusing the teacher of a seventh class would take the Warm-Up
+     * controls from someone standing in front of it. Its class list still
+     * belongs to the teacher of the first.
+     */
+    function teachesAssignedClassAt(ids, at) {
+      return ids.size() > at
+        && get(/databases/$(database)/documents/classes/$(ids[at])).data.get('teacherOfRecord', '') == verifiedEmail();
+    }
+
+    function teachesAnAssignedClass(ids) {
+      return teachesAssignedClassAt(ids, 0) || teachesAssignedClassAt(ids, 1)
+        || teachesAssignedClassAt(ids, 2) || teachesAssignedClassAt(ids, 3)
+        || teachesAssignedClassAt(ids, 4) || teachesAssignedClassAt(ids, 5);
+    }
+
+    function assignmentIsTheirsToChange() {
+      let ids = resource.data.get('assignedClassIds', []);
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return !(ids is list) || ids.size() == 0
+        || changed.hasOnly(['folder'])
+        || (changed.hasAny(['assignedClassIds']) ? teachesAssignedClassAt(ids, 0)
+          : (ids.size() > 6 || teachesAnAssignedClass(ids)));
+    }
+
     match /assignments/{assignmentId} {
       allow get: if (signedIn() && (
         !studentAssignmentGetScoped()
@@ -2330,6 +2389,7 @@ service cloud.firestore {
       allow update: if ((teacher()
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['studentOverrides'])
         && (adminHere() || !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverOwnedAssignmentFields()))
+        && (adminHere() || assignmentIsTheirsToChange())
         && (!sharedStudentControlsRetired() || perStudentSharedFieldsUnchanged())) && (recordInCallerDistrict())) && browserDistrictKeyAllowed();
     }
 
@@ -2778,6 +2838,14 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
+    // SECURE TEST QUESTIONS, WITH THEIR ANSWERS. The server gives a student
+    // their own questions through the Test Cycle, and only the root
+    // administrator's import writes here (Admin SDK). No client reads or
+    // writes it: not a teacher, not the root administrator.
+    match /secureTestQuestions/{questionId} {
+      allow read, write: if false;
+    }
+
     // Which standards My Math Path can actually issue a question for. Read by
     // the student wheel so it never offers a dead end, and by the teacher
     // coverage audit. Written only by the server, which computes it with the
@@ -2858,7 +2926,7 @@ service cloud.firestore {
     // No client wrote it (the browser only reads it, masteryStateService.js).
     match /studentMasteryProfiles/{studentId} {
       allow read: if (adminHere() && recordInCallerDistrict())
-        || ((ownsStudent(studentId) || authorizedTeacher()) && ownerTiedInCallerDistrict());
+        || ((ownsStudent(studentId) || authorizedTeacher() || teachesPresenceStudent(studentId)) && ownerTiedInCallerDistrict());
       allow write: if false;
     }
 
@@ -2867,7 +2935,7 @@ service cloud.firestore {
     // Read exactly as the profile is read; no browser writes it, root included.
     match /studentMasteryHistory/{studentId} {
       allow read: if (adminHere() && recordInCallerDistrict())
-        || ((ownsStudent(studentId) || authorizedTeacher()) && ownerTiedInCallerDistrict());
+        || ((ownsStudent(studentId) || authorizedTeacher() || teachesPresenceStudent(studentId)) && ownerTiedInCallerDistrict());
       allow create, update, delete: if false;
     }
 
@@ -2877,7 +2945,7 @@ service cloud.firestore {
     // 2026-11-28, R2).
     match /studentRetentionSchedules/{studentId} {
       allow read: if (adminHere() && recordInCallerDistrict())
-        || ((ownsStudent(studentId) || authorizedTeacher()) && ownerTiedInCallerDistrict());
+        || ((ownsStudent(studentId) || authorizedTeacher() || teachesPresenceStudent(studentId)) && ownerTiedInCallerDistrict());
       allow write: if false;
     }
 
@@ -2911,6 +2979,13 @@ service cloud.firestore {
     // "Message a family": the name a teacher signs with and their tutoring
     // times (lib/familyOutreach.js). Only the backend reads or writes them.
     match /familyOutreachSettings/{teacherEmail} { allow read, write: if false; }
+    // How a teacher's new lessons start, for one class and for all of their
+    // classes, each with its record of changes (shared/teachingSettingsStore.mjs).
+    // Only the callable teachingSettings reads or writes them.
+    match /classTeachingSettings/{classId} { allow read, write: if false; }
+    match /classTeachingSettings/{classId}/changes/{changeId} { allow read, write: if false; }
+    match /teacherTeachingSettings/{teacherEmail} { allow read, write: if false; }
+    match /teacherTeachingSettings/{teacherEmail}/changes/{changeId} { allow read, write: if false; }
     // Emails to families through the teacher's TEAMS (Parent Contact →
     // Failure notices), queued for the MathMaster TEAMS Sync extension, and
     // the teacher's saved default text (lib/teamsNoticeOutbox.js).

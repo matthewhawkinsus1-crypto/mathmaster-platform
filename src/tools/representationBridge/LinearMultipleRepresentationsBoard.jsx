@@ -87,6 +87,8 @@ import {
 } from './lmrProcessMath.js';
 import { optionKeyOf, readProcessDraft, recordProcessEntry } from './process/processDraft.js';
 import ProcessWorkspace from './process/ProcessWorkspace.jsx';
+import ToolExampleLine from '../shared/ToolExampleLine.jsx';
+import { toolBoxExample } from '../shared/toolBoxExample.js';
 import { FactsAtHand, KnownPointChips, LockedCardBody, ProcessFactsStrip } from './process/ProcessBoardParts.jsx';
 
 /*
@@ -300,7 +302,7 @@ const CONTEXT_FIELDS = [
   { field: 'contextSlopeMeaning', key: 'slopeMeaning', label: 'What the slope means', placeholder: 'What does the slope tell you?', prompt: 'Choose a meaning…', reason: 'The slope is how much y changes each time x goes up by 1. Check how much, and whether y goes up or down.' },
   { field: 'contextYInterceptMeaning', key: 'yInterceptMeaning', label: 'What the y-intercept means', placeholder: 'What does the y-intercept tell you?', prompt: 'Choose a meaning…', reason: 'The y-intercept is the value of y when x is 0.' },
   { field: 'contextXInterceptMeaning', key: 'xInterceptMeaning', label: 'What the x-intercept means', placeholder: 'What does the x-intercept tell you?', prompt: 'Choose a meaning…', reason: 'The x-intercept is the value of x when y is 0.' },
-  { field: 'contextDomain', key: 'domain', label: 'Reasonable domain', placeholder: '0 ≤ x ≤ 9', prompt: 'Choose the domain…', reason: 'The domain is the x-values that make sense in this situation.' },
+  { field: 'contextDomain', key: 'domain', label: 'Reasonable domain', examples: ['0 ≤ x ≤ 9', '2 ≤ x ≤ 7'], prompt: 'Choose the domain…', reason: 'The domain is the x-values that make sense in this situation.' },
 ];
 
 const pointLatex = (point) => {
@@ -837,6 +839,7 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {}, 
   }, [contextData, meaningsSeedOwner]);
   // The score's own rule, so Check and Submit judge the domain against the same key.
   const expectedDomain = resolveExpectedDomain(questionData);
+  const domainIsRight = (example) => validateDomainField(example, expectedDomain).isCorrect;
 
   // ------------------------------------------------- one section on a phone
   const isScenario = givenDescription.kind === 'scenario';
@@ -1703,7 +1706,7 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {}, 
   };
   const shownGraphs = graphs.filter((graph) => needs(graph.cardId));
 
-  const renderContextField = ({ field, key, label, placeholder, prompt, reason }) => {
+  const renderContextField = ({ field, key, label, placeholder, examples, prompt, reason }) => {
     const value = currentResponse[field] ?? '';
     const setValue = contextSetters[field];
     const choices = contextChoices[key];
@@ -1711,6 +1714,7 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {}, 
     // Under a checked meaning that is not right yet: what to look for (TL28).
     // Outside the label, so the field's name stays its question; the field
     // is described by it.
+    const exampleId = examples && !choices?.length ? `${meaningIdBase}-${field}-example` : undefined;
     const reasonId = contextVerdict && !result ? `${meaningIdBase}-${field}` : undefined;
     return (
       <div key={field} data-lmr-field={field} style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
@@ -1723,6 +1727,7 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {}, 
                 : <span style={{ ...correctBadge, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)' }}>Take another look</span>
             ) : null}
           </span>
+          {exampleId ? <ToolExampleLine id={exampleId} example={toolBoxExample(examples, domainIsRight)} /> : null}
           {choices?.length ? (
             <select
               value={value}
@@ -1739,9 +1744,8 @@ export default function LinearMultipleRepresentationsBoard({ questionData = {}, 
           ) : key === 'domain' ? (
             <MathInput
               toolProfile="inequality"
-              placeholder={placeholder}
               ariaLabel={label}
-              ariaDescribedBy={reasonId}
+              ariaDescribedBy={[exampleId, reasonId].filter(Boolean).join(' ')}
               value={value}
               compact
               onChange={(next) => {

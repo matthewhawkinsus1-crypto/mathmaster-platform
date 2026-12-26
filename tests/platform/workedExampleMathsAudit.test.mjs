@@ -40,6 +40,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { asQuestionEngineReceivesIt, lessonFiles } from '../../scripts/lib/classworkExampleCoverageReport.mjs';
+import { testLessonFiles } from './helpers/testLessons.mjs';
 import { compileAuthoringIntentV5 } from '../../src/platform/contract/authoringIntentV5.js';
 import { familyFor } from '../../src/platform/supports/families/index.js';
 import { workedExampleFor } from '../../src/platform/supports/workedExample/examplePlayer.js';
@@ -102,7 +103,7 @@ const rejectedOf = (steps) => {
   return out;
 };
 
-const QUESTIONS = lessonFiles(ROOT).flatMap((file) => {
+const QUESTIONS = [...lessonFiles(ROOT), ...testLessonFiles()].flatMap((file) => {
   const compiled = compileAuthoringIntentV5(JSON.parse(readFileSync(path.join(ROOT, file), 'utf8')));
   return (compiled?.package?.sections || []).flatMap((section) => {
     const questions = (section.questions || []).map((raw) => {

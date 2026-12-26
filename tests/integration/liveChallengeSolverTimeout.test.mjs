@@ -88,7 +88,9 @@ test('an empty timeout payload is rejected and does not invent an answered round
     responsePayload: { raw: { finalRelation: '' } },
   })).then(() => null, (reason) => reason);
   assert.ok(error);
-  assert.match(String(error.message), /mathematical relation|graded|malformed/i);
+  assert.equal(error.code, 'failed-precondition');
+  assert.deepEqual(error.details, { reason: 'blank-response' });
+  assert.match(String(error.message), /Nothing was entered/);
   const player = (await db.collection('liveChallengePrivate').doc(ROOM).collection('players').doc(EMPTY_STUDENT).get()).data();
   assert.equal(player.score, 0);
   assert.equal(player.roundsAnswered, 0);

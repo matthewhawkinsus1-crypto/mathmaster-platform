@@ -77,7 +77,7 @@ export const LINE_FORMAT_OPTIONS = Object.freeze([
   Object.freeze({
     id: LINE_GRAPH_FORMAT.SPRINT,
     label: 'Sprint',
-    description: 'A set of graphs in a row. Most right, then fewest misses, then fastest finish.',
+    description: 'A set of graphs in a row. Most right, then fewest misses.',
   }),
   Object.freeze({
     id: LINE_GRAPH_FORMAT.RUSH,

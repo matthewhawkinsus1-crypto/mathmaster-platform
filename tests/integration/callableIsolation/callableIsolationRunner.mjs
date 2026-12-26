@@ -21,8 +21,10 @@
  * Before each call the project is emptied and both districts are seeded
  * again, so no call sees another's writes.
  */
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import { outsideMark, outsideSince } from './networkGuard.mjs';
 import { installTouchCounter, startCounting, stopCounting } from './touchCounter.mjs';
+import { standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import {
   A, A_PUBLICATION, B, DISTRICT_A, answerReadsDistrictA, isolationWorld, touchesDistrictA,
 } from './callableIsolationWorld.mjs';
@@ -31,10 +33,12 @@ import {
 // address no call reaches) and the key launch links are sealed with (a made-up test key).
 process.env.FUNCTIONS_BASE_URL ||= 'http://127.0.0.1:5999/demo-callable-isolation/us-central1';
 process.env.LINK_ENCRYPTION_KEY ||= 'ab'.repeat(32);
+// A teacher's starting values are switched off as shipped, and off, the callable refuses before it looks at the
+// class. Here it is on: whose class it is, is what this measures.
+globalThis.__TEACHING_SETTINGS__ = true;
 const host = await import('../callableBoundaries/callableHost.mjs');
 installTouchCounter(host.repo);
 const { Timestamp } = (await import('node:module')).createRequire(`${host.repo}/functions/package.json`)('firebase-admin/firestore');
-const { ROOT_ADMIN_EMAIL } = (await import('node:module')).createRequire(`${host.repo}/package.json`)('./functions/shared/rolePolicyIdentity.cjs');
 
 // Google Classroom's answers for district A's course, beyond the recording stub's own (callableHost.mjs answerGoogle):
 // every Google call is still recorded and counted as an outside call, and nothing leaves this machine.
@@ -57,7 +61,7 @@ export const SIGNED_OUT = 'signedOut';
  * Who calls. Each is a different person from district A's owners: their own
  * account, email and student id, with a roster row and a class of their own
  * in district B (callableIsolationWorld.mjs). Their sign-ins carry NO
- * `district` claim, as every sign-in does today: the server turns a claim it
+ * `district` claim, as no sign-in is given one as shipped: the server turns a claim it
  * has no district profile for into "not assigned to a district" at every
  * write it stamps (functions/shared/districtTenancy.mjs callerDistrictId), so
  * a made-up second district would look refused there for that reason and not
@@ -93,7 +97,8 @@ const codeOf = (error) => String(error?.code || 'unknown').replace(/^functions\/
 
 /**
  * Call one callable as one person; the measured cell. A case with `prepare`
- * first has district A's own teacher (or, with `callAsStudent`, student) make the call that yields what the
+ * first has district A's own teacher (or, with `callAsStudent`, student; or, with `callAsAdministrator`, the
+ * platform's administrator) make the call that yields what the
  * request needs (a preview's plan hash, a revision), on the freshly seeded
  * world, so every caller sends a fully valid request.
  */
@@ -110,6 +115,7 @@ const callAs = async (person, name, entry, owners) => {
       extras = await entry.prepare({
         call: (callable, payload) => owners.ownerTeacher.call(callable, payload),
         callAsStudent: (callable, payload) => owners.ownerStudent.call(callable, payload),
+        callAsAdministrator: (callable, payload) => owners.administrator.call(callable, payload),
         A,
       });
     } catch (error) {
@@ -175,7 +181,23 @@ export const harness = Object.freeze({
   seedWorld: ({ teacherUid } = {}) => { ownerTeacherUid = teacherUid; return seedWorld(); },
 });
 
+/*
+ * The switches this baseline is measured with: stampNewWrites and
+ * dualWriteDistrictSettings off, the rest as shipped. The table and
+ * touchedBeforeRefusing.expected.json are the measurement with every
+ * switch off, before R1 turned those two on, and stay so until server
+ * enforcement is judged against them. Its world is two made-up districts, every
+ * record stamped, and callers with no claim (PEOPLE). With stamping on,
+ * a caller with no claim is read as the current district, and every save
+ * of a district A or B record is refused as belonging to another district,
+ * for every caller, the owners too: that answers nothing this baseline
+ * asks. The functions run in this process (callableHost.mjs), so the
+ * stand-in reaches them. Restored when the run ends.
+ */
+export const SWITCHES_MEASURED = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false });
+
 export const runCallableIsolation = async ({ cases, onCallable = () => {} }) => {
+  const restoreSwitches = standInDistrictTenancyForTest(SWITCHES_MEASURED);
   const people = {};
   for (const key of [...PERSONS, ...CONTROLS]) people[key] = await host.signedIn(PEOPLE[key]);
   ownerTeacherUid = people.ownerTeacher.uid;
@@ -199,7 +221,11 @@ export const runCallableIsolation = async ({ cases, onCallable = () => {} }) => 
       onCallable(name, Date.now() - started);
     }
   } finally {
-    await host.shutdown();
+    try {
+      await host.shutdown();
+    } finally {
+      restoreSwitches();
+    }
   }
   return { callables, touches };
 };

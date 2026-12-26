@@ -1,0 +1,3 @@
+[
+{"key":"3fedca871cb67bc6","at":"+1,131 (added)","box":"d","what":"the reader: each function with its argument as one letter, so \\sin x is sin(x) and never s·i·n·x; an argument in doubt is not read: a right answer the grader marked wrong (GRADER-FUNCTION-NAME-FORMS); it can only turn a refusal into a right; functionNameForms.test.mjs"}
+]

@@ -1,0 +1,3 @@
+[
+{"key":"b061bd6843f8f2bd","at":"+1,87 (added)","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."}
+]

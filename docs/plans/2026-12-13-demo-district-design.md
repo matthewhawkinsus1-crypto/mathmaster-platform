@@ -69,23 +69,17 @@ Two readers use it:
 
 Training fills the district with junk. A reset is the district-scoped purge plus a reseed, each with its own dry run.
 
-1. **The students:** `purge-students.mjs --district <demo> --delete-kept-records`.
-   - This covers the made-up students, every student a trainee made, and every student id a trainee signed in with.
-   - Permanent deletion removes each student's `studentCredentials` record (`functions/accountsFunctions.js:2926`). So every PIN a trainee chose is cleared with everything else, and the reseeded students again have no credential.
-   - Their work, sign-ins and Live Challenge records (in the deletion stages) all go.
-2. **The teacher content:** classes, assignments, answer keys and settings.
-   - No tool today removes them short of `purge-district-data.mjs`. That tool needs the record "ended", its retention period passed, and an export.
-   - **The design:** the demo record carries `retention.purgeAfterEndDays: 0`. The reset is then:
-     1. mark it ended;
-     2. export;
-     3. purge;
-     4. the end mark's undo, back to "setup".
+**Corrected 2026-12-22.** One run of the district's way back removes everything; `purge-students.mjs` refuses the demo district, which is not in the program's own list.
+
+1. **The students and the teacher content** (made-up students, those a trainee made, classes, assignments, answer keys and settings): mark it ended, export, verify, `purge-district-data.mjs`.
+   - The demo record carries `retention.purgeAfterEndDays: 0` (Q121, written when the record is created), so there is no wait.
    - Every safety the real purge has stays in place. The export of made-up data is cheap and proves the same path.
+2. **The sign-in accounts and stored files:** `purge-district-accounts.mjs`, for the demo district only (Q123). Then the end mark's undo, back to active; it only re-opens an empty district (rehearsed on the emulators, `demoPeopleWayBack.test.mjs`, steps 6 and 7).
 3. **Reseed** (section 1).
 
-**What is kept:** the training teachers' sign-in accounts. `purge-district-accounts.mjs` is not run for staff.
-- Their staff records go with the purge.
-- The seeder writes them again from a private list of training teachers (0600, never in the repository) that the owner keeps.
+**What is kept:** the district's record and its settings.
+- **Changed with the correction:** the accounts purge takes the training teachers' accounts it can prove, with the students'; this design had kept them. Each teacher gets an account again at their next Google sign-in.
+- The seeder writes the training teachers' staff records again from a private list (0600, never in the repository) that the owner keeps.
 - **Said plainly:** whatever a training teacher made goes at every reset.
 
 **What goes:** everything else, including the students' accounts and every PIN chosen since the last reset.

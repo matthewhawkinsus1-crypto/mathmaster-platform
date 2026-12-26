@@ -306,3 +306,28 @@ test('23. the strip and the restore are separate, typed actions; a strip needs i
   assert.match(admin, /import StudentControlsMigrationCard from '\.\/StudentControlsMigrationCard\.jsx';/);
   assert.match(admin, /<StudentControlsMigrationCard \/>/);
 });
+
+test('every sentence an administrator reads gives a day and a time in the school\'s zone, never a stored instant', () => {
+  const waiting = evaluateRetirementReadiness({ migration: readyMigration(), hosting: DEPLOYED, nowMs: MONDAY_10AM + 60_000 });
+  assert.equal(
+    gate(waiting, RETIREMENT_GATE.LIVE_ONE_FULL_SCHOOL_DAY).detail,
+    'Waiting for Tuesday, October 6 to end: the release must be live for one full school day before the shared copy can be retired.',
+  );
+  assert.match(gate(waiting, RETIREMENT_GATE.CLIENT_CUTOVER_DEPLOYED).detail, /confirmed live October 5, 2026 at 10:00 AM\.$/);
+  const over = evaluateRetirementReadiness({ migration: readyMigration(), hosting: DEPLOYED, nowMs: at('2026-10-08T15:00:00.000Z') });
+  assert.match(gate(over, RETIREMENT_GATE.LIVE_ONE_FULL_SCHOOL_DAY).detail, /\(Tuesday, October 6\) is over\./);
+  const attested = evaluateRetirementReadiness({
+    migration: readyMigration({ cutover: { confirmedAtMs: MONDAY_10AM, hostingAttested: true } }),
+    hosting: { checked: false, reason: 'emulator' }, nowMs: MONDAY_10AM + 60_000,
+  });
+  const retired = evaluateRetirementReadiness({
+    storage: { sharedRetired: true },
+    migration: readyMigration({ retirement: { retiredAtMs: MONDAY_10AM }, strip: { lastCompletedPass: completedPass({ completedAtMs: MONDAY_10AM + 60_000, assignmentsWithSharedStudentData: 0 }) } }),
+    hosting: DEPLOYED, nowMs: at('2026-10-08T15:00:00.000Z'),
+  });
+  for (const readiness of [waiting, over, attested, retired]) {
+    for (const said of [...readiness.gates.map((entry) => entry.detail), readiness.legacyIgnore.detail]) {
+      assert.doesNotMatch(said, /\d{4}-\d{2}-\d{2}/, said);
+    }
+  }
+});

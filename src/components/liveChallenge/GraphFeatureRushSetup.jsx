@@ -139,7 +139,9 @@ export default function GraphFeatureRushSetup({ setup, onChange, classSize = 0, 
         {setup.scoringStrategyId === 'grandPrix' ? (
           <>
             <div style={{ fontWeight: 800 }}>
-              Each round ranks students by graphs completed (a wrong tap costs 1/20 of a graph), then accuracy, then who finished first.
+              {globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__
+                ? 'Each round ranks students by graphs completed (two tries, the second worth half, one try for an answer button, and nothing is ever taken off), then accuracy. Equal on both is a tie.'
+                : 'Each round ranks students by graphs completed (a wrong tap costs 1/20 of a graph), then accuracy. Equal on both is a tie.'}
               {classSize ? ` With ${Math.max(2, classSize)} players:` : ' With 24 players:'}
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
@@ -152,7 +154,7 @@ export default function GraphFeatureRushSetup({ setup, onChange, classSize = 0, 
             <p style={{ margin: '8px 0 0', fontSize: 'calc(13 * var(--mm-px))' }}>A student who completes nothing in a round earns nothing for it; ties share a place.</p>
           </>
         ) : (
-          <div style={{ fontWeight: 800 }}>One point per completed graph, added up over every round. Ties are broken by accuracy.</div>
+          <div style={{ fontWeight: 800 }}>{globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ ? 'Two points for each tap an answer takes, one on the second try, added up over every round. Nothing is ever taken off. Ties are broken by accuracy.' : 'One point per completed graph, added up over every round. Ties are broken by accuracy.'}</div>
         )}
       </section>
 

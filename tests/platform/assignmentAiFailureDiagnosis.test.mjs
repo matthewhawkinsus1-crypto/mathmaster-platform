@@ -77,7 +77,10 @@ test('quota exhaustion, a rejected credential and an unavailable model stay dist
 
   const credential = await failureFrom(401, { error: { message: 'Incorrect API key' } });
   assert.equal(credential.code, 'failed-precondition');
-  assert.match(credential.message, /OPENAI_API_KEY/);
+  // Which key it is goes to the log and the administrator's self-test; the teacher reads who to ask.
+  assert.equal(credential.details.secret, 'OPENAI_API_KEY');
+  assert.match(credential.message, /administrator attention/);
+  assert.doesNotMatch(credential.message, /API_KEY/);
 
   const model = await failureFrom(404, { error: { message: 'The model `gpt-5` does not exist or you do not have access to it.' } });
   assert.equal(model.code, 'failed-precondition');

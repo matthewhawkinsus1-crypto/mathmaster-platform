@@ -1,3 +1,4 @@
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -32,7 +33,7 @@ import { roundSummaryEntries, finalSummaryEntries, PLAYER_SUMMARY_SCHEMA_VERSION
 // parallel against one emulator.
 
 const PROJECT = 'mathmaster-live-rank-privacy-rules';
-const ROOT_ADMIN = 'matthew.hawkins@desotoisd.org';
+const ROOT_ADMIN = ROOT_ADMIN_EMAIL;
 const TEACHER_A = 'lr.teacher.a@example.org';
 const TEACHER_B = 'lr.teacher.b@example.org';
 const ROOM = 'lr-room';

@@ -8,11 +8,11 @@
 // that no path through the function legitimately writes onto an existing
 // sign-in key, and that a call which loses the race writes nothing and sends
 // no Live Challenge invite.
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeFirestore, runServerCallable, teacherRequest } from './helpers/serverCallableHarness.mjs';
 import { functionsBackendSourceAsWritten, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
-import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 
 const TAKEN = 'That student ID already exists in MathMaster. Refresh the account list before creating it again.';

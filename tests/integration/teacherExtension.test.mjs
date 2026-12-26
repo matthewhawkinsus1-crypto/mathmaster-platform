@@ -29,8 +29,8 @@ import { MAX_TEACHER_EXTENSION_DAYS } from '../../functions/shared/teacherExtens
 import { assignmentFinalCloseAt } from '../../functions/shared/sectionDeadline.mjs';
 
 const P = 'tex-';
-const TEACHER_A = 'tex.teacher.a@desotoisd.org';
-const TEACHER_B = 'tex.teacher.b@desotoisd.org';
+const TEACHER_A = 'tex.teacher.a@example.com';
+const TEACHER_B = 'tex.teacher.b@example.com';
 const CLASS_A = `${P}class-a`;
 const CLASS_B = `${P}class-b`;
 const LOCKED = `${P}locked`; // opened the solutions; a Late Pass is refused

@@ -16,7 +16,7 @@
  */
 const list = (value) => (Array.isArray(value) ? value : []);
 
-export const GRID_TONE = Object.freeze({ MISSING: 'missing', LOW: 'low', OK: 'ok' });
+export const GRID_TONE = Object.freeze({ MISSING: 'missing', LOW: 'low', OK: 'ok', OPEN: 'open' });
 export const PASSING = 70;
 
 const dueOf = (assignment) => String(assignment?.dueAt || assignment?.dueDate || '');
@@ -57,9 +57,26 @@ export const buildGradebookGrid = ({ students = [], assignments = [], gradeOf = 
   return { columns: columns.map(({ assignmentId, title }) => ({ assignmentId, title })), rows, known: hasRecords };
 };
 
+/**
+ * The grid with the work that is not due yet marked: its number is the score so far, so it is never drawn as
+ * below passing (first-hour review, row 47: a red 12 ten minutes into class). Laid over the built grid, so a
+ * lesson falling due asks for no grade again.
+ */
+export const markOpenWork = (grid, openIds = []) => {
+  const open = new Set(openIds);
+  if (!open.size) return grid;
+  return {
+    ...grid,
+    rows: grid.rows.map((row) => {
+      const cells = row.cells.map((cell) => (cell.score !== null && open.has(cell.assignmentId) ? { ...cell, tone: GRID_TONE.OPEN } : cell));
+      return { ...row, cells, below: cells.filter((cell) => cell.tone === GRID_TONE.LOW).length };
+    }),
+  };
+};
+
 /** What a screen reader hears on a cell. */
 export const gridCellLabel = ({ name, title, cell }) => (
-  `${name}, ${title}: ${!cell.known ? 'not loaded' : cell.score === null ? 'no grade' : `${cell.score}%`}`
+  `${name}, ${title}: ${!cell.known ? 'not loaded' : cell.score === null ? 'no grade' : `${cell.score}%${cell.tone === GRID_TONE.OPEN ? ' so far, not due yet' : ''}`}`
 );
 
 /**

@@ -85,7 +85,9 @@ test('no condition asks for today\'s administrator alone, except the named creat
 });
 
 test('every place today\'s administrator was let in now has one of the three, and the counts are pinned', () => {
-  const expected = { adminHere: 58, adminOfParent: 26, platformAdminHere: 5 };
+  // adminHere: 59 with an assignment's update, which a teacher makes only for a class they teach; the administrator still may.
+  // adminOfParent: 27 with a waiting evidence record's read, which opens where a counted one's does.
+  const expected = { adminHere: 59, adminOfParent: 27, platformAdminHere: 5 };
   assert.ok(FILES.includes('firestore.rules'));
   FILES.forEach((file) => {
     const text = read(file);

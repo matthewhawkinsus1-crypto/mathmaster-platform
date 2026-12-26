@@ -287,6 +287,7 @@ for (const viewport of VIEWPORTS) {
     expect(problems, (await lastCall())?.type === 'practice', 'Try these questions again did not reopen the assignment');
     expect(problems, await clickButton(page, 'Practice this skill') === 'ok', 'Practice this skill not clickable');
     expect(problems, (await lastCall())?.type === 'practiceSkill', 'Practice this skill did not open skill practice');
+    expect(problems, (await lastCall())?.args?.[0] === 'A.5A', 'Practice this skill opened something other than the skill the lesson teaches');
     expect(problems, await clickButton(page, '← Home') === 'ok', '← Home not clickable');
     expect(problems, (await lastCall())?.type === 'home', '← Home did not go Home');
   });
@@ -303,6 +304,29 @@ for (const viewport of VIEWPORTS) {
     expect(problems, text.includes('Your teacher paused this — your work is saved.'), 'a paused lesson reached from Grades does not say so');
     const labels = await buttons(page);
     expect(problems, !labels.some((label) => /Try .*again|Review My Work/.test(label)), `a paused lesson offers what would bounce: ${JSON.stringify(labels)}`);
+  });
+
+  for (const [name, waits] of [['resultLateAnswers', true], ['resultLateAnswersGraded', false]]) {
+    await scene(name, async (problems) => {
+      const text = await textOf(page);
+      for (const words of ['3 of your answers arrived after this assignment closed. Your teacher will decide if they count.', 'Your grade can still change if your teacher counts them.']) {
+        if (!text.includes(words)) problems.push(`missing: ${words}`);
+      }
+      if (text.includes('Waiting for your teacher') !== waits) problems.push(`"Waiting for your teacher" ${waits ? 'missing' : 'shown beside a grade'}`);
+      if (/no recorded|can no longer change|not counted/i.test(text)) problems.push('says the grade is final, or that nothing was done');
+    });
+  }
+
+  await scene('centerLateAnswers', async (problems) => {
+    expect(problems, await clickButton(page, 'Closed') === 'ok', 'could not open the closed tab');
+    await page.waitForTimeout(120);
+    const rowText = (id) => page.locator(`[data-assignment-row="${id}"]`).innerText();
+    const waiting = await rowText('untouched');
+    expect(problems, /waiting for your teacher/i.test(waiting) && waiting.includes('3 of your answers arrived after this assignment closed. Your teacher will decide if they count.') && !/not counted/i.test(waiting), `the waiting row: ${JSON.stringify(waiting)}`);
+    const graded = await rowText('closed');
+    expect(problems, !/waiting for your teacher/i.test(graded) && graded.includes('1 of your answers arrived after this assignment closed. Your teacher will decide if it counts.'), `the graded row: ${JSON.stringify(graded)}`);
+    problems.push(...await layoutProblems(page));
+    if (SHOTS) await screenshotKeepingTouch(page, { path: path.join(SHOTS, `${viewport.name}-center-late-answers.png`), fullPage: true });
   });
 
   await scene('resultExcused', async (problems) => {

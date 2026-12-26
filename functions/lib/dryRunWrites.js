@@ -16,6 +16,7 @@
  */
 
 const { AsyncLocalStorage } = require("node:async_hooks");
+const { severalAtOnce, newGate } = require("./severalAtOnce");
 
 const storage = new AsyncLocalStorage();
 let installed = false;
@@ -44,22 +45,24 @@ const pendingOf = (holder) => {
 };
 /** The library's own work under a wrapped method, outside the count. */
 const uncounted = (original, self, args) => storage.exit(() => original.apply(self, args));
+/** The reads made here to count, at most this many at a time however many documents are being looked under. */
+const reading = newGate(60);
 /** Whether each delete's document is there now (other writes are always counted). */
-const thereNow = (entries) => Promise.all(entries.map((entry) => (entry.kind === "delete" ? entry.ref.get().then((snapshot) => snapshot.exists) : true)));
+const thereNow = (entries) => Promise.all(entries.map((entry) => (entry.kind === "delete" ? reading(() => entry.ref.get()).then((snapshot) => snapshot.exists) : true)));
 const countMade = (run, entries, there) => entries.forEach((entry, index) => {
   if (there[index]) run.writes.push({ kind: entry.kind, path: entry.path });
 });
 
 /** Every document under a document reference, the document itself first when it exists. */
-async function documentsUnder(ref) {
-  const paths = [];
-  const snapshot = await ref.get();
-  if (snapshot.exists) paths.push(ref.path);
-  for (const collection of await ref.listCollections()) {
-    // eslint-disable-next-line no-await-in-loop
-    for (const child of (await collection.get()).docs) paths.push(...(await documentsUnder(child.ref)));
-  }
-  return paths;
+async function documentsUnder(ref, known = false) {
+  const [there, collections] = await Promise.all([
+    known || reading(() => ref.get()).then((snapshot) => snapshot.exists), reading(() => ref.listCollections()),
+  ]);
+  const below = await Promise.all(collections.map(async (collection) => {
+    const { docs } = await reading(() => collection.get());
+    return (await Promise.all(docs.map((child) => documentsUnder(child.ref, true)))).flat();
+  }));
+  return [...(there ? [ref.path] : []), ...below.flat()];
 }
 const pathsUnder = async (ref) => (typeof ref?.listCollections === "function" ? documentsUnder(ref) : (await ref.get()).docs.map((entry) => entry.ref.path));
 
@@ -160,28 +163,30 @@ function install() {
       (await pathsUnder(ref)).forEach((path) => run.writes.push({ kind: "delete", path }));
     },
     async count(run, original, ref, ...rest) {
-      const under = await pathsUnder(ref);
+      const paths = await pathsUnder(ref);
       const made = await uncounted(original, this, [ref, ...rest]);
-      under.forEach((path) => run.writes.push({ kind: "delete", path }));
+      paths.forEach((path) => run.writes.push({ kind: "delete", path }));
       return made;
     },
   });
   installed = true;
 }
 
-/** Runs `fn` with every write recorded instead of made. Gives `{ result, writes }`. */
-async function recordInsteadOfWriting(fn) {
+/**
+ * Runs `fn` with every write recorded instead of made. Gives `{ result, writes }`. `reads` (a Map, optional): what
+ * readOnce remembers, given again to each dry run of one batch. Nothing is written between them, so what was read
+ * for the first student is still so for the last.
+ */
+async function recordInsteadOfWriting(fn, { reads = null } = {}) {
   install();
-  const run = { mode: "dry", writes: [], settling: [] };
+  const run = { mode: "dry", writes: [], settling: [], reads };
   const result = await storage.run(run, fn);
   // A delete of a document that is not there deletes nothing: it is not counted.
-  const writes = [];
-  for (const write of run.writes) {
-    // eslint-disable-next-line no-await-in-loop
-    if (write.kind === "delete" && write.ref && !(await write.ref.get()).exists) continue;
-    writes.push({ kind: write.kind, path: write.path });
-  }
-  return { result, writes };
+  const there = run.writes.map(() => true);
+  await severalAtOnce(run.writes, 60, async (write, index) => {
+    if (write.kind === "delete" && write.ref) there[index] = (await write.ref.get()).exists;
+  });
+  return { result, writes: run.writes.filter((write, index) => there[index]).map(({ kind, path }) => ({ kind, path })) };
 }
 
 /**
@@ -198,6 +203,22 @@ async function recordWhileWriting(fn) {
 
 /** Runs `fn` outside any dry run or count (a caller's own work, such as a batch's onStudentDone). */
 const outsideTheRecord = (fn) => storage.exit(fn);
+
+/**
+ * What `read` gives, read once for all the students of a dry run's batch (`reads` above). Anywhere else, and in every
+ * real run, it is read now: a record may have changed since. For what every student's preview reads whole.
+ */
+function readOnce(key, read) {
+  const reads = storage.getStore()?.mode === "dry" ? storage.getStore().reads : null;
+  if (!reads) return read();
+  if (!reads.has(key)) {
+    const reading = Promise.resolve().then(read);
+    reads.set(key, reading);
+    // A read that failed is not remembered: the next student's preview asks again.
+    reading.catch(() => { if (reads.get(key) === reading) reads.delete(key); });
+  }
+  return reads.get(key);
+}
 
 /** Whether a dry run is running in this request. */
 const isDryRun = () => storage.getStore()?.mode === "dry";
@@ -238,4 +259,4 @@ function byCollection(writes) {
   return { deleted: wouldDelete, rewritten: wouldRewrite };
 }
 
-module.exports = { recordInsteadOfWriting, recordWhileWriting, outsideTheRecord, isDryRun, countWrites, byCollection, collectionOf };
+module.exports = { recordInsteadOfWriting, recordWhileWriting, outsideTheRecord, readOnce, isDryRun, countWrites, byCollection, collectionOf };

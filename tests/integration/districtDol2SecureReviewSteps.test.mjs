@@ -31,6 +31,7 @@ import { createRequire } from 'node:module';
 
 import { certAssessmentPolicy, certAssignment } from '../fixtures/testCycleCertificationFixture.mjs';
 import { db, fns, readRecord, readSession, refusal, studentRequest, teacherRequest, TEACHER_EMAIL } from './testCycleCertificationHarness.mjs';
+import { givenBeforeTheHold } from './support/testGivenBeforeTheHold.mjs';
 import { districtDol2SecureWorkedSolution } from '../../functions/shared/districtDol2WorkedSolution.mjs';
 
 const require = createRequire(import.meta.url);
@@ -98,7 +99,10 @@ after(async () => {
 });
 
 test('the DOL #2 retest items: no step before release, every step after it, worked from the student\'s own items, and nothing stored', async () => {
-  await fns.assignTestCycleSessions.run(teacherRequest({ assignmentId: ASSIGNMENT_ID, classId: CLASS_ID }));
+  const beforeTheHold = (act) => givenBeforeTheHold(db, dol2.testBlueprint.targets.flatMap((target) => target.familyIds), act);
+  await beforeTheHold(() => (
+    fns.assignTestCycleSessions.run(teacherRequest({ assignmentId: ASSIGNMENT_ID, classId: CLASS_ID }))
+  ));
   // The review the policy requires, done.
   await db.collection('grades').doc(SITTER).set({
     gradesByAssignment: { [ASSIGNMENT_ID]: { 0: { status: 'correct' }, 1: { status: 'correct' } } },
@@ -106,7 +110,7 @@ test('the DOL #2 retest items: no step before release, every step after it, work
   const examSessionId = (await readRecord(ASSIGNMENT_ID, SITTER)).test.examSessionId;
   const classmateSession = (await readRecord(ASSIGNMENT_ID, CLASSMATE)).test.examSessionId;
   sessions.push(examSessionId, classmateSession);
-  await fns.startSecureExamSession.run(student(SITTER, { examSessionId }));
+  await beforeTheHold(() => fns.startSecureExamSession.run(student(SITTER, { examSessionId })));
 
   // Every question, as the student's screen receives it.
   const issued = [];

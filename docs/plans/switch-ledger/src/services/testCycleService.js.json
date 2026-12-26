@@ -1,0 +1,4 @@
+[
+{"key":"9e9c209e0e549c07","at":"+164,3","box":"a","what":"sends back the number the confirm gave, only when there is one (tests/platform/secureResultsWiring.test.mjs)"},
+{"key":"b48f02e05c3d55bf","at":"+168","box":"a","what":"sends back the number the confirm gave, only when there is one (tests/platform/secureResultsWiring.test.mjs)"}
+]

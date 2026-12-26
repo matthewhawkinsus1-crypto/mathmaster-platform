@@ -4,7 +4,7 @@ Date: 2026-08-08
 
 ## Root authority
 
-- Immutable root administrator: `matthew.hawkins@desotoisd.org`.
+- Immutable root administrator: one account fixed in the server code.
 - Root identity is server-pinned and does not depend on `INITIAL_TEACHER_EMAILS`.
 - Root claims remain compatible with the existing instructor workspace: `role: teacher`, plus `admin: true` and `rootAdmin: true`.
 - Root administrator inherits every teacher capability and receives the Administration interface.

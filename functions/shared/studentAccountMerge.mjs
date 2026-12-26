@@ -151,10 +151,14 @@ export const ASSIGNMENT_WORK_SUBCOLLECTIONS = Object.freeze([
   workSubcollection('responseDetail', null),
   // Immutable attempt evidence (attemptEvidenceEvent.mjs).
   workSubcollection('evidenceEvents', 'source.assignmentId'),
+  // The same, for Quiz and Test answers waiting for their release (lib/heldResults.js).
+  workSubcollection('heldEvidenceEvents', 'source.assignmentId'),
   // Exact submitted responses and grader snapshots (Response Inspector).
   workSubcollection('responseInspectionEvidence', 'assignmentId'),
   // The audit of each teacher grade correction.
   workSubcollection('gradeOverrideAudits', 'assignmentId'),
+  // What a question repair emptied, kept so it can be put back (repairCollapsedQuestions).
+  workSubcollection('questionRepairCopies', 'assignmentId'),
   // Section Recovery misconception evidence.
   workSubcollection('misconceptionEvidence', 'source.assignmentId'),
   // The events behind profile.workloadCorrections (retroactive accommodation).
@@ -212,6 +216,25 @@ export const COLLECTIONS_THAT_STAY = Object.freeze([
   Object.freeze({ collection: 'liveChallengeInvites, liveChallengeMatchResults, liveChallengeReports, liveChallengeRooms/liveChallengePrivate players, liveSpotlightRequests, liveSpotlightFrames', why: 'Live Challenge and Spotlight history of the retired ID. A Warm-Up result that counts as a grade is in warmupChallengeByAssignment and is copied with its assignment.' }),
   Object.freeze({ collection: 'gradeTransferSnapshots, teamsSyncTargets, teamsSyncLedger, adminAuditLog', why: 'What was exported or sent to TEAMS before, and the audit log: history, never rewritten.' }),
 ]);
+
+/*
+ * STUDENT GOALS (the goal-setting build, slice S1b; the integrator's rulings Q1 (b) and Q2). They stay with the
+ * retired account and are never re-keyed to the kept one. In the merge's own transaction
+ * (functions/lib/studentGoalStore.js goalsAtMerge), a goal still running is ended as switched and the words the
+ * student typed on a goal are deleted; the merge's snapshot does not hold them, so undoing a merge (UNDO_STEPS) leaves
+ * the words deleted and the goals ended. The rest goes when the retired ID is deleted (STUDENT_QUERY_COLLECTIONS,
+ * functions/lib/admin.js). The dry run names this entry only when goals are on for the caller's district, so with the
+ * switch off its answer is today's, byte for byte.
+ */
+export const GOAL_COLLECTIONS_THAT_STAY = Object.freeze({
+  collection: 'studentGoals, studentGoalCheckIns, studentGoalWords',
+  why: 'Goals and weekly look-backs of the retired ID. They are not moved to the kept account: a goal still running is ended as switched, and the words the student typed on a goal are deleted, at the merge. Undoing the merge does not bring them back.',
+});
+
+/** The list the dry run shows: today's list, and the goals' entry only when goals are on for the caller's district. */
+export const collectionsThatStayFor = ({ goalsOn = false } = {}) => (
+  goalsOn === true ? Object.freeze([...COLLECTIONS_THAT_STAY, GOAL_COLLECTIONS_THAT_STAY]) : COLLECTIONS_THAT_STAY
+);
 
 const text = (value) => (typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '');
 const isPlainObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
@@ -746,7 +769,15 @@ export const KEEP_NAME_STAMP_FIELDS = Object.freeze(['nameUpdatedAt', 'nameUpdat
 export const keepFieldsChanged = (plan) => (plan?.carriedName
   ? [...KEEP_FIELDS_CHANGED, ...Object.keys(plan.carriedName.fields), ...KEEP_NAME_STAMP_FIELDS]
   : [...KEEP_FIELDS_CHANGED]);
-export const RETIRE_FIELDS_CHANGED = Object.freeze(['status', 'deactivatedAt', 'classId', 'classPeriod', 'assignedTeacherEmail']);
+/*
+ * On RETIRE: what the merge changes, and two fields which the merge leaves but
+ * the way back changes. classJoinedAt: setStudentClass stamps the time it puts
+ * a student into a class (classModel.classJoinFields), and the retired account
+ * did not newly join the class it goes back to. signInOff: turning sign-in
+ * back on keeps when it was off (classModel.signInBackOnFields), and it was off
+ * for the merge, not for the student (UNDO_STEPS' last step).
+ */
+export const RETIRE_FIELDS_CHANGED = Object.freeze(['status', 'deactivatedAt', 'classId', 'classPeriod', 'assignedTeacherEmail', 'classJoinedAt', 'signInOff']);
 
 /**
  * Everything the merge overwrote or deleted on KEEP, and what it changed on
@@ -769,7 +800,11 @@ export const snapshotParts = (payload, maxBytes = SNAPSHOT_PART_MAX_BYTES) => ch
 /** The snapshot read back from its parts (in index order). */
 export const snapshotFromParts = (parts = [], types = {}) => decodeSnapshotValue(JSON.parse(parts.join('')), types);
 
-/* How to undo, stored with every merge record for whoever reads it in the console. */
+/*
+ * How to undo, stored with every merge record for whoever reads it in the console.
+ * Not undone by these steps: the merge's handling of student goals (S1b). The retired account's running goals stay
+ * ended as switched, and the words the student typed on a goal stay deleted; the snapshot holds neither.
+ */
 export const UNDO_STEPS = Object.freeze([
   'Read the parts (studentAccountMerges/{mergeId}/parts, in index order), join their text and decode it (studentAccountMerge.mjs snapshotFromParts).',
   'On the kept account grades/{keepId}: set every keepRootBefore field path back to its value, or delete it where it is marked absent.',
@@ -777,4 +812,5 @@ export const UNDO_STEPS = Object.freeze([
   'Set the kept account\'s keepFieldsBefore back (its district ID and its verification stamp, and its name fields when the merge carried a name over); delete a field marked absent.',
   'On the retired account grades/{retireId}: delete mergedInto, mergedAt, mergedBy and mergeId (the Admin SDK or the Firebase console; no browser can).',
   'Reactivate the retired account with setStudentAccountStatus (this re-enables its Google sign-in) and put it back in its class (retireFieldsBefore.classId) with setStudentClass (this gives its teacher back its records). Its records were never rewritten.',
+  'Then set the retired account\'s classJoinedAt back from retireFieldsBefore, or delete it where it is marked absent (the Admin SDK or the Firebase console): setStudentClass stamps the time it put the student back, and the student did not newly join that class. Do the same with its signInOff: setStudentAccountStatus keeps the time sign-in was off, and it was off only for the merge.',
 ]);

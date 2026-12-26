@@ -17,7 +17,7 @@ signed-in person is actually entitled to.
 
 | Who | Method | What it needs |
 | --- | --- | --- |
-| Root administrator | Google or email + password | `matthew.hawkins@desotoisd.org` (server-pinned root identity) |
+| Root administrator | Google or email + password | The one account fixed in the server code (see [Root administrator](#root-administrator)) |
 | Teacher | Google | A Google account listed in `teacherDirectory` or `INITIAL_TEACHER_EMAILS` |
 | Teacher | Email + password | An account created in the Firebase console, plus a directory entry |
 | Student | Google | A school Google account linked once with a class code |
@@ -35,7 +35,7 @@ Four custom claims/fields drive authorization:
 - `role` — `teacher` or `student`
 - `studentId` — the `grades` document the student owns
 - `admin` — present only on the root administrator
-- `rootAdmin` — present only on `matthew.hawkins@desotoisd.org`
+- `rootAdmin` — present only on the root administrator
 
 They are written **only** by Cloud Functions using the Admin SDK. A client can
 ask to be assigned a role (`resolveSignedInRole`), but it can never assert one,
@@ -46,12 +46,30 @@ the claim is not on the token, the data is not readable.
 
 ### Root administrator
 
-`matthew.hawkins@desotoisd.org` is the immutable MathMaster root administrator.
-It does not depend on `INITIAL_TEACHER_EMAILS`. After a successful verified
+MathMaster has one root administrator. The code holds a fingerprint (SHA-256)
+of that account's address, in `functions/shared/rolePolicyIdentity.cjs`, and no
+file names the address. It is not a setting and does not depend on
+`INITIAL_TEACHER_EMAILS`: a missing setting cannot leave the platform without an
+administrator. After a successful verified
 Firebase sign-in, `resolveSignedInRole` assigns the teacher role plus the two
 root-admin claims. The root account inherits the complete instructor workspace
 and uniquely receives the **Administration** interface for teacher access,
-permanent student/data deletion, and administrative audit history.
+permanent student/data deletion, and administrative audit history. The browser
+offers it on the server's answer; it holds neither the address nor the
+fingerprint.
+
+**To change the administrator**, work out the new fingerprint on your own
+computer, with the address in lower case and no spaces:
+
+```
+node -e "process.stdin.once('data', (d) => console.log(require('crypto').createHash('sha256').update(String(d).trim().toLowerCase()).digest('hex')))"
+```
+
+Type the address when it waits, so that it is not kept in the command history.
+Put the result in `rolePolicyIdentity.cjs` and in
+`tests/platform/adminAuthority.test.mjs`, then review and release both functions
+codebases. Check that the new account signs in with a verified address before
+the old one is given up.
 
 ### Teacher, first time
 
@@ -162,7 +180,7 @@ app.
    domains (`mathmaster-aleks.web.app`, plus any custom domain and `localhost`).
    Google sign-in fails with `auth/unauthorized-domain` otherwise.
 3. **Root administrator**: no bootstrap environment entry is required for
-   `matthew.hawkins@desotoisd.org`. Keep `INITIAL_TEACHER_EMAILS` empty unless a
+   that account. Keep `INITIAL_TEACHER_EMAILS` empty unless a
    migration temporarily requires another pre-authorized teacher.
 4. **Deploy functions**: `firebase deploy --only functions`.
 5. **Deploy rules**: `firebase deploy --only firestore:rules`.

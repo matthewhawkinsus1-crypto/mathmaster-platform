@@ -846,6 +846,19 @@ const expressionIsVariable = (expression, variable) => {
 };
 const containsVariable = (expression, variable) => symbolsIn(expression).includes(variable);
 /*
+ * THE LETTER ALONE, AS WRITTEN: w, or w in brackets. A side that only
+ * SIMPLIFIES to the letter (3w − 2w, (−3x + 5x)/2) is not the letter alone, so
+ * the equation is not finished there: the board said "isolated" over it and it
+ * was marked right. The other side is as it was: w = −9 − 16 is finished.
+ */
+const isVariableAlone = (expression, variable) => {
+  try {
+    return unwrapExpressionParens(parse(String(expression))).toString() === variable;
+  } catch {
+    return false;
+  }
+};
+/*
  * −(a/b) and (−a)/b are the same written number, and both are a simplified
  * final form. A student who types −\frac{25}{4} sends −((25)/(4)) — the minus
  * outside the fraction bar — while mathjs prints the simplified value as
@@ -1122,8 +1135,8 @@ export const isSolvedEquation = (equationState) => {
     return isLinearStandardFormEquation(equationState, objective.variables || [objective.variable || equationState.variable || 'x']);
   }
   const variable = objective.variable || equationState.variable || 'x';
-  const leftSolved = expressionIsVariable(equationState.left, variable) && !containsVariable(equationState.right, variable);
-  const rightSolved = expressionIsVariable(equationState.right, variable) && !containsVariable(equationState.left, variable);
+  const leftSolved = isVariableAlone(equationState.left, variable) && !containsVariable(equationState.right, variable);
+  const rightSolved = isVariableAlone(equationState.right, variable) && !containsVariable(equationState.left, variable);
   // Isolation is the default completion criterion. Cosmetic/arithmetical
   // simplification is optional unless the author explicitly says the final
   // form itself is being assessed. This avoids trapping a student at
@@ -1164,17 +1177,27 @@ export const isSolvedEquation = (equationState) => {
  * without computing the answer. Null whenever the equation is solved, the
  * variable is not yet isolated, or the step does not require final form.
  *
- *   { variable, side, expression, kind: 'decimal' | 'unsimplified' }
+ * A side that simplifies to the variable but is not it as written (3w − 2w) is
+ * named for every step, final form asked or not: it is what is left to do.
+ *
+ *   { variable, side, expression, kind: 'notAlone' | 'decimal' | 'unsimplified' }
  */
 export const finalFormIssue = (equationState) => {
   const objective = equationState?.objective;
-  if (!objective || objective.requireSimplifiedFinalForm !== true) return null;
-  if (objective.kind && objective.kind !== 'isolate') return null;
+  if (!objective || !['isolate', 'slopeIntercept', 'factoredLinear'].includes(objective.kind || 'isolate')) return null;
   try {
-    if (isSolvedEquation(equationState)) return null;
     const variable = objective.variable || equationState.variable || 'x';
-    const leftSolved = expressionIsVariable(equationState.left, variable) && !containsVariable(equationState.right, variable);
-    const rightSolved = !leftSolved && expressionIsVariable(equationState.right, variable) && !containsVariable(equationState.left, variable);
+    // Only a side that could: simplifying costs, and this is asked of every board.
+    const waits = ['left', 'right'].find((side) => {
+      const other = side === 'left' ? 'right' : 'left';
+      return containsVariable(equationState[side], variable) && !containsVariable(equationState[other], variable)
+        && !isVariableAlone(equationState[side], variable) && expressionIsVariable(equationState[side], variable);
+    });
+    if (waits) return { variable, side: waits, expression: String(equationState[waits]), kind: 'notAlone' };
+    if (objective.requireSimplifiedFinalForm !== true || (objective.kind && objective.kind !== 'isolate')) return null;
+    if (isSolvedEquation(equationState)) return null;
+    const leftSolved = isVariableAlone(equationState.left, variable) && !containsVariable(equationState.right, variable);
+    const rightSolved = !leftSolved && isVariableAlone(equationState.right, variable) && !containsVariable(equationState.left, variable);
     if (!leftSolved && !rightSolved) return null;
     const side = leftSolved ? 'right' : 'left';
     const expression = String(equationState[side]);
@@ -1184,6 +1207,35 @@ export const finalFormIssue = (equationState) => {
     return null;
   }
 };
+
+/*
+ * A side in a sentence, as the board draws it: a placed move is stored as −(2 w) + (3 w) and drawn −2w + 3w
+ * (presentationNode). Brackets are written only where the line would mean something else without them. A fraction bar
+ * groups by itself; on one line it cannot: (−3w + 5w)/2. Read back as mathematics, the line is the side.
+ */
+const lineOf = (rawNode) => {
+  const node = isParenthesis(rawNode) ? unwrapExpressionParens(rawNode) : rawNode;
+  const bracket = (text, needed) => (needed ? `(${text})` : text);
+  const minusFirst = (text) => text.startsWith('-');
+  const isSum = (part) => part.type === 'OperatorNode' && ['add', 'subtract'].includes(part.fn);
+  if (node.type === 'FunctionNode') return `${node.fn.name}(${node.args.map(lineOf).join(', ')})`;
+  if (node.type !== 'OperatorNode') return node.toString({ lowerExp: -9, upperExp: 15 });
+  const parts = node.args.map(unwrapExpressionParens);
+  const [first, second] = parts.map(lineOf);
+  if (node.fn === 'unaryMinus') return `-${bracket(first, !/^[\w.]+$/.test(first))}`;
+  if (isSum(node)) return `${first} ${node.op} ${bracket(second, minusFirst(second) || (node.fn === 'subtract' && isSum(parts[1])))}`;
+  if (node.fn === 'multiply') {
+    const left = bracket(first, isSum(parts[0]));
+    // 2w; but 1/2 · w, since 1/2w would read as 1/(2w).
+    if (/^-?[\d.]+$/.test(left) && /^[A-Za-z]/.test(second) && parts[1].type === 'SymbolNode') return `${left}${second}`;
+    return `${left} · ${bracket(second, isSum(parts[1]) || minusFirst(second))}`;
+  }
+  const single = (text) => /^\d*(?:\.\d+)?[A-Za-z]?$/.test(text);
+  if (node.fn === 'divide') return `${bracket(first, !single(first.replace(/^-/, '')))}/${bracket(second, !/^(?:[\d.]+|[A-Za-z])$/.test(second))}`;
+  if (node.fn === 'pow') return `${bracket(first, !/^(?:[\d.]+|[A-Za-z])$/.test(first))}^${bracket(second, !/^(?:[\d.]+|[A-Za-z])$/.test(second))}`;
+  return node.toString();
+};
+const sideInWords = (expression) => lineOf(presentationNode(expression)).replaceAll('-', '−');
 
 /** What the student reads for a finalFormIssue: what is left, never the answer. */
 export const finalFormIssueMessage = (issue) => {
@@ -1206,6 +1258,9 @@ export const finalFormIssueMessage = (issue) => {
       .replace(/-/g, '−');
   } catch {
     // Show it as stored.
+  }
+  if (issue.kind === 'notAlone') {
+    return `${issue.variable} is not alone yet: the ${issue.side} side is ${sideInWords(issue.expression)}. Use Simplify to finish that side.`;
   }
   if (issue.kind === 'decimal') {
     return `${issue.variable} is isolated, but ${written} is a decimal. This step needs simplified final form: use Simplify to write the value as an exact fraction in lowest terms (or an integer).`;

@@ -1,0 +1,2186 @@
+{
+  "courseId": "grade8",
+  "documents": [
+    {
+      "id": "mm_gen_8_8_5C_scatter-description",
+      "active": true,
+      "alignmentKeys": [
+        "texas:8.5C"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.5C:gen-scatter-description",
+      "familyVersion": 4,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 2,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.5C",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "Each point is one day. Do the points suggest a linear relationship?",
+      "stimulus": {
+        "kind": "graph",
+        "graph": {
+          "xMin": 0,
+          "xMax": 11,
+          "yMin": 0,
+          "yMax": 25,
+          "xTickStep": 1,
+          "yTickStep": 5,
+          "xAxisLabel": "Day",
+          "yAxisLabel": "Temperature in degrees",
+          "ariaLabel": "Points at (1, {{y1}}), (2, {{y2}}), (3, {{y3}}), (4, {{y4}}), (5, {{y5}}), (6, {{y6}}), (7, {{y7}}), (8, {{y8}}), (9, {{y9}}), (10, {{y10}}).",
+          "readCoordinates": true,
+          "points": [
+            {
+              "x": 1,
+              "y": "{{y1}}"
+            },
+            {
+              "x": 2,
+              "y": "{{y2}}"
+            },
+            {
+              "x": 3,
+              "y": "{{y3}}"
+            },
+            {
+              "x": 4,
+              "y": "{{y4}}"
+            },
+            {
+              "x": 5,
+              "y": "{{y5}}"
+            },
+            {
+              "x": 6,
+              "y": "{{y6}}"
+            },
+            {
+              "x": 7,
+              "y": "{{y7}}"
+            },
+            {
+              "x": 8,
+              "y": "{{y8}}"
+            },
+            {
+              "x": 9,
+              "y": "{{y9}}"
+            },
+            {
+              "x": 10,
+              "y": "{{y10}}"
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "up",
+          "label": "Yes, a line that goes up"
+        },
+        {
+          "id": "down",
+          "label": "Yes, a line that goes down"
+        },
+        {
+          "id": "curve",
+          "label": "No, the points follow a curve"
+        },
+        {
+          "id": "none",
+          "label": "No, the points follow no path"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Does the data suggest a line?",
+          "inputProfile": "choice",
+          "expected": "up"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The points stay close to a straight path, so the data suggests a line.",
+        "reasoning": [
+          "From left to right, the points go up.",
+          "A straight line would pass close to all of them."
+        ],
+        "answerSummary": "Yes, a line that goes up"
+      },
+      "attemptFeedback": [
+        "Look at all the points together, not at two of them."
+      ],
+      "supportHints": [
+        "Picture a straight line through the points. Would it stay close to all of them?"
+      ],
+      "generator": {
+        "parameters": {
+          "b": {
+            "type": "int",
+            "min": 1,
+            "max": 3
+          },
+          "m": {
+            "type": "choice",
+            "values": [
+              1.5,
+              1.6,
+              1.8
+            ]
+          },
+          "j1": {
+            "type": "int",
+            "min": -1,
+            "max": 1
+          },
+          "j2": {
+            "type": "int",
+            "min": -1,
+            "max": 1
+          },
+          "j3": {
+            "type": "int",
+            "min": -1,
+            "max": 1
+          },
+          "j4": {
+            "type": "int",
+            "min": -1,
+            "max": 1
+          },
+          "j5": {
+            "type": "int",
+            "min": -1,
+            "max": 1
+          },
+          "j6": {
+            "type": "int",
+            "min": -1,
+            "max": 1
+          },
+          "j7": {
+            "type": "int",
+            "min": -1,
+            "max": 1
+          },
+          "j8": {
+            "type": "int",
+            "min": -1,
+            "max": 1
+          },
+          "j9": {
+            "type": "int",
+            "min": -1,
+            "max": 1
+          },
+          "j10": {
+            "type": "int",
+            "min": -1,
+            "max": 1
+          }
+        },
+        "derived": {
+          "y1": "round(b+m*1+j1)",
+          "y2": "round(b+m*2+j2)",
+          "y3": "round(b+m*3+j3)",
+          "y4": "round(b+m*4+j4)",
+          "y5": "round(b+m*5+j5)",
+          "y6": "round(b+m*6+j6)",
+          "y7": "round(b+m*7+j7)",
+          "y8": "round(b+m*8+j8)",
+          "y9": "round(b+m*9+j9)",
+          "y10": "round(b+m*10+j10)"
+        }
+      },
+      "variants": [
+        {
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Does the data suggest a line?",
+              "inputProfile": "choice",
+              "expected": "up"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The points stay close to a straight path, so the data suggests a line.",
+            "reasoning": [
+              "From left to right, the points go up.",
+              "A straight line would pass close to all of them."
+            ],
+            "answerSummary": "Yes, a line that goes up"
+          },
+          "generator": {
+            "parameters": {
+              "b": {
+                "type": "int",
+                "min": 1,
+                "max": 3
+              },
+              "m": {
+                "type": "choice",
+                "values": [
+                  1.5,
+                  1.6,
+                  1.8
+                ]
+              },
+              "j1": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j2": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j3": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j4": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j5": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j6": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j7": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j8": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j9": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j10": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              }
+            },
+            "derived": {
+              "y1": "round(b+m*1+j1)",
+              "y2": "round(b+m*2+j2)",
+              "y3": "round(b+m*3+j3)",
+              "y4": "round(b+m*4+j4)",
+              "y5": "round(b+m*5+j5)",
+              "y6": "round(b+m*6+j6)",
+              "y7": "round(b+m*7+j7)",
+              "y8": "round(b+m*8+j8)",
+              "y9": "round(b+m*9+j9)",
+              "y10": "round(b+m*10+j10)"
+            }
+          }
+        },
+        {
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Does the data suggest a line?",
+              "inputProfile": "choice",
+              "expected": "down"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The points stay close to a straight path, so the data suggests a line.",
+            "reasoning": [
+              "From left to right, the points go down.",
+              "A straight line would pass close to all of them."
+            ],
+            "answerSummary": "Yes, a line that goes down"
+          },
+          "generator": {
+            "parameters": {
+              "b": {
+                "type": "int",
+                "min": 1,
+                "max": 3
+              },
+              "m": {
+                "type": "choice",
+                "values": [
+                  1.5,
+                  1.6,
+                  1.8
+                ]
+              },
+              "j1": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j2": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j3": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j4": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j5": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j6": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j7": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j8": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j9": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j10": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              }
+            },
+            "derived": {
+              "y1": "round(b+m*10+j1)",
+              "y2": "round(b+m*9+j2)",
+              "y3": "round(b+m*8+j3)",
+              "y4": "round(b+m*7+j4)",
+              "y5": "round(b+m*6+j5)",
+              "y6": "round(b+m*5+j6)",
+              "y7": "round(b+m*4+j7)",
+              "y8": "round(b+m*3+j8)",
+              "y9": "round(b+m*2+j9)",
+              "y10": "round(b+m*1+j10)"
+            }
+          }
+        },
+        {
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Does the data suggest a line?",
+              "inputProfile": "choice",
+              "expected": "curve"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The points bend, so the data does not suggest a line.",
+            "reasoning": [
+              "The points go down, and then they go up.",
+              "No straight line stays close to all of them."
+            ],
+            "answerSummary": "No, the points follow a curve"
+          },
+          "generator": {
+            "parameters": {
+              "j1": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j2": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j3": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j4": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j5": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j6": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j7": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j8": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j9": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j10": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              }
+            },
+            "derived": {
+              "y1": "max(0,3+round((1-5.5)*(1-5.5)*0.75)+j1)",
+              "y2": "max(0,3+round((2-5.5)*(2-5.5)*0.75)+j2)",
+              "y3": "max(0,3+round((3-5.5)*(3-5.5)*0.75)+j3)",
+              "y4": "max(0,3+round((4-5.5)*(4-5.5)*0.75)+j4)",
+              "y5": "max(0,3+round((5-5.5)*(5-5.5)*0.75)+j5)",
+              "y6": "max(0,3+round((6-5.5)*(6-5.5)*0.75)+j6)",
+              "y7": "max(0,3+round((7-5.5)*(7-5.5)*0.75)+j7)",
+              "y8": "max(0,3+round((8-5.5)*(8-5.5)*0.75)+j8)",
+              "y9": "max(0,3+round((9-5.5)*(9-5.5)*0.75)+j9)",
+              "y10": "max(0,3+round((10-5.5)*(10-5.5)*0.75)+j10)"
+            }
+          }
+        },
+        {
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Does the data suggest a line?",
+              "inputProfile": "choice",
+              "expected": "none"
+            }
+          ],
+          "solutionReview": {
+            "headline": "The points are spread out, so the data does not suggest a line.",
+            "reasoning": [
+              "The points go up and down with no path.",
+              "No straight line stays close to all of them."
+            ],
+            "answerSummary": "No, the points follow no path"
+          },
+          "generator": {
+            "parameters": {
+              "j1": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j2": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j3": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j4": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j5": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j6": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j7": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j8": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j9": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              },
+              "j10": {
+                "type": "int",
+                "min": -1,
+                "max": 1
+              }
+            },
+            "derived": {
+              "y1": "14+2*j1",
+              "y2": "4+2*j2",
+              "y3": "18+2*j3",
+              "y4": "8+2*j4",
+              "y5": "16+2*j5",
+              "y6": "6+2*j6",
+              "y7": "12+2*j7",
+              "y8": "18+2*j8",
+              "y9": "4+2*j9",
+              "y10": "12+2*j10"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_8_8_11A_association-description",
+      "active": true,
+      "alignmentKeys": [
+        "texas:8.11A"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.11A:gen-association-description",
+      "familyVersion": 4,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 1,
+      "dok": 1,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.11A",
+      "taskType": "interpretation",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "Each point is one student. What kind of association does the graph show?",
+      "stimulus": {
+        "kind": "graph",
+        "graph": {
+          "xMin": 0,
+          "xMax": 11,
+          "yMin": 0,
+          "yMax": 100,
+          "xTickStep": 1,
+          "yTickStep": 10,
+          "xAxisLabel": "Hours of study",
+          "yAxisLabel": "Test score",
+          "ariaLabel": "Points at (1, {{y1}}), (2, {{y2}}), (3, {{y3}}), (4, {{y4}}), (5, {{y5}}), (6, {{y6}}), (7, {{y7}}), (8, {{y8}}), (9, {{y9}}), (10, {{y10}}).",
+          "readCoordinates": true,
+          "points": [
+            {
+              "x": 1,
+              "y": "{{y1}}"
+            },
+            {
+              "x": 2,
+              "y": "{{y2}}"
+            },
+            {
+              "x": 3,
+              "y": "{{y3}}"
+            },
+            {
+              "x": 4,
+              "y": "{{y4}}"
+            },
+            {
+              "x": 5,
+              "y": "{{y5}}"
+            },
+            {
+              "x": 6,
+              "y": "{{y6}}"
+            },
+            {
+              "x": 7,
+              "y": "{{y7}}"
+            },
+            {
+              "x": 8,
+              "y": "{{y8}}"
+            },
+            {
+              "x": 9,
+              "y": "{{y9}}"
+            },
+            {
+              "x": 10,
+              "y": "{{y10}}"
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "pos",
+          "label": "Positive linear association"
+        },
+        {
+          "id": "neg",
+          "label": "Negative linear association"
+        },
+        {
+          "id": "non",
+          "label": "Nonlinear association"
+        },
+        {
+          "id": "zero",
+          "label": "No association"
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Association",
+          "inputProfile": "choice",
+          "expected": "pos"
+        }
+      ],
+      "solutionReview": {
+        "headline": "As one amount goes up, the other goes up too.",
+        "reasoning": [
+          "From left to right, the points go up.",
+          "They stay close to a straight path."
+        ],
+        "answerSummary": "Positive linear association"
+      },
+      "attemptFeedback": [
+        "Read the points from left to right. Which way do they go?"
+      ],
+      "supportHints": [
+        "Do the points go up, go down, or follow no path?"
+      ],
+      "generator": {
+        "parameters": {
+          "b": {
+            "type": "int",
+            "min": 30,
+            "max": 40
+          },
+          "m": {
+            "type": "int",
+            "min": 4,
+            "max": 5
+          },
+          "j1": {
+            "type": "int",
+            "min": -4,
+            "max": 4
+          },
+          "j2": {
+            "type": "int",
+            "min": -4,
+            "max": 4
+          },
+          "j3": {
+            "type": "int",
+            "min": -4,
+            "max": 4
+          },
+          "j4": {
+            "type": "int",
+            "min": -4,
+            "max": 4
+          },
+          "j5": {
+            "type": "int",
+            "min": -4,
+            "max": 4
+          },
+          "j6": {
+            "type": "int",
+            "min": -4,
+            "max": 4
+          },
+          "j7": {
+            "type": "int",
+            "min": -4,
+            "max": 4
+          },
+          "j8": {
+            "type": "int",
+            "min": -4,
+            "max": 4
+          },
+          "j9": {
+            "type": "int",
+            "min": -4,
+            "max": 4
+          },
+          "j10": {
+            "type": "int",
+            "min": -4,
+            "max": 4
+          }
+        },
+        "derived": {
+          "y1": "b+m*1+j1",
+          "y2": "b+m*2+j2",
+          "y3": "b+m*3+j3",
+          "y4": "b+m*4+j4",
+          "y5": "b+m*5+j5",
+          "y6": "b+m*6+j6",
+          "y7": "b+m*7+j7",
+          "y8": "b+m*8+j8",
+          "y9": "b+m*9+j9",
+          "y10": "b+m*10+j10"
+        }
+      },
+      "variants": [
+        {
+          "prompt": "Each point is one student. What kind of association does the graph show?",
+          "stimulus": {
+            "kind": "graph",
+            "graph": {
+              "xMin": 0,
+              "xMax": 11,
+              "yMin": 0,
+              "yMax": 100,
+              "xTickStep": 1,
+              "yTickStep": 10,
+              "xAxisLabel": "Hours of study",
+              "yAxisLabel": "Test score",
+              "ariaLabel": "Points at (1, {{y1}}), (2, {{y2}}), (3, {{y3}}), (4, {{y4}}), (5, {{y5}}), (6, {{y6}}), (7, {{y7}}), (8, {{y8}}), (9, {{y9}}), (10, {{y10}}).",
+              "readCoordinates": true,
+              "points": [
+                {
+                  "x": 1,
+                  "y": "{{y1}}"
+                },
+                {
+                  "x": 2,
+                  "y": "{{y2}}"
+                },
+                {
+                  "x": 3,
+                  "y": "{{y3}}"
+                },
+                {
+                  "x": 4,
+                  "y": "{{y4}}"
+                },
+                {
+                  "x": 5,
+                  "y": "{{y5}}"
+                },
+                {
+                  "x": 6,
+                  "y": "{{y6}}"
+                },
+                {
+                  "x": 7,
+                  "y": "{{y7}}"
+                },
+                {
+                  "x": 8,
+                  "y": "{{y8}}"
+                },
+                {
+                  "x": 9,
+                  "y": "{{y9}}"
+                },
+                {
+                  "x": 10,
+                  "y": "{{y10}}"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Association",
+              "inputProfile": "choice",
+              "expected": "pos"
+            }
+          ],
+          "solutionReview": {
+            "headline": "As one amount goes up, the other goes up too.",
+            "reasoning": [
+              "From left to right, the points go up.",
+              "They stay close to a straight path."
+            ],
+            "answerSummary": "Positive linear association"
+          },
+          "generator": {
+            "parameters": {
+              "b": {
+                "type": "int",
+                "min": 30,
+                "max": 40
+              },
+              "m": {
+                "type": "int",
+                "min": 4,
+                "max": 5
+              },
+              "j1": {
+                "type": "int",
+                "min": -4,
+                "max": 4
+              },
+              "j2": {
+                "type": "int",
+                "min": -4,
+                "max": 4
+              },
+              "j3": {
+                "type": "int",
+                "min": -4,
+                "max": 4
+              },
+              "j4": {
+                "type": "int",
+                "min": -4,
+                "max": 4
+              },
+              "j5": {
+                "type": "int",
+                "min": -4,
+                "max": 4
+              },
+              "j6": {
+                "type": "int",
+                "min": -4,
+                "max": 4
+              },
+              "j7": {
+                "type": "int",
+                "min": -4,
+                "max": 4
+              },
+              "j8": {
+                "type": "int",
+                "min": -4,
+                "max": 4
+              },
+              "j9": {
+                "type": "int",
+                "min": -4,
+                "max": 4
+              },
+              "j10": {
+                "type": "int",
+                "min": -4,
+                "max": 4
+              }
+            },
+            "derived": {
+              "y1": "b+m*1+j1",
+              "y2": "b+m*2+j2",
+              "y3": "b+m*3+j3",
+              "y4": "b+m*4+j4",
+              "y5": "b+m*5+j5",
+              "y6": "b+m*6+j6",
+              "y7": "b+m*7+j7",
+              "y8": "b+m*8+j8",
+              "y9": "b+m*9+j9",
+              "y10": "b+m*10+j10"
+            }
+          }
+        },
+        {
+          "prompt": "Each point is one day. What kind of association does the graph show?",
+          "stimulus": {
+            "kind": "graph",
+            "graph": {
+              "xMin": 0,
+              "xMax": 11,
+              "yMin": 0,
+              "yMax": 100,
+              "xTickStep": 1,
+              "yTickStep": 10,
+              "xAxisLabel": "Price in dollars",
+              "yAxisLabel": "Cups sold",
+              "ariaLabel": "Points at (1, {{y1}}), (2, {{y2}}), (3, {{y3}}), (4, {{y4}}), (5, {{y5}}), (6, {{y6}}), (7, {{y7}}), (8, {{y8}}), (9, {{y9}}), (10, {{y10}}).",
+              "readCoordinates": true,
+              "points": [
+                {
+                  "x": 1,
+                  "y": "{{y1}}"
+                },
+                {
+                  "x": 2,
+                  "y": "{{y2}}"
+                },
+                {
+                  "x": 3,
+                  "y": "{{y3}}"
+                },
+                {
+                  "x": 4,
+                  "y": "{{y4}}"
+                },
+                {
+                  "x": 5,
+                  "y": "{{y5}}"
+                },
+                {
+                  "x": 6,
+                  "y": "{{y6}}"
+                },
+                {
+                  "x": 7,
+                  "y": "{{y7}}"
+                },
+                {
+                  "x": 8,
+                  "y": "{{y8}}"
+                },
+                {
+                  "x": 9,
+                  "y": "{{y9}}"
+                },
+                {
+                  "x": 10,
+                  "y": "{{y10}}"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Association",
+              "inputProfile": "choice",
+              "expected": "neg"
+            }
+          ],
+          "solutionReview": {
+            "headline": "As one amount goes up, the other goes down.",
+            "reasoning": [
+              "From left to right, the points go down.",
+              "They stay close to a straight path."
+            ],
+            "answerSummary": "Negative linear association"
+          },
+          "generator": {
+            "parameters": {
+              "b": {
+                "type": "int",
+                "min": 10,
+                "max": 25
+              },
+              "m": {
+                "type": "int",
+                "min": 5,
+                "max": 6
+              },
+              "j1": {
+                "type": "int",
+                "min": -4,
+                "max": 4
+              },
+              "j2": {
+                "type": "int",
+                "min": -4,
+                "max": 4
+              },
+              "j3": {
+                "type": "int",
+                "min": -4,
+                "max": 4
+              },
+              "j4": {
+                "type": "int",
+                "min": -4,
+                "max": 4
+              },
+              "j5": {
+                "type": "int",
+                "min": -4,
+                "max": 4
+              },
+              "j6": {
+                "type": "int",
+                "min": -4,
+                "max": 4
+              },
+              "j7": {
+                "type": "int",
+                "min": -4,
+                "max": 4
+              },
+              "j8": {
+                "type": "int",
+                "min": -4,
+                "max": 4
+              },
+              "j9": {
+                "type": "int",
+                "min": -4,
+                "max": 4
+              },
+              "j10": {
+                "type": "int",
+                "min": -4,
+                "max": 4
+              }
+            },
+            "derived": {
+              "y1": "b+m*10+j1",
+              "y2": "b+m*9+j2",
+              "y3": "b+m*8+j3",
+              "y4": "b+m*7+j4",
+              "y5": "b+m*6+j5",
+              "y6": "b+m*5+j6",
+              "y7": "b+m*4+j7",
+              "y8": "b+m*3+j8",
+              "y9": "b+m*2+j9",
+              "y10": "b+m*1+j10"
+            }
+          }
+        },
+        {
+          "prompt": "Each point is one student. What kind of association does the graph show?",
+          "stimulus": {
+            "kind": "graph",
+            "graph": {
+              "xMin": 0,
+              "xMax": 11,
+              "yMin": 0,
+              "yMax": 100,
+              "xTickStep": 1,
+              "yTickStep": 10,
+              "xAxisLabel": "Letters in first name",
+              "yAxisLabel": "Test score",
+              "ariaLabel": "Points at (1, {{y1}}), (2, {{y2}}), (3, {{y3}}), (4, {{y4}}), (5, {{y5}}), (6, {{y6}}), (7, {{y7}}), (8, {{y8}}), (9, {{y9}}), (10, {{y10}}).",
+              "readCoordinates": true,
+              "points": [
+                {
+                  "x": 1,
+                  "y": "{{y1}}"
+                },
+                {
+                  "x": 2,
+                  "y": "{{y2}}"
+                },
+                {
+                  "x": 3,
+                  "y": "{{y3}}"
+                },
+                {
+                  "x": 4,
+                  "y": "{{y4}}"
+                },
+                {
+                  "x": 5,
+                  "y": "{{y5}}"
+                },
+                {
+                  "x": 6,
+                  "y": "{{y6}}"
+                },
+                {
+                  "x": 7,
+                  "y": "{{y7}}"
+                },
+                {
+                  "x": 8,
+                  "y": "{{y8}}"
+                },
+                {
+                  "x": 9,
+                  "y": "{{y9}}"
+                },
+                {
+                  "x": 10,
+                  "y": "{{y10}}"
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Association",
+              "inputProfile": "choice",
+              "expected": "zero"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Knowing one amount does not help you guess the other.",
+            "reasoning": [
+              "The points do not go up or down from left to right.",
+              "They follow no path."
+            ],
+            "answerSummary": "No association"
+          },
+          "generator": {
+            "parameters": {
+              "j1": {
+                "type": "int",
+                "min": -8,
+                "max": 8
+              },
+              "j2": {
+                "type": "int",
+                "min": -8,
+                "max": 8
+              },
+              "j3": {
+                "type": "int",
+                "min": -8,
+                "max": 8
+              },
+              "j4": {
+                "type": "int",
+                "min": -8,
+                "max": 8
+              },
+              "j5": {
+                "type": "int",
+                "min": -8,
+                "max": 8
+              },
+              "j6": {
+                "type": "int",
+                "min": -8,
+                "max": 8
+              },
+              "j7": {
+                "type": "int",
+                "min": -8,
+                "max": 8
+              },
+              "j8": {
+                "type": "int",
+                "min": -8,
+                "max": 8
+              },
+              "j9": {
+                "type": "int",
+                "min": -8,
+                "max": 8
+              },
+              "j10": {
+                "type": "int",
+                "min": -8,
+                "max": 8
+              }
+            },
+            "derived": {
+              "y1": "72+j1",
+              "y2": "42+j2",
+              "y3": "84+j3",
+              "y4": "54+j4",
+              "y5": "78+j5",
+              "y6": "48+j6",
+              "y7": "66+j7",
+              "y8": "84+j8",
+              "y9": "42+j9",
+              "y10": "66+j10"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_8_8_11A_causation-error",
+      "active": true,
+      "alignmentKeys": [
+        "texas:8.11A"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.11A:gen-causation-error",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 4,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.11A",
+      "taskType": "errorAnalysis",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "Each point is one town. A student says firefighters cause the damage. What is wrong with that?",
+      "stimulus": {
+        "kind": "graph",
+        "graph": {
+          "xMin": 0,
+          "xMax": 110,
+          "yMin": 0,
+          "yMax": 100,
+          "xTickStep": 10,
+          "yTickStep": 10,
+          "xAxisLabel": "Number of firefighters",
+          "yAxisLabel": "Fire damage in thousands of dollars",
+          "ariaLabel": "Points at (10, {{y1}}), (20, {{y2}}), (30, {{y3}}), (40, {{y4}}), (50, {{y5}}), (60, {{y6}}), (70, {{y7}}), (80, {{y8}}), (90, {{y9}}), (100, {{y10}}).",
+          "readCoordinates": true,
+          "points": [
+            {
+              "x": 10,
+              "y": "{{y1}}"
+            },
+            {
+              "x": 20,
+              "y": "{{y2}}"
+            },
+            {
+              "x": 30,
+              "y": "{{y3}}"
+            },
+            {
+              "x": 40,
+              "y": "{{y4}}"
+            },
+            {
+              "x": 50,
+              "y": "{{y5}}"
+            },
+            {
+              "x": 60,
+              "y": "{{y6}}"
+            },
+            {
+              "x": 70,
+              "y": "{{y7}}"
+            },
+            {
+              "x": 80,
+              "y": "{{y8}}"
+            },
+            {
+              "x": 90,
+              "y": "{{y9}}"
+            },
+            {
+              "x": 100,
+              "y": "{{y10}}"
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "notCause",
+          "label": "The graph shows an association, not a cause. Bigger fires can lead to both."
+        },
+        {
+          "id": "opposite",
+          "label": "The graph shows less damage in towns with more firefighters."
+        },
+        {
+          "id": "noLink",
+          "label": "The graph shows no association at all."
+        },
+        {
+          "id": "nothing",
+          "label": "Nothing is wrong. A positive association shows a cause."
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "What is wrong",
+          "inputProfile": "choice",
+          "expected": "notCause"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Two amounts can go up together when neither one causes the other.",
+        "reasoning": [
+          "The points go up, so towns with more firefighters have more damage.",
+          "Bigger fires can lead to both."
+        ],
+        "answerSummary": "An association does not show a cause."
+      },
+      "attemptFeedback": [
+        "The graph does go up. Does that tell you why?"
+      ],
+      "supportHints": [
+        "What else could make both amounts go up?"
+      ],
+      "generator": {
+        "parameters": {
+          "b": {
+            "type": "int",
+            "min": 5,
+            "max": 12
+          },
+          "m": {
+            "type": "int",
+            "min": 6,
+            "max": 8
+          },
+          "j1": {
+            "type": "int",
+            "min": -5,
+            "max": 5
+          },
+          "j2": {
+            "type": "int",
+            "min": -5,
+            "max": 5
+          },
+          "j3": {
+            "type": "int",
+            "min": -5,
+            "max": 5
+          },
+          "j4": {
+            "type": "int",
+            "min": -5,
+            "max": 5
+          },
+          "j5": {
+            "type": "int",
+            "min": -5,
+            "max": 5
+          },
+          "j6": {
+            "type": "int",
+            "min": -5,
+            "max": 5
+          },
+          "j7": {
+            "type": "int",
+            "min": -5,
+            "max": 5
+          },
+          "j8": {
+            "type": "int",
+            "min": -5,
+            "max": 5
+          },
+          "j9": {
+            "type": "int",
+            "min": -5,
+            "max": 5
+          },
+          "j10": {
+            "type": "int",
+            "min": -5,
+            "max": 5
+          }
+        },
+        "derived": {
+          "y1": "b+m*1+j1",
+          "y2": "b+m*2+j2",
+          "y3": "b+m*3+j3",
+          "y4": "b+m*4+j4",
+          "y5": "b+m*5+j5",
+          "y6": "b+m*6+j6",
+          "y7": "b+m*7+j7",
+          "y8": "b+m*8+j8",
+          "y9": "b+m*9+j9",
+          "y10": "b+m*10+j10"
+        }
+      }
+    },
+    {
+      "id": "mm_gen_8_8_4B_reverse-point",
+      "active": true,
+      "alignmentKeys": [
+        "texas:8.4B"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.4B:gen-reverse-point",
+      "familyVersion": 2,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.4B",
+      "taskType": "reverseReasoning",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "The graph shows a proportional relationship. What is $y$ when $x={{w}}$?",
+      "stimulus": {
+        "kind": "graph",
+        "graph": {
+          "xMin": 0,
+          "xMax": 10,
+          "yMin": 0,
+          "yMax": "{{ym}}",
+          "xTickStep": 1,
+          "yTickStep": "{{yt}}",
+          "xAxisLabel": "x",
+          "yAxisLabel": "y",
+          "ariaLabel": "A straight line from (0, 0) to (10, {{ym}}). It goes through the marked point ({{x}}, {{y}}).",
+          "readCoordinates": true,
+          "points": [
+            {
+              "x": "{{x}}",
+              "y": "{{y}}"
+            }
+          ],
+          "lines": [
+            {
+              "label": "Line",
+              "boundaryStyle": "solid",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0
+                },
+                {
+                  "x": 10,
+                  "y": "{{ym}}"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "$y$",
+          "inputProfile": "number",
+          "expected": "{{z}}"
+        }
+      ],
+      "solutionReview": {
+        "headline": "Find the slope from the graph. Then use it past the edge.",
+        "reasoning": [
+          "The marked point is at $({{x}}, {{y}})$, so the slope is ${{k}}$.",
+          "${{k}}\\times{{w}}={{z}}$."
+        ],
+        "answerSummary": "${{z}}$"
+      },
+      "attemptFeedback": [
+        "The answer is off the graph. Find the slope first."
+      ],
+      "supportHints": [
+        "How much does $y$ go up for each $1$ of $x$?"
+      ],
+      "generator": {
+        "parameters": {
+          "k": {
+            "type": "int",
+            "min": 2,
+            "max": 15
+          },
+          "x": {
+            "type": "int",
+            "min": 2,
+            "max": 10
+          },
+          "w": {
+            "type": "int",
+            "min": 11,
+            "max": 20
+          }
+        },
+        "derived": {
+          "y": "k*x",
+          "ym": "10*k",
+          "yt": "5*(1+(k>5)+2*(k>10))",
+          "z": "k*w"
+        },
+        "constraints": [
+          "y%yt==0",
+          "x != k",
+          "ym%yt==0",
+          "z <= 200"
+        ]
+      }
+    },
+    {
+      "id": "mm_gen_8_8_5G_vertical-line",
+      "active": true,
+      "alignmentKeys": [
+        "texas:8.5G"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.5G:gen-vertical-line",
+      "familyVersion": 4,
+      "questionType": "response",
+      "activityRole": "practice",
+      "difficultyBand": 4,
+      "dok": 2,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.5G",
+      "taskType": "errorAnalysis",
+      "representation": "graph",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 3
+      },
+      "prompt": "Is this curve the graph of a function? Use the dashed line to decide.",
+      "stimulus": {
+        "kind": "graph",
+        "graph": {
+          "xMin": -10,
+          "xMax": 10,
+          "yMin": -10,
+          "yMax": 10,
+          "xTickStep": 2,
+          "yTickStep": 2,
+          "xAxisLabel": "x",
+          "yAxisLabel": "y",
+          "ariaLabel": "A curve that opens sideways, with its turn at ({{h}}, {{c}}). A dashed line stands at x = {{v}}.",
+          "readCoordinates": true,
+          "curves": [
+            {
+              "label": "Curve",
+              "points": [
+                {
+                  "x": "{{q0}}",
+                  "y": "{{p0}}"
+                },
+                {
+                  "x": "{{q1}}",
+                  "y": "{{p1}}"
+                },
+                {
+                  "x": "{{q2}}",
+                  "y": "{{p2}}"
+                },
+                {
+                  "x": "{{q3}}",
+                  "y": "{{p3}}"
+                },
+                {
+                  "x": "{{q4}}",
+                  "y": "{{p4}}"
+                },
+                {
+                  "x": "{{q5}}",
+                  "y": "{{p5}}"
+                },
+                {
+                  "x": "{{q6}}",
+                  "y": "{{p6}}"
+                },
+                {
+                  "x": "{{q7}}",
+                  "y": "{{p7}}"
+                },
+                {
+                  "x": "{{q8}}",
+                  "y": "{{p8}}"
+                },
+                {
+                  "x": "{{q9}}",
+                  "y": "{{p9}}"
+                },
+                {
+                  "x": "{{q10}}",
+                  "y": "{{p10}}"
+                },
+                {
+                  "x": "{{q11}}",
+                  "y": "{{p11}}"
+                },
+                {
+                  "x": "{{q12}}",
+                  "y": "{{p12}}"
+                }
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "label": "Dashed line",
+              "boundaryStyle": "dashed",
+              "points": [
+                {
+                  "x": "{{v}}",
+                  "y": -10
+                },
+                {
+                  "x": "{{v}}",
+                  "y": 10
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "notFunction",
+          "label": "No. One $x$-value has two $y$-values."
+        },
+        {
+          "id": "function",
+          "label": "Yes. Each $x$-value has one $y$-value."
+        },
+        {
+          "id": "twoX",
+          "label": "No. One $y$-value has two $x$-values."
+        },
+        {
+          "id": "oneX",
+          "label": "Yes. Each $y$-value has one $x$-value."
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "Is it a function?",
+          "inputProfile": "choice",
+          "expected": "notFunction"
+        }
+      ],
+      "solutionReview": {
+        "headline": "One $x$-value has two $y$-values, so it is not a function.",
+        "reasoning": [
+          "The dashed line is at $x={{v}}$.",
+          "It crosses the curve at $y={{ylo}}$ and at $y={{yhi}}$."
+        ],
+        "answerSummary": "It is not a function."
+      },
+      "attemptFeedback": [
+        "A function gives one $y$-value for each $x$-value. Count along the dashed line."
+      ],
+      "supportHints": [
+        "Picture the dashed line sliding left and right. Does it ever cross the curve twice?"
+      ],
+      "generator": {
+        "parameters": {
+          "c": {
+            "type": "int",
+            "min": -5,
+            "max": 5
+          },
+          "h": {
+            "type": "int",
+            "min": -6,
+            "max": 6
+          },
+          "s": {
+            "type": "choice",
+            "values": [
+              -1,
+              1
+            ]
+          },
+          "g": {
+            "type": "int",
+            "min": 1,
+            "max": 2
+          }
+        },
+        "derived": {
+          "p0": "c+(-3.0)",
+          "q0": "h+s*9.0",
+          "p1": "c+(-2.5)",
+          "q1": "h+s*6.25",
+          "p2": "c+(-2.0)",
+          "q2": "h+s*4.0",
+          "p3": "c+(-1.5)",
+          "q3": "h+s*2.25",
+          "p4": "c+(-1.0)",
+          "q4": "h+s*1.0",
+          "p5": "c+(-0.5)",
+          "q5": "h+s*0.25",
+          "p6": "c+(0.0)",
+          "q6": "h+s*0.0",
+          "p7": "c+(0.5)",
+          "q7": "h+s*0.25",
+          "p8": "c+(1.0)",
+          "q8": "h+s*1.0",
+          "p9": "c+(1.5)",
+          "q9": "h+s*2.25",
+          "p10": "c+(2.0)",
+          "q10": "h+s*4.0",
+          "p11": "c+(2.5)",
+          "q11": "h+s*6.25",
+          "p12": "c+(3.0)",
+          "q12": "h+s*9.0",
+          "v": "h+s*g*g",
+          "ylo": "c-g",
+          "yhi": "c+g"
+        },
+        "constraints": [
+          "abs(h+9*s) <= 9"
+        ]
+      },
+      "variants": [
+        {
+          "stimulus": {
+            "kind": "graph",
+            "graph": {
+              "xMin": -10,
+              "xMax": 10,
+              "yMin": -10,
+              "yMax": 10,
+              "xTickStep": 2,
+              "yTickStep": 2,
+              "xAxisLabel": "x",
+              "yAxisLabel": "y",
+              "ariaLabel": "A curve that opens sideways, with its turn at ({{h}}, {{c}}). A dashed line stands at x = {{v}}.",
+              "readCoordinates": true,
+              "curves": [
+                {
+                  "label": "Curve",
+                  "points": [
+                    {
+                      "x": "{{q0}}",
+                      "y": "{{p0}}"
+                    },
+                    {
+                      "x": "{{q1}}",
+                      "y": "{{p1}}"
+                    },
+                    {
+                      "x": "{{q2}}",
+                      "y": "{{p2}}"
+                    },
+                    {
+                      "x": "{{q3}}",
+                      "y": "{{p3}}"
+                    },
+                    {
+                      "x": "{{q4}}",
+                      "y": "{{p4}}"
+                    },
+                    {
+                      "x": "{{q5}}",
+                      "y": "{{p5}}"
+                    },
+                    {
+                      "x": "{{q6}}",
+                      "y": "{{p6}}"
+                    },
+                    {
+                      "x": "{{q7}}",
+                      "y": "{{p7}}"
+                    },
+                    {
+                      "x": "{{q8}}",
+                      "y": "{{p8}}"
+                    },
+                    {
+                      "x": "{{q9}}",
+                      "y": "{{p9}}"
+                    },
+                    {
+                      "x": "{{q10}}",
+                      "y": "{{p10}}"
+                    },
+                    {
+                      "x": "{{q11}}",
+                      "y": "{{p11}}"
+                    },
+                    {
+                      "x": "{{q12}}",
+                      "y": "{{p12}}"
+                    }
+                  ]
+                }
+              ],
+              "lines": [
+                {
+                  "label": "Dashed line",
+                  "boundaryStyle": "dashed",
+                  "points": [
+                    {
+                      "x": "{{v}}",
+                      "y": -10
+                    },
+                    {
+                      "x": "{{v}}",
+                      "y": 10
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Is it a function?",
+              "inputProfile": "choice",
+              "expected": "notFunction"
+            }
+          ],
+          "solutionReview": {
+            "headline": "One $x$-value has two $y$-values, so it is not a function.",
+            "reasoning": [
+              "The dashed line is at $x={{v}}$.",
+              "It crosses the curve at $y={{ylo}}$ and at $y={{yhi}}$."
+            ],
+            "answerSummary": "It is not a function."
+          },
+          "generator": {
+            "parameters": {
+              "c": {
+                "type": "int",
+                "min": -5,
+                "max": 5
+              },
+              "h": {
+                "type": "int",
+                "min": -6,
+                "max": 6
+              },
+              "s": {
+                "type": "choice",
+                "values": [
+                  -1,
+                  1
+                ]
+              },
+              "g": {
+                "type": "int",
+                "min": 1,
+                "max": 2
+              }
+            },
+            "derived": {
+              "p0": "c+(-3.0)",
+              "q0": "h+s*9.0",
+              "p1": "c+(-2.5)",
+              "q1": "h+s*6.25",
+              "p2": "c+(-2.0)",
+              "q2": "h+s*4.0",
+              "p3": "c+(-1.5)",
+              "q3": "h+s*2.25",
+              "p4": "c+(-1.0)",
+              "q4": "h+s*1.0",
+              "p5": "c+(-0.5)",
+              "q5": "h+s*0.25",
+              "p6": "c+(0.0)",
+              "q6": "h+s*0.0",
+              "p7": "c+(0.5)",
+              "q7": "h+s*0.25",
+              "p8": "c+(1.0)",
+              "q8": "h+s*1.0",
+              "p9": "c+(1.5)",
+              "q9": "h+s*2.25",
+              "p10": "c+(2.0)",
+              "q10": "h+s*4.0",
+              "p11": "c+(2.5)",
+              "q11": "h+s*6.25",
+              "p12": "c+(3.0)",
+              "q12": "h+s*9.0",
+              "v": "h+s*g*g",
+              "ylo": "c-g",
+              "yhi": "c+g"
+            },
+            "constraints": [
+              "abs(h+9*s) <= 9"
+            ]
+          }
+        },
+        {
+          "stimulus": {
+            "kind": "graph",
+            "graph": {
+              "xMin": -10,
+              "xMax": 10,
+              "yMin": -10,
+              "yMax": 10,
+              "xTickStep": 2,
+              "yTickStep": 2,
+              "xAxisLabel": "x",
+              "yAxisLabel": "y",
+              "ariaLabel": "A curve that opens up or down, with its turn at ({{c}}, {{h}}). A dashed line stands at x = {{v}}.",
+              "readCoordinates": true,
+              "curves": [
+                {
+                  "label": "Curve",
+                  "points": [
+                    {
+                      "x": "{{p0}}",
+                      "y": "{{q0}}"
+                    },
+                    {
+                      "x": "{{p1}}",
+                      "y": "{{q1}}"
+                    },
+                    {
+                      "x": "{{p2}}",
+                      "y": "{{q2}}"
+                    },
+                    {
+                      "x": "{{p3}}",
+                      "y": "{{q3}}"
+                    },
+                    {
+                      "x": "{{p4}}",
+                      "y": "{{q4}}"
+                    },
+                    {
+                      "x": "{{p5}}",
+                      "y": "{{q5}}"
+                    },
+                    {
+                      "x": "{{p6}}",
+                      "y": "{{q6}}"
+                    },
+                    {
+                      "x": "{{p7}}",
+                      "y": "{{q7}}"
+                    },
+                    {
+                      "x": "{{p8}}",
+                      "y": "{{q8}}"
+                    },
+                    {
+                      "x": "{{p9}}",
+                      "y": "{{q9}}"
+                    },
+                    {
+                      "x": "{{p10}}",
+                      "y": "{{q10}}"
+                    },
+                    {
+                      "x": "{{p11}}",
+                      "y": "{{q11}}"
+                    },
+                    {
+                      "x": "{{p12}}",
+                      "y": "{{q12}}"
+                    }
+                  ]
+                }
+              ],
+              "lines": [
+                {
+                  "label": "Dashed line",
+                  "boundaryStyle": "dashed",
+                  "points": [
+                    {
+                      "x": "{{v}}",
+                      "y": -10
+                    },
+                    {
+                      "x": "{{v}}",
+                      "y": 10
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Is it a function?",
+              "inputProfile": "choice",
+              "expected": "function"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Each $x$-value has one $y$-value, so it is a function.",
+            "reasoning": [
+              "The dashed line crosses the curve once, at $y={{yv}}$.",
+              "Slide the line left or right. It still never crosses twice."
+            ],
+            "answerSummary": "It is a function."
+          },
+          "generator": {
+            "parameters": {
+              "c": {
+                "type": "int",
+                "min": -5,
+                "max": 5
+              },
+              "h": {
+                "type": "int",
+                "min": -6,
+                "max": 6
+              },
+              "s": {
+                "type": "choice",
+                "values": [
+                  -1,
+                  1
+                ]
+              },
+              "g": {
+                "type": "int",
+                "min": 1,
+                "max": 2
+              }
+            },
+            "derived": {
+              "p0": "c+(-3.0)",
+              "q0": "h+s*9.0",
+              "p1": "c+(-2.5)",
+              "q1": "h+s*6.25",
+              "p2": "c+(-2.0)",
+              "q2": "h+s*4.0",
+              "p3": "c+(-1.5)",
+              "q3": "h+s*2.25",
+              "p4": "c+(-1.0)",
+              "q4": "h+s*1.0",
+              "p5": "c+(-0.5)",
+              "q5": "h+s*0.25",
+              "p6": "c+(0.0)",
+              "q6": "h+s*0.0",
+              "p7": "c+(0.5)",
+              "q7": "h+s*0.25",
+              "p8": "c+(1.0)",
+              "q8": "h+s*1.0",
+              "p9": "c+(1.5)",
+              "q9": "h+s*2.25",
+              "p10": "c+(2.0)",
+              "q10": "h+s*4.0",
+              "p11": "c+(2.5)",
+              "q11": "h+s*6.25",
+              "p12": "c+(3.0)",
+              "q12": "h+s*9.0",
+              "v": "c+g",
+              "yv": "h+s*g*g"
+            },
+            "constraints": [
+              "abs(h+9*s) <= 9"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mm_gen_8_8_4C_intercept-not-first-row",
+      "active": true,
+      "alignmentKeys": [
+        "texas:8.4C"
+      ],
+      "courseId": "grade8",
+      "familyId": "mathmaster:8.4C:gen-intercept-not-first-row",
+      "familyVersion": 3,
+      "questionType": "multipleChoice",
+      "activityRole": "practice",
+      "difficultyBand": 3,
+      "dok": 3,
+      "calculatorPolicy": "inherit",
+      "assessedConstruct": "8.4C",
+      "taskType": "errorAnalysis",
+      "representation": "table",
+      "authoring": {
+        "source": "MathMaster generative Path authoring",
+        "kit": 4
+      },
+      "prompt": "A student says the $y$-intercept of this line is ${{y1}}$. What is it really?",
+      "stimulus": {
+        "kind": "table",
+        "table": {
+          "headers": [
+            "$x$",
+            "$y$"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "1",
+                "{{y1}}"
+              ]
+            },
+            {
+              "cells": [
+                "2",
+                "{{y2}}"
+              ]
+            },
+            {
+              "cells": [
+                "3",
+                "{{y3}}"
+              ]
+            }
+          ]
+        }
+      },
+      "choices": [
+        {
+          "id": "stepBack",
+          "label": "It is ${{b}}$, one step back from $x=1$."
+        },
+        {
+          "id": "firstRow",
+          "label": "It is ${{y1}}$. The student is right."
+        },
+        {
+          "id": "slope",
+          "label": "It is ${{m}}$, the amount each row adds."
+        },
+        {
+          "id": "forward",
+          "label": "It is ${{y2}}$, one step on from $x=1$."
+        }
+      ],
+      "responseFields": [
+        {
+          "id": "answer",
+          "label": "The $y$-intercept",
+          "inputProfile": "choice",
+          "expected": "stepBack"
+        }
+      ],
+      "solutionReview": {
+        "headline": "The $y$-intercept is the value of $y$ when $x=0$.",
+        "reasoning": [
+          "Each row adds ${{m}}$, so go back one step from $x=1$.",
+          "${{y1}}-{{m}}={{b}}$."
+        ],
+        "answerSummary": "${{b}}$"
+      },
+      "attemptFeedback": [
+        "The first row is not at $x=0$."
+      ],
+      "supportHints": [
+        "What would $y$ be one row above the first row?"
+      ],
+      "generator": {
+        "parameters": {
+          "m": {
+            "type": "int",
+            "min": 2,
+            "max": 9
+          },
+          "b": {
+            "type": "int",
+            "min": -12,
+            "max": 12
+          }
+        },
+        "derived": {
+          "y1": "b+m",
+          "y2": "b+2*m",
+          "y3": "b+3*m"
+        },
+        "constraints": [
+          "b != m",
+          "b != 0"
+        ]
+      }
+    }
+  ]
+}

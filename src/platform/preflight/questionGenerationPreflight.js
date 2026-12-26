@@ -51,9 +51,7 @@ import { familyInstanceGradingSupport, familyInstanceServerGradable } from '../.
 import { gradeOrdinaryResponse } from '../../../functions/shared/ordinaryResponseGrading.mjs';
 import { orderedPairKey } from '../../../functions/shared/answerUtils.mjs';
 import { gradeStepAlgebraFinalAnswer } from '../../../functions/shared/serverGrading/stepAlgebraFinalAnswer.mjs';
-import { serverResponseGradingSupport } from '../../../functions/shared/serverGrading/gradingSupport.mjs';
-import { deliveredQuestionForGrading } from '../../../functions/shared/serverGrading/deliveredQuestion.mjs';
-import { GRADING_AUTHORITY } from '../../../functions/shared/serverGrading/gradingAuthority.mjs';
+import { deviceMarkedRefusal, scoreWouldComeFromTheDevice, sectionNeedsServerMarking, staticQuestionGradingAuthority } from '../../../functions/shared/serverGrading/serverMarkedSections.mjs';
 import { describeQuestionVariability, VARIABILITY } from '../../../functions/shared/questionVariability.mjs';
 import { assessSectionRecoveryReadiness } from '../../../functions/shared/sectionRecoveryReadiness.mjs';
 import { normalizeRecoveryPolicy } from '../../../functions/shared/recoveryPolicy.mjs';
@@ -371,49 +369,6 @@ const describeParameters = (parameters = {}) => Object.entries(parameters)
   .map(([name, value]) => `${name} = ${value}`)
   .join(', ');
 
-/*
- * WHO WILL MARK THIS STATIC QUESTION?
- *
- * Read from the shared grading registry (serverGrading/gradingManifest.mjs),
- * never from a list of tool names here, against the question the student will
- * actually be shown (the runtime repair QuestionEngine applies). A question
- * the server can mark — or that a dedicated server subsystem grades — needs no
- * comment. One whose grade will rely on the student's device is named, with
- * the registry's documented reason, so a teacher is never surprised by it.
- */
-const GENERATED_IN_BROWSER = new Set(['generated-question', 'variant-selection', 'adaptive-band-profile']);
-const firstSentence = (value) => {
-  const text = clean(value);
-  const match = /^(.+?[.;])(\s|$)/.exec(text);
-  return (match ? match[1] : text).replace(/[.;]$/, '');
-};
-
-export const staticQuestionGradingAuthority = (question = {}) => {
-  let support;
-  try {
-    support = serverResponseGradingSupport(deliveredQuestionForGrading(question));
-  } catch {
-    return { gradedOn: 'unknown', reason: 'grading-support-unavailable', surfaceId: null };
-  }
-  const base = { surfaceId: support.surfaceId || null, mode: support.mode || null, reason: support.reason || null };
-  if (support.supported) return { ...base, gradedOn: 'server', authority: support.authority };
-  if (support.authority === GRADING_AUTHORITY.SPECIALIZED_SUBSYSTEM) return { ...base, gradedOn: 'server', authority: support.authority };
-  if (GENERATED_IN_BROWSER.has(support.reason)) {
-    return {
-      ...base,
-      gradedOn: 'device',
-      authority: GRADING_AUTHORITY.CLIENT_GRADED,
-      why: 'it is generated in the student\'s browser from a seed the server does not re-run; a Question Family would let the server mark it',
-    };
-  }
-  if (support.authority === GRADING_AUTHORITY.CLIENT_GRADED) {
-    return { ...base, gradedOn: 'device', authority: support.authority, why: firstSentence(support.blocker) || support.reason };
-  }
-  // Secure, teacher-excluded, non-graded, or missing its answer key: other
-  // checks speak for those.
-  return { ...base, gradedOn: 'other', authority: support.authority || null };
-};
-
 const DEVICE_GRADED_LISTED = 6;
 
 /**
@@ -455,7 +410,9 @@ export const auditAssignmentQuestionGeneration = (assignment = {}, questions = [
         warnings.push(`${where} has a generator MathMaster does not recognize (${variability.reason}), so every student is shown the same question.`);
       }
       const grading = staticQuestionGradingAuthority(question);
-      if (grading.gradedOn === 'device') deviceGraded.push({ flatIndex, why: grading.why });
+      if (sectionNeedsServerMarking(role)) {
+        if (scoreWouldComeFromTheDevice(grading)) errors.push(deviceMarkedRefusal({ where, role, reason: grading.reason }));
+      } else if (grading.gradedOn === 'device') deviceGraded.push({ flatIndex, why: grading.why });
       slots.push({
         questionIndex: flatIndex,
         role,
@@ -496,7 +453,8 @@ export const auditAssignmentQuestionGeneration = (assignment = {}, questions = [
     });
     if (!audit.gradable) {
       const why = audit.gradingSupport?.blocker || audit.gradingSupport?.reason || '';
-      warnings.push(`${where} uses a tool whose answers the server cannot mark for ${audit.family.id}${why ? ` (${why})` : ''}; its grade will rely on the student's device.`);
+      if (sectionNeedsServerMarking(role)) errors.push(deviceMarkedRefusal({ where, role }));
+      else warnings.push(`${where} uses a tool whose answers the server cannot mark for ${audit.family.id}${why ? ` (${why})` : ''}; its grade will rely on the student's device.`);
     }
     if (audit.keyFailures.length) {
       errors.push(`${where}: the generated answer key does not grade as correct for ${audit.keyFailures.length} of ${audit.sampled} sampled versions (for example ${audit.keyFailures[0]}). Fix the answer in the template or family before students see it.`);
@@ -661,7 +619,15 @@ export const auditAssignmentQuestionGeneration = (assignment = {}, questions = [
 
   const familySlots = slots.filter((slot) => slot.familyBacked && !slot.error);
   if (familySlots.length) {
-    notes.unshift(`${familySlots.length} question${familySlots.length === 1 ? ' generates' : 's generate'} a different version for each student from a Question Family${knownClassSize ? ` (checked against a class of ${knownClassSize})` : ''}.`);
+    // A section set to "Same questions for all students" shows everyone one
+    // version, so its questions are not counted among those that differ.
+    const own = familySlots.filter((slot) => slot.mode !== 'shared').length;
+    const shared = familySlots.length - own;
+    const checked = knownClassSize ? ` (checked against a class of ${knownClassSize})` : '';
+    const sentences = [];
+    if (own) sentences.push(`${own} question${own === 1 ? ' generates' : 's generate'} a different version for each student from a Question Family${checked}.`);
+    if (shared) sentences.push(`${shared} ${own ? 'more could' : `question${shared === 1 ? ' comes' : 's come'} from a Question Family`}, but ${shared === 1 ? 'is' : 'are'} in a section set to the same questions for all students, so everyone sees one version.`);
+    notes.unshift(sentences.join(' '));
   }
 
   // "Fully recovery-ready": every Warm-Up and DOL section this assignment has

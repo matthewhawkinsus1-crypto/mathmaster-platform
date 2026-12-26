@@ -348,7 +348,7 @@ const session = async (viewport, { appScrollPadding = false, touch = false } = {
   await dialog.waitFor({ timeout: 10000 });
   const rail = dialog.locator('[data-work-view-action]').filter({ hasText: /^Submit — / });
   check((await rail.count()) === 1, `the rail carries one Submit (${await rail.count()})`);
-  check((await rail.first().innerText()).trim() === 'Submit — your only try', `the rail says what it costs: "${(await rail.first().innerText().catch(() => '')).trim()}"`);
+  check((await rail.first().innerText()).trim() === 'Submit — enter an answer first', `with nothing entered the rail says to enter an answer: "${(await rail.first().innerText().catch(() => '')).trim()}"`);
   check(!(await rail.first().isEnabled()), 'the rail\'s Submit is off until the work is filled');
   await dialog.getByRole('radio', { name: 'Yes' }).first().click();
   await s.fill('Dimensions of P · Q: number of rows', 2);
@@ -357,6 +357,7 @@ const session = async (viewport, { appScrollPadding = false, touch = false } = {
   const wrong = [['2', '7'], ['2', '5']];
   for (let i = 0; i < 2; i += 1) for (let j = 0; j < 2; j += 1) await s.fill(`Matrix PQ, row ${i + 1}, column ${j + 1}`, wrong[i][j]);
   check(await rail.first().isEnabled(), 'filled, the rail\'s Submit turns on');
+  check((await rail.first().innerText()).trim() === 'Submit — your only try', `the rail says what it costs: "${(await rail.first().innerText().catch(() => '')).trim()}"`);
   check((await s.record('l3m-dol-1')) === null, 'nothing is recorded before the press');
   await rail.first().click();
   await page.waitForTimeout(1200);

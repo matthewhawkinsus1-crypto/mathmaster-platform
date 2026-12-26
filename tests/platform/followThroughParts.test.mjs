@@ -263,7 +263,8 @@ test('before the rules arrive a label says "your slope …", never a raw {slope}
 
 // The screens a student meets, and the light graders and readers on their way.
 const CLIENT_SOURCES = [
-  'functions/shared/ordinaryResponseGrading.mjs', 'functions/shared/followThroughNames.mjs', 'functions/shared/legacyFieldGrading.mjs',
+  'functions/shared/ordinaryResponseGrading.mjs', 'functions/shared/ordinaryResponse.mjs', 'functions/shared/pairKeyReader.mjs',
+  'functions/shared/followThroughNames.mjs', 'functions/shared/legacyFieldGrading.mjs',
   'src/MultiAnswerGrader.jsx', 'src/QuestionEngine.jsx', 'src/components/question/RichQuestionRuntime.jsx',
   'src/components/student/PathResponseFields.jsx', 'src/components/assessment/SecureExamReview.jsx',
   'src/components/liveChallenge/LiveChallengeFieldQuestion.jsx',

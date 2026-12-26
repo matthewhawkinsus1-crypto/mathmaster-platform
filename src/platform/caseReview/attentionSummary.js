@@ -97,7 +97,7 @@ export const buildAttentionSummary = (model, { nowValue = Date.now() } = {}) => 
   const supportSummary = model?.supportEvidence?.summary || {};
   const supportEvidencePresent = list(supportSummary.supports)
     .filter((support) => support.assignmentsAvailable || support.assignmentsProvided || support.uses || support.staffRecords)
-    .map((support) => ({ supportId: support.supportId, label: support.label, available: support.assignmentsAvailable, provided: support.assignmentsProvided, uses: support.uses, staffRecords: support.staffRecords }));
+    .map((support) => ({ supportId: support.supportId, label: support.label, available: support.assignmentsAvailable, provided: support.assignmentsProvided, uses: support.uses, staffRecords: support.staffRecords, providedNote: support.providedNote }));
 
   // Address first: concern standards by the stated ranking.
   const dolGap = new Map(list(model?.sectionComparison?.standardsWithDolGap).map((entry) => [entry.code, entry]));

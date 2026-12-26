@@ -1,4 +1,3 @@
 [
-{"key":"13d8b2dabbd3b8d9","at":"+86,6","box":"b","what":"Slice 1b on main's 1a: the slot hands the chrome the shell's `frame`. The slot is reached only through the shell's folded return; off, the build drops it (two exact builds against main f3156b0b3, diff -r). tests/platform/studentFrameSlot.test.mjs, tests/platform/newStudentViewFold.test.mjs"},
-{"key":"236cd57902fcd6cd","at":"+95","box":"b","what":"Slice 1b on main's 1a: the slot hands the chrome the shell's `frame`. The slot is reached only through the shell's folded return; off, the build drops it (two exact builds against main f3156b0b3, diff -r). tests/platform/studentFrameSlot.test.mjs, tests/platform/newStudentViewFold.test.mjs"}
+{"key":"dd09a2abb65a69a3","at":"+60","box":"b","what":"Slice 5: StudentFrameBoundary is exported, so the question frame fails the same way the chrome does. Off, nothing calls it and the build drops it (diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/studentQuestionFrame.test.mjs"}
 ]

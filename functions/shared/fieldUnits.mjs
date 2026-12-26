@@ -19,11 +19,31 @@
  *   - an authored `unit` on the field;
  *   - a bracket in the label: "(feet)", "(feet, nearest thousandth)",
  *     "(cubic units)", "(in dollars)";
- *   - "in <unit>" at the end of the label, or before its bracket:
- *     "Speed, in miles per hour" ("in terms of k" names no unit);
+ *     "($)";
+ *   - "in <unit>" at the end of the label, or before its bracket, or between
+ *     commas: "Speed, in miles per hour", "How much, in dollars?", "Total
+ *     sales, in dollars, for that many boxes" ("in terms of k" names no unit);
+ *   - where none of those names a unit, the thing the label ASKS how many of:
+ *     "How many boxes …?", "The least whole number of minutes after which …".
+ *     "The cost at that number of hours" asks for a cost, not hours, and a
+ *     label with two unit words has one unit: "the cost at that number of
+ *     hours, in dollars" takes dollars and never hours;
  *   - the thing counted, at the start of the label: "Bacteria after 5 hours",
  *     "Number of students" — for the counted nouns listed below, or any noun
  *     after "Number of".
+ *
+ * THE EDITOR REWRITES SOME UNIT WORDS as they are typed, because they start with
+ * a maths name: "seconds" arrives as \sec onds, "minutes" as
+ * \operatorname{\mathrm{mi}}\nu tes, "degrees" as \degree rees. Those are
+ * read back (wordsAsTyped), only in what follows the number in a box that takes
+ * a unit. No other answer is touched.
+ *
+ * TWO OF THESE READINGS LIVE IN fieldUnitReading.mjs: what a label asks how many
+ * of, and the editor's spellings. This module rides in every student's first
+ * load, and they are not needed until an answer is marked, so they register
+ * themselves here from there. Every surface that marks a field loads them with
+ * the form comparators (formSpecificFieldGrading.mjs). Without them a box takes
+ * the units it took before, never more.
  *
  * Read by the assignment field matcher (answerUtils.matchesFieldAnswer) from
  * the field itself, and stored as `units` in a Path, test or Live Challenge
@@ -32,58 +52,60 @@
  * with.
  */
 
-// Each unit, with the spellings a student plausibly types for it. A spelling
-// is compared without case, spaces or the editor's text wrappers.
-const UNITS = Object.freeze({
-  feet: ['ft', 'foot', 'feet', 'ft.'],
-  inches: ['in', 'inch', 'inches', 'in.'],
-  yards: ['yd', 'yard', 'yards', 'yds'],
-  miles: ['mi', 'mile', 'miles'],
-  meters: ['m', 'meter', 'meters', 'metre', 'metres'],
-  centimeters: ['cm', 'centimeter', 'centimeters', 'centimetre', 'centimetres'],
-  millimeters: ['mm', 'millimeter', 'millimeters'],
-  kilometers: ['km', 'kilometer', 'kilometers', 'kilometre', 'kilometres'],
-  'miles per hour': ['mph', 'mi/h', 'mi/hr', 'miles per hour', 'mile per hour', 'miles/hour', 'miles/hr', 'miles an hour'],
-  'kilometers per hour': ['km/h', 'kph', 'km/hr', 'kilometers per hour', 'kilometres per hour'],
-  'feet per second': ['ft/s', 'ft/sec', 'fps', 'feet per second', 'foot per second', 'feet/second'],
-  'meters per second': ['m/s', 'm/sec', 'meters per second', 'metres per second', 'meters/second'],
-  seconds: ['s', 'sec', 'secs', 'second', 'seconds'],
-  minutes: ['min', 'mins', 'minute', 'minutes'],
-  hours: ['h', 'hr', 'hrs', 'hour', 'hours'],
-  days: ['day', 'days'],
-  weeks: ['wk', 'wks', 'week', 'weeks'],
-  months: ['mo', 'month', 'months'],
-  years: ['yr', 'yrs', 'year', 'years'],
-  dollars: ['dollar', 'dollars', 'usd'],
-  cents: ['¢', 'cent', 'cents'],
-  degrees: ['°', 'deg', 'degree', 'degrees'],
-  pounds: ['lb', 'lbs', 'pound', 'pounds'],
-  ounces: ['oz', 'ounce', 'ounces'],
-  gallons: ['gal', 'gallon', 'gallons'],
-  liters: ['l', 'liter', 'liters', 'litre', 'litres'],
-  grams: ['g', 'gram', 'grams'],
-  kilograms: ['kg', 'kilogram', 'kilograms'],
-  'square units': ['square units', 'sq units', 'sq. units', 'units^2', 'units^{2}', 'units²', 'square unit'],
-  'cubic units': ['cubic units', 'cu units', 'units^3', 'units^{3}', 'units³', 'cubic unit'],
-  'square feet': ['square feet', 'sq ft', 'sq. ft.', 'sq. ft', 'ft^2', 'ft^{2}', 'ft²', 'square foot'],
-  'cubic feet': ['cubic feet', 'cu ft', 'ft^3', 'ft^{3}', 'ft³', 'cubic foot'],
-  'square meters': ['square meters', 'sq m', 'm^2', 'm^{2}', 'm²', 'square meter'],
-  'square inches': ['square inches', 'sq in', 'in^2', 'in^{2}', 'in²', 'square inch'],
-  'cubic centimeters': ['cubic centimeters', 'cm^3', 'cm^{3}', 'cm³', 'cc'],
-});
+// Each unit, with the spellings a student plausibly types for it, apart from
+// its own name. A spelling is compared without case, spaces or the editor's
+// text wrappers. One line a unit, `name: spelling, spelling`; for a regular
+// plural (`miles`) the singular is read without being listed.
+export const UNITS = Object.fromEntries(`
+feet: ft, foot, ft.
+inches: in, inch, in.
+yards: yd, yds
+miles: mi
+meters: m, metre, metres
+centimeters: cm, centimetre, centimetres
+millimeters: mm
+kilometers: km, kilometre, kilometres
+miles per hour: mph, mi/h, mi/hr, mile per hour, miles/hour, miles/hr, miles an hour
+kilometers per hour: km/h, kph, km/hr, kilometres per hour
+feet per second: ft/s, ft/sec, fps, foot per second, feet/second
+meters per second: m/s, m/sec, metres per second, meters/second
+seconds: s, sec, secs
+minutes: min, mins
+hours: h, hr, hrs
+days:
+weeks: wk, wks
+months: mo
+years: yr, yrs
+dollars: usd
+cents: ¢
+degrees: °, deg
+pounds: lb, lbs
+ounces: oz
+gallons: gal
+liters: l, litre, litres
+grams: g
+kilograms: kg
+units:
+joules:
+square units: sq units, sq. units, units^2, units^{2}, units²
+cubic units: cu units, units^3, units^{3}, units³
+square feet: sq ft, sq. ft., sq. ft, ft^2, ft^{2}, ft², square foot
+cubic feet: cu ft, ft^3, ft^{3}, ft³, cubic foot
+square meters: sq m, m^2, m^{2}, m²
+square inches: sq in, in^2, in^{2}, in², square inch
+cubic centimeters: cm^3, cm^{3}, cm³, cc`.trim().split('\n').map((line) => {
+  const [unit, spellings] = line.split(':');
+  // "miles per hour" and "feet" are no regular plurals; their singulars are listed.
+  return [unit, [...(/(?<!he)s$/.test(unit) ? [unit.slice(0, -1)] : []), ...spellings.split(',').map((spelling) => spelling.trim()).filter(Boolean)]];
+}));
 
 // Things a label counts at its start ("Bacteria after 5 hours"). A count is
-// its own unit: `960 bacteria`. Kept to nouns, singular and plural.
-const COUNTED = Object.freeze([
-  ['bacteria', 'bacterium'], ['people', 'person'], ['students', 'student'], ['cells', 'cell'],
-  ['rabbits', 'rabbit'], ['fish'], ['bees', 'bee'], ['trees', 'tree'], ['birds', 'bird'],
-  ['insects', 'insect'], ['animals', 'animal'], ['plants', 'plant'], ['tickets', 'ticket'],
-  ['visitors', 'visitor'], ['members', 'member'], ['users', 'user'], ['followers', 'follower'],
-  ['subscribers', 'subscriber'], ['downloads', 'download'], ['views', 'view'], ['pages', 'page'],
-  ['books', 'book'], ['cars', 'car'], ['games', 'game'], ['songs', 'song'], ['coins', 'coin'],
-  ['cookies', 'cookie'], ['shirts', 'shirt'], ['seats', 'seat'], ['bricks', 'brick'],
-  ['tiles', 'tile'], ['squares', 'square'], ['dots', 'dot'], ['handshakes', 'handshake'],
-]);
+// its own unit: `960 bacteria`. The irregular plurals carry their singular.
+const COUNTED = 'bacteria/bacterium people/person fish students cells rabbits bees trees birds insects animals plants tickets visitors members users followers subscribers downloads views pages books cars games songs coins cookies shirts seats bricks tiles squares dots handshakes'
+  .split(' ').map((word) => {
+    const [plural, singular = plural.replace(/s$/, '')] = word.split('/');
+    return singular === plural ? [plural] : [plural, singular];
+  });
 
 const SPELLING_TO_UNIT = new Map();
 const squash = (text) => String(text ?? '').toLowerCase().replace(/[\s.]+/g, '');
@@ -107,6 +129,11 @@ const spellingsOf = (unit) => {
   return counted || [unit, ...(UNITS[unit] || [])];
 };
 
+// The longer readings (what a label asks how many of, and the editor's spelling
+// of a unit word), registered by fieldUnitReading.mjs where answers are marked.
+let reading = null;
+export const registerFieldUnitReading = (functions) => { reading = functions; };
+
 const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
 /**
@@ -126,16 +153,23 @@ export const fieldUnits = (field = {}) => {
   // A part marker, "(a) …", is not a unit: "(g)" is not grams.
   const label = typeof field.label === 'string' ? field.label.replace(/[’']/g, '\'').replace(/^\s*\([a-z]\)\s*/i, '') : '';
   if (label) {
-    // "(feet)", "(feet, nearest thousandth)", "(in dollars)".
-    for (const [, inside] of label.matchAll(/\(([^()]*)\)/g)) inside.split(/[,;]/).forEach(add);
-    // "…, in miles per hour" at the end, or before the bracket.
+    // "(feet)", "(feet, nearest thousandth)", "(in dollars)", "($)".
+    for (const [, inside] of label.matchAll(/\(([^()]*)\)/g)) {
+      inside.split(/[,;]/).forEach((part) => add(/^\s*(?:in\s+)?\\?\$\s*$/.test(part) ? 'dollars' : part));
+    }
+    // "…, in miles per hour" at the end, or before the bracket; "…, in dollars, for …".
     const before = label.replace(/\([^()]*\)/g, '').trim();
-    const tail = /\bin\s+([a-z²³^{}/ .]+?)\s*[:=]?\s*$/i.exec(before);
+    const tail = /\bin\s+([a-z²³^{}/ .]+?)\s*[:=?]?\s*$/i.exec(before);
     if (tail) add(tail[1]);
+    for (const [, inside] of before.matchAll(/,\s*in\s+([a-z²³^{}/ .]+?)\s*(?=,)/gi)) add(inside);
+    // "How many boxes …?", "The least whole number of minutes …", when no unit is shown above.
+    const asked = !found.size && reading?.thingAsked(before);
+    if (asked) found.add(asked);
     // "Bacteria after 5 hours", "Number of students".
     const counted = /^\s*(?:(number of)\s+)?([a-z]+)\b/i.exec(before);
-    if (counted) {
-      const noun = counted[2].toLowerCase();
+    const noun = counted?.[2].toLowerCase();
+    // Never part of the longer unit just read: "Number of miles per hour" is not miles.
+    if (counted && !(asked && counted[1] && asked.includes(noun))) {
       const listed = COUNTED.find((forms) => forms.includes(noun));
       if (listed) found.add(listed[0]);
       else if (counted[1] && noun.endsWith('s') && noun.length > 2) found.add(noun);
@@ -182,8 +216,9 @@ export const answerWithoutFieldUnit = (answer, field = {}, candidates = []) => {
   if (!units.length) return null;
   const keys = (candidates.length ? candidates : [field.answer, field.expected]).filter((key) => key !== undefined && key !== null);
   if (!keys.length || !keys.every(isPlainNumberKey)) return null;
+  const typed = reading ? reading.wordsAsTyped(text) : text;
   for (const unit of units) {
-    const match = unitSuffix(unit).exec(text);
+    const match = unitSuffix(unit).exec(text) || (typed === text ? null : unitSuffix(unit).exec(typed));
     if (match && match[1].trim()) return match[1].trim();
   }
   return null;

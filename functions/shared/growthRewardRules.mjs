@@ -599,6 +599,9 @@ const nonNegative = (value) => typeof value === 'number' && Number.isFinite(valu
  * first reached Mastered — a skill that slipped, or was rescored, still meets
  * them; one that never was does not. A label alone — `{ mastery: { status:
  * 'Mastered' } }` — is not mastery.
+ * With MASTERED_NEEDS_HARDER_RIGHT on, a skill held at Secure for want of a right
+ * DOK-3 answer passes these checks too. It earns nothing by that alone: every
+ * caller also needs the history or the label to say Mastered.
  */
 const meetsMasteredThresholds = ({ effectiveWeight, weightedScoreSum, eligibleEvents, independentSuccesses, dokRepresented }) => {
   if (!nonNegative(effectiveWeight) || !nonNegative(weightedScoreSum)) return false;

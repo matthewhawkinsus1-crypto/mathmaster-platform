@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7B:v2-add-sparse-quartic",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,7 +21,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "procedural",
-      "prompt": "Add $({{a}}x^4+({{b}})x^2+({{c}}))+({{d}}x^3+({{e}})x^2+({{f}})x+({{g}}))$. Align missing powers, combine like terms, and write the result in descending powers.",
+      "prompt": "Add $({{a|coef}}x^4{{b|xterm}}^2{{c|term}})+({{d|coef}}x^3{{e|xterm}}^2{{f|xterm}}{{g|term}})$. Align missing powers, combine like terms, and write the result in descending powers.",
       "stimulus": {
         "kind": "table",
         "title": "Power alignment",
@@ -102,10 +102,10 @@
         "headline": "Align by exponent before adding coefficients.",
         "reasoning": [
           "Missing powers have coefficient 0, so the x^4 and x^3 coefficients remain {{A4}} and {{A3}}.",
-          "The x^2 coefficient is {{b}}+{{e}}={{A2}}; the x coefficient is {{A1}}.",
+          "The x^2 coefficient is {{b}}{{e|signed}}={{A2}}; the x coefficient is {{A1}}.",
           "The constants combine to {{A0}}."
         ],
-        "answerSummary": "${{A4}}x^4+({{A3}})x^3+({{A2}})x^2+({{A1}})x+({{A0}})$"
+        "answerSummary": "${{A4|coef}}x^4{{A3|xterm}}^3{{A2|xterm}}^2{{A1|xterm}}{{A0|term}}$"
       },
       "attemptFeedback": [
         "Line up terms with the same exponent; a missing power contributes coefficient 0."
@@ -163,7 +163,13 @@
           "A2": "b+e",
           "A1": "f",
           "A0": "c+g"
-        }
+        },
+        "constraints": [
+          "A2!=0",
+          "A3!=0",
+          "b!=0",
+          "e!=0"
+        ]
       },
       "variants": [
         {
@@ -177,7 +183,7 @@
           "difficultyBand": 2,
           "taskType": "procedural",
           "representation": "multipleRepresentation",
-          "prompt": "Add $({{a}}x^4+({{b}})x^2+({{c}}))+({{d}}x^3+({{e}})x^2+({{f}})x+({{g}}))$. Use the alignment table, combine like powers, and write the sum in descending order.",
+          "prompt": "Add $({{a|coef}}x^4{{b|xterm}}^2{{c|term}})+({{d|coef}}x^3{{e|xterm}}^2{{f|xterm}}{{g|term}})$. Use the alignment table, combine like powers, and write the sum in descending order.",
           "generator": {
             "parameters": {
               "a": {
@@ -222,7 +228,13 @@
               "A2": "b+e",
               "A1": "f",
               "A0": "c+g"
-            }
+            },
+            "constraints": [
+              "A2!=0",
+              "A3!=0",
+              "b!=0",
+              "e!=0"
+            ]
           }
         }
       ]
@@ -235,7 +247,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7B:v2-subtract-sparse-quartic",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -244,7 +256,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "procedural",
-      "prompt": "Subtract $({{e}}x^4+({{f}})x^2+({{g}})x+({{h}}))$ from $({{a}}x^4+({{b}})x^3+({{c}})x+({{d}}))$. Distribute the subtraction to every term, align missing powers, and simplify.",
+      "prompt": "Subtract $({{e|coef}}x^4{{f|xterm}}^2{{g|xterm}}{{h|term}})$ from $({{a|coef}}x^4{{b|xterm}}^3{{c|xterm}}{{d|term}})$. Distribute the subtraction to every term, align missing powers, and simplify.",
       "responseFields": [
         {
           "id": "coef-4",
@@ -287,10 +299,10 @@
         "headline": "Subtracting a polynomial changes every sign in the second polynomial.",
         "reasoning": [
           "The x^4 coefficient is {{a}}-{{e}}={{A4}}.",
-          "There is no x^3 term in the second polynomial, so that coefficient remains {{A3}}; the x^2 coefficient becomes -{{f}}={{A2}}.",
+          "The second polynomial has no $x^3$ term, so that coefficient stays {{A3}}. The $x^2$ coefficient is $0-({{f}})={{A2}}$.",
           "The x and constant coefficients are {{A1}} and {{A0}}."
         ],
-        "answerSummary": "${{A4}}x^4+({{A3}})x^3+({{A2}})x^2+({{A1}})x+({{A0}})$"
+        "answerSummary": "${{A4|coef}}x^4{{A3|xterm}}^3{{A2|xterm}}^2{{A1|xterm}}{{A0|term}}$"
       },
       "attemptFeedback": [
         "Treat subtraction as adding the opposite of the entire second polynomial."
@@ -353,7 +365,14 @@
           "A2": "-f",
           "A1": "c-g",
           "A0": "d-h"
-        }
+        },
+        "constraints": [
+          "A2!=0",
+          "A3!=0",
+          "b!=0",
+          "f!=0",
+          "A4!=0"
+        ]
       }
     },
     {
@@ -364,7 +383,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7B:v2-multiply-quadratics-combine",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -373,10 +392,10 @@
       "difficultyBand": 4,
       "dok": 2,
       "taskType": "procedural",
-      "prompt": "Multiply $({{a}}x^2+({{b}})x+({{c}}))({{d}}x^2+({{e}})x+({{f}}))$. Distribute every term, combine like powers, and write the degree-4 product in descending order.",
+      "prompt": "Multiply $({{a|coef}}x^2{{b|xterm}}{{c|term}})({{d|coef}}x^2{{e|xterm}}{{f|term}})$. Distribute every term, combine like powers, and write the degree-4 product in descending order.",
       "stimulus": {
         "kind": "table",
-        "title": "Coefficient convolution",
+        "title": "Which products give each power?",
         "table": {
           "headers": [
             "Result power",
@@ -384,24 +403,24 @@
           ],
           "rows": [
             [
-              "x^4",
-              "ad"
+              "$x^4$",
+              "$x^2$ times $x^2$"
             ],
             [
-              "x^3",
-              "ae + bd"
+              "$x^3$",
+              "$x^2$ times $x$, two ways"
             ],
             [
-              "x^2",
-              "af + be + cd"
+              "$x^2$",
+              "$x^2$ times a constant, two ways, and $x$ times $x$"
             ],
             [
-              "x",
-              "bf + ce"
+              "$x$",
+              "$x$ times a constant, two ways"
             ],
             [
               "constant",
-              "cf"
+              "constant times constant"
             ]
           ]
         }
@@ -447,11 +466,11 @@
       "solutionReview": {
         "headline": "Polynomial multiplication is distribution followed by combining like powers.",
         "reasoning": [
-          "The leading coefficient is ad={{A4}} and the x^3 coefficient is ae+bd={{A3}}.",
+          "The $x^4$ coefficient is ${{a}}({{d}})={{A4}}$. The $x^3$ coefficient is ${{a}}({{e}})+{{b|paren}}({{d}})={{A3}}$.",
           "Three products contribute to x^2, giving {{A2}}.",
           "The x and constant coefficients are {{A1}} and {{A0}}."
         ],
-        "answerSummary": "${{A4}}x^4+({{A3}})x^3+({{A2}})x^2+({{A1}})x+({{A0}})$"
+        "answerSummary": "${{A4|coef}}x^4{{A3|xterm}}^3{{A2|xterm}}^2{{A1|xterm}}{{A0|term}}$"
       },
       "attemptFeedback": [
         "Make sure every term in the first trinomial multiplies every term in the second before combining like powers."
@@ -504,7 +523,11 @@
           "A2": "a*f+b*e+c*d",
           "A1": "b*f+c*e",
           "A0": "c*f"
-        }
+        },
+        "constraints": [
+          "A2!=0",
+          "A3!=0"
+        ]
       }
     },
     {
@@ -515,7 +538,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7B:v2-multiply-cubic-quadratic-degree5",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -524,15 +547,15 @@
       "difficultyBand": 4,
       "dok": 2,
       "taskType": "application",
-      "prompt": "Multiply the sparse cubic $({{a}}x^3+({{b}}))$ by the quadratic $({{c}}x^2+({{d}})x+({{e}}))$. Show the coefficients of the degree-5 product and write the complete expanded polynomial.",
+      "prompt": "Multiply the sparse cubic $({{a|coef}}x^3{{b|term}})$ by the quadratic $({{c|coef}}x^2{{d|xterm}}{{e|term}})$. Show the coefficients of the degree-5 product and write the complete expanded polynomial.",
       "stimulus": {
         "kind": "steps",
         "title": "Distribution plan",
         "steps": [
           {
             "id": "cubic-term",
-            "label": "Distribute {{a}}x^3",
-            "work": "Multiply {{a}}x^3 by all three quadratic terms."
+            "label": "Distribute {{a|coef}}x^3",
+            "work": "Multiply {{a|coef}}x^3 by all three quadratic terms."
           },
           {
             "id": "constant-term",
@@ -588,7 +611,7 @@
       "solutionReview": {
         "headline": "A cubic factor times a quadratic factor can produce a degree-5 polynomial.",
         "reasoning": [
-          "The {{a}}x^3 distribution produces the x^5, x^4, and x^3 terms.",
+          "The {{a|coef}}x^3 distribution produces the x^5, x^4, and x^3 terms.",
           "The {{b}} distribution produces the x^2, x, and constant terms.",
           "The resulting coefficients are {{A5}}, {{A4}}, {{A3}}, {{A2}}, {{A1}}, and {{A0}}."
         ],
@@ -655,7 +678,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.7B:v2-subtraction-sign-error-full-repair",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -664,7 +687,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student subtracts $Q(x)={{e}}x^3+({{f}})x^2+({{g}})x+({{h}})$ from $P(x)={{a}}x^3+({{b}})x^2+({{c}})x+({{d}})$, but changes the sign of only the leading term of Q. Diagnose the distribution error, compute every corrected coefficient, and write $P(x)-Q(x)$ in expanded form.",
+      "prompt": "A student subtracts $Q(x)={{e|coef}}x^3{{f|xterm}}^2{{g|xterm}}{{h|term}}$ from $P(x)={{a|coef}}x^3{{b|xterm}}^2{{c|xterm}}{{d|term}}$, but changes the sign of only the leading term of Q. Diagnose the distribution error, compute every corrected coefficient, and write $P(x)-Q(x)$ in expanded form.",
       "stimulus": {
         "kind": "steps",
         "title": "Student error",
@@ -672,7 +695,7 @@
           {
             "id": "wrong",
             "label": "Incorrect rewrite",
-            "work": "$P(x)-Q(x)={{a}}x^3+({{b}})x^2+({{c}})x+({{d}})-{{e}}x^3+({{f}})x^2+({{g}})x+({{h}})$"
+            "work": "$P(x)-Q(x)={{a|coef}}x^3{{b|xterm}}^2{{c|xterm}}{{d|term}}{{neg_e|xterm}}^3{{f|xterm}}^2{{g|xterm}}{{h|term}}$"
           }
         ]
       },
@@ -731,11 +754,11 @@
       "solutionReview": {
         "headline": "Subtracting a polynomial means distributing -1 to every term.",
         "reasoning": [
-          "Rewrite -Q as -{{e}}x^3-({{f}})x^2-({{g}})x-({{h}}).",
+          "Rewrite $-Q(x)$ as ${{neg_e|coef}}x^3{{neg_f|xterm}}^2{{neg_g|xterm}}{{neg_h|term}}$.",
           "Then combine like powers to get coefficients {{A3}}, {{A2}}, {{A1}}, and {{A0}}.",
           "The corrected difference is the expanded polynomial shown in the answer."
         ],
-        "answerSummary": "$P(x)-Q(x)={{A3}}x^3+({{A2}})x^2+({{A1}})x+({{A0}})$"
+        "answerSummary": "$P(x)-Q(x)={{A3|coef}}x^3{{A2|xterm}}^2{{A1|xterm}}{{A0|term}}$"
       },
       "attemptFeedback": [
         "Repair the distribution of the negative sign before combining any coefficients."
@@ -796,8 +819,18 @@
           "A3": "a-e",
           "A2": "b-f",
           "A1": "c-g",
-          "A0": "d-h"
-        }
+          "A0": "d-h",
+          "neg_h": "-h",
+          "neg_e": "-e",
+          "neg_f": "-f",
+          "neg_g": "-g"
+        },
+        "constraints": [
+          "A2!=0",
+          "b!=0",
+          "f!=0",
+          "A3!=0"
+        ]
       },
       "variants": [
         {
@@ -811,7 +844,7 @@
           "difficultyBand": 3,
           "taskType": "errorAnalysis",
           "representation": "verbal",
-          "prompt": "A student subtracts $Q(x)$ from $P(x)$ but changes the sign of only the first term of $Q$. Diagnose the distribution error, correct all four coefficients, and write the repaired polynomial difference.",
+          "prompt": "A student subtracts $Q(x)={{e|coef}}x^3{{f|xterm}}^2{{g|xterm}}{{h|term}}$ from $P(x)={{a|coef}}x^3{{b|xterm}}^2{{c|xterm}}{{d|term}}$ but changes the sign of only the first term of $Q$. Diagnose the distribution error, correct all four coefficients, and write the repaired polynomial difference.",
           "generator": {
             "parameters": {
               "a": {
@@ -871,8 +904,17 @@
               "A3": "a-e",
               "A2": "b-f",
               "A1": "c-g",
-              "A0": "d-h"
-            }
+              "A0": "d-h",
+              "neg_h": "-h",
+              "neg_e": "-e",
+              "neg_f": "-f",
+              "neg_g": "-g"
+            },
+            "constraints": [
+              "A2!=0",
+              "b!=0",
+              "f!=0"
+            ]
           }
         }
       ]

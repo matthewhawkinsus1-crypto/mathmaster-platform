@@ -25,7 +25,7 @@ const DEPLOYED = listDeployableFunctions().functions.filter(({ trigger }) => tri
 // that defines it (platformEntry.js re-exports two of classroomFunctions.js).
 const ORDER = ['accountsFunctions.js', 'authoringFunctions.js', 'classroomFunctions.js', 'disciplineFunctions.js', 'gradingFunctions.js',
   'lessonImportFunctions.js', 'liveChallengeFunctions.js', 'mathPathFunctions.js', 'parentNoticeFunctions.js', 'platformFunctions.js', 'rewardsFunctions.js',
-  'testCycleFunctions.js', 'entry.js', 'classroomSectionEntry.js'];
+  'teachingSettingsFunctions.js', 'testCycleFunctions.js', 'entry.js', 'classroomSectionEntry.js'];
 const SOURCES = Object.fromEntries(readdirSync(new URL('../../functions/', import.meta.url)).filter((file) => ORDER.includes(file))
   .map((file) => [file, readFileSync(new URL(`../../functions/${file}`, import.meta.url), 'utf8')]));
 const moduleOf = (name) => ORDER.find((file) => new RegExp(`^(?:exports\\.${name}\\s*=|const ${name}\\s*=\\s*onCall\\()`, 'm').test(SOURCES[file] ?? '')) ?? null;

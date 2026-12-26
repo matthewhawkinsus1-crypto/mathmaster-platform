@@ -7,11 +7,10 @@
  * Its arithmetic items now get the item itself with new numbers
  * (src/platform/supports/workedExample/polynomialVariant.js, numericVariant.js's
  * second kind). Every variant is checked here independently of how it was made,
- * from the item's own expressions written out below (the lesson's text), with
+ * from the item's own expressions written out below, with
  * the platform's own polynomial reader:
  *   - which items get one, and why the others do not (a word problem, an error
- *     analysis, a sort, a degree, a choice; Dividing Polynomials, which open
- *     pull request #540 changes, gets none);
+ *     analysis, a sort, a degree, a choice; Dividing Polynomials gets none);
  *   - the same terms, letters, exponents, signs and order, a leading 1 kept,
  *     never easier, the same terms in the answer with the same signs, and a
  *     polynomial the item writes twice written twice;
@@ -51,8 +50,8 @@ import { TRANSLATION_COVERAGE, loadLanguagePack, translateWithPack } from '../..
 import { supportSurfacesOf } from './helpers/supportSurfaces.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-const OPERATIONS = 'teacher-import-jsons/algebra2-honors-module2/L1_Operations_on_Polynomials.json';
-const DIVIDING = 'teacher-import-jsons/algebra2-honors-module2/L2_Dividing_Polynomials.json';
+const OPERATIONS = 'tests/fixtures/lessons/Polynomial_Operations.json';
+const DIVIDING = 'tests/fixtures/lessons/Polynomial_Division.json';
 const MATRICES = 'teacher-import-jsons/algebra2-honors-module1/T2_L3_Solving_Systems_with_Matrices.json';
 const DOL2 = 'teacher-import-jsons/algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review.json';
 
@@ -60,54 +59,64 @@ const DOL2 = 'teacher-import-jsons/algebra2-honors-dol2/District_DOL2_Absolute_V
  * Each varied item's work, written out from the lesson (its prompt, its box
  * labels, its Workshop fields), one expression per answer box, in order.
  */
-const WORK = Object.freeze({
-  'opp-cw-3': ['(2a^3+5a-7)-(a^3-3a+2)'],
-  'opp-cw-4': ['(4x^2-9x+3)+(-2x^2-5x-6)'],
-  'opp-cw-5': ['(3x^2+2x-3)-(4x^2+x-5)', '(-3x^2-4x+1)-(4x^2+x-5)'],
-  'opp-cw-7': ['-y(4y^2+2y-3)'],
-  'opp-cw-8': ['-x(3x^3-2x+5)', '3x^2(2xy-3xy^2+4x^2y^3)'],
-  'opp-cw-10': ['(a^2+3a-4)(a+2)'],
-  'opp-cw-11': ['(x^2+3x-2)(x+4)'],
-  'opp-pr-1': ['(x^2-5x+2)-(3x^2+x-1)', '(7b^2+6b-7)-(4b^2-2)'],
-  'opp-pr-2': ['4(a^2+5a-6)-3(2a^3+4a-5)'],
-  'opp-pr-3': ['(n-9)(n+7)', '2a(4b+5)', '3p(np-z)'],
-  'opp-pr-4': ['5c(2c^2-3c+4)+2c(7c-8)'],
-  'opp-pr-7': ['(m^2-m+1)(m+1)'],
-  'opp-pr-11': ['(x-y)(x^2+2xy+y^2)'],
-  'opp-pr-12': ['(4n-5)^2', '(4n-5)^3'],
+const LESSON_WORK = Object.freeze({
+  'polyops-cw-3': ['(4w^3-9w+2)+(-w^3+5w^2+3w)'],
+  'polyops-cw-4': ['(7k^2-3k+4)-(2k^2-9k+10)'],
+  'polyops-cw-5': ['(8x^3+3x^2-6)-(x^3+6x^2-4)', '(9-4x^2)-(3x-x^2+2)'],
+  'polyops-cw-7': ['-r^2(r^2-6r+3)'],
+  'polyops-cw-8': ['4g^2(3g^2-2g+5)', '-2ab^2(a^2+3ab-7b)'],
+  'polyops-cw-10': ['(n^2+3n-5)(n-4)'],
+  'polyops-cw-11': ['(2y^2-y+6)(y+3)'],
+  'polyops-pr-2': ['(-2c^3+6c)-(5c^3+6c-c^2)', '(z^4-3z^2-8)-(-z^4+z^2-8z)'],
+  'polyops-pr-4': ['3(2b^2-b+4)-5(b^3+b^2-2)'],
+  'polyops-pr-5': ['-3x^3(2x^2-7)', '(5x-2)(3x+4)', 'xy(4x-y^2+6)'],
+  'polyops-pr-7': ['(2a^2-ab+3b^2)(a+4b)'],
+  'polyops-pr-9': ['(2w-3)^2', '(2w-3)^3'],
 });
-const WORKSHOP = new Set(['opp-cw-3', 'opp-cw-4', 'opp-cw-7', 'opp-cw-10', 'opp-pr-7', 'opp-pr-11']);
+/*
+ * Two shapes the lesson has no varied item for, each a lesson item with other
+ * polynomials: a monomial with a letter in front of both brackets, and a
+ * product whose middle terms cancel.
+ */
+const OWN_WORK = Object.freeze({
+  'own-letters-in-front': ['4n(2n^2-5n+3)+3n(6n-7)'],
+  'own-middle-cancels': ['(h^2+h+1)(h-1)'],
+});
+const WORK = Object.freeze({ ...LESSON_WORK, ...OWN_WORK });
+const WORKSHOP = new Set(['polyops-cw-3', 'polyops-cw-4', 'polyops-cw-7', 'polyops-cw-10', 'polyops-pr-7', 'own-middle-cancels']);
 // Each box's name, as the practice labels it.
 const LABELS = Object.freeze({
-  'opp-cw-3': ['Difference ='],
-  'opp-cw-4': ['Sum ='],
-  'opp-cw-5': ['First difference =', 'Second difference ='],
-  'opp-cw-7': ['Product ='],
-  'opp-cw-8': ['First product =', 'Second product ='],
-  'opp-cw-10': ['Product ='],
-  'opp-cw-11': ['Product ='],
-  'opp-pr-1': ['First difference =', 'Second difference ='],
-  'opp-pr-2': ['Simplified expression ='],
-  'opp-pr-3': ['First product =', 'Second product =', 'Third product ='],
-  'opp-pr-4': ['Simplified expression ='],
-  'opp-pr-7': ['Product ='],
-  'opp-pr-11': ['Product ='],
-  'opp-pr-12': ['Square =', 'Cube ='],
+  'polyops-cw-3': ['Sum ='],
+  'polyops-cw-4': ['Difference ='],
+  'polyops-cw-5': ['First difference =', 'Second difference ='],
+  'polyops-cw-7': ['Product ='],
+  'polyops-cw-8': ['First product =', 'Second product ='],
+  'polyops-cw-10': ['Product ='],
+  'polyops-cw-11': ['Product ='],
+  'polyops-pr-2': ['First difference =', 'Second difference ='],
+  'polyops-pr-4': ['Simplified expression ='],
+  'polyops-pr-5': ['First product =', 'Second product =', 'Third product ='],
+  'polyops-pr-7': ['Product ='],
+  'polyops-pr-9': ['Square =', 'Cube ='],
+  'own-letters-in-front': ['Simplified expression ='],
+  'own-middle-cancels': ['Product ='],
 });
 // The lesson's other Classwork and Practice items, and why each is not varied.
 const NOT_VARIED = Object.freeze({
-  'opp-cw-1': 'a sort: its answer is words',
-  'opp-cw-2': 'degrees: number boxes, not polynomial arithmetic',
-  'opp-cw-6': 'an error analysis: its prompt quotes Jordan\'s work',
-  'opp-cw-9': 'a word problem (E-SALES)',
-  'opp-pr-5': 'choices, and a sum asked in words',
-  'opp-pr-6': 'a word problem: the two balls, and "subtract" in words',
-  'opp-pr-8': 'a word problem (PAINTING)',
-  'opp-pr-9': 'a word problem (INTEREST)',
-  'opp-pr-10': 'a word problem (bachelor\'s degrees), in decimals',
-  'opp-pr-13': 'a word problem (the box), a choice and a number',
-  'opp-pr-14-ccmr': 'exam practice: an unknown coefficient and a number',
-  'opp-pr-15': 'a sort: its answer is words',
+  'polyops-cw-1': 'a sort: its answer is words',
+  'polyops-cw-2': 'degrees: number boxes, not polynomial arithmetic',
+  'polyops-cw-6': 'an error analysis: its prompt quotes Nadia\'s work',
+  'polyops-cw-9': 'choices, and a test value',
+  'polyops-pr-1': 'a word problem: the tapes, and "subtract" in words',
+  'polyops-pr-3': 'a sort: its answer is words',
+  'polyops-pr-6': 'a sum of cubes: no other numbers this close make both middle terms cancel',
+  'polyops-pr-8': 'its prompt names its letters as mathematics too',
+  'polyops-pr-10': 'a word problem (the hives), in decimals',
+  'polyops-pr-11': 'a word problem (the posters)',
+  'polyops-pr-12': 'a word problem (the drone), in decimals',
+  'polyops-pr-13': 'a word problem (the key caps), in decimals',
+  'polyops-pr-14': 'a word problem (the soap), a choice and a number',
+  'polyops-pr-15': 'exam practice: an unknown coefficient and a number',
 });
 
 const lessonFiles = () => {
@@ -116,6 +125,7 @@ const lessonFiles = () => {
     .filter((name) => name.endsWith('.json'))
     .forEach((name) => files.push(`teacher-import-jsons/${folder}/${name}`)));
   readdirSync(join(ROOT, 'docs/assignments')).filter((name) => name.endsWith('.json')).forEach((name) => files.push(`docs/assignments/${name}`));
+  readdirSync(join(ROOT, 'tests/fixtures/lessons')).filter((name) => name.endsWith('.json')).forEach((name) => files.push(`tests/fixtures/lessons/${name}`));
   files.push('SAMPLE_AUTHORING_INTENT_V5.json');
   return files;
 };
@@ -132,7 +142,16 @@ const itemById = (file, id) => {
   assert.ok(found, `${id} is in ${file}`);
   return found.question;
 };
-const operationsItem = (id) => itemById(OPERATIONS, id);
+const ownItem = {
+  'own-letters-in-front': () => {
+    const base = itemById(OPERATIONS, 'polyops-pr-4');
+    return { ...base, questionId: 'own-letters-in-front', prompt: 'Simplify $4n(2n^2-5n+3)+3n(6n-7)$.', answerFields: [{ ...base.answerFields[0], answer: '8n^3-2n^2-9n' }] };
+  },
+  'own-middle-cancels': () => ({
+    ...itemById(OPERATIONS, 'polyops-pr-6'), questionId: 'own-middle-cancels', prompt: 'Multiply with the area model. $(h^2+h+1)(h-1)$', leftFactor: 'h^2+h+1', rightFactor: 'h-1',
+  }),
+};
+const operationsItem = (id) => (ownItem[id] ? ownItem[id]() : itemById(OPERATIONS, id));
 
 /* ------------------------------------------------ reading mathematics, independently */
 
@@ -243,7 +262,7 @@ test('Operations on Polynomials, and the packet unit that reviews it: exactly th
   }));
   assert.ok(read >= 859, `the real lessons are read (${read})`);
   assert.deepEqual(varied.sort(), [
-    ...Object.keys(WORK).map((id) => `${OPERATIONS}::${id}`),
+    ...Object.keys(LESSON_WORK).map((id) => `${OPERATIONS}::${id}`),
     ...PACKET_VARIED.map((id) => `${PACKET}::${id}`),
   ].sort());
   // A packet item's variant is a different problem in the same Workshop view.
@@ -263,9 +282,8 @@ test('Operations on Polynomials, and the packet unit that reviews it: exactly th
   Object.entries(NOT_VARIED).forEach(([id, why]) => assert.equal(buildPracticeLikeThis(operationsItem(id), { seed: 0 }), null, `${id}: ${why}`));
   // Every Classwork and Practice item of the lesson is one or the other.
   const lessonIds = itemsOf(OPERATIONS).filter(({ role }) => PRACTICE_LIKE_THIS_ROLES.includes(role)).map(({ question }) => question.questionId).sort();
-  assert.deepEqual(lessonIds, [...Object.keys(WORK), ...Object.keys(NOT_VARIED)].sort());
-  // Open pull request #540 changes Dividing Polynomials: none of its items is
-  // varied in its own numbers. Since WE-I a division item and the monomial
+  assert.deepEqual(lessonIds, [...Object.keys(LESSON_WORK), ...Object.keys(NOT_VARIED)].sort());
+  // None of Dividing Polynomials' items is varied in its own numbers. Since WE-I a division item and the monomial
   // quotient have a family sibling (polynomialDivision, algebra2AnswerBoxes),
   // so the practice offered is that sibling, never a numeric variant of the item.
   itemsOf(DIVIDING).filter(({ role }) => PRACTICE_LIKE_THIS_ROLES.includes(role)).forEach(({ question }) => {
@@ -330,7 +348,7 @@ test('a variant never gives the item away', () => {
       [practice.prompt, ...practice.steps, practice.answer].flatMap(mathOf)
         .flatMap((math) => math.split(/,\s*\\;\s*/)).flatMap((math) => math.split('='))
         .forEach((side) => keys.forEach((key) => assert.ok(!same(side, key), `${id}: "${side}" is not ${key}`)));
-      // Nor is a key written inside a longer line ("… = x^3+7x^2+10x-8"), spaced or not.
+      // Nor is a key written inside a longer line ("… = 2y^3+5y^2+3y+18"), spaced or not.
       const everything = [practice.prompt, ...practice.steps, practice.answer].join('\n').replace(/\s+/g, '');
       keys.forEach((key) => {
         const escaped = plain(key).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -431,19 +449,19 @@ test('the student answers each box, checked by value: any equivalent form is rig
 });
 
 test('products of letters are read as products: the letters in any order are right, an exponent on the wrong letter is wrong', () => {
-  const [part] = readPracticeAnswer('Product = $4np^2 - 8pz$').parts;
-  assert.equal(part.checkable, true, 'a value written whole as mathematics is mathematics, not the words "np" and "pz"');
-  assert.equal(checkPracticePart(part, '4np^{2}-8pz'), PRACTICE_VERDICT.CORRECT);
-  assert.equal(checkPracticePart(part, '4p^{2}n-8zp'), PRACTICE_VERDICT.CORRECT, 'the letters of a term in another order');
-  assert.equal(checkPracticePart(part, '4p\\cdot n\\cdot p-8zp'), PRACTICE_VERDICT.CORRECT, 'written as a product');
-  assert.equal(checkPracticePart(part, '4p\\left(np-2z\\right)'), PRACTICE_VERDICT.CORRECT, 'not multiplied out: the same value');
-  // Only checking by value can tell this one: p·n·p is n·p².
-  assert.equal(checkPracticePart(part, '4pnp-8zp'), PRACTICE_VERDICT.CORRECT, 'p twice, side by side');
-  assert.equal(checkPracticePart(part, '4pn^{2}-8zp'), PRACTICE_VERDICT.INCORRECT, 'the square on n, not p');
-  assert.equal(checkPracticePart(part, '4np^{2}-8p'), PRACTICE_VERDICT.INCORRECT, 'a letter lost');
-  const [three] = readPracticeAnswer('Product = $x^3 + 2x^2y - 7xy^2 - 2y^3$').parts;
-  assert.equal(checkPracticePart(three, 'x^{3}+2yx^{2}-7y^{2}x-2y^{3}'), PRACTICE_VERDICT.CORRECT);
-  assert.equal(checkPracticePart(three, 'x^{3}+2x^{2}y-7yx^{2}-2y^{3}'), PRACTICE_VERDICT.INCORRECT, '7x²y is not 7xy²');
+  const [part] = readPracticeAnswer('Product = $6gk^2 - 9gw$').parts;
+  assert.equal(part.checkable, true, 'a value written whole as mathematics is mathematics, not the words "gk" and "gw"');
+  assert.equal(checkPracticePart(part, '6gk^{2}-9gw'), PRACTICE_VERDICT.CORRECT);
+  assert.equal(checkPracticePart(part, '6k^{2}g-9wg'), PRACTICE_VERDICT.CORRECT, 'the letters of a term in another order');
+  assert.equal(checkPracticePart(part, '6k\\cdot g\\cdot k-9wg'), PRACTICE_VERDICT.CORRECT, 'written as a product');
+  assert.equal(checkPracticePart(part, '3g\\left(2k^{2}-3w\\right)'), PRACTICE_VERDICT.CORRECT, 'not multiplied out: the same value');
+  // Only checking by value can tell this one: k·g·k is g·k².
+  assert.equal(checkPracticePart(part, '6kgk-9wg'), PRACTICE_VERDICT.CORRECT, 'k twice, side by side');
+  assert.equal(checkPracticePart(part, '6kg^{2}-9wg'), PRACTICE_VERDICT.INCORRECT, 'the square on g, not k');
+  assert.equal(checkPracticePart(part, '6gk^{2}-9g'), PRACTICE_VERDICT.INCORRECT, 'a letter lost');
+  const [three] = readPracticeAnswer('Product = $2a^3 + 7a^2b - ab^2 + 12b^3$').parts;
+  assert.equal(checkPracticePart(three, '2a^{3}+7ba^{2}-b^{2}a+12b^{3}'), PRACTICE_VERDICT.CORRECT);
+  assert.equal(checkPracticePart(three, '2a^{3}+7a^{2}b-ba^{2}+12b^{3}'), PRACTICE_VERDICT.INCORRECT, 'a²b is not ab²');
   // Prose is still prose: a value written in words is never judged.
   assert.equal(readPracticeAnswer('Product = 6 units to the left').parts[0].checkable, false);
 });
@@ -454,14 +472,14 @@ test('only once the item has closed: the Hint panel offers no sibling, and "anot
     assert.equal(familyFor(question), null, `${id}: no question family speaks to it`);
     assert.equal(buildSimilarWorkedExample(question), null, `${id}: no "Try a similar one" while it is open`);
   });
-  const question = operationsItem('opp-cw-10');
+  const question = operationsItem('polyops-cw-10');
   const first = buildPracticeLikeThis(question, { seed: 3 });
   assert.deepEqual(buildPracticeLikeThis(question, { seed: 3 }), first, 'the same seed, the same problem');
   assert.equal(new Set(inTurn(question).map((practice) => practice.prompt)).size, 3, 'another one, and another');
-  // PR 7's cancellation is kept: (m² − m + 1)(m + 1) = m³ + 1 has one variant with whole numbers up to 4.
-  const [only, ...rest] = inTurn(operationsItem('opp-pr-7'));
-  assert.equal(plain(mathOf(only.prompt)[0]), '(m^2-2m+4)(m+2)');
-  assert.equal(only.parts[0].expected, 'm^3 + 8');
+  // A cancellation is kept: (h² + h + 1)(h − 1) = h³ − 1 has one variant with whole numbers up to 4.
+  const [only, ...rest] = inTurn(operationsItem('own-middle-cancels'));
+  assert.equal(plain(mathOf(only.prompt)[0]), '(h^2+2h+4)(h-2)');
+  assert.equal(only.parts[0].expected, 'h^3 - 8');
   assert.deepEqual(rest, []);
 });
 
@@ -476,11 +494,11 @@ test('a variant reads in Spanish, every sentence of it', async () => {
     });
   }));
   assert.ok(texts > 150, `${texts} texts`);
-  const [practice] = inTurn(operationsItem('opp-cw-5'));
+  const [practice] = inTurn(operationsItem('polyops-cw-5'));
   assert.match(translateWithPack(practice.steps[0], pack).text, /^Restar un polinomio es sumar su opuesto: el opuesto de \$/);
 });
 
-test('the hints, back-up steps and worked solutions of module 2, the matrices lesson and the DOL #2 review are exactly as they were', () => {
+test('the hints, back-up steps and worked solutions of the two polynomial lessons, the matrices lesson and the DOL #2 review are exactly as they were', () => {
   const before = JSON.parse(readFileSync(join(ROOT, 'tests/platform/fixtures/module2SupportSurfaces.json'), 'utf8'));
   const files = [OPERATIONS, DIVIDING, MATRICES, DOL2];
   assert.deepEqual(Object.keys(before), files);
@@ -496,7 +514,7 @@ test('the hints, back-up steps and worked solutions of module 2, the matrices le
   assert.equal(operations.length, 32);
   assert.ok(operations.filter((row) => row.section !== 'dol')
     .every((row) => row.hints.length >= 3 && row.hints.every((hint) => hint.startsWith('authored: '))), 'the authored hint ladders');
-  assert.equal(operations.find((row) => row.questionId === 'opp-cw-5').backUp.source, 'authored');
-  assert.ok(operations.find((row) => row.questionId === 'opp-pr-2').review.reasoning.length >= 3);
+  assert.equal(operations.find((row) => row.questionId === 'polyops-cw-5').backUp.source, 'authored');
+  assert.ok(operations.find((row) => row.questionId === 'polyops-pr-4').review.reasoning.length >= 3);
   assert.ok(before[DOL2].some((row) => row.instance === 'dealt'), 'a family item is read as it is dealt too');
 });

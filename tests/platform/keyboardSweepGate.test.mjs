@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GATE_CRITERIA, GATE_SUMMARY_FIELDS, gateLines, gateVerdict, sceneFailures } from '../browser/support/keyboardSweepGate.mjs';
+import { GATE_CRITERIA, GATE_SUMMARY_FIELDS, gateLines, gateVerdict, openPanelLines, sceneFailures } from '../browser/support/keyboardSweepGate.mjs';
 
 /*
  * CI09 (VH-16): the keyboard sweep (tests/browser/keyboardSweep.mjs) can judge
@@ -142,6 +142,28 @@ test('the verdict: an empty run fails; one broken scene fails the run and is nam
   assert.match(text, /graphStory:legacy: mouseOnly 1/);
 });
 
+test('a panel that stayed open is named in the log, with its times; one that is only reported is not', () => {
+  const panel = {
+    name: 'Calculator', kind: 'floating-panel', newSurfaces: [], floating: ['div Basic calculator'], closedByKeyboardControl: true,
+    seenOpenMs: 470, focusAtEscape: 'button Calculator', escapeMs: 690, stillOpenMs: 1105,
+  };
+  const other = { name: 'Menu', kind: 'dialog', newSurfaces: ['div[dialog]'], closedByKeyboardControl: false };
+  const text = gateLines(gateVerdict([with_({
+    summary: {
+      escapeFailures: [panel, other],
+      // The same panel in both lists is one panel; a disclosure is only reported.
+      keyboardUncloseable: [other, { name: 'Read aloud', kind: 'disclosure' }],
+      dialogFocusLeaks: [{ name: 'Scratchpad' }],
+    },
+  }, 'literal:typed')])).join('\n');
+  assert.ok(text.includes('"Calculator" (floating-panel: div Basic calculator) stayed open: seen open 470 ms after it was pressed, Escape at 690 ms with focus on button Calculator, still open at 1105 ms; a control then closed it'), text);
+  assert.equal(text.match(/"Menu" \(dialog: div\[dialog\]\) stayed open/g)?.length, 1, text);
+  assert.ok(text.includes('did not close it either'), text);
+  assert.ok(text.includes('"Scratchpad": Tab left the dialog'), text);
+  assert.ok(!text.includes('Read aloud'), text);
+  assert.deepEqual(openPanelLines(clean()), []);
+});
+
 test('a report without a field the gate reads is an error, never a pass', () => {
   for (const name of GATE_SUMMARY_FIELDS) {
     const entry = clean();
@@ -164,6 +186,14 @@ test('the sweep writes every summary field the gate reads', () => {
   const block = sweep.slice(start, sweep.indexOf('\n  };', start));
   const written = [...block.matchAll(/^ {4}(\w+):/gm)].map((match) => match[1]);
   for (const name of GATE_SUMMARY_FIELDS) assert.ok(written.includes(name), `the sweep's summary has ${name}`);
+});
+
+test('the sweep writes, for each panel it opens, what the gate says of one that stayed open', () => {
+  const probe = sweep.slice(sweep.indexOf('const popupProbe = '), sweep.indexOf('const lateFocusProbe = '));
+  const written = [...probe.matchAll(/(?:const entry = \{|Object\.assign\(entry, \{)([^\n]*)\}/g)].map((match) => match[1]).join(',');
+  for (const name of ['name', 'kind', 'newSurfaces', 'floating', 'seenOpenMs', 'escapeMs', 'focusAtEscape', 'stillOpenMs']) {
+    assert.match(written, new RegExp(`(?:^|[ ,])${name}(?=[:, ])`), `the sweep writes ${name}`);
+  }
 });
 
 test('the legacy question types QuestionEngine mounts from src/*.jsx are scenes of the sweep', async () => {

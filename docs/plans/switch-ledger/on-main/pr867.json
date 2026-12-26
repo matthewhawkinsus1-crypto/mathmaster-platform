@@ -1,0 +1,124 @@
+{
+ "about": "ON MAIN SINCE 2026-12-21. The box of every hunk pull request #867 changed (merged as f95d1ea51, its head f84288e45), against the main it was merged into (ac7449653): its 16 entries still in the live records on main at 68a1347a1, moved here byte for byte on 2026-12-22. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "f84288e45",
+ "base": "ac7449653",
+ "files": {
+  "src/App.jsx": [
+   {
+    "key": "81f80fda11c07b95",
+    "at": "+3926,4",
+    "box": "b",
+    "what": "The new student view's one statement in App (slice 1b, the lead's ruling A with V2): `if (globalThis.__NEW_STUDENT_VIEW__) renderStudentIdentityShell.routes = { navigateStudent, openStudentOriginLevel, studentDashboardMode, assignmentResultRoute, activeTestCycleOrigin }`, straight after createStudentShellViews. NEW_STUDENT_VIEW is false: the build drops the statement whole, so the whole build is byte for byte main's (two exact builds, diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/newStudentViewFrameRoutes.test.mjs"
+   }
+  ],
+  "src/app/student/next/StudentFrameChrome.js": [
+   {
+    "key": "1582f036c7acf994",
+    "at": "+44,33",
+    "box": "b",
+    "what": "Slice 1b on main's 1a: the chrome, which in 1a drew nothing, draws the frame from the shell's `frame`, and measures the phone's bottom bar so the page's bottom padding follows it (--sv-bar-height; the builder audit's C1). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main f3156b0b3, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/platform/studentFrameSlot.test.mjs, tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewBarText.mjs"
+   },
+   {
+    "key": "b102e6e944e7b8d5",
+    "at": "+35,8",
+    "box": "b",
+    "what": "Slice 1b on main's 1a: the chrome, which in 1a drew nothing, draws the frame from the shell's `frame`, and measures the phone's bottom bar so the page's bottom padding follows it (--sv-bar-height; the builder audit's C1). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main f3156b0b3, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/platform/studentFrameSlot.test.mjs, tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewBarText.mjs"
+   },
+   {
+    "key": "cbdf781a6e831748",
+    "at": "+83,49",
+    "box": "b",
+    "what": "Slice 1b on main's 1a: the chrome, which in 1a drew nothing, draws the frame from the shell's `frame`, and measures the phone's bottom bar so the page's bottom padding follows it (--sv-bar-height; the builder audit's C1). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main f3156b0b3, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/platform/studentFrameSlot.test.mjs, tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewBarText.mjs"
+   },
+   {
+    "key": "da49a565006d2038",
+    "at": "+5,14",
+    "box": "b",
+    "what": "Slice 1b on main's 1a: the chrome, which in 1a drew nothing, draws the frame from the shell's `frame`, and measures the phone's bottom bar so the page's bottom padding follows it (--sv-bar-height; the builder audit's C1). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main f3156b0b3, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/platform/studentFrameSlot.test.mjs, tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewBarText.mjs"
+   },
+   {
+    "key": "db5430cdfd08c84c",
+    "at": "+20,14",
+    "box": "b",
+    "what": "Slice 1b on main's 1a: the chrome, which in 1a drew nothing, draws the frame from the shell's `frame`, and measures the phone's bottom bar so the page's bottom padding follows it (--sv-bar-height; the builder audit's C1). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main f3156b0b3, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/platform/studentFrameSlot.test.mjs, tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewBarText.mjs"
+   }
+  ],
+  "src/app/student/next/StudentFrameParts.jsx": [
+   {
+    "key": "1249973724b661fa",
+    "at": "+1,200 (added)",
+    "box": "b",
+    "what": "The frame's drawn parts (slice 1b). A later file imported only by StudentFrameChrome.js; off, it is not emitted. tests/platform/newStudentViewFrameParts.test.mjs"
+   }
+  ],
+  "src/app/student/next/studentFrameSlot.js": [
+   {
+    "key": "13d8b2dabbd3b8d9",
+    "at": "+86,6",
+    "box": "b",
+    "what": "Slice 1b on main's 1a: the slot hands the chrome the shell's `frame`. The slot is reached only through the shell's folded return; off, the build drops it (two exact builds against main f3156b0b3, diff -r). tests/platform/studentFrameSlot.test.mjs, tests/platform/newStudentViewFold.test.mjs"
+   },
+   {
+    "key": "236cd57902fcd6cd",
+    "at": "+95",
+    "box": "b",
+    "what": "Slice 1b on main's 1a: the slot hands the chrome the shell's `frame`. The slot is reached only through the shell's folded return; off, the build drops it (two exact builds against main f3156b0b3, diff -r). tests/platform/studentFrameSlot.test.mjs, tests/platform/newStudentViewFold.test.mjs"
+   }
+  ],
+  "src/app/student/studentShellViews.jsx": [
+   {
+    "key": "62b82e29723356a6",
+    "at": "+30",
+    "box": "b",
+    "what": "Slice 1b on main's 1a: `import { studentPathFor } from '../routes/appUrl.js'`, read only inside the fold (frame.pathFor), so the chrome imports nothing from appUrl. NEW_STUDENT_VIEW is false: off, the build is byte for byte main's (two exact builds against main f3156b0b3, diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/newStudentViewFrameModels.test.mjs"
+   },
+   {
+    "key": "ef3ef2d2521d1f36",
+    "at": "+382,18",
+    "box": "b",
+    "what": "Slice 1b on main's 1a: the new student view's fold gains its one prop, `<StudentFrameSlot frame={{…}}>{today}</StudentFrameSlot>`, the frame built inside the consequent of `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id)`. NEW_STUDENT_VIEW is false: the build folds the expression to `today`, the frame object with it, so the whole build is byte for byte main's (two exact builds against main f3156b0b3, diff -r). tests/platform/newStudentViewFold.test.mjs"
+   }
+  ],
+  "src/components/student/next/studentNext.css": [
+   {
+    "key": "b63f561594616c8b",
+    "at": "+1,160 (added)",
+    "box": "b",
+    "what": "The frame's stylesheet (slice 1b), imported only by the chrome; off, it is not emitted. On, every rule is an sv- class or under html[data-student-view='new'], the grid only where the top bar is drawn; the phone's bottom bar follows its content at any text size (the builder audit's C1). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewBarText.mjs"
+   }
+  ],
+  "src/platform/student/nextView/studentFrameLayout.js": [
+   {
+    "key": "4c223c2feae6fb69",
+    "at": "+1,76 (added)",
+    "box": "b",
+    "what": "New file the new view's later files read: which layout the frame draws, by width in em. Nothing today's first load imports it; only the chrome behind studentFrameSlot.js's folded lazy() will, on a device opted in while NEW_STUDENT_VIEW is on, so off it is not emitted. tests/platform/newStudentViewFrameModels.test.mjs"
+   }
+  ],
+  "src/platform/student/nextView/studentFrameLevel.js": [
+   {
+    "key": "0be6c29ef44a9025",
+    "at": "+1,49 (added)",
+    "box": "b",
+    "what": "A new later file (slice 1b): where the student is, as a navigationModel.js level, from App's own state. Read only by StudentFrameChrome.js, which the slot's folded lazy() fetches. Off, it is not emitted. tests/platform/newStudentViewFrameModels.test.mjs"
+   }
+  ],
+  "src/platform/student/nextView/studentFramePlaces.js": [
+   {
+    "key": "1538cba05b0d334e",
+    "at": "+1,93 (added)",
+    "box": "b",
+    "what": "New file the new view's later files read: the frame's six places, its Up place from resolveBack, and the breadcrumb's trail. Nothing today's first load imports it; only the chrome behind studentFrameSlot.js's folded lazy() will, on a device opted in while NEW_STUDENT_VIEW is on, so off it is not emitted. tests/platform/newStudentViewFrameModels.test.mjs"
+   }
+  ],
+  "src/platform/student/nextView/studentFrameSupport.js": [
+   {
+    "key": "6e8ef1bc2c81f01e",
+    "at": "+1,54 (added)",
+    "box": "b",
+    "what": "New file the new view's later files read: what the frame draws for each accommodation. Nothing today's first load imports it; only the chrome behind studentFrameSlot.js's folded lazy() will, on a device opted in while NEW_STUDENT_VIEW is on, so off it is not emitted. tests/platform/newStudentViewFrameModels.test.mjs"
+   }
+  ]
+ }
+}

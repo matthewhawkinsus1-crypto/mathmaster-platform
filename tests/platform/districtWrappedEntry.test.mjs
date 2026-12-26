@@ -55,10 +55,12 @@ const liveChallengeDb = () => documentDb({
   'grades/u-ada': { firstName: 'Ada', lastName: 'Lovelace', classId: 'c1' },
 });
 const PROMPT = '# MathMaster Honors-depth repair\n\nRepair the depth of this assignment.';
+// The builder ships off (honorsAiBuilderOff.test.mjs); these cases are about what it does when an operator has turned it on.
+const HONORS_ON = { 'platformSettings/honorsAiBuilder': { allowed: true } };
 
 test('entry.js: the Honors repair names the teacher on its audit rows by account id only: no email is written, verified or not (the audit, 2026-12-19)', async () => {
   const run = async (token) => {
-    const { outcome, seed } = await stateAfter(ENTRY, 'authorHonorsAssignmentWithGemini', { auth: { uid: 'u-teacher', token: { role: 'teacher', ...token } }, data: { prompt: PROMPT } }, {});
+    const { outcome, seed } = await stateAfter(ENTRY, 'authorHonorsAssignmentWithGemini', { auth: { uid: 'u-teacher', token: { role: 'teacher', ...token } }, data: { prompt: PROMPT } }, HONORS_ON);
     assert.equal(outcome.ok ?? !outcome.error, true, JSON.stringify(outcome));
     const audits = Object.entries(seed).filter(([path]) => path.startsWith('assignmentAiAudit/')).map(([, data]) => data);
     assert.ok(audits.length > 0, 'an audit row is written');
@@ -86,9 +88,9 @@ test('entry.js: the three callables, wrapped, behave exactly as before', async (
       { 'their room': 'U P P A A A P P P', 'no room': 'U P P I I I I I I', 'a missing room': 'U P P N N N N N N' }],
     ['configureLiveChallengeExperience', { 'real names': { roomId: 'r1', speedInfluencePercent: 40, playerDisplayMode: 'realName' }, 'a finished game': { roomId: 'r-done', speedInfluencePercent: 40 } }, liveChallengeDb,
       { 'real names': 'U P P A P A P P P', 'a finished game': 'U P P F F F P P P' }],
-    ['authorHonorsAssignmentWithGemini', { 'a repair': { prompt: PROMPT }, 'Gemini fails': { prompt: `${PROMPT} FAIL` }, 'another prompt': { prompt: 'Write me an essay.' } }, () => documentDb(),
+    ['authorHonorsAssignmentWithGemini', { 'a repair': { prompt: PROMPT }, 'Gemini fails': { prompt: `${PROMPT} FAIL` }, 'another prompt': { prompt: 'Write me an essay.' } }, () => documentDb(HONORS_ON),
       { 'a repair': 'U P P A P A A A P', 'Gemini fails': 'U P P X P X X X P', 'another prompt': 'U P P I P I I I P' }],
-    ['authorHonorsAssignmentWithGemini', { 'too soon after the last': { prompt: PROMPT } }, () => documentDb({ [`assignmentAiUsage/${uidOf('teacher')}`]: { dayKey: '2026-12-04', dayCount: 1, lastStartedAt: NOW - 1000 } }),
+    ['authorHonorsAssignmentWithGemini', { 'too soon after the last': { prompt: PROMPT } }, () => documentDb({ ...HONORS_ON, [`assignmentAiUsage/${uidOf('teacher')}`]: { dayKey: '2026-12-04', dayCount: 1, lastStartedAt: NOW - 1000 } }),
       { 'too soon after the last': 'U P P R P R A A P' }],
   ];
   for (const [name, inputs, setup, expected] of cases) {

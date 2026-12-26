@@ -375,7 +375,7 @@ test('two requests at once are kept apart; a nested call keeps the outer request
 });
 
 /** The modules whose functions run under the wrapper (tests/platform/districtRequestCoverage.test.mjs names the functions). */
-const WRAPPING_MODULES = ['functions/accountsFunctions.js', 'functions/authoringFunctions.js', 'functions/classroomFunctions.js', 'functions/classroomSectionEntry.js', 'functions/disciplineFunctions.js', 'functions/entry.js', 'functions/gradingFunctions.js', 'functions/lessonImportFunctions.js', 'functions/liveChallengeFunctions.js', 'functions/mathPathFunctions.js', 'functions/parentNoticeFunctions.js', 'functions/platformEntry.js', 'functions/platformFunctions.js', 'functions/rewardsFunctions.js', 'functions/testCycleFunctions.js',
+const WRAPPING_MODULES = ['functions/accountsFunctions.js', 'functions/authoringFunctions.js', 'functions/classroomFunctions.js', 'functions/classroomSectionEntry.js', 'functions/disciplineFunctions.js', 'functions/entry.js', 'functions/gradingFunctions.js', 'functions/lessonImportFunctions.js', 'functions/liveChallengeFunctions.js', 'functions/mathPathFunctions.js', 'functions/parentNoticeFunctions.js', 'functions/platformEntry.js', 'functions/platformFunctions.js', 'functions/rewardsFunctions.js', 'functions/teachingSettingsFunctions.js', 'functions/testCycleFunctions.js',
   // Wraps nothing: it hands the PIN sign-in its district decision, which the wrapper keeps
   // (piece 3 of docs/plans/2026-12-11-callers-district-design.md).
   'functions/lib/districtSignIn.js',
@@ -528,7 +528,7 @@ test('K2, switch on: a published assignment is decided by its classes (and every
   const restore = standInDistrictTenancyForTest({ requestDistrictFromAccount: true, stampNewWrites: true });
   const event = (data) => ({ document: 'assignments/p1', data: { before: snapshot(null), after: snapshot(data) } });
   const STAMPING = 'absorbSharedStudentControls';
-  const OTHERS = ['queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'shadowAssignmentKeys'];
+  const OTHERS = ['queueReleasedAssessmentGrades', 'expediteCheckpointsOnSectionClose', 'countReleasedResults', 'shadowAssignmentKeys'];
   const runs = (name) => withRecordDistrict(name, async () => currentDistrictRequest().district);
   try {
     for (const name of [STAMPING, ...OTHERS]) {

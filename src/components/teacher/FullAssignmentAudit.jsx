@@ -5,10 +5,12 @@ import {
   parseFullAssignmentRepairResponse,
   summarizeFullAssignmentAudit,
 } from '../../platform/contract/fullAssignmentRepairPacket.js';
+import { askEveryStudentForWork } from '../../services/assessmentLifecycleService.js';
+import { answerFormKeyErrors, ensurePreflightAnswerForms } from '../../platform/grading/gradingContract.js';
 
 const clean = (value) => String(value ?? '').trim();
 
-export default function FullAssignmentAudit({ assignmentV5, repairCenterModel, assignmentId, baseRevision, authorized, activityStatus = 'unavailable' }) {
+export default function FullAssignmentAudit({ assignmentV5, repairCenterModel, assignmentId, baseRevision, authorized, activityStatus: activityOnThePage = 'unavailable', askForWork = askEveryStudentForWork }) {
   const fileRef = useRef(null);
   const [step, setStep] = useState('idle');
   const [response, setResponse] = useState(null);
@@ -16,6 +18,10 @@ export default function FullAssignmentAudit({ assignmentV5, repairCenterModel, a
   const [filter, setFilter] = useState('All');
   const [message, setMessage] = useState('');
   const [creatingVersion, setCreatingVersion] = useState(false);
+  // The page that opens this holds no grades, so whether students have worked here is asked of the server, once the
+  // audit's answer is open. Until it answers, and if it cannot, the status stays "unavailable".
+  const [asked, setAsked] = useState(null);
+  const activityStatus = activityOnThePage === 'unavailable' && asked?.assignmentId === assignmentId ? asked.status : activityOnThePage;
   const questionIds = useMemo(() => (assignmentV5?.sections || []).flatMap((section) => section.questions || []).map((question) => clean(question.questionId)), [assignmentV5]);
   if (!authorized) return null;
 
@@ -26,12 +32,22 @@ export default function FullAssignmentAudit({ assignmentV5, repairCenterModel, a
       setStep('handoff'); setMessage(`Full audit package copied for all ${questionIds.length} questions.`);
     } catch (error) { setMessage(error.message); }
   };
+  const askWhoWorked = async () => {
+    if (activityOnThePage !== 'unavailable') return;
+    try {
+      const answer = await askForWork({ assignmentId });
+      // An answer that does not say it looked at every student (an older server's) is no answer, as in setupEditGuard.js.
+      if (answer?.everyStudent !== true || typeof answer.hasStudentWork !== 'boolean') return;
+      setAsked({ assignmentId, status: answer.hasStudentWork ? 'present' : 'none' });
+    } catch (error) { console.warn('Could not check whether students have worked on the audited assignment:', error); }
+  };
   const importResult = async (event) => {
     const file = event.target.files?.[0]; event.target.value = '';
     if (!file) return;
     try {
       const parsed = parseFullAssignmentRepairResponse(await file.text(), { expectedAssignmentId: assignmentId, expectedBaseRevision: baseRevision, currentQuestionIds: questionIds });
       setResponse(parsed); setSelected(new Set(parsed.replacements.map((entry) => entry.questionId))); setStep('review'); setMessage('Audit imported. Review and select repairs; nothing has changed.');
+      askWhoWorked();
     } catch (error) { setMessage(error.message); }
   };
   const summary = response ? summarizeFullAssignmentAudit(response) : null;
@@ -40,8 +56,19 @@ export default function FullAssignmentAudit({ assignmentV5, repairCenterModel, a
     || (filter === 'Platform Issues' && result.classification === 'platformIssue')
     || (filter === 'Unclear' && result.classification === 'unclear')
     || (filter === 'Passed' && result.classification === 'passed'));
+  // The reviewed repairs go to the server with no Pre-Flight run here, so a
+  // key written outside its box's form is refused before anything is sent.
+  const refuseKeysOutsideTheirForm = async () => {
+    const questions = (response?.replacements || [])
+      .filter((entry) => selected.has(entry?.questionId))
+      .map((entry) => entry?.question);
+    await ensurePreflightAnswerForms(questions);
+    const problems = answerFormKeyErrors(questions);
+    if (problems.length) throw new Error(`Nothing was changed. ${problems.join('\n')}`);
+  };
   const commit = async () => {
     try {
+      await refuseKeysOutsideTheirForm();
       const result = await teacherAdmin.commitFullAssignmentRepair({ ...response, selectedQuestionIds: [...selected] });
       setStep('complete'); setMessage(`Committed ${result.changedQuestionIds.length} selected repairs in revision ${result.revision}.`);
     } catch (error) { setStep('review'); setMessage(error.message); }
@@ -51,6 +78,7 @@ export default function FullAssignmentAudit({ assignmentV5, repairCenterModel, a
     if (!response || !selected.size || creatingVersion) return;
     setCreatingVersion(true);
     try {
+      await refuseKeysOutsideTheirForm();
       const result = await teacherAdmin.createAssignmentContentVersion({
         ...response,
         selectedQuestionIds: [...selected],

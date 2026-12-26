@@ -15,11 +15,11 @@
 //   written once and never rewritten. A student who moves in March did not
 //   retroactively do their February work in a different class.
 //
-//   WHO MAY READ IT is a current instructional relationship, and that DOES
-//   change. `authorizedTeacherEmails` carries the teacher who was there when
-//   the record was made — they taught the student, and their own gradebook
-//   should not empty out behind them — plus the student's current teacher, who
-//   needs the history to teach the child in front of them.
+//   WHO MAY READ IT is the student's current teacher, and nobody else but an
+//   administrator. The owner's rule (23 December 2026): "No former teacher
+//   access to student records." `authorizedTeacherEmails` holds that one
+//   address, or none for a student with no teacher. The origin fields say
+//   where a record came from; they give nobody access.
 //
 // So a reassignment rewrites the access list and never the record. Both halves
 // of "preserve an honest historical record" and "the new teacher can actually
@@ -30,8 +30,10 @@
 // on a rare administrative action, which is the right place to pay for a read
 // path that has to be fast and correct every day.
 
-/** Fields every teacher-readable child record carries. */
-export const AUTHORIZATION_FIELDS = Object.freeze([
+import { classIdsOfStudent, teachersOfClass } from './rosterMembership.mjs';
+
+/** Fields every teacher-readable child record carries. (Marked pure: the browser build then drops it, and no screen loads a file for it.) */
+export const AUTHORIZATION_FIELDS = /* @__PURE__ */ Object.freeze([
   'studentId',
   'classId',
   'authorizedTeacherEmails',
@@ -39,12 +41,42 @@ export const AUTHORIZATION_FIELDS = Object.freeze([
   'originTeacherEmail',
 ]);
 
+/** What of a student's row and of a class `currentTeacherList` reads, for a query that asks for no more. */
+export const CURRENT_TEACHER_FIELDS = /* @__PURE__ */ Object.freeze({ student: ['classId', 'assignedTeacherEmail'], classRecord: ['teacherOfRecord'] });
+
 const email = (value) => {
   const text = String(value ?? '').trim().toLowerCase();
   return text || null;
 };
 
 const uniqueEmails = (values) => [...new Set(values.map(email).filter(Boolean))].sort();
+
+/**
+ * THE ONE ANSWER TO "WHO TEACHES THIS STUDENT NOW".
+ *
+ * The teacher of record of the class the student is in. `classRecord` is
+ * believed only when it IS that class: a record about an old class (a wallet, a
+ * reward request) must not name the old class's teacher. Otherwise the roster
+ * row's own copy of its class's teacher answers. Empty when there is nobody.
+ * A row that names no class is in none: no class's teacher answers for it.
+ * This list is what a record's `authorizedTeacherEmails` holds.
+ *
+ * `student` may be left out only where `classRecord` is known to be the
+ * student's class (a class move, a roster check just made).
+ *
+ * AN ARCHIVED CLASS STILL ANSWERS WITH ITS TEACHER, as it always has. When that
+ * ends is the owner's to decide; this is the place it would change.
+ */
+export const currentTeacherList = ({ student = null, classRecord = null } = {}) => {
+  const classIds = classIdsOfStudent(student);
+  const recordClassId = String(classRecord?.classId ?? '').trim();
+  const isTheirClass = !student || (classIds.length > 0 && (!recordClassId || classIds.includes(recordClassId)));
+  const ofClass = isTheirClass ? teachersOfClass(classRecord).map((teacher) => teacher.email) : [];
+  return uniqueEmails(ofClass.length ? ofClass : [student?.assignedTeacherEmail]);
+};
+
+/** That teacher's address, or null when there is nobody. */
+export const currentTeacherEmail = (context = {}) => currentTeacherList(context)[0] || null;
 
 /**
  * The authorization context for a NEW record.
@@ -55,7 +87,7 @@ const uniqueEmails = (values) => [...new Set(values.map(email).filter(Boolean))]
  */
 export const buildAuthorizationContext = ({ studentId, classRecord = null, student = null }) => {
   const classId = classRecord?.classId ?? student?.classId ?? null;
-  const teacher = email(classRecord?.teacherOfRecord ?? student?.assignedTeacherEmail);
+  const teacher = currentTeacherEmail({ student, classRecord });
   return {
     studentId: String(studentId || ''),
     classId,
@@ -75,36 +107,29 @@ export const buildAuthorizationContext = ({ studentId, classRecord = null, stude
  */
 export const reauthorizeContext = (existing = {}, { classRecord = null } = {}) => {
   const nextClassId = classRecord?.classId ?? null;
-  const nextTeacher = email(classRecord?.teacherOfRecord);
-
-  // The origin teacher keeps their access. They taught this student when the
-  // work happened; removing them would empty out a gradebook they are still
-  // accountable for.
-  const keep = email(existing.originTeacherEmail);
-  const authorizedTeacherEmails = uniqueEmails([keep, nextTeacher]);
+  // Replaced, never added to: the teacher the student left is not kept.
+  const authorizedTeacherEmails = currentTeacherList({ classRecord });
 
   const unchanged = (existing.classId ?? null) === nextClassId
-    && sameList(existing.authorizedTeacherEmails, authorizedTeacherEmails);
+    && isList(existing.authorizedTeacherEmails, authorizedTeacherEmails);
   if (unchanged) return null;
 
   return { classId: nextClassId, authorizedTeacherEmails };
 };
 
-const sameList = (left, right) => {
-  const a = uniqueEmails(Array.isArray(left) ? left : []);
-  const b = uniqueEmails(Array.isArray(right) ? right : []);
-  return a.length === b.length && a.every((value, index) => value === b[index]);
-};
+/** `stored` is exactly this list. The database rules compare letter for letter, so an address in capitals or named twice is put right. */
+const isList = (stored, list) => Array.isArray(stored) && stored.length === list.length && list.every((value) => stored.includes(value));
 
 /**
  * Whether this record is missing the fields the security rule reads.
+ *
+ * An EMPTY list is not missing: it is a student with no teacher now.
  *
  * Used by the backfill to find records written before this existed, and by a
  * test that refuses to let a new write path forget them.
  */
 export const needsAuthorizationBackfill = (record = {}) => (
   !Array.isArray(record.authorizedTeacherEmails)
-  || record.authorizedTeacherEmails.length === 0
   || record.originTeacherEmail === undefined
 );
 
@@ -146,10 +171,7 @@ export const planAuthorizationBackfill = ({ records = [], studentId, classRecord
         // per-record from data that is not there.
         originClassId: record.originClassId ?? fresh.originClassId,
         originTeacherEmail: record.originTeacherEmail ?? fresh.originTeacherEmail,
-        authorizedTeacherEmails: uniqueEmails([
-          record.originTeacherEmail ?? fresh.originTeacherEmail,
-          fresh.originTeacherEmail,
-        ]),
+        authorizedTeacherEmails: fresh.authorizedTeacherEmails,
         authorizationBackfilledAt: true,
       },
     });

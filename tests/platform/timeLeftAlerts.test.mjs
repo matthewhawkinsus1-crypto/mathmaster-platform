@@ -66,6 +66,7 @@ test('the line about unfinished work matches what each close does', () => {
   // A DOL and a Warm-Up turn in completed answers only (dolCloseCopy).
   assert.match(UNFINISHED_WORK_LINE.section, /only completed answers/);
   assert.match(UNFINISHED_WORK_LINE.section, /not finished is not/);
-  // A secure test turns in what was saved.
-  assert.match(UNFINISHED_WORK_LINE.test, /turned in with the answers you have entered/);
+  // A secure test turns in what was saved, and an answer entered but not yet
+  // saved is not turned in: the owner's Q215, 22 December 2026.
+  assert.equal(UNFINISHED_WORK_LINE.test, 'When time ends, your test is turned in with the answers it has saved.');
 });

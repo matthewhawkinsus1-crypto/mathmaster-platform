@@ -4,11 +4,20 @@
  * "(3y + 1)^(1/3) + 5 = 0" — with the true minus sign and no "1y" or "+ −4".
  * Display only: the grader reads the authored numbers, never this text.
  */
+import { decimalTolerance, roundForScreen } from '../shared/toolMath.js';
+
 const SUPERSCRIPT_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 const ROOT_SIGNS = Object.freeze({ 2: '√', 3: '∛', 4: '∜' });
 
 const tidy = (value) => (Object.is(value, -0) ? 0 : value);
-const magnitude = (value) => String(Number(Math.abs(value).toFixed(4)));
+// Never 6.4e-7: plain digits.
+const plain = (value) => (value !== 0 && value < 1e-6 ? value.toFixed(12).replace(/0+$/, '') : String(value));
+// Four places, or four significant figures where a copy would be marked wrong (0.0006 for 0.00064).
+const magnitude = (value) => {
+  const size = Math.abs(value);
+  const four = Number(size.toFixed(4));
+  return plain(Math.abs(four - size) <= decimalTolerance(size) ? four : roundForScreen(size));
+};
 const number = (value) => (tidy(value) < 0 ? `−${magnitude(value)}` : magnitude(value));
 
 /** mx + b in the variable: "y − 2", "−3x − 5", "5m + 4", "x", "6". */

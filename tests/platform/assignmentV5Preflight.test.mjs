@@ -29,7 +29,7 @@ const assignmentV5 = {
   sections: [
     { id: 'cw', role: 'classwork', title: 'Classwork', questions: [question('Solve x + 2 = 5.', 'classwork')] },
     { id: 'practice', role: 'practice', title: 'Practice', questions: [question('Solve x + 4 = 7.', 'practice')] },
-    { id: 'dol', role: 'dol', title: 'DOL', questions: [question('Solve x + 1 = 4.', 'dol')] },
+    { id: 'dol', role: 'dol', title: 'DOL', questions: [{ ...question('Solve x + 1 = 4.', 'dol'), equation: 'x + 1 = 4' }] },
   ],
 };
 

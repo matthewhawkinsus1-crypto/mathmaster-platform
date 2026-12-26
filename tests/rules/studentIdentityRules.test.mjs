@@ -52,6 +52,7 @@ const LEGACY = {
   googleName: 'Quinn Samplewood',
   googleEmail: 'quinn.samplewood@example.test',
   googleUserId: 'g-quinn',
+  linkedEmail: 'quinn.samplewood@example.test',
   identityBackfill: { runId: 'run-1', source: 'googleName', filledFields: ['displayName'], version: 1 },
   gradesByAssignment: {},
 };
@@ -93,6 +94,9 @@ test('no client can rewrite a student\'s name, Google name or backfill provenanc
     ['S_LEGACY', { identityBackfill: deleteField() }],
     ['S_LEGACY', { googleEmail: 'other@example.test' }],
     ['S_LEGACY', { googleUserId: 'g-other' }],
+    ['S_LEGACY', { linkedEmail: 'other@example.test' }],
+    ['S_LEGACY', { linkedEmail: deleteField() }],
+    ['S_NAMED', { linkedEmail: 'someone.else@example.test' }],
   ];
   for (const [studentId, patch] of rewrites) {
     for (const [, client] of writers(studentId)) {
@@ -136,6 +140,8 @@ test('ordinary work on the same document still saves, and the name is untouched'
   await assertSucceeds(setDoc(doc(teacherA(), 'grades/S_NAMED'), { teacherNoteMarker: 'allowed' }, { merge: true }));
   // Re-sending the same value is not a change.
   await assertSucceeds(setDoc(doc(studentNamed(), 'grades/S_NAMED'), { displayName: 'Rowan Exampleton' }, { merge: true }));
+
+  await assertSucceeds(setDoc(doc(teacherA(), 'grades/S_LEGACY'), { teacherNoteMarker: 'allowed' }, { merge: true }));
 
   const named = await assertSucceeds(getDoc(doc(studentNamed(), 'grades/S_NAMED')));
   assert.equal(named.data().displayName, 'Rowan Exampleton');

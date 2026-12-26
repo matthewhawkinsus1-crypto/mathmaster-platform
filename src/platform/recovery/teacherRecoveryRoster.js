@@ -30,6 +30,7 @@
 import { projectTeacherOverridesForDisplay } from '../grading/canonicalGradeProjection.js';
 import { formatStudentLabel } from '../studentName.js';
 import { RECOVERY_STATE } from '../../../functions/shared/sectionRecoveryService.mjs';
+import { buildSectionRecoveryGradeState } from '../../../functions/shared/sectionRecoveryGrade.mjs';
 import { studentRecoveryContexts } from './studentRecoveryModel.js';
 
 export const RECOVERY_ROSTER_GROUP = Object.freeze({
@@ -138,6 +139,23 @@ export const recoveryRosterReason = (reason, { mastery = null } = {}) => {
   }
 };
 
+// A finished Recovery in its own numbers, in the server's own sentence, the
+// limit included: 100% recorded as 90% is said, not left to look like a
+// mistake. Null when a teacher kept the original, so there is no score to say.
+const finishedText = ({ section, original, context }) => {
+  const { record, policy } = context;
+  const score = buildSectionRecoveryGradeState({
+    section,
+    originalScore: original?.total ? original.score : null,
+    originalAttempted: (original?.attempted || 0) > 0,
+    rawRecoveryScore: record?.rawScore,
+    type: record?.type,
+    capOverride: record?.cap,
+    policy,
+  });
+  return score.rawRecoveryScore === null ? null : `Finished. ${score.reason}`;
+};
+
 const emptyGroups = () => Object.fromEntries(RECOVERY_ROSTER_GROUP_ORDER.map((group) => [group, []]));
 
 /**
@@ -186,7 +204,7 @@ export const buildTeacherRecoveryRoster = ({
       return;
     }
     const entry = { id: student.id, name: nameOf(student) };
-    decided.sections.forEach(({ section, context }) => {
+    decided.sections.forEach(({ section, original, context }) => {
       const { state, reason } = context.eligibility;
       const group = recoveryRosterGroup(state, reason);
       if (!group) return;
@@ -196,7 +214,8 @@ export const buildTeacherRecoveryRoster = ({
         group,
         state,
         reason,
-        reasonText: recoveryRosterReason(reason, { mastery: context.mastery }),
+        reasonText: (reason === 'recovery-completed' && finishedText({ section, original, context }))
+          || recoveryRosterReason(reason, { mastery: context.mastery }),
       };
       sections[section] ||= { groups: emptyGroups(), counts: {} };
       sections[section].groups[group].push(row);

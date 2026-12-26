@@ -1,0 +1,4 @@
+[
+{"key":"02096df79306cda9","at":"+341,2","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+{"key":"b659122bad28e4a0","at":"+346,9","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."}
+]

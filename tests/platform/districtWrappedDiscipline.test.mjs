@@ -9,6 +9,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+
 import { documentDb } from './helpers/wrappedFunctionsHarness.mjs';
 import { CALLERS, CURRENT, RAN, TEACHER, WROTE, callerRequest, compareCase, proveIdentical, stateAfter, tableOf } from './helpers/wrappedFunctionsProof.mjs';
 
@@ -36,7 +38,7 @@ const disciplineDb = () => documentDb({
   'grades/u-ada': { classId: 'c1', firstName: 'Ada', lastName: 'Lovelace', sisStudentId: '1500101' },
   'disciplineIncidents/i1': incident(),
   'disciplineIncidents/i2': incident({ type: 'dressCode', form: { state: 'pending' } }),
-  [`disciplineSettings/${TEACHER}`]: { teacherName: 'Mr. Hawkins', principalEmail: 'principal@desotoisd.org' },
+  [`disciplineSettings/${TEACHER}`]: { teacherName: 'Mr. Hawkins', principalEmail: 'principal@example.com' },
   'disciplineStatus/familyMessaging': { mode: 'on' },
 });
 
@@ -49,7 +51,7 @@ test('disciplineFunctions: the fourteen callables, wrapped, behave exactly as be
     ['loadStudentConductEvidence', { 'the student, today': { studentId: 'u-ada', fromDateKey: TODAY, toDateKey: TODAY }, 'nothing asked': {} }],
     ['getDisciplineSettings', { settings: {} }],
     ['recordPrincipalReportSent', { 'one student': { students: [{ studentId: 'u-ada', coveredThroughMs: NOW - 1000 }] }, 'no students': {} }],
-    ['saveDisciplineSettings', { 'a principal': { principalEmail: 'principal@desotoisd.org', teacherName: 'Mr. Hawkins' }, 'no principal': {} }],
+    ['saveDisciplineSettings', { 'a principal': { principalEmail: 'principal@example.com', teacherName: 'Mr. Hawkins' }, 'no principal': {} }],
     ['submitDisciplineFormsNow', { 'the class today': { classId: 'c1', dateKey: TODAY }, 'a bad date': { dateKey: 'Friday' } }],
     ['resolveDisciplineFormState', { resubmit: { action: 'resubmit', incidentIds: ['i1'] }, 'an unknown action': { action: 'explode', incidentIds: ['i1'] } }],
     ['queueFamilyMessages', { today: { classId: 'c1', dateKey: TODAY }, 'no date': { classId: 'c1' } }],
@@ -87,6 +89,42 @@ test('disciplineFunctions: the fourteen callables, wrapped, behave exactly as be
     // eslint-disable-next-line no-await-in-loop
     assert.deepEqual(tableOf(inputs, await proveIdentical(DISCIPLINE, name, inputs, disciplineDb, { extra: () => network.splice(0) })), expected[name], name);
   }
+  // The switch, as shipped (dualWriteDistrictSettings on): written to the district's own copy too, the same.
+  const seedOf = (db) => Object.fromEntries(db.dump());
+  const setMode = async () => (await stateAfter(DISCIPLINE, 'setFamilyMessagingMode', { data: { mode: 'off' }, auth: CALLERS['root administrator'], rawRequest: { headers: {} } }, seedOf(disciplineDb()))).seed;
+  const shipped = await setMode();
+  assert.equal(shipped['disciplineStatus/familyMessaging'].mode, 'off', 'the shared document is written');
+  assert.deepEqual(shipped[`districts/${CURRENT}/status/familyMessaging`], shipped['disciplineStatus/familyMessaging'], 'and the district\'s own copy, the same');
+  // With the dual write off (a release with it off is the undo): the same proof, and only the shared document.
+  const restore = standInDistrictTenancyForTest({ dualWriteDistrictSettings: false });
+  try {
+    const [name, inputs] = cases.find(([entry]) => entry === 'setFamilyMessagingMode');
+    network.length = 0;
+    assert.deepEqual(tableOf(inputs, await proveIdentical(DISCIPLINE, name, inputs, disciplineDb, { extra: () => network.splice(0) })), expected[name], `${name}, the dual write off`);
+    const undone = await setMode();
+    assert.equal(undone['disciplineStatus/familyMessaging'].mode, 'off', 'the shared document is written');
+    assert.ok(!Object.keys(undone).some((docPath) => docPath.startsWith('districts/')), 'no district\'s copy');
+  } finally {
+    restore();
+  }
+});
+
+test('Send now: a teacher sends for the students they teach now, an administrator for the class; the schedule for everyone', async () => {
+  const asked = [];
+  const spec = { ...DISCIPLINE, modules: undefined, load: { standIns: { './lib/disciplineFormBatch': (real) => ({ ...real, submitDisciplineForms: async ({ scope, force }) => { asked.push({ scope, force }); return { submitted: [], unknown: [], failed: [] }; } }) } } };
+  const press = async (caller, data) => {
+    asked.length = 0;
+    const ran = await stateAfter(spec, 'submitDisciplineFormsNow', { data, auth: CALLERS[caller] }, Object.fromEntries(disciplineDb().dump()));
+    assert.ok(ran.outcome.answered, JSON.stringify(ran.outcome.failed));
+    return asked[0];
+  };
+  assert.deepEqual(await press('teacher', { classId: 'c1' }), { force: true, scope: { teacherEmail: TEACHER, taughtBy: TEACHER, classIds: ['c1'] } });
+  assert.deepEqual(await press('teacher', {}), { force: true, scope: { teacherEmail: TEACHER, taughtBy: TEACHER } });
+  assert.deepEqual(await press('root administrator', { classId: 'c1' }), { force: true, scope: { teacherEmail: TEACHER, classIds: ['c1'] } });
+  assert.equal('taughtBy' in (await press('root administrator', {})).scope, false);
+  asked.length = 0;
+  await stateAfter(spec, 'submitDisciplineFormsOnSchedule', { scheduleTime: '2026-12-04T15:00:00.000Z' }, {});
+  assert.deepEqual(asked, [{ scope: undefined, force: undefined }]);
 });
 
 test('disciplineFunctions: the scheduled form submission, wrapped, behaves exactly as before', async () => {

@@ -277,6 +277,16 @@ for (const viewport of VIEWPORTS) {
   check(allDone.nextAction.kind === 'clear', tag(`allDone: next action ${JSON.stringify(allDone.nextAction)}`));
   check(!/\bLate\b/.test(allDoneWords.replace(/Late work is still open and still counts\./g, '')), tag('allDone: finished work says Late'));
 
+  const late = await scene('lateAnswers');
+  for (let guard = 0; guard < 10 && await closedGroup.count(); guard += 1) await closedGroup.first().click();
+  // The words load after Home's first draw.
+  await page.waitForSelector('[data-late-answers]', { timeout: 10000 }).catch(() => check(false, tag('lateAnswers: the words never came')));
+  await sceneBasics('lateAnswers', late);
+  const waitingCard = await page.locator('[data-assignment-card="untouched"]').innerText();
+  const gradedCard = await page.locator('[data-assignment-card="closed"]').innerText();
+  check(/Waiting for your teacher/i.test(waitingCard) && waitingCard.includes('3 of your answers arrived after this assignment closed. Your teacher will decide if they count.'), tag(`lateAnswers: ${JSON.stringify(waitingCard)}`));
+  check(!/Waiting for your teacher/i.test(gradedCard) && gradedCard.includes('1 of your answers arrived after this assignment closed. Your teacher will decide if it counts.'), tag(`lateAnswers: ${JSON.stringify(gradedCard)}`));
+
   const weekly = await scene('weeklyPath');
   await sceneBasics('weeklyPath', weekly);
   check(weekly.nextAction.kind === 'weeklyPath', tag(`weeklyPath: next action ${JSON.stringify(weekly.nextAction)}`));

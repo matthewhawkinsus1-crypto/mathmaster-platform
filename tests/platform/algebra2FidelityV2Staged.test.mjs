@@ -1503,8 +1503,11 @@ test('A2.4C determines the full effect of square-root transformations including 
 
       if (doc.id.includes('graph-horizontal-stretch')) {
         const transformed = question.stimulus?.graph?.curves?.find((curve) => curve.label === 'Transformed')?.points || [];
-        assert.equal(transformed.length, 3);
-        const [endpoint, oneUnitParent, fourUnitParent] = transformed;
+        // Drawn through many exact points: every one is on y = sqrt(x - h) + k.
+        assert.equal(transformed.length, 17);
+        const endpoint = transformed[0];
+        transformed.forEach((point) => assert.equal((Number(point.y) - Number(endpoint.y)) ** 2, Number(point.x) - Number(endpoint.x)));
+        const [oneUnitParent, fourUnitParent] = [4, 16].map((step) => transformed.find((point) => Number(point.x) - Number(endpoint.x) === step));
         assert.equal(Number(oneUnitParent.x) - Number(endpoint.x), 4);
         assert.equal(Number(fourUnitParent.x) - Number(endpoint.x), 16);
         assert.equal(Number(oneUnitParent.y) - Number(endpoint.y), 2);
@@ -3624,7 +3627,7 @@ test('A2.6F solves absolute-value linear inequalities through isolation, AND/OR 
     const ids = new Set((doc.responseFields || []).map((field) => String(field.id)));
     const text = stringValues(doc).join(' ');
 
-    if (text.includes('{{m}}')) nontrivialLinearFamilies += 1;
+    if (text.includes('{{m}}') || text.includes('{{m|coef}}')) nontrivialLinearFamilies += 1;
     if (ids.has('lower') && ids.has('upper') && ids.has('interval')) boundedFamilies += 1;
     if (ids.has('left-case') && ids.has('right-case') && ids.has('interval')) unionFamilies += 1;
     if (doc.id.includes('negative-outside')) negativeOutsideFamilies += 1;

@@ -21,7 +21,7 @@ import {
   splitAdditiveTerms,
   splitMultiplicativeFactors,
 } from '../../algebra/algebraAstEngine.mjs';
-import { exactRationalFromExpression } from '../../algebra/algebraExactRational.mjs';
+import { exactRationalFromExpression, exactRationalFromNode } from '../../algebra/algebraExactRational.mjs';
 import { needsMultiRelationWorkspace, relationSourceFromQuestion } from '../../serverGrading/stepAlgebraRouting.mjs';
 import { parseRadicalEquation, solveRadicalShape } from './radicalEquationShape.mjs';
 
@@ -217,11 +217,59 @@ const relationComparisonHolds = (left, relation, right, tolerance = 1e-8) => {
   return null;
 };
 
+/*
+ * A REAL ODD ROOT. In school mathematics x^(1/3) is the real cube root, -2 at x = -8. mathjs takes a negative base to a
+ * fractional power as the complex principal root (1 + 1.73i), which is not a real number: the point read as undefined, so
+ * x^(1/3) = -2 had no solution, and x^(2/3) = 25 had 125 without -125. A relation is therefore judged with every power whose
+ * exponent is a constant rational p/q in lowest terms with q ODD (q > 1) written as nthRoot(base, q)^p, which mathjs
+ * evaluates as the real root. An even q (x^(1/2)) is left as it is: a negative has no real square root.
+ */
+const oddRootPower = (node) => {
+  if (!node?.isOperatorNode || node.fn !== 'pow' || node.args?.length !== 2) return null;
+  let exponent = node.args[1];
+  while (exponent?.isParenthesisNode) exponent = exponent.content;
+  if (!exponent || Number.isInteger(exponent.value) || exponent.filter((child) => child?.isSymbolNode).length) return null;
+  const rational = exactRationalFromNode(exponent);
+  if (!rational || rational.d === 1 || rational.d % 2 === 0) return null;
+  return { base: node.args[0], numerator: rational.n, index: rational.d };
+};
+
+// Bottom-up: a power's base and exponent are rewritten before the power itself, so a power inside a power
+// ((x^(1/3))^(1/3)) is read as a real root too (mathjs's transform does not walk into the node it returns).
+const realOddRootNode = (node) => {
+  const inner = node.map((child) => realOddRootNode(child));
+  const power = oddRootPower(inner);
+  if (!power) return inner;
+  return parse(`nthRoot(${power.base.toString()}, ${power.index}) ^ (${power.numerator})`);
+};
+
+/** The expression with its odd roots written as real roots; an expression without one comes back as it was given. */
+export const withRealOddRoots = (expression) => {
+  const text = String(expression ?? '');
+  // Only a power with a fraction or a decimal somewhere can be one: most expressions are not read at all.
+  if (!text.includes('^') || !/[/.]/.test(text)) return expression;
+  try {
+    const node = parse(text);
+    const rewritten = realOddRootNode(node).toString();
+    return rewritten === node.toString() ? expression : rewritten;
+  } catch {
+    return expression;
+  }
+};
+
+export const withRealOddRootsState = (state) => ({
+  ...state,
+  branches: (state?.branches || []).map((branch) => ({
+    ...branch,
+    expressions: (branch?.expressions || []).map(withRealOddRoots),
+  })),
+});
+
 const evaluateRelationBranchAt = (branch, variable, candidate) => {
   if (!branch || !Array.isArray(branch.expressions) || !Array.isArray(branch.relations)) return null;
   try {
     const scope = { [variable]: Number(candidate) };
-    const values = branch.expressions.map((expression) => Number(evaluate(String(expression), scope)));
+    const values = branch.expressions.map((expression) => Number(evaluate(String(withRealOddRoots(expression)), scope)));
     if (values.some((value) => !Number.isFinite(value))) return null;
     const checks = branch.relations.map((relation, index) => (
       relationComparisonHolds(values[index], relation, values[index + 1])

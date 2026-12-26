@@ -17,6 +17,7 @@
 //     was not found;
 //   - the command: the project typed twice, a new private directory outside
 //     the repository, counts only on the screen.
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -25,7 +26,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 import {
   ADMIN_CLAIMS, REPORT_FILE, ROLE_SOURCES, countLines, gatherUnverifiedTeacherSignIns, listText, providersOf, roleSourcesOf,
 } from '../../scripts/lib/unverifiedTeacherSignIns.mjs';
@@ -277,5 +277,5 @@ test('the browser re-asks a teacher\'s role at every start, and on "link an acco
   // for the person depends on this: the app asks again for a sign-in that says teacher, and leaves on that answer.
   const source = executableSource(fs.readFileSync(path.join(repoRoot, 'src/auth/AuthProvider.jsx'), 'utf8'));
   const asked = region(source, "if (!claims.role || claims.role === 'teacher') {", 'if (!claims.role) {', 'the role resolution');
-  assert.match(asked, /const resolution = await resolveSignedInRole\(\);\s*if \(resolution\.needsLink\) \{[\s\S]*?status: 'linking',[\s\S]*?session: null,[\s\S]*?\}\);\s*return;\s*\}/);
+  assert.match(asked, /resolution = await resolveSignedInRole\(\);\s*if \(resolution\.needsLink\) \{[\s\S]*?status: 'linking',[\s\S]*?session: null,[\s\S]*?\}\);\s*return;\s*\}/);
 });

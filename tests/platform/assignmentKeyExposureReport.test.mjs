@@ -10,6 +10,7 @@ import {
 } from '../../scripts/report-assignment-key-exposure.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { splitAssignment } from '../../functions/shared/assignmentKeySplit.mjs';
+import { testLessonFiles } from './helpers/testLessons.mjs';
 
 /*
  * D10 Phase 0, P0-4: the read-only exposure report
@@ -113,6 +114,7 @@ const lessonFiles = () => {
   };
   visit(path.join(repo, 'teacher-import-jsons'));
   visit(path.join(repo, 'docs/assignments'));
+  testLessonFiles().forEach((file) => files.push(path.join(repo, file)));
   return files;
 };
 
@@ -128,9 +130,10 @@ const designCountedFiles = () => {
     .map(([, name]) => path.join(repo, name.startsWith('docs/') ? name : path.join('teacher-import-jsons', name)));
 };
 
-// Lessons added after the design counted its 16 files, each with its own rows.
+// Lessons added after the design counted its 16 files, our own test lessons
+// among them, each with its own rows.
 const AFTER_THE_DESIGN = Object.freeze({
-  'L1_Operations_on_Polynomials.json': {
+  'Polynomial_Operations.json': {
     warmup: { questions: 3, withStoredKey: 3, serverGradable: 3, familySlots: 0, deviceOnly: 0, withHints: 3 },
     classwork: { questions: 11, withStoredKey: 7, serverGradable: 11, familySlots: 0, deviceOnly: 0, withHints: 11 },
     practice: { questions: 15, withStoredKey: 12, serverGradable: 15, familySlots: 0, deviceOnly: 0, withHints: 15 },
@@ -138,7 +141,7 @@ const AFTER_THE_DESIGN = Object.freeze({
   },
   // The Workshop's long and synthetic division items keep their key in the
   // tool's own fields (dividend, divisor), not a stored answer.
-  'L2_Dividing_Polynomials.json': {
+  'Polynomial_Division.json': {
     warmup: { questions: 3, withStoredKey: 3, serverGradable: 3, familySlots: 0, deviceOnly: 0, withHints: 3 },
     classwork: { questions: 11, withStoredKey: 4, serverGradable: 11, familySlots: 0, deviceOnly: 0, withHints: 11 },
     practice: { questions: 16, withStoredKey: 10, serverGradable: 16, familySlots: 0, deviceOnly: 0, withHints: 16 },
@@ -226,13 +229,14 @@ test('on the 16 lesson files it reproduces the design\'s count (§1.2): question
   // bridge's own template, q_practice-absolute-value-focus_3_8: ingestion
   // grades it from its delivery pin, so the report counts a family slot.
   assert.deepEqual(byRole, {
+    // The 3×3 systems Day 1 lesson has hints of its own since 2026-12-22: 2 on Classwork, 6 on Practice.
     // withHints counts authored hints. Module 1's follow-ups (2026-11-06) gave
     // seven items hints of their own instead of the generic ones: the District
     // DOL 1 review's Warm-Up 2-4, CW 12, PR 7 and PR 8, and the transformations bridge's
     // PR 3 (8 -> 11, 27 -> 28, 37 -> 40). The design's other counts are unchanged.
     warmup: { questions: 44, withStoredKey: 27, serverGradable: 42, familySlots: 2, deviceOnly: 0, withHints: 11 },
-    classwork: { questions: 108, withStoredKey: 51, serverGradable: 105, familySlots: 3, deviceOnly: 0, withHints: 28 },
-    practice: { questions: 110, withStoredKey: 55, serverGradable: 107, familySlots: 3, deviceOnly: 0, withHints: 40 },
+    classwork: { questions: 108, withStoredKey: 51, serverGradable: 105, familySlots: 3, deviceOnly: 0, withHints: 30 },
+    practice: { questions: 110, withStoredKey: 55, serverGradable: 107, familySlots: 3, deviceOnly: 0, withHints: 46 },
     dol: { questions: 45, withStoredKey: 30, serverGradable: 44, familySlots: 1, deviceOnly: 0, withHints: 0 },
   });
 });

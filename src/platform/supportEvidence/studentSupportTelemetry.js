@@ -33,6 +33,8 @@ import {
 } from '../../../functions/shared/supportProfileModel.mjs';
 import { resolveStudentSupportDeadline } from '../../../functions/shared/supportDeadline.mjs';
 import { EVIDENCE_EVENT_TYPE } from '../../../functions/shared/supportEvidenceModel.mjs';
+import { declutterIsOn } from '../layout/declutter.js';
+import { largerTextIsOn } from '../layout/largerText.js';
 
 const list = (value) => (Array.isArray(value) ? value : []);
 const TIMED_ROLES = new Set(['warmup', 'dol', 'quiz', 'test']);
@@ -126,6 +128,16 @@ const reducedWorkloadRecord = ({ workload, plan }) => {
   return null;
 };
 
+// How a presentation support was given, on its own record. Records with no
+// version were made when it changed only part of the screen
+// (supportEvidenceReport.js EARLIER_PROVIDED_WORDS); 2 is the whole of it for
+// larger text (layout/largerText.js) and decluttered interface (layout/declutter.js).
+// For high contrast 2 is edges that can be seen in both themes (App.css) and no
+// more: its records still say "partly provided" (PROVIDED_WORDS).
+// The version is also in the record's id: an assignment opened before the
+// change gets its true record the next time it is opened.
+export const PRESENTATION_VERSION = 2;
+
 /**
  * Records to make when a student opens an assignment.
  *
@@ -142,6 +154,10 @@ export const launchSupportRecords = ({
   // or `{ failed: true }` when resolving it threw. Only a projection that
   // actually omitted items is "provided".
   workload = null,
+  // Whether the page's text really is larger now (largerTextIsOn).
+  largerTextOn = largerTextIsOn(),
+  // Whether the page really is decluttered now (declutterIsOn).
+  declutterOn = declutterIsOn(),
   nowValue = Date.now(),
 } = {}) => {
   const plan = resolveEffectiveSupportPlan(profile, { nowValue });
@@ -187,6 +203,10 @@ export const launchSupportRecords = ({
     }
     if (supportId === 'algebra-auto-apply') {
       if (list(questions).some((question) => question?.type === 'stepAlgebra')) add(supportId, EVIDENCE_EVENT_TYPE.PROVIDED);
+      return;
+    }
+    if (supportId === 'high-contrast' || (supportId === 'large-text' && largerTextOn) || (supportId === 'declutter-ui' && declutterOn)) {
+      add(supportId, EVIDENCE_EVENT_TYPE.PROVIDED, { details: { algorithmVersion: PRESENTATION_VERSION }, variant: `v${PRESENTATION_VERSION}` });
       return;
     }
     if (entry.automation === SUPPORT_AUTOMATION.PLATFORM_AVAILABLE) {

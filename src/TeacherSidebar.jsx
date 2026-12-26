@@ -227,7 +227,7 @@ export default function TeacherSidebar({ activeTab, onSelectTab, collapsed, onTo
                 >
                   {TAB_ICONS[tab] || '•'}
                 </span>
-                {!collapsed && <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}{tab === 'actionCenter' && actionCount > 0 ? ` (${actionCount})` : ''}</span>}
+                {!collapsed && <span style={{ minWidth: 0 }}>{label}{tab === 'actionCenter' && actionCount > 0 ? ` (${actionCount})` : ''}</span>}
               </button>
             );
           })}

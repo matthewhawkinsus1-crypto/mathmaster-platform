@@ -59,7 +59,7 @@ import {
   warmupStateAt,
 } from '../../platform/helpers/warmupServerLifecycle.mjs';
 
-const TEACHER = 'warmup.reopen.teacher@desotoisd.org';
+const TEACHER = 'warmup.reopen.teacher@example.com';
 const STUDENT = 'wreopen-student-a';
 const ASSIGNMENT = 'wreopen-lmr';
 // The Warm-Up timer the teacher starts as the student begins: long enough for

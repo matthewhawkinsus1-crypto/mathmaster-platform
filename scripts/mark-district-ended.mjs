@@ -15,7 +15,9 @@
  *       # DRY RUN of the undo: the two fields back to what the receipt says they were.
  *   ... the same with --execute --plan <fingerprint> --operator "<name>" --out <new-directory> --i-understand-this-writes
  *
- * The purge counts the retention period from endedAt, so the day matters.
+ * The purge counts the retention period from endedAt, so the day matters: it
+ * must be today's date in UTC. An earlier day is accepted for the made-up demo
+ * district only; a later day for none. There is no flag that sets this aside.
  * The undo is for a mistaken mark, before any purge.
  */
 import './lib/operatorLoadGuard.mjs';
@@ -42,7 +44,7 @@ if (!project) problems.push('--project <project-id> is needed, typed out.');
 if (!district) problems.push('--district <id> is needed, typed out.');
 if (undo && !args.values['--receipt']) problems.push('--undo needs --receipt <the receipt.json the mark wrote>.');
 if (undo && args.values['--ended-at']) problems.push('--undo takes no --ended-at: it restores what the receipt says.');
-if (!undo && !args.values['--ended-at']) problems.push('--ended-at <YYYY-MM-DD> is needed: the day the contract ended.');
+if (!undo && !args.values['--ended-at']) problems.push("--ended-at <YYYY-MM-DD> is needed: today's date in UTC (the demo district alone may be given an earlier day).");
 if (!undo && args.values['--receipt']) problems.push('--receipt means nothing without --undo.');
 if (execute) {
   if (project && args.values['--confirm-project'] !== project) problems.push('--execute needs --confirm-project <project-id>, the same project typed a second time.');

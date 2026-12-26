@@ -1,13 +1,14 @@
 /*
  * EVERY HONORS IMPORT FILE CAN BE ASSIGNED TO AN HONORS CLASS AS WRITTEN.
  *
- * Algebra II Honors — Dividing Polynomials passed the import check ("valid, 0
+ * An Algebra II Honors lesson passed the import check ("valid, 0
  * errors, 0 warnings") and its own tests, then was blocked the first time a
  * teacher selected an Honors class in Review. Those checks ran the standard
  * Pre-Flight only, and whether a lesson's own test also asserted the Honors
  * contract was up to its author.
  *
- * This asks, for every file in teacher-import-jsons/ whose title, folder or
+ * This asks, for every file in teacher-import-jsons/ and every one of our own
+ * test lessons whose title, folder or
  * name says Honors, what Review will say when an Honors class is selected
  * (scripts/lib/honorsImportReview.mjs: the Honors version with its audited
  * CCMR Practice, judged by Review's own blocker code, the same verdict
@@ -28,6 +29,7 @@ import { fileURLToPath } from 'node:url';
 import { parseAssignmentBlueprintText } from '../../src/assignmentBlueprint.js';
 import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
 import { isHonorsImport, reviewImportForHonors } from '../../scripts/lib/honorsImportReview.mjs';
+import { testLessonFiles } from './helpers/testLessons.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const IMPORTS = path.resolve(here, '../../teacher-import-jsons');
@@ -52,18 +54,18 @@ const jsonFiles = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap(
 });
 
 // Parsing is enough to read a title; only Honors files are compiled.
-const HONORS_FILES = jsonFiles(IMPORTS).sort().flatMap((file) => {
+const HONORS_FILES = [...jsonFiles(IMPORTS).sort(), ...testLessonFiles().map((file) => path.resolve(IMPORTS, '..', file))].flatMap((file) => {
   const relative = path.relative(IMPORTS, file).split(path.sep).join('/');
   const text = fs.readFileSync(file, 'utf8');
   const title = parseAssignmentBlueprintText(text).assignmentV5?.assignment?.title || '';
   return isHonorsImport({ filePath: relative, title }) ? [{ relative, text }] : [];
 });
 
-test('the Honors files are found: the lesson that was blocked, a whole Honors folder, and every known-blocked file', () => {
+test('the Honors files are found: our own test lesson, a whole Honors folder, and every known-blocked file', () => {
   const found = new Set(HONORS_FILES.map((entry) => entry.relative));
-  // Each named file is found by a different route: a folder, a file name, a title.
+  // Each named file is found by a different route: a title, a folder, a file name.
   [
-    'algebra2-honors-module2/L2_Dividing_Polynomials.json',
+    '../tests/fixtures/lessons/Polynomial_Division.json',
     'algebra2-polynomials-radicals-honors/2_Remainder_and_Factor_Theorems_Honors.json',
     'algebra1-module3/T1_L1_Solving_Linear_Equations_Honors.json',
     ...Object.keys(KNOWN_BLOCKED),

@@ -88,7 +88,7 @@ district-A student. The cross-district exposure is everywhere else.
 
 | What | Where |
 | --- | --- |
-| Root admin is a `@desotoisd.org` account | `functions/shared/rolePolicy.mjs:26`, `functions/shared/rolePolicyIdentity.cjs:7`; consumed in ~20 server files and 6 client files (`src/App.jsx`, `src/app/teacher/TeacherWorkspace.jsx`, …) |
+| Root admin is an account in the first district's domain | `functions/shared/rolePolicy.mjs:26`, `functions/shared/rolePolicyIdentity.cjs:7`; consumed in ~20 server files and 6 client files (`src/App.jsx`, `src/app/teacher/TeacherWorkspace.jsx`, …) |
 | One Firebase project, one Hosting origin | `src/firebaseApp.js:27-29`, `.firebaserc:3`, `functions/lib/config.js:9` (`CANONICAL_STUDENT_APP_BASE_URL`), `src/platform/runtime/buildFreshness.js:22` |
 | TEAMS (the district's SIS gradebook) behaviour pinned to this district | `DESOTO_TEAMS_CAPABILITIES` `functions/shared/teamsSyncEngine.mjs:252`, used as the default at `functions/shared/teamsSyncServer.mjs:121-135,471`; `DESOTO_TEAMS_ATTENDANCE_CODES` `functions/shared/teamsAttendance.mjs:80,286`; import-file defaults `functions/shared/teamsImportFile.mjs:2` |
 | Discipline tracker built on this district's Google Form | `functions/shared/disciplineTracker.mjs:196`, `functions/lib/disciplineFormBatch.js:8` |
@@ -780,7 +780,7 @@ technical recommendation (Q2).
 ### Decisions for the owner
 
 - **Q1. Platform admin identity.** Move the root identity off the
-  `@desotoisd.org` account to a company-controlled one before a second
+  first district's account to a company-controlled one before a second
   district? (Recommended: yes, and early. See 5.2.)
 - **Q2. Timing.** Is there a district that needs to start before this work
   would finish? If so, is a separate project for that district acceptable as a

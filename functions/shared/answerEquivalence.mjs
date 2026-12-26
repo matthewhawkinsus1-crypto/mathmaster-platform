@@ -6,6 +6,8 @@
 // same student response should receive the same verdict everywhere MathMaster
 // grades it.
 
+import { numbersOfPowers } from './powerNumbers.mjs';
+import { agreesOnFunctionValues } from './functionNotation.mjs';
 import {
   expandLatexShorthand,
   parsePolynomial,
@@ -15,10 +17,13 @@ import {
   splitEquationSides,
 } from './algebraicForm.mjs';
 import { editorProductsAsTyped, stackDivisions } from './stackDivisions.mjs';
+import { countingCapitals } from './capitalLetters.mjs';
 import { exactConstantValue } from './exactConstantValue.mjs';
+import { functionNamesAsLetters } from './functionNameForms.mjs';
 import { sameExpandedPolynomialExpression } from './expandedPolynomialExpressionEquivalence.mjs';
 import { sameMonomialQuotient } from './monomialQuotientEquivalence.mjs';
 import { sameLinearInequality } from './linearInequalityEquivalence.mjs';
+import { sameLiteralFormula } from './literalFormulaEquivalence.mjs';
 import { LINE_FORMS, LINE_FORM_ANY, pointSlopeParts, sameLine, wholeMultipleOfLine, writtenLineForm } from './linearEquationForm.mjs';
 import { sameNonnegativeRadicalExpression as sameNonnegativeRadicalExpressionAsTyped } from './nonnegativeRadicalExpressionEquivalence.mjs';
 import { sameRationalExpression as sameRationalExpressionAsTyped } from './rationalExpressionEquivalence.mjs';
@@ -563,7 +568,8 @@ export const sameNumber = (left, right, tolerance = 1e-6) => {
   return a !== null && b !== null && Math.abs(a - b) <= tolerance;
 };
 
-export const sameText = (left, right) => normalizeAnswer(left) === normalizeAnswer(right);
+const sameTextAsRead = (left, right) => normalizeAnswer(left) === normalizeAnswer(right);
+export const sameText = countingCapitals(sameTextAsRead);
 
 /**
  * One number written with US thousands separators: `8,050`, `-12,000`,
@@ -919,9 +925,11 @@ export const sameInverseFunctionEquation = (left, right, tolerance = 1e-6) => {
 
   const one = parsePolynomial(a.right);
   const two = parsePolynomial(b.right);
-  if (!one || !two) return false;
-  if (polynomialDegree(one) > 1 || polynomialDegree(two) > 1) return false;
-  return samePolynomial(one, two, tolerance);
+  if (one && two && polynomialDegree(one) <= 1 && polynomialDegree(two) <= 1) return samePolynomial(one, two, tolerance);
+  // Any other inverse, however it is written (INVERSE-SAME-ALGEBRA): 1+2/x is
+  // 2/x+1 and x^2-6x+6 is (x-3)^2-3. No side holds the letter solved for: a
+  // capital Omega is in neither text once both are in small letters.
+  return sameLiteralFormula(a.right.toLowerCase(), b.right.toLowerCase(), '\\Omega');
 };
 
 
@@ -971,6 +979,37 @@ const hasVariableGrouping = (value) => {
  * vertex form into standard form, factor, distribute, reorder terms, or move
  * anything across the equals sign.
  */
+// Brackets round one number, which group nothing and go: `x-(-5)`, `3(2)^n`.
+// Round a NEGATIVE number under a power they do group: (-2)^n is not -2^n, nor
+// (-2)^2 -2^2, so they stay. An odd whole power, 3 or -1, is the same without them.
+const ODD_POWER = '(?:[-−]\\s*)?\\d*[13579](?![\\d.])';
+const PLAIN_NUMBER_BRACKETS = `\\((\\d+(?:\\.\\d+)?|-\\d+(?:\\.\\d+)?(?!\\)\\s*\\^(?!\\s*(?:${ODD_POWER}|\\{\\s*${ODD_POWER}\\s*\\}|\\(\\s*${ODD_POWER}\\s*\\)))))\\)`;
+// …and straight after a factor they say "times": x(-5) is x*-5, never x-5. Not
+// after a function's name, a command (`\cdot`, `\ne`) or a word: `x is (-5)`,
+// `3 to (-1)`. Letters with a space after them are a word, but for one alone.
+const TIMES_NEGATIVE = /((?:[\d)\]π]|(?<!(?:or|and|\\(?:text|mathrm|operatorname)\s*\{[^{}]*)\s*)\}|(?<![A-Za-z\\])(?:[A-Za-z]|(?!(?:or|and|is|to|sin|cos|tan|sec|csc|cot|log|ln|abs|exp)(?![A-Za-z]))[A-Za-z]{2,3}(?!\s)))\s*)(?=\(\s*[-−]\s*\d+(?:\.\d+)?\s*\))/g;
+// The same after the bar that closes an absolute value, |x|(-5): every second one.
+const BAR_BEFORE_NEGATIVE = /(?<=[\w)\]}]\s*)\|\s*(?=\(\s*[-−]\s*\d+(?:\.\d+)?\s*\))/g;
+// Both with a long minus or a space inside: `(− 3)^2`, `x(− 5)`. Elsewhere such
+// brackets are read as they always were, `(−2)/(x+1)` over its whole denominator.
+const LOOSE_NEGATIVE = /((?:\*|\\cdot|\\times)\s*)?\(\s*[-−]\s*(\d+(?:\.\d+)?)\s*\)(\s*\^)?/g;
+const tightNegative = (match, times = '', number, power = '') => (times || power ? `${times}(-${number})${power}` : match);
+// Beside brackets that stay, `sqrt((-3)^2+16)`, a root and a power are written
+// as the editor does: the readers of a typed root stop at a bracket inside it.
+const BRACKETS_KEPT = /\(-\d+(?:\.\d+)?\)/;
+const BRACED_POWER = /(\^)\s*\{(?!\s*-?\d+\s*\})([^{}]*)\}/g;
+// …and without the times sign that changes how a fraction is read: `(-4)^2n`.
+const TIMES_UNWRITTEN = /(?<=[A-Za-z)\]}]|\)\s*\^\s*\d+)\s*(?:\*|\\cdot(?![A-Za-z])|\\times(?![A-Za-z]))\s*(?=[A-Za-z(\\])/g;
+const TYPED_ROOT = /((?<![A-Za-z\\])(?:sqrt|cbrt)|[√∛∜]|\\surd)\s*(?=\()/g;
+const ROOT_INDEX = { cbrt: '[3]', '∛': '[3]', '∜': '[4]' };
+const besideKeptBrackets = (value) => (!BRACKETS_KEPT.test(value) ? value : [...value.matchAll(TYPED_ROOT)].reverse()
+  .reduce((text, { 0: match, 1: name, index }) => {
+    const open = index + match.length;
+    const close = closingGroupEnd(text, open);
+    return close < 0 ? text : `${text.slice(0, index)}\\sqrt${ROOT_INDEX[name] || ''}{${text.slice(open + 1, close)}}${text.slice(close + 1)}`;
+  }, value)
+  .replace(BRACED_POWER, '$1($2)')
+  .replace(TIMES_UNWRITTEN, ''));
 // A plus that opens a bracket or a brace (normalizeFormPreservingSide).
 const OPENING_PLUS = /([({])\+/g;
 const normalizeFormPreservingSide = (value, { side = false } = {}) => {
@@ -999,8 +1038,11 @@ const normalizeFormPreservingSide = (value, { side = false } = {}) => {
     // BEFORE removing numeric bookkeeping parentheses. Restrict this to a
     // numeric coefficient immediately followed by a powered numeric base, so
     // named calls such as sqrt(4) and structural groups are untouched.
-    .replace(/(\d)\((-?\d+(?:\.\d+)?)\)(?=\s*\^)/g, '$1*$2')
-    .replace(/\((-?\d+(?:\.\d+)?)\)/g, '$1');
+    .replace(TIMES_NEGATIVE, '$1*')
+    .replace(BAR_BEFORE_NEGATIVE, (bar, at, whole) => (whole.slice(0, at).split('|').length % 2 ? bar : '|*'))
+    .replace(LOOSE_NEGATIVE, tightNegative)
+    .replace(new RegExp(`(\\d)${PLAIN_NUMBER_BRACKETS}(?=\\s*\\^)`, 'g'), '$1*$2')
+    .replace(new RegExp(PLAIN_NUMBER_BRACKETS, 'g'), '$1');
 
   for (let guard = 0; guard < 4; guard += 1) {
     const next = radicalReady
@@ -1017,6 +1059,7 @@ const normalizeFormPreservingSide = (value, { side = false } = {}) => {
   // call BEFORE MathLive/ASCII radical normalization.
   radicalReady = radicalReady
     .replace(/([0-9A-Za-z)\]])sqrt\s*\(/g, '$1*sqrt(');
+  radicalReady = besideKeptBrackets(radicalReady);
 
   let text = canonicalizeDivisions(normalizeStructuralMathLive(radicalReady), { side })
     .replace(/\\cdot|\\times/g, '*')
@@ -1033,7 +1076,7 @@ const normalizeFormPreservingSide = (value, { side = false } = {}) => {
   //   x-(-2) -> x--2 -> x+2
   //   +(-3) -> +-3 -> -3
   // They are not algebraic grouping around a variable expression.
-  text = text.replace(/\((-?\d+(?:\.\d+)?)\)/g, '$1');
+  text = text.replace(new RegExp(PLAIN_NUMBER_BRACKETS, 'g'), '$1');
 
   // Settle adjacent signs created by removing numeric bookkeeping parentheses.
   for (let guard = 0; guard < 4; guard += 1) {
@@ -1057,9 +1100,9 @@ const normalizeFormPreservingSide = (value, { side = false } = {}) => {
   // An explicit multiplication mark next to a variable/group is just a typing
   // style. Do NOT remove 2*3, because turning it into 23 would change value.
   text = text
-    .replace(/([0-9A-Za-z)\]])\*(?=[A-Za-z(])/g, '$1')
+    .replace(/([0-9A-Za-z)\]}])\*(?=[A-Za-z(])/g, '$1')
     .replace(/([0-9A-Za-z)\]])\*(?=\\sqrt[[{])/g, '$1')
-    .replace(/([A-Za-z)\]])\*(?=\()/g, '$1');
+    .replace(/([A-Za-z)\]|])\*(?=\()/g, '$1');
 
   // A power of one is no power (grader spellings, 2026-11): a generated
   // `x^1*\sqrt[3]{x^1}` is the `x\sqrt[3]{x}` the editor writes. Only on a
@@ -1154,6 +1197,9 @@ const commutedProduct = (term) => {
     factors.push(term.slice(0, end));
     index = end;
   }
+  // A factor's own minus is the term's, and its number the coefficient:
+  // `(-4)^n*-2` is `-2(-4)^n`.
+  let minus = '';
   let letterRun = 0;
   let onlyLetters = !coefficient && !factors.length;
   let capitals = 0;
@@ -1164,14 +1210,18 @@ const commutedProduct = (term) => {
     let end = -1;
     let isLetter = false;
     if (character === '*') {
-      // A product sign, then any factor: a number is one only here (`x*2`).
-      const numeral = /^\*(\d+(?:\.\d+)?)(?![\d.\\])/.exec(rest);
+      // A product sign, then any factor: a number is one only here (`x*2`, `x*-2`).
+      const numeral = /^\*(-?\d+(?:\.\d+)?)(?![\d.\\])/.exec(rest);
       if (numeral) {
         // (A product sign with no factor before it finishes nothing: below.)
         if (!coefficient && !factors.length) return null;
         end = attachmentsEnd(term, index + numeral[0].length);
         if (end < 0) return null;
-        factors.push(term.slice(index + 1, end));
+        const minusLength = numeral[1][0] === '-' ? 1 : 0;
+        if (minusLength) minus = minus ? '' : '-';
+        const factor = term.slice(index + 1 + minusLength, end);
+        if (minusLength && !coefficient && !/[\^_]/.test(factor)) coefficient = factor;
+        else factors.push(factor);
         index = end;
         letterRun = 0;
         onlyLetters = false;
@@ -1182,6 +1232,8 @@ const commutedProduct = (term) => {
         if (!coefficient && !factors.length) return null;
         if (index + 1 >= term.length || term[index + 1] === '*') return null;
         index += 1;
+        // `x_1*-x` is minus the term too.
+        if (/^-[A-Za-z(]/.test(term.slice(index))) { minus = minus ? '' : '-'; index += 1; }
       }
       continue;
     }
@@ -1272,7 +1324,7 @@ const commutedProduct = (term) => {
   }
   if (capitals >= 2) return null;
   if (onlyLetters && factors.length > 1) return null;
-  return [coefficient, ...factors.sort()].filter(Boolean).join('·');
+  return minus + [coefficient, ...factors.sort()].filter(Boolean).join('·');
 };
 
 const commutedSum = (text) => {
@@ -1304,7 +1356,7 @@ const commutedSum = (text) => {
     if (!body) return null;
     const product = commutedProduct(body);
     if (product === null) return null;
-    ordered.push(`${sign}${product}`);
+    ordered.push(product[0] === '-' ? `${sign === '-' ? '+' : '-'}${product.slice(1)}` : `${sign}${product}`);
   }
   return ordered.sort().join('');
 };
@@ -1448,9 +1500,11 @@ export const sameExpandedPolynomialEquation = (left, right, tolerance = 1e-6) =>
 };
 
 /** sameRationalExpression and sameNonnegativeRadicalExpression, reading a typed ², · or × as the editor writes it (typedAsEditorSpelling). */
-export const sameRationalExpression = (left, right, tolerance = 1e-6) => sameRationalExpressionAsTyped(typedAsEditorSpelling(left), right, tolerance);
-export const sameNonnegativeRadicalExpression = (left, right, tolerance = 1e-6) => (
+const sameRationalExpressionAsRead = (left, right, tolerance = 1e-6) => sameRationalExpressionAsTyped(typedAsEditorSpelling(left), right, tolerance);
+export const sameRationalExpression = countingCapitals(sameRationalExpressionAsRead);
+const sameNonnegativeRadicalExpressionAsRead = (left, right, tolerance = 1e-6) => (
   sameNonnegativeRadicalExpressionAsTyped(typedAsEditorSpelling(left), right, tolerance));
+export const sameNonnegativeRadicalExpression = countingCapitals(sameNonnegativeRadicalExpressionAsRead);
 
 /**
  * Compare polynomial EQUATIONS as relations rather than as a requested form.
@@ -1465,7 +1519,7 @@ export const sameNonnegativeRadicalExpression = (left, right, tolerance = 1e-6) 
  * are the same mathematical equation and should all grade the same. Algebra
  * questions that ask for a specific form keep the existing strict comparators.
  */
-export const samePolynomialEquationRelation = (left, right, tolerance = 1e-6) => {
+const samePolynomialEquationRelationAsProducts = (left, right, tolerance = 1e-6) => {
   // A typed ², · or × is read as the editor writes it (typedAsEditorSpelling).
   const student = typedAsEditorSpelling(left);
   const relationPolynomial = (value) => {
@@ -1504,6 +1558,12 @@ export const samePolynomialEquationRelation = (left, right, tolerance = 1e-6) =>
   }
   return ratio !== null;
 };
+
+const samePolynomialEquationRelationAsRead = countingCapitals(samePolynomialEquationRelationAsProducts);
+
+export const samePolynomialEquationRelation = (left, right, tolerance = 1e-6) => (
+  samePolynomialEquationRelationAsRead(left, right, tolerance) && agreesOnFunctionValues(left, right, (a, b) => samePolynomialEquationRelationAsRead(a, b, tolerance))
+);
 
 
 /**
@@ -1624,7 +1684,7 @@ export const sameFiniteSetNotation = (left, right, tolerance = 1e-6) => {
  * cancelling variable-dependent terms would change the formulation being
  * assessed.
  */
-export const sameCommutativeModelEquation = (left, right) => {
+const sameCommutativeModelEquationAsRead = (left, right) => {
   const canonicalSide = (value) => {
     // An equation's side, read so (canonicalizeDivisions, TS05); brackets
     // round the whole side group nothing (withoutWholeBrackets).
@@ -1678,6 +1738,7 @@ export const sameCommutativeModelEquation = (left, right) => {
 
   return (al === bl && ar === br) || (al === br && ar === bl);
 };
+export const sameCommutativeModelEquation = countingCapitals(sameCommutativeModelEquationAsRead);
 
 
 const canonicalSetBuilderNotation = (value) => {
@@ -2351,6 +2412,22 @@ const turnedAbsoluteValueInequality = (value) => {
 };
 
 /*
+ * `\sin x` for the key `sin(x)`, `\frac{\ln5}{\ln2}` for `ln(5)/ln(2)`: the
+ * same answer with its functions' names written another way
+ * (functionNameForms.mjs). Compared as written, terms and factors in any
+ * order, and never by the polynomial reader. A typed answer only: an option
+ * that says the same another way is a wrong option.
+ */
+const sameWrittenText = (left, right) => sameText(left, right) || sameFormPreservingExpression(left, right);
+const sameFunctionNames = (left, right, { sidesAsKeyed = false } = {}) => {
+  const read = functionNamesAsLetters(typedAsEditorSpelling(left), typedAsEditorSpelling(right), sameWrittenText);
+  if (!read) return false;
+  if (sameWrittenText(...read) || sameFormPreservingEquation(...read)) return true;
+  const sides = !sidesAsKeyed && !hasInequalitySymbol(read[0]) && splitEquationSides(read[0]);
+  return Boolean(sides) && sameFormPreservingEquation(`${sides.right}=${sides.left}`, read[1]);
+};
+
+/*
  * `sidesAsKeyed` (GR17): an equation's sides must stand as the key's do. Off
  * by default: everywhere else `2x + 1 = y` is right for `y = 2x + 1` (Job P).
  * A field opts in with gradingMode 'sidesAsKeyed' (answerUtils.mjs), for a
@@ -2358,7 +2435,7 @@ const turnedAbsoluteValueInequality = (value) => {
  * equation, a point-slope answer or standard-form multiple written the other
  * way round, and the any-form reading (GR03) are not taken.
  */
-export const sameValue = (typedValue, right, tolerance = 1e-6, { thousandsSeparators = true, exactNumber = false, arithmetic = true, anyLineForm = false, sidesAsKeyed = false, typed = false, orderedPair = false, swappedAbsoluteInequality = false } = {}) => {
+const sameValueAsProducts = (typedValue, right, tolerance = 1e-6, { thousandsSeparators = true, exactNumber = false, arithmetic = true, anyLineForm = false, sidesAsKeyed = false, typed = false, orderedPair = false, swappedAbsoluteInequality = false } = {}) => {
   // One trailing full stop is not part of the answer (Q30a, typedEntryGuard.mjs).
   const studentValue = withoutTrailingFullStop(typedValue, [right]);
   // A typed field's answer, read as the editor writes it (fieldValueOptions
@@ -2421,6 +2498,12 @@ export const sameValue = (typedValue, right, tolerance = 1e-6, { thousandsSepara
   if (samePointSlopeLine(left, right, tolerance, { sidesAsKeyed })) return true;
   if (sameStandardFormMultiple(left, right, { sidesAsKeyed })) return true;
   if (sameCompoundInequality(left, right, tolerance)) return true;
+  if (typed && sameFunctionNames(left, right, { sidesAsKeyed })) return true;
+  // `(.5)^t`, `(50/100)^t` and `(1/2)^t` for `(0.5)^t` (powerNumbers.mjs).
+  const leftNumbers = numbersOfPowers(left);
+  const rightNumbers = numbersOfPowers(right);
+  if ((leftNumbers !== String(left ?? '') || rightNumbers !== String(right ?? ''))
+    && sameValue(leftNumbers, rightNumbers, tolerance, { thousandsSeparators, exactNumber, arithmetic, anyLineForm, sidesAsKeyed, typed, orderedPair, swappedAbsoluteInequality })) return true;
   // A field that keeps the key's sides (GR17) stops here.
   if (sidesAsKeyed) return false;
   // Q30b: an absolute-value inequality with its sides swapped and its
@@ -2441,6 +2524,13 @@ export const sameValue = (typedValue, right, tolerance = 1e-6, { thousandsSepara
   // line keeps the form it is keyed in.
   return anyLineForm && sameLine(left, right);
 };
+
+const sameValueAsRead = countingCapitals(sameValueAsProducts);
+
+export const sameValue = (typedValue, right, tolerance = 1e-6, options = {}) => (
+  sameValueAsRead(typedValue, right, tolerance, options)
+  && agreesOnFunctionValues(typedValue, right, (a, b) => sameValueAsRead(a, b, tolerance, options))
+);
 
 /**
  * Digital SAT student-produced responses: the College Board's own rules for a

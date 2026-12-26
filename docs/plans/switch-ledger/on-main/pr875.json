@@ -1,0 +1,114 @@
+{
+ "about": "ON MAIN SINCE 2026-12-21. The box of every hunk pull request #875 changed (merged as d65260fb4, its head 58f87c79c), against the main it was merged into (8edb98547): its 17 entries still in the live records on main at 68a1347a1, moved here byte for byte on 2026-12-22. An entry a later pull request changed is in that pull request's file; one it pruned is not kept. Kept for the record; the live records are docs/plans/switch-ledger/<source file>.json, which cover only what is not yet on main.",
+ "ledger": "docs/plans/2026-12-11-what-changes-with-every-switch-off.md",
+ "head": "58f87c79c",
+ "base": "8edb98547",
+ "files": {
+  "functions/shared/solverRace.mjs": [
+   {
+    "key": "678d5143f2c5193c",
+    "at": "+511,23",
+    "box": "d",
+    "what": "RAMP_JOINS_BAND_ROUNDS and rampSequence: a structure in the set adds no ramp rounds and takes its turn in its own band's rounds (solver-race-fixes, SOLVER-RACE-DEPTH audit; recut on main 32db7857, where bandRotation is on main)"
+   },
+   {
+    "key": "7cee1cff153791e8",
+    "at": "+203,6",
+    "box": "d",
+    "what": "literal: the letter form or one of the structure's numbered forms, each equally likely (solver-race-fixes, SOLVER-RACE-DEPTH)"
+   },
+   {
+    "key": "9194f9fc0fd4db10",
+    "at": "+161,32",
+    "box": "d",
+    "what": "LITERAL_NUMBERED: each literal structure also dealt with one parameter a whole number 2..9 (one Challenge form with two numbers) (solver-race-fixes, SOLVER-RACE-DEPTH)"
+   },
+   {
+    "key": "ab74d43d7b87e57a",
+    "at": "+211,2",
+    "box": "d",
+    "what": "literal: the dealt equation, answer and worked solution from the chosen form (solver-race-fixes, SOLVER-RACE-DEPTH)"
+   },
+   {
+    "key": "b50308b850003028",
+    "at": "+548",
+    "box": "d",
+    "what": "single-family race: the ramp from rampSequence, the band sequence it had before (solver-race-fixes, SOLVER-RACE-DEPTH audit; recut on main 32db7857)"
+   },
+   {
+    "key": "e7599131f6e95918",
+    "at": "+71",
+    "box": "d",
+    "what": "catalogue: distributed_flip, a second Challenge linear inequality (A.5B) (solver-race-fixes, SOLVER-RACE-DEPTH)"
+   },
+   {
+    "key": "f026c90402c527da",
+    "at": "+324,11",
+    "box": "d",
+    "what": "distributed_flip: a(x-h)+b op cx+d with c > a, built from x, so one ray after the flip (solver-race-fixes, SOLVER-RACE-DEPTH)"
+   }
+  ],
+  "functions/shared/solverRaceSolutions.mjs": [
+   {
+    "key": "1f7aa3be28497d7b",
+    "at": "+453",
+    "box": "d",
+    "what": "worked solution: the literal numbers passed through (solver-race-fixes, SOLVER-RACE-DEPTH)"
+   },
+   {
+    "key": "21706d678ab5759d",
+    "at": "+415,9",
+    "box": "d",
+    "what": "worked solution, perimeter with the known side a number: P = 12 + 2W (solver-race-fixes, SOLVER-RACE-DEPTH)"
+   },
+   {
+    "key": "234f36b58e97e710",
+    "at": "+386",
+    "box": "d",
+    "what": "worked solution, literal divide: no non-zero proviso for a number (solver-race-fixes, SOLVER-RACE-DEPTH)"
+   },
+   {
+    "key": "3aa9b5518ec86a73",
+    "at": "+398",
+    "box": "d",
+    "what": "worked solution, literal grouped: no non-zero proviso for a number (solver-race-fixes, SOLVER-RACE-DEPTH)"
+   },
+   {
+    "key": "92cbf723255a35d8",
+    "at": "+372,5",
+    "box": "d",
+    "what": "worked solution, literal: a numbered parameter written as its number (solver-race-fixes, SOLVER-RACE-DEPTH)"
+   },
+   {
+    "key": "9c7a1d355c198eff",
+    "at": "+393",
+    "box": "d",
+    "what": "worked solution, literal two-step: no non-zero proviso for a number (solver-race-fixes, SOLVER-RACE-DEPTH)"
+   },
+   {
+    "key": "a1131abf9e9885de",
+    "at": "+411",
+    "box": "d",
+    "what": "worked solution, literal negative multi: no non-zero proviso for a number (solver-race-fixes, SOLVER-RACE-DEPTH)"
+   },
+   {
+    "key": "e521db43513d041e",
+    "at": "+447",
+    "box": "d",
+    "what": "solverRaceSolutionReview takes the literal numbers (solver-race-fixes, SOLVER-RACE-DEPTH)"
+   },
+   {
+    "key": "edf4954f1606982b",
+    "at": "+222,10",
+    "box": "d",
+    "what": "worked solution of distributed_flip: distribute, gather x, divide by a negative and flip (solver-race-fixes, SOLVER-RACE-DEPTH)"
+   },
+   {
+    "key": "f6e573e0c46f8909",
+    "at": "+435",
+    "box": "d",
+    "what": "worked solution, literal fraction group: no non-zero proviso for a number (solver-race-fixes, SOLVER-RACE-DEPTH)"
+   }
+  ]
+ }
+}

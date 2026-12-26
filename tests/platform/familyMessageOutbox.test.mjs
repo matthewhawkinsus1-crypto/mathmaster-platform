@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FAMILY_MESSAGE_LIMITS } from '../../functions/shared/familyMessages.mjs';
+import { requestDistrict } from '../../functions/shared/districtTenancy.mjs';
 import { at, contactsIn, messagesIn, OTHER, outbox, queue, serverTimestamp, TEACHER, tap, world } from './helpers/familyMessageWorld.mjs';
 
 // The extension's side, as it will run in the teacher's SchoolStatus tab.
@@ -70,6 +71,20 @@ test('claim → start → sent: one message, one Parent Contacts record, never h
   await assert.rejects(ext.report(message, 'sent', at('09:31')), /cannot be reported sent/);
   assert.equal((await queue(db, { nowMs: at('09:40') })).results.find((entry) => entry.studentId === 'u-ada').status, 'alreadySent');
   assert.equal(contactsIn(db).length, 1);
+});
+
+test('the student changed class after it was queued: the contact is their teacher now\'s to read, and still says who sent it', async () => {
+  const db = world();
+  await queue(db);
+  const ext = extension(db);
+  const { message } = await ext.claim(at('09:05'));
+  await ext.start(message, at('09:06'));
+  db.store.set('classes/moved-to', { teacherOfRecord: OTHER });
+  db.store.set('grades/u-ada', { ...db.store.get('grades/u-ada'), classId: 'moved-to', assignedTeacherEmail: OTHER });
+  await ext.report(message, 'sent', at('09:07'), { confirmation: { recipientCount: 1, channel: 'text' } });
+  const [contact] = contactsIn(db);
+  assert.deepEqual(contact.authorizedTeacherEmails, [OTHER]);
+  assert.equal(contact.createdByEmail, TEACHER);
 });
 
 test('a later violation is a follow-up message about only that one', async () => {
@@ -203,6 +218,9 @@ test('the switch is saved checked', async () => {
   const saved = await outbox.saveMessagingSettings({ db, input: { mode: 'test', testDistrictIds: ['1500101'] }, byEmail: TEACHER, nowMs: 1 });
   assert.deepEqual(saved, { mode: 'test', testDistrictIds: ['1500101'] });
   assert.deepEqual(await outbox.readMessagingSettings(db), saved);
+  // The district's own copy is written with it, the same (dualWriteDistrictSettings, on as shipped).
+  assert.ok(db.store.has('disciplineStatus/familyMessaging'));
+  assert.deepEqual(db.store.get(`districts/${requestDistrict()}/status/familyMessaging`), db.store.get('disciplineStatus/familyMessaging'));
 });
 
 test('test mode shows a teacher only the test district IDs of students on their own rosters; the root administrator sees all', async () => {
@@ -214,10 +232,13 @@ test('test mode shows a teacher only the test district IDs of students on their 
   assert.equal(status.mode, 'test');
   assert.deepEqual(status.testDistrictIds, ['1500101']);
   assert.deepEqual((await outbox.familyMessageStatus({ db, teacherEmail: OTHER, nowMs: at('09:00') })).testDistrictIds, ['1600999']);
-  assert.deepEqual((await outbox.familyMessageStatus({ db, teacherEmail: 'nobody@desotoisd.org', nowMs: at('09:00') })).testDistrictIds, []);
+  assert.deepEqual((await outbox.familyMessageStatus({ db, teacherEmail: 'nobody@example.com', nowMs: at('09:00') })).testDistrictIds, []);
   assert.deepEqual((await outbox.familyMessageStatus({ db, teacherEmail: TEACHER, nowMs: at('09:00'), isRootAdmin: true })).testDistrictIds, ['1500101', '1600999']);
-  // A student assigned to the teacher directly is on their roster too.
+  // A student in another teacher's class is that teacher's, whoever their row still names.
   db.store.set('grades/u-dee', { classId: 'geo-p2', assignedTeacherEmail: TEACHER, sisStudentId: '1600999' });
+  assert.deepEqual((await outbox.messagingSettingsForCaller({ db, teacherEmail: TEACHER })).testDistrictIds, ['1500101']);
+  // A student with no class, assigned to the teacher directly, is on their roster too.
+  db.store.set('grades/u-dee', { assignedTeacherEmail: TEACHER, sisStudentId: '1600999' });
   assert.deepEqual((await outbox.messagingSettingsForCaller({ db, teacherEmail: TEACHER })).testDistrictIds, ['1500101', '1600999']);
   // Outside test mode no test IDs are shown at all.
   db.store.set('disciplineStatus/familyMessaging', { mode: 'on', testDistrictIds: ['1500101'] });

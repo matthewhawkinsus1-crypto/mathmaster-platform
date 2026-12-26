@@ -1,0 +1,7 @@
+[
+{"key":"a4aa333581eb8ec3","at":"+68,2","box":"d","what":"the load asks readOwnReview, so a first review opens empty instead of refused"},
+{"key":"c1978fb626f4aa97","at":"+80","box":"d","what":"the save asks readOwnReview, so a first review saves instead of being refused"},
+{"key":"c7c4a6a99a84dbe7","at":"+1","box":"d","what":"the imports for the teacher's own list"},
+{"key":"d7775227d976be57","at":"+31,29","box":"d","what":"a refused read counts as none yet only when the teacher's own list, from the server, is empty; anything else stays the error it was"},
+{"key":"feca9a606b2907e9","at":"+88","box":"d","what":"createdAt from the record readOwnReview returns, the same value as before"}
+]

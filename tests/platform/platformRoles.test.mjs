@@ -15,6 +15,7 @@
 //     comes only from their own staff record and only with the district label;
 //   - nothing in the browser imports the module.
 
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -24,7 +25,6 @@ import { fileURLToPath } from 'node:url';
 
 import { FakeFirestore, authLib, fakeAdminAuth, runServerCallable } from './helpers/serverCallableHarness.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { ROOT_ADMIN_EMAIL } from '../../functions/shared/rolePolicy.mjs';
 import { DISTRICT_FIELD, signInClaims, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import {
   PLATFORM_ADMIN_EMAILS, ROLE_SWITCHES, STAFF_ROLES, isDistrictAdmin, isPlatformAdmin, isPlatformAdminClaims, isPlatformAdminEmail,

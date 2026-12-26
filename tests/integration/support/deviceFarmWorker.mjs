@@ -30,7 +30,32 @@ const require = createRequire(import.meta.url);
 const functionsIndex = require(path.join(repo, 'functions/index.js'));
 const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
 const mathPath = require(path.join(repo, 'functions/lib/mathPath.js'));
-const { createSimStudent, listenerTotal, openListeners } = await import('./liveChallengeSimStudent.mjs');
+const { createSimStudent, listenerTotal, openListenerList, openListeners } = await import('./liveChallengeSimStudent.mjs');
+// What the client SDK itself reported in this worker (its warnings and errors:
+// a Listen stream's error, its backoff, an internal assertion), with when. One
+// handler sees every device of this worker: they share one copy of the SDK.
+// The SDK still prints them as before; this only keeps them for a failure
+// message (the farm's sdkLog), so a screen that went quiet can be read
+// against the moment its connection failed.
+const sdkLog = [];
+const SDK_LOG_KEEP = 20;
+// The handler attaches to the SDK's loggers that exist when it is set, so the
+// SDK (the copy every device here imports) is loaded first.
+await import('firebase/firestore');
+const { onLog } = await import('firebase/app');
+const { isTransportFault } = await import('./deviceFarm.mjs');
+const heardFromSdk = (entry) => {
+  const logged = { at: Date.now(), level: entry.level, message: String(entry.message ?? entry.args?.[0] ?? '').slice(0, 300) };
+  sdkLog.push(logged);
+  if (sdkLog.length > SDK_LOG_KEEP) sdkLog.shift();
+  // A Listen stream that died on a mis-framed gRPC message (a length read from
+  // inside a message: CI, 20 and 21 Dec 2026) leaves its device deaf through
+  // the SDK's maximum backoff, about 60 s. That is this harness's transport —
+  // grpc-js in Node; a browser's screen uses WebChannel — so the farm is told
+  // at once, and the scenario fails at once, saying so (deviceFarm.mjs).
+  if (isTransportFault(logged.message)) parentPort.postMessage({ transportFault: logged });
+};
+onLog(heardFromSdk, { level: 'warn' });
 const db = admin.firestore();
 
 // HOW BUSY THIS WORKER IS. Its devices and its copy of the server share one
@@ -94,9 +119,11 @@ const operations = {
   invoke: async ({ studentId, method, args = [] }) => { await devices.get(studentId)[method](...args); },
   views: ({ studentIds = null }) => (studentIds || [...devices.keys()]).filter((id) => devices.has(id)).map((id) => devices.get(id).view()),
   listeners: () => ({ ...openListeners, total: listenerTotal() }),
+  openListenerList: () => openListenerList(),
   heap: () => heapAfterGc(),
   invocations: () => submitInvocations,
   load: () => loadSample(),
+  sdkLog: () => sdkLog.slice(),
   traces: ({ studentIds = null }) => (studentIds || [...devices.keys()]).filter((id) => devices.has(id)).map((id) => devices.get(id).traceData()),
   accounting: ({ sinceMs = 0 }) => accountingSince(sinceMs),
   resetAccounting: () => { resetAccounting(); },

@@ -309,6 +309,27 @@ test('the start rules describe moving around, and none of the one-way rules or j
   }
 });
 
+test('a paused test: a teacher\'s pause stops the timer and says so; an integrity pause does not stop it (polish walk row 520)', () => {
+  const now = Date.UTC(2026, 9, 7, 14, 0, 0);
+  const base = { timed: true, timeLimitSeconds: 1800, expiresAt: now + 30 * 60000 };
+  const words = (session) => startScreenRules({ allowance: startScreenTime({ session, now }) }).join('\n');
+  // The minutes come from what the server says is left on the stopped clock.
+  const teacher = words({ ...base, status: 'locked_proctor', clockPaused: true, pausedRemainingSeconds: 500 });
+  assert.match(teacher, /^Your teacher paused this test\. Your answers are saved\. You can go on when your teacher continues it\.\nYour timer is stopped: about 9 minutes are left\. It starts again when your teacher continues the test\./);
+  assert.doesNotMatch(teacher, /kept running/);
+  // The whole assessment paused: the session itself is still in progress.
+  assert.equal(words({ ...base, status: 'in_progress', clockPaused: true, pausedRemainingSeconds: 500 }), teacher);
+  assert.equal(studentSessionStatus({ status: 'in_progress', clockPaused: true }).label, 'Paused by your teacher');
+  assert.equal(studentSessionStatus({ status: 'in_progress', clockPaused: false }).label, 'In progress');
+  // The server's clock runs through an integrity pause, so its words stay.
+  const integrity = words({ ...base, status: 'locked_integrity', clockPaused: false });
+  assert.match(integrity, /^This test is paused\. Your answers are saved\. Raise your hand/);
+  assert.match(integrity, /has kept running: about 30 minutes are left\./);
+  // An untimed one has no timer to speak of; one that is not paused has no pause line.
+  assert.match(words({ status: 'locked_proctor', clockPaused: true, timed: false, timeLimitSeconds: null }), /paused this test.*\nThis practice test is not timed\./);
+  assert.doesNotMatch(words({ ...base, status: 'in_progress' }), /paused this test|is stopped/);
+});
+
 test('the start screen states the student\'s own time before Start, and the time LEFT when they come back', () => {
   const now = Date.UTC(2026, 9, 7, 14, 0, 0);
   // Not started: the student's list carries the extension the server will apply at Start.

@@ -3,7 +3,7 @@
   "items": {
     "mm_sat_A_12E_adv_challenge_1_solve-shift-parameter_v21": {
       "exam": "digitalSAT",
-      "keyShape": "acb6de5f6e16548008fc89ee30a98a6d9799512d6d5ddcb13e2195c6c676729f",
+      "keyShape": "e8abded1200e9e76cd2743ec3033bf8ed580eda8272518532d9aea328cde05e6",
       "derived": {
         "x": "h+r",
         "y": "a*r*r+k",
@@ -14,7 +14,7 @@
     },
     "mm_sat_A_2B_6_fractional_slope_two_points_v21": {
       "exam": "digitalSAT",
-      "keyShape": "e50625be784275a03c00c0268cd563701c8ea4d82602d9126c1fca07196834e4",
+      "keyShape": "d985c066e6fd387dcb7dd2d79971e1a8ee3d544873a43ff29b1c79bcf9543aa0",
       "derived": {
         "dy": "sgn*p",
         "x2": "x1+q",
@@ -73,7 +73,7 @@
     },
     "mm_sat_A_3A_2_slope-table_v21": {
       "exam": "digitalSAT",
-      "keyShape": "80d8526b03b4f2b8630a6f604c8caa6ddcb03d20b0faf8e97c8dcc2f189e1c88",
+      "keyShape": "663839662586a6b4181114c8e059831a5dadff0f88e9408438850663a7c1bb51",
       "derived": {
         "x2": "x1+dx",
         "y2": "y1+m*dx",
@@ -85,14 +85,14 @@
     },
     "mm_sat_A_3C_1_y-intercept-equation_v21": {
       "exam": "digitalSAT",
-      "keyShape": "f3e9418a68b3b9db55123567e983b84a09039e9c89f2dc0aefd7ec3e22406f64",
+      "keyShape": "ff8e008badcc6597064c40d1b7a69780db9d5dcfb01be5ba9c899b53225e829a",
       "derived": {
         "answer": "b"
       }
     },
     "mm_sat_A_3C_2_x-intercept-equation_v21": {
       "exam": "digitalSAT",
-      "keyShape": "b5f6b992ce708c0ee0fae4edd7baf4050b3677e44b508cbb3b537a3b8010063e",
+      "keyShape": "509d9c2d472f22cb297ae0b72adf5ba71b792e6c21684a671b23f4ae2dcfb629",
       "derived": {
         "b": "-m*x0",
         "d1": "-x0",
@@ -103,7 +103,7 @@
     },
     "mm_sat_A_3C_5_feature-from-context-model_v21": {
       "exam": "digitalSAT",
-      "keyShape": "fc3337358aa957dea440278f0fde213de622259f7b5967a1897da04e6cbe6ba0",
+      "keyShape": "5ee94fad88354e9e066dfa556e6e7df0e6506896e5c737bbef4f1e37094b2f6f",
       "derived": {
         "d1": "-b",
         "d2": "b+m",
@@ -112,19 +112,19 @@
     },
     "mm_sat_A_3D_5_strict-boundary-inclusion_v21": {
       "exam": "digitalSAT",
-      "keyShape": "4e14f7bf0d19192a79850974fd7c2bda9a1514a62368e30bec033db4039333e6",
+      "keyShape": "6e09b08a257b33bd7e77eabb808ffde658ef901ffe08979b1f13ec6d3557ea49",
       "derived": {}
     },
     "mm_sat_A_3E_1_vertical-shift-intercept_v21": {
       "exam": "digitalSAT",
-      "keyShape": "fef386f4a4927f90f4bf0f3eee88905495fdd127136ac147ffa2604cead2f21a",
+      "keyShape": "2e01eac11bb9453b4e1a88fd3498574be3edf9908e90cf629bf32793fec759d3",
       "derived": {
         "answer": "b+k"
       }
     },
     "mm_sat_A_3E_4_scale-output-slope_v21": {
       "exam": "digitalSAT",
-      "keyShape": "c143109dfa25a85401612bcd4c8d40ec7dfcda6efc0b87881bd970520cb9a471",
+      "keyShape": "fb1f8180af2ce84111a2be1f881f6a619cececed5385ca3d3e4550a86192d021",
       "derived": {
         "answer": "a*m",
         "ab": "a*b"
@@ -132,7 +132,7 @@
     },
     "mm_sat_A_3E_5_intercept-change_v21": {
       "exam": "digitalSAT",
-      "keyShape": "880527c7d40727e367eaf5df80a039cdfa29804c664ecc5c55adcb4a9f14daf3",
+      "keyShape": "b06e28b14e0dc650edead37b81a99c2c463fd4c3b319130033e7fe7679747696",
       "derived": {
         "newb": "b+k",
         "dReversed": "-k",
@@ -142,7 +142,7 @@
     },
     "mm_sat_A_3E_challenge_1_combined-shifts-intercept_v21": {
       "exam": "digitalSAT",
-      "keyShape": "be111a794db715a0fa919d4ace18f91be82b6a627d0255d7739b3512babfcc2f",
+      "keyShape": "91172fc496edb65326c8dc42e2da6f2ddc918c98c6134bc656937ffdb5b245fa",
       "derived": {
         "answer": "b-m*h+k",
         "satDistractor1": "b+m*h+k",
@@ -154,7 +154,7 @@
     },
     "mm_sat_A_3E_challenge_2_parameter-pass-through-point_v21": {
       "exam": "digitalSAT",
-      "keyShape": "80559ffe4a4ce15ed7782101c5f70712c9409004d0d1759d48af98aeae4aafe5",
+      "keyShape": "e47d0492bd83b98d8e818f2e816a14f35d2287da32cc0b6a9ca0272209770be4",
       "derived": {
         "y": "m*x+b+k",
         "answer": "k",
@@ -163,7 +163,7 @@
     },
     "mm_sat_A_5C_2_elimination_pair_v21": {
       "exam": "digitalSAT",
-      "keyShape": "cd5d484eb4934933d427751de672efd4577d91450fa8662e5c4b69ee68c63f7c",
+      "keyShape": "c45949ea45df20a7e10af08433c1f398da3d5064c1a642bfbc5f98ddcf56a0f2",
       "derived": {
         "r1": "a*x+b*y",
         "r2": "c*x+d*y"
@@ -171,7 +171,7 @@
     },
     "mm_sat_A_6B_vertex-form-leading-parameter_v21": {
       "exam": "digitalSAT",
-      "keyShape": "40e78d3bb1b57a17ab41e1c5631033a93b30c59dfc8e232d0684b1d1b97ed842",
+      "keyShape": "6b3e164bf117be4e2eca2521133c8514b7f46b541219b15539f697b1fc1ea066",
       "derived": {
         "x1": "h+dx",
         "y1": "a0*dx*dx+k",
@@ -182,7 +182,7 @@
     },
     "mm_sat_A_6C_graph-intercepts-to-equation_v21": {
       "exam": "digitalSAT",
-      "keyShape": "3edfeb7e45113dfad3f2474ff8922e0dd799c5ca26d7eaff8c08b0c7dd012e0b",
+      "keyShape": "43eb5928e75c4c36e2679d06fc6e343fb86c38a5d97c6bd316996cbfed6aa967",
       "derived": {
         "r1p": "r1+1",
         "r2p": "r2+1",
@@ -194,7 +194,7 @@
     },
     "mm_sat_A_7A_challenge_challenge-max-value_v21": {
       "exam": "digitalSAT",
-      "keyShape": "ff1e052c81e88e18cb8dea3226e6c98f0c16ca56fd00a5c17374bae41947ea34",
+      "keyShape": "10966b473ee861c76b10e63083624b9aff437bf000043cb8cdaef51862f8ccde",
       "derived": {
         "aneg": "-a",
         "nh": "-h"
@@ -202,7 +202,7 @@
     },
     "mm_sat_A_7A_y-intercept-standard_v21": {
       "exam": "digitalSAT",
-      "keyShape": "5577931dc89e4762bf5789a90e9ff38820e06eb35b4b071a13cd426e9fa23d01",
+      "keyShape": "7d83fb343f59a094a4e215b67413040113ca32f2a67e031b1bdbdd1a233b295d",
       "derived": {
         "cn": "-c",
         "c1": "c+1",
@@ -211,7 +211,7 @@
     },
     "mm_sat_A_7A_zeros-from-factored_v21": {
       "exam": "digitalSAT",
-      "keyShape": "82d1de4721a805aa4e21fcde9f3a8feeaba1da087d15a1af72d738108b8be062",
+      "keyShape": "d10791a16fdc236d2083b0cb4ac8ded1b5d0ec9e973b9bdfaba4e6f482aba093",
       "derived": {
         "nr1": "-r1",
         "nr2": "-r2",
@@ -231,7 +231,7 @@
     },
     "mm_sat_A_9D_point-from-equation_v21": {
       "exam": "digitalSAT",
-      "keyShape": "87361f1b3a53ab3a6de9c0745f1cf222a1ea2bc5bd58806b7dca5a937b43ce08",
+      "keyShape": "8ee626609edae215c2467dfc3df14ebf3f20a353af892494772b06cdd1bcd3aa",
       "derived": {
         "y2": "A*b^2",
         "b2": "b*b",
@@ -240,7 +240,7 @@
     },
     "mm_sat_A_9D_point-translation_v21": {
       "exam": "digitalSAT",
-      "keyShape": "c874de8e120800eadc30908aa0cc10a848bb11cd65f0f23fb8b7b303b31ba4a9",
+      "keyShape": "e56c0bf88a7f957f740ed85fb20a946f433b89d817532eae29df2ed64e28c572",
       "derived": {
         "yk": "1+k",
         "hn": "-h",
@@ -250,12 +250,12 @@
     },
     "mm_sat_A_9D_unshifted-asymptote_v21": {
       "exam": "digitalSAT",
-      "keyShape": "a897eea0c4074f2e8fac1a66757acd466a0dd1993dee69dc6e046946b70a7a69",
+      "keyShape": "f186e0a22bdcb75012c17879789a88d69c70b99cef3db678a9e208a76cc8e111",
       "derived": {}
     },
     "mm_sat_A_9D_y-intercept-exponential_v21": {
       "exam": "digitalSAT",
-      "keyShape": "9849fa8c5c2b4c2cd01982c1bad881306a3e6861c28d1e1d29ec815629e2c2ab",
+      "keyShape": "3a63ef38748b136e2f509765381996e7b211b6b0edec815565d83df855fb18fe",
       "derived": {
         "An": "-A",
         "Ap": "A+1"
@@ -263,12 +263,12 @@
     },
     "mm_sat_A2_3E_2_production-resources_v21": {
       "exam": "digitalSAT",
-      "keyShape": "c3328a492aff9ef7009b7322b455c6c39a0ab1e206639c7d64ba89ad6ec419cc",
+      "keyShape": "400fbf3d8acf563723b462146640021f4cffdd3b34eb7bd80f9b329af8334df6",
       "derived": {}
     },
     "mm_sat_A2_4D_vertex-from-completed-square_v21": {
       "exam": "digitalSAT",
-      "keyShape": "84a72525080e5d89d130f6cee74f17e5ff0f03b1a24e8ca61bf185903ad592d1",
+      "keyShape": "c3bea31b7f03702e0fc9bce227811772fb9a89e6ec201b05ad9aa59325e32734",
       "derived": {
         "B": "-2*a*h",
         "C": "a*h*h+k",
@@ -279,7 +279,7 @@
     },
     "mm_act_fn_4_translated-point_v21": {
       "exam": "act",
-      "keyShape": "be04c83e4b0a6488c8d5c6ce149678463d9e3c19f7ceac356fa3dc6aa36c9572",
+      "keyShape": "1a62db7e80a8948be93b2c2b41e3b6b453481842d9c83d5f44a21925776d4f83",
       "derived": {
         "x1": "p+h",
         "y1": "q+k",
@@ -293,7 +293,7 @@
     },
     "mm_act_ies_coordinateplane_1_quadrant-identification_v21": {
       "exam": "act",
-      "keyShape": "5d475353e5d8f32048c5f0c3d02459c3c678c99a44b64bfe21a2ed00fbb5d068",
+      "keyShape": "55941d48145e5d7ca4eca43c04e06a5acd32337f15a2530098f64ba8036dfc98",
       "derived": {}
     },
     "mm_tsia2_ar_lf_2_v21": {
@@ -321,7 +321,7 @@
     },
     "mm_tsia2_psr_analysis_5_v21": {
       "exam": "tsia2",
-      "keyShape": "6bed07d58777b784901a73e4c0a626701957c20a934ec7358b0c9da9a4c169c6",
+      "keyShape": "68e4a4cbb63297c05ad96f3b43be5c3470ad3e583e8c0b1ec27830bb3dc6efe0",
       "derived": {
         "commonScale": "10",
         "rateA": "successA*commonScale",

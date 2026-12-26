@@ -44,8 +44,8 @@ const { rosterLinkDocumentId } = require(path.join(repo, 'functions/lib/publicat
 const sectionEntry = require(path.join(repo, 'functions/classroomSectionEntry.js'));
 
 const P = 'srpf-';
-const TEACHER = 'srpf.teacher@desotoisd.org';
-const OTHER_TEACHER = 'srpf.other.teacher@desotoisd.org';
+const TEACHER = 'srpf.teacher@example.com';
+const OTHER_TEACHER = 'srpf.other.teacher@example.com';
 const CLASS = `${P}class`;
 const OTHER_CLASS = `${P}other-class`;
 const COURSE = `${P}course`;

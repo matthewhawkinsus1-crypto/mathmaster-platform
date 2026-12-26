@@ -104,3 +104,44 @@ imports).
   off. The off build is still `main` `e281c2f33`'s by `diff -r`.
   Held by `newStudentViewFrameStyles.test.mjs` test 7, and measured in a
   browser by `tests/browser/newStudentViewBarText.mjs`.
+- **A running secure Test takes the frame away (SV-1b-secure-test, the
+  Chromebook review's finding 24).** One condition in `StudentFrameChrome.js`,
+  which is not emitted while the switch is off: box (b). The off build is
+  `main` `4d3a1e29f`'s by `diff -r`. The rest of the slice is tests: a browser
+  driver (`tests/browser/newStudentViewSecureTest.mjs`), the harness it starts,
+  and an open Test for the harness's Test Cycle card.
+- **No navigation over a practice test in progress (today's view, Q189).**
+  Box (a), the owner's yes on 22 December: one condition around
+  `StudentGlobalNav` in App.jsx's Tests & Exams. A student in a SAT, ACT,
+  TSIA2 or ASVAB practice test no longer sees Home, Assignments, Grades, My
+  Rewards, My Math Path and Tests & Exams above it, until it is turned in.
+  It stays hidden while a teacher has paused the test, which is still in
+  progress then, and returns when the test is turned in. The navigation
+  had been there since `5b3c74387` (7 October). No stored work is touched.
+
+## Slice 1c: every hunk is (b)
+
+Lane `claude/lane-student-view-frame`, from main `32a5b9bb4`.
+
+- **`src/platform/student/nextView/studentFullScreen.js`**,
+  **`studentLiveSection.js`**: new later files, imported only by the chrome.
+  Off, they are not emitted. The first keeps one choice on the device
+  (`mathmaster:studentView:fullScreen:<student id>` in `localStorage`); it is
+  written only when a student presses the full-screen button.
+- **`StudentFrameChrome.js`**, **`StudentFrameParts.jsx`**,
+  **`studentNext.css`**: changed; each is still reached only through the
+  slot's folded `lazy()`, and off none is emitted.
+- **`src/app/student/studentShellViews.jsx`**: the folded return's `frame`
+  gains the skip link, the account, what the live chip reads, and
+  `observeThenPublish`; one more import, read only inside the fold. Off, the
+  build drops both: the off build is `main`'s by `diff -r` of two exact
+  builds.
+- **Functions handed over, not imported.** The chrome is handed
+  `observeThenPublish`, `questionRecordView` and
+  `assignmentIsExcusedForStudent` by the shell, which has them already. When
+  the frame's files imported them, the build with the switch on split
+  `publishAfterResize`, `workloadReceipt` and `logoutGuard` out of files the
+  first load already had: two more files and about 700 more gzip bytes on
+  the student's home. Handed over, no first-load path has a file more.
+- **`studentFrameAccount.js`**: a new later file, read by nothing until the
+  question's strip draws Log Out (05-E). It keeps nothing on the device.

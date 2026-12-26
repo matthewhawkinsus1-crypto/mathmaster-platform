@@ -34,7 +34,7 @@ export const TEACHER_WORKSPACE_MODULES = Object.freeze([
   ['src/app/teacher/workspaceAssignmentActions.js', /\.createAssignmentActions\(assignmentActionScope\)/],
   ['src/app/teacher/assignmentsTabView.jsx', /\{teacherTab === 'assignments' && assignmentsTab\.renderAssignmentsTab\(\{/],
   ['src/app/teacher/gradebookTabView.jsx', /\{gradebook\.module \? gradebook\.module\.renderGradebookTab\(\{/],
-  ['src/app/teacher/administrationView.jsx', /return administration\.module\.renderAdministration\(\{/],
+  ['src/app/teacher/administrationView.jsx', /const administrationScreen = administration\.module\.renderAdministration\(\{\n[^{}]*\n {6}\}\);\n {6}if \(globalThis\.__YOUR_SCHOOL__\) return <YourSchoolFacts [^\n]*>\{administrationScreen\}<\/YourSchoolFacts>;\n {6}return administrationScreen;/],
 ]);
 
 /** TeacherWorkspace.jsx followed by the modules it moved code into, after checking it still calls each. */

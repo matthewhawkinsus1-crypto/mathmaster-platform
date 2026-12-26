@@ -33,7 +33,12 @@ test('automatic graph asymptotes include the horizontal translation of an expone
 });
 
 test('static graph renderer owns restricted endpoints and unrestricted continuation arrows', async () => {
-  const source = await readFile(new URL('../../src/GraphDisplay.jsx', import.meta.url), 'utf8');
+  const renderer = await readFile(new URL('../../src/GraphDisplay.jsx', import.meta.url), 'utf8');
+  assert.match(renderer, /\.\.\.restrictedFunctionEndpoints\(functions\)/);
+  assert.match(renderer, /\.\.\.continuationFunctionEndpoints\(functions, xMin, xMax, yMin, yMax\)/);
+  // How each end is marked is said once, for the screen and the printed sheet.
+  assert.match(renderer, /from '\.\/platform\/graph\/staticGraphEnds\.js'/);
+  const source = await readFile(new URL('../../src/platform/graph/staticGraphEnds.js', import.meta.url), 'utf8');
   assert.match(source, /restrictedFunctionEndpoints/);
   assert.match(source, /continuationFunctionEndpoints/);
   assert.match(source, /marker:\s*'arrow'/);

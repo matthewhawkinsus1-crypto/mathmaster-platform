@@ -18,6 +18,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { chainTo, firstLoadGraph, repo } from './helpers/firstLoadGraph.mjs';
+import { EXAM_TYPES } from '../../src/platform/assessment/examDomainRegistry.js';
 import * as crosswalk from '../../src/platform/ccmr/assessmentCrosswalk.js';
 import * as names from '../../src/platform/ccmr/frameworkLabels.js';
 import { TRANSFER_FRAMEWORK_REASON, transferExplanationFor } from '../../src/platform/path/weeklyTransferFramework.js';
@@ -39,6 +40,16 @@ test('assessmentCrosswalk.js is not in the first load: Home reads only the names
   // absence below proves nothing about the module that took its place.
   assert.ok(existsSync(key), 'assessmentCrosswalk.js no longer exists: point this test at the module that holds the crosswalk now');
   assert.ok(!graph.has(key), `assessmentCrosswalk.js is in the first load: ${graph.has(key) ? chainTo(graph, key) : ''}`);
+});
+
+test('the exam list and what "Practice this skill" reads are not in the first load', () => {
+  // Home shows neither. The names alone, and the result page's own code, keep them out.
+  for (const name of ['src/platform/assessment/examDomainRegistry.js', 'src/platform/assessment/teksExamCrosswalk.js', 'src/platform/contract/alignments.js', 'src/platform/path/assignmentPathLaunch.js']) {
+    assert.ok(existsSync(file(name)), `${name} no longer exists: point this test at the module that took its place`);
+    assert.ok(!graph.has(file(name)), `${name} is in the first load: ${graph.has(file(name)) ? chainTo(graph, file(name)) : ''}`);
+  }
+  // Written out in frameworkLabels.js: exactly the registry's exams.
+  assert.deepEqual(Object.keys(names.FRAMEWORK_LABELS).sort(), Object.values(EXAM_TYPES).sort());
 });
 
 test('every caller reads the same names: the crosswalk re-exports the one object', () => {

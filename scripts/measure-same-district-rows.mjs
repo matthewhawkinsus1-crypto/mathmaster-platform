@@ -27,13 +27,9 @@ const { harness } = await import('../tests/integration/callableIsolation/callabl
 const { A, B } = await import('../tests/integration/callableIsolation/callableIsolationWorld.mjs');
 
 const { host } = harness;
-// A refusal of the root administrator's tools names the administrator's address: never printed (the report is pasted
-// into documents).
-const { ROOT_ADMIN_EMAIL } = (await import('node:module')).createRequire(import.meta.url)('../functions/shared/rolePolicyIdentity.cjs');
-const redact = (text) => (typeof text === 'string' ? text.split(ROOT_ADMIN_EMAIL).join('<the root administrator>') : text);
 const codeOf = (error) => String(error?.code || 'unknown').replace(/^functions\//, '');
 const attempt = async (person, name, data) => {
-  try { return { outcome: 'accepted', answer: await person.call(name, data) }; } catch (error) { return { outcome: `refused: ${codeOf(error)}`, message: redact(error?.message) }; }
+  try { return { outcome: 'accepted', answer: await person.call(name, data) }; } catch (error) { return { outcome: `refused: ${codeOf(error)}`, message: error?.message }; }
 };
 const changed = (before, after) => {
   const { added, removed, changed: altered } = host.changesBetween(before, after);

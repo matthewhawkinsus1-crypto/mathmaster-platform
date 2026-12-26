@@ -62,6 +62,11 @@
  *                                  (the goal-setting design, 4.1); READY with them on and the policy ACTIVE; NOTED
  *                                  with them off, saying the policy's state. The emulator has no such policies:
  *                                  there the state is not known, and so not ACTIVE
+ *  15. student goals: stamping     whether the district's record turns student goals on (features.studentGoals)
+ *                                  while stamping is off (DISTRICT_TENANCY.stampNewWrites, this checkout's, or
+ *                                  --expect stampNewWrites=…): a goal must carry its district from its first
+ *                                  write, so its functions refuse to write anything until stamping is on. NOT
+ *                                  READY with goals on and stamping off; READY with both on; NOTED with goals off
  *
  * Lines 5 and 7 are NOTED, not judged, unless the runbook says what to expect:
  * what a switch should be at a given step is the runbook's to say, and the tool
@@ -87,6 +92,7 @@ import { programDistrictIds } from '../../functions/shared/districtProfile.mjs';
 import { classIdsOfStudent } from '../../functions/shared/rosterMembership.mjs';
 import { countClaims } from './districtClaimsBackfill.mjs';
 import { BROWSER_CARRIES_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
+import { isConnectionProbe } from '../../functions/shared/connectionProbe.js';
 import { COMPLETENESS_MAX_AGE_MS, completenessProblems, countAllCollections } from './districtCompleteness.mjs';
 import { COPY_STATUS, readSettingsCopyPlan } from './districtSettingsCopy.mjs';
 import { countUnwalkedRecords, unwalkedSummary } from './districtUnwalkedRecords.mjs';
@@ -190,6 +196,8 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
       // Line 14: whether the record turns a student's own words on a goal on (a record that does not store the
       // setting reads it as off).
       goalOwnWords: found.settings?.values?.studentGoalOwnWords === true,
+      // Line 15: whether the record turns student goals on.
+      goalsOn: found.record?.features?.studentGoals === true,
     };
   };
   const ids = (await db.collection(districtRecords.DISTRICT_RECORDS_COLLECTION).listDocuments()).map((ref) => ref.id).sort();
@@ -212,7 +220,9 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
   const statusById = Object.fromEntries([record, ...others].filter((entry) => entry.found).map((entry) => [entry.id, entry.status]));
   const unwalked = await countUnwalkedRecords({ db, statusById, now: () => at });
   const gradeClasses = await db.collection('grades').select('classId').get();
-  const gradesInNoClass = { grades: gradeClasses.size, inNoClass: gradeClasses.docs.filter((doc) => classIdsOfStudent(doc.data()).length === 0).length };
+  // Line 12 counts student records only: the connection check's own document (grades/test_connection) is in no class
+  // and is no student, so it is left out (functions/shared/connectionProbe.js).
+  const gradesInNoClass = { grades: gradeClasses.size, inNoClass: gradeClasses.docs.filter((doc) => !isConnectionProbe('grades', doc.id) && classIdsOfStudent(doc.data()).length === 0).length };
   const flag = await db.doc(RULES_FLAG_PATH).get();
   let known;
   try {
@@ -233,6 +243,7 @@ export const gatherReadiness = async ({ db, auth, district, project, completenes
     unwalked,
     gradesInNoClass,
     goalWords: { ownWords: record.goalOwnWords === true, ttl: await readGoalWordsTtl({ project, readField }) },
+    goalsOn: record.goalsOn === true,
   };
 };
 
@@ -457,6 +468,17 @@ export const readinessLines = (facts) => {
     lines.push(line(14, 'typed goal words: deletion', READINESS.READY, `a student's own words on a goal are on, and ${ttlSays}: they are deleted when the goal ends even if it is never read again`));
   } else {
     lines.push(line(14, 'typed goal words: deletion', READINESS.NOT_READY, `a student's own words on a goal are on, but ${ttlSays}: words on a goal nobody reads again would never be deleted. Turn the words off, or deploy the indexes (firestore.indexes.json) and wait for ACTIVE`));
+  }
+
+  // 15. Student goals only once stamping is on: a goal must carry its district from its first write, so while stamping
+  // is off its functions refuse to write anything, and the district would have the switch on and nothing working.
+  const stamping = expect.stampNewWrites ?? facts.switches?.tenancy?.stampNewWrites === true;
+  if (!facts.goalsOn) {
+    lines.push(line(15, 'student goals: stamping', READINESS.NOTED, 'student goals are off for this district'));
+  } else if (stamping === true) {
+    lines.push(line(15, 'student goals: stamping', READINESS.READY, 'student goals are on and stamping is on: each goal carries its district from its first write'));
+  } else {
+    lines.push(line(15, 'student goals: stamping', READINESS.NOT_READY, 'student goals are on for this district but stamping is off: a goal must carry its district from its first write, so the goal functions refuse to write until stampNewWrites is on. Turn goals off, or turn stamping on first'));
   }
   return lines;
 };

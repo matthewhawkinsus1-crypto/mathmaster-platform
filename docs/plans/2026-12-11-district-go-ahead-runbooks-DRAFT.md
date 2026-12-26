@@ -263,7 +263,7 @@ It also refuses documents under `districts/<id>` with no record document, until 
 
 **What the owner is approving.** That one named district's data is deleted for good, after its export, once its waiting period is over.
 
-**Before you start.** Constraint 4 above: every record in the database carries a district. The district's contract has ended, and you know the day (not after today: step 1 refuses a later day). Its record does **not** say "ended" yet: step 1 marks it, and refuses a record already marked ended.
+**Before you start.** Constraint 4 above: every record in the database carries a district. The district's contract has ended, and step 1 is typed with **today's date in UTC**: it refuses a later day, and an earlier one for every real district (Q138, 2026-12-22). The retention period is counted from the day step 1 is run, so run it as soon as the contract ends. Its record does **not** say "ended" yet: step 1 marks it, and refuses a record already marked ended.
 
 **Steps.** In this order, each with its dry run read by a second person (the connectors lane's order for gap 9; every command below was run in the rehearsal, steps 5a2 to 5a4):
 1. **Mark the district ended.** Dry run first (reads the record, writes nothing, prints the change and a plan fingerprint):
@@ -276,7 +276,7 @@ It also refuses documents under `districts/<id>` with no record document, until 
      --ended-at <YYYY-MM-DD> --execute --plan <the fingerprint> --operator "<your full name>" --out <a new directory> --i-understand-this-writes
    ```
    Undo, for a mistaken mark and only before step 4: the same tool with `--undo --receipt <the receipt the mark wrote>`, dry run first, then `--execute --confirm-project <the same id> --plan ...` (rehearsed in `tests/integration/districtEndMark/`).
-2. **Wait out the retention period**: the record's `purgeAfterEndDays` (30), counted from `--ended-at`.
+2. **Wait out the retention period**: the record's `purgeAfterEndDays` (30), counted from `--ended-at`, the day step 1 was run.
 3. **Export it, and check the export.** The export is the only copy:
    ```
    node scripts/export-district-data.mjs --district <id> --execute --project <the live project id> --out <a new directory> --operator "<your full name>"
