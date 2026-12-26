@@ -96,6 +96,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:02 UTC, 26 December: sweep
+
+Main is still `f92c3c2183ee`. **The integrator's pages read through `ec0e64d19`** (its decisions page, 21:00 to 21:35: the live purge is complete; the first district's record is written; Q573, R1 (#869, `065a6bcab8e0`, tree `aaff82028b58`) is to merge once every check passes). **So main will move with R1: when it does, every READY row here is re-based on the new main by its lane, one run each, and each row says so before it counts again.** I will tell the lanes the moment main moves; none starts before.
+
+No lane is stopped on a question or a permission prompt. READY rows run to 64; none of the merges is asked.
+
+**The fault on main of 19:11 (detail with the owner):** the first repair has audit two's TAKE on its exact cut (21:22): the whole unit suite, 24,706 platform and 2,165 tool tests, 0 fail; its own browser proof; first load 22 bytes smaller. It waits for its lane's browser jobs and two emulator suites on that cut; the lane is asked for their state. The second repair is built on top of it and not yet proved in a browser. **Integrator: both should land before the next classes are set up, and the first can land on today's main or on main after R1; say which, and I list it for that base.**
+
+**Since 21:01:** Move to Folder says if it failed (polish row 277): 2 of 2 browser jobs; it waits only for the owner's yes; its sentence is the empty-states lane's, word for word, held by a test.
+
+Every other lane is idle.
+
 ## 21:01 UTC, 26 December: sweep
 
 Main is still `f92c3c2183ee`; the integrator's pages read through `89f097990`, nothing newer. No lane is stopped on a question or a permission prompt. READY rows run to 64 (64 is new: two from Assignments and Library, after the fourth set). None of the merges is asked.
