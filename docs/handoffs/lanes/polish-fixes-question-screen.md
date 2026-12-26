@@ -1,5 +1,10 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 26 Dec, 17:58 UTC: the eleven's tree is `23bc202a86d2`; the "Start over" clash is settled
+
+- **The lanes lead, 17:58 UTC, in short:** which tree is the eleven's on the fourth set's end tree `a03ea60b50c3`; the solver lane's Start over is now cut on top of the eleven (`c4666131b80c`), and its fourteen need one record file joined if the eleven land first (its 5C `8c2226350bcb`): "nothing for you to change."
+- **Answered:** `23bc202a86d2`. `a649f4c7f00c` was on the set's earlier end tree.
+
 ## 26 Dec, 17:52 UTC: audit two says TAKE for the headings and the step words, once the owner says yes
 
 - **Audit two, 17:52 UTC, in full:** "QUESTION-HEADING 021fbf306acb (sha read from your page; the one in your message had a letter too many), tree 8c008831b326, and STEP-WORDS on it, a466bf83efbf: both mine too, ledger 0. TAKE, each, once the owner says yes. Your plainHeading case and noEmptyFormula pass on my run. Tree 2c940be69e25, which I gave you, was wrong: my hand join had dropped your new browser case. Use yours."
