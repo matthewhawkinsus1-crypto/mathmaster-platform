@@ -2,6 +2,23 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-26, 14:34 UTC: the same files on the fourth set as rejoined (`cb83a9a5b6`, end tree `25d7b23ae8eb`)
+
+Three meet a file that set changes, so they are cut again on its end tree, in `slice-patches/on-fourth-set-25d7b23ae/`. The rest apply unchanged. Ledger exit 0 for every line; O80, test-only and phone as one step also 0.
+
+| File | sha256 | Tree on `25d7b23ae8eb` | What moved |
+| --- | --- | --- | --- |
+| O80 | `68f3bab9b949`, unchanged | `34d884f164da` | |
+| test-only, after it | `0d5a87f3214b`, unchanged | `4adbd6b1a507` | |
+| **phone, after both** | `287a6581a8664eae4e2444b12add3ac97b0d9e4f46e4c64524e818b534add0dd` | `1e5597eb5e8b` | ledger record only |
+| **plain Recovery words** | `b5184399d9fad49704b071a668ca117869c25f714da1bcc2c91961bccf4c6ec9` | `edad40e2db2c` | ledger record only |
+| **gradebook words** | `2e9e88b2423e1c76c9cf19766e108132f7b4b7e72d767892122ff2b3b3a733d0` | `92beda8f138f` | one long line of `gradebookTabView.jsx` that both change, and its record. Joined word by word: my added and removed words in that file are exactly the old ones |
+| who is working now | `5b36523844b6`, unchanged | `3aa1ed22c3bd` | |
+| sign-in asks first, after `6a3e619d6f07` (alone `923d73f9f57b`) | `374fd5320529`, unchanged | `1fe91452ebdd` | |
+| Export again stays | `169596f2d0ad`, unchanged | `78e60546a1c2` | |
+
+Tests that name a changed file, on each new cut: phone 574 of 574; plain words 1,418 of 1,418; gradebook words 151 of 151. No browser job: all three wait for the owner.
+
 ## 2026-12-26, 14:19 UTC: everything held applies on main `f92c3c2183ee`; row 486 built and shown on a screen
 
 None of what is held here is on main yet. (O78, O79 and O2 are, since #1014.) **Nothing had to be cut again.** Ledger exit 0 from main in one step for each line; O80, its test-only patch and the phone patch as one step.
