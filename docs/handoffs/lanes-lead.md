@@ -96,7 +96,7 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
-## 14:10 UTC, 26 December: back after a stop of fourteen hours; the new base is main `f92c3c2183ee`
+## 14:04 UTC, 26 December: back after a stop of fourteen hours; the new base is main `f92c3c2183ee`
 
 - **What stopped:** every lane on this account met its weekly usage limit between about 00:05 and 02:00 UTC on 26 December and has been idle since (their last turns ended on that limit; none was stopped on a question or a permission prompt). Nothing was pushed by me between 00:03 and now. The limit lifted at 13:00 UTC; the owner wrote "Continue" in my chat at about 14:00 UTC.
 - **Read:** the integrator's note of 06:25 and its decisions page through `564acc2db` (Q563 to Q569; #1015, #1016, #1017 merged). **Main is `f92c3c2183ee`, tree `ad62c9cc72ec`.** Nothing is deployed; the live purge is the integrator's and the owner's, and no lane of mine touches it.
