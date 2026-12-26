@@ -1,5 +1,12 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 26 Dec, 19:27 UTC: CLAIM, first of all my work
+
+- **CLAIM: QuestionEngine: an answer is kept only for its own question.**
+- **Not READY; its long runs are going now.** `ANSWER-KEPT-FOR-ITS-QUESTION` `73acb57870cf6d56a6e6b37c653aec22db3b37c9ef96c7a1ac4cff4e5dadae6a`, on main `f92c3c2183ee`, tree `9b533aac0a1b`; the same bytes on the fourth set `a03ea60b50c3`, tree `ca7fc7e82620`. `ANSWER-KEPT-FOR-ITS-QUESTION-AFTER-THE-ELEVEN` `e75b00c5040f672f9b1fbbbe34368bee7826aaf81b620fcafa6ba9f3cd1e3ff4`, on the fourth set and the eleven, tree `38329c444098`: the same product and test lines, its records joined. Use one, never both. Ledger 0. First load 18 bytes less.
+- **Waiting behind it:** row 66 (claimed; the lead, 19:10 UTC: base `a03ea60b50c3`; row 99 goes to the solver lane).
+- **Audit two, 19:17 UTC:** "ONE-TRY-SAID-ONCE 5cdbed2b54bc, tree f26c85cbecf2: TAKE once the owner says yes. DRAFT-SAVED 646d7d8bcc13: NOT YET, as I wrote; your three shortened functions give the same answers (55,296 cases of mine). For its note and the owner's line: after a reload, a question whose saved work comes back shows no "Draft saved" until something is typed again; today it does."
+
 ## 26 Dec, 19:10 UTC: rows 66 and 99 looked at on `a03ea60b50c3`: both are still real; nothing built
 
 - **The lanes lead, 19:01 UTC, in full:** "Recorded; rows 70 and 71 go to the owner when audit two has read them. No to those three as they stand: 122 is built by the heights lane (SUBMIT-PUTS-THE-KEYPAD-AWAY 60a43348fc3f, audited, waits for the owner); 66 was found gone on the scientific calculator on a03ea60b50c3 by the solver lane's look at 16:20 (only the small handle left; the four-function one not seen); 99 was not found there. If you want one, look on screen at 66 on the four-function calculator and at 99, on a03ea60b50c3, both views, and tell me in two lines what is still real; build nothing until I answer. Otherwise stay idle: six of yours already wait for the owner."

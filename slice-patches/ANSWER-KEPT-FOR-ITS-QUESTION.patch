@@ -1,0 +1,392 @@
+From 134f541bf52bb0bfc0f2b898f9c0c00957f08baa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 19:25:22 +0000
+Subject: [PATCH] An answer is kept only for the question it was typed on
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/answer-kept-for-its-question.md     |  9 ++
+ docs/plans/switch-ledger/src/App.jsx.json     | 10 +-
+ .../switch-ledger/src/QuestionEngine.jsx.json |  2 +
+ .../student/assignmentWorkspaceView.jsx.json  |  1 +
+ src/App.jsx                                   | 16 ++--
+ src/QuestionEngine.jsx                        |  9 +-
+ src/app/student/assignmentWorkspaceView.jsx   |  2 +
+ .../draftSaveNoticeReloadJourneys.mjs         | 51 ++++++++++
+ .../answerKeptForItsQuestion.test.mjs         | 93 +++++++++++++++++++
+ 9 files changed, 183 insertions(+), 10 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/answer-kept-for-its-question.md
+ create mode 100644 tests/platform/answerKeptForItsQuestion.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/answer-kept-for-its-question.md b/docs/plans/switch-ledger/notes/answer-kept-for-its-question.md
+new file mode 100644
+index 0000000000..9bd0bc8706
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/answer-kept-for-its-question.md
+@@ -0,0 +1,9 @@
++# An answer is kept only for the question it was typed on (lane: polish fixes, question screen)
++
++Box **d**, a fix. No switch, and nothing on the screen changes.
++
++**The rule:** an answer is kept only for the question it was typed on, with that question's own section and tries.
++
++**What does not change:** which answers are kept and when, Submit, marking, tries, what is turned in when time ends, and anything already stored.
++
++Held by `answerKeptForItsQuestion.test.mjs` and by case K of `tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 61c9a1dcef..59c27225e3 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -7,6 +7,7 @@
+ {"key":"1237da6f8a4f1d0b","at":"+4646,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"13d5da5f262bbe58","at":"+3779","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+ {"key":"157730773868c83e","at":"+4777","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
++{"key":"184b699543f6107f","at":"+3626,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"217e9b18a14d6247","at":"+1167","box":"a","what":"Home says a Recovery once (polish walk row 237); waits for the owner's yes; notes/recovery-counted-once.md"},
+ {"key":"244973b6d2af11bf","at":"+373","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"2f5ddbac59c54696","at":"+4226","box":"a","what":"For Grading, To review only: App hands the workspace the students' extensions and excusals it already follows. Nothing is drawn from it in Classic"},
+@@ -14,17 +15,21 @@
+ {"key":"3a2e1f6491a06a31","at":"+3405","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"3ade5f269504c4f9","at":"+296","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"49e0164a9e7abef7","at":"+153","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
++{"key":"49fdee3f01091f7b","at":"+3642","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"4aa1d1a8c62d3a64","at":"+3386","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"4d285117914d1679","at":"+4563,7","box":"a","what":"Visible to today's students, the owner's yes to Q189, 22 December: the navigation above Tests & Exams is not drawn while a practice test (SAT, ACT, TSIA2, ASVAB) is in progress or paused. It was a way out of the test with nothing asked and no integrity event. tests/browser/newStudentViewSecureTest.mjs"},
+ {"key":"4fb0db3b3588ebcf","at":"+2141","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"58469fbe0dafc722","at":"+4642","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+ {"key":"61402dc61b05c98a","at":"+317","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
++{"key":"683e4ca5a0ac636a","at":"+3713","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"6d6f6d5248be8450","at":"+367,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a teacher's one empty tracker"},
+ {"key":"6e5bb387d019a081","at":"+4685,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"739c7b36d60ee3b8","at":"+36,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"755b58c776a41ad8","at":"+4054","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"7f6e36dc36050c41","at":"+3691,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"8788803bf1aad485","at":"+3749","box":"a","what":"The question before Release Feedback names another teacher's class on the lesson by its name, and never shows an id"},
+ {"key":"a18a093f97097426","at":"+4405","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
++{"key":"a3da9c9ff7e459a3","at":"+22,0","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"a9620510474bde7f","at":"+3725,2","box":"a","what":"PROPOSED, Q349: Home, in Classic and in the new view, names students behind on this week's learning path once a class is chosen and half its week has gone. The read was already made and its answer dropped"},
+ {"key":"a964f23d4c64b8e3","at":"+4754","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"a9c352cfe3a2a778","at":"+173,0","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+@@ -36,11 +41,14 @@
+ {"key":"bfff4049a73379d5","at":"+973","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"c5dfa67d218f617b","at":"+968","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"ca3669c1e2b81e9c","at":"+3629","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"d59d461950c073e2","at":"+3988","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"de44c224b5fc7806","at":"+3788","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"df3f1cfdde50353c","at":"+377,3","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"e22752fd9b2b9a03","at":"+3072","box":"a","what":"NEEDS THE OWNER'S YES. F23: the same empty tracker on every draw for a teacher, so a waiting screen is not redrawn without end; a student's is as it was"},
+ {"key":"e5694fa1e5a9e35a","at":"+4750,3","box":"c","what":"the skill \"Practice this skill\" opens is worked out by the result page, from the same assignment, question and section: the same button for the same assignments"},
+ {"key":"e9e9f97aa0ea6604","at":"+2146","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
+-{"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"}
++{"key":"ef5694ccd1915d4f","at":"+4438","box":"b","what":"one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
++{"key":"f58c7cdb9352a14c","at":"+3643,0","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
++{"key":"f92766ee4bfb5060","at":"+3650,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 155e0e4899..45d35a610d 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -3,6 +3,7 @@
+ {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
+ {"key":"0853b4e6eae8d2d0","at":"+3267,9","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"0c8bf20423f336ca","at":"+2085","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
++{"key":"0e72846ee462904c","at":"+1166,5","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"19be1ece0cc775e4","at":"+4069","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"1df9e3ed4f1f5ddd","at":"+4238,3","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+@@ -48,5 +49,6 @@
+ {"key":"e5a0a66d2eeb8d69","at":"+4248","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
++{"key":"fe8922941bbb225f","at":"+421,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"ff118695e73cb989","at":"+2107","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+index be645c44cd..75a0aa0776 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -23,6 +23,7 @@
+ {"key":"bed85565609cb392","at":"+1434,17","box":"b","what":"Slice 5, the question frame: the two imports and one folded branch in the ordinary question's stage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && !staarSectionShown && studentViewOptedIn(user?.id)`, drawn before the teacher's answers and the question. NEW_STUDENT_VIEW is false: the branch folds to the answers alone and both imports drop (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs; staarShell.test.mjs and askMyTeacherAnswersBack.test.mjs pass unchanged"},
+ {"key":"bf045a94adeb870f","at":"+1145","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
+ {"key":"bf1d29290f1cd4c2","at":"+194","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
++{"key":"c265eb1f885af208","at":"+1521,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"c2bdd052e0ff397b","at":"+1636","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
+ {"key":"cfff80ff506561e5","at":"+1571,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
+diff --git a/src/App.jsx b/src/App.jsx
+index 6953d3786f..13625348a2 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -20,7 +20,6 @@ import { joinResponseDetail, readSplitSwitch, writeTrackerSplit } from './platfo
+ import {
+   buildResponseCheckpointAction,
+   checkpointDocumentId,
+-  checkpointEligibility,
+   enqueueResponseCheckpoint,
+   responseFingerprint,
+ } from './platform/performance/responseCheckpoint.js';
+@@ -3624,7 +3623,10 @@ function App() {
+   // assignment (platform/generation/dealtFamilyQuestion.js).
+   const dealtFamilyQuestionsRef = useRef(new WeakMap());
+ 
++  // An answer is kept only for the question it was typed on, which the answer
++  // names itself (typedOn, QuestionEngine.jsx).
+   const handleResponseCheckpoint = useCallback(async (answerState) => {
++    const [activeAssignmentId, currentQuestionIndex, variantIndex, activeQuestionRole] = answerState?.typedOn || [];
+     lastAcademicInteractionRef.current = Date.now();
+     if (!activeAssignmentId || user?.role !== 'student' || isTeacherPreview || !answerState) return;
+     const assignment = assignments.find((item) => item.id === activeAssignmentId);
+@@ -3635,19 +3637,18 @@ function App() {
+     // never graded, so without the pin a family question could not be
+     // finalized at a deadline at all.
+     const storedQuestion = getStoredAssignmentQuestions(assignment)[currentQuestionIndex];
+-    const currentRecord = normalizeQuestionRecord(tracker?.[activeAssignmentId]?.[currentQuestionIndex]);
++    const currentRecord = { ...normalizeQuestionRecord(tracker?.[activeAssignmentId]?.[currentQuestionIndex]), variantIndex };
+     const familyDelivery = familyDeliveryForQuestion(assignment, currentQuestionIndex, currentRecord);
+     if (isFamilyBackedQuestion(storedQuestion) && !(familyDelivery?.pin && familyDelivery?.renderedQuestion)) return;
+     const gradingQuestion = familyDelivery?.renderedQuestion || storedQuestion;
+-    if (!checkpointEligibility({ question: gradingQuestion, activityRole: activeQuestionRole }).eligible) return;
+ 
+     const identity = {
+       studentId: user.id,
+       assignmentId: activeAssignmentId,
+       questionIndex: currentQuestionIndex,
+       questionId: storedQuestion?.questionId || storedQuestion?.id || '',
+-      variantIndex: currentRecord.variantIndex,
+-      generationKey: `${activeAssignmentId}|${user.id}|${currentQuestionIndex}|variant:${currentRecord.variantIndex}`,
++      variantIndex,
++      generationKey: `${activeAssignmentId}|${user.id}|${currentQuestionIndex}|variant:${variantIndex}`,
+     };
+     const documentId = checkpointDocumentId(identity);
+     // Coalesce: a student re-reading their own answer should not queue a write
+@@ -3687,7 +3688,8 @@ function App() {
+       timeSpentSeconds: activeTimeRef.current,
+       capturedAt: now,
+     };
+-    // Nothing to queue (no close the scheduler could finalize at): the save
++    // Nothing to queue (a question the server cannot finish, or no close the
++    // scheduler could finalize at): the save
+     // line stays as it is. Setting "capturing" first left it reading
+     // "Saving…" for a save that was not happening (RT18).
+     if (!buildResponseCheckpointAction(checkpoint)) return;
+@@ -3706,7 +3708,7 @@ function App() {
+       setStudentUnstoredAssignmentIds((ids) => withUnstoredWork(ids, activeAssignmentId));
+       setStudentPersistenceStatus('volatile');
+     }
+-  }, [activeAssignmentId, user, isTeacherPreview, assignments, currentQuestionIndex, tracker, classSchedule, activeQuestionRole]);
++  }, [user, isTeacherPreview, assignments, tracker, classSchedule]);
+ 
+   const [
+     countedQuestionFor, countedQuestionKnownFor, terminalCountingFor, familyDeliveryForQuestion, handleGradeSubmit,
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 508b7bc888..c2b049bddc 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -418,6 +418,8 @@ function QuestionEngineBody({
+   // A closed or locked question still says so.
+   showTriesCount = true,
+   onResponseCheckpoint = null,
++  // The question's own section, for the answer handed over to be kept.
++  sectionRole = null,
+   // Set when this mount only shows work a server copy restored after the
+   // question had opened (App.jsx): { position } — where the student's cursor
+   // was, from answerFocusPosition. Such a mount is not an opening.
+@@ -1161,8 +1163,11 @@ function QuestionEngineBody({
+     const { eligible, state } = checkpointPendingRef.current;
+     if (!eligible || !state) return;
+     checkpointWrittenRef.current = true;
+-    onResponseCheckpoint?.(state, { reason });
+-  }, [onResponseCheckpoint]);
++    // An answer is kept only for the question it was typed on: its assignment,
++    // its place and version (the end of generationKey) and its section go with it.
++    const [, questionIndex, variantIndex] = /\|(\d+)\|variant:(\d+)$/.exec(generationKey) || [];
++    onResponseCheckpoint?.({ ...state, typedOn: [assignmentId, Number(questionIndex), Number(variantIndex), sectionRole] }, { reason });
++  }, [onResponseCheckpoint, assignmentId, generationKey, sectionRole]);
+ 
+   useEffect(() => {
+     if (!checkpointPending) return undefined;
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index 12a2bb66d0..9101637bad 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -1518,6 +1518,8 @@ export function createAssignmentWorkspaceView(
+               // follows this prop). Null while there is none to send to.
+               onSpotlightFrame={preview ? null : studentSpotlightRequest && publishSpotlightWork}
+               draftRestore={draftRestoreFocus?.questionIndex === currentQuestionIndex ? draftRestoreFocus : null}
++              // Kept with an answer (handleResponseCheckpoint); activityRole below is 'practice' after the due date.
++              sectionRole={activeQuestionRole}
+               // Which question a teacher signal belongs to, as this engine was shown it.
+               attemptSignalContext={renderMemo('attemptSignalContext', [currentQuestionIndex, runtimeActivityRole], () => ({ questionIndex: currentQuestionIndex, activityRole: runtimeActivityRole }))}
+               question={questions[currentQuestionIndex]}
+diff --git a/tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs b/tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs
+index feffe2480e..fbebb5e3b1 100644
+--- a/tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs
++++ b/tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs
+@@ -15,6 +15,9 @@
+ //       once, and a second reload does not bring it back.
+ //   R3  A kept problem for a draft that is no longer on the device (retired,
+ //       submitted elsewhere) is not shown after a reload.
++//   K   An answer is kept only for the question it was typed on: Next,
++//       Previous, the question list, the keyboard and the way back to
++//       assignments.
+ //
+ // The refusal is planted the way draftSaveHealth.js keeps it (the guard that
+ // refuses a real draft is covered by draftSaveFailureNotice.test.mjs). At
+@@ -109,6 +112,54 @@ check(!(await says(page, /Some work needs attention/, 2000)), 'Home does not say
+ check((await kept(page)) === null, 'and it is dropped', String(await kept(page)));
+ 
+ await context.close();
++
++console.log('\nK — an answer is kept only for the question it was typed on');
++const threeQuestions = ({ assignment, student }) => {
++  const store = window.__mmHarnessStore;
++  const question = (n) => ({ prompt: `Solve ${n}x = ${n * 5} for x.`, type: 'literal', solveFor: 'x', acceptedAnswers: ['5'], questionId: `kept-${n}`, activityRole: 'classwork' });
++  const { sections } = store.get(`assignments/${assignment}`);
++  store.update(`assignments/${assignment}`, { sections: sections.map((section) => (section.role === 'classwork' ? { ...section, questions: [question(2), question(3), question(4)] } : section)) });
++  const grades = store.get(`grades/${student}`) || {};
++  store.update(`grades/${student}`, { gradesByAssignment: { ...(grades.gradesByAssignment || {}), [assignment]: {} } });
++};
++const answersKept = (view) => view.evaluate(() => window.__mmHarnessStore.paths('studentResponseCheckpoints/')
++  .map((path) => window.__mmHarnessStore.get(path)).map((kept) => `${kept.questionId}=${kept.response?.value}${kept.isComplete ? '' : ' (unfinished)'} ${kept.activityRole}`).sort().join(', '));
++const on = (view, n) => view.locator('.mathmaster-question-stage').getByText(`Solve ${n}x = ${n * 5} for x.`).first().waitFor({ timeout: 20000 });
++const next = (view) => view.getByRole('button', { name: /^Next/ }).first().click();
++const previous = (view) => view.getByRole('button', { name: /Previous/ }).first().click();
++const WAYS = {
++  Next: [2, async (view) => { await next(view); await on(view, 3); }],
++  Previous: [3, async (view) => { await previous(view); await on(view, 2); }],
++  'the question list': [2, async (view) => {
++    const list = view.locator('select').filter({ has: view.locator('option', { hasText: 'Classwork Q3' }) }).first();
++    await list.selectOption({ label: await list.locator('option', { hasText: 'Classwork Q3' }).first().textContent() }); await on(view, 4);
++  }],
++  'Next, by keyboard': [2, async (view) => { await view.getByRole('button', { name: /^Next/ }).first().press('Enter'); await on(view, 3); }],
++  'the way back to assignments': [2, async (view) => { await view.locator('.mathmaster-assignment-unified-nav button').first().click(); await view.locator('.mathmaster-question-stage').waitFor({ state: 'detached', timeout: 20000 }); }],
++};
++for (const [way, [n, leave]] of Object.entries(WAYS)) {
++  for (const [when, pause] of [['at once', 0], ['after a pause', 2600]]) {
++    const school = await newSchoolContext(browser, { viewport: { width: 1366, height: 768 } });
++    const view = await school.newPage();
++    view.on('pageerror', (error) => failures.push(`page error ${error.message}`));
++    await view.goto(`${PAGE}?${new URLSearchParams({ as: 'student', studentId: STUDENT, questions: 'real', reset: '1', p3StartMin: '40' })}`, { timeout: 180000 });
++    await view.getByText('Log Out').first().waitFor({ timeout: 180000 });
++    await view.waitForTimeout(800);
++    await view.evaluate(threeQuestions, { assignment: ASSIGNMENT, student: STUDENT });
++    await view.waitForTimeout(600);
++    await openAssignment(view);
++    for (let at = 2; at < n; at += 1) { await next(view); await on(view, at + 1); await view.waitForTimeout(500); }
++    await view.locator('.mathmaster-question-stage math-field').first().click();
++    await view.keyboard.type('7');
++    await view.waitForTimeout(pause || 150);
++    await leave(view);
++    await view.waitForTimeout(2600);
++    const now = await answersKept(view);
++    check(now === `kept-${n}=7 classwork`, `K  ${way}, ${when}: the answer is kept for its own question and for no other`, now || 'nothing kept');
++    await school.close();
++  }
++}
++
+ await browser.close();
+ console.log(`\n${failures.length ? `${failures.length} failure(s)` : 'all passed'}`);
+ process.exit(failures.length ? 1 : 0);
+diff --git a/tests/platform/answerKeptForItsQuestion.test.mjs b/tests/platform/answerKeptForItsQuestion.test.mjs
+new file mode 100644
+index 0000000000..6448209fb3
+--- /dev/null
++++ b/tests/platform/answerKeptForItsQuestion.test.mjs
+@@ -0,0 +1,93 @@
++/*
++ * AN ANSWER IS KEPT ONLY FOR THE QUESTION IT WAS TYPED ON.
++ *
++ * Each answer handed over to be kept names its question, and App keeps it for
++ * that question. Here App's own handler runs. In the real App:
++ * tests/browser/teacherWorkflow/draftSaveNoticeReloadJourneys.mjs, case K.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { createStableCallbacks } from '../../src/platform/performance/renderStability.js';
++import { questionRecordView } from '../../src/platform/performance/questionRecordView.js';
++import { normalizeQuestionRecord } from '../../src/attemptPolicy.js';
++import { componentSource, region } from './helpers/sourceContract.mjs';
++
++const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
++const app = read('src/App.jsx');
++const workspace = read('src/app/student/assignmentWorkspaceView.jsx');
++const engine = componentSource('src/QuestionEngine.jsx');
++
++const assignments = [
++  { id: 'a1', questions: [{ questionId: 'q0' }, { questionId: 'q1' }, { questionId: 'q2' }] },
++  { id: 'a2', questions: [{ questionId: 'other' }] },
++];
++
++/** App's handler, as one render of App makes it, with that render's screen. */
++const handlerOf = (screen, kept) => {
++  const source = region(app, 'const handleResponseCheckpoint = useCallback(', '\n  }, [', 'handleResponseCheckpoint').replace('const handleResponseCheckpoint = useCallback(', 'return (');
++  const names = {
++    ...screen, assignments, isTeacherPreview: false, classSchedule: {}, user: { id: 's1', role: 'student' }, normalizeQuestionRecord,
++    lastAcademicInteractionRef: {}, activeTimeRef: { current: 12 }, checkpointFingerprintRef: { current: new Map() },
++    isTestCycleAssignment: () => false, getStoredAssignmentQuestions: (assignment) => assignment.questions,
++    isFamilyBackedQuestion: () => false, familyDeliveryForQuestion: () => null,
++    checkpointDocumentId: (identity) => JSON.stringify(identity), responseFingerprint: () => 'f', resolveAuthoritativeClose: () => ({ closesAtMs: 1, reason: 'r' }),
++    buildSupportUsage: (_profile, question) => question.questionId, buildResponseCheckpointAction: () => true,
++    enqueueResponseCheckpoint: async (checkpoint) => { kept.push(checkpoint); return true; },
++    setStudentPersistenceStatus() {}, setStudentOutboxDepth() {}, setStudentSaveSubject() {}, setStudentUnstoredAssignmentIds() {}, drainStudentOutbox() {},
++    withUnstoredWork: () => [], withoutUnstoredWork: () => [], renderFold: { from: (_name, current) => current },
++  };
++  return new Function(...Object.keys(names), `${source}\n  });`)(...Object.values(names));
++};
++
++/** What the question on this screen hands over: its own lines, run with the props the workspace gives it. */
++const handedOver = (screen, state) => {
++  const key = region(workspace, 'generationKey={', '}\n', 'generationKey').replace('generationKey={', '');
++  const { variantIndex } = questionRecordView(screen.tracker[screen.activeAssignmentId]?.[screen.currentQuestionIndex]);
++  const generationKey = new Function('activeAssignmentId', 'generationStudentKey', 'currentQuestionIndex', 'currentRecord', `return ${key};`)(screen.activeAssignmentId, 'shared-version:a1:classwork', screen.currentQuestionIndex, { variantIndex });
++  const lines = region(engine, 'const [, questionIndex, variantIndex] = ', '}, { reason });', 'the hand-over');
++  let given = null;
++  new Function('generationKey', 'assignmentId', 'sectionRole', 'state', 'reason', 'onResponseCheckpoint', `${lines}}, { reason });`)(generationKey, screen.activeAssignmentId, screen.activeQuestionRole, state, 'test', (value) => { given = value; });
++  return given;
++};
++
++const answer = { isComplete: true, responseKey: '7' };
++const screenOn = (change = {}) => ({ activeAssignmentId: 'a1', currentQuestionIndex: 1, activeQuestionRole: 'classwork', tracker: { a1: { 1: { totalAttempts: 2 }, 2: { totalAttempts: 0 } } }, ...change });
++
++for (const [name, change] of [
++  ['the next question, in another section', { currentQuestionIndex: 2, activeQuestionRole: 'practice' }],
++  ['the question before', { currentQuestionIndex: 0 }],
++  ['another assignment', { activeAssignmentId: 'a2', currentQuestionIndex: 0, activeQuestionRole: 'warmup' }],
++  ['a new version of the question', { tracker: { a1: { 1: { variantIndex: 1, totalAttempts: 0 } } } }],
++  ['the same question', {}],
++]) {
++  test(`an answer is kept for the question it was typed on: ${name}`, async () => {
++    const kept = [];
++    const stableCallbacks = createStableCallbacks();
++    const given = handedOver(screenOn(), answer);
++    const { onResponseCheckpoint } = stableCallbacks({ onResponseCheckpoint: handlerOf(screenOn(), kept) });
++    stableCallbacks({ onResponseCheckpoint: handlerOf(screenOn(change), kept) });
++    await onResponseCheckpoint(given, { reason: 'test' });
++    assert.equal(kept.length, 1);
++    assert.deepEqual(kept[0].identity, { studentId: 's1', assignmentId: 'a1', questionIndex: 1, questionId: 'q1', variantIndex: 0, generationKey: 'a1|s1|1|variant:0' });
++    assert.equal(kept[0].activityRole, 'classwork', 'with its own section');
++    assert.equal(kept[0].question.questionId, 'q1');
++    assert.equal(kept[0].supportUsage, 'q1');
++    if (change.tracker === undefined) assert.equal(kept[0].previousTotalAttempts, 2, 'and its own tries');
++  });
++}
++
++test('an answer that names no question is not kept', async () => {
++  const kept = [];
++  await handlerOf(screenOn(), kept)(answer, { reason: 'test' });
++  await handlerOf(screenOn(), kept)({ ...answer, typedOn: null }, { reason: 'test' });
++  assert.deepEqual(kept, []);
++});
++
++test('the question hands its own place over with every answer to be kept', () => {
++  assert.deepEqual(handedOver(screenOn({ tracker: { a1: { 1: { variantIndex: 3 } } } }), answer), { ...answer, typedOn: ['a1', 1, 3, 'classwork'] });
++  assert.deepEqual(engine.match(/onResponseCheckpoint\?\.\([^\n]*/g), ['onResponseCheckpoint?.({ ...state, typedOn: [assignmentId, Number(questionIndex), Number(variantIndex), sectionRole] }, { reason });']);
++  assert.match(engine, /\}, \[onResponseCheckpoint, assignmentId, generationKey, sectionRole\]\);/);
++  // A string, so a new render of the same question draws nothing again.
++  assert.match(workspace, /\n\s*sectionRole=\{activeQuestionRole\}\n/);
++});
+-- 
+2.43.0
+
