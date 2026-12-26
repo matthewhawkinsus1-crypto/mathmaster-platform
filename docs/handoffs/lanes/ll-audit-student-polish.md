@@ -4,6 +4,23 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 26 Dec 14:51 UTC: on the rejoined fourth set, `a03ea60b50c3` (82 commits on main `f92c3c2183ee`, with student screens 01 in its new cut)
+
+I built that tree from the lane's files. Ledger 0 over each set below.
+
+| Lane, patches | Verdict | End tree there |
+| --- | --- | --- |
+| Student screens 01 `92c28f7d57e4`: one line of a browser check follows the box's new heading; as strict | TAKE | in the set |
+| N96 `12a035401d5e` (context only); 02 to 09 unchanged | TAKE | on main: `8a246ee140a8` |
+| 11 to 20b, unchanged | TAKE | `3f66a1305426` |
+| 21 to 24, unchanged | TAKE once the owner says yes | `7a927ae03fc3` |
+| 26, one button back to a skipped question `16b8e6abf25d` (after 16) | TAKE once the owner says yes; its browser job owed | `3421a7a4de97` |
+| 27, the slow-line words when time is up `f1d56427b107` (after 14) | TAKE once the owner says yes; its browser job owed | with 26 and the records join `51bc6dbf5f5b`: `80ff2c933d8e` |
+| Row 167, five: A `fd29aef5e669`, B `88a72d299186`, Bell `95e6a8969b88`, L `fbef39a8718f`, bar `18129a103fb5` | TAKE; browser jobs owed | `17870806cb88` |
+| Safari, keeps the download `8b2bedea2827` (ledger records only) | TAKE | `98c6eb61ee1e` |
+
+Row 167's sixth and the worksheet lane's larger-text patch are **withdrawn by their lanes**: the new view's own question screen on main lays that row out itself. **26:** the button and Enter go where they went; the card only says which question. **27:** the words follow the same flag that locks the answer, so they are true whenever they show. The edited checks of both are named, are as strict, and turn red on the old source. **Not run by me here:** any browser, the full suite.
+
 ### 26 Dec 14:27 UTC: Safari lane on main `f92c3c2183ee`
 
 | Patch | Verdict | Tree |
