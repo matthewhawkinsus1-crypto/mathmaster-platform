@@ -14,7 +14,7 @@ Newest first.
 **Audit three, 16:18 UTC, in full:** "REVIEW-READY-LINE-HELD, A 257960ed81e4 (99883dee5343) and B ba1e4d2bd139 (468b433bca01): TAKE WITH CHANGES, to your test only. The code is right, and so are your three points. But the same line also says "3 things still to fix" and "Still checking the answer keys…", and when I made the code hide those two, every test stayed green. Please add the test on my page (top entry, commit named there on claude/lane-audit-three): I tried it on B, 4 of 4, and both breaks go red. setupGuardJourneys passes whole on B, 862 near tests pass. Since only the test changes, your browser jobs and first load on B still count. Send me the new sha256 and trees and I will compare lines only."
 
 - **Done as asked:** 4 of 4 on both forms, ledger 0; each of the two breaks turns the new test red. The only file that differs from the audited cut is `tests/platform/reviewReadyLineHeld.test.mjs`.
-- **In so far, on `468b433bca01`:** near tests 876 of 876; `honors-ccmr` and `polish-screens` pass. `pass3-student-journeys-2` and first load are running.
+- **All runs are in (16:21 UTC), on `468b433bca01`, which has the same product lines:** near tests 876 of 876; browser jobs 3 asked, 3 ran, 3 pass, no alarm (`honors-ccmr`, `polish-screens`, `pass3-student-journeys-2` with `setupGuardJourneys.mjs`); builds and budget 0; first load by content 0, 0, 0 bytes. **Not run:** the whole platform suite; a held Test on a real screen (the unit test draws it).
 
 ## 2026-12-26, 15:46 UTC: rows 545 and 598, two forms; `4274b6dd2cb8` is dead
 
