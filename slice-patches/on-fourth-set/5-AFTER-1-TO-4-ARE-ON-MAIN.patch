@@ -274,13 +274,13 @@ index 000000000..cf03f3409
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json b/docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json
 new file mode 100644
-index 000000000..f8b54b652
+index 000000000..57ce08352
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/path/weeklyPathPlan.js.json
 @@ -0,0 +1,4 @@
 +[
 +{"key":"9f9c60a5560dab97","at":"+185,26","box":"a","what":"Q253 (the owner, 23 December 2026): the plan carries what it was made from, so it can be made again without them; its choices are not changed"},
-+{"key":"fdb55a54d2d22dea","at":"+256,3","box":"a","what":"Q253 (the owner, 23 December 2026): the plan carries what it was made from, so it can be made again without them; its choices are not changed"}
++{"key":"f88277ff06341468","at":"+256,3","box":"a","what":"Q253 (the owner, 23 December 2026): the plan carries what it was made from, so it can be made again without them; its choices are not changed"}
 +]
 diff --git a/functions/lib/weeklyPathServerPlan.js b/functions/lib/weeklyPathServerPlan.js
 index dab582fcf..f3f0c2991 100644
@@ -748,7 +748,7 @@ index 000000000..e4db8cc43
 +  return `Left out of the week: ${skills.map(({ studentLabel, teksCode }) => (studentLabel ? `${studentLabel} (${teksCode})` : teksCode)).join(', ')}. You assigned or recommended ${one ? 'this skill, but it has' : 'these skills, but they have'} no practice yet. ${one ? 'It comes' : 'They come'} back when practice is added.${noWeek ? ' You select every session and none of your choices has practice, so this class has no Weekly Path until you choose another skill or let MathMaster select.' : ''}`;
 +};
 diff --git a/src/platform/path/weeklyPathPlan.js b/src/platform/path/weeklyPathPlan.js
-index 5ade76898..d5185613f 100644
+index 5ade76898..bf646da52 100644
 --- a/src/platform/path/weeklyPathPlan.js
 +++ b/src/platform/path/weeklyPathPlan.js
 @@ -182,30 +182,32 @@ export const evaluatedRetentionSchedules = ({ masteryProfilesByTeks = {}, retent
@@ -814,7 +814,7 @@ index 5ade76898..d5185613f 100644
      ...week,
 +    // So it can be made again without the skills that have no practice (skillsWithoutPractice.js). A function, not two
 +    // fields: a plan that is stored or compared as data says what it always said.
-+    made: (use) => use(inputs, buildWeeklyPathPlan),
++    made: (step) => step(inputs, buildWeeklyPathPlan),
      courseId,
      profile: learningProfile,
      // Both engines' views, so a teacher screen can show "the curriculum said
