@@ -1,0 +1,55 @@
+From 23b8abb0dc6f657e28d353dadc520a9e8852a4b1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 16:10:12 +0000
+Subject: [PATCH] Ledger records only: a held Enter uses one try, after the
+ student screens ten
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ docs/plans/switch-ledger/src/QuestionEngine.jsx.json | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 8b22ad719..2c5916a4d 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -4,6 +4,7 @@
+ {"key":"0853b4e6eae8d2d0","at":"+3267,9","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"0977152ac8a1f848","at":"+2632,2","box":"a","what":"NEEDS THE OWNER'S YES: the focus line is named only where there is another part to rule out (notes/student-screens-focus-on.md)"},
+ {"key":"0c8bf20423f336ca","at":"+2085","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
++{"key":"1131d61737d5e6f4","at":"+3989","box":"d","what":"One hold of Enter on Submit uses one try, on every question; notes/held-enter-one-submit.md"},
+ {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"123fdffa64bc3977","at":"+3809","box":"a","what":"NEEDS THE OWNER'S YES: the finished-section card says what is next and leaves the one Continue button to the bar (notes/student-screens-one-continue.md)"},
+ {"key":"19be1ece0cc775e4","at":"+4069","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+@@ -11,17 +12,21 @@
+ {"key":"1e2ab30ab30a9b5a","at":"+3616,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"2010b29b434996ec","at":"+1794","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"255992a5eda70668","at":"+2035","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
++{"key":"2e2247b0658377f5","at":"+696,3","box":"d","what":"One hold of Enter on Submit uses one try, on every question; notes/held-enter-one-submit.md"},
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"34fc90a2a44ad789","at":"+3285","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"3a579cbb8f77c759","at":"+3762,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"3bbbbc5fa66d376c","at":"+3838,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
++{"key":"3de6fe7a1d3abc74","at":"+154","box":"d","what":"One hold of Enter on Submit uses one try, on every question; notes/held-enter-one-submit.md"},
+ {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
++{"key":"42ea43e949ab3e2a","at":"+1719,2","box":"d","what":"One hold of Enter on Submit uses one try, on every question; notes/held-enter-one-submit.md"},
+ {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
+ {"key":"51e723aa2b8389a1","at":"+94,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+ {"key":"56bd8245b0b18832","at":"+3401,21","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
+ {"key":"71bce8114d84dac4","at":"+1020,2","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
++{"key":"756f70f6b24f9d30","at":"+1872","box":"d","what":"One hold of Enter on Submit uses one try, on every question; notes/held-enter-one-submit.md"},
+ {"key":"77b521da8f488a05","at":"+1834","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"7d7608bc180ae222","at":"+2797,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"806aed80925c7bc3","at":"+131,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+@@ -51,5 +56,6 @@
+ {"key":"e5a0a66d2eeb8d69","at":"+4248","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
++{"key":"f49aad0be2641282","at":"+3985","box":"d","what":"One hold of Enter on Submit uses one try, on every question; notes/held-enter-one-submit.md"},
+ {"key":"ff118695e73cb989","at":"+2107","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"}
+ ]
+-- 
+2.43.0
+

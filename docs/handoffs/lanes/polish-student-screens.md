@@ -944,7 +944,6 @@ Base: main `f92c3c2183ee`, tree `ad62c9cc72ec`. **None of this lane's patches is
 - **26-ROW-531-ONE-WAY-BACK** `16b8e6abf25d6325c1715ad3c9f6d219c30565d05881a64ff4ff28c2e7fb72c8`, tree `14ced1875e6b`. OWNER-GATED. One button goes back to a skipped question, in the bar; the card only says which question is next. `submitAndFinishJourneys.mjs` exit 0 with it; on the old lines exit 1, at the four checks that name it.
 - **27-ROW-209-SLOW-LINE-TIME-UP** `f1d56427b1070664552cd81d82df653578666bea3ece9948ee9e8aa00aebaafd`, tree `803341a32665`. OWNER-GATED. When time is up on a slow connection, "You can still answer, your time is taken when your answer arrives" goes away; "Your connection is slow right now." stays. `liveChallengeGame.mjs` exit 0 with it; on the old line exit 1, at that check only. Picture in `pictures/`. It shares no file with the student walk lane's 5 and 13 and applies on them unchanged.
 - **26b-RECORDS-JOIN** `51bc6dbf5f5b29173ea550c854e68abf0348c248c9e5744f5f8204f3998bb8ed`: ledger records only, needed only if 16 and 26 land in one step (ledger 1 without it, 0 with it). Not audited.
-- **25 waits:** the accessibility lane's held-Enter patch does not apply on this main yet (one ledger record).
 - The browser runs of 26 and 27 were on `5ef115b0ef92` (`07714767a9ef`, the fourth set, 11 to 20, these two), not on this main.
 - **The three jobs on `1cc39cffe1f9`** (the fourth set and 11 to 20b): 3 asked, 3 ran, 3 passed, 85 commands: `polish-screens` 59, `browser-accessibility-keyboard-and-names` 25, `submit-and-finish` 1. A first run of the first two was thrown away: another run of this lane changed the files under it. Both were run again alone.
 
@@ -962,6 +961,8 @@ Base: main `f92c3c2183ee`, tree `ad62c9cc72ec`. **None of this lane's patches is
 - **26 and 27 on `80ff2c933d8e`:** `submitAndFinishJourneys.mjs` exit 0, `liveChallengeGame.mjs` exit 0, 10 of 10 steps. With today's lines `submitAndFinishJourneys.mjs` is red at 26's four checks.
 - **Pictures of row 531,** today at the left, proposed at the right: `pictures/row-531-laptop-today-and-proposed.jpg`, `pictures/row-531-phone-today-and-proposed.jpg`.
 - The first runs begun on `d6e911842471` were stopped at their start and count for nothing.
+
+**25 (rows 514 and 481) FITS, file unchanged** (`a4ce25c32c18`), in this order: the fourth set, 11 to 20b (`3f66a1305426`), the accessibility lane's HELD-ENTER-ONE-SUBMIT (`917bf5edc868`, row 50), `25a-RECORDS-JOIN-FOR-HELD-ENTER-AFTER-20b` `10554cc9b7cfa9dd8033dd3266bf3a4394e1ccbda1b474b10a448eadcd3b9205`, then 25. An earlier line here said the held-Enter patch does not apply on this main: wrong. It applies on main; it stops only after 11 to 20b, in one ledger record. So there it goes on with `git apply --index --exclude=docs/plans/switch-ledger/src/QuestionEngine.jsx.json`, and 25a (ledger records only) puts its six rows in. Trees: after 25a `f927da47358f`, after 25 `9ce6b7956f1f`; ledger from main in one step 0 after each; order test 14 of 14. No browser run on this tree. Waits for the owner (N54); 25a is not audited yet, and 25 has not had its audit's word. Not tried together with 21 to 24, 26 and 27.
 
 ## Polish notes
 
