@@ -101,6 +101,19 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-26 23:31 UTC. Everything waiting, on the new main `7205e19b49f0` (#869 merged) and after the fourth set rejoined there (end tree `88e52fb3442d`). No file changed, ledger 0 in one step from main on every tree.** No patch adds a callable, trigger, server write or role-wide browser list.
+
+  | Patch | On main | After the fourth set |
+  | --- | --- | --- |
+  | `BLANK-SUBMIT-INEQUALITY-REWRITE` | `.on-28507a816` `95e9757c70fc`: `4fc4bcf1a44d` | `.after-fourth-set` `eadf7b724f84`: `8d6fe149f480` |
+  | `PATH-BANK-REGRESSION-TOLERANCE.on-second-set` `f08f0574a3c7` | `8aed7c4ee60f` | `d45395aa3637` |
+  | `NUMBER-BOX-KEEPS-TYPED-WORDS-CI` | `f3568bda05f1`: `d9f3dbeefab8` | `.after-fourth-set` `97b8fb2d3812`: `4f2b7f76f249` |
+  | `COMPARE-ROBOTS-UNIT.on-28507a816` `8100db9699ef` (OWNER-GATED, N57) | `6ac011eeffde` | `03f37829d32f` |
+  | Regression, robots after it, and their join, in one | `9fe9d309f087` | `d6b83a12f395` |
+  | The first two in one (main); the first three in one (after the set) | `5261937e2e4e` | `dc865535fcde` |
+
+  - Tests, once each, 0 fail, 0 skipped. On main: the first two in one, 6,934 in 586 files; the CI file, 256; robots, its own 1; regression, robots and join, 22. After the set: the first three in one, 7,074 in 597 files; regression, robots and join, 22.
+  - No browser job on either base: the lead calls them row by row.
 - **2026-12-26 16:32 UTC. Audit two CONFIRMED both new cuts on `a03ea60b50c3`, same trees, ledger 0.**
   - `BLANK-SUBMIT-INEQUALITY-REWRITE.after-fourth-set` `eadf7b724f84`: **TAKE**; `blankSubmit.mjs` passes on the audit's run. The merge is the owner's yes.
   - `NUMBER-BOX-KEEPS-TYPED-WORDS-CI.after-fourth-set` `97b8fb2d3812`: **TAKE, with the integrator's word**; `numberBoxWords.mjs` passes on the audit's run.
