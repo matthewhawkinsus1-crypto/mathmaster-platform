@@ -857,6 +857,16 @@ The answer box asks the step whether it may take the cursor. Yes as a part opens
 
 `pass3-student-screens-2` PASS, 19 commands. `browser-accessibility-keyboard-and-names`: 24 commands 0, and `calculatorKeyboard.mjs` red once, "1366x768: ArrowUp moves up". Run again alone, eight times on main and eight with the nine: 0 every time. The check waits a fixed 80 thousandths of a second after the key and the unit suite ran beside it, so timing is likely; not proved.
 
+## THE FIFTEEN NOW: after the fourth joined set, 26 December, 14:19 UTC
+
+**Audit three, 14:12 UTC: the sixteen CONFIRMED** on `1d0c8fcc1c88`, end tree `d4513af9d293`, the four new cuts among them.
+
+The fourth set (`claude/lane-polish-fixes-assignments-library` at `cb83a9a5b6`, 82 commits on main `f92c3c2183ee`, end tree `25d7b23ae8eb`, rebuilt here to the same tree) lands first. It carries row 1 of the table below, the button look, as its commit 30: **row 1 is dropped here.**
+
+**Rows 2 to 16 of the table below, in that order, on `25d7b23ae8eb`. END TREE `c0bcdfeb412b`.** Fourteen files unchanged. Row 2 is cut again, ledger records only: `export-says-late-answers-wait-3-after-fourth-set` `12e45d1d746f`; every line outside `docs/` is the same by program.
+
+Ledger in one step 0, order 0 after each, lint 0. 1,975 tests in 177 platform files pass, 0 fail. First load by content: -793, -810, -750 bytes. Browser jobs on this tree, once each, running: `teacher`, `polish-screens`, `polish-screens-2`, `app-urls`, `teacher-new-view`; then `pass3-student-journeys` and `pass3-student-journeys-2`.
+
 ## THE SIXTEEN NOW: on the third joined set `1d0c8fcc1c88`, 25 December, 22:52 UTC
 
 Pull request #1015's head, tree `8ef06aa10ad9`; it holds main `e079f93ece87`. **End tree `d4513af9d293`.** This table replaces every older one.
@@ -886,7 +896,7 @@ Ledger in one step 0, order test 0 after each, lint 0. **1,966 tests pass, 0 fai
 
 **#1015's head moved to `07714767a9ef`** (two test files, no app line): all sixteen apply unchanged, end tree `54193342ee04`.
 
-**On main `f92c3c2183ee`** (#1015 to #1017, tree `ad62c9cc72ec`), 26 December, 14:12 UTC: none of the sixteen is on main yet, and all apply unchanged. **End tree `2b58d388875d`.** Ledger in one step 0, order 0 after each, lint 0; 1,966 tests in 176 files pass, 0 fail; first load -793, -810, -752 bytes. Browser jobs, once each: `teacher`, `polish-screens`, `polish-screens-2`, `app-urls`, `teacher-new-view` are running; then the two halves of `pass3-student-journeys`. Audit three's word on the four cuts of 25 December is owed.
+**On main `f92c3c2183ee`** (#1015 to #1017, tree `ad62c9cc72ec`), 26 December, 14:12 UTC: none of the sixteen is on main yet, and all apply unchanged. **End tree `2b58d388875d`.** Ledger in one step 0, order 0 after each, lint 0; 1,966 tests in 176 files pass, 0 fail; first load -793, -810, -752 bytes.
 
 ## The sixteen on the second joined set `92c7fee40ce2`, 25 December, 20:08 UTC
 
