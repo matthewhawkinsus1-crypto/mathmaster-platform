@@ -13,9 +13,15 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 | D5 `secure-test-views-read-after-the-notice-has-gone-2.patch` | `573448a2eeda…` | `b5169799be3d` | `d37db7d72d69` | TAKE |
 | D6 `work-view-turn-finding-names-what-changed.patch` | `d20ac2f2205d…` | `19639909b3c3` | `8d816d62fd35` | TAKE |
 | D7 `rush-finish-that-ended-no-game-says-what-was-heard.patch` | `58072d77b664…` | `70e1eecbd5cd` | `095092289dd6` | TAKE |
-| D8 `notices-journey-holds-its-notice-open.patch` | `e2aec1a8308f…` | `135b44d5caec` | `786039621fa5` | Not on its page yet |
+| D8 `notices-journey-holds-its-notice-open.patch` | `e2aec1a8308f…` | `135b44d5caec` | `786039621fa5` | TAKE |
 
-All six together: on main `aecf8172cf8d1e07a369fa30b24d572b94d01606`, on the fourth set `a9c70845a3bbfb5f50757c74381cf0f1941a7e28`. Ledger 0 on both, in one step from main, each measured as a commit; lint 0 on main. (The ledger tool reads the last commit. My earlier "ledger 0" entries were run on uncommitted trees and measured only the base; no patch here touches `src/` or `functions/`.) **Running once on main with the six:** the near tests and CI's jobs `pass3-student-screens-2`, `pass3-graph-feature-rush`, `district-id`, both halves of `polish-screens`, `certify/android-landscape`.
+All six together: on main `aecf8172cf8d1e07a369fa30b24d572b94d01606`, on the fourth set `a9c70845a3bbfb5f50757c74381cf0f1941a7e28`. Ledger 0 on both, in one step from main, each measured as a commit; lint 0 on main. (The ledger tool reads the last commit. My earlier "ledger 0" entries were run on uncommitted trees and measured only the base; no patch here touches `src/` or `functions/`.) 
+
+**ALL SIX ARE READY** (26 December). Run on main with the six (tree `aecf8172cf8d`): near platform and tools tests 3,638 pass, 0 fail; `district-id`, `polish-screens`, `polish-screens-2`, `pass3-student-screens-2`, `certify/android-landscape` green on the first run; **`pass3-graph-feature-rush` red on its first run and green on its second.**
+
+- **That red:** "tap feedback p95 153ms on a 4× slower CPU"; the limit is 150. I had 3,638 tests running beside it on the same four cores.
+- **Not D7,** which listens to every press: that scenario run five times with it and five without, in turn, gave a p95 of 37 to 57 ms with it and 44 to 69 ms without, all ten passing. Main's CI measures 22 to 41 ms.
+- **The check is left as it is.** A lane that sees it red should look at what else was running.
 
 **D5's last condition is met:** the question screen lane ran the second cut alone, four times, on its own machine: 4 of 4 clean, where the first cut was red once in each of 2 runs.
 
@@ -150,6 +156,7 @@ Before that, on the third set: D3 to D7 together (tree `c6237f720008`), 3,610 ne
 | `workViewCertification.mjs`, android-landscape, `dataModelingLab` | 1 of 115 (23 December) | 0 of 64, in three kinds of trial | Not found | D6 names what changed next time; the cause stays open |
 | `afterLastMiss.mjs`, `phone factorings: wrong answers are marked ✗` | 0 of 115 (seen once by the rig's lane) | 1 of 100 presses with the CPU slowed | The page moved during the press, so the button never heard it | D4 |
 | `graphFeatureRushGame.mjs`, "Finish & Show Final Standings did not finish the game" | 1 of 115 (18 December) | 0 of 20 presses, the CPU slowed up to 20 times | Not found. That run's report shows the server never got the command, so the press did nothing. It may be a missed press, as in D4: not shown | D7 makes the next one readable; the cause stays open |
+| `graphFeatureRushGame.mjs`, "tap feedback p95" | 0 of 115 | 1 red, with the whole near test suite running beside it; 0 of 11 without | Load on the machine: the limit is three times and more what CI measures | Nothing to mend |
 | `noticesAboveFooterJourneys.mjs`, the notice beside Save Setup | 0 of 115 | red every time with 4 s of delay added; green without | The check never really held its notice open, so a slow machine read the page after it had gone | D8 |
 | `secureExamNavigation.mjs`, "the record keeps the points beside the answers" | 0 of 115 | | The answer box took the cursor while the test typed | Mended on main by #961 |
 | `testCycleLifecycleQa.mjs`, "Try a fresh question" | 1 of 115 (24 December) | green 2 of 2 | The page takes the button away by itself | Mended on main by #1000 |
