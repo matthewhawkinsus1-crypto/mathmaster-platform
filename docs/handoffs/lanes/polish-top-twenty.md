@@ -4,6 +4,17 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 ## READY ON MAIN
 
+**26 December, 22:46 UTC: main moved to `7205e19b49f0`. Nothing below is ready on it yet.** Patches 1 to 3 are re-based once, when the fourth set has its new end tree. What main changed shares no source or test file with them.
+
+Waiting for the owner, on bare main `7205e19b49f0`, both files unchanged:
+
+| Row | Patch in `on-main/` | sha256 | Tree after | Ledger | Its own and near tests |
+| --- | --- | --- | --- | --- | --- |
+| 374 | `graded-means-finished.patch` | `ed79b8c9c809` | `2cc85aab1446` | exit 0 | 363 of 363 |
+| 471 | `reset-pin-looks-off.patch` | `6a3e619d6f07` | `d9d0f6719a9f` | exit 0 | 151 of 151 |
+
+No browser job run on this main. **What follows was measured on the old main:**
+
 Base: the fourth set's end tree `a03ea60b50c3`. Folder `slice-patches/polish-top-twenty/on-fourth-set/`; the table there has every hash, tree, yes and verdict.
 
 **READY: patch 1 (`b4cd2cf86389`) and patch 2 (`c384ed976a26`), in that order.** Both are audited on this cut. CI's jobs that open their screens, 16:01 UTC: 7 asked, 7 ran, 7 passed, on tree `7d911fa4c3a9`. That tree differs from today's end tree `d4d6e19bb5ba` in patch 1's words, and in one line the fourth set changed in a browser check that none of the seven runs. The full suite has not run on the fourth set with these. Merging needs the owner's own yes. Patch 3 (row 330) is OWNER-GATED; its CI jobs are not run.
