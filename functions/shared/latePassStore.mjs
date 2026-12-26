@@ -34,6 +34,7 @@
  * conflict: Firestore retries the later one, which then sees the first's
  * open window and is refused (tests/platform/latePassConcurrency.test.mjs).
  */
+import { LATE_PASS_SOLUTION_UNLOCKS_COLLECTION } from './solutionsOpened.mjs';
 import { createHash } from 'node:crypto';
 import { FieldPath, FieldValue } from 'firebase-admin/firestore';
 import { authorizeClassPointsActor, classPointsAuthorizationContext } from './classPoints.mjs';
@@ -573,7 +574,7 @@ export async function spendLatePass(db, {
       nowMs,
       storageMode: resolveOverrideStorageMode(storageSnap.exists ? storageSnap.data() : null),
     });
-    const teachers = classPointsAuthorizationContext({ classRecord, existingRecord: existing });
+    const teachers = classPointsAuthorizationContext({ classRecord, existingRecord: existing, studentRecord: gradeData });
     const reopenedIndices = decision.reopens.flatMap((role) => indicesByRole[role] || []);
     const use = {
       schemaVersion: LATE_PASS_USE_SCHEMA_VERSION,
@@ -729,7 +730,7 @@ export async function undoLatePassUse(db, {
     const cycle = Array.isArray(use.previousUses) ? use.previousUses.length : 0;
     const spent = spentSnap?.exists ? spentSnap.data() : null;
     const restoredId = restoredLatePassGrantId(id, cycle);
-    const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: use });
+    const authorization = classPointsAuthorizationContext({ classRecord, existingRecord: use, studentRecord: gradeSnap.data() });
     const restored = buildRewardGrant({
       grantId: restoredId,
       rewardCode: LATE_PASS_REWARD_CODE,
@@ -1110,7 +1111,7 @@ export async function loadLatePassClassSummary(db, { classId, teacher = {}, nowM
  * again, the lock is written again.
  * ========================================================================= */
 
-export const LATE_PASS_SOLUTION_UNLOCKS_COLLECTION = 'latePassSolutionUnlocks';
+export { LATE_PASS_SOLUTION_UNLOCKS_COLLECTION };
 /** How many locks and unlocks a teacher is shown for one student (most recent first). */
 export const LATE_PASS_SOLUTION_LOCKS_SHOWN = 30;
 const UNLOCK_HISTORY_KEPT = 20;
@@ -1163,6 +1164,7 @@ export async function allowLatePassAfterSolutions(db, {
       byEmail: teacherEmail,
       byRootAdmin: teacher.isRootAdmin === true,
       solutionsFirstOpenedAtMs: Number.isFinite(Number(lockSnap.data()?.firstOpenedAtMs)) ? Number(lockSnap.data().firstOpenedAtMs) : null,
+      ...(Number(lockSnap.data()?.lastOpenedAtMs) > 0 ? { solutionsLastOpenedAtMs: Number(lockSnap.data().lastOpenedAtMs) } : {}),
     };
     transaction.delete(lockRef);
     transaction.set(unlockRef, districtStamp(unlockRef, {

@@ -78,7 +78,7 @@ const unsafePlan = normalizeAssignmentCreatorPlan({
 assert.equal(unsafePlan.supportMode, 'inheritStudentProfile');
 assert.equal(unsafePlan.modificationsAllowed, false);
 
-assert.throws(() => buildAssignmentCreatorRequest({ topic: '' }), /Describe the lesson\/topic/);
+assert.throws(() => buildAssignmentCreatorRequest({ topic: '' }), /Fill in “What are students learning or practicing\?” first/);
 
 console.log('assignmentCreatorPlan.test.mjs: all assertions passed');
 

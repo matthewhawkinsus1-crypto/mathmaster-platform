@@ -25,7 +25,7 @@ export default function LatePassClassLine({ classId }) {
   if (!summary) return null;
   return (
     <p data-qa="late-pass-class-line" style={{ margin: '0 0 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>
-      ⏰ {latePassClassLineWords(summary)}
+      {typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? latePassClassLineWords(summary) : <>⏰ {latePassClassLineWords(summary)}</>}
     </p>
   );
 }

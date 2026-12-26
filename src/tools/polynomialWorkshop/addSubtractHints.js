@@ -5,10 +5,9 @@
  *   addSubtractHints(model) → [first, second, last]     model: addSubtractKey(question)
  *
  * The Workshop's own hint panel showed the same fixed hints on every add and
- * subtract item. "The opposite of a³ is −a³, the opposite of −3a is +3a, and
- * the opposite of 2 is −2." filled in all three of Operations on Polynomials
- * CW 3's "Its opposite" boxes before the last hint, and spoke of a³ on every
- * other item, whatever its letters. The hints are now built from the item's
+ * subtract item. They gave the opposites of three terms in a, which could be an
+ * item's own "Its opposite" boxes, before the last hint, and spoke of a³ on
+ * every other item, whatever its letters. The hints are now built from the item's
  * own polynomials, the way the platform's other help is written:
  *
  *   - the first hint asks a question about the step;
@@ -27,7 +26,7 @@ import { columnPlainText, polynomialTermsPlainText, termPlainText } from './poly
 const negate = (term) => ({ ...term, coefficient: -term.coefficient });
 // "−a³, 3a and −2".
 const listed = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
-// One term added to another: "−9x + (−5x)", "4x² + 2x²".
+// One term added to another: "−3t + (−8t)", "4x² + 2x²".
 const sumText = (left, right) => `${termPlainText(left)} + ${right.coefficient < 0 ? `(${termPlainText(right)})` : termPlainText(right)}`;
 
 /*

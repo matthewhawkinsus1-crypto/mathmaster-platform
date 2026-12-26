@@ -92,3 +92,29 @@ The Pre-Flight screen was the only gate, so a write of answer keys that never op
 - **No such box.** Nothing is loaded, and the write is as before.
 - **The screen's gate** turns 'ready' only once the rule is really in (`settlePreflightAnswerForms` reads `preflightAnswerFormsLoaded`), never because a load merely settled.
 - **The server.** `commitTeacherQuestionRepair`, `commitFullAssignmentRepair`, `createAssignmentContentVersion` and the root-admin `seedPathQuestionBank` take keys without the check. They are reported to the lanes lead and not changed here.
+
+## SERVER-KEY-FORM-CHECK (2026-12-20): the server refuses a new or changed key outside its box's form
+
+The integrator ruled YES (its lead page, 18:03 UTC) on the four server callables the write-path table found accepting teacher keys with no key-in-form check, and the lanes lead gave the go on the plan.
+
+- **One check, shared.**
+  - `functions/shared/answerFormKeyCheck.mjs` imports only `answerFormRules.mjs` and no screen code. It holds:
+    - Pre-Flight's choice of a box's keys;
+    - the check;
+    - the comparison with the stored box;
+    - the sentences a teacher reads.
+  - Pre-Flight calls it through `answerFormGrading.mjs`, the chunk it already loads; the first load is untouched.
+  - The callables load it through `functions/lib/answerFormKeyGate.js`. It ships in the `functions` source.
+- **What is read.** Only keys of a box that carries the setting, and of those only keys that are new or changed against the stored box.
+  - **Matching:** the stored box is found by collection and id, or by place only when the box has no id. A changed id makes a new box.
+  - **Comparison:** keys are trimmed and nothing else, so "1/2" against a stored "0.5" is a changed key.
+  - **New or changed setting:** if the box's setting itself is new or changed, every key of the box is read, and the sentence says the box now asks for the form (the lanes lead's ruling, isolated in `answerFormSettingIsNew`).
+  - **Question Family:** judged on its preview, as Pre-Flight judges it.
+  - **Path bank template:** judged on the issue plan's 8 seats.
+- **Where.**
+  - `commitTeacherQuestionRepair` compares with the assignment as read in its transaction at baseRevision.
+  - `commitFullAssignmentRepair` and `createAssignmentContentVersion` compare with `prepareCommit`'s stored question.
+  - `seedPathQuestionBank` compares with the stored bank document. It reads that document only when an item carries the setting.
+  - Each refuses before its first write. A check that will not load refuses with "Nothing was changed: MathMaster could not load the check for answer keys written in a set form. Try again."
+- **No answerForm in the call:** the answer, the writes and the reads are those of `5deed0ef9` (recorded on the emulators).
+- **No switch:** no guarded screen sends what the server refuses (condition (c), proved over the lessons, the Path bank and their keys written out of form: 0 differences).

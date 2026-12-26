@@ -1,4 +1,4 @@
-// ALGEBRA II HONORS · M2 · L2 DIVIDING POLYNOMIALS — EVERY QUESTION, OPENED AS A STUDENT SEES IT.
+// OUR OWN POLYNOMIAL DIVISION TEST LESSON — EVERY QUESTION, OPENED AS A STUDENT SEES IT.
 //
 //   npx vite --host 127.0.0.1 --port 5197 --strictPort &
 //   AUDIT_ORIGIN=http://127.0.0.1:5197 node tests/browser/algebra2DividingPolynomialsLesson.mjs [journey ...]
@@ -176,7 +176,7 @@ const solve = async (browser) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(String(error?.message || error)));
   await open(page, `solve-${Date.now()}`);
-  for (const id of ['dp-cw-5', 'dp-pr-14', 'dp-cw-10', 'dp-pr-4']) {
+  for (const id of ['polydiv-cw-5', 'polydiv-pr-9', 'polydiv-cw-10', 'polydiv-pr-6']) {
     await page.evaluate((questionId) => window.__dividing.go(questionId), id);
     await page.waitForSelector(`[data-question-id="${id}"]`, { timeout: 15000 });
     await page.waitForTimeout(500);

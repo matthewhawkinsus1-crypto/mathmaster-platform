@@ -13,8 +13,9 @@ import assert from 'node:assert/strict';
 
 import {
   GRADE_SHAPE, COMPARABILITY,
-  splitGrade, explainGrade, rigorComparability, describeDeliveredRigor,
+  splitGrade, explainGrade, rigorComparability,
 } from '../../src/platform/teacher/gradeEvidence.js';
+import { describeDeliveredRigor } from '../../src/platform/teacher/deliveredRigor.js';
 
 const assignment = (count = 10) => ({
   id: 'asn-1',
@@ -202,6 +203,18 @@ test('adapted delivery reports the reason, deduplicated', () => {
   assert.equal(described.adaptedCount, 2);
   assert.deepEqual(described.reasons, ['Holding above the course band.']);
   assert.match(described.summary, /assigned standard was preserved/);
+});
+
+test('a question tried more than once is one question', () => {
+  const tried = (questionIndex, extra = {}) => { const event = eventFor('asn-1', { band: 3, dok: 2, ...extra }); return { ...event, source: { ...event.source, questionIndex } }; };
+  const asGiven = describeDeliveredRigor([0, 1, 2, 2, 2, 3, 3, 4, 5].map((index) => tried(index)), 'asn-1');
+  assert.equal(asGiven.total, 6);
+  assert.equal(asGiven.summary, 'The 6 questions answered so far were delivered exactly as authored.');
+  assert.equal(describeDeliveredRigor([tried(0), tried(0)], 'asn-1').summary, 'The 1 question answered so far was delivered exactly as authored.');
+  // Adapted on one try is an adapted question, counted once, and no reason is lost.
+  const moved = describeDeliveredRigor([tried(0), tried(1, { adapted: true, reason: 'First.' }), tried(1, { adapted: true, reason: 'Second.' }), tried(1), tried(2)], 'asn-1');
+  assert.deepEqual([moved.adaptedCount, moved.total, moved.reasons], [1, 3, ['First.', 'Second.']]);
+  assert.match(moved.summary, /^1 of 3 questions /);
 });
 
 

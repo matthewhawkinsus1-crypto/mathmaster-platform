@@ -119,11 +119,13 @@ test('with the switch off the district on the sign-in changes nothing, except wh
     .flatMap(([op, kinds]) => kinds.map((kind) => `${path} ${op} ${kind}: A allowed, B refused`))).sort();
   // The district administrator (slice R of docs/plans/2026-12-17-district-admin-build-plan.md) is let in where today's
   // administrator is, on records of their own district only, whatever the switch says: the one person for whom the
-  // district on the sign-in decides with the switch off. Each such cell opens for A and stays shut for B; there are 96;
+  // district on the sign-in decides with the switch off. Each such cell opens for A and stays shut for B; there are 98
+  // (an assignment's update is one since a teacher changes only their own classes' lessons, and the get of a waiting
+  // evidence record, heldEvidenceEvents, since it opens where evidenceEvents does, the student apart);
   // and the root administrator is let in wherever the district administrator of A is (no power beyond today's).
   const districtAdministrator = disagree.filter((line) => / districtAdministrator: /.test(line) && !expected.includes(line));
   districtAdministrator.forEach((line) => assert.match(line, /: A (allowed|allowedWithoutTheRecord), B refused$/, line));
-  assert.equal(districtAdministrator.length, 96, `the district administrator's own-district cells:\n${districtAdministrator.join('\n')}`);
+  assert.equal(districtAdministrator.length, 98, `the district administrator's own-district cells:\n${districtAdministrator.join('\n')}`);
   for (const [path, ops] of Object.entries(measured.collections)) {
     for (const op of OPERATIONS) {
       if (ops[op].districtAdministrator.districtA !== 'refused') assert.notEqual(ops[op].rootAdministrator.districtA, 'refused', `${path} ${op}: the district administrator of A, and not the root administrator`);

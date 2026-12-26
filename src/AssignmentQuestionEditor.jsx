@@ -433,7 +433,7 @@ export default function AssignmentQuestionEditor(props) {
           )}
 
           <details style={{ marginTop: 12 }}>
-            <summary style={{ cursor: 'pointer', fontWeight: 900, color: 'var(--mm-primary-text)' }}>Paste JSON instead of uploading a file</summary>
+            <summary style={{ cursor: 'pointer', fontWeight: 900, color: 'var(--mm-primary-text)' }}>Paste the AI’s answer instead of uploading a file</summary>
             <textarea
               value={pastedRepair}
               onChange={(event) => setPastedRepair(event.target.value)}

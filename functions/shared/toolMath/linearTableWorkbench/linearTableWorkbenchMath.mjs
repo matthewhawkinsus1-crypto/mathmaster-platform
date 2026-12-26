@@ -80,6 +80,12 @@ export const intervalTruth = (a, b) => {
   return { dx, dy, rate: dy / dx };
 };
 
+/** Two chosen row positions in the order intervalTruth reads them: smaller x
+ * first, whichever was tapped first. What the screen names as the interval. */
+export const intervalRowOrder = (rows, [first, second]) => (
+  isFiniteRow(rows[first]) && isFiniteRow(rows[second]) && rows[first].x > rows[second].x ? [second, first] : [first, second]
+);
+
 export const isCollinear = (rows = [], tolerance = 1e-6) => {
   const finite = rows.filter(isFiniteRow);
   if (finite.length < 2) return true;

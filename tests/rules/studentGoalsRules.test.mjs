@@ -2,7 +2,7 @@ import test, { after, before } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { assertFails, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import {
-  collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where,
+  collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where,
 } from 'firebase/firestore';
 
 // studentGoals, studentGoalCheckIns and studentGoalWords — a student's goal, its weekly look-backs and
@@ -90,6 +90,8 @@ for (const { file, enforced: switchStates } of FILES) {
           await assertFails(getDoc(at)).catch((error) => { throw new Error(`${why} could get: ${error.message}`); });
           await assertFails(getDocs(query(collection(db, name), where('studentId', '==', 'S_A')))).catch((error) => { throw new Error(`${why} could list their own: ${error.message}`); });
           await assertFails(getDocs(query(collection(db, name), where('district', '==', HERE)))).catch((error) => { throw new Error(`${why} could list the district's: ${error.message}`); });
+          // A query across every collection of that name, at any depth (S1, the integrator's audit).
+          await assertFails(getDocs(query(collectionGroup(db, name), where('studentId', '==', 'S_A')))).catch((error) => { throw new Error(`${why} could query the collection group: ${error.message}`); });
           await assertFails(setDoc(doc(db, `${name}/new-${id}`), { ...data })).catch((error) => { throw new Error(`${why} could create: ${error.message}`); });
           await assertFails(setDoc(at, { ...data })).catch((error) => { throw new Error(`${why} could overwrite: ${error.message}`); });
           await assertFails(updateDoc(at, { status: 'ended' })).catch((error) => { throw new Error(`${why} could update: ${error.message}`); });

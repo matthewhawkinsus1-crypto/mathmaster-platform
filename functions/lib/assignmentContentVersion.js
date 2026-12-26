@@ -38,6 +38,8 @@ function prepareContentRelease({
   const release = stripInstanceState({ ...reviewedAssignment });
   delete release.id;
   delete release.archived;
+  // The record of a question repair is the source lesson's own history, not the new release's.
+  delete release.questionRepairs;
   delete release.createdAt;
   delete release.updatedAt;
 

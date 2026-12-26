@@ -80,4 +80,5 @@ Object.assign(
   require("./disciplineFunctions"),
   require("./parentNoticeFunctions"),
   require("./lessonImportFunctions"),
+  require("./teachingSettingsFunctions"),
 );

@@ -59,12 +59,31 @@ test('large text and high contrast reach the frame\'s own sizes and edges', () =
   }
 });
 
-test('the top bar is not pinned: today\'s identity bar stays the one pinned bar (the lead\'s ruling A for 1b)', () => {
-  const topRules = rules.filter((rule) => rule.selectors.some((selector) => /\.sv-top\b(?![-_])/.test(selector)));
-  assert.ok(topRules.length > 0);
-  for (const rule of topRules) {
-    const position = rule.declarations.position?.value;
-    assert.ok(!position || !/sticky|fixed/.test(position), `${rule.selectors.join(', ')}: position ${position}`);
+test('the top bar is the one pinned bar, and today\'s bar, navigation and Warm-Up banner are hidden only where it is drawn (slice 1c)', () => {
+  const top = rules.find((rule) => rule.selectors.length === 1 && rule.selectors[0] === '.sv-top');
+  assert.equal(top.declarations.position?.value, 'sticky');
+  assert.equal(top.declarations.top?.value, '0');
+  for (const name of ['height', 'max-height', 'overflow']) assert.equal(top.declarations[name], undefined, `${name}: the bar grows with its words`);
+  // Whatever hides something of today's needs the drawn top bar: a frame that could not draw, or a secure exam, has today's.
+  const hides = rules.filter((rule) => rule.declarations.display?.value === 'none').flatMap((rule) => rule.selectors).filter((selector) => !/\.sv-(?!top)/.test(selector));
+  for (const part of ['.mm-identity-bar', '.mm-student-nav', '.mathmaster-warmup-banner', '.mm-skip-link']) {
+    assert.ok(hides.some((selector) => selector.includes(part)), part);
+  }
+  for (const selector of hides) assert.ok(selector.includes("[data-student-frame-slot]:has(> .sv-top)") || selector.includes("[data-student-notices='one']"), selector);
+});
+
+test('today\'s sticky things read the top bar\'s height, by the names the chrome writes, and only while it is drawn', async () => {
+  const today = readFileSync(new URL('../../src/components/student/StudentIdentityBar.jsx', import.meta.url), 'utf8');
+  const chrome = readFileSync(new URL('../../src/app/student/next/StudentFrameChrome.js', import.meta.url), 'utf8');
+  const named = (source, name) => source.match(new RegExp(`${name} = '(--[a-z-]+)'`))[1];
+  const pairs = [[named(today, 'STUDENT_IDENTITY_BAR_HEIGHT'), named(chrome, 'STUDENT_TOP_HEIGHT')], [named(today, 'STUDENT_IDENTITY_STACK_OFFSET'), named(chrome, 'STUDENT_STACK_HEIGHT')]];
+  for (const [theirs, ours] of pairs) {
+    const setting = rules.filter((rule) => rule.declarations[theirs]);
+    assert.equal(setting.length, 1, theirs);
+    assert.deepEqual(setting[0].selectors, ["html[data-student-view='new'][data-student-frame='drawn']"]);
+    assert.equal(setting[0].declarations[theirs].value, `var(${ours})`);
+    // Today's bar writes its own as an inline style, still, while it is hidden.
+    assert.equal(setting[0].declarations[theirs].important, true, `${theirs} is !important`);
   }
 });
 

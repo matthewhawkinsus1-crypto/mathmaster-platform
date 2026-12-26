@@ -18,14 +18,17 @@ const CONCRETE_MODES = new Set([
   CALCULATOR_MODES.GRAPHING,
 ]);
 
+// The drawer draws these four to a row (the fraction key goes in before "="), so
+// the function keys above the numbers are whole rows: seven of them put 7 at the
+// end of a row and 8 at the start of the next.
 const BASE_CALCULATOR_BUTTONS = Object.freeze(['C', '(', ')', '÷', '7', '8', '9', '×', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '^', '=']);
-const SCIENTIFIC_CALCULATOR_BUTTONS = Object.freeze(['sin(', 'cos(', 'tan(', 'sqrt(', 'log(', 'ln(', 'π']);
-const SQUARE_ROOT_CALCULATOR_BUTTONS = Object.freeze(['√(', ...BASE_CALCULATOR_BUTTONS.filter((button) => button !== '^')]);
+const SCIENTIFIC_CALCULATOR_BUTTONS = Object.freeze(['sin(', 'cos(', 'tan(', 'sqrt(', 'log(', 'ln(', 'π', '^', ...BASE_CALCULATOR_BUTTONS.filter((button) => button !== '^')]);
+const SQUARE_ROOT_CALCULATOR_BUTTONS = Object.freeze(BASE_CALCULATOR_BUTTONS.map((button) => (button === '^' ? '√(' : button)));
 
 export const getCalculatorButtonsForMode = (mode) => {
   if (mode === CALCULATOR_MODES.SQUARE_ROOT) return [...SQUARE_ROOT_CALCULATOR_BUTTONS];
   if ([CALCULATOR_MODES.SCIENTIFIC, CALCULATOR_MODES.GRAPHING].includes(mode)) {
-    return [...SCIENTIFIC_CALCULATOR_BUTTONS, ...BASE_CALCULATOR_BUTTONS];
+    return [...SCIENTIFIC_CALCULATOR_BUTTONS];
   }
   return [...BASE_CALCULATOR_BUTTONS];
 };

@@ -11,6 +11,7 @@ import {
   scheduleSpotlightExpiry,
   SPOTLIGHT_MAX_FRAME_BYTES,
 } from '../../src/platform/liveSpotlight.js';
+import { spotlightWatchableStudents } from '../../src/platform/liveSpotlightQueries.js';
 
 import { appFactorySeam, appFactorySource, appHookSource, positionalHookSource } from './helpers/appScreens.mjs';
 
@@ -208,4 +209,12 @@ test('Spotlight subscriptions have the required bounded-query indexes', async ()
   const signatures = spotlight.map((entry) => entry.fields.map((field) => field.fieldPath).join(','));
   assert.ok(signatures.includes('teacherEmail,classId,studentId,status,expiresAt'));
   assert.ok(signatures.includes('studentId,status,expiresAt'));
+});
+
+test('the monitor watches only students whose own row holds the class id', async () => {
+  const students = [{ id: 'a', classId: 'c1' }, { id: 'b', classPeriod: 'Period 1' }, { id: 'c', classId: 'c2' }, null];
+  assert.deepEqual(spotlightWatchableStudents(students, 'c1'), [students[0]]);
+  assert.deepEqual(spotlightWatchableStudents(students, ''), []);
+  const monitor = await readFile(new URL('../../src/components/teacher/LiveClassMonitor.jsx', import.meta.url), 'utf8');
+  assert.match(monitor, /const spotlightRosterKey = [^;]*?spotlightWatchableStudents\(studentsInClass\(\{ students, classes, classId: activeClassId \}\), activeClassId\)/);
 });

@@ -293,7 +293,7 @@ test('the recovery report counts canonical attempts and is scoped to the teacher
   assert.equal(rowA.expectedQuestionCount, 4);
 
   const refused = await refusal(fns.getStudentPersistenceRecoveryReport.run(
-    teacherRequest({ assignmentId: ASSIGNMENT_ID, classId: CLASS_ID }, 'someone.else@desotoisd.org'),
+    teacherRequest({ assignmentId: ASSIGNMENT_ID, classId: CLASS_ID }, 'someone.else@example.com'),
   ));
   assert.equal(refused?.code, 'permission-denied');
 });
@@ -760,7 +760,7 @@ test('27. one student cannot reconcile another student’s completion projection
  * ======================================================================== */
 
 const GAP_STUDENT = `${PREFIX}-gap-student`;
-const OTHER_TEACHER_EMAIL = 'canon.other.teacher@desotoisd.org';
+const OTHER_TEACHER_EMAIL = 'canon.other.teacher@example.com';
 const RESOLUTION_ID = `${encodeURIComponent(GAP_STUDENT)}__${encodeURIComponent(ASSIGNMENT_ID)}`;
 
 const readResolution = async () =>

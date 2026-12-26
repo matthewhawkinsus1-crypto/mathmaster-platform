@@ -385,7 +385,7 @@ test('Gemini Honors provider classifies credential, quota, and output-budget fai
       prompt: '# MathMaster Honors-depth repair',
       fetchImpl: async () => response(403, { error: { status: 'PERMISSION_DENIED', message: 'provider detail' } }),
     }),
-    (error) => error.code === 'failed-precondition' && /GEMINI_API_KEY/.test(error.message),
+    (error) => error.code === 'failed-precondition' && error.details.secret === 'GEMINI_API_KEY' && !/API_KEY/.test(error.message),
   );
   await assert.rejects(
     () => callGeminiAssignmentAuthor({

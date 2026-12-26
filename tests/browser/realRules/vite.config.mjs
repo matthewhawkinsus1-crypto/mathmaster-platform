@@ -1,0 +1,65 @@
+/*
+ * THE REAL APP, SIGNED IN FOR REAL, UNDER THE REAL firestore.rules.
+ *
+ *   npm run test:real-rules-browser:emulator
+ *
+ * The app's own index.html and every module of src/, with exactly one module
+ * replaced: tests/browser/emulator/firebaseRealRules.js stands in for
+ * src/firebase.js and src/firebaseApp.js (it says what it connects to).
+ * Nothing else is faked: the sign-in screen, AuthProvider, the student's
+ * listeners and the services that call functions are the shipped ones.
+ *
+ * A callable is asked for at this server's own address
+ * (/{project}/us-central1/{name}) and passed on to the functions the journey
+ * hosts in its own process (realRulesSchool.mjs), so the browser makes no
+ * cross-origin request for one.
+ *
+ * REAL_RULES_BROWSER_SWITCHES names build switches to read as on, comma
+ * separated, for a later journey that needs one (BROWSER_CARRIES_DISTRICT,
+ * QUERIES_ASK_BY_DISTRICT). Unset, the build is as shipped: every one off.
+ */
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import { swapModules } from '../emulator/swapModules.mjs';
+import { skipOpenedExample } from '../teacherWorkflow/skipOpenedExample.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const repo = path.resolve(here, '../../..');
+const standIn = path.join(repo, 'tests/browser/emulator/firebaseRealRules.js');
+
+const project = String(process.env.GCLOUD_PROJECT || '');
+const port = Number(process.env.REAL_RULES_PORT || 5186);
+const callablesPort = Number(process.env.REAL_RULES_CALLABLES_PORT || 5187);
+const SWITCHES = { BROWSER_CARRIES_DISTRICT: '__BROWSER_CARRIES_DISTRICT__', QUERIES_ASK_BY_DISTRICT: '__QUERIES_ASK_BY_DISTRICT__' };
+const asked = String(process.env.REAL_RULES_BROWSER_SWITCHES || '').split(',').map((name) => name.trim()).filter(Boolean);
+const unknown = asked.filter((name) => !Object.hasOwn(SWITCHES, name));
+if (unknown.length) throw new Error(`REAL_RULES_BROWSER_SWITCHES names no such switch: ${unknown.join(', ')}`);
+
+export default defineConfig({
+  root: repo,
+  cacheDir: path.join(repo, 'node_modules/.vite-real-rules-harness'),
+  plugins: [
+    swapModules('mm-real-rules-harness', [
+      [path.join(repo, 'src/firebase.js'), standIn],
+      [path.join(repo, 'src/firebaseApp.js'), standIn],
+    ]),
+    react(),
+    skipOpenedExample(),
+  ],
+  define: {
+    'globalThis.__REAL_RULES_HARNESS__': JSON.stringify({
+      project,
+      firestore: String(process.env.FIRESTORE_EMULATOR_HOST || ''),
+      auth: String(process.env.FIREBASE_AUTH_EMULATOR_HOST || ''),
+    }),
+    ...Object.fromEntries(asked.map((name) => [`globalThis.${SWITCHES[name]}`, 'true'])),
+  },
+  server: {
+    host: '127.0.0.1',
+    port,
+    strictPort: true,
+    proxy: project ? { [`^/${project}/us-central1/`]: { target: `http://127.0.0.1:${callablesPort}` } } : {},
+  },
+});

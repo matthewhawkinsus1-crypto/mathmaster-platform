@@ -1,0 +1,3 @@
+# DATA-MODEL-IS-NAMED: why the boxes
+
+Box d (always on, a real change): by owner decision Q238, Pre-Flight asks the author of a data question to name the model that is right (`expectedModel`) before it is published. It stops a new assignment, and in the Question Editor a question being added or (without student work) changed; any other saved question gets a warning, so a repair to one question is never refused for another. Only authors meet it. Grading is not touched, so assignments already with students are marked as before. It needs DATA-MODEL-KEEPS-ITS-FAMILY first: without that patch the import drops the name the author writes. No committed lesson is stopped. Proof: `tests/platform/dataModelIsNamed.test.mjs`.

@@ -236,10 +236,15 @@ export const questionProgress = ({ receipts, roundIndex, questionIndex = 0, spec
       scoreUnits = Math.round(scoreFraction * SCORE_UNIT) * normalized.weight;
     } else if (correct && attempt.targetId != null) {
       const target = String(attempt.targetId);
+      // Where the second try is worth half (liveChallengeFairGuessing.mjs), each
+      // target earns its share as it was found.
+      if (globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ !== false && attempt.guessRule && targetsFound.includes(target)) continue;
       if (!targetsFound.includes(target)) targetsFound.push(target);
       scoreFraction = targetsFound.length / normalized.targetCount;
       // Exact: every target count divides SCORE_UNIT, and a weight is whole.
-      scoreUnits = targetsFound.length * (SCORE_UNIT / normalized.targetCount) * normalized.weight;
+      scoreUnits = globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ !== false && attempt.guessRule
+        ? scoreUnits + ((SCORE_UNIT / normalized.targetCount) * normalized.weight) / (incorrectAttempts > 0 ? 2 : 1)
+        : targetsFound.length * (SCORE_UNIT / normalized.targetCount) * normalized.weight;
       if (targetsFound.length >= normalized.targetCount) {
         completed = true;
         completedCorrectly = true;
@@ -376,6 +381,8 @@ export const summarizeRoundProgress = ({ receipts, roundIndex, questionSpecs } =
     // Exact (see SCORE_UNIT): equal work compares equal whatever the order.
     scoreTotal: scoreUnits / SCORE_UNIT,
     scoreUnits,
+    // A room where nothing is taken off a score says so on every attempt.
+    ...(globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ !== false && receiptList(receipts).some(([, receipt]) => receipt.guessRule && integerOr(receipt.roundIndex, null) === integerOr(roundIndex, NaN)) ? { missesFree: true } : {}),
     accuracy: attempts > 0 ? correctAttempts / attempts : null,
     lastCorrectCompletionElapsedMs: completionTimes.length ? Math.max(...completionTimes) : null,
     participated: attempts > 0,

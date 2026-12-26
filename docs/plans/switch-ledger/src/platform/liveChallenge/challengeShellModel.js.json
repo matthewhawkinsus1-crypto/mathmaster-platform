@@ -1,0 +1,4 @@
+[
+{"key":"5b2f653e67050828","at":"+386,5","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."},
+{"key":"b55924264f85e2f1","at":"+292,6","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."}
+]

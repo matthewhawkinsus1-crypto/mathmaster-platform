@@ -264,11 +264,12 @@ const KNOWN_GRADES_DOCUMENT_ACCESS = {
   // App's teacher-only handlers moved to the teacher's screen (G2), and its
   // async assignment actions from there to a module it loads on demand.
   // The census names the top-level function a reference sits in, and the
-  // actions are built inside one factory: its two are saveQuestionEditor's (a
+  // actions are built inside one factory: its one is saveQuestionEditor's (a
   // teacher saving a question-weight change migrates the affected grades in
-  // one transaction) and handleRepairAssignmentFromLibrary's (Repair-from-
-  // Library writes corrected grades).
-  'src/app/teacher/workspaceAssignmentActions.js': { createAssignmentActions: 2 },
+  // one transaction). Repair-from-Library had the other; the server makes
+  // that repair now (repairCollapsedQuestions), so the browser touches no
+  // grades document for it.
+  'src/app/teacher/workspaceAssignmentActions.js': { createAssignmentActions: 1 },
   'src/platform/supportEvidence/supportEvidenceStore.js': {
     // Writes the support profile projection.
     saveSupportProfileRevision: 1,

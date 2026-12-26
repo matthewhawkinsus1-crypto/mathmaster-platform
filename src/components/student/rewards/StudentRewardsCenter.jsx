@@ -264,7 +264,6 @@ export default function StudentRewardsCenter({
   return (
     <div
       className={`rw-page ${supportPresentation.highContrast ? 'mathmaster-support-high-contrast' : ''} ${supportPresentation.largeText ? 'mathmaster-support-large-text' : ''}`}
-      style={{ fontSize: supportPresentation.largeText ? '120%' : undefined }}
     >
       <div className="rw-page__inner">
         <header className="rw-header">

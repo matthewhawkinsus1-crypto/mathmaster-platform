@@ -1,48 +1,22 @@
 # Algebra II Honors — Operations on Polynomials (A2.7B)
 
+*Shortened on 24 December 2026. The lesson it describes was replaced with our own.*
+
 Branch `claude/a2h-operations-on-polynomials-20261022`, from `main` at `8d69140`.
 
-A Recovery-ready lesson built from the district's "Lesson 1: Operations on
-Polynomials" slides (Day 1) and textbook Lesson 5-1, and the three platform
-upgrades it needed so the work shows the student's thinking instead of only an
-answer a solver could produce.
+Three platform upgrades for adding, subtracting and multiplying polynomials, so
+the work shows the student's thinking instead of only an answer a solver could
+produce.
 
 ## The lesson
 
-`teacher-import-jsons/algebra2-honors-module2/L1_Operations_on_Polynomials.json`
-— Pre-Flight: valid, 0 errors, 2 informational warnings (the authored SAT-style
-item is not from the audited CCMR bank; every item is A2.7B).
-
-| Section | Minutes | Questions |
-| --- | --- | --- |
-| Warm-Up — Getting Ready to Simplify | 10 | multiply monomials; the opposite of a polynomial and like terms; like terms or not, and why |
-| Classwork — Add, Subtract and Multiply Polynomials | 32 | vocabulary sort; degree; Examples A and B in **Add & Subtract**; Check Your Progress typed; error analysis; −y(4y² + 2y − 3) and (a² + 3a − 4)(a + 2) in the **area model**; E-SALES; Check Your Progress typed |
-| Practice — Operations on Polynomials | 36 | textbook 9, 29, 34, 11–13, 30, 35; TEKS items 70, 72 (Workshop), 73 (Workshop) and the box volume with the textbook's error-coded choices; painters; INTEREST; bachelor's degrees; Honors (x − y)(x² + 2xy + y²) and (4n − 5)³; an SAT-style item; always / sometimes / never |
-| DOL — Operations on Polynomials | 12 | subtract with a missing term (**Add & Subtract**); trinomial × binomial (**area model**); profit = revenue − cost |
-
-The tools carry each worked example; the Check Your Progress right after it is
-typed with no tool. The DOL is one try, no hints, feedback after submit.
-
-After the last try, every Warm-Up, Classwork and Practice item walks through
-its steps: the tools review their own work, and each typed item has a
-`solutionReview` (headline, steps, and the mistake it is built to catch).
-Every equation in those steps is checked by evaluating both sides
-(`algebra2OperationsOnPolynomialsLesson.test.mjs`). The DOL has no worked
-solution, as in every other lesson. Each multi-part item has a "Let's back
-up" step, and no hint states an answer (all 87 are shown).
-
-Every Warm-Up and DOL question is bound to a new Recovery family, so both
-sections are Recovery-ready on the Standard and the Honors copy from creation.
-
-**Slide typo, not carried over:** Do Now #1 reads y ≥ 2x + 3; its keyed
-answer (A) and graph need y ≤ 2x + 3. The Warm-Up is readiness for this lesson
-instead (the teacher's choice).
+The lesson these upgrades were built for was replaced with our own test
+questions: `tests/fixtures/lessons/Polynomial_Operations.json`.
 
 ## The upgrades
 
 1. **Simplest form for typed polynomials.** A typed answer is graded by value,
-   so 2a³ + 5a − 7 − a³ + 3a − 2 was right for a³ + 8a − 9 and (2a²b)(4a³b)
-   for 8a⁵b². An answer field may now say `"answerForm": "simplifiedPolynomial"`:
+   so an uncombined sum or an unmultiplied product was right. An answer field may now say `"answerForm": "simplifiedPolynomial"`:
    the value must match **and** nothing may be left to do (like terms combined,
    products multiplied out, no brackets, lowest-terms coefficients). Opt-in per
    field — no existing question changes. A refused answer with the right value
@@ -52,8 +26,7 @@ instead (the teacher's choice).
    itself simplified.
    `functions/shared/simplifiedPolynomialForm.mjs`, `answerUtils.mjs`.
 2. **Polynomial Workshop — the area model of any size.** `leftFactor` /
-   `rightFactor` written as polynomials in any letters (`"a^2+3a-4"`, `"-y"`,
-   `"x-y"`): one row per term, one column per term, the student types every
+   `rightFactor` written as polynomials in any letters: one row per term, one column per term, the student types every
    cell's product as one term and the product in simplest form. Every cell is a
    graded part, so a pasted answer earns only its own share (1/7 on a 3 × 2).
    On a phone the grid becomes a list, one product a line. The binomial model
@@ -64,8 +37,8 @@ instead (the teacher's choice).
    `addSubtractPolynomials` / `subtractPolynomials` / `addPolynomials`). One
    column per kind of term; subtracting, the student writes the opposite of
    EVERY term of the second polynomial, combines each column (a cancelled
-   column is a typed 0), then the result. Each step is a graded part, so the
-   textbook's "subtracted only the first term" shows exactly where it happened.
+   column is a typed 0), then the result. Each step is a graded part, so
+   subtracting only the first term shows exactly where it happened.
 
 Both new shapes have server grading, worked solution reviews, printed
 answer-key lines and tool-schema checks; the support family no longer claims

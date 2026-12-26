@@ -10,6 +10,7 @@
 // explicitly opts in and the prompt supplies the needed nonnegative-variable
 // assumption. The separate absolute-value family does NOT use this comparator.
 
+import { agreesOnFunctionValues } from './functionNotation.mjs';
 import {
   expandLatexShorthand,
   normalizeAlgebraicText,
@@ -200,8 +201,12 @@ const sameMonomial = (left, right, tolerance) => {
   return true;
 };
 
-export const sameNonnegativeRadicalExpression = (left, right, tolerance = 1e-6) => (
+const sameNonnegativeRadicalExpressionAsProducts = (left, right, tolerance = 1e-6) => (
   sameMonomial(parseMonomial(left), parseMonomial(right), Math.max(tolerance, EPS))
+);
+
+export const sameNonnegativeRadicalExpression = (left, right, tolerance = 1e-6) => (
+  sameNonnegativeRadicalExpressionAsProducts(left, right, tolerance) && agreesOnFunctionValues(left, right, (a, b) => sameNonnegativeRadicalExpressionAsProducts(a, b, tolerance))
 );
 
 export default sameNonnegativeRadicalExpression;

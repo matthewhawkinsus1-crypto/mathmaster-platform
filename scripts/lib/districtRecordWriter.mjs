@@ -32,20 +32,40 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { districtRecordFromProfile } from '../../functions/shared/districtRecord.mjs';
-import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { programDistrictIds, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { completenessProblems } from './districtCompleteness.mjs';
 import { READ_AGAIN_NOTE } from './readAgainNote.mjs';
 
 export const DISTRICT_RECORDS_COLLECTION = 'districts';
 export const DISTRICT_SETTINGS_SUBCOLLECTION = 'settings';
 export const DISTRICT_SETTINGS_DOC = 'policy';
+/** The one demo district, of made-up people: not in the program's own list. */
+export const DEMO_DISTRICT_ID = 'mathmaster-demo';
 
 const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
 
-/** The paths and contents for a district's record. */
-export const districtRecordWrites = (profile, options = {}) => {
+/**
+ * Why this record may not be written, or null (the owner's Q121). The demo district, and only it, is marked
+ * `demo: true` and waits 0 days before its records may be deleted. Each condition is refused in words: nothing
+ * falls back to another answer.
+ */
+const demoProblem = ({ id, demo, purgeAfterEndDays, programIds }) => {
+  const isDemoId = id === DEMO_DISTRICT_ID;
+  const listed = programIds.includes(id);
+  if (demo === true && !isDemoId) return `Only the demo district "${DEMO_DISTRICT_ID}" may be marked demo: true, and "${id}" is not it.`;
+  if ((demo === true || isDemoId) && listed) return `"${id}" is in the program's own list of districts: a real district, never the demo.`;
+  if (isDemoId && demo !== true) return `"${DEMO_DISTRICT_ID}" is the demo district: its profile must say demo: true.`;
+  if (purgeAfterEndDays === 0 && demo !== true) return `Only the demo district "${DEMO_DISTRICT_ID}" may wait 0 days before its records are deleted, and "${id}" is not it.`;
+  return null;
+};
+
+/** The paths and contents for a district's record. `programIds` is the program's own list (a test stands in another). */
+export const districtRecordWrites = (profile, options = {}, { programIds = programDistrictIds() } = {}) => {
   const { demo, ...recordOptions } = options;
-  const built = districtRecordFromProfile(profile, recordOptions);
+  const problem = demoProblem({ id: profile.id, demo, purgeAfterEndDays: recordOptions.purgeAfterEndDays, programIds });
+  if (problem) throw new DistrictRecordRefused(`${problem} Nothing was written.`);
+  // Past the refusals, demo is the demo district alone: its wait is 0 days, written once, here, at creation.
+  const built = districtRecordFromProfile(profile, demo === true ? { ...recordOptions, purgeAfterEndDays: 0 } : recordOptions);
   // A demo district of made-up people (a profile file's `demo: true`): marked on the record, and only when true,
   // so every other district's record is byte for byte what it was. Written once and never changed: a record that
   // is already there and differs is refused below.

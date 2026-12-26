@@ -1,0 +1,5 @@
+[
+{"key":"2ab9fb76c47e9ab0","at":"+71","box":"a","what":"A visible change, words only, with the owner's yes (Q215): a secure Test's time warning says the answers it has saved are turned in, not the answers entered (test-time-warning-words)"},
+{"key":"aebcd1140c760cfc","at":"+39,0","box":"c","what":"No change in what happens: two checks in takeDueTimeAlert that both return nothing, joined into one, so that the approved words add nothing to the first load (Q215; test-time-warning-words)"},
+{"key":"ce033fb5e5e3b1f2","at":"+41","box":"c","what":"No change in what happens: two checks in takeDueTimeAlert that both return nothing, joined into one, so that the approved words add nothing to the first load (Q215; test-time-warning-words)"}
+]

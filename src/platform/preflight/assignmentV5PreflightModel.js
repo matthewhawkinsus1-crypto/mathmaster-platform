@@ -15,6 +15,7 @@ import { auditAssignmentSupportDifferentiation } from './supportDifferentiationP
 import { auditAssignmentQuestionGeneration } from './questionGenerationPreflight.js';
 import { auditAssignmentQuestionValues } from './questionValuePreflight.js';
 import { auditAssignmentProcessMode } from './processModePreflight.js';
+import { auditAssignmentDataModelNames } from './dataModelNamePreflight.js';
 import { auditAssignmentGraphAccessibility } from './graphAccessibilityPreflight.js';
 import { auditQuestionFigures } from '../figures/questionFigure.js';
 import { auditAssignmentSolutionReviews } from './solutionReviewPreflight.js';
@@ -32,6 +33,8 @@ import { auditNewAssignmentRules } from './newAssignmentRulesPreflight.js';
 // Calculator technique items: judged only with the switch on (functions/shared/learningDesignSwitches.mjs).
 import { CALCULATOR_TECHNIQUES } from '../../../functions/shared/learningDesignSwitches.mjs';
 import { auditAssignmentCalculatorTechniques } from './calculatorTechniquePreflight.js';
+import { PLANE_SPACE } from '../../../functions/shared/learningDesignSwitches.mjs';
+import { auditAssignmentPlaneSpace } from './planeSpacePreflight.js';
 import { buildPreflightDiagnostics } from './preflightDiagnostics.js';
 import { deriveAssignmentAuthoringState } from './assignmentAuthoringState.js';
 import { analyzeClassworkPlannedTime } from '../teacher/classworkPacing.js';
@@ -101,7 +104,9 @@ const withRuntimeSectionMetadata = (section, index, assignment = null) => ({
 // an existing one (a setup edit, or a stored Library assignment re-assigned):
 // newAssignmentRulesApply, as LessonPreflightModal asks it. Only then are SP-5's
 // two authoring warnings looked for; every other caller gets none.
-export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = null, teacherReviewContext = null, classSize = null, isNewAssignment = false } = {}) => {
+// modelNamesRequired: true, or the ids of the questions, where a data question
+// with no `expectedModel` stops publishing; elsewhere it is a warning.
+export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = null, teacherReviewContext = null, classSize = null, isNewAssignment = false, modelNamesRequired = isNewAssignment === true } = {}) => {
   const normalizedSource = normalizeAssignmentV5({
     ...input,
     assignment: {
@@ -195,6 +200,7 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
   const processMode = auditAssignmentProcessMode({ ...runtimeSource, sections }, questions);
   // Graph-reading items a screen reader cannot answer from (warning only).
   const graphAccessibility = auditAssignmentGraphAccessibility(questions, deliveredOnly);
+  const dataModelNames = auditAssignmentDataModelNames(questions, { ...deliveredOnly, required: modelNamesRequired });
   // A drawn figure (a triangle, angles on a line) it cannot draw, or with no
   // screen-reader description: BLOCKING, unlike a graph's warning, because a
   // figure is new and has no generated description to fall back on
@@ -298,6 +304,8 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
     { source: 'questionValue', severity: 'blocking', messages: questionValues.errors },
     { source: 'processMode', severity: 'blocking', messages: processMode.errors },
     { source: 'questionFigure', severity: 'blocking', messages: questionFigures.errors },
+    { source: 'dataModelName', severity: 'blocking', messages: dataModelNames.errors },
+    { source: 'dataModelName', severity: 'warning', messages: dataModelNames.warnings },
     { source: 'persistence', severity: 'warning', messages: persistenceWarnings },
     { source: 'structural', severity: 'warning', messages: asMessages(structural.warnings) },
     { source: 'semantic', severity: 'warning', messages: asMessages(semantic.warnings) },
@@ -316,6 +324,9 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
   // A calculator technique item that cannot be given as it stands (calculatorTechniquePreflight.js):
   // blocking. With the switch off this is not in the build, and the tool schema refuses the item.
   if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)) diagnosticGroups.push({ source: 'calculatorTechnique', severity: 'blocking', messages: auditAssignmentCalculatorTechniques(runtimeSource, questions, deliveredOnly).errors });
+  // A Plane Space item that cannot be given as it stands (planeSpacePreflight.js): blocking.
+  // With the switch off this is not in the build, and the tool schema refuses the item.
+  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) diagnosticGroups.push({ source: 'planeSpace', severity: 'blocking', messages: auditAssignmentPlaneSpace(runtimeSource, questions, deliveredOnly).errors });
 
   const errors = diagnosticGroups
     .filter((group) => group.severity === 'blocking')

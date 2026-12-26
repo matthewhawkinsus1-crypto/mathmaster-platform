@@ -93,15 +93,15 @@ test('it compiles as the Assignment Creator compiles it, and Pre-Flight shows a 
 
 const UNIT_PLAN = [
   ['Unit 1 — Interval notation, domain and range', 6, ['A2.7I']],
-  ['Unit 2 — Parent functions and transformations', 6, ['A2.2A']],
-  ['Unit 3 — Inverses, operations on functions and composition', 7, ['A2.2B', 'A2.2D']],
+  ['Unit 2 — Parent functions and transformations', 6, ['A.7A', 'A.7C', 'A2.2A', 'A2.4C', 'A2.6A']],
+  ['Unit 3 — Inverses, operations on functions and composition', 7, ['A2.2B', 'A2.2D', 'A2.7B']],
   ['Unit 4 — Absolute value: graphs, equations and inequalities', 8, ['A2.6C', 'A2.6D', 'A2.6E', 'A2.6F']],
-  ['Unit 5 — 3×3 systems and matrices', 7, ['A2.3A', 'A2.3B']],
+  ['Unit 5 — 3×3 systems and matrices', 7, ['A.5C', 'A2.3A', 'A2.3B']],
   ['Unit 6 — Operations on polynomials', 5, ['A2.7B']],
   ['Unit 7 — Dividing polynomials; the Remainder and Factor Theorems', 8, ['A2.7C', 'A2.7D']],
-  ['Unit 8 — Factoring', 7, ['A2.7E']],
+  ['Unit 8 — Factoring', 7, ['A.10E', 'A.10F', 'A2.7E']],
   ['Unit 9 — nth roots and operations with radical expressions', 7, ['A2.7G']],
-  ['Unit 10 — Rational exponents', 5, ['A2.7G']],
+  ['Unit 10 — Rational exponents', 5, ['A.11B', 'A2.7G']],
   ['Unit 11 — Solving radical equations', 6, ['A2.4G', 'A2.6B', 'A2.7H']],
 ];
 
@@ -332,13 +332,11 @@ test('an answer box with three or more parts carries a follow-through or a check
  * worked from that slip. The later part is right, the same part with a wrong
  * value is wrong, and the slipped earlier part is still wrong.
  *
- * One part is the exception (LITERAL_ONLY): g(f(x)) is "{square} + 1", and a
- * value that is not one term is keyed in brackets, which the expression
- * comparison reads as written. There the simplified answer from a slip is
- * marked wrong, exactly as it would be with no follow-through; the part's own
- * key is graded as ever.
+ * g(f(x)) (tgp-u3-7) is "{square} + 1". Its box takes the finished
+ * polynomial, so the simplified answer from a slip is right too.
  */
 const CARRIED = [
+  ['tgp-u3-7', { square: '4x^2-12x+8' }, { outside: '4x^2-12x+9' }],
   ['tgp-u4-5', { center: '36' }, { equation: '|T-36|=3' }],
   ['tgp-u8-1', { gcf: '3x', first: '2x^2', second: '3x' }, { factored: '3x(2x^2+3x)' }],
   ['tgp-u9-2', { root: '4' }, { simplified: '4√2' }],
@@ -353,7 +351,6 @@ const CARRIED = [
   ['tgp-u10-5', { sum: '1/3' }, { product: 'x^(1/3)' }],
   ['tgp-u11-6', { root: '9' }, { value: '81' }],
 ];
-const LITERAL_ONLY = ['tgp-u3-7', { square: '4x^2-12x+8' }, { outside: '4x^2-12x+9' }, '(4x^2-12x+8)+1'];
 test('follow-through: a later part worked from the student\'s own earlier slip is marked right, and a wrong one wrong', () => {
   const partOf = (id, responses, part) => gradeMultiAnswerResponse(item(id), responses, { followThrough }).parts.find((entry) => entry.id === part);
   const keyOf = (id) => Object.fromEntries(item(id).answerFields.map((field) => [field.id, String(field.answer)]));
@@ -369,13 +366,9 @@ test('follow-through: a later part worked from the student\'s own earlier slip i
       assert.equal(partOf(id, { ...key, ...slip, ...later, [part]: '999' }, part).isCorrect, false, `${id}.${part}: a wrong value is wrong`);
     });
   });
-  const [id, slip, later, literal] = LITERAL_ONLY;
-  const key = keyOf(id);
-  assert.equal(gradeMultiAnswerResponse(item(id), key, { followThrough }).isCorrect, true, `${id}: its own key`);
-  assert.equal(partOf(id, { ...key, ...slip, ...later }, 'outside').isCorrect, false, `${id}: the simplified answer from a slip is not read through the brackets`);
-  assert.equal(partOf(id, { ...key, ...slip, outside: literal }, 'outside').isCorrect, true, `${id}: the keyed text itself is`);
-  covered.add(`${id}.outside`);
-  // Every follow-through part of the packet is in one of the two lists,
+  // The keyed text itself, "(their square) + 1", is read as well.
+  assert.equal(partOf('tgp-u3-7', { ...keyOf('tgp-u3-7'), square: '4x^2-12x+8', outside: '(4x^2-12x+8)+1' }, 'outside').isCorrect, true, 'tgp-u3-7: the keyed text itself is');
+  // Every follow-through part of the packet is in the list,
   // except the one keyed to a product of factors, which is not a value.
   const authored = CLASSWORK.flatMap((question) => (question.responses || []).filter((part) => part.followThrough).map((part) => `${question.questionId}.${part.id}`));
   assert.deepEqual(authored.filter((name) => !covered.has(name)), ['tgp-u8-7.factored']);

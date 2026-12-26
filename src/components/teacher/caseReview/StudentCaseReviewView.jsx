@@ -4,6 +4,7 @@ import { db, functions } from '../../../firebase.js';
 import { courseLabel } from '../../../../functions/shared/classModel.mjs';
 import { normalizeGradingPeriodSettings } from '../../../platform/student/gradingPeriods.js';
 import { selectReportAssignments } from '../../../platform/supportEvidence/supportEvidenceReport.js';
+import { casePrintPageCss } from '../../../platform/caseReview/casePrintPage.js';
 import { buildStudentCaseReview } from '../../../platform/caseReview/studentCaseReview.js';
 import { loadStudentCaseRecords, saveSisSnapshot } from '../../../platform/caseReview/caseReviewStore.js';
 import {
@@ -26,7 +27,7 @@ import CaseTimelineTab from './CaseTimelineTab.jsx';
 import CaseGradebookTab from './CaseGradebookTab.jsx';
 import CaseNarrativeTab from './CaseNarrativeTab.jsx';
 import CaseAttentionTab from './CaseAttentionTab.jsx';
-import CasePrintView from './CasePrintView.jsx';
+import CasePrintView, { CASE_PRINT_TITLE } from './CasePrintView.jsx';
 import { day, when } from './CaseReviewParts.jsx';
 import { keepTableCellsLabelled } from './tableCellLabels.js';
 import { acceptStudentName, formatStudentName } from '../../../platform/studentName.js';
@@ -184,6 +185,10 @@ export default function StudentCaseReviewView({
   useEffect(() => {
     if (!printing) return undefined;
     document.body.classList.add('cr-printing');
+    // Every page's margins say whose it is, while this prints and no longer.
+    const margins = document.createElement('style');
+    margins.textContent = model ? casePrintPageCss({ title: CASE_PRINT_TITLE, ...model.meta }) : '';
+    document.head.append(margins);
     const done = () => setPrinting(false);
     window.addEventListener('afterprint', done);
     const timer = setTimeout(() => window.print(), 120);
@@ -191,6 +196,7 @@ export default function StudentCaseReviewView({
       clearTimeout(timer);
       window.removeEventListener('afterprint', done);
       document.body.classList.remove('cr-printing');
+      margins.remove();
     };
   }, [printing]);
 

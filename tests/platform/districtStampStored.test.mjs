@@ -60,6 +60,8 @@ const NOT_HELD = Object.freeze({
   "functions/entry.js :: record.inviteRef": { count: 1, kind: 'none', who: 'bulk' },
   "functions/entry.js :: record.publicRef": { count: 1, kind: 'under' },
   "functions/gradingFunctions.js :: \"teamsSyncClasses\"": { count: 1, kind: 'none', who: 'bulk' }, // the scheduled publish writes every linked class (the lead, 2026-12-11)
+  // A new move replaces the job of an earlier one, unread, and keeps only its list of teachers.
+  "functions/lib/accessMoves.js :: ref": { count: 1, kind: 'none', who: 'bulk' },
   "functions/lib/classroomStudentCheckpoints.js :: stateRef": { count: 1, kind: 'none', who: 'noCaller' },
   "functions/lib/disciplineFormBatch.js :: \"disciplineStatus\"": { count: 1, kind: 'none', who: 'noCaller' },
   "functions/lib/familyMessageOutbox.js :: SETTINGS_PATH[0]": { count: 1, kind: 'none', who: 'noCaller' },

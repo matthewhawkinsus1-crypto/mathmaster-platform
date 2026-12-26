@@ -262,7 +262,7 @@ test('NAV-3: App imports the module and runs it on every student screen-key chan
   // screen key and the tab's title are made of, and draws what it says.
   const hook = executableSource(appHookSource('useStudentScreenChange'));
   assert.match(hook, /^import \{ screenAnnouncement, screenChangeMovesFocus, settleScreenChange, studentScreenKey \} from '\.\/screenChange\.js';$/m);
-  assert.match(app, /const \{ studentScreenAnnouncement \} = useStudentScreenChange\(\{\s*user, assignmentResultRoute, activeView, teacherTab, assignments, activeAssignmentId, studentDashboardMode,\s*activeTestCycleAssignmentId,\s*\}\);/);
+  assert.match(app, /const \{ studentScreenAnnouncement \} = useStudentScreenChange\(\{\s*user, assignmentResultRoute, activeView, teacherTab, assignments, activeAssignmentId, studentDashboardMode,\s*activeTestCycleAssignmentId, recoverySession,\s*\}\);/);
   assert.match(hook, /return \{ studentScreenAnnouncement \};/);
   const effect = region(hook, 'const pendingStudentScreenRef = useRef(null);', '}, [currentStudentScreenKey]);');
   // Only a change from an earlier student screen starts one (never the first screen after sign-in).

@@ -30,7 +30,7 @@ export const PUBLISHED = Object.freeze({
   expectations: 272,
   // of them, content expectations a student can practise (an active family is tagged to each)
   expectationsWithPractice: 225,
-  courseFamilies: 1161,
+  courseFamilies: 1178,
   // content expectations with practice / content expectations, per course
   coverage: { grade6: [45, 52], grade7: [40, 43], grade8: [43, 45], algebra1: [49, 49], algebra2: [48, 48] },
   // the families a student can be given (active), per CCMR bank
@@ -56,7 +56,7 @@ test('"272 Texas math expectations loaded, Grade 6 to Algebra II": 272 unique co
   }
 });
 
-test('"1,161 practice question families, each tagged to one TEKS expectation" and "names its TEKS expectation and its depth of knowledge"', () => {
+test('"1,178 practice question families, each tagged to one TEKS expectation" and "names its TEKS expectation and its depth of knowledge"', () => {
   const ids = new Set();
   let total = 0;
   for (const course of COURSES) {

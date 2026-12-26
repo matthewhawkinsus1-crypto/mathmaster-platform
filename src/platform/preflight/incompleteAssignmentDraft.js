@@ -85,7 +85,7 @@ export const buildIncompleteAssignmentDraftRecord = ({
   }
 
   const canonical = withStableQuestionIds(intakeResult.parsed.assignmentV5);
-  const model = buildAssignmentV5PreflightModel(canonical);
+  const model = buildAssignmentV5PreflightModel(canonical, { modelNamesRequired: true });
   const errors = uniqueStrings(model.errors?.length ? model.errors : intakeResult.errors);
   const warnings = uniqueStrings([...(model.warnings || []), ...(intakeResult.warnings || [])]);
   const diagnostics = sanitizeDiagnostics(model.diagnostics);
@@ -145,7 +145,7 @@ export const markIncompleteDraftForReview = (
   { nowIso = new Date().toISOString() } = {},
 ) => {
   const canonical = withStableQuestionIds(repairedAssignmentV5, 'Repaired assignment');
-  const model = buildAssignmentV5PreflightModel(canonical);
+  const model = buildAssignmentV5PreflightModel(canonical, { modelNamesRequired: true });
   const errors = uniqueStrings(model.errors || []);
   const warnings = uniqueStrings(model.warnings || []);
   const diagnostics = sanitizeDiagnostics(model.diagnostics);
@@ -241,7 +241,7 @@ export const finalizeIncompleteAssignmentReview = (
 ) => {
   const canonical = restoreIncompleteAssignmentV5(record);
   const teacherReviewContext = record?.teacherReviewContext || emptyTeacherReviewContext();
-  const model = buildAssignmentV5PreflightModel(canonical, { teacherReviewContext });
+  const model = buildAssignmentV5PreflightModel(canonical, { teacherReviewContext, modelNamesRequired: true });
   const diagnostics = sanitizeDiagnostics(model.diagnostics);
   const errors = uniqueStrings(model.errors || []);
   const warnings = uniqueStrings(model.warnings || []);

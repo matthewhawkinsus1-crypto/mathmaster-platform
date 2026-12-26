@@ -5,6 +5,7 @@ import { formatStudentLabel } from '../../platform/studentName.js';
 import { projectCurrentAssignmentContent } from '../../platform/assignments/currentContentProjection.js';
 import { resolveAssignmentGradingPeriod } from '../../platform/student/gradingPeriods.js';
 import { describeClassLesson } from '../../platform/teacher/classLessonControls.js';
+import { notOpenedSentence } from '../../platform/assignments/classGradeRead.js';
 import { classGradeProgress, classLiveProgress, PASSING_DISPLAY_THRESHOLD } from '../../platform/teacher/assignmentProgress.js';
 import { AssignmentLessonRows } from './ClassLessonControls.jsx';
 import AssignmentSupportLayer from './AssignmentSupportLayer.jsx';
@@ -13,7 +14,7 @@ import { isTestCycleAssignment } from '../../platform/assessment/testCycle.js';
 import { liveRecoverySections, planAssignmentRecoveryContent } from '../../../functions/shared/recoveryContentPlan.mjs';
 import { normalizeRecoveryContent } from '../../../functions/shared/recoveryContent.mjs';
 import { lightRecoveryKeyCheck } from '../../../functions/shared/recoveryLightKeyCheck.mjs';
-import { recoveryReadinessSummary } from '../../platform/recovery/recoveryReadinessCopy.js';
+import { closedRecoverySections, recoveryReadinessSummary } from '../../platform/recovery/recoveryReadinessCopy.js';
 import { recoveryPlanKey } from '../../platform/recovery/recoveryPlanKey.js';
 import {
   RECOVERY_ROSTER_GROUP,
@@ -127,6 +128,8 @@ function AssignmentRecoverySection({
   classContext = null,
   classLabel = '',
   gradeStudents = null,
+  // How many of the class's records those left out (classGradeRead.js).
+  notOpened = 0,
   onLoadClassGrades = null,
   schedule = null,
   nowValue = Date.now(),
@@ -178,12 +181,19 @@ function AssignmentRecoverySection({
     : null;
 
   const snapshotCurrent = snapshot && snapshot.assignmentId === assignment.id && snapshot.classId === (classContext?.classId || null);
+  // Past its final deadline no student can take a Recovery, so nothing here
+  // reads "Ready", unless the class just read has a student who still can
+  // (one given more time).
+  const studentStillCan = snapshotCurrent && Object.values(snapshot.roster.sections).some(({ counts }) => (
+    counts[RECOVERY_ROSTER_GROUP.PRACTICING] || counts[RECOVERY_ROSTER_GROUP.UNLOCKED] || counts[RECOVERY_ROSTER_GROUP.IN_PROGRESS]));
+  const closed = getAssignmentLifecycle(assignment, nowValue).isClosed && !studentStillCan;
   const readRoster = async () => {
     if (!classContext) return;
     setRosterBusy(true);
     setRosterError('');
     try {
-      const students = gradeStudents || (onLoadClassGrades ? await onLoadClassGrades(classContext.classId) : null);
+      const loaded = gradeStudents ? { students: gradeStudents, notOpened } : onLoadClassGrades ? await onLoadClassGrades(classContext.classId) : null;
+      const students = loaded?.students;
       if (!students) throw new Error('Student records are not available here.');
       const roster = buildTeacherRecoveryRoster({
         assignment,
@@ -194,7 +204,7 @@ function AssignmentRecoverySection({
         nameOf,
         nowValue,
       });
-      setSnapshot({ assignmentId: assignment.id, classId: classContext.classId, at: Date.now(), roster });
+      setSnapshot({ assignmentId: assignment.id, classId: classContext.classId, at: Date.now(), roster, notOpened: loaded.notOpened || 0 });
       setOpenKey(null);
     } catch (error) {
       setRosterError(error?.message || 'Could not read student Recovery.');
@@ -226,9 +236,9 @@ function AssignmentRecoverySection({
     <section className="tw-stack" style={{ gap: 8 }} aria-labelledby="assignment-hub-recovery" data-assignment-hub-recovery={assignment.id}>
       <h3 id="assignment-hub-recovery" ref={headingRef} tabIndex={-1} className="tw-card__title">
         Warm-Up &amp; DOL Recovery
-        <span className="tw-small tw-muted" style={{ fontWeight: 600 }}> · {recoveryReadinessSummary(sections)}</span>
+        <span className="tw-small tw-muted" style={{ fontWeight: 600 }}> · {recoveryReadinessSummary(closed ? closedRecoverySections(sections) : sections)}</span>
       </h3>
-      <RecoveryReadinessPanel sections={sections} fullyReady={fullyReadyNow} context="live" title="Recovery readiness" />
+      <RecoveryReadinessPanel sections={sections} fullyReady={fullyReadyNow} context="live" closed={closed} title="Recovery readiness" />
       {versionLine && <div className="tw-small tw-muted" data-recovery-content-version={content.version}>{versionLine}</div>}
       {preparable.length > 0 && (
         <div className="tw-notice" data-recovery-preparable={preparable.length}>
@@ -254,6 +264,7 @@ function AssignmentRecoverySection({
               {openRoster && <div className="tw-card tw-card--muted"><NameList rows={openRoster.rows} detail={(row) => row.reasonText} onOpenStudent={onOpenStudent} /></div>}
               <div className="tw-small tw-muted">
                 As of {clock(snapshot.at)} · <button type="button" className="tw-link" disabled={rosterBusy} onClick={readRoster}>{rosterBusy ? 'Refreshing…' : 'Refresh'}</button>
+                {snapshot.notOpened > 0 && <div role="status">{notOpenedSentence(snapshot.notOpened)}</div>}
               </div>
             </>
           ) : (
@@ -325,7 +336,7 @@ export default function AssignmentHub({
   const [classId, setClassId] = useState(null);
   const [liveKey, setLiveKey] = useState(null);
   const [gradeKey, setGradeKey] = useState(null);
-  // Grade records fetched on request, per class: { students, at, loading, error }.
+  // Grade records fetched on request, per class: { students, notOpened, at, loading, error }.
   const [loadedGrades, setLoadedGrades] = useState({});
 
   // Reset only when a DIFFERENT assignment or class is asked for. Live data
@@ -400,8 +411,8 @@ export default function AssignmentHub({
     const key = classContext.classId;
     setLoadedGrades((current) => ({ ...current, [key]: { ...current[key], loading: true, error: null } }));
     try {
-      const students = await onLoadClassGrades(key);
-      setLoadedGrades((current) => ({ ...current, [key]: { students, at: Date.now(), loading: false, error: null } }));
+      const { students, notOpened } = await onLoadClassGrades(key);
+      setLoadedGrades((current) => ({ ...current, [key]: { students, notOpened, at: Date.now(), loading: false, error: null } }));
       // "Show progress" takes itself away once the grades show, and focus fell to the page. It lands on the section's
       // heading, where the numbers it asked for are read (as Recovery's does, above).
       requestAnimationFrame(() => {
@@ -535,6 +546,7 @@ export default function AssignmentHub({
                     {!hasGradeRecords && fetched?.at && (
                       <div className="tw-small tw-muted">
                         As of {clock(fetched.at)} · <button type="button" className="tw-link" disabled={fetched.loading} onClick={loadGrades}>{fetched.loading ? 'Refreshing…' : 'Refresh'}</button>
+                        {fetched.notOpened > 0 && <div role="status">{notOpenedSentence(fetched.notOpened)}</div>}
                       </div>
                     )}
                   </>
@@ -581,6 +593,7 @@ export default function AssignmentHub({
                 classContext={classContext}
                 classLabel={classLabel}
                 gradeStudents={hasGradeRecords ? roster : fetched?.students || null}
+                notOpened={hasGradeRecords ? 0 : fetched?.notOpened || 0}
                 onLoadClassGrades={onLoadClassGrades}
                 schedule={classSchedule}
                 nowValue={nowValue}

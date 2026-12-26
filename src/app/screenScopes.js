@@ -30,7 +30,8 @@ export const RECOVERY_ANNOUNCEMENT_MODES = new Set(['assignments', 'assignmentsC
  */
 export const CLASS_SCOPED_TABS = Object.freeze({
   home: { scopeLabel: 'Showing what needs attention' },
-  classesWorkspace: { scopeLabel: 'Showing the class' },
+  // No line of its own: "Showing the class for this class" said nothing.
+  classesWorkspace: {},
   students: { scopeLabel: 'Showing the roster' },
   grades: { scopeLabel: 'Showing grades' },
   weeklyPath: { scopeLabel: 'Showing weekly goals', allowAllClasses: false },

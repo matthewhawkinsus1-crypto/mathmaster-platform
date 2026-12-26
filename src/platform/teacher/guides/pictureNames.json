@@ -1,0 +1,44 @@
+{
+ "first-sign-in": [
+  "Accounts",
+  "Setup"
+ ],
+ "reset-pin": [
+  "Accounts",
+  "Setup"
+ ],
+ "bell-times": [
+  "Schedule",
+  "Setup"
+ ],
+ "assign-saved-lesson": [
+  "Library",
+  "Plan"
+ ],
+ "build-lesson": [
+  "Assignments",
+  "Plan"
+ ],
+ "dol-open-close": [
+  "Class",
+  "Class page"
+ ],
+ "more-tries": [
+  "Class",
+  "Class page",
+  "Gradebook",
+  "Grading"
+ ],
+ "extra-time": [
+  "Gradebook",
+  "Grading"
+ ],
+ "message-family": [
+  "Contact",
+  "Families"
+ ],
+ "send-to-teams": [
+  "Sync",
+  "TEAMS"
+ ]
+}

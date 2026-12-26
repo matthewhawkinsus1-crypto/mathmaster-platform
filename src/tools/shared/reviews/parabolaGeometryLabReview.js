@@ -43,7 +43,7 @@
  */
 import parabolaGeometryGrader from '../../../../functions/shared/serverGrading/tools/parabolaGeometryLab.mjs';
 import { gradeWorkWithGrader } from '../../../../functions/shared/serverGrading/toolWorkGrading.mjs';
-import { round } from '../../../../functions/shared/toolMath/shared/toolMath.mjs';
+import { decimalTolerance, round, roundForScreen } from '../../../../functions/shared/toolMath/shared/toolMath.mjs';
 import {
   geometryFromFocusDirectrix,
   parabolaFeatures,
@@ -147,7 +147,12 @@ const point = (x, y) => `(${tex(x)}, ${tex(y)})`;
 // What a student types for an exact value: the decimal, or n/d (the lab reads
 // fractions).
 const typed = (a) => decimalText(a) ?? `${a.n}/${a.d}`;
-const approx = (value) => String(Number(Number(value).toFixed(2))).replace(/^-/, MINUS);
+// Two places, or four significant figures where two would be marked wrong (0.0032 would be 0).
+const rounded = (value) => {
+  const two = Number(Number(value).toFixed(2));
+  return String(Math.abs(two - value) <= decimalTolerance(value) ? two : roundForScreen(value));
+};
+const approx = (value) => rounded(value).replace(/^-/, MINUS);
 const plain = (text) => String(text).replace(/^-/, MINUS);
 // The value shown in the results list: exact, with a decimal beside a fraction.
 const stated = (a) => (isDecimal(a) ? plain(typed(a)) : `${plain(typed(a))} ≈ ${approx(toFloat(a))}`);
@@ -306,25 +311,26 @@ const equidistanceReview = (question) => {
   if (!check || same(check.left, check.right) !== onCurve) return null;
 
   const focusText = root ? tex(root) : `\\sqrt{${tex(sum)}}`;
-  const focusTyped = root ? typed(root) : String(Number(key.focusDistance.toFixed(2)));
+  const focusTyped = root ? typed(root) : rounded(key.focusDistance);
   const focusStated = root ? stated(root) : `√${isDecimal(sum) ? plain(typed(sum)) : `(${plain(typed(sum))})`} ≈ ${approx(key.focusDistance)}`;
   if (!onCurve && approx(key.focusDistance) === approx(key.directrixDistance)) return null;
 
   const line = vertical ? 'y' : 'x';
   const steps = [
     `The vertex is $${point(h, k)}$ and $p = ${tex(p)}$, so the focus is $F = ${point(fx, fy)}$ (p added to the ${vertical ? 'y' : 'x'}-coordinate of the vertex) and the directrix is $${line} = ${tex(directrix)}$ (p subtracted). The point is $P = ${point(P.x, P.y)}$.`,
-    `Distance from P to the focus, by the distance formula: $PF = \\sqrt{(${tex(P.x)} - ${operand(fx)})^2 + (${tex(P.y)} - ${operand(fy)})^2} = \\sqrt{${squared(dx)} + ${squared(dy)}} = \\sqrt{${tex(mul(dx, dx))} + ${tex(mul(dy, dy))}} = ${root ? `\\sqrt{${tex(sum)}} = ${tex(root)}` : `\\sqrt{${tex(sum)}} \\approx ${Number(key.focusDistance.toFixed(2))}`}$.`,
+    `Distance from P to the focus, by the distance formula: $PF = \\sqrt{(${tex(P.x)} - ${operand(fx)})^2 + (${tex(P.y)} - ${operand(fy)})^2} = \\sqrt{${squared(dx)} + ${squared(dy)}} = \\sqrt{${tex(mul(dx, dx))} + ${tex(mul(dy, dy))}} = ${root ? `\\sqrt{${tex(sum)}} = ${tex(root)}` : `\\sqrt{${tex(sum)}} \\approx ${rounded(key.focusDistance)}`}$.`,
     `Distance from P to the directrix $${line} = ${tex(directrix)}$ is measured straight ${vertical ? 'up or down' : 'across'} (perpendicular to it), so only the ${line}-coordinate matters: $|${tex(vertical ? P.y : P.x)} - ${operand(directrix)}| = ${tex(toDirectrix)}$.`,
     onCurve
       ? `The two distances are equal ($${focusText} = ${tex(toDirectrix)}$), so P is on the parabola: the answer is Yes.`
-      : `The two distances are not equal ($${focusText}${root ? '' : ` \\approx ${Number(key.focusDistance.toFixed(2))}`}$ and $${tex(toDirectrix)}$${isDecimal(toDirectrix) ? '' : ` \\approx ${Number(key.directrixDistance.toFixed(2))}`}), so P is not on the parabola: the answer is No.`,
+      : `The two distances are not equal ($${focusText}${root ? '' : ` \\approx ${rounded(key.focusDistance)}`}$ and $${tex(toDirectrix)}$${isDecimal(toDirectrix) ? '' : ` \\approx ${rounded(key.directrixDistance)}`}), so P is not on the parabola: the answer is No.`,
   ];
   const why = `A parabola is exactly the set of points the same distance from the focus as from the directrix, so comparing the two distances decides it. Check with the equation $${symbolicForm(vertical)}$, here $${standardForm(exact)}$: at P, ${check.text} — ${onCurve ? 'the same, so P is on the parabola.' : 'not the same, so P is not on the parabola.'}`;
 
-  const shown = [round(P.floats[0], 2), round(P.floats[1], 2)];
+  const shown = P.floats.map((value) => Number(rounded(value)));
+  const places = shown.every((value, index) => value === round(P.floats[index], 2)) ? ' to two decimal places' : '';
   const roundedOnScreen = !agrees(P.x, shown[0]) || !agrees(P.y, shown[1]);
   const note = roundedOnScreen
-    ? `The lab shows P rounded to two decimal places, as (${plain(String(shown[0]))}, ${plain(String(shown[1]))}); the work above uses the exact point (${plain(typed(P.x))}, ${plain(typed(P.y))}).`
+    ? `The lab shows P rounded${places}, as (${plain(String(shown[0]))}, ${plain(String(shown[1]))}); the work above uses the exact point (${plain(typed(P.x))}, ${plain(typed(P.y))}).`
     : null;
   return {
     work: { focusDistance: focusTyped, directrixDistance: typed(toDirectrix), onCurve: onCurve ? 'yes' : 'no' },

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useLiftAboveStudentBar } from './clearOfStudentBar.js';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../firebase.js';
 import { teacherAdmin } from '../../auth/authService.js';
@@ -36,6 +37,7 @@ import {
 } from '../../platform/preflight/teacherReviewScreenshotCapture.js';
 
 const panelStyle = {
+  boxSizing: 'border-box',
   width: 'min(1040px, calc(100vw - 24px))',
   maxHeight: 'min(88vh, 900px)',
   overflow: 'auto',
@@ -152,7 +154,9 @@ export default function TeacherQuestionReviewPanel({
   const [severity, setSeverity] = useState('needsEditing');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
+  const [message, showMessage] = useState('');
+  const [saidByStaging, setSaidByStaging] = useState(false);
+  const setMessage = (text) => { showMessage(text); setSaidByStaging(false); };
   const [expanded, setExpanded] = useState(false);
   const [pendingShot, setPendingShot] = useState(null);
   const [repairJson, setRepairJson] = useState('');
@@ -457,6 +461,8 @@ export default function TeacherQuestionReviewPanel({
   };
 
   const stageRepairText = async (rawText) => {
+    // Said under the button that was pressed, not at the foot of a long panel.
+    const setMessage = (text) => { showMessage(text); setSaidByStaging(true); };
     if (!assignmentV5 || !allFlaggedQuestionIds.length) {
       setMessage('Save at least one teacher flag before staging a repair response.');
       return;
@@ -579,14 +585,18 @@ export default function TeacherQuestionReviewPanel({
     }
   };
 
+  const cornerRef = useRef(null);
+  const lift = useLiftAboveStudentBar(cornerRef);
+  const messageLine = message && <div role="status" style={{ marginTop: 8, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>{message}</div>;
+
   if (!assignmentId || typeof document === 'undefined') return null;
 
   return createPortal(
     // `data-teacher-question-review`: the STAAR screen (StaarShell.css) lifts
     // this above itself in a teacher's preview of a STAAR-mode section.
-    <div data-teacher-question-review="" style={{ position: 'fixed', right: 12, bottom: 12, zIndex: 15000, display: 'grid', justifyItems: 'end', gap: 8 }}>
+    <div data-teacher-question-review="" style={{ position: 'fixed', right: 12, bottom: lift, zIndex: 15000, display: 'grid', justifyItems: 'end', gap: 8 }}>
       {expanded && (
-        <aside aria-label="Teacher question review" style={panelStyle}>
+        <aside aria-label="Teacher question review" style={{ ...panelStyle, maxHeight: `min(88vh, 900px, calc(100vh - ${lift + 64}px))` }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
             <div>
               <strong style={{ color: 'var(--mm-primary-text)' }}>Teacher review · student preview</strong>
@@ -636,6 +646,7 @@ export default function TeacherQuestionReviewPanel({
             <button type="button" onClick={() => stageRepairText(repairJson)} disabled={busy || !clean(repairJson) || !allFlaggedQuestionIds.length} style={{ ...buttonStyle, marginTop: 7, background: '#174ea6', color: '#fff', opacity: busy || !clean(repairJson) || !allFlaggedQuestionIds.length ? 0.55 : 1 }}>
               Stage Pasted Repair
             </button>
+            {saidByStaging && messageLine}
           </section>
 
           {stagedRepair && (
@@ -838,10 +849,10 @@ export default function TeacherQuestionReviewPanel({
           <button type="button" onClick={saveFlag} disabled={busy || !clean(note) || !questionId} style={{ ...buttonStyle, marginTop: 8, background: '#1a73e8', borderColor: '#1a73e8', color: '#fff', opacity: busy || !clean(note) || !questionId ? 0.55 : 1 }}>
             Save teacher flag
           </button>
-          {message && <div role="status" style={{ marginTop: 8, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>{message}</div>}
+          {!saidByStaging && messageLine}
         </aside>
       )}
-      <button type="button" onClick={() => setExpanded((current) => !current)} aria-expanded={expanded} style={{ ...buttonStyle, minHeight: 44, background: '#174ea6', borderColor: '#174ea6', color: '#fff', boxShadow: '0 6px 18px rgba(0,0,0,.22)' }}>
+      <button ref={cornerRef} type="button" onClick={() => setExpanded((current) => !current)} aria-expanded={expanded} style={{ ...buttonStyle, minHeight: 44, background: '#174ea6', borderColor: '#174ea6', color: '#fff', boxShadow: '0 6px 18px rgba(0,0,0,.22)' }}>
         {expanded ? 'Close teacher review' : `Teacher review${openFlags.length ? ` · ${openFlags.length} open` : ''}`}
       </button>
     </div>,

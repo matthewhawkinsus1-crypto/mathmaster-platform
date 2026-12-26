@@ -187,7 +187,7 @@ const unit9 = unit(9, 'nth roots and operations with radical expressions', U9, [
       '√12 = √4 · √3 = 2√3.',
       '√27 = √9 · √3 = 3√3.',
       '2√3 + 3√3 = (2 + 3)√3 = 5√3.',
-    ], '5√3', 'Adding the radicands to get √39: radicals add like terms, not by adding what is under the roots.'],
+    ], '5√3', 'Adding the radicands to get √39: only like radicals combine, and you add the numbers in front.'],
   }),
   item('tgp-u9-5', {
     standards: ['A2.7G'], dok: 2, band: 3, actions: ['multipleResponses'],
@@ -348,7 +348,7 @@ const unit10 = unit(10, 'Rational exponents', U10, [
     ], '√x: x^(1/2). ∛x: x^(1/3). ∛(x²): x^(2/3), (x^(1/3))^2. √(x³): x^(3/2), (x^(1/2))^3', 'Reading x^(2/3) as a square root of x³: the denominator, 3, is the root, and the numerator, 2, is the power.'],
   }),
   item('tgp-u10-2', {
-    standards: ['A2.7G'], dok: 1, band: 1, actions: ['multipleResponses'],
+    standards: ['A.11B'], dok: 1, band: 1, actions: ['multipleResponses'],
     prompt: 'Evaluate $8^{2/3}$. Take the root first, then the power.',
     tool: {
       responses: [
@@ -371,7 +371,7 @@ const unit10 = unit(10, 'Rational exponents', U10, [
     ], '4', 'Multiplying 8 by 2/3: a fraction exponent is a root and a power, not a multiplication.'],
   }),
   item('tgp-u10-3', {
-    standards: ['A2.7G'], dok: 2, band: 2, actions: ['multipleResponses'],
+    standards: ['A.11B'], dok: 2, band: 2, actions: ['multipleResponses'],
     prompt: 'Evaluate $25^{-3/2}$. Take the root, then the power, then deal with the negative sign.',
     tool: {
       responses: [
@@ -405,7 +405,7 @@ const unit10 = unit(10, 'Rational exponents', U10, [
     tool: {
       responses: [
         number('sum', 'Same base, multiplying, so add the exponents: 1/4 + 5/4 =', '3/2'),
-        simplest('product', 'x^(1/4) · x^(5/4), written as one power of x', 'x^(3/2)', builtOn(['sum'], 'x^({sum})')),
+        simplest('product', 'x^(1/4) · x^(5/4), written as one power of x, with its exponent a reduced fraction', 'x^(3/2)', builtOn(['sum'], 'x^({sum})')),
         number('times', 'A power of a power, so multiply the exponents: 2/3 · 6 =', 4),
         expression('power', '(x^(2/3))^6, written as one power of x', 'x^4', builtOn(['times'], 'x^({times})')),
       ],
@@ -431,7 +431,7 @@ const unit10 = unit(10, 'Rational exponents', U10, [
       responses: [
         simplest('first', '√x as a power of x, with a fraction exponent', 'x^(1/2)'),
         simplest('second', '⁶√x as a power of x, with a fraction exponent', 'x^(1/6)'),
-        number('sum', 'Add the exponents and reduce the fraction: 1/2 + 1/6 =', '2/3'),
+        number('sum', 'Add the exponents and reduce the fraction: 1/2 + 1/6 =', '2/3', { gradingMode: 'simplestRadicalForm' }),
         simplest('product', 'The product as one power of x', 'x^(2/3)', builtOn(['sum'], 'x^({sum})')),
         simplest('radical', 'The product in radical form', 'root(3)(x^2)'),
       ],

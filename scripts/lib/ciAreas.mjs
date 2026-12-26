@@ -47,6 +47,7 @@ export const DRIVER_LESSONS = [
   'teacher-import-jsons/algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json',
   'teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review.json',
   'teacher-import-jsons/algebra1-module2-topic2/**',
+  'teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json',
   'teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing.json',
   'teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution.json',
   'teacher-import-jsons/algebra1-module3/T2_L2_Solving_Systems_by_Substitution_Honors.json',
@@ -54,12 +55,11 @@ export const DRIVER_LESSONS = [
   'teacher-import-jsons/algebra1-module3/T2_L5_Systems_of_Linear_Inequalities.json',
   'teacher-import-jsons/algebra2-honors-dol2/**',
   'teacher-import-jsons/algebra2-honors-module1/**',
-  'teacher-import-jsons/algebra2-honors-module2/L1_Operations_on_Polynomials.json',
-  'teacher-import-jsons/algebra2-honors-module2/L2_Dividing_Polynomials.json',
   'teacher-import-jsons/algebra2-honors-radicals/**',
   'teacher-import-jsons/algebra2-polynomials-radicals-honors/1_Factoring_Polynomials_Honors.json',
   'teacher-import-jsons/algebra2-polynomials-radicals-honors/3_Radical_Expressions_Honors.json',
   'teacher-import-jsons/algebra2-polynomials-radicals-honors/5_Solving_Radical_Equations_Honors_Step_Algebra.json',
+  'teacher-import-jsons/algebra2-polynomials-radicals-honors/6_Unit_Test_Polynomials_Radicals_Honors.json',
   'teacher-import-jsons/algebra2-polynomials-radicals/1_Factoring_Polynomials.json',
   'teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json',
   'teacher-import-jsons/algebra2-polynomials-radicals/3_Radical_Expressions.json',
@@ -72,6 +72,8 @@ export const CI_AREAS = {
     'src/**',
     'index.html',
     'tests/browser/accessibility*',
+    // The accessibility fixes' cases, one file for each group (accessibilityFixes.mjs runs them).
+    'tests/browser/accessibilityFixes/**',
     // The November teacher screens' sweep (docs/audits/2026-11-28-teacher-screens-a11y.md).
     'tests/browser/teacherScreensA11ySweep*',
     'tests/browser/mathSpeech*',
@@ -148,6 +150,7 @@ export const CI_AREAS = {
     'seed/pathQuestionBank/**',
     'src/grading/**',
     'teacher-import-jsons/**',
+    'tests/fixtures/lessons/**',
     'scripts/audit-correct-answer-acceptance.mjs',
     'tests/platform/correctAnswerAcceptance.test.mjs',
     'tests/platform/pathPassCompletion.test.mjs',
@@ -309,6 +312,21 @@ export const CI_AREAS = {
     'src/**',
     // The new student view's phone bar at large text (pass3-student-screens-2) and its harness, the switch forced on.
     'tests/browser/newStudentViewBarText.mjs',
+    // A secure Test in it (the same job), and what the harness's Test Cycle card is made of.
+    'tests/browser/newStudentViewSecureTest.mjs',
+    'tests/browser/support/newStudentViewHarness.mjs',
+    'tests/browser/teacherWorkflow/fakeTestCycleService.js',
+    'tests/browser/teacherWorkflow/innerScreensFixture.js',
+    // Its Assignments list and assignment page (slice 3), on the same harness.
+    // Its Home, Assignments list and assignment page (slices 3 and 4), on the same harness.
+    'tests/browser/newStudentViewScreens.mjs',
+    // Submit on an untouched tool, both student views and the teacher's preview, on the same harness.
+    'tests/browser/blankSubmit.mjs',
+    // Its question frame by keyboard, every answer format and tool (the same job), and the lesson it answers.
+    'tests/browser/newStudentViewQuestion.mjs',
+    'tests/browser/teacherWorkflow/questionFormatsLesson.js',
+    'tests/browser/newStudentViewFrame.mjs',
+    'tests/browser/support/newStudentViewHarness.mjs',
     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
     'functions/shared/**',
     'tests/browser/mathEntryContract*',
@@ -400,6 +418,8 @@ export const CI_AREAS = {
     'tests/browser/pathProgressTruth*',
     'tests/browser/pathSessionEnd*',
     'tests/browser/myMathPathProgress*',
+    // College and Career: its plan, and the search box's own examples (polish walk row 480).
+    'tests/browser/ccmrPlanHub*',
     // A failing week freeze asked for once (MyMathPathApp, weeklyFreezeAttempts).
     'tests/browser/myPathFreezeFailure*',
     'tests/browser/studentGradesRaise*',
@@ -416,6 +436,8 @@ export const CI_AREAS = {
     'tests/browser/toolChoiceGroups*',
     'tests/browser/secureResults*',
     'tests/browser/secureExamNavigation*',
+    // A Test answer whose save failed is tried again; it opens secureExamNavigation's page.
+    'tests/browser/secureSaveRetry*',
     'tests/browser/secureAccessParity*',
     // secureExamToolFocus opens the practice test of the app harness's
     // `&innerScreens=1` school.
@@ -458,6 +480,8 @@ export const CI_AREAS = {
     'tests/browser/lmrProcess*',
     'tests/browser/warmupReopenDraft*',
     'tests/browser/familyPinContainment*',
+    // Polish row 665: its own page, served by the teacher harness (job polish-screens).
+    'tests/browser/matrixStudentPanel*',
     'tests/browser/feedbackTeaches*',
     'tests/browser/workedExamplePlayer*',
     // Every question of every lesson renders (its own job): the driver and its
@@ -470,6 +494,8 @@ export const CI_AREAS = {
     // tests/platform/ciPlan.test.mjs reads the drivers and fails when one
     // names a lesson that is missing here.
     ...DRIVER_LESSONS,
+    // Our own test lessons: the drivers open these too.
+    'tests/fixtures/lessons/**',
     'tests/browser/referenceCards*',
     'tests/browser/stepAlgebraReplay*',
     'tests/browser/radicalReplay*',
@@ -478,6 +504,7 @@ export const CI_AREAS = {
     'tests/browser/showTheStep*',
     'tests/browser/readAloudTranslate*',
     'tests/browser/reviewMyWork*',
+    'tests/browser/scratchpadKept*',
     // The accommodation review's QA journey, run after its emulator test.
     'tests/browser/accommodationReviewQa*',
     // The Question Editor's own checks, and the assignments they build in node.
@@ -498,6 +525,8 @@ export const CI_AREAS = {
     'package.json',
     'package-lock.json',
     'firebase.json',
+    // Polish row 659: its own page, served by the teacher harness (job polish-screens-2).
+    'tests/browser/caseTimelineClosedDays*',
   ],
   'systems-substitution-browser': [
     'src/tools/systemsWorkspace/**',
@@ -729,7 +758,7 @@ export const AREA_PARTS = {
   'student-teacher-journeys': {
     // Every question of every lesson compiles and renders: five minutes, and
     // the one browser job that reads every lesson file.
-    lessons: { jobs: ['every-question-renders'], patterns: ['teacher-import-jsons/**'], fast: true },
+    lessons: { jobs: ['every-question-renders'], patterns: ['teacher-import-jsons/**', 'tests/fixtures/lessons/**'], fast: true },
   },
 };
 

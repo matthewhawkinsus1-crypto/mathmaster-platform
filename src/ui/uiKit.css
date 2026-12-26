@@ -51,6 +51,13 @@
   animation: mmToastIn 0.18s ease-out;
 }
 
+/* In a window with few lines of text (200% text on a phone), a long notice
+   scrolls inside itself, and its close button stays in reach. */
+@media (max-height: 30em) {
+  .mm-toast { box-sizing: border-box; max-height: 40vh; overflow-y: auto; }
+  .mm-toast__close { position: sticky; top: 0; }
+}
+
 .mm-toast[data-tone='success'] { border-left-color: var(--mm-success); }
 .mm-toast[data-tone='error'] { border-left-color: var(--mm-danger); }
 .mm-toast[data-tone='warning'] { border-left-color: var(--mm-warning); }

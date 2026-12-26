@@ -131,11 +131,12 @@ test('the panel loader has the memory a class needs and reads only the fields it
   assert.match(mask, /new FieldPath\("gradesByAssignment", assignmentId\)/, 'this assignment\'s tracker, not every assignment\'s');
   // The handler uses that loader, and nothing in it reads the roster unmasked.
   const list = topLevelDeclaration(functionsIndex, 'exports.listTeacherTestCycleRecords');
-  assert.match(list, /await loadTestCycleRoster\(db, \{ assignment, assignmentId, recordsByStudent, identity \}\)/);
+  assert.match(list, /await loadTestCycleRoster\(db, \{\s*assignment, assignmentId, recordsByStudent, identity, teacherEmail: callerEmail\(request\),\s*\}\)/);
   assert.doesNotMatch(executableSource(list), /collection\("grades"\)\.where\(/);
   // The delete check reads only this assignment's evidence entries.
   const evidence = region(functionsIndex, 'async function assignmentEvidenceSummary(', 'exports.getAssignmentEvidenceSummary', 'evidence');
-  assert.match(evidence, /\.where\("classId", "==", classId\)\.select\(\.\.\.evidenceMask\)\.get\(\)/);
+  assert.match(evidence, /collection\("grades"\)\.select\(\.\.\.evidenceMask\)\.get\(\)/);
+  assert.equal((executableSource(evidence).match(/collection\("grades"\)/g) || []).length, 1, 'and no other read of the grades, unmasked or by class');
 });
 
 test('every teacher Test Cycle callable asks who is calling before it reads the assignment', () => {
@@ -458,7 +459,7 @@ test('the windows panel is told each class\'s sittings, so a stranded class is f
   const schedule = region(server, 'async function teacherTestCycleSchedule(', 'const lateDue = shared.schedule.defaultFollowUpClose(assignment, timeZone);', 'teacherTestCycleSchedule');
   assert.match(schedule, /needsNewDay: shared\.schedule\.classNeedsNewTestDay\(test, classSittings\.get\(classId\)\),/);
   assert.match(schedule, /describeTestWindow\(test, \{ timeZone, audience: "teacher", classSittings: classSittings\.get\(classId\) \|\| null, sitting \}\)/);
-  assert.match(server, /testSchedule: await teacherTestCycleSchedule\(db, shared, \{ assignmentId, assignment, policy, classSizes, bell, now, classSittings: classSittingsOf\(shared, rows\) \}\),/);
+  assert.match(server, /testSchedule: await teacherTestCycleSchedule\(db, shared, \{ assignmentId, assignment, policy, classSizes, bell, now, classSittings: classSittingsOf\(shared, everyRow\) \}\),/);
   const counts = region(server, 'function classSittingsOf(shared, rows) {', '\n}\n', 'classSittingsOf');
   assert.match(counts, /const classId = row\.sitsWithClassId \|\| row\.classId;/);
   assert.match(counts, /if \(!notStarted\.includes\(row\.test\?\.state \|\| shared\.record\.SESSION_STATE\.NONE\)\) entry\.started \+= 1;/);

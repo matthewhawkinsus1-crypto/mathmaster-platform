@@ -21,6 +21,7 @@
  * Before each call the project is emptied and both districts are seeded
  * again, so no call sees another's writes.
  */
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import { outsideMark, outsideSince } from './networkGuard.mjs';
 import { installTouchCounter, startCounting, stopCounting } from './touchCounter.mjs';
 import { standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
@@ -32,10 +33,12 @@ import {
 // address no call reaches) and the key launch links are sealed with (a made-up test key).
 process.env.FUNCTIONS_BASE_URL ||= 'http://127.0.0.1:5999/demo-callable-isolation/us-central1';
 process.env.LINK_ENCRYPTION_KEY ||= 'ab'.repeat(32);
+// A teacher's starting values are switched off as shipped, and off, the callable refuses before it looks at the
+// class. Here it is on: whose class it is, is what this measures.
+globalThis.__TEACHING_SETTINGS__ = true;
 const host = await import('../callableBoundaries/callableHost.mjs');
 installTouchCounter(host.repo);
 const { Timestamp } = (await import('node:module')).createRequire(`${host.repo}/functions/package.json`)('firebase-admin/firestore');
-const { ROOT_ADMIN_EMAIL } = (await import('node:module')).createRequire(`${host.repo}/package.json`)('./functions/shared/rolePolicyIdentity.cjs');
 
 // Google Classroom's answers for district A's course, beyond the recording stub's own (callableHost.mjs answerGoogle):
 // every Google call is still recorded and counted as an outside call, and nothing leaves this machine.
@@ -94,7 +97,8 @@ const codeOf = (error) => String(error?.code || 'unknown').replace(/^functions\/
 
 /**
  * Call one callable as one person; the measured cell. A case with `prepare`
- * first has district A's own teacher (or, with `callAsStudent`, student) make the call that yields what the
+ * first has district A's own teacher (or, with `callAsStudent`, student; or, with `callAsAdministrator`, the
+ * platform's administrator) make the call that yields what the
  * request needs (a preview's plan hash, a revision), on the freshly seeded
  * world, so every caller sends a fully valid request.
  */
@@ -111,6 +115,7 @@ const callAs = async (person, name, entry, owners) => {
       extras = await entry.prepare({
         call: (callable, payload) => owners.ownerTeacher.call(callable, payload),
         callAsStudent: (callable, payload) => owners.ownerStudent.call(callable, payload),
+        callAsAdministrator: (callable, payload) => owners.administrator.call(callable, payload),
         A,
       });
     } catch (error) {

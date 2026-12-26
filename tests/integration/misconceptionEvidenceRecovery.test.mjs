@@ -29,8 +29,8 @@ import { planSeatAdditions } from '../../functions/shared/questionGenerationIden
 import { getStoredAssignmentQuestions } from '../../src/platform/contract/storedAssignmentV5.js';
 
 const P = 'mevrec-';
-const TEACHER = 'mevrec.teacher@desotoisd.org';
-const OTHER_TEACHER = 'mevrec.other@desotoisd.org';
+const TEACHER = 'mevrec.teacher@example.com';
+const OTHER_TEACHER = 'mevrec.other@example.com';
 const CLASS = `${P}class`;
 const DAY = 86_400_000;
 const NOW = Date.now();

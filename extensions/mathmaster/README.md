@@ -25,6 +25,20 @@ project, and their code here is theirs byte for byte**
 mechanics are described in `extensions/teams-sync/README.md`. Change them
 there first.
 
+## MathMaster's two teacher views
+
+The extension reads no MathMaster page and opens no MathMaster address. It
+calls what MathMaster puts on its own window, which is the same in the classic
+view and the new one, so turning the new view on or off changes only where a
+teacher finds a screen. `lib/mathmasterPlaces.js` holds those names, both views
+in each. This page uses the classic names; in the new view, Grade Export is
+**TEAMS**, the Discipline Tracker is **Class → Conduct**, and Parent Contact is
+**Families → Contact**.
+
+The last automatic run's line, and the files that match the two older
+extensions byte for byte, still use the classic names alone. The extension's page says where those
+are in the new view.
+
 ## Load it (teacher's Chrome)
 
 `chrome://extensions` → **Developer mode** → **Load unpacked** → this

@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3B:v2-substitution-backsolve",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -64,7 +64,7 @@
         "answerSummary": "$(x,y,z)=({{x}},{{y}},{{z}})$"
       },
       "attemptFeedback": [
-        "Do not skip the substitution equations; this family is measuring the substitution method as well as the final triple."
+        "Do not skip the substitution equations. They are part of the answer."
       ],
       "supportHints": [
         "Start with the equation that already isolates z, then work upward."
@@ -102,7 +102,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3B:v2-gaussian-elimination-rows",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -288,7 +288,7 @@
             }
           ],
           "solutionReview": {
-            "headline": "Larger row multipliers increase computation, not cognitive demand.",
+            "headline": "Clear x from the lower rows, then clear y, then solve upward.",
             "reasoning": [
               "R2-3R1 gives -y-4z={{r2}}.",
               "R3-2R1 gives -5y={{r3}}.",
@@ -340,7 +340,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3B:v2-matrix-technology-rref",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "graphing",
@@ -381,12 +381,12 @@
         "headline": "RREF technology turns the augmented matrix into an equivalent solved system.",
         "reasoning": [
           "The matrix command performs valid row operations until pivot columns are reduced.",
-          "For this generated system the coefficient side reduces to the identity matrix, so the augmented column gives x, y, and z directly."
+          "The coefficient side reduces to the identity matrix, so the augmented column gives x, y, and z directly."
         ],
         "answerSummary": "$(x,y,z)=({{x}},{{y}},{{z}})$"
       },
       "attemptFeedback": [
-        "Use the RREF technology control; this family is not asking you to imitate matrix technology by hand."
+        "Use the RREF button. You do not need to do the row steps by hand."
       ],
       "supportHints": [
         "After RREF, read the augmented entry in the x-row, y-row, and z-row."
@@ -517,7 +517,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.3B:v2-gaussian-error-repair",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -611,7 +611,7 @@
         "answerSummary": "Correct the z-term to $-z$; $(x,y,z)=({{x}},{{y}},{{z}})$."
       },
       "attemptFeedback": [
-        "Do not stop after naming the row-operation mistake; the standard still requires solving the entire 3×3 system."
+        "Do not stop after naming the row-operation mistake; you still need x, y and z."
       ],
       "supportHints": [
         "Apply $R_2-2R_1$ column by column: x, y, z, then the augmented constant."
@@ -656,7 +656,7 @@
           "taskType": "errorAnalysis",
           "representation": "verbal",
           "solutionMethod": "gaussianElimination",
-          "prompt": "A student solves $x+y+z={{c1}}$, $2x-y+z={{c2}}$, $x+2y-z={{c3}}$ and writes $R_2-2R_1$ as $-3y+z={{r2}}$. Diagnose the z-sign error, write the corrected row, and finish the 3×3 solution.",
+          "prompt": "A student solves $x+y+z={{c1}}$, $2x-y+z={{c2}}$, $x+2y-z={{c3}}$ and writes $R_2-2R_1$ as $-3y+z={{r2}}$. Find the mistake, write the corrected row, and finish the 3×3 solution.",
           "responseFields": [
             {
               "id": "diagnosis",
@@ -702,10 +702,11 @@
           "solutionReview": {
             "headline": "Repair the row operation, then complete the solve.",
             "reasoning": [
-              "The z entry becomes -1, not +1.",
-              "Using the corrected row with the third equation leads to the generated integer solution."
+              "The z entry is $1-2(1)=-1$, not $+1$. The corrected row is $-3y-z={{r2}}$.",
+              "The third row minus the first gives $y-2z={{r3}}$. Together these give $z={{z}}$ and $y={{y}}$.",
+              "Put them into $x+y+z={{c1}}$: $x={{x}}$."
             ],
-            "answerSummary": "Corrected row and full solution."
+            "answerSummary": "$-3y-z={{r2}}$; $(x,y,z)=({{x}},{{y}},{{z}})$"
           },
           "attemptFeedback": [
             "A diagnosis alone is not enough; finish all three variables."

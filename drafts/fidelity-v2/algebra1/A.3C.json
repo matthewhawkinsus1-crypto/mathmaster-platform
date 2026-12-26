@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3C:v2-graph-slope-intercept",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -26,7 +26,7 @@
         "m": "{{m}}",
         "b": "{{b}}"
       },
-      "prompt": "Graph $y={{m}}x{{b|signed}}$ by constructing the line from two accurate points.",
+      "prompt": "Graph $y={{m|coef}}x{{b|term}}$ by constructing the line from two accurate points.",
       "graphBounds": {
         "xMin": -7,
         "xMax": 7,
@@ -188,7 +188,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3C:v2-graph-standard-form",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -204,7 +204,7 @@
         "B": "{{B}}",
         "C": "{{C}}"
       },
-      "prompt": "Graph the standard-form line ${{A}}x+{{B}}y={{C}}$. Construct it from two points or intercepts.",
+      "prompt": "Graph the standard-form line ${{A|coef}}x+{{B|coef}}y={{C}}$. Construct it from two points or intercepts.",
       "graphBounds": {
         "xMin": -8,
         "xMax": 8,
@@ -260,7 +260,7 @@
           "coverageKey": "adaptive-d2b4-fractional-standard-form-graph",
           "dok": 2,
           "difficultyBand": 4,
-          "prompt": "Graph the standard-form line ${{A}}x+{{B}}y={{C}}$. The slope is fractional, so construct the line accurately by using the y-intercept and the rise/run implied by $-A/B$.",
+          "prompt": "Graph the standard-form line ${{A|coef}}x+{{B|coef}}y={{C}}$. The slope is fractional, so construct the line accurately by using the y-intercept and the rise/run implied by $-A/B$.",
           "generator": {
             "parameters": {
               "A": {
@@ -293,9 +293,9 @@
             "headline": "Standard form can represent a line with a non-integer slope exactly.",
             "reasoning": [
               "The y-intercept is {{b}}.",
-              "The slope is -{{A}}/{{B}}={{m}}, so use the coefficient ratio as rise/run to build another exact point."
+              "The slope is $-\\frac{{{A}}}{{{B}}}$. From the y-intercept, move right {{B}} and down {{A}} to reach another exact point."
             ],
-            "answerSummary": "Graph the line with intercept {{b}} and slope {{m}}."
+            "answerSummary": "Graph the line with intercept {{b}} and slope $-\\frac{{{A}}}{{{B}}}$."
           },
           "attemptFeedback": [
             "Keep the slope as the exact ratio -A/B while constructing the second point."
@@ -314,7 +314,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3C:v2-multi-feature-intercepts",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -324,7 +324,7 @@
       "taskType": "interpretation",
       "representation": "graph",
       "type": "functionInvestigation",
-      "prompt": "For $y={{m}}x{{b|signed}}$, plot BOTH axis intercepts, then report the slope. The x-intercept is also the zero of the function.",
+      "prompt": "For $y={{m|coef}}x{{b|term}}$, plot BOTH axis intercepts, then report the slope. The x-intercept is also the zero of the function.",
       "functionSpec": {
         "type": "linear",
         "m": "{{m}}",
@@ -347,7 +347,8 @@
           "expected": [
             "{{root}}",
             0
-          ]
+          ],
+          "role": "key"
         }
       ],
       "analysisRequests": [
@@ -407,55 +408,7 @@
           "difficultyBand": 4,
           "taskType": "errorAnalysis",
           "representation": "multipleRepresentation",
-          "prompt": "For $y={{m}}x{{b|signed}}$, a student labels the point $(0,{{root}})$ as the x-intercept and $({{b}},0)$ as the y-intercept because the values {{root}} and {{b}} were swapped with the coordinate roles. Repair both intercepts, report the slope, and verify that each corrected intercept satisfies the equation.",
-          "responseFields": [
-            {
-              "id": "slope",
-              "label": "Slope",
-              "inputProfile": "number",
-              "expected": "{{m}}"
-            },
-            {
-              "id": "x-intercept-x",
-              "label": "x-coordinate of the x-intercept/zero",
-              "inputProfile": "number",
-              "expected": "{{root}}"
-            },
-            {
-              "id": "x-intercept-y",
-              "label": "y-coordinate of the x-intercept",
-              "inputProfile": "number",
-              "expected": "0"
-            },
-            {
-              "id": "y-intercept-x",
-              "label": "x-coordinate of the y-intercept",
-              "inputProfile": "number",
-              "expected": "0"
-            },
-            {
-              "id": "y-intercept-y",
-              "label": "y-coordinate of the y-intercept",
-              "inputProfile": "number",
-              "expected": "{{b}}"
-            },
-            {
-              "id": "diagnosis",
-              "label": "What was confused?",
-              "inputProfile": "choice",
-              "choices": [
-                {
-                  "id": "coordinate-roles",
-                  "label": "The student confused an intercept VALUE with the coordinate position where the other coordinate must be 0."
-                },
-                {
-                  "id": "slope-only",
-                  "label": "Only the slope was wrong; the intercept coordinates were correct."
-                }
-              ],
-              "expected": "coordinate-roles"
-            }
-          ],
+          "prompt": "For $y={{m|coef}}x{{b|term}}$, a student says the x-intercept is $(0,{{root}})$ and the y-intercept is $({{b}},0)$. The student put the numbers in the wrong places. Plot both correct intercepts, then report the slope.",
           "solutionReview": {
             "headline": "An intercept is a point with one coordinate fixed at zero.",
             "reasoning": [
@@ -482,7 +435,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.3C:v2-error-zero-vs-intercept",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -491,7 +444,7 @@
       "assessedConstruct": "A.3C",
       "taskType": "errorAnalysis",
       "representation": "verbal",
-      "prompt": "For $y={{m}}x{{b|signed}}$, a student says “the zero is {{b}} because {{b}} is the y-intercept.” Correct the student by giving the actual zero and the y-intercept.",
+      "prompt": "For $y={{m|coef}}x{{b|term}}$, a student says “the zero is {{b}} because {{b}} is the y-intercept.” Correct the student by giving the actual zero and the y-intercept.",
       "responseFields": [
         {
           "id": "zero",
@@ -509,7 +462,7 @@
       "solutionReview": {
         "headline": "A zero is an x-value; a y-intercept is an output when x=0.",
         "reasoning": [
-          "Setting y=0 gives $0={{m}}x{{b|signed}}$, so the zero is x={{root}}.",
+          "Setting y=0 gives $0={{m|coef}}x{{b|term}}$, so the zero is x={{root}}.",
           "Setting x=0 gives y={{b}}, so {{b}} is the y-intercept, not the zero."
         ]
       },
@@ -526,6 +479,7 @@
             "min": -4,
             "max": 4,
             "exclude": [
+              -1,
               0
             ]
           },
@@ -552,7 +506,7 @@
           "coverageKey": "adaptive-d3b3-intercept-role-verification",
           "dok": 3,
           "difficultyBand": 3,
-          "prompt": "For $y={{m}}x{{b|signed}}$, Student A says the zero is {{b}} because it is the number visible when x=0. Student B says the zero is {{root}} because that input satisfies the x-intercept condition. Determine which reasoning matches the definition of a zero, identify both intercepts, and verify the proposed zero in the equation.",
+          "prompt": "For $y={{m|coef}}x{{b|term}}$, Student A says the zero is {{b}} because it is the number visible when x=0. Student B says the zero is {{root}} because that input satisfies the x-intercept condition. Determine which reasoning matches the definition of a zero, identify both intercepts, and verify the proposed zero in the equation.",
           "responseFields": [
             {
               "id": "student",
@@ -593,7 +547,7 @@
             "headline": "A zero is defined by output 0; the y-intercept is defined by input 0.",
             "reasoning": [
               "At x=0 the output is {{b}}, so {{b}} is the y-intercept.",
-              "At x={{root}}, y={{m}}({{root}})+{{b}}=0, so {{root}} is the zero."
+              "At x={{root}}, y={{m}}({{root}}){{b|term}}=0, so {{root}} is the zero."
             ],
             "answerSummary": "Zero {{root}}; y-intercept {{b}}."
           },

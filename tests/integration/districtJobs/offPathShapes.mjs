@@ -23,6 +23,7 @@ export const OFF_PATH = Object.freeze({
         "getAll studentResponseCheckpoints x1",
         "studentResponseCheckpoints where status EQUAL \"active\" where candidateFinalizeAt EQUAL null limit 200",
         "studentResponseCheckpoints where status EQUAL \"active\" where candidateFinalizeAt LESS_THAN_OR_EQUAL <time> orderBy candidateFinalizeAt limit 200",
+        "studentResponseCheckpoints where status EQUAL \"recovery-open\" where candidateFinalizeAt LESS_THAN_OR_EQUAL <time> orderBy candidateFinalizeAt limit 200",
       ],
       writes: [
         "changed studentResponseCheckpoints/{p}-student__{p}-assignment__w1",
@@ -34,6 +35,7 @@ export const OFF_PATH = Object.freeze({
       queries: [
         "studentResponseCheckpoints where status EQUAL \"active\" where candidateFinalizeAt EQUAL null limit 200",
         "studentResponseCheckpoints where status EQUAL \"active\" where candidateFinalizeAt LESS_THAN_OR_EQUAL <time> orderBy candidateFinalizeAt limit 200",
+        "studentResponseCheckpoints where status EQUAL \"recovery-open\" where candidateFinalizeAt LESS_THAN_OR_EQUAL <time> orderBy candidateFinalizeAt limit 200",
       ],
       writes: [],
     },
@@ -397,12 +399,16 @@ export const OFF_PATH = Object.freeze({
   // Decision 65 (F1): each pass also reads each class's goal for the week it publishes, as it stood when the
   // week opened (the class record, the shared weekly goal settings, weeklyPathClassWeekGoals by class id and
   // period); re-pinned on purpose. No write changed.
+  // A class's saved course is used only while its teacher still teaches the class, so each pass also reads the
+  // class record for that, and looks past a course an earlier teacher saved; re-pinned on purpose. No write changed.
   publishWeeklyPathGrades: [
     {
       pass: "B",
       queries: [
-        "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 1",
-        "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 1",
+        "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 20",
+        "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 20",
+        "getAll classes x1",
+        "getAll classes x1",
         "getAll classes x1",
         "getAll classes x1",
         "getAll classes x1",
@@ -442,8 +448,10 @@ export const OFF_PATH = Object.freeze({
     {
       pass: "A",
       queries: [
-        "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 1",
-        "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 1",
+        "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 20",
+        "classroomCourseMappings where classId EQUAL \"{p}-class\" limit 20",
+        "getAll classes x1",
+        "getAll classes x1",
         "getAll classes x1",
         "getAll classes x1",
         "getAll classes x1",

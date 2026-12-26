@@ -263,7 +263,7 @@ test('6. an unsupported family gets a structured "no deterministic recipe" resul
   assert.equal(result.code, HONORS_RECIPE_UNAVAILABLE.NO_VETTED_RECIPE);
   assert.equal(result.question, null, 'no free-response fallback');
   assert.equal(result.anchorFamilyId, 'linear.twoStepEquation', 'it says which concept has no recipe');
-  assert.match(result.teacherMessage, /vetted no-AI Honors extension is not yet available/i);
+  assert.match(result.teacherMessage, /no ready-made Honors question for this lesson yet/i);
   assert.match(result.teacherMessage, /unchanged/i);
   assert.deepEqual(TWO_STEP_LESSON, before, 'the questions passed in are not mutated');
 

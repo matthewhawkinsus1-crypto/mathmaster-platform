@@ -1,6 +1,6 @@
 # Algebra I and Algebra I Honors — District DOL #5 Review
 
-Two Assignment V5 teacher imports prepare students for DeSoto ISD's DOL #5 (week of Dec 7–11, 2026). Algebra I and Algebra I Honors share one blueprint of 13 items. Each review is one Practice section. The DOL itself is not in MathMaster.
+Two Assignment V5 teacher imports prepare students for the district's DOL #5 (week of Dec 7–11, 2026). Algebra I and Algebra I Honors share one blueprint of 13 items. Each review is one Practice section. The DOL itself is not in MathMaster.
 
 **The review is twice the size of the DOL**, so students are over-prepared rather than under-prepared. Questions 1–13 follow the blueprint once, in its order. Questions 14–26 follow it again, and **each one comes at its TEKS from a different angle** than the other questions on that TEKS: a different representation (a graph instead of a table), a different direction (working backward), a different situation, or a different kind of thinking (finding a mistake, saying what a number means).
 

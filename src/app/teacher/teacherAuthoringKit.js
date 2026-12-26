@@ -22,6 +22,7 @@ export { parseAssignmentBlueprintText, validateAssignmentQuestions, assertFirest
 export { markIncompleteAssignmentDraftPublished } from '../../platform/preflight/incompleteAssignmentDraftStore.js';
 export { validateQuestionsSemantics } from '../../platform/contract/semanticValidation.js';
 export { buildAssignmentV5PreflightModel } from '../../platform/preflight/assignmentV5PreflightModel.js';
+export { questionsThatMustNameTheirModel } from '../../platform/preflight/dataModelNamePreflight.js';
 export { ensurePreflightAnswerForms } from '../../platform/grading/gradingContract.js';
 export { canSalvageV5IntakeResult } from '../../platform/preflight/assignmentAuthoringState.js';
 export { questionFingerprint, repairAssignmentTrackerForGranularWorkflowCredit, repairAssignmentTrackerForLiveCorrections } from '../../platform/assignment/liveQuestionCorrection.js';

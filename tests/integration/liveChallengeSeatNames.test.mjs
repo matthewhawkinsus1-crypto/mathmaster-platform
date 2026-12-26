@@ -16,6 +16,7 @@
 // applies the room's setting in its own transaction
 // (liveChallengeExperience.mjs seatAliasUnder).
 
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -31,7 +32,6 @@ const functionsEntry = require(path.join(repo, 'functions/entry.js'));
 const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
 const challenge = await import(path.join(repo, 'functions/shared/liveChallenge.mjs'));
 const { replayExperienceFromRoom, replayRequestFromRoom } = await import(path.join(repo, 'src/platform/liveChallenge/challengeReplayModel.js'));
-const { ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs'));
 const db = admin.firestore();
 const { FieldValue } = admin.firestore;
 

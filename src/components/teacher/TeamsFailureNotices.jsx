@@ -17,7 +17,7 @@
 //
 // The browser only offers: the server rebuilds the list from its own TEAMS
 // reading and checks every student, the text and the confirmed count.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   NOTICE_KIND_LABEL, defaultTicked, isNoticeInFlight, noticeActions, noticeBatches, noticeConfirm, noticeRows, noticeStateTone, noticeStateWords,
   shortDate, shortDateTime, skippedLine, skippedStudentsLine,
@@ -26,12 +26,15 @@ import { TEAMS_NOTICE_CHANGED_EVENT } from '../../platform/teacher/teamsNoticeBr
 import Dialog from '../../ui/Dialog.jsx';
 import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
 import './teamsFailureNotices.css';
+import { PageSaysTheTitle } from './pageSaysTheTitle.js';
 
 const loadStore = () => import('../../platform/teacher/teamsNoticeStore.js');
 const POLL_MS = 4000;
 const message = (reason) => String(reason?.message || reason || 'Something went wrong.').replace(/^FirebaseError:\s*/, '');
 
 export default function TeamsFailureNotices({ classes = [], contacts = [], api = null, nowValue = Date.now() }) {
+  const titled = useContext(PageSaysTheTitle);
+  const level = titled ? 3 : undefined;
   const store = useRef(api ? Promise.resolve(api) : null);
   const storeApi = useCallback(() => { store.current = store.current || loadStore(); return store.current; }, []);
   const myClasses = useMemo(() => (classes || []).map((entry) => ({ classId: entry.classId || entry.id, label: entry.period || entry.name || entry.classId || entry.id, name: entry.name || '' })).filter((entry) => entry.classId), [classes]);
@@ -190,9 +193,9 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
     try { await question.run(); } finally { setBusy(false); setAsking(null); }
   };
 
-  return <section className="mm-notices" aria-labelledby="teams-notices-heading" data-teams-notices>
+  return <section className="mm-notices" aria-labelledby={titled ? undefined : 'teams-notices-heading'} aria-label={titled ? 'Failure notices' : undefined} data-teams-notices>
     <div>
-      <h3 id="teams-notices-heading">Failure notices</h3>
+      {!titled && <h3 id="teams-notices-heading">Failure notices</h3>}
       <p className="mm-notices__lede">Email families through TEAMS. TEAMS attaches each student&apos;s own grade. Each email is saved in Parent Contacts.</p>
     </div>
     <div className="mm-notices__controls">
@@ -220,7 +223,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
 
     {prepared && prepared.linked && <div className="mm-notices__panel">
       <div className="mm-notices__head">
-        <h4>{kind === 'failure' ? `Below ${prepared.failingBelow || 70} in TEAMS` : 'Every family'} · {sendable.length} student{sendable.length === 1 ? '' : 's'}</h4>
+        <h4 aria-level={level}>{kind === 'failure' ? `Below ${prepared.failingBelow || 70} in TEAMS` : 'Every family'} · {sendable.length} student{sendable.length === 1 ? '' : 's'}</h4>
         <div className="mm-notices__buttons">
           <button type="button" className="mm-notices__button" onClick={() => setTicked(defaultTicked(rows))}>Tick all</button>
           <button type="button" className="mm-notices__button" onClick={() => setTicked(new Set())}>Untick all</button>
@@ -244,7 +247,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
     </div>}
 
     {prepared && prepared.linked && <div className="mm-notices__panel mm-notices__message">
-      <h4>Message</h4>
+      <h4 aria-level={level}>Message</h4>
       <p className="mm-notices__meta">{kind === 'failure' ? 'One message for every family. TEAMS attaches each student\'s own grade, so do not put a grade or a name here.' : 'One message for every family. No grade is attached.'}</p>
       {/* Empty keeps TEAMS's own subject, which names you, the course and the section (the owner kept it on every real send). */}
       <label>Subject (leave empty to keep TEAMS&apos;s own)<input value={subject} maxLength={150} placeholder="TEAMS's subject: From: you, Course: the course and section" onChange={(event) => setSubject(event.target.value)} /></label>
@@ -262,7 +265,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
     </div>}
 
     {jobs.length > 0 && <div className="mm-notices__status" aria-live="polite">
-      <h4>Sent from this class (last 2 weeks)</h4>
+      <h4 aria-level={level}>Sent from this class (last 2 weeks)</h4>
       {noticeBatches(jobs).map((batch) => <div key={batch.id} className="mm-notices__batch">
         <strong>{NOTICE_KIND_LABEL[batch.jobs[0].kind] || 'Message'} · {shortDateTime(batch.queuedAtMs)}</strong>
         {batch.jobs.map((job) => <div key={job.id} className="mm-notices__job" data-tone={noticeStateTone(job.state)} data-state={job.state}>
@@ -279,7 +282,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
     {confirming && <div className="mm-notices__dialog-backdrop">
       {/* The shared accessible dialog: focus trap, Escape (not while queueing), focus back. Cancel has the focus first. */}
       <Dialog role="alertdialog" className="mm-notices__dialog" aria-labelledby="teams-notice-confirm" onClose={() => setConfirming(null)} closeOnEscape={!busy} initialFocusRef={cancelRef}>
-        <h4 id="teams-notice-confirm">{confirming.title}</h4>
+        <h4 aria-level={level} id="teams-notice-confirm">{confirming.title}</h4>
         {confirming.lines.map((line) => <p key={line}>{line}</p>)}
         <div className="mm-notices__buttons">
           <button ref={cancelRef} type="button" className="mm-notices__button" onClick={() => setConfirming(null)} disabled={busy}>Cancel</button>
@@ -290,7 +293,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
 
     {asking && <div className="mm-notices__dialog-backdrop">
       <Dialog role="alertdialog" className="mm-notices__dialog" aria-labelledby="teams-notice-ask" onClose={() => setAsking(null)} closeOnEscape={!busy} initialFocusRef={askCancelRef}>
-        <h4 id="teams-notice-ask">{asking.title}</h4>
+        <h4 aria-level={level} id="teams-notice-ask">{asking.title}</h4>
         {asking.lines.map((line) => <p key={line}>{line}</p>)}
         <div className="mm-notices__buttons">
           <button ref={askCancelRef} type="button" className="mm-notices__button" onClick={() => setAsking(null)} disabled={busy}>Cancel</button>

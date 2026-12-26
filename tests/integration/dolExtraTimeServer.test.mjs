@@ -38,6 +38,7 @@ import {
 import { zonedDateKey } from '../../functions/shared/instructionalCalendar.mjs';
 import { withinOneSchoolDay } from './support/schoolDay.mjs';
 import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
+import { idIsOurs } from './support/ownDocuments.mjs';
 import {
   STUDENT_ASSIGNMENT_OVERRIDES_COLLECTION,
   studentAssignmentOverrideId,
@@ -51,7 +52,7 @@ const { FieldPath, FieldValue } = require(path.join(repo, 'functions/node_module
 
 const P = 'd7-';
 const ZONE = 'America/Chicago';
-const TEACHER = 'd7.teacher@desotoisd.org';
+const TEACHER = 'd7.teacher@example.com';
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -64,7 +65,7 @@ const DAY = 24 * HOUR;
  * LOOKBACK_MINUTES ago; OPEN's ends 2 minutes from now. So before reading the
  * clock this file waits, on the real clock and only when it must, until its
  * whole run falls inside one Chicago school day at least that far into it
- * (support/schoolDay.mjs): at most about 25 minutes, just after midnight.
+ * (support/schoolDay.mjs): at most 34 minutes, begun 10 before midnight (10 + 24).
  * These tests used to skip themselves within 75 minutes of midnight.
  */
 const PERIOD_MINUTES = 11;
@@ -180,7 +181,8 @@ const teardown = async () => {
     const snapshot = await db.collection(name).get();
     // eslint-disable-next-line no-await-in-loop
     await Promise.all(snapshot.docs
-      .filter((doc) => doc.id.startsWith(P) || doc.id.includes(P) || String(doc.data()?.studentId || '').startsWith(P) || String(doc.data()?.assignmentId || '').startsWith(P))
+      // Its own ids only: the prefix at the start or after a separator, never inside another file's random id.
+      .filter((doc) => idIsOurs(P)(doc.id) || String(doc.data()?.studentId || '').startsWith(P) || String(doc.data()?.assignmentId || '').startsWith(P))
       .map((doc) => doc.ref.delete()));
   }
   for (const student of Object.values(STUDENTS)) {

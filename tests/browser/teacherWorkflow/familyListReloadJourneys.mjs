@@ -294,7 +294,8 @@ const journeyChoice = async (viewport, tag) => {
 };
 
 const journeySpent = async (viewport, tag) => {
-  const student = '910005';
+  // Not 910005: that student is marked for inclusion, so their screen is decluttered and has no number buttons.
+  const student = '910004';
   const { context, page, unimplemented } = await openStudent(`spent ${tag}`, student, viewport);
   await page.goto(`${ORIGIN}/assignments/${ASSIGNMENT}/classwork/1?${studentQuery(student)}`, { timeout: 180000 });
   await page.waitForFunction(() => /Find the slope/.test(document.querySelector('.mathmaster-question-stage')?.innerText || ''), null, { timeout: 60000 });

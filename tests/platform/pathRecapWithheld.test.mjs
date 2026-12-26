@@ -225,10 +225,39 @@ test('a widened template\'s older draws stay withheld until the widened version 
   const widened = Object.entries(RECAP_WIDENED_TEMPLATE_VERSIONS);
   // Student push J's 26, and the A.12A mapping (MP20).
   assert.equal(widened.length, 27);
+  // Raised again since the widening, by the content fixes to their marking, wording and hints.
+  // The rule keeps naming the version that widened them: 4 and later is shown.
+  const raisedSince = {
+    'mm_A_12E_v2_solve-area-height': 5,
+    'mm_A_3G_v2_graph-then-verify': 5,
+    'mm_A2_2A_v2_exponential-graph-attributes': 5,
+    'mm_A2_2A_v2_logarithmic-graph-attributes': 6,
+    'mm_A2_2A_v2_reciprocal-graph-attributes': 5,
+    'mm_A2_2A_v2_root-family-graph': 5,
+    'mm_A2_2A_v2_symmetry-family-graph': 6,
+    'mm_A2_3B_v2_matrix-technology-rref': 5,
+    'mm_A2_4E_v2_quadratic-context-interpolation': 5,
+    'mm_A2_4E_v2_quadratic-regression-table': 7,
+    'mm_A2_4E_v2_square-root-context-interpolation': 5,
+    'mm_A2_5B_v2_logarithmic-ratio-scale-model': 5,
+    'mm_A2_8B_v2_exponential-regression-decay-noisy': 5,
+    'mm_A2_8B_v2_exponential-regression-growth-noisy': 6,
+    'mm_A2_8B_v2_linear-regression-noisy': 6,
+    'mm_A2_8B_v2_quadratic-regression-noisy': 5,
+    'mm_A2_8C_v2_prediction-model-variants': 7,
+    'mm_A_12D_v2_geometric-decay-terms-to-formula': 5,
+    'mm_A_3G_v2_error-read-intersection': 6,
+    'mm_A_3G_v2_pricing-estimate': 6,
+    'mm_A_3G_v2_savings-estimate': 7,
+    'mm_A_3G_v2_transport-estimate': 6,
+    'mm_A_9B_v2_growth-factor': 6,
+  };
   for (const [id, version] of widened) {
-    assert.equal(bank.get(id)?.familyVersion, version, `${id} ships at the version the rule names`);
+    const ships = raisedSince[id] ?? version;
+    assert.equal(bank.get(id)?.familyVersion, ships, `${id} ships at the version the rule names, or its later named raise`);
     const generated = generatePathInstance(bank.get(id), 'deploy-window');
-    assert.equal(Number(generated.question.familyVersion), version, `${id}: a served draw carries its version`);
+    assert.equal(Number(generated.question.familyVersion), ships, `${id}: a served draw carries its version`);
+    if (!RECAP_WITHHELD_TEMPLATE_IDS.includes(id)) assert.equal(recapWithholdsAnswer(id, ships), false, `${id} at ${ships}: shown`);
     if (!RECAP_WITHHELD_TEMPLATE_IDS.includes(id)) {
       assert.equal(recapWithholdsAnswer(id, version), false, `${id} at ${version}: shown`);
     }

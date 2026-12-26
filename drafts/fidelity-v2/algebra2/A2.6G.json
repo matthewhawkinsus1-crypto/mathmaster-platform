@@ -12,7 +12,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6G:v2-combined-symbolic-effects",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -21,7 +21,7 @@
       "difficultyBand": 3,
       "dok": 2,
       "taskType": "interpretation",
-      "prompt": "Analyze $g(x)={{a}}\\left(\\frac{1}{{{b}}(x-({{h}}))}\\right){{k|signed}}$ relative to $y=1/x$.",
+      "prompt": "Analyze $g(x)={{a}}\\left(\\frac{1}{{{b}}{{h|xshift}}}\\right){{k|term}}$ relative to $y=1/x$.",
       "responseFields": [
         {
           "id": "vertical-scale",
@@ -131,7 +131,7 @@
           "difficultyBand": 4,
           "taskType": "interpretation",
           "representation": "symbolic",
-          "prompt": "Analyze $g(x)={{a}}\\left(\\frac{1}{{{b}}(x-({{h}}))}\\right){{k|signed}}$ relative to $y=1/x$. The shifts are half-unit values; determine all scale/reflection effects, both asymptotes, and the equivalent coefficient a/b.",
+          "prompt": "Analyze $g(x)={{a}}\\left(\\frac{1}{{{b}}{{h|xshift}}}\\right){{k|term}}$ relative to $y=1/x$. The shifts are half-unit values; determine all scale/reflection effects, both asymptotes, and the equivalent coefficient a/b.",
           "responseFields": [
             {
               "id": "vertical-scale",
@@ -276,7 +276,10 @@
           "The center translates to $({{h}},{{k}})$, so the asymptotes are $x={{h}}$ and $y={{k}}$. Algebraically the reciprocal coefficient is $a/b={{ratio}}$."
         ],
         "answerSummary": "Scales {{va}} vertically and {{hb}} horizontally; asymptotes $x={{h}}$, $y={{k}}$; coefficient $a/b={{ratio}}$."
-      }
+      },
+      "supportHints": [
+        "Which x makes the bottom of the fraction zero? Each scale factor comes from one number, outside or inside."
+      ]
     },
     {
       "id": "mm_A2_6G_v2_negative-b-point-map",
@@ -286,7 +289,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6G:v2-negative-b-point-map",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -295,7 +298,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "representationTranslation",
-      "prompt": "Map parent points through $g(x)=3\\left(\\frac1{-2(x-({{h}}))}\\right){{k|signed}}$. Use the mapping to analyze b=-2.",
+      "prompt": "Map parent points through $g(x)=3\\left(\\frac1{-2{{h|xshift}}}\\right){{k|term}}$. Use the mapping to analyze b=-2.",
       "stimulus": {
         "kind": "table",
         "table": {
@@ -397,7 +400,10 @@
           "The horizontal scale is 0.5, the asymptotes remain $x={{h}}$ and $y={{k}}$, and $a/b=3/(-2)=-1.5$."
         ],
         "answerSummary": "Horizontal scale 0.5, horizontal reflection, asymptotes $x={{h}}$, $y={{k}}$, equivalent coefficient -1.5."
-      }
+      },
+      "supportHints": [
+        "Set the bottom of the fraction equal to each parent x. Solve to find the new x."
+      ]
     },
     {
       "id": "mm_A2_6G_v2_graph-horizontal-stretch",
@@ -407,7 +413,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6G:v2-graph-horizontal-stretch",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -416,7 +422,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "representationTranslation",
-      "prompt": "For $g(x)=2\\left(\\frac1{0.5(x-({{h}}))}\\right){{k|signed}}$, use the exact mapped points to analyze the horizontal stretch, vertical scale, asymptotes, and equivalent coefficient.",
+      "prompt": "For $g(x)=2\\left(\\frac1{0.5{{h|xshift}}}\\right){{k|term}}$, use the exact mapped points to analyze the horizontal stretch, vertical scale, asymptotes, and equivalent coefficient.",
       "stimulus": {
         "kind": "graph",
         "graph": {
@@ -571,7 +577,10 @@
           "The transformed reciprocal coefficient is $a/b=2/0.5=4$."
         ],
         "answerSummary": "Horizontal scale 2, vertical scale 2, asymptotes $x={{h}}$, $y={{k}}$, coefficient 4."
-      }
+      },
+      "supportHints": [
+        "An inside number smaller than one widens the graph. By what factor does it change widths?"
+      ]
     },
     {
       "id": "mm_A2_6G_v2_reverse-specified-sequence",
@@ -581,7 +590,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6G:v2-reverse-specified-sequence",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -733,7 +742,10 @@
           "Thus $a/b=1.5$. Two sign reflections cancel visually for the odd reciprocal parent, while the asymptotes translate to $x={{h}}$ and $y={{k}}$."
         ],
         "answerSummary": "$a=-3$, $b=-2$, coefficient 1.5, asymptotes $x={{h}}$ and $y={{k}}$, same branch orientation as the parent."
-      }
+      },
+      "supportHints": [
+        "Outside clues build a, and inside clues build b. Which of the clues include a reflection?"
+      ]
     },
     {
       "id": "mm_A2_6G_v2_inside-factor-error",
@@ -743,7 +755,7 @@
       ],
       "courseId": "algebra2",
       "familyId": "mathmaster:A2.6G:v2-inside-factor-error",
-      "familyVersion": 3,
+      "familyVersion": 6,
       "questionType": "response",
       "activityRole": "practice",
       "calculatorPolicy": "inherit",
@@ -752,7 +764,7 @@
       "difficultyBand": 4,
       "dok": 3,
       "taskType": "errorAnalysis",
-      "prompt": "A student analyzes $g(x)=2\\left(\\frac1{-4(x-({{h}}))}\\right){{k|signed}}$ and says b=-4 gives a horizontal stretch by 4 and moves the vertical asymptote to x=-{{h}}. Repair the analysis.",
+      "prompt": "A student analyzes $g(x)=2\\left(\\frac1{-4{{h|xshift}}}\\right){{k|term}}$ and says b=-4 gives a horizontal stretch by 4 and moves the vertical asymptote to x={{nh}}. Repair the analysis.",
       "responseFields": [
         {
           "id": "horizontal-scale",
@@ -816,24 +828,33 @@
           "h": {
             "type": "int",
             "min": -5,
-            "max": 5
+            "max": 5,
+            "exclude": [
+              0
+            ]
           },
           "k": {
             "type": "int",
             "min": -5,
             "max": 5
           }
+        },
+        "derived": {
+          "nh": "-h"
         }
       },
       "solutionReview": {
         "headline": "The inside factor uses reciprocal horizontal scale and does not negate the translation.",
         "reasoning": [
           "With $b=-4$, the horizontal scale is $1/4$, not 4, and the negative sign produces a horizontal reflection.",
-          "The expression uses $(x-{{h}})$, so the vertical asymptote is $x={{h}}$; the vertical translation gives horizontal asymptote $y={{k}}$.",
+          "The expression uses ${{h|xshift}}$, so the vertical asymptote is $x={{h}}$; the vertical translation gives horizontal asymptote $y={{k}}$.",
           "The equivalent reciprocal coefficient is $a/b=2/(-4)=-0.5$, so the branch orientation is opposite the parent."
         ],
         "answerSummary": "Horizontal scale 0.25; asymptotes $x={{h}}$, $y={{k}}$; coefficient -0.5; opposite orientation."
-      }
+      },
+      "supportHints": [
+        "Which x makes the bottom of the fraction zero? Check the student's asymptote with it."
+      ]
     }
   ]
 }

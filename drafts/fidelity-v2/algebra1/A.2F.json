@@ -11,7 +11,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2F:v2-perpendicular-through-point",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -20,7 +20,7 @@
       "assessedConstruct": "A.2F",
       "taskType": "procedural",
       "representation": "symbolic",
-      "prompt": "Write the equation of the line perpendicular to $y={{m}}x{{b|signed}}$ that passes through $({{x}},{{y}})$. The perpendicular slope is ${{pm}}$.",
+      "prompt": "Write the equation of the line perpendicular to $y={{m|coef}}x{{b|term}}$ that passes through $({{x}},{{y}})$. The perpendicular slope is ${{pm}}$.",
       "responseFields": [
         {
           "id": "equation",
@@ -35,7 +35,7 @@
           "The required slope is {{pm}}.",
           "Use the given point with that slope to obtain intercept {{newb}}."
         ],
-        "answerSummary": "$y={{pm}}x{{newb|signed}}$"
+        "answerSummary": "$y={{pm|coef}}x{{newb|term}}$"
       },
       "attemptFeedback": [
         "Use the perpendicular slope with the point; do not keep the original slope."
@@ -86,7 +86,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2F:v2-table-reference-perpendicular",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -133,7 +133,7 @@
           "The table changes by {{m}} in y for each increase of 1 in x, so its slope is {{m}}.",
           "The perpendicular slope is {{pm}}; the target point gives intercept {{newb}}."
         ],
-        "answerSummary": "$y={{pm}}x{{newb|signed}}$"
+        "answerSummary": "$y={{pm|coef}}x{{newb|term}}$"
       },
       "attemptFeedback": [
         "Find the table's slope first, then transform it to the perpendicular slope."
@@ -281,7 +281,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2F:v2-standard-form-reference",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -290,7 +290,7 @@
       "assessedConstruct": "A.2F",
       "taskType": "representationTranslation",
       "representation": "symbolic",
-      "prompt": "The line ${{A}}x+{{B}}y={{C}}$ has slope ${{m}}$. Write the equation of the perpendicular line through $({{x}},{{y}})$ in slope-intercept form.",
+      "prompt": "The line ${{A|coef}}x+{{B|coef}}y={{C}}$ has slope ${{m}}$. Write the equation of the perpendicular line through $({{x}},{{y}})$ in slope-intercept form.",
       "responseFields": [
         {
           "id": "equation",
@@ -305,7 +305,7 @@
           "The reference slope is {{m}}, so the perpendicular slope is {{pm}}.",
           "Substitute the target point to get intercept {{newb}}."
         ],
-        "answerSummary": "$y={{pm}}x{{newb|signed}}$"
+        "answerSummary": "$y={{pm|coef}}x{{newb|term}}$"
       },
       "attemptFeedback": [
         "Transform the reference slope before using the target point."
@@ -361,7 +361,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2F:v2-error-keeps-same-slope",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -370,7 +370,7 @@
       "assessedConstruct": "A.2F",
       "taskType": "errorAnalysis",
       "representation": "verbal",
-      "prompt": "A student needs a line perpendicular to $y={{m}}x{{b|signed}}$ through $({{x}},{{y}})$ but uses slope {{m}} again. Correct the student's work by writing the perpendicular line.",
+      "prompt": "A student needs a line perpendicular to $y={{m|coef}}x{{b|term}}$ through $({{x}},{{y}})$ but uses slope {{m}} again. Correct the student's work by writing the perpendicular line.",
       "responseFields": [
         {
           "id": "equation",
@@ -385,7 +385,7 @@
           "Replace {{m}} with its negative reciprocal {{pm}}.",
           "Using the required point with slope {{pm}} gives intercept {{newb}}."
         ],
-        "answerSummary": "$y={{pm}}x{{newb|signed}}$"
+        "answerSummary": "$y={{pm|coef}}x{{newb|term}}$"
       },
       "attemptFeedback": [
         "Check the product of the two slopes."
@@ -508,8 +508,18 @@
               "pm": "-1/m",
               "py": "pm*px+newb",
               "wrongm": "-m",
-              "wrongb": "newb+1"
+              "wrongb": "newb+1",
+              "prod": "m*wrongm",
+              "bAt": "pm*px+wrongb"
             }
+          },
+          "solutionReview": {
+            "reasoning": [
+              "Candidate A: ${{m}}\\cdot({{wrongm}})={{prod}}$. Perpendicular slopes multiply to $-1$, so A fails.",
+              "Candidate B: the slope {{pm}} is right. At $x={{px}}$ its line gives $y={{bAt}}$, not {{py}}, so B misses the point.",
+              "Use slope {{pm}} and the point $({{px}},{{py}})$: the intercept is {{newb}}."
+            ],
+            "headline": "A has the wrong slope. B has the right slope but misses the point."
           }
         }
       ]
@@ -522,7 +532,7 @@
       ],
       "courseId": "algebra1",
       "familyId": "mathmaster:A.2F:v2-two-point-reference",
-      "familyVersion": 3,
+      "familyVersion": 5,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -546,7 +556,7 @@
           "The reference points give slope {{m}}.",
           "Its negative reciprocal is {{pm}}, and the target point determines intercept {{newb}}."
         ],
-        "answerSummary": "$y={{pm}}x{{newb|signed}}$"
+        "answerSummary": "$y={{pm|coef}}x{{newb|term}}$"
       },
       "attemptFeedback": [
         "This task has two slope steps: find the reference slope, then take the negative reciprocal."
@@ -658,10 +668,10 @@
             "headline": "Perpendicularity is checked by the negative-reciprocal relationship.",
             "reasoning": [
               "The reference slope is {{m}}.",
-              "The student's proposed slope is -{{m}}, whose product with {{m}} is {{wrongProduct}}, not -1 in the generated case.",
-              "The correct slope is {{pm}}=-1/{{m}}, giving $y={{pm}}x{{newb|signed}}$ through the required point."
+              "The student's slope is {{neg_m}}. Its product with {{m}} is {{wrongProduct}}, not $-1$.",
+              "The correct slope is {{pm}}=-1/{{m}}, giving $y={{pm|coef}}x{{newb|term}}$ through the required point."
             ],
-            "answerSummary": "$y={{pm}}x{{newb|signed}}$"
+            "answerSummary": "$y={{pm|coef}}x{{newb|term}}$"
           },
           "attemptFeedback": [
             "Verify perpendicularity by multiplying the two slopes."
@@ -712,7 +722,8 @@
               "y1": "m*x1+refb",
               "y2": "m*x2+refb",
               "py": "pm*px+newb",
-              "wrongProduct": "m*(-m)"
+              "wrongProduct": "m*(-m)",
+              "neg_m": "-m"
             }
           }
         }

@@ -146,7 +146,6 @@ export default function WeeklyPathExplainer({
               return entry?.attempts ? `${Math.round(entry.accuracy * 100)}%` : '—';
             }).join(' / ')}</div></div>
             <div><strong>Course mastery</strong><div>{profile.courseMastery == null ? '—' : `${Math.round(profile.courseMastery * 100)}%`}</div></div>
-            <div><strong>Foundation gaps</strong><div>{profile.foundationGapDepth || 0}</div></div>
           </div>
         )}
         {gaps.length > 0 && (

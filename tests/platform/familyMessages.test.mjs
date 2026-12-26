@@ -41,13 +41,13 @@ const incident = (id, overrides = {}) => ({
   id, classId: 'c1', studentId: 'u-ada', type: 'tardy', detail: '', occurredAtMs: at('08:05'), dateKey: '2026-11-30', ...overrides,
 });
 const message = (overrides = {}) => ({
-  id: 'a'.repeat(32) + '_1', messageKey: 'c1|2026-11-30|u-ada', sequence: 1, teacherOfRecord: 'teacher@desotoisd.org',
+  id: 'a'.repeat(32) + '_1', messageKey: 'c1|2026-11-30|u-ada', sequence: 1, teacherOfRecord: 'teacher@example.com',
   classId: 'c1', classLabel: 'Algebra I', classPeriod: 'Period 1', studentId: 'u-ada', studentName: 'Ada Lovelace', sisStudentId: '1500101',
   dateKey: '2026-11-30', incidentIds: ['t1'], subject: 'Ada: Tardy on Mon, 11/30', body: 'Hello', contactCategory: 'behavior',
   mode: 'test', state: 'queued', attempt: null, queuedAtMs: at('09:00'), history: [], ...overrides,
 });
 const current = (overrides = {}) => ({
-  settings: TEST, callerEmail: 'teacher@desotoisd.org', teacherOfRecord: 'teacher@desotoisd.org', onRoster: true,
+  settings: TEST, callerEmail: 'teacher@example.com', teacherOfRecord: 'teacher@example.com', onRoster: true,
   sisStudentId: '1500101', studentName: 'Ada Lovelace', voidedIncidentIds: [], ...overrides,
 });
 const claimed = (overrides = {}) => message({ state: 'claimed', attempt: { attemptId: 'attempt-1', runnerId: 'ext-a', claimedAtMs: at('09:10'), leaseUntilMs: at('09:10') + FAMILY_MESSAGE_LIMITS.claimLeaseMs }, ...overrides });
@@ -128,16 +128,16 @@ test('a claim checks everything again, and hands out what the extension needs to
 
   const stopped = (overrides, stored = message()) => claimFamilyMessage(stored, { runnerId: 'ext-a', attemptId: 'attempt-1', nowMs, current: current(overrides) });
   assert.match(stopped({}, message({ queuedAtMs: nowMs - FAMILY_MESSAGE_LIMITS.queuedExpiryMs - 1 })).update.reason, /more than 3 days/);
-  assert.match(stopped({ teacherOfRecord: 'other@desotoisd.org' }).update.reason, /different teacher of record/);
+  assert.match(stopped({ teacherOfRecord: 'other@example.com' }).update.reason, /different teacher of record/);
   assert.match(stopped({ onRoster: false }).update.reason, /no longer on this class roster/);
   assert.match(stopped({ voidedIncidentIds: ['t1'] }).update.reason, /Every violation in it was undone/);
   assert.match(stopped({ voidedIncidentIds: ['t1'] }, message({ incidentIds: ['t1', 't2'] })).update.reason, /Queue it again to send the corrected message/);
-  for (const overrides of [{ teacherOfRecord: 'other@desotoisd.org' }, { onRoster: false }, { voidedIncidentIds: ['t1'] }]) {
+  for (const overrides of [{ teacherOfRecord: 'other@example.com' }, { onRoster: false }, { voidedIncidentIds: ['t1'] }]) {
     assert.equal(stopped(overrides).update.state, 'cancelled');
     assert.equal(stopped(overrides).handout, null);
   }
   // Someone else's message is not theirs to send, and not theirs to cancel.
-  assert.deepEqual(stopped({ callerEmail: 'other@desotoisd.org' }), { update: null, handout: null });
+  assert.deepEqual(stopped({ callerEmail: 'other@example.com' }), { update: null, handout: null });
   // Test mode after queueing (or a district ID that changed): held, not lost.
   const held = stopped({ sisStudentId: '1500102' });
   assert.equal(held.update, null);
@@ -216,7 +216,7 @@ test('a sent message leaves a Parent Contacts record with exactly the fields a t
   assert.equal(contact.category, 'cellphone');
   assert.equal(contact.recordType, 'contact');
   assert.equal(contact.occurredAt, new Date(at('09:12')).toISOString());
-  assert.deepEqual(contact.authorizedTeacherEmails, ['teacher@desotoisd.org']);
+  assert.deepEqual(contact.authorizedTeacherEmails, ['teacher@example.com']);
   assert.equal(contact.originClassId, contact.classId);
   assert.match(contact.notes, /^Sent through SchoolStatus by the MathMaster extension\. Ada: Tardy/);
   assert.equal(contact.outcome, 'Discipline message sent');

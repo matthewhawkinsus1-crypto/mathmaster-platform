@@ -24,7 +24,7 @@ import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebas
 import { deleteDoc, doc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 
 const PROJECT = 'mathmaster-deleted-student-token-rules';
-const TEACHER = 'teacher.a@desotoisd.org';
+const TEACHER = 'teacher.a@example.com';
 const STUDENT = 'S_GONE';
 const ASSIGNMENT = 'A1';
 

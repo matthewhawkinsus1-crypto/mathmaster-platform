@@ -10,7 +10,8 @@
 // them from src/app/lazyScreens.js: each loads on demand, is fetched while
 // Home is idle (studentScreenPrefetch.test.mjs) and has its own way through
 // code that cannot load (lazyStudentScreens.test.mjs). The response
-// checkpoint's grading imports stay where they are: that code saves an answer.
+// checkpoint stays where it is: that code saves an answer. The graders it
+// brought with it do not (homeWithoutGraders.test.mjs).
 //
 // Same walk as tests/platform/initialBundleBoundary.test.mjs (static imports
 // from main.jsx, then App.jsx), through tests/platform/helpers/firstLoadGraph.mjs.

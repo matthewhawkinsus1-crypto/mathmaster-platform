@@ -79,6 +79,12 @@ const SEND_METHODS = [
   { id: 'phone', label: 'Phone call', notes: 'Phone call' },
 ];
 
+// A key held down repeats itself, and Enter presses a button on every repeat: one held key recorded a violation each
+// time. Only the first counts; Space already works so.
+const pressHeldKeyOnce = (event) => {
+  if (event.repeat && event.key === 'Enter' && event.target?.closest?.('button')) event.preventDefault();
+};
+
 const QUEUE_WORDS = {
   testModeSkipped: 'not a test student',
   noDistrictId: 'no district ID',
@@ -96,6 +102,9 @@ const copyText = async (value) => {
     return false;
   }
 };
+
+// Titled as its tab is in the new teacher view (html[data-teacher-view]); the classic view keeps its own name.
+const TITLE = () => (typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Conduct' : 'Discipline Tracker');
 
 export default function DisciplineTracker({
   classes = [],
@@ -382,16 +391,16 @@ export default function DisciplineTracker({
   };
 
   if (!myClasses.length) {
-    return <section className="tw-stack"><h2 style={{ margin: 0 }}>Discipline Tracker</h2><div className="tw-card tw-card--muted">You are not the teacher of record for any class yet.</div></section>;
+    return <section className="tw-stack"><h2 style={{ margin: 0 }}>{TITLE()}</h2><div className="tw-card tw-card--muted">You are not the teacher of record for any class yet.</div></section>;
   }
 
   return <section aria-labelledby="discipline-heading" className="tw-stack" style={{ textAlign: 'left' }} data-discipline-tracker>
     <div>
-      <h2 id="discipline-heading" style={{ margin: 0 }}>Discipline Tracker</h2>
+      <h2 id="discipline-heading" style={{ margin: 0 }}>{TITLE()}</h2>
       <p className="tw-muted" style={{ margin: '4px 0 0', fontSize: 'calc(14 * var(--mm-px))' }}>
         {hasForm
           ? <>Tap a violation as it happens. MathMaster saves the time and sends each student&apos;s violations to the district&apos;s
-        Campus Violation Tracker form after the class period ends.</>
+        conduct form after the class period ends.</>
           : <>Tap a violation as it happens. MathMaster saves the time.</>}
       </p>
     </div>
@@ -449,7 +458,7 @@ export default function DisciplineTracker({
         const name = formatStudentName(student);
         const sis = authoritativeSisStudentId(student);
         return (
-          <div key={student.id} role="listitem" className="tw-discipline-row" data-discipline-student={student.id}>
+          <div key={student.id} role="listitem" className="tw-discipline-row" data-discipline-student={student.id} onKeyDown={pressHeldKeyOnce}>
             <div className="tw-discipline-row__who">
               <span className="tw-strong">{name}</span>
               <span className="tw-small tw-muted">

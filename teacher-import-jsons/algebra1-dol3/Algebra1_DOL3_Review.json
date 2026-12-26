@@ -842,13 +842,13 @@
             }
           ],
           "predictionX": 3.5,
-          "predictionTolerance": 2,
+          "predictionTolerance": 0.5,
           "xAxisLabel": "Hours studied",
           "yAxisLabel": "Quiz score (points)",
           "dok": 3,
           "difficultyBand": 3,
           "questionWeight": 1,
-          "prompt": "A teacher asked ten students how many hours they studied for a quiz, x, and recorded each student's quiz score, y. First estimate a line of best fit by moving the slope and the intercept yourself. Then run linear regression to write a linear function that fits the data. Use the regression function to predict the quiz score of a student who studies for 3.5 hours.",
+          "prompt": "A teacher asked ten students how many hours they studied for a quiz, x, and recorded each student's quiz score, y. First estimate a line of best fit by moving the slope and the intercept yourself. Then run linear regression to write a linear function that fits the data. Use the regression function to predict the quiz score of a student who studies for 3.5 hours, to the nearest whole point.",
           "hints": [
             "Start your estimate by making the line rise the way the points rise, then slide it until about as many points sit above it as below it.",
             "Run linear regression on all ten data points. Its line replaces your estimate as your model.",

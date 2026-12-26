@@ -15,6 +15,7 @@
 //   skipped     Practice Q2 closed with Q1 skipped and the DOL locked: no
 //               dead end — "Go back to Practice Q1 (not answered)" in the bar
 //               and a card, and it goes there (RUN-12)
+//   right       a right answer is said to be right, and nothing is stamped over it; it says so again on coming back
 //   finished    the last open question done: "Continue to your results", and
 //               it lands on this assignment's results page, Up next below it
 //               (RUN-12)
@@ -93,7 +94,7 @@ const submit = async (page) => {
   await submitButton(page).click();
   await settle(page, 1200);
 };
-const goTo = async (page, label) => {
+const goTo = async (page, label, ready = 'math-field') => {
   // The assignment chrome (pass 3): the visible question picker, or on a phone,
   // whose compact navigator has none, "Show progress", the section's tab and
   // its numbered question ("Practice question 2: …"), closed again after.
@@ -113,7 +114,7 @@ const goTo = async (page, label) => {
     await settle(page, 300);
     if ((await toggle.getAttribute('aria-expanded')) === 'true') await toggle.click();
   }
-  await page.locator('math-field').first().waitFor({ timeout: 15000 });
+  await page.locator(ready).first().waitFor({ timeout: 15000 });
   await settle(page, 900);
 };
 const saveLine = (page) => page.locator('[data-save-line]').first().innerText().catch(() => '');
@@ -216,7 +217,30 @@ for (const device of DEVICES) {
   check(await toClasswork.count() === 1, `${device.name}: Practice done, Classwork still open: Continue to Classwork`);
   if (await toClasswork.count()) await toClasswork.click();
   await settle(page, 1200);
-  await useUpTries();
+  // This one is answered right: said beside each answer and in the outcome, and
+  // nothing is drawn over what the student typed.
+  await answerAll(page, ['-2/3', '4']);
+  await submit(page);
+  await settle(page, 800);
+  check(/Correct! This question is complete/.test(await resultsArea(page).innerText()), `${device.name}: a right answer is said to be right`);
+  const over = await page.evaluate((root) => {
+    const work = document.querySelector(root);
+    const area = work.getBoundingClientRect();
+    return [...work.querySelectorAll('*')].filter((node) => {
+      const r = node.getBoundingClientRect();
+      return getComputedStyle(node).position === 'absolute' && node.textContent.trim() && r.width * r.height > area.width * area.height * 0.5;
+    }).map((node) => node.textContent.trim());
+  }, WORKSPACE);
+  check(!over.length, `${device.name}: and nothing is drawn over it`, over.join(' | '));
+  await page.screenshot({ path: path.join(ARTIFACTS, `${device.name}-right.png`) });
+  // Come back to it: "Correct" stands where a miss says "Incorrect", once, and only then.
+  const chip = page.locator('.mathmaster-closed-verdict:visible');
+  check(await chip.count() === 0, `${device.name}: just after the answer there is no second "Correct"`);
+  await goTo(page, 'Classwork Q1');
+  // A finished question has no answer box to wait for.
+  await goTo(page, 'Classwork Q2', '.mathmaster-question-attempt-strip');
+  check((await chip.allInnerTexts()).join('|') === 'Correct', `${device.name}: coming back to a right answer, it says "Correct"`, (await chip.allInnerTexts()).join('|'));
+  await page.screenshot({ path: path.join(ARTIFACTS, `${device.name}-came-back.png`) });
   const toResults = visibleButton(page, 'Continue to your results →');
   check(await toResults.count() === 1, `${device.name}: the last open question done: Continue to your results`);
   await page.screenshot({ path: path.join(ARTIFACTS, `${device.name}-finished.png`) });

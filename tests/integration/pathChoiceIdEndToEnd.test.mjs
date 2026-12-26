@@ -180,3 +180,38 @@ test('the right option of a field-level multiple-choice item, as served, is grad
   const grading = await answerAsServed({ authored: fieldLevelChoice, label: 'Function', tag: 'field-right' });
   assert.equal(grading.isCorrect, true);
 });
+
+test('an answer sent while the student is being moved names the teacher they have when it is written', async (t) => {
+  const tag = 'moving';
+  const studentId = `path-choice-harness-${tag}-student`;
+  const sessionId = `path-choice-harness-${tag}-session`;
+  const newClass = db.collection('classes').doc('path-choice-harness-new-class');
+  const newTeacher = 'choice-harness-new@example.com';
+  await newClass.set({ teacherOfRecord: newTeacher, status: 'active' });
+  await seedSession({ studentId, sessionId, item: await openItem(fieldLevelChoice, `qi-choice-harness-${tag}`) });
+  const { questionInstance } = await functionsIndex.issueNextQuestion.run(studentRequest(studentId, { sessionId }));
+  const option = servedOptions(questionInstance).find((choice) => choice.label === 'Function');
+
+  // The move lands after everything the callable reads beforehand, and before
+  // its transaction reads anything.
+  const { runTransaction } = db;
+  t.after(() => { db.runTransaction = runTransaction; return newClass.delete(); });
+  let moved = false;
+  db.runTransaction = async function movedFirst(...args) {
+    if (!moved) {
+      moved = true;
+      await db.collection('grades').doc(studentId).update({ classId: newClass.id, assignedTeacherEmail: newTeacher });
+    }
+    return runTransaction.apply(this, args);
+  };
+  await functionsIndex.submitPathResponse.run(studentRequest(studentId, {
+    sessionId,
+    questionInstanceId: questionInstance.questionInstanceId,
+    submissionId: `sub-choice-harness-${tag}`,
+    responsePayload: { responses: { answer: option.id } },
+  }));
+  assert.equal(moved, true, 'the move happened during the submission');
+  const events = await db.collection('grades').doc(studentId).collection('evidenceEvents').get();
+  assert.ok(events.size > 0, 'the answer wrote its evidence');
+  events.docs.forEach((event) => assert.deepEqual(event.data().authorizedTeacherEmails, [newTeacher]));
+});

@@ -7,7 +7,7 @@
  *
  * Light and pure: no mathjs, no React.
  */
-import { gradeTableResponse } from '../../ordinaryResponseGrading.mjs';
+import { tableIsFilled } from '../../ordinaryResponse.mjs';
 import { isFigureMatchComplete } from './figureMatch.mjs';
 
 /** The key a delegated stage's structured response carries its kind under. */
@@ -54,8 +54,8 @@ export const workflowTableLayout = (stage = {}) => {
  * determines completeness, the claim must agree with it — through the SAME
  * function the component uses, so an honest response is never re-judged:
  *
- *   table        every editable cell is filled (gradeTableResponse, which is
- *                what TableGrader reports as its `isComplete`)
+ *   table        every editable cell is filled (tableIsFilled, which is what
+ *                TableGrader reports as its `isComplete`)
  *   figureMatch  every figure is placed (isFigureMatchComplete, which is what
  *                FigureMatchStage reports)
  *
@@ -81,7 +81,7 @@ const tableCellsOf = (response) => {
 export const stageWorkIsComplete = (stage, response) => {
   if (stage?.kind === 'tableInput') {
     const { blanks } = workflowTableLayout(stage);
-    return gradeTableResponse({ table: { answers: {}, blanks } }, tableCellsOf(response)).isComplete;
+    return tableIsFilled(blanks, tableCellsOf(response));
   }
   if (stage?.kind === 'figureMatch') return isFigureMatchComplete(stage, response);
   return true;

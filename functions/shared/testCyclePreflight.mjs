@@ -148,7 +148,7 @@ export const unavailableBlueprintFamilies = (blueprint, families) => {
 };
 
 /** Where the fix for an unregistered family lives, for every sentence that needs it. */
-export const SECURE_FAMILY_IMPORT_ROUTE = 'Administration → Path content coverage → Import a different seed package';
+export const SECURE_FAMILY_IMPORT_ROUTE = 'Administration → Path content coverage → Import question files instead';
 
 const unavailableSentence = (rows) => {
   const unregistered = rows.filter((row) => row.status === 'unregistered').map((row) => row.familyId);

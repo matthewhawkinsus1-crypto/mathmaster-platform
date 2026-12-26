@@ -216,7 +216,7 @@ test('the form is applied where a lesson answer is marked, and only to a part no
   assert.match(screenSource, /const answerForms = useAnswerFormRules\(safeFields\);/);
   const serverSource = fs.readFileSync(new URL('../../functions/shared/serverGrading/questionResponseGrading.mjs', import.meta.url), 'utf8');
   assert.match(serverSource, /withAnswerForms\(question, gradeOrdinaryResponse\(\{ question, response, followThrough \}\)\)/);
-  for (const file of ['../../functions/shared/answerUtils.mjs', '../../functions/shared/ordinaryResponseGrading.mjs']) {
+  for (const file of ['../../functions/shared/answerUtils.mjs', '../../functions/shared/ordinaryResponseGrading.mjs', '../../functions/shared/ordinaryResponse.mjs', '../../functions/shared/pairKeyReader.mjs']) {
     assert.doesNotMatch(fs.readFileSync(new URL(file, import.meta.url), 'utf8'), /answerForm(Rules|Grading)/, file);
   }
   // Nothing under src/ imports the rule statically: it arrives by a dynamic

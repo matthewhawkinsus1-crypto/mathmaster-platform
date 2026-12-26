@@ -4,7 +4,7 @@
  * server as the authority. Mode graders live in ./systemsWorkspace/.
  */
 import declaration from '../declarations/systemsWorkspace.mjs';
-import { bindToolGrader } from '../toolGraderDefinition.mjs';
+import { bindToolGrader } from '../toolGraderBinding.mjs';
 import algebraicGraders from './systemsWorkspace/algebraic.mjs';
 import graphicalGraders from './systemsWorkspace/graphical.mjs';
 

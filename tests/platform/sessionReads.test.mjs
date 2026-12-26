@@ -94,7 +94,7 @@ test('the live monitor\'s Spotlight listeners follow the class\'s roster, not ev
   // array of the same students gives the same string, so the same array.
   assert.match(MONITOR, /const spotlightStudentIds = useMemo\(\(\) => JSON\.parse\(spotlightRosterKey\), \[spotlightRosterKey\]\);/);
   const key = region(MONITOR, 'const spotlightRosterKey = useMemo(', '[students, classes, activeClassId]);', 'the Spotlight roster key');
-  assert.match(key, /JSON\.stringify\(\[\.\.\.new Set\(\s*studentsInClass\(\{ students, classes, classId: activeClassId \}\)/);
+  assert.match(key, /JSON\.stringify\(\[\.\.\.new Set\(\s*spotlightWatchableStudents\(studentsInClass\(\{ students, classes, classId: activeClassId \}\), activeClassId\)\s*\.map\(\(student\) => String\(student\?\.id/, 'ids only, so a new array of the same students is the same key');
 });
 
 test('the teacher\'s presence listeners follow who is on the roster, not each new array of the same students', () => {

@@ -29,6 +29,7 @@ import { createRequire } from 'node:module';
 
 import { certAssessmentPolicy, certAssignment } from '../fixtures/testCycleCertificationFixture.mjs';
 import { db, fns, readCorrectionPlan, readRecord, studentRequest, teacherRequest, TEACHER_EMAIL } from './testCycleCertificationHarness.mjs';
+import { givenBeforeTheHold } from './support/testGivenBeforeTheHold.mjs';
 import { districtDol2SecureWorkedSolution } from '../../functions/shared/districtDol2WorkedSolution.mjs';
 
 const require = createRequire(import.meta.url);
@@ -98,14 +99,17 @@ after(async () => {
 });
 
 test('a DOL #2 correction: no step while it is open, the steps of the student\'s own item once it closes, and nothing stored', async () => {
-  await fns.assignTestCycleSessions.run(teacherRequest({ assignmentId: ASSIGNMENT_ID, classId: CLASS_ID }));
+  const beforeTheHold = (act) => givenBeforeTheHold(db, dol2.testBlueprint.targets.flatMap((target) => target.familyIds), act);
+  await beforeTheHold(() => (
+    fns.assignTestCycleSessions.run(teacherRequest({ assignmentId: ASSIGNMENT_ID, classId: CLASS_ID }))
+  ));
   // The review the policy requires, done.
   await db.collection('grades').doc(STUDENT).set({
     gradesByAssignment: { [ASSIGNMENT_ID]: { 0: { status: 'correct' }, 1: { status: 'correct' } } },
   }, { merge: true });
   const examSessionId = (await readRecord(ASSIGNMENT_ID, STUDENT)).test.examSessionId;
   sessions.push(examSessionId);
-  await fns.startSecureExamSession.run(studentRequest(STUDENT, { examSessionId }));
+  await beforeTheHold(() => fns.startSecureExamSession.run(studentRequest(STUDENT, { examSessionId })));
   for (let position = 0; position < dol2.testBlueprint.targets.length; position += 1) {
     // eslint-disable-next-line no-await-in-loop
     await fns.issueSecureExamQuestion.run(studentRequest(STUDENT, { examSessionId, position }));

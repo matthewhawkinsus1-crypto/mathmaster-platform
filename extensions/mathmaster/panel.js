@@ -8,6 +8,7 @@ import {
   callAttendanceBridge, callFamilyBridge, callTeamsBridge, familyMessagesAdapter, findTab, runInSchoolStatus, runInTeams, runInTeamsAttendance, runnerIdFor,
 } from './lib/chromeTabs.js';
 import { withTeamsLock } from './lib/lock.js';
+import { PLACES } from './lib/mathmasterPlaces.js';
 import { afterRun, dayState, linksOf } from './lib/teams/attendanceAuto.js';
 import { createAttendanceAdapter, readAttendance } from './lib/teams/attendanceReader.js';
 import { describeRun } from './lib/teams/schedule.js';
@@ -78,7 +79,7 @@ const STATUS_WORDS = { queued: 'queued', delivered: 'sent, not yet seen in TEAMS
 // whole class matches.
 const doneHeadline = (response) => {
   if (response.chosen === undefined || response.chosen === null) return 'Sync finished: TEAMS matches MathMaster for this class.';
-  if (Number(response.chosen) === 0) return 'Nothing was sent: no lessons are chosen. In MathMaster, open Grade Export → Automatic TEAMS sync → this class → "TEAMS gradebook" and check the lessons to sync.';
+  if (Number(response.chosen) === 0) return `Nothing was sent: no lessons are chosen. In MathMaster, open ${PLACES.chooseLessons}, then this class → "TEAMS gradebook", and check the lessons to sync.`;
   return `Sync finished: the ${response.chosen} lesson${Number(response.chosen) === 1 ? '' : 's'} you chose ${Number(response.chosen) === 1 ? 'is' : 'are'} in TEAMS.${Number(response.notChosen) > 0 ? ` ${response.notChosen} change${Number(response.notChosen) === 1 ? '' : 's'} for the lessons you did not choose ${Number(response.notChosen) === 1 ? 'was' : 'were'} not sent.` : ''}`;
 };
 
@@ -94,7 +95,7 @@ const showResult = (card, result, dryRun) => {
     work: 'The sync stopped before finishing. Run it again: it picks up where it left off.',
     // The server makes no TEAMS assignment for a class until the teacher has
     // matched its lessons to the assignments already in TEAMS (Grade Export).
-    needsMatching: 'Not synced: this class\'s TEAMS section already has assignments the sync did not make, so nothing was changed in TEAMS. In MathMaster, open Grade Export → Automatic TEAMS sync → this class → "Match lessons to assignments already in TEAMS", save it, then Sync again.',
+    needsMatching: `Not synced: this class's TEAMS section already has assignments the sync did not make, so nothing was changed in TEAMS. In MathMaster, open ${PLACES.matchLessons}, then this class → "Match lessons to assignments already in TEAMS", save it, then Sync again.`,
   }[result.status] || `Sync status: ${result.status}`;
   box.append(el('p', { className: result.status === 'done' || dryRun ? 'ok' : 'warn' }, headline));
   if (!dryRun) box.append(el('p', {}, `${result.applied} change(s) applied in TEAMS${result.failed ? `, ${result.failed} failed` : ''}.`));
@@ -128,7 +129,7 @@ const publishIfGradeExportIsOpen = async (call, entry) => {
     log(`MathMaster has ${published.targetCount} lesson section(s) for this marking period${published.droppedRows ? `; ${published.droppedRows} row(s) were not on the class roster and were left out` : ''}.`);
   } catch (error) {
     if (!/Open Grade Export/.test(error.message)) throw error;
-    log(`Using the grades MathMaster last published${entry.targetsPublishedAt ? ` (${new Date(entry.targetsPublishedAt).toLocaleTimeString()})` : ''}. Open Grade Export to send the newest first.`);
+    log(`Using the grades MathMaster last published${entry.targetsPublishedAt ? ` (${new Date(entry.targetsPublishedAt).toLocaleTimeString()})` : ''}. Open ${PLACES.gradeExport} to send the newest first.`);
   }
 };
 
@@ -437,7 +438,7 @@ const showStatus = (status) => {
   banner.textContent = {
     test: `TEST MODE: only test students (${(status?.testDistrictIds || []).join(', ') || 'none listed'}), and you confirm every message here before it goes.`,
     live: 'LIVE: messages go to families.',
-    off: 'Sending to families is turned off in MathMaster (Discipline Tracker → Messages to families).',
+    off: `Sending to families is turned off in MathMaster: ${PLACES.discipline}, then Messages to families.`,
   }[mode] || `Unknown mode: ${mode}`;
   // Where each kind is settled: a "Message a family" text is listed only in Parent Contact.
   $('#counts').textContent = status ? `${status.queued} queued · ${status.inFlight} sending now · ${needsTeacherWords(status)}` : '—';

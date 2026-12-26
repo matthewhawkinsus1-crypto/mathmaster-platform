@@ -17,6 +17,10 @@ const STUDENT_QUERY_COLLECTIONS = Object.freeze([
   "studentSessionSummaries",
   // A student's private assignment controls (shared/studentAssignmentOverrides.mjs).
   "studentAssignmentOverrides",
+  // A student's goals, their weekly look-backs and their own words (the goal-setting build; each carries studentId).
+  "studentGoals",
+  "studentGoalCheckIns",
+  "studentGoalWords",
   "studentPathInterventionAudit",
   "liveSpotlightRequests",
   "liveSpotlightFrames",
@@ -63,6 +67,8 @@ const STUDENT_DIRECT_COLLECTIONS = Object.freeze([
   "growthRewardState",
   // The student's CCMR plan, keyed by studentId (shared/ccmrPlan.mjs).
   "studentCcmrPlans",
+  // accessMoves/{studentId}: their records still to be moved to a new teacher (lib/accessMoves.js).
+  "accessMoves",
   // helpAcknowledgements/{studentId}: the teacher's latest "Seen" / "On my
   // way" for the student's raised hand (src/platform/supports/askTeacher.js).
   "helpAcknowledgements",
@@ -152,6 +158,11 @@ const PREPRODUCTION_RESET_COLLECTIONS = Object.freeze([
   // in-class "Seen" / "On my way" acknowledgements.
   "askTeacherQuestions",
   "helpAcknowledgements",
+  // Student goals (the goal-setting build, S1b): goals, weekly look-backs and the words typed on a goal. Root-only
+  // test data like the rest: listed unconditionally, so the preview shows three more lines (zero while no goal exists).
+  "studentGoals",
+  "studentGoalCheckIns",
+  "studentGoalWords",
 ]);
 
 const PREPRODUCTION_PRESERVED_COLLECTIONS = Object.freeze([
@@ -163,6 +174,7 @@ const PREPRODUCTION_PRESERVED_COLLECTIONS = Object.freeze([
   "adminControl",
   "adminAuditLog",
   "pathQuestionBank",
+  "secureTestQuestions",
   "pathCoverage",
   "examQuestionBank",
   "modelingLabDefinitions",

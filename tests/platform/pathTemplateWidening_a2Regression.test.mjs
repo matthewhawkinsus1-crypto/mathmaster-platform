@@ -145,10 +145,10 @@ test('every draw is issuable, mathematically correct by an independent fit, and 
 
       // The solution text states the oracle's coefficients.
       const review = JSON.stringify(question.solutionReview);
-      // A2.8C is written as a textbook would (#469 review): no "1x", no "+ 0", no "+(-8)".
+      // Every line is written as a textbook would (#469 review): no "1x", no "+ 0", no "+(-8)".
       const coefficient = (value) => (Math.abs(value) === 1 ? (value < 0 ? '-' : '') : String(value));
       const constant = (value) => (value === 0 ? '' : `${value < 0 ? '-' : '+'} ${Math.abs(value)}`);
-      const written = id.startsWith('mm_A2_8C_') ? `y=${coefficient(parameters.m)}x${constant(parameters.b)}` : `y=${parameters.m}x+(${parameters.b})`;
+      const written = `y=${coefficient(parameters.m)}x${constant(parameters.b)}`;
       if (kind === 'linear') assert.ok(review.includes(written), `${label} linear solution text`);
       if (kind === 'quadratic' && !question.predictionX) {
         assert.ok(review.includes(`a=${parameters.a}, b=${parameters.b}, and c=${parameters.c}`), `${label} quadratic solution text`);
@@ -203,11 +203,11 @@ test('every draw is issuable, mathematically correct by an independent fit, and 
 
 // Committed values (HEAD before widening). Identity, difficulty and grading shape must not move.
 const PINNED = {
-  'mm_A2_8B_v2_exponential-regression-decay-noisy': { familyId: 'mathmaster:A2.8B:v2-exponential-regression-decay-noisy', alignmentKeys: ['texas:A2.8B'], assessedConstruct: 'A2.8B', representation: 'context', taskType: 'application', difficultyBand: 4, mode: 'exponentialFit' },
-  'mm_A2_8B_v2_exponential-regression-growth-noisy': { familyId: 'mathmaster:A2.8B:v2-exponential-regression-growth-noisy', alignmentKeys: ['texas:A2.8B'], assessedConstruct: 'A2.8B', representation: 'table', taskType: 'procedural', difficultyBand: 3, mode: 'exponentialFit' },
-  'mm_A2_8B_v2_linear-regression-noisy': { familyId: 'mathmaster:A2.8B:v2-linear-regression-noisy', alignmentKeys: ['texas:A2.8B'], assessedConstruct: 'A2.8B', representation: 'table', taskType: 'procedural', difficultyBand: 3, mode: 'linearFit' },
-  'mm_A2_8B_v2_quadratic-regression-noisy': { familyId: 'mathmaster:A2.8B:v2-quadratic-regression-noisy', alignmentKeys: ['texas:A2.8B'], assessedConstruct: 'A2.8B', representation: 'multipleRepresentation', taskType: 'procedural', difficultyBand: 3, mode: 'quadraticFit' },
-  'mm_A2_8C_v2_prediction-model-variants': { familyId: 'mathmaster:A2.8C:v2-prediction-model-variants', alignmentKeys: ['texas:A2.8C'], assessedConstruct: 'A2.8C', representation: 'multipleRepresentation', taskType: 'modeling', difficultyBand: 3 },
+  'mm_A2_8B_v2_exponential-regression-decay-noisy': { familyVersion: 5, familyId: 'mathmaster:A2.8B:v2-exponential-regression-decay-noisy', alignmentKeys: ['texas:A2.8B'], assessedConstruct: 'A2.8B', representation: 'context', taskType: 'application', difficultyBand: 4, mode: 'exponentialFit' },
+  'mm_A2_8B_v2_exponential-regression-growth-noisy': { familyVersion: 6, familyId: 'mathmaster:A2.8B:v2-exponential-regression-growth-noisy', alignmentKeys: ['texas:A2.8B'], assessedConstruct: 'A2.8B', representation: 'table', taskType: 'procedural', difficultyBand: 3, mode: 'exponentialFit' },
+  'mm_A2_8B_v2_linear-regression-noisy': { familyVersion: 6, familyId: 'mathmaster:A2.8B:v2-linear-regression-noisy', alignmentKeys: ['texas:A2.8B'], assessedConstruct: 'A2.8B', representation: 'table', taskType: 'procedural', difficultyBand: 3, mode: 'linearFit' },
+  'mm_A2_8B_v2_quadratic-regression-noisy': { familyVersion: 5, familyId: 'mathmaster:A2.8B:v2-quadratic-regression-noisy', alignmentKeys: ['texas:A2.8B'], assessedConstruct: 'A2.8B', representation: 'multipleRepresentation', taskType: 'procedural', difficultyBand: 3, mode: 'quadraticFit' },
+  'mm_A2_8C_v2_prediction-model-variants': { familyVersion: 7, familyId: 'mathmaster:A2.8C:v2-prediction-model-variants', alignmentKeys: ['texas:A2.8C'], assessedConstruct: 'A2.8C', representation: 'multipleRepresentation', taskType: 'modeling', difficultyBand: 3 },
 };
 // familyVersion 4: raised with the widening so the recap can tell old draws from new (review of #464, m1).
 const COMMON = { familyVersion: 4, courseId: 'algebra2', type: 'dataModelingLab', questionType: 'response', dok: 2, activityRole: 'practice', calculatorPolicy: 'graphing' };

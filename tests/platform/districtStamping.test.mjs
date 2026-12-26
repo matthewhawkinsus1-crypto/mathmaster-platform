@@ -13,6 +13,7 @@
 //   - in a wired file every create and set goes through the stamp, so a new
 //     write added there cannot forget it.
 
+import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -198,6 +199,8 @@ const WIRED = Object.freeze({
   'functions/lib/outsideIdStore.js': ['outsideIds', 'adminAuditLog'],
   'functions/lib/schoolStore.js': ['schools', 'adminAuditLog'],
   'functions/lib/studentAnswerHistoryStore.js': ['studentAnswerHistory'],
+  // A goal and its words, stamped with the caller's own sign-in (the goal-setting build, S1; the audit's defect A).
+  'functions/lib/studentGoalStore.js': ['studentGoals', 'studentGoalWords'],
   'functions/lib/familyMessageOutbox.js': ['familyMessages', 'familyOutreachSettings', 'parentContactLogs'],
   'functions/lib/teamsNoticeOutbox.js': ['teamsNoticeJobs', 'teamsNoticeSettings', 'parentContactLogs'],
   'functions/accountsFunctions.js': ['grades', 'classes', 'classJoinCodes', 'studentCredentials', 'studentAliases', 'teacherDirectory', 'adminAuditLog', 'studentAccountMerges'],
@@ -215,6 +218,7 @@ const WIRED = Object.freeze({
   // Rewards and Late Passes. The three shared modules are not asynchronous to load, so they import the
   // stamp (districtStamper) where the others fetch it.
   'functions/rewardsFunctions.js': ['classPointAccounts', 'classPointTransactions'],
+  'functions/lib/accessMoves.js': ['accessMoves', 'grades'],
   'functions/lib/classRewardStore.js': ['classRewardCatalogs', 'classRewardRequests'],
   'functions/lib/growthRewards.js': ['rewardGrants'],
   'functions/shared/rewardActionStore.mjs': ['rewardGrants'],
@@ -226,6 +230,8 @@ const WIRED = Object.freeze({
   'functions/entry.js': ['liveChallengeRooms', 'assignmentAiAudit'],
   'functions/functionsCommon.js': ['adminAuditLog'],
   'functions/classroomSectionForceEntry.js': [],
+  // How new lessons start, for a class or for all a teacher's classes, and its record of changes.
+  'functions/shared/teachingSettingsStore.mjs': ['classTeachingSettings', 'teacherTeachingSettings'],
   'functions/shared/studentAssignmentOverrideStore.mjs': ['studentAssignmentOverrides', 'assignmentOverrideArchives'],
   'functions/lib/auth.js': ['authThrottle'],
   'functions/lib/assignmentKeyShadow.js': ['assignmentKeys'],
@@ -462,7 +468,6 @@ test('the rules that list a document\'s keys on update are these four, and the b
 
 // THE ACCOUNTS MODULE, through the harness that runs a callable as written against a stand-in database.
 const { FakeFirestore, runServerCallable, teacherRequest } = await import('./helpers/serverCallableHarness.mjs');
-const { ROOT_ADMIN_EMAIL } = await import('../../functions/shared/rolePolicy.mjs');
 const accountsDb = () => new FakeFirestore({
   classes: { 'class-alg1': { name: 'Algebra 1', period: 'Period 3', teacherOfRecord: 'teacher@example.org', status: 'active' } },
   teacherDirectory: { 'teacher@example.org': { email: 'teacher@example.org', active: true } },
@@ -630,6 +635,8 @@ test('with the stamp taken out a wired file names no stamp, and loses nothing el
 // set that is in neither list fails here: a new writer cannot arrive unstamped.
 const NOT_WIRED = Object.freeze({
   'functions/lib/gradeDetailStore.js': 'Writes only grades/{id}/responseDetail: documents under a student\'s record, which are never stamped. It is on the path of every graded answer, and is left as it is.',
+  'functions/lib/heldResults.js': 'Takes the stamp as an argument: its one create is `transaction.create(ref, stamp(ref, record))`, a waiting evidence record copied as it was written, under the same student\'s record. Its caller, countReleasedResults, fetches the stamp (tests/integration/heldResults.test.mjs).',
+  'functions/lib/studentKeptRecords.js': 'Its one set adds a part to studentAccountMerges/{id}/parts, a document under a merge record, which is never stamped; it copies what the first part says, so whatever that says of a district the new one says too.',
   'functions/lib/platformHealth.js': 'Writes only the platform\'s own health collections.',
   'functions/lib/aiSpend.js': 'Takes the stamp as an argument: every create and set is `stamp(ref, record)` with the record already naming its district, and the caller (a function behind aiLessonImport) fetches `districtStampFor(request.auth)` and hands it in. Tested with and without a stamp, against the real database (tests/integration/lessonImport).',
   'functions/lib/lessonDraftRun.js': 'Takes the stamp as an argument, as lessonImportStore.js does: its claim, its revert and its stored draft are `stamp(ref, record, { stored })` over a record that already names its district.',

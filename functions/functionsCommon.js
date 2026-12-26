@@ -26,8 +26,10 @@ const mathPath = require("./lib/mathPath");
 // Rich Tool items on every secure surface: the mode-aware public payload and
 // the one grading authority (see the file header).
 const secureItems = require("./lib/secureItems");
+const { SECURE_TEST_QUESTIONS } = require("./lib/testOnlyQuestions");
 // The Test Cycle rules are shared ESM; this is the CommonJS bridge to them.
 const testCycleLib = require("./lib/testCycle");
+const { recordsAgreeWithClassList } = require("./lib/testCycleOwner");
 
 let liveChallengeClassPointsModule = null;
 async function liveChallengeClassPoints() {
@@ -182,6 +184,18 @@ const studentMatchesAssignmentAudience = ({ assignment = {}, classId = null, gra
   return studentIndividuallyAssigned(gradeData, assignmentId || assignment?.id);
 };
 
+/** A Test is not a teacher's by its class list alone: its students' records must agree (lib/testCycleOwner.js). */
+async function assertTestRecordsAreOfTheirs(db, assignmentSnap, teacherEmail) {
+  const assignment = assignmentSnap.data() || {};
+  if (!secureAssignmentMode(assignment)) return;
+  const { classIds } = assignmentAudience(assignment);
+  if (await recordsAgreeWithClassList(db, { assignmentId: assignmentSnap.id, classIds, teacherEmail })) return;
+  throw new HttpsError(
+    "permission-denied",
+    "This Test has the work of students in a class you do not teach. Your MathMaster administrator can open it, and can check which classes it is assigned to."
+  );
+}
+
 async function assertTeacherMayManageAssignment(request, assignmentSnap) {
   const teacherUid = await requireTeacher(request);
   const teacherEmail = callerEmail(request);
@@ -209,6 +223,7 @@ async function assertTeacherMayManageAssignment(request, assignmentSnap) {
       "Only the teacher of record for every assigned class may publish this lesson's generated resources."
     );
   }
+  await assertTestRecordsAreOfTheirs(db, assignmentSnap, teacherEmail);
   return { teacherUid, teacherEmail };
 }
 
@@ -551,14 +566,12 @@ async function requireRootAdmin(request) {
   // same place rather than trusting a value threaded through, so there is one
   // decision point and one definition of who the administrator is.
   const auth = request.auth ? { ...request.auth, token: { ...(request.auth.token || {}), email } } : null;
-  const decision = (await rolePolicy()).authorizeRootAdmin(auth, {
-    rootAdminEmail: authLib.ROOT_ADMIN_EMAIL,
-  });
+  const decision = (await rolePolicy()).authorizeRootAdmin(auth);
   if (!decision.allowed) {
     if (decision.reason === "unauthenticated") {
       throw new HttpsError("unauthenticated", "Sign in before making this administrative change.");
     }
-    // Name both addresses. The gate itself is unchanged — this is refused for
+    // Name the account they are on. The gate itself is unchanged — this is refused for
     // exactly the same reasons it always was — but "restricted to the root
     // administrator" gave someone on a second account no way to tell whether
     // they were on the wrong account or holding a stale token, so the honest
@@ -567,7 +580,7 @@ async function requireRootAdmin(request) {
     const signedInAs = email ? `You are signed in as ${email}.` : "You are signed in without a verified email address.";
     throw new HttpsError(
       "permission-denied",
-      `This action is restricted to the MathMaster root administrator (${authLib.ROOT_ADMIN_EMAIL}). ${signedInAs}`,
+      `This action is restricted to the MathMaster root administrator. ${signedInAs} Sign in with the administrator's account.`,
     );
   }
   return { uid: request.auth.uid, email };
@@ -815,7 +828,7 @@ async function studentDeletionMark() {
 let liveChallengeEngineModules = null;
 async function liveChallengeEngine() {
   if (!liveChallengeEngineModules) {
-    const [lifecycle, timer, modes, scoring, responses, results, rewardRules, experience, standings, solutionReveal, accommodations, difficulty, privacy, recognitions, playerSummary, lineReveal, serverSweep, lineEvidence] = await Promise.all([
+    const [lifecycle, timer, modes, scoring, responses, results, rewardRules, experience, standings, solutionReveal, accommodations, difficulty, privacy, recognitions, playerSummary, lineReveal, serverSweep, lineEvidence, switches, roundTiming, guessing, pace] = await Promise.all([
       import("./shared/liveChallengeLifecycle.mjs"),
       import("./shared/liveChallengeTimer.mjs"),
       import("./shared/liveChallengeModes.mjs"),
@@ -838,9 +851,16 @@ async function liveChallengeEngine() {
       // A Graph the Line game's first tries, counted onto each standing at the
       // finish, and its own mastery evidence (behind the owner's switch).
       import("./shared/lineGraphEvidence.mjs"),
+      // A round's clock from its question (LC-2), behind its switch.
+      import("./shared/liveChallengeSwitches.mjs"),
+      import("./shared/liveChallengeRoundTiming.mjs"),
+      // Guessing does not pay (LC-4), behind its switch.
+      import("./shared/liveChallengeFairGuessing.mjs"),
+      // A pace in place of seconds (LC-2, step 3), behind its switch.
+      import("./shared/liveChallengePace.mjs"),
     ]);
     liveChallengeEngineModules = {
-      lifecycle, timer, modes, scoring, responses, results, rewardRules, experience, standings, solutionReveal, accommodations, difficulty, privacy, recognitions, playerSummary, lineReveal, serverSweep, lineEvidence,
+      lifecycle, timer, modes, scoring, responses, results, rewardRules, experience, standings, solutionReveal, accommodations, difficulty, privacy, recognitions, playerSummary, lineReveal, serverSweep, lineEvidence, switches, roundTiming, guessing, pace,
     };
   }
   return liveChallengeEngineModules;
@@ -1019,10 +1039,17 @@ async function loadTestCycleAssignment(db, assignmentId, { allowInvalid = false 
   };
 }
 
+/** The secure questions stored in this repository. */
+const publishedSecureSeeds = () => [
+  ...require("./seeds/secureAssessments/algebra1_district_dol2.json").documents,
+  ...require("./seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json").documents,
+];
+
 /**
  * The approved, validated families a blueprint is allowed to draw on.
  *
- * The Firestore Path bank is authoritative; the bundled starter/course seeds
+ * A secure Test's own questions are read first (lib/testOnlyQuestions.js), then
+ * the Firestore Path bank; the bundled starter/course seeds
  * fill in anything a fresh install has not imported yet, which is the same
  * fallback the secure simulations already use. A family that is in neither is
  * simply absent, and preflight is what refuses to publish a blueprint whose
@@ -1032,20 +1059,20 @@ async function resolveBlueprintFamilies(db, familyIds) {
   const ids = [...new Set((Array.isArray(familyIds) ? familyIds : []).map((value) => String(value || "").trim()).filter(Boolean))];
   if (!ids.length) return [];
   const found = new Map();
-  for (let index = 0; index < ids.length; index += 100) {
-    const refs = ids.slice(index, index + 100).map((id) => db.collection("pathQuestionBank").doc(id));
+  for (let index = 0; index < ids.length; index += 50) {
+    const refs = [SECURE_TEST_QUESTIONS, "pathQuestionBank"]
+      .flatMap((name) => ids.slice(index, index + 50).map((id) => db.collection(name).doc(id)));
     // eslint-disable-next-line no-await-in-loop
     const snapshots = await db.getAll(...refs);
     snapshots.forEach((snapshot) => {
-      if (snapshot.exists) found.set(snapshot.id, { id: snapshot.id, ...snapshot.data() });
+      if (snapshot.exists && !found.has(snapshot.id)) found.set(snapshot.id, { id: snapshot.id, ...snapshot.data() });
     });
   }
   const missing = ids.filter((id) => !found.has(id));
   if (missing.length) {
     const bundled = new Map();
     [...loadBuiltInStarterPathSeed(), ...loadBuiltInCoursePathSeed(),
-      ...require("./seeds/secureAssessments/algebra1_district_dol2.json").documents,
-      ...require("./seeds/secureAssessments/algebra2_honors_polynomials_radicals_test.json").documents,
+      ...publishedSecureSeeds(),
     ].forEach((item) => {
       const id = String(item?.id || "").trim();
       if (id && !bundled.has(id)) bundled.set(id, item);
@@ -1099,13 +1126,30 @@ async function testCycleFamilyIssuability(families) {
   return verdicts;
 }
 
+/*
+ * A Test whose questions are the ones stored in this repository is on hold until they have new numbers (the owner, 23 December
+ * 2026; shared/heldSecureQuestions.mjs). Asked wherever a teacher gives a Test, and wherever a student would start one.
+ */
+let publishedSecureQuestions = null;
+async function testHoldMessageFor(families) {
+  if (!families.length) return null;
+  const { publishedQuestionIndex, testHoldMessage } = await import("./shared/heldSecureQuestions.mjs");
+  publishedSecureQuestions ||= publishedQuestionIndex(publishedSecureSeeds());
+  return testHoldMessage(families, publishedSecureQuestions);
+}
+
+async function assertTestIsNotOnHold(db, blueprint) {
+  const hold = await testHoldMessageFor(await resolveBlueprintFamilies(db, blueprintFamilyIds(blueprint)));
+  if (hold) throw new HttpsError("failed-precondition", hold, { reason: "testOnHold" });
+}
+
 async function runTestCyclePreflight(db, { assignment, policy, blueprint, shared, secureReferenceResolved = false }) {
   const families = await resolveBlueprintFamilies(db, blueprintFamilyIds(blueprint));
   const familyIssuability = await testCycleFamilyIssuability(families);
-  return {
-    families,
-    result: shared.preflight.preflightTestCycle({ assignment, policy, blueprint, families, familyIssuability, secureReferenceResolved }),
-  };
+  const result = shared.preflight.preflightTestCycle({ assignment, policy, blueprint, families, familyIssuability, secureReferenceResolved });
+  const hold = await testHoldMessageFor(families);
+  // First in the list: the callers that refuse say the first error.
+  return { families, result: hold ? { ...result, errors: [hold, ...result.errors], blocked: true } : result };
 }
 
 // Archive the LAST known state of a live presence session. Presence itself is
@@ -1358,7 +1402,7 @@ async function requireClassTeacher(request, classId) {
   if (!classSnapshot.exists) throw new HttpsError("not-found", "That class no longer exists.");
   const email = callerEmail(request);
   const teacherOfRecord = String(classSnapshot.data()?.teacherOfRecord || "").trim().toLowerCase();
-  if (email !== authLib.ROOT_ADMIN_EMAIL && (!email || teacherOfRecord !== email)) {
+  if (!authLib.isRootAdminEmail(email) && (!email || teacherOfRecord !== email)) {
     throw new HttpsError("permission-denied", "Only the teacher of record for this class can review its persistence records.");
   }
   return { classSnapshot, email };
@@ -1379,7 +1423,10 @@ async function assertTeacherMayManageAssignmentLifecycle(request, assignmentSnap
   // the evidence check below still applies.
   if (!assignmentAudience(assignment).classIds.length) {
     const teacherUid = await requireTeacher(request);
-    return { teacherUid, teacherEmail: callerEmail(request) };
+    const teacherEmail = callerEmail(request);
+    // A Test whose classes were all taken off still holds its students' work.
+    if (!authLib.isRootAdminEmail(teacherEmail)) await assertTestRecordsAreOfTheirs(getFirestore(), assignmentSnapshot, teacherEmail);
+    return { teacherUid, teacherEmail };
   }
   return assertTeacherMayManageAssignment(request, assignmentSnapshot);
 }
@@ -1422,6 +1469,8 @@ module.exports = {
   assignmentGradeProgress,
   authoritativeStudentClassId,
   authorizationContext,
+  assertTestIsNotOnHold,
+  testHoldMessageFor,
   blueprintFamilyIds,
   callerEmail,
   classModel,
@@ -1437,6 +1486,7 @@ module.exports = {
   liveChallengeRules,
   loadBuiltInCoursePathSeed,
   loadBuiltInStarterPathSeed,
+  publishedSecureSeeds,
   loadClasses,
   loadTestCycleAssignment,
   lookupJoinCode,

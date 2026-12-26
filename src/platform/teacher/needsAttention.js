@@ -92,6 +92,34 @@ export const THRESHOLDS = Object.freeze({
   minRollUpStudents: 3,
 });
 
+/** The day the week named `weekKey` (its first day, YYYY-MM-DD) starts on: 0 Sunday to 6 Saturday; Monday when none is named. */
+const startDayOf = (weekKey) => (weekKey ? new Date(`${weekKey}T12:00:00`).getDay() : 1);
+
+/**
+ * How much of the class's week has gone: 0 on the day it starts, 1 on its last
+ * day. The weekend is still working time. `weekKey` is the class's own week:
+ * on a Monday week, a Sunday-start class would read as finished on its first day.
+ */
+export const weekFractionAt = (now, weekKey) => ((new Date(now).getDay() - startDayOf(weekKey) + 7) % 7) / 6;
+
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/**
+ * What Home says about the chosen class's learning path when no row says it:
+ * why there is none. Never "no one is behind" before the read has answered, or
+ * before the day the rule starts to speak. Nothing to a teacher with no class to choose.
+ */
+export const weeklyPathLine = ({ hasClasses = true, classChosen = false, loaded = false, loading = false, weekKey, now = Date.now() } = {}) => {
+  if (!hasClasses) return '';
+  if (!classChosen) return 'This week’s learning path is checked once you choose a class.';
+  if (loading && !loaded) return 'Checking this week’s learning path…';
+  if (!loaded) return 'This week’s learning path could not be read for this class.';
+  if (weekFractionAt(now, weekKey) < THRESHOLDS.weekFractionBeforeNagging) {
+    return `This week’s learning path is checked from ${DAYS[(startDayOf(weekKey) + Math.ceil(THRESHOLDS.weekFractionBeforeNagging * 6)) % 7]}.`;
+  }
+  return 'No one in this class is behind on this week’s learning path. Students marked absent are left out.';
+};
+
 const list = (value) => (Array.isArray(value) ? value : []);
 const pct = (value) => `${Math.round((Number(value) || 0) * 100)}%`;
 

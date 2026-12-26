@@ -91,8 +91,10 @@ export const assessPersistencePending = ({
  * WHY `unresolvedReceipts` IS NOT A FINALITY BLOCKER.
  *
  * `studentSubmissionReceipts` cannot hold an unresolved ingestion. A receipt
- * is written only for a TERMINAL outcome — accepted, duplicate, superseded, or
- * permanently-invalid (see `RETIRING_DISPOSITIONS`). An ingestion the server
+ * is written only for a TERMINAL outcome — accepted, duplicate, superseded,
+ * permanently-invalid, or held for the teacher (see `RETIRING_DISPOSITIONS`).
+ * A held answer waits on a person, not on delivery: it is listed for the
+ * teacher (reviewLateAnswers), and counting it corrects the grade then. An ingestion the server
  * could NOT resolve writes no receipt at all, on purpose: the device keeps the
  * work and retries it.
  *

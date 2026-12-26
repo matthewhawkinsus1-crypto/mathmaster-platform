@@ -2,10 +2,10 @@
  * THE POLYNOMIAL WORKSHOP'S ADD & SUBTRACT HINTS SPEAK TO THE ITEM (the module 2
  * walk, 2026-11-06).
  *
- * The panel showed the same fixed hints on every add and subtract item: "The
- * opposite of a³ is −a³, the opposite of −3a is +3a, and the opposite of 2 is
- * −2." filled in all three of Operations on Polynomials CW 3's "Its opposite"
- * boxes before the last hint, and spoke of a³ on items in t or x. Now
+ * The panel showed the same fixed hints on every add and subtract item: one
+ * worked example in a, which filled in all three "Its opposite" boxes of the
+ * item it was taken from before the last hint, and spoke of a³ on items in t
+ * or x. Now
  * (addSubtractHints.js), on every item the lessons and the Recovery family
  * give, and on the shapes a teacher can write:
  *   - the hints are written with the item's own polynomials;
@@ -36,7 +36,7 @@ import { unicodeSuperscriptsToMathMarkup } from '../../src/mathDisplayFormat.js'
 import { answersStated, stepsDone } from '../platform/helpers/polynomialStepsStated.mjs';
 import { executableSource, region } from '../platform/helpers/sourceContract.mjs';
 
-const LESSON = compileTeacherImport(readFileSync(new URL('../../teacher-import-jsons/algebra2-honors-module2/L1_Operations_on_Polynomials.json', import.meta.url), 'utf8')).questions;
+const LESSON = compileTeacherImport(readFileSync(new URL('../fixtures/lessons/Polynomial_Operations.json', import.meta.url), 'utf8')).questions;
 const lessonItems = LESSON.filter((question) => question.type === 'polynomialWorkshop' && question.mode === 'addSubtract');
 const byId = (id) => lessonItems.find((question) => question.questionId === id);
 
@@ -86,7 +86,7 @@ const workOf = (question) => [`(${question.firstPolynomial})${question.operation
 const readTerm = (text) => simplifiedPolynomialTerms(unicodeSuperscriptsToMathMarkup(text, 'latex').replace(/−/g, '-'))?.[0] || null;
 
 test('every item the hints are read on can be drawn, and each gets three', () => {
-  assert.deepEqual(lessonItems.map((question) => `${question.questionId} ${question.operation}`), ['opp-cw-3 subtract', 'opp-cw-4 add', 'opp-pr-6 subtract', 'opp-dol-1 subtract']);
+  assert.deepEqual(lessonItems.map((question) => `${question.questionId} ${question.operation}`), ['polyops-cw-3 add', 'polyops-cw-4 subtract', 'polyops-pr-1 subtract', 'polyops-dol-1 subtract']);
   assert.equal(familyItems.length, 120);
   items.forEach((question) => assert.equal(hintsOf(question).length, 3, question.questionId));
   assert.deepEqual(addSubtractHints(null), []);
@@ -101,18 +101,19 @@ test('the hints are written with the item\'s own polynomials, never the old a³ 
       hintsOf(question).forEach((hint) => assert.doesNotMatch(hint, /a³|−3a|\+3a/, `${question.questionId}: "${hint}"`));
     }
   });
-  // The walk's items, read whole.
-  assert.deepEqual(hintsOf(byId('opp-cw-3')), [
-    'What does the minus sign in front of (a³ − 3a + 2) do to each of its terms: change only the first one, or every one?',
-    'What is the opposite of −3a? Write the opposite of every term of a³ − 3a + 2, each in its own column, then add down each column.',
-    'Every term of a³ − 3a + 2 changes sign, so its opposites are −a³, 3a and −2. Now add down each column.',
+  // Two items, read whole.
+  assert.deepEqual(hintsOf(byId('polyops-cw-4')), [
+    'What does the minus sign in front of (2k² − 9k + 10) do to each of its terms: change only the first one, or every one?',
+    'What is the opposite of −9k? Write the opposite of every term of 2k² − 9k + 10, each in its own column, then add down each column.',
+    'Every term of 2k² − 9k + 10 changes sign, so its opposites are −2k², 9k and −10. Now add down each column.',
   ]);
-  assert.deepEqual(hintsOf(byId('opp-cw-4')), [
-    'Which terms of 4x² − 9x + 3 and −2x² − 5x − 6 are like terms, with the same letters and the same exponents?',
-    'In the x² column, do you add the coefficients of 4x² and −2x², or their exponents? Will their sum be positive or negative?',
-    'Keep the letters and the exponents, and add the coefficients, watching the signs: 4x² + (−2x²) = 2x². Combine each other column the same way.',
+  assert.deepEqual(hintsOf(byId('polyops-cw-3')), [
+    'Which terms of 4w³ − 9w + 2 and −w³ + 5w² + 3w are like terms, with the same letters and the same exponents?',
+    'In the w³ column, do you add the coefficients of 4w³ and −w³, or their exponents? Will their sum be positive or negative?',
+    'Keep the letters and the exponents, and add the coefficients, watching the signs: 4w³ + (−w³) = 3w³. Combine each other column the same way.',
   ]);
-  assert.match(hintsOf(byId('opp-pr-6'))[1], /^What is the opposite of −16t²\?/);
+  // Nothing after the leading term is negative here: it asks about the next term.
+  assert.match(hintsOf(byId('polyops-pr-1'))[1], /^What is the opposite of 55t\?/);
 });
 
 test('a hint asks before it tells: the first is a question', () => {
@@ -130,10 +131,10 @@ test('no hint but the last gives a box\'s answer or does the step', () => {
   }));
   assert.deepEqual(problems, []);
   assert.equal(read, items.length * 2);
-  // What the readers count: the old second hint gives CW 3 every opposite.
-  const cw3 = byId('opp-cw-3');
-  const old = 'The opposite of a³ is −a³, the opposite of −3a is +3a, and the opposite of 2 is −2.';
-  assert.deepEqual(answersStated(old, withBoxes(cw3)), ['opposite-1 (-a^{3})', 'opposite-2 (3a)', 'opposite-3 (-2)']);
+  // What the readers count: a second hint like the old one gives CW 4 every opposite.
+  const cw4 = byId('polyops-cw-4');
+  const old = 'The opposite of 2k² is −2k², the opposite of −9k is +9k, and the opposite of 10 is −10.';
+  assert.deepEqual(answersStated(old, withBoxes(cw4)), ['opposite-1 (-2k^{2})', 'opposite-2 (9k)', 'opposite-3 (-10)']);
 });
 
 test('the last hint shows the step: every opposite when subtracting, one column combined when adding', () => {
@@ -168,12 +169,12 @@ test('read aloud says every hint in words, and Translate treats them as it did t
     'Subtracting a polynomial is adding its opposite. The minus sign in front of the parentheses changes the sign of every term inside.',
     'Adding polynomials means combining like terms.',
   ];
-  const spoken = speechTextFor(hintsOf(byId('opp-cw-3'))[0]);
-  assert.match(spoken, /the quantity a cubed minus 3a plus 2/);
+  const spoken = speechTextFor(hintsOf(byId('polyops-cw-4'))[0]);
+  assert.match(spoken, /the quantity 2k squared minus 9k plus 10/);
   items.slice(0, 12).concat(shapes).forEach((question) => hintsOf(question).forEach((hint) => {
     assert.doesNotMatch(speechTextFor(hint), /[−⁰¹²³⁴⁵⁶⁷⁸⁹^]/, `read aloud leaves no symbol raw: ${hint}`);
   }));
-  for (const text of [...OLD, ...hintsOf(byId('opp-cw-3')), ...hintsOf(byId('opp-cw-4'))]) {
+  for (const text of [...OLD, ...hintsOf(byId('polyops-cw-3')), ...hintsOf(byId('polyops-cw-4'))]) {
     const result = await resolveTranslation({ text, language: 'es' });
     assert.deepEqual([result.coverage, result.reason], [TRANSLATION_COVERAGE.NONE, TRANSLATION_GAP.NO_RESOURCE], `English until the Spanish review (AX07): ${text}`);
   }

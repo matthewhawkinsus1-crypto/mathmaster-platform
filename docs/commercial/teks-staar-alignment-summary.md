@@ -17,13 +17,13 @@
 
 Geometry and Precalculus have places in the course list and are marked "planned": their standards are not loaded and there is no content for them.
 
-**Practice content (My Math Path).** The released course bank holds **1,161 question families** (`functions-path-admin/release/coursePathReleaseV2.manifest.json`). A family is a question pattern that produces many versions with different numbers, so a student who retries meets a new version. Every family names the one TEKS expectation it assesses and its depth of knowledge (DOK) level.
+**Practice content (My Math Path).** The released course bank holds **1,178 question families** (`functions-path-admin/release/coursePathReleaseV2.manifest.json`). A family is a question pattern that produces many versions with different numbers, so a student who retries meets a new version. Every family names the one TEKS expectation it assesses and its depth of knowledge (DOK) level.
 
 | Course | Question families | Content standards with at least one family | DOK 1 / 2 / 3 |
 | --- | --- | --- | --- |
-| Grade 6 | 237 | 45 of 52 | 90 / 135 / 12 |
-| Grade 7 | 212 | 40 of 43 | 80 / 120 / 12 |
-| Grade 8 | 227 | 43 of 45 | 86 / 129 / 12 |
+| Grade 6 | 241 | 45 of 52 | 88 / 141 / 12 |
+| Grade 7 | 218 | 40 of 43 | 80 / 126 / 12 |
+| Grade 8 | 234 | 43 of 45 | 83 / 139 / 12 |
 | Algebra I | 245 | **49 of 49** | 32 / 185 / 28 |
 | Algebra II | 240 | **48 of 48** | 0 / 127 / 113 |
 

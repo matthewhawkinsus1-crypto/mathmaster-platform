@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import PathReleaseV2Panel from './PathReleaseV2Panel.jsx';
-import { diagnosePathSkill, fetchPathCoverage, fetchPathRuntimeStatus, initializeBundledPathBankStarter, PATH_COVERAGE_COURSE_IDS, rebuildPathCoverage, refreshBundledCoursePathBank, refreshReleasedAsvabPathBank, refreshReleasedCcmrPathBanks, seedPathQuestionBank } from '../../platform/path/pathCoverageService.js';
+import { diagnosePathSkill, fetchPathCoverage, fetchPathRuntimeStatus, initializeBundledPathBankStarter, PATH_COVERAGE_COURSE_IDS, rebuildPathCoverage, refreshBundledCoursePathBank, refreshReleasedAsvabPathBank, refreshReleasedCcmrPathBanks, removeTestQuestionsFromPathBank, seedPathQuestionBank } from '../../platform/path/pathCoverageService.js';
 import { clearTeacherPathBankSnapshotCache } from '../../platform/path/pathBankSimulationService.js';
 import {
   COVERAGE_STATE, COVERAGE_STATE_LABELS, summarizeCoverage,
@@ -14,7 +14,6 @@ import { PATH_WEB_RELEASE } from '../../platform/path/pathRelease.js';
 import { COMPAT, COMPAT_LABEL, buildToolSupportMatrix } from '../../platform/supports/toolSupportMatrix.js';
 import { PATH_TOOL_IDS } from '../../../functions/shared/pathToolContracts.mjs';
 import { SUPPORT } from '../../../functions/shared/supportEntitlements.mjs';
-import { ROOT_ADMIN_EMAIL } from '../../../functions/shared/rolePolicy.mjs';
 import { buildAssessmentCoverageAudit, ASSESSMENT_COVERAGE_MISMATCH } from '../../platform/ccmr/assessmentCoverageAudit.js';
 import { toneTextColor } from '../../theme/themeColorRoles.js';
 
@@ -66,6 +65,7 @@ const listOrDash = (values) => (values && values.length ? values.join(', ') : '�
 
 const REJECTION_REASON_HELP = Object.freeze({
   missing_id: 'The document has no stable question ID.',
+  secure_test_question_not_marked: 'This is a secure Test question, but it is not marked as one (activityRole "test").',
   no_alignment_keys: 'The document is not aligned to a Path standard.',
   no_gradable_definition: 'The question has no server-gradeable expected answer.',
   no_server_grader_for_this_tool: 'The question names an interaction that the secure server does not know how to grade.',
@@ -75,6 +75,12 @@ const REJECTION_REASON_HELP = Object.freeze({
   validator_exception: 'The production validator threw while checking this document. Use the diagnostic ID to trace the server error.',
   firestore_shape: 'The compiled document is not legal Firestore data. The report names the exact property path to fix.',
 });
+
+const testQuestionsSentence = ({ found = 0, removed = 0 }) => {
+  const many = (count) => `${count} secure Test question${count === 1 ? '' : 's'}`;
+  if (removed) return `${many(removed)} removed from the practice bank.`;
+  return found ? `The practice bank holds ${many(found)}.` : 'The practice bank holds no secure Test questions.';
+};
 
 const humanizeReason = (reason) => {
   const key = String(reason || 'unknown');
@@ -106,10 +112,27 @@ const friendlyPathError = (caught, fallback) => {
   }
   if (code === 'permission-denied') {
     if (detail && detail.includes('@')) return `${fallback} ${detail}`;
-    return `${fallback} This action is restricted to the MathMaster root administrator (${ROOT_ADMIN_EMAIL}).`;
+    return `${fallback} This action is restricted to the MathMaster root administrator. Sign in with that account to use it.`;
   }
   return `${detail || fallback}${suffix}`;
 };
+// The table's words for an administrator (toolSupportMatrix.js keeps the states and its own labels).
+const SUPPORT_WORDS = Object.freeze({
+  [COMPAT.TOOL]: 'Yes, in the question',
+  [COMPAT.ENGINE]: 'Yes, beside the question',
+  [COMPAT.NOT_APPLICABLE]: 'Not needed',
+  [COMPAT.NEEDS_WORK]: 'Not available yet',
+  [COMPAT.UNSAFE]: 'Left out on purpose',
+});
+// The interactive tools' names are the catalogue's (tools/toolCatalog.js), written out: importing it here added to
+// every first load's list of files. tests/platform/pathCoveragePlainWords.test.mjs holds them the same.
+const KINDS_OF_QUESTION = Object.freeze({
+  algebra: 'Equation answer', system: 'System of equations answer', multiAnswer: 'Several answer boxes',
+  stepAlgebra: 'Solving step by step on the balance', functionInvestigation: 'Function investigation, first version',
+  systemsWorkspace: 'Systems Workspace', dataModelingLab: 'Data Modeling Lab', regressionCalculator: 'Regression Calculator', graphing2: 'Graphing', relationMapping: 'Mapping Diagram', intervalNumberLine: 'Number Line and Intervals',
+});
+const questionKind = (toolId) => KINDS_OF_QUESTION[toolId] || toolId;
+
 export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS }) {
   const [indexes, setIndexes] = useState({});
   const [courseId, setCourseId] = useState(courseIds[0]);
@@ -119,6 +142,7 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
   const [onlyGaps, setOnlyGaps] = useState(false);
   const [seed, setSeed] = useState(null);
   const [seedPhase, setSeedPhase] = useState(null);
+  const [testQuestions, setTestQuestions] = useState(null);
   const [runtimeStatus, setRuntimeStatus] = useState(null);
   const [runtimeError, setRuntimeError] = useState(null);
   const [diagnosticTarget, setDiagnosticTarget] = useState('');
@@ -202,6 +226,21 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
     } catch (caught) {
       setError(friendlyPathError(caught, 'Could not initialize the starter Path bank.'));
       setSeedPhase(null);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** No count: look. The count shown: remove that many. */
+  const testQuestionsInBank = async (removeCount = null) => {
+    setBusy(true);
+    setError(null);
+    try {
+      setTestQuestions(await removeTestQuestionsFromPathBank(removeCount));
+      if (removeCount !== null) clearTeacherPathBankSnapshotCache();
+    } catch (caught) {
+      setTestQuestions(null);
+      setError(friendlyPathError(caught, 'Could not look for Test questions in the practice bank.'));
     } finally {
       setBusy(false);
     }
@@ -354,19 +393,18 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
       </section>
 
       <section style={card}>
-        <h3 aria-level={2} style={{ margin: 0 }}>Accommodation delivery by tool</h3>
+        <h3 aria-level={2} style={{ margin: 0 }}>Supports each kind of question offers</h3>
         <p style={{ margin: '6px 0 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, maxWidth: 760 }}>
-          Which authorized supports each Path interaction can actually deliver. This is worked out from the tool
-          contracts and the solution-review builder, not from a per-tool setting — a support a tool cannot honour
-          should be findable here, before a student meets the question.
+          What a student with each support gets on each kind of My Math Path question. Where it says “Not available
+          yet”, a student who should have that support would not get it from MathMaster on that question.
         </p>
 
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
           {[
-            ['Issuable tools', supportMatrix.summary.tools, '#174ea6'],
-            ['Keyboard operable', `${supportMatrix.summary.keyboardOperable} of ${supportMatrix.summary.tools}`,
+            ['Kinds of question', supportMatrix.summary.tools, '#174ea6'],
+            ['Work with a keyboard', `${supportMatrix.summary.keyboardOperable} of ${supportMatrix.summary.tools}`,
               supportMatrix.blockers.length ? '#a50e0e' : '#137333'],
-            ['Support gaps', supportMatrix.gaps.length, supportMatrix.gaps.length ? '#7a4f00' : '#137333'],
+            ['Supports not available yet', supportMatrix.gaps.length, supportMatrix.gaps.length ? '#7a4f00' : '#137333'],
           ].map(([label, value, tone]) => (
             <div key={label} style={{ flex: '1 1 150px', padding: '11px 13px', border: '1px solid var(--mm-border)', borderRadius: 9, background: 'var(--mm-surface)' }}>
               <div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-muted)', textTransform: 'uppercase' }}>{label}</div>
@@ -378,16 +416,16 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
         {supportMatrix.blockers.length > 0 && (
           <p role="alert" style={{ margin: '0 0 12px', padding: '10px 12px', borderRadius: 8, background: 'var(--mm-error-bg)', color: 'var(--mm-error-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>
             <strong>These interactions need a mouse.</strong>{' '}
-            {supportMatrix.blockers.map((row) => row.toolId).join(', ')} — a student who cannot use a trackpad
+            {supportMatrix.blockers.map((row) => questionKind(row.toolId)).join(', ')} — a student who cannot use a trackpad
             accurately cannot answer these questions at all.
           </p>
         )}
 
-        <div role="region" aria-label="Accommodation delivery by tool" tabIndex={0} style={{ overflowX: 'auto' }}>
+        <div role="region" aria-label="Supports each kind of question offers" tabIndex={0} style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(12 * var(--mm-px))', minWidth: 640 }}>
             <thead>
               <tr>
-                {['Interaction', 'Keyboard', 'Read aloud', 'Contrast / large text', 'Calculator', 'Solution review'].map((heading) => (
+                {['Kind of question', 'Keyboard', 'Read aloud', 'Contrast and large text', 'Calculator', 'Worked solution'].map((heading) => (
                   <th key={heading} style={{ textAlign: 'left', padding: '7px 8px', borderBottom: '2px solid var(--mm-border)', color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))', textTransform: 'uppercase' }}>{heading}</th>
                 ))}
               </tr>
@@ -398,17 +436,17 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
                   const tone = state === COMPAT.NEEDS_WORK ? '#a50e0e'
                     : state === COMPAT.UNSAFE ? '#7a4f00'
                       : state === COMPAT.NOT_APPLICABLE ? '#5f6368' : '#137333';
-                  return <td style={{ padding: '7px 8px', borderBottom: '1px solid var(--mm-border-soft)', color: toneTextColor(tone), fontWeight: state === COMPAT.NEEDS_WORK ? 800 : 600 }}>{COMPAT_LABEL[state]}</td>;
+                  return <td style={{ padding: '7px 8px', borderBottom: '1px solid var(--mm-border-soft)', color: toneTextColor(tone), fontWeight: state === COMPAT.NEEDS_WORK ? 800 : 600 }}>{SUPPORT_WORDS[state] || COMPAT_LABEL[state]}</td>;
                 };
                 return (
                   <tr key={row.toolId}>
-                    <td style={{ padding: '7px 8px', borderBottom: '1px solid var(--mm-border-soft)', fontWeight: 800 }}>{row.toolId}</td>
+                    <td style={{ padding: '7px 8px', borderBottom: '1px solid var(--mm-border-soft)', fontWeight: 800 }}>{questionKind(row.toolId)}</td>
                     {cell(row.keyboard)}
                     {cell(row.supports[SUPPORT.TEXT_TO_SPEECH])}
                     {cell(row.supports[SUPPORT.HIGH_CONTRAST])}
                     {cell(row.supports[SUPPORT.CALCULATOR])}
                     <td style={{ padding: '7px 8px', borderBottom: '1px solid var(--mm-border-soft)', color: row.hasSolutionReview ? 'var(--mm-success-text)' : 'var(--mm-warning-text)', fontWeight: 600 }}>
-                      {row.hasSolutionReview ? 'Tool-generated' : 'From authored content'}
+                      {row.hasSolutionReview ? 'Made for each answer' : 'Written with the question'}
                     </td>
                   </tr>
                 );
@@ -418,8 +456,8 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
         </div>
 
         <p style={{ margin: '10px 0 0', fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.55 }}>
-          <strong>Unsafe here</strong> is not a defect. A calculator on the balance workspace would perform the
-          operation the question exists to assess — that is a construct decision, not a missing feature.
+          <strong>Left out on purpose</strong>: on that question a calculator would do the very step the student is
+          being asked to show.
         </p>
       </section>
 
@@ -539,9 +577,9 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
       <section style={card}>
         <h3 aria-level={2} style={{ margin: 0 }}>Activate built-in Path content</h3>
         <p style={{ margin: '6px 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, maxWidth: 760 }}>
-          Assessment frameworks keep their own release-safe refreshes. ASVAB and the coordinated Digital SAT / ACT /
-          TSIA2 release are intentionally independent so one refresh cannot overwrite another framework. Every package
-          is validated by the production issuer before Firestore changes. Course Path content is published above.
+          These buttons put the newest built-in test practice in front of students. ASVAB has its own button, and
+          Digital SAT, ACT and TSIA2 share one, so neither can overwrite the other. Every question is checked before
+          anything is saved. The questions for your courses are published above.
         </p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
           <button type="button" style={primary} onClick={refreshAsvabBank} disabled={busy || runtimeStatus?.bankCount === 0}>
@@ -552,12 +590,12 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
           </button>
         </div>
         <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5, maxWidth: 760 }}>
-          Recommended existing-install order after deployment: <strong>course Path release → ASVAB → SAT/ACT/TSIA2</strong>.
-          The SAT/ACT/TSIA2 action is atomic and preserves the independently tracked ASVAB release.
+          After an update, use them in this order: <strong>course questions → ASVAB → SAT/ACT/TSIA2</strong>.
+          The SAT/ACT/TSIA2 refresh is saved all at once or not at all, and it never changes ASVAB.
         </p>
         <details style={{ marginBottom: 14 }}>
           <summary style={{ cursor: 'pointer', fontWeight: 800, color: 'var(--mm-warning-text)' }}>
-            Deprecated: one-shot course refresh
+            Older way: refresh one course at once
           </summary>
           <p style={{ margin: '8px 0 10px', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5, maxWidth: 760 }}>
             <strong>Superseded by the certified course Path release above.</strong> This is the old one-shot refresh:
@@ -578,8 +616,27 @@ export default function PathCoverageAudit({ courseIds = PATH_COVERAGE_COURSE_IDS
             {busy ? 'Working…' : 'Initialize complete built-in bank'}
           </button>
         </details>
+        <details style={{ marginBottom: 14 }}>
+          <summary style={{ cursor: 'pointer', fontWeight: 800, color: 'var(--mm-text)' }}>Secure Test questions in the practice bank</summary>
+          <p style={{ margin: '8px 0 10px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, maxWidth: 720 }}>
+            Secure Test questions now have a place of their own, which no browser can read. Older ones may still be in the practice bank.
+            Look first. Nothing is removed until you press the second button.
+          </p>
+          <button type="button" style={quiet} onClick={() => testQuestionsInBank()} disabled={busy}>Look for Test questions</button>
+          {testQuestions && (
+            <div role="status" style={{ marginTop: 10, fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.6 }}>
+              <div>{testQuestionsSentence(testQuestions)}</div>
+              {testQuestions.onlyHere?.length > 0 && <div>These stay, because the practice bank has the only copy: {testQuestions.onlyHere.join(', ')}. Import them first.</div>}
+            </div>
+          )}
+          {testQuestions?.removable > 0 && !testQuestions.removed && (
+            <button type="button" style={{ ...quiet, marginTop: 10 }} onClick={() => testQuestionsInBank(testQuestions.removable)} disabled={busy}>
+              Remove {testQuestions.removable} from the practice bank
+            </button>
+          )}
+        </details>
         <details style={{ marginBottom: 10 }}>
-          <summary style={{ cursor: 'pointer', fontWeight: 800, color: 'var(--mm-text)' }}>Import a different seed package instead</summary>
+          <summary style={{ cursor: 'pointer', fontWeight: 800, color: 'var(--mm-text)' }}>Import question files instead</summary>
           <p style={{ margin: '8px 0 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, maxWidth: 720 }}>
             Custom imports are for course/custom content only; release-managed SAT, ACT, TSIA2, and ASVAB are blocked here.
             Select one or more JSON files. A package split across course files must be selected together. An array, or an object

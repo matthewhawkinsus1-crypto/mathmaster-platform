@@ -2,7 +2,7 @@
  * ALGEBRA II HONORS · DISTRICT DOL #2 REVIEW — EVERY BLUEPRINT STANDARD,
  * WORKED IN A TOOL THAT DOES THE MATHEMATICS, READY FOR REGULAR AND HONORS.
  *
- * DeSoto ISD's Algebra II Honors DOL #2 blueprint (SY26-27, 20 items) tests
+ * The district's Algebra II Honors DOL #2 blueprint (SY26-27, 20 items) tests
  * A2.2A (3 items), A2.3A (2), A2.3B (2), A2.6C (3), A2.6D (3), A2.6E (3) and
  * A2.6F (3). It strikes the √x, 1/x, x³, ∛x, bˣ and log_b(x) parent
  * functions, asymptotic behavior, and linear-quadratic systems. The review

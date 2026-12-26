@@ -15,8 +15,10 @@
  *
  * So every field gets two things drawn from its declared format:
  *
- *   placeholder   a concrete example of the SHAPE, inside the empty box
  *   hint          a short line under the label, stating the format in words
+ *   example       a concrete example of the SHAPE, at the end of that line
+ *
+ * The example is never inside the box: there it read as an answer already typed.
  *
  * NEITHER MAY LEAK THE ANSWER. Examples here are deliberately generic constants
  * with no relationship to any question — an ordered-pair example is always
@@ -248,9 +250,11 @@ export const placeholderForField = (field = {}) => {
  *
  * "for example (2, -5)" used to be the box's placeholder, so a box 127px wide
  * (four to a row at 1366) read "for exampl…" and the example, the only
- * informative part, was cut off. The words now live above the box, where they
- * wrap, and the box keeps the example alone. An author's own placeholder still
- * wins, word for word, and then there is no example to state above it.
+ * informative part, was cut off. The words and the example now live above the
+ * box, where they wrap, and the box is left empty: "2x + 1" in it, in the type
+ * of an answer, looked like one already typed (polish walk, row 13). An
+ * author's own placeholder still wins, word for word, and then there is no
+ * example to state above it.
  * `inferredFormat` is the format the field's input kind implies when it
  * declares none (a set box, an inequality box). `prompt` is the question's,
  * which with the field's label says whether an inequality is in x and y.
@@ -263,7 +267,7 @@ export const describeBoxPlaceholder = (field = {}, { inferredFormat = '', prompt
   const shape = { twoVariables: readsXAndY({ prompt, label: field?.label }) };
   const format = [answerFormatOf(field), normalizeAnswerFormatId(inferredFormat)].find((id) => exampleFor(id, shape)) || '';
   const example = format === 'number' ? numberExampleFor(field, { prompt, isAnswer }) : exampleFor(format, shape);
-  return { placeholder: example || 'Type your answer', example };
+  return { placeholder: example ? '' : 'Type your answer', example };
 };
 
 /**

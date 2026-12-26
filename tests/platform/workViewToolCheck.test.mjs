@@ -46,6 +46,16 @@ test('TOOL-13: a disabled Check is disabled in the rail, and a press does nothin
   assert.equal(sameToolCheck({ label: 'a', disabled: false }, { label: 'a', disabled: true }), false);
 });
 
+test('a Submit that waits for an answer (aria-disabled, so Tab still reaches it) is off in the rail too', () => {
+  const waiting = { ...button({ text: 'Submit — enter an answer first' }), getAttribute: (name) => (name === 'aria-disabled' ? 'true' : null) };
+  const root = rootWith([waiting]);
+  assert.deepEqual(readToolCheck(root), { label: 'Submit — enter an answer first', disabled: true });
+  assert.equal(toolCheckButtonDisabled({ ...waiting, getAttribute: () => null }), false);
+  // The rail follows when only that attribute changes.
+  const wrapper = executableSource(readFileSync(new URL('../../src/tools/shared/RegisteredToolWorkView.jsx', import.meta.url), 'utf8'));
+  assert.match(wrapper, /attributeFilter: \[[^\]]*'aria-disabled'/);
+});
+
 test('TOOL-13 review S1: a button closed by its question (fieldset disabled, inert) is disabled in the rail', () => {
   const inside = (selector) => ({ textContent: 'Check set', disabled: false, clicks: 0, getClientRects: () => [{}],
     matches: (query) => query === ':disabled' && selector === 'fieldset',
@@ -69,10 +79,12 @@ test('TOOL-13: every wrapped tool\'s Check carries a mark the mirror finds', () 
   assert.match(TOOL_CHECK_SELECTOR, /button\[data-work-view-check="true"\]/);
   // The three whose button had neither attribute (adding data-primary-answer-action would also change Enter).
   const read = (path) => executableSource(readFileSync(new URL(`../../src/tools/${path}`, import.meta.url), 'utf8'));
-  assert.match(read('openSortBoard/OpenSortBoard.jsx'), /<button type="button" data-work-view-check="true" onClick=\{check\}/);
+  assert.match(read('openSortBoard/OpenSortBoard.jsx'), /<SubmitButton type="button" data-work-view-check="true" onClick=\{check\}/);
   const match = read('representationMatch/RepresentationMatch.jsx');
-  assert.equal((match.match(/<button type="button" data-work-view-check="true" onClick=\{check\}/g) || []).length, 6);
-  assert.doesNotMatch(match, /<button type="button" onClick=\{check\}/);
+  assert.equal((match.match(/<(?:button|SubmitButton) type="button" data-work-view-check="true" onClick=\{check\}/g) || []).length, 6);
+  assert.doesNotMatch(match, /<(?:button|SubmitButton) type="button" onClick=\{check\}/);
+  // The shared button hands every attribute it is given to the real one.
+  assert.match(read('shared/ToolRuntimeContext.jsx'), /export const SubmitButton = \(\{ disabled = false, children, \.\.\.props \}\) => \{[^]*?<button \{\.\.\.props\} disabled=/);
   assert.match(read('representationBridge/LinearMultipleRepresentationsBoard.jsx'), /data-work-view-check="true"\s*onClick=\{handleSubmit\}/);
 });
 
@@ -88,7 +100,7 @@ test('TOOL-13: the wrapper mirrors it into its published primary action', () => 
   assert.match(wrapper, /const checkAction = questionClosed \? null : toolCheckRailAction\(toolCheck, markerRef\.current\?\.parentElement\);\s*if \(checkAction\) capabilities\.primaryActions = \[checkAction\];/);
   // Watched from the question's work area: its fieldset and `inert` close the button.
   assert.match(effect, /const watched = root\.closest\?\.\('\[data-work-view-area\]'\) \|\| root;/);
-  assert.match(effect, /attributeFilter: \['disabled', 'hidden', 'style', 'class', 'inert'\]/);
+  assert.match(effect, /attributeFilter: \['disabled', 'aria-disabled', 'hidden', 'style', 'class', 'inert'\]/);
   assert.match(wrapper, /<span ref=\{markerRef\} hidden data-tool-check-marker \/>\s*\{children\}/);
   // The hooks run before the early return for an unmigrated tool.
   assert.ok(wrapper.indexOf('const markerRef = useRef(null);') < wrapper.indexOf("if (!inventory || inventory.status !== 'migrated') return children;"));

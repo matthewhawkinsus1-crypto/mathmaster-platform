@@ -22,6 +22,7 @@ import {
   interceptStepWork,
   interceptSubEquationQuestion,
 } from '../functions/shared/serverGrading/stepAlgebraStepVerification.mjs';
+import { keptProgress } from '../functions/shared/serverGrading/stepProgress.mjs';
 import { InteractiveStandardEquation, ZERO_TOKEN_DIRECTIONS, ZeroVariableChoice } from './tools/stepAlgebra2/linearInterceptsConceptualUi.jsx';
 import {
   INTERCEPT_FEEDBACK_TIMINGS,
@@ -170,8 +171,9 @@ export default function LinearInterceptsOrchestrator({
   // Keep attempt/partial-credit history from the parent question, but never
   // seed a new x/y sub-solve from the parent record's last algebra equation.
   // Each intercept has its own draftKey and authored substitution equation.
+  // What the question's steps have used of their allowance goes with it.
   const solverQuestionRecord = useMemo(
-    () => (questionRecord ? { ...questionRecord, algebraState: null } : null),
+    () => (questionRecord ? { ...questionRecord, algebraState: keptProgress(questionRecord) } : null),
     [questionRecord],
   );
   // What the host is told once both intercepts are checked. Built in one place

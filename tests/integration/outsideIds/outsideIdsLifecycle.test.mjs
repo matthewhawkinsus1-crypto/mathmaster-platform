@@ -26,6 +26,7 @@
 // Both runs go red, each on its own assertion: the deleted student's entries
 // survive the delete; the entries still point at the merged-away account.
 
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -47,7 +48,6 @@ const DISTRICT = resolveDistrictProfile().id;
 
 let fns;
 let db;
-let ROOT_ADMIN_EMAIL;
 const trigger = currentLifecycleTrigger();
 
 const rootRequest = (data) => ({
@@ -69,7 +69,6 @@ before(async () => {
   fns = require(path.join(repo, 'functions/index.js'));
   const fromFunctions = (specifier) => require(require.resolve(specifier, { paths: [path.join(repo, 'functions')] }));
   db = fromFunctions('firebase-admin').firestore();
-  ({ ROOT_ADMIN_EMAIL } = require(path.join(repo, 'functions/shared/rolePolicyIdentity.cjs')));
 });
 
 after(async () => {

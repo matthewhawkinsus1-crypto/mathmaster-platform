@@ -491,7 +491,7 @@ by it while student goals are off (every district, as shipped): there are no suc
 
 **What the release's index step does.** The release tool's first step is
 `firebase deploy --only firestore:indexes --project <id> --non-interactive`. For this entry it changes the
-field's time-to-live setting (its `ttlConfig`); it adds the two goal indexes; and, run `--non-interactive`
+field's time-to-live setting (its `ttlConfig`); it adds the three goal indexes; and, run `--non-interactive`
 without `--force`, it never deletes an index that is already there. Google: "It can take a minimum of ten
 minutes or more to enable a TTL policy", and then "Data is typically deleted within 24 hours after its
 expiration date." (https://firebase.google.com/docs/firestore/ttl). Nothing is deleted by time until the

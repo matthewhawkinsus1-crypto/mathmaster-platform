@@ -373,7 +373,7 @@
             "reasoning": [
               "Harper: −3(2) + 14 = 8 and 18 − 5(2) = 8. The sides are equal.",
               "Sofia: 2(2) = 4 and 5 − (1/2)(2) = 4. The sides are equal.",
-              "x = 2 makes both equations true, so both are equivalent to x = 2."
+              "Properties of equality built both from x = 2, so both are equivalent to it."
             ],
             "commonError": "Writing −3x with x = 2 as −32 instead of −3 · 2."
           }
@@ -1306,7 +1306,7 @@
               "Use the Multiplication or Division Property of Equality to get the variable alone.",
               "Check: substitute the value into both sides of the original equation; the two sides must be equal."
             ],
-            "commonError": "Distributing to only the first term in the parentheses, for example writing 3(x − 4) as 3x − 4."
+            "commonError": "Combining terms from opposite sides, such as −6x and 3x, without doing the same thing to both sides."
           }
         },
         {
@@ -1349,7 +1349,7 @@
               "Use the Multiplication or Division Property of Equality to get the variable alone.",
               "Check: substitute the value into both sides of the original equation; the two sides must be equal."
             ],
-            "commonError": "Distributing to only the first term in the parentheses, for example writing 3(x − 4) as 3x − 4."
+            "commonError": "Combining terms from opposite sides, such as −6x and 3x, without doing the same thing to both sides."
           }
         },
         {
@@ -2238,7 +2238,7 @@
               "Use the Multiplication or Division Property of Equality to get the variable alone.",
               "Check: substitute the value into both sides of the original equation; the two sides must be equal."
             ],
-            "commonError": "Distributing to only the first term in the parentheses, for example writing 3(x − 4) as 3x − 4."
+            "commonError": "Combining terms from opposite sides, such as −6x and 3x, without doing the same thing to both sides."
           }
         },
         {

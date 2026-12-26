@@ -146,7 +146,6 @@ const q02 = {
       // A correct y = mx + b names the same line; the owner accepts it (review of #706, 2026-12-05).
       acceptedAnswers: ['f(x) = {{m|coef}}x {{b|signed}}', 'y = {{m|coef}}x {{b|signed}}'],
       inputProfile: 'equation',
-      equivalence: 'polynomialRelation',
     },
   ],
   hints: [
@@ -203,8 +202,8 @@ const q03 = {
     ],
   },
   responses: [
-    { id: 'line1', label: 'Line 1', answer: 'y = {{m1|coef}}x {{b1|term}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
-    { id: 'line2', label: 'Line 2', answer: 'y = {{m2|coef}}x {{b2|term}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
+    { id: 'line1', label: 'Line 1', answer: 'y = {{m1|coef}}x {{b1|term}}', inputProfile: 'equation' },
+    { id: 'line2', label: 'Line 2', answer: 'y = {{m2|coef}}x {{b2|term}}', inputProfile: 'equation' },
   ],
   hints: [
     'Work on one line at a time. For each line, find the slope from two of its rows: change in y ÷ change in x.',
@@ -956,8 +955,8 @@ const q16 = {
     ],
   },
   responses: [
-    { id: 'line1', label: 'Line 1 (rises)', answer: 'y = {{m1|coef}}x {{b1|term}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
-    { id: 'line2', label: 'Line 2 (falls)', answer: 'y = {{m2|coef}}x {{b2|term}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
+    { id: 'line1', label: 'Line 1 (rises)', answer: 'y = {{m1|coef}}x {{b1|term}}', inputProfile: 'equation' },
+    { id: 'line2', label: 'Line 2 (falls)', answer: 'y = {{m2|coef}}x {{b2|term}}', inputProfile: 'equation' },
   ],
   hints: [
     'Work on one line at a time. Its y-intercept is where it crosses the y-axis.',
@@ -1571,7 +1570,7 @@ const h29 = {
     functions: [{ type: 'line', m: '{{m}}', b: '{{b}}' }],
   },
   responses: [
-    { id: 'line', label: 'Equation of the line', answer: 'y = ({{sp}}/{{q}})x {{b|signed}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
+    { id: 'line', label: 'Equation of the line', answer: 'y = ({{sp}}/{{q}})x {{b|signed}}', inputProfile: 'equation' },
   ],
   hints: [
     'Read the y-intercept where the line crosses the y-axis. That is b.',
@@ -1618,7 +1617,7 @@ const h30 = {
   questionWeight: 1,
   prompt: 'A line has a slope of −{{p}}/{{q}} and passes through the point ({{x1}}, {{y1}}). Write an equation of the line in standard form, Ax + By = C, where A, B and C are integers and A is positive.',
   responses: [
-    { id: 'line', label: 'Equation in standard form', answer: '{{p|coef}}x + {{q}}y = {{C}}', inputProfile: 'equation', equivalence: 'polynomialRelation' },
+    { id: 'line', label: 'Equation in standard form', answer: '{{p|coef}}x + {{q}}y = {{C}}', inputProfile: 'equation' },
   ],
   hints: [
     'Start with point-slope form: y − y₁ = m(x − x₁), using the point and the slope.',

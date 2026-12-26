@@ -31,6 +31,9 @@ export const A = Object.freeze({
   student: 'iso-a-student',
   class: 'iso-a-class',
   assignment: 'iso-a-assignment',
+  // A lesson with a question saved collapsed, and the Library record that still has it intact (repairCollapsedQuestions).
+  collapsedLesson: 'iso-a-collapsed-lesson',
+  collapsedSource: 'iso-a-collapsed-source',
   // The newer content release of the assignment's family: an unassigned Library copy.
   release: 'iso-a-release-v2',
   // A live lesson whose Warm-Up and DOL a prepared Recovery V2 migration covers, so the Recovery
@@ -216,6 +219,23 @@ export const isolationWorld = ({ at = (ms) => new Date(ms), nowMs = Date.now(), 
   [`latePassUses/${A.latePassUse}`, stampA({
     studentId: A.student, classId: A.class, assignmentId: A.lateAssignment, status: 'redeemed', grantId: null, previousUses: [],
     usedAt: at(nowMs - 3 * 86400000), windowEndsAt: at(nowMs - 86400000), creditBefore: {},
+  })],
+  // A question saved collapsed, on a lesson of its own (A's main lesson is left as it was), and its intact source.
+  [`assignments/${A.collapsedLesson}`, stampA({
+    schemaVersion: 5, title: 'District A Lines', assignment: { title: 'District A Lines', courseId: 'algebra1' },
+    teacherEmail: A.teacherEmail, ownerEmail: A.teacherEmail, assignedClassIds: [A.class], status: 'published', activityRole: 'lesson',
+    sections: [{ id: 'practice', role: 'practice', title: 'Practice', questions: [
+      { questionId: 'g1', type: 'functionGraph', prompt: 'Graph y = 2x + 1.', studentActions: ['plot'], studentChoosesX: true, functionSpec: { type: 'linear', m: 1, b: 0 } },
+    ] }],
+    createdAt: at(nowMs - 86400000), publishedAt: at(nowMs - 86400000),
+  })],
+  [`assignments/${A.collapsedSource}`, stampA({
+    schemaVersion: 5, title: 'District A Lines', assignment: { title: 'District A Lines', courseId: 'algebra1' },
+    teacherEmail: A.teacherEmail, ownerEmail: A.teacherEmail, assignedClassIds: [], status: 'published', activityRole: 'lesson',
+    sections: [{ id: 'practice', role: 'practice', title: 'Practice', questions: [
+      { questionId: 'g1', type: 'functionGraph', prompt: 'Graph y = 2x + 1.', studentActions: ['plot'], workflow: [{ id: 'table', kind: 'table' }, { id: 'plot', kind: 'plot' }], functionSpec: { type: 'linear', m: 2, b: 1 } },
+    ] }],
+    createdAt: at(nowMs - 86400000),
   })],
   // A's student opened Review My Work on the assignment: a Late Pass is locked until the teacher allows it.
   [`grades/${A.student}/reviewMyWorkOpens/${A.assignment}`, { assignmentId: A.assignment, firstOpenedAtMs: nowMs - 3600000 }],

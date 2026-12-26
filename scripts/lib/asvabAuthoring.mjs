@@ -229,6 +229,7 @@ export const asvabItem = ({
   code, domain, slug, courseId, prompt, choices, reasoning, answerSummary,
   hint, feedback, generator, stimulus = null, difficultyBand = 2, dok = 2,
   taskType = 'application', representation = 'context', rankAnalysisNotApplicable = false,
+  familyVersion = 2,
 }) => {
   if (!code || !slug) throw new Error('An ASVAB item needs a TEKS code and a slug.');
   if (domain !== AR && domain !== MK) throw new Error(`${code}/${slug}: domain must be an ASVAB subtest id.`);
@@ -292,7 +293,7 @@ export const asvabItem = ({
     // two different questions sharing one would make answering the Arithmetic
     // Reasoning family count as having seen the Mathematics Knowledge one.
     familyId: `mathmaster:asvab:${domain === ASVAB_DOMAINS.ARITHMETIC_REASONING ? 'ar' : 'mk'}:${code}:${slug}`,
-    familyVersion: 2,
+    familyVersion,
     questionType: 'multipleChoice',
     activityRole: 'practice',
     difficultyBand,

@@ -1,5 +1,7 @@
 # Student walkthroughs, 2026-10-22: four new assignments
 
+*Shortened on 24 December 2026. Operations on Polynomials and Dividing Polynomials were replaced with our own.*
+
 These four assignments were done as a student in a real browser, to find what would make the student experience better. **Every finding is logged here; nothing was changed in the four branches.**
 
 | Assignment | Branch @ commit | Questions | Detail |
@@ -200,7 +202,7 @@ Checked on 2026-11-06. Ids are the detail files' own. "Owner" means a decision r
 - **Open Sort feedback is jargon and generic.** "Your cards do not yet form one of the valid mathematical partitions for this set…" is shown twice and never mentions the lurking variable or "a function may repeat outputs" (DOL #3 PR 10, 12).
 - **Sequence feedback blames consistency.** For the n + 4 mistake, the message is about keeping representations consistent, although the student's graph matched their table. It also mentions "both rules" on an item with no rule fields (DOL #3 PR 13).
 - **Synthetic division with a divisor like 2y − 1 accepts only "divide by 2 first".**
-  - The textbook alternative is to use the original coefficients, then divide the bottom row by 2. It gives the right quotient but scores 29% with a red grid.
+  - Another common method is to use the original coefficients, then divide the bottom row by 2. It gives the right quotient but scores 29% with a red grid.
   - Nothing tells the student it's the method, not the math, that's being refused (Dividing CW 10).
   - The most common synthetic-division slip, the sign of r, gets only the generic red-box message (CW 9).
 

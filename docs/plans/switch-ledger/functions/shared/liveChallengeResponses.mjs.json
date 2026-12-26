@@ -1,0 +1,5 @@
+[
+{"key":"090e5651c504a9fe","at":"+384,2","box":"c","what":"follows the rule a room was made with, which only LIVE_CHALLENGE_FAIR_GUESSING (off) writes; no room made on main has it, so nothing changes. An answer found after a miss counts half, and the round says its misses are free. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+{"key":"0b7ae79acc851c17","at":"+239,3","box":"c","what":"follows the rule a room was made with, which only LIVE_CHALLENGE_FAIR_GUESSING (off) writes; no room made on main has it, so nothing changes. An answer found after a miss counts half, and the round says its misses are free. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+{"key":"2d818214359ca84f","at":"+245,3","box":"c","what":"follows the rule a room was made with, which only LIVE_CHALLENGE_FAIR_GUESSING (off) writes; no room made on main has it, so nothing changes. An answer found after a miss counts half, and the round says its misses are free. Test: tests/platform/liveChallengeFairGuessing.test.mjs."}
+]

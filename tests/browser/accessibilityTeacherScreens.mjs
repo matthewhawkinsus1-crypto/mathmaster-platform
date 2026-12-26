@@ -100,8 +100,8 @@ const repo = path.resolve(here, '../..');
 
 // The smallest importable lesson in the repository (10 KB). Importing it opens
 // the Pre-Flight review in about two seconds; the fixture's own assignments
-// cannot ("This saved assignment does not contain enough course/TEKS
-// information to reconstruct Assignment V5 safely").
+// cannot ("This older lesson has no course saved with it, so it cannot be
+// edited, copied or exported here").
 const LESSON_NAME = 'L1_Day1_Interval_Domain_Range.json';
 const LESSON_PATH = path.join(repo, 'teacher-import-jsons/algebra2-honors-module1', LESSON_NAME);
 
@@ -541,13 +541,13 @@ export const openStudentDetailView = (label) => async (page) => {
   await page.waitForTimeout(1500);
 };
 
-// Assignments -> Create and Assign, opened: the assignment creator's form (steps 1 to 3) and the paste
-// and upload of step 4. Closed, as the screen opens once a teacher has assignments, it is a summary line.
+// Assignments -> Create and Assign, opened: the assignment creator's form and the paste
+// and upload below it. Closed, as the screen opens once a teacher has assignments, it is a summary line.
 const openCreateAndAssign = async (page) => {
   await closePopups(page);
   const creator = page.locator('summary', { hasText: 'Create and Assign' }).first();
   if (!(await creator.evaluate((summary) => summary.parentElement.open))) await creator.evaluate((summary) => summary.click());
-  await page.getByRole('heading', { name: '1. Lesson and purpose' }).waitFor({ timeout: 30_000 });
+  await page.getByRole('heading', { name: 'Lesson and purpose', exact: true }).waitFor({ timeout: 30_000 });
   await page.waitForTimeout(900);
 };
 
@@ -585,9 +585,12 @@ const openDistrictIds = async (page) => {
 };
 
 // Secure Exams after its first screen (the `innerScreens=1` school): a practice test created for a
-// student, which the live proctor monitor then lists with its actions; a Test Cycle's "Archive or delete"
+// student, which the live proctor monitor then lists as not started; the same test once the student has
+// started it, the only time the monitor offers Pause (proctorSessionControls); a Test Cycle's "Archive or delete"
 // with the typed confirmation of Delete permanently open; and "Preview as student" (a modal: audited as
 // the dialog, its student screen inside it).
+const proctorRow = (page, status) => workspaceMain(page).getByRole('region', { name: 'Live proctor monitor sessions' })
+  .locator('tr', { has: page.locator(`[data-proctor-status="${status}"]`) }).first();
 const createPracticeTestSession = async (page) => {
   const main = workspaceMain(page);
   const student = main.locator('label', { hasText: /^Student/ }).locator('select').first();
@@ -595,7 +598,22 @@ const createPracticeTestSession = async (page) => {
   await student.selectOption(first);
   await main.getByRole('button', { name: 'Create session' }).click();
   await main.getByRole('status').filter({ hasText: 'Secure session created' }).waitFor({ timeout: 30_000 });
-  await main.getByRole('region', { name: 'Live proctor monitor sessions' }).getByRole('button', { name: 'Pause' }).first().waitFor({ timeout: 30_000 });
+  await proctorRow(page, 'not_started').getByRole('button', { name: 'Submit', exact: true }).waitFor({ timeout: 30_000 });
+  await page.waitForTimeout(900);
+};
+// The student starts it (the service's own start, in the sandbox the page keeps its tests in), and the teacher's
+// Refresh shows it in progress, with Pause.
+const startPracticeTestSession = async (page) => {
+  await page.evaluate(async () => {
+    const service = await import('/src/services/secureExamService.js');
+    const { sessions } = await service.listProctorExamSessions();
+    const created = sessions.find((session) => session.status === 'not_started');
+    if (!created) throw new Error('no created test to start');
+    await service.startSecureExamSession({ examSessionId: created.examSessionId });
+  });
+  await workspaceMain(page).locator('section', { has: page.getByRole('heading', { name: 'Live proctor monitor' }) }).last()
+    .getByRole('button', { name: 'Refresh', exact: true }).click();
+  await proctorRow(page, 'in_progress').getByRole('button', { name: 'Pause', exact: true }).waitFor({ timeout: 30_000 });
   await page.waitForTimeout(900);
 };
 const openTestCycleDelete = async (page) => {
@@ -934,6 +952,7 @@ export const TEACHER_SCREENS = [
     { id: null, run: openDestination('Secure Exams', /^My Course Tests$/) },
     // The fifth slice: the flow after the first screen.
     { id: 'session', run: createPracticeTestSession },
+    { id: 'session-started', run: startPracticeTestSession },
     { id: 'delete', run: openTestCycleDelete },
     { id: 'preview', run: openTestCyclePreviewScene, include: TEST_CYCLE_PREVIEW },
   ], { open: openTeacherAppWithTestCycle }),

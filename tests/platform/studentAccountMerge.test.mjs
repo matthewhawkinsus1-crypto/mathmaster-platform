@@ -169,6 +169,7 @@ const retireAccount = (overrides = {}) => ({
       { id: 'shared', data: { studentId: RETIRE, assignmentId: 'shared', questions: { 0: { detailRef: 'r0' } } } },
     ],
     evidenceEvents: [evidence(RETIRE, 'shared', 'ev-retire-1'), evidence(RETIRE, 'september', 'ev-retire-2'), { id: 'ev-path', data: { studentId: RETIRE, source: { kind: 'path' } } }],
+    heldEvidenceEvents: [evidence(RETIRE, 'september', 'ev-retire-held')],
     engagementMinutes: [{ id: 'september__20340', data: { studentId: RETIRE, assignmentId: 'september', utcDay: 20340, minutes: [5] } }],
   },
 });
@@ -212,6 +213,12 @@ test('an assignment only the retired account has: all of its work is copied, ren
   assert.equal(copiedEvidence.data.studentId, KEEP, 'a copy names the kept account');
   assert.deepEqual(copiedEvidence.data.source, { assignmentId: 'september' });
   assert.deepEqual(copiedEvidence.data.authorizedTeacherEmails, ['old.teacher@example.test', 'teacher.p6@example.test'], 'and the kept account\'s teacher can read it');
+  // A Quiz answer still waiting for its release waits on the kept account too.
+  const copiedHeld = docWrite(result, 'heldEvidenceEvents', 'ev-retire-held').data;
+  assert.equal(copiedHeld.studentId, KEEP);
+  assert.deepEqual(copiedHeld.source, { assignmentId: 'september' });
+  assert.deepEqual(copiedHeld.authorizedTeacherEmails, copiedEvidence.data.authorizedTeacherEmails);
+  assert.equal(docWrite(result, 'evidenceEvents', 'ev-retire-held'), undefined);
   assert.equal(docWrite(result, 'engagementMinutes', 'september__20340').data.studentId, KEEP);
   assert.equal(docWrite(result, 'evidenceEvents', 'ev-path'), undefined, 'My Math Path evidence belongs to no assignment and stays');
 
@@ -406,6 +413,19 @@ test('the snapshot splits into parts under the size limit and joins back whole',
   assert.deepEqual(back.keepFieldsBefore.sisStudentId, { value: TYPO });
   assert.deepEqual(back.retireFieldsBefore.classId, { value: 'class-p6' });
   assert.deepEqual(back.retireFieldsBefore.deactivatedAt, { absent: true });
+  assert.deepEqual(back.retireFieldsBefore.classJoinedAt, { absent: true });
+  // A join time the retired account had is kept, so the way back can set it again (UNDO_STEPS' last step).
+  const joinedAt = { seconds: 1797000000, nanoseconds: 0 };
+  assert.deepEqual(merge.fieldsBefore({ ...retireAccount().data, classJoinedAt: joinedAt }, merge.RETIRE_FIELDS_CHANGED).classJoinedAt, { value: joinedAt });
+  // The steps are stored with every merge: the time is put back AFTER setStudentClass, which writes a new one.
+  const putBackInClass = merge.UNDO_STEPS.findIndex((step) => step.includes('setStudentClass (this gives its teacher back'));
+  const putBackTime = merge.UNDO_STEPS.findIndex((step) => /classJoinedAt back from retireFieldsBefore, or delete it/.test(step));
+  assert.ok(putBackInClass >= 0 && putBackTime > putBackInClass);
+  // So is when sign-in was off (Q475), which turning sign-in back on writes in the step before.
+  assert.deepEqual(back.retireFieldsBefore.signInOff, { absent: true });
+  const away = [{ from: joinedAt, to: joinedAt }];
+  assert.deepEqual(merge.fieldsBefore({ ...retireAccount().data, signInOff: away }, merge.RETIRE_FIELDS_CHANGED).signInOff, { value: away });
+  assert.ok(merge.UNDO_STEPS.findIndex((step) => step.includes('Do the same with its signInOff')) > merge.UNDO_STEPS.findIndex((step) => step.includes('with setStudentAccountStatus')));
   assert.deepEqual(back.keepRootBefore, JSON.parse(JSON.stringify(result.before.keepRoot)));
   assert.deepEqual(back.keepDocsBefore, JSON.parse(JSON.stringify(result.before.keepDocs)));
   assert.ok(merge.SNAPSHOT_PART_MAX_BYTES < 1_048_576 * 0.8, 'a part stays far below Firestore\'s 1 MiB');
