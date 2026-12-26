@@ -15,7 +15,10 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 
 - **CLAIM: row 483,** by the lead's word of 16:22 UTC: on a 360-wide phone the open Calculator covers the answer box and the number keys. Cut on `a03ea60b50c3`, after the heights lane's `NEW-VIEWS-SCHOOL-HEIGHTS` `6793c52d6efd` and `SUBMIT-PUTS-THE-KEYPAD-AWAY` `60a43348fc3f`. New view only; wording and pictures to the lead.
 - **Row 678: not built.** The owner's line and a failing test (2 pass, 4 fail) are in `slice-patches/row-678/`; it waits for the integrator's written yes and the owner's.
-- **Row 483, 16:33 UTC: built in a scratch tree, its one run is going.** On the heights lane's two patches. Its own phone check passes, 30 of 30.
+- **Row 483: BUILT, 17:23 UTC, OWNER-GATED.** `slice-patches/phone-calculator/`, `28c013bbc7fd`, tree `feb891da3615` after the heights lane's two patches; ledger 0. Its README has the owner's question and the limits.
+  - Its phone check: 30 of 30 on the patch; on the code before it, 12 of 21 and it stops there, as it should.
+  - Browser jobs asked 3, ran 3, 3 pass, no alarm; heights check passes. **These ran before one last line was put back** (`return;` in `CalculatorPanel.jsx`, which a near test reads); after it: near tests 803 of 803 (the first run was 802, that one red), first load exit 0 with no file's content different, and the phone check again.
+  - Next: an audit, then the owner's yes.
 
 ## The free survey rows, looked at on `a03ea60b50c3`, 26 December, 16:20 UTC: one list, nothing built
 
