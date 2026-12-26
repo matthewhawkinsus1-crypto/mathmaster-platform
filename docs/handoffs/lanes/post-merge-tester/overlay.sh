@@ -26,6 +26,9 @@ import re, sys
 path = sys.argv[1]
 def both(match):
     ours, theirs = match[1], match[2]
+    # The demo's block is main's with a chain carried further: take the demo's.
+    if theirs.startswith(ours.rstrip().removesuffix(' : null;')):
+        return theirs
     # The stand-in database: where main already declares all the demo's names, main's block is the newer one.
     declared = re.findall(r'^export const (\w+)', theirs, re.M)
     if path.endswith('fakeFirestore.js') and declared and all(re.search(r'^export const %s\b' % name, ours, re.M) for name in declared):
