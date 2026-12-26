@@ -2,6 +2,19 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-26 17:42 UTC: gradebook rows on a tablet: TAKE on the owner's yes
+
+Gate Rider lane, slice-patches/new-teacher-view/, claude/lane-build-gate-rider at 59c5f2c512, on the fourth set's end tree a03ea60b50c3. Rebuilt by me, ledger 0.
+
+| Form | sha256 | Tree |
+| --- | --- | --- |
+| By itself | 60bebfa67a39893787582283a3d328673161aed8c37c06103761a15d9ac9c5bb | ec47d62e4795 |
+| After the top bar patch | ee83c1b135e0ab5080ac74ced590e4bce53e784c79502a96424a953c5a23c50f | c384b01df518 |
+
+- 273 of 273 near tests, 17 of 17 plain checks, gradeRows and barRoom 8 of 8. No existing check is edited.
+- Measured with 26 students at 16 widths: at 820 wide a plain row goes from 83 to 59 pixels. Below 761 and from 1241 up nothing moves.
+- The lane's page says a student takes three lines today from 761 to 1240 wide. That holds to about 1100. At 1220 and 1240 the list gets slightly longer, 58 and 87 pixels in all. Told to the lane and the lead for the owner's question.
+
 ## 2026-12-26 17:12 UTC: the empty-states patches, third to sixth cut again: TAKE on the owner's yes
 
 claude/lane-empty-loading-error-states at 4441a24573, on the same base as the entry below, with the guard and the journey unchanged. Rebuilt by me; end tree 6692eb952d52.
