@@ -1532,10 +1532,10 @@ index ba9b0d0f6..25296e9ce 100644
    }
  });
 diff --git a/tests/platform/studentNextHome.test.mjs b/tests/platform/studentNextHome.test.mjs
-index 7dca89989..2af756923 100644
+index 7dca89989..948bc09b3 100644
 --- a/tests/platform/studentNextHome.test.mjs
 +++ b/tests/platform/studentNextHome.test.mjs
-@@ -100,10 +100,11 @@ test('My Math Path this week, from the week\'s own progress', () => {
+@@ -100,10 +100,13 @@ test('My Math Path this week, from the week\'s own progress', () => {
  const elements = (node) => node.childNodes.flatMap((child) => (child.nodeType === 1 ? [child, ...elements(child)] : []));
  const find = (node, name, value) => elements(node).filter((element) => element.hasAttribute?.(name) && (value === undefined || element.getAttribute(name) === value));
  const buttonNamed = (node, words) => elements(node).find((element) => element.localName === 'button' && (element.getAttribute('aria-label') || element.textContent) === words);
@@ -1544,12 +1544,14 @@ index 7dca89989..2af756923 100644
  test.before(async () => {
    const { createServer } = await import('vite');
 -  server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null } });
-+  server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null },
++  // Nothing is connected: Home asks for TEAMS's grades and the late answers itself, and with the app's own Firebase that asks the live project.
++  const inert = path.join(root, 'tests/platform/helpers/inertFirebase.mjs');
++  server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null }, resolve: { alias: [{ find: /^firebase\/.*$/, replacement: inert }, { find: /^.*\/firebase(?:App)?(?:\.js)?$/, replacement: inert }] },
 +    plugins: [{ name: 'later', enforce: 'pre', load: (id) => (laterIsLost && /\/studentNextHomeLater\.js$/.test(id) ? "throw new TypeError('Failed to fetch');" : null) }] });
    restoreDom = installMinimalDom({});
    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
    React = (await import('react')).default;
-@@ -111,10 +112,11 @@ test.before(async () => {
+@@ -111,10 +114,11 @@ test.before(async () => {
    window.matchMedia = (query) => ({ matches: !phoneNow && query.includes('min-width'), addEventListener() {}, removeEventListener() {} });
    Home = (await server.ssrLoadModule('/src/components/student/next/StudentNextHome.jsx')).default;
    await server.ssrLoadModule('/src/components/student/WorkAtAGlance.jsx');
@@ -1562,7 +1564,7 @@ index 7dca89989..2af756923 100644
    phoneNow = phone;
    const calls = [];
    const said = (name) => (...args) => { calls.push([name, ...args]); };
-@@ -132,7 +134,7 @@ const drawn = async (overrides, run, { phone = false } = {}) => {
+@@ -132,7 +136,7 @@ const drawn = async (overrides, run, { phone = false } = {}) => {
    const propsOf = (node) => node[Object.keys(node).find((key) => key.startsWith('__reactProps$'))];
    try {
      await React.act(async () => { reactRoot.render(React.createElement(Home, props)); });
@@ -1571,7 +1573,7 @@ index 7dca89989..2af756923 100644
      await run({ container, calls, press: (node, event = {}) => { assert.ok(node, 'there is such a button'); return React.act(async () => { propsOf(node).onClick(event); }); } });
    } finally {
      await React.act(async () => { reactRoot.unmount(); });
-@@ -220,6 +222,68 @@ test('a press anywhere on a laptop row of Home opens that row\'s page, and a but
+@@ -220,6 +224,68 @@ test('a press anywhere on a laptop row of Home opens that row\'s page, and a but
    });
  });
  
@@ -1641,10 +1643,10 @@ index 7dca89989..2af756923 100644
    for (const phone of [false, true]) {
      await drawn({ dashboard: liveWeek, supportPresentation: { hideCountdowns: true } }, async ({ container }) => {
 diff --git a/tests/platform/studentNextScreens.test.mjs b/tests/platform/studentNextScreens.test.mjs
-index 60ff58c80..4fddf4af8 100644
+index cc12d5362..39995080f 100644
 --- a/tests/platform/studentNextScreens.test.mjs
 +++ b/tests/platform/studentNextScreens.test.mjs
-@@ -321,6 +321,22 @@ test('a closed assignment offers the Late Pass and the no-credit retry; an open
+@@ -326,6 +326,22 @@ test('a closed assignment offers the Late Pass and the no-credit retry; an open
    });
  });
  
@@ -1685,7 +1687,7 @@ index 43d33432a..443c3e2ec 100644
  const week = buildScreens();
  const candidatesFor = (input = {}) => latePassCandidates({ assignments: ASSIGNMENTS, classId: CLASS_ID, classPeriod: 'Period 1', nowValue: NOW, studentId: STUDENT_ID, ...input });
 diff --git a/vite.config.js b/vite.config.js
-index ec4947c47..38c282c28 100644
+index 9354b1b13..96c036d8f 100644
 --- a/vite.config.js
 +++ b/vite.config.js
 @@ -15,7 +15,7 @@ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js
@@ -1695,9 +1697,9 @@ index ec4947c47..38c282c28 100644
 -import { STUDENT_HOME_ON_DEMAND } from './scripts/lib/studentHomeOnDemand.mjs'
 +import { NEW_STUDENT_VIEW_ON_DEMAND } from './scripts/lib/studentHomeOnDemand.mjs'
  import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+ import { TEACHING_SETTINGS } from './functions/shared/teachingSettingsSwitch.mjs'
  import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
- import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/shared/learningDesignSwitches.mjs'
-@@ -114,7 +114,7 @@ export default defineConfig(() => {
+@@ -117,7 +117,7 @@ export default defineConfig(() => {
        alias: [
          { find: /^re2js$/, replacement: fileURLToPath(new URL('./src/platform/runtime/re2jsNotBundled.js', import.meta.url)) },
          // With the new student view on, today's Home is not in the first load. Off, there is no such alias.

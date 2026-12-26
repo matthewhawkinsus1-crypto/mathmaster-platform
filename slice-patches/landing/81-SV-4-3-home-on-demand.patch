@@ -1022,7 +1022,7 @@ index 000000000..cbbd38607
 +  assert.equal(studentViewMayOpen({ search: '', storage: { length: 1, key: () => { throw new Error('blocked'); } } }), false);
 +});
 diff --git a/vite.config.js b/vite.config.js
-index 02e63cab3..ec4947c47 100644
+index 77def80d3..9354b1b13 100644
 --- a/vite.config.js
 +++ b/vite.config.js
 @@ -15,6 +15,7 @@ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js
@@ -1031,9 +1031,9 @@ index 02e63cab3..ec4947c47 100644
  import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLENGE_PACE_SHOWN } from './functions/shared/liveChallengeSwitches.mjs'
 +import { STUDENT_HOME_ON_DEMAND } from './scripts/lib/studentHomeOnDemand.mjs'
  import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+ import { TEACHING_SETTINGS } from './functions/shared/teachingSettingsSwitch.mjs'
  import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
- import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/shared/learningDesignSwitches.mjs'
-@@ -112,6 +113,8 @@ export default defineConfig(() => {
+@@ -115,6 +116,8 @@ export default defineConfig(() => {
        // tests/platform/firstLoadRe2jsAlias.test.mjs).
        alias: [
          { find: /^re2js$/, replacement: fileURLToPath(new URL('./src/platform/runtime/re2jsNotBundled.js', import.meta.url)) },
