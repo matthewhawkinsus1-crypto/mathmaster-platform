@@ -2,6 +2,12 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-26, 15:20 UTC: O80 is proved on main `f92c3c2183ee`
+
+`slice-patches/on-1015-1d0c8fcc1/O80-recovery-unsaved-answer.patch`, sha256 `68f3bab9b94901922b1fc9cd5abf742f06af0e03e0c86582d724007e81d7c4c0`, tree `d14760a3817b` (on the fourth set's end tree: `34d884f164da`). Website only: no server function, rule or index. The owner's yes to build: group 4, 16:00 UTC, 25 December.
+
+Run once on `d14760a3817b`, each command's own exit code 0: lint; build; first load (no file's content changes on any of the three pages); related platform tests 4,919 of 4,919; ledger in one step; browser jobs `teacher` (it holds the Recovery journeys), `polish-screens`, `polish-screens-2`: 3 asked, 3 ran, 3 passed, the alarm proved first. **Owed:** audit one's word on this cut (its ledger record is all that moved since the one it took).
+
 ## 2026-12-26, 14:34 UTC: the same files on the fourth set as rejoined (`cb83a9a5b6`, end tree `25d7b23ae8eb`)
 
 Three meet a file that set changes, so they are cut again on its end tree, in `slice-patches/on-fourth-set-25d7b23ae/`. The rest apply unchanged. Ledger exit 0 for every line; O80, test-only and phone as one step also 0.
