@@ -59,6 +59,7 @@ export const DRIVER_LESSONS = [
   'teacher-import-jsons/algebra2-polynomials-radicals-honors/1_Factoring_Polynomials_Honors.json',
   'teacher-import-jsons/algebra2-polynomials-radicals-honors/3_Radical_Expressions_Honors.json',
   'teacher-import-jsons/algebra2-polynomials-radicals-honors/5_Solving_Radical_Equations_Honors_Step_Algebra.json',
+  'teacher-import-jsons/algebra2-polynomials-radicals-honors/6_Unit_Test_Polynomials_Radicals_Honors.json',
   'teacher-import-jsons/algebra2-polynomials-radicals/1_Factoring_Polynomials.json',
   'teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json',
   'teacher-import-jsons/algebra2-polynomials-radicals/3_Radical_Expressions.json',
