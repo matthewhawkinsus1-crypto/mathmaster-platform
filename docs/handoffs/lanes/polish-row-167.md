@@ -2,9 +2,9 @@
 
 **The owner said yes to four rows here on 24 December, 00:37 UTC (Q347):** 167, 446 for the Bell Schedule, 475, and 476 as option A. I read it in `docs/commercial/owner-decisions.md` at `24cc8422e` and on the page answered, `docs/commercial/owner-polish-eight-groups.md` at `dd806fbbd`, with the long list it links to. **It is a yes to merge once checks are clean. It is not a release.** The integrator merges.
 
-## After the fourth set, on main `f92c3c2183ee`: 26 December, 17:00 UTC
+## After the fourth set, on main `f92c3c2183ee`: 26 December, 17:01 UTC
 
-Base: the fourth set's end tree `a03ea60b50c375b462d625d2dcf92d77ac0adfd1`, rebuilt here. **Five patches; the sixth is withdrawn.** Ledger 0 at each step, near tests 3,351 of 3,351 (every platform test that names `tests/browser` among them). None of the five is on main yet.
+Base: the fourth set's end tree `a03ea60b50c375b462d625d2dcf92d77ac0adfd1`, rebuilt here. **Five patches, all taken by the audit (16:49 UTC for the Bell Schedule); the sixth is withdrawn.** Ledger 0 at each step, near tests 3,351 of 3,351 (every platform test that names `tests/browser` among them). None of the five is on main yet.
 
 | # | Patch in `slice-patches/` | sha256 | Tree after it | What moved |
 | --- | --- | --- | --- | --- |
@@ -22,6 +22,7 @@ Base: the fourth set's end tree `a03ea60b50c375b462d625d2dcf92d77ac0adfd1`, rebu
 | --- | --- | --- |
 | `keyboard-and-names`, `student-runtime-2`, `submit-and-finish`, `polish-screens`, `polish-screens-2`, `student` | `17870806cb88` | 6 of 6 jobs pass |
 | `teacher-new-view` | `17870806cb88` | 3 of 4 commands pass; the fourth fails only at the check above |
+| **`teacher-new-view`, whole, with the new cut** | **`32786021760a`** | **4 of 4 commands pass, no alarm** |
 | that check, as cut again, 1366 and 390, light and dark | the product lines of `32786021760a` | 4 of 4 |
 | `closedVerdictChip` | `17870806cb88` | 142 of 142 |
 | `bellSchedulePhone` | `17870806cb88` | all 7 settings |
