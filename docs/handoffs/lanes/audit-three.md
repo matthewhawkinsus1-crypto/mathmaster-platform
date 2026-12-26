@@ -2,6 +2,16 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 26 December 2026, 16:45 UTC: a failed check of a Test, second cut: TAKE once the owner says yes
+
+**Covers:** `TEST-CHECK-FAILURE-SAID`, row 599, sha256 `a2be3b32436bc62ec92e65b942ab7e61811ecdeb02c81ffe17f366a4e9d52fcd` (replaces `f7828c56ec7f`), on `602d4a21c7a8`. My tree is the lane's, `9c0041650098`. Ledger 0 there.
+
+My change is in it: the product code is what I tried but for the words of one comment, so my drive and tests for the entry below stand. One test is new, and right: a check that never failed has no button and says nothing aloud. 4 of 4. First load 0 on all three pages, measured by me on this cut.
+
+**It must land after the fourth set.** From main `f92c3c2183ee` in one step the ledger is 1, because one line of it rewrites a line of the set; from the fourth set's end tree it is 0. Both by my run.
+
+The owner's question stands as written in the entry below. If other words are chosen, only the sentence in `testCheckFailure.js` and its note change.
+
 ## 26 December 2026, 16:40 UTC: a failed check of a Test, said in words: TAKE WITH CHANGES, then the owner's yes
 
 **Covers:** `TEST-CHECK-FAILURE-SAID`, row 599, `claude/lane-polish-fixes-teacher-data`, sha256 `f7828c56ec7f171b699284cc818a106370f1947dd1eec588f3f2af716afa4664`, on the fourth set's end tree `a03ea60b50c3` with `87c8c07a5df2` and form B of the ready line, `354f8157906e`, under it (`602d4a21c7a8`). My tree is the lane's, `6e1eb99ab618`. Ledger 0.
