@@ -970,13 +970,14 @@ The secure Test squeeze lane had claimed it first (`claude/lane-secure-test-sque
 
 ### 28, new, row 528: a question opened from Overview by keyboard takes the keyboard with it. OWNER-GATED (26 December)
 
-`on-main-f92c3c2183ee/waits-for-the-owner/28-ROW-528-OVERVIEW-BY-KEYBOARD.patch`, sha256 `07894ae427b8913a1052d5338c46a9f33a75cfb533d555387ab277df37498a0f`. On the fourth set, 11 to 20 and 20b (`3f66a1305426`), tree `6793495ddf23`; ledger 0 from there and from main. It applies after 21 to 27 too.
+`on-main-f92c3c2183ee/waits-for-the-owner/28-ROW-528-OVERVIEW-BY-KEYBOARD.patch`, sha256 `70990ed0158d353da2c6ca6242c26c03831369144736da95d893e1d434c4a732` (replaces `07894ae427b8`, below). On the fourth set, 11 to 20 and 20b (`3f66a1305426`), tree `2f5eefff1b91`; ledger 0 from there and from main. It applies after 21 to 27 too.
 
 - **Today,** on a laptop, Enter on a question in "Overview" leaves the keyboard on the page itself, unless the question has one answer box to take it. **Proposed:** the question area takes it, and the next Tab is inside the question. A person who uses the keyboard sees an outline around the question area until then. With a mouse nothing changes; phones have no Overview.
-- Files: `src/platform/interaction/overviewArrival.js` (new) and the Overview's button in `src/app/student/assignmentWorkspaceView.jsx`. `questionNavigation.js` is not touched: no line that saves is.
-- **Tests:** `overviewArrival.test.mjs`, 4 of 4. `assignmentChromeJourneys.mjs`, new part `overviewKeyboard`: exit 0; on the old lines exit 1, at the one check. No check is edited; the part is added, in CI's job `pass3-student-journeys`.
+- Files: `src/platform/interaction/overviewArrival.js` (new) and one line, with its import, in `src/QuestionEngine.jsx`. No line that saves or grades is touched.
+- **The first cut, `07894ae427b8`, is withdrawn:** it passed its checks but added 256 bytes to each Home's first load. The question listens now, not the Overview.
+- **Tests:** `overviewArrival.test.mjs`, 6 of 6, red without the wait for the new question. `assignmentChromeJourneys.mjs`, new part `overviewKeyboard`: exit 0; on the old lines exit 1, at the one check. No check is edited; the part is added, in CI's job `pass3-student-journeys`.
 - Picture, today at the left: `pictures/row-528-laptop-today-and-proposed.jpg`.
-- **STILL RUNNING:** the jobs `pass3-student-journeys` and `submit-and-finish`, and the nearby tests. Not with the audit yet.
+- **STILL RUNNING on this cut:** the jobs `pass3-student-journeys`, `student` and `submit-and-finish`, the nearby tests and the first load. Not with the audit yet.
 
 ## Polish notes
 
