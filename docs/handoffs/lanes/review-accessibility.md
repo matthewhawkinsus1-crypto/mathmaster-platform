@@ -2259,7 +2259,7 @@ The browser jobs for the first two ran once, on the tree with both (`b545db4d40b
 | main `e079f93ece87` | `slice-patches/HELD-ENTER-ONE-SUBMIT.patch` | `6f1cf6c962efaf0c5e3c6e60fb2106dbdf838dd8f4ae561ebf8753eb585038de` | `a6b5e5d8e8df` |
 | the third set `1d0c8fcc1c88` | `slice-patches/on-1015/HELD-ENTER-ONE-SUBMIT.patch` | `917bf5edc868d2b1fbd3ecc45883c5e8666f17c16acee18d0762cab011aca345` | `4ec853331d6f` |
 
-What changed, as the audit proposed: a repeat counts as held for half a second, not for its own event; a new key, the mouse or a finger ends it at once. The browser test now sends the key and its character apart, 5 ms between: with this cut 6 of 6; with the first cut 5 of the 6 fail, the same as with no fix. Eight deliberate breaks, each turns a platform test red. Ledger 0. **Not ready: the audit's word on this cut, the browser jobs and the tools' table are open.** The table and counts below are the FIRST cut's, with Playwright's own keyboard: the "before" columns stand, the "after" columns are being measured again.
+What changed, as the audit proposed: a repeat counts as held for half a second, not for its own event; a new key, the mouse or a finger ends it at once. The browser test now sends the key and its character apart, 5 ms between: with this cut 6 of 6; with the first cut 5 of the 6 fail, the same as with no fix. Eight deliberate breaks, each turns a platform test red. Ledger 0. **Not ready: the audit's word on this cut, the browser jobs and the tools' table are open.** The table below is the FIRST cut's, with Playwright's own keyboard. Measured again on this cut with a key's two parts sent apart, on 25 December: every "after" number is the same.
 
 
 **A fault on main, lost tries, both student views.** The browser presses a button again at every repeat of a held Enter. A tool with its own Submit sent the same answer at each repeat: one long press on a relation mapping used all three tries and closed the question. The Submit in Work View's list did the same. And Enter held in the last answer box moved to Submit and then pressed it: on an exit ticket that used the student's only try.
@@ -2309,6 +2309,21 @@ Main is `e079f93ece87` (the second set merged). What this lane has open, tried o
 | DISCIPLINE 2 and 3 | apply unchanged; OWNER-GATED | `1f3d9e676508` |
 
 Each patch of the seven has ledger 0 in turn. Their own tests with the ledger's and the attendance screen's: 48 of 48.
+
+# The base of 26 December: main `f92c3c2183ee` (tree `ad62c9cc72ec`), and the fourth set on it (tree `25d7b23ae8eb`)
+
+Nothing of what follows was on main at 14:06 UTC. Files are in `slice-patches/on-1015/` unless said. Ledger 0 for each tree.
+
+| Patch | On main | On the fourth set |
+|---|---|---|
+| HELD-ENTER-ONE-SUBMIT `917bf5edc868` | unchanged, `361109e41238` | unchanged, `b03a25b4d9d5` |
+| The seven | unchanged, `3af5d7ebe4be` | `2c3284653a4e`: 03 `6cff75d198e8`, 05 `7e8aca1e97e8`, 06 `2df897ea6269` in `after-fourth-set/`, ledger records only; 01, 02, 04, 07 the same files |
+| ONE-HOLD-IS-ONE-PRESS-TEACHER (waits: N33) | unchanged, `452451ec91e0` | `after-fourth-set/`, `b4f48ec36053`, tree `b6947805e5ca`: the same added lines, put beside the set's own journeys |
+| DISCIPLINE 2 and 3 (wait for the owner) | unchanged, `2c467ed0644d` | unchanged, `40675daf00a7` |
+
+**Held Enter, all tools, with a key's two parts sent apart:** 25 tools had the fault, each 16 tries for one hold without the patch and 1 with it. To the 18 in Part 44 add signSolutionAnalyzer, stepAlgebra2, responseFormats, regressionCalculator, linearTableWorkbench, representationBridge and expressionMeaning. openSortBoard did not have it (1 and 1); solutionReview2 has no Submit.
+
+**Browser jobs of 25 December, on `cc82dca70527`** (held Enter and the seven on `1d0c8fcc1c88`): asked 8, ran 8, passed 8, 143 commands, no alarm. 3,090 related platform tests passed there. First load +0.
 
 # Comparison, all parts
 

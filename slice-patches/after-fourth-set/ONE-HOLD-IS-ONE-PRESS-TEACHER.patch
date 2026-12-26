@@ -1,0 +1,188 @@
+diff --git a/docs/plans/switch-ledger/notes/teacher-held-enter-once.md b/docs/plans/switch-ledger/notes/teacher-held-enter-once.md
+new file mode 100644
+index 0000000000..ec3d253fc8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-held-enter-once.md
+@@ -0,0 +1,13 @@
++# One hold of Enter is one press on the teacher's screens (lane: accessibility review)
++
++Box **d (a fix)**. No switch, no word on the screen changes.
++
++**What was wrong:** the browser presses a button again at every repeat of a held Enter key. "Close period" and "Reopen period" stand on the same button, so a held key closed and reopened the marking period over and over, and it ended open or closed by chance. The same for automatic publishing and for the skills on Curriculum Pacing. "Create code" and "Export again" asked the server at every repeat. Found by holding Enter on 285 buttons of the new teacher view.
++
++**What changes:** a held Enter counts once, on every button and every fold while the teacher's screens are up, the new view and the classic one, the "Are you sure?" box too. The guard is drawn with the connector bridges (`DistrictConnectorBridges.jsx`): they are on every teacher screen and off the first load, so it adds nothing to that, and it starts a moment after the workspace has drawn.
++
++**What does not:** two separate presses are two. Space, the mouse and touch are as they were. A held Enter in a text box still makes new lines. Administration, once open, is a screen of its own and is not covered.
++
++The guards that some screens have already (attendance marks, late answers, the Discipline Tracker) stay; they do no harm.
++
++Held by `tests/platform/teacherHeldEnterOncePerButton.test.mjs` and the journey `heldEnter` of `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`, which CI runs (both red without the change).
+diff --git a/docs/plans/switch-ledger/src/app/teacher/DistrictConnectorBridges.jsx.json b/docs/plans/switch-ledger/src/app/teacher/DistrictConnectorBridges.jsx.json
+new file mode 100644
+index 0000000000..52a93e7926
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/DistrictConnectorBridges.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"560f91331de9f704","at":"+14,3","box":"d","what":"One hold of Enter is one press on every button of the teacher's screens; notes/teacher-held-enter-once.md"},
++{"key":"58d05711442f9a56","at":"+25","box":"d","what":"One hold of Enter is one press on every button of the teacher's screens; notes/teacher-held-enter-once.md"},
++{"key":"b3c2386eafc14650","at":"+19","box":"d","what":"One hold of Enter is one press on every button of the teacher's screens; notes/teacher-held-enter-once.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/useOneHoldIsOnePress.js.json b/docs/plans/switch-ledger/src/app/teacher/useOneHoldIsOnePress.js.json
+new file mode 100644
+index 0000000000..1c95eee7b3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/useOneHoldIsOnePress.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ffd560885b15044e","at":"+1,25 (added)","box":"d","what":"One hold of Enter is one press on every button of the teacher's screens; notes/teacher-held-enter-once.md"}
++]
+diff --git a/src/app/teacher/DistrictConnectorBridges.jsx b/src/app/teacher/DistrictConnectorBridges.jsx
+index 88886113a8..10f6edd53b 100644
+--- a/src/app/teacher/DistrictConnectorBridges.jsx
++++ b/src/app/teacher/DistrictConnectorBridges.jsx
+@@ -11,13 +11,18 @@
+ // moment after the workspace first draws instead of with it; the extension
+ // waits for a bridge to appear, as it does while the teacher signs in.
+ //
++// It also holds the one-press guard of every teacher screen (./useOneHoldIsOnePress.js), for the same reason: drawn on
++// every screen, off the first load. That one is for every district.
++//
+ // Draws nothing.
+ 
++import useOneHoldIsOnePress from './useOneHoldIsOnePress.js';
+ import useTeamsAttendanceBridge from './useTeamsAttendanceBridge.js';
+ import useTeamsNoticeBridge from './useTeamsNoticeBridge.js';
+ import useTeamsSyncBridge from './useTeamsSyncBridge.js';
+ 
+ export default function DistrictConnectorBridges({ user, classes, students, recordAttendance }) {
++  useOneHoldIsOnePress();
+   // TEAMS attendance, mirrored by the MathMaster extension on any screen,
+   // through the one attendance handler.
+   useTeamsAttendanceBridge({ user, classes, students, recordAttendance });
+diff --git a/src/app/teacher/useOneHoldIsOnePress.js b/src/app/teacher/useOneHoldIsOnePress.js
+new file mode 100644
+index 0000000000..9e4b54693a
+--- /dev/null
++++ b/src/app/teacher/useOneHoldIsOnePress.js
+@@ -0,0 +1,25 @@
++import { useEffect } from 'react';
++
++/*
++ * ONE HOLD OF ENTER IS ONE PRESS, ON EVERY BUTTON OF A TEACHER'S SCREENS.
++ *
++ * The browser presses a button again at every repeat of a held Enter: "Close
++ * period" closed and reopened the period, over and over. (Space already works
++ * so.) It listens to the page, not to the workspace's own box: the "Are you
++ * sure?" box (ui/Toast.jsx) is drawn outside it.
++ *
++ * Called by ./DistrictConnectorBridges.jsx, which the workspace draws on every
++ * teacher screen from a chunk of its own: this is not in the teacher's first
++ * load, and starts a moment after the workspace has drawn. Administration is
++ * a screen of its own, and does not have it.
++ */
++export const oneHoldIsOnePress = (event) => {
++  if (event.repeat && event.key === 'Enter' && event.target?.closest?.('button, summary')) event.preventDefault();
++};
++
++export default function useOneHoldIsOnePress() {
++  useEffect(() => {
++    document.addEventListener('keydown', oneHoldIsOnePress, true);
++    return () => document.removeEventListener('keydown', oneHoldIsOnePress, true);
++  }, []);
++}
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index ffbcab568c..2f3ecc821f 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -113,6 +113,48 @@ const JOURNEYS = [
+     await page.locator('.tn-tabs [aria-current="page"]', { hasText: 'Sync' }).waitFor({ timeout: WAIT });
+     await page.locator('[data-teams-sync-class]').filter({ hasText: 'Not linked to TEAMS' }).first().getByRole('textbox').waitFor({ timeout: WAIT });
+   }],
++  ['heldEnter', 'Enter held down on a button is one press: a marking period closes once and stays closed, and two presses are two', async (page, done) => {
++    await chooseClass(page, 'c-alg2-p3');
++    await place(page, 'grading');
++    await tab(page, 'Gradebook');
++    // It is inside folds, and those are drawn a moment after the screen.
++    const close = page.getByRole('button', { name: 'Close period', exact: true }).first();
++    for (let n = 0; n < 80 && !await close.isVisible(); n += 1) {
++      await page.evaluate(() => document.querySelectorAll('main details').forEach((part) => { part.open = true; }));
++      await page.waitForTimeout(250);
++    }
++    await close.waitFor({ timeout: 1000 });
++    const saves = () => page.evaluate(() => window.__mmHarnessStore.stats().clientWrites.length);
++    const before = await saves();
++    await close.evaluate((button) => { window.__heldButton = button; });
++    const words = () => page.evaluate(() => window.__heldButton.innerText.trim());
++    await close.focus();
++    // An even and an odd number of repeats: a switch pressed at each would end the wrong way after one of them.
++    for (const repeats of [12, 13]) {
++      const was = await words();
++      await page.keyboard.down('Enter');
++      for (let n = 0; n < repeats; n += 1) { await page.waitForTimeout(40); await page.keyboard.down('Enter'); }
++      await page.keyboard.up('Enter');
++      await page.waitForTimeout(600);
++      if (await words() === was) throw new Error(`Enter held for ${repeats} repeats left "${was}" as it was`);
++    }
++    if (await saves() !== before + 2) throw new Error(`two holds saved ${await saves() - before} times`);
++    await page.keyboard.press('Enter');
++    await page.keyboard.press('Enter');
++    await page.waitForTimeout(600);
++    if (await saves() !== before + 4) throw new Error(`two separate presses saved ${await saves() - before - 2} times`);
++    await done('held-enter');
++    // The "Are you sure?" box: a hold opens it, and does not press its Cancel.
++    await place(page, 'home');
++    const asks = page.getByRole('button', { name: 'Close Classwork' }).first();
++    await asks.waitFor({ timeout: WAIT });
++    await asks.focus();
++    await page.keyboard.down('Enter');
++    for (let n = 0; n < 12; n += 1) { await page.waitForTimeout(40); await page.keyboard.down('Enter'); }
++    await page.keyboard.up('Enter');
++    await page.waitForTimeout(400);
++    if (await page.getByRole('alertdialog').or(page.getByRole('dialog')).count() !== 1) throw new Error('Enter held on Close Classwork: its question is not open');
++  }, BASE.replace('&p3Over=1', '')],
+   ['build', 'the account menu says which build this browser runs', async (page, done) => {
+     await page.locator('.tn-menu > summary').click();
+     await page.locator('.tn-menu [data-mathmaster-build]').filter({ hasText: /^Build \w+/ }).waitFor({ timeout: WAIT });
+diff --git a/tests/platform/teacherHeldEnterOncePerButton.test.mjs b/tests/platform/teacherHeldEnterOncePerButton.test.mjs
+new file mode 100644
+index 0000000000..61f5c1261e
+--- /dev/null
++++ b/tests/platform/teacherHeldEnterOncePerButton.test.mjs
+@@ -0,0 +1,36 @@
++// ONE HOLD OF ENTER IS ONE PRESS, ON EVERY BUTTON OF THE TEACHER'S SCREENS.
++//
++// The browser presses a button again at every repeat of a held Enter: a marking period closed and reopened, over and
++// over, and ended either way. newTeacherViewParityJourneys.mjs (`heldEnter`, CI) holds the key in a real browser, and is
++// what shows that the guard is there at all: kept in a panel drawn only once it is opened, it stopped nothing, and a
++// check of the wiring alone passed. This holds what it stops and lets through, and that every teacher screen draws it.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++import { oneHoldIsOnePress } from '../../src/app/teacher/useOneHoldIsOnePress.js';
++
++const read = (file) => executableSource(readFileSync(new URL(`../../src/app/teacher/${file}`, import.meta.url), 'utf8'));
++const stops = (event) => {
++  let stopped = false;
++  const inside = event.on || 'button';
++  oneHoldIsOnePress({ repeat: false, key: 'Enter', ...event, target: { closest: (selector) => (selector.split(', ').includes(inside) ? {} : null) }, preventDefault: () => { stopped = true; } });
++  return stopped;
++};
++
++test('only a repeat of Enter on a button is stopped', () => {
++  assert.equal(stops({ repeat: true }), true);
++  assert.equal(stops({ repeat: true, on: 'summary' }), true);
++  assert.equal(stops({ repeat: false }), false, 'the press itself counts, and so does the next one');
++  assert.equal(stops({ repeat: true, on: 'textarea' }), false, 'a held Enter in a text box makes new lines');
++  assert.equal(stops({ repeat: true, key: 'ArrowDown' }), false);
++  assert.equal(stops({ repeat: true, key: 'Backspace' }), false);
++});
++
++test('it listens to the whole page before any part can stop the key, on every teacher screen, and goes with them', () => {
++  assert.match(read('useOneHoldIsOnePress.js'), /useEffect\(\(\) => \{\s*document\.addEventListener\('keydown', oneHoldIsOnePress, true\);\s*return \(\) => document\.removeEventListener\('keydown', oneHoldIsOnePress, true\);\s*\}, \[\]\);/);
++  assert.match(read('DistrictConnectorBridges.jsx'), /export default function DistrictConnectorBridges\([^)]*\) \{\s*useOneHoldIsOnePress\(\);/);
++  // Drawn with every teacher screen. Administration, once open, is a screen of its own and is not covered.
++  assert.match(read('TeacherWorkspace.jsx'), /const connectorBridges = \(\s*<Suspense fallback=\{null\}>\s*<DistrictConnectorBridges /);
++  assert.equal(read('TeacherWorkspace.jsx').match(/\{connectorBridges\}/g).length, 2);
++});
