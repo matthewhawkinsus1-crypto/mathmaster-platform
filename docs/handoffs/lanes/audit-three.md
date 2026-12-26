@@ -2,6 +2,30 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 26 December 2026, 16:40 UTC: a failed check of a Test, said in words: TAKE WITH CHANGES, then the owner's yes
+
+**Covers:** `TEST-CHECK-FAILURE-SAID`, row 599, `claude/lane-polish-fixes-teacher-data`, sha256 `f7828c56ec7f171b699284cc818a106370f1947dd1eec588f3f2af716afa4664`, on the fourth set's end tree `a03ea60b50c3` with `87c8c07a5df2` and form B of the ready line, `354f8157906e`, under it (`602d4a21c7a8`). My tree is the lane's, `6e1eb99ab618`. Ledger 0.
+
+I drove it at 1366 in the classic teacher view: a Test's file read into the creator, its review open, and the server's check made to fail twice and then answer. The words, the button, one question to the server for each press, and no second question while it waits: all as said.
+
+**The lane's three questions.** 1: what counts as a bare word is right. 2: **the focus is lost, and that is the change below.** 3: its own file is right.
+
+**The fault.** When the server answers, "Check again" is taken away with the keyboard on it. Focus falls off the review, and the next Tab starts again at the top, on "Close pre-flight". Nothing is said aloud either: a failure is an alert, the good answer is silent. Moving the focus to the line above is no cure: the shared dialog sends Tab to the top from anything that is not itself a stop (I tried it).
+
+**The change: once offered, the button stays.** In `src/components/teacher/LessonPreflightModal.jsx`:
+
+- In `.then`: `if (active) setServerCyclePreflight((current) => ({ ...(response.preflight || {}), loading: false, checkAgain: current?.checkAgain === true }));`
+- The line above the button: `<strong role={serverCyclePreflight.checkAgain ? 'status' : undefined}>`
+- The comment above the first `setServerCyclePreflight` says "stays, resting, while the server is asked again"; it should say that it stays afterwards too.
+
+In `tests/platform/testCheckFailureSaid.test.mjs`, the first test ends with `review.again()` being null. It should ask instead that the button is there and not resting, and that the line above has role `status` and says "Nothing in this list stops publishing".
+
+**What I tried with the change:** the same drive: the keyboard stays on "Check again" through all three answers, and the next Tab goes to "Preview the Test, Corrections and Retest as a student". 3 of 3 of its tests, 747 of 747 near tests. Four breaks each go red: the button taken away on the answer, the line without its role, a second question while it waits, the bare word shown.
+
+**For the owner, with one note on the words.** "Check your connection" is not always the cause: the same bare word comes back when the server itself fails, and then a teacher looks in the wrong place. I would ask it so: "When the check of a Test fails, may the review say 'The Test could not be checked. Press Check again. If it happens again, check your connection.' with a button 'Check again', instead of one word such as 'internal'?" If the owner prefers the lane's words, they do no harm.
+
+**Not run by me:** the new teacher view (the same component; my drive did not find its way to the creator there), a phone, a real screen reader, and first load after the change. The browser jobs wait for the owner's answer, as the lead ruled.
+
 ## 26 December 2026, 16:21 UTC: the review's ready line, second cut: CONFIRMED, and so TAKE
 
 **Covers:** `claude/lane-polish-fixes-teacher-data`, on the fourth set's end tree `a03ea60b50c3`. My trees are the lane's; ledger 0; 4 of 4 of its tests on each.
