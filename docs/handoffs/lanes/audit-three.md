@@ -2,6 +2,20 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 26 December 2026, 18:12 UTC: the phone calculator, second cut: TAKE once the owner says yes
+
+**Covers:** `PHONE-CALCULATOR-LEAVES-THE-BOX-IN-SIGHT`, row 483, `claude/lane-solver-anywhere-design`, sha256 `dc7621e31afd40880c0f07b05d0bface9c9cf8aa185788d4aaf60a45cea16e1d` (replaces `28c013bbc7fd`), on `a03ea60b50c3` with the heights file `6793c52d6efd`: tree `c76ebcb991b7`; with `60a43348fc3f` too, `5231fa8cb04d`. Both are the lane's. Ledger 0.
+
+I read every changed line and drove the same phones again.
+
+- **My change is in,** and it holds: at 390 by 844, 360 by 740 and now 360 by 640, the box is whole after 1 ÷ 8.
+- **The box's name:** where there is room the box now stands up to 54 pixels lower, so "Slope" is in sight over it. At 360 by 740 that is so when it opens; after a fraction or an error the room is less, and the name goes first.
+- **Shorter keys on a short phone,** the lane's own addition: under 700 tall a key is 38 tall instead of 42, 43 wide on a 360-wide phone. That is what makes the fraction fit at 640. It passes the standard's 24 by 24. No label is cut.
+- **Still so:** at 640 tall a two-line error covers the foot of the box; at 320 by 568 the box is partly covered from the start, and a scientific key there is 37 by 38. A calculator the student has moved, or whose heading was tapped, stays where it is.
+- **The tests:** the lane's own check asks for 38 instead of 40 at 640 tall only, and for the upper half of the box after an error there only; each has its reason beside it. No test of main's is changed. Its phone cases pass by my run, on four phones; near tests pass.
+
+The owner's question stands as written in the entry below, with the pictures of this cut. `pass3-student-screens` ran on the first cut only and is owed once on this one. Not run by me: a real phone.
+
 ## 26 December 2026, 17:48 UTC: the phone calculator: TAKE WITH CHANGES, then the owner's yes. The box below Open Work View: TAKE
 
 **Covers:** on the fourth set's end tree `a03ea60b50c3`. Every tree is the lane's; ledger 0.
