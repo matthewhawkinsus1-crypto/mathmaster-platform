@@ -4,6 +4,8 @@ Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71
 
 ## State (25 December 2026)
 
+**26 December, 15:00 UTC.** The settings guard is on the new main (`4cebbb979b4f`), so the not-read patch has its form for after it: `slice-patches/new-teacher-view/after-the-settings-guard/`, `6e7f302cd7e2`, tree `1a304402d2b1`. The guard then the three patches: `42ec45cb3320`, ledger 0.
+
 **26 December, 14:55 UTC. Everything is on the new main `f92c3c2183ee`.** Nothing of this lane's is on main yet: #1016 was other work, not the fourth set.
 
 | Work | Where it stands |

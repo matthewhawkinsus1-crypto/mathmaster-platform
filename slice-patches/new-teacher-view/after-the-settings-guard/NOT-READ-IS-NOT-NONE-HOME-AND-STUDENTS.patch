@@ -80,7 +80,7 @@ index 000000000..165be94c1
 +{"key":"3d0cdb786f70b072","at":"+1,45","box":"a","what":"NEEDS THE OWNER'S YES: a class list that was not read is said to be not read, never \"No classes yet\" (notes/not-read-is-not-none-home-and-students.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
-index 994320d20..6b40c5608 100644
+index b77a27f1c..f0b7d019e 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
 @@ -1,5 +1,7 @@
@@ -90,15 +90,15 @@ index 994320d20..6b40c5608 100644
 +{"key":"11eb5bc376edd88a","at":"+88","box":"a","what":"NEEDS THE OWNER'S YES: a class list that was not read is said to be not read, never \"No classes yet\" (notes/not-read-is-not-none-home-and-students.md)"},
  {"key":"12a493f0768f0415","at":"+37,4","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"16a096cbc81e6b4b","at":"+30","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
- {"key":"16d2384a77864f86","at":"+332","box":"a","what":"NEEDS THE OWNER'S YES: a refused save is said plainly, and the screen shows what is stored (notes/refused-saves-said-plainly.md)"},
-@@ -26,6 +28,7 @@
- {"key":"6dd7f35773bd6518","at":"+394","box":"a","what":"NEEDS THE OWNER'S YES: what was not read is said, never counted as none (notes/not-read-is-not-none.md)"},
+ {"key":"1f52dc29aeba56ee","at":"+100,5","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+@@ -22,6 +24,7 @@
+ {"key":"6c0900521a343b61","at":"+300","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button"},
  {"key":"70bbe7a257c3edbe","at":"+96,15","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
  {"key":"718e158c66699602","at":"+28","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
 +{"key":"73500f632a838d58","at":"+237,3","box":"a","what":"NEEDS THE OWNER'S YES: a class list that was not read is said to be not read, never \"No classes yet\" (notes/not-read-is-not-none-home-and-students.md)"},
  {"key":"7761ff4518dcb214","at":"+50,9","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"7c25c0c8c0ce3ed9","at":"+77","box":"a","what":"NEEDS THE OWNER'S YES: the settings guard (notes/settings-not-saved-over.md)"},
  {"key":"7ec3eb4529c2b028","at":"+359","box":"a","what":"The list at the foot of Home has a name of its own; owner Q474 (notes/home-foot-list-has-its-own-name.md)"},
- {"key":"8577a14a437b459b","at":"+33","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
 diff --git a/src/components/teacher/StudentsRoster.jsx b/src/components/teacher/StudentsRoster.jsx
 index f2c183262..15288a85f 100644
 --- a/src/components/teacher/StudentsRoster.jsx
@@ -190,10 +190,10 @@ index 000000000..6747deec5
 +  );
 +}
 diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
-index c5b45249c..703edc2a9 100644
+index efd4a9e3d..a80ff491c 100644
 --- a/src/components/teacher/next/NewTeacherHome.jsx
 +++ b/src/components/teacher/next/NewTeacherHome.jsx
-@@ -45,6 +45,7 @@ import { listLateAnswers } from '../../../services/persistenceRecoveryService.js
+@@ -44,6 +44,7 @@ import { listLateAnswers } from '../../../services/persistenceRecoveryService.js
  import { lateAnswerStudentIds, lateWorkWaiting } from '../../../platform/teacher/lateAnswers.js';
  import useRetestFollowUps from './useRetestFollowUps.js';
  import TeacherOfflineNotice from '../TeacherOfflineNotice.jsx';
@@ -201,7 +201,7 @@ index c5b45249c..703edc2a9 100644
  import '../teacherWorkspace.css';
  import './teacherNext.css';
  
-@@ -84,6 +85,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+@@ -79,6 +80,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
    const [filter, setFilter] = useState(ROOM_FILTER.NEEDS_YOU);
    const [showAllNeeds, setShowAllNeeds] = useState(false);
    const [awardStudent, setAwardStudent] = useState(null);
@@ -209,7 +209,7 @@ index c5b45249c..703edc2a9 100644
  
    // "Live view" from an assignment, a class page or the gradebook lands in the room.
    useEffect(() => { if (liveFocus?.nonce) setRoom(true); }, [liveFocus?.nonce]);
-@@ -232,7 +234,9 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+@@ -223,7 +225,9 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
          <span className="tw-muted tw-small">{now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</span>
        </div>
  
@@ -221,10 +221,10 @@ index c5b45249c..703edc2a9 100644
            <h3 id="tn-no-class" className="tn-needs__title">No classes yet</h3>
            <p>Rosters, pacing, grades and weekly goals all belong to a class. Only an administrator can create one.</p>
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 3f9b79b1c..a716382ad 100644
+index d91ffeeca..40639b430 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -288,6 +288,43 @@ const JOURNEYS = [
+@@ -319,6 +319,43 @@ const JOURNEYS = [
      if (await page.getByRole('button', { name: 'Send failure notices for this class' }).count()) throw new Error('a link for a class that does not exist');
      await done('newcomer-teams');
    }, BASE.replace(/\?.*/, '?reset=1&newcomer=none')],
