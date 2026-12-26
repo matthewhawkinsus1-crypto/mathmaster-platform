@@ -1,4 +1,4 @@
-From eaa6fff0bf44cc64d14f079b5c074e275041d41f Mon Sep 17 00:00:00 2001
+From 43e3e1a0f15a261cc56ebafb36a47fd6f6f1c95b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:41:22 +0000
 Subject: [PATCH 47/82] Tab while a question loads: the student stays where

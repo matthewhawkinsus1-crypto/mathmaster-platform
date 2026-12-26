@@ -1,4 +1,4 @@
-From efd1e1d00b75ffa968571a40173f47cf977fb91a Mon Sep 17 00:00:00 2001
+From 7cba55f26e144e76d4c224e90b024db2d3cfbb54 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:59:34 +0000
 Subject: [PATCH 41/82] The Learning Profile keeps DOK and its number on one

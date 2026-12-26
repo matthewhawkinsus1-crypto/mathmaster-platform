@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-26, 14:36 UTC: THE FOURTH SET: the check is mended; end tree `a03ea60b50c3`
+
+- **The student screens lane's new cut is in as commit 42** (`92c28f7d57e4`): one line of `assignmentChromeJourneys.mjs`, with its reason. That lane ran the part alone on this end tree: exit 0, and exit 1 with the old line. Its audit is asked.
+- **`slice-patches/fourth-set-on-main/`: 82 commits, end tree `a03ea60b50c375b462d625d2dcf92d77ac0adfd1`** (was `25d7b23ae8eb`), ledger 0, lint 0, built again from the files. Only that one browser file differs.
+- **Four unit test files name that browser check** (I had told the lead that none does): run again on the new tree with the order test, 154 of 154. The rest of the unit suite, on `25d7b23ae8eb`, stands.
+- **Browser jobs on the new tree,** as soon as the unit suite, the tools tests and first load end: both halves of `pass3-student-journeys`, both halves of `polish-screens`, then the rest.
+
 ## 2026-12-26, 14:17 UTC: THE FOURTH SET: one browser check is behind the set's words
 
 - **Told by the lead, 14:18 UTC:** `pass3-student-journeys` was red for the teacher walk lane, on the earlier fourth set with its own patches on top: no heading "Literal Equations" on a student's question.

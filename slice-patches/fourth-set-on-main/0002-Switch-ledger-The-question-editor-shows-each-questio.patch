@@ -1,4 +1,4 @@
-From fa7f1ad62c0a408b92e5b5cb9bca59897cf600b1 Mon Sep 17 00:00:00 2001
+From c60c57064f9f5ddfb0e4e3a288e9bc89a0e70afd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 19:01:40 +0000
 Subject: [PATCH 02/82] Switch ledger: The question editor shows each question

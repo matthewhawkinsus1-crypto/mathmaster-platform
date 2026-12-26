@@ -1,4 +1,4 @@
-From e58d08c965b2f46e5125605c4e9bb26e29d4cb36 Mon Sep 17 00:00:00 2001
+From b861f2f4a00544e56349981c85550683476838cd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 11:35:19 +0000
 Subject: [PATCH 23/82] Switch ledger: the records of two stacked patches, for

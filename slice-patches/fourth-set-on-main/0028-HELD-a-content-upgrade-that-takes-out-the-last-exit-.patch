@@ -1,4 +1,4 @@
-From ba6f089566f813a99951fba48c0af16e267cd7ec Mon Sep 17 00:00:00 2001
+From 9fc011b73fa7ab8a7b37add5ba4f131301bb305d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 03:53:48 +0000
 Subject: [PATCH 28/82] HELD: a content upgrade that takes out the last exit

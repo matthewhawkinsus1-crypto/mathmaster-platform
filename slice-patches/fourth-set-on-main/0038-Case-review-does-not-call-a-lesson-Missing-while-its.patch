@@ -1,4 +1,4 @@
-From d522a9048b77ff6e2c2febec1fdb2239ba36fc4d Mon Sep 17 00:00:00 2001
+From 47a66b87a0ef454a5ce508065918e2d6059bc37e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:25:54 +0000
 Subject: [PATCH 38/82] Case review does not call a lesson Missing while its

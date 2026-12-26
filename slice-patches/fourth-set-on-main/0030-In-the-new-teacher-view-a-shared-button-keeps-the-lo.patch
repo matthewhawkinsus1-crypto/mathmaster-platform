@@ -1,4 +1,4 @@
-From 9dfbc61ab1f8180ad283e7e99b8230d6634f6a67 Mon Sep 17 00:00:00 2001
+From 897668d265e46045522b5cf36c40ab38ce5f7435 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:59:32 +0000
 Subject: [PATCH 30/82] In the new teacher view a shared button keeps the look

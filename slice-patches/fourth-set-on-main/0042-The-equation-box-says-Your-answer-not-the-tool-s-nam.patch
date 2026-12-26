@@ -1,4 +1,4 @@
-From 1c2af8cad806a486e72a4621c18545bc8c7e2d16 Mon Sep 17 00:00:00 2001
+From 832e89e334bb76f8c95e00ea9f2870164a8ecdd7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:36:45 +0000
 Subject: [PATCH 42/82] The equation box says "Your answer", not the tool's
@@ -11,9 +11,10 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
  .../notes/student-screens-your-answer.md         | 16 ++++++++++++++++
  .../switch-ledger/src/LiteralGrader.jsx.json     |  4 +++-
  src/LiteralGrader.jsx                            |  4 ++--
+ .../teacherWorkflow/assignmentChromeJourneys.mjs |  3 ++-
  .../teacherWorkflow/submitAndFinishJourneys.mjs  |  9 +++++++++
  tests/platform/literalWithoutSolveFor.test.mjs   |  7 ++++++-
- 5 files changed, 36 insertions(+), 4 deletions(-)
+ 6 files changed, 38 insertions(+), 5 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/student-screens-your-answer.md
 
 diff --git a/docs/plans/switch-ledger/notes/student-screens-your-answer.md b/docs/plans/switch-ledger/notes/student-screens-your-answer.md
@@ -72,6 +73,20 @@ index b707dc4798a316c7a5d642f906afdca33c2c46f0..89b1fbe00cb72db7372fca6fd0fad69f
          </div>
        </div>
        <TypedEntryNotice message={entryProblem} entry={answer} style={{ margin: '12px auto 0', width: 'fit-content', maxWidth: '100%' }} />
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index ed739854ed633f0994732ad08d7280b59bf672dc..abd93931140266e6c0f9aba829794b9662b400bb 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -305,7 +305,8 @@ if (wanted('noEmptyFormula')) {
+       await setHeight(page, height);
+       // Every box between the heading and the answer that has a background of its own: its words, if any.
+       const boxes = await page.evaluate(() => {
+-        const heading = [...document.querySelectorAll('.mathmaster-question-stage h2')].find((element) => element.textContent === 'Literal Equations');
++        // The box is headed "Your answer", not by the tool's name (polish walk, row 24).
++        const heading = [...document.querySelectorAll('.mathmaster-question-stage h2')].find((element) => element.textContent === 'Your answer');
+         return [...heading.parentElement.children]
+           .filter((element) => element !== heading && !element.querySelector('math-field') && element.getBoundingClientRect().height > 8 && getComputedStyle(element).backgroundColor !== 'rgba(0, 0, 0, 0)')
+           .map((element) => element.textContent.trim());
 diff --git a/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs b/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs
 index f7a53c8ae37e3cfd47b5f30ec82e7d966be37d03..6c42303765155a679502cc1bf52ac9329394fc89 100644
 --- a/tests/browser/teacherWorkflow/submitAndFinishJourneys.mjs

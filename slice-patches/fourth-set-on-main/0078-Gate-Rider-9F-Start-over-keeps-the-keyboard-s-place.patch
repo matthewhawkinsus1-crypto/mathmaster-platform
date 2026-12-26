@@ -1,4 +1,4 @@
-From 107b358330f63d8bbd9aabd913fefb2c9e2e2003 Mon Sep 17 00:00:00 2001
+From 950d53ba4c444f2f2567c0e9f83eda6ad819354e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:56:41 +0000
 Subject: [PATCH 78/82] Gate Rider 9F: Start over keeps the keyboard's place
