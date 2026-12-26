@@ -1,14 +1,16 @@
 diff --git a/docs/plans/switch-ledger/notes/no-countdown-is-kept.md b/docs/plans/switch-ledger/notes/no-countdown-is-kept.md
 new file mode 100644
-index 000000000..5383e4af6
+index 000000000..91cbf80b7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/no-countdown-is-kept.md
-@@ -0,0 +1,5 @@
+@@ -0,0 +1,7 @@
 +# A student whose plan hides countdown clocks has none at the end of class
 +
-+OWNER-GATED (N59): it does not land without the owner's yes, and he is also asked about its 12 bytes in the first load.
++OWNER-GATED (N59): it does not land without the owner's yes.
 +
 +The strip in the last five minutes of class counted down to the bell by the second for that student too. It now says "The bell is soon." Box (d). Every other student sees and reads the same as today; the strip's two gap settings are written as one, which draws the same. Not changed: a timed test's header, a Live Challenge, and the exit ticket's card, whose sentence is in the student walk lane's patch 10.
++
++The first load does not grow: by content, main `f92c3c2183ee`, sign-in 0, student Home 2 bytes less, teacher Home 2 bytes less. The room comes from `DOLCountdown.jsx`, which loses a line that read a Date the way the last lines read it anyway, and an empty default style. Every clock draws the same. Box (c).
 diff --git a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
 index 4d3cf528b..26b4cfd36 100644
 --- a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
@@ -24,6 +26,16 @@ index 4d3cf528b..26b4cfd36 100644
  {"key":"ddfe746343632558","at":"+187,3","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"ed6d48d53d3726d2","at":"+198","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"fcd8a98e542cfced","at":"+26","box":"a","what":"A teacher’s request to share an answer stays in view (polish walk row 231); waits for the owner's yes; notes/spotlight-request-stays-in-view.md"},
+diff --git a/docs/plans/switch-ledger/src/components/student/DOLCountdown.jsx.json b/docs/plans/switch-ledger/src/components/student/DOLCountdown.jsx.json
+new file mode 100644
+index 000000000..7e2e352fd
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/DOLCountdown.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"2ca47c1eee821238","at":"+4,0","box":"c","what":"no change: DOLCountdown read a Date twice over and gave style an empty default; every clock draws the same (notes/no-countdown-is-kept.md)"},
++{"key":"58eaad62e042238d","at":"+19","box":"c","what":"no change: DOLCountdown read a Date twice over and gave style an empty default; every clock draws the same (notes/no-countdown-is-kept.md)"}
++]
 diff --git a/src/app/student/studentShellViews.jsx b/src/app/student/studentShellViews.jsx
 index 7964423a3..0503c0403 100644
 --- a/src/app/student/studentShellViews.jsx
@@ -46,6 +58,27 @@ index 7964423a3..0503c0403 100644
          </span>
        </div>
      );
+diff --git a/src/components/student/DOLCountdown.jsx b/src/components/student/DOLCountdown.jsx
+index 456ad7c44..fb6a4719d 100644
+--- a/src/components/student/DOLCountdown.jsx
++++ b/src/components/student/DOLCountdown.jsx
+@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
+ 
+ const toMillis = (value) => {
+   if (!value) return null;
+-  if (value instanceof Date) return value.getTime();
+   if (typeof value?.toMillis === 'function') return value.toMillis();
+   const parsed = new Date(value).getTime();
+   return Number.isNaN(parsed) ? null : parsed;
+@@ -17,7 +16,7 @@ const formatCountdown = (milliseconds) => {
+ 
+ // Isolated one-second clock so the entire MathMaster application does not have
+ // to re-render every second merely to make a DOL countdown feel like a timer.
+-export default function DOLCountdown({ endsAt, style = {}, prefix = '' }) {
++export default function DOLCountdown({ endsAt, style, prefix = '' }) {
+   const [tick, setTick] = useState(() => Date.now());
+   const endMs = toMillis(endsAt);
+ 
 diff --git a/tests/platform/noCountdownIsKept.test.mjs b/tests/platform/noCountdownIsKept.test.mjs
 new file mode 100644
 index 000000000..4dd7a8c6c
