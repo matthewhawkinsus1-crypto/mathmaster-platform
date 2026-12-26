@@ -26,7 +26,7 @@ import { outsideMark, outsideSince } from './networkGuard.mjs';
 import { installTouchCounter, startCounting, stopCounting } from './touchCounter.mjs';
 import { standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import {
-  A, A_PUBLICATION, B, DISTRICT_A, answerReadsDistrictA, isolationWorld, touchesDistrictA,
+  A, A_PUBLICATION, B, DISTRICT_A, DISTRICT_B, answerReadsDistrictA, isolationWorld, touchesDistrictA,
 } from './callableIsolationWorld.mjs';
 
 // What a deployment's environment holds, for the harness's own process: where the functions answer (a local
@@ -83,10 +83,13 @@ const emptyProject = async () => {
 };
 // District A's teacher's sign-in uid, once signed in: the records keyed by a teacher's uid carry it.
 let ownerTeacherUid;
+// Records every seeded world holds besides the two districts' own (`stands` of runCallableIsolation): none in the baseline.
+let everyPlaceStands = [];
 const seedWorld = async ({ withoutDistrictA = false, nowMs = Date.now() } = {}) => {
   await emptyProject();
   const world = isolationWorld({ at: (ms) => Timestamp.fromMillis(ms), nowMs, teacherUid: ownerTeacherUid });
   await host.writeDocuments(withoutDistrictA ? world.filter(([, data]) => data.district !== DISTRICT_A) : world);
+  if (everyPlaceStands.length) await host.writeDocuments(everyPlaceStands);
 };
 // An answer, without what changes from call to call (times, generated ids).
 const comparable = (answer) => JSON.stringify(answer ?? null, (key, value) => (
@@ -196,10 +199,20 @@ export const harness = Object.freeze({
  */
 export const SWITCHES_MEASURED = Object.freeze({ stampNewWrites: false, dualWriteDistrictSettings: false });
 
-export const runCallableIsolation = async ({ cases, onCallable = () => {} }) => {
-  const restoreSwitches = standInDistrictTenancyForTest(SWITCHES_MEASURED);
+/*
+ * `switches`, `labelled` and `stands` are for a measurement other than the baseline (demoDistrictRehearsal/
+ * callableSweep.rehearsal.mjs): the switches laid over the checkout's, every sign-in carrying its district, and the
+ * documents that must stand in both worlds (the two districts' records).
+ */
+export const runCallableIsolation = async ({ cases, onCallable = () => {}, switches = SWITCHES_MEASURED, labelled = false, stands = [] }) => {
+  const restoreSwitches = standInDistrictTenancyForTest(switches);
+  everyPlaceStands = stands;
   const people = {};
-  for (const key of [...PERSONS, ...CONTROLS]) people[key] = await host.signedIn(PEOPLE[key]);
+  for (const key of [...PERSONS, ...CONTROLS]) {
+    const { claims, ...person } = PEOPLE[key];
+    const district = CONTROLS.includes(key) ? DISTRICT_A : DISTRICT_B;
+    people[key] = await host.signedIn({ ...person, claims: labelled ? { ...claims, district } : claims });
+  }
   ownerTeacherUid = people.ownerTeacher.uid;
   const signedOut = { ...host.browser('signed-out'), uid: null, email: null, claims: null };
   const callables = {};
