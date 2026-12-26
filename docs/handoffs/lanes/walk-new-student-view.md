@@ -2,21 +2,23 @@
 
 Lane of the lanes lead. Branch `claude/lane-walk-new-student-view`. Audit: the student polish audit. Rules: `lane-rules.md` and `brief-2026-12-25.md` on `claude/lanes-lead`.
 
-## Now (25 December 2026, 22:41 UTC): on the THIRD JOINED SET. NOT READY YET
+## Now (26 December 2026, 14:11 UTC): the seven are on MAIN, audited, their one run going. NOT READY until it ends
 
-- **Base:** `07714767a9efbe4c4228b389490c7c531bb4f1bf`, tree `8ef84cfa0259`, the head of pull request #1015 since 23:38 UTC. It is `1d0c8fcc1c88`, on which these were cut, and two commits of browser tests; no line of the app. **Every patch applies there byte for byte.**
-- **The seven together:** tree `2280bfe855508ed02cce39c804d6334168820762` (on `1d0c8fcc1c88`: `f0050c0fb498`). **With 10 to 15:** tree `4a57016a7746`. They apply in any order, but for one: patch 9 needs patch 6 first. Server functions touched: none.
+- **Base:** main `f92c3c2183ee5547309746815f2a1fe81f87eb3c`, tree `ad62c9cc72ec`. Nothing of this lane is on it yet.
+- **The seven together:** tree `4423f655cedac1f61b992a272099c084022b61e5`, byte for byte the patches the audit took. Ledger exit 0 in one step. Own tests and `switchLedger.test.mjs`, 58 of 58. **With 10 to 15:** tree `9e9eca06ae87`. They apply in any order, but for two: 9 needs 6 first, and 13 needs 5. Server functions touched: none.
+- **The student polish audit (`5deb1b446`):** TAKE for the seven, with 1 as `842632059494` and 5 as `bbdba141ac79`; TAKE for 10, 11, 12 and 13 once the owner says yes.
+- **Running once on `4423f655ceda`:** the platform tests that read a changed file, and CI's 19 jobs that open the changed screens.
 - **Folder:** `slice-patches/student-walk/`.
 
 | Patch | Full sha256 | Tree, alone | Owner |
 | --- | --- | --- | --- |
-| `1-PHONE-ROW-SAYS-WHEN-DUE` | `8426320594946a6dabb97beca89c9006e28131bfff7835626c0f9e65f37b04e0` | `c9a467934856` | switch off: nothing changes today |
-| `2-CRUMB-SAYS-THIS-ASSIGNMENT` | `1d3ac150d3b2944ab21f85cad7f90ee885e23f9153c7ce6c95bf5c78ea5220ce` | `148ea94d70a4` | switch off: nothing changes today |
-| `4-TEST-REVIEW-GO-ON-ONE-LINE` | `8cfdbe3d084f304b7ba23df796076c7bffc2985d32070a671eecdd42c20a384c` | `53299af7b11d` | yes, S12 |
-| `5-LIVE-ROUND-NO-POINTS-NO-PLACE` | `bbdba141ac794c1d1bbaf8cc94567a23be87be3d067ac020b330ba9cd0b7a93f` | `9b4a444e6bd3` | yes, S13; does less than the line |
-| `6-MARKS-STAY-WITH-THE-FORMULA` | `cc13d114968f675d9dd64f1a08d4fa8091ce4009f5d9730729828447a57b7745` | `d9b1e0c17f6a` | yes, S14; does less than the line |
-| `7-SCRATCHPAD-SHOWS-THE-QUESTION` | `ab80a1260384e0b913eab4ee88fe91ac8f36cbacb1f0087c8725a4f19caec246` | `b9a64bd88756` | yes, S15; does less than the line |
-| `9-MARKS-STAY-IN-THE-QUESTION-ON-6` | `c18077c2cdea4aa0c5365436d0680dacae167bc287f5547b6cf1905940133932` | `f082265008bb`, on 6 | yes, S14, with 6 |
+| `1-PHONE-ROW-SAYS-WHEN-DUE` | `8426320594946a6dabb97beca89c9006e28131bfff7835626c0f9e65f37b04e0` | `034625e38356` | switch off: nothing changes today |
+| `2-CRUMB-SAYS-THIS-ASSIGNMENT` | `1d3ac150d3b2944ab21f85cad7f90ee885e23f9153c7ce6c95bf5c78ea5220ce` | `40b0391e4385` | switch off: nothing changes today |
+| `4-TEST-REVIEW-GO-ON-ONE-LINE` | `8cfdbe3d084f304b7ba23df796076c7bffc2985d32070a671eecdd42c20a384c` | `ce2244b1c6de` | yes, S12 |
+| `5-LIVE-ROUND-NO-POINTS-NO-PLACE` | `bbdba141ac794c1d1bbaf8cc94567a23be87be3d067ac020b330ba9cd0b7a93f` | `5e50f78cfbf2` | yes, S13; does less than the line |
+| `6-MARKS-STAY-WITH-THE-FORMULA` | `cc13d114968f675d9dd64f1a08d4fa8091ce4009f5d9730729828447a57b7745` | `36fc535ea0a8` | yes, S14; does less than the line |
+| `7-SCRATCHPAD-SHOWS-THE-QUESTION` | `ab80a1260384e0b913eab4ee88fe91ac8f36cbacb1f0087c8725a4f19caec246` | `821ec2a547cd` | yes, S15; does less than the line |
+| `9-MARKS-STAY-IN-THE-QUESTION-ON-6` | `c18077c2cdea4aa0c5365436d0680dacae167bc287f5547b6cf1905940133932` | `0966b21d5a39`, on 6 | yes, S14, with 6 |
 
 The owner's yes is to group 14, 16:23 UTC. **Where a patch does less than its line** (ruled inside the yes by the lanes lead, 16:26): 5 still says the place in Grand Prix and the rush games, where the place is the score; 6 and 9 do not reach printed worksheets; 7 leaves what ends another way ("Points:" on a graph, for one).
 
@@ -27,7 +29,7 @@ The owner's yes is to group 14, 16:23 UTC. **Where a patch does less than its li
 
 The other five, and 10, 11 and 12, apply here byte for byte.
 
-**Ran on this tree:** ledger exit 0 in one step; the patches' own tests and `switchLedger.test.mjs`, 58 of 58; `oxlint` 0; the platform tests that read a changed file, 355 files, 3,813 of 3,813. **`pass3-live-challenge-shell`: PASS (23:34 UTC),** every scenario. It ran on `1d0c8fcc1c88` with the seven and the Safari and Firefox lane's one-line cure of line 891, tree `698cd62d0e2c`, because that base is red there by itself. The integrator's own cure on the new head is the same line, letter for letter: the two trees differ only in `teacherScreensA11ySweep.mjs`. **Running or owed, so nothing is ready:** `polish-screens` on the new head, and the audit's word. `live-challenge-option-b`: PASS on `f0050c0fb498`.
+**Ran on the THIRD set, `1d0c8fcc1c88` (`f0050c0fb498`) and its head (`2280bfe85550`):** ledger exit 0 in one step; the patches' own tests and `switchLedger.test.mjs`, 58 of 58; `oxlint` 0; the platform tests that read a changed file, 355 files, 3,813 of 3,813. **`pass3-live-challenge-shell`: PASS (23:34 UTC),** every scenario. It ran on `1d0c8fcc1c88` with the seven and the Safari and Firefox lane's one-line cure of line 891, tree `698cd62d0e2c`, because that base is red there by itself. The integrator's own cure on the new head is the same line, letter for letter: the two trees differ only in `teacherScreensA11ySweep.mjs`. `live-challenge-option-b`: PASS on `f0050c0fb498`. `polish-screens`: PASS on `2280bfe85550` (26 December, 00:04 UTC), 59 of 59 commands.
 
 **Ran on the SECOND set, `92c7fee40ce2` (`fbe36d0a7827`), and its head, #1014, now main (`c67ecaddde54`):** ledger exit 0 in one step, 8 files, 23 hunks; the patches' own tests, `switchLedger.test.mjs` and `promptLineBreaks.test.mjs`, 64 of 64; the platform tests that read a changed file, 347 files, 3,745 of 3,747, and the two red are the base's own, named below; first load by content: sign-in 0, student Home and teacher Home 12 bytes fewer. **`pass3-live-challenge-shell`: PASS (20:27 UTC), run with nothing beside it, every scenario, `phone-round` among them.** It was red once on the base before this one while this lane's builds overloaded the machine; that run and this one are the only two of these patches on #1013's code or later. **Also passed on this tree:** `polish-screens`, `live-challenge-option-b`, `pass3-test-cycle-rich-tools`, `student-runtime` and `student-runtime-2`. `student-runtime-3` and `student-runtime-4` too. **One red here,** `pass3-student-screens`, one check of `matrixLabFeedback.mjs`: "the rail's Submit is off until the work is filled". It is the base's own (the lanes lead, 22:10 UTC) and is mended on the head. **On the head, `c67ecaddde54`:** the patches' own tests, `switchLedger.test.mjs` and the two files that were red on this base, 72 of 72. Then on that head: `pass3-student-screens`, `pass3-student-screens-2`, `submit-and-finish`, `student-teaching`, `student-grade-journeys`, `pass3-secure-screens`, `response-formats`, `every-question-renders` and `pass3-student-journeys` PASS. **Together: all 17 jobs that open the changed screens passed,** 8 on `fbe36d0a7827` and 9 on `c67ecaddde54`, read at 23:24 UTC.
 
@@ -37,18 +39,18 @@ The other five, and 10, 11 and 12, apply here byte for byte.
 
 | Patch | Full sha256 | Tree, alone | Owner's question |
 | --- | --- | --- | --- |
-| `10-EXIT-TICKET-NOT-ALL-1` | `0ed0667bb98da180009d35d7b05f0f406bee158d4cc29d5010b8a11343eae590` | `7bdade42925b` | N44, asked |
-| `11-ENDPOINT-EXAMPLE-FITS` | `1359e0b5453a46521d9cbb2f374d8fe08cdbeb568878a93b8d32d2fdfcc7ca4c` | `70afa037aef3` | N45, asked |
-| `12-KEYPAD-LABELS-WHOLE` | `35532248eafe614384f6b7f5295b1d8902f8bd1fb2aaefea92abb3be3eb872ce` | `c44cbf9ae72a` | N46, asked |
-| `13-ALONE-IN-A-ROUND-ON-5` | `ce36b42b0e65e305f79a6c317f81096afb881eedda896051dd50ef1e7fd906be` | `2493c4edc382`, on 5 | N66, asked |
-| `14-TEST-CALCULATOR-OFF-THE-CARD` | `b6df64592b0aea912ecf8e517ef2e71c8f51fd7cb9e3c65c25bdad476a089cab` | `f89f8959fd52` | N76, asked |
-| `15-TEST-ONE-WAY-TO-REVIEW` | `7ebaebce8f69c4339c5e41471ddf444678ed801fab150f6f931cfc83b43beebe` | `d9d1a0654e87` | N78, asked |
+| `10-EXIT-TICKET-NOT-ALL-1` | `fbe3dd49ea10ee3723cf5a20010b2577aa90c9825496273c39aa8578e5343760` | `a43d7620a3e9` | N44, asked |
+| `11-ENDPOINT-EXAMPLE-FITS` | `1359e0b5453a46521d9cbb2f374d8fe08cdbeb568878a93b8d32d2fdfcc7ca4c` | `c730739dc30a` | N45, asked |
+| `12-KEYPAD-LABELS-WHOLE` | `35532248eafe614384f6b7f5295b1d8902f8bd1fb2aaefea92abb3be3eb872ce` | `a2896c04237f` | N46, asked |
+| `13-ALONE-IN-A-ROUND-ON-5` | `ce36b42b0e65e305f79a6c317f81096afb881eedda896051dd50ef1e7fd906be` | `1ed7318397f0`, on 5 | N66, asked |
+| `14-TEST-CALCULATOR-OFF-THE-CARD` | `b6df64592b0aea912ecf8e517ef2e71c8f51fd7cb9e3c65c25bdad476a089cab` | `37e9cede94f1` | N76, asked |
+| `15-TEST-ONE-WAY-TO-REVIEW` | `eab14ca244336df5fbb8d461cdbc0e7136c799a4e9c981227c523110cca9685c` | `c40cf32b552d` | N78, asked |
 
-**Patch 14** is the polish walk's row 735: in a Test the Calculator button touched the question's card, and now stands 14 pixels clear. Cut on `07714767a9ef`, ledger exit 0, its own test red without it. Not yet opened in a browser, first load not yet measured, not audited. **After the secure Test lane's `TEST-SCRATCHPAD-KEEPS-DRAWING`** (`2d6b9f928f42`; only a ledger row collides): `14-TEST-CALCULATOR-OFF-THE-CARD-AFTER-SCRATCHPAD`, `8df0f0ce6d7011c7746130aa99461fafcbe01de47ac6e361852754435c09842f`, tree `93e8b18ea46c` with it.
+**Patch 14** is the polish walk's row 735: in a Test the Calculator button touched the question's card, and now stands 14 pixels clear. Cut on `07714767a9ef`, ledger exit 0, its own test red without it, 750 of 750 nearby platform tests. Not yet opened in a browser, first load not yet measured. **After the secure Test lane's `TEST-SCRATCHPAD-KEEPS-DRAWING`** (`2d6b9f928f42`; only a ledger row collides): `14-TEST-CALCULATOR-OFF-THE-CARD-AFTER-SCRATCHPAD`, `8df0f0ce6d7011c7746130aa99461fafcbe01de47ac6e361852754435c09842f`, on main tree `a7184f838b6d` with it.
 
-**Patch 15** is row 184: a Test's last question had two buttons to the same review. Cut on `07714767a9ef`, ledger exit 0, its own test red without it, main's 144 platform tests of the Test screens pass unedited. **It changes one expectation of main's,** `tests/browser/secureExamNavigation.mjs` line 520, named in its note with old and new. Not yet run in a browser. Audit two reads it. **After `TEST-SCRATCHPAD-KEEPS-DRAWING`** (only ledger rows collide): `15-TEST-ONE-WAY-TO-REVIEW-AFTER-SCRATCHPAD`, `33403a305dfb4b6e07b8275b7b9d2252b473e2c828a4a240fbbace0383fcdaf9`, tree `3e0ab01dd541` with it. **Owed before it is done (the lanes lead):** in the sealed browser, for both kinds of Test, at laptop and phone size: the one button opens the same review page; answers, saving, time and the leave question are as before; the keyboard's order and the spoken name are right.
+**Patch 15** is row 184: a Test's last question had two buttons to the same review. Ledger exit 0, its own test red without it. **It changes main's browser check `tests/browser/secureExamNavigation.mjs` in two places,** both named in its note: the expectation at line 520, and one step of the offline journey, which pressed Next on the last question. The first cut (`7ebaebce8f69`) named only one and turned `pass3-secure-screens` red there: "offlineJourney", at both sizes, and nowhere else. Use this cut only. Audit two reads it. **After `TEST-SCRATCHPAD-KEEPS-DRAWING`** (`2d6b9f928f42`, only ledger rows collide), on main: `15-TEST-ONE-WAY-TO-REVIEW-AFTER-SCRATCHPAD`, `03f3a81b0754d48321d94e03498f0c825ffb3b1663fb6797a2b3bddba98a38a3`, tree `cb0654b9aa9d`. **Owed before it is done (the lanes lead), after the owner's answer:** the sealed browser for both kinds of Test at laptop and phone size, and `pass3-secure-screens` on this cut.
 
-**All thirteen together:** tree `4a57016a7746`. The CI jobs that open the changed screens are queued on it.
+**All thirteen on the third set (`4a57016a7746`, with the first cuts of 10 and 15):** platform tests that read a changed file, 589 files, 6,134 of 6,134. The browser jobs queued there stopped with the machine and are not counted, but for the red above.
 
 **Patch 13** goes on patch 5 (the same function). The third set's new words read "You placed 1st of the 1 who answered" to a player who alone answered. With it: "You were the only one to answer." Pull request #986 does not touch the sentence, nor does any lane's patch. Ledger exit 0; Live Challenge screen tests and `switchLedger.test.mjs`, 152 of 152. **Opened in the sealed rig, proved first,** all eleven patches on this base, at 1366x768 and 390x844, in a Grand Prix game: alone, "You were the only one to answer."; with two players, "You tied for 1st of the 2 who answered", unchanged. [Picture](walk-new-student-view/16-alone-in-a-round.jpg). In that game a wrong answer is given a place too, so this was seen after a wrong answer; a right answer in the usual scoring is held by the card's own test, not seen in the browser. Not audited. All eleven: tree `41985af3ac7f`.
 

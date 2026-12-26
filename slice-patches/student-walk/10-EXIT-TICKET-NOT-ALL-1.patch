@@ -28,16 +28,17 @@ index 000000000..b6b75d5c7
 +
 +Held by `tests/platform/exitTicketOneQuestion.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-index 1f3f2c9e3..6da133ae8 100644
+index be645c44c..0f4093a1e 100644
 --- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
-@@ -1,4 +1,5 @@
+@@ -1,5 +1,6 @@
  [
+ {"key":"1840b4ad85507a9e","at":"+55,2","box":"b","what":"Slice 5, the question frame: the two imports and the one folded branch of placeQuestionStage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentQuestionSlot …>{stage}</StudentQuestionSlot> : stage`. NEW_STUDENT_VIEW is false: the build folds it to `stage` and drops the imports (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
 +{"key":"222388aad12362d6","at":"+1009","box":"a","what":"NEEDS THE OWNER'S YES: the banner for an open exit ticket says \"Answer 1 question before time runs out\", not \"Answer all 1 question before the timer reaches zero\" (notes/walk-exit-ticket-one-question.md)"},
  {"key":"233415955119fd27","at":"+190","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
  {"key":"42c588be2021c4b3","at":"+1152","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
  {"key":"4dc7484b891c29f6","at":"+1052","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
-@@ -7,6 +8,7 @@
+@@ -8,6 +9,7 @@
  {"key":"6246aae001f8d646","at":"+1253","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
  {"key":"66bffff8de4fc5c9","at":"+1017","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"6ae53f2b5d4ab0b6","at":"+1634","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
@@ -46,10 +47,10 @@ index 1f3f2c9e3..6da133ae8 100644
  {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
  {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
 diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
-index f4e040745..6d705b015 100644
+index 12a2bb66d..b9bb3debc 100644
 --- a/src/app/student/assignmentWorkspaceView.jsx
 +++ b/src/app/student/assignmentWorkspaceView.jsx
-@@ -668,7 +668,7 @@ export function createAssignmentWorkspaceView(
+@@ -670,7 +670,7 @@ export function createAssignmentWorkspaceView(
          tone: 'dol',
          chip: `${EXIT_TICKET_SPELLED_OUT} open`,
          title: `The ${exitTicketInSentence} is open`,
@@ -58,7 +59,7 @@ index f4e040745..6d705b015 100644
          action: { label: `Go to the ${exitTicketInSentence}`, onClick: () => { setAssignmentStatusOpenFor(null); changeQuestion(dolSectionIndices[0]); } },
        },
        // Timed windows mean nothing in post-deadline practice.
-@@ -1006,7 +1006,7 @@ export function createAssignmentWorkspaceView(
+@@ -1008,7 +1008,7 @@ export function createAssignmentWorkspaceView(
              <section className="mathmaster-assignment-banner" style={{ marginBottom: '16px', padding: '20px 22px', borderRadius: '14px', background: 'var(--mm-accent-soft)', border: '2px solid #9334e6', color: 'var(--mm-text)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '18px', flexWrap: 'wrap', textAlign: 'left' }}>
                <div>
                  <strong style={{ display: 'block', fontSize: 'calc(22 * var(--mm-px))' }}>The {exitTicketInSentence} is open now</strong>

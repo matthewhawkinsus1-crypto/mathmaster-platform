@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/walk-test-one-way-to-review.md b/docs/plans/switch-ledger/notes/walk-test-one-way-to-review.md
 new file mode 100644
-index 000000000..847f9de3c
+index 000000000..4dbf70bd2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/walk-test-one-way-to-review.md
-@@ -0,0 +1,16 @@
+@@ -0,0 +1,18 @@
 +# A Test's last question has one button to the review (lane: walk of the new student view, patch 15)
 +
 +Box **a**, a visible change with no switch. **Waits for the owner's yes.** Polish walk row 184.
@@ -18,6 +18,8 @@ index 000000000..847f9de3c
 +**What does not change:** the review page, "Submit test" on it, what is saved on the way, and "Review module 1 →" at the end of a module. It is Next's own button that takes the new words, so a student on the keyboard stays where they were.
 +
 +**An expectation of main's is changed:** `tests/browser/secureExamNavigation.mjs`, the last question of the practice test. Old: the Next button there says "Review answers", and pressing it opens the review. New: there is exactly one button to the review there, it says "Review and submit", and pressing it opens the review.
++
++**One step of the same check is changed too:** its offline journey walks to the end of a course test by pressing Next until the review opens. It now presses the button on the right, which is Next, and on the last question the one to the review. What it then checks is untouched.
 +
 +Held by `tests/platform/testOneWayToReview.test.mjs` and that browser check.
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
@@ -76,7 +78,7 @@ index e10ad844d..f34bc478b 100644
          </>
        )}
 diff --git a/tests/browser/secureExamNavigation.mjs b/tests/browser/secureExamNavigation.mjs
-index 65a1ca7ea..749d97de9 100644
+index 65a1ca7ea..3ef8e95e7 100644
 --- a/tests/browser/secureExamNavigation.mjs
 +++ b/tests/browser/secureExamNavigation.mjs
 @@ -517,8 +517,9 @@ const practiceJourney = async (context, device) => {
@@ -91,6 +93,16 @@ index 65a1ca7ea..749d97de9 100644
    await page.waitForSelector('[data-secure-review="submit"]');
    text = await bodyText(page);
    check(/You answered 2 of 4 questions/.test(text), label('review counts answered of total'), text.match(/You answered[^.]*\./)?.[0] || '');
+@@ -1568,7 +1569,8 @@ const offlineJourney = async (context, device) => {
+   await page.getByRole('button', { name: 'Start Test' }).click();
+   await page.waitForSelector('[data-secure-navigator-toggle]');
+   for (let step = 0; step < 12 && !(await page.locator('[data-secure-review="submit"]').count()); step += 1) {
+-    await next(page);
++    // The button on the right leads on: Next, and on the last question the one to the review.
++    await page.locator('nav[aria-label="Move between questions"] [data-secure-nav]').nth(1).click();
+     await wait(500);
+   }
+   await offline(true);
 diff --git a/tests/platform/testOneWayToReview.test.mjs b/tests/platform/testOneWayToReview.test.mjs
 new file mode 100644
 index 000000000..ca1efaea4
