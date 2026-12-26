@@ -964,6 +964,16 @@ Base: main `f92c3c2183ee`, tree `ad62c9cc72ec`. **None of this lane's patches is
 
 **25 (rows 514 and 481) FITS, file unchanged** (`a4ce25c32c18`), in this order: the fourth set, 11 to 20b (`3f66a1305426`), the accessibility lane's HELD-ENTER-ONE-SUBMIT (`917bf5edc868`, row 50), `25a-RECORDS-JOIN-FOR-HELD-ENTER-AFTER-20b` `10554cc9b7cfa9dd8033dd3266bf3a4394e1ccbda1b474b10a448eadcd3b9205`, then 25. An earlier line here said the held-Enter patch does not apply on this main: wrong. It applies on main; it stops only after 11 to 20b, in one ledger record. So there it goes on with `git apply --index --exclude=docs/plans/switch-ledger/src/QuestionEngine.jsx.json`, and 25a (ledger records only) puts its six rows in. Trees: after 25a `f927da47358f`, after 25 `9ce6b7956f1f`; ledger from main in one step 0 after each; order test 14 of 14. The audit (16:38 UTC): TAKE on 25 and 25a once the owner says yes (N54), after the held-Enter patch has its own audit's word; it ran `submitAndFinishJourneys.mjs` on this tree, all checks, and 2,846 near tests, all green. Not tried together with 21 to 24, 26 and 27.
 
+### 28, new, row 257: a question that cannot be drawn offers no Hint and no Submit. OWNER-GATED (26 December)
+
+`on-main-f92c3c2183ee/waits-for-the-owner/28-ROW-257-NOT-DRAWN-OFFERS-NOTHING.patch`, sha256 `a10ae9b2c04561ab0e4e7e4a6cda1ef669c1b83739f17b8b35d5427825d4fbcd`. On the fourth set, 11 to 20 and 20b (`3f66a1305426`), tree `4abdc349e7be`; ledger 0 from there and from main.
+
+- **Today,** under "This question could not be displayed": Hint, and "Submit, uses 1 of 3 tries" (grey when nothing was entered). **Proposed:** the panel stands alone; "Start this question fresh", "Copy details for your teacher" and the way on stay. A question that could not be prepared loses its Hint too; it had no Submit already.
+- `src/QuestionEngine.jsx` only: the rule that shows Submit and the one that shows Hint. No grading line. A secure Test keeps its own rule, and a test holds that.
+- **Tests:** `questionNotDrawnOffersNothing.test.mjs`, 6 of 6; 4 red on the old lines; red with the secure clause or the Hint clause taken out. `studentUxPlatform.mjs`, new journey `not-drawn` (28 seconds, in CI's job `student`), exit 0; exit 1 on the old lines, phone and laptop. No check is edited; the journey is added.
+- Pictures, today at the left: `pictures/row-257-phone-today-and-proposed.jpg`, `pictures/row-257-laptop-today-and-proposed.jpg`.
+- **STILL RUNNING:** the jobs `student` and `teacher-drafts`, and the nearby platform tests. Not with the audit yet. Not tried together with 21 to 27.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |

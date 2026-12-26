@@ -1,0 +1,199 @@
+From 16694ae8c4b36ef3dfc8aa2f0f8fd2ea5e79aca6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 16:42:59 +0000
+Subject: [PATCH] A question that cannot be drawn offers no Hint and no Submit
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../student-screens-question-not-drawn.md     | 19 +++++++++
+ .../switch-ledger/src/QuestionEngine.jsx.json |  3 ++
+ src/QuestionEngine.jsx                        |  8 +++-
+ tests/browser/studentUxPlatform.mjs           | 31 +++++++++++++++
+ .../questionNotDrawnOffersNothing.test.mjs    | 39 +++++++++++++++++++
+ 5 files changed, 98 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-question-not-drawn.md
+ create mode 100644 tests/platform/questionNotDrawnOffersNothing.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-question-not-drawn.md b/docs/plans/switch-ledger/notes/student-screens-question-not-drawn.md
+new file mode 100644
+index 000000000..44c1ea610
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-question-not-drawn.md
+@@ -0,0 +1,19 @@
++# A question that cannot be drawn offers no Hint and no Submit (lane: polish student screens, walk row 257)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** any question the site cannot draw: its own part failed, or it is of a kind this version does not know. Rare, and only then.
++
++| | Today | Proposed |
++| --- | --- | --- |
++| The panel "This question could not be displayed" | the same | the same |
++| Under it | Hint, and "Submit, uses 1 of 3 tries" (grey when nothing was entered) | neither |
++| A question that could not be prepared ("This question did not load") | Hint, and no Submit | neither |
++
++**Why:** it offers tries, and help, on a question that is not there.
++
++**What does not change:** "Start this question fresh", "Copy details for your teacher", "Ask my teacher" where it is offered, the way to the next question, tries, marks, and a secure Test.
++
++**One thing to know:** if a student had typed an answer and the question then failed, Submit could be pressed for the answer they no longer saw. Now they start the question fresh, or reload, first. No try is used.
++
++Held by `tests/platform/questionNotDrawnOffersNothing.test.mjs` and `tests/browser/studentUxPlatform.mjs`, journey `not-drawn`.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 8b22ad719..c6322ea79 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -10,6 +10,7 @@
+ {"key":"1df9e3ed4f1f5ddd","at":"+4238,3","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"1e2ab30ab30a9b5a","at":"+3616,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"2010b29b434996ec","at":"+1794","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
++{"key":"252a413c0949d99b","at":"+1237,4","box":"a","what":"NEEDS THE OWNER'S YES: a question that cannot be drawn offers no Hint and no Submit (notes/student-screens-question-not-drawn.md)"},
+ {"key":"255992a5eda70668","at":"+2035","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"34fc90a2a44ad789","at":"+3285","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+@@ -23,6 +24,7 @@
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
+ {"key":"71bce8114d84dac4","at":"+1020,2","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"77b521da8f488a05","at":"+1834","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
++{"key":"7bdfd7502eacc4ea","at":"+3078","box":"a","what":"NEEDS THE OWNER'S YES: a question that cannot be drawn offers no Hint and no Submit (notes/student-screens-question-not-drawn.md)"},
+ {"key":"7d7608bc180ae222","at":"+2797,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"806aed80925c7bc3","at":"+131,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"83d15f5a9ad28d42","at":"+1789,14","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+@@ -36,6 +38,7 @@
+ {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"b22eb6ee5b5b6b38","at":"+3105,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"b522509b7b0367c4","at":"+4072","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
++{"key":"b6c7c3f99ed88d77","at":"+2258","box":"a","what":"NEEDS THE OWNER'S YES: a question that cannot be drawn offers no Hint and no Submit (notes/student-screens-question-not-drawn.md)"},
+ {"key":"bb039a7c7dc03513","at":"+111,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"c46347f56f433397","at":"+2128,5","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"ccc2aa304f756847","at":"+3842","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index bf6775c77..659dcbdae 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -1234,6 +1234,10 @@ function QuestionEngineBody({
+   // cleared in the new-question effect: a module that throws as it first mounts
+   // reports during the commit, before that effect, and would lose its panel.)
+   const moduleFailed = failedModule !== null && failedModule.key === moduleFailureKey && failedModule.question === processedQuestion;
++  // Only a panel stands where the question would be: its module failed, or no
++  // module draws it. There is nothing to answer, so no Submit and no Hint. A
++  // secure Test keeps its own rule (moduleFailuresToHost).
++  const questionNotDrawn = moduleFailed || (drawnKind === null && !moduleFailuresToHost);
+   // The work area cannot be changed while the question is closed or waiting —
+   // except when its module failed: then it holds only the failure panel.
+   const workAreaClosed = !moduleFailed && Boolean(locked || scaffoldRequired || contextScaffoldRequired || submitting || pausedByAnotherTab);
+@@ -2251,7 +2255,7 @@ function QuestionEngineBody({
+     toolRungsAwaited.current = false;
+     setRevealedHintTexts(hintLadder.hints.slice(0, hintLadder.revealed));
+   }, [toolRungsPending]);
+-  const hintState = hintRelease({ hints: hintLadder.hints, revealed: hintLadder.revealed, attemptCount: record.attemptCount, hintsAllowed: hintControlAllowed, closed: locked });
++  const hintState = hintRelease({ hints: hintLadder.hints, revealed: hintLadder.revealed, attemptCount: record.attemptCount, hintsAllowed: hintControlAllowed && !questionNotDrawn, closed: locked });
+   // Where the platform carries the ladder, a registry tool hands its rungs to
+   // it instead of showing a second ladder (ToolShell HintPanel).
+   const toolHintPublisher = hintControlAllowed ? toolHintChannel.publish : null;
+@@ -3071,7 +3075,7 @@ function QuestionEngineBody({
+ 
+   // One predicate for what the button refuses; auto-submit (autoSubmitWhenSolved) uses it too.
+   const submitDisabled = submitIsBlocked({ isComplete: answerState.isComplete, followThroughLoading, submitting, locked, scaffoldRequired, contextScaffoldRequired, pausedByAnotherTab });
+-  const shouldShowSubmit = !missingToolDefinition && processedQuestion?.type !== 'modelingLab' && processedQuestion?.type !== 'platformQuestionError' && (processedQuestion?.type !== 'stepAlgebra' || answerState.isComplete);
++  const shouldShowSubmit = !questionNotDrawn && !missingToolDefinition && processedQuestion?.type !== 'modelingLab' && processedQuestion?.type !== 'platformQuestionError' && (processedQuestion?.type !== 'stepAlgebra' || answerState.isComplete);
+   const scratchpadQuestionDetails = answerState.questionDetails || processedQuestion?.prompt || 'Show your work for this question.';
+   // "40% partial credit so far" says how much, never what for. Where outcome
+   // feedback is open, the latest graded attempt's parts say which.
+diff --git a/tests/browser/studentUxPlatform.mjs b/tests/browser/studentUxPlatform.mjs
+index 5a4ac757d..e04af0bef 100644
+--- a/tests/browser/studentUxPlatform.mjs
++++ b/tests/browser/studentUxPlatform.mjs
+@@ -16,6 +16,8 @@
+ //   open-laptop   1366×768: what has focus and where the page sits when each
+ //                 question opens; chrome language; the bar's measured height.
+ //   open-ipad     820×1180 touch: nothing opens a keyboard on arrival.
++//   not-drawn     a question that cannot be drawn shows its panel alone: no
++//                 Submit, no Hint; the next question has both again.
+ //   rapid-switch  click one math field and type AT ONCE, slowed 4× like a busy
+ //                 Chromebook: Backspace, digits and a fraction land in the
+ //                 field that was clicked, and the finished one is untouched.
+@@ -1120,6 +1122,35 @@ const JOURNEYS = {
+       await context.close();
+     }
+   },
++
++  async 'not-drawn'(browser) {
++    // Nothing to answer, so no Submit and no Hint (polish walk, row 257). The
++    // table question's module is made to throw; the other type is one this
++    // build does not know. A question that draws keeps both, before and after.
++    for (const [name, device] of [['phone', PHONE], ['laptop', LAPTOP]]) {
++      const context = await browser.newContext(device);
++      const page = await context.newPage();
++      let broken = 0;
++      await page.route(/\/src\/TableGrader\.jsx/, (route) => { broken += 1; return route.fulfill({ contentType: 'text/javascript', body: 'export default function TableGrader() { throw new Error("made to fail"); }' }); });
++      await page.goto(`${ORIGIN}/tests/browser/studentUxPlatform.html?q=legacy-table&legacy=1&run=not-drawn-${name}-${Date.now()}`, { timeout: 120000 });
++      await page.waitForFunction(() => window.__ux && document.querySelector('[data-question-id="legacy-table"]'), null, { timeout: 120000 });
++      await settle(page, 2500);
++      check(broken > 0, `${name}: the table question's module was made to fail`);
++      const read = async () => ({
++        panel: await page.getByRole('heading', { name: 'This question could not be displayed' }).count(),
++        submit: await page.getByRole('button', { name: /^Submit/ }).filter({ visible: true }).count(),
++        hint: await page.getByRole('button', { name: /^Hint/ }).filter({ visible: true }).count(),
++      });
++      for (const [id, drawn] of [['legacy-table', false], ['legacy-fraction', true], ['legacy-unsupported', false], ['legacy-fraction', true]]) {
++        if (id !== 'legacy-table') await go(page, id);
++        const seen = await read();
++        check(drawn ? seen.panel === 0 && seen.submit === 1 && seen.hint === 1 : seen.panel === 1 && seen.submit === 0 && seen.hint === 0,
++          `${name} ${id}: ${drawn ? 'a question that draws keeps Submit and Hint' : 'the panel stands alone, with no Submit and no Hint'} (${JSON.stringify(seen)})`);
++        if (!drawn) await shot(page, `not-drawn-${name}-${id}`);
++      }
++      await context.close();
++    }
++  },
+ };
+ 
+ // ------------------------------------------------------------------ runner
+diff --git a/tests/platform/questionNotDrawnOffersNothing.test.mjs b/tests/platform/questionNotDrawnOffersNothing.test.mjs
+new file mode 100644
+index 000000000..ac48e0e09
+--- /dev/null
++++ b/tests/platform/questionNotDrawnOffersNothing.test.mjs
+@@ -0,0 +1,39 @@
++/*
++ * A QUESTION THAT CANNOT BE DRAWN OFFERS NOTHING TO SUBMIT (polish walk, row 257).
++ *
++ * "This question could not be displayed" stood over a Hint button and "Submit,
++ * uses 1 of 3 tries": tries on a question that is not there. A module that
++ * throws needs a browser (tests/browser/studentUxPlatform.mjs, journey
++ * not-drawn); here is the type this build does not know, rendered for real.
++ */
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import { closeEngine, renderEngine, submitButton } from './helpers/actionBarRender.mjs';
++
++after(closeEngine);
++
++const PANEL = /This question could not be displayed/;
++const HINT = /<button[^>]*aria-label="Hint/;
++const UNKNOWN = { id: 'row-257', questionId: 'row-257', type: 'notAQuestionType', prompt: 'Complete this activity.' };
++
++for (const role of ['warmup', 'classwork', 'practice', 'dol']) {
++  test(`${role}: the panel stands alone, with no Submit and no Hint`, async () => {
++    const { html } = await renderEngine({ question: UNKNOWN, role });
++    assert.match(html, PANEL);
++    assert.equal(submitButton(html), null);
++    assert.doesNotMatch(html, HINT);
++  });
++}
++
++test('a question that is drawn keeps its Submit and its Hint', async () => {
++  const { html } = await renderEngine();
++  assert.doesNotMatch(html, PANEL);
++  assert.ok(submitButton(html));
++  assert.match(html, HINT);
++});
++
++test('a host that answers for its items (a secure Test) keeps its own rule', async () => {
++  const { html } = await renderEngine({ question: UNKNOWN, props: { moduleFailuresToHost: true } });
++  assert.match(html, PANEL);
++  assert.ok(submitButton(html), 'nothing of a secure Test changes here');
++});
+-- 
+2.43.0
+
