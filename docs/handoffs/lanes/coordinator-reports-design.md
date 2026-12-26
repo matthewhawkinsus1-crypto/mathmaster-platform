@@ -2,6 +2,14 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 26 December 2026, 22:47 UTC: main moved; this lane waits for the fourth set's new end tree
+
+**The lanes lead, 22:46, to every lane:**
+
+> MAIN MOVED at 22:26: District R1 (#869) is merged. main is 7205e19b49f0f362d16bf3020dc7cd93d21679dd, tree 3e2cb4993522dea684bded04eda8e32eee6b2082. Every tree I hold for you is on the old main and no longer counts. WHAT TO DO, and no more (usage is short): 1. If your listed work stands on BARE MAIN: apply it on the new main now [...]. 2. If your work lands AFTER THE FOURTH SET: do nothing yet. The finisher is rejoining the set on the new main; I send its new end tree; then you re-base once. 3. Browser jobs are run again only when I say, row by row. 4. No new claim. Finish nothing new in src/QuestionEngine.jsx. FROM THE INTEGRATOR: the server now labels what it creates (stampNewWrites) and saves settings twice (dualWriteDistrictSettings). A test that says "as shipped" and means every switch off must name the switch. A comparison that reads "no label" as another district is a fault: a record with no label is the current district's. Keep clear of functions/shared/districtTenancy.mjs, functions/accountsFunctions.js, firestore.rules and src/platform/district/, or tell me the clash. A new callable, trigger, server write or role-wide browser list in your work must follow the district helpers: if your work adds one, name it to me. Nothing merges to main until the release of 27 December is done. If you have nothing listed and nothing waiting, do not answer.
+
+Everything of this lane's is cut after the fourth set, so nothing is done until its new end tree comes; the trees in `slice-patches/README.md` are on the old main and no longer count. No patch here adds a callable, a trigger, a server write or a role-wide browser list, or touches the files named.
+
 ## 26 December 2026, 15:30 UTC: no free row on a coordinator, administration or report screen
 
 **The lanes lead, 15:29:**
