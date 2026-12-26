@@ -683,7 +683,9 @@ export const runTransaction = async (_db, fn) => {
 /* Driver/debug surface for scripted scenarios. */
 export const harnessStore = {
   get: (path) => clone(store.get(path)),
-  set: (path, data) => { put(path, clone(data)); notify(); },
+  // The server's write, or a scenario's: a record of a district carries it, as every server write stamps it and as
+  // the fixture is stamped (fixture.js), or a role-wide list would leave the record out. `&unstamped=` still wins.
+  set: (path, data) => { put(path, stampFixtureDistrict({ [path]: clone(data) }, harnessParams)[path]); notify(); },
   update: (path, patch) => { writeUpdate(new DocumentReference(path), [patch]); notify(); },
   remove: (path) => { remove(path); notify(); },
   paths: (prefix = '') => [...store.keys()].filter((path) => path.startsWith(prefix)),
