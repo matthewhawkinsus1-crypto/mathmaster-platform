@@ -11,6 +11,8 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
+import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
+import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 
 const { changesBetween, db, projectSnapshot, shutdown, signedIn } = await import('./callableHost.mjs');
 const { buildSubmissionEnvelope } = await import('../../../functions/shared/submissionEnvelope.mjs');
@@ -52,7 +54,9 @@ const HELD = [['held-for-teacher', 'arrived-after-close']];
 
 before(async () => {
   for (const [id, email] of [[CLASS_ID, 'late.arrivals.teacher'], [OTHER_CLASS_ID, 'late.arrivals.other'], [SECOND_CLASS_ID, 'late.arrivals.teacher']]) {
+    // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
     await db.collection('classes').doc(id).set({
+      [DISTRICT_FIELD]: resolveDistrictProfile().id,
       name: id, course: 'algebra1', courseLevel: 'standard', period: 'Period 2', teacherOfRecord: `${email}@district-one.test`, status: 'active',
     });
   }
@@ -71,7 +75,7 @@ before(async () => {
   }
   for (const name of STUDENTS) {
     const email = `late.arrivals.${name}@district-one.test`;
-    await db.collection('grades').doc(idOf(name)).set({ displayName: name, classId: CLASS_ID, classPeriod: 'Period 2', status: 'active' });
+    await db.collection('grades').doc(idOf(name)).set({ displayName: name, classId: CLASS_ID, classPeriod: 'Period 2', assignedTeacherEmail: 'late.arrivals.teacher@district-one.test', status: 'active' });
     await db.collection('studentDirectory').doc(email).set({ studentId: idOf(name) });
     people[name] = await signedIn({ label: idOf(name), email });
   }
@@ -213,7 +217,7 @@ test("only the class's own teacher sees or decides them, and only for a student 
   await refused(people.other.call('reviewLateAnswers', { action: 'decide', classIds: [OTHER_CLASS_ID], receiptIds: [rows[0].receiptId], count: true }), 'not-found');
   await refused(people.moved.call('reviewLateAnswers', { action: 'decide', classIds: [CLASS_ID], receiptIds: [rows[0].receiptId], count: true }), 'permission-denied');
   await refused(people.teacher.call('reviewLateAnswers', { action: 'decide', classIds: [CLASS_ID], receiptIds: [rows[0].receiptId] }), 'invalid-argument');
-  await db.collection('grades').doc(idOf('moved')).update({ classId: OTHER_CLASS_ID });
+  await db.collection('grades').doc(idOf('moved')).update({ classId: OTHER_CLASS_ID, assignedTeacherEmail: 'late.arrivals.other@district-one.test' });
   await refused(decide('moved', rows, true), 'permission-denied');
   assert.equal(rows.length, 1);
   assert.deepEqual(await waiting('moved'), [], 'their answer leaves the list of the teacher they had');
@@ -365,7 +369,7 @@ for (const [name, count] of [['racecount', true], ['racedecline', false]]) {
     const { classesNow } = lateAnswerClasses;
     lateAnswerClasses.classesNow = async (...asked) => {
       const answered = await classesNow(...asked);
-      await db.collection('grades').doc(idOf(name)).update({ classId: OTHER_CLASS_ID });
+      await db.collection('grades').doc(idOf(name)).update({ classId: OTHER_CLASS_ID, assignedTeacherEmail: 'late.arrivals.other@district-one.test' });
       return answered;
     };
     try {
@@ -410,7 +414,7 @@ test('an answer held for a student added on their own, in no class, can be count
   assert.deepEqual(await send('individual', answer('individual')), HELD);
   const seen = await listed('administrator', 'individual', [], { noClass: true });
   assert.deepEqual(seen.map((row) => [row.classId, row.fromAnotherClass]), [[null, false]]);
-  await db.collection('grades').doc(idOf('individual')).update({ classId: OTHER_CLASS_ID });
+  await db.collection('grades').doc(idOf('individual')).update({ classId: OTHER_CLASS_ID, assignedTeacherEmail: 'late.arrivals.other@district-one.test' });
   const [row] = await listed('other', 'individual', [OTHER_CLASS_ID]);
   assert.deepEqual([row.classId, row.fromAnotherClass], [OTHER_CLASS_ID, true]);
   assert.deepEqual(await decideIn('other', OTHER_CLASS_ID, [row], true), ['accepted']);
@@ -452,7 +456,7 @@ test('hundreds of answers that left with their students do not hide the one that
   const [mine] = await holdOne('crowded');
   const left = (n) => db.collection('studentSubmissionReceipts').doc(`${idOf('back')}__crowd-${String(n).padStart(4, '0')}`);
   const waits = { disposition: 'held-for-teacher', reason: 'arrived-after-close', classId: CLASS_ID, studentId: idOf('back'), assignmentId: CLOSED, questionIndex: 3 };
-  await db.collection('grades').doc(idOf('back')).update({ classId: OTHER_CLASS_ID });
+  await db.collection('grades').doc(idOf('back')).update({ classId: OTHER_CLASS_ID, assignedTeacherEmail: 'late.arrivals.other@district-one.test' });
   const batch = db.batch();
   for (let n = 0; n < 450; n += 1) batch.set(left(n), waits);
   await batch.commit();
