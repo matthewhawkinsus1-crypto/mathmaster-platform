@@ -2,6 +2,25 @@
 
 Newest first. Branch `claude/lane-recovery-turn-in-build`. Each entry names its own base.
 
+## 2026-12-26, 23:27 UTC: everything held on main `7205e19b49f0` and on the fourth set's new end tree `88e52fb3442d`
+
+Every file applies unchanged on both. The set's folder: `claude/lane-polish-fixes-assignments-library` at `a6d6a54bd4`. "Ledger" is one step from main `7205e19b49f0`. "Tests" are the platform tests that name a changed file, and the ledger's order test; every run exit 0. No browser job (the lead's order).
+
+| File | sha256 | Tree on main | Tests there | Tree on the set | Ledger | Tests there |
+| --- | --- | --- | --- | --- | --- | --- |
+| O80, `on-1015-1d0c8fcc1/` | `68f3bab9b949` | `643b9e1dbf11` | with the next: 2,806 of 2,806 | `42359c004267` | 0 | with the next two: 2,941 of 2,941 |
+| test-only, after it | `0d5a87f3214b` | `bdadedb5810d` | | `76dc7b2622ab` | 0 | |
+| phone, after both, `on-fourth-set-25d7b23ae/` | `287a6581a866` | set only | | `d6751e8c7229` | 0 | |
+| plain Recovery words, same folder | `b5184399d9fa` | set only | | `c17b80fb7e0d` | 0 | 1,418 of 1,418 |
+| gradebook words, same folder | `2e9e88b2423e` | set only | | `e2d48215ec5a` | **1, and 0 with the join below** | 151 of 151 |
+| who is working now, `on-1013-3ddc81501/` | `5b36523844b6` | `1bd7b1e95e92` | 243 of 243 | `9f18a333e8a6` | 0 | 243 of 243 |
+| sign-in asks first, same folder, after `6a3e619d6f07` | `374fd5320529` | `337d3c33dade` | 357 of 357 | `f8f363925a5c` | 0 | 357 of 357 |
+| Export again stays, `on-main-f92c3c218/` | `169596f2d0ad` | `85374c218181` | 49 of 49 | `ca8335f84f6f` | 0 | 49 of 49 |
+
+**The join, records only, no code:** `on-fourth-set-88e52fb34/RECORDS-ONLY-join-AFTER-gradebook-words.patch`, sha256 `8e9869c84dac5dd586a4f8fb0520079126de37c5143050d18b83e4f396956d54`, tree `0ee143c35818`. The set and the gradebook words change one same long line of `gradebookTabView.jsx`. Two ways to land: the set merged first, then the gradebook words alone (ledger 0 against the set, no join); or both in one pull request, then the join after them. **It puts one row in place of two, and one of the two is the set's own** (`987871c1ba7e65a0`); the new row keeps the words of both.
+
+Nothing here adds a callable, trigger, server write or role-wide browser list. The plain words change message text in two files under `functions/shared`.
+
 ## 2026-12-26, 15:20 UTC: O80 is proved on main `f92c3c2183ee`
 
 `slice-patches/on-1015-1d0c8fcc1/O80-recovery-unsaved-answer.patch`, sha256 `68f3bab9b94901922b1fc9cd5abf742f06af0e03e0c86582d724007e81d7c4c0`, tree `d14760a3817b` (on the fourth set's end tree: `34d884f164da`). Website only: no server function, rule or index. The owner's yes to build: group 4, 16:00 UTC, 25 December.
