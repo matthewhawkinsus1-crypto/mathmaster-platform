@@ -295,6 +295,17 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### A Warm-Up that opens 0 minutes before class stays at 0 (no switch)
+
+`01-warmup-opens-at-zero.patch`, sha256 `ae5d13f6f916`, on `07714767a9ef`: tree `dacec77c59e2`, as stated. **TAKE, nothing owed.** A teacher would notice it: today, editing a lesson set to 0 quietly makes it 7.
+
+- **Every reader keeps a 0** (searched `src` and `functions`, read each): the student's timer and its words (`src/assignmentLifecycle.js`), the server's deadlines, and Close and Reopen (`functions/shared/sectionDeadline.mjs`), the review's box and its sentence, Edit Setup, the class controls. Each asks "is there a number", none "is it more than 0". No `|| 7` is left. Creating a lesson keeps 0 already.
+- **Grades:** no server code and no stored lesson changes. An edited lesson set to 0 now opens as class starts, as its teacher chose, and not 7 minutes earlier.
+- **First load, exact bytes, same stamp:** sign-in 137,460 to 137,462, student Home 665,664 to 665,669, teacher Home 784,119 to 784,136: +2, +5 and +17, as stated. **All of it is file names.** With the names made alike each is +0, and no first load holds the changed file. One built file differs, the teacher's assignment actions, 70 bytes longer before gzip.
+- **Run:** 293 related platform tests, 0 fail; three faults of mine, each red; ledger 0 (box d); lint 0. Not run: the full suite, a browser.
+- **Joins:** files 21 to 47 of the places lane go on after it, plain. Teacher settings step 1 meets it in one place, the edited lesson's Warm-Up; both lines are kept, as its page says.
+- **Raised, not of this patch:** at 0 the screens say "opens 0 minutes before your class begins"; "opens when class starts" reads better. A new lesson saved with the box empty stores 0, where an edited one stores 7 (the lane says so too).
+
 ### Teacher settings, step 1 (`TEACHING_SETTINGS`, off; the owner's Q562)
 
 `01-teacher-settings-step-1.patch`, sha256 `02bb0bd3cf09a5f1`, on `8c0fd06e`: tree `59f7cba6a988`, as stated. **TAKE WITH CHANGES: two things owed before the switch goes on.** Off, neither can reach anyone.
