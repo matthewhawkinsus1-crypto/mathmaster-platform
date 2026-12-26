@@ -233,12 +233,12 @@ jobs:
         timeout-minutes: 10
         run: npm run test:blank-attempts-count:emulator
 
-  # About 7.5 minutes: one suite, the longest (main's run of 2026-12-19).
+  # About 7.5 minutes for the first suite (main's run of 2026-12-19) and 11 for the second (measured off CI, 2026-12-26).
   firestore-certifications-isolation:
     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',firestore-certifications-isolation,') }}
     name: Firestore rules and emulator certifications (2/4, another district through the callables)
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
@@ -252,6 +252,14 @@ jobs:
       - name: Measure what another district can do through the callables
         timeout-minutes: 15
         run: npm run test:callable-isolation:emulator
+
+      # The same calls as they will be once district separation is on (releases
+      # R2 to R7): each sign-in labelled, both districts with a record, held to
+      # tests/integration/demoDistrictRehearsal/callableSweep.expected.json.
+      - name: Measure the same with the later district releases on
+        if: ${{ !cancelled() }}
+        timeout-minutes: 20
+        run: npm run test:demo-district-sweep:emulator
 
   # About 7 minutes: the student purge 4.0, the rehearsal 1.1, the district jobs 1.2, two more 0.7 (main's run of 2026-12-19).
   firestore-certifications-districts:
@@ -282,6 +290,15 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 10
         run: npm run test:two-district-rehearsal:emulator
+
+      # The demo district from its profile file to the same day's way back, with
+      # the later district releases on: its record, people, sign-in, lesson,
+      # game and reports, nothing crossing, and district one byte for byte as
+      # it was (docs/plans/2026-12-26-demo-district-rehearsal.md). About a minute.
+      - name: Rehearse the demo district, whole, with the later district releases on
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:demo-district-rehearsal:emulator
 
       # The fourteen scheduled jobs with two districts, measured: once per
       # active district, what each pass reads and writes of the other

@@ -1,0 +1,4 @@
+[
+{"key":"517d44cf299dd02e","at":"+158,5","box":"b","what":"The wrapper asks functions/lib/administratorDistrict.js only with requestDistrictFromAccount on (release R2, off); off, no read and no await (tests/platform/administratorDistrict.test.mjs)."},
+{"key":"e7c4bf19a581fded","at":"+46,2","box":"b","what":"The wrapper asks functions/lib/administratorDistrict.js only with requestDistrictFromAccount on (release R2, off); off, no read and no await (tests/platform/administratorDistrict.test.mjs)."}
+]

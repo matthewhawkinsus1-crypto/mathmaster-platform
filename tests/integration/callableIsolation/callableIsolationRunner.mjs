@@ -78,7 +78,13 @@ const PEOPLE = {
 };
 
 const emptyProject = async () => {
-  const response = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${host.PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
+  const empty = () => fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${host.PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
+  let response = await empty();
+  // 409: a transaction the last call began is still open. Nothing was emptied; asked again until it is over.
+  for (let tries = 0; response.status === 409 && tries < 20; tries += 1) {
+    await new Promise((resolve) => { setTimeout(resolve, 500); });
+    response = await empty();
+  }
   if (!response.ok) throw new Error(`could not empty the emulator project: ${response.status}`);
 };
 // District A's teacher's sign-in uid, once signed in: the records keyed by a teacher's uid carry it.
