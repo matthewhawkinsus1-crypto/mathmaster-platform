@@ -14,7 +14,8 @@ Deliverable: `docs/plans/2026-12-20-solver-on-any-question-design.md` and static
 ## CLAIM, 26 December, 16:21 UTC: polish row 483, the calculator over the answer box on a phone
 
 - **CLAIM: row 483,** by the lead's word of 16:22 UTC: on a 360-wide phone the open Calculator covers the answer box and the number keys. Cut on `a03ea60b50c3`, after the heights lane's `NEW-VIEWS-SCHOOL-HEIGHTS` `6793c52d6efd` and `SUBMIT-PUTS-THE-KEYPAD-AWAY` `60a43348fc3f`. New view only; wording and pictures to the lead.
-- **Row 678: not built.** The owner's line and a failing test are to be kept here as files; it waits for the integrator's written yes and the owner's.
+- **Row 678: not built.** The owner's line and a failing test (2 pass, 4 fail) are in `slice-patches/row-678/`; it waits for the integrator's written yes and the owner's.
+- **Row 483, 16:33 UTC: built in a scratch tree, its one run is going.** On the heights lane's two patches. Its own phone check passes, 30 of 30.
 
 ## The free survey rows, looked at on `a03ea60b50c3`, 26 December, 16:20 UTC: one list, nothing built
 
