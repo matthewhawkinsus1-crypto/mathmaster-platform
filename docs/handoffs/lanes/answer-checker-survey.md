@@ -101,6 +101,19 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-26 15:26 UTC. The runs on the new base are done, each once, all green. The fourth set's end tree is `a03ea60b50c3` now, so the trees after it are given again.**
+  - Tests, inequality and regression patches together on main `f92c3c2183ee` (tree `942b0a7d2f40`): 6,932 tests in 586 files, 0 fail, 0 skipped.
+  - Tests, the regression, robots and join files together on main (tree `3a2a5b68f435`): 22 tests, their own and the ledger's, 0 fail.
+  - Browser, rig `308fa23a5`, the inequality patch after the fourth set (tree `11d124b37dcf`, on the set's earlier end tree `25d7b23ae8eb`): 3 jobs asked, 3 ran, 3 passed: `pass3-student-screens-2` (`blankSubmit.mjs` among its commands), `polish-screens`, `polish-screens-2`; 81 commands, every one exit 0, no outside address reached. No browser job has run on main without the set, nor for the bank patches or the CI file.
+  - The set's end tree moved by one browser check, which none of these patches touches. Every file applies there unchanged, ledger 0 in one step:
+
+  | Patch | After the fourth set, `a03ea60b50c3` |
+  | --- | --- |
+  | `BLANK-SUBMIT-INEQUALITY-REWRITE.after-fourth-set` `eadf7b724f84` | `29ed52de4762` |
+  | `PATH-BANK-REGRESSION-TOLERANCE.on-second-set` `f08f0574a3c7` | `520f6806a4c5` |
+  | `COMPARE-ROBOTS-UNIT.on-28507a816` `8100db9699ef` (OWNER-GATED, N57) | `00673ee49c3b` |
+  | `NUMBER-BOX-KEEPS-TYPED-WORDS-CI.after-fourth-set` `97b8fb2d3812` | `c55c80e1df4f` |
+  | Regression, robots after it, and their join, in one | `8cf53aa81407` |
 - **2026-12-26 14:12 UTC. Everything waiting, on the new main `f92c3c2183ee`, and after the fourth set (`cb83a9a5b6`, end tree `25d7b23ae8eb`).** Ledger 0 in one step on every tree but the last row's second, not run. The tests and browser jobs are running; their results follow.
 
   | Patch | On main | After the fourth set |
