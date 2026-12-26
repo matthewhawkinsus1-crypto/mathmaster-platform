@@ -1,4 +1,4 @@
-From 3bbcc844a3b68e4744c101f7546e4cf66eaba578 Mon Sep 17 00:00:00 2001
+From d9f28cd3616152451ee8ff15dd2f577b2f69cb88 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 14:11:32 +0000
 Subject: [PATCH] What is said about an absolute-value split opens under Check
@@ -11,11 +11,11 @@ being written its message is now inside its own box. No word changes.
 Claude-Session: https://claude.ai/code/session_01L3q7PRTjz8iYnwYJzSFWut
 ---
  .../notes/split-message-in-sight.md           |  9 +++
- .../src/MultiRelationAlgebraCore.jsx.json     | 17 +++-
- src/MultiRelationAlgebraCore.jsx              | 81 ++++++++++---------
- tests/browser/stepNotQueued.mjs               | 37 ++++++++-
+ .../src/MultiRelationAlgebraCore.jsx.json     |  5 +-
+ src/MultiRelationAlgebraCore.jsx              | 57 ++++++++++---------
+ tests/browser/stepNotQueued.mjs               | 37 +++++++++++-
  tests/browser/stepNotQueuedMain.jsx           |  1 +
- 5 files changed, 105 insertions(+), 40 deletions(-)
+ 5 files changed, 81 insertions(+), 28 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/split-message-in-sight.md
 
 diff --git a/docs/plans/switch-ledger/notes/split-message-in-sight.md b/docs/plans/switch-ledger/notes/split-message-in-sight.md
@@ -34,134 +34,23 @@ index 0000000000000000000000000000000000000000..e74ef7eb9af1e4079570f8d9a50d4e04
 +
 +Held by `tests/browser/stepNotQueued.mjs` (scene `split`), at laptop and phone size.
 diff --git a/docs/plans/switch-ledger/src/MultiRelationAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/MultiRelationAlgebraCore.jsx.json
-index 94fcd6099fd9aa18ace2f46bd1cb9bbf7d78c463..080c8412ba4019b8322fb6e9c5418738682daecc 100644
+index 94fcd6099fd9aa18ace2f46bd1cb9bbf7d78c463..67456ddc8e38a394d33d6d343a5f337f4fcf2a4e 100644
 --- a/docs/plans/switch-ledger/src/MultiRelationAlgebraCore.jsx.json
 +++ b/docs/plans/switch-ledger/src/MultiRelationAlgebraCore.jsx.json
-@@ -1,5 +1,20 @@
+@@ -1,5 +1,8 @@
  [
  {"key":"2591380630a0bc9c","at":"+81","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
-+{"key":"367d91a0ef513e3a","at":"+197","box":"a","what":"What is said about an absolute-value split opens under Check split, not below the screen (notes/split-message-in-sight.md)"},
-+{"key":"367d91a0ef513e3a#10","at":"+1662","box":"a","what":"What is said about an absolute-value split opens under Check split, not below the screen (notes/split-message-in-sight.md)"},
-+{"key":"367d91a0ef513e3a#11","at":"+1679","box":"a","what":"What is said about an absolute-value split opens under Check split, not below the screen (notes/split-message-in-sight.md)"},
-+{"key":"367d91a0ef513e3a#2","at":"+358","box":"a","what":"What is said about an absolute-value split opens under Check split, not below the screen (notes/split-message-in-sight.md)"},
-+{"key":"367d91a0ef513e3a#3","at":"+562","box":"a","what":"What is said about an absolute-value split opens under Check split, not below the screen (notes/split-message-in-sight.md)"},
-+{"key":"367d91a0ef513e3a#4","at":"+611","box":"a","what":"What is said about an absolute-value split opens under Check split, not below the screen (notes/split-message-in-sight.md)"},
-+{"key":"367d91a0ef513e3a#5","at":"+697","box":"a","what":"What is said about an absolute-value split opens under Check split, not below the screen (notes/split-message-in-sight.md)"},
-+{"key":"367d91a0ef513e3a#6","at":"+1384","box":"a","what":"What is said about an absolute-value split opens under Check split, not below the screen (notes/split-message-in-sight.md)"},
-+{"key":"367d91a0ef513e3a#7","at":"+1411","box":"a","what":"What is said about an absolute-value split opens under Check split, not below the screen (notes/split-message-in-sight.md)"},
-+{"key":"367d91a0ef513e3a#8","at":"+1426","box":"a","what":"What is said about an absolute-value split opens under Check split, not below the screen (notes/split-message-in-sight.md)"},
-+{"key":"367d91a0ef513e3a#9","at":"+1626","box":"a","what":"What is said about an absolute-value split opens under Check split, not below the screen (notes/split-message-in-sight.md)"},
 +{"key":"6a7aad0d50a0e24e","at":"+2635","box":"a","what":"What is said about an absolute-value split opens under Check split, not below the screen (notes/split-message-in-sight.md)"},
  {"key":"8938351684facd70","at":"+1115,4","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
 -{"key":"c5f4a1841346fbfc","at":"+1119,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"}
-+{"key":"91a8ff2d820d6472","at":"+2613","box":"a","what":"What is said about an absolute-value split opens under Check split, not below the screen (notes/split-message-in-sight.md)"},
 +{"key":"af11b796e8f1652c","at":"+2958","box":"a","what":"What is said about an absolute-value split opens under Check split, not below the screen (notes/split-message-in-sight.md)"},
 +{"key":"c5f4a1841346fbfc","at":"+1119,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
 +{"key":"ccfafe574064e3d9","at":"+2135,29","box":"a","what":"What is said about an absolute-value split opens under Check split, not below the screen (notes/split-message-in-sight.md)"}
  ]
 diff --git a/src/MultiRelationAlgebraCore.jsx b/src/MultiRelationAlgebraCore.jsx
-index addc38628587c2d0d25f199143cbc057dfffc0ad..f149579662a2ad366566757791667afc975d0505 100644
+index addc38628587c2d0d25f199143cbc057dfffc0ad..5b2baedb51488a7343bb4cabb63f21837417a308 100644
 --- a/src/MultiRelationAlgebraCore.jsx
 +++ b/src/MultiRelationAlgebraCore.jsx
-@@ -194,7 +194,7 @@ const initialStateFor = (question, draftKey) => {
-       'This stepAlgebra question has no readable equation source. ' +
-       'Expected equation, equationLatex, equationAscii, initialEquation, ' +
-       'leftExpression/rightExpression, or expressions/relations.',
--    );
-+  );
-   }
- 
-   return parseRelationSource(
-@@ -355,7 +355,7 @@ function AdditiveExpressionRegion({
-       <span style={{ fontSize: 'calc(30 * var(--mm-px))', minWidth: 70, textAlign: 'center' }}>
-         <MathDisplay value={relationLatex(expression)} format="latex" inline />
-       </span>
--    );
-+  );
-   }
- 
-   const cancellableIndices = new Set();
-@@ -559,7 +559,7 @@ function FractionCancellationRegion({
-       <span style={{ fontSize: 'calc(30 * var(--mm-px))', minWidth: 70, textAlign: 'center' }}>
-         <MathDisplay value={relationLatex(expression)} format="latex" inline />
-       </span>
--    );
-+  );
-   }
- 
-   const cancellable = new Set();
-@@ -608,7 +608,7 @@ function FractionCancellationRegion({
-           />
-         </span>
-       </button>
--    );
-+  );
-   };
- 
-   return (
-@@ -694,7 +694,7 @@ export default function MultiRelationAlgebra({
-     return parseRelationSource(
-       source,
-       question.solveFor || question.variable || question.objective?.variable || 'x',
--    );
-+  );
-   }, [question]);
- 
-   // Keep the raw React state separate from the state used by the workspace.
-@@ -1381,7 +1381,7 @@ export default function MultiRelationAlgebra({
-       `${result.step.description} on Branch ${branchLabel(activeBranch)}`,
-       result.step.kind,
-       { kind: 'equivalentRewrite' },
--    );
-+  );
-     if (!committed) {
-       closeSimplifyWhenDoneRef.current = false;
-       return false;
-@@ -1408,7 +1408,7 @@ export default function MultiRelationAlgebra({
-       firstIndex,
-       secondIndex,
-       relationState.variable,
--    );
-+  );
- 
-     if (!result.accepted) {
-       setCancellationSelection((current) => ({ ...current, [key]: secondIndex }));
-@@ -1423,7 +1423,7 @@ export default function MultiRelationAlgebra({
-       `Cancel matching ${result.kind === 'fraction' ? 'factors' : 'terms'} in expression ${expressionIndex + 1}`,
-       'student-cancellation',
-       { kind: 'equivalentRewrite' },
--    );
-+  );
-     if (!committed) return;
- 
-     setMessage({
-@@ -1623,7 +1623,7 @@ export default function MultiRelationAlgebra({
-       absoluteSplitModel.relation === '=' && structure === 'or'
-         ? ['=', '=']
-         : ['', ''],
--    );
-+  );
-     setAbsoluteSplitFocusSignal((value) => value + 1);
-     setMessage({
-       tone: 'growth',
-@@ -1659,7 +1659,7 @@ export default function MultiRelationAlgebra({
-       activeBranch,
-       absoluteSplitStructure,
-       authored,
--    );
-+  );
-     if (!result.ready) {
-       setMessage({ tone: 'growth', text: result.reason });
-       return;
-@@ -1676,7 +1676,7 @@ export default function MultiRelationAlgebra({
-         branchIndex: activeBranch,
-         structure: absoluteSplitStructure,
-       },
--    );
-+  );
-     if (!committed) return;
-     setAbsoluteSplitOpen(false);
-     setAbsoluteSplitStructure(null);
 @@ -2132,6 +2132,35 @@ export default function MultiRelationAlgebra({
      )
      : null;
@@ -198,15 +87,6 @@ index addc38628587c2d0d25f199143cbc057dfffc0ad..f149579662a2ad366566757791667afc
    return (
      <section data-math-state={relationStateToText(relationState)} style={{ maxWidth: 1120, margin: '0 auto', padding: '10px 10px 24px' }}>
        <QuestionPrompt>{question.prompt || 'Solve the equation or inequality.'}</QuestionPrompt>
-@@ -2581,7 +2610,7 @@ export default function MultiRelationAlgebra({
-                       absoluteSplitModel.relation === '=' && absoluteSplitStructure === 'or'
-                         ? ['=', '=']
-                         : ['', ''],
--                    );
-+                  );
-                     setAbsoluteSplitFocusSignal((value) => value + 1);
-                   }}
-                   style={buttonStyle(false)}
 @@ -2603,7 +2632,7 @@ export default function MultiRelationAlgebra({
                </div>
              </div>
