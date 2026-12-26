@@ -1,7 +1,21 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-25 23:43 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-26 15:09 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
+
+## On main, 26 December 2026
+
+`main` is `f92c3c2183ee` (tree `ad62c9cc72ec`; #1015 to #1017 merged). On it already: `PATH-KEEPS-TYPED-ANSWER`, `WARMUP-CLOSED-WORDS`, `TEST-TIME-WARNING-WORDS`, `RETRY-A-FAILED-TEST-SAVE` with its CI step, `TEST-IN-CLASS-READS-THE-OPENED-CARDS`. Two are left, in `slice-patches/on-1d0c8fcc/`; both apply unchanged, same sha256, ledger 0.
+
+| Patch | sha256 | Tree on `main` | Tree on the fourth set (`25d7b23ae8eb`) | Where it stands |
+|---|---|---|---|---|
+| `HELD-OWN-NUMBERS-KEEP-THE-ANSWER` (O84, yes) | `f12bf472ee1d` | `ec453f54626c` | `18f005bb1de6` | **READY.** Audit three CONFIRMED on `main` |
+| `BELL-OFFLINE-ANSWER-WORDS` (O39) | `1a18cadb26e9` | `14d5fd174132` | `915b0468e329` | Held: one matter with the owner |
+
+- **Own numbers on `main`, one run:** its own browser test, clean; CI's browser commands 69 of 69 (polish-screens 28 in 858 s, polish-screens-2 31 in 879 s, student-runtime-3 9, submit-and-finish 1), nothing reached outside; platform tests naming the question screen or the ledger, 2,795 of 2,795. On the fourth set: that it applies and ledger 0, no test.
+- **The bell words:** own test and the ledger test, 21 of 21. No browser job, as it waits.
+
+**The together tree's results** (`8eea5d13fa45`, on the older base): polish-screens 59 of 59 in 21 minutes. The walk at 1366x768 and 390x844: no page error, and no fault put down to the joining. Home, every place in the menu, both assignments' pages, two Classwork and two Practice questions, a miss then a right answer, Hint, calculator and scratchpad. **Not reached:** an open Warm-Up, the exit ticket, a Test, a Live Challenge, and a My Math Path session (this lane's made-up practice left every weekly session "being prepared").
 
 ## The together tree, 25 December 2026
 
@@ -456,6 +470,7 @@ Raised only, newest at the top. "Demo school" is the made-up fixture school on l
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| A question, laptop: a notice comes while the calculator is open | "That question has moved" lies over the calculator's lower keys until it goes | no | student |  | plain test school, together tree `8eea5d13fa45` |
 | Once the late Test answers switch is on: the teacher's list "Answers that arrived after the close", and the Test's own row | Two places for late answers, and neither says which work it covers. The list holds ordinary work only, so the new view can say "No answer is waiting." while a Test row says "1 late answer, in Actions" | no (the switch is off for every district) | teacher | `src/components/teacher/LateAnswersPanel.jsx`; `src/components/teacher/TestCycleControls.jsx` (slice 2) | none: read in the code of main `df50a21a8c9c`, not seen in a browser |
 | A question with the student's own numbers, the first time it is opened, today's view and the new one: open the scratchpad, calculator, hint or reference sheet at once | About a second later it closes by itself. Strokes drawn on the scratchpad are gone, and "Save your work first?" is not asked | yes | student, visitor | `src/QuestionEngine.jsx:943` (HELD patch, findings 28 and 29) | demo school, `Algebra1_DOL5_Review` Practice Q26, main `0d0883f236ff` |
 | ~~A Warm-Up question after the Warm-Up closed, for a student with large text~~ | **No longer so on main `0d0883f236ff`** (measured in CI's fonts): the sentence now sits above the answer box, in full view and clear of the toolbar (`shots/warmup-closed-large-text-ci-fonts.png`) | no | student |  | demo school, first seen on main `32a5b9bb` |
