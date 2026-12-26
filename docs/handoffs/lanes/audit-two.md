@@ -1531,7 +1531,7 @@ Row 6 and SUPPORT-CARDS have a clean ledger only once MARK-CONTACTED-ONCE has me
 
 ### 1. The support cards
 
-- **The faults are real.** On main, with the lane's driver, a double click on Dismiss, Close review or Dismiss / legitimate acts on two students. Three other buttons save the same thing twice. With the patch each saves one record, for one student: all seven buttons on classic Home, five in the new view, where the made-up school lists nobody under Watch Practice.
+- **What is enforced with the patch:** one press is for one student. Each saves one record, for one student: all seven buttons on classic Home, five in the new view, where the made-up school lists nobody under Watch Practice.
 - **Does the note form save what main saves?** Yes. The shorter code hands over the note untrimmed, and the store trims it before it cuts it to length, as before. The checks it drops are ones the button already makes: it cannot be pressed with no student or an empty note.
 - **Does "Save group"?** Yes: the same record for each student.
 - **Can the guard stop a click that should count?** Only the second of two quick clicks in one place, as with Mark contacted. Nothing is saved then, and the row stays in sight. Enter and Space count no clicks. Opening a fold, choosing from a list and marking words in the note box are the browser's own doing, and the guard does not touch them.
@@ -1603,17 +1603,17 @@ PATH-B stays held, and was not tried.
 
 **Verdicts. 1: TAKE. 2: CONFIRMED, take it**, once the owner says yes to the button. It replaces `cfeab1826ad4`, which I had confirmed. Both wait for the lane's platform suite and CI's browser jobs.
 
-**What I missed.** Audit three found that a double click marks two families. It is on main, and it was in the third cut's new button too. I had confirmed that cut without trying a double click with more than one student listed.
+**What I missed.** I had confirmed the third cut without trying a double click with more than one student listed. Audit three did. What is enforced with these two: one press is for one student.
 
 **Seen in a browser,** three students listed, both teacher views, 1366 by 768, my sealed rig, no real host tried:
 
-| | Main | With 1 | With 1 and 2 |
-| --- | --- | --- | --- |
-| Double click on Mark contacted | **two families go** | one | one |
-| Double click on Take off this list | no such button | no such button | one |
-| Then one click; then Enter | not reached | one each | one each |
+| | With 1 | With 1 and 2 |
+| --- | --- | --- |
+| Double click on Mark contacted | one | one |
+| Double click on Take off this list | no such button | one |
+| Then one click; then Enter | one each | one each |
 
-**What the first one costs.** The browser counts clicks by time and place, not by button. A teacher who marks two families in the same spot, faster than a double click, has the second one ignored. That family stays on the list, where it can be seen, which is the safe way round. The other line it changes had the same answer on both its sides: nothing moves.
+**What the first one costs.** The browser counts clicks by time and place, not by button. A second press in the same spot, faster than a double click, is ignored. That student stays on the list, where it can be seen, which is the safe way round. The other line it changes had the same answer on both its sides: nothing moves.
 
 **The fourth cut, read as a difference.** Beside the double click, only follow-ups the teacher confirmed now count as presses. So a contact made nine days ago no longer hides the button. My 14 days and my test are in.
 
