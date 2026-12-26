@@ -1,12 +1,12 @@
-From 91f8f375e9fb145fc63cbdf6c1cd0487e4e501d3 Mon Sep 17 00:00:00 2001
+From 63efdda03306af9054ff3ffb323b3d25211433bc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Fri, 25 Dec 2026 23:48:02 +0000
+Date: Sat, 26 Dec 2026 14:08:07 +0000
 Subject: [PATCH] Work View has one Submit
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
  .../notes/one-submit-in-work-view.md          |  33 +++++
- .../common/EnlargeableFigure.jsx.json         |   9 +-
+ .../common/EnlargeableFigure.jsx.json         |  10 +-
  .../components/common/WorkViewShell.css.json  |   1 +
  .../interaction/answerEntryUx.js.json         |   4 +
  .../src/tools/graphing2/Graphing2.jsx.json    |   1 +
@@ -21,7 +21,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../SystemsWorkspace.jsx.json                 |   3 +
  .../ThreePlaneWorkspace.jsx.json              |   3 +
  .../TransformationsLab.jsx.json               |   2 +
- src/components/common/EnlargeableFigure.jsx   |  27 ++--
+ src/components/common/EnlargeableFigure.jsx   |  33 +++--
  src/components/common/WorkViewShell.css       |  20 +++
  src/platform/interaction/answerEntryUx.js     |  11 +-
  src/tools/graphing2/Graphing2.jsx             |   2 +-
@@ -36,12 +36,12 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../systemsWorkspace/SystemsWorkspace.jsx     |   5 +-
  .../systemsWorkspace/ThreePlaneWorkspace.jsx  |   2 +-
  .../transformations/TransformationsLab.jsx    |   4 +-
- .../assignmentChromeJourneys.mjs              | 119 +++++++++++++++++-
+ .../assignmentChromeJourneys.mjs              | 120 +++++++++++++++++-
  tests/platform/enterContract.test.mjs         |  19 +++
  .../questionEngineUniversalWorkView.test.mjs  |   3 +-
  tests/platform/submitAndFinish.test.mjs       |  15 +++
  .../platform/systemsWorkspace3x3Mode.test.mjs |   3 +-
- 36 files changed, 304 insertions(+), 34 deletions(-)
+ 36 files changed, 311 insertions(+), 35 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/one-submit-in-work-view.md
  create mode 100644 docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json
  create mode 100644 docs/plans/switch-ledger/src/tools/stepAlgebra2/RewriteLinearForm.jsx.json
@@ -53,7 +53,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 
 diff --git a/docs/plans/switch-ledger/notes/one-submit-in-work-view.md b/docs/plans/switch-ledger/notes/one-submit-in-work-view.md
 new file mode 100644
-index 0000000000..cace9711e9
+index 0000000000..f5f4f0f5a6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/one-submit-in-work-view.md
 @@ -0,0 +1,33 @@
@@ -77,7 +77,7 @@ index 0000000000..cace9711e9
 +
 +Also held by `enterContract.test.mjs` and `submitAndFinish.test.mjs`.
 +
-+**With nothing entered yet (cut again on 25 December, beside GREYED-SUBMIT-IS-REACHABLE).** A tool's own Submit is then closed, still reached by Tab, and a press is answered aloud. In Work View that button steps aside, and on the kinds whose side list writes its own Submit the one left was skipped by Tab and silent. The other kinds copy the tool's own button, and since the base turns that copy off as well, it too was skipped and silent. Both now do what the tool's own does, through the same few lines (`useClosedWhileBlank` in `src/tools/shared/ToolRuntimeContext.jsx`). No try is spent, as before.
++**With nothing entered yet (cut again on 25 December, beside GREYED-SUBMIT-IS-REACHABLE).** A tool's own Submit is then closed, still reached by Tab, and a press is answered aloud. In Work View that button steps aside, and on the kinds whose side list writes its own Submit the one left was skipped by Tab and silent. The other kinds copy the tool's own button, and since the base turns that copy off as well, it too was skipped and silent. Both now do what the tool's own does, through the same few lines (`useClosedWhileBlank` in `src/tools/shared/ToolRuntimeContext.jsx`). No try is spent, as before. The side list's does this only while Work View is open. Until 26 December it did so while closed too, unseen: a second, silent status region stood on the page, and in Work View the words were said behind the dialog. CI's `blankSubmit` was red on it, in 22 of its lines.
 +
 +**Waiting, with nothing entered.** On a kind that writes its own Submit in the side list, the button is then marked not available and passed over by Tab, but not switched off. A press says "Nothing is entered yet", uses no try and records nothing: `oneSubmitInWorkView` presses it on the Transformations written answer.
 +
@@ -91,19 +91,20 @@ index 0000000000..cace9711e9
 +
 +Held by `oneSubmitInWorkView` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json b/docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json
-index 62e238e2d7..3de7c69232 100644
+index 62e238e2d7..5d59fa5259 100644
 --- a/docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json
-@@ -1,4 +1,11 @@
+@@ -1,4 +1,12 @@
  [
 +{"key":"14c0503881db8cae","at":"+22","box":"a","what":"Work View has one Submit, and with nothing entered it is reached by Tab and says why it is closed (the owner's yes, Q6, for one Submit; its words wait for him) (notes/one-submit-in-work-view.md)"},
  {"key":"1d1c517d72e89c60","at":"+253","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
 -{"key":"8a341505130f2eae","at":"+256,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"}
 +{"key":"3ad0cc4e5223d065","at":"+214","box":"a","what":"Work View has one Submit (the owner's yes, Q6) (notes/one-submit-in-work-view.md)"},
-+{"key":"44f20d42cd5dc671","at":"+95,6","box":"a","what":"Work View has one Submit, and with nothing entered it is reached by Tab and says why it is closed (the owner's yes, Q6, for one Submit; its words wait for him) (notes/one-submit-in-work-view.md)"},
 +{"key":"5d5aa2cddce72f8e","at":"+264,0","box":"a","what":"Work View has one Submit, and with nothing entered it is reached by Tab and says why it is closed (the owner's yes, Q6, for one Submit; its words wait for him) (notes/one-submit-in-work-view.md)"},
++{"key":"711ea3aa6dde3991","at":"+938","box":"a","what":"Work View has one Submit, and with nothing entered it is reached by Tab and says why it is closed (the owner's yes, Q6, for one Submit; its words wait for him) (notes/one-submit-in-work-view.md)"},
 +{"key":"8a341505130f2eae","at":"+256,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
 +{"key":"a8274830ec146b2f","at":"+206,8","box":"a","what":"Work View has one Submit, and with nothing entered it is reached by Tab and says why it is closed (the owner's yes, Q6, for one Submit; its words wait for him) (notes/one-submit-in-work-view.md)"},
++{"key":"af9eb14406de2525","at":"+94,10","box":"a","what":"Work View has one Submit, and with nothing entered it is reached by Tab and says why it is closed (the owner's yes, Q6, for one Submit; its words wait for him) (notes/one-submit-in-work-view.md)"},
 +{"key":"b49e5d995e70c24a","at":"+103","box":"a","what":"Work View has one Submit, and with nothing entered it is reached by Tab and says why it is closed (the owner's yes, Q6, for one Submit; its words wait for him) (notes/one-submit-in-work-view.md)"},
 +{"key":"d41db7d1e42eb4ac","at":"+265,0","box":"a","what":"Work View has one Submit, and with nothing entered it is reached by Tab and says why it is closed (the owner's yes, Q6, for one Submit; its words wait for him) (notes/one-submit-in-work-view.md)"}
  ]
@@ -259,7 +260,7 @@ index 5ac1d79237..8bf2a77044 100644
  {"key":"f2272c1eee3311e9","at":"+15","box":"a","what":"The lab's graph has equal units, for the owner's yes (notes/lab-graph-equal-units.md)"}
  ]
 diff --git a/src/components/common/EnlargeableFigure.jsx b/src/components/common/EnlargeableFigure.jsx
-index a3e2c11bb4..6b2b3bca57 100644
+index a3e2c11bb4..7b7eb518b5 100644
 --- a/src/components/common/EnlargeableFigure.jsx
 +++ b/src/components/common/EnlargeableFigure.jsx
 @@ -19,7 +19,7 @@ import { captureWorkViewScrollHold, restoreWorkViewScrollHold } from '../../plat
@@ -271,24 +272,29 @@ index a3e2c11bb4..6b2b3bca57 100644
  import { LANGUAGE_TOOLS, OPEN_WORK_VIEW, workViewCapabilityWord } from '../../platform/student/studentWords.js';
  import { useFocusSafeDisabled } from './useFocusSafeDisabled.js';
  import { overflowsDownward, overflowsSideways } from './matrixScrollRegion.js';
-@@ -92,9 +92,15 @@ const writeDismissed = (key) => {
+@@ -91,10 +91,19 @@ const writeDismissed = (key) => {
+ // on its own press (Start over, Fit View) keeps keyboard focus instead of
  // dropping it to the top of the page (pass 3, A11Y-2; useFocusSafeDisabled),
  // and a press while it is unavailable does nothing.
- function WorkViewActionButton({ action, primary, onInvoke }) {
+-function WorkViewActionButton({ action, primary, onInvoke }) {
 -  const availability = useFocusSafeDisabled(!action.disabled);
++function WorkViewActionButton({ action, primary, onInvoke, open }) {
 +  const focusSafe = useFocusSafeDisabled(!action.disabled);
 +  // With nothing entered, the tool's own Submit is closed but still reached by
 +  // Tab, and a press says why (SubmitText). In Work View it steps aside for
-+  // this one, so this one does the same.
-+  const blankRef = useClosedWhileBlank(action.blank === true);
-+  const availability = action.blank === true ? {} : focusSafe;
++  // this one, so this one does the same. Only while Work View is open: the rail
++  // is on the page before that, unseen, and its status region must be made
++  // inside the open dialog, where a screen reader still reads it.
++  const blank = open && action.blank === true;
++  const blankRef = useClosedWhileBlank(blank);
++  const availability = blank ? {} : focusSafe;
    return (
      <button
 +      ref={blankRef}
        type="button"
        // Named so the browser gate can find the registered controls and
        // measure them. A capability that registered but rendered off the
-@@ -197,13 +203,21 @@ export default function EnlargeableFigure({
+@@ -197,13 +206,21 @@ export default function EnlargeableFigure({
  }) {
    const nestedWorkView = useHasParentWorkView();
    const nestedPublisherId = useId();
@@ -311,7 +317,7 @@ index a3e2c11bb4..6b2b3bca57 100644
    );
    const { terminal: questionTerminal } = useQuestionLifecycle();
    // `forceClosed` remains a supported escape hatch for non-QuestionEngine
-@@ -248,14 +262,7 @@ export default function EnlargeableFigure({
+@@ -248,14 +265,7 @@ export default function EnlargeableFigure({
      () => combinePublishedCapabilities(publishedByChild),
      [publishedByChild],
    );
@@ -326,6 +332,14 @@ index a3e2c11bb4..6b2b3bca57 100644
    // Reviewing a closed question (TOOL-13 review R2): no tool's own actions in
    // the rail — nothing there can be checked or changed, and a tool's live-looking
    // "Check" pressed nothing. The question's own (platform) actions stay as they
+@@ -925,6 +935,7 @@ export default function EnlargeableFigure({
+               action={action}
+               primary={primaryShellActions.has(action)}
+               onInvoke={invokeAction}
++              open={enlarged}
+             />
+           ))}
+           {/* A CAPTION, NOT MORE BUTTONS. Each of these used to be its own grey
 diff --git a/src/components/common/WorkViewShell.css b/src/components/common/WorkViewShell.css
 index 92d7c83d3d..3ae14f5a5b 100644
 --- a/src/components/common/WorkViewShell.css
@@ -594,7 +608,7 @@ index 9146d57806..930dce9b43 100644
          </> : null}
  
 diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
-index 43b9c8c303..98c3b1e949 100644
+index 43b9c8c303..6e81d3365c 100644
 --- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
 @@ -63,6 +63,7 @@
@@ -605,7 +619,7 @@ index 43b9c8c303..98c3b1e949 100644
  import { newSchoolContext } from './schoolClock.mjs';
  
  const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
-@@ -260,6 +261,115 @@ if (wanted('graphFits')) {
+@@ -260,6 +261,116 @@ if (wanted('graphFits')) {
    await context.close();
  }
  
@@ -673,7 +687,8 @@ index 43b9c8c303..98c3b1e949 100644
 +      const sent = (window.__mmHarnessServer?.deliveries || []).filter((entry) => ['stepSubmission', 'ordinarySubmission'].includes(entry.envelope?.kind)).length;
 +      return JSON.stringify({ sent, record: window.__mmHarnessStore.get(`grades/${student}`)?.gradesByAssignment?.[lesson] ?? null });
 +    }, { student: STUDENT, lesson: LESSON });
-+    const heard = () => page.evaluate(() => [...document.querySelectorAll('[data-mm-blank-status]')].map((region) => region.textContent).join(' ').trim());
++    // Only what is said inside the open dialog: a modal hides the page behind it from a screen reader.
++    const heard = () => page.evaluate(() => [...document.querySelectorAll('.mathmaster-work-view-host[role="dialog"] [data-mm-blank-status]')].map((region) => region.textContent).join(' ').trim());
 +    const waited = name === 'identify' ? await kept() : null;
 +    if (waited) {
 +      const shut = (on) => page.evaluate((value) => { document.querySelector('.mathmaster-tool-shell').closest('[data-work-view-area]').inert = value; }, on);
@@ -721,7 +736,7 @@ index 43b9c8c303..98c3b1e949 100644
  /* ------------------------------------------------------------ phoneRow */
  if (wanted('phoneRow')) {
    const { context, page } = await openLesson(PHONE);
-@@ -809,7 +919,14 @@ if (wanted('comparisonInView')) {
+@@ -809,7 +920,14 @@ if (wanted('comparisonInView')) {
    await setHeight(page, 768);
    await page.getByRole('button', { name: /Open Work View/ }).first().click();
    await page.waitForTimeout(700);
@@ -782,7 +797,7 @@ index 42346154dd..5cfe3d5dfd 100644
    assert.match(source, /shouldForceClose = forceClosed \|\| questionTerminal \|\| nestedWorkView/);
  });
 diff --git a/tests/platform/submitAndFinish.test.mjs b/tests/platform/submitAndFinish.test.mjs
-index e82cb872f0..9075434df1 100644
+index e82cb872f0..7866436a33 100644
 --- a/tests/platform/submitAndFinish.test.mjs
 +++ b/tests/platform/submitAndFinish.test.mjs
 @@ -20,6 +20,7 @@
@@ -801,7 +816,7 @@ index e82cb872f0..9075434df1 100644
 +  // View it is the only one (GREYED-SUBMIT-IS-REACHABLE).
 +  assert.equal(relabelToolPrimaryActions(actions, { submitCost: 'last try', blankSubmit: true }).primaryActions[0].blank, true);
 +  assert.equal(relabelToolPrimaryActions(actions, { submitCost: 'last try' }).primaryActions[0].blank, undefined);
-+  assert.match(code('src/components/common/EnlargeableFigure.jsx'), /const blankRef = useClosedWhileBlank\(action\.blank === true\);\s*const availability = action\.blank === true \? \{\} : focusSafe;/);
++  assert.match(code('src/components/common/EnlargeableFigure.jsx'), /const blank = open && action\.blank === true;\s*const blankRef = useClosedWhileBlank\(blank\);\s*const availability = blank \? \{\} : focusSafe;/);
 +  // The kinds whose side list copies the tool's own button: the same, only while it is closed for having nothing entered.
 +  const own = ({ inside = null, ...attributes }) => ({ closest: () => inside, textContent: 'Submit — enter an answer first', disabled: false, getClientRects: () => [{}], getAttribute: (name) => attributes[name] ?? null });
 +  const copied = (attributes) => toolCheckRailAction(readToolCheck({ querySelectorAll: () => [own(attributes)] }), null);

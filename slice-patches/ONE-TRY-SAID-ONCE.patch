@@ -1,0 +1,259 @@
+From 6843102be6efc06aef6a3973f873158857ffeb04 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 00:05:24 +0000
+Subject: [PATCH 1/2] One try is said in one short line, and a hint's cost once
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../switch-ledger/notes/one-try-said-once.md   | 18 ++++++++++++++++++
+ src/QuestionEngine.jsx                         | 13 +++++++------
+ src/platform/supports/feedback/oneTryChoice.js | 10 ++++------
+ tests/browser/afterLastMiss.mjs                | 12 ++++++++++--
+ tests/platform/afterLastMiss.test.mjs          | 18 +++++++++---------
+ tests/platform/studentWords.test.mjs           |  5 ++++-
+ 6 files changed, 52 insertions(+), 24 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/one-try-said-once.md
+
+diff --git a/docs/plans/switch-ledger/notes/one-try-said-once.md b/docs/plans/switch-ledger/notes/one-try-said-once.md
+new file mode 100644
+index 0000000000..6aca69aac7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/one-try-said-once.md
+@@ -0,0 +1,18 @@
++# One try is said in one short line, and a hint's cost once (lane: polish fixes, question screen; polish walk row 71)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++| When | Today | With this |
++| --- | --- | --- |
++| Before the one try of a choice question | "This has one try — a hint is available. Hints never lower your grade. Your teacher can see you used one." all in bold, then "Show a hint" | "This has one try." in bold, "Show a hint", then "Hints never lower your grade. Your teacher can see you used one." in small print |
++| With the Hint panel open | the same three sentences and the button, and the panel says the cost again under them | "This has one try." The panel says the cost, once, and has its own button |
++
++**What does not change:** when a hint may be shown, what it records, what a teacher sees, the cost's own words (Recovery keeps its own), tries, marking. A student still reads the cost before the first press.
++
++**Three checks edited, because the words are the change.**
++
++| Check | Old | New |
++| --- | --- | --- |
++| `afterLastMiss.test.mjs` | the line ends "— a hint is available." only while there is one | the line is "This has one try."; the button beside it is there only while there is one |
++| `studentWords.test.mjs` | the cost stands in the line while a hint can be given | the button and the cost stand together, only while a hint can be given and the panel is closed |
++| `tests/browser/afterLastMiss.mjs` | starts "This has one try — a hint is available." | starts "This has one try."; new: the cost is on the screen once before the press and once after |
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index a6210a7371..05424aa67c 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -3519,7 +3519,6 @@ function QuestionEngineBody({
+     attemptCount: record.attemptCount,
+     open: !locked,
+     immediateFeedback: showOutcomeFeedback && resolvedActivityPolicy?.feedback === 'immediate',
+-    hintAvailable: hintState.canRevealNext,
+   });
+   const choiceReasons = (isCorrect || isExpired) && feedbackOpen && gradedForDisplay && gradedForDisplay.feedback === feedback
+     ? chosenOptionReasons({ question: processedQuestion, parts: gradedForDisplay.grading?.parts })
+@@ -3610,11 +3609,13 @@ function QuestionEngineBody({
+       {oneTryLine && (
+         <p data-one-try-notice="" style={{ margin: '0 0 8px', padding: '8px 12px', borderRadius: '8px', background: 'var(--mm-surface-tint)', border: '1px solid var(--mm-tint-border)', color: 'var(--mm-text)', fontWeight: 700, textAlign: 'left' }}>
+           {oneTryLine}
+-          {/* HELP-17: the hint's cost, in the one sentence every offer uses. */}
+-          {hintState.canRevealNext && <span data-hint-cost-note=""> {hintCostSentence(hintCostNote)}</span>}
+-          {hintState.canRevealNext && (
+-            <button type="button" onClick={() => revealNextHint('top')} style={{ marginLeft: 8, minHeight: 36, padding: '6px 12px', borderRadius: 999, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' }}>Show a hint</button>
+-          )}
++          {/* HELP-17: the hint's cost, in the one sentence every offer uses, as
++              small print beside its button. The open Hint panel says it and has
++              its own button, so then neither is repeated here. */}
++          {hintState.canRevealNext && !hintPanelOpen && (<>
++            <button type="button" onClick={() => revealNextHint('top')} style={{ margin: '0 8px', minHeight: 36, padding: '6px 12px', borderRadius: 999, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' }}>Show a hint</button>
++            <span data-hint-cost-note="" style={{ fontWeight: 400, fontSize: 'calc(14 * var(--mm-px))' }}>{hintCostSentence(hintCostNote)}</span>
++          </>)}
+         </p>
+       )}
+       {/* ONE LINE, NOT TWO SAYING THE SAME THING.
+diff --git a/src/platform/supports/feedback/oneTryChoice.js b/src/platform/supports/feedback/oneTryChoice.js
+index d6d4119b3b..97cf85c38f 100644
+--- a/src/platform/supports/feedback/oneTryChoice.js
++++ b/src/platform/supports/feedback/oneTryChoice.js
+@@ -10,9 +10,9 @@ import { isChoiceOnlyQuestion } from '../../../../functions/shared/attemptPolicy
+  * 50 of 265 real practice-like items work this way.
+  *
+  *   oneTryNotice        before the single try, where outcomes are shown at
+- *                       once: "This has one try — a hint is available." (the
+- *                       hint half only while the hint control can reveal one;
+- *                       the release rules are questionHints.js's, unchanged)
++ *                       once: "This has one try." QuestionEngine puts "Show a
++ *                       hint" beside it only while the hint control can reveal
++ *                       one (questionHints.js's release rules)
+  *   chosenOptionReasons after it: the author's one line for the option the
+  *                       student chose, when one is authored —
+  *                       answerFields[].optionRationales: { "<option>": "<line>" }
+@@ -21,7 +21,6 @@ import { isChoiceOnlyQuestion } from '../../../../functions/shared/attemptPolicy
+  * notice needs immediate feedback, and the reasons are shown only where the
+  * worked solution is (QuestionEngine, behind feedbackOpen).
+  */
+-export const ONE_TRY_WITH_HINT = 'This has one try — a hint is available.';
+ export const ONE_TRY = 'This has one try.';
+ 
+ const text = (value) => String(value ?? '').trim();
+@@ -35,12 +34,11 @@ export const oneTryNotice = ({
+   attemptCount = 0,
+   open = true,
+   immediateFeedback = false,
+-  hintAvailable = false,
+ } = {}) => {
+   if (!open || !immediateFeedback) return null;
+   if (Number(maximumAttempts) !== 1 || Number(attemptCount) > 0) return null;
+   if (!isChoiceOnlyQuestion(question || {})) return null;
+-  return hintAvailable ? ONE_TRY_WITH_HINT : ONE_TRY;
++  return ONE_TRY;
+ };
+ 
+ /** The option's display text (an option may be a string or { value, label }). */
+diff --git a/tests/browser/afterLastMiss.mjs b/tests/browser/afterLastMiss.mjs
+index 06e2a0e60d..863267f173 100644
+--- a/tests/browser/afterLastMiss.mjs
++++ b/tests/browser/afterLastMiss.mjs
+@@ -13,7 +13,7 @@
+ //              records anything (no new grade); the worked solution and
+ //              "Another one like this" work; nothing scrolls sideways.
+ //   warmup / dol / host=0   no practice after the item closes.
+-//   choice     "This has one try — a hint is available." before the single
++//   choice     "This has one try." before the single
+ //              try; after a wrong pick, the author's reason for that option.
+ //   system3    (FB19) a closed 3×3 system, which no question family covers,
+ //              offers the same system with new numbers: one box per
+@@ -491,8 +491,16 @@ for (const device of DEVICES) {
+     const { page, context } = await open(device, 'q=choice&role=practice');
+     const notice = page.locator('[data-one-try-notice]');
+     check(await notice.isVisible(), `${device.name}: a one-try item says so before the try`);
+-    check((await notice.textContent()).startsWith('This has one try — a hint is available.'), `${device.name}: and that a hint is there`, await notice.textContent());
++    check((await notice.textContent()).startsWith('This has one try.'), `${device.name}: in one short line`, await notice.textContent());
+     check(await notice.getByRole('button', { name: 'Show a hint' }).count() === 1, `${device.name}: with the hint one tap away`);
++    // What a hint costs is said once at a time: beside the button, then in the open Hint panel (polish walk, row 71).
++    const costSaid = () => page.evaluate(() => (document.body.innerText.match(/Hints never lower your grade/g) || []).length);
++    const costBefore = await costSaid();
++    await notice.getByRole('button', { name: 'Show a hint' }).click();
++    await page.waitForTimeout(500);
++    const costAfter = await costSaid();
++    check(costBefore === 1 && costAfter === 1, `${device.name}: the hint's cost is said once before the hint and once with it`, `${costBefore}, then ${costAfter}`);
++    check(await page.locator('[data-hint-panel]:visible').count() === 1 && (await notice.textContent()).trim() === 'This has one try.', `${device.name}: with the hint open the line only says the try`, await notice.textContent());
+     const fields = await page.evaluate(() => window.__mmAnswers);
+     const [first, ...rest] = fields;
+     const wrongOption = first.options.find((option) => option !== first.answer);
+diff --git a/tests/platform/afterLastMiss.test.mjs b/tests/platform/afterLastMiss.test.mjs
+index 3e696b16de..1b3404ceb2 100644
+--- a/tests/platform/afterLastMiss.test.mjs
++++ b/tests/platform/afterLastMiss.test.mjs
+@@ -15,8 +15,7 @@
+  *   HELP-12              Review My Work shows the same solution panel, told
+  *                        the outcome, with Read aloud/Translate, and "Try one
+  *                        like this" on wrong Classwork/Practice rows.
+- *   HELP-18              choice-only items say "This has one try — a hint is
+- *                        available." before it, and the author's reason for
++ *   HELP-18              choice-only items say "This has one try." before it, and the author's reason for
+  *                        the chosen option after it.
+  */
+ import test, { after, before } from 'node:test';
+@@ -44,7 +43,7 @@ import { buildSimilarWorkedExample } from '../../src/platform/supports/workedExa
+ import { buildNumericVariant } from '../../src/platform/supports/workedExample/numericVariant.js';
+ import { buildClosedQuestionReview, buildPartReviewRows, legacyReviewSpeechLines, partReviewSpeech } from '../../src/platform/supports/review/closedQuestionReview.js';
+ import { auditAssignmentSolutionReviews, workedSolutionDepth } from '../../src/platform/preflight/solutionReviewPreflight.js';
+-import { ONE_TRY, ONE_TRY_WITH_HINT, chosenOptionReasons, oneTryNotice, optionRationale, optionRationaleProblems } from '../../src/platform/supports/feedback/oneTryChoice.js';
++import { ONE_TRY, chosenOptionReasons, oneTryNotice, optionRationale, optionRationaleProblems } from '../../src/platform/supports/feedback/oneTryChoice.js';
+ import { buildReviewMyWorkModel } from '../../src/platform/student/reviewMyWorkModel.js';
+ import { appFactorySource } from './helpers/appScreens.mjs';
+ import { testLessonFiles } from './helpers/testLessons.mjs';
+@@ -495,22 +494,23 @@ const choiceQuestion = {
+   ],
+ };
+ 
+-test('HELP-18: before the single try a choice-only item says so, and that a hint is there', () => {
+-  const base = { question: choiceQuestion, maximumAttempts: 1, attemptCount: 0, open: true, immediateFeedback: true, hintAvailable: true };
+-  assert.equal(oneTryNotice(base), ONE_TRY_WITH_HINT);
+-  assert.equal(ONE_TRY_WITH_HINT, 'This has one try — a hint is available.');
+-  assert.equal(oneTryNotice({ ...base, hintAvailable: false }), ONE_TRY, 'never promises a hint the control will not give');
++test('HELP-18: before the single try a choice-only item says so, in one short line', () => {
++  const base = { question: choiceQuestion, maximumAttempts: 1, attemptCount: 0, open: true, immediateFeedback: true };
++  // The line no longer says a hint is there: the button beside it does, and is there only while the control can give one
++  // (polish walk, row 71; studentWords.test.mjs holds the button's rule).
++  assert.equal(oneTryNotice(base), ONE_TRY);
++  assert.equal(ONE_TRY, 'This has one try.');
+   assert.equal(oneTryNotice({ ...base, attemptCount: 1 }), null, 'only before it');
+   assert.equal(oneTryNotice({ ...base, maximumAttempts: 2 }), null, 'a teacher granted another try');
+   assert.equal(oneTryNotice({ ...base, immediateFeedback: false }), null, 'a DOL, quiz or test says nothing');
+   assert.equal(oneTryNotice({ ...base, question: { type: 'multiAnswer', answerFields: [{ id: 'a', answer: '3' }] } }), null, 'typed answers have three tries');
+   const engine = code('src/QuestionEngine.jsx');
+   const notice = region(engine, 'const oneTryLine = oneTryNotice({', '});');
+-  assert.match(notice, /hintAvailable: hintState\.canRevealNext/);
+   assert.match(notice, /immediateFeedback: showOutcomeFeedback && resolvedActivityPolicy\?\.feedback === 'immediate'/);
+   const panel = region(engine, '<div className="mathmaster-question-context-panel">', '{!supportPresentation.declutter && (');
+   assert.match(panel, /\{oneTryLine && \(/, 'shown before the declutter gate, so an inclusion student sees it');
+   // The notice sits at the top of the work, so the panel opens there (FB10).
++  assert.match(panel, /\{hintState\.canRevealNext && !hintPanelOpen && \(<>\s*<button type="button" onClick=\{\(\) => revealNextHint\('top'\)\}/, 'never offers a hint the control will not give');
+   assert.match(panel, /onClick=\{\(\) => revealNextHint\('top'\)\}/, 'the existing hint reveal, rules unchanged');
+ });
+ 
+diff --git a/tests/platform/studentWords.test.mjs b/tests/platform/studentWords.test.mjs
+index ed91c4e837..6f4b0e637e 100644
+--- a/tests/platform/studentWords.test.mjs
++++ b/tests/platform/studentWords.test.mjs
+@@ -378,7 +378,10 @@ test('HELP-17: every "A hint is ready" offer is followed by the one cost sentenc
+   offers.forEach((after, index) => assert.match(after.slice(0, 60), /^ \{hintCostSentence\(hintCostNote\)\}/, `QuestionEngine offer ${index + 1}`));
+   // The one-try line's hint button carries it too.
+   const oneTry = region(engine, '{oneTryLine}', '</p>', 'one-try line');
+-  assert.match(oneTry, /hintState\.canRevealNext && <span data-hint-cost-note=""> \{hintCostSentence\(hintCostNote\)\}<\/span>/);
++  // Button and cost together, only while a hint can be given, and not beside the open Hint panel, which has both (polish
++  // walk, row 71: the cost was said twice on one screen).
++  assert.match(oneTry, /\{hintState\.canRevealNext && !hintPanelOpen && \(<>\s*<button[^\n]*>Show a hint<\/button>\s*<span data-hint-cost-note=""[^>]*>\{hintCostSentence\(hintCostNote\)\}<\/span>\s*<\/>\)\}/);
++  assert.equal((oneTry.match(/data-hint-cost-note/g) || []).length, 1);
+   const shell = executableSource(read('src/tools/shared/ToolShell.jsx'));
+   const toolOffers = shell.split('A hint is ready if you want one.').slice(1);
+   assert.equal(toolOffers.length, 1);
+-- 
+2.43.0
+
+
+From cba540ceb2f24d8248f9718a8d4e2054beb8edd0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 00:05:28 +0000
+Subject: [PATCH 2/2] Ledger: one try said once, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ docs/plans/switch-ledger/src/QuestionEngine.jsx.json        | 2 ++
+ .../src/platform/supports/feedback/oneTryChoice.js.json     | 6 ++++++
+ 2 files changed, 8 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/feedback/oneTryChoice.js.json
+
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 607a82ba52..059023d9e4 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -19,11 +19,13 @@
+ {"key":"51e723aa2b8389a1","at":"+94,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+ {"key":"56bd8245b0b18832","at":"+3401,21","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
++{"key":"63e05383a0bb1c86","at":"+3521,0","box":"a","what":"Before the one try of a choice question the line is short, and a hint's cost is said once (waits for the owner's yes) (notes/one-try-said-once.md)"},
+ {"key":"71bce8114d84dac4","at":"+1020,2","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"77b521da8f488a05","at":"+1834","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"7d7608bc180ae222","at":"+2797,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"806aed80925c7bc3","at":"+131,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"83d15f5a9ad28d42","at":"+1789,14","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
++{"key":"895478ebd478e8ed","at":"+3612,7","box":"a","what":"Before the one try of a choice question the line is short, and a hint's cost is said once (waits for the owner's yes) (notes/one-try-said-once.md)"},
+ {"key":"90adfb0958e59633","at":"+3625","box":"a","what":"NEEDS THE OWNER'S YES. F29: the words after a miss use the error text colour (WCAG 1.4.3)"},
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
+ {"key":"948c4dada222b89b","at":"+3334","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+diff --git a/docs/plans/switch-ledger/src/platform/supports/feedback/oneTryChoice.js.json b/docs/plans/switch-ledger/src/platform/supports/feedback/oneTryChoice.js.json
+new file mode 100644
+index 0000000000..2146958938
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/feedback/oneTryChoice.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"5d973a1c50ef591d","at":"+36,0","box":"a","what":"Before the one try of a choice question the line is short, and a hint's cost is said once (waits for the owner's yes) (notes/one-try-said-once.md)"},
++{"key":"a4b2f2afe6c0a0d5","at":"+13,3","box":"a","what":"Before the one try of a choice question the line is short, and a hint's cost is said once (waits for the owner's yes) (notes/one-try-said-once.md)"},
++{"key":"c29abbab97bb7d3f","at":"+23,0","box":"a","what":"Before the one try of a choice question the line is short, and a hint's cost is said once (waits for the owner's yes) (notes/one-try-said-once.md)"},
++{"key":"d77bb3a412f40e27","at":"+41","box":"a","what":"Before the one try of a choice question the line is short, and a hint's cost is said once (waits for the owner's yes) (notes/one-try-said-once.md)"}
++]
+-- 
+2.43.0
+

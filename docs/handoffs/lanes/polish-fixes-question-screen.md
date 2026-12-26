@@ -1,5 +1,31 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 26 Dec, 14:09 UTC: on the new main; `ONE-SUBMIT-AFTER-THE-ELEVEN` was red in one of CI's checks and is changed
+
+- **The lanes lead, 14:05 UTC, in short:** the lane had stopped on the account's weekly limit; #1015, #1016 and #1017 are merged; the base is main `f92c3c2183ee`, tree `ad62c9cc72ec`. Re-base what is listed or audited, one run of each job, no new claim until that is reported, and no browser job again for work that waits only for the owner.
+- **The lanes lead, 23:57 UTC on 25 December:** rows 70 and 71 are this lane's, OWNER-GATED. Row 102 is NOT: the solver lane holds both halves (the sentence is with the owner as N75). This lane touches neither file for it.
+- **On main already:** none of this lane's files.
+- **A red of my own, in cut `d7d583aaa01c` and every cut before it: void, do not land.** CI's `blankSubmit` ("Submit on an untouched tool spends no try") was red in 22 of its 201 lines, every one "a press is answered aloud, once". While Work View is closed its side list is on the page unseen, and its Submit had made a second, silent status region. The same fault put the words behind the open dialog, where a screen reader may not read them. No try was spent and nothing changed to look at. Neither I nor the audit had run that check on this patch until 26 December's results were read.
+- **The repair:** the side list's Submit does this only while Work View is open, so its region is made inside the dialog. My own case now reads only what is said inside the open dialog.
+- **Trees on main `f92c3c2183ee`, in landing order.** Ledger 0 on the whole set, ledger test 14 of 14.
+
+  | Patch | sha256 | Tree after it | State |
+  | --- | --- | --- | --- |
+  | `QUESTION-SCREEN-SET-OF-ELEVEN` | `ffce9dddcbb5` (not cut again) | `6d658f7a7ac9` | applies; its jobs run next |
+  | `ONE-SUBMIT-AFTER-THE-ELEVEN` | `e4daadda0fd1de4272e0b16997ccb200a4776030a1f52dd85bdb3bd6c3586ba7` | `1fafdda85ab3` | new cut, product changed; running |
+  | `QUESTION-HEADING-NOT-TOOL-NAME` | `27c62ab7c683` (not cut again) | `3c03906c1e71` | long runs owed; owner |
+  | `STEP-WORDS-ABOUT-THE-MATH` | `f292cf9d60fc` (not cut again) | `a1c65750577c` | long runs owed; owner |
+  | `ONE-TRY-SAID-ONCE` (row 71, new) | `77efbe9ca51d82f96e6835b43c3b4a8338718338e470c021da33836e208611bd` | `cf6cbcebe9af` | not ready; owner |
+
+- **Waiting for the owner, each on main alone:** `BUILDER-OPENS-EMPTY` `855b5e7b86ea`, `POINT-CARD-SAYS-X-ONCE` `649099c4903c`, `CORRECT-KEEPS-THE-WORK` `8c510294510a`, `MODELING-LAB-TEACHER-LINE-CHECK` `a29603dffe1e`. Of these only `CORRECT-KEEPS-THE-WORK` also goes on after the five above; the others are cut again when he answers.
+- **Jobs that finished before the stop, on the old base (tree `0396e33d7bca`), kept as evidence for that tree only:** `work-view-matrix`, `work-view-opener-cover`, `certify (chromebook)` and `pass3-student-journeys` (21 of 21 steps) clean; `pass3-student-screens-2` red at two steps: `blankSubmit` above, and `newStudentViewSecureTest`, the known chance failure (5 of 192).
+- **The chance-failures lane's second D5 cut `573448a2eeda`:** run alone four times on `92c7fee40ce2`: four of four clean.
+
+### `ONE-TRY-SAID-ONCE` (row 71), for the owner
+
+- **Question:** before a choice question's one try, may the line be just "This has one try.", with "Show a hint" and then "Hints never lower your grade. Your teacher can see you used one." in small print; and may both go while the Hint panel is open, which says the same? **I recommend yes.** Today it is three bold sentences, and the panel repeats two of them.
+- **Ran:** 2,170 unit tests in the 192 files that name what it touches: one red, a line that held the old wiring, moved with its reason; that file and `studentWords` then 37 of 37. Two mutations red. Its browser line (`afterLastMiss`) has not run.
+
 ## 25 Dec, 23:54 UTC: `ONE-SUBMIT-AFTER-THE-ELEVEN` cut again with the press the lead asked for (tests and note only)
 
 - **The lanes lead, 23:25 UTC, in full:** "Received. On the twelfth case (Transformations written answer, waiting, nothing entered): leave the patch as it is, but do not rest on the code: press it once in that state in the sealed browser and tell me it uses no try, records nothing, and says "Nothing is entered yet"; add that as a line in the patch's own browser case if it is not there (tests only, new cut to audit two). Good that Answer Formats keeps its four tags. Go on with your queue."
