@@ -947,7 +947,13 @@ Base: main `f92c3c2183ee`, tree `ad62c9cc72ec`. **None of this lane's patches is
 - **25 waits:** the accessibility lane's held-Enter patch does not apply on this main yet (one ledger record).
 - The browser runs of 26 and 27 were on `5ef115b0ef92` (`07714767a9ef`, the fourth set, 11 to 20, these two), not on this main.
 - **The three jobs on `1cc39cffe1f9`** (the fourth set and 11 to 20b): 3 asked, 3 ran, 3 passed, 85 commands: `polish-screens` 59, `browser-accessibility-keyboard-and-names` 25, `submit-and-finish` 1. A first run of the first two was thrown away: another run of this lane changed the files under it. Both were run again alone.
-- **STILL RUNNING on `d6e911842471`, so not READY:** the browser jobs and the nearby platform tests. First load is still to be measured on this main.
+
+**01 CUT AGAIN, a browser check only (26 December, asked by the assignments lane):** `92c28f7d57e45fe3e42c12e1612717ca0240c5bc07839aafd063b988257b7ea6` takes the place of `8f0e85e6a60a`. This lane's own miss: `assignmentChromeJourneys.mjs`, part `noEmptyFormula` (line 308), finds the box by its heading "Literal Equations", which 01 changes, so the check stopped; this lane had not run that job on 01. The one line now looks for "Your answer", with the reason above it; everything it then asks is the same. No line of the app, the note or the ledger moved. `ONLY=noEmptyFormula`: exit 0 with the new line, exit 1 with main's. With the line put back, the set's end tree is `25d7b23ae8eb` again, so nothing else differs.
+
+**AFTER THE FOURTH SET ON MAIN** (`fourth-set-on-main/` at `cb83a9a5b6`, with the new 01 at 42: tree there `f95113d59ffa`, end tree `a03ea60b50c3`, ledger 0; the set holds 01 to 10): **11 to 20 and 20b apply unchanged, same sha256.** End tree of 11 to 20 `290cea9a0e84`, with 20b `3f66a1305426`. Then 21 to 24 `7a927ae03fc3`, 26 `3421a7a4de97`, 27 `951d916d7726`, 26b `80ff2c933d8e`. Ledger 0 from main in one step after 26b.
+
+- **STILL RUNNING on `3f66a1305426`, so not READY:** eight browser jobs, both halves of `polish-screens` and of `pass3-student-journeys` among them, and the nearby platform tests. The runs begun on `d6e911842471` were stopped at their start and count for nothing.
+- Pictures of row 531, today and proposed, a laptop and a phone: `pictures/row-531-*.jpg`.
 
 ## Polish notes
 
