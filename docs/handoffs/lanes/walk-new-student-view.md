@@ -37,14 +37,15 @@ The other five, and 10, 11 and 12, apply here byte for byte.
 
 **Two platform tests were red on `92c7fee40ce2` alone, and pass on its head,** with no patch of this lane: `answerKeyAnswersEveryQuestion.test.mjs` (asks for 3,458 questions, there are 3,328) and `choiceBoxKeysAreOptions.test.mjs` (pins 85 and 99 choice boxes, there are 88 and 104). Told to the lanes lead.
 
-## One more: row 428, `16-NEW-VIEW-SAYS-NO-CONNECTION`. Built 26 December, 17:15 UTC. NOT READY: its runs are going and the audit has not read it
+## One more: row 428, `16-NEW-VIEW-SAYS-NO-CONNECTION`. Cut again 26 December, 17:20 UTC. NOT READY: its runs are going and the audit has not confirmed this cut
 
-- **Base:** the fourth set's end tree `a03ea60b50c3` on main `f92c3c2183ee`. **Tree:** `d87446e29e3e36a4e2c030cc8d4aa83884ca782d`. sha256 `9dd0532666e735fded3f3af4512650d10307a17dafb6af34bf9ee68b441b7ae2`. It applies unchanged on bare main (`65a4ce10dccd`) and after the seven (`10de1c7d791d`).
-- **After the worksheet lane's `NEW-VIEW-PAGE-OPENS-AT-ITS-TOP.R3`** (board row 57, the next line of the same file): take `…-AFTER-PAGE-TOP`, sha256 `1c5c5b2cf72d4621d2ead37ab0829838fdf3466420648764c177a81a4b6c8622`, tree `b30ce57329e9` on theirs (`a40d59ce3780`). Code the same; ledger records its own.
+- **Base:** the fourth set's end tree `a03ea60b50c3` on main `f92c3c2183ee`. **Tree:** `9b544afd50dca7863f1a1371b87ccd626c29c592`. sha256 `710f1ce8f66b15fef34068e3dcbbe77ab96dad3d745d0157b92638e77d27776b`. It applies unchanged on bare main (`5d919ccb6216`) and after the seven (`345fc6d15efc`).
+- **After the worksheet lane's `NEW-VIEW-PAGE-OPENS-AT-ITS-TOP.R3`** (board row 57, the next line of the same file): take `…-AFTER-PAGE-TOP`, sha256 `5c56c57088d7f71f20e51ac47f4916d61ab579a814e743ac35a3d33911fb1b22`, tree `606e49b18988` on theirs (`a40d59ce3780`). Code the same; ledger records its own.
 - **Owner:** the switch is off, so nothing changes today.
 - **What it does:** offline with nothing waiting, the new view said nothing, and a laptop's bar went on saying "✓ Saved". It now says "No internet connection": in the top bar, and with the due time in a question's strip where that bar is not drawn (phone, short window, full screen). [Picture](walk-new-student-view/17-no-connection.jpg), offline before and after.
 - **It does not** change today's view, a secure Test, or what is said of work that is waiting to be sent.
-- **Seen in the sealed browser** at 1366x768, 1000x700, 683x384 and 390x844, on, off and back, and in full screen on the first three: said once each time, no row changes its height, nothing sideways.
+- **Seen in the sealed browser** at 1366x768, 1000x700, 683x384 and 390x844, on, off and back, and in full screen on the first three: said once each time, nothing sideways. Nothing moves on the three laptop sizes. **On a phone the page can move down when the connection drops:** 33 to 38 pixels on Home, 17 in a question with a long due date, 20 with larger text; at 820 wide with larger text, 48 (the audit's measures).
+- **The student polish audit** on the first cut (`9dd0532666e7`, 17:16 UTC): take with one change, the note said nothing moved. Changed. Also mended, though not a condition: a wrapped line stood 10 pixels in from the due date above it.
 - **Checked so far:** ledger 0 in one step from the set and from main; `switchLedger.test.mjs` and the two test files, 43 of 43; the change broken in eleven ways, each red.
 
 ## Six more. Each waits for the owner's yes
