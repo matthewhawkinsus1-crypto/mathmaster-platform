@@ -13,7 +13,7 @@ export default function WarmupCloseMinutes({ draft, setDraft, labelStyle, inputS
         <input type="number" min="1" max="60" value={minutes} onChange={(event) => { const { value } = event.target; setDraft((current) => ({ ...current, warmupCloseMinutesAfterStart: value })); }} style={inputStyle} />
       </label>
       <p style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 }}>
-        The Warm-Up opens {draft.warmupMinutesBeforeStart ?? 7} minutes before that class begins and closes {minutes || 10} minutes after it starts, only on its instructional date. You can close it early from the Live Class Hub; students keep their saved work but the section becomes read-only.
+        The Warm-Up opens {String(draft.warmupMinutesBeforeStart ?? 7).trim() === '0' ? 'as that class begins' : `${draft.warmupMinutesBeforeStart ?? 7} minutes before that class begins`} and closes {minutes || 10} minutes after it starts, only on its instructional date. You can close it early from the Live Class Hub; students keep their saved work but the section becomes read-only.
       </p>
     </>
   );
