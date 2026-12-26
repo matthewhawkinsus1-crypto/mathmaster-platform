@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-26, 14:09 UTC: on main `f92c3c2183ee`; emulator suites run again on the fourth set's new end tree
+
+**The lanes lead, 14:05 and 14:10 UTC:** every lane stopped on the weekly usage limit; new base is main `f92c3c2183ee`, tree `ad62c9cc72ec`; one run of each job; no new claim until listed work is re-based and reported. The fourth set is rejoined on main, end tree `25d7b23ae8eb345ff7c2b68bdc46b3617f16ccd7` (82 files, `fourth-set-on-main/`, `claude/lane-polish-fixes-assignments-library` at `cb83a9a5b6`): this lane runs its emulator suites once more.
+
+- **On main already:** nothing of row 21, nor `STUDENTS-INTRO-WORDS`. Row 21's eleven files need no new cut; they are in the fourth set.
+- **`STUDENTS-INTRO-WORDS` (`b7f5799a1336`)** applies unchanged after it: `b38d2f1b09fc129fc6dba84106862fdc9409cdf9`, ledger 0, 15 of 15. `polish-screens`, `polish-screens-2` and `teacher-new-view` are queued there.
+- **`0009` (`261b1811a9d3`):** audit three CONFIRMED (the lead's board, 25 December), and audit one found the same by its own run.
+- **Ended before the pause, on `1b5c06bf98b3`:** 43 emulator suites asked, ran and passed, 2,107 tests; `callable-boundaries` 154 of 154; builds and budget 0; first load against `1d0c8fcc1c88` 0, -6, -1,883 bytes. On `e6ef4f9ddb6d` `polish-screens` passed (1,540 s); `teacher-new-view` was cut off and is not counted.
+- **Running:** the 43 suites on `25d7b23ae8eb`.
+
 ## 2026-12-25, 23:42 UTC: this lane runs the fourth set's emulator suites, builds and first load
 
 - **The lanes lead, 22:59 and 23:00 UTC:** take every emulator group on the fourth set's final end tree, and the builds and first load. **The assignments lane** keeps the unit suite, the tools tests, the browser jobs, and `test:real-rules-browser:emulator` and `test:stored-copy-browser:emulator`.
