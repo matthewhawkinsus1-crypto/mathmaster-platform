@@ -2,6 +2,27 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 26 December 2026, 16:10 UTC: EV-1 again, the Library's three, and wider tests for what I confirmed today
+
+**Covers:** all on the fourth set's newest end tree, `a03ea60b50c3` (82 commits on main `f92c3c2183ee`, rebuilt by me; it differs from `25d7b23ae8eb` by one browser check). Every tree is the lane's. Ledger 0 for each.
+
+| Lane | Patch | sha256 | Tree | Word |
+|---|---|---|---|---|
+| Coordinator reports | `EV-1`, off; replaces `c63b8bafaa7e` | `ca06dcfe95cc9a67a6afd90e55d81af599b26e685b446ca8ba3d3093191fe276` | `80b060266c0a` | **CONFIRMED** |
+| Coordinator reports | `EV-1-VITE`, `EV-1C`, `CR-1`, `CR-1-VITE`, same files | as below | `93f532830919`, `626aac47f85c`, `ee732684d06b`, `b9f07eb6c705` | the words below stand |
+| Assignments and Library | `HELD-REVIEW-SAYS-WHAT-THE-LESSON-HAS` | `87c8c07a5df20d50ec00f7f6fdf94d48b6cc55c8cb323b8d4674ded7bbdb0c85` | alone `09287fe52f74` | **CONFIRMED;** still waits for the owner |
+| Assignments and Library | `HELD-LIBRARY-OPENS-ITS-LESSON` | `c4ead43708ed5258dffcc249bce560fa3609807726e2defcb8db29f84cc7c2ee` | alone `279cf1999cee` | **CONFIRMED,** same lines |
+| Assignments and Library | `AFTER-THE-FOURTEEN-PLANE-SPACE-NAMED` | `14d4b1a5e563b09d052b5c6697081acf14be59576c578203937e328485041be1` | alone `ac0db5f5df12` | **CONFIRMED,** same lines |
+| Assignments and Library | `AFTER-THE-FOURTH-SET-THREE`, the three in one | `4fdc0c811981d6898b99957dd4800bffa0e8f6022a8a0290ee99cb1a685d5e50` | `2d45fa177111` | **CONFIRMED;** its code is that of the three |
+
+**EV-1: my earlier word was given too soon.** I confirmed `c63b8bafaa7e` on its own tests alone. It turned three of the fourth set's tests red (`analyticsWords.test.mjs`), and the lane found it, not I. By my run those three fail on the old cut and pass on this one; 277 of 277 near tests pass. No test was changed for it. One line of one file differs. The built site is the old cut's with the switch on, and the fourth set's with it off.
+
+**So I ran the near tests for the other stacks I had confirmed after the fourth set on their own tests:** the accessibility seven with held Enter, 3,573 of 3,573; the first-hour fifteen, 10,991 of 10,991; the solver fourteen, 5,267 of 5,267. The words below stand. For the evidence lane, set 2 on the text columns had 827 of 827 already; for the case review patch alone after the set, the near tests are the lane's.
+
+**The review before assigning.** The insides of the Warm-Up and DOL boxes are now main's, letter for letter, with main's new lines in them; what is taken away is the box itself when a lesson has no such section, and its sentence, as before. Every other line is the one I confirmed. 1,327 of 1,327 near tests on the three together; first load 0 on all three pages. I did not drive it again: spaces apart, only main's own lines in the box are new.
+
+**Not run by me:** CI's browser jobs on these trees.
+
 ## 26 December 2026, 14:57 UTC: the split's message, second cut: CONFIRMED, waits for the owner
 
 **Covers:** `SPLIT-MESSAGE-IN-SIGHT`, `claude/lane-solver-anywhere-design`, sha256 `327e2ad0bfc514ff67bdc3792884af32bf4f4a380a0e6ed69014c4007b159962` (replaces `4b502b9bc1d1`). My trees are the lane's: `61f1594f010e` on main `f92c3c2183ee`, `e70feaf8c6d2` on the fourth set's end tree `25d7b23ae8eb`. Ledger 0 on both.
