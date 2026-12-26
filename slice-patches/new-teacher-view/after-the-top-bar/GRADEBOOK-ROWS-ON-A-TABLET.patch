@@ -1,21 +1,21 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Sat, 26 Dec 2026 17:42:46 +0000
+Date: Sat, 26 Dec 2026 17:45:55 +0000
 Subject: [PATCH] The new teacher view's gradebook rows are two lines on a
  tablet and a small laptop, not three
 
 Claude-Session: https://claude.ai/code/session_01L3q7PQyoEHkHyTVvSRPPcQ
 ---
- .../notes/gradebook-rows-on-a-tablet.md       | 13 +++++++++
+ .../notes/gradebook-rows-on-a-tablet.md       | 13 ++++++++
  .../teacher/next/teacherNext.css.json         |  2 ++
- src/components/teacher/next/teacherNext.css   | 28 +++++++++++++++++--
- .../newTeacherViewParityJourneys.mjs          | 28 +++++++++++++++++++
- 4 files changed, 68 insertions(+), 3 deletions(-)
+ src/components/teacher/next/teacherNext.css   | 30 ++++++++++++++++--
+ .../newTeacherViewParityJourneys.mjs          | 31 +++++++++++++++++++
+ 4 files changed, 73 insertions(+), 3 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/gradebook-rows-on-a-tablet.md
 
 diff --git a/docs/plans/switch-ledger/notes/gradebook-rows-on-a-tablet.md b/docs/plans/switch-ledger/notes/gradebook-rows-on-a-tablet.md
 new file mode 100644
-index 0000000000..c359a458f9
+index 0000000000..e94dadcdf0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/gradebook-rows-on-a-tablet.md
 @@ -0,0 +1,13 @@
@@ -29,21 +29,19 @@ index 0000000000..c359a458f9
 +
 +**What does not:** the laptop at 1201 and wider, where most names already share a line with their band, the phone at 760 and less, every word, score and button. The three rules that matched nothing are taken out.
 +
-+**Limits:** at 900, 820 and 768 wide the table still slides, as before; a long name takes two lines. With text a tenth larger the rows stay as they are today at 820 and 768, and with text a quarter larger or more at nearly every width. At 1024 wide with text a quarter larger the rows are 63 pixels and the table slides 40, not 22.
++**Limits:** at 900, 820 and 768 wide the table still slides, as before; a long name takes two lines. With larger text the rows stay as they are today at 1024 and less, and above that wherever the table has no room for the longer line.
 +
 +Held by `gradeRows` in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs` (CI job `teacher-new-view`).
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
-index b0d239b5c7..e867611050 100644
+index b0d239b5c7..057aad7d93 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
-@@ -5,6 +5,7 @@
- {"key":"1fa6ecd8310daad5","at":"+109,7","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
- {"key":"269254bee724a936","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
- {"key":"290b44b71df2c967","at":"+112","box":"a","what":"NEEDS THE OWNER'S YES: the new teacher view's top bar takes a second line for its tabs when the bar itself has no room for one, beside open help or with larger text (notes/top-bar-follows-its-own-width.md)"},
-+{"key":"424c29827c19730b","at":"+437,25","box":"a","what":"NEEDS THE OWNER'S YES: between a phone and a laptop a gradebook row of the new teacher view is two lines high, not three (notes/gradebook-rows-on-a-tablet.md)"},
- {"key":"6e1f960bae8b15cd","at":"+57","box":"d","what":"a fix: the rail scrolls where its eight places are taller than the window (a phone held sideways, large text), and is as tall as what Safari shows. Where they fit, nothing changes"},
- {"key":"70aa0f523ee26043","at":"+302,159","box":"a","what":"The new view only, and only where the system asks for less motion: Opening shows at once"},
- {"key":"71ec545ff7bdf173","at":"+446,15","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
+@@ -1,4 +1,5 @@
+ [
++{"key":"052cd1e535aebc50","at":"+437,27","box":"a","what":"NEEDS THE OWNER'S YES: between a phone and a laptop a gradebook row of the new teacher view is two lines high, not three (notes/gradebook-rows-on-a-tablet.md)"},
+ {"key":"09a2bd68aa18d0cd","at":"+50,3","box":"d","what":"a fix: the rail scrolls where its eight places are taller than the window (a phone held sideways, large text), and is as tall as what Safari shows. Where they fit, nothing changes"},
+ {"key":"145e686805c262ad","at":"+266","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+ {"key":"1c256aa4ce3b8e2b","at":"+268","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
 @@ -12,6 +13,7 @@
  {"key":"9374f0058bdc9021","at":"+438,5","box":"a","what":"New teacher view: on Tests and TEKS & Mastery, a button that wears the teacher screens' shared classes keeps their look, so the chosen Mastery tab is marked and Submit is drawn in the danger colour, as in the classic view"},
  {"key":"9b7a6181357459a8","at":"+487,10","box":"d","what":"a fix, on an iPhone only, by the device's own name: the new teacher view's boxes are 16px there, so a tap does not zoom the page. No other device's boxes change, an iPad's included"},
@@ -53,10 +51,10 @@ index b0d239b5c7..e867611050 100644
  {"key":"d040e447c0bc5d9b","at":"+216","box":"d","what":"a fix: the rail scrolls where its eight places are taller than the window (a phone held sideways, large text), and is as tall as what Safari shows. Where they fit, nothing changes"},
  {"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"},
 diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
-index 0f47445d45..d003238525 100644
+index 0f47445d45..4eb96f7e55 100644
 --- a/src/components/teacher/next/teacherNext.css
 +++ b/src/components/teacher/next/teacherNext.css
-@@ -445,11 +445,33 @@ html[data-teacher-view='new'] .mm-dashboard-content { text-align: left; }
+@@ -445,11 +445,35 @@ html[data-teacher-view='new'] .mm-dashboard-content { text-align: left; }
  /* A gradebook row: the name and its band on one line where they fit, the ID under them; the activity's three facts on three lines. */
  html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] th { padding: 6px 8px !important; line-height: 1.25; font-size: calc(12.5 * var(--mm-px)); text-align: left; }
  html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] td { padding: 5px 8px !important; }
@@ -77,15 +75,17 @@ index 0f47445d45..d003238525 100644
 +    html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] tbody th > span > button:first-child { display: block; width: fit-content; }
 +  }
 +}
++/* Here only with the text at its usual size, 16px to the rem: at a larger one the sum is wider than any table. The room
++   the longer line takes is found between the columns, and that does not grow with the text. */
 +@media (min-width: 761px) and (max-width: 1024px) {
-+  @container tn-scores (min-width: 40rem) {
++  @container tn-scores (min-width: calc((1rem - 16.4px) * 9999)) {
 +    html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] tbody th { min-width: calc(206 * var(--mm-px)); box-sizing: border-box; }
 +    html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] tbody th > span, html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] tbody th > div { display: inline !important; }
 +    html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] tbody th > span > * { margin-right: 7px; }
 +    html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] tbody th > span > button:first-child { display: block; width: fit-content; }
 +  }
 +  /* An upright tablet: the room that takes comes from between the columns. */
-+  @container tn-scores (min-width: 40rem) and (max-width: 56rem) {
++  @container tn-scores (min-width: calc((1rem - 16.4px) * 9999)) and (max-width: 56rem) {
 +    html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] :is(th, td) { padding-inline: 4px !important; }
 +    html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] tbody th { min-width: calc(200 * var(--mm-px)); }
 +  }
@@ -94,10 +94,10 @@ index 0f47445d45..d003238525 100644
     screens' shared classes (tw-) keeps them: the chosen Mastery tab is marked, and Submit on Tests is not drawn like +5 min. */
  html[data-teacher-view='new'] [data-screen] button:where(:not([class*='tw-'])) { border: 1px solid var(--mm-border); border-radius: 8px; padding: 6px 11px; background: var(--mm-surface); color: var(--mm-text); font: inherit; font-size: calc(12.5 * var(--mm-px)); font-weight: 700; line-height: 1.4; cursor: pointer; }
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 7481701882..7efaa84502 100644
+index 7481701882..543426355f 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -367,6 +367,34 @@ const JOURNEYS = [
+@@ -367,6 +367,37 @@ const JOURNEYS = [
      if (!tones.some(([tone]) => tone === 'open') || !tones.some(([tone]) => tone === 'ok' || tone === 'low') || tones.some(([tone, said]) => (tone === 'open') !== said)) throw new Error(JSON.stringify(tones.slice(0, 20)));
      await done('open-work');
    }, AT_SCALE],
@@ -122,12 +122,15 @@ index 7481701882..7efaa84502 100644
 +      if (seen.count < 5 || seen.apart || Math.max(...seen.heights) > 62 || Math.max(...seen.heights) - Math.min(...seen.heights) > 1 || seen.slide > slides) throw new Error(`${width} wide: ${JSON.stringify(seen)}`);
 +      if (width === 820) await done('grade-rows-820');
 +    }
-+    // Larger text: a wider name cell would push the table past its edge, so it stays as it was (it did not slide here).
-+    await page.setViewportSize({ width: 1180, height: 820 });
-+    await page.evaluate(() => { document.documentElement.style.fontSize = '168.75%'; }); // the page's 112.5% (src/index.css), half as large again
-+    await page.waitForTimeout(400);
-+    const slide = await table.evaluate((region) => region.scrollWidth - region.clientWidth);
-+    if (slide) throw new Error(`text at 150%, 1180 wide: the table slides ${slide} pixels`);
++    // Larger text: a wider name cell would push the table further past its edge. No further than it was: [width, root, slide].
++    // The root is 112.5% above 1024 wide and 100% below (src/index.css), here half and a quarter larger.
++    for (const [width, root, was] of [[1180, '168.75%', 0], [1024, '125%', 22]]) {
++      await page.setViewportSize({ width, height: 820 });
++      await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, root);
++      await page.waitForTimeout(400);
++      const slide = await table.evaluate((region) => region.scrollWidth - region.clientWidth);
++      if (slide > was) throw new Error(`${width} wide, root ${root}: the table slides ${slide} pixels, not ${was}`);
++    }
 +  }, AT_SCALE],
    ['bells', 'Classes with no bell times: Home names them, opens each, and opens the bell times', async (page, done) => {
      const card = page.getByRole('region', { name: 'Classes with no bell times' });
