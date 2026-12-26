@@ -2,7 +2,7 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
-## 26 December 2026, 00:05 UTC: row 37 runs on its new base; row N98 is built; 696 and 708 dropped
+## 26 December 2026, 00:01 UTC: row 37 runs on its new base; row N98 is built; 696 and 708 dropped
 
 **Row 37, `EV-1` with `EV-1-VITE`, switch on,** tree `5cbf9cf3876b` on `1d0c8fcc1c88`, rig `308fa23a5` with the made-up administrator, 23:54: 3 browser jobs asked, 3 ran, 3 pass: `polish-screens`, `teacher`, `teacher-new-view`.
 
@@ -19,7 +19,7 @@ I claimed 696 and 708 without searching the other lanes' patches first. Nothing 
 - **Ran:** 83 platform tests that read these files, 83 pass; lint 0; ledger 0.
 - **Walked,** with the fix in, all 32 tabs of the new view, text at 200% on a phone and plain at 1366 by 768: no box, list, button or heading in the page is past the right edge except inside something that slides.
 
-**Running now:** first load, then the four browser jobs, for rows 742, 743 and N98 together on `07714767a9ef`, tree `a394e69b87ad`.
+**First load for rows 742, 743 and N98 together,** by content with names held still: 0, 0 and 0 bytes. **Running now:** the four browser jobs for the three on `07714767a9ef`, tree `a394e69b87ad`.
 
 ### For the walk page
 
