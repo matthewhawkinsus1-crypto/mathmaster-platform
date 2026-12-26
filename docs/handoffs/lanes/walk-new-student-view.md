@@ -37,6 +37,16 @@ The other five, and 10, 11 and 12, apply here byte for byte.
 
 **Two platform tests were red on `92c7fee40ce2` alone, and pass on its head,** with no patch of this lane: `answerKeyAnswersEveryQuestion.test.mjs` (asks for 3,458 questions, there are 3,328) and `choiceBoxKeysAreOptions.test.mjs` (pins 85 and 99 choice boxes, there are 88 and 104). Told to the lanes lead.
 
+## One more: row 428, `16-NEW-VIEW-SAYS-NO-CONNECTION`. Built 26 December, 17:15 UTC. NOT READY: its runs are going and the audit has not read it
+
+- **Base:** the fourth set's end tree `a03ea60b50c3` on main `f92c3c2183ee`. **Tree:** `d87446e29e3e36a4e2c030cc8d4aa83884ca782d`. sha256 `9dd0532666e735fded3f3af4512650d10307a17dafb6af34bf9ee68b441b7ae2`. It applies unchanged on bare main (`65a4ce10dccd`) and after the seven (`10de1c7d791d`).
+- **After the worksheet lane's `NEW-VIEW-PAGE-OPENS-AT-ITS-TOP.R3`** (board row 57, the next line of the same file): take `…-AFTER-PAGE-TOP`, sha256 `1c5c5b2cf72d4621d2ead37ab0829838fdf3466420648764c177a81a4b6c8622`, tree `b30ce57329e9` on theirs (`a40d59ce3780`). Code the same; ledger records its own.
+- **Owner:** the switch is off, so nothing changes today.
+- **What it does:** offline with nothing waiting, the new view said nothing, and a laptop's bar went on saying "✓ Saved". It now says "No internet connection": in the top bar, and with the due time in a question's strip where that bar is not drawn (phone, short window, full screen). [Picture](walk-new-student-view/17-no-connection.jpg), offline before and after.
+- **It does not** change today's view, a secure Test, or what is said of work that is waiting to be sent.
+- **Seen in the sealed browser** at 1366x768, 1000x700, 683x384 and 390x844, on, off and back, and in full screen on the first three: said once each time, no row changes its height, nothing sideways.
+- **Checked so far:** ledger 0 in one step from the set and from main; `switchLedger.test.mjs` and the two test files, 43 of 43; the change broken in eleven ways, each red.
+
 ## Six more. Each waits for the owner's yes
 
 | Patch | Full sha256 | Tree, alone | Owner's question |
@@ -156,4 +166,5 @@ Nearby platform tests on the base before this one: patch 10, 2,986 of 2,986; pat
 | A Test, any typed or multiple-choice question | The Calculator button touches the bottom edge of the question's card. Row 735. **Fixed, patch 14** | no | student | `RichQuestionRuntime.jsx:529` | Unit 4 Test |
 | A Test, the last question | "Review answers →" and "Review and submit" stand together. Row 184. **Fixed, patch 15** | no | student | | Unit 4 Test |
 | Any answer box with the full keypad (a Live Challenge round, Algebra II) | "f⁻¹(x)" is cut for every student; "logₐ" and "move out →" too with larger text on. [Picture](walk-new-student-view/15-keypad-labels.jpg). **Fixed, patch 12** | yes | student | `MathInput.jsx:1088` | Kai Price |
+| Any page, the internet gone and nothing sent yet | Nothing says so until Submit; a laptop's top bar still says "✓ Saved". Row 428. [Picture](walk-new-student-view/17-no-connection.jpg). **Fixed, patch 16** | yes | student | `StudentFrameChrome.js`, `StudentQuestionFrame.jsx` | Devon Hale, Two-Step Equations on the Balance |
 | Question tools, More | It opens to one button, "Start question over", laid over the other tools | no | student | | Classwork 3 |

@@ -1,0 +1,322 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-new-view-says-no-connection.md b/docs/plans/switch-ledger/notes/walk-new-view-says-no-connection.md
+new file mode 100644
+index 000000000..f5db4c244
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-new-view-says-no-connection.md
+@@ -0,0 +1,12 @@
++# The new student view says when the connection is gone
++
++Box **b**: loaded only by the new student view, whose switch (`NEW_STUDENT_VIEW`) is off. Nothing changes for any school today, and today's student view is as it was.
++
++Where: new student view, laptop and phone. With no internet and nothing waiting to be sent, nothing said so until the student pressed Submit; on a laptop the top bar went on saying "✓ Saved". While the browser reports it is offline the view now says "No internet connection", and stops by itself when the connection is back:
++
++- in the top bar's save place. What the bar says of work that is waiting, or that needs the student, stays as it is;
++- with the due time in a question's strip, where the top bar is not drawn: a phone, a short window, full screen. No row changes its height on the sizes looked at (1366x768, 1000x700, 683x384, 390x844).
++
++A secure Test draws no top bar and is not changed.
++
++**Held by:** two new tests, in `tests/platform/newStudentViewFrameRoutes.test.mjs` and `tests/platform/studentQuestionFrame.test.mjs`; each fails without the change. No check that was there is changed.
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+index bbd8880e3..991370f26 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+@@ -1,10 +1,14 @@
+ [
+ {"key":"153fad05fc37753b","at":"+113,6","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"1def002bcacc7310","at":"+86,4","box":"b","what":"only the new student view's later files load this, and its switch is off (notes/walk-new-view-says-no-connection.md)"},
++{"key":"2a87b1551429fe7c","at":"+105","box":"b","what":"only the new student view's later files load this, and its switch is off (notes/walk-new-view-says-no-connection.md)"},
+ {"key":"3dd7d4252a31f342","at":"+65,4","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"3f1292e10ee2b445","at":"+54,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"3f5be7be17d14024","at":"+32,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"407cd4f68591924e","at":"+73","box":"b","what":"only the new student view's later files load this, and its switch is off (notes/walk-new-view-says-no-connection.md)"},
+ {"key":"50187acf5943cf4e","at":"+233","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"5a8e4e5b701b72ad","at":"+44,9","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"6dc3ed8631473e59","at":"+54","box":"b","what":"only the new student view's later files load this, and its switch is off (notes/walk-new-view-says-no-connection.md)"},
+ {"key":"73f9f917b54bba0e","at":"+235,10","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"74825806508e006e","at":"+228,0","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"7d59f9670653a940","at":"+60,2","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+@@ -14,6 +18,7 @@
+ {"key":"a907267bd2979257","at":"+93,17","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"aa4f0936eebe9b2a","at":"+229,2","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"ba8f3a8d9c2b5c24","at":"+10,18","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"bd381737615c2b09","at":"+143","box":"b","what":"only the new student view's later files load this, and its switch is off (notes/walk-new-view-says-no-connection.md)"},
+ {"key":"bfeb1d3ead90067c","at":"+263,5","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"c24e5742cb8a455b","at":"+246","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"c49b678c061ca0f6","at":"+222","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
+index e71b9c0c5..e332c7de4 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
+@@ -1,3 +1,6 @@
+ [
++{"key":"1851e68b257cec05","at":"+23","box":"b","what":"only the new student view's later files load this, and its switch is off (notes/walk-new-view-says-no-connection.md)"},
++{"key":"33ce72907d81586d","at":"+326","box":"b","what":"only the new student view's later files load this, and its switch is off (notes/walk-new-view-says-no-connection.md)"},
++{"key":"94afdd0058af36aa","at":"+308,4","box":"b","what":"only the new student view's later files load this, and its switch is off (notes/walk-new-view-says-no-connection.md)"},
+ {"key":"982dbbd7c2c4d9a1","at":"+1,331 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+index bfc0bd173..119b9cf60 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"a2a42966801f91ca","at":"+1,236 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"2a937fceb8ff5948","at":"+23","box":"b","what":"only the new student view's later files load this, and its switch is off (notes/walk-new-view-says-no-connection.md)"},
++{"key":"4b6019235eafebdd","at":"+153","box":"b","what":"only the new student view's later files load this, and its switch is off (notes/walk-new-view-says-no-connection.md)"},
++{"key":"a2a42966801f91ca","at":"+1,236 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"fc36b8469fe4a5b0","at":"+156","box":"b","what":"only the new student view's later files load this, and its switch is off (notes/walk-new-view-says-no-connection.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/connectionLost.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/connectionLost.js.json
+new file mode 100644
+index 000000000..9ab59a943
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/connectionLost.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"461ee0fad9f47096","at":"+1,18 (added)","box":"b","what":"only the new student view's later files load this, and its switch is off (notes/walk-new-view-says-no-connection.md)"}
++]
+diff --git a/src/app/student/next/StudentFrameChrome.js b/src/app/student/next/StudentFrameChrome.js
+index c4ed6acaa..455ae8439 100644
+--- a/src/app/student/next/StudentFrameChrome.js
++++ b/src/app/student/next/StudentFrameChrome.js
+@@ -51,6 +51,7 @@ import { buildRewardWallet } from '../../../platform/rewards/rewardWallet.js';
+ import { STUDENT_SELF_NEUTRAL_LABEL, formatStudentName } from '../../../platform/studentName.js';
+ import { studentPeriodLabel } from '../../../platform/student/studentWords.js';
+ import { LEVEL } from '../../../platform/student/navigationModel.js';
++import { NO_CONNECTION_WORDS, useConnectionLost } from '../../../platform/student/nextView/connectionLost.js';
+ import { useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
+ import { openExitTicket, studentLiveSection } from '../../../platform/student/nextView/studentLiveSection.js';
+ import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
+@@ -69,7 +70,7 @@ export const STUDENT_TOP_HEIGHT = '--sv-top-height';
+ export const STUDENT_STACK_HEIGHT = '--sv-stack-height';
+ 
+ /** What the frame draws for what the shell handed it, or null when it draws nothing. */
+-export const studentFrameView = (frame, layout) => {
++export const studentFrameView = (frame, layout, offline = false) => {
+   // `secureExam` is the exam session's id while one is in progress (useSecureExamActive), not `true`: any value stops the frame.
+   if (!frame || frame.secureExam || !frame.routes) return null;
+   const { routes } = frame;
+@@ -82,7 +83,10 @@ export const studentFrameView = (frame, layout) => {
+   const place = studentFramePlaceFor(where.level, { origin: where.origin });
+   const support = studentFrameSupport(frame.support);
+   const phone = layout === STUDENT_LAYOUT.PHONE;
+-  const save = frame.saveStatus && frame.saveStatus.text ? frame.saveStatus : null;
++  const told = frame.saveStatus && frame.saveStatus.text ? frame.saveStatus : null;
++  // Offline with nothing waiting, the save status is still "Saved": the lost connection is said in its place. What it
++  // says of work that is waiting or needs the student says more, and stays.
++  const save = offline && !SAVE_PROBLEM.has(told?.tone) ? NO_CONNECTION : told;
+   return {
+     where,
+     place,
+@@ -98,6 +102,7 @@ export const studentFrameView = (frame, layout) => {
+ };
+ 
+ const SAVE_PROBLEM = new Set(['offline', 'attention']);
++const NO_CONNECTION = Object.freeze({ tone: 'offline', text: NO_CONNECTION_WORDS });
+ const count = (value, one, many) => `${value} ${value === 1 ? one : many}`;
+ 
+ /** Who is signed in, as the account button and the More sheet say it. */
+@@ -135,7 +140,7 @@ export default function StudentFrameChrome({ frame = null }) {
+ 
+   // An open question's own way out, while its frame is drawn (slice 5, StudentQuestionFrame.jsx).
+   const question = useQuestionFrame();
+-  const view = studentFrameView(frame, layout);
++  const view = studentFrameView(frame, layout, useConnectionLost());
+   // A page opens at its top: they share one page, so one opened from a scrolled page would start part-way down. The
+   // shell puts focus on its heading (screenChange.js), and a question comes into view its own way (useQuestionReveal.js).
+   const page = view && view.where.level !== LEVEL.ASSIGNMENT ? `${view.where.level} ${frame.routes.assignmentResultRoute?.assignmentId || ''}` : null;
+diff --git a/src/app/student/next/StudentQuestionFrame.jsx b/src/app/student/next/StudentQuestionFrame.jsx
+index fec0a4bc7..9de5ae7a4 100644
+--- a/src/app/student/next/StudentQuestionFrame.jsx
++++ b/src/app/student/next/StudentQuestionFrame.jsx
+@@ -20,6 +20,7 @@ import { createPortal, flushSync } from 'react-dom';
+ import { useModalDialog } from '../../../ui/Dialog.jsx';
+ import { DUE_WORDS } from '../../../platform/student/studentWords.js';
+ import { revealBelowSticky } from '../../../platform/layout/stickyReveal.js';
++import { NO_CONNECTION_WORDS, useConnectionLost } from '../../../platform/student/nextView/connectionLost.js';
+ import { useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
+ import { StudentLogOut } from './StudentFrameParts.jsx';
+ import { useStudentFrameAccount } from './studentFrameAccount.js';
+@@ -304,6 +305,10 @@ export default function StudentQuestionFrame({ host, touched }) {
+ 
+   // Due times are always kept on the screen (the owner's Q191); the rest of the header's lines are in More.
+   const due = (host.late && host.dates?.finalLine) || (host.dates?.dueLine !== DUE_WORDS.noDue && host.dates?.dueLine) || null;
++  // Where the top bar is not drawn, the strip says a lost connection, with the due time.
++  const connectionLost = useConnectionLost();
++  const lost = connectionLost && (layout === QUESTION_LAYOUT.PHONE || short || full.on)
++    ? <span className="sv-q-lost" role="status" data-question-connection-lost="">{NO_CONNECTION_WORDS}</span> : null;
+ 
+   return (
+     <>
+@@ -318,7 +323,7 @@ export default function StudentQuestionFrame({ host, touched }) {
+         </>,
+         panel,
+       )}
+-      {strip && due && createPortal(<span className="sv-q-due" data-question-due="">{due}</span>, strip)}
++      {strip && (due || lost) && createPortal(<span className="sv-q-due" data-question-due={due ? '' : undefined}>{due}{lost}</span>, strip)}
+       {strip && (layout !== QUESTION_LAYOUT.PHONE || full.on) && createPortal(
+         <>
+           {full.on && host.saveText && <span className="sv-q-saved">{host.saveText}</span>}
+diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
+index 529eccfec..622b98e4c 100644
+--- a/src/components/student/next/studentQuestion.css
++++ b/src/components/student/next/studentQuestion.css
+@@ -20,6 +20,7 @@
+ .sv-q-full:hover { background: var(--mm-surface-hover); }
+ .sv-q-full:focus-visible, .sv-q-dock:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
+ .sv-q-saved { color: var(--mm-text-muted); font-size: calc(13 * var(--mm-px)); font-weight: 700; }
++.sv-q-due > .sv-q-lost { display: inline-block; color: var(--mm-warning-text); font-weight: 800; }
+ 
+ /* ------------------------------------------------------------ Columns and phone: the strip is the only thing above the work */
+ /* What the lesson's header and banners say is in the strip's status button ("More", or the most urgent line), as
+@@ -149,8 +150,10 @@ html:is([data-question-layout='columns'], [data-question-layout='phone']) .mathm
+ /* The due time (or the last day, once that has passed) is never a press away. Off a wide laptop it has the strip's second row. */
+ .sv-q-due { box-sizing: border-box; flex: 0 1 auto; min-width: 90px; font-size: calc(13 * var(--mm-px)); font-weight: 600; line-height: 1.3; color: var(--mm-text); }
+ html[data-question-layout='columns'] .sv-q-due { flex: 0 0 auto; width: max-content; max-width: 200px; margin-left: auto; text-wrap: balance; }
++html[data-question-layout='columns'] .sv-q-due > .sv-q-lost { display: block; }
+ html:not([data-question-layout='columns'])[data-question-layout] .mathmaster-assignment-screen .mathmaster-assignment-unified-top:has(> .sv-q-due) { flex-wrap: wrap; row-gap: 0; }
+ html:not([data-question-layout='columns'])[data-question-layout] .sv-q-due { order: 9; flex: 1 0 100%; padding: 2px 4px 0; text-align: left; }
++html:not([data-question-layout='columns'])[data-question-layout] .sv-q-due[data-question-due] > .sv-q-lost { margin-inline-start: 10px; }
+ 
+ /* ------------------------------------------------------------ A short window: a laptop zoomed to 200% or more, a phone on its side */
+ /* Under 500px the bars would leave the work a quarter of the window, so the places are one press away, behind the
+diff --git a/src/platform/student/nextView/connectionLost.js b/src/platform/student/nextView/connectionLost.js
+new file mode 100644
+index 000000000..d48a172f9
+--- /dev/null
++++ b/src/platform/student/nextView/connectionLost.js
+@@ -0,0 +1,18 @@
++/*
++ * THE NEW STUDENT VIEW SAYS WHEN THE CONNECTION IS GONE: in the top bar's save place (StudentFrameChrome.js), and in
++ * the question's strip where that bar is not drawn (StudentQuestionFrame.jsx). It says nothing of the work: a lesson's
++ * answers wait on the device, a live round's do not.
++ */
++import { useSyncExternalStore } from 'react';
++
++export const NO_CONNECTION_WORDS = 'No internet connection';
++
++const watch = (onChange) => {
++  window.addEventListener('online', onChange);
++  window.addEventListener('offline', onChange);
++  return () => { window.removeEventListener('online', onChange); window.removeEventListener('offline', onChange); };
++};
++// A browser that cannot say counts as online: never said on a guess.
++const isLost = () => typeof navigator !== 'undefined' && navigator.onLine === false;
++
++export const useConnectionLost = () => useSyncExternalStore(watch, isLost, () => false);
+diff --git a/tests/platform/newStudentViewFrameRoutes.test.mjs b/tests/platform/newStudentViewFrameRoutes.test.mjs
+index 00e708703..72cb344eb 100644
+--- a/tests/platform/newStudentViewFrameRoutes.test.mjs
++++ b/tests/platform/newStudentViewFrameRoutes.test.mjs
+@@ -406,3 +406,38 @@ test('the account and the Rewards note say only what is known', async () => {
+     assert.equal(studentRewardsNote({ inventoryUnavailable: true, grants: [] }, null, now), '');
+   });
+ });
++
++test('the top bar says a lost connection while it is lost, in place of "Saved", and never over what it says of the work', async () => {
++  const React = (await import('react')).default;
++  for (const wide of [true, false]) {
++    await withChrome(async ({ draw, container }) => {
++      let onLine = true;
++      Object.defineProperty(globalThis.navigator, 'onLine', { configurable: true, get: () => onLine });
++      const heard = { online: new Set(), offline: new Set() };
++      window.addEventListener = (type, run) => { heard[type]?.add(run); };
++      window.removeEventListener = (type, run) => { heard[type]?.delete(run); };
++      const turn = (type, to) => React.act(async () => { onLine = to; heard[type].forEach((run) => run()); });
++      const said = () => find(container.querySelectorAll('header')[0], (element) => element.getAttribute('class') === 'sv-saved').map((element) => [element.getAttribute('data-save-tone'), element.textContent]);
++      // On a phone the top bar says only what is wrong.
++      const saved = wide ? [['saved', '✓ Saved']] : [];
++      const lost = [['offline', 'No internet connection']];
++      const routes = routesFor('connection', {});
++      await draw(frameWith(routes));
++      assert.deepEqual(said(), saved);
++      await turn('offline', false);
++      assert.deepEqual(said(), lost, 'at once, with no new draw by App');
++      // Work that is waiting, or needs the student, says more: its own words stay.
++      for (const saveStatus of [{ tone: 'offline', text: 'Offline, one answer is waiting' }, { tone: 'attention', text: 'Not saved yet' }]) {
++        await draw(frameWith(routes, { saveStatus }));
++        assert.deepEqual(said(), [[saveStatus.tone, saveStatus.text]]);
++      }
++      await draw(frameWith(routes, { saveStatus: null }));
++      assert.deepEqual(said(), lost);
++      await draw(frameWith(routes));
++      await turn('online', true);
++      assert.deepEqual(said(), saved, 'and gone when the connection is back');
++      await turn('offline', undefined);
++      assert.deepEqual(said(), saved, 'a browser that cannot say is never called offline');
++    }, { wide });
++  }
++});
+diff --git a/tests/platform/studentQuestionFrame.test.mjs b/tests/platform/studentQuestionFrame.test.mjs
+index 7067b9591..fcfa651e6 100644
+--- a/tests/platform/studentQuestionFrame.test.mjs
++++ b/tests/platform/studentQuestionFrame.test.mjs
+@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
+ import { parseAst } from 'rolldown/parseAst';
+ import { installMinimalDom } from './helpers/minimalDom.mjs';
+ import { parseCss } from './helpers/cssRules.mjs';
+-import { QUESTION_LAYOUT, questionLayout, questionUp, toolPressClosesSheet } from '../../src/app/student/next/questionFrameModel.js';
++import { COLUMNS_QUERY, PHONE_QUERY, QUESTION_LAYOUT, SHORT_QUERY, questionLayout, questionUp, toolPressClosesSheet } from '../../src/app/student/next/questionFrameModel.js';
+ import { QUESTION_FORMATS_LESSON } from '../browser/teacherWorkflow/questionFormatsLesson.js';
+ 
+ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+@@ -310,6 +310,59 @@ test('Next and Previous go where the question says, and a closed question leaves
+   } finally { await server.close(); }
+ });
+ 
++test('the strip says a lost connection wherever the top bar is not drawn, and only there', async () => {
++  const { createServer } = await import('vite');
++  const server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null } });
++  const css = raw('src/components/student/next/studentQuestion.css');
++  try {
++    for (const [name, matches, inFullScreen] of [
++      ['a phone', [PHONE_QUERY], false],
++      ['a short window', [SHORT_QUERY], false],
++      ['a laptop', [COLUMNS_QUERY], true],
++      ['a narrow laptop', [], true],
++    ]) {
++      await withReact(async ({ React, container, render, caught }) => {
++        let onLine = true;
++        const heard = { online: new Set(), offline: new Set() };
++        Object.defineProperty(globalThis.navigator, 'onLine', { configurable: true, get: () => onLine });
++        window.addEventListener = (type, run) => { heard[type]?.add(run); };
++        window.removeEventListener = (type, run) => { heard[type]?.delete(run); };
++        window.matchMedia = (query) => ({ matches: matches.includes(query), addEventListener() {}, removeEventListener() {} });
++        globalThis.requestAnimationFrame ??= (run) => setTimeout(run, 0);
++        globalThis.cancelAnimationFrame ??= clearTimeout;
++        const strip = document.createElement('nav');
++        container.parentNode.appendChild(strip);
++        // helpers/minimalDom.mjs finds elements by tag name only; the frame asks for the strip by its class.
++        document.querySelector = (selector) => (selector === '.mathmaster-assignment-unified-top' ? strip : null);
++        const { default: Frame } = await server.ssrLoadModule(`/${NEXT}StudentQuestionFrame.jsx`);
++        const { questionFrameNow } = await server.ssrLoadModule(`/${NEXT}questionFrameStore.js`);
++        const turn = (to) => React.act(async () => { onLine = to; heard[to ? 'online' : 'offline'].forEach((run) => run()); });
++        const said = () => elements(strip).filter((element) => element.getAttribute('role') === 'status').map((element) => element.textContent);
++        const LOST = ['No internet connection'];
++        const host = { number: 1, count: 2, title: 'Lesson', sectionLabel: 'Classwork', backLabel: 'Home', leave() {}, collapsed: true, toggleNavigator() {}, dates: { dueLine: 'Due: Jun 1' } };
++        const draw = (given) => render(React.createElement(Frame, { host: given, touched: { current: true } }));
++        await draw(host);
++        assert.deepEqual(said(), [], name);
++        await turn(false);
++        assert.deepEqual(said(), inFullScreen ? [] : LOST, `${name}: ${inFullScreen ? 'the top bar says it' : 'the top bar is not drawn'}`);
++        await draw({ ...host, dates: { dueLine: null } });
++        assert.deepEqual(said(), inFullScreen ? [] : LOST, `${name}, a lesson with no due date`);
++        await draw(host);
++        if (inFullScreen) {
++          await React.act(async () => { await questionFrameNow().full.toggle(); });
++          assert.deepEqual(said(), LOST, `${name} in full screen`);
++        }
++        await turn(true);
++        assert.deepEqual(said(), [], `${name}: gone when the connection is back`);
++        assert.match(elements(strip).map((element) => element.textContent).join(), /Due: Jun 1/);
++        assert.deepEqual(caught, []);
++      });
++    }
++  } finally { await server.close(); }
++  // The three places the stylesheet takes the top bar away are the three above.
++  assert.equal([...css.matchAll(/^.*\.sv-top\b.*display: none !important;/gm)].length, 3);
++});
++
+ test('no file of the frame decides about a calculator, an answer or a grade', () => {
+   // Where a calculator that is offered opens is the frame's; whether one is offered is not. The file that places it knows
+   // of no question: it imports nothing and is given a box.
