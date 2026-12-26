@@ -41,6 +41,8 @@ New collections. No browser reads or writes them: the callable does.
 
 - Assignment Review fills only a **new** lesson, and only a box the teacher has not changed. It says what it filled, and one button puts MathMaster's usual values back.
 - A lesson already assigned is never touched, and neither is its review.
+- **A Test Cycle keeps the usual late date** (7 days, or the day after it is due if that is later), because its Corrections and Retest end then. Assignment Review and the settings page both say so.
+- **Two saves can clash, each right by itself:** no section left on, or late work ending before the due date. A new lesson still gets a section and dates that work, keeping what the class chose. The page says what does not go together, and the clash stops no other change.
 - The minutes when a Warm-Up closes (S26) have no box today. With the switch on, Assignment Review gets one.
 - S17, S18 and S22 are choices about building a lesson, so they fill Create and Assign. A lesson brought in as a file keeps the sections and versions in the file.
 

@@ -125,6 +125,19 @@ test('undo does nothing when the setting was changed again since', async () => {
   assert.equal(db.counters.writes, before);
 });
 
+test('two saves, each right by itself, that leave no section: the class can still be changed, and undone', async () => {
+  const db = await world();
+  await save(db, { classworkOn: false });
+  await saveTeachingSettings(db, { level: 'teacher', values: { warmupOn: false, practiceOn: false, dolOn: false }, baseRevision: 0, teacher: ME, nowMs: NOW });
+  const changed = await save(db, { dueDays: 3 }, { baseRevision: 1 });
+  assert.deepEqual(changed.values, { dueDays: 3, classworkOn: false });
+  const undone = await undoTeachingSettings(db, { level: 'class', classId: 'c1', changeId: changed.changeId, teacher: ME, nowMs: NOW });
+  assert.deepEqual(undone.values, { classworkOn: false });
+  // A class with no choice of its own cannot be left without a section by its own save.
+  await db.doc('classes/c3').set({ teacherOfRecord: 'rowan.teacher@example.test', status: 'active' });
+  await assert.rejects(save(db, { classworkOn: false }, { classId: 'c3' }), refused('failed-precondition', /at least one section/));
+});
+
 test('a class that changed hands: the new teacher sees the changes, not whose they were', async () => {
   const db = await world();
   await save(db, { dueDays: 3 });

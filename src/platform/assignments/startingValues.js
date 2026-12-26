@@ -23,6 +23,16 @@ const endOfDay = (nowValue, days) => {
   return toLocalDateTimeInput(at);
 };
 
+/**
+ * The values for this lesson. A Test Cycle keeps the usual late date: its
+ * Corrections and Retest end then (testCycleAvailability.mjs), so "no late
+ * work" would close them on the due date, and a long one months later.
+ */
+export const startingValuesForLesson = (values, { testCycle = false } = {}) => {
+  const lateDays = Math.max(TODAY.lateDays, values.dueDays + 1);
+  return !testCycle || values.lateDays === lateDays ? values : { ...values, lateDays };
+};
+
 /** The two dates of a lesson made at `nowValue`. No late work is a blank last late day, as it is on a lesson. */
 export const startingDateInputs = (values, nowValue = Date.now()) => (values === TODAY
   ? defaultAssignmentDateInputs(nowValue)

@@ -130,3 +130,33 @@ test('late work never ends on or before the due date', () => {
   assert.deepEqual((({ dueDays, lateDays }) => [dueDays, lateDays])(resolveTeachingSettings({ class: { dueDays: 6 }, teacher: { lateDays: 4 } })), [6, 7]);
   assert.match(teachingSettingsProblem({ teacher: { warmupOn: false, classworkOn: false, practiceOn: false, dolOn: false } }), /at least one section/);
 });
+
+const sectionsOn = (choices) => { const values = resolveTeachingSettings(choices); return TEACHING_SETTING_SECTIONS.map(({ role }) => role).filter((role) => values[`${role}On`]); };
+const OTHERS_OFF = { warmupOn: false, practiceOn: false, dolOn: false };
+
+test('two levels that together leave no section: a new lesson still has one, and the class keeps what it chose', () => {
+  assert.deepEqual(sectionsOn({ class: { classworkOn: false }, teacher: OTHERS_OFF }), ['warmup', 'practice', 'dol']);
+  assert.deepEqual(sectionsOn({ class: { ...OTHERS_OFF }, teacher: { classworkOn: false } }), ['classwork']);
+  // The class turned off all of today's, beside a quiz for all classes that is then taken away.
+  const none = { ...OTHERS_OFF, classworkOn: false };
+  assert.deepEqual(sectionsOn({ class: none, teacher: { quizOn: true } }), ['quiz']);
+  assert.deepEqual(sectionsOn({ class: none, teacher: {} }), ['warmup', 'classwork', 'practice', 'dol']);
+  // One level alone, or two that do go together, are left as chosen.
+  assert.deepEqual(sectionsOn({ teacher: OTHERS_OFF }), ['classwork']);
+  assert.deepEqual(sectionsOn({ class: { classworkOn: false, testOn: true }, teacher: OTHERS_OFF }), ['test']);
+});
+
+test('a clash that was already there stops no other change, and a new one is refused', () => {
+  const teacher = OTHERS_OFF;
+  const before = { class: { classworkOn: false }, teacher };
+  const change = (values, was = before) => teachingSettingsProblem({ class: { ...was.class, ...values }, teacher: was.teacher }, was);
+  assert.equal(change({ dueDays: 3 }), null);
+  // The class now starts with Warm-Up, Practice and an exit ticket: it may turn one off, and not all three.
+  assert.equal(change({ dolOn: false }), null);
+  assert.match(change({ warmupOn: false, practiceOn: false, dolOn: false }), /at least one section/);
+  assert.match(change({ classworkOn: false }, { class: {}, teacher }), /at least one section/, 'made by this change');
+  assert.match(change({ dueDays: 9 }), /Late work has to end/, 'another clash is a new one');
+  const dates = { class: { dueDays: 6 }, teacher: { lateDays: 4 } };
+  assert.equal(change({ quizOn: true }, dates), null);
+  assert.match(change({ dueDays: 5 }, dates), /Late work has to end/);
+});

@@ -66,7 +66,7 @@ export const TEACHING_SETTINGS_LIST = Object.freeze([
   number('dueDays', 'S1', 'dates', 'Days until it is due', 'A new lesson is due this many days after the day you make it, at 11:59 pm.', 1, {
     min: 0, max: 60, unit: 'days', touchesGrade: false, zero: 'the same day',
   }),
-  number('lateDays', 'S2', 'dates', 'Late work is taken for', 'Late work is taken until this many days after the day you make the lesson, at 11:59 pm.', 7, {
+  number('lateDays', 'S2', 'dates', 'Late work is taken for', 'Late work is taken until this many days after the day you make the lesson, at 11:59 pm; a Test Cycle keeps the usual 7 days, so Corrections and the Retest do not end early.', 7, {
     min: 0, max: 180, unit: 'days', touchesGrade: true, zero: 'no late work',
   }),
   ...SECTIONS.flatMap(([role, label, on, count, version]) => [
@@ -140,15 +140,42 @@ const combine = (choices) => {
   return result;
 };
 
-/** Why these values cannot stand together, in a teacher's words; null when they can. */
+const SECTION_IDS = Object.freeze(SECTIONS.map(([role]) => `${role}On`));
+const DATE_IDS = Object.freeze(['dueDays', 'lateDays']);
+
+/** Why these values cannot stand together: the settings it is about, and a teacher's words. Null when they can. */
 const together = (values) => {
   if (values.lateDays !== 0 && values.lateDays <= values.dueDays) {
-    return `Late work has to end after the due date. The lesson is due after ${teachingSettingWords('dueDays', values.dueDays)}, so choose more than ${values.dueDays}, or 0 for no late work.`;
+    return { ids: DATE_IDS, words: `Late work has to end after the due date. The lesson is due after ${teachingSettingWords('dueDays', values.dueDays)}, so choose more than ${values.dueDays}, or 0 for no late work.` };
   }
-  if (!SECTIONS.some(([role]) => values[`${role}On`])) return 'Keep at least one section in a new lesson.';
+  if (!SECTION_IDS.some((id) => values[id])) return { ids: SECTION_IDS, words: 'Keep at least one section in a new lesson.' };
   return null;
 };
-export const teachingSettingsProblem = (choices = {}) => together(combine(choices));
+/** The class's own sections over today's, without the choices for all classes. */
+const ownSections = (choices) => Object.fromEntries(SECTION_IDS.map((id) => [id, chosen(choices.class, id) ?? TODAY[id]]));
+
+/**
+ * What is wrong with these choices, in a teacher's words; null when nothing is.
+ *
+ * `before` is what was stored: a clash already there (made at the other level,
+ * or by the class's teacher before) never stops a change that is not about it.
+ * With no section on, resolveTeachingSettings answers the class's own over
+ * today's, so a class is then judged by those.
+ */
+export const teachingSettingsProblem = (choices = {}, before = null) => {
+  const values = combine(choices);
+  const problem = together(values);
+  if (!problem) return null;
+  const had = before && combine(before);
+  if (had && together(had)?.ids === problem.ids) {
+    const [own, ownBefore] = [ownSections(choices), ownSections(before)];
+    const settled = problem.ids === SECTION_IDS
+      ? SECTION_IDS.some((id) => own[id]) || SECTION_IDS.every((id) => own[id] === ownBefore[id])
+      : DATE_IDS.every((id) => had[id] === values[id]);
+    if (settled) return null;
+  }
+  return problem.words;
+};
 
 /**
  * What a new lesson starts with. `choices` is { class, teacher }: each the
@@ -158,9 +185,18 @@ export const teachingSettingsProblem = (choices = {}) => together(combine(choice
  * Two levels, each right by itself, can disagree on the dates (due in ten days
  * for the class, late work for seven in all classes): the due date is kept and
  * late work ends the day after it, the earliest a lesson accepts.
+ *
+ * Or on the sections: Classwork off for the class, every other one off for all
+ * classes. A new lesson has to have one, so what the class chose is kept over
+ * today's sections; if that leaves none either, they are today's.
  */
 export const resolveTeachingSettings = (choices = {}) => {
   const values = combine(choices);
-  if (values !== TODAY && values.lateDays !== 0 && values.lateDays <= values.dueDays) values.lateDays = values.dueDays + 1;
+  if (values === TODAY) return values;
+  if (values.lateDays !== 0 && values.lateDays <= values.dueDays) values.lateDays = values.dueDays + 1;
+  if (!SECTION_IDS.some((id) => values[id])) {
+    const own = ownSections(choices);
+    SECTION_IDS.forEach((id) => { values[id] = Object.values(own).some(Boolean) ? own[id] : TODAY[id]; });
+  }
   return values;
 };

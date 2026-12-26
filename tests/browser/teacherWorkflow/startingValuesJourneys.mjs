@@ -19,6 +19,9 @@
 //     nothing of how they were filled;
 //   - a class that starts differently is named; "usual values" puts them back;
 //   - the changes are listed and undone, and lessons already made are as they were;
+//   - a Test Cycle keeps the usual late date and says why;
+//   - two saves that together leave no section are said, stop no other change,
+//     and a new lesson still has sections;
 //   - choices that cannot load say so, and Try again reads them.
 //
 // Exit code 1 on any finding.
@@ -41,6 +44,8 @@ else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browse
 const browser = await chromium.launch(launch);
 const NAME = 'L1_Day1_Interval_Domain_Range.json';
 const LESSON = readFileSync(path.join(repo, 'teacher-import-jsons/algebra2-honors-module1', NAME), 'utf8');
+
+const TEST_CYCLE = readFileSync(path.join(repo, 'teacher-import-jsons/algebra2-polynomials-radicals-honors/6_Unit_Test_Polynomials_Radicals_Honors.json'), 'utf8');
 
 const failures = [];
 const check = (ok, label, detail = '') => {
@@ -192,6 +197,24 @@ const walk = async (device) => {
     const lessonsAfter = await page.evaluate((all) => { const store = window.__mmHarnessStore; return all.filter(([at, text]) => JSON.stringify(store.get(at)) !== text).map(([at]) => at); }, Object.entries(lessonsBefore));
     check(!lessonsAfter.length, say('lessons already made are as they were'), lessonsAfter.join(', '));
 
+    // A Test Cycle, with late work for 5 days chosen for all classes.
+    await toCreator();
+    await page.locator('input[type="file"][accept="application/json,.json"]').setInputFiles({ name: 'Unit_Test.json', mimeType: 'application/json', buffer: Buffer.from(TEST_CYCLE) });
+    await review.waitFor({ timeout: SLOW });
+    // On a phone the notices lie over the review's steps: close them, as a teacher would.
+    const notices = page.getByRole('button', { name: 'Dismiss notification' });
+    await page.getByText('Assignment read').waitFor({ timeout: SLOW });
+    while (await notices.count()) { await notices.first().click(); await page.waitForTimeout(400); }
+    await step(/Classes/);
+    await filled.getByText('This is a Test Cycle').waitFor({ timeout: SLOW });
+    check(!/Late work is taken for/.test(await filled.innerText()), say('a Test Cycle is not said to take the chosen late days'), await filled.innerText());
+    await passes('the review of a Test Cycle', '[data-starting-values="review"]');
+    await filled.scrollIntoViewIfNeeded();
+    await shot('test-cycle');
+    await step(/Details/);
+    const usualLate = await page.evaluate(() => { const at = new Date(Date.now()); at.setDate(at.getDate() + 7); return `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}T23:59`; });
+    check((await dates()).includes(usualLate), say('and its last late day is the usual one'), `${await dates()} not ${usualLate}`);
+
     // The new view: Setup, Class settings; and undo.
     // The harness loses a Date over a reload (the database gives its own time back): keep the lesson's as text.
     await page.evaluate((title) => { const store = window.__mmHarnessStore; const at = store.paths('assignments/').find((entry) => store.get(entry).title === title && store.get(entry).warmup?.closeMinutesAfterStart === 15); store.update(at, { createdAt: new Date().toISOString() }); }, made.title);
@@ -218,6 +241,27 @@ const walk = async (device) => {
     check(JSON.stringify((await get(`classTeachingSettings/${first.id}`)).values) === '{}', say('Undo puts the old values back, and says which lessons keep theirs'));
     check(await box('dueDays').inputValue() === '2', say('and the boxes show it'));
     await passes('the changes', '.nls-page');
+
+    // Two saves, each right by itself, that leave a new lesson with no section.
+    await box('classworkOn').selectOption('false');
+    await saveButton.click();
+    await saved();
+    await dialog.getByLabel('These are for').selectOption('');
+    for (const id of ['warmupOn', 'practiceOn', 'dolOn']) await box(id).selectOption('false');
+    await saveButton.click();
+    await saved();
+    await dialog.getByLabel('These are for').selectOption(first.id);
+    const clash = dialog.locator('[data-clash]');
+    await clash.waitFor();
+    check(/Keep at least one section/.test(await clash.innerText()) && await box('warmupOn').inputValue() === 'true' && await box('classworkOn').inputValue() === 'false', say('choices that leave no section are said, with what a new lesson has instead'), await clash.innerText());
+    check(/Not your choice for all classes/.test(await row('warmupOn').innerText()), say('and the box that differs says so'));
+    await clash.scrollIntoViewIfNeeded();
+    await shot('clash');
+    await passes('the clash', '.nls-page');
+    await box('dueDays').fill('4');
+    await saveButton.click();
+    await saved();
+    check((await get(`classTeachingSettings/${first.id}`)).values.dueDays === 4, say('and another change for the class is still saved'));
   } catch (error) {
     check(false, say('the walk ran to the end'), error.message.split('\n').slice(0, 3).join(' '));
     await shot('stopped');

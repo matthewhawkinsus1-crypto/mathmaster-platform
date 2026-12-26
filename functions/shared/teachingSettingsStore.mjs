@@ -160,7 +160,8 @@ export async function saveTeachingSettings(db, { level, classId, values, baseRev
     if (!changes.length) return { outcome: 'unchanged', ...before };
     const next = { ...before.values };
     changes.forEach(({ id, to }) => { if (to === null) delete next[id]; else next[id] = to; });
-    const problem = teachingSettingsProblem({ [at.level]: next, ...(own ? { teacher: shown(own).values } : {}) });
+    const above = own ? { teacher: shown(own).values } : {};
+    const problem = teachingSettingsProblem({ [at.level]: next, ...above }, { [at.level]: before.values, ...above });
     if (problem) fail('failed-precondition', problem);
     return { outcome: 'saved', ...write(transaction, { at, email, stored, changes, nowMs }) };
   });
@@ -192,7 +193,8 @@ export async function undoTeachingSettings(db, { level, classId, changeId: asked
     const changes = lines.map(({ id: setting, from, to }) => ({ id: setting, from: to ?? null, to: from !== null && teachingSettingAllows(setting, from) ? from : null }));
     const next = { ...now };
     changes.forEach(({ id: setting, to }) => { if (to === null) delete next[setting]; else next[setting] = to; });
-    const problem = teachingSettingsProblem({ [at.level]: next, ...(own ? { teacher: shown(own).values } : {}) });
+    const above = own ? { teacher: shown(own).values } : {};
+    const problem = teachingSettingsProblem({ [at.level]: next, ...above }, { [at.level]: now, ...above });
     if (problem) fail('failed-precondition', `${problem} Nothing was undone.`);
     const saved = write(transaction, { at, email, stored, changes, nowMs, undoes: id });
     transaction.update(lineRef, { undoneBy: saved.changeId });

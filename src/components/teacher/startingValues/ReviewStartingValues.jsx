@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { TODAY, teachingSetting, teachingSettingWords } from '../../../../functions/shared/teachingSettings.mjs';
-import { classesStartingDifferently, fillReview, filledSettings, reviewFilling } from '../../../platform/assignments/startingValues.js';
+import { classesStartingDifferently, fillReview, filledSettings, reviewFilling, startingValuesForLesson } from '../../../platform/assignments/startingValues.js';
 import { className, startingValuesFor } from '../../../platform/teacher/teachingSettings/teachingSettingsClient.js';
 import useStartingValues from './useStartingValues.js';
 import '../teacherWorkspace.css';
@@ -14,9 +14,10 @@ import './startingValues.css';
  * one due date, so with several classes it takes the first one's values and
  * names the classes that start differently. What was filled last is kept on
  * the draft (`startingValues`, never saved with the lesson): on a phone this
- * part goes away with its step and comes back.
+ * part goes away with its step and comes back. A Test Cycle keeps the usual
+ * late date, and this says so where the teacher chose another.
  */
-export default function ReviewStartingValues({ classes = [], draft, setDraft, roles = [] }) {
+export default function ReviewStartingValues({ classes = [], draft, setDraft, roles = [], testCycle = false }) {
   const { status, settings, reload } = useStartingValues(classes);
   const classIds = draft.assignedClassIds || [];
   const first = classIds[0] || null;
@@ -26,17 +27,19 @@ export default function ReviewStartingValues({ classes = [], draft, setDraft, ro
     setDraft((current) => {
       const now = current.startingValues?.now ?? Date.now();
       const last = current.startingValues?.last ?? reviewFilling(TODAY, now);
-      const next = reviewFilling(usual ? TODAY : startingValuesFor(settings, first), now);
+      const next = reviewFilling(usual ? TODAY : startingValuesForLesson(startingValuesFor(settings, first), { testCycle }), now);
       const filled = fillReview(current, last, next);
       return { ...filled.record, startingValues: { now, last: filled.last, usual } };
     });
-  }, [settings, first, usual, setDraft]);
+  }, [settings, first, usual, testCycle, setDraft]);
 
   const nameOf = (classId) => className(classes.find((entry) => entry.classId === classId) || { name: 'another class' });
   const held = draft.startingValues;
-  const values = settings ? startingValuesFor(settings, first) : TODAY;
+  const valuesOf = (id) => startingValuesForLesson(startingValuesFor(settings, id), { testCycle });
+  const values = settings ? valuesOf(first) : TODAY;
+  const usualLate = Boolean(settings) && !usual && startingValuesFor(settings, first).lateDays !== values.lateDays;
   const filled = held && !usual ? filledSettings(draft, held.last, reviewFilling(TODAY, held.now), roles) : [];
-  const different = settings && !usual ? classesStartingDifferently(classIds, (id) => startingValuesFor(settings, id), roles).map(nameOf) : [];
+  const different = settings && !usual ? classesStartingDifferently(classIds, valuesOf, roles).map(nameOf) : [];
   const setUsual = (value) => setDraft((current) => ({ ...current, startingValues: { ...current.startingValues, usual: value } }));
   const whose = first ? nameOf(first) : 'all your classes';
   if (!settings && status === 'error') {
@@ -46,7 +49,7 @@ export default function ReviewStartingValues({ classes = [], draft, setDraft, ro
       </div>
     );
   }
-  if (settings && !usual && !filled.length && !different.length) return null;
+  if (settings && !usual && !filled.length && !different.length && !usualLate) return null;
   return (
     <div className="nls-strip" data-starting-values="review" role="status" style={{ marginTop: 14 }}>
       {!settings && <p style={{ margin: 0 }}>Loading how your lessons start…</p>}
@@ -57,6 +60,7 @@ export default function ReviewStartingValues({ classes = [], draft, setDraft, ro
           <ul>{filled.map((id) => <li key={id}>{teachingSetting(id).name}: {teachingSettingWords(id, values[id])}</li>)}</ul>
         </>
       )}
+      {usualLate && <p className="nls-text">This is a Test Cycle, so its last late day starts as MathMaster’s usual one, not yours: Corrections and the Retest end then.</p>}
       {different.length > 0 && (
         <p className="nls-text">{different.join(', ')} {different.length === 1 ? 'starts' : 'start'} differently. This lesson uses {whose}’s values for every class. Change any box you need to, or give {different.length === 1 ? 'that class' : 'those classes'} a lesson of {different.length === 1 ? 'its' : 'their'} own.</p>
       )}

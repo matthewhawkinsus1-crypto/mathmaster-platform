@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 
 import { TODAY, resolveTeachingSettings } from '../../functions/shared/teachingSettings.mjs';
 import { buildAssignmentCreatorRequest, defaultAssignmentCreatorPlan } from '../../src/components/teacher/assignmentCreatorPlan.js';
+import { defaultFollowUpClose } from '../../functions/shared/testCycleAvailability.mjs';
 import { defaultAssignmentDateInputs } from '../../src/platform/assignments/assignmentDateDefaults.js';
-import { classesStartingDifferently, fillPlan, fillReview, filledSettings, planFilling, reviewFilling, startingDateInputs } from '../../src/platform/assignments/startingValues.js';
+import { classesStartingDifferently, fillPlan, fillReview, filledSettings, planFilling, reviewFilling, startingDateInputs, startingValuesForLesson } from '../../src/platform/assignments/startingValues.js';
 
 const NOW = new Date(2026, 9, 7, 10, 15).getTime(); // a Wednesday
 const draft = (patch = {}) => ({
@@ -81,4 +82,25 @@ test('the classes that start differently are named, for what this lesson has', (
   assert.deepEqual(classesStartingDifferently(['a', 'b', 'c', 'd'], valuesOf, ALL), ['c', 'd']);
   assert.deepEqual(classesStartingDifferently(['a', 'd'], valuesOf, ['classwork', 'practice']), [], 'a lesson with no exit ticket');
   assert.deepEqual(classesStartingDifferently([], valuesOf, ALL), []);
+});
+
+test('a Test Cycle keeps the usual late date: Corrections and the Retest end as they do today, whatever was chosen', () => {
+  const closes = (values, testCycle) => {
+    const { record } = fillReview(draft(), today, reviewFilling(startingValuesForLesson(values, { testCycle }), NOW));
+    const stored = (value) => (value ? new Date(value).toISOString() : null);
+    return defaultFollowUpClose({ dueAt: stored(record.dueAt), lateDueAt: stored(record.lateDueAt) });
+  };
+  const usual = closes(TODAY, true);
+  assert.equal(usual, new Date(2026, 9, 14, 23, 59).getTime());
+  for (const lateDays of [0, 2, 180]) {
+    const values = resolveTeachingSettings({ class: { lateDays } });
+    assert.equal(closes(values, true), usual, `${lateDays} days`);
+    assert.notEqual(closes(values, false), usual, 'any other lesson takes the choice');
+  }
+  // Due after the usual late date: the day after it is due, the earliest a lesson accepts.
+  assert.equal(startingValuesForLesson(resolveTeachingSettings({ class: { dueDays: 10, lateDays: 0 } }), { testCycle: true }).lateDays, 11);
+  assert.equal(startingValuesForLesson(TODAY, { testCycle: true }), TODAY);
+  // Two classes that differ only in late work start a Test Cycle alike.
+  const valuesOf = (id) => startingValuesForLesson(resolveTeachingSettings({ class: id === 'a' ? { lateDays: 0 } : {} }), { testCycle: true });
+  assert.deepEqual(classesStartingDifferently(['a', 'b'], valuesOf, ALL), []);
 });

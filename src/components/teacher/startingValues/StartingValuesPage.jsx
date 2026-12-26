@@ -144,8 +144,11 @@ export default function StartingValuesPage({ classes = [], initialClassId = null
   const next = { ...record.values };
   Object.entries(edits).forEach(([id, value]) => { if (value === null) delete next[id]; else next[id] = value; });
   const invalid = Object.entries(edits).some(([id, value]) => value !== null && !teachingSettingAllows(id, value));
-  const problem = invalid ? null : teachingSettingsProblem({ [level]: next, ...above });
-  const values = resolveTeachingSettings({ [level]: next, ...above });
+  const problem = invalid ? null : teachingSettingsProblem({ [level]: next, ...above }, { [level]: record.values, ...above });
+  const stored = { [level]: record.values, ...above };
+  const values = resolveTeachingSettings(problem ? stored : { [level]: next, ...above });
+  // Two levels, each right by itself, that do not go together: said, and no bar to any other change.
+  const clash = problem ? null : teachingSettingsProblem({ [level]: next, ...above });
   const target = { level, classId: classId || null };
   const forWhom = classId ? className(choices.find((entry) => entry.classId === classId)) : 'all my classes';
 
@@ -207,6 +210,7 @@ export default function StartingValuesPage({ classes = [], initialClassId = null
               <p id={`${titleId}-for-note`} className="nls-text">
                 {editing ? 'Save or cancel your changes to choose another class.' : classId ? 'What you choose for one class is used before what you choose for all your classes.' : 'A class with its own choice keeps it.'}
               </p>
+              {clash && <p role="status" className="nls-bad" data-clash="">What you chose for this class and for all your classes do not go together. {clash} Until then, a new lesson starts as shown here.</p>}
               {TEACHING_SETTING_GROUPS.map((group) => (
                 <fieldset key={group.id} className="nls-group">
                   <legend>{group.title}</legend>
@@ -218,7 +222,7 @@ export default function StartingValuesPage({ classes = [], initialClassId = null
                       return (
                         <SettingBox
                           key={entry.id} entry={entry} shown={values[entry.id]} chosen={Object.hasOwn(next, entry.id)} edited={edits[entry.id]} disabled={busy}
-                          elsewhere={{ words, from: from === 'teacher' ? 'From your choice for all classes.' : 'MathMaster’s usual value.' }}
+                          elsewhere={{ words, from: values[entry.id] !== usual ? 'Not your choice for all classes: it does not go with the choices for this class.' : from === 'teacher' ? 'From your choice for all classes.' : 'MathMaster’s usual value.' }}
                           onChange={(value) => edit(entry.id, value)} onReset={() => edit(entry.id, null)}
                         />
                       );
