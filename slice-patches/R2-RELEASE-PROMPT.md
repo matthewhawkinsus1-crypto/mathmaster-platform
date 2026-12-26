@@ -182,11 +182,13 @@ The dry run (reads only):
 . ~/mathmaster-r2/names.sh && node scripts/copy-district-settings.mjs --project "$LIVE" --district "$DISTRICT" | tee "$NOTES/copy-plan.txt"
 . ~/mathmaster-r2/names.sh && grep -cE '^  (to copy|already equal|differs|no source) .* -> districts/tx-desoto/(settings|status)/' "$NOTES/copy-plan.txt"
 . ~/mathmaster-r2/names.sh && grep -E 'DIFFERS:|^  to copy ' "$NOTES/copy-plan.txt"
+. ~/mathmaster-r2/names.sh && grep -A2 -E '^  no source ' "$NOTES/copy-plan.txt" | grep -E '^ +copy +[0-9a-f]{64}'
 ```
 
 - The second prints **`10`**: all ten copies go to the district's own place, and to nowhere else. STOP on another number.
 - The third shows each document that would be written: `DIFFERS:` with its name and the names of the fields, never what is in them; and `to copy` for a setting saved for the first time.
 - Only these seven may be there: `classSchedule`, `courseProfiles`, `assignmentFolders`, `gradingPeriods`, `classPacing`, `weeklyPathGoals`, `skillOverrides`. **STOP if a line names `districts/tx-desoto/status/`:** the server writes those three, to both places at once, so they must be equal.
+- The fourth prints nothing. A line means an old copy whose shared document is gone. This tool leaves it. Write it down for the integrator and go on: nothing reads it yet.
 
 **Nothing in the third: all is equal.** Go to step 5.
 
@@ -297,13 +299,14 @@ I do this; you write down what I see. **Made-up people only.** I need: my own te
 |---|---|---|
 | 1 | In a private window I open the site | The sign-in screen |
 | 2 | As a teacher I sign out, and sign in again with Google | Home, and all my classes are there |
-| 3 | I make a class called `R2 check`, connect it to the TEST course, and add two made-up students with made-up IDs | The class and both students are listed, and it has a class code |
+| 3 | In Administration I make a class called `R2 check` with **me as its teacher**, and add two made-up students with made-up IDs, **digits only**. Then I make its class code (`Create code`) | The class, both students, and a class code |
+| 3b | On the Google Classroom page (if it says so, `Connect Google Classroom` first) I map the TEST course to `R2 check`. Under `Link the Google roster, so grades can be sent` I press `Import Roster` and link my second account to student two's ID (`Confirm link`) | It says `Linked` for that account |
 | 4 | **By PIN.** In another private window: student one's ID, `First time here?`, the class code, a PIN twice, `Set my PIN and sign in`. Then sign out, and in again with the ID and PIN alone | Student Home, both times |
 | 5 | **By Google.** In a third private window the second Google account signs in. It says the account is not connected yet and asks for student two's ID and the class code. Then sign out, and in again with Google alone | Student Home, both times. The second time it asks for nothing |
-| 6 | As the teacher I assign a small lesson to `R2 check`, post it to the TEST course, and make it due **tonight**, late work included | Both students see it |
+| 6 | As the teacher I assign a small lesson to `R2 check` and post it to the TEST course. It is due **tonight at 11:59 PM, and I empty the box `Final late due date`**: it starts out filled with a day next week, and the app refuses the same minute as the due date. (If part two will not be done by 11 PM: another evening) | Both students see it |
 | 7 | Student two answers one question and submits it | Feedback, as always |
-| 8 | The teacher looks at student two's grade, and at the TEST course a few minutes later | The grade is in MathMaster, and in Classroom |
-| 9 | Student one, and student two on another question, **type an answer and do not submit it**, wait until it is saved, and close the window | Nothing more. The night turns these in |
+| 8 | The teacher looks at student two's grade, and at the TEST course a few minutes later | Student two's grade is in MathMaster, and in Classroom |
+| 9 | Student one, and student two on another question, **type a whole answer to a Classwork question and do not submit it**, wait until it is saved, and close the window | Nothing more. The night turns these in after 11:59 PM |
 
 Then I look in the Firebase console. `district` = `tx-desoto` must be on: `classes`, the new class; `grades`, both students; `assignments`, the new lesson. Then you run:
 
@@ -323,16 +326,18 @@ P="$1"; START="$2"; END="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; cd "${NOTES:?}" || exi
 JOBS="closeoverduelivechallengerounds deleteexpiredstudentspotlightframes drainclassroompushqueue expireaskteacherquestions expirestalestudentpresence finalizeabandonedsecureexams finalizestudentresponsecheckpoints finishaccessmoves pruneplatformhealth publishteamssynctargetsonschedule publishweeklypathgrades purgeexpiredlessonimports queueclassroomgradecheckpoints queueclassroomsectiongradecheckpoints reducestudentanswerhistory retrylivechallengeachievementjobs submitdisciplineformsonschedule"
 TRIGGERS="syncgradetoclassroom syncsectiongradetoclassroom queuereleasedassessmentgrades shadowassignmentkeys"
 any() { printf 'resource.labels.service_name=('; printf '%s' "$(echo $* | sed 's/ / OR /g')"; printf ')'; }
-hide() { sed -E 's/[[:alnum:]._%+-]+@[[:alnum:].-]+/[address]/g; s#grades/[^ ),]+#grades/[id]#g; s/student [^ ,]+,/student [id],/g; s/[0-9]{6,}/[n]/g'; }
+hide() { sed -E 's/[[:alnum:]._%+-]+@[[:alnum:].-]+/[address]/g; s#grades/[^ ),]+#grades/[id]#g; s/student [^ ,]+/student [id]/g; s/[0-9]{6,}/[n]/g'; }
 TIME="timestamp>=\"$START\" AND timestamp<=\"$END\""
 read_log() { gcloud logging read "$TIME AND $1" --project "$P" --limit 50000 --format="$2"; }
 read_log 'severity>=WARNING AND (resource.type="cloud_run_revision" OR resource.type="cloud_function" OR resource.type="cloud_scheduler_job")' 'value(timestamp,severity,resource.labels.service_name,httpRequest.status,textPayload,jsonPayload.message)' > night-errors.txt || { echo "STOP: the log could not be read"; exit 1; }
-read_log "resource.type=\"cloud_run_revision\" AND log_id(\"run.googleapis.com/requests\") AND $(any $JOBS)" 'value(resource.labels.service_name,httpRequest.status)' > night-requests.txt || { echo "STOP: the log could not be read"; exit 1; }
+read_log "resource.type=\"cloud_run_revision\" AND log_id(\"run.googleapis.com/requests\") AND $(any $JOBS)" 'value(resource.labels.service_name,httpRequest.status,timestamp)' > night-requests.txt || { echo "STOP: the log could not be read"; exit 1; }
 read_log "resource.type=\"cloud_run_revision\" AND severity<WARNING AND NOT log_id(\"run.googleapis.com/requests\") AND $(any $JOBS $TRIGGERS)" 'value(timestamp,resource.labels.service_name,textPayload,jsonPayload.message)' > night-words.txt || { echo "STOP: the log could not be read"; exit 1; }
 read_log 'resource.type="cloud_run_revision" AND log_id("run.googleapis.com/requests") AND httpRequest.status=403' 'value(resource.labels.service_name)' > night-403.txt || { echo "STOP: the log could not be read"; exit 1; }
 echo "From $START to $END"
-echo "== RUNS: how many, which job, the answer"
-for J in $JOBS; do awk -v j="$J" '$1 == j {n[$2]++; all++} END {if (!all) printf "%6d  %s  NO RUN\n", 0, j; for (s in n) printf "%6d  %s  %s\n", n[s], j, s}' night-requests.txt; done
+MIN="$(node -p "Math.floor((Date.parse('$END') - Date.parse('$START')) / 60000)")"
+least() { case "$1" in closeoverdue*|drainclassroom*|finalizestudent*) echo $((MIN * 9 / 10));; retrylive*) echo $((MIN * 9 / 150));; expireask*|purgeexpired*|pruneplatform*|reducestudent*|publishteams*|submitdiscipline*) echo 1;; publishweekly*) echo 0;; *) echo $((MIN * 9 / 50));; esac; }
+echo "== RUNS over $MIN minutes: how many, which job, the answer, the last one"
+for J in $JOBS; do awk -v j="$J" -v least="$(least "$J")" '$1 == j {a = ($2 ~ /^[0-9]+$/) ? $2 : "NO ANSWER"; t = $NF; n[a]++; if (t > last[a]) last[a] = t; if (a == "200") good++; all++} END {if (!all) printf "%6d  %s  NO RUN\n", 0, j; for (s in n) printf "%6d  %s  %s  %s\n", n[s], j, s, substr(last[s], 1, 16); if (all && good < least) printf "        %s  TOO FEW: at least %d expected\n", j, least}' night-requests.txt; done
 echo "== WARNINGS AND ERRORS: $(wc -l < night-errors.txt) lines"; hide < night-errors.txt | head -60
 echo "== REFUSED FOR ITS DISTRICT"; grep -iE 'district|did not run|nothing was done|not checkpointed' night-errors.txt | hide > night-refused.txt; if [ -s night-refused.txt ]; then cat night-refused.txt; else echo "none"; fi
 echo "== A PERSON WAS REFUSED (403): how many, which function"; sort night-403.txt | uniq -c
@@ -350,9 +355,9 @@ It is run now for its refusals; the 17 jobs are judged tomorrow. Expect:
 - `A PERSON WAS REFUSED (403)`: nothing. If a function is listed, tell me which and how often; a mistyped class code can do it. I say whether it was me. If not, STOP.
 - `WORDS`: `Synced … grade` from `syncgradetoclassroom`: the grade went to Classroom.
 
-**It passed when all nine rows and these lines are right.** Only then may real students get class codes. Keep `R2 check` until the morning is done.
+**It passed when all ten rows and these lines are right.** Only then may real students get class codes. Keep `R2 check` until the morning is done.
 
-**The way back** (only on a new yes, after the integrator has been told). If people are refused, or the site is broken: STOP. The integrator prepares a release with R2's two switches off and the older two on, through `main` and its checks. The labels on records and sign-ins stay; the older code ignores them. Do not roll back the website alone: the refusals come from the functions. Do not run a printed command with `MATHMASTER_DEPLOY_ALLOW_…`.
+**The way back**, by where we are. Before step 7: nothing to undo; labels and copies are read by nothing that refuses. During step 7: finish as step 7 says; a mix of old and new functions works, because both know the label. After it, evening or morning: if people are refused or the site is broken, STOP and tell the integrator at once. On a new yes the integrator prepares a release with R2's two switches off and the older two on, through `main` and its checks. That takes hours, so do part one on an evening before a day without classes if there is one. The labels on records and sign-ins stay; the older code ignores them. Do not roll back the website alone: the refusals come from the functions. Do not run a printed command with `MATHMASTER_DEPLOY_ALLOW_…`.
 
 # Part three: the morning after (reads only)
 
@@ -371,8 +376,8 @@ Expect: `<R2_COMMIT>` live. 17 jobs, all `ENABLED`; the last column empty or 0; 
 ## 2. What a good night looks like
 
 - `REFUSED FOR ITS DISTRICT`: `none`.
-- `WARNINGS AND ERRORS`: nothing newer than the made-up class. A line with only a number that starts with 4 is a request that was refused or not complete: a wrong PIN, a first sign-in without a class code, a stranger's visit. Show me every line there is, and do not explain one away. **Any line with words, or a number that starts with 5: STOP.**
-- `RUNS`: every job has the answer `200` and no other, as often as the table says. **`NO RUN` is not a pass.** Most jobs write no word when they had nothing to do, so the runs are the proof.
+- `WARNINGS AND ERRORS`: nothing newer than the made-up class. A line with only a number that starts with 4 is a request that was refused or not complete: a wrong PIN, a first sign-in without a class code, a stranger's visit. Show me every line there is, and do not explain one away. If it counts more than 60, the rest is in `night-errors.txt`. **Any line with words, or a number that starts with 5: STOP.**
+- `RUNS`: every job has the answer `200` and no other, as often as the table says. **`NO RUN` is not a pass.** Most jobs write no word when they had nothing to do, so the runs are the proof. **`TOO FEW` or `NO ANSWER`: STOP.** The last run (UTC) of a job that runs every 1, 5 or 15 minutes is within the last 20 minutes. The evening run may say it; it is judged in the morning only. A 200 does not prove that work was done: a job whose feature is switched off answers 200 and does nothing. The bold words cover that.
 - `WORDS`: the lines in bold below are there. **They are the proof that the night's work was really done.**
 
 | Job, and when (Chicago) | Runs | Words when all is well | Words that mean trouble |
@@ -419,6 +424,8 @@ Expect: `<R2_COMMIT>` live. 17 jobs, all `ENABLED`; the last column empty or 0; 
 
 **What the log does not say.** A person who is refused leaves a `403` and no words. On their screen it reads `This account is not assigned to a district.`, `That record belongs to another district.`, `This student's class is not assigned to a district yet. Ask your teacher.` or `This student's roster record and class name different districts. Ask your teacher.` Two more messages leave an error line with `503`: `Your account's record could not be read just now. Try again.` and `This student's roster record names a class taught by a different teacher, …`
 
+A STOP here: the way back is at the end of part two.
+
 ## 3. If the RUNS part is empty
 
 If **every** job says `NO RUN`, but `jobs-morning.txt` shows fresh attempts with an empty or 0 last column, Google's log does not keep the runs. Then that list is the proof of each job's last run, and the bold words are the proof of the night. Tell me so. If only **some** say `NO RUN`: STOP.
@@ -428,7 +435,7 @@ If **every** job says `NO RUN`, but `jobs-morning.txt` shows fresh attempts with
 Ask me:
 
 1. Were the two answers left unsubmitted turned in, and are they graded in MathMaster?
-2. Did the grades reach the TEST course?
+2. Did student two's grade in the TEST course change with the answer turned in overnight? (Student one has no Google account: theirs stays in MathMaster.)
 3. Does a teacher still see all their classes this morning?
 
 Report, then STOP:
@@ -441,7 +448,7 @@ Settings copied again: which, or all equal:
 My yeses, word for word, and their times:
 Release: start, end UTC, last line:       Finish or resume needed (which, how often):
 --whats-live rows:                        verify:deployed-build exit:        Jobs the same:
-Made-up class, rows 1 to 9:               The three labels in the console:
+Made-up class, rows 1 to 9 and 3b:               The three labels in the console:
 Evening log: refused / 403 / errors:
 Morning: runs, job by job, with the answer:
 Morning: each bold word found (yes/no):   Refused / 403 / warnings and errors:
@@ -449,4 +456,4 @@ By hand 1 / 2 / 3:                        Report files' names:
 Every STOP or surprise, word for word:
 ```
 
-Leave out names, project ids and addresses. What to do with `R2 check` afterwards is the integrator's word. Owed later: the settings compared once more, right before `readDistrictSettings` goes on. Next is R3, on another day and another yes.
+Leave out names, project ids and addresses. `R2 check` is removed on the integrator's word, in this order: the Classroom post; both students (`Permanently delete`); the lesson, which is refused while a student has work on it; then the class, which is refused while it has students. These stay: its class code (refused once the class is gone), the course's mapping, and lines in the admin audit log. The TEST course is mine to delete in Google. Owed later: the settings compared once more, right before `readDistrictSettings` goes on. Next is R3, on another day and another yes.
