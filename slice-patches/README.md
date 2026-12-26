@@ -1,5 +1,7 @@
 # Secure Test squeeze lane: patches
 
+**26 December: two patches are ready, in this order, on main `f92c3c2183ee`:** `TEST-SCRATCHPAD-KEEPS-DRAWING` (sha256 `2d6b9f928f42`, tree `fdf241a9e3f2`), then `ASSIGNMENT-SHEET-FOUR-JOINED` (sha256 `5aec4bd0007f`, tree `3d95fc6218e0`). Every check owed on that main is green: [the table](../docs/handoffs/lanes/secure-test-squeeze.md). Take no other file here. Everything below is older.
+
 A safeguard with two forms of one change (below), and six separate ones at the end: `ASSIGNMENT-SHEET-BESIDE-QUESTION`, `ASSIGNMENT-SHEET-ON-A-PHONE` on top of it, `ASSIGNMENT-SHEET-BESIDE-WORK-VIEW` on top of that, `ASSIGNMENT-SHEET-FORMULAS-FIT` on top of all three, `ASSIGNMENT-SHEET-STRIP-ON-A-SHORT-PHONE` on top of that, and `TEST-SCRATCHPAD-KEEPS-DRAWING`.
 
 **24 December: the owner said yes (Q347) to the four sheet patches (`FOUR-JOINED`) and to `TEST-SCRATCHPAD-KEEPS-DRAWING`.** The strip, patch 1 and form 2 are not in that yes and still wait. "Waits for the owner" further down is older than this line. The scratchpad patch was cut again for main `498674247c56`: `2d9bd007388237694c59904dfec9337bf4df6c4c67de59c5b521ca926cb6e68d`, tree `f046e0001557` alone on that main, `70b6eae2eb73` after the four. Only a ledger record differs from `3b2dc93ef8b0`, which the rest of this page describes. `TEST-SCRATCHPAD-KEEPS-DRAWING-AFTER-SHEETS` is dead. [The table](../docs/handoffs/lanes/secure-test-squeeze.md#the-owners-yes-of-24-december-q347-against-these-patches)

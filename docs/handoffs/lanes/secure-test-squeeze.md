@@ -1,5 +1,23 @@
 # Secure Test: the question beside the calculator and the reference sheet
 
+- **State (26 December): two patches ready to land, in this order, on main `f92c3c2183ee`.** This line replaces everything older below. The owner said yes to both; nothing is merged.
+
+| | 1. `TEST-SCRATCHPAD-KEEPS-DRAWING` (row 413) | 2. `ASSIGNMENT-SHEET-FOUR-JOINED` (rows 411, 495, 496 and FORMULAS-FIT), on top of 1 |
+| --- | --- | --- |
+| sha256 | `2d6b9f928f42cf918eb05acf56ea7099cfeabb6f587970f0bf8bf0394077d4da` | `5aec4bd0007f3e19232268e94715ac3f2f48d689a88f92bc31c278eac7947adf` |
+| Tree after | `fdf241a9e3f2fbd9a671ce22cc60b315721fab4c` | `3d95fc6218e06e9bd52547deb55bab725603d4db` |
+| Owner's yes | Q347 | Q347, Q356 item 1, O6 |
+| Audit | audit two: TAKE | student polish audit: TAKE |
+| Switch ledger | exit 0 | exit 0, and exit 0 over both in one step |
+| First load, by content | 0 bytes, no file changed | 0 bytes, no file changed |
+| Server functions | none | none |
+
+  Run on the tree with both, `3d95fc6218e0`: near tests 3,085 of 3,085 (301 files); hand checks 20 of 20 (scratchpad) and 58 of 58 (sheet), in the sealed network; browser jobs asked 7, ran 7, passed 7 (`pass3-test-cycle-rich-tools`, `student-runtime-2`, `pass3-student-screens-2`, `pass3-secure-screens`, `polish-screens`, `polish-screens-2`, `app-urls`), no attempt to reach a real host. On patch 1 alone here: its own and the ledger tests, 34 of 34. Its browser jobs alone ran on the earlier main `1d0c8fcc1c88`, 6 of 6. The full suite was last run on `60a4f37aa616` and not repeated: no product line has changed since.
+  **Never checked:** a real phone, Safari, Firefox, a screen reader, a 4 GB Chromebook.
+- **Dead:** both forms of the strip; the owner keeps the sheet. **Not approved:** the two for row 353.
+
+**Older, kept as a record:**
+
 - **State (2026-12-23):** one safeguard and two forms of one change delivered, in [`slice-patches/`](../../../slice-patches/README.md). **The owner said yes to five of them on 24 December;** the strip and the two for row 353 still wait. [Which, exactly](#the-owners-yes-of-24-december-q347-against-these-patches)
 - **Newest (24 December, 08:20 UTC):** every run owed on main `df50a21a8c9c` is done and green. The scratchpad patch is free to land; the four sheets wait only for the owner's word on two differences.
 - **23 December, 17:20 UTC:** **the full suite is green on the landing order** with the four sheet patches and the strip, on main `c31cb695c453` (tree `5327278cb4ca`): 22,490 run, 0 fail, 2 skipped. CI's 82 browser jobs run now on the same order on main `7ce89961f5ce`; which ones wait for the newest main is in the README. They run with the rig that draws in CI's fonts and gives each job its own cache. Main has moved to `5083a3cd6aac`; everything applies, ledger 0.
