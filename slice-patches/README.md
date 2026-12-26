@@ -55,7 +55,7 @@ Each was checked against the server's own function in the emulator, and each has
 | `ASVAB-WATER-LEVEL-ON-F92C3C21.patch` | ASVAB-5 | `8f53c1039372` | `2d46199d26f4e63ac89c2628f70c70bedb164799056d79f213446eb272afbec9` | records only. The owner said yes (O41) |
 | `WHOLE-BANK-CHECKER-ON-F92C3C21.patch` | the water level | `e3963f0fd09d` | `a0628a2327378cb9732a693499525cdd5e29d20f1bb4c13ba8d5863d1ca8d92f` | cut again, see below. No screen |
 | `REPORT-SAVED-PATH-SETTINGS-AFTER-988.patch` | `main` alone | `141cf4a549ea` | `49de86155e806a4e60308aa178f285847711d1661f31f05c75b896e89d580437` | unchanged. Audit: TAKE. No screen |
-| `STORED-RECORDS-FIT.patch` | `main` alone | `6bba07cbfb79` | `bc9d194df5cf59fdaf0be481dad94ba3560f4e7049181a4980c8d068242dff55` | unchanged. Audit: TAKE. A test only |
+| `STORED-RECORDS-FIT-ON-F92C3C21.patch` | `main` alone | `ea285181c73d` | `461fed8e016383bcb30c00a4aa1690ad644b323754cb54ad7118b0b483f78274` | cut again, see below. A test only |
 | `ASVAB-2-SECOND-DRUM-ON-F92C3C21.patch` | the water level | `f01be8628ffb` | `ce8f4dddec754f9885fbaddbb2cd7a7dfb41f9b3077cb0e07117151a991df063` | records only. **Waits for the owner** |
 | `ASVAB-3-FRACTION-QUOTIENT-ON-F92C3C21.patch` | ASVAB-2 | `bc4cde37d18e` | `9549c838707fef215087f2ba4cdee00661bfe7986306e2fcdf36e9acc475eadb` | records only. **Waits for the owner** |
 | `ASVAB-6-ANGLE-BESIDE-ON-F92C3C21.patch` | ASVAB-3 | `fe9675cbc6f1` | `aa5bd0a440a78a603b2cf3ec49e5a8b22ab58415d1de853ce2ba7c669e038062` | records only. **Waits for the owner** |
@@ -70,6 +70,7 @@ Each was checked against the server's own function in the emulator, and each has
   - Two lines are off the known-faults list, because ASVAB-1 and ASVAB-5 mend them underneath.
   - One number in `operatorToolsOneOpener.test.mjs` follows `main`'s.
   - It finds 0 new faults.
+- **STORED-RECORDS-FIT, why it is cut again:** `main` now knows its administrator another way, so the old cut was refused before it counted anything. The new cut signs in with `main`'s own stand-in administrator, as its other tests do. Nothing else changed. It passes: the largest record has 27,498 index entries, and the limit is 40,000. With the test's own limit lowered, it goes red.
 - **PATH-B: DO NOT TAKE**, not tried.
 
 **One run is under way** on tree `67976ca412b7`: the first six rows of the table together.

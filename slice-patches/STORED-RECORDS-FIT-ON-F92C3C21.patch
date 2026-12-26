@@ -1,0 +1,108 @@
+diff --git a/tests/integration/myPathJourney/storedPathRecordsFit.test.mjs b/tests/integration/myPathJourney/storedPathRecordsFit.test.mjs
+new file mode 100644
+index 0000000000..c81b758686
+--- /dev/null
++++ b/tests/integration/myPathJourney/storedPathRecordsFit.test.mjs
+@@ -0,0 +1,37 @@
++/*
++ * EVERY RECORD THE SERVER STORES FOR MY MATH PATH FITS IN PRODUCTION.
++ *
++ * Firestore refuses a record with more than 40,000 index entries. The emulator
++ * stores it all the same, so nothing else here can see it. One record holds the
++ * whole coverage index of a course, and a change that puts more into it can
++ * break "Recompute from bank" and every exam release in production while each
++ * test passes. So the administrator's own functions store the whole built-in
++ * bank here, and every record they leave is counted.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
++import { INDEX_ENTRY_LIMIT, exemptedFields, indexEntries } from '../../platform/helpers/firestoreIndexEntries.mjs';
++
++const h = await import('./journeyHarness.mjs');
++const ROOT = { auth: { uid: 'fits-admin', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } }, rawRequest: { headers: {} } };
++// Red well before production refuses it.
++const MOST = INDEX_ENTRY_LIMIT * 0.85;
++
++test('no record left by storing the whole bank and building the index comes near the limit', async () => {
++  await h.emptyProject();
++  const stored = await h.fns.initializeStarterPathQuestionBank.run({ ...ROOT, data: {} });
++  assert.equal(stored.phase, 'complete');
++  await h.fns.rebuildPathCoverage.run({ ...ROOT, data: {} });
++  const counts = [];
++  for (const collection of await h.db.listCollections()) {
++    const exempted = exemptedFields(collection.id);
++    // eslint-disable-next-line no-await-in-loop
++    for (const doc of (await collection.get()).docs) counts.push([`${collection.id}/${doc.id}`, indexEntries(doc.data(), exempted)]);
++  }
++  counts.sort((a, b) => b[1] - a[1]);
++  assert.ok(counts.length > 2000, `only ${counts.length} records were counted`);
++  assert.equal(counts.filter(([name]) => name.startsWith('pathCoverage/')).length, 5, 'one index for each course');
++  console.log(`largest: ${counts.slice(0, 7).map(([name, count]) => `${name} ${count}`).join(', ')}`);
++  assert.deepEqual(counts.filter(([, count]) => count > MOST), [], `Firestore refuses a record over ${INDEX_ENTRY_LIMIT} index entries`);
++});
+diff --git a/tests/platform/firestoreIndexEntries.test.mjs b/tests/platform/firestoreIndexEntries.test.mjs
+new file mode 100644
+index 0000000000..bd28859587
+--- /dev/null
++++ b/tests/platform/firestoreIndexEntries.test.mjs
+@@ -0,0 +1,25 @@
++// The count that storedPathRecordsFit.test.mjs (npm run test:my-path-journey:emulator) rests on.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { exemptedFields, indexEntries } from './helpers/firestoreIndexEntries.mjs';
++
++// The worked example in Firestore's documentation, "Index entries and automatic indexes".
++const CITY = { city_name: 'San Francisco', temperatures: { summer: 67, winter: 55 }, neighborhoods: ['Mission', 'Downtown', 'Marina'] };
++
++test('the count is the 13 that Firestore\'s own example gives', () => assert.equal(indexEntries(CITY), 13));
++
++test('an element said twice is one entry, and a map inside an array is one element', () => {
++  assert.equal(indexEntries({ list: ['a', 'a', { b: 1, c: 2 }] }), 4);
++});
++
++test('an exempted field has no entries, nor has anything under it', () => {
++  const overrides = [
++    { collectionGroup: 'cities', fieldPath: 'temperatures', indexes: [] },
++    { collectionGroup: 'cities', fieldPath: 'city_name', indexes: [{ order: 'ASCENDING' }] },
++    { collectionGroup: 'towns', fieldPath: 'neighborhoods', indexes: [] },
++  ];
++  assert.deepEqual([...exemptedFields('cities', overrides)], ['temperatures']);
++  assert.equal(indexEntries(CITY, exemptedFields('cities', overrides)), 7);
++});
++
++test('the exemptions are read from firestore.indexes.json', () => assert.ok(exemptedFields('grades').has('gradesByAssignment')));
+diff --git a/tests/platform/helpers/firestoreIndexEntries.mjs b/tests/platform/helpers/firestoreIndexEntries.mjs
+new file mode 100644
+index 0000000000..f0cfb8e6e3
+--- /dev/null
++++ b/tests/platform/helpers/firestoreIndexEntries.mjs
+@@ -0,0 +1,28 @@
++/*
++ * How many index entries Firestore keeps for one record. It refuses to store a
++ * record with more than 40,000, and THE EMULATOR DOES NOT: a test that only
++ * writes to the emulator passes on a record that production would refuse.
++ *
++ * The rule, from Firestore's documentation of automatic single-field indexes:
++ * two entries (ascending and descending) for every field, every map and every
++ * array, map keys at any depth included, and one more for each different element
++ * of an array. A field exempted in firestore.indexes.json has none, nor has
++ * anything under it. Composite indexes add a few more and are not counted.
++ */
++import { readFileSync } from 'node:fs';
++
++export const INDEX_ENTRY_LIMIT = 40_000;
++const { fieldOverrides = [] } = JSON.parse(readFileSync(new URL('../../../firestore.indexes.json', import.meta.url), 'utf8'));
++
++/** The fields of a collection that are not indexed at all. */
++export const exemptedFields = (collection, overrides = fieldOverrides) => new Set(overrides
++  .filter((entry) => entry.collectionGroup === collection && entry.indexes.length === 0).map((entry) => entry.fieldPath));
++
++const isMap = (value) => value !== null && typeof value === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(value));
++
++export const indexEntries = (record, exempted = new Set(), under = '') => Object.entries(record).reduce((total, [key, value]) => {
++  const field = under + key;
++  if (exempted.has(field)) return total;
++  if (Array.isArray(value)) return total + 2 + new Set(value.map((element) => JSON.stringify(element))).size;
++  return total + 2 + (isMap(value) ? indexEntries(value, exempted, `${field}.`) : 0);
++}, 0);

@@ -12,7 +12,7 @@
 
 ## Where it stands
 
-**`main` is now `f92c3c218` (26 December), and the owner has answered for three of the ASVAB fixes.** The yes covers ASVAB-1, ASVAB-5 and the water level (O42, O5, O41). ASVAB-2, 3 and 6 still wait. Every audited patch is shown on this `main`; seven are cut again, six of them in ledger records only. The new cuts go to audit two. [The table to use](../../../slice-patches/README.md).
+**`main` is now `f92c3c218` (26 December), and the owner has answered for three of the ASVAB fixes.** The yes covers ASVAB-1, ASVAB-5 and the water level (O42, O5, O41). ASVAB-2, 3 and 6 still wait. Every audited patch is shown on this `main`; eight are cut again, six of them in ledger records only. The new cuts go to audit two. [The table to use](../../../slice-patches/README.md).
 
 **`main` is now `8397800f1` (#988, 24 December).** One patch is cut again: REPORT-SAVED-PATH-SETTINGS-AFTER-988 `49de86155e80…`, because #988 added lines beside its one line in a shared list. No line it adds has changed. Audit two confirms it: TAKE. Every other live patch applies with the same sha256, with the ledger and its own tests clean. [The trees](../../../slice-patches/README.md).
 
