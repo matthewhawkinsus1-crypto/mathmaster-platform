@@ -15,6 +15,8 @@ None of the four is on main yet. My earlier four (#1014) and the Live Challenge 
 
 Ledger 0 on each alone; the first two together tree `c7175f91ab20`, all four together `b5ebfd75dacf`, ledger 0 on both, lint 0. **Running:** every platform test on all four; `student-runtime`, `student`, `pass3-live-challenge-shell` and both halves of `polish-screens` on the first two together. The near run on the old tree `c464d4ba19ad` had one red of 5,333, and it was mine: BREAK-IT-DOWN's new phone journey took a picture without the touch helper. Cured in the new cut. The browser jobs of that tree were stopped and are not counted.
 
+**After the fourth set** (`cb83a9a5b6`, end tree `25d7b23ae8eb`), each alone, ledger 0: SAFARI-KEEPS-THE-DOWNLOAD is a second file there, ledger records only, `slice-patches/after-fourth-set/SAFARI-KEEPS-THE-DOWNLOAD.patch`, sha256 `8b2bedea282704021c6cf6a4fe9cfe89ba01ed75cb8314793de21dec362ef0f8`, tree `3f989907fd05`. The other three apply unchanged: SAFARI-DRAG-SELECTS-NO-WORDS `e043e3ba1a26`, NO-COUNTDOWN-IS-KEPT `48123d77c4b8`, BREAK-IT-DOWN-IN-SIGHT `776ea692c009`. All four `eba467b5d9a3`, ledger 0. Nothing was run there.
+
 **BREAK-IT-DOWN: the card now waits 0.3 seconds, not 0.5.** Chromium, 360x740, 375x667 and 390x844, a first key at nine moments from 0.15 to 0.9 s, and the opening tap held 80, 150 and 250 ms, three times each:
 
 | Wait | Wrong first keys | Nothing typed | Opening taps that typed something |
