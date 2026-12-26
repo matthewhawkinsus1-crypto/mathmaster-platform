@@ -344,7 +344,7 @@ await group('T3', async (context) => {
     await teacher.screenshot({ path: path.join(shots, 'T303-teacher-round.png') });
     const end = button(teacher, /Close round|End round|Reveal|Show results|Skip/i);
     if (await end.count()) await end.click().catch(() => {});
-    const sure = button(teacher, /^End Round Now$/);
+    const sure = teacher.getByRole('alertdialog').getByRole('button', { name: /^End Round Now$/ });
     await settle(teacher, 1000);
     if (await sure.count()) await sure.click();
     await settle(teacher, 5000);
@@ -403,7 +403,7 @@ const studentWalk = async (prefix, origin, extra, width) => group(prefix, async 
   const teacher = await open(c, { origin, reset: true, query: TOGETHER });
   const page = await open(c, { origin, query: q('910002') });
   await step(`${prefix}01`, 'Home offers the open Warm-Up', page, async () => {
-    await see(page, /Welcome, Oakley Garza|Oakley/);
+    await see(page, /Welcome, Oakley Garza|Oakley|DO THIS NEXT|My grade/i);
     await see(page, /Warm-?Up/i);
   });
   await step(`${prefix}02`, 'Warm-Up opens and a typed step can be taken by keyboard', page, async () => {
@@ -433,13 +433,13 @@ const studentWalk = async (prefix, origin, extra, width) => group(prefix, async 
       const header = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
       if (pattern.test(header)) return;
       await closeNotices(page);
-      await button(page, forward ? /^Next question$/ : /^Previous question$/).click();
+      await button(page, forward ? /^Next( question)?( ›)?$/ : /^(‹ )?Previous( question)?$/).click();
       await settle(page, 1500);
     }
     throw new Error(`the arrows never reached ${pattern}`);
   };
-  await step(`${prefix}03`, 'Classwork question opens', page, async () => { await goTo(/Classwork (Question 1 of|Q1 of)/); await see(page, /elimination|system/i); });
-  await step(`${prefix}04`, 'Practice question opens', page, async () => { await goTo(/Practice (Question 1 of|Q1 of)/); });
+  await step(`${prefix}03`, 'Classwork question opens', page, async () => { await goTo(/Classwork( \d+ of \d+ done · \d+ left)? (Question 1 of|Q1 of)/i); await see(page, /elimination|system/i); });
+  await step(`${prefix}04`, 'Practice question opens', page, async () => { await goTo(/Practice( \d+ of \d+ done · \d+ left)? (Question 1 of|Q1 of)/i); });
   await step(`${prefix}05`, 'teacher opens the exit ticket (DOL) now; the student opens it', page, async (notes) => {
     await teacher.bringToFront();
     await nav(teacher, 'Home');
@@ -452,20 +452,26 @@ const studentWalk = async (prefix, origin, extra, width) => group(prefix, async 
     await page.bringToFront();
     await settle(page, 3000);
     if (!(await closeNotices(page, notes))) throw new Error('the "exit ticket is open" notice cannot be closed: the name bar is drawn over its close button and over the question arrows');
-    await goTo(/(Exit ticket|DOL)[^.]{0,20}(Question 1 of|Q1 of)/);
+    await goTo(/(Exit ticket|DOL)[^.]{0,60}(Question 1 of|Q1 of)/i);
     if (await page.getByText(/Opens \d+:\d+/).filter({ visible: true }).count()) notes.push('an "Opens at" time is still on screen');
   });
-  await step(`${prefix}06`, 'back to Home', page, async (notes) => { await closeNotices(page, notes); await button(page, /Back to Home|^Home$/).click(); await see(page, /Welcome|DO THIS NEXT|What changed/i); });
+  await step(`${prefix}06`, 'back to Home', page, async (notes) => { await closeNotices(page, notes); await button(page, /Back to Home|^Home$/).click(); await see(page, /Welcome|DO THIS NEXT|What changed|My grade/i); });
 
   const algebra = await open(c, { origin, query: q('910029') });
   await step(`${prefix}07`, 'graphing calculator: open, type a line, close, reopen, the line is still drawn', algebra, async (notes) => {
-    await algebra.locator('article, li, section, div').filter({ hasText: /STAAR Review/ }).filter({ has: algebra.getByRole('button', { name: /^(Start|Continue)/ }) }).last().getByRole('button', { name: /^(Start|Continue)/ }).click();
+    // The new view lists work as table rows, and its phone Home shows only what is due next.
+    if (!(await algebra.getByText(/STAAR Review/).filter({ visible: true }).count())) { await button(algebra, /^All \d+|Assignments/).click(); await settle(algebra, 2000); }
+    const row = algebra.getByRole('row').filter({ hasText: /STAAR Review/ }).getByRole('button', { name: /^(Start|Continue)/ });
+    if (await row.count()) await row.first().click();
+    // The new phone Home: each due assignment is itself one button.
+    else if (await algebra.getByRole('button', { name: /STAAR Review.*Due / }).count()) await algebra.getByRole('button', { name: /STAAR Review.*Due / }).first().click();
+    else await algebra.locator('article, li, section, div').filter({ hasText: /STAAR Review/ }).filter({ has: algebra.getByRole('button', { name: /^(Start|Continue)/ }) }).last().getByRole('button', { name: /^(Start|Continue)/ }).click();
     await settle(algebra, 5000);
     const skip = async () => { const x = button(algebra, /Skip to my question/); if (await x.count()) { await x.click(); await settle(algebra, 800); } };
     for (let i = 0; i < 10; i += 1) {
       await skip();
-      if (/Practice (Question 1 of|Q1 of)/.test((await algebra.locator('body').innerText()).replace(/\s+/g, ' '))) break;
-      await button(algebra, /^Next question$/).click(); await settle(algebra, 2000);
+      if (/Practice( \d+ of \d+ done · \d+ left)? (Question 1 of|Q1 of)/i.test((await algebra.locator('body').innerText()).replace(/\s+/g, ' '))) break;
+      await button(algebra, /^Next( question)?( ›)?$/).click(); await settle(algebra, 2000);
     }
     await skip();
     const panel = algebra.getByRole('dialog').filter({ hasText: 'Graphing Calculator' }).last();
@@ -500,7 +506,7 @@ const studentWalk = async (prefix, origin, extra, width) => group(prefix, async 
   });
   const path7 = await open(c, { origin, query: q('910029') });
   await step(`${prefix}08`, 'My Math Path opens its week', path7, async (notes) => {
-    const tab = path7.locator(':is(button,a,[role=tab],[role=menuitem]):text-is("My Math Path")').filter({ visible: true });
+    const tab = path7.locator(':is(button,a,[role=tab],[role=menuitem]):text-is("My Math Path"), :is(button,a,[role=tab],[role=menuitem]):has-text("My Path")').filter({ visible: true });
     if (!(await tab.count())) { await button(path7, /^More/).click(); await settle(path7, 800); }
     await tab.first().click();
     await settle(path7, 4000);
