@@ -1,0 +1,90 @@
+BOX-BELOW-OPEN-WORK-VIEW, new student view (switch off), cut on the fourth set a03ea60b50c3 plus row 30 (3f66a1305426). Resulting tree: 056678f60a8b.
+
+diff --git a/docs/plans/switch-ledger/notes/box-below-open-work-view.md b/docs/plans/switch-ledger/notes/box-below-open-work-view.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..3b38edd37deca002b2cc6e8bd923bf11edb29a3b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/box-below-open-work-view.md
+@@ -0,0 +1,11 @@
++# The answer box starts below Open Work View (Chromebook-day lane, its walk of 26 December)
++
++New student view only, a wide laptop. The button floats over the top right corner of the work. An equation question with no
++formula of its own has one line above its answer box, so the box and its "Show math tools" key began under the button.
++
++On an upright phone a question's own heading is already kept as tall as the button's bottom edge (`WorkViewShell.css`). The
++laptop's three columns make the work narrow enough to need the same: one rule in `studentQuestion.css`. No words change.
++`NEW_STUDENT_VIEW` is false, so nothing shows today.
++
++Seen red without the rule: `tests/browser/newStudentViewQuestion.mjs`, "nothing starts under Open Work View" (a job CI already
++runs), and `tests/platform/studentQuestionFrame.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+index bfc0bd1736160bb64c27661e4faf9b63b4c7bd7b..911d647ea0747557d03d2c72abcca90c26a2aabb 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"a2a42966801f91ca","at":"+1,236 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"a2a42966801f91ca","at":"+1,236 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"fff9cb5f3dcb3da1","at":"+97,2","box":"b","what":"NEW_STUDENT_VIEW (off as shipped): an answer box starts below Open Work View (notes/box-below-open-work-view.md)"}
+ ]
+diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
+index 529eccfeca704011ecada442c0ac54fab055d44b..0c01e305f586648bcae0df3c1bd0c9739cf15d26 100644
+--- a/src/components/student/next/studentQuestion.css
++++ b/src/components/student/next/studentQuestion.css
+@@ -94,6 +94,8 @@ html[data-question-layout='columns'] .mathmaster-desktop-question-content:not(.s
+ html[data-question-layout='columns'] .mathmaster-desktop-question-content { reading-flow: grid-columns; }
+ /* A question's own heading is centred in a narrower column than today's: it stops short of Open Work View on both sides. */
+ html[data-question-layout='columns'] .mathmaster-work-view-surface[data-enlarged='false'] .mathmaster-multipart-heading { padding-inline: var(--mm-work-view-opener-space, 154px); }
++/* And a question whose heading is all there is above its answer box: the box starts below Open Work View, as on an upright phone (WorkViewShell.css). */
++html[data-question-layout='columns'] .mathmaster-work-view-surface[data-enlarged='false'] .mathmaster-grader-heading { box-sizing: border-box; min-height: var(--mm-work-view-opener-bottom, 52px); }
+ html[data-question-layout='columns'] .mathmaster-desktop-task-extras:not(:has(.mathmaster-question-support-tray)) { order: 1; margin-top: 10px; }
+ html[data-question-layout='columns'] .mathmaster-question-support-tray--after { order: 2; }
+ html[data-question-layout='columns'] .mathmaster-desktop-question-content:has(> .mathmaster-desktop-task-extras .mathmaster-question-support-tray) { min-height: calc(100dvh - var(--mm-sticky-task-top, 0px) + 72px); }
+diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
+index cfb2fbdaa93d7261f7ff2c799452276e701fdeb3..0e2a945fefadff22e50ad761bdccda49404994f9 100644
+--- a/tests/browser/newStudentViewQuestion.mjs
++++ b/tests/browser/newStudentViewQuestion.mjs
+@@ -35,6 +35,7 @@ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { installDeviceStorageFault, setDeviceStorageFull } from './teacherWorkflow/deviceStorageFault.mjs';
+ import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
++import { readOpenerCover } from './support/openerCover.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const PORT = 5290;
+@@ -625,6 +626,18 @@ const frame = () => [
+     check(!covers, 'frame: Open Work View does not cover a long heading');
+     await close();
+   }],
++  ['frame: nothing starts under Open Work View', async () => {
++    // One line of heading, then the answer box: an equation with no formula of its own, a fraction, a system.
++    await Promise.all([['an equation', 'warmup/1'], ['a fraction', 'classwork/1'], ['a system', 'practice/1']].map(async ([name, where]) => {
++      const { page, close } = await openQuestion(where, { lesson: 'questions=real', clock: 'p3StartMin=2' });
++      await page.locator('.mathmaster-question-stage math-field').first().waitFor({ timeout: 60_000 });
++      await page.evaluate(() => document.fonts.ready);
++      await wait(600);
++      const seen = await readOpenerCover(page);
++      check(seen.opener && seen.covered.length === 0, `frame: on ${name}, Open Work View covers nothing`, JSON.stringify(seen));
++      await close();
++    }));
++  }],
+   ['frame: the question opens in view', async () => {
+     await Promise.all([3, 7, 8].map(async (number) => {
+       const { page, close } = await openQuestion(`classwork/${number}`);
+diff --git a/tests/platform/studentQuestionFrame.test.mjs b/tests/platform/studentQuestionFrame.test.mjs
+index 7067b95914d06177e63690cce9ee308aa5c13c7e..e67801820ebdba05357457182713b8f984fd48cf 100644
+--- a/tests/platform/studentQuestionFrame.test.mjs
++++ b/tests/platform/studentQuestionFrame.test.mjs
+@@ -338,6 +338,12 @@ test('the stylesheet cannot reach today\'s page, and stays under the restroom pa
+   }
+ });
+ 
++test('a question\'s own heading is as tall as the bottom of Open Work View, so its answer box starts below it', () => {
++  // The button's bottom edge is measured by EnlargeableFigure.jsx. Seen in a browser: newStudentViewQuestion.mjs, "nothing starts under Open Work View".
++  const rule = parseCss(raw('src/components/student/next/studentQuestion.css')).find(({ selectors }) => selectors.some((selector) => /^html\[data-question-layout='columns'\] .*\[data-enlarged='false'\] \.mathmaster-grader-heading$/.test(selector)));
++  assert.match(rule?.declarations['min-height']?.value || '', /^var\(--mm-work-view-opener-bottom\b/);
++});
++
+ test('the lesson the keyboard check answers has every answer format', () => {
+   // The formats' own titles table: one row for each way of answering.
+   const formats = [...raw('src/tools/responseFormats/ResponseFormats.jsx').matchAll(/^ {2}(\w+): \{ title: '/gm)].map((match) => match[1]);
