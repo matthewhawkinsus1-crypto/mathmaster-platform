@@ -484,7 +484,7 @@ jobs:
       - run: npm --prefix functions ci
 
       - name: Run standalone tool tests
-        run: node --test tests/tools/*.test.mjs
+        run: node --test --import=./tests/platform/helpers/outsideConnectionsGuard.mjs tests/tools/*.test.mjs
 
       # The Path release gate. `--verify` recompiles every built-in course family
       # from the seeds, certifies its Firestore storage shape, proves it issuable

@@ -316,7 +316,7 @@ jobs:
           PLAYWRIGHT_MODULE: playwright
         run: >-
           npx firebase emulators:exec --only firestore --project demo-accommodation-523
-          "node --test tests/platform/retroactiveAccommodationEmulator.test.mjs && node tests/browser/accommodationReviewQa.mjs"
+          "node --test --import=./tests/platform/helpers/outsideConnectionsGuard.mjs tests/platform/retroactiveAccommodationEmulator.test.mjs && node tests/browser/accommodationReviewQa.mjs"
 
   # The teacher journeys, in three jobs of about ten minutes each: one runner
   # took 29 minutes for them all (PR #513), against a 40-minute limit.

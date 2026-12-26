@@ -27,6 +27,7 @@
  * `importsComponent(sourcePath, name, componentPath)` answers 'static',
  * 'onDemand' or null. Paths are repo-relative ('src/App.jsx').
  */
+import './outsideConnectionsGuard.mjs'; // first: no test reaches outside this machine
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 

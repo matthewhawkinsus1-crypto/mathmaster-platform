@@ -65,7 +65,7 @@ jobs:
         run: git diff --exit-code -- tests/platform/fixtures/capturedToolResponses.json tests/platform/fixtures/capturedRegistryToolResponses.json
 
       - name: Re-grade the captured wire format on the server contract
-        run: node --test tests/platform/toolResponseContracts.test.mjs tests/platform/pathDataModelingGrading.test.mjs tests/platform/registryToolCapturedResponses.test.mjs
+        run: node --test --import=./tests/platform/helpers/outsideConnectionsGuard.mjs tests/platform/toolResponseContracts.test.mjs tests/platform/pathDataModelingGrading.test.mjs tests/platform/registryToolCapturedResponses.test.mjs
 
       - name: Upload Regression Calculator phone screenshot
         if: always()
