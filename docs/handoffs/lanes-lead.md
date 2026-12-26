@@ -96,6 +96,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 14:38 UTC, 26 December: the fourth set's check is mended; its end tree is now `a03ea60b50c3`
+
+- **THE FOURTH SET ON MAIN, end tree `a03ea60b50c375b462d625d2dcf92d77ac0adfd1`** (was `25d7b23ae8eb`): `claude/lane-polish-fixes-assignments-library` at `2ded8493f9`, `slice-patches/fourth-set-on-main/`; ledger 0. Only one browser test file differs from the earlier end tree: commit 42 is the student screens lane's new cut `92c28f7d57e4`, in which one line of `assignmentChromeJourneys.mjs` looks for "Your answer", with its reason. That lane ran the part on this tree: it passes, and fails with the old line. Its audit's word is asked. Four unit test files name that check and pass on the new tree, 154 of 154.
+- A tree given by any lane "on the fourth set" before 14:38 was built on `25d7b23ae8eb`; it differs from one on `a03ea60b50c3` by that browser file alone. Runs that do not read that file carry over; the lanes say which tree each ran on.
+- Unit suite on `25d7b23ae8eb` so far: 23,313 passed and one red, `testsAffected.test.mjs` "over past pull requests" (the history test; it runs on bare main in the same clone next). Not listed.
+- Row 38 on main is in its row (the drag patch cut again, ledger records only; the student polish audit's TAKE on both).
+
 ## 14:28 UTC, 26 December: the worksheet audit on the teacher walk's set 7 (recorded here as it may not push its page); a meeting point to know of
 
 - **SET 7 (walk row N18), `978250501af2a71ec8aa05f6d3ef8b2634c05a9d4e1ee2f309a94de7cd614819`**, `claude/lane-walk-new-teacher-view` at `7ed26792d`, after sets 2 to 6 on the fourth set's end tree: tree `4ae04895612d`. One file, `src/components/teacher/StudentExtraTimeControl.jsx`: after "Give extra time" on a student's details the keyboard's place is kept and the form is brought into sight; no word or button goes; what is sent and when does not change. **TAKE on the owner's yes (W16).** Ledger 0 alone and for 2 to 7 in one step; its journey 4 of 4; three planted faults each red at both sizes; 93 near tests, 0 fail. Owed: teacher-new-view once on the end tree. The row as the walk page words it (a heading under the bar, two buttons with the same words, on Home) is gone on this base.
