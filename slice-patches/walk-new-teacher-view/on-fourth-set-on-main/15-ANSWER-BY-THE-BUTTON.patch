@@ -14,10 +14,10 @@ index 0000000000000000000000000000000000000000..fadfde7b8b1062946ad71ada7155dd31
 +
 +What is sent, to whom, and when does not change. Held by `tests/browser/teamsFailureNotices.mjs`: "Saved as your default." and "Queued for 3 families" are on the screen and in the message's own box. Not held: the errors, and the line under "Sent from this class".
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json
-index 1debf8cdbe1381d18ee47068068ec6402ffb470f..69f3c9dc44691c3aaf64f5122395aad7a6717647 100644
+index 4f25f85109a78d56bc2648e45da346c2a3d424a7..eb50c802c8da45ef393abcf08cadaab05ce47796 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json
-@@ -1,12 +1,23 @@
+@@ -1,15 +1,26 @@
  [
 +{"key":"07e2549f1ff86643","at":"+164","box":"a","what":"For the owner's yes: in Failure notices the answer to a press stands by the button; words unchanged (notes/walk-answer-by-the-button.md)"},
 +{"key":"12186e4dc935b809","at":"+51,3","box":"a","what":"For the owner's yes: in Failure notices the answer to a press stands by the button; words unchanged (notes/walk-answer-by-the-button.md)"},
@@ -37,9 +37,12 @@ index 1debf8cdbe1381d18ee47068068ec6402ffb470f..69f3c9dc44691c3aaf64f5122395aad7
  {"key":"c4a9b3e11b975445","at":"+268","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
 +{"key":"c8e5983bc0d1e8fe","at":"+89","box":"a","what":"For the owner's yes: in Failure notices the answer to a press stands by the button; words unchanged (notes/walk-answer-by-the-button.md)"},
  {"key":"cedfbf3c1ad67dd8","at":"+198","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
--{"key":"d76fb9bb89dda0a1","at":"+29","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"}
-+{"key":"d76fb9bb89dda0a1","at":"+29","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
+ {"key":"d76fb9bb89dda0a1","at":"+29","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
+ {"key":"d8ecd2dc7cb9453e","at":"+236","box":"a","what":"Failure notices does not say nobody is failing before TEAMS was read, for the owner's yes (notes/failure-notices-not-read.md)"},
 +{"key":"e38713b4da3623d2","at":"+189","box":"a","what":"For the owner's yes: in Failure notices the answer to a press stands by the button; words unchanged (notes/walk-answer-by-the-button.md)"},
+ {"key":"f14b08b71527466d","at":"+125,2","box":"a","what":"Failure notices does not say nobody is failing before TEAMS was read, for the owner's yes (notes/failure-notices-not-read.md)"},
+-{"key":"fd9e7e19c4f111f8","at":"+228","box":"a","what":"Failure notices does not say nobody is failing before TEAMS was read, for the owner's yes (notes/failure-notices-not-read.md)"}
++{"key":"fd9e7e19c4f111f8","at":"+228","box":"a","what":"Failure notices does not say nobody is failing before TEAMS was read, for the owner's yes (notes/failure-notices-not-read.md)"},
 +{"key":"fdd15eb1cb9d28d0","at":"+149","box":"a","what":"For the owner's yes: in Failure notices the answer to a press stands by the button; words unchanged (notes/walk-answer-by-the-button.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/teamsFailureNotices.css.json b/docs/plans/switch-ledger/src/components/teacher/teamsFailureNotices.css.json
@@ -52,7 +55,7 @@ index 33ae3b9a4839762aad19c08c11f94f0b60b74480..972da441123d8c401a477c6f8dedbdf3
  {"key":"139e49b6175250e2","at":"+29","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"}
  ]
 diff --git a/src/components/teacher/TeamsFailureNotices.jsx b/src/components/teacher/TeamsFailureNotices.jsx
-index cc8659ceec23243cffa4bcc9d9ffaaa02743a169..c346e3cf9b92dc9dc103b6d682e324832de3bc3d 100644
+index 73d771a7eaaab50fa13fcd6c4feeece494145336..a5c41682f5b572621d12d92f87650f3779771cfe 100644
 --- a/src/components/teacher/TeamsFailureNotices.jsx
 +++ b/src/components/teacher/TeamsFailureNotices.jsx
 @@ -32,6 +32,10 @@ const loadStore = () => import('../../platform/teacher/teamsNoticeStore.js');
@@ -84,7 +87,7 @@ index cc8659ceec23243cffa4bcc9d9ffaaa02743a169..c346e3cf9b92dc9dc103b6d682e32483
      try {
        const result = await (await storeApi()).prepareTeamsNotices({ classId, kind });
        if (mine !== generation.current) return;
-@@ -127,7 +135,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+@@ -129,7 +137,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
    const mode = prepared?.mode || 'off';
  
    const saveDefault = async () => {
@@ -93,7 +96,7 @@ index cc8659ceec23243cffa4bcc9d9ffaaa02743a169..c346e3cf9b92dc9dc103b6d682e32483
      try {
        await (await storeApi()).saveTeamsNoticeDefault({ kind, subject, body });
        setNotice('Saved as your default.');
-@@ -138,7 +146,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+@@ -140,7 +148,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
    const send = async () => {
      const shown = confirming;
      if (!shown) return;
@@ -102,7 +105,7 @@ index cc8659ceec23243cffa4bcc9d9ffaaa02743a169..c346e3cf9b92dc9dc103b6d682e32483
      try {
        const result = await (await storeApi()).queueTeamsNotices({
          classId: shown.classId, kind: shown.kind, studentIds: shown.studentIds, subject: shown.subject, body: shown.body, familyCount: shown.familyCount,
-@@ -153,7 +161,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+@@ -155,7 +163,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
    };
  
    const resolve = async (job, action, acknowledged = false) => {
@@ -111,7 +114,7 @@ index cc8659ceec23243cffa4bcc9d9ffaaa02743a169..c346e3cf9b92dc9dc103b6d682e32483
      try {
        await (await storeApi()).resolveTeamsNotice({ jobId: job.id, action, acknowledged });
        await load();
-@@ -178,7 +186,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+@@ -180,7 +188,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
      }
      : { title: 'Turn off emails to families through TEAMS?', lines: ['Queued emails stay queued, and the extension is given none until it is on again.'], yes: 'Turn off', run: () => setSwitch('off') });
    const setSwitch = async (next) => {
@@ -120,7 +123,7 @@ index cc8659ceec23243cffa4bcc9d9ffaaa02743a169..c346e3cf9b92dc9dc103b6d682e32483
      try {
        await (await storeApi()).setTeamsNoticeSwitch({ mode: next });
        // Reload first: it clears the notice line.
-@@ -193,6 +201,13 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+@@ -195,6 +203,13 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
      try { await question.run(); } finally { setBusy(false); setAsking(null); }
    };
  
@@ -134,7 +137,7 @@ index cc8659ceec23243cffa4bcc9d9ffaaa02743a169..c346e3cf9b92dc9dc103b6d682e32483
    return <section className="mm-notices" aria-labelledby={titled ? undefined : 'teams-notices-heading'} aria-label={titled ? 'Failure notices' : undefined} data-teams-notices>
      <div>
        {!titled && <h3 id="teams-notices-heading">Failure notices</h3>}
-@@ -215,8 +230,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+@@ -217,8 +232,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
        <span className="mm-notices__meta">Emails through TEAMS: <strong>{mode === 'on' ? 'On' : 'Off'}</strong></span>
        <button type="button" className="mm-notices__button" disabled={busy} onClick={() => askSwitch(mode === 'on' ? 'off' : 'on')}>{mode === 'on' ? 'Turn off' : 'Turn on'}</button>
      </div>}
@@ -144,7 +147,7 @@ index cc8659ceec23243cffa4bcc9d9ffaaa02743a169..c346e3cf9b92dc9dc103b6d682e32483
      {loading && <p className="mm-notices__meta">Loading…</p>}
  
      {prepared && !prepared.linked && <p className="mm-notices__banner mm-notices__banner--info">This class is not linked to TEAMS yet. Link it in Grade Export → Automatic TEAMS sync.</p>}
-@@ -262,6 +276,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+@@ -264,6 +278,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
          </button>
          {activeJob && <span className="mm-notices__meta">A message for this class is still on its way. See below.</span>}
        </div>
@@ -152,7 +155,7 @@ index cc8659ceec23243cffa4bcc9d9ffaaa02743a169..c346e3cf9b92dc9dc103b6d682e32483
      </div>}
  
      {jobs.length > 0 && <div className="mm-notices__status" aria-live="polite">
-@@ -277,6 +292,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
+@@ -279,6 +294,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
            {noticeActions(job, jobs).length > 0 && <div className="mm-notices__buttons">{noticeActions(job, jobs).map((entry) => <button key={entry.action} type="button" className="mm-notices__button" onClick={() => offer(job, entry)}>{entry.label}</button>)}</div>}
          </div>)}
        </div>)}

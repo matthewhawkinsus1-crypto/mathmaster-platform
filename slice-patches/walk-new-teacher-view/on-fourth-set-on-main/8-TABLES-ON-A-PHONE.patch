@@ -13,11 +13,11 @@ index 0000000000000000000000000000000000000000..7284dda5c90b1dc86aca11461143ebf0
 +
 +Held by the `slides` and `setupFits` journeys in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
-index 16c9e1d3f179a46ada74ca87eddc7eef4188f8de..9eaff81058de0198dcf57b0395a219d87a892e7c 100644
+index 7fcaad160bc123e1299e8cdbbd33e801bfdab569..f48ad2a73a0b9b70e2fe4994d6a28418429e07f9 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
-@@ -10,6 +10,7 @@
- {"key":"805c2d1a37aee137","at":"+15,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
+@@ -11,6 +11,7 @@
+ {"key":"9374f0058bdc9021","at":"+438,5","box":"a","what":"New teacher view: on Tests and TEKS & Mastery, a button that wears the teacher screens' shared classes keeps their look, so the chosen Mastery tab is marked and Submit is drawn in the danger colour, as in the classic view"},
  {"key":"9b7a6181357459a8","at":"+487,10","box":"d","what":"a fix, on an iPhone only, by the device's own name: the new teacher view's boxes are 16px there, so a tap does not zoom the page. No other device's boxes change, an iPad's included"},
  {"key":"9e5eee662ae191a1","at":"+437","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
 +{"key":"abfcb76130385122","at":"+445,23","box":"a","what":"For the owner's yes. New teacher view, phone only: a table that slides is shaded where it goes on; the bell times fit (notes/walk-tables-on-a-phone.md)"},
@@ -25,10 +25,10 @@ index 16c9e1d3f179a46ada74ca87eddc7eef4188f8de..9eaff81058de0198dcf57b0395a219d8
  {"key":"d040e447c0bc5d9b","at":"+216","box":"d","what":"a fix: the rail scrolls where its eight places are taller than the window (a phone held sideways, large text), and is as tall as what Safari shows. Where they fit, nothing changes"},
  {"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"},
 diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
-index 6e66bf77b8a163e8febd9f90925c08cdf92df946..e9bd5bbbb8633e1345f96bd53f1b41e50c236de2 100644
+index 2e610f457a3b520aa789f783b7705d3853dc325f..36ae94838139fa6d5401c437bed4a6c4a332e09d 100644
 --- a/src/components/teacher/next/teacherNext.css
 +++ b/src/components/teacher/next/teacherNext.css
-@@ -460,6 +460,29 @@ html[data-teacher-view='new'] .rw-button:not([class*='rw-button--']),
+@@ -461,6 +461,29 @@ html[data-teacher-view='new'] .rw-button:not([class*='rw-button--']),
  html[data-teacher-view='new'] .rw-button--small:not(.rw-button--secondary):not(.rw-button--quiet):not(.rw-button--danger) { border-color: var(--mm-primary); background: var(--mm-primary); color: var(--mm-on-primary); }
  html[data-teacher-view='new'] .rw-button--secondary { border-color: var(--mm-border); background: var(--mm-surface-raised); color: var(--mm-text-strong); }
  

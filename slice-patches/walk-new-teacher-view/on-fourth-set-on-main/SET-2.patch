@@ -34,6 +34,18 @@ index 0000000000000000000000000000000000000000..724e19b45c093fa2cea7d5716e6ac5f2
 +Box **a**, for the owner's yes: words change, in both views. The open text named a file field and seven tool codes. It now says what a teacher can do. The codes are kept, word for word, under "If you write question files yourself", closed until pressed. What can be added, and how it is checked, does not change.
 +
 +Held by `tests/platform/questionLibraryPlainWords.test.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/walk-reads-from-the-left.md b/docs/plans/switch-ledger/notes/walk-reads-from-the-left.md
+index 2d8ec6f84920de9d91764769877a378147279f1f..7325c88962dda9b7293c4f4f1506b59f42e4ab92 100644
+--- a/docs/plans/switch-ledger/notes/walk-reads-from-the-left.md
++++ b/docs/plans/switch-ledger/notes/walk-reads-from-the-left.md
+@@ -1,6 +1,6 @@
+ # Every screen of the new teacher view reads from the left (polish walk row 64)
+ 
+-Box **a**, for the owner's yes: a visible change, in the new teacher view only. No words change.
++Box **a**: a visible change, to which the owner said yes on 25 December 2026 (question W1), in the new teacher view only. No words change.
+ 
+ Live Challenge, Google Classroom, Math Tools, Schedule and the Gradebook before a class is chosen centred their titles and paragraphs; every other screen starts at the left. One rule replaces the two that did this for the Gradebook's table, Tests and Mastery.
+ 
 diff --git a/docs/plans/switch-ledger/notes/walk-setup-and-weekly-path-fit.md b/docs/plans/switch-ledger/notes/walk-setup-and-weekly-path-fit.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..57bf3914fbc5007770738d60708474d77599b3b1
@@ -51,6 +63,18 @@ index 0000000000000000000000000000000000000000..57bf3914fbc5007770738d60708474d7
 +Not mended: the bell times table still slides on a phone.
 +
 +Held by the `setupFits` and `pathRow` journeys in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/notes/walk-words-that-lead-somewhere.md b/docs/plans/switch-ledger/notes/walk-words-that-lead-somewhere.md
+index 45e6d35a247d8133fa37e4a309a47626d38d4383..63b36fb27dbb281f8b370bffd449db3d1939a986 100644
+--- a/docs/plans/switch-ledger/notes/walk-words-that-lead-somewhere.md
++++ b/docs/plans/switch-ledger/notes/walk-words-that-lead-somewhere.md
+@@ -1,6 +1,6 @@
+ # Three lines that led a teacher nowhere (polish walk rows N14, N94, 448)
+ 
+-Box **a**, for the owner's yes: words change.
++Box **a**: words change, to which the owner said yes on 25 December 2026 (question W2).
+ 
+ - TEAMS, a class with no TEAMS section: four of the six tabs asked for the section and had no box for it. Each now says "This screen fills in once the class has its TEAMS section." with a button, "Add it on the Sync tab". The Sync tab and the classic card are as they were.
+ - The Gradebook's class choice: "The class you pick stays chosen as you move to other pages." It named pages the new view does not have. The classic view, which shares the line, says it too.
 diff --git a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
 index b8b05dc8c9c960bf9cfe84514273bcf32fa150c0..ba0baae93ba3bc0d08d126e3b665fe7c175dec23 100644
 --- a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
@@ -104,20 +128,20 @@ index 7cd3dc6f0a74059105651caba7851d52f97c0bb3..cc499cf3055a4777111a57db336ed46b
  {"key":"ae68364b1e11e859","at":"+250,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
  {"key":"d98f76abe9b17ec9","at":"+37","box":"c","what":"No visible change: the bell times' headings are centred by their own word, as they were by the browser's (notes/walk-reads-from-the-left.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
-index cd02904f8519d822fad1fcdf1eaf3b6684383b9a..de0f2b9c1dbd1f1a0f6f472d50a36fd734a0f9d6 100644
+index 324fceed263b64532fe1a8b6e4ca910f44710141..85ae79b1f7bea98c3aaa71aba5586339892aebb7 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
-@@ -6,6 +6,7 @@
- {"key":"1d714957bab6d977","at":"+492","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+@@ -7,6 +7,7 @@
  {"key":"2576142b26791add","at":"+54,2","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
  {"key":"36b7f77803b23d36","at":"+118","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"54ed43809816c463","at":"+163","box":"a","what":"Grade Export says a student has no final grade yet, words for the owner's yes (notes/grade-export-reason-words.md)"},
 +{"key":"5bdb38ea181196ce","at":"+281","box":"a","what":"For the owner's yes: classes are listed by period, then name (notes/walk-classes-in-period-order.md)"},
  {"key":"620f34572a271af2","at":"+882,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
  {"key":"6b940f1f4488f333","at":"+917","box":"a","what":"The new view only (view is null in the classic one): the same words on the TEAMS tabs"},
  {"key":"6f2fb670335a3637","at":"+470,17","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
-@@ -16,6 +17,7 @@
- {"key":"a15ec41e00c37f0e","at":"+918","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+@@ -18,6 +19,7 @@
  {"key":"a3fd9ca132d04fd6","at":"+921","box":"a","what":"Grade Export says what its files are for (notes/grade-export-words.md); joined with the CSV wording"},
+ {"key":"a582fab7866467be","at":"+57","box":"a","what":"Grade Export says a student has no final grade yet, words for the owner's yes (notes/grade-export-reason-words.md)"},
  {"key":"bc7013c49cb982ac","at":"+237,2","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
 +{"key":"c03b867c6aeaab6d","at":"+1","box":"a","what":"For the owner's yes: classes are listed by period, then name (notes/walk-classes-in-period-order.md)"},
  {"key":"dde460bc72361d3f","at":"+91,3","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
@@ -145,14 +169,16 @@ index d5218580d07995bef559b046f8461a87f3a9f508..5ebe326e0bb3d459c9c866c8a617f3b0
  {"key":"f8b1d392ea29b312","at":"+916,2","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
  {"key":"fe8aefbe9b445a3b","at":"+203,6","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"}
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
-index 1dc6f8584b7cb0d071ad53e4c2634ecba5313130..cb8b71ad936c975fc30ba24fc61415f774cd60f7 100644
+index 29ac34236d825de3f79de1df69a299463d1f3889..a4764f0a950d7b36ccb60f8b1462466e74eb669b 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
-@@ -1,4 +1,5 @@
+@@ -1,6 +1,7 @@
  [
+ {"key":"11f7d127297fed35","at":"+284","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
  {"key":"38e1debd8c22947b","at":"+191","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
 +{"key":"84ea7e691be8ba20","at":"+54,2","box":"a","what":"For the owner's yes: a student's panel reads from the left; the Path Simulator renames on the page (notes/walk-panel-and-rename.md)"},
- {"key":"a22e5263fced0f94","at":"+75","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"}
+ {"key":"a22e5263fced0f94","at":"+75","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"d0703c1aa734b2fd","at":"+199,3","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/WeeklyPathControls.jsx.json
 index 669b5314870ff86f27d9d1783ad562c385c5e19e..91a4ff61d88f63b42c5f372bc510260c1f9e789b 100644
@@ -298,7 +324,7 @@ index 6972baf36aeea084b55cc34fc9ee0ca722f809d2..9c334288ad637bf121c37110e416dac2
              {!todayOverride ? (
                <button type="button" onClick={createTodayModifiedSchedule} style={{ ...buttonBase, border: '1px solid #f9ab00', background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)' }}>Create Today&apos;s Special Times</button>
 diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
-index 7b561c7c48ff22efd895598e4ccdc9c487edf42f..ef571002dedebfa71910cc5f73ad3940c2ef91b4 100644
+index c18eebb5016bdc9bfdd0c9cc53db09effa0c193a..200cb157941e1cc6d97b6cb6f09b1cc8cd86ef63 100644
 --- a/src/components/teacher/GradeTransferCenter.jsx
 +++ b/src/components/teacher/GradeTransferCenter.jsx
 @@ -1,3 +1,4 @@
@@ -306,7 +332,7 @@ index 7b561c7c48ff22efd895598e4ccdc9c487edf42f..ef571002dedebfa71910cc5f73ad3940
  import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
  import {
    authoritativeSisStudentId,
-@@ -277,7 +278,7 @@ export default function GradeTransferCenter({
+@@ -278,7 +279,7 @@ export default function GradeTransferCenter({
    }, [scopeKey]);
  
    const authorizedClasses = useMemo(
@@ -376,7 +402,7 @@ index 94f7eb1921c0aaf59b342e567283b36d821c355c..d413e5011c0a91513a8f311f69b072f4
              <label style={{ fontWeight: 800, fontSize: 'calc(13 * var(--mm-px))', display: 'block' }}>Course
                <select
 diff --git a/src/components/teacher/StudentProfileDrawer.jsx b/src/components/teacher/StudentProfileDrawer.jsx
-index a21ea1273f7df811468eabb2be743e362eed3fda..59c467b1799bdae9b20fd74ad08f56fa77599b48 100644
+index 13425dd98b5e3576f050071cf55738ea78fd549e..78bcd5d2a6d8b4685fdc4ee498b3beb79f939ada 100644
 --- a/src/components/teacher/StudentProfileDrawer.jsx
 +++ b/src/components/teacher/StudentProfileDrawer.jsx
 @@ -51,6 +51,8 @@ const PANEL = {

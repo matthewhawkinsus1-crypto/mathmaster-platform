@@ -10,39 +10,49 @@ index 0000000000000000000000000000000000000000..f3a0a26fa1b8c1ab5f24bf60c630ffa2
 +
 +Held by the `editorLeft` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
-index 928b93bb37af2385e815eb56a3ea1685142484d4..29b346c6bfafb876b96e15adfe140872fd57ffd2 100644
+index 7d41158de27aa94c1c7c01fe95351fd94b53a6e4..646beb1e7465ff66ecf2d68ec5089386cf5583ec 100644
 --- a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
 +++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
-@@ -1,17 +1,24 @@
+@@ -1,12 +1,16 @@
  [
  {"key":"026870d94b5fe51b","at":"+537","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"0c90e6d8351d5277","at":"+106,7","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
 +{"key":"1297e0f9f5827a5c","at":"+813","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
+ {"key":"1e98630b6574abb9","at":"+393,2","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
  {"key":"1ec307a87275ead8","at":"+796,2","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
  {"key":"261fa78341ffce56","at":"+484,2","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"2955e6cf3981e233","at":"+81,9","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"},
+ {"key":"2dfa630f5caa4eae","at":"+462","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
  {"key":"337366abfe76be93","at":"+6","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
 +{"key":"3659f27cdbfe0d0f","at":"+668","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
 +{"key":"3ee8a2bb8c96ac53","at":"+819","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
 +{"key":"507e3c7f4e49803b","at":"+71,6","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
  {"key":"58f694a6d5520b61","at":"+693","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
- {"key":"699b6e77dbd308e2","at":"+711","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
- {"key":"795ecceada8f7454","at":"+488","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
- {"key":"85287918996a2898","at":"+402,2","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
- {"key":"9030009541eb4f8a","at":"+480","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
- {"key":"9a3d19a2c3070142","at":"+329","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+ {"key":"5dd78e92b9834e04","at":"+172","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"601296fb8cb29f4e","at":"+398","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+@@ -24,14 +28,17 @@
+ {"key":"aa8339efe7b90b3c","at":"+153","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"aa8339efe7b90b3c#2","at":"+365","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"aa8339efe7b90b3c#3","at":"+483","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
 +{"key":"aad04ef7dc02445d","at":"+821","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
+ {"key":"b65686c63f179e48","at":"+666","box":"a","what":"The editor's first line says how many questions, once, for the owner's yes (notes/editor-counts-questions.md)"},
  {"key":"b78077f72b462d43","at":"+709","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
  {"key":"bdebead9b9889926","at":"+31","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
  {"key":"be34d4eeafa02785","at":"+906","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"c1d5e878c5f1397c","at":"+38","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"c338c8254500a58c","at":"+481","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
 +{"key":"c556b2f70d1cada4","at":"+808","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
  {"key":"cbe9d0ac10593ad0","at":"+695","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"d09d4c9c766f951d","at":"+637","box":"a","what":"One message says Grade Export, as the menu does, for the owner's yes (notes/editor-names-grade-export.md)"},
 +{"key":"ed80a2561dc65a66","at":"+804,3","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
- {"key":"f5eb98d29776918b","at":"+101,6","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"}
- ]
+ {"key":"f5eb98d29776918b","at":"+101,6","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+ {"key":"fd0648f71145abac","at":"+358","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+ {"key":"fd0648f71145abac#2","at":"+447","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
 diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
-index e0050f440391b860288faabaf0e153aadf88a281..e1fceb34f6d938f9afb2daf63936c54ef31e535c 100644
+index 8128492d33035dbdba1c1d291bfbe5d1c5a24f63..e33697c8a67bb52a23dcd37049ae5afc70e348bd 100644
 --- a/src/AssignmentQuestionEditorBase.jsx
 +++ b/src/AssignmentQuestionEditorBase.jsx
-@@ -68,6 +68,12 @@ const promptSummary = (question) => String(
+@@ -70,6 +70,12 @@ const promptSummary = (question) => String(
    question.prompt || question.scenario || question.title || question.mathDisplay?.value || 'No prompt supplied',
  ).replace(/\s+/g, ' ').trim();
  
@@ -55,7 +65,7 @@ index e0050f440391b860288faabaf0e153aadf88a281..e1fceb34f6d938f9afb2daf63936c54e
  // The colours of a supersession notice, from the theme's semantic tokens so
  // it reads in dark mode too.
  const SUPERSESSION_TONES = Object.freeze({
-@@ -661,7 +667,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -686,7 +692,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
  
    return (
      <div role="presentation" style={{ position: 'fixed', inset: 0, zIndex: 15000, background: 'rgba(32,33,36,.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '18px' }}>
@@ -64,7 +74,7 @@ index e0050f440391b860288faabaf0e153aadf88a281..e1fceb34f6d938f9afb2daf63936c54e
          <header style={{ padding: '20px 24px', borderBottom: '1px solid var(--mm-border-soft)', display: 'flex', justifyContent: 'space-between', gap: '16px', alignItems: 'center' }}>
            <div><h2 style={{ margin: 0 }}>Assignment Question Editor</h2><p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>{hasLiveProtection ? 'This assignment is live or has student history. Existing question IDs and indexes are protected. Safe live response-entry repairs are allowed; real rewrites are still blocked.' : 'No student records exist. Questions may be removed and reordered permanently.'}</p></div>
            <button type="button" onClick={onClose} style={{ padding: '9px 13px', borderRadius: '8px', border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', fontWeight: 800 }}>Close</button>
-@@ -795,25 +801,26 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -822,25 +828,26 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
                            Suggest ×{suggestedQuestionWeight(question)}
                          </button>
                        )}

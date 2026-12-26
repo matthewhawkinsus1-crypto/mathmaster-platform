@@ -34,14 +34,16 @@ index d5218580d07995bef559b046f8461a87f3a9f508..5ebe326e0bb3d459c9c866c8a617f3b0
  {"key":"f8b1d392ea29b312","at":"+916,2","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"},
  {"key":"fe8aefbe9b445a3b","at":"+203,6","box":"a","what":"owner's yes to Q397, 24 December: the Path Simulator's Question bench opens lessons, never a Test, and counts a typed answer (notes/question-bench-lessons.md)"}
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
-index 1dc6f8584b7cb0d071ad53e4c2634ecba5313130..cb8b71ad936c975fc30ba24fc61415f774cd60f7 100644
+index 29ac34236d825de3f79de1df69a299463d1f3889..a4764f0a950d7b36ccb60f8b1462466e74eb669b 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
-@@ -1,4 +1,5 @@
+@@ -1,6 +1,7 @@
  [
+ {"key":"11f7d127297fed35","at":"+284","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
  {"key":"38e1debd8c22947b","at":"+191","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
 +{"key":"84ea7e691be8ba20","at":"+54,2","box":"a","what":"For the owner's yes: a student's panel reads from the left; the Path Simulator renames on the page (notes/walk-panel-and-rename.md)"},
- {"key":"a22e5263fced0f94","at":"+75","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"}
+ {"key":"a22e5263fced0f94","at":"+75","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"d0703c1aa734b2fd","at":"+199,3","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"}
  ]
 diff --git a/src/components/teacher/PathSimulator.jsx b/src/components/teacher/PathSimulator.jsx
 index 94f7eb1921c0aaf59b342e567283b36d821c355c..d413e5011c0a91513a8f311f69b072f4ff6c8d04 100644
@@ -104,7 +106,7 @@ index 94f7eb1921c0aaf59b342e567283b36d821c355c..d413e5011c0a91513a8f311f69b072f4
              <label style={{ fontWeight: 800, fontSize: 'calc(13 * var(--mm-px))', display: 'block' }}>Course
                <select
 diff --git a/src/components/teacher/StudentProfileDrawer.jsx b/src/components/teacher/StudentProfileDrawer.jsx
-index a21ea1273f7df811468eabb2be743e362eed3fda..59c467b1799bdae9b20fd74ad08f56fa77599b48 100644
+index 13425dd98b5e3576f050071cf55738ea78fd549e..78bcd5d2a6d8b4685fdc4ee498b3beb79f939ada 100644
 --- a/src/components/teacher/StudentProfileDrawer.jsx
 +++ b/src/components/teacher/StudentProfileDrawer.jsx
 @@ -51,6 +51,8 @@ const PANEL = {

@@ -1,18 +1,3 @@
-diff --git a/docs/plans/switch-ledger/notes/walk-answer-by-the-button.md b/docs/plans/switch-ledger/notes/walk-answer-by-the-button.md
-new file mode 100644
-index 0000000000000000000000000000000000000000..fadfde7b8b1062946ad71ada7155dd314fc97f81
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/walk-answer-by-the-button.md
-@@ -0,0 +1,9 @@
-+# Failure notices: the answer stands by the button
-+
-+Box **a**, for the owner's yes: a visible change, in both views. No words change.
-+
-+- "Saved as your default.", "Queued for … families. In Chrome, open MathMaster TEAMS Sync and press Send queued emails." and the errors of those two buttons stood above the list of students, out of sight of the buttons. They stand under the buttons now, and are brought on to the screen.
-+- An error from a button of "Sent from this class" stands under that list.
-+- What answers the top of the page (the switch, a list that cannot be read) stays at the top.
-+
-+What is sent, to whom, and when does not change. Held by `tests/browser/teamsFailureNotices.mjs`: "Saved as your default." and "Queued for 3 families" are on the screen and in the message's own box. Not held: the errors, and the line under "Sent from this class".
 diff --git a/docs/plans/switch-ledger/notes/walk-classes-in-period-order.md b/docs/plans/switch-ledger/notes/walk-classes-in-period-order.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..a61a6fbbf52ed75126c65d8e0a39a70e696920a3
@@ -85,20 +70,6 @@ index 0000000000000000000000000000000000000000..93036ab95986f8e8fa4800d99b532c85
 +- **Path Simulator:** an open "New name" form closes when New, Duplicate or Delete changes the simulation under it. Before, it would have given the old name to another one.
 +
 +Held by the `ownButtons` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs` (Review / Edit Setup and Failure notices). The other screens' buttons, and the Path Simulator's form, are not held by a test.
-diff --git a/docs/plans/switch-ledger/notes/walk-pacing-keeps-its-place.md b/docs/plans/switch-ledger/notes/walk-pacing-keeps-its-place.md
-new file mode 100644
-index 0000000000000000000000000000000000000000..2bbb4dde47ce4319ed3c90535d415a13fb50a0ff
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/walk-pacing-keeps-its-place.md
-@@ -0,0 +1,8 @@
-+# Pacing: the list keeps its order while you work
-+
-+Box **a**, for the owner's yes: a visible change, in both views. No words change.
-+
-+- Pressing Open now, Recommend, Make priority or Hide lifted that skill to the top of the list at once, and the list jumped there with it. On a phone, for the last skill, the whole page fell to its top.
-+- The skill stays where it is pressed, and its button shows the choice. Skills with a choice still come first when the page is opened again.
-+
-+What is saved does not change. Held by the `pacingHolds` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/walk-panel-and-rename.md b/docs/plans/switch-ledger/notes/walk-panel-and-rename.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..51cd7f6dfd389a86390b0f545ca2d9c7e9481e66
@@ -136,20 +107,17 @@ index 0000000000000000000000000000000000000000..724e19b45c093fa2cea7d5716e6ac5f2
 +
 +Held by `tests/platform/questionLibraryPlainWords.test.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/walk-reads-from-the-left.md b/docs/plans/switch-ledger/notes/walk-reads-from-the-left.md
-new file mode 100644
-index 0000000000000000000000000000000000000000..7325c88962dda9b7293c4f4f1506b59f42e4ab92
---- /dev/null
+index 2d8ec6f84920de9d91764769877a378147279f1f..7325c88962dda9b7293c4f4f1506b59f42e4ab92 100644
+--- a/docs/plans/switch-ledger/notes/walk-reads-from-the-left.md
 +++ b/docs/plans/switch-ledger/notes/walk-reads-from-the-left.md
-@@ -0,0 +1,9 @@
-+# Every screen of the new teacher view reads from the left (polish walk row 64)
-+
+@@ -1,6 +1,6 @@
+ # Every screen of the new teacher view reads from the left (polish walk row 64)
+ 
+-Box **a**, for the owner's yes: a visible change, in the new teacher view only. No words change.
 +Box **a**: a visible change, to which the owner said yes on 25 December 2026 (question W1), in the new teacher view only. No words change.
-+
-+Live Challenge, Google Classroom, Math Tools, Schedule and the Gradebook before a class is chosen centred their titles and paragraphs; every other screen starts at the left. One rule replaces the two that did this for the Gradebook's table, Tests and Mastery.
-+
-+The bell times' three headings now say that they are centred. A browser did it for them only while nothing around them said left. They look the same as before, in both views.
-+
-+Held by the `left` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
+ 
+ Live Challenge, Google Classroom, Math Tools, Schedule and the Gradebook before a class is chosen centred their titles and paragraphs; every other screen starts at the left. One rule replaces the two that did this for the Gradebook's table, Tests and Mastery.
+ 
 diff --git a/docs/plans/switch-ledger/notes/walk-setup-and-weekly-path-fit.md b/docs/plans/switch-ledger/notes/walk-setup-and-weekly-path-fit.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..57bf3914fbc5007770738d60708474d77599b3b1
@@ -178,19 +146,6 @@ index 0000000000000000000000000000000000000000..601533fba289a47f0b024b48afd9ba52
 +Box **a**, for the owner's yes: words change, in both views. The tab was one sentence that named "Student Access", with nothing to press. It says "A student's PIN and Google sign-in are set on the Accounts page.", with a button "Open Accounts". In the classic view both say "Student Access", that page's name there.
 +
 +Held by the `account` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`, for the new view.
-diff --git a/docs/plans/switch-ledger/notes/walk-tab-in-sight.md b/docs/plans/switch-ledger/notes/walk-tab-in-sight.md
-new file mode 100644
-index 0000000000000000000000000000000000000000..499841727fc59efa25adb4a7b5071a2a02fac1ef
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/walk-tab-in-sight.md
-@@ -0,0 +1,7 @@
-+# The tab a teacher is on stays in sight (polish walk rows N15, N95, N97)
-+
-+Box **a**: the new teacher view only, on a screen too narrow for its tabs. No words change.
-+
-+On a phone the tabs are a strip that slides. Reached by its place, by Find or by a button on another screen, the chosen tab could be out of sight, so no tab looked chosen. The strip now slides to it. The page itself never moves.
-+
-+Held by the `tabInSight` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/walk-tables-on-a-phone.md b/docs/plans/switch-ledger/notes/walk-tables-on-a-phone.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..7284dda5c90b1dc86aca11461143ebf0ce421ff1
@@ -206,62 +161,56 @@ index 0000000000000000000000000000000000000000..7284dda5c90b1dc86aca11461143ebf0
 +
 +Held by the `slides` and `setupFits` journeys in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/notes/walk-words-that-lead-somewhere.md b/docs/plans/switch-ledger/notes/walk-words-that-lead-somewhere.md
-new file mode 100644
-index 0000000000000000000000000000000000000000..63b36fb27dbb281f8b370bffd449db3d1939a986
---- /dev/null
+index 45e6d35a247d8133fa37e4a309a47626d38d4383..63b36fb27dbb281f8b370bffd449db3d1939a986 100644
+--- a/docs/plans/switch-ledger/notes/walk-words-that-lead-somewhere.md
 +++ b/docs/plans/switch-ledger/notes/walk-words-that-lead-somewhere.md
-@@ -0,0 +1,9 @@
-+# Three lines that led a teacher nowhere (polish walk rows N14, N94, 448)
-+
+@@ -1,6 +1,6 @@
+ # Three lines that led a teacher nowhere (polish walk rows N14, N94, 448)
+ 
+-Box **a**, for the owner's yes: words change.
 +Box **a**: words change, to which the owner said yes on 25 December 2026 (question W2).
-+
-+- TEAMS, a class with no TEAMS section: four of the six tabs asked for the section and had no box for it. Each now says "This screen fills in once the class has its TEAMS section." with a button, "Add it on the Sync tab". The Sync tab and the classic card are as they were.
-+- The Gradebook's class choice: "The class you pick stays chosen as you move to other pages." It named pages the new view does not have. The classic view, which shares the line, says it too.
-+- The Library said "onTime" beside a lesson. It now uses its filters' words: active, late window, scheduled, closed; "not assigned yet" for a lesson no class has. Shared with the classic view.
-+
-+Held by `tests/platform/newTeacherViewPlainPlaces.test.mjs` and the `unlinked` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs`.
-diff --git a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
-index 6d0d962f7fa12fa5a346511a003f7e6e7697fc8a..1ddca3e6aefa866efbe0d27d6af642344f3ba0fe 100644
---- a/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
-+++ b/docs/plans/switch-ledger/src/AssignmentLibraryBase.jsx.json
-@@ -3,6 +3,8 @@
- {"key":"2d5b02ccd7e6c539","at":"+17","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
- {"key":"311700ae13d836d9","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
- {"key":"59089effa6539e69","at":"+153,3","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
-+{"key":"8405ea9ad6454dd8","at":"+22,3","box":"a","what":"The owner said yes on 25 December (W2): a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
-+{"key":"89154a2fd686198c","at":"+437","box":"a","what":"The owner said yes on 25 December (W2): a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
- {"key":"a330c0af5034ab6e","at":"+283,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
- {"key":"ab08e0da46a6e74e","at":"+290,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
- {"key":"c08e7d44464a5750","at":"+420,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Library shares the Assignments filter and drops internal badges; nv is null in the classic view, which is drawn as before"},
+ 
+ - TEAMS, a class with no TEAMS section: four of the six tabs asked for the section and had no box for it. Each now says "This screen fills in once the class has its TEAMS section." with a button, "Add it on the Sync tab". The Sync tab and the classic card are as they were.
+ - The Gradebook's class choice: "The class you pick stays chosen as you move to other pages." It named pages the new view does not have. The classic view, which shares the line, says it too.
 diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
-index 928b93bb37af2385e815eb56a3ea1685142484d4..29b346c6bfafb876b96e15adfe140872fd57ffd2 100644
+index 7d41158de27aa94c1c7c01fe95351fd94b53a6e4..646beb1e7465ff66ecf2d68ec5089386cf5583ec 100644
 --- a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
 +++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
-@@ -1,17 +1,24 @@
+@@ -1,12 +1,16 @@
  [
  {"key":"026870d94b5fe51b","at":"+537","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"0c90e6d8351d5277","at":"+106,7","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
 +{"key":"1297e0f9f5827a5c","at":"+813","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
+ {"key":"1e98630b6574abb9","at":"+393,2","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
  {"key":"1ec307a87275ead8","at":"+796,2","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
  {"key":"261fa78341ffce56","at":"+484,2","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"2955e6cf3981e233","at":"+81,9","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"},
+ {"key":"2dfa630f5caa4eae","at":"+462","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
  {"key":"337366abfe76be93","at":"+6","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
 +{"key":"3659f27cdbfe0d0f","at":"+668","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
 +{"key":"3ee8a2bb8c96ac53","at":"+819","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
 +{"key":"507e3c7f4e49803b","at":"+71,6","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
  {"key":"58f694a6d5520b61","at":"+693","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
- {"key":"699b6e77dbd308e2","at":"+711","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
- {"key":"795ecceada8f7454","at":"+488","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
- {"key":"85287918996a2898","at":"+402,2","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
- {"key":"9030009541eb4f8a","at":"+480","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
- {"key":"9a3d19a2c3070142","at":"+329","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+ {"key":"5dd78e92b9834e04","at":"+172","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"601296fb8cb29f4e","at":"+398","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+@@ -24,14 +28,17 @@
+ {"key":"aa8339efe7b90b3c","at":"+153","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"aa8339efe7b90b3c#2","at":"+365","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"aa8339efe7b90b3c#3","at":"+483","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
 +{"key":"aad04ef7dc02445d","at":"+821","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
+ {"key":"b65686c63f179e48","at":"+666","box":"a","what":"The editor's first line says how many questions, once, for the owner's yes (notes/editor-counts-questions.md)"},
  {"key":"b78077f72b462d43","at":"+709","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
  {"key":"bdebead9b9889926","at":"+31","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
  {"key":"be34d4eeafa02785","at":"+906","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"c1d5e878c5f1397c","at":"+38","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"c338c8254500a58c","at":"+481","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
 +{"key":"c556b2f70d1cada4","at":"+808","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
  {"key":"cbe9d0ac10593ad0","at":"+695","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+ {"key":"d09d4c9c766f951d","at":"+637","box":"a","what":"One message says Grade Export, as the menu does, for the owner's yes (notes/editor-names-grade-export.md)"},
 +{"key":"ed80a2561dc65a66","at":"+804,3","box":"a","what":"For the owner's yes: the question editor reads from the left, and its card buttons can be read in both themes (notes/walk-question-editor-left.md)"},
- {"key":"f5eb98d29776918b","at":"+101,6","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"}
- ]
+ {"key":"f5eb98d29776918b","at":"+101,6","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+ {"key":"fd0648f71145abac","at":"+358","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+ {"key":"fd0648f71145abac#2","at":"+447","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
 diff --git a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json b/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
 index b8b05dc8c9c960bf9cfe84514273bcf32fa150c0..ba0baae93ba3bc0d08d126e3b665fe7c175dec23 100644
 --- a/docs/plans/switch-ledger/src/ClassesWorkspace.jsx.json
@@ -301,7 +250,7 @@ index 3d916d18d17265553d1915d665dd498fa724f0de..fbb13513134a03e9b86a324879b0cebb
 +{"key":"fd8d790b42dfbf15","at":"+572,5","box":"a","what":"For the owner's yes: on a phone the part of Mastery asked for is on the screen; Edit name's buttons stand together (notes/walk-mastery-and-names-on-a-phone.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-index 0cedb2ca36de2478dcf25f283e79927eaeb61215..d45fa64807df0b8fd27bef8ef3be632bdac616b9 100644
+index 7fc70f287ce7e73336c44ea87902433585f5146c..d9d92d8b4d2977525c8900c80521308134ad6b82 100644
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 @@ -1,4 +1,5 @@
@@ -310,7 +259,7 @@ index 0cedb2ca36de2478dcf25f283e79927eaeb61215..d45fa64807df0b8fd27bef8ef3be632b
  {"key":"0624d14236e9323d","at":"+365","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
  {"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
  {"key":"224d389a5adde336","at":"+324,10","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
-@@ -12,6 +13,7 @@
+@@ -14,6 +15,7 @@
  {"key":"65b2bd94d9c214d5","at":"+345","box":"a","what":"Q503, new teacher view only (classic is unchanged): Mastery is titled as its tab; notes/new-view-names-and-buttons.md"},
  {"key":"66845018766a8833","at":"+156,2","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
  {"key":"6718472ff69b01c6","at":"+178,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
@@ -318,22 +267,22 @@ index 0cedb2ca36de2478dcf25f283e79927eaeb61215..d45fa64807df0b8fd27bef8ef3be632b
  {"key":"6a4dedb7e0a38418","at":"+158,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
  {"key":"6bfdbb17428e63f0","at":"+21","box":"a","what":"The Mastery box says With My Path and tests in place of Record (row 609); the owner's yes is Q502; notes/mastery-record-words.md"},
  {"key":"6f59c4a6d28dba36","at":"+348,4","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
-@@ -21,6 +23,7 @@
+@@ -25,6 +27,7 @@
  {"key":"995cc06426bd4cf1","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
  {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
 +{"key":"af11511a2789901e","at":"+1","box":"a","what":"For the owner's yes: on a phone the part of Mastery asked for is on the screen; Edit name's buttons stand together (notes/walk-mastery-and-names-on-a-phone.md)"},
+ {"key":"bbd6a2607637696f","at":"+554,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
  {"key":"c019688245dd8127","at":"+446","box":"a","what":"The Mastery box says With My Path and tests in place of Record (row 609); the owner's yes is Q502; notes/mastery-record-words.md"},
  {"key":"c50c88b95e91020e","at":"+508","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
- {"key":"c68f9a30ff8a65ac","at":"+137","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
-@@ -28,6 +31,7 @@
- {"key":"d1f75982194fa5c1","at":"+168,2","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+@@ -35,6 +38,7 @@
+ {"key":"d989099e5fe64213","at":"+375","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
  {"key":"e3f62f8b93dee77c","at":"+150","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
  {"key":"e5757e1696c45b1a","at":"+175,11","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
 +{"key":"ea74de06cf92fe64","at":"+393","box":"a","what":"For the owner's yes: on a phone the part of Mastery asked for is on the screen; Edit name's buttons stand together (notes/walk-mastery-and-names-on-a-phone.md)"},
  {"key":"f187fa17a182b3a3","at":"+367","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
  {"key":"f57f6e0e9d08e98f","at":"+316","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
- {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"f6a2e681bc5e2082","at":"+28,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 index 7d6a112f3d271b342d9532b81e2556256003dad5..80e806ed121d6fff04f43b7b5ae0377c1b771db9 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
@@ -380,17 +329,17 @@ index 0000000000000000000000000000000000000000..b8f5216594836f12b0e6bdb612c6d3af
 +{"key":"d12257181a97467a","at":"+120,8","box":"a","what":"For the owner's yes: the Question Library's open text is for a teacher; file codes are one press away (notes/walk-question-library-plain-words.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
-index f4abbfd9e2667b6493087c111f84fbd0db60d2fa..74013548a18b3ddde4bd9614050bd0820db25002 100644
+index 35c95fe5711591076cdd316b238ce19e0b7b053d..a4787c5bd5955c78da7b5de1b2b7b240db7e55ce 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
 @@ -1,4 +1,5 @@
  [
 +{"key":"04694c6ae20756c1","at":"+179","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"},
+ {"key":"24281f68ed4dd6a8","at":"+50","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
  {"key":"398002e4acfa466a","at":"+223","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
- {"key":"856223eeca78575c","at":"+22","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
- {"key":"8d8550d7e51810f6","at":"+235","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
-@@ -8,5 +9,6 @@
- {"key":"b13020896150922c","at":"+18,14","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
+ {"key":"6c6617362280b005","at":"+42","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
+@@ -12,5 +13,6 @@
+ {"key":"baba0b9994d775a4","at":"+107","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
  {"key":"c3cf953c221bf94b","at":"+103","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
  {"key":"c9f1e2b67f3efb84","at":"+262","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
 -{"key":"d716ad4735364f27","at":"+230","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"}
@@ -410,68 +359,56 @@ index 0000000000000000000000000000000000000000..fe76fcdc9cdc435bf7a4da281af88af7
 +{"key":"e873c2323f9125c8","at":"+4,2","box":"a","what":"For the owner's yes: Schedule fits a phone and says a line once; Weekly Path's choices stand in line (notes/walk-setup-and-weekly-path-fit.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
-index d5737c939f5fe96d09c2bf25abeb2b06213035ba..cc499cf3055a4777111a57db336ed46b753118ae 100644
+index 7cd3dc6f0a74059105651caba7851d52f97c0bb3..cc499cf3055a4777111a57db336ed46b753118ae 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/ClassScheduleSettings.jsx.json
-@@ -1,6 +1,8 @@
+@@ -1,5 +1,6 @@
  [
  {"key":"6f7729eee401e564","at":"+87,8","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
 +{"key":"99b26e8e02974dfd","at":"+242","box":"a","what":"For the owner's yes: Schedule fits a phone and says a line once; Weekly Path's choices stand in line (notes/walk-setup-and-weekly-path-fit.md)"},
  {"key":"a34ba8d9a0656373","at":"+10","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
  {"key":"ae68364b1e11e859","at":"+250,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
-+{"key":"d98f76abe9b17ec9","at":"+37","box":"c","what":"No visible change: the bell times' headings are centred by their own word, as they were by the browser's (notes/walk-reads-from-the-left.md)"},
- {"key":"de866f5cb241a677","at":"+91,8","box":"a","what":"After Use B Day Today the times shown are for B Day, for the owner's yes (notes/bell-times-follow-the-day.md)"}
- ]
+ {"key":"d98f76abe9b17ec9","at":"+37","box":"c","what":"No visible change: the bell times' headings are centred by their own word, as they were by the browser's (notes/walk-reads-from-the-left.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/FullAssignmentAudit.jsx.json b/docs/plans/switch-ledger/src/components/teacher/FullAssignmentAudit.jsx.json
-index 580e5e775586726f8dba8c72d6858c51a9b472c0..69f76c3dc0bcf0164304fd5a1dbe65a007951e62 100644
+index 74b406fc9a760845e2646a3bcf45764b179c91d8..86c7b02732e49b5bf85fc4e9c5fdf825424d1398 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/FullAssignmentAudit.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/FullAssignmentAudit.jsx.json
-@@ -1,7 +1,11 @@
- [
+@@ -2,8 +2,12 @@
+ {"key":"233d2209aac2739d","at":"+9,2","box":"b","what":"Full Assignment Audit asks the same check of its selected repairs before either of its sends, only with the switch on. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
  {"key":"24fb4a189da83d82","at":"+14","box":"a","what":"PROPOSED, Q349: the full audit (administrators and repairers) asks the server whether any student has worked on the lesson, once its answer is open, and says so. No answer: the same caution as before"},
  {"key":"31ab3ee67313acf2","at":"+22,4","box":"a","what":"PROPOSED, Q349: the full audit (administrators and repairers) asks the server whether any student has worked on the lesson, once its answer is open, and says so. No answer: the same caution as before"},
 +{"key":"6b1ba69a586dc7fc","at":"+104,2","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"},
  {"key":"714a99252cd0f242","at":"+49","box":"a","what":"PROPOSED, Q349: the full audit (administrators and repairers) asks the server whether any student has worked on the lesson, once its answer is open, and says so. No answer: the same caution as before"},
  {"key":"84df8dd16eaafba1","at":"+8","box":"a","what":"PROPOSED, Q349: the full audit (administrators and repairers) asks the server whether any student has worked on the lesson, once its answer is open, and says so. No answer: the same caution as before"},
--{"key":"af0e4f75790becf4","at":"+35,9","box":"a","what":"PROPOSED, Q349: the full audit (administrators and repairers) asks the server whether any student has worked on the lesson, once its answer is open, and says so. No answer: the same caution as before"}
 +{"key":"906382438bb15910","at":"+98,3","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"},
-+{"key":"af0e4f75790becf4","at":"+35,9","box":"a","what":"PROPOSED, Q349: the full audit (administrators and repairers) asks the server whether any student has worked on the lesson, once its answer is open, and says so. No answer: the same caution as before"},
+ {"key":"af0e4f75790becf4","at":"+35,9","box":"a","what":"PROPOSED, Q349: the full audit (administrators and repairers) asks the server whether any student has worked on the lesson, once its answer is open, and says so. No answer: the same caution as before"},
+-{"key":"b9ae5b8a10ca9f7d","at":"+55,2","box":"b","what":"Full Assignment Audit asks the same check of its selected repairs before either of its sends, only with the switch on. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"b9ae5b8a10ca9f7d","at":"+55,2","box":"b","what":"Full Assignment Audit asks the same check of its selected repairs before either of its sends, only with the switch on. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
 +{"key":"ce72636e903d866b","at":"+112,2","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"},
 +{"key":"e12faee6fc576f69","at":"+119","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
-index cd02904f8519d822fad1fcdf1eaf3b6684383b9a..de0f2b9c1dbd1f1a0f6f472d50a36fd734a0f9d6 100644
+index 324fceed263b64532fe1a8b6e4ca910f44710141..85ae79b1f7bea98c3aaa71aba5586339892aebb7 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
-@@ -6,6 +6,7 @@
- {"key":"1d714957bab6d977","at":"+492","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+@@ -7,6 +7,7 @@
  {"key":"2576142b26791add","at":"+54,2","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
  {"key":"36b7f77803b23d36","at":"+118","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"54ed43809816c463","at":"+163","box":"a","what":"Grade Export says a student has no final grade yet, words for the owner's yes (notes/grade-export-reason-words.md)"},
 +{"key":"5bdb38ea181196ce","at":"+281","box":"a","what":"For the owner's yes: classes are listed by period, then name (notes/walk-classes-in-period-order.md)"},
  {"key":"620f34572a271af2","at":"+882,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
  {"key":"6b940f1f4488f333","at":"+917","box":"a","what":"The new view only (view is null in the classic one): the same words on the TEAMS tabs"},
  {"key":"6f2fb670335a3637","at":"+470,17","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
-@@ -16,6 +17,7 @@
- {"key":"a15ec41e00c37f0e","at":"+918","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+@@ -18,6 +19,7 @@
  {"key":"a3fd9ca132d04fd6","at":"+921","box":"a","what":"Grade Export says what its files are for (notes/grade-export-words.md); joined with the CSV wording"},
+ {"key":"a582fab7866467be","at":"+57","box":"a","what":"Grade Export says a student has no final grade yet, words for the owner's yes (notes/grade-export-reason-words.md)"},
  {"key":"bc7013c49cb982ac","at":"+237,2","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
 +{"key":"c03b867c6aeaab6d","at":"+1","box":"a","what":"For the owner's yes: classes are listed by period, then name (notes/walk-classes-in-period-order.md)"},
  {"key":"dde460bc72361d3f","at":"+91,3","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
  {"key":"dece60ba258d5d4b","at":"+494,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
  {"key":"deefaa09642f12e9","at":"+911","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
-diff --git a/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
-index f86ba12bca1ebf8fb84f8a2e4a81886cd6d94dda..3aef246d1fc130477e5140e7020e5cec59bb44d7 100644
---- a/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
-+++ b/docs/plans/switch-ledger/src/components/teacher/GradebookAssignmentBar.jsx.json
-@@ -1,5 +1,6 @@
- [
- {"key":"247f7807fc2ffa31","at":"+1","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
-+{"key":"24eeb542563fdecf","at":"+36","box":"a","what":"The owner said yes on 25 December (W2): a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
- {"key":"3e0a4828bdec53ee","at":"+20,2","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
- {"key":"487fe7c2ae325b09","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES. F17: the import"},
- {"key":"4880ebf79165813b","at":"+77,4","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index a1990551e13ee8fe30f43bed7a786eaae40d5edd..38dc19ca9fb58b6ea0d0466451ca999928176562 100644
+index 065918a2883db36b7de477506498ad7fee79bed7..758cc2f8a5b1c17b8de3b2ed98e7e50f7760823e 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 @@ -2,15 +2,20 @@
@@ -503,7 +440,7 @@ index a1990551e13ee8fe30f43bed7a786eaae40d5edd..38dc19ca9fb58b6ea0d0466451ca9999
  {"key":"749422a9c4b8c64d","at":"+691,18","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
  {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
  {"key":"76e7abb1ef1bebe3","at":"+271,5","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
-@@ -44,20 +50,24 @@
+@@ -44,21 +50,25 @@
  {"key":"937d3a2d77b50480","at":"+1454,0","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
  {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
  {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
@@ -514,6 +451,7 @@ index a1990551e13ee8fe30f43bed7a786eaae40d5edd..38dc19ca9fb58b6ea0d0466451ca9999
  {"key":"b0099c8827549b77","at":"+1654","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
  {"key":"b06fa1e68a6e5536","at":"+1796,12","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? ("},
 +{"key":"b3862cbe23d1d639","at":"+1625,2","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"},
+ {"key":"bbf40ba3f0b88ad8","at":"+2609","box":"a","what":"The heading before publishing and the sentence beside held-back buttons, the owner's yes O28 (notes/test-checks-headings.md)"},
  {"key":"be983e2394c5f506","at":"+1578","box":"a","what":"A class tick box does not repeat its period, for the owner's yes (notes/period-once-in-choices.md)"},
  {"key":"bfec095e95371f03","at":"+735","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"c1c9e187ec1c3138","at":"+732","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
@@ -528,24 +466,6 @@ index a1990551e13ee8fe30f43bed7a786eaae40d5edd..38dc19ca9fb58b6ea0d0466451ca9999
  {"key":"e178cd2cdc0ed7f3","at":"+1416","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the title box is marked"},
  {"key":"e5320605cb38df47","at":"+2646","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the ids on the last step's list"},
  {"key":"e58a11e8cdf2b122","at":"+71","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
-diff --git a/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
-index ab91eeecc3537ab2e2094af01e6684cf828ba6b8..74877b57eb58adbfe06b4158f793e61b1b6e8cab 100644
---- a/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
-+++ b/docs/plans/switch-ledger/src/components/teacher/PacingControls.jsx.json
-@@ -1,10 +1,13 @@
- [
- {"key":"010ef4a066d24974","at":"+203,2","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
- {"key":"0e8d0a8471b18fc4","at":"+226","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
-+{"key":"107345b8c1f59e74","at":"+194,6","box":"a","what":"For the owner's yes: on Pacing a pressed skill stays where it is, and comes first when the page is opened again (notes/walk-pacing-keeps-its-place.md)"},
-+{"key":"1e75706d174986de","at":"+120,3","box":"a","what":"For the owner's yes: on Pacing a pressed skill stays where it is, and comes first when the page is opened again (notes/walk-pacing-keeps-its-place.md)"},
- {"key":"2062f67b3d17f9a5","at":"+370","box":"a","what":"Batch twelve, for the owner's yes (notes/pacing-preview-in-words.md)"},
- {"key":"3fc3c9efdbbfc5e7","at":"+260","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
- {"key":"4739329368e80f56","at":"+385","box":"a","what":"The preview says in words how each step was chosen, and when no calendar is in use; two patches change this line (notes/pacing-plain-words.md, notes/pacing-preview-in-words.md)"},
- {"key":"5b855a1c931ee905","at":"+1,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
-+{"key":"8e0c46f441910a09","at":"+179","box":"a","what":"For the owner's yes: on Pacing a pressed skill stays where it is, and comes first when the page is opened again (notes/walk-pacing-keeps-its-place.md)"},
- {"key":"9744f9dd1e83120c","at":"+217,3","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
- {"key":"9a82a66f10df68f9","at":"+271","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
- {"key":"9ed9eb8fe04b6c19","at":"+253","box":"a","what":"Curriculum Pacing's new words, for the owner's yes (notes/pacing-plain-words.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json b/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
 index d5218580d07995bef559b046f8461a87f3a9f508..9eb6ef0eba292c089914fc280b956873e10d106c 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/PathSimulator.jsx.json
@@ -576,14 +496,16 @@ index 0000000000000000000000000000000000000000..51d7e32a6d63cec78e5d003a0b63d5a3
 +{"key":"c0b239c8e067df88","at":"+130","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
-index 1dc6f8584b7cb0d071ad53e4c2634ecba5313130..cb8b71ad936c975fc30ba24fc61415f774cd60f7 100644
+index 29ac34236d825de3f79de1df69a299463d1f3889..a4764f0a950d7b36ccb60f8b1462466e74eb669b 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentProfileDrawer.jsx.json
-@@ -1,4 +1,5 @@
+@@ -1,6 +1,7 @@
  [
+ {"key":"11f7d127297fed35","at":"+284","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"},
  {"key":"38e1debd8c22947b","at":"+191","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
 +{"key":"84ea7e691be8ba20","at":"+54,2","box":"a","what":"For the owner's yes: a student's panel reads from the left; the Path Simulator renames on the page (notes/walk-panel-and-rename.md)"},
- {"key":"a22e5263fced0f94","at":"+75","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"}
+ {"key":"a22e5263fced0f94","at":"+75","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"d0703c1aa734b2fd","at":"+199,3","box":"a","what":"A student's profile reads as a page for a teacher and a parent, words for the owner's yes (notes/student-profile-words.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentsRoster.jsx.json
 index d2532a20558df067a0a747ed62209d769de5e3ce..5cadab1fb1774ec76140e7fb53b2b75108f8001a 100644
@@ -602,47 +524,6 @@ index d2532a20558df067a0a747ed62209d769de5e3ce..5cadab1fb1774ec76140e7fb53b2b751
  {"key":"faa3241be4bdd4e4","at":"+133,4","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"fb1608cdccbe5e8a","at":"+13","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the import for it"}
  ]
-diff --git a/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json
-index 1debf8cdbe1381d18ee47068068ec6402ffb470f..69f3c9dc44691c3aaf64f5122395aad7a6717647 100644
---- a/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json
-+++ b/docs/plans/switch-ledger/src/components/teacher/TeamsFailureNotices.jsx.json
-@@ -1,12 +1,23 @@
- [
-+{"key":"07e2549f1ff86643","at":"+164","box":"a","what":"For the owner's yes: in Failure notices the answer to a press stands by the button; words unchanged (notes/walk-answer-by-the-button.md)"},
-+{"key":"12186e4dc935b809","at":"+51,3","box":"a","what":"For the owner's yes: in Failure notices the answer to a press stands by the button; words unchanged (notes/walk-answer-by-the-button.md)"},
- {"key":"150e288bc5f5365e","at":"+296","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
- {"key":"1a38f4b047f54ba1","at":"+36,2","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
- {"key":"35834fa86ed794df","at":"+20","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
-+{"key":"425b63d2eeb8c5e3","at":"+138","box":"a","what":"For the owner's yes: in Failure notices the answer to a press stands by the button; words unchanged (notes/walk-answer-by-the-button.md)"},
- {"key":"46dc3fa88b840c46","at":"+226","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
- {"key":"586e9d0074b590f3","at":"+196","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
-+{"key":"6cd9c5f4e60dd0e4","at":"+233","box":"a","what":"For the owner's yes: in Failure notices the answer to a press stands by the button; words unchanged (notes/walk-answer-by-the-button.md)"},
-+{"key":"8133866b64e24166","at":"+35,4","box":"a","what":"For the owner's yes: in Failure notices the answer to a press stands by the button; words unchanged (notes/walk-answer-by-the-button.md)"},
-+{"key":"8a383c05f61d4685","at":"+279","box":"a","what":"For the owner's yes: in Failure notices the answer to a press stands by the button; words unchanged (notes/walk-answer-by-the-button.md)"},
-+{"key":"ac7ee45ce8c63133","at":"+204,7","box":"a","what":"For the owner's yes: in Failure notices the answer to a press stands by the button; words unchanged (notes/walk-answer-by-the-button.md)"},
- {"key":"b5d5bcbada6dae99","at":"+285","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
- {"key":"bf7e258ee2eb906f","at":"+250","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
-+{"key":"c0af239a836758ee","at":"+295","box":"a","what":"For the owner's yes: in Failure notices the answer to a press stands by the button; words unchanged (notes/walk-answer-by-the-button.md)"},
- {"key":"c4a9b3e11b975445","at":"+268","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
-+{"key":"c8e5983bc0d1e8fe","at":"+89","box":"a","what":"For the owner's yes: in Failure notices the answer to a press stands by the button; words unchanged (notes/walk-answer-by-the-button.md)"},
- {"key":"cedfbf3c1ad67dd8","at":"+198","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
--{"key":"d76fb9bb89dda0a1","at":"+29","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"}
-+{"key":"d76fb9bb89dda0a1","at":"+29","box":"a","what":"Batch twelve, for the owner's yes (notes/failure-notices-titled-once.md)"},
-+{"key":"e38713b4da3623d2","at":"+189","box":"a","what":"For the owner's yes: in Failure notices the answer to a press stands by the button; words unchanged (notes/walk-answer-by-the-button.md)"},
-+{"key":"fdd15eb1cb9d28d0","at":"+149","box":"a","what":"For the owner's yes: in Failure notices the answer to a press stands by the button; words unchanged (notes/walk-answer-by-the-button.md)"}
- ]
-diff --git a/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
-index bf14cfafd066550a128bb4a1ed6e573d4542c1b0..6d970649ebc4ea1f0ffe96d8b315c9ac8e6ca631 100644
---- a/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
-+++ b/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
-@@ -1,4 +1,7 @@
- [
-+{"key":"43b97d354691bb8a","at":"+381","box":"a","what":"The owner said yes on 25 December (W2): a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
-+{"key":"6ab0802c88c0f7b1","at":"+433,7","box":"a","what":"The owner said yes on 25 December (W2): a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
-+{"key":"8830e3f41a858f72","at":"+316,2","box":"a","what":"The owner said yes on 25 December (W2): a line that led nowhere names what to do, or where a lesson stands (notes/walk-words-that-lead-somewhere.md)"},
- {"key":"89ad10f8051425d6","at":"+181,21","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"},
- {"key":"a30d719188116c44","at":"+27","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"},
- {"key":"da18803be0076bd1","at":"+443","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Routes & make-ups is one short line a lesson"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestItemAnalysis.jsx.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..2d958c5719eec96d1b6664b5994560b53c13dc3a
@@ -666,63 +547,46 @@ index 669b5314870ff86f27d9d1783ad562c385c5e19e..91a4ff61d88f63b42c5f372bc510260c
 +{"key":"9c2727cbfa30a9fb","at":"+144","box":"a","what":"For the owner's yes: Schedule fits a phone and says a line once; Weekly Path's choices stand in line (notes/walk-setup-and-weekly-path-fit.md)"},
  {"key":"f20dad21878fa5ab","at":"+140","box":"a","what":"The words Sessions per week no longer press the first button, for the owner's yes (notes/sessions-per-week-named.md)"}
  ]
-diff --git a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
-index 139aaa21ba1d6392eadc2757ca4e73fe96767cf8..e29383273a3824c876053fd74fc852b3afa35ad2 100644
---- a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
-+++ b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
-@@ -1,7 +1,10 @@
- [
-+{"key":"0954c783780192db","at":"+32","box":"a","what":"New teacher view only: on a phone the row of tabs slides to the chosen one (notes/walk-tab-in-sight.md)"},
- {"key":"0e22047a9cf21e60","at":"+27","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
- {"key":"20810ff389747018","at":"+25","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
- {"key":"2b2085ab17fbfc33","at":"+16","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
-+{"key":"4cca9be7e5ba3fdc","at":"+66,13","box":"a","what":"New teacher view only: on a phone the row of tabs slides to the chosen one (notes/walk-tab-in-sight.md)"},
-+{"key":"63271ec4a9a766b0","at":"+99","box":"a","what":"New teacher view only: on a phone the row of tabs slides to the chosen one (notes/walk-tab-in-sight.md)"},
- {"key":"9f0e779ab390d022","at":"+28","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
- {"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"}
- ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
-index 3c63b96be917c8b3007ebfa58397f5968f3685a9..9eaff81058de0198dcf57b0395a219d87a892e7c 100644
+index 7fcaad160bc123e1299e8cdbbd33e801bfdab569..f48ad2a73a0b9b70e2fe4994d6a28418429e07f9 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
-@@ -10,7 +10,9 @@
- {"key":"805c2d1a37aee137","at":"+15,3","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
+@@ -11,6 +11,7 @@
+ {"key":"9374f0058bdc9021","at":"+438,5","box":"a","what":"New teacher view: on Tests and TEKS & Mastery, a button that wears the teacher screens' shared classes keeps their look, so the chosen Mastery tab is marked and Submit is drawn in the danger colour, as in the classic view"},
  {"key":"9b7a6181357459a8","at":"+487,10","box":"d","what":"a fix, on an iPhone only, by the device's own name: the new teacher view's boxes are 16px there, so a tap does not zoom the page. No other device's boxes change, an iPad's included"},
  {"key":"9e5eee662ae191a1","at":"+437","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
 +{"key":"abfcb76130385122","at":"+445,23","box":"a","what":"For the owner's yes. New teacher view, phone only: a table that slides is shaded where it goes on; the bell times fit (notes/walk-tables-on-a-phone.md)"},
  {"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
  {"key":"d040e447c0bc5d9b","at":"+216","box":"d","what":"a fix: the rail scrolls where its eight places are taller than the window (a phone held sideways, large text), and is as tall as what Safari shows. Where they fit, nothing changes"},
--{"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"}
-+{"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"},
-+{"key":"f23100766c8b0a53","at":"+427,2","box":"a","what":"The owner said yes on 25 December (W1). New teacher view only: every screen reads from the left (notes/walk-reads-from-the-left.md)"}
- ]
+ {"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/teamsFailureNotices.css.json b/docs/plans/switch-ledger/src/components/teacher/teamsFailureNotices.css.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..972da441123d8c401a477c6f8dedbdf32a43de38
+index 0000000000000000000000000000000000000000..33ae3b9a4839762aad19c08c11f94f0b60b74480
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/teamsFailureNotices.css.json
-@@ -0,0 +1,4 @@
+@@ -0,0 +1,3 @@
 +[
-+{"key":"05f6e8b8d68c2371","at":"+37","box":"a","what":"For the owner's yes: in Failure notices the answer to a press stands by the button; words unchanged (notes/walk-answer-by-the-button.md)"},
 +{"key":"139e49b6175250e2","at":"+29","box":"a","what":"For the owner's yes: buttons and boxes that were the browser's own look like the app's; words unchanged (notes/walk-own-buttons.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
-index f3fff6ce821628ffd636c85ca90ed05694ba39f9..2778081a8920d48d49a1fc7551a779375f972e04 100644
+index 9d3df6f4a045312e7477a1d9edbbc358314718c4..74e9ead6385506d46bd969ba2fba41d90c225fbc 100644
 --- a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
 +++ b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
-@@ -1,8 +1,16 @@
+@@ -1,10 +1,18 @@
  [
  {"key":"06ac7539cf79e884","at":"+151","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"},
  {"key":"0b0ef9e55a155f21","at":"+139,2","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"},
 +{"key":"464eefc966dc11aa","at":"+4","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"},
+ {"key":"48db4f055add7169","at":"+94,2","box":"b","what":"A line that registers the tool, or imports what the switched line uses, only with the switch on; the build folds it away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
  {"key":"5156fe1925711dd5","at":"+136","box":"a","what":"The opening tool follows the view; the classic view opens on its first tool as always"},
 +{"key":"560baa54d9c0dc78","at":"+149","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"},
  {"key":"65a7558c5396a776","at":"+109,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: planeSpaceLabSample() } : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
 +{"key":"7dfdf7375b0853db","at":"+144","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"},
 +{"key":"9148188b1dd8e9cb","at":"+122,3","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"},
  {"key":"afea4b4ef2df0c12","at":"+112,4","box":"a","what":"The opening tool follows the view; the classic view opens on its first tool as always"},
--{"key":"ce3390395f96dadd","at":"+5,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
 +{"key":"b2b069e5eb0b39a4","at":"+119,2","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"},
+ {"key":"bded628e626f3da6","at":"+5,2","box":"b","what":"A line that registers the tool, or imports what the switched line uses, only with the switch on; the build folds it away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"ce3390395f96dadd","at":"+5,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
 +{"key":"ce3390395f96dadd","at":"+5,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
 +{"key":"d831c6fbeeefe8af","at":"+159","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"},
 +{"key":"de6f67304e0776e8","at":"+153,3","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"},
@@ -746,34 +610,11 @@ index 0000000000000000000000000000000000000000..fa06dc94334cd9ed570c2c46cf4077ea
 +[
 +{"key":"ec40b9bb067c5430","at":"+1,11 (added)","box":"a","what":"For the owner's yes: classes are listed by period, then name (notes/walk-classes-in-period-order.md)"}
 +]
-diff --git a/src/AssignmentLibraryBase.jsx b/src/AssignmentLibraryBase.jsx
-index 0b6a8bbd99de5e66650adc34e45b4b1328d0f576..8eb5c08993ff072a7c117c93ea5102c3d975adf5 100644
---- a/src/AssignmentLibraryBase.jsx
-+++ b/src/AssignmentLibraryBase.jsx
-@@ -19,6 +19,9 @@ import {
-   normalizeContentLineage,
- } from './platform/assignments/assignmentContentVersion.js';
- 
-+// Where a lesson stands, in the words of the filters above the list.
-+const LIFECYCLE_WORDS = { onTime: 'active', late: 'late window', scheduled: 'scheduled', closed: 'closed' };
-+
- const dialogOverlayStyle = {
-   position: 'fixed',
-   inset: 0,
-@@ -431,7 +434,7 @@ export default function AssignmentLibrary({
-                     </button>}
-                   </div>
-                   <div style={{ fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)', marginTop: 3 }}>
--                    {normalizeFolderPath(assignment.folder) || 'Uncategorized'} &middot; {assignment.archived ? 'archived' : lifecycle.status}{nv && hasVersionHistory && ` · version ${contentVersionOf(assignment)}${lineage.releaseStatus === 'superseded' ? ', replaced by a newer one' : ''}`}
-+                    {normalizeFolderPath(assignment.folder) || 'Uncategorized'} &middot; {assignment.archived ? 'archived' : isUnassigned ? 'not assigned yet' : LIFECYCLE_WORDS[lifecycle.status]}{nv && hasVersionHistory && ` · version ${contentVersionOf(assignment)}${lineage.releaseStatus === 'superseded' ? ', replaced by a newer one' : ''}`}
-                   </div>
-                 </div>
-                 {isUnassigned && typeof onAssignAssignment === 'function' && (
 diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
-index e0050f440391b860288faabaf0e153aadf88a281..e1fceb34f6d938f9afb2daf63936c54ef31e535c 100644
+index 8128492d33035dbdba1c1d291bfbe5d1c5a24f63..e33697c8a67bb52a23dcd37049ae5afc70e348bd 100644
 --- a/src/AssignmentQuestionEditorBase.jsx
 +++ b/src/AssignmentQuestionEditorBase.jsx
-@@ -68,6 +68,12 @@ const promptSummary = (question) => String(
+@@ -70,6 +70,12 @@ const promptSummary = (question) => String(
    question.prompt || question.scenario || question.title || question.mathDisplay?.value || 'No prompt supplied',
  ).replace(/\s+/g, ' ').trim();
  
@@ -786,7 +627,7 @@ index e0050f440391b860288faabaf0e153aadf88a281..e1fceb34f6d938f9afb2daf63936c54e
  // The colours of a supersession notice, from the theme's semantic tokens so
  // it reads in dark mode too.
  const SUPERSESSION_TONES = Object.freeze({
-@@ -661,7 +667,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -686,7 +692,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
  
    return (
      <div role="presentation" style={{ position: 'fixed', inset: 0, zIndex: 15000, background: 'rgba(32,33,36,.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '18px' }}>
@@ -795,7 +636,7 @@ index e0050f440391b860288faabaf0e153aadf88a281..e1fceb34f6d938f9afb2daf63936c54e
          <header style={{ padding: '20px 24px', borderBottom: '1px solid var(--mm-border-soft)', display: 'flex', justifyContent: 'space-between', gap: '16px', alignItems: 'center' }}>
            <div><h2 style={{ margin: 0 }}>Assignment Question Editor</h2><p style={{ margin: '5px 0 0', color: 'var(--mm-text-muted)' }}>{hasLiveProtection ? 'This assignment is live or has student history. Existing question IDs and indexes are protected. Safe live response-entry repairs are allowed; real rewrites are still blocked.' : 'No student records exist. Questions may be removed and reordered permanently.'}</p></div>
            <button type="button" onClick={onClose} style={{ padding: '9px 13px', borderRadius: '8px', border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', fontWeight: 800 }}>Close</button>
-@@ -795,25 +801,26 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -822,25 +828,26 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
                            Suggest ×{suggestedQuestionWeight(question)}
                          </button>
                        )}
@@ -881,7 +722,7 @@ index ecf5479cb7ca40a18cbd5efd8e9f4d4213375a91..516f66346eaa082a490b9a060851fbed
                    </form>
                  )}
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index af7b1ca61e78a011c32369ba940a6c3d7191ac96..f9fe77505a6a99b50ec843915a5aabc12c4a3707 100644
+index d5cc8ae7a4f5c592536002df10172cb967615085..9db80a533ac69f4ab994dc94f65e693c0555d99c 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
 @@ -1,4 +1,4 @@
@@ -898,7 +739,7 @@ index af7b1ca61e78a011c32369ba940a6c3d7191ac96..f9fe77505a6a99b50ec843915a5aabc1
  import { legacyPerformanceTone, toneChip } from './platform/profile/performanceTone.js';
  import { itemsForClass } from './platform/mastery/itemsForClass.js';
  import { compareStudentsByName, formatStudentName, studentIdLabel } from './platform/studentName.js';
-@@ -331,6 +332,14 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -335,6 +336,14 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
  
    // Is the matrix wider than its box just now? Then the words above it say that it slides.
    const [matrixSlides, setMatrixSlides] = useState(false);
@@ -913,7 +754,7 @@ index af7b1ca61e78a011c32369ba940a6c3d7191ac96..f9fe77505a6a99b50ec843915a5aabc1
    const matrixBox = useCallback((box) => {
      if (!box) return undefined;
      const watch = new ResizeObserver(() => setMatrixSlides(box.scrollWidth - box.clientWidth > 1));
-@@ -381,7 +390,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -385,7 +394,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
          </div>
        </div>
  
@@ -1016,10 +857,10 @@ index fca642b76a691ad8d786f94983ace61b59258087..e1e141b79fdccecec73eb2df4a7563c2
        <div role="tablist" aria-label="Question library import method" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
          <button type="button" role="tab" aria-selected={tab === 'upload'} onClick={() => setTab('upload')} style={{ ...button, background: tab === 'upload' ? 'var(--mm-primary-soft)' : 'var(--mm-surface)' }}>Upload JSON</button>
 diff --git a/src/components/teacher/AssignmentContentUpgradeModal.jsx b/src/components/teacher/AssignmentContentUpgradeModal.jsx
-index c7303082da2f7977b98137bd73e8586d55690d07..093590f4b634c66664b2fa1b576c94e86b286bdc 100644
+index 7b25e34689ba367b0dc6d583cce2f3a32912038a..3f358b6260a2fa9cb981a5913a40b2cf84cbdc67 100644
 --- a/src/components/teacher/AssignmentContentUpgradeModal.jsx
 +++ b/src/components/teacher/AssignmentContentUpgradeModal.jsx
-@@ -176,7 +176,7 @@ export default function AssignmentContentUpgradeModal({
+@@ -179,7 +179,7 @@ export default function AssignmentContentUpgradeModal({
              <h2 style={{ margin: 0 }}>Upgrade to Content V{targetAssignment.contentLineage?.version || '?'}</h2>
              <p style={{ margin: '7px 0 0', color: 'var(--mm-text-muted)' }}>{assignment.title}</p>
            </div>
@@ -1028,7 +869,7 @@ index c7303082da2f7977b98137bd73e8586d55690d07..093590f4b634c66664b2fa1b576c94e8
              {success ? 'Done' : 'Close'}
            </button>
          </div>
-@@ -298,7 +298,7 @@ export default function AssignmentContentUpgradeModal({
+@@ -307,7 +307,7 @@ export default function AssignmentContentUpgradeModal({
                </button>
              ) : (
                <>
@@ -1083,21 +924,10 @@ index 49d3db70d05b8d4acec0ce2846c0774fff276e47..7718ce8b3377e8455d4452d2b2ba7e32
                );
              })}
 diff --git a/src/components/teacher/ClassScheduleSettings.jsx b/src/components/teacher/ClassScheduleSettings.jsx
-index 64ba5d37c3bc9bb06f80a6b8c4caf59377ab6087..9c334288ad637bf121c37110e416dac29bd2663c 100644
+index 6972baf36aeea084b55cc34fc9ee0ca722f809d2..9c334288ad637bf121c37110e416dac29bd2663c 100644
 --- a/src/components/teacher/ClassScheduleSettings.jsx
 +++ b/src/components/teacher/ClassScheduleSettings.jsx
-@@ -34,9 +34,7 @@ const PeriodTable = ({ periods, classPeriods, onChange }) => (
-       <thead>
-         <tr style={{ background: 'var(--mm-surface-sunken)' }}>
-           <th style={{ padding: 11, textAlign: 'left' }}>Period</th>
--          <th>Meets</th>
--          <th>Start</th>
--          <th>End</th>
-+          {['Meets', 'Start', 'End'].map((label) => <th key={label} style={{ textAlign: 'center' }}>{label}</th>)}
-         </tr>
-       </thead>
-       <tbody>
-@@ -241,7 +239,7 @@ export default function ClassScheduleSettings({
+@@ -239,7 +239,7 @@ export default function ClassScheduleSettings({
            <summary style={{ padding: 14, cursor: 'pointer', fontWeight: 900, color: 'var(--mm-warning-text)' }}>Special bell schedule for today (optional)</summary>
            <div style={{ padding: '0 14px 14px' }}>
              <p style={{ color: 'var(--mm-text-muted)', lineHeight: 1.5, fontSize: 'calc(13 * var(--mm-px))' }}>
@@ -1107,10 +937,10 @@ index 64ba5d37c3bc9bb06f80a6b8c4caf59377ab6087..9c334288ad637bf121c37110e416dac2
              {!todayOverride ? (
                <button type="button" onClick={createTodayModifiedSchedule} style={{ ...buttonBase, border: '1px solid #f9ab00', background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)' }}>Create Today&apos;s Special Times</button>
 diff --git a/src/components/teacher/FullAssignmentAudit.jsx b/src/components/teacher/FullAssignmentAudit.jsx
-index 085aae57fefa417a9cfd9d3c3d341798ab445147..d7dfed4151b430daced1d8c67b3a4d1c517eb024 100644
+index 3565ea69d8eaa33b5f40c0219b94a979c5edb345..80a3fafcbc3959452bf32ea0aa81097b244db8cb 100644
 --- a/src/components/teacher/FullAssignmentAudit.jsx
 +++ b/src/components/teacher/FullAssignmentAudit.jsx
-@@ -95,28 +95,28 @@ export default function FullAssignmentAudit({ assignmentV5, repairCenterModel, a
+@@ -99,28 +99,28 @@ export default function FullAssignmentAudit({ assignmentV5, repairCenterModel, a
  
    return <section aria-label="Full Assignment Audit" style={{ marginTop: 14, padding: 14, border: '2px solid #7b1fa2', borderRadius: 12, background: 'var(--mm-surface)' }}>
      <h3 style={{ margin: 0, color: 'var(--mm-accent-text)' }}>Full Assignment Audit · elevated maintenance</h3>
@@ -1148,7 +978,7 @@ index 085aae57fefa417a9cfd9d3c3d341798ab445147..d7dfed4151b430daced1d8c67b3a4d1c
    </section>;
  }
 diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
-index 7b561c7c48ff22efd895598e4ccdc9c487edf42f..ef571002dedebfa71910cc5f73ad3940c2ef91b4 100644
+index c18eebb5016bdc9bfdd0c9cc53db09effa0c193a..200cb157941e1cc6d97b6cb6f09b1cc8cd86ef63 100644
 --- a/src/components/teacher/GradeTransferCenter.jsx
 +++ b/src/components/teacher/GradeTransferCenter.jsx
 @@ -1,3 +1,4 @@
@@ -1156,7 +986,7 @@ index 7b561c7c48ff22efd895598e4ccdc9c487edf42f..ef571002dedebfa71910cc5f73ad3940
  import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
  import {
    authoritativeSisStudentId,
-@@ -277,7 +278,7 @@ export default function GradeTransferCenter({
+@@ -278,7 +279,7 @@ export default function GradeTransferCenter({
    }, [scopeKey]);
  
    const authorizedClasses = useMemo(
@@ -1165,21 +995,8 @@ index 7b561c7c48ff22efd895598e4ccdc9c487edf42f..ef571002dedebfa71910cc5f73ad3940
      [classes, teacherEmail, isRootAdmin],
    );
    const authorizedClassIds = useMemo(
-diff --git a/src/components/teacher/GradebookAssignmentBar.jsx b/src/components/teacher/GradebookAssignmentBar.jsx
-index 9cec2604b421a80e91d3d9a8bfe23a67f204c13d..3fdaa2dd056770e2c740b0c9768b5d2c3afdf92c 100644
---- a/src/components/teacher/GradebookAssignmentBar.jsx
-+++ b/src/components/teacher/GradebookAssignmentBar.jsx
-@@ -33,7 +33,7 @@ export function GradebookClassChooser({ classes = [], schedule = null, nowValue
-     <section className="tw-card tw-stack" style={{ gap: 10, marginBottom: 18, textAlign: 'left' }} aria-labelledby="gradebook-choose-class">
-       <div>
-         <h3 id="gradebook-choose-class" className="tw-card__title">Which class?</h3>
--        <div className="tw-small tw-muted">Grades are one class at a time. The class you pick stays chosen across Home, Classes, Grades and Grade Export.</div>
-+        <div className="tw-small tw-muted">Grades are one class at a time. The class you pick stays chosen as you move to other pages.</div>
-       </div>
-       <div className="tw-row" role="group" aria-label="Classes">
-         {ordered.map((entry) => (
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index e66f30c3868a3da7f05d5bdc997a631ce4f35457..e94907897e81ac628f93d2c1f8b230c7402d4136 100644
+index f9900e7c796e95ea3f6a6191dc2a0f7ee6df1b16..c3b66947ab6d3702dd1036168f9865f99efae301 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
 @@ -1630,8 +1630,8 @@ export const LessonPreflightModal = ({
@@ -1261,44 +1078,6 @@ index e66f30c3868a3da7f05d5bdc997a631ce4f35457..e94907897e81ac628f93d2c1f8b230c7
                )}
              </p>
            )}
-diff --git a/src/components/teacher/PacingControls.jsx b/src/components/teacher/PacingControls.jsx
-index fcef2b4cce53e3b8059bb310894a1bc87684a6ee..4784505bf59ba64678d1ea744a369969a12051e4 100644
---- a/src/components/teacher/PacingControls.jsx
-+++ b/src/components/teacher/PacingControls.jsx
-@@ -117,6 +117,9 @@ export default function PacingControls({
-   const courseId = classProfile?.course || fallbackCourseId;
-   const [skillFilter, setSkillFilter] = useState('');
-   const [previewOpen, setPreviewOpen] = useState(false);
-+  // The skills pressed since this page was opened, and whether each had a choice before: its row stays where it is.
-+  const [pressedHere, setPressedHere] = useState({});
-+  const rowKey = (skillId) => `${classId}/${skillId}`;
- 
-   const classAssignments = useMemo(() => (
-     (Array.isArray(assignments) ? assignments : []).filter((assignment) => assignmentIsForStudent(assignment, {
-@@ -173,6 +176,7 @@ export default function PacingControls({
- 
-   const applyOverride = (skillId, action) => {
-     const existing = overrideBySkill[skillId];
-+    setPressedHere((current) => (rowKey(skillId) in current ? current : { ...current, [rowKey(skillId)]: Boolean(existing) }));
-     // Tapping the active action again clears it — a toggle, so a teacher can
-     // undo without hunting for a separate remove control.
-     const next = existing?.action === action
-@@ -187,9 +191,12 @@ export default function PacingControls({
-       ? skills.filter((skill) => describeSkill(skill.skillId).label.toLowerCase().includes(query))
-       : skills;
-     // Skills the teacher has already acted on float to the top; otherwise a
--    // change made ten minutes ago is invisible in a list of fifty.
--    return [...list].sort((a, b) => Number(Boolean(overrideBySkill[b.skillId])) - Number(Boolean(overrideBySkill[a.skillId])));
--  }, [skills, skillFilter, overrideBySkill]);
-+    // change made ten minutes ago is invisible in a list of fifty. Not while
-+    // the page is open: the row left the teacher's finger, the list jumped to
-+    // its top with it, and the place in the fifty was lost.
-+    const first = ({ skillId }) => Number(pressedHere[`${classId}/${skillId}`] ?? Boolean(overrideBySkill[skillId]));
-+    return [...list].sort((a, b) => first(b) - first(a));
-+  }, [skills, skillFilter, overrideBySkill, pressedHere, classId]);
- 
-   return (
-     <div style={{ textAlign: 'left' }}>
 diff --git a/src/components/teacher/PathSimulator.jsx b/src/components/teacher/PathSimulator.jsx
 index 94f7eb1921c0aaf59b342e567283b36d821c355c..e7eb40687e3732efc1427ef2a2337ecfee01304c 100644
 --- a/src/components/teacher/PathSimulator.jsx
@@ -1394,7 +1173,7 @@ index 1150943075e27430328f74c8df952706a624212f..e7e392a8cacbd50a671fde70f1e9f32a
                  <button
                    type="button"
 diff --git a/src/components/teacher/StudentProfileDrawer.jsx b/src/components/teacher/StudentProfileDrawer.jsx
-index a21ea1273f7df811468eabb2be743e362eed3fda..59c467b1799bdae9b20fd74ad08f56fa77599b48 100644
+index 13425dd98b5e3576f050071cf55738ea78fd549e..78bcd5d2a6d8b4685fdc4ee498b3beb79f939ada 100644
 --- a/src/components/teacher/StudentProfileDrawer.jsx
 +++ b/src/components/teacher/StudentProfileDrawer.jsx
 @@ -51,6 +51,8 @@ const PANEL = {
@@ -1428,152 +1207,6 @@ index f2c183262c790bc431ce363295d95dc3c40990f2..121fc5e749e777d60b67d5206e6f041f
          </div>
        </div>
      );
-diff --git a/src/components/teacher/TeamsFailureNotices.jsx b/src/components/teacher/TeamsFailureNotices.jsx
-index cc8659ceec23243cffa4bcc9d9ffaaa02743a169..c346e3cf9b92dc9dc103b6d682e324832de3bc3d 100644
---- a/src/components/teacher/TeamsFailureNotices.jsx
-+++ b/src/components/teacher/TeamsFailureNotices.jsx
-@@ -32,6 +32,10 @@ const loadStore = () => import('../../platform/teacher/teamsNoticeStore.js');
- const POLL_MS = 4000;
- const message = (reason) => String(reason?.message || reason || 'Something went wrong.').replace(/^FirebaseError:\s*/, '');
- 
-+// The button can stand at the very foot of a phone's screen: the line under it is brought on to the screen, no more.
-+// A frame later: the question's window gives the page its own place back as it closes.
-+const intoView = (node) => { if (node) window.requestAnimationFrame(() => node.scrollIntoView?.({ block: 'nearest' })); };
-+
- export default function TeamsFailureNotices({ classes = [], contacts = [], api = null, nowValue = Date.now() }) {
-   const titled = useContext(PageSaysTheTitle);
-   const level = titled ? 3 : undefined;
-@@ -44,6 +48,9 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
-   const [loading, setLoading] = useState(false);
-   const [error, setError] = useState('');
-   const [notice, setNotice] = useState('');
-+  // Where the answer to a press is written: by the button that was pressed. A long class stands between the top and
-+  // the message's own buttons, and the answer to them was out of sight.
-+  const [answerAt, setAnswerAt] = useState('top');
-   const [ticked, setTicked] = useState(new Set());
-   const [subject, setSubject] = useState('');
-   const [body, setBody] = useState('');
-@@ -79,6 +86,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
-     setPrepared(null);
-     setError('');
-     setNotice('');
-+    setAnswerAt('top');
-     try {
-       const result = await (await storeApi()).prepareTeamsNotices({ classId, kind });
-       if (mine !== generation.current) return;
-@@ -127,7 +135,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
-   const mode = prepared?.mode || 'off';
- 
-   const saveDefault = async () => {
--    setError(''); setNotice('');
-+    setError(''); setNotice(''); setAnswerAt('message');
-     try {
-       await (await storeApi()).saveTeamsNoticeDefault({ kind, subject, body });
-       setNotice('Saved as your default.');
-@@ -138,7 +146,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
-   const send = async () => {
-     const shown = confirming;
-     if (!shown) return;
--    setBusy(true); setError(''); setNotice('');
-+    setBusy(true); setError(''); setNotice(''); setAnswerAt('message');
-     try {
-       const result = await (await storeApi()).queueTeamsNotices({
-         classId: shown.classId, kind: shown.kind, studentIds: shown.studentIds, subject: shown.subject, body: shown.body, familyCount: shown.familyCount,
-@@ -153,7 +161,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
-   };
- 
-   const resolve = async (job, action, acknowledged = false) => {
--    setError('');
-+    setError(''); setNotice(''); setAnswerAt('sent');
-     try {
-       await (await storeApi()).resolveTeamsNotice({ jobId: job.id, action, acknowledged });
-       await load();
-@@ -178,7 +186,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
-     }
-     : { title: 'Turn off emails to families through TEAMS?', lines: ['Queued emails stay queued, and the extension is given none until it is on again.'], yes: 'Turn off', run: () => setSwitch('off') });
-   const setSwitch = async (next) => {
--    setError(''); setNotice('');
-+    setError(''); setNotice(''); setAnswerAt('top');
-     try {
-       await (await storeApi()).setTeamsNoticeSwitch({ mode: next });
-       // Reload first: it clears the notice line.
-@@ -193,6 +201,13 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
-     try { await question.run(); } finally { setBusy(false); setAsking(null); }
-   };
- 
-+  const drawn = { top: true, message: Boolean(prepared?.linked), sent: jobs.length > 0 };
-+  const saidAt = drawn[answerAt] ? answerAt : 'top';
-+  const said = <>
-+    {error && <p ref={intoView} className="mm-notices__error" role="alert">{error}</p>}
-+    {notice && <p ref={intoView} className="mm-notices__ok" role="status">{notice}</p>}
-+  </>;
-+
-   return <section className="mm-notices" aria-labelledby={titled ? undefined : 'teams-notices-heading'} aria-label={titled ? 'Failure notices' : undefined} data-teams-notices>
-     <div>
-       {!titled && <h3 id="teams-notices-heading">Failure notices</h3>}
-@@ -215,8 +230,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
-       <span className="mm-notices__meta">Emails through TEAMS: <strong>{mode === 'on' ? 'On' : 'Off'}</strong></span>
-       <button type="button" className="mm-notices__button" disabled={busy} onClick={() => askSwitch(mode === 'on' ? 'off' : 'on')}>{mode === 'on' ? 'Turn off' : 'Turn on'}</button>
-     </div>}
--    {error && <p className="mm-notices__error" role="alert">{error}</p>}
--    {notice && <p className="mm-notices__ok" role="status">{notice}</p>}
-+    {saidAt === 'top' && said}
-     {loading && <p className="mm-notices__meta">Loading…</p>}
- 
-     {prepared && !prepared.linked && <p className="mm-notices__banner mm-notices__banner--info">This class is not linked to TEAMS yet. Link it in Grade Export → Automatic TEAMS sync.</p>}
-@@ -262,6 +276,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
-         </button>
-         {activeJob && <span className="mm-notices__meta">A message for this class is still on its way. See below.</span>}
-       </div>
-+      {saidAt === 'message' && said}
-     </div>}
- 
-     {jobs.length > 0 && <div className="mm-notices__status" aria-live="polite">
-@@ -277,6 +292,7 @@ export default function TeamsFailureNotices({ classes = [], contacts = [], api =
-           {noticeActions(job, jobs).length > 0 && <div className="mm-notices__buttons">{noticeActions(job, jobs).map((entry) => <button key={entry.action} type="button" className="mm-notices__button" onClick={() => offer(job, entry)}>{entry.label}</button>)}</div>}
-         </div>)}
-       </div>)}
-+      {saidAt === 'sent' && said}
-     </div>}
- 
-     {confirming && <div className="mm-notices__dialog-backdrop">
-diff --git a/src/components/teacher/TeamsSyncClassCard.jsx b/src/components/teacher/TeamsSyncClassCard.jsx
-index 1b83c8511f50a323b9d52191f1b7a3d850c7cb81..97de7c018a685859be7b9d3529c523efd944be69 100644
---- a/src/components/teacher/TeamsSyncClassCard.jsx
-+++ b/src/components/teacher/TeamsSyncClassCard.jsx
-@@ -313,6 +313,8 @@ function TeamsSyncClassCard({
-   const decisions = useMemo(() => groups.filter((group) => !group.info), [groups]);
-   const notes = useMemo(() => groups.filter((group) => group.info), [groups]);
-   const linked = (state?.sections || []).length > 0;
-+  // The new view's other TEAMS tabs have no box for the section: they say where it is, and open it.
-+  const sectionIsOnSync = Boolean(state) && !linked && Boolean(focus) && focus !== 'sync';
-   const isWorking = working !== null;
-   const inputId = `teams-sections-${classId}`;
-   // The class's lessons, for the two lists: asked for only while one is open.
-@@ -376,7 +378,7 @@ function TeamsSyncClassCard({
-         </details>
-       ) : (
-         <>
--          {detailLines}
-+          {!sectionIsOnSync && detailLines}
-           {showsSetup && sectionsRow}
-         </>
-       )}
-@@ -428,7 +430,13 @@ function TeamsSyncClassCard({
-           ))}
-         </details>
-       )}
--      {!linked && focus && focus !== 'sync' && state && <p className="tw-small tw-muted" style={{ margin: 0 }}>This class is not linked to TEAMS yet. Link it on the Sync tab.</p>}
-+      {/* Sync is the tab's first screen: it has no view of its own (teacherPlaces.js), so null opens it. */}
-+      {sectionIsOnSync && (
-+        <div className="tw-row" style={{ gap: 8 }}>
-+          <span className="tw-small tw-muted">This screen fills in once the class has its TEAMS section.</span>
-+          {onOpenFocus && <button type="button" className="tw-btn tw-btn--sm" data-teams-open-sync onClick={() => onOpenFocus(null)} aria-label={`Add the TEAMS section for ${name}, on the Sync tab`}>Add it on the Sync tab</button>}
-+        </div>
-+      )}
-       {linked && showsTool('outlook') && (
-         <details data-teams-sync-outlook open={startsOpen('outlook') || undefined} onToggle={toggled('outlook', setOutlookOpen)}>
-           <summary className="tw-small tw-link tw-strong" style={{ display: 'inline' }}>
 diff --git a/src/components/teacher/TestItemAnalysis.jsx b/src/components/teacher/TestItemAnalysis.jsx
 index 8e210000e0543d95be641324f9bf125c63cd312c..f16e7f4584f4dcb85abf5f4f2f723e4ad751e485 100644
 --- a/src/components/teacher/TestItemAnalysis.jsx
@@ -1618,64 +1251,11 @@ index c5dcd03ff77b57a264a9a518079d43d7c8e7ea48..15089c734f8eeab1fa4877086e892765
                    aria-pressed={config.sessions === count}
                  >
                    {count}
-diff --git a/src/components/teacher/next/TeacherTopBar.jsx b/src/components/teacher/next/TeacherTopBar.jsx
-index c723b5e1ff70940fa028dc6f78a409355a7637e3..4b46132e8b716dc68b087007f35b6e54f8493a22 100644
---- a/src/components/teacher/next/TeacherTopBar.jsx
-+++ b/src/components/teacher/next/TeacherTopBar.jsx
-@@ -29,6 +29,7 @@ export default function TeacherTopBar({
-   const buildStamp = formatBuildStamp();
-   const ordered = orderClassesForChooser(classes);
-   const menuRef = useRef(null);
-+  const tabsRef = useRef(null);
-   const option = (entry) => (
-     <option key={entry.classId} value={entry.classId}>{entry.name || entry.period}</option>
-   );
-@@ -62,6 +63,19 @@ export default function TeacherTopBar({
-     return () => events.forEach((name) => window.removeEventListener(name, close));
-   }, []);
- 
-+  // On a phone the tabs are a strip that slides. The one the teacher is on is brought into sight, however they
-+  // came to it (its place, Find, a button on another screen). Only the strip moves, never the page.
-+  useEffect(() => {
-+    const strip = tabsRef.current;
-+    const chosen = strip?.querySelector('[aria-current="page"]');
-+    if (!chosen) return;
-+    const [seen, at] = [strip.getBoundingClientRect(), chosen.getBoundingClientRect()];
-+    // Enough of the next tab to show that there is one.
-+    const beside = 32;
-+    if (at.left < seen.left) strip.scrollLeft -= seen.left - at.left + beside;
-+    else if (at.right > seen.right) strip.scrollLeft += at.right - seen.right + beside;
-+  }, [activeTab, activeView]);
-+
-   return (
-     <header className="tn-top">
-       <label className="tn-class">
-@@ -82,7 +96,7 @@ export default function TeacherTopBar({
- 
-       <h1 className="tn-top__place">{place.label}</h1>
-       {place.tabs.length > 1 && (
--        <nav aria-label={`${place.label} screens`} className="tn-tabs">
-+        <nav ref={tabsRef} aria-label={`${place.label} screens`} className="tn-tabs">
-           {place.tabs.map((entry) => (
-             <button
-               key={entry.key}
 diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
-index 3564c221c1e299f1026a1cc252f8685fd006e537..e9bd5bbbb8633e1345f96bd53f1b41e50c236de2 100644
+index 2e610f457a3b520aa789f783b7705d3853dc325f..36ae94838139fa6d5401c437bed4a6c4a332e09d 100644
 --- a/src/components/teacher/next/teacherNext.css
 +++ b/src/components/teacher/next/teacherNext.css
-@@ -427,9 +427,8 @@ html[data-teacher-view='new'] article[data-lesson-group] > .tw-stack { gap: 0 !i
- .tn-needs__more > section { margin-bottom: 0; }
- 
- /* ------------------------------------------------------------ Gradebook, Tests and Mastery, tidied */
--/* The same tables and tools as the classic view. These three read from the left, as every other screen here does. */
--html[data-teacher-view='new'] .mm-dashboard-content:has([aria-label='Gradebook scores by student']) { text-align: left; }
--html[data-teacher-view='new'] .mm-dashboard-content:has([data-screen]) { text-align: left; }
-+/* The same tables and tools as the classic view. Every screen here reads from the left. */
-+html[data-teacher-view='new'] .mm-dashboard-content { text-align: left; }
- /* A gradebook row: the name and its band on one line where they fit, the ID under them; the activity's three facts on three lines. */
- html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] th { padding: 6px 8px !important; line-height: 1.25; font-size: calc(12.5 * var(--mm-px)); text-align: left; }
- html[data-teacher-view='new'] [aria-label='Gradebook scores by student'] td { padding: 5px 8px !important; }
-@@ -461,6 +460,29 @@ html[data-teacher-view='new'] .rw-button:not([class*='rw-button--']),
+@@ -461,6 +461,29 @@ html[data-teacher-view='new'] .rw-button:not([class*='rw-button--']),
  html[data-teacher-view='new'] .rw-button--small:not(.rw-button--secondary):not(.rw-button--quiet):not(.rw-button--danger) { border-color: var(--mm-primary); background: var(--mm-primary); color: var(--mm-on-primary); }
  html[data-teacher-view='new'] .rw-button--secondary { border-color: var(--mm-border); background: var(--mm-surface-raised); color: var(--mm-text-strong); }
  
@@ -1706,7 +1286,7 @@ index 3564c221c1e299f1026a1cc252f8685fd006e537..e9bd5bbbb8633e1345f96bd53f1b41e5
  .tn-elsewhere {
    display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin: 0 0 12px; padding: 9px 12px; text-align: left;
 diff --git a/src/components/teacher/teamsFailureNotices.css b/src/components/teacher/teamsFailureNotices.css
-index 2e1a8fd9dda6ad459b0389a3400a27d1d278da86..29ca528ede049980bbdfab2353e88653f7ec6b15 100644
+index 2e1a8fd9dda6ad459b0389a3400a27d1d278da86..a03a70ce88cde4d8ac416df4b2a269da99de373b 100644
 --- a/src/components/teacher/teamsFailureNotices.css
 +++ b/src/components/teacher/teamsFailureNotices.css
 @@ -26,7 +26,7 @@
@@ -1718,16 +1298,8 @@ index 2e1a8fd9dda6ad459b0389a3400a27d1d278da86..29ca528ede049980bbdfab2353e88653
  .mm-notices__message textarea { min-height: 220px; line-height: 1.45; }
  .mm-notices__buttons { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
  .mm-notices__button { padding: 9px 12px; border: 1px solid var(--mm-border); border-radius: 8px; background: var(--mm-surface); color: var(--mm-text); font-weight: 800; cursor: pointer; }
-@@ -34,6 +34,7 @@
- .mm-notices__button--primary { background: var(--mm-primary); border-color: var(--mm-primary); color: var(--mm-on-primary); }
- .mm-notices__error { color: var(--mm-error-text); margin: 0; }
- .mm-notices__ok { color: var(--mm-success-text); margin: 0; }
-+.mm-notices__error, .mm-notices__ok { scroll-margin: 12px; }
- .mm-notices__status { display: grid; gap: 10px; }
- .mm-notices__batch { border: 1px solid var(--mm-border); border-radius: 10px; padding: 12px; display: grid; gap: 8px; background: var(--mm-surface); }
- .mm-notices__job { display: grid; gap: 6px; padding-left: 10px; border-left: 4px solid var(--mm-border-strong); }
 diff --git a/src/dev/MathToolsLab.jsx b/src/dev/MathToolsLab.jsx
-index abcc8a27960a4b09d94442bad1df34e201579911..41d3912fbfe11fafa3b49ec33a15dbe6f6557260 100644
+index f0aec4794b91e247b2ce30b9bf50f91d7e10b838..e86632ea02a8ae905f7212f64b1817629857b9a1 100644
 --- a/src/dev/MathToolsLab.jsx
 +++ b/src/dev/MathToolsLab.jsx
 @@ -1,6 +1,7 @@
@@ -1739,7 +1311,7 @@ index abcc8a27960a4b09d94442bad1df34e201579911..41d3912fbfe11fafa3b49ec33a15dbe6
  import './MathToolsLab.css';
  import { PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs';
  import { planeSpaceLabSample } from '../tools/planeSpace/planeSpaceToolLoader.js';
-@@ -115,9 +116,12 @@ export default function MathToolsLab() {
+@@ -119,9 +120,12 @@ export default function MathToolsLab() {
    const [toolId, setToolId] = useState('transformationsLab');
    // The new teacher view opens on the list: the first tool opens itself full screen, over the menu, before
    // anyone asked for one (first-hour review, row 40). The classic view opens on it, as always.
@@ -1754,7 +1326,7 @@ index abcc8a27960a4b09d94442bad1df34e201579911..41d3912fbfe11fafa3b49ec33a15dbe6
    const definition = getToolDefinition(toolId);
    const Tool = definition.component;
    const onAction = (type, payload) => setEventLog((log) => [{ type, payload, at:new Date().toLocaleTimeString() }, ...log].slice(0, 8));
-@@ -137,18 +141,22 @@ export default function MathToolsLab() {
+@@ -141,18 +145,22 @@ export default function MathToolsLab() {
      <div style={{ maxWidth:1180, margin:'0 auto', padding:24, display:'flex', flexWrap:'wrap', alignItems:'flex-start', gap:20 }}>
        <aside className="mm-tools-lab-list" style={{ flex:'1 1 260px', maxWidth:'100%', background:'var(--mm-surface)', border:'1px solid var(--mm-tint-border)', borderRadius:16, padding:14, height:'fit-content', position:'sticky', top:16, boxSizing:'border-box' }}>
          <h2 style={{fontSize:'calc(15 * var(--mm-px))',margin:'4px 6px 10px'}}>Tools</h2>
@@ -1836,7 +1408,7 @@ index 0000000000000000000000000000000000000000..e723266dd7fbf2cddf72c7606d6ab1ca
 +  return String(a?.name || '').localeCompare(String(b?.name || ''), undefined, { numeric: true });
 +});
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 9acd80814e478552103663bf77549c09e84b1c59..4e2572f5c460ff22b2084c41797af373d2b11c0f 100644
+index ffbcab568c7072a441db1e6ce123f24f1920bd09..272cdb6633509f36ba25fd1bafefb26baed9206d 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 @@ -20,6 +20,7 @@ import { watchUnimplementedCallables } from './journeyChecks.mjs';
@@ -1855,68 +1427,10 @@ index 9acd80814e478552103663bf77549c09e84b1c59..4e2572f5c460ff22b2084c41797af373
  const IN_CLASS = BASE.replace(/\?.*/, '?reset=1&gradeExport=scale&fullClass=1&p3StartMin=20');
  const TEKS_LESSON = path.resolve(here, '../../../docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json');
  const SWITCH_KEY = 'mathmaster:newTeacherView:harness-teacher-uid';
-@@ -55,6 +57,321 @@ const JOURNEYS = [
-     await page.getByRole('main').getByText(/Quill Unplaced|Unplaced, Quill/).first().waitFor({ timeout: WAIT });
-     await done('students');
+@@ -113,6 +115,239 @@ const JOURNEYS = [
+     await page.locator('.tn-tabs [aria-current="page"]', { hasText: 'Sync' }).waitFor({ timeout: WAIT });
+     await page.locator('[data-teams-sync-class]').filter({ hasText: 'Not linked to TEAMS' }).first().getByRole('textbox').waitFor({ timeout: WAIT });
    }],
-+  ['tabInSight', 'on a phone the tab the teacher is on is in sight, however they came to it', async (page, done) => {
-+    const strip = page.locator('.tn-tabs');
-+    const inSight = async (name) => {
-+      await strip.locator('[aria-current="page"]', { hasText: name }).waitFor({ state: 'attached', timeout: WAIT });
-+      const [seen, at] = await strip.evaluate((row) => [row, row.querySelector('[aria-current="page"]')].map((entry) => { const box = entry.getBoundingClientRect(); return [box.left, box.right]; }));
-+      if (at[0] < seen[0] - 1 || at[1] > seen[1] + 1) throw new Error(`"${name}" is at ${at.map(Math.round)}, and the strip shows ${seen.map(Math.round)}`);
-+    };
-+    // Its place opens on the tab last used there: back to Readiness, the last of six, with the strip at its start.
-+    await place(page, 'grading');
-+    await tab(page, 'Readiness');
-+    await inSight('Readiness');
-+    await place(page, 'home');
-+    await page.locator('.tn-home').first().waitFor({ timeout: WAIT });
-+    await place(page, 'grading');
-+    await inSight('Readiness');
-+    // From a strip pushed to its end to a place whose tab is the first.
-+    await place(page, 'teams');
-+    await inSight('Sync');
-+    // Find.
-+    await page.keyboard.press('Control+k');
-+    await page.keyboard.type('mastery standards');
-+    await page.getByRole('dialog').getByRole('button', { name: /Mastery/ }).or(page.getByRole('option', { name: /Mastery/ })).first().click();
-+    await inSight('Mastery');
-+    await done('tab-in-sight');
-+  }],
-+  ['left', 'every screen reads from the left: titles and paragraphs start at one edge', async (page, done) => {
-+    for (const [at, name, title] of [['class', 'Live Challenge', 'Live Challenge'], ['setup', 'Google Classroom', /Google Classroom/], ['setup', 'Math Tools', /Math Tools/], ['setup', 'Schedule', /Schedule/], ['grading', 'Gradebook', /Gradebook/]]) {
-+      await place(page, at);
-+      await tab(page, name);
-+      const heading = page.locator('.mm-dashboard-content').getByRole('heading', { name: title, level: 2 }).first();
-+      await heading.waitFor({ timeout: WAIT });
-+      const centred = await page.locator('.mm-dashboard-content').evaluate((root) => [...root.querySelectorAll('h2, h3, h4, p')].filter((node) => node.checkVisibility() && node.innerText.trim() && getComputedStyle(node).textAlign === 'center').map((node) => node.innerText.trim().slice(0, 40)));
-+      if (centred.length) throw new Error(`${name} centres ${JSON.stringify(centred)}`);
-+      // A column's heading stays over its boxes: a browser centres one by itself only while nothing around it says left.
-+      if (name !== 'Schedule') continue;
-+      const apart = await page.getByRole('region', { name: 'Class period schedule' }).first().evaluate((box) => {
-+        const middle = (cell) => { const range = document.createRange(); range.selectNodeContents(cell); const at = range.getBoundingClientRect(); return (at.left + at.right) / 2; };
-+        const cells = box.querySelectorAll('tbody tr:first-child td');
-+        return [...box.querySelectorAll('thead th')].slice(1).map((head, index) => Math.round(Math.abs(middle(head) - middle(cells[index + 1]))));
-+      });
-+      if (apart.some((gap) => gap > 4)) throw new Error(`the bell times' headings stand ${apart} pixels from their boxes`);
-+    }
-+    await done('left');
-+  }],
-+  ['unlinked', 'a class with no TEAMS section: each TEAMS tab says so once, and one press opens the tab that has the box', async (page, done) => {
-+    await place(page, 'teams');
-+    for (const name of ['Differences', 'Routes & make-ups', 'Outlook', 'TEAMS gradebook']) {
-+      await tab(page, name);
-+      const card = page.locator('[data-teams-sync-class]').filter({ hasText: 'Not linked to TEAMS' }).first();
-+      await card.waitFor({ timeout: WAIT });
-+      await card.getByRole('button', { name: /^Add the TEAMS section for .+, on the Sync tab$/ }).waitFor({ timeout: WAIT });
-+      if (/Enter this class/.test(await card.innerText())) throw new Error(`${name} asks for a section and has no box for it`);
-+    }
-+    await done('unlinked');
-+    await page.locator('[data-teams-open-sync]').first().click();
-+    await page.locator('.tn-tabs [aria-current="page"]', { hasText: 'Sync' }).waitFor({ timeout: WAIT });
-+    await page.locator('[data-teams-sync-class]').filter({ hasText: 'Not linked to TEAMS' }).first().getByRole('textbox').waitFor({ timeout: WAIT });
-+  }],
 +  ['setupFits', 'Schedule: the course table fits the screen, a phone too, and today\'s special times name the day in words', async (page, done) => {
 +    await place(page, 'setup');
 +    await tab(page, 'Schedule');
@@ -2082,30 +1596,6 @@ index 9acd80814e478552103663bf77549c09e84b1c59..4e2572f5c460ff22b2084c41797af373
 +    }
 +    await done('tool-seen');
 +  }],
-+  ['pacingHolds', 'Pacing: a skill that is pressed stays where it is, and comes first when the page is opened again', async (page, done) => {
-+    await place(page, 'plan');
-+    await tab(page, 'Pacing');
-+    const filter = page.getByRole('textbox', { name: 'Filter skills' });
-+    await filter.waitFor({ timeout: WAIT });
-+    const list = filter.locator('xpath=following-sibling::*[1]');
-+    const names = () => list.locator('strong').allInnerTexts();
-+    const before = await names();
-+    const last = before.length - 1;
-+    const press = list.getByRole('button', { name: 'Recommend', exact: true }).nth(last);
-+    await press.evaluate((node) => node.scrollIntoView({ block: 'center' }));
-+    const was = (await press.boundingBox()).y;
-+    await press.click();
-+    await list.locator('button[aria-pressed="true"]', { hasText: 'Recommend' }).waitFor({ timeout: WAIT });
-+    await page.waitForTimeout(300);
-+    if ((await names()).join() !== before.join()) throw new Error('the list changed its order under the teacher');
-+    const now = (await press.boundingBox()).y;
-+    if (Math.abs(now - was) > 2) throw new Error(`the pressed button moved from ${Math.round(was)} to ${Math.round(now)}`);
-+    await tab(page, 'Assignments');
-+    await tab(page, 'Pacing');
-+    await list.locator('strong').first().waitFor({ timeout: WAIT });
-+    if ((await names())[0] !== before[last]) throw new Error(`opened again, the first skill is ${(await names())[0]}, not ${before[last]}`);
-+    await done('pacing-holds');
-+  }],
 +  ['ownButtons', 'Review / Edit Setup and Failure notices: no button and no box is the browser\'s own', async (page, done) => {
 +    const bare = () => page.evaluate(() => [...document.querySelectorAll('#root button, #root input, #root textarea, dialog button, [role="dialog"] button')]
 +      .filter((node) => node.checkVisibility() && /outset|inset/.test(getComputedStyle(node).borderTopStyle)).map((node) => (node.getAttribute('aria-label') || node.innerText || node.placeholder || node.tagName).trim().slice(0, 40)));
@@ -2177,33 +1667,6 @@ index 9acd80814e478552103663bf77549c09e84b1c59..4e2572f5c460ff22b2084c41797af373
    ['build', 'the account menu says which build this browser runs', async (page, done) => {
      await page.locator('.tn-menu > summary').click();
      await page.locator('.tn-menu [data-mathmaster-build]').filter({ hasText: /^Build \w+/ }).waitFor({ timeout: WAIT });
-diff --git a/tests/browser/teamsFailureNotices.mjs b/tests/browser/teamsFailureNotices.mjs
-index 0720c634f6e75fd2a35a305d80df286c04306f07..98ff708b3b774946735ffba58ab9d930199dfb06 100644
---- a/tests/browser/teamsFailureNotices.mjs
-+++ b/tests/browser/teamsFailureNotices.mjs
-@@ -74,6 +74,12 @@ for (const viewport of VIEWPORTS) {
-     check(await page.getByRole('button', { name: /Send through TEAMS \(3 families\)/ }).count() === 1, `${label}: unticking one makes 3`);
-     await page.getByLabel('Subject').fill('Algebra I: grade below 70');
- 
-+    // The answer to a press stands by the button that was pressed, not above the whole class.
-+    const seen = async (words) => { await page.getByText(words).waitFor(); await page.waitForTimeout(200); return page.getByText(words).evaluate((node) => { const box = node.getBoundingClientRect(); return { on: box.top >= 0 && box.bottom <= window.innerHeight, under: Boolean(node.closest('.mm-notices__message')) }; }); };
-+    await page.getByRole('button', { name: 'Save as my default' }).click();
-+    const savedLine = await seen('Saved as your default.');
-+    check(savedLine.on && savedLine.under, `${label}: "Saved as your default." is seen where it was pressed`, JSON.stringify(savedLine));
-+
-     await page.getByRole('button', { name: /Send through TEAMS/ }).click();
-     const dialog = page.getByRole('alertdialog');
-     check(await dialog.getByRole('button', { name: 'Cancel' }).evaluate((node) => node === document.activeElement), `${label}: Cancel has the focus first`);
-@@ -86,7 +92,8 @@ for (const viewport of VIEWPORTS) {
- 
-     await page.getByRole('button', { name: /Send through TEAMS/ }).click();
-     await page.getByRole('alertdialog').getByRole('button', { name: 'Send' }).click();
--    await page.getByText(/Queued for 3 families/).waitFor();
-+    const queuedLine = await seen(/Queued for 3 families/);
-+    check(queuedLine.on && queuedLine.under, `${label}: what to do next is seen by Send`, JSON.stringify(queuedLine));
-     const sent = await page.evaluate(() => window.__teamsNotices.calls.find(([name]) => name === 'queue')?.[1]);
-     check(JSON.stringify(sent?.studentIds) === JSON.stringify(['u-ada', 'u-cal', 'u-fay']), `${label}: queued exactly the ticked students`, JSON.stringify(sent?.studentIds));
-     check(sent?.familyCount === 3 && sent?.subject === 'Algebra I: grade below 70' && sent?.kind === 'failure', `${label}: with the confirmed count and the edited subject`);
 diff --git a/tests/platform/assignmentLibrary.test.mjs b/tests/platform/assignmentLibrary.test.mjs
 index 57e3c16732406713fb18c1849e017c267b7e1bbd..bed0393e829ba948ee05ab4c4c5399414c664d52 100644
 --- a/tests/platform/assignmentLibrary.test.mjs
@@ -2251,59 +1714,6 @@ index 0000000000000000000000000000000000000000..b13eb25a936483d85aab8ef9ca16f7cf
 +  const listed = STORED.map((entry) => [html.indexOf(`>${entry.name}<`), entry.classId]);
 +  assert.ok(listed.every(([at]) => at > 0), 'each class is on the page');
 +  assert.deepEqual(listed.sort((a, b) => a[0] - b[0]).map(([, id]) => id), ['a', 'c', 'l', 't', 'n']);
-+});
-diff --git a/tests/platform/newTeacherViewPlainPlaces.test.mjs b/tests/platform/newTeacherViewPlainPlaces.test.mjs
-new file mode 100644
-index 0000000000000000000000000000000000000000..732cab93947e0603c4fd2d7388e8d4339e60e77f
---- /dev/null
-+++ b/tests/platform/newTeacherViewPlainPlaces.test.mjs
-@@ -0,0 +1,47 @@
-+/*
-+ * WORDS A TEACHER CAN ACT ON, on two screens of the new teacher view (docs/handoffs/lanes/walk-new-teacher-view.md).
-+ *
-+ * The Library said "onTime" beside a lesson, the program's own word, and said it of a lesson given to no class too.
-+ * The Gradebook's class choice named pages ("Classes", "Grade Export") that the new view does not have.
-+ */
-+import test from 'node:test';
-+import assert from 'node:assert/strict';
-+import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
-+import { RERENDERING_SHIM } from './helpers/rerenderingComponent.mjs';
-+
-+const text = (node) => (node === null || node === undefined || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props?.children) : String(node));
-+const open = async (t) => {
-+  const loader = await startAppModuleLoader({ components: true });
-+  t.after(() => loader.close());
-+  return { load: (file) => loader.ssrLoadModule(file), mount: (await loader.ssrLoadModule(RERENDERING_SHIM)).mount };
-+};
-+
-+test('the Library says where each lesson stands in the words of its own filters', async (t) => {
-+  const { load, mount } = await open(t);
-+  const Base = (await load('/src/AssignmentLibraryBase.jsx')).default;
-+  const now = Date.parse('2026-12-16T17:00:00Z');
-+  const at = (days) => new Date(now + days * 86_400_000).toISOString();
-+  const said = (lesson) => text(mount(Base, {
-+    assignments: [{ id: 'a1', title: 'Lesson 4.2', schemaVersion: 5, folder: 'Unit 4', assignedClassIds: ['c3'], sections: {}, ...lesson }],
-+    folderPaths: ['Unit 4'], onNavigateToAssignments: () => {}, nowValue: now, classes: [],
-+  }).output).match(/Unit 4 (?:·|\u00b7) ([a-z T]+)/i)?.[1].trim();
-+  assert.equal(said({ dueAt: at(1), lateDueAt: at(3) }), 'active');
-+  assert.equal(said({ dueAt: at(-1), lateDueAt: at(3) }), 'late window');
-+  assert.equal(said({ dueAt: at(-3), lateDueAt: at(-1) }), 'closed');
-+  assert.equal(said({ releaseAt: at(1), dueAt: at(2), lateDueAt: at(3) }), 'scheduled');
-+  assert.equal(said({ assignedClassIds: [] }), 'not assigned yet', 'a lesson no class has is not active');
-+});
-+
-+test('the Gradebook\'s class choice names no page the new view does not have', async (t) => {
-+  const { load, mount } = await open(t);
-+  const { GradebookClassChooser } = await load('/src/components/teacher/GradebookAssignmentBar.jsx');
-+  const { TEACHER_PLACES } = await load('/src/platform/teacher/nextView/teacherPlaces.js');
-+  const said = text(mount(GradebookClassChooser, { classes: [{ classId: 'c1', name: 'Algebra I', period: 'Period 1' }], onChoose: () => {} }).output);
-+  assert.match(said, /one class at a time/);
-+  const places = new Set(TEACHER_PLACES.flatMap((place) => [place.label, ...place.tabs.map((entry) => entry.label)]));
-+  for (const old of ['Classes', 'Grades', 'Grade Export']) {
-+    assert.equal(places.has(old), false, `${old} is not a place of the new view`);
-+    // "Grades are one class at a time" is about grades, not the page of that name.
-+    assert.doesNotMatch(said.replace(/^.*?Grades are/s, ''), new RegExp(`\\b${old}\\b`));
-+  }
 +});
 diff --git a/tests/platform/partOnScreen.test.mjs b/tests/platform/partOnScreen.test.mjs
 new file mode 100644

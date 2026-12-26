@@ -14,22 +14,24 @@ index 0000000000000000000000000000000000000000..b768bd3b8a438f23a1fe43f449e265f3
 +
 +Held by the `toolSeen` journey in `tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs` and by `tests/platform/partOnScreen.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
-index f3fff6ce821628ffd636c85ca90ed05694ba39f9..2778081a8920d48d49a1fc7551a779375f972e04 100644
+index 9d3df6f4a045312e7477a1d9edbbc358314718c4..74e9ead6385506d46bd969ba2fba41d90c225fbc 100644
 --- a/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
 +++ b/docs/plans/switch-ledger/src/dev/MathToolsLab.jsx.json
-@@ -1,8 +1,16 @@
+@@ -1,10 +1,18 @@
  [
  {"key":"06ac7539cf79e884","at":"+151","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"},
  {"key":"0b0ef9e55a155f21","at":"+139,2","box":"a","what":"The new view only (html[data-teacher-view]): the bench opens on its list of tools; the classic view opens on the first tool, as before"},
 +{"key":"464eefc966dc11aa","at":"+4","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"},
+ {"key":"48db4f055add7169","at":"+94,2","box":"b","what":"A line that registers the tool, or imports what the switched line uses, only with the switch on; the build folds it away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
  {"key":"5156fe1925711dd5","at":"+136","box":"a","what":"The opening tool follows the view; the classic view opens on its first tool as always"},
 +{"key":"560baa54d9c0dc78","at":"+149","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"},
  {"key":"65a7558c5396a776","at":"+109,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: planeSpaceLabSample() } : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
 +{"key":"7dfdf7375b0853db","at":"+144","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"},
 +{"key":"9148188b1dd8e9cb","at":"+122,3","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"},
  {"key":"afea4b4ef2df0c12","at":"+112,4","box":"a","what":"The opening tool follows the view; the classic view opens on its first tool as always"},
--{"key":"ce3390395f96dadd","at":"+5,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
 +{"key":"b2b069e5eb0b39a4","at":"+119,2","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"},
+ {"key":"bded628e626f3da6","at":"+5,2","box":"b","what":"A line that registers the tool, or imports what the switched line uses, only with the switch on; the build folds it away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
+-{"key":"ce3390395f96dadd","at":"+5,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
 +{"key":"ce3390395f96dadd","at":"+5,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
 +{"key":"d831c6fbeeefe8af","at":"+159","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"},
 +{"key":"de6f67304e0776e8","at":"+153,3","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"},
@@ -45,7 +47,7 @@ index 4695e066f29de04093fee8a2c822e9921ca246f7..5627949a05aa2c6caee538f55596eb05
 +{"key":"527e3af9fa688c07","at":"+1,33 (added)","box":"a","what":"For the owner's yes: on a phone the math tool you press is on the screen, and the page no longer jumps away while it loads (notes/walk-math-tool-on-screen.md)"}
  ]
 diff --git a/src/dev/MathToolsLab.jsx b/src/dev/MathToolsLab.jsx
-index abcc8a27960a4b09d94442bad1df34e201579911..41d3912fbfe11fafa3b49ec33a15dbe6f6557260 100644
+index f0aec4794b91e247b2ce30b9bf50f91d7e10b838..e86632ea02a8ae905f7212f64b1817629857b9a1 100644
 --- a/src/dev/MathToolsLab.jsx
 +++ b/src/dev/MathToolsLab.jsx
 @@ -1,6 +1,7 @@
@@ -57,7 +59,7 @@ index abcc8a27960a4b09d94442bad1df34e201579911..41d3912fbfe11fafa3b49ec33a15dbe6
  import './MathToolsLab.css';
  import { PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs';
  import { planeSpaceLabSample } from '../tools/planeSpace/planeSpaceToolLoader.js';
-@@ -115,9 +116,12 @@ export default function MathToolsLab() {
+@@ -119,9 +120,12 @@ export default function MathToolsLab() {
    const [toolId, setToolId] = useState('transformationsLab');
    // The new teacher view opens on the list: the first tool opens itself full screen, over the menu, before
    // anyone asked for one (first-hour review, row 40). The classic view opens on it, as always.
@@ -72,7 +74,7 @@ index abcc8a27960a4b09d94442bad1df34e201579911..41d3912fbfe11fafa3b49ec33a15dbe6
    const definition = getToolDefinition(toolId);
    const Tool = definition.component;
    const onAction = (type, payload) => setEventLog((log) => [{ type, payload, at:new Date().toLocaleTimeString() }, ...log].slice(0, 8));
-@@ -137,18 +141,22 @@ export default function MathToolsLab() {
+@@ -141,18 +145,22 @@ export default function MathToolsLab() {
      <div style={{ maxWidth:1180, margin:'0 auto', padding:24, display:'flex', flexWrap:'wrap', alignItems:'flex-start', gap:20 }}>
        <aside className="mm-tools-lab-list" style={{ flex:'1 1 260px', maxWidth:'100%', background:'var(--mm-surface)', border:'1px solid var(--mm-tint-border)', borderRadius:16, padding:14, height:'fit-content', position:'sticky', top:16, boxSizing:'border-box' }}>
          <h2 style={{fontSize:'calc(15 * var(--mm-px))',margin:'4px 6px 10px'}}>Tools</h2>

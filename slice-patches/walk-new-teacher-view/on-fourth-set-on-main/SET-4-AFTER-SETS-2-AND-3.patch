@@ -52,7 +52,7 @@ index 3d916d18d17265553d1915d665dd498fa724f0de..fbb13513134a03e9b86a324879b0cebb
 +{"key":"fd8d790b42dfbf15","at":"+572,5","box":"a","what":"For the owner's yes: on a phone the part of Mastery asked for is on the screen; Edit name's buttons stand together (notes/walk-mastery-and-names-on-a-phone.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-index 0cedb2ca36de2478dcf25f283e79927eaeb61215..d45fa64807df0b8fd27bef8ef3be632bdac616b9 100644
+index 7fc70f287ce7e73336c44ea87902433585f5146c..d9d92d8b4d2977525c8900c80521308134ad6b82 100644
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 @@ -1,4 +1,5 @@
@@ -61,7 +61,7 @@ index 0cedb2ca36de2478dcf25f283e79927eaeb61215..d45fa64807df0b8fd27bef8ef3be632b
  {"key":"0624d14236e9323d","at":"+365","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
  {"key":"098540bf7e84e752","at":"+26","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
  {"key":"224d389a5adde336","at":"+324,10","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
-@@ -12,6 +13,7 @@
+@@ -14,6 +15,7 @@
  {"key":"65b2bd94d9c214d5","at":"+345","box":"a","what":"Q503, new teacher view only (classic is unchanged): Mastery is titled as its tab; notes/new-view-names-and-buttons.md"},
  {"key":"66845018766a8833","at":"+156,2","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
  {"key":"6718472ff69b01c6","at":"+178,2","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
@@ -69,24 +69,24 @@ index 0cedb2ca36de2478dcf25f283e79927eaeb61215..d45fa64807df0b8fd27bef8ef3be632b
  {"key":"6a4dedb7e0a38418","at":"+158,0","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
  {"key":"6bfdbb17428e63f0","at":"+21","box":"a","what":"The Mastery box says With My Path and tests in place of Record (row 609); the owner's yes is Q502; notes/mastery-record-words.md"},
  {"key":"6f59c4a6d28dba36","at":"+348,4","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
-@@ -21,6 +23,7 @@
+@@ -25,6 +27,7 @@
  {"key":"995cc06426bd4cf1","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
  {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
 +{"key":"af11511a2789901e","at":"+1","box":"a","what":"For the owner's yes: on a phone the part of Mastery asked for is on the screen; Edit name's buttons stand together (notes/walk-mastery-and-names-on-a-phone.md)"},
+ {"key":"bbd6a2607637696f","at":"+554,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
  {"key":"c019688245dd8127","at":"+446","box":"a","what":"The Mastery box says With My Path and tests in place of Record (row 609); the owner's yes is Q502; notes/mastery-record-words.md"},
  {"key":"c50c88b95e91020e","at":"+508","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
- {"key":"c68f9a30ff8a65ac","at":"+137","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
-@@ -28,6 +31,7 @@
- {"key":"d1f75982194fa5c1","at":"+168,2","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
+@@ -35,6 +38,7 @@
+ {"key":"d989099e5fe64213","at":"+375","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
  {"key":"e3f62f8b93dee77c","at":"+150","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
  {"key":"e5757e1696c45b1a","at":"+175,11","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
 +{"key":"ea74de06cf92fe64","at":"+393","box":"a","what":"For the owner's yes: on a phone the part of Mastery asked for is on the screen; Edit name's buttons stand together (notes/walk-mastery-and-names-on-a-phone.md)"},
  {"key":"f187fa17a182b3a3","at":"+367","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
  {"key":"f57f6e0e9d08e98f","at":"+316","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
- {"key":"fb878989078cee49","at":"+354","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"f6a2e681bc5e2082","at":"+28,2","box":"a","what":"TEKS & Mastery speaks a teacher's words, for the owner's yes (notes/teks-words.md)"},
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index 7d6a112f3d271b342d9532b81e2556256003dad5..80e806ed121d6fff04f43b7b5ae0377c1b771db9 100644
+index fab8737448bff8ceccf7ce49db2b8ad79edcafec..19a2a80f73722bac54b7b21c1493437960acb378 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 @@ -14,6 +14,7 @@
@@ -98,7 +98,7 @@ index 7d6a112f3d271b342d9532b81e2556256003dad5..80e806ed121d6fff04f43b7b5ae0377c
  {"key":"341a0cb4443885b8","at":"+1660","box":"a","what":"Both views, every teacher: the Math Tools Lab line names no other product. The owner's yes"},
  {"key":"359d1cfb0230dbd5","at":"+1531","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
 diff --git a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
-index fea594d45e9c5b9d1a399458b009405a5c20e393..b97cb5aa1913bc284de94e65be1021f4f1e4dd0d 100644
+index 965b8c5208f29d1ee26908fd1ddd8f6e14ee0c46..93f259d7f5db2a9ba2290006bfefe7f0a79e5ac3 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/assignmentsTabView.jsx.json
 @@ -1,13 +1,16 @@
@@ -163,7 +163,7 @@ index ecf5479cb7ca40a18cbd5efd8e9f4d4213375a91..516f66346eaa082a490b9a060851fbed
                    </form>
                  )}
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index af7b1ca61e78a011c32369ba940a6c3d7191ac96..f9fe77505a6a99b50ec843915a5aabc12c4a3707 100644
+index d5cc8ae7a4f5c592536002df10172cb967615085..9db80a533ac69f4ab994dc94f65e693c0555d99c 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
 @@ -1,4 +1,4 @@
@@ -180,7 +180,7 @@ index af7b1ca61e78a011c32369ba940a6c3d7191ac96..f9fe77505a6a99b50ec843915a5aabc1
  import { legacyPerformanceTone, toneChip } from './platform/profile/performanceTone.js';
  import { itemsForClass } from './platform/mastery/itemsForClass.js';
  import { compareStudentsByName, formatStudentName, studentIdLabel } from './platform/studentName.js';
-@@ -331,6 +332,14 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -335,6 +336,14 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
  
    // Is the matrix wider than its box just now? Then the words above it say that it slides.
    const [matrixSlides, setMatrixSlides] = useState(false);
@@ -195,7 +195,7 @@ index af7b1ca61e78a011c32369ba940a6c3d7191ac96..f9fe77505a6a99b50ec843915a5aabc1
    const matrixBox = useCallback((box) => {
      if (!box) return undefined;
      const watch = new ResizeObserver(() => setMatrixSlides(box.scrollWidth - box.clientWidth > 1));
-@@ -381,7 +390,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
+@@ -385,7 +394,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments
          </div>
        </div>
  
@@ -205,10 +205,10 @@ index af7b1ca61e78a011c32369ba940a6c3d7191ac96..f9fe77505a6a99b50ec843915a5aabc1
          {viewButtons.map(([key, label]) => (
            <button key={key} type="button" className="tw-chip" aria-pressed={view === key} onClick={() => setView(key)} style={{ padding: '0 9px', fontSize: 'calc(12 * var(--mm-px))' }}>{label}</button>
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 2c9d8aa480d73130fbd158b27e2c9ed87ab98c3a..549b59a0150b2abe6fbb680fda5148e4e7f3466e 100644
+index e13d623c45e61f7b528aa466f4433524c5468728..1a5787260047eb1ebd5e097845913ffb287c6d0b 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
-@@ -540,7 +540,7 @@ export default function TeacherWorkspace({
+@@ -539,7 +539,7 @@ export default function TeacherWorkspace({
      setTeacherTab('assignments');
      answerNotices(toastInfo(
        'Choose the class and dates',
@@ -218,7 +218,7 @@ index 2c9d8aa480d73130fbd158b27e2c9ed87ab98c3a..549b59a0150b2abe6fbb680fda5148e4
    };
  
 diff --git a/src/app/teacher/assignmentsTabView.jsx b/src/app/teacher/assignmentsTabView.jsx
-index ebaaa6bfaff21fce5f8b4433214c36e82e7b3efa..9c97df919c67e764509b0e6e5275a9ad94c6cb3b 100644
+index 6078b90d63015211c52d8de771eabb8ee88790aa..0fe92a695767b743f033bc1a2819eba8bd92771d 100644
 --- a/src/app/teacher/assignmentsTabView.jsx
 +++ b/src/app/teacher/assignmentsTabView.jsx
 @@ -36,6 +36,11 @@ import { datesFormFocus } from './datesFormFocus.js';
@@ -233,7 +233,7 @@ index ebaaa6bfaff21fce5f8b4433214c36e82e7b3efa..9c97df919c67e764509b0e6e5275a9ad
  export function renderAssignmentsTab(scope) {
    const {
      AssignmentIntake,
-@@ -253,7 +258,8 @@ export function renderAssignmentsTab(scope) {
+@@ -252,7 +257,8 @@ export function renderAssignmentsTab(scope) {
                            {!nv && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)' }}>{contentVersionLabel(assignment)}</span>}
                            {hasContentUpgrade && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)' }}>{nv ? 'NEWER VERSION AVAILABLE' : `V${contentVersionOf(contentUpgradeTarget)} AVAILABLE`}</span>}
                            {recoveryCanBeAdded && <button type="button" data-recovery-can-be-added={assignment.id} onClick={() => openAssignmentHub(assignment.id)} title="Open the assignment details to review and approve Recovery versions for its Warm-Up and DOL." style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', border: '1px solid var(--mm-info-border)', cursor: 'pointer' }}>RECOVERY CAN BE ADDED</button>}
@@ -243,7 +243,7 @@ index ebaaa6bfaff21fce5f8b4433214c36e82e7b3efa..9c97df919c67e764509b0e6e5275a9ad
                            <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)' }}>{assignmentType === 'notesClasswork' ? 'NOTES / CLASSWORK' : assignmentType.toUpperCase()}</span>
                            {!nv && (hasSectionVersions ? <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)' }}>SECTION VERSIONS</span> : assignmentVariantMode === 'shared' && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}>SHARED VERSION</span>)}
                            {assignment.archived && <span style={{ padding: '4px 8px', borderRadius: '999px', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: 'var(--mm-surface-control)', color: 'var(--mm-text-muted)' }}>ARCHIVED</span>}
-@@ -343,9 +349,9 @@ export function renderAssignmentsTab(scope) {
+@@ -342,9 +348,9 @@ export function renderAssignmentsTab(scope) {
                      )}
                      {editingAssignmentId === assignment.id && (
                        <div ref={datesFormFocus} role="group" aria-label={`Dates and classes: ${assignment.title}`} tabIndex={-1} style={{ marginTop: '15px', paddingTop: '15px', borderTop: '1px solid var(--mm-border)', display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'end' }}>

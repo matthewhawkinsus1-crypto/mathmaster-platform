@@ -27,20 +27,20 @@ index b8b05dc8c9c960bf9cfe84514273bcf32fa150c0..ba0baae93ba3bc0d08d126e3b665fe7c
  {"key":"a2fd941146af07dc","at":"+161","box":"a","what":"Home and the class page do not explain the program, for the owner's yes (notes/plain-home-words.md)"},
  {"key":"b538de128ff802b5","at":"+67","box":"a","what":"A class card does not repeat its period, for the owner's yes (notes/classes-said-once.md)"}
 diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
-index cd02904f8519d822fad1fcdf1eaf3b6684383b9a..de0f2b9c1dbd1f1a0f6f472d50a36fd734a0f9d6 100644
+index 324fceed263b64532fe1a8b6e4ca910f44710141..85ae79b1f7bea98c3aaa71aba5586339892aebb7 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
-@@ -6,6 +6,7 @@
- {"key":"1d714957bab6d977","at":"+492","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+@@ -7,6 +7,7 @@
  {"key":"2576142b26791add","at":"+54,2","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
  {"key":"36b7f77803b23d36","at":"+118","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"54ed43809816c463","at":"+163","box":"a","what":"Grade Export says a student has no final grade yet, words for the owner's yes (notes/grade-export-reason-words.md)"},
 +{"key":"5bdb38ea181196ce","at":"+281","box":"a","what":"For the owner's yes: classes are listed by period, then name (notes/walk-classes-in-period-order.md)"},
  {"key":"620f34572a271af2","at":"+882,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
  {"key":"6b940f1f4488f333","at":"+917","box":"a","what":"The new view only (view is null in the classic one): the same words on the TEAMS tabs"},
  {"key":"6f2fb670335a3637","at":"+470,17","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
-@@ -16,6 +17,7 @@
- {"key":"a15ec41e00c37f0e","at":"+918","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+@@ -18,6 +19,7 @@
  {"key":"a3fd9ca132d04fd6","at":"+921","box":"a","what":"Grade Export says what its files are for (notes/grade-export-words.md); joined with the CSV wording"},
+ {"key":"a582fab7866467be","at":"+57","box":"a","what":"Grade Export says a student has no final grade yet, words for the owner's yes (notes/grade-export-reason-words.md)"},
  {"key":"bc7013c49cb982ac","at":"+237,2","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
 +{"key":"c03b867c6aeaab6d","at":"+1","box":"a","what":"For the owner's yes: classes are listed by period, then name (notes/walk-classes-in-period-order.md)"},
  {"key":"dde460bc72361d3f","at":"+91,3","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
@@ -77,7 +77,7 @@ index 6f0e9ecfa27d64465a3d95fc222fc1bc6534ca46..bdd3bc27ba9d4b11f86b0fe48c7b1cdd
      : CLASS_PERIODS.filter((period) => allStudents.some((student) => student?.classPeriod === period)).map((period) => ({ key: period, classId: '', name: period, period }));
    const initialKey = initialClassId
 diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
-index 7b561c7c48ff22efd895598e4ccdc9c487edf42f..ef571002dedebfa71910cc5f73ad3940c2ef91b4 100644
+index c18eebb5016bdc9bfdd0c9cc53db09effa0c193a..200cb157941e1cc6d97b6cb6f09b1cc8cd86ef63 100644
 --- a/src/components/teacher/GradeTransferCenter.jsx
 +++ b/src/components/teacher/GradeTransferCenter.jsx
 @@ -1,3 +1,4 @@
@@ -85,7 +85,7 @@ index 7b561c7c48ff22efd895598e4ccdc9c487edf42f..ef571002dedebfa71910cc5f73ad3940
  import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
  import {
    authoritativeSisStudentId,
-@@ -277,7 +278,7 @@ export default function GradeTransferCenter({
+@@ -278,7 +279,7 @@ export default function GradeTransferCenter({
    }, [scopeKey]);
  
    const authorizedClasses = useMemo(
