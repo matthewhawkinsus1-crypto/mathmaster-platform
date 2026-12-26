@@ -7,3 +7,5 @@
 - **5C `185320eb29f1`:** its lines in `vite.config.js` stand beside Gate Rider's. **The ALTERNATIVE records `f893d83947ae`.**
 - **Read for meaning:** the set holds a Gate Rider question for the teacher while its switch is off, before any line of 3A's is reached.
 - **Grading code:** 3B `7e89273fa68c`, the same file.
+
+**On the set's newer end tree `a03ea60b50c3`** every file applies as it is: last tree `fd72ac60366d`, in one step `468414a6f630`. Audit three: CONFIRMED, 14:52. The runs are on the lane's status page: near tests 6,495 of 6,495, ten emulator suites, tool job 21 of 21, first load 0, five browser jobs with one red that was the set's own and is mended.
